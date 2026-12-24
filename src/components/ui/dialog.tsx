@@ -1,6 +1,7 @@
 import { XIcon } from "lucide-react";
 import { Slot } from "@/components/ui/slot";
 import { type ComponentProps, createContext, type PointerEvent, type ReactNode, use, useId, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
 
 /*
@@ -69,18 +70,14 @@ function Box({ className, children, onCloseAutoFocus, onGone, ...props }: Conten
     let stopped = false;
     const leave = () => {
       if (stopped) return;
-      onGone();
+      // The page behind takes the focus only when the dialog is really gone.
+      flushSync(onGone);
       const e = new Event("closeautofocus", { cancelable: true });
+      onCloseAutoFocus?.(e);
       const back = before.current;
-      // After React has removed the dialog. Until then the page behind it takes no focus.
-      queueMicrotask(() => {
-        onCloseAutoFocus?.(e);
-        if (!e.defaultPrevented && back instanceof HTMLElement) back.focus({ preventScroll: true });
-      });
+      if (!e.defaultPrevented && back instanceof HTMLElement) back.focus({ preventScroll: true });
     };
-    const moving = box.current?.getAnimations?.() ?? [];
-    if (moving.length) void Promise.allSettled(moving.map((a) => a.finished)).then(leave);
-    else leave();
+    void Promise.allSettled((box.current?.getAnimations?.() ?? []).map((a) => a.finished)).then(leave);
     return () => { stopped = true; };
   }, [open]);
 
