@@ -5,13 +5,18 @@ import type { Lesson } from "@/content/types";
 import type { Progress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { isHalf } from "./logic";
+import "./progress.css";
 
-function Stop({ lesson, n, p, next, last }: { lesson: Lesson; n: number; p: Progress; next: boolean; last: boolean }) {
+function Stop({ lesson, n, p, next, last, draw }: { lesson: Lesson; n: number; p: Progress; next: boolean; last: boolean; draw: boolean }) {
   const done = Boolean(p.lessons[lesson.id]?.done), half = isHalf(p, lesson);
   const total = lesson.steps.length + 1;
   return (
     <li className="relative flex gap-4 pb-5 last:pb-0">
-      {last ? null : <span aria-hidden="true" className={cn("absolute top-8 bottom-0 left-[15px] w-0.5", done ? "bg-foreground" : "bg-border")} />}
+      {last ? null : (
+        <span aria-hidden="true" className="absolute top-8 bottom-0 left-[15px] w-0.5 bg-border">
+          {done ? <span className={cn("block size-full bg-foreground", draw && "path-draw")} /> : null}
+        </span>
+      )}
       <span aria-hidden="true" className={cn("grid size-8 shrink-0 place-content-center rounded-full border-[1.5px] text-[14px] font-semibold", done ? "border-foreground bg-foreground text-background" : next || half ? "border-foreground" : "border-border text-muted-foreground")}>
         {done ? <CheckIcon className="size-4" strokeWidth={3} /> : n}
       </span>
@@ -26,7 +31,7 @@ function Stop({ lesson, n, p, next, last }: { lesson: Lesson; n: number; p: Prog
 }
 
 /** The written chapters as a path of lessons, and the names of the ones that do not exist yet. */
-export function Path({ p, nextId }: { p: Progress; nextId?: string }) {
+export function Path({ p, nextId, fresh = [] }: { p: Progress; nextId?: string; fresh?: string[] }) {
   return (
     <div className="grid gap-10 min-[900px]:grid-cols-[3fr_2fr] min-[900px]:gap-16">
       {CHAPTERS.filter((c) => c.ready).map((c) => {
@@ -35,7 +40,7 @@ export function Path({ p, nextId }: { p: Progress; nextId?: string }) {
           <section key={c.id} aria-labelledby={`ch-${c.id}`}>
             <h2 id={`ch-${c.id}`} className="font-serif text-[24px] font-medium">{c.title}</h2>
             <p className="mb-5 text-muted-foreground">{c.text}</p>
-            <ol>{lessons.map((l, i) => <Stop key={l.id} lesson={l} n={i + 1} p={p} next={l.id === nextId} last={i === lessons.length - 1} />)}</ol>
+            <ol>{lessons.map((l, i) => <Stop key={l.id} lesson={l} n={i + 1} p={p} next={l.id === nextId} last={i === lessons.length - 1} draw={fresh.includes(l.id)} />)}</ol>
           </section>
         );
       })}

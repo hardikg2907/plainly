@@ -17,7 +17,7 @@ const route = (path: string, load: () => Promise<{ default: ComponentType<{ id: 
 
 export const ROUTES: Route[] = [
   route("/", () => import("./views/today")),
-  route("/start", () => import("./views/day-zero")),
+  route("/start", () => import("./views/old-start")),
   route("/lesson/:id", () => import("./views/lesson"), true),
   route("/check", () => import("./views/check")),
   route("/readiness", () => import("./views/readiness")),
