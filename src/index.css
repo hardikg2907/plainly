@@ -4,36 +4,43 @@
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 
 :root {
-  --background: #f8f7f3;
-  --foreground: #23211c;
-  --card: #ffffff;
-  --card-foreground: #23211c;
-  --popover: #ffffff;
-  --popover-foreground: #23211c;
-  --primary: #23211c;
-  --primary-foreground: #ffffff;
-  --secondary: #eeece4;
-  --secondary-foreground: #23211c;
-  --muted: #eeece4;
-  --muted-foreground: #66635a;
-  --accent: #eeece4;
-  --accent-foreground: #23211c;
-  --destructive: #b23a2c;
-  --border: #dcd9cf;
-  --input: #dcd9cf;
-  --ring: #23211c;
-  --meaning: #1a6e8a;
-  --meaning-soft: #dcedf2;
-  --keyword: #a8640a;
-  --keyword-soft: #f8e8cc;
+  --background: light-dark(#f8f7f3, #1a1916);
+  --foreground: light-dark(#23211c, #ece9e0);
+  --card: light-dark(#ffffff, #24221e);
+  --card-foreground: light-dark(#23211c, #ece9e0);
+  --popover: light-dark(#ffffff, #2a2823);
+  --popover-foreground: light-dark(#23211c, #ece9e0);
+  --primary: light-dark(#23211c, #ece9e0);
+  --primary-foreground: light-dark(#ffffff, #1a1916);
+  --secondary: light-dark(#eeece4, #33302a);
+  --secondary-foreground: light-dark(#23211c, #ece9e0);
+  --muted: light-dark(#eeece4, #33302a);
+  --muted-foreground: light-dark(#66635a, #aaa598);
+  --accent: light-dark(#eeece4, #33302a);
+  --accent-foreground: light-dark(#23211c, #ece9e0);
+  --destructive: light-dark(#b23a2c, #ef8a7b);
+  --border: light-dark(#dcd9cf, #403d35);
+  --input: light-dark(#dcd9cf, #403d35);
+  --ring: light-dark(#23211c, #ece9e0);
+  --meaning: light-dark(#1a6e8a, #6fbfdb);
+  --meaning-soft: light-dark(#dcedf2, #17343f);
+  --keyword: light-dark(#a8640a, #dd9d3f);
+  --keyword-soft: light-dark(#f8e8cc, #46320f);
   /* The amber above is below 4.5 to 1 as small text, so words use this darker one. */
-  --keyword-ink: #865008;
-  --good: #23724a;
-  --good-soft: #deefe4;
-  --bad: #b23a2c;
-  --bad-soft: #f8e3df;
-  color-scheme: light;
+  --keyword-ink: light-dark(#865008, #e9b25f);
+  --good: light-dark(#23724a, #6fc59a);
+  --good-soft: light-dark(#deefe4, #1b3728);
+  --bad: light-dark(#b23a2c, #f08f80);
+  --bad-soft: light-dark(#f8e3df, #47231d);
+  --overlay: light-dark(rgb(35 33 28 / 0.3), rgb(0 0 0 / 0.6));
+  /* A terminal is dark in both themes. */
+  --terminal: light-dark(#23211c, #100f0d);
+  --terminal-foreground: #f8f7f3;
+  color-scheme: light dark;
 }
+/* A choice by the reader wins over the computer's setting. Each colour above follows color-scheme. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
   --color-background: var(--background);
@@ -63,6 +70,9 @@
   --color-good-soft: var(--good-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-overlay: var(--overlay);
+  --color-terminal: var(--terminal);
+  --color-terminal-foreground: var(--terminal-foreground);
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;

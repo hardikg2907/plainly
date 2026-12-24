@@ -19,7 +19,7 @@ export function Example({ project }: { project: Project }) {
   if (ex.kind === "terminal")
     return (
       <Frame caption="An example of the finished program.">
-        <div className="overflow-hidden rounded-[10px] bg-foreground text-background">
+        <div className="overflow-hidden rounded-[10px] border bg-terminal text-terminal-foreground">
           <div className="flex h-9 items-center px-4">{Dots}</div>
           <div className="flex flex-col gap-5 px-4 pt-1 pb-5 font-mono text-[13px] leading-relaxed">
             {ex.runs.map((r) => (

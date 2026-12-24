@@ -50,7 +50,7 @@ export function SearchDialog({ button = true }: { button?: boolean }) {
   return (
     <>
       {button ? (
-        <Button variant="ghost" size="sm" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={() => change(true)} onMouseEnter={preload} onFocus={preload}>
+        <Button variant="ghost" size="sm" className="max-sm:px-2.5" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={() => change(true)} onMouseEnter={preload} onFocus={preload}>
           <SearchIcon />
           <kbd className="hidden font-sans text-[14px] sm:inline">{KEY}</kbd>
         </Button>

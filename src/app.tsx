@@ -3,6 +3,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { SearchDialog } from "@/components/search-dialog";
+import { ThemeColor } from "@/components/theme-button";
 import { TopBar } from "@/components/top-bar";
 import { usePath } from "@/lib/router";
 import { match } from "@/routes";
@@ -34,6 +35,7 @@ export function App() {
   const found = match(path);
   return (
     <>
+      <ThemeColor />
       {found?.route.bare ? <SearchDialog button={false} /> : (
         <>
           {/* A button, because a link to #main would change the route. */}

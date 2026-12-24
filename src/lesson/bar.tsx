@@ -1,6 +1,7 @@
 import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@/components/link";
+import { ThemeButton } from "@/components/theme-button";
 import { Button } from "@/components/ui/button";
 
 export function LessonBar({ title, done, total, children }: { title: string; done: number; total: number; children?: ReactNode }) {
@@ -14,6 +15,7 @@ export function LessonBar({ title, done, total, children }: { title: string; don
         <div className="h-full rounded-full bg-foreground transition-[width] duration-300" style={{ width: `${(100 * done) / total}%` }} />
       </div>
       <div className="w-12 text-right">{children}</div>
+      <ThemeButton className="max-sm:hidden" />
     </header>
   );
 }

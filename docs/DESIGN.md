@@ -8,18 +8,19 @@ The reader is a developer on a laptop, often tired, after work. The site must fe
 - **Mood:** warm paper, black ink, a lot of space. Nothing blinks or begs for attention. Not a dashboard, not a card grid, not a default shadcn template.
 - **Colour means something.** Ink is for text and main buttons. Blue is always vector search, amber is always keyword search, green is right, red is wrong. Do not use these four for decoration.
 
-| Token | Light |
-|---|---|
-| background | `#f8f7f3` |
-| foreground, primary | `#23211c` |
-| muted-foreground | `#66635a` |
-| border | `#dcd9cf` |
-| card, popover | `#ffffff` |
-| meaning / meaning-soft | `#1a6e8a` / `#dcedf2` |
-| keyword / keyword-soft | `#a8640a` / `#f8e8cc` |
-| good / good-soft | `#23724a` / `#deefe4` |
-| bad / bad-soft | `#b23a2c` / `#f8e3df` |
+| Token | Light | Dark |
+|---|---|---|
+| background | `#f8f7f3` | `#1a1916` |
+| foreground, primary | `#23211c` | `#ece9e0` |
+| muted-foreground | `#66635a` | `#aaa598` |
+| border | `#dcd9cf` | `#403d35` |
+| card, popover | `#ffffff` | `#24221e`, `#2a2823` |
+| meaning / meaning-soft | `#1a6e8a` / `#dcedf2` | `#6fbfdb` / `#17343f` |
+| keyword / keyword-soft | `#a8640a` / `#f8e8cc` | `#dd9d3f` / `#46320f` |
+| good / good-soft | `#23724a` / `#deefe4` | `#6fc59a` / `#1b3728` |
+| bad / bad-soft | `#b23a2c` / `#f8e3df` | `#f08f80` / `#47231d` |
 
+- **Dark mode:** the site follows the computer, and a button in the top bar changes it. Dark is warm paper at night, not blue-black. Every colour is a token with a light and a dark value in `src/index.css`. Never write a fixed colour in a component.
 - **Type:** Source Serif 4 for questions, teaching text and big numbers. Instrument Sans for buttons, labels and navigation. JetBrains Mono for code only. Questions are 28 to 32 px on a laptop, teaching text is 19 to 20 px with a line height of 1.6, and labels are 14 to 15 px. No line is longer than 65 characters.
 - **Shape:** Diagram boxes 10 px, buttons fully round, inputs a single line under the text. Shadows only on things that float: dialogs, popovers, the search box.
 - **Motion:** only as an answer to the reader. A new box grows in, its line is drawn, and text fades for 150 to 250 ms. No motion on page load. Reduced motion shows the end state.
