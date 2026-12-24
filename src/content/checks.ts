@@ -12,7 +12,7 @@ export const CHECKS: Record<string, Check[]> = {
       o("Nowhere. It writes each answer new, one likely word after another", "It gives the possible next words a chance, picks one, and starts again."),
     ] },
     { id: "model-2", ask: "Your app sorts support mails with a model. The same mail got “refund” yesterday and “delivery” today. What do you try first?", ok: 0, options: [
-      o("Set the temperature to 0, so that the most likely label wins each time", "Less luck in the pick means that the same mail gets the same label."),
+      o("Set the temperature to 0, if this model lets me change it", "Less luck in the pick means that the same mail nearly always gets the same label."),
       o("Report a bug to the company that makes the model", "It is normal. Both labels were likely, and the pick has luck in it."),
       o("Send the mail again and again, until the model has learned the right label", "A model does not learn while it answers. Each try meets the same model."),
     ] },
