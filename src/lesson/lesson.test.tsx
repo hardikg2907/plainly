@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { LESSONS } from "@/content/lessons";
@@ -9,8 +9,8 @@ import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";
 import { data, rank } from "@/lib/search";
 import * as store from "@/lib/store";
-import { arrange, lastShow, mixed, panelAt, pipeAt, readNumber } from "./logic";
-import { placeLabels } from "./panels/map-layout";
+import { arrange, lastShow, looksBack, mixed, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
+import { EDGE, placeLabels } from "./panels/map-layout";
 import { mapLabel } from "./panels/map";
 import { crop, edges, line, NARROW, pointsOn, WIDE } from "./pipe-layout";
 import { Player } from "./player";
@@ -47,7 +47,7 @@ describe("a lesson", () => {
 
     await user.keyboard("h");
     expect(screen.getByText("Hint.")).toBeTruthy();
-    await user.keyboard("1");
+    await user.keyboard(String(optionOrder(rag, 1).indexOf(0) + 1));
     expect(screen.getByText("✕ Not quite.")).toBeTruthy();
     expect(screen.getByText(/has not seen any help page/)).toBeTruthy();
     expect(document.activeElement).toBe(button("Continue"));
@@ -79,13 +79,13 @@ describe("a lesson", () => {
     const user = userEvent.setup();
     render(<Player lesson={lesson} />);
     await user.click(button("Start"));
-    for (const step of lesson.steps) {
+    for (const [at, step] of lesson.steps.entries()) {
       if (step.kind === "show") {
         expect(ask()).toBe(step.title);
         for (const _beat of step.beats) await user.click(button("Continue"));
         continue;
       }
-      if (step.kind === "choice") await user.keyboard(String(step.ok + 1));
+      if (step.kind === "choice") await user.keyboard(String(optionOrder(lesson, at).indexOf(step.ok) + 1));
       else if (step.kind === "order") { for (const item of step.items) await user.click(button(new RegExp(item))); await user.click(button("Check my order")); }
       else if (step.kind === "number") { await user.type(screen.getByRole("textbox"), String(step.value)); await user.click(button("Check")); }
       else { await user.click(screen.getByText("Choose from a list instead")); await user.click(button(/Session problems/)); }
@@ -94,6 +94,52 @@ describe("a lesson", () => {
     }
     expect(store.get().lessons[lesson.id]?.step).toBe(lesson.steps.length + 1);
   }, 20_000);
+});
+
+describe("the order of the options", () => {
+  const choices = LESSONS.flatMap((l) => l.steps.flatMap((s, i) => (s.kind === "choice" ? [{ l, s, i, order: optionOrder(l, i) }] : [])));
+
+  it("keeps every option, and new words do not move them", () => {
+    for (const { l, s, i, order } of choices) {
+      expect([...order].sort(), s.ask).toEqual(s.options.map((_, k) => k));
+      const reworded = { ...l, steps: l.steps.map((x) => (x === s ? { ...s, options: s.options.map((o) => `${o}, in other words`) } : x)) };
+      if (!s.options.includes("Page A")) expect(optionOrder(reworded, i)).toEqual(order);
+    }
+  });
+  it("the right option is not in one place in more than half of the steps", () => {
+    for (const chapter of new Set(LESSONS.map((l) => l.chapter))) {
+      const places = choices.filter((c) => c.l.chapter === chapter).map((c) => c.order.indexOf(c.s.ok));
+      for (const place of [0, 1, 2, 3]) expect(places.filter((p) => p === place).length, `${chapter}, place ${place + 1} of ${places}`).toBeLessThanOrEqual(places.length / 2);
+    }
+  });
+  it("names such as Page A and Page B stay in order", () => {
+    const named = choices.filter((c) => c.s.options.includes("Page A"));
+    expect(named.length).toBeGreaterThan(0);
+    for (const c of named) expect(c.order).toEqual([0, 1]);
+  });
+  it("a click, a key and the reason follow the order on screen, also after Back", async () => {
+    const user = userEvent.setup();
+    const c = choices.find((x) => x.order.some((o, i) => o !== i))!;
+    const options = () => within(screen.getByRole("region", { name: "Lesson step" })).getAllByRole("listitem");
+    const names = () => options().map((li) => li.textContent);
+    for (const way of ["key", "click"]) for (const [i, o] of c.order.entries()) {
+      store.saveStep(c.l.id, c.i + 1);
+      render(<Player lesson={c.l} />);
+      const before = names();
+      expect(before).toEqual(c.order.map((k, n) => `${n + 1}${c.s.options[k]}`));
+      await user.keyboard("{Backspace}");
+      await user.click(button("Continue"));
+      expect(names()).toEqual(before);
+      if (way === "key") await user.keyboard(String(i + 1));
+      else await user.click(options()[i]!.querySelector("button")!);
+      if (o === c.s.ok) expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
+      else {
+        expect(screen.getByText(/^You chose:/).textContent).toBe(`You chose: ${c.s.options[o]}`);
+        expect(screen.getByText(c.s.miss[o]!)).toBeTruthy();
+      }
+      cleanup();
+    }
+  });
 });
 
 describe("teach before asking", () => {
@@ -154,6 +200,40 @@ describe("teach before asking", () => {
       expect(text.length, text).toBeLessThanOrEqual(240);
       for (const sentence of text.split(/[.?!:]”? /)) expect(sentence.split(" ").length, sentence).toBeLessThanOrEqual(24);
     }
+  });
+});
+
+describe("the old picture under a new question", () => {
+  const title = "The last picture, to look back at";
+  const open = (lesson: Lesson, step: number) => { store.saveStep(lesson.id, step + 1); render(<Player lesson={lesson} />); };
+
+  it("says that it is there to look back at, and is quiet until the answer", async () => {
+    const user = userEvent.setup();
+    open(rag, 1);
+    expect(screen.getByRole("complementary", { name: title }).querySelector(".look-back")).toBeTruthy();
+    expect(screen.queryByText(/^A closer look/)).toBeNull();
+    await user.keyboard("1");
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(document.querySelector(".look-back")).toBeNull();
+    await user.keyboard("{Backspace}");
+    expect(screen.queryByText(title)).toBeNull();
+  });
+  it("does not touch a picture that the question brings, before or after the answer", async () => {
+    const user = userEvent.setup();
+    const all = LESSONS.flatMap((l) => l.steps.map((s, i) => ({ l, s, i })));
+    const own = all.find(({ l, s, i }) => s.kind === "choice" && s.panel && !looksBack(l, i, 0))!;
+    open(own.l, own.i);
+    expect(screen.queryByText(title)).toBeNull();
+    expect(document.querySelector(".look-back")).toBeNull();
+    cleanup();
+    const after = all.find(({ l, s, i }) => s.kind === "choice" && s.panelAfter && looksBack(l, i, 0))!;
+    open(after.l, after.i);
+    expect(screen.getByText(title)).toBeTruthy();
+    await user.keyboard("1");
+    expect(screen.queryByText(title)).toBeNull();
+  });
+  it("a map that takes the click is never an old picture", () => {
+    for (const l of LESSONS) l.steps.forEach((s, i) => { if (s.kind === "pick-page") expect(looksBack(l, i, 0)).toBe(false); });
   });
 });
 
@@ -218,6 +298,7 @@ describe("drawing", () => {
       const clashes = boxes.flatMap((a, n) => boxes.slice(n + 1).filter((b) => a[1] < b[3] && b[1] < a[3] && a[2] < b[4] && b[2] < a[4]).map((b) => `${q.question}: ${a[0]} / ${b[0]}`));
       expect(clashes).toEqual([]);
       expect(boxes.filter((b) => b[1] === b[3])).toEqual([]);
+      expect(boxes.filter((b) => b[1] < EDGE || b[3] > w - EDGE).map((b) => b[0])).toEqual([]);
     });
   });
 });

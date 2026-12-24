@@ -12,6 +12,8 @@ const Key = ({ n }: { n: number }) => <kbd aria-hidden="true" className="grid si
 
 interface Props {
   step: AskStep;
+  /** The options of a choice in the order on screen. */
+  order: number[];
   answer: Answer | undefined;
   onAnswer: (a: Answer) => void;
   /** Items clicked so far in an "order" step. */
@@ -24,7 +26,7 @@ interface Props {
   hint: boolean;
 }
 
-export function StepText({ step, answer, onAnswer, picks, onPick, onUndo, onNext, onAgain, hint }: Props) {
+export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo, onNext, onAgain, hint }: Props) {
   const open = answer === undefined;
   const right = !open && isRight(step, answer);
   return (
@@ -36,8 +38,8 @@ export function StepText({ step, answer, onAnswer, picks, onPick, onUndo, onNext
         <>
           {step.kind === "choice" ? (
             <ul className="flex flex-col gap-2.5">
-              {step.options.map((o, i) => (
-                <li key={o}><button type="button" className={option} onClick={() => onAnswer(i)}><Key n={i + 1} /><span><RichText text={o} words={false} /></span></button></li>
+              {order.map((o, i) => (
+                <li key={o}><button type="button" className={option} onClick={() => onAnswer(o)}><Key n={i + 1} /><span><RichText text={step.options[o]!} words={false} /></span></button></li>
               ))}
             </ul>
           ) : null}

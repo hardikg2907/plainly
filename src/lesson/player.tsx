@@ -7,7 +7,7 @@ import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
 import { LessonBar } from "./bar";
 import { End } from "./end";
-import { type Answer, allPipes, lastShow, mixed, panelAt, pipeAt } from "./logic";
+import { type Answer, allPipes, lastShow, looksBack, mixed, optionOrder, panelAt, pipeAt } from "./logic";
 import { PanelView } from "./panel-view";
 import { PipeDiagram, useNarrow } from "./pipe";
 import { NARROW, NAMES, WIDE } from "./pipe-layout";
@@ -19,6 +19,8 @@ import { StepText } from "./step";
 
 /** Where the reader is. `still` shows the picture at its end, for a reader who goes back or comes back. */
 interface Place { index: number; beat: number; replay: number; still: boolean }
+
+const LOOK_BACK = "The last picture, to look back at";
 
 /**
  * The saved step number: 0 is the first screen, 1 to N are the steps, and N + 1 is the last question.
@@ -41,6 +43,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const step = lesson.steps[index - 1];
   const show = step?.kind === "show" ? step : null;
   const question = step && step.kind !== "show" ? step : null;
+  const order = question ? optionOrder(lesson, index - 1) : [];
   const answer = question ? answers[index] : undefined;
 
   const go = (to: number, back = false) => {
@@ -93,7 +96,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
     if (!question) return;
     const n = Number(e.key);
     if (answer === undefined && n >= 1) {
-      if (question.kind === "choice" && n <= question.options.length) give(n - 1);
+      if (question.kind === "choice" && n <= order.length) give(order[n - 1]!);
       else if (question.kind === "order" && n <= question.items.length) pick(mixed(question.items)[n - 1]!);
     } else if (e.key.toLowerCase() === "h" && answer === undefined) setHint(true);
     else if (e.key === "Enter" && free) {
@@ -133,6 +136,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const pipe = pipeAt(lesson, index - 1, at);
   const before = at > 0 ? pipeAt(lesson, index - 1, at - 1) : index > 1 ? pipeAt(lesson, index - 2, 99) : undefined;
   const panel = panelAt(lesson, index - 1, at);
+  const old = looksBack(lesson, index - 1, at);
   const kept = lesson.steps.slice(0, answer !== undefined ? index : index - 1).filter((s) => s.kind === "show").map((s) => s.keep);
   const layout = narrow ? NARROW : WIDE;
   // The arrow would point at a wrong box when another one stands below the box in focus.
@@ -149,7 +153,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
         show ? "[grid-template-areas:'pipe'_'panel'_'text'_'foot']" : "[grid-template-areas:'pipe'_'text'_'panel'_'foot']")}>
         <section aria-label="Lesson step" className="min-w-0 px-5 py-6 [grid-area:text] min-[900px]:py-7 min-[900px]:pr-8 min-[900px]:pl-10">
           {show ? <ShowText key={index} step={show} beat={beat} onNext={next} onEnter={enter} />
-            : question ? <StepText key={index} step={question} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} onNext={next} onAgain={shown < 0 ? undefined : () => go(shown + 1)} hint={hint} /> : null}
+            : question ? <StepText key={index} step={question} order={order} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} onNext={next} onAgain={shown < 0 ? undefined : () => go(shown + 1)} hint={hint} /> : null}
         </section>
         {pipe ? (
           <div data-moves className={cn("relative min-w-0 px-4 pt-3 [grid-area:pipe] min-[900px]:border-l min-[900px]:px-6", panel && panel.p !== "walk" && "max-[899px]:hidden")}>
@@ -157,18 +161,18 @@ export function Player({ lesson }: { lesson: Lesson }) {
             {panel ? null : <div className="absolute top-3 right-4">{replayButton}</div>}
           </div>
         ) : null}
-        <aside data-moves aria-label="A closer look" className="min-w-0 px-4 pb-4 [grid-area:panel] min-[900px]:border-l min-[900px]:px-6">
+        <aside data-moves aria-label={old ? LOOK_BACK : "A closer look"} className="min-w-0 px-4 pb-4 [grid-area:panel] min-[900px]:border-l min-[900px]:px-6">
           {panel ? (
             <div className="relative mt-2 border-t-[1.5px] border-foreground pt-3 max-[899px]:border-t-0">
               {focusAt === null ? null : (
                 <span aria-hidden="true" className="absolute -top-[7px] size-3 -translate-x-1/2 rotate-45 border-t-[1.5px] border-l-[1.5px] border-foreground bg-background transition-[left] duration-200 max-[899px]:hidden" style={{ left: `${focusAt}%` }} />
               )}
               <div className="mb-2 flex min-h-6 items-center justify-between gap-3">
-                <p className="text-[14px] text-muted-foreground">{pipe?.focus ? `A closer look: ${NAMES[pipe.focus]}` : ""}</p>
+                <p className="text-[14px] text-muted-foreground">{old ? LOOK_BACK : pipe?.focus ? `A closer look: ${NAMES[pipe.focus]}` : ""}</p>
                 {replayButton}
               </div>
               {/* The same scene goes on between steps. Any other panel starts fresh, so a slider never keeps the last step's value. */}
-              <div key={panel.p === "scene" ? panel.id : `${index}-${panel.p}-${"at" in panel ? panel.at : ""}`} className="animate-fade">
+              <div key={panel.p === "scene" ? panel.id : `${index}-${panel.p}-${"at" in panel ? panel.at : ""}`} className={cn("animate-fade", old && answer === undefined && "look-back")}>
                 <PanelView panel={panel} answered={answer !== undefined} replay={replay} still={still} onPick={question?.kind === "pick-page" && answer === undefined ? give : undefined} />
               </div>
               {show ? <p className="sr-only">{show.beats[beat]!.pic}</p> : null}

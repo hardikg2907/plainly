@@ -20,3 +20,7 @@
 @keyframes sc-rise { from { transform: scaleY(0); } }
 @keyframes sc-line { from { stroke-dashoffset: 1; } }
 @keyframes sc-stamp { from { opacity: 0; transform: scale(1.35); } }
+
+/* An old picture under a new question. Grey text instead of opacity, because opacity would take the small text under 4.5 to 1. */
+.look-back { --foreground: var(--muted-foreground); --primary: var(--muted-foreground); --card-foreground: var(--muted-foreground); color: var(--foreground); filter: saturate(0.5); }
+.look-back .sc-soft { opacity: 1; }
