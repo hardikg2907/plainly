@@ -57,6 +57,9 @@ export const CHECKS: Record<string, Check[]>
 - The same thing always looks the same: a question, a page, a piece, a number, the model. The shapes return in every lesson.
 - Numbers in a picture are measured with the scripts in `scripts/`, or the picture says that they are made up.
 
+## Facts
+Collect the sources first, and write the lesson from them. Open each source, note the claim in `docs/SOURCES.md`, and put 3 to 6 of them in the lesson’s `sources`.
+
 ## Words
 - One idea per sentence, about 15 words. Talk to the reader as "you".
 - Use Deskly, the small shop, for every example, so the reader never has to learn a new story.
