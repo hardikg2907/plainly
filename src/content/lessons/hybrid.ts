@@ -115,4 +115,12 @@ export const hybrid: Lesson = {
   links: [
     { title: "Hybrid search", from: "Supabase docs", url: "https://supabase.com/docs/guides/ai/hybrid-search", type: "Article", length: "10 min", why: "RRF built in Postgres, with the full query." },
   ],
+  sources: [
+    { title: "Contextual Retrieval in AI Systems", from: "Anthropic", url: "https://www.anthropic.com/research/contextual-retrieval", year: 2024, backs: "Vector search can miss an exact error code, and BM25 finds it. A reranker sorts the best 150." },
+    { title: "Hybrid search overview", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview", year: 2026, backs: "Product codes, dates and names often work better with keyword search." },
+    { title: "The Probabilistic Relevance Framework: BM25 and Beyond", from: "Robertson and Zaragoza", url: "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf", year: 2009, backs: "The formula for keyword search, in which a rare word counts more." },
+    { title: "Reciprocal Rank Fusion", from: "Cormack, Clarke and Büttcher", url: "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf", year: 2009, backs: "The first paper about RRF, with the number 60." },
+    { title: "Hybrid search scoring (RRF)", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking", year: 2026, backs: "BM25 scores have no upper limit, so the two lists are joined by place." },
+    { title: "Retrieve & Re-Rank", from: "Sentence Transformers docs", url: "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html", year: 2026, backs: "A reranker reads the question and a page together. It is slow, so it gets about 100 results." },
+  ],
 };

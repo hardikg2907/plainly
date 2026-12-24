@@ -108,4 +108,12 @@ export const model: Lesson = {
   links: [
     { title: "Large Language Models explained briefly", from: "3Blue1Brown", url: "https://www.youtube.com/watch?v=LPZh9BOjkQs", type: "Video", length: "8 min", why: "The same idea with beautiful pictures, and a look inside the model." },
   ],
+  sources: [
+    { title: "Glossary", from: "Claude docs", url: "https://platform.claude.com/docs/en/about-claude/glossary", year: 2026, backs: "A model predicts the next word, and temperature changes how random the choice is." },
+    { title: "Tracing the thoughts of a large language model", from: "Anthropic", url: "https://www.anthropic.com/research/tracing-thoughts-language-model", year: 2025, backs: "Claude writes one word at a time, and it can plan some words ahead." },
+    { title: "Prompt design strategies", from: "Gemini API docs", url: "https://ai.google.dev/gemini-api/docs/prompting-strategies", year: 2026, backs: "Temperature 0 takes the most likely choice, and newer Gemini models ignore the setting." },
+    { title: "When Not to Trust Language Models", from: "Mallen and others", url: "https://arxiv.org/abs/2212.10511", year: 2022, backs: "Models remember well-known facts well, and rare facts badly." },
+    { title: "Why Language Models Hallucinate", from: "OpenAI and Georgia Tech", url: "https://arxiv.org/abs/2509.04664", year: 2025, backs: "A model often guesses when it does not know, and the guess sounds sure." },
+    { title: "Using the Messages API", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/working-with-messages", year: 2026, backs: "The model keeps nothing between two calls, so the app sends the old messages again." },
+  ],
 };

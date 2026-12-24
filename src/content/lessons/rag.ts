@@ -114,4 +114,12 @@ export const rag: Lesson = {
   links: [
     { title: "What is Retrieval-Augmented Generation (RAG)?", from: "IBM Technology", url: "https://www.youtube.com/watch?v=T-D1OfcDW1M", type: "Video", length: "7 min", why: "The same idea, drawn on a board." },
   ],
+  sources: [
+    { title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", from: "Lewis and others", url: "https://arxiv.org/abs/2005.11401", year: 2020, backs: "The first paper about RAG: search first, then write. New facts need new pages, not new training." },
+    { title: "Reduce hallucinations", from: "Claude docs", url: "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations", year: 2026, backs: "Let the model say “I don’t know”. This helps, but it does not stop every wrong answer." },
+    { title: "What is Retrieval-Augmented Generation?", from: "Amazon Web Services", url: "https://aws.amazon.com/what-is/retrieval-augmented-generation/", year: 2026, backs: "Training a model again for your own facts costs a lot, and RAG costs less." },
+    { title: "Fine-Tuning or Retrieval?", from: "Ovadia and others", url: "https://arxiv.org/abs/2312.05934", year: 2023, backs: "In their tests, search added facts better than more training did." },
+    { title: "Understanding and counting tokens", from: "OpenAI Help Center", url: "https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens", year: 2026, backs: "A token is a short word or a part of one. 100 tokens are about 75 English words." },
+    { title: "Context windows", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/context-windows", year: 2026, backs: "Each model has a limit for one call, such as 200,000 or a million tokens." },
+  ],
 };

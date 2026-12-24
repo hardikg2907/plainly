@@ -76,6 +76,18 @@ export function Deeper({ lesson }: { lesson: Lesson }) {
           </li>
         ))}
       </ul>
+      <details className="mt-5">
+        <summary className="w-fit text-[15px] text-muted-foreground">Sources</summary>
+        <p className="mt-3 text-[14px] text-muted-foreground">The facts in this lesson come from these pages. We measured the numbers about Deskly ourselves.</p>
+        <ul className="mt-3 flex flex-col gap-3">
+          {lesson.sources.map((s) => (
+            <li key={s.url}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[15px] underline underline-offset-4">{s.title}</a>
+              <p className="text-[14px] text-muted-foreground">{s.from}, {s.year}. {s.backs}</p>
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }
