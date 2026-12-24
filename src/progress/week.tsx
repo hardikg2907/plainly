@@ -1,9 +1,9 @@
 import { CheckIcon } from "lucide-react";
-import { Link } from "@/components/link";
 import { dayKey, parseDay } from "@/lib/dates";
 import { type Progress, streak } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { anyLessonDone, count, day0At, type PlanDay, weekPlan } from "./logic";
+import { count, type PlanDay, weekPlan } from "./logic";
+import { StudyDialog } from "./study-dialog";
 
 const SAY = { done: "Done", planned: "Planned", missed: "Planned, no study", free: "Free day" };
 
@@ -36,8 +36,7 @@ export function Week({ p }: { p: Progress }) {
           </li>
         ))}
       </ol>
-      {/* Until day 0 is over, /start shows its questions and not the study days. */}
-      {anyLessonDone(p) || day0At(p) < 0 ? <p className="mt-2 pl-2 text-[14px]"><Link to="/start" className="text-muted-foreground underline underline-offset-4 hover:text-foreground">Change study days</Link></p> : null}
+      <p className="mt-2 pl-2 text-[14px]"><StudyDialog /></p>
     </section>
   );
 }

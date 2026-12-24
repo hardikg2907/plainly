@@ -4,6 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { go } from "@/lib/router";
 import { empty, get, type Progress, replaceAll, saveFailed } from "@/lib/store";
 import { contents, download, readBackup } from "./backup";
+import { forgetSeen } from "./seen";
 
 const ROWS = [["lessons", "Lessons done"], ["answers", "Answers"], ["days", "Study days"]] as const;
 
@@ -28,6 +29,7 @@ export function SavedData() {
   };
   const clear = () => {
     replaceAll(empty());
+    forgetSeen();
     go("/");
   };
   const now = contents(get()), then = file ? contents(file) : now;

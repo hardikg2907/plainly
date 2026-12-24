@@ -75,7 +75,7 @@ describe("a lesson", () => {
     await user.click(button("Finish the lesson"));
     expect(screen.getByText("Lesson finished.")).toBeTruthy();
     const marks = store.get().marks.rag!;
-    expect(marks.map((m) => [m.kind, m.got, m.text])).toEqual([["start", 0, "My first guess"], ["lesson", 2, "I would search the pages first."]]);
+    expect(marks.map((m) => [m.kind, m.got, m.text])).toEqual([["lesson", 2, "I would search the pages first."]]);
     expect(store.get().lessons.rag?.done).toBeTruthy();
   });
 });

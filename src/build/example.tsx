@@ -34,7 +34,7 @@ export function Example({ project }: { project: Project }) {
     );
   if (ex.kind === "report")
     return (
-      <Frame caption="The start of a report. The scores are real, from the search in the lessons: right page in the first three results. The rest is yours to fill in.">
+      <Frame caption="The start of a report. The scores are real, from the search in the lessons: right page in the first three results. Plain and code are two kinds of question. The rest is yours to fill in.">
         <div className="rounded-[10px] border bg-card px-5 py-5 sm:px-6">
           <table className="w-full text-left text-[15px]">
             <thead className="border-b-[1.5px] border-foreground text-[14px]">

@@ -15,9 +15,15 @@ const route = (path: string, load: () => Promise<{ default: ComponentType<{ id: 
   return { path, load: typed, View: lazy(typed), bare };
 };
 
+// The starting questions are gone. Both old forms of the address are replaced before the first render, so Back still works.
+if (typeof location !== "undefined") {
+  if (/^\/start\/?$/.test(location.pathname)) history.replaceState(null, "", "/");
+  else if (/^#\/start\/?$/.test(location.hash)) history.replaceState(null, "", "#/");
+}
+
 export const ROUTES: Route[] = [
   route("/", () => import("./views/today")),
-  route("/start", () => import("./views/day-zero")),
+  route("/start", () => import("./views/old-start")),
   route("/lesson/:id", () => import("./views/lesson"), true),
   route("/check", () => import("./views/check")),
   route("/readiness", () => import("./views/readiness")),

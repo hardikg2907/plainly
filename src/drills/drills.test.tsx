@@ -2,7 +2,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DRILLS } from "@/content/drills";
+import { DRILLS, NEEDS } from "@/content/drills";
+import { wordOf } from "@/content/words";
 import { empty, get, replaceAll } from "@/lib/store";
 import DrillView from "@/views/drill";
 import Drills from "@/views/drills";
@@ -68,6 +69,19 @@ describe("pages", () => {
   it("sends a new reader to the first lesson", () => {
     render(<Drills />);
     expect(screen.getByRole("link", { name: "Start the lesson" }).getAttribute("href")).toBe("#/lesson/rag");
+  });
+  it("says what to know first, and is kind about a lesson that is not done", async () => {
+    for (const d of DRILLS) {
+      expect(NEEDS[d.id]).toBeTruthy();
+      for (const [, id] of NEEDS[d.id]!.matchAll(/\[\[([a-z0-9-]+)/g)) expect(wordOf(id!)).toBeTruthy();
+    }
+    await open("two-models");
+    expect(screen.getByText(/you can still try this drill/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Text as points" }).getAttribute("href")).toBe("#/lesson/embed");
+    cleanup();
+    replaceAll({ ...empty(), lessons: { embed: { step: 0, done: "2026-01-01", start: "" } } });
+    await open("two-models");
+    expect(screen.queryByText(/you can still try/)).toBeNull();
   });
   it("explains an unknown address", () => {
     render(<DrillView id="nope" />);
