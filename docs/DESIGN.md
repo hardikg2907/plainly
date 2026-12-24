@@ -56,7 +56,8 @@ No site navigation, so nothing distracts. A slim top bar has a close button, the
 - **Words:** `[[id|text]]` has a dotted underline and opens a small popover with the meaning from `words.ts`. This is the main help for a reader who feels lost.
 - **So far** opens a short list of the `keep` lines of finished steps.
 - **Beats:** in a "show" step, the new sentence appears under the earlier ones, and the earlier ones turn quiet. Small dots show how many beats are left. Back goes one beat back. A quiet "Play again" sits on the picture.
-- **Start and end of a lesson:** as `docs/TEACHING.md` says. The start has nothing to type. The end shows the outline, takes a spoken or a written answer, compares it with the parts of a strong answer, and then says what is new. After that come the two follow-up questions with hidden answers, "Practise this with AI" (`src/lib/ask.ts`), the links to go deeper, and the next lesson.
+- **Start and end of a lesson:** as `docs/TEACHING.md` says. The start has nothing to type. The end shows the outline, takes a spoken or a written answer, and puts the strong answer next to it with the chat links (`src/lib/ask.ts`). Then come the three cases, one at a time, in the same form as the questions in the lesson. The last screen says what is new, that it is saved in this browser, and when the question comes back. After that come the two follow-up questions with hidden answers, the links to go deeper, and the next lesson.
+- **Nothing is lost.** Everything is saved as it happens: each step, the words in the answer box, and each marked case. The lesson is done when the third case is answered. No progress waits for a last button.
 
 ## The diagram
 It is the memory of the course, so it must be beautiful and steady. Each box has a fixed place, and boxes never jump. Lines connect each visible box to the next visible one. `focus` marks one box, and the panel below looks inside it. Notes sit under a box in small text with their tone.
@@ -69,6 +70,6 @@ It is the memory of the course, so it must be beautiful and steady. Each box has
 - Every page works at 375 px width, but the laptop comes first.
 
 ## Readiness
-The score starts at 0. It counts the newest answer that the reader gave on a day when the question came back, so it can also fall a little after a weak answer. The page then says when the question returns, and never blames the reader. An answer right after a lesson does not count, and the page says why. Each question moves through three states: not learned yet, learned, remembered. The page always shows the next thing that raises the score.
+The score starts at 0. It counts the three cases that the reader answered on the newest day when the question came back, so it can also fall a little after a weak day. All three right means "remembered", and the question waits longer. Otherwise it comes back tomorrow with other cases. The page then says when the question returns, and never blames the reader. Cases right after a lesson do not count, and the page says why. A finished lesson must still show at once: "learned" grows on the same day, and it stands above the score, so 0 never looks like lost progress. Each question moves through three states: not learned yet, learned, remembered. The page always shows the next thing that raises the score.
 
 The number of questions grows with the chapters, so the text and the highest score are always computed, never typed.
