@@ -1,7 +1,6 @@
 import { CheckIcon } from "lucide-react";
 import { Link } from "@/components/link";
-import { CHAPTERS, LESSONS } from "@/content/lessons";
-import type { Lesson } from "@/content/types";
+import { CHAPTER_LIST as CHAPTERS, LESSON_LIST as LESSONS, type LessonLine as Lesson } from "@/content/outline";
 import type { Progress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { isHalf } from "./logic";

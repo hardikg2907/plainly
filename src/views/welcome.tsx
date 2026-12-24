@@ -1,8 +1,7 @@
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { LESSONS } from "@/content/lessons";
-import { questionOf } from "@/content/questions";
+import { LESSON_LIST as LESSONS, questionOf } from "@/content/outline";
 import { BOX, NAMES } from "@/lesson/pipe-layout";
 import "./welcome.css";
 

@@ -14,6 +14,7 @@ import Check from "@/views/check";
 import OldStart from "@/views/old-start";
 import Readiness from "@/views/readiness";
 import Today from "@/views/today";
+import { Welcome } from "@/views/welcome";
 import { MAX_BYTES, readBackup } from "./backup";
 import { answersOf, gainThisWeek, HIGHEST, history, nextRaise, nextStep, reachWith, score, stateOf, weekPlan } from "./logic";
 
@@ -92,7 +93,7 @@ describe("the record", () => {
 
 describe("the first visit", () => {
   it("has one button that opens the first lesson, and asks for nothing", () => {
-    render(<Today />);
+    render(<Welcome />);
     expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`#/lesson/${LESSONS[0]!.id}`);
     expect(screen.queryByRole("textbox")).toBeNull();
   });
