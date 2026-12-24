@@ -94,11 +94,15 @@ export function weekPlan(p: Progress, today = dayKey()): PlanDay[] {
 
 const upTo = (p: Progress, ok: (day: string) => boolean): Progress => ({ ...p, marks: Object.fromEntries(Object.entries(p.marks).map(([q, list]) => [q, list.filter((m) => ok(m.day))])) });
 
-/** The score at the end of each day on which a counted answer was saved, starting at 0 on the first day. */
-export function history(p: Progress) {
+/** The score on each day that changed it, from 0 on the first day to today, so the last step stays visible. */
+export function history(p: Progress, today = dayKey()) {
   const days = [...new Set(READY_IDS.flatMap((q) => (p.marks[q] ?? []).filter((m) => m.kind === "cold").map((m) => m.day)))].sort();
   const points = days.map((day) => ({ day, score: score(upTo(p, (d) => d <= day)) }));
-  return p.started && days[0] && p.started < days[0] ? [{ day: p.started, score: 0 }, ...points] : points;
+  const last = points.at(-1);
+  if (!last) return [];
+  if (p.started && p.started < points[0]!.day) points.unshift({ day: p.started, score: 0 });
+  if (last.day < today) points.push({ day: today, score: last.score });
+  return points;
 }
 export const gainThisWeek = (p: Progress, today = dayKey()) => score(p) - score(upTo(p, (d) => d < mondayOf(today)));
 

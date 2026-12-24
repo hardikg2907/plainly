@@ -1,8 +1,10 @@
+import { CheckIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import { PractiseLinks } from "@/components/practise-links";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
+import { DRILLS } from "@/content/drills";
 import type { Drill } from "@/content/types";
 import { get } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -44,8 +46,13 @@ export const Points = ({ points }: { points: string[] }) => (
 /** The last part of every drill. The caller has already saved the drill as done. */
 export function DrillEnd({ drill, prompt, children }: { drill: Drill; prompt?: string; children?: ReactNode }) {
   const next = nextDrill(get(), drill.id);
+  const done = DRILLS.filter((d) => get().drills[d.id]).length;
   return (
     <section aria-label="Drill finished" className="flex animate-fade flex-col gap-6 border-t pt-6">
+      <div role="status">
+        <h2 className="flex items-center gap-2.5 font-serif text-[24px] leading-tight font-medium"><CheckIcon aria-hidden="true" className="size-6 text-good" />Drill done</h2>
+        <p className="mt-1 text-muted-foreground">It is saved. You have done {done} of {DRILLS.length} drills.</p>
+      </div>
       {children}
       {prompt ? (
         <div>
@@ -57,7 +64,6 @@ export function DrillEnd({ drill, prompt, children }: { drill: Drill; prompt?: s
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(next.kind)}>Next: {next.title}</Link></Button>
         <Button asChild variant="ghost"><Link to="/drills">All drills</Link></Button>
-        <span className="text-[14px] text-muted-foreground">✓ This drill is saved as done.</span>
       </div>
     </section>
   );

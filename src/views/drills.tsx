@@ -16,7 +16,7 @@ export default function Drills() {
   const again = now ? p.drills[now.id] : undefined;
   const lesson = nextLesson(p);
   return (
-    <Page wide title="Drills" intro="Short interview-style tasks. Each one uses an idea from a lesson.">
+    <Page wide title="Drills" intro={`Short interview-style tasks. Each one uses an idea from a lesson. You have done ${DRILLS.filter((d) => p.drills[d.id]).length} of ${DRILLS.length}.`}>
       <section aria-labelledby="now" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-y border-foreground py-5">
         {now ? (
           <>
@@ -56,7 +56,7 @@ export default function Drills() {
                     <Link to={`/drills/${d.id}`} onMouseEnter={() => preloadKind(kind)} className="group flex flex-wrap items-baseline gap-x-3 py-1">
                       <span className="flex-1 basis-56 font-serif text-[19px] underline decoration-border decoration-[1.5px] underline-offset-4 group-hover:decoration-foreground">{d.title}</span>
                       <span className="w-14 text-[14px] text-muted-foreground">{d.minutes} min</span>
-                      <span className="w-40 whitespace-nowrap text-[14px] text-muted-foreground">{done ? <><span className="text-good">✓</span> Done {sayDay(done)}</> : "Not done yet"}</span>
+                      <span className="w-40 whitespace-nowrap text-[14px] text-muted-foreground">{done ? <><span className="text-good">✓</span> Done {sayDay(done)}</> : p.lessons[d.lesson]?.done ? "Ready for you" : "Lesson not done"}</span>
                     </Link>
                   </li>
                 );

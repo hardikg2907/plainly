@@ -52,7 +52,10 @@ export function Welcome() {
     <Page wide title="Plainly" heading={<span className="block max-w-[16em] text-[34px] leading-[1.12] min-[900px]:text-[46px]">Get ready for AI engineering interviews, one question at a time.</span>}>
       <div className="-mt-3 grid items-center gap-10 min-[900px]:grid-cols-[1fr_1fr] min-[900px]:gap-14">
         <div className="flex flex-col gap-6">
-          <p className="prose-teach text-muted-foreground">Learn how AI features work, from zero and in plain words.<br />You see each idea first. Then you answer one question about it.</p>
+          <div className="prose-teach text-muted-foreground">
+            <p>Learn how AI features work, from zero and in plain words.</p>
+            <p>You see each idea first, and then you answer one question about it.</p>
+          </div>
           <div className="flex flex-col gap-3">
             <div><Button asChild className="min-h-12 px-7 text-[17px]"><Link to={`/lesson/${FIRST.id}`}>Start the first lesson</Link></Button></div>
             <p className="text-[14px] text-muted-foreground">About {FIRST.minutes} minutes. Free, with no account. Your progress stays in this browser.</p>

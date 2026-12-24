@@ -68,7 +68,8 @@ describe("the record", () => {
   const p = at({ started: "2026-12-14", marks: { rag: [mark("2026-12-22", 3, "cold", "better"), mark("2026-12-15", 4, "lesson", "first")] } });
   it("moves only with answers from a return day, and starts at 0", () => {
     expect(score({ ...p, marks: { rag: [mark(TODAY, 4, "lesson")] } })).toBe(0);
-    expect(history(p)).toEqual([{ day: "2026-12-14", score: 0 }, { day: "2026-12-22", score: Math.round(75 / QUESTIONS.length) }]);
+    const s = Math.round(75 / QUESTIONS.length);
+    expect(history(p, TODAY)).toEqual([{ day: "2026-12-14", score: 0 }, { day: "2026-12-22", score: s }, { day: TODAY, score: s }]);
     expect(gainThisWeek(p, TODAY)).toBe(Math.round(75 / QUESTIONS.length));
     expect(HIGHEST).toBe(Math.round((100 * QUESTIONS.filter((q) => q.parts.length).length) / QUESTIONS.length));
   });

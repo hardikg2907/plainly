@@ -79,7 +79,7 @@ export default function Readiness() {
         <div className="prose-teach text-muted-foreground">
           <p>The score starts at 0. It counts only the answers that you give on the day a question comes back.</p>
           <p className="mt-3">An answer right after a lesson does not count, because you have just read it.</p>
-          <p className="mt-3">There are {ALL_IDS.length} questions, and each is worth about {WORTH} points. You get a share for each part that you say. The goal is {GOAL}.</p>
+          <p className="mt-3">There are {ALL_IDS.length} questions, and each is worth {Number.isInteger(100 / ALL_IDS.length) ? "" : "about "}{WORTH} points. You get a share for each part that you say. The goal is {GOAL}.</p>
         </div>
       </section>
       <section aria-labelledby="answers">

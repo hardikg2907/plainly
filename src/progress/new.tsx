@@ -19,7 +19,7 @@ export function CanAnswer({ p, fresh }: { p: Progress; fresh: string[] }) {
       <div aria-hidden="true" className="mt-2 flex max-w-72 gap-1">
         {Array.from({ length: of }, (_, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < n ? "bg-foreground" : "bg-border", i >= n - added.length && i < n && "bar-grow")} />)}
       </div>
-      {added.length ? <p className="mt-2 text-muted-foreground"><b className="font-semibold text-foreground">New:</b> {added.map((l) => `“${questionOf(l.question).text}”`).join(" ")}</p> : null}
+      {added.length ? <p className="mt-2 text-muted-foreground"><b className="font-semibold text-foreground">New:</b> “{questionOf(added.at(-1)!.question).text}”{added.length > 1 ? ` and ${added.length - 1} more.` : ""}</p> : null}
     </section>
   );
 }
