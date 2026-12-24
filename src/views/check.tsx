@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CHECKS } from "@/content/checks";
 import { questionOf } from "@/content/questions";
 import { interviewPrompt } from "@/lib/ask";
-import { dayKey, sayDay } from "@/lib/dates";
+import { backOn, dayKey, sayDay } from "@/lib/dates";
 import { useAttempt } from "@/lib/draft";
 import { plain } from "@/lib/markup";
 import { counted, dropDraft, finishCheck, get, type Progress, practised, useProgress } from "@/lib/store";
@@ -33,7 +33,7 @@ function Outcome({ id, early, right, before, text }: { id: string; early: boolea
   return (
     <>
       <div className="prose-teach">
-        {early ? <p>This was practice, so your readiness stays at {after}.{due ? ` The question still comes back ${sayDay(due)}.` : ""}</p> : (
+        {early ? <p>This was practice, so your readiness stays at {after}.{due ? ` ${backOn(due)}` : ""}</p> : (
           <>
             <p className="mb-3 font-serif text-[30px] leading-tight">
               {after === before ? `Readiness stays at ${after}` : <>Readiness {before} <span aria-hidden="true">→</span><span className="sr-only">to</span> {after}</>}
@@ -41,7 +41,7 @@ function Outcome({ id, early, right, before, text }: { id: string; early: boolea
             </p>
             <p>
               {right === 3 ? "All three right, so the question waits longer. " : ""}
-              {due ? `It comes back ${sayDay(due)}${right === 3 ? "." : " with other cases."}` : ""}
+              {due ? backOn(due) : ""}
               {after < before ? " The score counts your newest day, and the next one can bring it back." : ""}
             </p>
           </>

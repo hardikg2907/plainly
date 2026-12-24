@@ -18,7 +18,7 @@ export function PractiseLinks({ prompt, className }: { prompt: string; className
           <a href={href} target="_blank" rel="noopener noreferrer">Open in {name}<span className="sr-only"> (new tab)</span></a>
         </Button>
       ))}
-      <Button variant="ghost" onClick={copy}>Copy</Button>
+      <Button variant="ghost" className="max-sm:px-0" onClick={copy}>Copy</Button>
       <span aria-live="polite" className="text-[14px] text-muted-foreground">
         {copied === "yes" ? "Copied." : copied === "no" ? "Your browser did not allow the copy." : ""}
       </span>

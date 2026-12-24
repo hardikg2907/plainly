@@ -30,7 +30,7 @@ function heroOf(next: Exclude<Next, { kind: "welcome" }>): Hero {
     case "lesson":
       return { over: next.half ? "Half finished" : `Next lesson, about ${next.lesson.minutes} minutes`, title: next.lesson.title, text: questionOf(next.lesson.question).text, to: `/lesson/${next.lesson.id}`, button: next.half ? "Continue the lesson" : "Start the lesson" };
     case "drill":
-      return { over: `The chapter is done. Next drill, about ${next.drill.minutes} minutes`, title: next.drill.title, text: "Drills use what you learned in the lessons, on small problems from real work.", to: `/drills/${next.drill.id}`, button: "Start the drill", also: <>Or <Link to="/build" className={quiet}>build a take-home</Link></> };
+      return { over: `The chapter is done. Next drill, about ${next.drill.minutes} minutes`, title: next.drill.title, text: "Drills use the ideas from the lessons, on small problems from real work.", to: `/drills/${next.drill.id}`, button: "Start the drill", also: <>Or <Link to="/build" className={quiet}>build a take-home</Link></> };
     case "project":
       return { over: `The drills are done. Next take-home: ${next.project.time.toLowerCase()}`, title: next.project.title, text: next.project.line, to: `/build/${next.project.id}`, button: "Open the take-home" };
     case "wait":

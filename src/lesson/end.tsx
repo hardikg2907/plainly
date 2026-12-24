@@ -8,7 +8,7 @@ import { wordOf } from "@/content/words";
 import { useAttempt } from "@/lib/draft";
 import { type Draft, finishLesson } from "@/lib/store";
 import { FIRST_LESSON } from "@/search/first-lesson";
-import { CasesResult, Deeper, Onward, ReturnDay, Saved, YourAnswer } from "./what-you-have";
+import { CasesResult, Deeper, isDue, MainPoints, Onward, ReturnDay, Saved, useDue, YourAnswer } from "./what-you-have";
 
 /** Say or write, compare, three cases, done. Every part is saved as it happens. */
 export function End({ lesson }: { lesson: Lesson }) {
@@ -43,7 +43,7 @@ export function End({ lesson }: { lesson: Lesson }) {
           <YourAnswer question={question.id} text={text} />
           <div className="flex flex-wrap items-center gap-3 border-t pt-6">
             <Button onClick={() => change({ stage: "cases" })}>Next: three new cases</Button>
-            <Button variant="ghost" onClick={() => change({ stage: "write" })}>‹ Change my words</Button>
+            <Button variant="ghost" className="max-sm:px-0" onClick={() => change({ stage: "write" })}>‹ Change my words</Button>
           </div>
         </>
       ) : null}
@@ -69,12 +69,24 @@ function Write({ draft, change, parts }: { draft: Draft; change: (next: Partial<
 
 function Done({ lesson, right, of, text }: { lesson: Lesson; right: number; of: number; text: string }) {
   const question = questionOf(lesson.question);
+  // On a due day the main points would give the cases away.
+  const due = isDue(useDue(question.id));
   const words = [...FIRST_LESSON].filter(([, l]) => l.id === lesson.id).map(([id]) => wordOf(id)).filter((w) => w !== undefined);
   return (
     <div className="flex animate-fade flex-col gap-10">
       <section aria-label="What is new" className="flex flex-col gap-3">
         <CasesResult right={right} of={of} />
-        <p className="prose-teach">You can now answer a new interview question: “{question.text}”</p>
+        {right >= 2 ? <p className="prose-teach">You can now answer a new interview question: “{question.text}”</p> : (
+          <>
+            <p className="prose-teach">These ideas need one more look.</p>
+            {due ? null : (
+              <details>
+                <summary className="w-fit font-medium underline underline-offset-4">Read the main points again</summary>
+                <div className="mt-3"><MainPoints lesson={lesson} /></div>
+              </details>
+            )}
+          </>
+        )}
         {words.length ? <p className="prose-teach">New words: {words.map((w) => w.name).join(", ")}.</p> : null}
         <ReturnDay question={question.id} />
         <p className="prose-teach">These cases do not count for your readiness, because you have just read the lesson.</p>

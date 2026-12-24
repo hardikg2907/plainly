@@ -1,11 +1,12 @@
 import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
+import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
 import { interviewPrompt } from "@/lib/ask";
-import { dayKey, sayDay } from "@/lib/dates";
+import { backOn, dayKey } from "@/lib/dates";
 import { plain } from "@/lib/markup";
 import { useSelect } from "@/lib/store";
 
@@ -21,7 +22,7 @@ export function ReturnDay({ question }: { question: string }) {
   if (!due) return null;
   return (
     <p className="prose-teach">
-      {isDue(due) ? <>The question is due now. <Link to="/check" className="underline underline-offset-4">Answer it now</Link>.</> : `It comes back ${sayDay(due)} with three other cases.`}
+      {isDue(due) ? <>The question is due now. <Link to="/check" className="underline underline-offset-4">Answer it now</Link>.</> : backOn(due)}
     </p>
   );
 }
@@ -42,6 +43,25 @@ export function YourAnswer({ question: id, text }: { question: string; text: str
     );
   }
   return <AnswerReview parts={question.parts} answer={text} prompt={interviewPrompt(question.text, text, question.parts.map((p) => `${p.name}: ${plain(p.text)}`))} />;
+}
+
+/** The main point of each part. With `play`, a point opens its part of the lesson. */
+export function MainPoints({ lesson, play }: { lesson: Lesson; play?: (step: number) => void }) {
+  const points = lesson.steps.flatMap((s, i) => (s.keep ? [{ keep: s.keep, step: i + 1 }] : []));
+  return (
+    <ol className="flex flex-col divide-y border-y">
+      {points.map((point, n) => {
+        const row = (
+          <>
+            <span aria-hidden="true" className="w-5 shrink-0 text-muted-foreground">{n + 1}</span>
+            <span><RichText text={point.keep} words={false} /></span>
+          </>
+        );
+        const look = "flex w-full gap-3 py-3 text-left font-serif text-[19px] leading-snug";
+        return <li key={point.step}>{play ? <button type="button" onClick={() => play(point.step)} className={`${look} hover:bg-accent/60`}>{row}</button> : <div className={look}>{row}</div>}</li>;
+      })}
+    </ol>
+  );
 }
 
 export function Deeper({ lesson }: { lesson: Lesson }) {

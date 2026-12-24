@@ -114,7 +114,7 @@ export const gainThisWeek = (p: Progress, today = dayKey()) => score(p) - score(
 export const answersOf = (p: Progress, q: string): Mark[] => [...(p.marks[q] ?? [])].sort((a, b) => a.day.localeCompare(b.day));
 
 export type State = "unwritten" | "new" | "learned" | "remembered";
-export const STATE_NAMES: Record<State, string> = { unwritten: "Lesson not written yet", new: "Not learned yet", learned: "Learned", remembered: "Remembered" };
+export const STATE_NAMES: Record<State, string> = { unwritten: "Lesson not written yet", new: "Not finished yet", learned: "Lesson finished", remembered: "Remembered" };
 
 /** Remembered means that every case was right on the newest return day. */
 export function stateOf(p: Progress, question: string): State {
@@ -143,7 +143,7 @@ export function nextRaise(p: Progress, today = dayKey()): Raise {
   return lesson ? { kind: "lesson", lesson, half: isHalf(p, lesson) } : { kind: "none" };
 }
 
-/** How many questions of one chapter the reader has learned. */
+/** How many questions of one chapter the reader has finished. */
 export function chapterCount(p: Progress, chapter: string) {
   const lessons = LESSONS.filter((l) => l.chapter === chapter);
   return { done: lessons.filter((l) => isDone(p, l)).length, of: lessons.length };

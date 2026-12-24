@@ -2,11 +2,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CHECKS } from "@/content/checks";
 import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
 import LessonView from "@/views/lesson";
+import { End } from "./end";
 
 const lesson = LESSONS[0]!;
 const question = questionOf(lesson.question);
@@ -68,6 +70,30 @@ describe("a finished lesson", () => {
     expect(screen.getByRole("link", { name: "Answer it now" })).toBeTruthy();
     expect(screen.getByText("my own words")).toBeTruthy();
     expect(screen.queryByText("A strong answer")).toBeNull();
+    // The main points are closed, because they give the cases away too.
+    expect(screen.getByText("Show the lesson’s main points").closest("details")!.open).toBe(false);
+    expect(screen.getByRole("button", { name: points[0]!.keep, hidden: true }).closest("details")).toBeTruthy();
     expect(screen.getByText(/The strong answer is hidden today/)).toBeTruthy();
+  });
+});
+
+describe("the done screen", () => {
+  const show = (picks: number[]) => {
+    const text = "";
+    store.replaceAll({ ...finished("2026-12-26"), drafts: { [`l-${question.id}`]: { day: "2026-12-24", stage: "done", text, set: 0, picks, at: 2 } } });
+    render(<End lesson={lesson} />);
+  };
+  const ok = CHECKS[question.id]!.slice(0, 3).map((c) => c.ok);
+  const wrong = CHECKS[question.id]!.slice(0, 3).map((c) => (c.ok + 1) % c.options.length);
+  it("says that the reader can answer after two right cases", () => {
+    show([ok[0]!, ok[1]!, wrong[2]!]);
+    expect(screen.getByText(/You can now answer a new interview question/)).toBeTruthy();
+    expect(screen.queryByText("Read the main points again")).toBeNull();
+  });
+  it("offers the main points after one right case", () => {
+    show([ok[0]!, wrong[1]!, wrong[2]!]);
+    expect(screen.queryByText(/You can now answer/)).toBeNull();
+    expect(screen.getByText("These ideas need one more look.")).toBeTruthy();
+    expect(screen.getByText("Read the main points again")).toBeTruthy();
   });
 });

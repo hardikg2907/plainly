@@ -5,7 +5,7 @@ import { Page } from "@/components/page";
 import { QUESTIONS } from "@/content/questions";
 import { LESSONS } from "@/content/lessons";
 import type { Question } from "@/content/types";
-import { dayKey, sayDay } from "@/lib/dates";
+import { backOn, dayKey } from "@/lib/dates";
 import { get, lastCold, type Progress, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/progress/before-after";
@@ -50,8 +50,8 @@ function Row({ q, p, open }: { q: Question; p: Progress; open: boolean }) {
       <div className="flex flex-col gap-5 pt-2 pb-8">
         {answers.length ? <BeforeAfter answers={answers} /> : null}
         {!lesson ? <p className="text-[14px] text-muted-foreground">The lesson for this question is not written yet, so it adds nothing to the score.</p>
-          : state === "new" ? <p><Link to={`/lesson/${lesson.id}`} className="underline underline-offset-4">Learn it in “{lesson.title}”</Link></p>
-            : due ? <p className="text-[14px] text-muted-foreground">{due.day <= dayKey() ? <Link to="/check" className="underline underline-offset-4">This question is due now.</Link> : `This question comes back ${sayDay(due.day)}.`}</p> : null}
+          : state === "new" ? <p><Link to={`/lesson/${lesson.id}`} className="underline underline-offset-4">Start “{lesson.title}”</Link></p>
+            : due ? <p className="text-[14px] text-muted-foreground">{due.day <= dayKey() ? <Link to="/check" className="underline underline-offset-4">This question is due now.</Link> : backOn(due.day)}</p> : null}
       </div>
     </details>
   );
@@ -61,14 +61,14 @@ export default function Readiness() {
   const p = useProgress();
   const [open] = useState(() => freshest(get()));
   const now = score(p), points = history(p);
-  const learned = ALL_IDS.filter((q) => ["learned", "remembered"].includes(stateOf(p, q))).length;
+  const finished = ALL_IDS.filter((q) => ["learned", "remembered"].includes(stateOf(p, q))).length;
   const counts = STATES.map((s) => ({ state: s, n: ALL_IDS.filter((q) => stateOf(p, q) === s).length }));
   return (
     <Page wide title="Readiness">
       <SaveWarning />
       <div className="-mt-2 grid items-start gap-10 min-[900px]:grid-cols-[2fr_3fr] min-[900px]:gap-16">
         <div>
-          <p className="mb-3 font-semibold">{learned ? `You have learned ${count(learned, "question")}.` : "You have not learned a question yet."}</p>
+          <p className="mb-3 font-semibold">{finished ? `You have finished ${count(finished, "lesson")}.` : "You have not finished a lesson yet."}</p>
           <p className="mb-3 font-serif text-[72px] leading-none">{now}<span className="ml-3 font-sans text-[15px] text-muted-foreground">out of 100</span></p>
           <ScoreBar score={now} />
           <NextRaise p={p} />

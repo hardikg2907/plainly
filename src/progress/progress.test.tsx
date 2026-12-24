@@ -109,11 +109,11 @@ describe("Today after a lesson", () => {
     store.replaceAll(at({ lessons: done(TODAY) }));
     render(<Today />);
     const total = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter).length;
-    expect(screen.getByText(`You can now answer 1 of ${total} questions in this chapter.`)).toBeTruthy();
-    expect(screen.getByText("New:")).toBeTruthy();
+    expect(screen.getByText(`You have finished 1 of ${total} lessons in this chapter.`)).toBeTruthy();
+    expect(screen.getByText("New question:")).toBeTruthy();
     cleanup();
     render(<Today />);
-    expect(screen.queryByText("New:")).toBeNull();
+    expect(screen.queryByText("New question:")).toBeNull();
   });
   it("changes study days in a dialog", async () => {
     const user = userEvent.setup();
