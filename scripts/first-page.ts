@@ -2,7 +2,7 @@ import { gzipSync } from "node:zlib";
 import type { Plugin, Rollup } from "vite";
 
 /** Gzipped kilobytes of JavaScript that the first page may need. */
-const LIMIT = 108;
+const LIMIT = 90;
 const FIRST = ["/src/main.tsx", "/src/views/today.tsx", "/src/views/welcome.tsx"];
 
 type Chunk = Rollup.OutputChunk;

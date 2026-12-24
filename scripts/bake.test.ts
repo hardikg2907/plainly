@@ -26,6 +26,6 @@ describe("bakeSource", () => {
 });
 
 it("the outline follows the content", () => {
-  expect(outline.LESSON_LIST.map((l) => [l.id, l.steps])).toEqual(lessons.LESSONS.map((l) => [l.id, l.steps.length]));
+  expect(outline.LESSON_LIST.map((l) => [l.id, l.steps.length])).toEqual(lessons.LESSONS.map((l) => [l.id, l.steps.length]));
   expect(outline.DRILL_LIST).toHaveLength(drills.DRILLS.length);
 });
