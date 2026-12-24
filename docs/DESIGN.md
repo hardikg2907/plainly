@@ -69,6 +69,6 @@ It is the memory of the course, so it must be beautiful and steady. Each box has
 - Every page works at 375 px width, but the laptop comes first.
 
 ## Readiness
-The score starts at 0 and only goes up through remembering. It counts the answers that the reader gives on the day a question comes back. An answer right after a lesson does not count, and the page says why. Each question moves through three states: not learned yet, learned, remembered. The page always shows the next thing that raises the score.
+The score starts at 0. It counts the newest answer that the reader gave on a day when the question came back, so it can also fall a little after a weak answer. The page then says when the question returns, and never blames the reader. An answer right after a lesson does not count, and the page says why. Each question moves through three states: not learned yet, learned, remembered. The page always shows the next thing that raises the score.
 
 The number of questions grows with the chapters, so the text and the highest score are always computed, never typed.
