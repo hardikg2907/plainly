@@ -17,7 +17,7 @@ A lesson takes 7 to 10 minutes.
 4. **The whole picture.** The diagram plays once from start to end with everything in place.
 5. **Say it yourself.** The interview question comes back. Under it are the names of the parts of a strong answer, as an outline: "The cause. The fix. The limit." The reader says it out loud or writes a few lines, both are fine. Then the strong answer appears next to theirs, with a button that sends their answer to ChatGPT or Claude for feedback. This is practice and has no score.
 6. **Three new cases.** Three short questions that the site can mark, each about a situation that the lesson did not show.
-7. **Done.** What is new: the question they can now answer, the words they now know, and the day when the question comes back.
+7. **Done.** The text follows the result. With two or three cases right: the question they can now answer. With fewer: a kind word, and a way back to the main points. Then the words they met, and the day when the question comes back.
 
 A new word appears first in the picture, then in the text with its meaning, and only then in a question.
 
