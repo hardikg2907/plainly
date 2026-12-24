@@ -23,7 +23,14 @@ The reader is a developer on a laptop, often tired, after work. The site must fe
 - **Dark mode:** the site follows the computer, and a button in the top bar changes it. Dark is warm paper at night, not blue-black. Every colour is a token with a light and a dark value in `src/index.css`. Never write a fixed colour in a component.
 - **Type:** Source Serif 4 for questions, teaching text and big numbers. Instrument Sans for buttons, labels and navigation. JetBrains Mono for code only. Questions are 28 to 32 px on a laptop, teaching text is 19 to 20 px with a line height of 1.6, and labels are 14 to 15 px. No line is longer than 65 characters.
 - **Shape:** Diagram boxes 10 px, buttons fully round, inputs a single line under the text. Shadows only on things that float: dialogs, popovers, the search box.
-- **Motion:** only as an answer to the reader. A new box grows in, its line is drawn, and text fades for 150 to 250 ms. No motion on page load. Reduced motion shows the end state.
+- **Motion explains or confirms. It never decorates.**
+  - Explains: in a lesson, the picture moves together with the words. One movement takes 300 to 700 ms, and a whole beat stays under 2.5 seconds.
+  - Confirms: a press, a tick, a saved answer or a new score reacts within 100 ms and settles within 250 ms.
+  - Pages change with a short, quiet transition, never longer than 200 ms.
+  - The reader is never made to wait. Enter jumps to the end of a movement, and Continue always works.
+  - Things ease out when they arrive. Nothing bounces, loops or blinks.
+  - Animate only `transform`, `opacity` and line drawing, so it stays smooth on a slow laptop.
+  - Reduced motion shows the end state of each beat, and the lesson still makes sense.
 
 ## Lesson screen
 No site navigation, so nothing distracts. A slim top bar has a close button, the lesson title, a progress line and a quiet "Hint" link.
@@ -48,17 +55,20 @@ No site navigation, so nothing distracts. A slim top bar has a close button, the
 - **Keyboard:** 1 to 4 choose, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
 - **Words:** `[[id|text]]` has a dotted underline and opens a small popover with the meaning from `words.ts`. This is the main help for a reader who feels lost.
 - **So far** opens a short list of the `keep` lines of finished steps.
-- **Start of a lesson:** the interview question, large. "Try it first. A rough answer is fine." with a text box, and a second button "I don't know yet". Fill in the day 0 answer when there is one.
-- **End of a lesson:** the same question, with no diagram. The reader writes an answer. Then the parts of a strong answer appear next to the reader's own text, and they tick what they said, for the start answer too if there was one. Then the two follow-up questions, each with a hidden answer. Then "Practise this with AI" with links that open ChatGPT or Claude (`src/lib/ask.ts`) and a copy button. Last: before and after side by side, the day when the question comes back, the links to go deeper, and the next lesson.
+- **Beats:** in a "show" step, the new sentence appears under the earlier ones, and the earlier ones turn quiet. Small dots show how many beats are left. Back goes one beat back. A quiet "Play again" sits on the picture.
+- **Start and end of a lesson:** as `docs/TEACHING.md` says. The start has nothing to type. The end shows the outline, takes a spoken or a written answer, compares it with the parts of a strong answer, and then says what is new. After that come the two follow-up questions with hidden answers, "Practise this with AI" (`src/lib/ask.ts`), the links to go deeper, and the next lesson.
 
 ## The diagram
 It is the memory of the course, so it must be beautiful and steady. Each box has a fixed place, and boxes never jump. Lines connect each visible box to the next visible one. `focus` marks one box, and the panel below looks inside it. Notes sit under a box in small text with their tone.
 
 ## Other pages
-- **Top bar:** the name, Today, Drills, Build, Words, and a search button that shows ⌘K.
+- **First visit:** what the site is, one button that opens the first lesson, and one small picture that plays once and shows how a lesson looks. No questions, no setup.
+- **Top bar:** the name, Today, Drills, Build, Words, a search button that shows ⌘K, and the theme button.
 - **Today:** one clear next step with one main button. Then the readiness number with the goal line at 70, this week's plan, and the chapter as a path of lessons. Later chapters are named honestly as "not written yet".
 - Every empty page says what to do next.
 - Every page works at 375 px width, but the laptop comes first.
 
 ## Readiness
-Only cold answers count: the first answer before a lesson, or an answer on the day a question comes back. An answer right after a lesson does not count, and the page says why. With one chapter written, the highest score is 50, and the page says that too.
+The score starts at 0 and only goes up through remembering. It counts the answers that the reader gives on the day a question comes back. An answer right after a lesson does not count, and the page says why. Each question moves through three states: not learned yet, learned, remembered. The page always shows the next thing that raises the score.
+
+The number of questions grows with the chapters, so the text and the highest score are always computed, never typed.

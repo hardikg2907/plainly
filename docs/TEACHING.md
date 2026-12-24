@@ -1,0 +1,44 @@
+# How Plainly teaches
+
+The reader is a developer who has never worked with AI models. They want to learn, not to be tested. A question that they can't answer yet feels like an exam, and they leave.
+
+## The rule above all others
+**Show it, then ask it.** Every question can be answered from what the reader has just seen on this site. There is no test, no text box and no "try it first" before the teaching.
+
+## The shape of a lesson
+```
+Goal  →  [ show → one question ]  × 3 or 4  →  the whole picture  →  say it yourself  →  done
+```
+A lesson takes 7 to 10 minutes.
+
+1. **Goal.** One screen. "After this lesson, you can answer:" and the interview question. Then what the reader will see, in one line, and a Start button. Nothing to type.
+2. **Show.** One idea, told in 2 to 5 beats. A beat is one or two short sentences and one change in the picture. The words and the picture say the same thing at the same moment. The reader moves on with Enter, when they are ready.
+3. **One question.** It checks the idea that was just shown, and nothing else. It uses a new example, so it is not a memory test. A wrong answer explains itself in one or two sentences and points back to the picture.
+4. **The whole picture.** The diagram plays once from start to end with everything in place.
+5. **Say it yourself.** The interview question comes back. Under it are the names of the parts of a strong answer, as an outline: "The cause. The fix. The limit." The reader says it out loud or writes a few lines, both are fine. Then they compare and tick what they said.
+6. **Done.** What is new: the question they can now answer, the words they now know, and the day when the question comes back.
+
+A new word appears first in the picture, then in the text with its meaning, and only then in a question.
+
+When a question comes back days later, the outline is hidden behind "Show the outline". Remembering without it is the point.
+
+## The first chapter
+| # | Lesson | The idea the pictures must carry |
+|---|---|---|
+| 1 | What a language model does | It writes one word at a time, and each word is a likely one. It knows only its training and the text you send. |
+| 2 | Why assistants make things up | It never saw your pages, so it writes a likely answer. Put the right page into the prompt, and the answer changes. |
+| 3 | Text as points | Words don't match, but meaning does. Texts become places on a map, and near means similar. |
+| 4 | Cutting pages into pieces | Too small loses the sense, too large mixes topics. Cut at headings, and keep the title on each piece. |
+| 5 | When meaning is not enough | Codes look the same to vector search. Keyword search finds them. Join the two lists by place. |
+| 6 | Prove that it got better | Run the same questions before and after. Look at each group, not only the total. |
+
+## Pictures
+- A picture shows the mechanism, not a mood. If the reader covers the text, they can still tell what happens.
+- One thing moves at a time. The eye always knows where to look.
+- The same thing always looks the same: a question, a page, a piece, a number, the model. The shapes return in every lesson.
+- Numbers in a picture are measured with the scripts in `scripts/`, or the picture says that they are made up.
+
+## Words
+- One idea per sentence, about 15 words. Talk to the reader as "you".
+- Use Deskly, the small shop, for every example, so the reader never has to learn a new story.
+- No word that was not explained before. Read each step as someone who has only seen the steps before it.
