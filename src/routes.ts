@@ -1,0 +1,38 @@
+import { type ComponentType, lazy, type LazyExoticComponent } from "react";
+
+type View = ComponentType<{ id: string }>;
+export interface Route {
+  path: string;
+  load: () => Promise<{ default: View }>;
+  View: LazyExoticComponent<View>;
+  /** No top bar, so nothing distracts from a lesson. */
+  bare?: boolean;
+}
+
+// Views without an id ignore the prop, so one component type covers every route.
+const route = (path: string, load: () => Promise<{ default: ComponentType<{ id: string }> | ComponentType }>, bare?: boolean): Route => {
+  const typed = load as Route["load"];
+  return { path, load: typed, View: lazy(typed), bare };
+};
+
+export const ROUTES: Route[] = [
+  route("/", () => import("./views/today")),
+  route("/start", () => import("./views/day-zero")),
+  route("/lesson/:id", () => import("./views/lesson"), true),
+  route("/check", () => import("./views/check")),
+  route("/readiness", () => import("./views/readiness")),
+  route("/drills", () => import("./views/drills")),
+  route("/drills/:id", () => import("./views/drill")),
+  route("/build", () => import("./views/build")),
+  route("/build/:id", () => import("./views/project")),
+  route("/words", () => import("./views/words")),
+];
+
+export function match(path: string): { route: Route; id: string } | null {
+  for (const r of ROUTES) {
+    const found = new RegExp(`^${r.path.replace(":id", "([a-z0-9-]+)")}/?$`).exec(path);
+    if (found) return { route: r, id: found[1] ?? "" };
+  }
+  return null;
+}
+export const preload = (path: string) => void match(path)?.route.load().catch(() => {});

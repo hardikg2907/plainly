@@ -1,4 +1,5 @@
 import { cpSync, mkdirSync, readFileSync } from "node:fs";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -20,7 +21,8 @@ const python = () => {
 };
 
 export default defineConfig({
-  plugins: [react(), python()],
+  plugins: [react(), tailwindcss(), python()],
+  resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
   worker: { format: "es" },
   server: { port: 4801 },
   preview: { port: 4802, headers },
