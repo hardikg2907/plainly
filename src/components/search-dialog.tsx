@@ -1,5 +1,6 @@
 import { SearchIcon } from "lucide-react";
 import { type ComponentType, useEffect, useRef, useState } from "react";
+import { useLoadFailure } from "@/components/error-boundary";
 import { Button } from "@/components/ui/button";
 import { go, path } from "@/lib/router";
 import { arrive } from "@/search/arrive";
@@ -15,14 +16,14 @@ export function SearchDialog({ button = true }: { button?: boolean }) {
   const [open, setOpen] = useState(false);
   const cameFrom = useRef<HTMLElement | null>(null);
   const goingTo = useRef<string | null>(null);
+  const fail = useLoadFailure();
 
   const change = (next: boolean) => {
     if (!next) return setOpen(false);
     cameFrom.current = document.activeElement as HTMLElement | null;
     goingTo.current = null;
     if (Box) setOpen(true);
-    // Without a connection the box can't load. The page stays as it is, and the next press tries again.
-    else loadSearch().then(() => setOpen(true), () => {});
+    else loadSearch().then(() => setOpen(true), fail);
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
