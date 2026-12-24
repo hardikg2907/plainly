@@ -48,7 +48,7 @@ export const hybrid: Lesson = {
     {
       kind: "choice",
       ask: "“Is SKU-4471 in stock?” Which word gets the most points in keyword search?",
-      options: ["“stock”", "“SKU-4471”", "Both get the same"], ok: 1,
+      options: ["“stock”", "“SKU-4471”", "Neither gets more"], ok: 1,
       miss: { 2: "A rare word gets more points than a common one.", 0: `“stock” is in ${kw.piecesWith("stock")} pieces. The other word is in fewer.` },
       hint: "Which word is in the fewest pieces?",
       then: [`“SKU-4471” is in only ${kw.piecesWith("SKU-4471")} pieces, so it counts most.`],
