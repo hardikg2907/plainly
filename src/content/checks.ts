@@ -53,10 +53,10 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
   ],
   rag: [
-    { id: "rag-1", ask: "Deskly added pickup in a store last week. The assistant tells a customer that this does not exist. What happened?", ok: 1, options: [
-      o("The assistant reads our website only once a month", "A model does not visit websites. It knows its training and what you send."),
+    { id: "rag-1", ask: "Deskly added pickup in a store last week. The assistant tells a customer that this does not exist. What is the most likely reason?", ok: 1, options: [
+      o("The assistant reads our website only once a month", "A model by itself does not visit websites. It knows its training and what you send."),
       o("Nobody put the new page into the prompt, so it wrote what sounds likely", "The new page is not in its training, so it must come with the prompt."),
-      o("It read the new page, but it trusts its training more than our pages", "It never saw the page. In our test, a page in the prompt changed nearly all answers."),
+      o("It read the new page, but it trusts its training more than our pages", "This can happen, but not often. In our test, nearly all answers followed the page in the prompt."),
     ] },
     { id: "rag-2", ask: "A teammate wants to buy access to a much larger model, so that the wrong refund days stop. What do you say?", ok: 0, options: [
       o("First send the refund page with the question. The fact is missing, not the size", "A larger model has not read Deskly’s own pages either."),
@@ -78,7 +78,7 @@ export const CHECKS: Record<string, Check[]> = {
       o("With the prompt, because its rules were not strict", "Stricter rules do not bring the missing page into the prompt."),
       o("With the page “Gift cards”, which needs the rule too", "Then you would copy each rule onto every page. The right page exists already."),
     ] },
-    { id: "rag-6", ask: "A candidate says: “The model gave a wrong price because it is broken.” What is the better explanation?", ok: 2, options: [
+    { id: "rag-6", ask: "A candidate says: “The model gave a wrong price because it is broken.” What is a more likely explanation?", ok: 2, options: [
       o("It read our price, but numbers often change by mistake while the model writes", "Mostly the price was never in the prompt, so there was nothing to change."),
       o("It has our price in its training text, but it could not find it in time", "Your own prices are not in there. And a model does not search its training."),
       o("It never saw our price, so it wrote one that sounds likely", "This is what a model does when a fact is missing."),
