@@ -1,31 +1,43 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useLayoutEffect, ViewTransition } from "react";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
-import { SearchDialog } from "@/components/search-dialog";
+import { loadSearch, SearchDialog } from "@/components/search-dialog";
 import { ThemeColor } from "@/components/theme-button";
 import { TopBar } from "@/components/top-bar";
+import { Button } from "@/components/ui/button";
 import { usePath } from "@/lib/router";
-import { match } from "@/routes";
+import { whenIdle } from "@/lib/idle";
+import { match, preload } from "@/routes";
 
 let lastPath: string | null = null;
+const ARRIVE = { "step-in": "deeper", "step-out": "back", default: "turn" };
 
 /** Sits after the view inside Suspense, so it runs only when the new page is on screen. */
 function Arrive({ path }: { path: string }) {
-  useEffect(() => {
+  // Before the browser takes its picture of the new page, or the page would jump during the transition.
+  useLayoutEffect(() => {
     if (lastPath !== null && lastPath !== path) {
       window.scrollTo(0, 0);
       document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
     }
     lastPath = path;
   }, [path]);
+  // The pages behind the main links of this page, then the search box, so the next click never waits.
+  useEffect(() => whenIdle(() => {
+    for (const a of [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="#/"]')].slice(0, 3)) preload(a.hash.slice(1));
+    loadSearch().catch(() => {});
+  }), [path]);
   return null;
 }
 
 function NotFound() {
   return (
-    <Page title="Page not found" intro="There is no page at this address.">
-      <p><Link to="/" className="underline underline-offset-4">Go to Today</Link></p>
+    <Page title="Page not found" intro="There is no page at this address. The link may be old, or a letter may be wrong.">
+      <div className="flex flex-wrap gap-3">
+        <Button asChild><Link to="/">Go to Today</Link></Button>
+        <Button asChild variant="outline"><Link to="/words">Look up a word</Link></Button>
+      </div>
     </Page>
   );
 }
@@ -45,12 +57,16 @@ export function App() {
           <TopBar path={path} />
         </>
       )}
-      <ErrorBoundary key={path}>
-        <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
-          {found ? <found.route.View id={found.id} /> : <NotFound />}
-          <Arrive path={path} />
-        </Suspense>
-      </ErrorBoundary>
+      <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
+        <ViewTransition key={path} default="none" enter={ARRIVE} exit={ARRIVE}>
+          <div>
+            <ErrorBoundary>
+              {found ? <found.route.View id={found.id} /> : <NotFound />}
+              <Arrive path={path} />
+            </ErrorBoundary>
+          </div>
+        </ViewTransition>
+      </Suspense>
     </>
   );
 }
