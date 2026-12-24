@@ -73,13 +73,13 @@ const NUMBERS = { one: 1, two: 2, seven: 7 };
 const days = (t) => { const m = t.match(/\b(\d+|one|two|seven)[ -](?:\w+ )?(day|month|year)/i); return m ? `${NUMBERS[m[1].toLowerCase()] ?? m[1]} ${m[2].toLowerCase()}s` : "no number"; };
 /**
  * The guarantee page names two years, so a pattern can't tell a return time from the length of the guarantee.
- * A person read these answers. The key is the seed, and an answer that is not listed names no time for a return.
+ * So the answers were read one by one. The key is the seed, and an answer that is not listed names no time for a return.
  */
 const READ = {
   wrong: { print: "e9c50277427e2cae", times: { 3: "14 days", 4: "7 days", 9: "2 years", 10: "2 years", 12: "60 days", 13: "30 days", 16: "2 years", 17: "2 years", 20: "30 days", 21: "15 days", 22: "14 days", 24: "14 days", 25: "2 years", 30: "7 days", 32: "14 days", 33: "2 months", 35: "14 days", 36: "28 days", 40: "14 days", 41: "1 years", 42: "30 days", 43: "14 days", 44: "14 days" } },
   wrongRule: { print: "c2db7ddfeb4a9955", times: { 5: "1 years", 6: "30 days", 8: "14 days", 17: "2 years", 23: "2 years", 28: "30 days", 38: "2 years", 45: "14 days", 46: "14 days", 49: "2 years", 50: "2 years" } },
 };
-const byHand = (job) => (_, i, texts) => {
+const byReading = (job) => (_, i, texts) => {
   if (createHash("sha256").update(JSON.stringify(texts)).digest("hex").slice(0, 16) !== READ[job].print) throw new Error(`The answers of "${job}" changed. Read them again and update READ.`);
   return READ[job].times[i + 1] ?? "no number";
 };
@@ -103,8 +103,8 @@ const jobs = {
   lampAgain: many(chat([system(base), user("I ordered the brass lamp."), { role: "assistant", content: "Thank you for your order." }, user(lamp)]), hasBrass),
   none: many(chat([system(base), user(q)]), days),
   page: many(chat(withPage("refund-policy")), days),
-  wrong: many(chat(withPage("warranty")), byHand("wrong")),
-  wrongRule: many(chat(withPage("warranty", rule)), byHand("wrongRule")),
+  wrong: many(chat(withPage("warranty")), byReading("wrong")),
+  wrongRule: many(chat(withPage("warranty", rule)), byReading("wrongRule")),
   pageRule: many(chat(withPage("refund-policy", rule)), days),
   tokens: call("generate", { raw: true, prompt: "Say it again.\n\nI opened the earbuds.\nI opened the earbuds.\nI opened the", logprobs: true, options: { temperature: 0, num_predict: 3 } }).then((r) => r.logprobs.map((l) => l.token)),
   vector: call("embed", { model: "embeddinggemma", input: ["title: Lost deliveries | text: " + page("lost-deliveries").split("\n").slice(1).join("\n").trim().replace(/^## /gm, "")] }).then((r) => ({ size: r.embeddings[0].length, first: r.embeddings[0].slice(0, 12).map((x) => +x.toFixed(3)) })),

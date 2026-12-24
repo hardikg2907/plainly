@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 67 | The source or the measurement says the same. |
+| supported | 68 | The source or the measurement says the same. |
 | too strong, fixed | 25 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 5 | The source or the measurement says something else. |
 | our own advice | 2 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 99 | |
+| all | 100 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -59,8 +59,9 @@ These are one small model, one embedding model and 40 short pages. They show wha
 | beat | The limit is 200,000 tokens for some models, and a million or more for others. Before: “others take a million”. | number | too strong, fixed | [Claude, context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): “Most Claude models have a 1M-token context window”. The page also names models with 200k. |
 | word | The answer counts in the context window too. Before: not said. | fact | too strong, fixed | [Claude, context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): “including the response itself” |
 | beat, word | You usually pay for each token. Before: “with every model, you pay”. | fact | too strong, fixed | [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing): “MTok”. Prices are per million tokens. A model on your own computer sends no bill. |
+| beat, strong answer, case | A model can miss a fact in a very long prompt. | fact | supported | [Chroma 2025](https://www.trychroma.com/research/context-rot): “performance grows increasingly unreliable as input length grows”. [Claude, context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): “As token count grows, accuracy and recall degrade”. [Liu 2023](https://arxiv.org/abs/2307.03172) found the middle worst. Chroma tested 11 places in its simple task and saw no clear effect of the place, so we write about length and not about the middle. [Gemini, long context](https://ai.google.dev/gemini-api/docs/long-context) reports about 99% for one fact, and less for several. |
 | beat | RAG searches first, and then the model writes from what was found. | fact | supported | [Lewis 2020](https://arxiv.org/abs/2005.11401): “retrieve text documents z and use them” |
-| beat, picture | With the wrong page, 23 of 50 answers name a return time. With the rule, 11 do. Before: 19 and 10. | measured | wrong, fixed | `model.json`: The script missed times in words, such as “two years”, and counted “2-year guarantee”. A person read all 100 answers. |
+| beat, picture | With the wrong page, 23 of 50 answers name a return time. With the rule, 11 do. Before: 19 and 10. | measured | wrong, fixed | `model.json`: The script missed times in words, such as “two years”, and counted “2-year guarantee”. We read all 100 answers one by one. |
 | picture text | The dots stand at a return time, but the page gives none. Before: “a time that is not on the page”. | measured | wrong, fixed | `model.json`: Some answers say two years, and the page names two years for the guarantee. |
 | beat, strong answer | The rule “say that you don’t know” helps, but it does not stop every wrong answer. | fact | supported | [Claude, reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations): “they don’t eliminate them entirely” |
 | follow-up | When all the text is small enough, send it every time and skip RAG. | advice | supported | [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval): “you can just include the entire knowledge base in the prompt” |
@@ -174,5 +175,4 @@ We read all 54 cases in `src/content/checks.ts` with one question: can an expert
 
 ## Open
 - [The Stanford book on information retrieval](https://nlp.stanford.edu/IR-book/) is the standard text for recall and MRR. Its server did not answer, so we do not cite it.
-- Long prompts can also hide a fact: models find text in the middle of a long prompt less often ([Liu 2023](https://arxiv.org/abs/2307.03172)). Lesson 2 does not say this yet. It is a good third reason not to send every page.
 - We did not measure a reranker, a second language model or a second embedding model.

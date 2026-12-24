@@ -20,7 +20,7 @@ export const QUESTIONS: Question[] = [
     parts: [
       { name: "The cause", text: "The model never saw our documents, so it writes what sounds likely. That is a hallucination." },
       { name: "The fix", text: "For each question, I search our pages and put the best few into the prompt. That is RAG." },
-      { name: "Why not send everything", text: "All pages may not fit in the context window, and they make each question slower and more expensive." },
+      { name: "Why not send everything", text: "All pages may not fit in the context window. Even if they fit, each question gets slower and more expensive, and a model can miss a fact in a very long prompt." },
       { name: "The limit", text: "If search finds the wrong page, the answer is wrong. So I show the source, allow “I don’t know”, and test the search." },
     ],
     more: [

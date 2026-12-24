@@ -56,12 +56,13 @@ export const rag: Lesson = {
     },
     {
       kind: "show", title: "Why not send every page?",
-      keep: "All pages may not fit into one prompt, and you pay for each token.",
+      keep: "All pages may not fit into one prompt, you pay for each token, and a model can miss facts in a very long prompt.",
       beats: [
         { say: `We said that a model writes word by word. In fact it uses [[token|tokens]]: short words, or pieces of longer ones. Our model cuts “earbuds” into ${tokens.length}: ${tokens.slice(0, -1).join(", ")} and ${tokens.at(-1)}.`, pic: "The word “earbuds” falls into its tokens.", panel: scene("stack", 0) },
         { say: `One Deskly page has about ${tokensPerPage} tokens. All ${data.pages.length} pages have about ${say(data.pages.length * tokensPerPage)}.`, pic: "Two bars. Both are very short.", panel: scene("stack", 1) },
         { say: "Each model has a limit for one prompt, the [[context-window|context window]]. For some models it is 200,000 tokens, and for others a million or more.", pic: "A line marks a limit of 200,000 tokens. Deskly’s bar is far below it.", panel: scene("stack", 2) },
         { say: "5,000 pages are too many for the smaller limit. And you usually pay for each token, again with every question.", pic: `A third bar for 5,000 pages, about ${say(5000 * tokensPerPage)} tokens, crosses the line.`, panel: scene("stack", 3) },
+        { say: "Even when all pages fit, a model can miss a fact among so many. A short prompt with the right page is safer.", pic: "The third bar is still far longer than the other two.", panel: scene("stack", 3) },
       ],
     },
     {
@@ -117,9 +118,9 @@ export const rag: Lesson = {
   sources: [
     { title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", from: "Lewis and others", url: "https://arxiv.org/abs/2005.11401", year: 2020, backs: "The first paper about RAG: search first, then write. New facts need new pages, not new training." },
     { title: "Reduce hallucinations", from: "Claude docs", url: "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations", year: 2026, backs: "Let the model say “I don’t know”. This helps, but it does not stop every wrong answer." },
-    { title: "What is Retrieval-Augmented Generation?", from: "Amazon Web Services", url: "https://aws.amazon.com/what-is/retrieval-augmented-generation/", year: 2026, backs: "Training a model again for your own facts costs a lot, and RAG costs less." },
     { title: "Fine-Tuning or Retrieval?", from: "Ovadia and others", url: "https://arxiv.org/abs/2312.05934", year: 2023, backs: "In their tests, search added facts better than more training did." },
     { title: "Understanding and counting tokens", from: "OpenAI Help Center", url: "https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens", year: 2026, backs: "A token is a short word or a part of one. 100 tokens are about 75 English words." },
     { title: "Context windows", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/context-windows", year: 2026, backs: "Each model has a limit for one call, such as 200,000 or a million tokens." },
+    { title: "Context Rot: How Increasing Input Tokens Impacts LLM Performance", from: "Chroma", url: "https://www.trychroma.com/research/context-rot", year: 2025, backs: "In tests with 18 models, answers got less reliable as the prompt got longer." },
   ],
 };

@@ -70,7 +70,7 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
     { id: "rag-4", ask: "A law firm has 60,000 pages. A teammate wants to send all of them with each question. What is your strongest reason against it?", ok: 1, options: [
       o("The model would learn the pages, and then other firms could ask for them", "A model does not learn from your calls. This is not the reason."),
-      o("They don’t fit into one prompt, and we would pay for all of them each time", "Each model has a limit for one prompt, and you pay for every token."),
+      o("They don’t fit into one prompt, and we would pay for all of them each time", "Each model has a limit for one prompt, and you pay for every token. In a very long prompt, a model can also miss a fact."),
       o("The model can only read one page in each call, so the others are ignored", "A prompt can hold many pages, up to the limit of the model."),
     ] },
     { id: "rag-5", ask: "The assistant gave a wrong answer about the guarantee. In the log you see that search sent the page “Gift cards”. Where do you start?", ok: 0, options: [
