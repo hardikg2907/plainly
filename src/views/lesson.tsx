@@ -1,11 +1,29 @@
+import { useState } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { lessonOf } from "@/content/lessons";
+import type { Lesson } from "@/content/types";
+import { Finished } from "@/lesson/finished";
 import { Player } from "@/lesson/player";
+import { dropDraft, get, saveStep } from "@/lib/store";
+
+function Opened({ lesson }: { lesson: Lesson }) {
+  // Decided once, so that finishing the lesson does not take the done screen away.
+  const [playing, setPlaying] = useState(() => !get().lessons[lesson.id]?.done);
+  const play = (step?: number) => {
+    // A finished ending from an earlier time is not part of this replay.
+    const key = `l-${lesson.question}`;
+    if (get().drafts[key]?.picks.length === 3) dropDraft(key);
+    if (step !== undefined) saveStep(lesson.id, step);
+    window.scrollTo(0, 0);
+    setPlaying(true);
+  };
+  return playing ? <Player lesson={lesson} /> : <Finished lesson={lesson} play={play} />;
+}
 
 export default function LessonView({ id }: { id: string }) {
   const lesson = lessonOf(id);
-  if (lesson) return <Player key={id} lesson={lesson} />;
+  if (lesson) return <Opened key={id} lesson={lesson} />;
   return (
     <Page title="Lesson not found" intro="There is no lesson at this address.">
       <p><Link to="/" className="underline underline-offset-4">Go to Today</Link></p>
