@@ -1,8 +1,5 @@
-import { DRILLS } from "@/content/drills";
-import { CHAPTERS, LESSONS } from "@/content/lessons";
-import { PROJECTS } from "@/content/projects";
-import { QUESTIONS } from "@/content/questions";
-import type { Drill, Lesson, Project } from "@/content/types";
+import { CHAPTER_LIST as CHAPTERS, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, PROJECT_LIST as PROJECTS, QUESTION_LIST as QUESTIONS } from "@/content/outline";
+import type { DrillLine as Drill, LessonLine as Lesson, ProjectLine as Project } from "@/content/outline";
 import { addDays, dayKey, parseDay, weekday } from "@/lib/dates";
 import { dueNow, isStrong, lastCold, type Mark, type Progress, readiness } from "@/lib/store";
 

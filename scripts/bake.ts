@@ -1,0 +1,52 @@
+import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
+import { parseAst, type Plugin, runnerImport } from "vite";
+
+interface Node { type: string; start: number; end: number; declaration?: Node | null; declarations?: { id: Node & { name?: string } }[]; id?: { name: string } | null }
+
+/** Undefined fields vanish in JSON, and a missing field reads the same, so they do not count as a difference. */
+const tidy = (x: unknown): unknown => (Array.isArray(x) ? x.map(tidy) : x && typeof x === "object" && Object.getPrototypeOf(x) === Object.prototype ? Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => [k, tidy(v)])) : x);
+const isData = (x: unknown) => typeof x !== "function" && isDeepStrictEqual(tidy(x), JSON.parse(JSON.stringify(x) ?? "null"));
+
+/** Replaces the computed data in a content file with its result. Exported functions keep their source. Returns null when that is not possible. */
+export function bakeSource(source: string, values: Record<string, unknown>): string | null {
+  const out: string[] = [];
+  const kept: string[] = [];
+  const dropped: string[] = [];
+  for (const node of parseAst(source, { lang: "ts" }).body as unknown as Node[]) {
+    const names = (d: Node) => d.declarations?.map((x) => x.id.name ?? "") ?? (d.id ? [d.id.name] : []);
+    if (node.type === "ExportNamedDeclaration" && node.declaration) {
+      const own = names(node.declaration);
+      if (!own.every((n) => n && n in values)) {
+        if (/^TS/.test(node.declaration.type)) continue;
+        return null;
+      }
+      if (own.every((n) => isData(values[n]))) out.push(...own.map((n) => `export const ${n} = ${JSON.stringify(values[n])};`));
+      else if (own.every((n) => typeof values[n] === "function")) { const text = source.slice(node.start, node.end); out.push(text); kept.push(text); }
+      else return null;
+    } else if (node.type === "VariableDeclaration" || node.type === "FunctionDeclaration") dropped.push(...names(node));
+    else if (node.type === "ImportDeclaration") dropped.push(...source.slice(node.start, node.end).split(/\bfrom\b/)[0]!.match(/[A-Za-z_$][\w$]*/g)!.filter((w) => w !== "import" && w !== "type"));
+    else if (!/^TS/.test(node.type)) return null;
+  }
+  const code = kept.join("\n");
+  return dropped.some((n) => !n || new RegExp(`(?<![\\w$.])${n.replaceAll("$", "\\$")}(?![\\w$])`).test(code)) ? null : out.join("\n");
+}
+
+/**
+ * Lesson and drill texts read their numbers from 163 KB of search results.
+ * The build does that reading, so a page that only shows a title does not load the results.
+ */
+export const bakeContent = (): Plugin => ({
+  name: "bake-content",
+  apply: "build",
+  enforce: "pre",
+  async load(id) {
+    if (!/\/src\/content\/[\w/-]+\.ts$/.test(id) || id.endsWith(".test.ts")) return null;
+    const source = readFileSync(id, "utf8");
+    if (!/^import (?!type\b).*(lib\/search|data\/[\w-]+\.json)"/m.test(source) && !id.endsWith("/outline.ts")) return null;
+    const { module } = await runnerImport<Record<string, unknown>>(id, { configFile: false, logLevel: "error", resolve: { alias: { "@": new URL("../src", import.meta.url).pathname } } });
+    const code = bakeSource(source, module);
+    if (code === null) this.warn(`${id} is not plain data, so every page that uses it loads the search results.`);
+    return code;
+  },
+});

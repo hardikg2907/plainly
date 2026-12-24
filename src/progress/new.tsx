@@ -1,5 +1,4 @@
-import { CHAPTERS, LESSONS } from "@/content/lessons";
-import { questionOf } from "@/content/questions";
+import { CHAPTER_LIST as CHAPTERS, LESSON_LIST as LESSONS, questionOf } from "@/content/outline";
 import type { Progress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { chapterCount, doneLessons } from "./logic";
