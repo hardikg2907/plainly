@@ -4,7 +4,7 @@ import { PROJECTS } from "@/content/projects";
 import { QUESTIONS } from "@/content/questions";
 import type { Drill, Lesson, Project } from "@/content/types";
 import { addDays, dayKey, parseDay, weekday } from "@/lib/dates";
-import { dueNow, isStrong, lastCold, type Mark, type Progress, readiness } from "@/lib/store";
+import { counted, dueNow, lastCold, type Mark, type Progress, readiness } from "@/lib/store";
 
 export const GOAL = 70;
 export const ALL_IDS = QUESTIONS.map((q) => q.id);
@@ -18,9 +18,10 @@ export const WRITTEN_CHAPTERS = CHAPTERS.filter((c) => c.ready).length;
 export const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 export const score = (p: Progress) => readiness(p, ALL_IDS);
-/** The score if the newest answer to each of these questions is given again on its return day. */
+/** The score if every case of these questions is answered right. */
 export const reachWith = (p: Progress, questions: string[]) => Math.round((100 * ALL_IDS.reduce((sum, q) => {
-  const m = questions.includes(q) ? p.marks[q]?.at(-1) : lastCold(p, q);
+  if (questions.includes(q)) return sum + 1;
+  const m = lastCold(p, q);
   return sum + (m ? m.got / m.of : 0);
 }, 0)) / ALL_IDS.length);
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -69,7 +70,7 @@ export const mondayOf = (day: string) => addDays(day, -((weekday(day) + 6) % 7))
 export interface PlanDay { day: string; state: "done" | "planned" | "missed" | "free"; items: string[] }
 
 const doneOn = (p: Progress, day: string) => {
-  const checks = READY_IDS.reduce((n, q) => n + (p.marks[q] ?? []).filter((m) => m.kind === "cold" && m.day === day).length, 0);
+  const checks = READY_IDS.reduce((n, q) => n + counted(p, q).filter((m) => m.day === day).length, 0);
   return [
     ...(checks ? [`${count(checks, "question")} answered`] : []),
     ...LESSONS.filter((l) => p.lessons[l.id]?.done === day).map((l) => l.title),
@@ -99,7 +100,7 @@ const upTo = (p: Progress, ok: (day: string) => boolean): Progress => ({ ...p, m
 
 /** The score on each day that changed it, from 0 on the first day to today, so the last step stays visible. */
 export function history(p: Progress, today = dayKey()) {
-  const days = [...new Set(READY_IDS.flatMap((q) => (p.marks[q] ?? []).filter((m) => m.kind === "cold").map((m) => m.day)))].sort();
+  const days = [...new Set(READY_IDS.flatMap((q) => counted(p, q).map((m) => m.day)))].sort();
   const points = days.map((day) => ({ day, score: score(upTo(p, (d) => d <= day)) }));
   const last = points.at(-1);
   if (!last) return [];
@@ -115,11 +116,11 @@ export const answersOf = (p: Progress, q: string): Mark[] => [...(p.marks[q] ?? 
 export type State = "unwritten" | "new" | "learned" | "remembered";
 export const STATE_NAMES: Record<State, string> = { unwritten: "Lesson not written yet", new: "Not learned yet", learned: "Learned", remembered: "Remembered" };
 
-/** Remembered means that the newest answer on a return day was strong. */
+/** Remembered means that every case was right on the newest return day. */
 export function stateOf(p: Progress, question: string): State {
   if (!READY_IDS.includes(question)) return "unwritten";
   const cold = lastCold(p, question);
-  if (cold && isStrong(cold.got, cold.of)) return "remembered";
+  if (cold && cold.got === cold.of) return "remembered";
   return p.marks[question]?.length || LESSONS.some((l) => l.question === question && isDone(p, l)) ? "learned" : "new";
 }
 

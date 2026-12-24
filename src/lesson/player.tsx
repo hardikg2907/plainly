@@ -91,7 +91,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
         {bar}
         {index === 0 ? <Start lesson={lesson} onStart={(text) => go(1, text)} /> : (
           <>
-            <End lesson={lesson} start={get().lessons[lesson.id]?.start ?? ""} />
+            <End lesson={lesson} />
             <footer className="mx-auto flex w-full max-w-4xl justify-between gap-3 px-3 pb-4">{back}{warning}</footer>
           </>
         )}

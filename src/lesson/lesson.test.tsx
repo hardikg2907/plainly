@@ -61,23 +61,6 @@ describe("a lesson", () => {
     await user.click(button("Check my order"));
     expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
   });
-
-  it("finishes, and saves the start and end answers", async () => {
-    const user = userEvent.setup();
-    store.saveStep("rag", rag.steps.length + 1, "My first guess");
-    render(<Player lesson={rag} />);
-    await user.type(screen.getByRole("textbox"), "I would search the pages first.");
-    await user.click(button("Compare with a strong answer"));
-    expect(screen.getByText("I would search the pages first.")).toBeTruthy();
-    const boxes = screen.getAllByRole("checkbox", { name: /Said now/ });
-    await user.click(boxes[0]!);
-    await user.click(boxes[1]!);
-    await user.click(button("Finish the lesson"));
-    expect(screen.getByText("Lesson finished.")).toBeTruthy();
-    const marks = store.get().marks.rag!;
-    expect(marks.map((m) => [m.kind, m.got, m.text])).toEqual([["lesson", 2, "I would search the pages first."]]);
-    expect(store.get().lessons.rag?.done).toBeTruthy();
-  });
 });
 
 describe("drawing", () => {
