@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 import { describe, expect, it } from "vitest";
 import * as drills from "@/content/drills";
 import * as lessons from "@/content/lessons";
@@ -12,7 +13,7 @@ describe("bakeSource", () => {
   it.each([["drills", drills], ["projects", projects], ["outline", outline]])("keeps every value and function of %s", async (name, real) => {
     const code = bakeSource(readFileSync(`src/content/${name}.ts`, "utf8"), real)!;
     expect(code).not.toMatch(/^import/m);
-    const baked = await run(code.replace(/\(id: string\)/g, "(id)"));
+    const baked = await run(stripTypeScriptTypes(code));
     for (const [key, value] of Object.entries(real)) if (typeof value !== "function") expect(JSON.stringify(baked[key]) === JSON.stringify(value), key).toBe(true);
     if (name === "drills") expect(baked.drillOf(drills.DRILLS[1]!.id)).toEqual(drills.DRILLS[1]);
   });
