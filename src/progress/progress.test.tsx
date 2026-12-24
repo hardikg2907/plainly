@@ -13,7 +13,7 @@ import DayZero from "@/views/day-zero";
 import Readiness from "@/views/readiness";
 import Today from "@/views/today";
 import { MAX_BYTES, readBackup } from "./backup";
-import { answersOf, gainThisWeek, HIGHEST, history, nextStep, weekPlan } from "./logic";
+import { answersOf, gainThisWeek, HIGHEST, history, nextStep, reachable, score, weekPlan } from "./logic";
 
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-21", ...over });
@@ -181,5 +181,14 @@ describe("import", () => {
     act(() => store.setPlanDays([1]));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("did not save"));
     spy.mockRestore();
+  });
+});
+
+describe("the score within reach", () => {
+  it("uses the newest answer of each question, and the score itself does not", () => {
+    const p = at({ marks: { rag: [mark(TODAY, 1, "start"), mark(TODAY, 4, "lesson")], embed: [mark(TODAY, 0, "start"), mark(TODAY, 2, "lesson")] } });
+    expect(score(p)).toBe(3);
+    expect(reachable(p)).toBe(15);
+    expect(reachable(store.empty())).toBe(0);
   });
 });

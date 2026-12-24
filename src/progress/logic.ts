@@ -15,6 +15,8 @@ export const HIGHEST = Math.round((100 * READY_IDS.length) / ALL_IDS.length);
 export const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 export const score = (p: Progress) => readiness(p, ALL_IDS);
+/** The score if every newest answer, also the ones right after a lesson, is repeated on its due day. */
+export const reachable = (p: Progress) => Math.round((100 * READY_IDS.reduce((sum, q) => { const m = p.marks[q]?.at(-1); return sum + (m ? m.got / m.of : 0); }, 0)) / ALL_IDS.length);
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const longDay = (k: string) => parseDay(k).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 

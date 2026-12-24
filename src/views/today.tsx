@@ -7,7 +7,7 @@ import { PROJECTS } from "@/content/projects";
 import { QUESTIONS, questionOf } from "@/content/questions";
 import { sayDay } from "@/lib/dates";
 import { useProgress } from "@/lib/store";
-import { ALL_IDS, count, gainThisWeek, GOAL, HIGHEST, type Next, nextStep, score } from "@/progress/logic";
+import { ALL_IDS, count, gainThisWeek, GOAL, HIGHEST, type Next, nextStep, reachable, score } from "@/progress/logic";
 import { Over, SaveWarning, ScoreBar } from "@/progress/parts";
 import { Path } from "@/progress/path";
 import { Week } from "@/progress/week";
@@ -60,7 +60,7 @@ export default function Today() {
   const next = nextStep(p);
   if (next.kind === "welcome") return <Welcome />;
   const hero = heroOf(next);
-  const now = score(p), gain = gainThisWeek(p);
+  const now = score(p), gain = gainThisWeek(p), reach = reachable(p);
   return (
     <Page wide title="Today" heading={<><Over>{hero.over}</Over><span className="block text-[34px] leading-tight min-[900px]:text-[42px]">{hero.title}</span></>} intro={<p className="text-pretty">{hero.text}</p>}>
       <div className="-mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -74,7 +74,8 @@ export default function Today() {
           <p className="my-1 flex items-baseline gap-3 font-serif text-[56px] leading-tight">
             {now}<span className="font-sans text-[15px] text-muted-foreground">{gain > 0 ? <b className="font-semibold text-good">Up {gain} this week</b> : "out of 100"}</span>
           </p>
-          <ScoreBar score={now} />
+          <ScoreBar score={now} reach={reach} />
+          {reach > now ? <p className="mb-2">If you remember your newest answers when the questions come back, you reach <b className="font-semibold">{reach}</b>.</p> : null}
           <p className="text-[14px] text-muted-foreground">
             {now ? `One chapter is written, so ${HIGHEST} is the highest score today.` : `The goal is ${GOAL}. The score moves when a question comes back and you answer it without help.`} <Link to="/readiness" className={quiet}>See your answers</Link>
           </p>

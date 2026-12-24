@@ -17,11 +17,12 @@ export function Parts({ got, of }: { got: number; of: number }) {
   );
 }
 
-export function ScoreBar({ score }: { score: number }) {
+export function ScoreBar({ score, reach = 0 }: { score: number; reach?: number }) {
   return (
     <div aria-hidden="true" className="relative pb-10">
-      <div className="h-2 rounded-full bg-border">
-        <div className="h-full rounded-full bg-foreground" style={{ width: `${score}%` }} />
+      <div className="relative h-2 overflow-hidden rounded-full bg-border">
+        <div className="absolute inset-y-0 left-0 rounded-full bg-foreground/35" style={{ width: `${reach}%` }} />
+        <div className="relative h-full rounded-full bg-foreground" style={{ width: `${score}%` }} />
       </div>
       <div className="absolute -top-1.5 h-5 w-0.5 -translate-x-1/2 bg-foreground" style={{ left: `${GOAL}%` }} />
       <span className="absolute top-4 -translate-x-1/2 text-[14px] whitespace-nowrap text-muted-foreground" style={{ left: `${GOAL}%` }}>Goal {GOAL}</span>
