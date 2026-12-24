@@ -2,9 +2,7 @@ import { type ReactNode, useEffect } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { DRILLS } from "@/content/drills";
-import { PROJECTS } from "@/content/projects";
-import { questionOf } from "@/content/questions";
+import { DRILL_LIST as DRILLS, PROJECT_LIST as PROJECTS, questionOf } from "@/content/outline";
 import { sayDay } from "@/lib/dates";
 import { type Progress, useProgress } from "@/lib/store";
 import { CountUp } from "@/progress/count-up";
@@ -15,7 +13,6 @@ import { Path } from "@/progress/path";
 import { NextRaise } from "@/progress/raise";
 import { useSeen, writeSeen } from "@/progress/seen";
 import { Week } from "@/progress/week";
-import { Welcome } from "@/views/welcome";
 
 const quiet = "underline underline-offset-4 hover:text-foreground";
 
@@ -41,7 +38,8 @@ function heroOf(next: Exclude<Next, { kind: "welcome" }>): Hero {
 export default function Today() {
   const p = useProgress();
   const next = nextStep(p);
-  return next.kind === "welcome" ? <Welcome /> : <Dashboard p={p} next={next} />;
+  // home.tsx shows the welcome page in this case.
+  return next.kind === "welcome" ? null : <Dashboard p={p} next={next} />;
 }
 
 function Dashboard({ p, next }: { p: Progress; next: Exclude<Next, { kind: "welcome" }> }) {

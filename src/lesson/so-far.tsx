@@ -14,7 +14,7 @@ export function SoFar({ lines }: { lines: string[] }) {
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm">So far ({lines.length})</Button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="end" className="max-h-[60vh] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto">
+      <PopoverContent aria-label="So far" side="top" align="end" className="max-h-[60vh] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto">
         {lines.length ? <KeptLines lines={lines} /> : <p className="text-muted-foreground">Finish a step, and its main point shows here.</p>}
       </PopoverContent>
     </Popover>

@@ -1,6 +1,6 @@
 import { dayKey } from "@/lib/dates";
 import { clean, type Progress } from "@/lib/store";
-import { LESSONS } from "@/content/lessons";
+import { LESSON_LIST as LESSONS } from "@/content/outline";
 
 export const MAX_BYTES = 2 * 1024 * 1024;
 export type Read = { ok: true; data: Progress } | { ok: false; why: string };

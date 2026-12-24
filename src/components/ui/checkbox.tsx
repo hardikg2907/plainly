@@ -1,6 +1,5 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { CheckIcon } from "lucide-react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
 function Checkbox({
@@ -11,17 +10,15 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer size-[18px] shrink-0 cursor-pointer rounded-[4px] border-[1.5px] border-foreground bg-card shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+        "group peer relative size-[18px] shrink-0 cursor-pointer rounded-[4px] border-[1.5px] border-foreground bg-card transition-[background-color,scale] duration-150 before:absolute before:-inset-2 not-disabled:hover:bg-accent not-disabled:active:scale-90 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive not-disabled:data-[state=checked]:hover:bg-primary/85 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
         className
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator
-        data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none"
-      >
-        <CheckIcon className="size-3.5" />
-      </CheckboxPrimitive.Indicator>
+      {/* The tick is always there and only its line moves, so a saved tick does not draw itself again on each visit. */}
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="pointer-events-none absolute inset-0 size-full">
+        <path d="M3.5 8.5l3 3 6-7" pathLength={1} stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="opacity-0 transition-[stroke-dashoffset] duration-200 ease-out [stroke-dasharray:1] [stroke-dashoffset:1] group-data-[state=checked]:opacity-100 group-data-[state=checked]:[stroke-dashoffset:0]" />
+      </svg>
     </CheckboxPrimitive.Root>
   )
 }

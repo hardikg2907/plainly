@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 
-export function useTitle(title: string) {
+const SITE = "Learn how AI apps work, and get ready for the interview.";
+
+export function useTitle(title: string, description = SITE) {
   useEffect(() => {
     document.title = title === "Plainly" ? title : `${title} · Plainly`;
-  }, [title]);
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+  }, [title, description]);
 }

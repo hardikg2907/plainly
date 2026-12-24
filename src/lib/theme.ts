@@ -15,11 +15,20 @@ function show(theme: Theme | null) {
   listeners.forEach((f) => f());
 }
 
+/** The browser fades a picture of the old theme into the new one, so each colour changes at the same time. */
+function fade(change: () => void) {
+  if (typeof document.startViewTransition !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+  const root = document.documentElement;
+  root.dataset.fading = "";
+  const done = () => { delete root.dataset.fading; };
+  document.startViewTransition(change).finished.then(done, done);
+}
+
 /** Choosing what the computer already uses removes the choice, so the site follows the computer again. */
 export function setTheme(theme: Theme) {
   const system: Theme = typeof matchMedia === "function" && matchMedia(DARK).matches ? "dark" : "light";
   const next = theme === system ? null : theme;
-  show(next);
+  fade(() => show(next));
   try {
     if (next) localStorage.setItem(KEY, next);
     else localStorage.removeItem(KEY);
