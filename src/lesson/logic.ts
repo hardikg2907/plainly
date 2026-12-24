@@ -37,6 +37,35 @@ export function mixed(items: string[]) {
   return out.join() === items.join() ? out.reverse() : out;
 }
 
+/** The same key always gives the same order. */
+function shuffled(items: number[], key: string) {
+  const out = [...items];
+  let seed = [...key].reduce((a, ch) => Math.imul(a ^ ch.charCodeAt(0), 16777619), 2166136261);
+  for (let i = out.length - 1; i > 0; i--) {
+    seed = Math.imul(seed ^ (seed >>> 15), 2246822507) + 1;
+    const k = ((seed ^ (seed >>> 13)) >>> 0) % (i + 1);
+    [out[i], out[k]] = [out[k]!, out[i]!];
+  }
+  return out;
+}
+/** Names that carry their own order, such as "Page A" and "Page B". */
+const NAMED = /^\w+ [A-D1-4]$/;
+/**
+ * The options of a choice in the order on screen, as places in `options`. The right one takes each place about equally often in a lesson.
+ * Only the lesson and the step number decide, so Back, a reload or a new wording does not move an option.
+ */
+export function optionOrder(lesson: Lesson, step: number): number[] {
+  const s = lesson.steps[step]!;
+  if (s.kind !== "choice") return [];
+  const all = s.options.map((_, i) => i);
+  if (s.options.every((o) => NAMED.test(o))) return all;
+  const nth = lesson.steps.slice(0, step).filter((x) => x.kind === "choice").length;
+  const place = shuffled(all, `${lesson.id}/${Math.floor(nth / all.length)}`)[nth % all.length]!;
+  const out = shuffled(all.filter((i) => i !== s.ok), `${lesson.id}/${step}`);
+  out.splice(place, 0, s.ok);
+  return out;
+}
+
 const pipesOf = (s: Step): (Pipe | undefined)[] => (s.kind === "show" ? s.beats.map((b) => b.pipe ?? s.pipe) : [s.pipe, s.pipeAfter]);
 /** The diagram at one moment. A moment without its own diagram keeps the last one. `at` is a beat, or 1 after an answer. */
 export function pipeAt(lesson: Lesson, step: number, at: number): Pipe | undefined {

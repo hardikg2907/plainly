@@ -7,7 +7,7 @@ import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
 import { LessonBar } from "./bar";
 import { End } from "./end";
-import { type Answer, allPipes, lastShow, mixed, panelAt, pipeAt } from "./logic";
+import { type Answer, allPipes, lastShow, mixed, optionOrder, panelAt, pipeAt } from "./logic";
 import { PanelView } from "./panel-view";
 import { PipeDiagram, useNarrow } from "./pipe";
 import { NARROW, NAMES, WIDE } from "./pipe-layout";
@@ -38,6 +38,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const step = lesson.steps[index - 1];
   const show = step?.kind === "show" ? step : null;
   const question = step && step.kind !== "show" ? step : null;
+  const order = question ? optionOrder(lesson, index - 1) : [];
   const answer = question ? answers[index] : undefined;
 
   const go = (to: number, back = false) => {
@@ -90,7 +91,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
     if (!question) return;
     const n = Number(e.key);
     if (answer === undefined && n >= 1) {
-      if (question.kind === "choice" && n <= question.options.length) give(n - 1);
+      if (question.kind === "choice" && n <= order.length) give(order[n - 1]!);
       else if (question.kind === "order" && n <= question.items.length) pick(mixed(question.items)[n - 1]!);
     } else if (e.key.toLowerCase() === "h" && answer === undefined) setHint(true);
     else if (e.key === "Enter" && free) {
@@ -146,7 +147,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
         show ? "[grid-template-areas:'pipe'_'panel'_'text'_'foot']" : "[grid-template-areas:'pipe'_'text'_'panel'_'foot']")}>
         <section aria-label="Lesson step" className="min-w-0 px-5 py-6 [grid-area:text] min-[900px]:py-7 min-[900px]:pr-8 min-[900px]:pl-10">
           {show ? <ShowText key={index} step={show} beat={beat} onNext={next} onEnter={enter} />
-            : question ? <StepText key={index} step={question} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} onNext={next} onAgain={shown < 0 ? undefined : () => go(shown + 1)} hint={hint} /> : null}
+            : question ? <StepText key={index} step={question} order={order} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} onNext={next} onAgain={shown < 0 ? undefined : () => go(shown + 1)} hint={hint} /> : null}
         </section>
         {pipe ? (
           <div data-moves className={cn("relative min-w-0 px-4 pt-3 [grid-area:pipe] min-[900px]:border-l min-[900px]:px-6", panel && panel.p !== "walk" && "max-[899px]:hidden")}>
