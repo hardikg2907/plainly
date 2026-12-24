@@ -5,12 +5,12 @@ import { Page } from "@/components/page";
 import { QUESTIONS } from "@/content/questions";
 import { LESSONS } from "@/content/lessons";
 import type { Question } from "@/content/types";
-import { dayKey, sayDay } from "@/lib/dates";
+import { backOn, dayKey } from "@/lib/dates";
 import { get, lastCold, type Progress, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/progress/before-after";
-import { ALL_IDS, answersOf, GOAL, HIGHEST, history, READY_IDS, score, type State, STATE_NAMES, stateOf, WORTH, WRITTEN_CHAPTERS } from "@/progress/logic";
-import { Parts, SaveWarning, ScoreBar } from "@/progress/parts";
+import { ALL_IDS, answersOf, count, GOAL, HIGHEST, history, READY_IDS, score, type State, STATE_NAMES, stateOf, WORTH, WRITTEN_CHAPTERS } from "@/progress/logic";
+import { Right, SaveWarning, ScoreBar } from "@/progress/parts";
 import { NextRaise } from "@/progress/raise";
 import { SavedData } from "@/progress/saved-data";
 import { ScoreLine } from "@/progress/score-line";
@@ -42,7 +42,7 @@ function Row({ q, p, open }: { q: Question; p: Progress; open: boolean }) {
           <span className="font-serif text-[19px] leading-snug">{q.text}</span>
           <span className="shrink-0 pt-0.5 text-[14px] min-[700px]:w-44">
             <span className={cn("flex items-center gap-2", state === "new" || state === "unwritten" ? "text-muted-foreground" : "font-semibold")}><Sign state={state} />{STATE_NAMES[state]}</span>
-            {cold ? <span className="mt-1 block text-muted-foreground"><Parts got={cold.got} of={cold.of} /></span> : null}
+            {cold ? <span className="mt-1 block text-muted-foreground"><Right got={cold.got} of={cold.of} /></span> : null}
           </span>
         </span>
         <ChevronDownIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -50,8 +50,8 @@ function Row({ q, p, open }: { q: Question; p: Progress; open: boolean }) {
       <div className="flex flex-col gap-5 pt-2 pb-8">
         {answers.length ? <BeforeAfter answers={answers} /> : null}
         {!lesson ? <p className="text-[14px] text-muted-foreground">The lesson for this question is not written yet, so it adds nothing to the score.</p>
-          : state === "new" ? <p><Link to={`/lesson/${lesson.id}`} className="underline underline-offset-4">Learn it in “{lesson.title}”</Link></p>
-            : due ? <p className="text-[14px] text-muted-foreground">{due.day <= dayKey() ? <Link to="/check" className="underline underline-offset-4">This question is due now.</Link> : `This question comes back ${sayDay(due.day)}.`}</p> : null}
+          : state === "new" ? <p><Link to={`/lesson/${lesson.id}`} className="underline underline-offset-4">Start “{lesson.title}”</Link></p>
+            : due ? <p className="text-[14px] text-muted-foreground">{due.day <= dayKey() ? <Link to="/check" className="underline underline-offset-4">This question is due now.</Link> : backOn(due.day)}</p> : null}
       </div>
     </details>
   );
@@ -61,12 +61,14 @@ export default function Readiness() {
   const p = useProgress();
   const [open] = useState(() => freshest(get()));
   const now = score(p), points = history(p);
+  const finished = ALL_IDS.filter((q) => ["learned", "remembered"].includes(stateOf(p, q))).length;
   const counts = STATES.map((s) => ({ state: s, n: ALL_IDS.filter((q) => stateOf(p, q) === s).length }));
   return (
     <Page wide title="Readiness">
       <SaveWarning />
       <div className="-mt-2 grid items-start gap-10 min-[900px]:grid-cols-[2fr_3fr] min-[900px]:gap-16">
         <div>
+          <p className="mb-3 font-semibold">{finished ? `You have finished ${count(finished, "lesson")}.` : "You have not finished a lesson yet."}</p>
           <p className="mb-3 font-serif text-[72px] leading-none">{now}<span className="ml-3 font-sans text-[15px] text-muted-foreground">out of 100</span></p>
           <ScoreBar score={now} />
           <NextRaise p={p} />
@@ -77,9 +79,10 @@ export default function Readiness() {
       <section aria-labelledby="counted">
         <h2 id="counted" className="mb-2 font-semibold">How it is counted</h2>
         <div className="prose-teach text-muted-foreground">
-          <p>The score starts at 0. It counts your newest answer from a day when the question came back, so it can also fall a little.</p>
-          <p className="mt-3">An answer right after a lesson does not count, because you have just read it.</p>
-          <p className="mt-3">There are {ALL_IDS.length} questions, and each is worth {Number.isInteger(100 / ALL_IDS.length) ? "" : "about "}{WORTH} points. You get a share for each part that you say. The goal is {GOAL}.</p>
+          <p>The score starts at 0. When a question comes back, you answer three other cases. It counts your newest such day, so it can also fall a little.</p>
+          <p className="mt-3">Cases right after a lesson do not count, because you have just read it.</p>
+          <p className="mt-3">There are {ALL_IDS.length} questions, and each is worth {Number.isInteger(100 / ALL_IDS.length) ? "" : "about "}{WORTH} points. You get a share for each case that is right. The goal is {GOAL}.</p>
+          <p className="mt-3">The score shows that you understand the ideas. Saying them well needs practice out loud.</p>
         </div>
       </section>
       <section aria-labelledby="answers">
@@ -88,7 +91,7 @@ export default function Readiness() {
         <ul className="my-4 flex flex-wrap gap-x-6 gap-y-2">
           {counts.filter((c) => c.state !== "unwritten" || c.n > 0).map((c) => <li key={c.state} className="flex items-center gap-2"><Sign state={c.state} /><b className="font-semibold">{c.n}</b> {STATE_NAMES[c.state].toLowerCase()}</li>)}
         </ul>
-        <p className="mb-3 text-[14px] text-muted-foreground">A question is remembered when you miss at most one part on a return day.</p>
+        <p className="mb-3 text-[14px] text-muted-foreground">A question is remembered when all three cases are right on a return day.</p>
         <div className="border-t">{QUESTIONS.map((q) => <Row key={q.id} q={q} p={p} open={q.id === open} />)}</div>
       </section>
       <SavedData />

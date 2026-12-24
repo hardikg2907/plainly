@@ -10,6 +10,8 @@ interface Data {
   pages: { id: string; title: string; body: string }[];
   questions: { id: number; question: string; page: string; kind: Kind; must: string[] }[];
   sets: Record<Cut, { chunks: Piece[]; sims: number[][] }>;
+  /** The score of one long text made from all normal pages, for each question. */
+  joined: number[];
   map: { pages: Record<string, [number, number]>; questions: Record<string, [number, number]> };
 }
 export const data = raw as unknown as Data;
@@ -81,12 +83,17 @@ export function recall(method: Method, kind?: Kind, cut: Cut = "section", k = 3)
 export function topPieces(q: number, cut: Cut, k = 3) {
   return data.sets[cut].sims[q]!.map((score, piece) => ({ piece, score })).sort((a, b) => b.score - a.score).slice(0, k).map((x) => ({ ...x, ...data.sets[cut].chunks[x.piece]! }));
 }
+/** Mean reciprocal rank: 1 point for first place, 1/2 for second, and so on, then the average. */
+export const mrr = (method: Method) => data.questions.reduce((sum, _, i) => { const p = placeOf(method, i); return sum + (p ? 1 / p : 0); }, 0) / data.questions.length;
 export const hasAnswer = (q: number, cut: Cut) => {
   const text = topPieces(q, cut).map((p) => p.text).join(" ");
   return data.questions[q]!.must.some((m) => text.includes(m));
 };
 const plain = data.questions.map((_, i) => i).filter((i) => data.questions[i]!.kind === "plain");
 export const answered = (cut: Cut) => ({ hits: plain.filter((i) => hasAnswer(i, cut)).length, n: plain.length });
+/** The average score of the right text for the plain questions, by the size of the piece. */
+export const rightScore = (cut: "section" | "page" | "joined") =>
+  plain.reduce((sum, i) => sum + (cut === "joined" ? data.joined[i]! : Math.max(...data.sets[cut].chunks.map((c, n) => (c.page === data.questions[i]!.page ? data.sets[cut].sims[i]![n]! : -1)))), 0) / plain.length;
 const countWords = (s: string) => s.split(/\s+/).filter(Boolean).length;
 export const wordsSent = (cut: Cut) => Math.round(plain.reduce((a, i) => a + topPieces(i, cut).reduce((s, p) => s + countWords(p.text), 0), 0) / plain.length);
 // English text is about 1.35 tokens per word.

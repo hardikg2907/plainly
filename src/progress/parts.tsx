@@ -6,13 +6,13 @@ import { GOAL } from "./logic";
 /** A short line above the question, inside the page heading. */
 export const Over = ({ children }: { children: ReactNode }) => <span className="mb-3 block font-sans text-[15px] leading-normal font-normal text-muted-foreground">{children}</span>;
 
-export function Parts({ got, of }: { got: number; of: number }) {
+export function Right({ got, of }: { got: number; of: number }) {
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span aria-hidden="true" className="flex gap-1">
         {Array.from({ length: of }, (_, i) => <span key={i} className={cn("size-2.5 rounded-full border-[1.5px] border-foreground", i < got && "bg-foreground")} />)}
       </span>
-      {got} of {of} parts
+      {got} of {of} cases right
     </span>
   );
 }

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { interviewPrompt } from "@/lib/ask";
 import { plain } from "@/lib/markup";
 import { finishDrill } from "@/lib/store";
+import { useDraft } from "./draft";
 import type { OfKind } from "./kinds";
 import { Ask, DrillEnd, Points, Prose } from "./parts";
 
@@ -11,9 +12,8 @@ const FIRST = "Because ";
 
 export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
   const [pick, setPick] = useState<number | null>(null);
-  const [why, setWhy] = useState(FIRST);
+  const [why, setWhy] = useDraft(drill.id, FIRST);
   const [phase, setPhase] = useState<"write" | "mine" | "both">("write");
-  const [ticks, setTicks] = useState<number[]>([]);
   const chosen = pick === null ? null : drill.options[pick]!;
   const reason = why.trim() === FIRST.trim() ? "" : why.trim();
 
@@ -45,7 +45,7 @@ export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
   return (
     <>
       <Ask key={chosen.name} arrive text={`You chose: ${chosen.name}`} />
-      <AnswerReview parts={chosen.points.map((text) => ({ text }))} answer={reason} ticks={ticks} onTicks={setTicks} />
+      <AnswerReview parts={chosen.points.map((text) => ({ text }))} answer={reason} prompt={interviewPrompt(plain([...drill.intro, ...drill.options.map((o) => `${o.name}: ${o.text}`), drill.ask].join(" ")), reason ? `${chosen.name}. ${reason}` : "", chosen.points.map(plain))} />
       {phase === "mine" ? <div><Button onClick={() => { finishDrill(drill.id); setPhase("both"); }}>See the other side</Button></div> : (
         <>
           {other.map((o) => (
@@ -55,7 +55,7 @@ export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
             </section>
           ))}
           <Prose lines={drill.closing} />
-          <DrillEnd drill={drill} prompt={interviewPrompt(plain([...drill.intro, ...drill.options.map((o) => `${o.name}: ${o.text}`), drill.ask].join(" ")), `${chosen.name}. ${reason}`)} />
+          <DrillEnd drill={drill} />
         </>
       )}
     </>

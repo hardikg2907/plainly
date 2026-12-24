@@ -15,7 +15,6 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
   const { parts } = drill;
   const timer = useTimer(drill.seconds);
   const [saved, save] = useDraft(drill.id, "");
-  const [ticks, setTicks] = useState<Record<number, number[]>>({});
   const [at, setAt] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
   const notes = saved.split(GAP);
@@ -46,7 +45,8 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
 
   const part = parts[at]!;
   const last = at === parts.length - 1;
-  const said = Object.values(ticks).reduce((a, t) => a + t.length, 0);
+  const mine = parts.map((p, i) => (note(i).trim() ? `${p.name}: ${note(i).trim()}` : "")).filter(Boolean).join("\n");
+  const prompt = interviewPrompt(plain(drill.ask).replace(/^“|”$/g, ""), mine, parts.flatMap((p) => p.points.map((x) => `${p.name}: ${plain(x)}`)));
   const move = (to: number) => { setAt(to); window.scrollTo(0, 0); };
   return (
     <>
@@ -54,10 +54,10 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
         <p className="mb-1 text-[14px] text-muted-foreground">Part {at + 1} of {parts.length}: {part.ask}</p>
         <Ask key={at} arrive text={part.name} />
       </div>
-      <AnswerReview key={part.name} parts={part.points.map((text) => ({ text }))} answer={note(at)} ticks={ticks[at] ?? []} onTicks={(t) => setTicks({ ...ticks, [at]: t })} />
+      <AnswerReview key={part.name} parts={part.points.map((text) => ({ text }))} answer={note(at)} prompt={last ? prompt : undefined} />
       {finished ? (
-        <DrillEnd drill={drill} prompt={interviewPrompt(plain(drill.ask).replace(/^“|”$/g, ""), parts.map((p, i) => (note(i).trim() ? `${p.name}: ${note(i).trim()}` : "")).filter(Boolean).join("\n"))}>
-          <p className="prose-teach">Your design had {said} of {parts.reduce((a, p) => a + p.points.length, 0)} points. You don’t need all of them in ten minutes. Pick one part that you missed, and explain it out loud.</p>
+        <DrillEnd drill={drill}>
+          <p className="prose-teach">You don’t need every point in ten minutes. Pick one part that you left out, and explain it out loud.</p>
         </DrillEnd>
       ) : (
         <div className="flex flex-wrap gap-3">

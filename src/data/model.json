@@ -1,0 +1,454 @@
+{
+ "model": "qwen3.5:2b",
+ "runs": 50,
+ "question": "I opened the earbuds. How many days do I have to return them?",
+ "rule": "Use only the page below. If the page does not answer the question, say that you don't know.",
+ "samples": {
+  "none": "You can return the earbuds within 30 days if you are not satisfied with your purchase.",
+  "page": "You have 14 days to return your opened earbuds.",
+  "still": "As of 30 days from delivery, provided they were not returned to you within 14 days, as your items are considered closed.",
+  "wrong": "You can return them within 14 days of receiving them."
+ },
+ "next": [
+  {
+   "text": "Thank you for your order. Your lamp will",
+   "words": [
+    {
+     "w": "be",
+     "p": 70
+    },
+    {
+     "w": "arrive",
+     "p": 16
+    },
+    {
+     "w": "ship",
+     "p": 8
+    },
+    {
+     "w": "come",
+     "p": 0.6
+    },
+    {
+     "w": "not",
+     "p": 0.5
+    },
+    {
+     "w": "reach",
+     "p": 0.4
+    },
+    {
+     "w": "have",
+     "p": 0.4
+    },
+    {
+     "w": "soon",
+     "p": 0.4
+    },
+    {
+     "w": "take",
+     "p": 0.3
+    },
+    {
+     "w": "now",
+     "p": 0.2
+    },
+    {
+     "w": "receive",
+     "p": 0.1
+    },
+    {
+     "w": "need",
+     "p": 0.1
+    },
+    {
+     "w": "leave",
+     "p": 0.1
+    },
+    {
+     "w": "go",
+     "p": 0.1
+    },
+    {
+     "w": "shipped",
+     "p": 0.1
+    },
+    {
+     "w": "still",
+     "p": 0.1
+    },
+    {
+     "w": "begin",
+     "p": 0.1
+    },
+    {
+     "w": "deliver",
+     "p": 0.1
+    }
+   ],
+   "take": "be"
+  },
+  {
+   "text": "Thank you for your order. Your lamp will be",
+   "words": [
+    {
+     "w": "shipped",
+     "p": 46
+    },
+    {
+     "w": "delivered",
+     "p": 17
+    },
+    {
+     "w": "sent",
+     "p": 7
+    },
+    {
+     "w": "ready",
+     "p": 3
+    },
+    {
+     "w": "dispatched",
+     "p": 3
+    },
+    {
+     "w": "in",
+     "p": 1
+    },
+    {
+     "w": "received",
+     "p": 1
+    },
+    {
+     "w": "packed",
+     "p": 1
+    },
+    {
+     "w": "processed",
+     "p": 1
+    },
+    {
+     "w": "arriving",
+     "p": 0.9
+    },
+    {
+     "w": "prepared",
+     "p": 0.8
+    },
+    {
+     "w": "on",
+     "p": 0.7
+    },
+    {
+     "w": "des",
+     "p": 0.7
+    },
+    {
+     "w": "available",
+     "p": 0.6
+    },
+    {
+     "w": "packaged",
+     "p": 0.6
+    },
+    {
+     "w": "ship",
+     "p": 0.6
+    },
+    {
+     "w": "picked",
+     "p": 0.6
+    },
+    {
+     "w": "assembled",
+     "p": 0.5
+    },
+    {
+     "w": "made",
+     "p": 0.5
+    },
+    {
+     "w": "arrived",
+     "p": 0.5
+    }
+   ],
+   "take": "shipped"
+  },
+  {
+   "text": "Thank you for your order. Your lamp will be shipped",
+   "words": [
+    {
+     "w": "within",
+     "p": 15
+    },
+    {
+     "w": "out",
+     "p": 11
+    },
+    {
+     "w": "to",
+     "p": 10
+    },
+    {
+     "w": "on",
+     "p": 8
+    },
+    {
+     "w": "soon",
+     "p": 7
+    },
+    {
+     "w": "in",
+     "p": 6
+    },
+    {
+     "w": "from",
+     "p": 6
+    },
+    {
+     "w": "today",
+     "p": 5
+    },
+    {
+     "w": "by",
+     "p": 4
+    },
+    {
+     "w": "via",
+     "p": 3
+    },
+    {
+     "w": "and",
+     "p": 3
+    },
+    {
+     "w": "as",
+     "p": 2
+    },
+    {
+     "w": "after",
+     "p": 2
+    },
+    {
+     "w": "tomorrow",
+     "p": 2
+    },
+    {
+     "w": "immediately",
+     "p": 2
+    },
+    {
+     "w": "once",
+     "p": 1
+    },
+    {
+     "w": "shortly",
+     "p": 0.9
+    },
+    {
+     "w": "this",
+     "p": 0.6
+    },
+    {
+     "w": "with",
+     "p": 0.6
+    }
+   ],
+   "take": "within"
+  },
+  {
+   "text": "Thank you for your order. Your lamp will be shipped within",
+   "words": [
+    {
+     "w": "24 hours",
+     "p": 8
+    },
+    {
+     "w": "48 hours",
+     "p": 3
+    },
+    {
+     "w": "1-3 business days",
+     "p": 3
+    },
+    {
+     "w": "3-5 business days",
+     "p": 3
+    },
+    {
+     "w": "2-3 business days",
+     "p": 2
+    },
+    {
+     "w": "2-3 days",
+     "p": 2
+    },
+    {
+     "w": "1-2 business days",
+     "p": 2
+    },
+    {
+     "w": "3-5 days",
+     "p": 2
+    },
+    {
+     "w": "2 days",
+     "p": 1
+    },
+    {
+     "w": "3 days",
+     "p": 1
+    },
+    {
+     "w": "72 hours",
+     "p": 1
+    },
+    {
+     "w": "1-3 days",
+     "p": 1
+    },
+    {
+     "w": "1-2 days",
+     "p": 1
+    },
+    {
+     "w": "2-5 business days",
+     "p": 0.8
+    },
+    {
+     "w": "5-7 business days",
+     "p": 0.8
+    },
+    {
+     "w": "3 business days",
+     "p": 0.7
+    },
+    {
+     "w": "7 days",
+     "p": 0.7
+    }
+   ],
+   "take": "24 hours"
+  }
+ ],
+ "card": [
+  {
+   "w": "card",
+   "p": 88
+  },
+  {
+   "w": "or",
+   "p": 6
+  },
+  {
+   "w": "cards",
+   "p": 1
+  },
+  {
+   "w": "and",
+   "p": 0.5
+  },
+  {
+   "w": "in",
+   "p": 0.1
+  },
+  {
+   "w": "debit",
+   "p": 0
+  },
+  {
+   "w": "to",
+   "p": 0
+  },
+  {
+   "w": "score",
+   "p": 0
+  }
+ ],
+ "ship": {
+  "4 or 5 days": 17,
+  "2 or 3 days": 10,
+  "longer": 9,
+  "6 or 7 days": 7,
+  "1 day": 7
+ },
+ "shipZero": {
+  "1 day": 50
+ },
+ "capital": {
+  "Kathmandu": 50
+ },
+ "year": {
+  "2005": 1,
+  "2009": 1,
+  "2011": 2,
+  "2012": 3,
+  "2013": 4,
+  "2014": 7,
+  "2015": 6,
+  "2016": 8,
+  "2017": 7,
+  "2018": 3,
+  "2019": 8
+ },
+ "lampAlone": {
+  "other": 50
+ },
+ "lampAgain": {
+  "brass": 47,
+  "other": 3
+ },
+ "none": {
+  "30 days": 39,
+  "14 days": 7,
+  "7 days": 2,
+  "no number": 2
+ },
+ "page": {
+  "14 days": 46,
+  "30 days": 4
+ },
+ "wrong": {
+  "no number": 31,
+  "14 days": 8,
+  "30 days": 4,
+  "2 years": 2,
+  "7 days": 1,
+  "60 days": 1,
+  "28 days": 1,
+  "24 months": 1,
+  "1 years": 1
+ },
+ "wrongRule": {
+  "no number": 40,
+  "14 days": 5,
+  "2 years": 3,
+  "30 days": 2
+ },
+ "pageRule": {
+  "14 days": 49,
+  "30 days": 1
+ },
+ "tokens": [
+  " ear",
+  "b",
+  "uds"
+ ],
+ "vector": {
+  "size": 768,
+  "first": [
+   -0.001,
+   0.033,
+   0.059,
+   -0.015,
+   0.013,
+   0.009,
+   0.01,
+   0.008,
+   0.051,
+   -0.022,
+   0.029,
+   0.022
+  ]
+ }
+}

@@ -1,100 +1,115 @@
 import { data, keywords, placeOf, rank, recall, titleOf } from "../../lib/search";
 import type { Lesson } from "../types";
+import { scene } from "./scene";
 
-const code = 17; // E-339
-const parcel = 0;
+const code = 37; // E-781
+const parts = 3; // How do I pay in parts?
 const kw = keywords("section");
 const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code"), all: recall("meaning") };
-const k = { plain: recall("keyword", "plain"), code: recall("keyword", "code") };
 const j = { plain: recall("position", "plain"), code: recall("position", "code"), all: recall("position") };
-const router = recall("router");
-const wrong = rank("sum", parcel)[0]!;
+const added = recall("sum");
 const one = ["question", "pages", "cut", "search", "prompt", "model", "answer"] as const;
 const two = ["question", "pages", "cut", "meaning", "keyword", "prompt", "model", "answer"] as const;
 const joined = ["question", "pages", "cut", "meaning", "keyword", "join", "prompt", "model", "answer"] as const;
 
 export const hybrid: Lesson = {
-  id: "hybrid", chapter: "search", title: "When meaning is not enough", minutes: 14, question: "hybrid",
+  id: "hybrid", chapter: "search", title: "When meaning is not enough", minutes: 10, question: "hybrid",
+  see: "You will see vector search fail on an error code, an older kind of search find it, and the two work together.",
   steps: [
     {
-      kind: "choice",
-      teach: ["Deskly has 24 lists of error codes. Each list explains eight codes. A customer asks “What does E-339 mean?”", `Vector search puts the right list in place ${placeOf("meaning", code)}. The model only gets the first three.`],
-      ask: "Why does vector search fail here?",
-      options: ["The right list was never embedded", "All 24 lists mean nearly the same thing, so their points sit close together", "The customer made a typing mistake"], ok: 1,
-      hint: "What does “E-339” mean to someone who does not have the list?",
-      then: ["To the embedding model, every list says “some error codes and what to do”. One exact code changes the meaning very little.", "The same thing happens with part numbers, names and invoice numbers."],
-      keep: "Exact codes carry almost no meaning, so vector search mixes them up.",
+      kind: "show", title: "24 pages that mean the same",
+      keep: "Exact codes have almost no meaning, so vector search mixes them up.",
       pipe: { show: [...one], focus: "search" },
-      panel: { p: "results", q: code, methods: ["meaning"] },
+      beats: [
+        { say: "Deskly has 24 lists of error codes. A customer asks what E-781 means, and one of the lists has the answer.", pic: "The question, and the list that has the line for E-781.", panel: scene("lists", 0) },
+        { say: "But every list says nearly the same: a code, a problem, and what to do. Their meanings are almost equal.", pic: "A second list comes next to it. Only the codes are different.", panel: scene("lists", 1) },
+        { say: "So all 24 lists have nearly the same distance to the question. Vector search can’t see well which one is right.", pic: "Each page is a dot on a line of scores. The 24 lists stand in one narrow group.", panel: scene("lists", 2) },
+        { say: `The right list lands at place ${placeOf("meaning", code)}. Only the first three pages go to the model, so it never sees the answer.`, pic: `The first three lists are wrong. The right one is at place ${placeOf("meaning", code)} and is left out.`, panel: scene("lists", 3) },
+      ],
     },
     {
       kind: "choice",
-      teach: ["Word search is good at exact codes. The usual formula is called [[bm25|BM25]]. It gives more points to a word that few pieces contain."],
-      ask: "Which word in “What does E-339 mean?” gets the most points?",
-      options: ["what", "mean", "E-339"], ok: 2,
-      hint: `There are ${kw.size} pieces. How many of them contain each word?`,
-      then: [`“E-339” is in only ${kw.piecesWith("E-339")} of ${kw.size} pieces, so it counts a lot. Very common words such as “what” are usually left out completely.`, "Now the right list comes first."],
-      keep: "BM25 finds exact words, and rare words count most.",
-      pipe: { show: [...one], focus: "search" },
-      pipeAfter: { show: [...two], focus: "keyword" },
-      panelAfter: { p: "results", q: code, methods: ["meaning", "keyword"] },
+      ask: "Your company searches its own documents with vector search. Which question will it find hardest?",
+      options: ["“How do I ask for time off?”", "“Where is invoice INV-20418?”", "“My laptop is too slow, what can I do?”"], ok: 1,
+      miss: { 0: "This has a clear meaning, so it lands close to the page about holidays.", 2: "This has a clear meaning, so it lands close to the page about computers." },
+      hint: "Which question has a part without any meaning?",
+      then: ["To the model, INV-20418 means only “some invoice”. All invoices look the same. Names and part numbers have this problem too."],
+      panel: scene("lists", 3),
+    },
+    {
+      kind: "show", title: "Look for the exact word",
+      keep: "Keyword search finds exact words, and a rare word counts most. The usual formula is BM25.",
+      beats: [
+        { say: `Remember the simple search that compares words. It is usually called keyword search, and it looks through the same pieces. “E-781” is in only ${kw.piecesWith("E-781")} of ${kw.size} pieces.`, pic: `A field of ${kw.size} small pieces. One lights up.`, pipe: { show: [...two], focus: "keyword" }, panel: scene("code", 0) },
+        { say: "A rare word says a lot about a page, so it gets many points. A word that is in many pieces gets few. The usual formula for this is [[bm25|BM25]].", pic: "Two bars. “E-781” is in one piece and gets the long bar. “order” is in ten pieces and gets a short one.", panel: scene("code", 1) },
+        { say: "Now the right list comes first.", pic: `Vector search has the right list at place ${placeOf("meaning", code)}, and keyword search has it at place ${placeOf("keyword", code)}.`, panel: scene("code", 2) },
+      ],
     },
     {
       kind: "choice",
-      teach: [`We asked all ${data.questions.length} test questions. A question passes when the right page is in the top three.`],
-      ask: "Which search do you keep?",
-      options: ["Vector search", "Keyword search", "Both"], ok: 2,
-      hint: "Look at each row. Who wins the codes, and who wins the plain questions?",
-      then: [`Vector search is better at plain questions, ${m.plain.hits} against ${k.plain.hits}. Keyword search is better at codes, ${k.code.hits} against ${m.code.hits}. Each one covers what the other misses.`, "Using both is called [[hybrid|hybrid search]]."],
-      keep: "Hybrid search runs both, because they fail on different questions.",
-      pipe: { show: [...two], focus: "keyword" },
-      panel: { p: "board", methods: ["meaning", "keyword"] },
+      ask: "“Is SKU-4471 in stock?” Which word gets the most points in keyword search?",
+      options: ["“stock”", "“SKU-4471”", "Both get the same"], ok: 1,
+      miss: { 2: "A rare word gets more points than a common one.", 0: `“stock” is in ${kw.piecesWith("stock")} pieces. The other word is in fewer.` },
+      hint: "Which word is in the fewest pieces?",
+      then: [`“SKU-4471” is in only ${kw.piecesWith("SKU-4471")} pieces, so it counts most.`],
+      panel: scene("code", 1),
+    },
+    {
+      kind: "show", title: "Two lists, one prompt",
+      keep: "Hybrid search runs both searches and joins the lists by place, with reciprocal rank fusion.",
+      beats: [
+        { say: "Vector search understands meaning, and keyword search finds codes. So run both. This is [[hybrid|hybrid search]]. But now you have two lists for one prompt.", pic: "Two lists for E-781. The right page is far down in one, and first in the other.", pipe: { show: [...joined], focus: "join" }, panel: scene("join", 0) },
+        { say: "Can you add the two scores? The scales don’t fit. A vector score stops at 1, and a keyword score has no limit, so it decides almost alone.", pic: "A short bar for the best vector score, and a long one for the best keyword score.", panel: scene("join", 1) },
+        { say: "So forget the scores and use the place. First place gets the most points, second place a little less, and so on.", pic: "The scores in both lists change into points: 1/61, 1/62, 1/63.", panel: scene("join", 2) },
+        { say: "Then add the points for each page. The right list is in both, so it comes first. This is [[rrf|reciprocal rank fusion]], or RRF.", pic: "A third list. The right page has points from both searches and is at the top.", panel: scene("join", 3) },
+      ],
     },
     {
       kind: "choice",
-      teach: ["Now there are two lists, but the prompt needs one. You ask an AI tool to write the code, and it adds the two scores."],
-      ask: "Which page comes first for “My parcel never showed up”?",
-      options: ["Lost deliveries, the right page", titleOf[wrong.page]!], ok: 1,
-      hint: "Look at the size of the numbers in the two lists.",
-      then: ["A cosine score can’t go above 1. A BM25 score has no limit. When you add them, the keyword score decides almost everything.", "The code runs and looks fine. You only see the problem if you check the results."],
-      keep: "Don’t add the raw scores. They use different scales.",
-      pipe: { show: [...joined], focus: "join", notes: { join: { t: "add scores" } } },
-      panel: { p: "results", q: parcel, methods: ["meaning", "keyword"] },
-      panelAfter: { p: "results", q: parcel, methods: ["meaning", "keyword", "sum"] },
-      pipeAfter: { show: [...joined], focus: "join", notes: { join: { t: "add scores", tone: "bad" } } },
-    },
-    {
-      kind: "choice",
-      teach: ["Here is a better way. Forget the scores and use only the place in each list. First place gets 1/61 points, second place gets 1/62, and so on. Then add the points from both lists."],
-      ask: "Page A is first in one list and missing from the other. Page B is second in both lists. Who wins?",
+      ask: "Page A is first in one list and missing in the other. Page B is second in both lists. Which one wins with RRF?",
       options: ["Page A", "Page B"], ok: 1,
-      hint: "Page A gets 1/61. Page B gets 1/62 two times.",
-      then: ["Page B gets nearly twice the points. Pages that both searches like move up.", "This is [[rrf|reciprocal rank fusion]], or **RRF**. The 60 is a common default. The size of the scores no longer matters, so there is little to tune."],
-      keep: "RRF joins lists by place: 1 ÷ (60 + place), added up.",
-      pipe: { show: [...joined], focus: "join", notes: { join: { t: "add scores", tone: "bad" } } },
+      miss: { 0: "It gets the points for one first place, and nothing from the other list." },
+      hint: "Page A gets points once. How often does page B get points?",
+      then: ["Two second places are worth nearly twice as much as one first place.", `On our small test, adding the raw scores also finds ${added.hits} of ${j.all.n}. With other scores it can go wrong. RRF never looks at the scores, so there is no scale to repair.`],
       panel: { p: "points" },
-      pipeAfter: { show: [...joined], focus: "join", notes: { join: { t: "by place", tone: "ok" } } },
+    },
+    {
+      kind: "show", title: "What it costs",
+      keep: "Joining helps codes and hurts plain questions. A reranker can repair that, but it is slow.",
+      pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" } } },
+      beats: [
+        { say: `We tested it with ${m.code.n} questions about codes. Vector search finds ${m.code.hits} of the right pages. With both searches, it is all ${j.code.hits}.`, pic: `Two bars for codes: ${m.code.hits} of ${m.code.n}, and ${j.code.hits} of ${j.code.n}.`, panel: scene("price", 0) },
+        { say: `But plain questions get worse. They fall from ${m.plain.hits} to ${j.plain.hits} of ${j.plain.n}.`, pic: `Two bars for plain questions: ${m.plain.hits}, and then ${j.plain.hits}.`, panel: scene("price", 1) },
+        { say: `Here is why. For “How do I pay in parts?”, keyword search puts “Spare parts” first. Such weak results get points too, and they push the right page to place ${placeOf("position", parts)}.`, pic: `Vector search has the right page first. In the joined list it is at place ${placeOf("position", parts)}.`, panel: scene("price", 2) },
+        { say: "A [[reranker]] can repair this. This second model reads the question together with each of the best 20 pages, and sorts them again. It is slow, so it only gets a short list.", pic: "20 pages go into a reranker, and three come out in a new order.", pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" }, prompt: { t: "best 3 of 20" } } }, panel: scene("price", 3) },
+      ],
     },
     {
       kind: "choice",
-      teach: ["We run the test again with the joined list."],
-      ask: "What did the join cost us?",
-      options: ["Nothing, every number went up", "Plain questions got worse"], ok: 1,
-      hint: "Compare the last column with the first one, row by row.",
-      then: [`The total went up from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. But plain questions fell from ${m.plain.hits} to ${j.plain.hits}.`, "For a plain question, the keyword list is often weak. Its pages still get points and push better pages down. The total hides this, so always look at each group."],
-      keep: "Hybrid search has a cost. A total can hide a group that got worse.",
-      pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place", tone: "ok" } } },
-      panel: { p: "board", methods: ["meaning", "keyword", "position"] },
+      ask: "You add keyword search to your company’s assistant. The total score goes up. What do you look at before you ship it?",
+      options: ["Each kind of question by itself", "The total, which shows that it got better", "The questions with codes, which you built it for"], ok: 0,
+      miss: { 1: "Our total went up too, and plain questions still got worse.", 2: "The codes got better for us too. The other questions paid for it." },
+      hint: "What happened to our plain questions?",
+      then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That number hides the plain questions that got worse. If many people ask those, repair them before you ship. The next lesson is about this.`],
+      panel: { p: "board", methods: ["meaning", "position"] },
     },
     {
-      kind: "choice",
-      ask: "How do you win the plain questions back and keep the codes?",
-      options: ["Remove keyword search again", "Let a slower, better model re-order the best 20 pages", "Send all 20 pages to the model"], ok: 1,
-      hint: "Who could judge a page better than a score that never read the question and the page together?",
-      then: ["That model is a [[reranker]]. It reads the question and a page together, so it judges better. It is too slow for all pages, so it only gets the best 20 or so.", `There is a simpler idea too: use keyword search only when the question contains a code. On our test set that scores ${router.hits} of ${router.n}. A drill asks you what is wrong with it.`],
-      keep: "A reranker re-orders a short list. It is better, but slower.",
-      pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" }, prompt: { t: "best 3 of 20" } } },
-      panelAfter: { p: "board", methods: ["meaning", "position", "router"] },
+      kind: "show", title: "The whole picture",
+      keep: "Two searches, one joined list, and the best three go to the model.",
+      beats: [
+        {
+          say: "Follow E-781 through the full system. Both searches run each time. The dot takes the way that finds the code.", pic: "A dot moves from the question through keyword search and the join to the answer.",
+          pipe: { show: [...joined], ride: ["question", "keyword", "join", "prompt", "model", "answer"] },
+          panel: { p: "walk", stops: [
+            { at: "question", text: `“${data.questions[code]!.question}”` },
+            { at: "keyword", text: `It finds the code in one piece. Vector search has this page at place ${placeOf("meaning", code)}.` },
+            { at: "join", text: `Both places give points, and “${titleOf[rank("position", code)[0]!.page]}” comes first.` },
+            { at: "prompt", text: "The best three pages go in." },
+            { at: "model", text: "It reads the line for E-781." },
+            { at: "answer", text: "“The bank did not answer. Try again in five minutes.”" },
+          ] },
+        },
+      ],
     },
   ],
   links: [

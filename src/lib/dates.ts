@@ -10,3 +10,6 @@ export const sayDay = (k: string, today = dayKey()) => {
   if (n > 1 && n < 7) return `on ${parseDay(k).toLocaleDateString("en-GB", { weekday: "long" })}`;
   return `on ${parseDay(k).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
 };
+
+/** One sentence for the return day, so that every page says it the same way. */
+export const backOn = (day: string) => `This question comes back ${sayDay(day)}, with three other cases.`;

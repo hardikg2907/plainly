@@ -47,6 +47,10 @@ for (const kind of ["page", "section", "tiny"]) {
   for (let i = 0; i < chunks.length; i += 64) cv.push(...(await embed(chunks.slice(i, i + 64).map(text))));
   sets[kind] = { chunks, sims: qv.map((q) => cv.map((c) => +cos(q, c).toFixed(4))), cv };
 }
+// One long text from all normal pages, to see what happens to the score when a piece has many topics.
+const normal = pages.filter((p) => !p.id.startsWith("errors-"));
+const [whole] = await embed([`title: Deskly handbook | text: ${normal.map((p) => `${p.title}\n${p.body.replace(/^## /gm, "")}`).join("\n\n")}`]);
+const joined = qv.map((q) => +cos(q, whole).toFixed(4));
 // A flat map of the normal pages and questions. It moves points until map distance follows real similarity.
 const pageIdx = pages.map((p, i) => i).filter((i) => !pages[i].id.startsWith("errors-"));
 const qIdx = questions.map((q, i) => i).filter((i) => questions[i].kind === "plain");
@@ -87,6 +91,6 @@ fs.writeFileSync(path.join(root, "src/data/search.json"), JSON.stringify({
   model: "embeddinggemma", pages: pages.map(({ id, title, body }) => ({ id, title, body })),
   questions: questions.map((q, i) => ({ ...q, must: must[i] })),
   sets: Object.fromEntries(Object.entries(sets).map(([k, { chunks, sims }]) => [k, { chunks, sims }])),
-  map,
+  map, joined,
 }));
 console.log(Object.entries(sets).map(([k, s]) => `${k}: ${s.chunks.length} chunks`).join(", "));
