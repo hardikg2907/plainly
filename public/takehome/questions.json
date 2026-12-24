@@ -1,0 +1,230 @@
+[
+ {
+  "id": 1,
+  "question": "My parcel never showed up",
+  "page": "lost-deliveries",
+  "kind": "plain"
+ },
+ {
+  "id": 2,
+  "question": "Can I get my cash back?",
+  "page": "refund-policy",
+  "kind": "plain"
+ },
+ {
+  "id": 3,
+  "question": "The app keeps logging me out",
+  "page": "signed-out",
+  "kind": "plain"
+ },
+ {
+  "id": 4,
+  "question": "How do I pay in parts?",
+  "page": "instalments",
+  "kind": "plain"
+ },
+ {
+  "id": 5,
+  "question": "I opened the earbuds. How many days do I have to return them?",
+  "page": "refund-policy",
+  "kind": "plain"
+ },
+ {
+  "id": 6,
+  "question": "My lamp stopped working after a year",
+  "page": "warranty",
+  "kind": "plain"
+ },
+ {
+  "id": 7,
+  "question": "I bought the wrong thing and it has not left yet",
+  "page": "cancel-order",
+  "kind": "plain"
+ },
+ {
+  "id": 8,
+  "question": "How much is delivery for a small order?",
+  "page": "shipping-costs",
+  "kind": "plain"
+ },
+ {
+  "id": 9,
+  "question": "Do you ship to Nepal?",
+  "page": "countries",
+  "kind": "plain"
+ },
+ {
+  "id": 10,
+  "question": "How heavy can one parcel be?",
+  "page": "parcel-size",
+  "kind": "plain"
+ },
+ {
+  "id": 11,
+  "question": "Can I change an RX-7?",
+  "page": "rx7-orders",
+  "kind": "plain"
+ },
+ {
+  "id": 12,
+  "question": "Is SKU-4471 in stock?",
+  "page": "sku-4471",
+  "kind": "plain"
+ },
+ {
+  "id": 13,
+  "question": "When do you get SKU-4417 again?",
+  "page": "sku-4417",
+  "kind": "plain"
+ },
+ {
+  "id": 14,
+  "question": "Is the 4741 lamp available?",
+  "page": "sku-4741",
+  "kind": "plain"
+ },
+ {
+  "id": 15,
+  "question": "What does E-209 mean?",
+  "page": "errors-01",
+  "kind": "code"
+ },
+ {
+  "id": 16,
+  "question": "What does E-169 mean?",
+  "page": "errors-02",
+  "kind": "code"
+ },
+ {
+  "id": 17,
+  "question": "What does E-357 mean?",
+  "page": "errors-03",
+  "kind": "code"
+ },
+ {
+  "id": 18,
+  "question": "What does E-339 mean?",
+  "page": "errors-04",
+  "kind": "code"
+ },
+ {
+  "id": 19,
+  "question": "What does E-160 mean?",
+  "page": "errors-05",
+  "kind": "code"
+ },
+ {
+  "id": 20,
+  "question": "What does E-664 mean?",
+  "page": "errors-06",
+  "kind": "code"
+ },
+ {
+  "id": 21,
+  "question": "What does E-706 mean?",
+  "page": "errors-07",
+  "kind": "code"
+ },
+ {
+  "id": 22,
+  "question": "What does E-174 mean?",
+  "page": "errors-08",
+  "kind": "code"
+ },
+ {
+  "id": 23,
+  "question": "What does E-548 mean?",
+  "page": "errors-09",
+  "kind": "code"
+ },
+ {
+  "id": 24,
+  "question": "What does E-365 mean?",
+  "page": "errors-10",
+  "kind": "code"
+ },
+ {
+  "id": 25,
+  "question": "What does E-648 mean?",
+  "page": "errors-11",
+  "kind": "code"
+ },
+ {
+  "id": 26,
+  "question": "What does E-945 mean?",
+  "page": "errors-12",
+  "kind": "code"
+ },
+ {
+  "id": 27,
+  "question": "What does E-542 mean?",
+  "page": "errors-13",
+  "kind": "code"
+ },
+ {
+  "id": 28,
+  "question": "What does E-822 mean?",
+  "page": "errors-14",
+  "kind": "code"
+ },
+ {
+  "id": 29,
+  "question": "What does E-387 mean?",
+  "page": "errors-15",
+  "kind": "code"
+ },
+ {
+  "id": 30,
+  "question": "What does E-428 mean?",
+  "page": "errors-16",
+  "kind": "code"
+ },
+ {
+  "id": 31,
+  "question": "What does E-888 mean?",
+  "page": "errors-17",
+  "kind": "code"
+ },
+ {
+  "id": 32,
+  "question": "What does E-616 mean?",
+  "page": "errors-18",
+  "kind": "code"
+ },
+ {
+  "id": 33,
+  "question": "What does E-879 mean?",
+  "page": "errors-19",
+  "kind": "code"
+ },
+ {
+  "id": 34,
+  "question": "What does E-551 mean?",
+  "page": "errors-20",
+  "kind": "code"
+ },
+ {
+  "id": 35,
+  "question": "What does E-988 mean?",
+  "page": "errors-21",
+  "kind": "code"
+ },
+ {
+  "id": 36,
+  "question": "What does E-607 mean?",
+  "page": "errors-22",
+  "kind": "code"
+ },
+ {
+  "id": 37,
+  "question": "What does E-658 mean?",
+  "page": "errors-23",
+  "kind": "code"
+ },
+ {
+  "id": 38,
+  "question": "What does E-781 mean?",
+  "page": "errors-24",
+  "kind": "code"
+ }
+]

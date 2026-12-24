@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.f{--bg:#f8f7f3;--ink:#23211c;--soft:#6d6a60;--line:#dcd9cf;--mean:#1a6e8a;--meanbg:#dcedf2;--key:#a8640a;--keybg:#f8e8cc;--ok:#23724a;--no:#b23a2c;
+ background:var(--bg);color:var(--ink);border-radius:14px;padding:18px 26px 30px;min-height:570px;font:400 15px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+.f *{box-sizing:border-box}
+.f button{font:inherit;color:inherit;cursor:pointer}
+.f :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.top{display:flex;align-items:center;gap:18px;color:var(--soft);font-size:14px}
+.prog{flex:1;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.hintb{border:0;background:none;padding:4px 2px;color:var(--soft)!important;text-decoration:underline;text-underline-offset:3px}
+.hintb[hidden]{visibility:hidden;display:block}
+.stage{height:270px;margin:10px 0 4px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.stage.off{height:26px}
+.stage svg{width:100%;min-width:520px;max-width:720px;height:100%}
+.body{max-width:600px;width:100%;margin:0 auto;flex:1}
+.body h1,.body .say{font:500 25px/1.34 "Source Serif 4",Georgia,serif;margin:0 0 14px;letter-spacing:-.008em;color:var(--ink)}
+.body .say{font-size:20px;font-weight:400;line-height:1.5}
+.body p.small{color:var(--soft);margin:0 0 14px}
+.ch{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.ch button{border:1.5px solid var(--ink);background:none;border-radius:999px;padding:9px 20px;font-weight:500}
+.ch button:hover{background:#ecEAe2}
+.ch .next{background:var(--ink);color:#fff}.ch .next:hover{background:#45423a}
+.hint{color:var(--soft);margin:16px 0 0;padding-left:14px;border-left:3px solid var(--line)}
+textarea{width:100%;min-height:120px;border:0;border-bottom:2px solid var(--ink);background:none;padding:6px 0;font:400 19px/1.5 "Source Serif 4",Georgia,serif;color:var(--ink);resize:vertical;border-radius:0}
+textarea:focus{outline:none;border-color:var(--mean)}
+.t{color:var(--ink);font-weight:600}
+.m{color:var(--mean)}.k{color:var(--key)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:0 0 20px}
+.ba h2,.rd h2{font:600 14px/1.4 "Instrument Sans",sans-serif;margin:0 0 4px;color:var(--soft)}
+.ba p{font:400 17px/1.5 "Source Serif 4",Georgia,serif;margin:0;overflow-wrap:anywhere}
+.parts{margin:0;padding:0;list-style:none}.parts label{display:flex;gap:10px;padding:7px 0;font:400 17px/1.45 "Source Serif 4",Georgia,serif;cursor:pointer}
+.parts input{width:17px;height:17px;margin-top:4px;accent-color:var(--ink);flex:none}
+.bar{position:relative;height:10px;background:var(--line);border-radius:5px;margin:10px 0 6px}
+.bar b{position:absolute;inset:0 auto 0 0;width:8%;background:var(--ink);border-radius:5px}
+.bar i{position:absolute;top:0;bottom:0;left:8%;width:4%;border:1.5px dashed var(--ink);border-left:0;border-radius:0 5px 5px 0}
+.bar u{position:absolute;left:70%;top:-5px;bottom:-5px;border-left:2px solid var(--ink)}
+.rd p{margin:0;color:var(--soft)}.rd p b{color:var(--ink)}
+svg text{font:500 14.5px "Instrument Sans",system-ui,sans-serif;fill:var(--ink)}
+svg .s{font-size:13px;font-weight:400;fill:var(--soft)}
+svg .no{fill:var(--no)}svg .ok{fill:var(--ok)}
+svg .bx{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+svg .bm{fill:var(--meanbg);stroke:var(--mean);stroke-width:1.5}svg .bk{fill:var(--keybg);stroke:var(--key);stroke-width:1.5}
+svg .w{fill:none;stroke:var(--ink);stroke-width:1.5}svg .wm{fill:none;stroke:var(--mean);stroke-width:2}svg .wk{fill:none;stroke:var(--key);stroke-width:2}
+.grow{animation:g .45s ease-out both}@keyframes g{from{opacity:0;transform:scale(.94)}}.grow{transform-box:fill-box;transform-origin:center}
+.draw{stroke-dasharray:240;animation:d .55s ease-out both}@keyframes d{from{stroke-dashoffset:240}}
+.drop{animation:dr .7s cubic-bezier(.3,.1,.3,1) both}@keyframes dr{from{transform:translate(-190px,-70px);opacity:0}}
+@media(max-width:560px){.f{padding:14px 16px 24px}.body h1{font-size:22px}.ba{grid-template-columns:1fr;gap:14px}.stage{height:230px;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.grow,.draw,.drop{animation:none}.prog i{transition:none}}
+</style></head><body>
+<main class="f"><div class="top"><span>Hybrid search</span><div class="prog"><i id="pg"></i></div><button class="hintb" id="hb">Hint</button></div>
+<div class="stage" id="stage"></div><div class="body" id="body" aria-live="polite"></div></main>
+<script>
+const $=i=>document.getElementById(i);let b=0,done=false,start="",mine="";
+const box=(x,y,w,h,c,t,g)=>`<g class="${g?"grow":""}"><rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle">${t}</text></g>`;
+const tx=(x,y,t,c="",a="middle")=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const wr=(d,c,g)=>`<path class="${c}${g?" draw":""}" d="${d}"/>`;
+const svg=(s,l)=>`<svg viewBox="0 0 700 250" role="img" aria-label="${l}">${s}</svg>`;
+function both(q,o){ // the growing pipeline
+ return svg(wr("M142 125 C180 125 180 62 218 62","wm",o.n===2&&!done)+wr("M142 125 C180 125 180 188 218 188","wk",o.n===2&&!done)
+ +box(8,101,134,48,"bx","Question")+tx(75,172,q[0],"s")+(q[1]?tx(75,189,q[1],"s"):"")
+ +box(218,38,138,48,"bm","Meaning search")+box(218,164,138,48,"bk","Keyword search",o.n===2&&!done)
+ +(o.r?tx(287,106,o.r[0],o.r[2]||"s")+tx(287,232,o.r[1],o.r[3]||"s"):"")
+ +(o.join?wr("M356 62 C396 62 396 125 432 125","wm",o.n===3&&!done)+wr("M356 188 C396 188 396 125 432 125","wk",o.n===3&&!done)+box(432,101,108,48,"bx",o.join,!done):"")
+ +(o.a?wr("M540 125 L580 125","w",1)+box(580,101,112,48,"bx","Answer",1)+tx(636,172,o.a[0],o.a[2])+tx(636,189,o.a[1],o.a[2]):""),"The search pipeline built so far")}
+const P=["“My parcel never","showed up”"];
+const B=[
+{stage:()=>svg(wr("M150 125 L278 125","w")+wr("M422 125 L550 125","w")+box(8,101,142,48,"bx","SKU-4471?")+`<rect x="278" y="85" width="144" height="80" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 5"/>`+tx(350,131,"What is in here?","s")+box(550,101,142,48,"bx","“Not found”"),"A question goes into an unknown box and comes out as not found"),
+ q:"An interviewer says: “Your assistant can't find SKU-4471, but the page exists. Why, and what do you do?”",sm:"This lesson gets you ready for this one question.",o:["I could answer that","Not yet"],r:i=>{start=i?"Not yet":"I could answer that";b=1;draw()}},
+{stage:()=>svg(`<rect x="90" y="8" width="520" height="234" rx="14" fill="var(--meanbg)"/>`+[[190,70,"Refund policy"],[232,104,"Return an item"],[180,186,"Opening hours"],[330,205,"Contact support"]].map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="6" fill="var(--ink)" opacity=".55"/>`+tx(d[0]+12,d[1]+5,d[2],"s","start")).join("")+`<circle cx="470" cy="108" r="7" fill="var(--ink)"/>`+tx(486,113,"SKU-4417","","start")+(done?`<g class="drop"><circle cx="463" cy="122" r="8" fill="var(--mean)"/>${tx(486,137,"SKU-4471","","start")}</g>`:""),"A map of pages where pages with similar meaning sit close together"),
+ q:"Meaning search puts every text on a map. Similar meanings sit close together. Where does SKU-4471 land?",o:["Far from SKU-4417","Almost on top of it"],ok:1,h:"What does “4471” mean in plain English? What does “4417” mean?",
+ a:"Almost on top of it. To this search, both mean “some product code”. So it often returns the wrong one. Engineers call this <b>vector search</b>."},
+{stage:()=>both(P,{n:2,r:done?["Lost deliveries","Parcel size limits","ok","no"]:0}),
+ q:"So you add keyword search, which matches exact letters. Now a user writes “My parcel never showed up”. Which one finds the page “Lost deliveries”?",o:["Meaning search","Keyword search"],ok:0,h:"Compare the words in the message with the words in the page title.",
+ a:"Meaning search. The message and the page share no words. Each search covers what the other one misses, so you run both. This is called <b>hybrid search</b>."},
+{stage:()=>both(P,{n:3,join:"Add scores",r:["Lost deliveries, 0.84","Parcel size limits, 6.9"],a:done&&["Parcel size","limits","no"]}),
+ q:"Two lists must become one. An AI writes code that adds the scores. Which page comes first?",o:["Lost deliveries","Parcel size limits"],ok:1,h:"Look at the two numbers in the diagram.",
+ a:"Parcel size limits, the wrong page. Meaning scores stop at 1. Scores from <b>BM25</b>, the usual keyword method, have no fixed limit. So they win almost every time."},
+{stage:()=>both(P,{n:4,join:"Use position",r:["Lost deliveries, 1st","Parcel size limits, 1st"],a:done&&["Lost deliveries","is in the top 3","ok"]}),
+ q:"So you ignore the scores and use each page's position in its list. Next month, all keyword scores triple. What changes in your results?",o:["Nothing","The wrong page wins again"],ok:0,h:"If every score triples, which page is first in the keyword list?",
+ a:"Nothing. The order in each list stays the same. This method is called <b>reciprocal rank fusion</b>, or RRF. Its cost is that you no longer see how strong a match was."},
+];
+function draw(){const x=B[b];$("pg").style.width=(b/6*100+(done?8:0))+"%";$("hb").hidden=!(x&&x.h)||done;
+ if(b===5)return defend();if(b===6)return compare();if(b===7)return end();
+ $("stage").className="stage";$("stage").innerHTML=x.stage();
+ $("body").innerHTML=`<h1>${x.q.replace(/SKU-\d+/g,"<span style='white-space:nowrap'>$&</span>")}</h1>${x.sm?`<p class="small">${x.sm}</p>`:""}<div class="ch">${x.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join("")}</div><div id="h"></div>`;
+ $("body").querySelectorAll("button").forEach(e=>e.onclick=()=>pick(+e.dataset.i))}
+function pick(i){const x=B[b];if(x.r)return x.r(i);done=true;$("stage").innerHTML=x.stage();$("pg").style.width=(b/6*100+8)+"%";$("hb").hidden=true;
+ $("body").innerHTML=`<p class="say">${i===x.ok?"":"Not quite. "}${x.a}</p><div class="ch"><button class="next" id="n">Continue</button></div>`;$("n").onclick=next;$("n").focus({preventScroll:true});if(b>2)$("stage").scrollLeft=999}
+function next(){b++;done=false;draw()}
+function defend(){$("hb").hidden=true;$("stage").className="stage off";$("stage").innerHTML="";
+ $("body").innerHTML=`<h1>“Your assistant can't find SKU-4471, but the page exists. Why, and what do you do?”</h1><p class="small">Same question. The diagram is gone on purpose. Say it out loud, then write the short version.</p><textarea id="t" aria-label="Your answer"></textarea><div class="ch"><button class="next" id="n">Compare with a strong answer</button></div>`;
+ $("n").onclick=()=>{mine=$("t").value.trim();next()}}
+function compare(){$("stage").className="stage off";$("body").innerHTML=`<p class="small" style="margin-bottom:4px">A strong answer has four parts. Tick the ones you said.</p><ul class="parts">
+<li><label><input type="checkbox"><span><b>The cause.</b> Vector search matches meaning, and a product code has almost none.</span></label></li>
+<li><label><input type="checkbox"><span><b>The fix.</b> I would add keyword search, such as BM25, and run both. That is hybrid search.</span></label></li>
+<li><label><input type="checkbox"><span><b>The trade-off.</b> I would join by rank with RRF, because the raw scores use different scales. I lose match strength.</span></label></li>
+<li><label><input type="checkbox"><span><b>The proof.</b> I would test on real user questions, including exact codes, before and after. The next lesson teaches this part.</span></label></li></ul>
+<div class="ch"><button class="next" id="n">Finish the lesson</button></div>`;$("n").onclick=()=>{done=false;b=7;$("pg").style.width="100%";end()}}
+function end(){$("pg").style.width="100%";$("hb").hidden=true;$("body").innerHTML=`<div class="ba"><div><h2>You, at the start</h2><p id="s0"></p></div><div><h2>You, now</h2><p id="s1"></p></div></div>
+<div class="rd"><h2>Interview readiness (example numbers)</h2><div class="bar"><b></b><i></i><u></u></div><p><b>8 today.</b> The line at 70 is the interview bar. This lesson has not moved your score yet. Answer the question again on Monday, without help, and it goes to 12.</p></div>
+<div class="ch"><button id="n">Play again</button></div>`;$("s0").textContent=start;$("s1").textContent=mine||"(You wrote nothing this time)";$("n").onclick=()=>{b=0;done=false;mine="";draw()}}
+$("hb").onclick=()=>{$("h").innerHTML=`<p class="hint">${B[b].h}</p>`;$("hb").hidden=true};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA"||e.metaKey||e.ctrlKey)return;const n=+e.key;if(n>=1&&n<=2&&b<5&&!done){e.preventDefault();pick(n-1)}});
+draw();
+</script></body></html>
