@@ -1,0 +1,31 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import type { Method } from "@/lib/search";
+
+export const METHOD: Record<Method, { name: string; text: string; head: string; digits: number }> = {
+  meaning: { name: "Vector search", text: "text-meaning", head: "border-meaning", digits: 2 },
+  keyword: { name: "Keyword search", text: "text-keyword-ink", head: "border-keyword", digits: 1 },
+  sum: { name: "Scores added", text: "", head: "border-foreground", digits: 2 },
+  position: { name: "Joined by place", text: "", head: "border-foreground", digits: 4 },
+  router: { name: "Keyword only for codes", text: "", head: "border-foreground", digits: 2 },
+};
+
+export function Label({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("text-[14px] text-muted-foreground", className)}>{children}</p>;
+}
+
+/** A help page's text, split at its section headings. */
+export const sections = (body: string) =>
+  body.split(/^## /m).filter(Boolean).map((s) => {
+    const [head = "", ...rest] = s.split("\n");
+    return { head, text: rest.join("\n").trim() };
+  });
+
+/** Marks each of the words inside the text. Weight and underline show it too, not only colour. */
+export function marked(text: string, words: string[]) {
+  if (!words.length) return text;
+  const escaped = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return text.split(new RegExp(`(\\b(?:${escaped.join("|")})\\b)`, "gi")).map((part, i) =>
+    i % 2 ? <mark key={i} className="rounded-sm bg-keyword-soft px-0.5 font-semibold text-foreground underline decoration-keyword decoration-2 underline-offset-2">{part}</mark> : part,
+  );
+}
