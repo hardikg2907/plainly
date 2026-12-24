@@ -17,7 +17,7 @@ const PAGES: Entry[] = [
 ].map((p) => ({ ...p, id: `page-${p.id}`, group: "Pages" }));
 
 export const ENTRIES: Entry[] = [
-  ...LESSONS.map((l) => ({ id: `lesson-${l.id}`, group: "Lessons", title: l.title, detail: `Lesson, ${l.minutes} min`, to: `/lesson/${l.id}`, more: [...WORDS.filter((w) => FIRST_LESSON.get(w.id) === l).map((w) => `${w.name} ${w.id}`), ...l.steps.map((s) => plain(s.keep))].join(" ") })),
+  ...LESSONS.map((l) => ({ id: `lesson-${l.id}`, group: "Lessons", title: l.title, detail: `Lesson, ${l.minutes} min`, to: `/lesson/${l.id}`, more: [...WORDS.filter((w) => FIRST_LESSON.get(w.id) === l).map((w) => `${w.name} ${w.id}`), ...l.steps.flatMap((s) => (s.kind === "show" ? [plain(s.keep)] : []))].join(" ") })),
   ...WORDS.map((w) => ({ id: `word-${w.id}`, group: "Words", title: w.name, detail: w.text, to: `/words/${w.id}`, also: w.id })),
   ...QUESTIONS.map((q) => {
     const lesson = LESSONS.find((l) => l.question === q.id);

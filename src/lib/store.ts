@@ -13,7 +13,8 @@ export interface Progress {
   day0: Record<string, string>;
   planDays: number[];
   activeDays: string[];
-  lessons: Record<string, { step: number; done: string | null; start: string }>;
+  /** `start` is an answer from an older version that asked before it taught. */
+  lessons: Record<string, { step: number; done: string | null; start?: string }>;
   marks: Record<string, Mark[]>;
   due: Record<string, { day: string; gap: number }>;
   drills: Record<string, string>;
@@ -45,7 +46,7 @@ export function clean(x: unknown): Progress | null {
     day0: entries(x.day0, (v) => (typeof v === "string" ? text(v) : null)),
     planDays: [...new Set(list(x.planDays, (d) => int(d, 0, 6), 7))].sort(),
     activeDays: [...new Set(list(x.activeDays, (d) => (isDay(d) ? d : null), 4000))].sort(),
-    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: int(v.step, 0, 99) ?? 0, done: isDay(v.done) ? v.done : null, start: text(v.start) } : null)),
+    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: int(v.step, 0, 99) ?? 0, done: isDay(v.done) ? v.done : null, ...(text(v.start) ? { start: text(v.start) } : {}) } : null)),
     marks: entries(x.marks, (v) => list(v, (m) => {
       if (!isObj(m) || !isDay(m.day) || !["start", "lesson", "cold"].includes(m.kind as string)) return null;
       const of = int(m.of, 1, 10), got = int(m.got, 0, 10);
@@ -89,18 +90,12 @@ const addMark = (p: Progress, id: string, m: Omit<Mark, "day">): Progress => ({ 
 
 export const saveDay0 = (id: string, answer: string) => set({ ...state, started: state.started ?? dayKey(), day0: { ...state.day0, [id]: answer.slice(0, MAX_TEXT) } });
 export const setPlanDays = (planDays: number[]) => set({ ...state, planDays: [...planDays].sort() });
-export const saveStep = (id: string, step: number, start?: string) => {
-  const old = state.lessons[id] ?? { step: 0, done: null, start: "" };
-  set({ ...state, lessons: { ...state.lessons, [id]: { ...old, step, start: start ?? old.start } } });
-};
-export function finishLesson(id: string, question: string, now: { got: number; text: string }, start: { got: number; text: string }, of: number) {
-  let p = active(state);
-  const first = !p.lessons[id]?.done;
-  if (first) p = addMark(p, question, { kind: "start", of, ...start });
-  p = addMark(p, question, { kind: "lesson", of, ...now });
-  const old = p.lessons[id] ?? { step: 0, done: null, start: "" };
-  p = { ...p, lessons: { ...p.lessons, [id]: { ...old, step: 0, done: old.done ?? dayKey() } } };
-  if (first) p = { ...p, due: { ...p.due, [question]: { day: addDays(dayKey(), GAPS[0]!), gap: 0 } } };
+export const saveStep = (id: string, step: number) => set({ ...state, lessons: { ...state.lessons, [id]: { ...(state.lessons[id] ?? { done: null }), step } } });
+export function finishLesson(id: string, question: string, now: { got: number; text: string }, of: number) {
+  let p = addMark(active(state), question, { kind: "lesson", of, ...now });
+  const old = p.lessons[id];
+  p = { ...p, lessons: { ...p.lessons, [id]: { ...old, step: 0, done: old?.done ?? dayKey() } } };
+  if (!old?.done) p = { ...p, due: { ...p.due, [question]: { day: addDays(dayKey(), GAPS[0]!), gap: 0 } } };
   set(p);
 }
 /** A cold answer counts only when it is due. A good one waits longer next time, and a weak one comes back tomorrow. */

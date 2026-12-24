@@ -1,8 +1,10 @@
-import { data, placeOf, recall, titleOf } from "../../lib/search";
+import model from "../../data/model.json";
+import { data, placeOf, recall } from "../../lib/search";
 import type { Lesson } from "../types";
+import { scene } from "./scene";
 
-const six = [14, 17, 19, 22, 24, 28];
-const inTop = six.filter((q) => { const p = placeOf("meaning", q); return p > 0 && p <= 3; }).length;
+const five = [14, 22, 24, 28, 37];
+const inTop = five.filter((q) => { const p = placeOf("meaning", q); return p > 0 && p <= 3; }).length;
 const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code"), all: recall("meaning") };
 const j = { plain: recall("position", "plain"), code: recall("position", "code"), all: recall("position") };
 export const traffic = (r: { plain: { hits: number; n: number }; code: { hits: number; n: number } }, codeShare: number) => (1 - codeShare) * (r.plain.hits / r.plain.n) + codeShare * (r.code.hits / r.code.n);
@@ -11,89 +13,98 @@ const base = ["question", "pages", "cut", "meaning", "keyword", "join", "prompt"
 const tested = [...base, "test"] as const;
 
 export const measure: Lesson = {
-  id: "measure", chapter: "search", title: "Prove that it got better", minutes: 13, question: "measure",
+  id: "measure", chapter: "search", title: "Prove that it got better", minutes: 9, question: "measure",
+  see: "You will see a new search win a test, and then lose with real customers.",
   steps: [
     {
-      kind: "choice",
-      teach: ["You tell your team that the new search is better. Someone asks: “How do you know?”"],
-      ask: "What is the best thing to show?",
-      options: ["Three examples where it works well", "A score for the old and the new search, on the same questions", "The name of the new model"], ok: 1,
-      hint: "Could you also find three good examples for the old search?",
-      then: ["You can find three good examples for any search. A fixed list of questions with known right pages is much harder to fool.", "This list is called a [[test-set|test set]]. You run it before and after each change."],
-      keep: "Use a fixed test set, before and after each change.",
-      pipe: { show: [...base] },
-      pipeAfter: { show: [...tested], focus: "test" },
-      panelAfter: { p: "table", title: `A test set is a list like this. Ours has ${data.questions.length} rows.`, head: ["Question", "Right page"], rows: [0, 4, 8, 11, 17].map((i) => [data.questions[i]!.question, titleOf[data.questions[i]!.page]!]) },
-    },
-    {
-      kind: "number", value: inTop, tolerance: 0, unit: `of ${six.length}`,
-      teach: ["The simplest score counts how often the right page is in the first three results. We use three, because we send three pieces to the model."],
-      ask: "Here are six questions with vector search. How many have the right page in the top three?",
-      hint: "Count the rows where the place is 1, 2 or 3.",
-      then: [`${inTop} of ${six.length}. This score is called [[recall|recall@3]]. The number after the @ is how many results you look at.`, "If you send ten pieces to the model, measure recall@10."],
-      keep: "Recall@3: how often the right page is in the top three.",
-      pipe: { show: [...tested], focus: "test" },
-      panel: { p: "places", method: "meaning", qs: six },
-    },
-    {
-      kind: "number", value: 0.5, tolerance: 0.011,
-      teach: ["Recall does not care if the right page is first or third. A second score does.", "[[mrr|MRR]] gives 1 point for first place, 1/2 for second, 1/3 for third, and 0 if the page is missing. Then you take the average."],
-      ask: "Three questions: the right page is first, second, and missing. What is the MRR?",
-      hint: "Add 1, 1/2 and 0. Then divide by 3.",
-      then: ["1 + 1/2 + 0 is 1.5, and divided by 3 that is **0.5**.", "Use recall to check that the page arrives at all. Use MRR to check that it comes early."],
-      keep: "MRR also rewards an early place.",
-      pipe: { show: [...tested], focus: "test" },
-      panel: { p: "table", title: "Points for each question", head: ["Question", "Place of the right page", "Points"], rows: [["Question 1", "First", "?"], ["Question 2", "Second", "?"], ["Question 3", "Missing", "?"], ["Average", "", "?"]] },
-      panelAfter: { p: "table", title: "Points for each question", head: ["Question", "Place of the right page", "Points"], strong: 3, rows: [["Question 1", "First", "1"], ["Question 2", "Second", "1/2"], ["Question 3", "Missing", "0"], ["Average", "", "1.5 ÷ 3 = 0.5"]] },
+      kind: "show", title: "“How do you know?”",
+      keep: "Use a fixed test set: real questions, each with its right page.",
+      pipe: { show: [...base], focus: "join" },
+      beats: [
+        { say: "You built the joined search from the last lesson, and you tell your team that it is better. You show three examples. A colleague asks: “How do you know?”", pic: "Three questions where the new search has the right page at place 1.", panel: scene("examples", 0) },
+        { say: "Good question. The old search has three good examples too. You can find some for every search.", pic: "Three other questions where the old search has the right page at place 1.", panel: scene("examples", 1) },
+        { say: "So collect questions from real customers, and write down the right page for each. This list is a [[test-set|test set]], and it stays the same for every search.", pic: "A list of questions, each with its right page.", pipe: { show: [...tested], focus: "test" }, panel: scene("examples", 2) },
+      ],
     },
     {
       kind: "choice",
-      teach: [`In the last lesson, the joined search went up from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That looks ready to ship.`, `But ${m.code.n} of the ${m.all.n} test questions are about codes. In the real shop, only 1 in 10 customers asks about a code.`],
-      ask: "What is wrong with the total?",
-      options: ["Nothing, a higher total is better", "The test set does not look like the real questions", `${m.all.n} is not a round number`], ok: 1,
-      hint: "Move the slider to the share of code questions in the real shop.",
-      then: [`With 1 code question in 10, the old search finds the right page about ${pct(traffic(m, 0.1))} of the time, and the new one about ${pct(traffic(j, 0.1))}. **For real customers, the “better” search is worse.**`, "So count what people really ask, and give each group its real weight."],
-      keep: "A test set must look like real use, or its total lies.",
-      pipe: { show: [...tested], focus: "test" },
-      panel: { p: "traffic" },
-      panelAfter: { p: "traffic", at: 10 },
+      ask: "You want to test the search of a library. Which list do you use?",
+      options: ["20 questions that the new search answers well", "40 questions from readers, each with the right book", "40 questions from readers, without the right books"], ok: 1,
+      miss: { 0: "Then the new search wins before the test begins.", 2: "Without the right book, you can’t say if a result is right." },
+      hint: "Our test set has two columns.",
+      then: ["Real questions keep the test fair, and the right answers make it possible to count. 30 to 50 questions are a good start."],
+      panel: scene("examples", 2),
+    },
+    {
+      kind: "show", title: "Count how often it works",
+      keep: "Recall@3 counts how often the right page is in the first three. MRR also likes an early place.",
+      beats: [
+        { say: "Take one question and look for the right page in the results. We send three pages to the model, so places 1 to 3 count.", pic: "One question has its page at place 1 and counts. Another has it at place 4 and does not.", panel: scene("run", 0) },
+        { say: `Now run all ${m.all.n} questions. The old search finds ${m.all.hits}. This score is called [[recall|recall@3]]: how often the right page is in the first 3.`, pic: `${m.all.n} boxes fill with marks. ${m.all.hits} of them are right.`, panel: scene("run", 1) },
+        { say: `Then run the same questions with the new search. It finds ${j.all.hits}. Now you can compare.`, pic: `A second row of ${j.all.n} boxes, with ${j.all.hits} right.`, panel: scene("run", 2) },
+        { say: "A second score also looks at the place. First place gets 1 point, second gets 1/2, and third gets 1/3. The average is called [[mrr|MRR]].", pic: "Bars for the points: 1, 1/2, 1/3, and 0 for a page that is not found.", panel: scene("run", 3) },
+      ],
+    },
+    {
+      kind: "number", value: inTop, tolerance: 0, unit: `of ${five.length}`,
+      ask: "Your turn. In how many of these five questions is the right page in the first three?",
+      hint: "Count the rows with place 1, 2 or 3.",
+      then: [`${inTop} of ${five.length}, so recall@3 is ${pct(inTop / five.length)} for these rows. If you send ten pages to the model, you measure recall@10.`],
+      panel: { p: "places", method: "meaning", qs: five },
+    },
+    {
+      kind: "show", title: "A total can lie",
+      keep: "Look at each group, and make the test set look like real use.",
+      beats: [
+        { say: `The new search wins the test, ${pct(j.all.hits / j.all.n)} against ${pct(m.all.hits / m.all.n)}. That looks ready to ship.`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
+        { say: `But look at the questions. In our test set, ${m.code.n} of ${m.all.n} are about codes. In the shop, only 1 customer in 10 asks about a code.`, pic: "Two strips. The test set is mostly codes, and the shop is mostly plain questions.", panel: scene("mix", 1) },
+        { say: `Now count with the mix of the shop. The old search is right ${pct(traffic(m, 0.1))} of the time, and the new one ${pct(traffic(j, 0.1))}. For real customers, it got worse.`, pic: "The bars change. Now the old search has the longer one.", panel: scene("mix", 2) },
+      ],
     },
     {
       kind: "choice",
-      ask: "Where do good test questions come from?",
-      options: ["Read each page and write a question about it", "Take real customer questions and mark the right page", "Ask a model for 1,000 questions"], ok: 1,
-      hint: "If you have just read the page, whose words will you use?",
-      then: ["If you read the page first, you copy its words, and search looks better than it is. A model does the same.", "Start with 30 to 50 real questions. Include codes, spelling mistakes, and questions that no page answers."],
-      keep: "Start with 30 to 50 real questions, and include the difficult ones.",
-      pipe: { show: [...tested], focus: "test" },
-      panelAfter: { p: "table", title: "The same fact, asked in two ways", head: ["After reading the page", "From a customer"], rows: [
-        ["How do I report a lost delivery?", data.questions[0]!.question],
-        ["Which instalment plans do you offer?", data.questions[3]!.question],
-        ["How do I cancel an order before it ships?", data.questions[6]!.question],
-      ] },
+      ask: "You build the same search for a factory. There, 8 of 10 questions have a part number. Which search is better?",
+      options: ["The old one, because it won in the shop", "The new one, because it is better at codes"], ok: 1,
+      miss: { 0: "It won there because the shop has few codes. The factory has many." },
+      hint: "Which search was better at codes, and how many codes are there now?",
+      then: [`With 80% codes, the new search is right ${pct(traffic(j, 0.8))} of the time, and the old one ${pct(traffic(m, 0.8))}. Move the slider to see where the winner changes.`],
+      panel: scene("mix", 2), panelAfter: { p: "traffic", at: 80 },
+    },
+    {
+      kind: "show", title: "Test the answers too",
+      keep: "Search and answers can fail alone, so test both after every change.",
+      pipe: { show: [...tested], focus: "answer" },
+      beats: [
+        { say: `Remember the earbuds. The right page was in the prompt, and still ${model.page["30 days"]} of ${model.runs} answers said 30 days. A search test never sees this.`, pic: `The right page is in the prompt. ${model.page["14 days"]} dots are right, and ${model.page["30 days"]} are wrong.`, panel: scene("answers", 0) },
+        { say: "So check the answers too: is every claim on the page that the model got? This is called [[faithfulness]].", pic: "The answer says 30 days, and the page says 14 days. The answer fails.", pipe: { show: [...tested], focus: "answer", notes: { answer: { t: "test this too" } } }, panel: scene("answers", 1) },
+        { say: "Run both tests after every change. When a customer finds a mistake, add the question to your test set.", pic: "Four steps: change, test, look at each group, and add new mistakes to the test set.", panel: scene("answers", 2) },
+      ],
     },
     {
       kind: "choice",
-      ask: "Search finds the right page, but the answer is still wrong. Which test catches this?",
-      options: ["Recall@3", "MRR", "A second test that reads the answers"], ok: 2,
-      hint: "Which of these scores looks at the text that the model wrote?",
-      then: ["Recall and MRR only look at search. The model can still misread a good page.", "So test the answers too. One common check is [[faithfulness]]: is each claim backed by the pages? A later chapter teaches this."],
-      keep: "Test search and answers separately. They fail in different ways.",
-      pipe: { show: [...tested], focus: "answer", notes: { answer: { t: "test this too" } } },
-      panelAfter: { p: "table", title: "Which test sees which mistake", head: ["What went wrong", "What shows it"], strong: 2, rows: [
-        ["The right page is not in the top three", "Recall@3 goes down"],
-        ["The right page is third, not first", "MRR goes down"],
-        ["The right page is first, and the answer is wrong", "Only a test of the answers"],
-      ] },
+      ask: "The right page is at place 1, but the answer names a wrong price. Which test finds this mistake?",
+      options: ["Recall@3", "MRR", "A test that compares the answer with the page"], ok: 2,
+      miss: { 0: "The page is in the first three, so recall@3 says that all is well.", 1: "The page is first, so it gets the full point." },
+      hint: "Which of these tests reads the answer?",
+      then: ["Search did its work, and the model misread the page. Only a test that reads the answers can see it."],
+      panel: scene("answers", 1),
     },
     {
-      kind: "choice",
-      ask: "When do you run the test?",
-      options: ["Once, before the launch", "After every change to the pieces, the model, the search or the prompt", "When customers complain"], ok: 1,
-      hint: "Which changes can break search without any error?",
-      then: ["A small change can make one group worse, and nothing crashes. Only the test shows it.", "When a customer finds a bad answer, add that question to the set. Then the same mistake can’t come back unseen."],
-      keep: "Run it on every change, and add each real failure.",
-      pipe: { show: [...tested], focus: "test" },
+      kind: "show", title: "The whole picture",
+      keep: "Same questions, before and after, group by group.",
+      beats: [
+        {
+          say: "This is the full system of this chapter, and now it has a test. Follow one test question through it.", pic: "A dot moves from the test set through the join, the prompt and the model to the answer.",
+          pipe: { show: [...tested], ride: ["test", "join", "prompt", "model", "answer"] },
+          panel: { p: "walk", stops: [
+            { at: "test", text: `${data.questions.length} fixed questions, each with its right page.` },
+            { at: "join", text: "Recall@3 and MRR: is the right page here, and how early?" },
+            { at: "prompt", text: "The best three pieces go in, as for a real customer." },
+            { at: "model", text: "It writes an answer." },
+            { at: "answer", text: "Faithfulness: is every claim on the page?" },
+          ] },
+        },
+      ],
     },
   ],
   links: [

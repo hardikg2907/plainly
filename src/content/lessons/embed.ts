@@ -1,75 +1,109 @@
-import { rank, titleOf } from "../../lib/search";
+import model from "../../data/model.json";
+import { data, rank, titleOf, tokens } from "../../lib/search";
 import type { Lesson } from "../types";
+import { scene } from "./scene";
 
-const parcel = 0;
-const keywordFirst = rank("keyword", parcel)[0]!.page;
+const parcel = 0, app = 2, parts = 3;
+const size = model.vector.size;
 const right = rank("meaning", parcel)[0]!;
+const second = rank("meaning", parcel)[1]!;
+const sizePage = data.pages.find((p) => p.id === "parcel-size")!;
+const count = tokens(`${sizePage.title} ${sizePage.body}`).filter((t) => t === "parcel").length;
 const base = ["question", "pages", "search", "prompt", "model", "answer"] as const;
 
 export const embed: Lesson = {
-  id: "embed", chapter: "search", title: "Text as points", minutes: 12, question: "embed",
+  id: "embed", chapter: "search", title: "Text as points", minutes: 9, question: "embed",
+  see: "You will see how a computer finds the right page, even when it shares no word with the question.",
   steps: [
     {
-      kind: "choice",
-      teach: ["Search has one job: find the right page. Let’s start with normal search, which looks for the customer’s words."],
-      ask: "A customer writes “My parcel never showed up”. Which page comes first?",
-      options: ["Lost deliveries", titleOf[keywordFirst]!, "No page at all"], ok: 1,
-      hint: "Which page uses the word “parcel” the most?",
-      then: ["The word “parcel” is all over the page about sizes. The right page, “Lost deliveries”, does not use it once.", "Word search can’t see that “never showed up” and “lost” mean nearly the same thing."],
+      kind: "show", title: "The right page uses other words",
       keep: "Word search misses pages that say the same thing in other words.",
       pipe: { show: [...base], focus: "search" },
-      panel: { p: "match", q: parcel, pages: ["lost-deliveries", "parcel-size"] },
-    },
-    {
-      kind: "pick-page", page: right.page,
-      teach: ["We need search that compares meaning. An [[embedding]] model reads a text and returns a list of numbers. Texts with a similar meaning get similar numbers.", "Our model returns 768 numbers for each text. You can think of them as a place on a map."],
-      ask: "Each point is a help page. Click the page where “My parcel never showed up” should land.",
-      hint: "Forget the words. What does the customer want to know?",
-      then: ["It landed next to “Lost deliveries”, with no shared words. Search that uses this map is called [[vector|vector search]].", "The map is only a rough picture, because it squeezes 768 numbers into two. The scores next to the lines use all 768."],
-      keep: "An embedding is a list of numbers for meaning. Similar texts land close together.",
-      pipe: { show: [...base], focus: "search" },
-      panel: { p: "map" }, panelAfter: { p: "map", q: parcel },
-    },
-    {
-      kind: "explore",
-      ask: "Try some other questions. Look for one where the first page surprises you.",
-      then: [],
-      keep: "Nearly every plain question lands next to its page.",
-      pipe: { show: [...base], focus: "search" },
-      panel: { p: "map", q: 3, free: true },
+      beats: [
+        { say: "A customer writes: “My parcel never showed up.” Search must find the help page that fits.", pic: "The question, and two help pages: “Parcel size limits” and “Lost deliveries”.", panel: scene("words", 0) },
+        { say: `The simplest search looks for the same words. The page about sizes has the word “parcel” ${count} times, so it wins.`, pic: "Each “parcel” on the page “Parcel size limits” lights up.", panel: scene("words", 1) },
+        { say: "But the customer needs the page “Lost deliveries”. It never says “parcel”, so word search can’t find it.", pic: "The page “Lost deliveries” has no marked word. It is the right page.", panel: scene("words", 2) },
+      ],
     },
     {
       kind: "choice",
-      teach: ["How do we measure “close”? Think of each list of numbers as an arrow from the centre. We look at the angle between two arrows.", "The score is called [[cosine|cosine similarity]]. Move the slider to see how it changes."],
-      ask: "Two arrows point in exactly the same direction. What is the score?",
-      options: ["0", "1", "100"], ok: 1,
-      hint: "Set the angle to 0.",
-      then: [`The same direction gives 1, and a right angle gives 0. Real matches are often far below 1. Here the right page won with only ${right.score.toFixed(2)}.`, "So compare the scores of one search with each other. Don’t expect every good match to pass a fixed number."],
-      keep: "Cosine similarity compares directions. Compare scores with each other.",
-      pipe: { show: [...base], focus: "search" },
-      panel: { p: "angle" },
-      panelAfter: { p: "angle", at: 0 },
+      teach: ["Deskly has a page “Instalment plans”: you can split a price into monthly payments. It also has a page “Spare parts”."],
+      ask: "“How do I pay in parts?” Which page does word search put first?",
+      options: ["Instalment plans", titleOf[rank("keyword", parts)[0]!.page]!, "Lost deliveries"], ok: 1,
+      miss: { 0: "This is the page that the customer needs. But it does not contain the word “parts”.", 2: "This page has neither “pay” nor “parts”." },
+      hint: "Word search does not know what the customer means. It only compares words.",
+      then: ["“Parts” is in the question and on the page “Spare parts”, so word search takes it. The customer wants to split a price, not to buy a screw."],
+      panelAfter: { p: "results", q: parts, methods: ["keyword"] },
     },
     {
-      kind: "choice",
-      teach: ["You can start without a new database. Postgres stores these lists with an extension called `pgvector`. The sign `<=>` means cosine distance, so the smallest one is the closest.", "This query compares the question with every row."],
-      ask: "The table grows to 10 million rows. What do you do?",
-      options: ["Nothing, Postgres is fast enough for any size", "Add an index that skips most rows, and accept that it may miss a few", "Delete old rows until it is fast again"], ok: 1,
-      hint: "What do you normally add when a query reads every row?",
-      then: ["The common index is [[hnsw|HNSW]]. It links each point to its neighbours and walks towards the closest ones.", "There is a trade-off. It is much faster, but it can miss some of the right rows. A setting lets you search harder and miss fewer."],
-      keep: "An index such as HNSW is fast, but it can miss a few results.",
-      pipe: { show: [...base], focus: "search" },
-      panel: { p: "code", text: "SELECT page, text\nFROM pieces\nORDER BY embedding <=> $1   -- the question, as numbers\nLIMIT 3;", mark: [2] },
-      panelAfter: { p: "code", text: "CREATE INDEX ON pieces\nUSING hnsw (embedding vector_cosine_ops);\n\nSELECT page, text\nFROM pieces\nORDER BY embedding <=> $1\nLIMIT 3;", mark: [0, 1] },
+      kind: "show", title: "A text becomes a place on a map",
+      keep: "An embedding is a list of numbers for a meaning. Similar meanings land close together.",
+      beats: [
+        { say: `We need a search that compares meaning. An [[embedding]] model helps: it reads a text and gives back a list of numbers.`, pic: `The page “Lost deliveries” goes in, and ${size} numbers come out.`, panel: scene("numbers", 0) },
+        { say: `Our model gives ${size} numbers for every text. Think of them as an address: they say where the text belongs on a map.`, pic: "One point on an empty map, with the name “Lost deliveries”.", panel: scene("numbers", 1) },
+        { say: "We do this once for every page. Pages with a similar meaning get similar numbers, so they land close together.", pic: "All help pages land on the map. The three lamp pages are neighbours.", panel: scene("numbers", 2) },
+      ],
     },
     {
-      kind: "choice",
-      ask: "A better embedding model comes out. You switch the questions to it today, but not the pages. What happens?",
-      options: ["Search gets a little better", "The results become useless", "Only new pages are affected"], ok: 1,
-      hint: "Does the new model draw the same map?",
-      then: ["Each model draws its own map. The same numbers mean different things on two maps, so the distances mean nothing.", "You must embed every page again with the new model, and then switch both sides together."],
+      kind: "pick-page", page: rank("meaning", app)[0]!.page,
+      ask: "A customer writes: “The app keeps logging me out.” Click the page where this question will land.",
+      hint: "Forget the words. What went wrong for this customer?",
+      then: ["To be logged out means that the session ended. The question says it in other words, and it still lands next to “Session problems”."],
+      panel: { p: "map" }, panelAfter: { p: "map", q: app },
+    },
+    {
+      kind: "show", title: "The question lands on the same map",
+      keep: "Vector search takes the pages that are closest to the question. The score is cosine similarity.",
+      beats: [
+        { say: "Back to the parcel. When the question comes in, the same model turns it into numbers too. So it gets its own place on the map.", pic: "The question lands on the map.", panel: scene("numbers", 3) },
+        { say: "It lands next to “Lost deliveries”, and they share no words. The search takes the closest pages. This is [[vector|vector search]], because such a list of numbers is called a vector.", pic: "Lines run from the question to the closest pages.", panel: scene("numbers", 4) },
+        { say: `The score for “close” is called [[cosine|cosine similarity]]. It can’t go above 1. Here ${right.score.toFixed(2)} is enough to win, because the next page has only ${second.score.toFixed(2)}.`, pic: `“Lost deliveries” is first with ${right.score.toFixed(2)}, and “Parcel size limits” is second with ${second.score.toFixed(2)}.`, panel: scene("numbers", 5) },
+      ],
+    },
+    {
+      kind: "order",
+      ask: "Put the steps of vector search in order.",
+      items: ["Turn every page into numbers, and save them", "A customer asks a question", "Turn the question into numbers with the same model", "Take the pages with the highest score"],
+      hint: "The pages are ready before the first customer arrives.",
+      then: ["The pages need this work only once. After that, each new question needs one short step and one comparison.", "Now try other questions on the map. Look for one with a surprise."],
+      panel: scene("numbers", 5), panelAfter: { p: "map", q: 5, free: true },
+    },
+    {
+      kind: "show", title: "Each model draws its own map",
       keep: "Questions and pages must use the same embedding model.",
-      pipe: { show: [...base], focus: "search", notes: { question: { t: "new model" }, pages: { t: "old model" } } },
+      pipe: { show: [...base], focus: "search" },
+      beats: [
+        { say: "One day a better embedding model comes out. It gives other numbers, so the same pages stand at other places.", pic: "Two maps with the same six pages. The places are different.", panel: scene("models", 0) },
+        { say: "Say that only the questions use the new model. The new numbers point to the wrong place on the old map.", pic: "The parcel question lands next to “Session problems” on the old map.", pipe: { show: [...base], focus: "search", notes: { question: { t: "new model" }, pages: { t: "old model", tone: "bad" } } }, panel: scene("models", 1) },
+        { say: "So first give every page new numbers from the new model. Then switch pages and questions together.", pic: "On the new map, the question lands next to “Lost deliveries” again.", pipe: { show: [...base], focus: "search", notes: { question: { t: "new model" }, pages: { t: "new model", tone: "ok" } } }, panel: scene("models", 2) },
+      ],
+    },
+    {
+      kind: "choice",
+      ask: "A colleague adds 100 new pages with a newer embedding model. The old pages and the questions keep the old model. What happens?",
+      options: ["The new pages are found more often, because the model is better", "The new pages stand at wrong places, so search finds them badly", "Nothing, because all of them are numbers"], ok: 1,
+      miss: { 0: "A better model does not help when its numbers belong to another map.", 2: "They are all numbers, but the same number means something else in each model." },
+      hint: "Which map do the new pages belong to, and which map does the question use?",
+      then: ["There is no error message. The new pages just come up for the wrong questions, or never. So save the name of the model next to the numbers."],
+      pipe: { show: [...base], focus: "search" },
+      panel: scene("models", 1),
+    },
+    {
+      kind: "show", title: "The whole picture",
+      keep: "Meaning becomes a place, and search takes the closest pages.",
+      beats: [
+        {
+          say: "Follow the parcel question to its answer. Search now compares meaning, not words.", pic: "A dot moves from the question through search, prompt and model to the answer.",
+          pipe: { show: [...base], ride: ["question", "search", "prompt", "model", "answer"] },
+          panel: { p: "walk", stops: [
+            { at: "question", text: "“My parcel never showed up.”" },
+            { at: "search", text: "The question becomes numbers. “Lost deliveries” is the closest page." },
+            { at: "prompt", text: "The page goes in, next to the question." },
+            { at: "model", text: "It reads the page and writes." },
+            { at: "answer", text: "“Wait two working days, then tell us from the Orders page.”" },
+          ] },
+        },
+      ],
     },
   ],
   links: [

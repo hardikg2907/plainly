@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
-import type { Step } from "@/content/types";
+import type { AskStep } from "@/content/types";
 import { data } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { type Answer, correctText, isRight, mixed, readNumber } from "./logic";
@@ -11,7 +11,7 @@ const option = "flex w-full items-center gap-3 rounded-[24px] border-[1.5px] bor
 const Key = ({ n }: { n: number }) => <kbd aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-muted font-sans text-[13px] text-muted-foreground">{n}</kbd>;
 
 interface Props {
-  step: Step;
+  step: AskStep;
   answer: Answer | undefined;
   onAnswer: (a: Answer) => void;
   /** Items clicked so far in an "order" step. */
@@ -19,16 +19,18 @@ interface Props {
   onPick: (item: string) => void;
   onUndo: () => void;
   onNext: () => void;
+  /** Goes back to the picture that answers this question. */
+  onAgain?: () => void;
   hint: boolean;
 }
 
-export function StepText({ step, answer, onAnswer, picks, onPick, onUndo, onNext, hint }: Props) {
-  // A step with nothing to answer goes straight to Continue.
-  const open = answer === undefined && step.kind !== "explore";
+export function StepText({ step, answer, onAnswer, picks, onPick, onUndo, onNext, onAgain, hint }: Props) {
+  const open = answer === undefined;
+  const right = !open && isRight(step, answer);
   return (
     <div className="flex animate-fade flex-col gap-4">
-      {/* The teaching text leaves after the answer, so the explanation fits on the screen. */}
-      {open || step.kind === "explore" ? step.teach?.map((t) => <p key={t} className="prose-teach"><RichText text={t} /></p>) : null}
+      {/* The example leaves after the answer, so the explanation fits on the screen. */}
+      {open ? step.teach?.map((t) => <p key={t} className="prose-teach"><RichText text={t} /></p>) : null}
       <h2 tabIndex={-1} id="ask" className="max-w-[30em] font-serif text-[26px] leading-snug font-medium min-[900px]:text-[28px]"><RichText text={step.ask} /></h2>
       {open ? (
         <>
@@ -42,25 +44,31 @@ export function StepText({ step, answer, onAnswer, picks, onPick, onUndo, onNext
           {step.kind === "order" ? <Order items={step.items} picks={picks} onPick={onPick} onUndo={onUndo} onCheck={() => onAnswer(picks)} /> : null}
           {step.kind === "number" ? <NumberForm unit={step.unit} onAnswer={onAnswer} /> : null}
           {step.kind === "pick-page" ? <PageList onAnswer={onAnswer} /> : null}
-          {hint && step.hint ? <p className="animate-fade border-l-[3px] pl-3.5 text-[16px] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={step.hint} /></p> : null}
+          {hint ? <p className="animate-fade border-l-[3px] pl-3.5 text-[16px] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={step.hint} /></p> : null}
         </>
       ) : null}
       <div aria-live="polite" className="flex flex-col gap-3">
-        {!open && answer !== undefined && step.kind !== "explore" ? <Verdict step={step} answer={answer} /> : null}
+        {open ? null : <Verdict step={step} answer={answer} right={right} />}
         {!open ? step.then.map((t) => <p key={t} className="prose-teach animate-fade"><RichText text={t} /></p>) : null}
       </div>
-      {open ? null : <div><Button autoFocus onClick={onNext}>Continue</Button></div>}
+      {open ? null : (
+        <div className="flex flex-wrap gap-2.5">
+          <Button autoFocus onClick={onNext}>Continue</Button>
+          {right || !onAgain ? null : <Button variant="ghost" onClick={onAgain}>See the picture again</Button>}
+        </div>
+      )}
     </div>
   );
 }
 
-function Verdict({ step, answer }: { step: Step; answer: Answer }) {
-  const right = isRight(step, answer);
+function Verdict({ step, answer, right }: { step: AskStep; answer: Answer; right: boolean }) {
+  const miss = step.kind === "choice" && !right ? step.miss[answer as number] : undefined;
   const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? shortTitle(answer as string) : null;
   return (
     <div className={cn("animate-fade rounded-[10px] px-4 py-2.5", right ? "bg-good-soft" : "bg-bad-soft")}>
       <p className={cn("font-semibold", right ? "text-good" : "text-bad")}>{right ? "✓ Yes, that is right." : "✕ Not quite."}</p>
       {!right && chosen ? <p className="text-[14px] text-muted-foreground">You chose: <RichText text={chosen} words={false} /></p> : null}
+      {miss ? <p className="my-1 font-serif text-[17px] leading-snug"><RichText text={miss} words={false} /></p> : null}
       {step.kind === "order" ? (
         <>
           {right ? null : <p className="text-[15px]">The right order:</p>}

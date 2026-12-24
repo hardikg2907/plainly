@@ -44,6 +44,26 @@ export const NAMES: Record<NodeId, string> = {
   join: "Join", prompt: "Prompt", model: "Model", answer: "Answer", test: "Test set",
 };
 
+/** The part of the layout that a lesson uses, so unused rows take no space. It stays the same for the whole lesson. */
+export function crop(layout: typeof WIDE, used: NodeId[]) {
+  const ys = used.map((n) => layout.at[n].y);
+  const top = Math.max(0, Math.min(...ys) - BOX / 2 - 6);
+  return { top, height: Math.min(layout.height + 10, Math.max(...ys) + BOX / 2 + 24) - top };
+}
+
+/** Points along a line from `line()`, for a dot that travels on it. */
+export function pointsOn(d: string, steps = 10): { x: number; y: number }[] {
+  const [x0 = 0, y0 = 0, ...rest] = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  if (d.includes("V")) return [{ x: x0, y: y0 }, { x: x0, y: rest[0]! }];
+  if (!d.includes("C")) return [{ x: x0, y: y0 }, { x: rest.at(-2)!, y: rest.at(-1)! }];
+  const [x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0] = rest;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps, u = 1 - t;
+    const mix = (a: number, b: number, c: number, e: number) => u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * e;
+    return { x: mix(x0, x1, x2, x3), y: mix(y0, y1, y2, y3) };
+  });
+}
+
 /** Which visible box hands something to which. */
 export function edges(show: NodeId[], at: Record<NodeId, Spot>): [NodeId, NodeId][] {
   const has = (n: NodeId) => show.includes(n);

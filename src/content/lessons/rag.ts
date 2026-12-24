@@ -1,98 +1,114 @@
-import answers from "../../data/answers.json";
+import model from "../../data/model.json";
 import { data, tokensPerPage } from "../../lib/search";
 import type { Lesson } from "../types";
+import { scene } from "./scene";
 
-const q = answers.question;
-const all = data.pages.length * tokensPerPage;
-const big = 5000 * tokensPerPage;
+const start = ["question", "prompt", "model", "answer"] as const;
+const paged = ["question", "pages", "prompt", "model", "answer"] as const;
+const full = ["question", "pages", "search", "prompt", "model", "answer"] as const;
+const runs = model.runs;
+const invented = (c: Record<string, number>) => runs - (c["no number"] ?? 0);
 const say = (n: number) => (Math.round(n / 100) * 100).toLocaleString("en-US");
+const tokens = model.tokens.map((t) => `“${t.trim()}”`);
 
 export const rag: Lesson = {
-  id: "rag", chapter: "search", title: "Why assistants make things up", minutes: 12, question: "rag",
+  id: "rag", chapter: "search", title: "Why assistants make things up", minutes: 9, question: "rag",
+  see: `You will see a model get the same customer question wrong again and again, and then you will see one page fix it.`,
   steps: [
     {
-      kind: "choice",
-      teach: ["You start work at Deskly, a small online shop. Last month it added an AI assistant that answers customers.", "A customer opened a pair of earbuds and wants to return them. The help page says that opened earbuds have **14 days**."],
-      ask: "The assistant says 30 days. Where did that number come from?",
-      options: ["It read the help page and made a mistake", "It never saw the help page, so it wrote what sounds likely", "The help page changed yesterday"], ok: 1,
-      hint: "Look at the diagram. Is there a line from the help page to the assistant?",
-      then: ["The assistant uses a [[model|language model]]. The model learned from a huge amount of text, and then its training stopped. Nobody showed it Deskly’s pages.", "So it wrote a common return time. When a model writes something false that sounds right, we call it a [[hallucination]]."],
-      keep: "The model does not know your documents. It writes what sounds likely.",
-      pipe: { show: ["question", "model", "answer"], focus: "model" },
-      panel: { p: "chat", q, a: answers.none, tone: "bad", source: `A real answer from a small model, ${answers.model}` },
+      kind: "show", title: "A wrong answer that sounds right",
+      keep: "The model never saw your pages, so it writes what sounds likely.",
+      pipe: { show: [...start], focus: "prompt" },
+      beats: [
+        { say: "You work at Deskly, a small online shop. Its new AI assistant answers customers. One of them opened a pair of earbuds.", pic: "The customer’s question about opened earbuds.", panel: scene("days", 0) },
+        { say: "Deskly has a help page for this. Opened earbuds can go back for 14 days.", pic: "The help page “Refund policy”, with “14 days” marked.", panel: scene("days", 1) },
+        { say: `We sent the question to a real model ${runs} times. ${model.none["30 days"]} answers say 30 days.`, pic: `${runs} dots: ${model.none["14 days"]} at 14 days, ${model.none["30 days"]} at 30 days, and a few others.`, panel: scene("days", 2) },
+        { say: "The help page was never in the prompt. So the model wrote what many shops say. A false answer that sounds right is called a [[hallucination]].", pic: "The help page gets a stamp: never sent to the model.", panel: scene("days", 3) },
+      ],
     },
     {
       kind: "choice",
-      ask: "What is the simplest way to get the right answer?",
-      options: ["Train the model again on the help pages", "Send the help page together with the question", "Tell the model to be more careful"], ok: 1,
-      hint: "The model can read whatever you send it.",
-      then: ["You send the question and the right page in one message. Everything you send in one call is the [[prompt]].", "Training again is slow, and you would repeat it each time a page changes. “Be careful” adds no new facts."],
+      ask: "The assistant also promises free gift wrapping. Deskly has never offered that. Where does the promise come from?",
+      options: ["Someone wrote it on a help page", "Many shops offer it, so it sounds likely", "The model wants to sell more"], ok: 1,
+      miss: { 0: "The model has not seen any help page yet.", 2: "A model wants nothing. It writes likely words." },
+      hint: "Where did the 30 days come from?",
+      then: ["The model has read about many shops, but not about yours. It fills the gap with what is common."],
+      panel: scene("days", 3),
+    },
+    {
+      kind: "show", title: "Put the page into the prompt",
       keep: "Put the right page into the prompt, next to the question.",
-      pipe: { show: ["question", "model", "answer"], focus: "question" },
-      panel: { p: "page", id: "refund-policy" },
-      pipeAfter: { show: ["question", "pages", "prompt", "model", "answer"], focus: "prompt" },
-      panelAfter: { p: "chat", q, a: answers.right, tone: "ok", page: "refund-policy", source: "The same model, now with the refund page" },
+      beats: [
+        { say: "Remember what the model can see: its training and the prompt. We can’t change its training, but we write the prompt.", pic: "The question moves into a box with the name Prompt.", panel: scene("days", 4) },
+        { say: "So we put the help page into the prompt, next to the question.", pic: "The help page moves into the prompt.", pipe: { show: [...paged], focus: "prompt" }, panel: scene("days", 5) },
+        { say: `We ask ${runs} times again. Now ${model.page["14 days"]} answers say 14 days.`, pic: `The dots move from 30 days to 14 days. ${model.page["30 days"]} stay at 30 days.`, panel: scene("days", 6) },
+        { say: `The same model, and one more page. ${model.page["30 days"]} answers are still wrong, so this is a big step but not a guarantee.`, pic: `${model.page["14 days"]} dots at 14 days, and ${model.page["30 days"]} at 30 days.`, panel: scene("days", 7) },
+      ],
     },
     {
       kind: "choice",
-      teach: [`Models count text in [[token|tokens]]. One token is about four characters. All ${data.pages.length} Deskly pages together are about ${say(all)} tokens.`],
-      ask: "A bigger company has 5,000 pages like these. What happens if you send all of them with every question?",
-      options: ["Nothing special, models can read everything", "They may not fit, and each question gets slower and costs more", "The answers get better, because the model sees more"], ok: 1,
-      hint: "Move the slider to 5,000 pages and watch the limit.",
-      then: [`Every model has a limit on the text in one call, the [[context-window|context window]]. Many models stop near 200,000 tokens, and some allow more. 5,000 pages are about ${say(big)}.`, "Even when all of it fits, you pay for each token on each question. Extra pages can also distract the model."],
-      keep: "You can’t send everything. It may not fit, and you pay for all of it each time.",
-      pipe: { show: ["question", "pages", "prompt", "model", "answer"], focus: "prompt" },
-      panel: { p: "tokens" },
-      panelAfter: { p: "tokens", at: 5000 },
+      ask: "Tomorrow Deskly changes the rule to 21 days. How does the assistant learn about it?",
+      options: ["You train the model again", "You change the help page that goes into the prompt", "It finds out by itself after a few customers"], ok: 1,
+      miss: { 0: "Training is slow and expensive, and you would repeat it after each change.", 2: "A model does not learn from its answers. It reads only the prompt." },
+      hint: "Which of the two things that the model can see do you control?",
+      then: ["The next prompt has the new page, so the next answer can say 21 days. This is why teams keep facts in pages, and not in the model."],
+      panel: scene("days", 7),
     },
     {
-      kind: "order",
-      teach: ["So you send only the few pages that matter. You need a step that finds them."],
-      ask: "Put the four steps in order.",
-      items: ["A customer asks a question", "Search finds the pages that match", "The question and those pages go into the prompt", "The model writes an answer from the pages"],
-      hint: "You can only fill the prompt after you know which pages match.",
-      then: ["This is [[rag|retrieval-augmented generation]], or **RAG**. Retrieval means you find the text. Augmented means you add it to the prompt. Generation means the model writes the answer."],
-      keep: "RAG: find the pages, add them to the prompt, then let the model write.",
-      pipe: { show: ["question", "pages", "prompt", "model", "answer"], focus: "pages" },
-      pipeAfter: { show: ["question", "pages", "search", "prompt", "model", "answer"], focus: "search" },
+      kind: "show", title: "Why not send every page?",
+      keep: "All pages may not fit into one prompt, and you pay for each token.",
+      beats: [
+        { say: `Models count text in [[token|tokens]], which are small pieces of words. Our model cuts “earbuds” into ${tokens.length}: ${tokens.slice(0, -1).join(", ")} and ${tokens.at(-1)}.`, pic: "The word “earbuds” falls into its tokens.", panel: scene("stack", 0) },
+        { say: `One Deskly page has about ${tokensPerPage} tokens. All ${data.pages.length} pages have about ${say(data.pages.length * tokensPerPage)}.`, pic: "Two bars. Both are very short.", panel: scene("stack", 1) },
+        { say: "But each model has a limit for one prompt, the [[context-window|context window]]. For many models, it is about 200,000 tokens.", pic: "A line marks the limit of 200,000 tokens. Deskly’s bar is far below it.", panel: scene("stack", 2) },
+        { say: "A company with 5,000 pages is far above the limit. And you pay for every token, with every question.", pic: `A third bar for 5,000 pages, about ${say(5000 * tokensPerPage)} tokens, crosses the line.`, panel: scene("stack", 3) },
+      ],
     },
     {
       kind: "choice",
-      ask: "Now search makes a mistake and returns the guarantee page. What will the model do?",
-      options: ["Say that it doesn’t know", "Answer anyway", "Search again by itself"], ok: 1,
-      hint: "The page is the only thing that changed. The model still writes what sounds likely.",
-      then: ["It answered, and it sounds sure. But read the guarantee page: it says nothing about returns. The model made the number up again, and this time it was right only by luck.", "A RAG system is only as good as its search. That is why this whole chapter is about search."],
-      keep: "Wrong page in, wrong answer out, and it still sounds sure.",
-      pipe: { show: ["question", "pages", "search", "prompt", "model", "answer"], focus: "search", notes: { search: { t: "wrong page", tone: "bad" } } },
-      panel: { p: "page", id: "warranty" },
-      panelAfter: { p: "chat", q, a: answers.wrong, tone: "bad", page: "warranty", source: "The same model, with the wrong page" },
+      ask: "You have 3,000 pages. A customer asks how long a gift card lasts. What do you send to the model?",
+      options: ["All 3,000 pages, so that nothing is missing", "The question, and the page about gift cards", "Only the question, because it is short"], ok: 1,
+      miss: { 0: "They may not fit, and you would pay for 3,000 pages to answer one small question.", 2: "Then the model has no facts and writes what sounds likely." },
+      hint: "Which text does the model need for this one answer?",
+      then: ["Send what this question needs, and leave the rest out. So something must find the right page first."],
+      panel: scene("stack", 3),
+    },
+    {
+      kind: "show", title: "Find the page first",
+      keep: "RAG: search finds the page, the prompt carries it, and the model writes. A wrong page gives a wrong answer.",
+      pipe: { show: [...full], focus: "search" },
+      beats: [
+        { say: "So the app searches its pages before it calls the model. It looks for the page that fits the question.", pic: "Six help pages. Search picks “Refund policy”.", panel: scene("find", 0) },
+        { say: "The found page goes into the prompt, and the model writes the answer from it. This is [[rag|RAG]], short for retrieval-augmented generation.", pic: "The page moves from the shelf into the prompt.", panel: scene("find", 1) },
+        { say: `But search can pick the wrong page. We sent the page about the guarantee, which has no return time. ${invented(model.wrong)} of ${runs} answers still name one.`, pic: `The wrong page is in the prompt. ${invented(model.wrong)} dots stand at a time that is not on the page.`, panel: scene("find", 2) },
+        { say: `A rule helps: “If the page does not answer the question, say that you don’t know.” Now ${invented(model.wrongRule)} answers name a time, but not zero.`, pic: `The rule is in the prompt. ${invented(model.wrong) - invented(model.wrongRule)} dots move to “no number”.`, panel: scene("find", 3) },
+      ],
     },
     {
       kind: "choice",
-      teach: ["You add a rule to the prompt: “Use only the page below. If the page does not answer the question, say that you don’t know.”"],
-      ask: "Does this rule solve the problem?",
-      options: ["Yes, the model must follow it", "It helps, but you can’t rely on it alone", "No, models ignore all rules"], ok: 1,
-      hint: "A rule in a prompt is a request. It is not code.",
-      then: ["Our small model had the rule and still did not say “I don’t know”. Larger models follow rules better, but none of them do it every time.", "So you also show the source page with each answer, and you test the whole system."],
-      keep: "Ask for “I don’t know”, but also show sources and test.",
-      pipe: { show: ["question", "pages", "search", "prompt", "model", "answer"], focus: "prompt", notes: { prompt: { t: "with a rule" } } },
-      panel: { p: "chat", q, page: "warranty", rule: true, source: "The wrong page again, now with the rule" },
-      panelAfter: { p: "chat", q, a: answers.wrongWithRule, tone: "bad", page: "warranty", rule: true, source: "The wrong page again, now with the rule" },
+      ask: "Your assistant uses RAG. It tells a customer a wrong price, and it sounds sure. What do you check first?",
+      options: ["Which page search put into the prompt", "Whether the customer asked politely", "Whether the answer is long enough"], ok: 0,
+      miss: { 1: "The tone of the question does not put the right price into the prompt.", 2: "A longer answer from the wrong page is still wrong." },
+      hint: "What did the model write when it had the guarantee page?",
+      then: ["If the wrong page went in, the model never had a chance. So good assistants show their source page, and good teams test their search."],
+      panel: scene("find", 3),
     },
     {
-      kind: "choice",
-      teach: ["RAG is not the answer to everything. Interviewers like to check that you know when to leave it out."],
-      ask: "Which customer question does not need RAG?",
-      options: ["Can I return a gift card?", "Where is my order 8812?", "Do you deliver to Nepal?"], ok: 1,
-      hint: "Which answer is stored as a row in a database?",
-      then: ["Order 8812 is one row in a database. Normal code looks it up by its number, and that is exact and cheap.", "RAG is for answers that are written somewhere in text. If you have only a few short pages, you can also skip search and send them all."],
-      keep: "Rows in a database need a lookup, not RAG.",
-      pipe: { show: ["question", "pages", "search", "prompt", "model", "answer"] },
-      panelAfter: { p: "table", title: "First ask where the answer lives", head: ["Question", "The answer lives in", "Use"], strong: 1, rows: [
-        ["Can I return a gift card?", "The help page “Refund policy”", "RAG"],
-        ["Where is my order 8812?", "One row in the orders table", "A database lookup"],
-        ["Do you deliver to Nepal?", "The help page “Countries we deliver to”", "RAG"],
-      ] },
+      kind: "show", title: "The whole picture",
+      keep: "An answer is only as good as the page that search finds.",
+      beats: [
+        {
+          say: "Follow one question through a RAG system. The model comes near the end. Most of the work is finding the right page, and the next lessons show how.", pic: "A dot moves from the question through search, prompt and model to the answer.",
+          pipe: { show: [...full], ride: ["question", "search", "prompt", "model", "answer"] },
+          panel: { p: "walk", stops: [
+            { at: "question", text: "“I opened the earbuds. How many days do I have?”" },
+            { at: "search", text: "It looks through the help pages and finds “Refund policy”." },
+            { at: "prompt", text: "Rules, the found page and the question, in one text." },
+            { at: "model", text: "It writes from the page, not from what is common." },
+            { at: "answer", text: "“You have 14 days.” The source page stands next to it." },
+          ] },
+        },
+      ],
     },
   ],
   links: [

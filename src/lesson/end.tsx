@@ -2,81 +2,98 @@ import { useEffect, useRef, useState } from "react";
 import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
 import { PractiseLinks } from "@/components/practise-links";
+import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
+import { WORDS } from "@/content/words";
 import { interviewPrompt } from "@/lib/ask";
 import { dayKey, sayDay } from "@/lib/dates";
 import { finishLesson, get } from "@/lib/store";
+import { FIRST_LESSON } from "@/search/first-lesson";
 
-export function End({ lesson, start }: { lesson: Lesson; start: string }) {
+export function End({ lesson }: { lesson: Lesson }) {
   const question = questionOf(lesson.question);
-  const [phase, setPhase] = useState<"write" | "review" | "done">("write");
+  const [phase, setPhase] = useState<"say" | "compare" | "done">("say");
   const [answer, setAnswer] = useState("");
   const [ticks, setTicks] = useState<number[]>([]);
-  const [startTicks, setStartTicks] = useState<number[]>([]);
   const of = question.parts.length;
   const heading = useRef<HTMLHeadingElement>(null);
   // Only a new part of the page moves focus, never a key press in the answer box.
   useEffect(() => heading.current?.focus({ preventScroll: true }), [phase]);
 
-  const move = (to: "review" | "done") => {
+  const move = (to: "compare" | "done") => {
     setPhase(to);
     window.scrollTo(0, 0);
   };
   const save = () => {
-    finishLesson(lesson.id, question.id, { got: ticks.length, text: answer }, { got: start ? startTicks.length : 0, text: start }, of);
+    finishLesson(lesson.id, question.id, { got: ticks.length, text: answer }, of);
     move("done");
   };
   const due = phase === "done" ? get().due[question.id]?.day : undefined;
   const next = LESSONS[LESSONS.indexOf(lesson) + 1];
+  const words = WORDS.filter((w) => FIRST_LESSON.get(w.id) === lesson);
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-8">
+      {phase === "done" ? null : <p className="-mb-3 text-[15px] text-muted-foreground">{phase === "say" ? "Now you can answer this. Say it in your own words." : "Compare your answer with a strong one."}</p>}
       <h2 tabIndex={-1} id="ask" ref={heading} className="max-w-[28em] font-serif text-[26px] leading-snug font-medium min-[900px]:text-[30px]">
-        {phase === "done" ? "Lesson finished." : question.text}
+        {phase === "done" ? "Now you can answer:" : question.text}
       </h2>
 
-      {phase === "write" ? (
-        <div className="flex max-w-2xl flex-col gap-5">
-          <p id="again" className="prose-teach text-muted-foreground">The same question as at the start. The diagram is gone on purpose. Say your answer out loud, then write the short version.</p>
-          <textarea className="field min-h-36 resize-y" aria-labelledby="ask" aria-describedby="again" maxLength={4000} value={answer} onChange={(e) => setAnswer(e.target.value)} />
-          <div><Button onClick={() => move("review")}>Compare with a strong answer</Button></div>
+      {phase === "say" ? (
+        <div className="grid gap-8 min-[900px]:grid-cols-[2fr_3fr]">
+          <section id="outline">
+            <h3 className="mb-2 text-[15px] text-muted-foreground">A strong answer has {of} parts</h3>
+            <ol className="flex flex-col border-t">
+              {question.parts.map((p, i) => <li key={p.name} className="flex gap-3 border-b py-2.5 font-serif text-[20px]"><span className="text-muted-foreground">{i + 1}</span>{p.name}</li>)}
+            </ol>
+          </section>
+          <div className="flex flex-col gap-4">
+            <label htmlFor="own" className="prose-teach">Say one or two sentences for each part out loud. You can also write a few lines, if you like that more.</label>
+            <textarea id="own" className="field min-h-32 resize-y" aria-describedby="outline" maxLength={4000} value={answer} onChange={(e) => setAnswer(e.target.value)} />
+            <div><Button onClick={() => move("compare")}>Compare with a strong answer</Button></div>
+          </div>
         </div>
       ) : null}
 
-      {phase === "review" ? (
+      {phase === "compare" ? (
         <>
-          <AnswerReview parts={question.parts} answer={answer} ticks={ticks} onTicks={setTicks} start={start ? { answer: start, ticks: startTicks, onTicks: setStartTicks } : undefined} />
+          <AnswerReview parts={question.parts} answer={answer.trim() || "You said it out loud."} ticks={ticks} onTicks={setTicks} />
           <div><Button onClick={save}>Finish the lesson</Button></div>
         </>
       ) : null}
 
       {phase === "done" ? (
-        <div className="flex animate-fade flex-col gap-10">
-          <section aria-label="Before and after" className="grid gap-4 sm:grid-cols-2">
-            {([["At the start", start, start ? startTicks.length : 0], ["Now", answer, ticks.length]] as const).map(([title, text, got]) => (
-              <div key={title} className="border-t-2 border-foreground pt-2">
-                <h3 className="text-[14px] font-semibold text-muted-foreground">{title}</h3>
-                <p className="font-serif text-[30px]">{got} of {of} parts</p>
-                <p className="line-clamp-4 font-serif text-[16px] break-words">{text.trim() || (title === "Now" ? "You wrote nothing this time." : "You did not know yet.")}</p>
-              </div>
-            ))}
-          </section>
+        <div className="flex animate-fade flex-col gap-9">
+          <p className="-mt-3 max-w-[34em] border-l-[3px] border-foreground pl-4 font-serif text-[22px] leading-snug">{question.text}</p>
 
           <p className="prose-teach">
-            {due && due > dayKey() ? `This question comes back ${sayDay(due)}. ` : "This question is due now. "}
-            Today’s answer does not count for your readiness, because you have just read the lesson. Only an answer without help counts.
+            You had {ticks.length} of {of} parts. {due && due > dayKey() ? `The question comes back ${sayDay(due)}, ` : "The question is due now, "}
+            when the lesson is no longer fresh. Only that answer counts for your readiness, because it shows what stayed.
             {due && due <= dayKey() ? <> <Link to="/check" className="underline underline-offset-4">Answer it now</Link>.</> : null}
           </p>
 
+          <div className="flex flex-wrap gap-3">
+            {next ? <Button asChild><Link to={`/lesson/${next.id}`}>Next: {next.title}</Link></Button> : null}
+            <Button asChild variant={next ? "outline" : "default"}><Link to="/">Back to Today</Link></Button>
+          </div>
+
+          <section>
+            <h3 className="mb-2 font-semibold">Words that you know now</h3>
+            <dl className="grid gap-x-8 sm:grid-cols-2">
+              {words.map((w) => <div key={w.id} className="border-b py-2.5"><dt className="font-semibold">{w.name}</dt><dd className="font-serif text-[16px] leading-snug text-muted-foreground">{w.text}</dd></div>)}
+            </dl>
+          </section>
+
           <section>
             <h3 className="mb-2 font-semibold">Two follow-up questions</h3>
+            <p className="text-muted-foreground">Interviewers often ask these next. Think of your answer first, and then open it.</p>
             {question.more.map((m) => (
               <details key={m.q} className="border-b py-3">
                 <summary className="font-serif text-[19px]">{m.q}</summary>
-                <p className="prose-teach mt-2 text-muted-foreground">{m.a}</p>
+                <p className="prose-teach mt-2 text-muted-foreground"><RichText text={m.a} /></p>
               </details>
             ))}
           </section>
@@ -87,7 +104,7 @@ export function End({ lesson, start }: { lesson: Lesson; start: string }) {
             <PractiseLinks prompt={interviewPrompt(question.text, answer)} />
           </section>
 
-          <section>
+          <section className="pb-6">
             <h3 className="mb-2 font-semibold">Go deeper</h3>
             <ul className="flex flex-col gap-3">
               {lesson.links.map((l) => (
@@ -98,11 +115,6 @@ export function End({ lesson, start }: { lesson: Lesson; start: string }) {
               ))}
             </ul>
           </section>
-
-          <div className="flex flex-wrap gap-3 pb-6">
-            {next ? <Button asChild><Link to={`/lesson/${next.id}`}>Next: {next.title}</Link></Button> : null}
-            <Button asChild variant={next ? "outline" : "default"}><Link to="/">Back to Today</Link></Button>
-          </div>
         </div>
       ) : null}
     </main>

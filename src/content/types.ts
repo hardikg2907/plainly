@@ -1,50 +1,68 @@
-import type { Cut, Method } from "../lib/search";
+import type { Method } from "../lib/search";
 
 export type NodeId = "question" | "pages" | "cut" | "search" | "meaning" | "keyword" | "join" | "prompt" | "model" | "answer" | "test";
 export type Tone = "ok" | "bad" | "soft";
-/** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. */
-export interface Pipe { show: NodeId[]; focus?: NodeId; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
+/** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. */
+export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
+export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers";
 export type Panel =
-  | { p: "chat"; q: string; a?: string; tone?: Tone; source?: string; page?: string; rule?: boolean }
-  | { p: "tokens"; at?: number }
-  | { p: "match"; q: number; pages: string[] }
+  /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. */
+  | { p: "scene"; id: SceneId; at: number }
+  /** The stops of the ride through the diagram, one line each. */
+  | { p: "walk"; stops: { at: NodeId; text: string }[] }
   | { p: "map"; q?: number; free?: boolean }
-  | { p: "angle"; at?: number }
   | { p: "code"; text: string; mark?: number[]; note?: string }
-  | { p: "cutter"; open?: boolean }
-  | { p: "pieces"; ids: number[]; cut: Cut; words: string[] }
-  | { p: "page"; id: string }
+  | { p: "piece"; label: string; text: string; note?: string }
   | { p: "results"; q: number; methods: Method[]; k?: number }
   | { p: "board"; methods: Method[] }
   | { p: "points" }
-  | { p: "places"; method: Method; qs: number[]; mrr?: boolean }
+  | { p: "places"; method: Method; qs: number[] }
   | { p: "traffic"; at?: number }
   | { p: "table"; title: string; head: string[]; rows: string[][]; strong?: number };
 
-interface Base {
-  /** Short text that teaches one idea before the question. */
-  teach?: string[];
-  ask: string;
-  hint?: string;
-  /** Shown after the answer. */
-  then: string[];
-  /** One line for the "So far" list. */
-  keep: string;
+/** One or two short sentences, and one change in the picture. */
+export interface Beat {
+  say: string;
+  /** The same change in words, for a reader who can't see the picture. */
+  pic: string;
   pipe?: Pipe;
   panel?: Panel;
+}
+interface Base { pipe?: Pipe; panel?: Panel }
+/** Teaches one idea. There is nothing to answer. */
+export interface ShowStep extends Base {
+  kind: "show";
+  title: string;
+  beats: Beat[];
+  /** One line for the "So far" list. */
+  keep: string;
+}
+interface AskBase extends Base {
+  /** The new example that the question is about. It never teaches. */
+  teach?: string[];
+  ask: string;
+  hint: string;
+  /** Shown after the answer. */
+  then: string[];
   pipeAfter?: Pipe;
   panelAfter?: Panel;
 }
-export type Step =
-  | (Base & { kind: "choice"; options: string[]; ok: number })
-  | (Base & { kind: "order"; items: string[] })
-  | (Base & { kind: "number"; value: number; tolerance: number; unit?: string })
-  | (Base & { kind: "pick-page"; page: string })
-  | (Base & { kind: "explore" });
+/** Checks the idea of the show step before it. */
+export type AskStep =
+  /** `miss` says why each wrong option is wrong, by its index. */
+  | (AskBase & { kind: "choice"; options: string[]; ok: number; miss: Record<number, string> })
+  | (AskBase & { kind: "order"; items: string[] })
+  | (AskBase & { kind: "number"; value: number; tolerance: number; unit?: string })
+  | (AskBase & { kind: "pick-page"; page: string });
+export type Step = ShowStep | AskStep;
 
 export interface Link { title: string; from: string; url: string; type: "Video" | "Article"; length: string; why: string }
-export interface Lesson { id: string; chapter: string; title: string; minutes: number; question: string; steps: Step[]; links: Link[] }
+export interface Lesson { id: string; chapter: string; title: string; minutes: number; question: string;
+  /** What the reader will see, in one line, for the first screen. */
+  see: string;
+  steps: Step[]; links: Link[];
+}
 export interface Question { id: string; text: string; topic: string; parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
 export interface Word { id: string; name: string; text: string }
 
