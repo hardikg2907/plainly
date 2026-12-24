@@ -10,7 +10,7 @@ import answers from "@/data/model.json";
 import { data, rank } from "@/lib/search";
 import * as store from "@/lib/store";
 import { arrange, lastShow, mixed, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
-import { placeLabels } from "./panels/map-layout";
+import { EDGE, placeLabels } from "./panels/map-layout";
 import { mapLabel } from "./panels/map";
 import { crop, edges, line, NARROW, pointsOn, WIDE } from "./pipe-layout";
 import { Player } from "./player";
@@ -264,6 +264,7 @@ describe("drawing", () => {
       const clashes = boxes.flatMap((a, n) => boxes.slice(n + 1).filter((b) => a[1] < b[3] && b[1] < a[3] && a[2] < b[4] && b[2] < a[4]).map((b) => `${q.question}: ${a[0]} / ${b[0]}`));
       expect(clashes).toEqual([]);
       expect(boxes.filter((b) => b[1] === b[3])).toEqual([]);
+      expect(boxes.filter((b) => b[1] < EDGE || b[3] > w - EDGE).map((b) => b[0])).toEqual([]);
     });
   });
 });
