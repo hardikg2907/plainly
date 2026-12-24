@@ -51,9 +51,10 @@ export function SearchDialog({ button = true }: { button?: boolean }) {
   return (
     <>
       {button ? (
-        <Button variant="ghost" size="sm" className="max-sm:size-10 max-sm:p-0" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={() => change(true)} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}>
+        <Button variant="ghost" size="sm" className="max-sm:size-10 max-sm:p-0" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={() => change(true)} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}>
           <SearchIcon />
-          <kbd className="hidden font-sans text-[14px] sm:inline">{KEY}</kbd>
+          <span className="sr-only">Search</span>
+          <kbd aria-hidden="true" className="hidden font-sans text-[14px] sm:inline">{KEY}</kbd>
         </Button>
       ) : null}
       {Box ? <Box open={open} onOpenChange={change} onGo={choose} onClosed={onClosed} /> : null}

@@ -11,7 +11,8 @@ import { whenIdle } from "@/lib/idle";
 import { match, preload } from "@/routes";
 
 let lastPath: string | null = null;
-const ARRIVE = { "step-in": "deeper", "step-out": "back", default: "turn" };
+/** Without a type it is the first page of the visit, and that one just appears. */
+const ARRIVE = { "step-in": "deeper", "step-out": "back", page: "turn", default: "none" };
 
 /** Sits after the view inside Suspense, so it runs only when the new page is on screen. */
 function Arrive({ path }: { path: string }) {

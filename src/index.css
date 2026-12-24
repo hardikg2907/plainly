@@ -32,8 +32,8 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 /* Local fonts with the width and height of the web fonts, so the text does not move when those arrive. */
-@font-face { font-family: "Serif Until Loaded"; src: local("Georgia"), local("Gelasio"); size-adjust: 100%; ascent-override: 103.6%; descent-override: 33.5%; line-gap-override: 0%; }
-@font-face { font-family: "Sans Until Loaded"; src: local("Arial"), local("Roboto"); size-adjust: 101.5%; ascent-override: 95.6%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "Reading Fallback"; src: local("Georgia"), local("Gelasio"); size-adjust: 100%; ascent-override: 103.6%; descent-override: 33.5%; line-gap-override: 0%; }
+@font-face { font-family: "Label Fallback"; src: local("Arial"), local("Roboto"); size-adjust: 101.5%; ascent-override: 95.6%; descent-override: 24.6%; line-gap-override: 0%; }
 
 :root {
   --background: light-dark(#f8f7f3, #1a1916);
@@ -105,8 +105,8 @@
   --color-overlay: var(--overlay);
   --color-terminal: var(--terminal);
   --color-terminal-foreground: var(--terminal-foreground);
-  --font-sans: "Instrument Sans Variable", "Sans Until Loaded", system-ui, sans-serif;
-  --font-serif: "Source Serif 4 Variable", "Serif Until Loaded", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", "Label Fallback", system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", "Reading Fallback", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --animate-fade: fade 200ms ease-out both;
   --animate-fade-out: fade-out 120ms ease-in both;
@@ -167,7 +167,8 @@ details[open]::details-content { opacity: 1; transform: none; transition: opacit
 @keyframes page-deeper { from { opacity: 0; transform: scale(0.98); } }
 @keyframes page-back { from { opacity: 0; transform: scale(1.015); } }
 /* The theme button fades the whole page from one theme to the other. */
-:root[data-fading]::view-transition-old(root) { display: block; animation: fade-out 200ms ease-out both; }
+:root[data-fading]::view-transition-old(root) { display: block; animation: fade-out 160ms ease-out both; }
+:root[data-fading] * { transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::details-content { animation: none !important; transition: none !important; }

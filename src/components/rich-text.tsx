@@ -17,7 +17,7 @@ function Term({ name, meaning, children }: { name: string; meaning: string; chil
   return (
     <Popover>
       <PopoverTrigger className="cursor-help rounded-sm underline decoration-dotted decoration-[1.5px] underline-offset-4 hover:bg-accent">{children}</PopoverTrigger>
-      <PopoverContent side="top" className="w-80 max-w-[calc(100vw-2rem)] font-sans">
+      <PopoverContent aria-label={name} side="top" className="w-80 max-w-[calc(100vw-2rem)] font-sans">
         <p className="mb-1 text-[15px] font-semibold">{name}</p>
         <p className="font-serif text-[17px] leading-relaxed">{meaning}</p>
       </PopoverContent>
