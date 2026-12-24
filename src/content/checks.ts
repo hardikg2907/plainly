@@ -12,7 +12,7 @@ export const CHECKS: Record<string, Check[]> = {
       o("Nowhere. It writes each answer new, one likely word after another", "It gives the possible next words a chance, picks one, and starts again."),
     ] },
     { id: "model-2", ask: "Your app sorts support mails with a model. The same mail got “refund” yesterday and “delivery” today. What do you try first?", ok: 0, options: [
-      o("Set the temperature to 0, so that the most likely label wins each time", "Less luck in the pick means that the same mail gets the same label."),
+      o("Set the temperature to 0, if this model lets me change it", "Less luck in the pick means that the same mail nearly always gets the same label."),
       o("Report a bug to the company that makes the model", "It is normal. Both labels were likely, and the pick has luck in it."),
       o("Send the mail again and again, until the model has learned the right label", "A model does not learn while it answers. Each try meets the same model."),
     ] },
@@ -53,10 +53,10 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
   ],
   rag: [
-    { id: "rag-1", ask: "Deskly added pickup in a store last week. The assistant tells a customer that this does not exist. What happened?", ok: 1, options: [
-      o("The assistant reads our website only once a month", "A model does not visit websites. It knows its training and what you send."),
+    { id: "rag-1", ask: "Deskly added pickup in a store last week. The assistant tells a customer that this does not exist. What is the most likely reason?", ok: 1, options: [
+      o("The assistant reads our website only once a month", "A model by itself does not visit websites. It knows its training and what you send."),
       o("Nobody put the new page into the prompt, so it wrote what sounds likely", "The new page is not in its training, so it must come with the prompt."),
-      o("It read the new page, but it trusts its training more than our pages", "It never saw the page. In our test, a page in the prompt changed nearly all answers."),
+      o("It read the new page, but it trusts its training more than our pages", "This can happen, but not often. In our test, nearly all answers followed the page in the prompt."),
     ] },
     { id: "rag-2", ask: "A teammate wants to buy access to a much larger model, so that the wrong refund days stop. What do you say?", ok: 0, options: [
       o("First send the refund page with the question. The fact is missing, not the size", "A larger model has not read Deskly’s own pages either."),
@@ -70,7 +70,7 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
     { id: "rag-4", ask: "A law firm has 60,000 pages. A teammate wants to send all of them with each question. What is your strongest reason against it?", ok: 1, options: [
       o("The model would learn the pages, and then other firms could ask for them", "A model does not learn from your calls. This is not the reason."),
-      o("They don’t fit into one prompt, and we would pay for all of them each time", "Each model has a limit for one prompt, and you pay for every token."),
+      o("They don’t fit into one prompt, and we would pay for all of them each time", "Each model has a limit for one prompt, and you pay for every token. In a very long prompt, a model can also miss a fact."),
       o("The model can only read one page in each call, so the others are ignored", "A prompt can hold many pages, up to the limit of the model."),
     ] },
     { id: "rag-5", ask: "The assistant gave a wrong answer about the guarantee. In the log you see that search sent the page “Gift cards”. Where do you start?", ok: 0, options: [
@@ -78,7 +78,7 @@ export const CHECKS: Record<string, Check[]> = {
       o("With the prompt, because its rules were not strict", "Stricter rules do not bring the missing page into the prompt."),
       o("With the page “Gift cards”, which needs the rule too", "Then you would copy each rule onto every page. The right page exists already."),
     ] },
-    { id: "rag-6", ask: "A candidate says: “The model gave a wrong price because it is broken.” What is the better explanation?", ok: 2, options: [
+    { id: "rag-6", ask: "A candidate says: “The model gave a wrong price because it is broken.” What is a more likely explanation?", ok: 2, options: [
       o("It read our price, but numbers often change by mistake while the model writes", "Mostly the price was never in the prompt, so there was nothing to change."),
       o("It has our price in its training text, but it could not find it in time", "Your own prices are not in there. And a model does not search its training."),
       o("It never saw our price, so it wrote one that sounds likely", "This is what a model does when a fact is missing."),
@@ -110,10 +110,10 @@ export const CHECKS: Record<string, Check[]> = {
       o("Agree, because 0.52 means that 48% of the words are missing", "The score does not count words. It says how close two meanings are."),
       o("Compare it with the other pages first. It may be far ahead of them", "A score says little alone. What counts is that the right page is clearly ahead."),
     ] },
-    { id: "embed-3", ask: "A new embedding model is out. A teammate switches the questions to it today, and wants to do the pages next month. What happens until then?", ok: 0, options: [
+    { id: "embed-3", ask: "A new embedding model is out. A teammate switches the questions to it today, and wants to do the pages next month. Both models give lists of the same length. What happens until then?", ok: 0, options: [
       o("Search returns wrong pages, and no error message tells you", "Questions and pages stand on two different maps."),
       o("Search gets a little better now, and much better next month", "The better model does not help while the pages have numbers from the old one."),
-      o("Search stops with an error, so somebody will notice it quickly", "Both are lists of numbers, so the comparison often still runs. It is just wrong."),
+      o("Search stops with an error, so somebody will notice it quickly", "The lists have the same length, so the comparison still runs. It is just wrong."),
     ] },
     { id: "embed-4", ask: "Somebody changes the text of one help page. What must your vector search do?", ok: 1, options: [
       o("Nothing, because the page keeps its title and its place in the list", "The numbers come from the text. The old numbers stand for the old text."),
@@ -131,7 +131,7 @@ export const CHECKS: Record<string, Check[]> = {
       o("The name of the model next to each vector", "So each question is compared only with pages from the same model."),
     ] },
     { id: "embed-7", ask: "You open the table and see the list of numbers for one page. Your boss asks which number stands for “delivery”. What do you say?", ok: 1, options: [
-      o("The first one, because the most important topic comes first", "The places in the list have no names and no order that we can read."),
+      o("The first one, because the most important topic comes first", "No place in the list stands for a topic with a name."),
       o("None of them. Only the whole list says where the text belongs", "One number alone has no meaning that we can read."),
       o("The largest one, because the page talks mostly about delivery", "A large number does not stand for a frequent word."),
     ] },
@@ -149,7 +149,7 @@ export const CHECKS: Record<string, Check[]> = {
   chunk: [
     { id: "chunk-1", ask: "A handbook has one long page with 30 topics. It is saved as one piece, and search nearly never finds it. Why?", ok: 0, options: [
       o("Its one point stands for 30 topics, so it is close to no question", "A piece for each topic gets its own place on the map."),
-      o("Its text is too long, and search leaves out pages with many words", "It is not left out. It is only never the closest one."),
+      o("Its text is too long, and search leaves out pages with many words", "No page is left out for its length. A model may read only the start of a very long text, but the page still gets a point."),
       o("Its title is too short, and search looks at the title of a page first", "The title helps, but one title can’t repair 30 mixed topics."),
     ] },
     { id: "chunk-2", ask: "Search finds this piece: “This takes up to five days.” The customer asked about repairs. What went wrong when the page was cut?", ok: 2, options: [
@@ -180,7 +180,7 @@ export const CHECKS: Record<string, Check[]> = {
     { id: "chunk-7", ask: "A candidate says: “I cut after every 100 words. It is simple, and it works for all files.” What do you worry about?", ok: 2, options: [
       o("Nothing. A fixed size makes all points on the map equally exact", "The size is equal, but the content is not. A cut can fall anywhere."),
       o("100 words are too many for an embedding model, so it will skip some", "This is a short text for a model. The problem is where the cuts fall."),
-      o("Cuts will fall inside rules, and split a number from its subject", "It is the same problem as “earbuds” in one piece and “14 days” in the next."),
+      o("Cuts can fall inside a rule, and split a number from its subject", "It is the same problem as “earbuds” in one piece and “14 days” in the next."),
     ] },
     { id: "chunk-8", ask: "You change the cut from whole pages to sections. How do you find out if this helps?", ok: 0, options: [
       o("Ask the same real questions with both, and count the answers found", "Then only the cut is different, so the numbers can be compared."),
@@ -194,15 +194,15 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
   ],
   hybrid: [
-    { id: "hybrid-1", ask: "A shop for car parts uses only vector search. “Brakes make a noise” works well. “Part 7H-2290” finds the wrong part. Why?", ok: 1, options: [
-      o("The page for this part is missing in the search", "It could be missing, but all part numbers have this problem, also when the page is there."),
-      o("The number has nearly no meaning, so all part pages look alike", "Vector search compares meaning, and here there is none to compare."),
+    { id: "hybrid-1", ask: "A shop for car parts uses only vector search. “Brakes make a noise” works well. “Part 7H-2290” finds the wrong part, but its page exists. Why?", ok: 1, options: [
+      o("The page has too few words, so vector search can’t find it", "A short text gets its numbers like any other. The problem is the part number."),
+      o("The number has very little meaning, so many part pages look alike", "Vector search compares meaning, and a part number gives it little to compare."),
       o("The question is too short, and vector search needs a full sentence", "A short question with a clear meaning works. “Lost parcel” would be fine."),
     ] },
     { id: "hybrid-2", ask: "For the same shop, a teammate wants to replace vector search with keyword search. What do you say?", ok: 0, options: [
       o("Keep both, because keyword search misses questions in other words", "One finds exact words, and the other finds meaning."),
       o("Good idea. Keyword search finds the numbers and the rest", "It finds a plain question only when the page uses the same words."),
-      o("Better to buy a larger embedding model, because it will know the numbers", "A number stays without a meaning, also for a larger model."),
+      o("Better to buy a larger embedding model, because it will know the numbers", "A larger model may do a little better, but it still compares meaning. Keyword search looks for the exact number."),
     ] },
     { id: "hybrid-3", ask: "You join two searches and want to add their scores. Vector search gives 0.4 to 0.6. Keyword search gives 3 to 18. What happens?", ok: 2, options: [
       o("Both count the same, because each search puts its best page first", "The places are alike, but you add scores. And the scores are very different."),
@@ -222,7 +222,7 @@ export const CHECKS: Record<string, Check[]> = {
     { id: "hybrid-6", ask: "A teammate wants a reranker to read all 200,000 pages for each question, because it is so good. What do you say?", ok: 2, options: [
       o("Good. When it reads all pages, we don’t need the other searches", "It must read the question with each page. This would take far too long."),
       o("No. A reranker can only sort pages that have an error code", "It can sort any pages. The problem is the number of them."),
-      o("Give it only the best 20 or so, because it is slow", "The fast searches make the short list, and the reranker sorts it."),
+      o("Give it only a short list, such as the best 50, because it is slow", "The fast searches make the short list, and the reranker sorts it."),
     ] },
     { id: "hybrid-7", ask: "A user searches for “the form TX-88 for travel”. In keyword search, which word helps most to find the page?", ok: 0, options: [
       o("“TX-88”, because very few pages have it", "A rare word says a lot about a page, so it gets the most points."),
@@ -235,7 +235,7 @@ export const CHECKS: Record<string, Check[]> = {
       o("The training: the model must learn the new list first", "The model gets pages in its prompt. It needs no training for this."),
     ] },
     { id: "hybrid-9", ask: "Users of a hospital app ask “What is form B-12?” and “How do I change my appointment?” Which search do you build?", ok: 2, options: [
-      o("Vector search, because both questions are full sentences with a meaning", "“B-12” has nearly none. Many forms would look the same."),
+      o("Vector search, because both questions are full sentences with a meaning", "“B-12” has very little. Many forms would look alike."),
       o("Keyword search, because it is simpler and finds the form for sure", "It would miss the page “Move your visit”, which has other words."),
       o("Both, and join the two lists by place", "One finds the form, and the other finds the page about appointments."),
     ] },

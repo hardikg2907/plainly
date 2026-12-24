@@ -15,7 +15,7 @@ export function Examples({ at }: { at: number }) {
       <ul>
         {SET.map((q, i) => <li key={q} className="sc-in grid grid-cols-[1.5fr_1fr] gap-3 border-b py-1.5" style={wait(i * 150)}><span className="font-serif text-[16px] leading-snug">{text(q)}</span><span className="text-[15px]">{titleOf[data.questions[q]!.page]}</span></li>)}
       </ul>
-      <Note className="mt-2">Six of our {data.questions.length} test questions.</Note>
+      <Note className="mt-2">Six of our {data.questions.length} test questions. We wrote them ourselves, because Deskly is a made-up shop.</Note>
     </div>
   );
   const side = (name: string, qs: number[], method: "meaning" | "position", ms: number) => (

@@ -20,7 +20,7 @@ export const QUESTIONS: Question[] = [
     parts: [
       { name: "The cause", text: "The model never saw our documents, so it writes what sounds likely. That is a hallucination." },
       { name: "The fix", text: "For each question, I search our pages and put the best few into the prompt. That is RAG." },
-      { name: "Why not send everything", text: "All pages may not fit in the context window, and they make each question slower and more expensive." },
+      { name: "Why not send everything", text: "All pages may not fit in the context window. Even if they fit, each question gets slower and more expensive, and a model can miss a fact in a very long prompt." },
       { name: "The limit", text: "If search finds the wrong page, the answer is wrong. So I show the source, allow “I don’t know”, and test the search." },
     ],
     more: [
@@ -57,14 +57,14 @@ export const QUESTIONS: Question[] = [
   {
     id: "hybrid", topic: "Search", text: "Users say the assistant can’t find error codes, but the pages exist. Why, and what do you do?",
     parts: [
-      { name: "The cause", text: "Vector search matches meaning. A code has almost none, and pages full of codes all look alike." },
+      { name: "The cause", text: "Vector search matches meaning. A code has very little, and pages full of codes look alike, so it often picks the wrong one." },
       { name: "The fix", text: "I add keyword search, such as BM25, and run both. That is hybrid search." },
       { name: "How to join", text: "I join the two lists by place, with reciprocal rank fusion, because the scores use different scales." },
       { name: "The cost", text: "Weak keyword results can push down good pages for normal questions. I measure both groups, and I may add a reranker." },
     ],
     more: [
-      { q: "Why not add the two scores?", a: "Cosine similarity stops at 1 and BM25 has no limit. So the keyword score decides almost everything." },
-      { q: "What does a reranker do?", a: "It reads the question and one page together and gives a better score. It is slow, so it only gets the best 20 or so." },
+      { q: "Why not add the two scores?", a: "Cosine similarity stops at 1, and BM25 has no fixed limit. So the keyword score can decide almost everything." },
+      { q: "What does a reranker do?", a: "It reads the question and one page together and gives a better score. It is slow, so it only gets a short list, such as the best 50." },
     ],
   },
   {
@@ -77,7 +77,7 @@ export const QUESTIONS: Question[] = [
     ],
     more: [
       { q: "Recall is high, but users are unhappy. Why?", a: "Search may find the right page while the answer is still wrong. Or the test questions don’t look like the real ones." },
-      { q: "Can a model write the test questions?", a: "It can help to add more, but it copies words from the page. That makes search look too good, so I check them and keep real questions as the base." },
+      { q: "Can a model write the test questions?", a: "It can help to add more, but it often uses words from the page that a customer would not know. That can make search look too good, so I check them and keep real questions as the base." },
     ],
   },
   { id: "json", topic: "Model basics", text: "Your model must return JSON, but sometimes it breaks your app. What do you do?", parts: [], more: [] },

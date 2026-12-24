@@ -56,7 +56,7 @@ export function Lists({ at }: { at: number }) {
           return <i key={d.page} className={cn("sc-drop absolute size-[11px] -translate-x-1/2 rounded-full", !d.code ? "bg-foreground/25" : at === 3 && right ? "bg-good outline-2 outline-offset-2 outline-good" : at === 3 && !topThree.has(d.page) ? "bg-meaning/40" : "bg-meaning")} style={{ left: `${100 * d.x}%`, bottom: 3 + d.n * 14, ...wait(i * 25) }} />;
         })}
         <p className="absolute top-0 left-0 max-w-[45%] text-[14px] text-muted-foreground">The other pages are further away.</p>
-        <p className="absolute top-0 right-0 max-w-[45%] text-right text-[14px] font-semibold text-meaning">24 error lists, all about the same distance</p>
+        <p className="absolute top-0 right-0 max-w-[45%] text-right text-[14px] font-semibold text-meaning">24 error lists, all in one group</p>
       </div>
       <p className="flex justify-between text-[14px] text-muted-foreground"><span>0</span><span>closeness to the question →</span><span>{TOP}</span></p>
       {at === 3 ? (
@@ -87,7 +87,7 @@ export function Code({ at }: { at: number }) {
             <Note>{i === 0 ? "rare, so it gets many points" : "common, so it gets few points"}</Note>
           </li>
         ))}
-        <li className="sc-in text-[15px] text-muted-foreground" style={wait(950)}>“what”, “does”, “for” and “my” are everywhere, so this search skips them. We made the question longer, to compare two words.</li>
+        <li className="sc-in text-[15px] text-muted-foreground" style={wait(950)}>“what”, “does”, “for” and “my” are very common words, so this search skips them. We made the question longer, to compare two words.</li>
       </ul>
     </div>
   );
@@ -138,7 +138,7 @@ export function Join({ at }: { at: number }) {
           <Note ms={700}>These two numbers do not use the same scale.</Note>
         </div>
       ) : null}
-      {at === 2 ? <p className="sc-in text-[15px]" style={wait(900)}>Points = 1 ÷ (60 + place). The 60 comes from the first paper about RRF. It keeps one first place from deciding alone.</p> : null}
+      {at === 2 ? <p className="sc-in text-[15px]" style={wait(900)}>Points = 1 ÷ (60 + place). The 60 comes from the first paper about RRF, and some tools use another number. It keeps one first place from deciding alone.</p> : null}
       {at === 3 ? (
         <section className="sc-in">
           <h3 className="border-b-2 border-foreground pb-1 text-[15px] font-semibold">Joined by place</h3>
@@ -207,7 +207,7 @@ export function Price({ at }: { at: number }) {
       <div className="sc-in" style={wait(500)}><Frame name="Reranker"><Note>It reads the question together with one page, 20 times.</Note></Frame></div>
       <span aria-hidden="true" className="text-center">→</span>
       <div><p className="mb-2 text-[15px] font-medium">Best 3, in a new order</p><div className="flex flex-col gap-1.5">{["First", "Second", "Third"].map((t, i) => <div key={t} className="sc-in" style={wait(950 + i * 180)}><Mini title={t} on /></div>)}</div></div>
-      <Note className="sm:col-span-5">A drawing. We did not measure a reranker here.</Note>
+      <Note className="sm:col-span-5">A drawing. We did not measure a reranker here. Real systems often give it 50 to 150 results.</Note>
     </div>
   );
 }

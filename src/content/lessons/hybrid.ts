@@ -17,13 +17,13 @@ export const hybrid: Lesson = {
   see: "You will see vector search fail on an error code, an older kind of search find it, and the two work together.",
   steps: [
     {
-      kind: "show", title: "24 pages that mean the same",
-      keep: "Exact codes have almost no meaning, so vector search mixes them up.",
+      kind: "show", title: "24 pages that look alike",
+      keep: "An exact code has very little meaning, so vector search often mixes codes up.",
       pipe: { show: [...one], focus: "search" },
       beats: [
         { say: "Deskly has 24 lists of error codes. A customer asks what E-781 means, and one of the lists has the answer.", pic: "The question, and the list that has the line for E-781.", panel: scene("lists", 0) },
-        { say: "But every list says nearly the same: a code, a problem, and what to do. Their meanings are almost equal.", pic: "A second list comes next to it. Only the codes are different.", panel: scene("lists", 1) },
-        { say: "So all 24 lists have nearly the same distance to the question. Vector search can’t see well which one is right.", pic: "Each page is a dot on a line of scores. The 24 lists stand in one narrow group.", panel: scene("lists", 2) },
+        { say: "But every list says nearly the same: a code, a problem, and what to do. Their meanings are very similar.", pic: "A second list comes next to it. It has other codes, and it looks much the same.", panel: scene("lists", 1) },
+        { say: "So all 24 lists are about equally close to the question. Vector search can’t see well which one is right.", pic: "Each page is a dot on a line of scores. The 24 lists stand in one narrow group.", panel: scene("lists", 2) },
         { say: `The right list lands at place ${placeOf("meaning", code)}. Only the first three pages go to the model, so it never sees the answer.`, pic: `The first three lists are wrong. The right one is at place ${placeOf("meaning", code)} and is left out.`, panel: scene("lists", 3) },
       ],
     },
@@ -32,8 +32,8 @@ export const hybrid: Lesson = {
       ask: "Your company searches its own documents with vector search. Which question will it find hardest?",
       options: ["“How do I ask for time off?”", "“Where is invoice INV-20418?”", "“My laptop is too slow, what can I do?”"], ok: 1,
       miss: { 0: "This has a clear meaning, so it lands close to the page about holidays.", 2: "This has a clear meaning, so it lands close to the page about computers." },
-      hint: "Which question has a part without any meaning?",
-      then: ["To the model, INV-20418 means only “some invoice”. All invoices look the same. Names and part numbers have this problem too."],
+      hint: "Which question has a part that says very little by itself?",
+      then: ["To the model, INV-20418 means little more than “some invoice”, and many invoices look alike. Names and part numbers can have this problem too."],
       panel: scene("lists", 3),
     },
     {
@@ -59,7 +59,7 @@ export const hybrid: Lesson = {
       keep: "Hybrid search runs both searches and joins the lists by place, with reciprocal rank fusion.",
       beats: [
         { say: "Vector search understands meaning, and keyword search finds codes. So run both. This is [[hybrid|hybrid search]]. But now you have two lists for one prompt.", pic: "Two lists for E-781. The right page is far down in one, and first in the other.", pipe: { show: [...joined], focus: "join" }, panel: scene("join", 0) },
-        { say: "Can you add the two scores? The scales don’t fit. A vector score stops at 1, and a keyword score has no limit, so it decides almost alone.", pic: "A short bar for the best vector score, and a long one for the best keyword score.", panel: scene("join", 1) },
+        { say: "Can you add the two scores? The scales don’t fit. A vector score stops at 1. A keyword score has no fixed limit, so it can decide almost alone.", pic: "A short bar for the best vector score, and a long one for the best keyword score.", panel: scene("join", 1) },
         { say: "So forget the scores and use the place. First place gets the most points, second place a little less, and so on.", pic: "The scores in both lists change into points: 1/61, 1/62, 1/63.", panel: scene("join", 2) },
         { say: "Then add the points for each page. The right list is in both, so it comes first. This is [[rrf|reciprocal rank fusion]], or RRF.", pic: "A third list. The right page has points from both searches and is at the top.", panel: scene("join", 3) },
       ],
@@ -75,13 +75,13 @@ export const hybrid: Lesson = {
     },
     {
       kind: "show", title: "What it costs",
-      keep: "Joining helps codes and hurts plain questions. A reranker can repair that, but it is slow.",
+      keep: "In our test, joining helped codes and hurt plain questions. A reranker may repair that, but it is slow.",
       pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" } } },
       beats: [
         { say: `We tested it with ${m.code.n} questions about codes. Vector search finds ${m.code.hits} of the right pages. With both searches, it is all ${j.code.hits}.`, pic: `Two bars for codes: ${m.code.hits} of ${m.code.n}, and ${j.code.hits} of ${j.code.n}.`, panel: scene("price", 0) },
         { say: `But plain questions get worse. They fall from ${m.plain.hits} to ${j.plain.hits} of ${j.plain.n}.`, pic: `Two bars for plain questions: ${m.plain.hits}, and then ${j.plain.hits}.`, panel: scene("price", 1) },
         { say: `Here is why. For “How do I pay in parts?”, keyword search puts “Spare parts” first. Such weak results get points too, and they push the right page to place ${placeOf("position", parts)}.`, pic: `Vector search has the right page first. In the joined list it is at place ${placeOf("position", parts)}.`, panel: scene("price", 2) },
-        { say: "A [[reranker]] can repair this. This second model reads the question together with each of the best 20 pages, and sorts them again. It is slow, so it only gets a short list.", pic: "20 pages go into a reranker, and three come out in a new order.", pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" }, prompt: { t: "best 3 of 20" } } }, panel: scene("price", 3) },
+        { say: "A [[reranker]] may repair this. This second model reads the question together with each page on a short list, here 20, and sorts them again. It is too slow to read every page.", pic: "20 pages go into a reranker, and three come out in a new order.", pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" }, prompt: { t: "best 3 of 20" } } }, panel: scene("price", 3) },
       ],
     },
     {
@@ -114,5 +114,13 @@ export const hybrid: Lesson = {
   ],
   links: [
     { title: "Hybrid search", from: "Supabase docs", url: "https://supabase.com/docs/guides/ai/hybrid-search", type: "Article", length: "10 min", why: "RRF built in Postgres, with the full query." },
+  ],
+  sources: [
+    { title: "Contextual Retrieval in AI Systems", from: "Anthropic", url: "https://www.anthropic.com/research/contextual-retrieval", year: 2024, backs: "Vector search can miss an exact error code, and BM25 finds it. A reranker sorts the best 150." },
+    { title: "Hybrid search overview", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview", year: 2026, backs: "Product codes, dates and names often work better with keyword search." },
+    { title: "The Probabilistic Relevance Framework: BM25 and Beyond", from: "Robertson and Zaragoza", url: "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf", year: 2009, backs: "The formula for keyword search, in which a rare word counts more." },
+    { title: "Reciprocal Rank Fusion", from: "Cormack, Clarke and Büttcher", url: "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf", year: 2009, backs: "The first paper about RRF, with the number 60." },
+    { title: "Hybrid search scoring (RRF)", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking", year: 2026, backs: "BM25 scores have no upper limit, so the two lists are joined by place." },
+    { title: "Retrieve & Re-Rank", from: "Sentence Transformers docs", url: "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html", year: 2026, backs: "A reranker reads the question and a page together. It is slow, so it gets about 100 results." },
   ],
 };

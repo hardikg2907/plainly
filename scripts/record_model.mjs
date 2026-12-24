@@ -1,5 +1,6 @@
 // Records what a small local model really writes: likely next words, and many answers to the same question.
 // Needs Ollama with qwen3.5:2b and embeddinggemma. Run: node scripts/record_model.mjs
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
@@ -46,7 +47,7 @@ async function spans(prompt) {
 async function many(ask, read) {
   const texts = await Promise.all(Array.from({ length: RUNS }, (_, i) => ask({ temperature: 1, seed: i + 1 })));
   const counts = {};
-  for (const t of texts) { const k = read(t); counts[k] = (counts[k] ?? 0) + 1; }
+  for (const [i, t] of texts.entries()) { const k = read(t, i, texts); counts[k] = (counts[k] ?? 0) + 1; }
   return { counts: Object.fromEntries(Object.entries(counts).sort((a, b) => b[1] - a[1])), texts };
 }
 const chat = (messages, more = {}) => async (options) => (await call("chat", { think: false, options: { num_predict: 90, ...options, ...more }, messages })).message.content.trim();
@@ -68,7 +69,20 @@ const cont = (options) => call("generate", { raw: true, prompt: promise, options
 const q = "I opened the earbuds. How many days do I have to return them?";
 const base = "You are the support assistant of Deskly, a shop for desk gear. Answer in one short sentence.";
 const rule = " Use only the page below. If the page does not answer the question, say that you don't know.";
-const days = (t) => { const m = t.match(/(\d+)[ -](?:\w+ )?(day|month|year)/i); return m ? `${m[1]} ${m[2].toLowerCase()}s` : "no number"; };
+const NUMBERS = { one: 1, two: 2, seven: 7 };
+const days = (t) => { const m = t.match(/\b(\d+|one|two|seven)[ -](?:\w+ )?(day|month|year)/i); return m ? `${NUMBERS[m[1].toLowerCase()] ?? m[1]} ${m[2].toLowerCase()}s` : "no number"; };
+/**
+ * The guarantee page names two years, so a pattern can't tell a return time from the length of the guarantee.
+ * So the answers were read one by one. The key is the seed, and an answer that is not listed names no time for a return.
+ */
+const READ = {
+  wrong: { print: "e9c50277427e2cae", times: { 3: "14 days", 4: "7 days", 9: "2 years", 10: "2 years", 12: "60 days", 13: "30 days", 16: "2 years", 17: "2 years", 20: "30 days", 21: "15 days", 22: "14 days", 24: "14 days", 25: "2 years", 30: "7 days", 32: "14 days", 33: "2 months", 35: "14 days", 36: "28 days", 40: "14 days", 41: "1 years", 42: "30 days", 43: "14 days", 44: "14 days" } },
+  wrongRule: { print: "c2db7ddfeb4a9955", times: { 5: "1 years", 6: "30 days", 8: "14 days", 17: "2 years", 23: "2 years", 28: "30 days", 38: "2 years", 45: "14 days", 46: "14 days", 49: "2 years", 50: "2 years" } },
+};
+const byReading = (job) => (_, i, texts) => {
+  if (createHash("sha256").update(JSON.stringify(texts)).digest("hex").slice(0, 16) !== READ[job].print) throw new Error(`The answers of "${job}" changed. Read them again and update READ.`);
+  return READ[job].times[i + 1] ?? "no number";
+};
 const withPage = (id, r = " Use the page below.") => [system(`${base}${r}\n\n${page(id)}`), user(q)];
 const lamp = "Which lamp did I order?";
 const hasBrass = (t) => (/brass/i.test(t) ? "brass" : "other");
@@ -89,8 +103,8 @@ const jobs = {
   lampAgain: many(chat([system(base), user("I ordered the brass lamp."), { role: "assistant", content: "Thank you for your order." }, user(lamp)]), hasBrass),
   none: many(chat([system(base), user(q)]), days),
   page: many(chat(withPage("refund-policy")), days),
-  wrong: many(chat(withPage("warranty")), days),
-  wrongRule: many(chat(withPage("warranty", rule)), days),
+  wrong: many(chat(withPage("warranty")), byReading("wrong")),
+  wrongRule: many(chat(withPage("warranty", rule)), byReading("wrongRule")),
   pageRule: many(chat(withPage("refund-policy", rule)), days),
   tokens: call("generate", { raw: true, prompt: "Say it again.\n\nI opened the earbuds.\nI opened the earbuds.\nI opened the", logprobs: true, options: { temperature: 0, num_predict: 3 } }).then((r) => r.logprobs.map((l) => l.token)),
   vector: call("embed", { model: "embeddinggemma", input: ["title: Lost deliveries | text: " + page("lost-deliveries").split("\n").slice(1).join("\n").trim().replace(/^## /gm, "")] }).then((r) => ({ size: r.embeddings[0].length, first: r.embeddings[0].slice(0, 12).map((x) => +x.toFixed(3)) })),

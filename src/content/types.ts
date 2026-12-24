@@ -58,10 +58,12 @@ export type AskStep =
 export type Step = ShowStep | AskStep;
 
 export interface Link { title: string; from: string; url: string; type: "Video" | "Article"; length: string; why: string }
+/** Where a claim comes from. For a page that changes, `year` is the year when we read it. `backs` names the idea. */
+export interface Source { title: string; from: string; url: string; year: number; backs: string }
 export interface Lesson { id: string; chapter: string; title: string; minutes: number; question: string;
   /** What the reader will see, in one line, for the first screen. */
   see: string;
-  steps: Step[]; links: Link[];
+  steps: Step[]; links: Link[]; sources: Source[];
 }
 export interface Question { id: string; text: string; topic: string; parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
 export interface Word { id: string; name: string; text: string }

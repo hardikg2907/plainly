@@ -60,7 +60,7 @@ export const DRILLS: Drill[] = [
     intro: ["Both options find all 24 error codes. You must choose one for Deskly.", `On our test set, the rule finds ${router.hits} of ${router.n} and RRF finds ${joined.hits} of ${joined.n}. The gap comes from plain questions: ${plain.r.hits} against ${plain.j.hits} of ${plain.j.n}.`],
     ask: "Which one do you ship, and why? Start with “because”.",
     options: [
-      { name: "A rule", text: "If the question contains something like E-339, use keyword search. If not, use vector search.", points: ["It scores best on our test set, and it keeps plain questions as good as before.", "It is simple, fast and easy to explain.", "The cost: it fails on mixed questions, such as “E-339 and my money is gone”, and on codes written another way, such as “error 339”.", "We wrote the rule after we saw the test questions, so its score is too kind. I would test it on new questions."] },
+      { name: "A rule", text: "If the question contains something like E-339, use keyword search. If not, use vector search.", points: ["It scores best on our test set, and it keeps plain questions as good as before.", "It is simple, fast and easy to explain.", "The cost: it can fail on mixed questions, such as “E-339 and my money is gone”, and on codes written another way, such as “error 339”.", "We wrote the rule after we saw the test questions, so its score is too kind. I would test it on new questions."] },
       { name: "RRF", text: "Always run both searches and join the lists by place.", points: ["It works for mixed questions, names and codes in any form, with no rule to maintain.", "It does not depend on what a code looks like.", "The cost: plain questions got worse, because weak keyword results get points too.", "I would add a reranker to win those back, and measure again."] },
     ],
     closing: ["Both choices can be right. A strong answer names the cost of your own choice, and says what you would measure next."],
@@ -112,7 +112,7 @@ export const DRILLS: Drill[] = [
     ],
     hints: ["Keep the points in a dictionary, with the page as the key.", "`enumerate(pages, 1)` counts places from 1.", "`sorted(points, key=points.get, reverse=True)` puts the highest total first. Equal pages keep the order in which you added them."],
     solution: "def rrf(lists):\n    points = {}\n    for pages in lists:\n        for place, page in enumerate(pages, 1):\n            points[page] = points.get(page, 0) + 1 / (60 + place)\n    return sorted(points, key=points.get, reverse=True)\n",
-    then: ["The usual follow-up is “Why 60?”. It keeps the first place from winning by too much. It is a common default, and results rarely depend on the exact number."],
+    then: ["The usual follow-up is “Why 60?”. It keeps the first place from winning by too much. It comes from the first paper about RRF, which found that the exact number is not critical."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);

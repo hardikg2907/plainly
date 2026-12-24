@@ -67,7 +67,7 @@ export const embed: Lesson = {
       ask: "Put the steps of vector search in order.",
       items: ["Turn every page into numbers, and save them", "A customer asks a question", "Turn the question into numbers with the same model", "Take the pages with the highest score"],
       hint: "The pages are ready before the first customer arrives.",
-      then: ["The pages need this work only once. After that, only the new question needs numbers, and then it is compared with the saved pages.", "Now try other questions on the map."],
+      then: ["The pages need this work only once, until their text changes. After that, only the new question needs numbers, and then it is compared with the saved pages.", "Now try other questions on the map."],
       panel: scene("numbers", 5), panelAfter: { p: "map", q: 4, free: true },
     },
     {
@@ -86,7 +86,7 @@ export const embed: Lesson = {
       options: ["The new pages are found more often, because the model is better", "The new pages stand at wrong places, so search finds them badly", "Nothing changes, until the questions use the newer model too"], ok: 1,
       miss: { 0: "A better model does not help when its numbers belong to another map.", 2: "The new pages are in the search already, with numbers that do not fit the old ones." },
       hint: "Which map do the new pages belong to, and which map does the question use?",
-      then: ["There is no error message. The new pages just come up for the wrong questions, or never. So save the name of the model next to the numbers."],
+      then: ["When both models give lists of the same length, there is no error message. The new pages just come up for the wrong questions, or never. So save the name of the model next to the numbers."],
       pipe: { show: [...base], focus: "search" },
       panel: scene("models", 0), panelAfter: scene("models", 3),
     },
@@ -111,5 +111,13 @@ export const embed: Lesson = {
   links: [
     { title: "Embeddings: What they are and why they matter", from: "Simon Willison", url: "https://simonwillison.net/2023/Oct/23/embeddings/", type: "Article", length: "22 min", why: "The best single read on this topic, with real projects." },
     { title: "Cosine Similarity, Clearly Explained!!!", from: "StatQuest", url: "https://www.youtube.com/watch?v=e9U0QAFbfLI", type: "Video", length: "10 min", why: "The score, worked out step by step." },
+  ],
+  sources: [
+    { title: "Sentence-BERT", from: "Reimers and Gurevych", url: "https://arxiv.org/abs/1908.10084", year: 2019, backs: "Texts with a similar meaning get numbers that are close, compared with cosine similarity." },
+    { title: "Text Embeddings by Weakly-Supervised Contrastive Pre-training", from: "Wang and others, Microsoft", url: "https://arxiv.org/abs/2212.03533", year: 2022, backs: "An embedding model learns from many pairs of texts that belong together." },
+    { title: "Embeddings", from: "Gemini API docs", url: "https://ai.google.dev/gemini-api/docs/embeddings", year: 2026, backs: "Cosine similarity ends at 1. Numbers from two models can’t be compared, so all pages need new ones." },
+    { title: "Develop a RAG solution: information retrieval phase", from: "Azure Architecture Center", url: "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval", year: 2026, backs: "Questions must use the same embedding model as the pages." },
+    { title: "Efficient and robust approximate nearest neighbor search", from: "Malkov and Yashunin", url: "https://arxiv.org/abs/1603.09320", year: 2016, backs: "HNSW links each point to its neighbours, so search stays fast with many pages." },
+    { title: "pgvector", from: "pgvector on GitHub", url: "https://github.com/pgvector/pgvector", year: 2026, backs: "Postgres can store the numbers. An index is faster, but it can miss some right results." },
   ],
 };

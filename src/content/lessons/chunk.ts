@@ -67,8 +67,8 @@ export const chunk: Lesson = {
     {
       kind: "choice",
       ask: "A bank has one file of 80 pages with all its rules. Each search returns this whole file. What is wrong?",
-      options: ["The file is too long for the model to read at all", "Its one point stands for all topics", "Nothing, because the answer is always inside the file"], ok: 1,
-      miss: { 0: "Many models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
+      options: ["The file is too long for any language model to read", "Its one point stands for all topics", "Nothing, because the answer is always inside the file"], ok: 1,
+      miss: { 0: "Many language models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
       hint: "Think of the point in the middle, and of the tokens that you pay for.",
       then: ["Every question finds the same file, so search does no work at all. And the model must read 80 pages to answer one question."],
       panel: scene("large", 2),
@@ -82,7 +82,7 @@ export const chunk: Lesson = {
         { say: "One problem is left. Read this piece alone. Which product is it about?", pic: "One piece: “We expect the next stock in six weeks.”", panel: scene("stamp", 1) },
         { say: "So put the page title and the heading on each piece. Now search and the model both know the product.", pic: "The title “SKU-4417 desk lamp, black” is stamped on the piece.", panel: scene("stamp", 2) },
         { say: "Some texts have no headings. Then let each piece repeat the end of the one before. This is called [[overlap]], and it saves sentences at the cut.", pic: "Two pieces. The last sentence of the first one is also the first sentence of the second.", panel: scene("stamp", 3) },
-        { say: "Very long sections need one more cut, between paragraphs. About 500 tokens is a usual start. Then test a smaller and a larger size on your own questions.", pic: "Three bars for sizes: 256, 512 and 1,024 tokens. The one in the middle is the start.", panel: scene("stamp", 4) },
+        { say: "Very long sections need one more cut, between paragraphs. About 500 tokens is a good start. Then test a smaller and a larger size on your own questions.", pic: "Three bars for sizes: 256, 512 and 1,024 tokens. The one in the middle is the start.", panel: scene("stamp", 4) },
       ],
     },
     {
@@ -115,6 +115,12 @@ export const chunk: Lesson = {
     },
   ],
   links: [
-    { title: "Chunking Strategies to Improve LLM RAG Pipeline Performance", from: "Weaviate", url: "https://weaviate.io/blog/chunking-strategies-for-rag", type: "Article", length: "20 min", why: "All common ways to cut, with pictures." },
+    { title: "Chunking Strategies to Improve LLM RAG Pipeline Performance", from: "Weaviate", url: "https://weaviate.io/blog/chunking-strategies-for-rag", type: "Article", length: "22 min", why: "All common ways to cut, with pictures." },
+  ],
+  sources: [
+    { title: "Chunk documents", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents", year: 2026, backs: "Start with 512 tokens and 25% overlap, cut at headings, and add the title to each piece." },
+    { title: "Develop a RAG solution: chunking phase", from: "Azure Architecture Center", url: "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase", year: 2026, backs: "Pieces that are too small lose the sense, and the best cut depends on the documents." },
+    { title: "Contextual Retrieval in AI Systems", from: "Anthropic", url: "https://www.anthropic.com/research/contextual-retrieval", year: 2024, backs: "A piece alone may not say what it is about, so add that to the piece." },
+    { title: "EmbeddingGemma model card", from: "Google", url: "https://ai.google.dev/gemma/docs/embeddinggemma/model_card", year: 2026, backs: "An embedding model has a limit too. The model in our tests reads about 2,000 tokens." },
   ],
 };

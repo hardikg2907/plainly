@@ -49,7 +49,7 @@ export const measure: Lesson = {
       kind: "number", value: inTop, tolerance: 0, unit: `of ${five.length}`,
       ask: "Your turn. In how many of these five questions is the right page in the first three?",
       hint: "Count the rows with place 1, 2 or 3.",
-      then: [`${inTop} of ${five.length}, so recall@3 is ${pct(inTop / five.length)} for these rows. If you send ten pages to the model, you measure recall@10.`],
+      then: [`${inTop} of ${five.length}, so recall@3 is ${pct(inTop / five.length)} for these rows. If you send ten pages to the model, you measure recall@10.`, "Each of our questions has one right page. Then some people call the same score hit rate."],
       panel: { p: "places", method: "meaning", qs: five },
     },
     {
@@ -64,9 +64,9 @@ export const measure: Lesson = {
     },
     {
       kind: "choice",
-      ask: "You build the same search for a factory. There, 8 of 10 questions have a part number. Which search is better?",
-      options: ["The old one, because it won in the shop", "The new one, because it is better at codes", "Nobody can say, because the test was made for a shop"], ok: 1,
-      miss: { 0: "It won there because few customers ask about codes. In the factory, many do.", 2: "The results for each group are measured. You can count them again with the new mix." },
+      ask: "Deskly opens a second chat for repair shops. It uses the same help pages, but there 8 of 10 questions have a code. Which search is better for this chat?",
+      options: ["The old one, because it won with the customers", "The new one, because it is better at codes", "Nobody can say, before the whole test runs again"], ok: 1,
+      miss: { 0: "It won there because few customers ask about codes. Repair shops often do.", 2: "The pages are the same, and the results for each group are measured. You can count them again with the new mix." },
       hint: "Which search was better at codes, and how many codes are there now?",
       then: [`With 80% codes, the new search is right ${pct(traffic(j, 0.8))} of the time, and the old one ${pct(traffic(m, 0.8))}. Move the slider to see where the winner changes.`],
       panel: scene("mix", 2), panelAfter: { p: "traffic", at: 80 },
@@ -110,5 +110,13 @@ export const measure: Lesson = {
   ],
   links: [
     { title: "Stop using LGTM@Few as a metric", from: "Jason Liu", url: "https://jxnl.co/writing/2024/02/05/when-to-lgtm-at-k/", type: "Article", length: "10 min", why: "Recall, MRR and a simple loop: measure, change, measure." },
+  ],
+  sources: [
+    { title: "Demystifying evals for AI agents", from: "Anthropic", url: "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", year: 2026, backs: "20 to 50 tasks from real failures are a good start, and small tests show only large changes." },
+    { title: "Develop a RAG solution: preparation phase", from: "Azure Architecture Center", url: "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-preparation-phase", year: 2026, backs: "Collect real questions from customers, for example from the help desk." },
+    { title: "Search metrics", from: "DataTalksClub", url: "https://datatalks.club/courses/llm-zoomcamp/04-evaluation/05-search-metrics", year: 2026, backs: "With one right page for each question, recall@k and hit rate are the same score." },
+    { title: "The TREC-8 Question Answering Track Report", from: "Ellen Voorhees, NIST", url: "https://trec.nist.gov/pubs/trec8/papers/qa_report.pdf", year: 1999, backs: "MRR: the average of 1, 1/2, 1/3 and so on, and 0 when nothing right is found." },
+    { title: "Ragas: Automated Evaluation of Retrieval Augmented Generation", from: "Es and others", url: "https://arxiv.org/abs/2309.15217", year: 2023, backs: "Faithfulness asks if every claim in the answer follows from the text that the model was given." },
+    { title: "Judging LLM-as-a-Judge", from: "Zheng and others", url: "https://arxiv.org/abs/2306.05685", year: 2023, backs: "A strong model can grade many answers. It mostly agrees with people, but it has weak spots." },
   ],
 };
