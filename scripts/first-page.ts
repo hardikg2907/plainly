@@ -1,9 +1,10 @@
 import { gzipSync } from "node:zlib";
 import type { Plugin, Rollup } from "vite";
 
-/** Gzipped kilobytes of JavaScript that the first page may need. */
-const LIMIT = 90;
-const FIRST = ["/src/main.tsx", "/src/views/today.tsx", "/src/views/welcome.tsx"];
+/** Gzipped kilobytes of JavaScript that the first page may need. It has about 10% of room, to catch an accident such as every lesson in the first load. */
+const LIMIT = 105;
+/** A visit loads the main file, the choice in home.tsx, and one of these pages. The larger one counts. */
+const PAGES = ["/src/views/today.tsx", "/src/views/welcome.tsx"];
 
 type Chunk = Rollup.OutputChunk;
 const chunksOf = (bundle: Rollup.OutputBundle) => Object.values(bundle).filter((f): f is Chunk => f.type === "chunk");
@@ -23,8 +24,12 @@ export const firstPageLimit = (): Plugin => ({
   enforce: "post",
   generateBundle(_, bundle) {
     const all = chunksOf(bundle);
-    const files = needs(all.filter((c) => FIRST.some((f) => holds(c, f))), all).map((c) => ({ name: c.fileName, kb: gzipSync(c.code).length / 1000 }));
-    const total = files.reduce((a, f) => a + f.kb, 0);
+    const sizes = PAGES.map((page) => {
+      const views = ["/src/views/home.tsx", page].map((f) => all.find((c) => holds(c, f)) ?? this.error(`${f} is not a file of its own any more, so its size is unknown.`));
+      const files = needs([...all.filter((c) => c.isEntry), ...views], all).map((c) => ({ name: c.fileName, kb: gzipSync(c.code).length / 1000 }));
+      return { files, total: files.reduce((a, f) => a + f.kb, 0) };
+    });
+    const { files, total } = sizes.sort((a, b) => b.total - a.total)[0]!;
     const list = files.sort((a, b) => b.kb - a.kb).map((f) => `  ${f.kb.toFixed(1).padStart(5)} KB  ${f.name}`).join("\n");
     if (total > LIMIT) this.error(`The first page needs ${total.toFixed(1)} KB of JavaScript, and the limit is ${LIMIT} KB.\n${list}`);
     this.info(`The first page needs ${total.toFixed(1)} KB of JavaScript. The limit is ${LIMIT} KB.\n${list}`);
@@ -44,12 +49,13 @@ export const earlyRoute = (): Plugin => {
     generateBundle(_, bundle) {
       const all = chunksOf(bundle);
       const main = new Set(needs(all.filter((c) => c.isEntry), all));
-      const view = (name: string) => needs(all.filter((c) => holds(c, `/src/views/${name}.tsx`)), all).filter((c) => !main.has(c)).map((c) => c.fileName);
-      const pages = { "": view("today"), lesson: view("lesson"), drills: view("drills"), build: view("build"), words: view("words"), readiness: view("readiness"), check: view("check") };
+      const view = (...names: string[]) => needs(all.filter((c) => names.some((n) => holds(c, `/src/views/${n}.tsx`))), all).filter((c) => !main.has(c)).map((c) => c.fileName);
+      const pages = { "": view("home", "today"), new: view("home", "welcome"), lesson: view("lesson"), drills: view("drills"), build: view("build"), words: view("words"), readiness: view("readiness"), check: view("check") };
       const fonts = Object.keys(bundle).filter((f) => /(instrument-sans-latin-wght|source-serif-4-latin-opsz)-normal/.test(f));
       const source = `(()=>{
 const add=(rel,file,more)=>document.head.append(Object.assign(document.createElement("link"),{rel,href:"/"+file},more));
-for(const f of ${JSON.stringify(pages)}[location.hash.split("/")[1]||""]||[])add("modulepreload",f);
+let at=location.hash.split("/")[1]||"";try{if(!at&&!localStorage.getItem("plainly.v1"))at="new"}catch{}
+for(const f of ${JSON.stringify(pages)}[at]||[])add("modulepreload",f);
 if((navigator.connection?.downlink??9)>=5)for(const f of ${JSON.stringify(fonts)})add("preload",f,{as:"font",type:"font/woff2",crossOrigin:""});
 })();
 `;

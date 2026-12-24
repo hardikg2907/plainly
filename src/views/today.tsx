@@ -13,7 +13,6 @@ import { Path } from "@/progress/path";
 import { NextRaise } from "@/progress/raise";
 import { useSeen, writeSeen } from "@/progress/seen";
 import { Week } from "@/progress/week";
-import { Welcome } from "@/views/welcome";
 
 const quiet = "underline underline-offset-4 hover:text-foreground";
 
@@ -39,7 +38,8 @@ function heroOf(next: Exclude<Next, { kind: "welcome" }>): Hero {
 export default function Today() {
   const p = useProgress();
   const next = nextStep(p);
-  return next.kind === "welcome" ? <Welcome /> : <Dashboard p={p} next={next} />;
+  // home.tsx shows the welcome page in this case.
+  return next.kind === "welcome" ? null : <Dashboard p={p} next={next} />;
 }
 
 function Dashboard({ p, next }: { p: Progress; next: Exclude<Next, { kind: "welcome" }> }) {
