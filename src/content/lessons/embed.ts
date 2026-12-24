@@ -11,11 +11,11 @@ export const embed: Lesson = {
   steps: [
     {
       kind: "choice",
-      teach: ["Search has one job: find the right page. Let's start with normal search, which looks for the customer's words."],
+      teach: ["Search has one job: find the right page. Let’s start with normal search, which looks for the customer’s words."],
       ask: "A customer writes “My parcel never showed up”. Which page comes first?",
       options: ["Lost deliveries", titleOf[keywordFirst]!, "No page at all"], ok: 1,
       hint: "Which page uses the word “parcel” the most?",
-      then: ["The word “parcel” is all over the page about sizes. The right page, “Lost deliveries”, does not use it once.", "Word search can't see that “never showed up” and “lost” mean nearly the same thing."],
+      then: ["The word “parcel” is all over the page about sizes. The right page, “Lost deliveries”, does not use it once.", "Word search can’t see that “never showed up” and “lost” mean nearly the same thing."],
       keep: "Word search misses pages that say the same thing in other words.",
       pipe: { show: [...base], focus: "search" },
       panel: { p: "match", q: parcel, pages: ["lost-deliveries", "parcel-size"] },
@@ -44,10 +44,11 @@ export const embed: Lesson = {
       ask: "Two arrows point in exactly the same direction. What is the score?",
       options: ["0", "1", "100"], ok: 1,
       hint: "Set the angle to 0.",
-      then: [`The same direction gives 1, and a right angle gives 0. Real matches are often far below 1. Here the right page won with only ${right.score.toFixed(2)}.`, "So compare the scores of one search with each other. Don't expect every good match to pass a fixed number."],
+      then: [`The same direction gives 1, and a right angle gives 0. Real matches are often far below 1. Here the right page won with only ${right.score.toFixed(2)}.`, "So compare the scores of one search with each other. Don’t expect every good match to pass a fixed number."],
       keep: "Cosine similarity compares directions. Compare scores with each other.",
       pipe: { show: [...base], focus: "search" },
       panel: { p: "angle" },
+      panelAfter: { p: "angle", at: 0 },
     },
     {
       kind: "choice",

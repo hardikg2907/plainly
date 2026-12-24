@@ -9,7 +9,7 @@ import { type Answer, mixed } from "./logic";
 import { PanelView } from "./panel-view";
 import { PipeDiagram, useNarrow } from "./pipe";
 import { NARROW, NAMES, WIDE } from "./pipe-layout";
-import { SoFar } from "./so-far";
+import { KeptLines, SoFar } from "./so-far";
 import { Start } from "./start";
 import { StepText } from "./step";
 
@@ -126,10 +126,15 @@ export function Player({ lesson }: { lesson: Lesson }) {
                 <span aria-hidden="true" className="absolute -top-[7px] size-3 -translate-x-1/2 rotate-45 border-t-[1.5px] border-l-[1.5px] border-foreground bg-background transition-[left] duration-200" style={{ left: `${focusAt}%` }} />
               )}
               {pipe?.focus ? <p className="mb-2 text-[14px] text-muted-foreground">A closer look: {NAMES[pipe.focus]}</p> : null}
-              {/* A new step gets a new panel, so a slider never keeps the last step's value. */}
-              <div key={`${index}-${panel.p}`} className="animate-fade">
+              {/* A new step gets a new panel, so a slider never keeps the last step's value. An answer can also move the slider to the point that explains it. */}
+              <div key={`${index}-${panel.p}-${"at" in panel ? panel.at : ""}`} className="animate-fade">
                 <PanelView panel={panel} answered={answered} onPick={pickPage} />
               </div>
+            </div>
+          ) : kept.length ? (
+            <div className="mt-2 border-t-[1.5px] border-foreground pt-3 max-[899px]:hidden">
+              <h3 className="mb-3 text-[14px] text-muted-foreground">What you know so far</h3>
+              <KeptLines lines={kept} />
             </div>
           ) : null}
         </aside>

@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "./parts";
 
-export default function Angle() {
-  const [angle, setAngle] = useState(60);
+export default function Angle({ at = 60 }: { at?: number }) {
+  const [angle, setAngle] = useState(at);
   const rad = (angle * Math.PI) / 180;
   const score = Math.cos(rad);
   const shown = (Math.abs(score) < 0.005 ? 0 : score).toFixed(2);

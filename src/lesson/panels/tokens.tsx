@@ -7,8 +7,8 @@ import { Label } from "./parts";
 const LIMIT = 200_000;
 const MAX_PAGES = 5000;
 
-export default function Tokens() {
-  const [pages, setPages] = useState(40);
+export default function Tokens({ at = 40 }: { at?: number }) {
+  const [pages, setPages] = useState(at);
   const tokens = pages * tokensPerPage;
   const over = tokens > LIMIT;
   const scale = MAX_PAGES * tokensPerPage;

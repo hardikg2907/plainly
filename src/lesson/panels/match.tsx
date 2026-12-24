@@ -28,7 +28,7 @@ export default function Match({ q, pages }: Extract<Panel, { p: "match" }>) {
           );
         })}
       </div>
-      <Label>{words.length} words, checked letter by letter.</Label>
+      <Label>This search compares words. It knows nothing about their meaning.</Label>
     </div>
   );
 }

@@ -30,13 +30,13 @@ export const DRILLS: Drill[] = [
     ask: "Click the line where it went wrong first.",
     lines: ["question   I opened the earbuds. How many days do I have to return them?", "rewrite    return policy days", "search     1  0.71  Refund policy, How long you have", "           2  0.66  Refund policy, How the money comes back", "           3  0.61  Cancel an order, After it ships", "           4  0.60  Refund policy, Opened items", "prompt     uses results 1 to 3", "answer     You have 30 days to return them."],
     bad: [1],
-    notes: { 0: "The customer's question is clear. It names the earbuds, and it says they are open.", 2: "This result fits the text that search received. What did search receive?", 3: "This result is weak, but search only did what it was asked.", 4: "This result is weak, but search only did what it was asked.", 5: "This is the right section, in place 4. Why is it so low?", 6: "This is part of the problem, because the right section is in place 4. But something earlier pushed it down.", 7: "The model answered from the text it got. The mistake happened before this." },
+    notes: { 0: "The customer’s question is clear. It names the earbuds, and it says they are open.", 2: "This result fits the text that search received. What did search receive?", 3: "This result is weak, but search only did what it was asked.", 4: "This result is weak, but search only did what it was asked.", 5: "This is the right section, in place 4. Why is it so low?", 6: "This is part of the problem, because the right section is in place 4. But something earlier pushed it down.", 7: "The model answered from the text it got. The mistake happened before this." },
     hint: "Which important words disappear between one line and the next?",
     then: ["A step rewrote the question and dropped “opened” and “earbuds”. Search never knew about them, so the right section landed in place 4 and was cut off.", "Fix the rewrite step first. You could also send four pieces, but that only hides this case.", "This is the habit to learn: read the log from the top, and stop at the first line that is wrong."],
   },
   {
     id: "size-and-cost", kind: "numbers", title: "Will it fit, and what does it cost?", minutes: 6, lesson: "embed",
-    intro: ["Interviewers like small calculations. You don't need to be exact. You need to know which number decides."],
+    intro: ["Interviewers like small calculations. You don’t need to be exact. You need to know which number decides."],
     parts: [
       { ask: "You have 1 million pieces. Each has an embedding of 768 numbers, and each number takes 4 bytes. How many GB is that?", unit: "GB", value: 3.07, tolerance: 0.15, hint: "Multiply the three numbers. One GB is about 1,000,000,000 bytes.", work: "1,000,000 × 768 × 4 = 3,072,000,000 bytes, about 3.1 GB", then: "That fits in the memory of one normal server. So one million pieces is not a reason to buy a special database. The index and the text need extra space." },
       { ask: "10,000 users ask 5 questions a day. Each prompt has 1,100 tokens. How many million tokens is that in 30 days?", unit: "million tokens", value: 1650, tolerance: 20, hint: "First count the questions in 30 days.", work: "10,000 × 5 × 30 = 1,500,000 questions. 1,500,000 × 1,100 = 1,650 million tokens", then: "At an example price of $1 per million tokens, reading alone costs $1,650 a month. Real prices differ, so look them up." },
@@ -67,14 +67,14 @@ export const DRILLS: Drill[] = [
       { name: "Ask first", ask: "What do you ask before you design?", points: ["Who asks, and what are three real questions?", "How often do contracts change, and how fast must a new one appear?", "What happens if an answer is wrong? For contracts, that is serious."] },
       { name: "Get the text", ask: "How do the PDFs become pieces?", points: ["Extract the text and check it by eye. Scanned pages need text recognition.", "Cut by clause, and put the contract name, clause number and date on each piece."] },
       { name: "Search", ask: "How do you find the right clause?", points: ["Use hybrid search, because people ask by meaning and by contract number.", "Check access rights inside the search query. If you filter after the search, private text may leak, or the user may get too few results."] },
-      { name: "Answer", ask: "What does the user see?", points: ["A short answer with a link to the exact clause.", "“I can't find this” when no clause supports an answer."] },
-      { name: "Prove it", ask: "How do you know it works?", points: ["Take 30 to 50 real questions from the legal team, with the right clause marked.", "Measure search and answers separately, and also test that a user can't reach a private contract."] },
+      { name: "Answer", ask: "What does the user see?", points: ["A short answer with a link to the exact clause.", "“I can’t find this” when no clause supports an answer."] },
+      { name: "Prove it", ask: "How do you know it works?", points: ["Take 30 to 50 real questions from the legal team, with the right clause marked.", "Measure search and answers separately, and also test that a user can’t reach a private contract."] },
       { name: "What breaks", ask: "What fails first?", points: ["Bad text from scanned PDFs, and tables that lose their rows.", "Two versions of the same contract. Search should prefer the valid one."] },
     ],
   },
   {
     id: "write-recall", kind: "code", title: "Write recall@k", minutes: 8, lesson: "measure",
-    intro: ["Some interviews don't allow AI tools. This is one of the few functions worth writing by hand."],
+    intro: ["Some interviews don’t allow AI tools. This is one of the few functions worth writing by hand."],
     task: ["`results` is a list of result lists, one for each question. `right` holds the right page for each question.", "Return how often the right page is in the first `k` results, as a number from 0 to 1. Return 0 when there are no questions."],
     starter: "def recall_at_k(results, right, k):\n    # your code here\n    pass\n",
     tests: [

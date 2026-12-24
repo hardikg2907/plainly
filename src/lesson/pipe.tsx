@@ -21,7 +21,7 @@ export function PipeDiagram({ pipe }: { pipe: Pipe }) {
   const split = (n: NodeId) => (n === "meaning" || n === "keyword") && isNew(n);
 
   return (
-    <svg viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={describe(pipe)} className="block w-full font-sans">
+    <svg viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={describe(pipe)} className="block w-full overflow-visible font-sans">
       <g fill="none" strokeWidth="1.5">
         {edges(pipe.show, at).map(([a, b]) => {
           const check = a === "test";

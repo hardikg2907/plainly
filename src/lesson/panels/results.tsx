@@ -1,14 +1,13 @@
 import type { Panel } from "@/content/types";
 import { data, rank, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
-import { shortTitle } from "./map";
 import { METHOD } from "./parts";
 
 export default function Results({ q, methods, k = 3 }: Extract<Panel, { p: "results" }>) {
   const { question, page } = data.questions[q]!;
   return (
     <div className="flex flex-col gap-3">
-      <p className="font-serif text-[18px]">“{question}” <span className="font-sans text-[14px] text-muted-foreground">Right page: {shortTitle(page)}</span></p>
+      <p className="font-serif text-[18px]">“{question}” <span className="font-sans text-[14px] text-muted-foreground">Right page: {titleOf[page]}</span></p>
       <div className={cn("grid gap-3", methods.length === 2 && "sm:grid-cols-2", methods.length > 2 && "sm:grid-cols-3")}>
         {methods.map((method) => {
           const hits = rank(method, q);

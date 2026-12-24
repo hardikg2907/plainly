@@ -7,11 +7,11 @@ export interface Pipe { show: NodeId[]; focus?: NodeId; notes?: Partial<Record<N
 
 export type Panel =
   | { p: "chat"; q: string; a?: string; tone?: Tone; source?: string; page?: string; rule?: boolean }
-  | { p: "tokens" }
+  | { p: "tokens"; at?: number }
   | { p: "match"; q: number; pages: string[] }
   | { p: "map"; q?: number; free?: boolean }
-  | { p: "angle" }
-  | { p: "code"; text: string; mark?: number[] }
+  | { p: "angle"; at?: number }
+  | { p: "code"; text: string; mark?: number[]; note?: string }
   | { p: "cutter"; open?: boolean }
   | { p: "pieces"; ids: number[]; cut: Cut; words: string[] }
   | { p: "page"; id: string }
@@ -19,7 +19,8 @@ export type Panel =
   | { p: "board"; methods: Method[] }
   | { p: "points" }
   | { p: "places"; method: Method; qs: number[]; mrr?: boolean }
-  | { p: "traffic" };
+  | { p: "traffic"; at?: number }
+  | { p: "table"; title: string; head: string[]; rows: string[][]; strong?: number };
 
 interface Base {
   /** Short text that teaches one idea before the question. */

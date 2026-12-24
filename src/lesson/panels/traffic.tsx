@@ -7,10 +7,10 @@ import { Label } from "./parts";
 
 const counts = (m: Method) => ({ plain: recall(m, "plain"), code: recall(m, "code") });
 
-export default function Traffic() {
+export default function Traffic({ at }: { at?: number }) {
   const code = recall("meaning", "code").n, total = recall("meaning").n;
   // Starts at the mix of the test set, so the first view matches the total in the question.
-  const [share, setShare] = useState(Math.round((100 * code) / total));
+  const [share, setShare] = useState(at ?? Math.round((100 * code) / total));
   const rows = [["Old: vector search", counts("meaning")], ["New: joined by place", counts("position")]] as const;
   const values = rows.map(([, r]) => traffic(r, share / 100));
   const best = Math.max(...values);

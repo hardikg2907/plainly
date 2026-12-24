@@ -8,11 +8,11 @@ export const QUESTIONS: Question[] = [
       { name: "The cause", text: "The model never saw our documents, so it writes what sounds likely." },
       { name: "The fix", text: "For each question, I search our pages and put the best few into the prompt. That is RAG." },
       { name: "Why not send everything", text: "All pages may not fit in the context window, and they make each question slower and more expensive." },
-      { name: "The limit", text: "If search finds the wrong page, the answer is wrong. So I show the source, allow “I don't know”, and test the search." },
+      { name: "The limit", text: "If search finds the wrong page, the answer is wrong. So I show the source, allow “I don’t know”, and test the search." },
     ],
     more: [
       { q: "When would you not use RAG?", a: "When the answer is one row in a database, or when all the text is small enough to send every time." },
-      { q: "Why not fine-tune the model on the documents?", a: "Fine-tuning is better at changing how a model writes than at adding facts. You would repeat it when a page changes, and it can't show a source." },
+      { q: "Why not fine-tune the model on the documents?", a: "Fine-tuning is better at changing how a model writes than at adding facts. You would repeat it when a page changes, and it can’t show a source." },
     ],
   },
   {
@@ -42,7 +42,7 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    id: "hybrid", topic: "Search", text: "Users say the assistant can't find error codes, but the pages exist. Why, and what do you do?",
+    id: "hybrid", topic: "Search", text: "Users say the assistant can’t find error codes, but the pages exist. Why, and what do you do?",
     parts: [
       { name: "The cause", text: "Vector search matches meaning. A code has almost none, and pages full of codes all look alike." },
       { name: "The fix", text: "I add keyword search, such as BM25, and run both. That is hybrid search." },
@@ -63,7 +63,7 @@ export const QUESTIONS: Question[] = [
       { name: "The habit", text: "I run it on every change, add real failures to the set, and test the final answers separately." },
     ],
     more: [
-      { q: "Recall is high, but users are unhappy. Why?", a: "Search may find the right page while the answer is still wrong. Or the test questions don't look like the real ones." },
+      { q: "Recall is high, but users are unhappy. Why?", a: "Search may find the right page while the answer is still wrong. Or the test questions don’t look like the real ones." },
       { q: "Can a model write the test questions?", a: "It can help to add more, but it copies words from the page. That makes search look too good, so I check them and keep real questions as the base." },
     ],
   },

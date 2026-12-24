@@ -56,8 +56,8 @@ export const hybrid: Lesson = {
       ask: "Which page comes first for “My parcel never showed up”?",
       options: ["Lost deliveries, the right page", titleOf[wrong.page]!], ok: 1,
       hint: "Look at the size of the numbers in the two lists.",
-      then: ["A cosine score can't go above 1. A BM25 score has no limit. When you add them, the keyword score decides almost everything.", "The code runs and looks fine. You only see the problem if you check the results."],
-      keep: "Don't add the raw scores. They use different scales.",
+      then: ["A cosine score can’t go above 1. A BM25 score has no limit. When you add them, the keyword score decides almost everything.", "The code runs and looks fine. You only see the problem if you check the results."],
+      keep: "Don’t add the raw scores. They use different scales.",
       pipe: { show: [...joined], focus: "join", notes: { join: { t: "add scores" } } },
       panel: { p: "results", q: parcel, methods: ["meaning", "keyword"] },
       panelAfter: { p: "results", q: parcel, methods: ["meaning", "keyword", "sum"] },
@@ -94,6 +94,7 @@ export const hybrid: Lesson = {
       then: ["That model is a [[reranker]]. It reads the question and a page together, so it judges better. It is too slow for all pages, so it only gets the best 20 or so.", `There is a simpler idea too: use keyword search only when the question contains a code. On our test set that scores ${router.hits} of ${router.n}. A drill asks you what is wrong with it.`],
       keep: "A reranker re-orders a short list. It is better, but slower.",
       pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" }, prompt: { t: "best 3 of 20" } } },
+      panelAfter: { p: "board", methods: ["meaning", "position", "router"] },
     },
   ],
   links: [

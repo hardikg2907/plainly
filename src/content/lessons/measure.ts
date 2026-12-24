@@ -1,4 +1,4 @@
-import { placeOf, recall } from "../../lib/search";
+import { data, placeOf, recall, titleOf } from "../../lib/search";
 import type { Lesson } from "../types";
 
 const six = [14, 17, 19, 22, 24, 28];
@@ -23,6 +23,7 @@ export const measure: Lesson = {
       keep: "Use a fixed test set, before and after each change.",
       pipe: { show: [...base] },
       pipeAfter: { show: [...tested], focus: "test" },
+      panelAfter: { p: "table", title: `A test set is a list like this. Ours has ${data.questions.length} rows.`, head: ["Question", "Right page"], rows: [0, 4, 8, 11, 17].map((i) => [data.questions[i]!.question, titleOf[data.questions[i]!.page]!]) },
     },
     {
       kind: "number", value: inTop, tolerance: 0, unit: `of ${six.length}`,
@@ -42,6 +43,8 @@ export const measure: Lesson = {
       then: ["1 + 1/2 + 0 is 1.5, and divided by 3 that is **0.5**.", "Use recall to check that the page arrives at all. Use MRR to check that it comes early."],
       keep: "MRR also rewards an early place.",
       pipe: { show: [...tested], focus: "test" },
+      panel: { p: "table", title: "Points for each question", head: ["Question", "Place of the right page", "Points"], rows: [["Question 1", "First", "?"], ["Question 2", "Second", "?"], ["Question 3", "Missing", "?"], ["Average", "", "?"]] },
+      panelAfter: { p: "table", title: "Points for each question", head: ["Question", "Place of the right page", "Points"], strong: 3, rows: [["Question 1", "First", "1"], ["Question 2", "Second", "1/2"], ["Question 3", "Missing", "0"], ["Average", "", "1.5 ÷ 3 = 0.5"]] },
     },
     {
       kind: "choice",
@@ -53,6 +56,7 @@ export const measure: Lesson = {
       keep: "A test set must look like real use, or its total lies.",
       pipe: { show: [...tested], focus: "test" },
       panel: { p: "traffic" },
+      panelAfter: { p: "traffic", at: 10 },
     },
     {
       kind: "choice",
@@ -62,22 +66,32 @@ export const measure: Lesson = {
       then: ["If you read the page first, you copy its words, and search looks better than it is. A model does the same.", "Start with 30 to 50 real questions. Include codes, spelling mistakes, and questions that no page answers."],
       keep: "Start with 30 to 50 real questions, and include the difficult ones.",
       pipe: { show: [...tested], focus: "test" },
+      panelAfter: { p: "table", title: "The same fact, asked in two ways", head: ["After reading the page", "From a customer"], rows: [
+        ["How do I report a lost delivery?", data.questions[0]!.question],
+        ["Which instalment plans do you offer?", data.questions[3]!.question],
+        ["How do I cancel an order before it ships?", data.questions[6]!.question],
+      ] },
     },
     {
       kind: "choice",
       ask: "Search finds the right page, but the answer is still wrong. Which test catches this?",
       options: ["Recall@3", "MRR", "A second test that reads the answers"], ok: 2,
       hint: "Which of these scores looks at the text that the model wrote?",
-      then: ["Recall and MRR only look at search. The model can still misread a good page.", "So test the answers too. One common check is [[faithfulness]]: is each claim backed by the pages? The chapter about evals teaches this."],
+      then: ["Recall and MRR only look at search. The model can still misread a good page.", "So test the answers too. One common check is [[faithfulness]]: is each claim backed by the pages? A later chapter teaches this."],
       keep: "Test search and answers separately. They fail in different ways.",
       pipe: { show: [...tested], focus: "answer", notes: { answer: { t: "test this too" } } },
+      panelAfter: { p: "table", title: "Which test sees which mistake", head: ["What went wrong", "What shows it"], strong: 2, rows: [
+        ["The right page is not in the top three", "Recall@3 goes down"],
+        ["The right page is third, not first", "MRR goes down"],
+        ["The right page is first, and the answer is wrong", "Only a test of the answers"],
+      ] },
     },
     {
       kind: "choice",
       ask: "When do you run the test?",
       options: ["Once, before the launch", "After every change to the pieces, the model, the search or the prompt", "When customers complain"], ok: 1,
       hint: "Which changes can break search without any error?",
-      then: ["A small change can make one group worse, and nothing crashes. Only the test shows it.", "When a customer finds a bad answer, add that question to the set. Then the same mistake can't come back unseen."],
+      then: ["A small change can make one group worse, and nothing crashes. Only the test shows it.", "When a customer finds a bad answer, add that question to the set. Then the same mistake can’t come back unseen."],
       keep: "Run it on every change, and add each real failure.",
       pipe: { show: [...tested], focus: "test" },
     },
