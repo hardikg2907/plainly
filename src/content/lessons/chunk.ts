@@ -67,8 +67,8 @@ export const chunk: Lesson = {
     {
       kind: "choice",
       ask: "A bank has one file of 80 pages with all its rules. Each search returns this whole file. What is wrong?",
-      options: ["The file is too long for the model to read at all", "Its one point stands for all topics", "Nothing, because the answer is always inside the file"], ok: 1,
-      miss: { 0: "Many models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
+      options: ["The file is too long for any language model to read", "Its one point stands for all topics", "Nothing, because the answer is always inside the file"], ok: 1,
+      miss: { 0: "Many language models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
       hint: "Think of the point in the middle, and of the tokens that you pay for.",
       then: ["Every question finds the same file, so search does no work at all. And the model must read 80 pages to answer one question."],
       panel: scene("large", 2),
@@ -82,7 +82,7 @@ export const chunk: Lesson = {
         { say: "One problem is left. Read this piece alone. Which product is it about?", pic: "One piece: “We expect the next stock in six weeks.”", panel: scene("stamp", 1) },
         { say: "So put the page title and the heading on each piece. Now search and the model both know the product.", pic: "The title “SKU-4417 desk lamp, black” is stamped on the piece.", panel: scene("stamp", 2) },
         { say: "Some texts have no headings. Then let each piece repeat the end of the one before. This is called [[overlap]], and it saves sentences at the cut.", pic: "Two pieces. The last sentence of the first one is also the first sentence of the second.", panel: scene("stamp", 3) },
-        { say: "Very long sections need one more cut, between paragraphs. About 500 tokens is a usual start. Then test a smaller and a larger size on your own questions.", pic: "Three bars for sizes: 256, 512 and 1,024 tokens. The one in the middle is the start.", panel: scene("stamp", 4) },
+        { say: "Very long sections need one more cut, between paragraphs. About 500 tokens is a good start. Then test a smaller and a larger size on your own questions.", pic: "Three bars for sizes: 256, 512 and 1,024 tokens. The one in the middle is the start.", panel: scene("stamp", 4) },
       ],
     },
     {

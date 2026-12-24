@@ -59,7 +59,7 @@ export function Shatter({ at }: { at: number }) {
     <div className="flex flex-col gap-6">
       <Marks name="Pieces of 12 words" {...score.tiny} ms={0} />
       <Marks name="One piece for each section" {...score.section} ms={700} />
-      <Note>{score.tiny.n} questions on Deskly’s pages. ✓ means that the answer was in the three pieces that search found. We measured this. Many sections are short too, but each one is a complete rule.</Note>
+      <Note>{score.tiny.n} questions on Deskly’s pages. ✓ means that the answer was in the three pieces that search found. We measured this. Many sections are short too, but each one is a complete rule. They also carry the page title. We tried the title on the small pieces too, and the sections still won.</Note>
     </div>
   );
   const list = at === 0 ? [bodyOf(PAGE).replace(/^## /gm, "")] : tiny;
@@ -138,7 +138,7 @@ export function Stamp({ at }: { at: number }) {
           <Bar value={n / 1024} className={cn(i !== 1 && "bg-foreground/40")} ms={150} />
         </div>
       ))}
-      <Note>The start size is from Microsoft’s guide for Azure AI Search. It also starts with 25% overlap.</Note>
+      <Note>The start size is from Microsoft’s guide for Azure AI Search. It also starts with 25% overlap, and says that the best amount depends on your texts.</Note>
     </div>
   );
   return (

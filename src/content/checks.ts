@@ -149,7 +149,7 @@ export const CHECKS: Record<string, Check[]> = {
   chunk: [
     { id: "chunk-1", ask: "A handbook has one long page with 30 topics. It is saved as one piece, and search nearly never finds it. Why?", ok: 0, options: [
       o("Its one point stands for 30 topics, so it is close to no question", "A piece for each topic gets its own place on the map."),
-      o("Its text is too long, and search leaves out pages with many words", "It is not left out. It is only never the closest one."),
+      o("Its text is too long, and search leaves out pages with many words", "No page is left out for its length. A model may read only the start of a very long text, but the page still gets a point."),
       o("Its title is too short, and search looks at the title of a page first", "The title helps, but one title can’t repair 30 mixed topics."),
     ] },
     { id: "chunk-2", ask: "Search finds this piece: “This takes up to five days.” The customer asked about repairs. What went wrong when the page was cut?", ok: 2, options: [
@@ -180,7 +180,7 @@ export const CHECKS: Record<string, Check[]> = {
     { id: "chunk-7", ask: "A candidate says: “I cut after every 100 words. It is simple, and it works for all files.” What do you worry about?", ok: 2, options: [
       o("Nothing. A fixed size makes all points on the map equally exact", "The size is equal, but the content is not. A cut can fall anywhere."),
       o("100 words are too many for an embedding model, so it will skip some", "This is a short text for a model. The problem is where the cuts fall."),
-      o("Cuts will fall inside rules, and split a number from its subject", "It is the same problem as “earbuds” in one piece and “14 days” in the next."),
+      o("Cuts can fall inside a rule, and split a number from its subject", "It is the same problem as “earbuds” in one piece and “14 days” in the next."),
     ] },
     { id: "chunk-8", ask: "You change the cut from whole pages to sections. How do you find out if this helps?", ok: 0, options: [
       o("Ask the same real questions with both, and count the answers found", "Then only the cut is different, so the numbers can be compared."),
