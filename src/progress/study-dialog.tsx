@@ -13,6 +13,7 @@ export function StudyDialog() {
   const fail = useLoadFailure();
   const show = () => {
     if (Box) setOpen(true);
+    // Without a connection nothing opens, and the next press tries again.
     else load().then(() => setOpen(true), fail);
   };
   return (

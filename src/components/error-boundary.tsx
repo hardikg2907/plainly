@@ -1,24 +1,25 @@
 import { Component, type ReactNode, use, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { reloading } from "@/lib/reload";
+import { reloadFor, reloading } from "@/lib/reload";
 
 const never = new Promise<never>(() => {});
 /** Suspends until the reload replaces the page, so the old page stays and no error shows first. */
 const Hold = () => use(never);
 
-/** For code that loads after a press. Pass the failure to the returned function, and the error page shows. */
+/** For code that loads after a press. Pass the failure to the returned function. */
 export function useLoadFailure() {
   const [failure, setFailure] = useState<Error>();
   if (failure) throw failure;
-  return (error: Error) => { if (!reloading()) setFailure(error); };
+  // Offline, an error page would take away a page that still works.
+  return (error: Error) => { if (navigator.onLine && !reloadFor(error)) setFailure(error); };
 }
 
 /** A view that fails shows a plain message and a way back, not a blank screen. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
-  static getDerivedStateFromError() {
+  static getDerivedStateFromError(error: unknown) {
     // The reload is for a new page, which starts at the top, not where the old one was scrolled.
-    if (reloading()) history.scrollRestoration = "manual";
+    if (reloadFor(error)) history.scrollRestoration = "manual";
     return { failed: true };
   }
   componentDidCatch() {

@@ -23,6 +23,7 @@ export function SearchDialog({ button = true }: { button?: boolean }) {
     cameFrom.current = document.activeElement as HTMLElement | null;
     goingTo.current = null;
     if (Box) setOpen(true);
+    // Without a connection the box can't load. The page stays as it is, and the next press tries again.
     else loadSearch().then(() => setOpen(true), fail);
   };
   useEffect(() => {
