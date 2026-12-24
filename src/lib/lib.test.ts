@@ -40,20 +40,20 @@ describe("content", () => {
 describe("progress", () => {
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 24, 21)); store.replaceAll({ ...store.empty(), started: "2026-12-24" }); });
   it("a lesson answer never moves readiness, and a cold answer on the due day does", () => {
-    store.finishLesson("l", "rag", { got: 4, text: "x" }, { got: 0, text: "" }, 4);
+    store.finishLesson("l", "rag", { got: 3, text: "x" }, 3);
     expect(store.readiness(store.get(), ["rag"])).toBe(0);
-    store.finishCheck("rag", 4, 4, "early");
+    store.finishCheck("rag", 3, 3, "early");
     expect(store.readiness(store.get(), ["rag"])).toBe(0);
     vi.setSystemTime(new Date(2026, 11, 26, 9));
     expect(store.dueNow(store.get())).toEqual(["rag"]);
-    store.finishCheck("rag", 3, 4, "cold");
-    expect(store.readiness(store.get(), ["rag"])).toBe(75);
+    store.finishCheck("rag", 3, 3, "cold");
+    expect(store.readiness(store.get(), ["rag"])).toBe(100);
     expect(store.get().due.rag).toEqual({ day: "2026-12-31", gap: 1 });
   });
   it("a weak cold answer comes back tomorrow", () => {
-    store.finishLesson("l", "rag", { got: 4, text: "x" }, { got: 0, text: "" }, 4);
+    store.finishLesson("l", "rag", { got: 3, text: "x" }, 3);
     vi.setSystemTime(new Date(2026, 11, 27, 9));
-    store.finishCheck("rag", 1, 4, "weak");
+    store.finishCheck("rag", 2, 3, "weak");
     expect(store.get().due.rag).toEqual({ day: "2026-12-28", gap: 0 });
   });
   it("the streak skips days that were not planned, and stops at a missed planned day", () => {
