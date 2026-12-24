@@ -44,7 +44,7 @@ export function End({ lesson }: { lesson: Lesson }) {
         <>
           <YourAnswer question={question.id} text={text} />
           <div className="flex flex-wrap items-center gap-3 border-t pt-6">
-            <Button onClick={() => change({ stage: "cases" })}>Next: three new cases</Button>
+            <Button onClick={() => change({ stage: "cases" })}>Next: three cases</Button>
             <Button variant="ghost" className="max-sm:px-0" onClick={() => change({ stage: "write" })}>‹ Change my words</Button>
           </div>
         </>
