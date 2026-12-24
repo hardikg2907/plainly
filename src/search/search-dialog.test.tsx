@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { SearchDialog } from "@/components/search-dialog";
+import Words from "@/views/words";
+
+beforeAll(() => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  Element.prototype.scrollIntoView = () => {};
+});
+beforeEach(() => { location.hash = "/"; });
+afterEach(cleanup);
+
+const open = async () => {
+  const user = userEvent.setup();
+  await user.keyboard("{Meta>}k{/Meta}");
+  return { user, box: await screen.findByRole("combobox") };
+};
+const chosen = () => screen.getAllByRole("option").find((o) => o.getAttribute("aria-selected") === "true");
+
+it("opens with the keyboard, moves with the arrows and opens the result with Enter", async () => {
+  render(<SearchDialog />);
+  const { user, box } = await open();
+  expect(document.activeElement).toBe(box);
+  expect(within(screen.getByRole("listbox")).getByText("Good places to start")).toBeTruthy();
+  await user.type(box, "embeding");
+  await waitFor(() => expect(chosen()?.textContent).toContain("A list of numbers that stands for the meaning"));
+  const first = chosen();
+  await user.keyboard("{ArrowDown}");
+  expect(chosen()).not.toBe(first);
+  await user.keyboard("{ArrowUp}{Enter}");
+  expect(location.hash).toBe("#/words/embedding");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+it("says so when nothing matches, and Escape gives the focus back", async () => {
+  render(<><button type="button">Before</button><SearchDialog button={false} /></>);
+  screen.getByText("Before").focus();
+  const { user, box } = await open();
+  await user.type(box, "zebra");
+  expect(await screen.findByText("Nothing matches “zebra”.")).toBeTruthy();
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Before")));
+});
+
+it("leaves other keys alone while it is closed", async () => {
+  const seen: string[] = [];
+  const listener = (e: KeyboardEvent) => { if (!e.defaultPrevented) seen.push(e.key); };
+  render(<SearchDialog button={false} />);
+  window.addEventListener("keydown", listener);
+  await userEvent.setup().keyboard("1hk{Enter}{Backspace}{ArrowLeft}");
+  window.removeEventListener("keydown", listener);
+  expect(seen).toEqual(["1", "h", "k", "Enter", "Backspace", "ArrowLeft"]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("the word list filters, links to the lesson and marks the word from the address", async () => {
+  render(<Words id="chunk" />);
+  await waitFor(() => expect(document.activeElement?.textContent).toBe("Chunk"));
+  const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!);
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
+  await userEvent.setup().type(screen.getByLabelText("Find a word"), "overlap");
+  await waitFor(() => expect(screen.getAllByRole("heading", { level: 2 })[0]?.textContent).toBe("Overlap"));
+  expect(document.querySelector('a[href="#/lesson/chunk"]')).toBeTruthy();
+});
