@@ -1,0 +1,91 @@
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Link } from "@/components/link";
+import { PractiseLinks } from "@/components/practise-links";
+import { RichText } from "@/components/rich-text";
+import { Button } from "@/components/ui/button";
+import type { Drill } from "@/content/types";
+import { get } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import { preloadKind } from "./kinds";
+import { clock, nextDrill } from "./logic";
+
+export const Prose = ({ lines, className }: { lines: string[]; className?: string }) => (
+  <div className={cn("flex flex-col gap-3", className)}>{lines.map((t) => <p key={t} className="prose-teach"><RichText text={t} /></p>)}</div>
+);
+
+/** The question of a drill. With `arrive`, it takes the focus when a new part of the drill opens. */
+export function Ask({ text, id = "ask", arrive }: { text: string; id?: string; arrive?: boolean }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (arrive) ref.current?.focus(); }, [arrive]);
+  return <h2 ref={ref} tabIndex={-1} id={id} className="max-w-[30em] font-serif text-[24px] leading-snug font-medium"><RichText text={text} /></h2>;
+}
+
+/** Without `right`, the reader asked to see the answer, so it is not marked. */
+export function Verdict({ right, title, children }: { right?: boolean; title: string; children?: ReactNode }) {
+  return (
+    <div className={cn("animate-fade rounded-[10px] px-4 py-3", right === undefined ? "bg-muted" : right ? "bg-good-soft" : "bg-bad-soft")}>
+      <p className={cn("font-semibold", right === undefined ? null : right ? "text-good" : "text-bad")}>{right === undefined ? "" : right ? "✓ " : "✕ "}{title}</p>
+      {children ? <div className="mt-0.5 font-serif text-[17px] leading-normal">{children}</div> : null}
+    </div>
+  );
+}
+
+export const Hint = ({ text }: { text: string }) => (
+  <p className="animate-fade border-l-[3px] pl-3.5 text-[16px] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
+);
+
+/** The points of a strong answer, when there is nothing to tick. */
+export const Points = ({ points }: { points: string[] }) => (
+  <ul className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 font-serif text-[17px] leading-normal marker:text-muted-foreground">
+    {points.map((p) => <li key={p}><RichText text={p} /></li>)}
+  </ul>
+);
+
+/** The last part of every drill. The caller has already saved the drill as done. */
+export function DrillEnd({ drill, prompt, children }: { drill: Drill; prompt?: string; children?: ReactNode }) {
+  const next = nextDrill(get(), drill.id);
+  return (
+    <section aria-label="Drill finished" className="flex animate-fade flex-col gap-6 border-t pt-6">
+      {children}
+      {prompt ? (
+        <div>
+          <h3 className="font-semibold">Practise this with AI</h3>
+          <p className="mb-3 text-muted-foreground">It opens a chat with the question and your answer filled in.</p>
+          <PractiseLinks prompt={prompt} />
+        </div>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(next.kind)}>Next: {next.title}</Link></Button>
+        <Button asChild variant="ghost"><Link to="/drills">All drills</Link></Button>
+        <span className="text-[14px] text-muted-foreground">✓ This drill is saved as done.</span>
+      </div>
+    </section>
+  );
+}
+
+/** Counts down from the click. It uses the clock, because a hidden tab slows timers down. */
+export function useTimer(seconds: number) {
+  const [end, setEnd] = useState<number | null>(null);
+  const [left, setLeft] = useState(seconds);
+  const over = left === 0;
+  useEffect(() => {
+    if (end === null || over) return;
+    const t = setInterval(() => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000))), 250);
+    return () => clearInterval(t);
+  }, [end, over]);
+  return { left, started: end !== null, start: () => setEnd(Date.now() + seconds * 1000) };
+}
+
+export function Timer({ left, seconds, big, over }: { left: number; seconds: number; big?: boolean; over: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline gap-4">
+        <span role="timer" aria-label="Time left" className={cn("font-serif tabular-nums", big ? "text-[64px] leading-none" : "text-[26px] leading-none")}>{clock(left)}</span>
+        <span aria-live="polite" className="text-muted-foreground">{left === 0 ? over : ""}</span>
+      </div>
+      <div aria-hidden="true" className="h-[3px] rounded-full bg-border">
+        <div className="h-full rounded-full bg-foreground transition-[width] duration-300 ease-linear" style={{ width: `${(100 * left) / seconds}%` }} />
+      </div>
+    </div>
+  );
+}

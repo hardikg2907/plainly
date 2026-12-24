@@ -1,0 +1,63 @@
+import { useState } from "react";
+import { AnswerReview } from "@/components/answer-review";
+import { Button } from "@/components/ui/button";
+import { interviewPrompt } from "@/lib/ask";
+import { plain } from "@/lib/markup";
+import { finishDrill } from "@/lib/store";
+import type { OfKind } from "./kinds";
+import { Ask, DrillEnd, Points, Prose } from "./parts";
+
+const FIRST = "Because ";
+
+export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
+  const [pick, setPick] = useState<number | null>(null);
+  const [why, setWhy] = useState(FIRST);
+  const [phase, setPhase] = useState<"write" | "mine" | "both">("write");
+  const [ticks, setTicks] = useState<number[]>([]);
+  const chosen = pick === null ? null : drill.options[pick]!;
+  const reason = why.trim() === FIRST.trim() ? "" : why.trim();
+
+  if (phase === "write" || !chosen) return (
+    <>
+      <Ask text={drill.ask} />
+      <fieldset>
+        <legend className="sr-only">Your choice</legend>
+        <div className="grid gap-3 min-[900px]:grid-cols-2">
+          {drill.options.map((o, i) => (
+            <label key={o.name} className="flex cursor-pointer gap-3 rounded-[24px] border-[1.5px] px-5 py-4 hover:bg-accent has-checked:border-foreground has-checked:bg-card has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring">
+              <input type="radio" name="option" className="mt-1.5 size-4 shrink-0 accent-foreground outline-none" checked={pick === i} onChange={() => setPick(i)} />
+              <span><span className="font-serif text-[19px] font-semibold">{o.name}</span><span className="block font-serif text-[17px] leading-normal">{o.text}</span></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {chosen ? (
+        <div className="flex max-w-2xl animate-fade flex-col gap-4">
+          <label htmlFor="why" className="font-semibold">Why do you choose “{chosen.name}”?</label>
+          <textarea id="why" className="field min-h-24 resize-y" maxLength={4000} value={why} onChange={(e) => setWhy(e.target.value)} />
+          <div><Button onClick={() => setPhase("mine")}>Compare my reasons</Button></div>
+        </div>
+      ) : null}
+    </>
+  );
+
+  const other = drill.options.filter((o) => o !== chosen);
+  return (
+    <>
+      <Ask key={chosen.name} arrive text={`You chose: ${chosen.name}`} />
+      <AnswerReview parts={chosen.points.map((text) => ({ text }))} answer={reason} ticks={ticks} onTicks={setTicks} />
+      {phase === "mine" ? <div><Button onClick={() => { finishDrill(drill.id); setPhase("both"); }}>See the other side</Button></div> : (
+        <>
+          {other.map((o) => (
+            <section key={o.name} className="flex animate-fade flex-col gap-3 border-t pt-6">
+              <Ask id="other" arrive text={`If you choose the other one: ${o.name}`} />
+              <Points points={o.points} />
+            </section>
+          ))}
+          <Prose lines={drill.closing} />
+          <DrillEnd drill={drill} prompt={interviewPrompt(plain([...drill.intro, ...drill.options.map((o) => `${o.name}: ${o.text}`), drill.ask].join(" ")), `${chosen.name}. ${reason}`)} />
+        </>
+      )}
+    </>
+  );
+}
