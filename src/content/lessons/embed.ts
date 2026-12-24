@@ -33,7 +33,7 @@ export const embed: Lesson = {
       miss: { 0: "This is the page that the customer needs. But it does not contain the word “parts”.", 2: "This page has neither “pay” nor “parts”." },
       hint: "Word search does not know what the customer means. It only compares words.",
       then: ["“Parts” is in the question and on the page “Spare parts”, so word search takes it. The customer wants to split a price, not to buy a screw."],
-      panelAfter: { p: "results", q: parts, methods: ["keyword"] },
+      panelAfter: { p: "results", q: parts, methods: ["keyword"], simple: true },
     },
     {
       kind: "show", title: "A text becomes a place on a map",
@@ -65,7 +65,7 @@ export const embed: Lesson = {
       ask: "Put the steps of vector search in order.",
       items: ["Turn every page into numbers, and save them", "A customer asks a question", "Turn the question into numbers with the same model", "Take the pages with the highest score"],
       hint: "The pages are ready before the first customer arrives.",
-      then: ["The pages need this work only once. After that, each new question needs one short step and one comparison.", "Now try other questions on the map. Look for one with a surprise."],
+      then: ["The pages need this work only once. After that, each new question needs one short step and one comparison.", "Now try other questions on the map. For the broken lamp, the right page comes only at place 4."],
       panel: scene("numbers", 5), panelAfter: { p: "map", q: 5, free: true },
     },
     {
@@ -86,7 +86,7 @@ export const embed: Lesson = {
       hint: "Which map do the new pages belong to, and which map does the question use?",
       then: ["There is no error message. The new pages just come up for the wrong questions, or never. So save the name of the model next to the numbers."],
       pipe: { show: [...base], focus: "search" },
-      panel: scene("models", 1),
+      panel: scene("models", 0), panelAfter: scene("models", 3),
     },
     {
       kind: "show", title: "The whole picture",

@@ -57,7 +57,7 @@ export const model: Lesson = {
         { say: `We asked ${runs} times for the capital of Nepal. All ${data.capital.Kathmandu} answers are right.`, pic: `${data.capital.Kathmandu} dots in one group, “Kathmandu”.`, panel: scene("facts", 0) },
         { say: "The model read “Kathmandu” again and again in its [[training]] text. So here the likely word is also the true one.", pic: "Lines of text with the word “Kathmandu” marked in each.", panel: scene("facts", 1) },
         { say: "Now a question about Deskly, a shop that we made up for this course. The model never read a word about it.", pic: "Lines of text about shops and years, but nothing about Deskly.", panel: scene("facts", 2) },
-        { say: `It answers anyway. It gives ${years} different years and never says “I don’t know”.`, pic: `${runs} dots spread over ${years} years, from ${Object.keys(data.year).filter((y) => /^\d+$/.test(y)).sort()[0]} to ${Object.keys(data.year).filter((y) => /^\d+$/.test(y)).sort().at(-1)}.`, panel: scene("facts", 3) },
+        { say: `It answers anyway, with ${years} different years. Each one sounds normal, and each one is made up.`, pic: `${runs} dots spread over ${years} years, from ${Object.keys(data.year).filter((y) => /^\d+$/.test(y)).sort()[0]} to ${Object.keys(data.year).filter((y) => /^\d+$/.test(y)).sort().at(-1)}.`, panel: scene("facts", 3) },
       ],
     },
     {

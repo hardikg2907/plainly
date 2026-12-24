@@ -30,10 +30,10 @@ export function ShowText({ step, beat, onNext, onEnter }: Props) {
       <p aria-live="polite" className="sr-only">{beat > 0 ? `${plain(now.say)} The picture: ${now.pic}` : ""}</p>
       <div className="mt-1 flex items-center gap-5">
         <Button aria-keyshortcuts="Enter" onClick={(e) => (e.detail === 0 ? onEnter() : onNext())}>Continue</Button>
-        <p className="flex gap-1.5">
+        {total > 1 ? <p className="flex gap-1.5">
           <span className="sr-only">Part {beat + 1} of {total}</span>
           {step.beats.map((b, i) => <span key={b.say} aria-hidden="true" className={cn("size-2 rounded-full border border-foreground", i <= beat && "bg-foreground")} />)}
-        </p>
+        </p> : null}
       </div>
     </div>
   );

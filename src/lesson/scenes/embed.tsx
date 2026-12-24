@@ -13,10 +13,10 @@ export const parcelCount = timesIn(SIZE, "parcel");
 
 export function Words({ at }: { at: number }) {
   const card = (id: string, looked: boolean) => (
-    <Paper title={nameOf(id)} tag="Help page" className="h-full">
-      <div className="flex flex-col gap-1.5 text-[15px]">{sections(bodyOf(id)).map((s) => <p key={s.head}>{looked ? marked(s.text, ["parcel", "parcels"]) : s.text}</p>)}</div>
+    <Paper title={looked ? marked(nameOf(id), ["parcel", "parcels"]) : nameOf(id)} tag="Help page" className="h-full">
+      <div className="flex flex-col gap-1.5 text-[15px]">{sections(bodyOf(id)).map((s) => <p key={s.head}><b className="font-sans text-[14px] font-semibold">{looked ? marked(s.head, ["parcel", "parcels"]) : s.head}.</b> {looked ? marked(s.text, ["parcel", "parcels"]) : s.text}</p>)}</div>
       <p key={String(looked)} className={cn("mt-2 min-h-6 font-sans text-[15px] font-semibold", looked && "sc-in")} style={wait(400)}>
-        {looked ? (timesIn(id, "parcel") ? `“parcel”: ${timesIn(id, "parcel")} times, with the title` : <span className="text-bad">✕ “parcel”: not once</span>) : null}
+        {looked ? (timesIn(id, "parcel") ? `“parcel”: ${timesIn(id, "parcel")} times` : <span className="text-bad">✕ “parcel”: not once</span>) : null}
       </p>
     </Paper>
   );
@@ -70,10 +70,10 @@ export function Numbers({ at }: { at: number }) {
 }
 
 // A made-up drawing: the same six pages on the maps of two models.
-const OLD: [string, number, number][] = [["Lost deliveries", 52, 48], ["Parcel size", 96, 92], ["Shipping costs", 168, 118], ["Gift cards", 214, 52], ["Refund policy", 138, 28], ["Session problems", 238, 158]];
-const NEW: [string, number, number][] = [["Lost deliveries", 218, 140], ["Parcel size", 160, 168], ["Shipping costs", 92, 142], ["Gift cards", 58, 40], ["Refund policy", 176, 90], ["Session problems", 130, 24]];
+const OLD: [string, number, number][] = [["Lost deliveries", 40, 44], ["Parcel size", 60, 100], ["Shipping costs", 30, 150], ["Gift cards", 200, 70], ["Refund policy", 150, 22], ["Session problems", 240, 165]];
+const NEW: [string, number, number][] = [["Lost deliveries", 222, 140], ["Parcel size", 165, 170], ["Shipping costs", 30, 168], ["Gift cards", 58, 40], ["Refund policy", 28, 78], ["Session problems", 150, 24]];
 export function Models({ at }: { at: number }) {
-  const map = (name: string, points: typeof OLD, q?: [number, number], bad?: boolean) => (
+  const map = (name: string, points: typeof OLD, q?: [number, number], bad?: boolean, extra?: [string, number, number]) => (
     <figure>
       <figcaption className="mb-1 text-[15px] font-medium">{name}</figcaption>
       <svg viewBox="0 0 290 190" role="img" aria-label={`${name}, with six pages${q ? " and the question" : ""}.`} className="w-full rounded-[10px] border bg-card font-sans">
@@ -83,9 +83,17 @@ export function Models({ at }: { at: number }) {
             <text x={x > 200 ? x - 9 : x + 9} y={y + 5} textAnchor={x > 200 ? "end" : "start"} fontSize="13.5" className="fill-muted-foreground">{label}</text>
           </g>
         ))}
-        {q ? <g className="map-land"><circle cx={q[0]} cy={q[1]} r="8" className="fill-meaning stroke-card" strokeWidth="2" /><text x={q[0]} y={q[1] - 13} textAnchor={q[0] > 200 ? "end" : "middle"} fontSize="13.5" className="fill-meaning font-semibold">{bad ? "✕ " : ""}My parcel…</text></g> : null}
+        {extra ? <g className="map-land"><circle cx={extra[1]} cy={extra[2]} r="7" className="fill-bad stroke-card" strokeWidth="2" /><text x={extra[1]} y={extra[2] - 12} textAnchor="end" fontSize="13.5" className="fill-bad font-semibold">✕ {extra[0]}</text></g> : null}
+        {q ? <g className="map-land"><circle cx={q[0]} cy={q[1]} r="8" className="fill-meaning stroke-card" strokeWidth="2" /><text x={q[0] > 200 ? q[0] : q[0] + 13} y={q[0] > 200 ? q[1] - 13 : q[1] + 5} textAnchor={q[0] > 200 ? "end" : "start"} fontSize="13.5" className="fill-meaning font-semibold">{bad ? "✕ " : ""}My parcel…</text></g> : null}
       </svg>
     </figure>
+  );
+  if (at === 3) return (
+    <div className="flex flex-col gap-3">
+      <div className="max-w-[440px]">{map("The search, with old numbers for the pages and the question", OLD, [58, 68], false, ["New page: Lost abroad", 262, 138])}</div>
+      <p className="text-[15px]"><span className="font-semibold text-bad">✕ The new page is far from the question.</span> It is about lost parcels, but its numbers belong to the new map.</p>
+      <Note>We drew this map to show the idea. The places are made up.</Note>
+    </div>
   );
   return (
     <div className="flex flex-col gap-3">

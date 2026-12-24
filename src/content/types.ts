@@ -14,7 +14,7 @@ export type Panel =
   | { p: "map"; q?: number; free?: boolean }
   | { p: "code"; text: string; mark?: number[]; note?: string }
   | { p: "piece"; label: string; text: string; note?: string }
-  | { p: "results"; q: number; methods: Method[]; k?: number }
+  | { p: "results"; q: number; methods: Method[]; k?: number; simple?: boolean }
   | { p: "board"; methods: Method[] }
   | { p: "points" }
   | { p: "places"; method: Method; qs: number[] }

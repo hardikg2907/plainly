@@ -10,7 +10,7 @@ export function Start({ lesson, onStart }: { lesson: Lesson; onStart: () => void
       <p className="prose-teach">{lesson.see}</p>
       <div className="mt-2 flex flex-wrap items-center gap-4">
         <Button autoFocus aria-keyshortcuts="Enter" onClick={onStart}>Start</Button>
-        <span className="text-[14px] text-muted-foreground">About {lesson.minutes} minutes. We show everything first, so you need to know nothing.</span>
+        <span className="text-[14px] text-muted-foreground">About {lesson.minutes} minutes. You need no AI knowledge, because we show everything first.</span>
       </div>
     </main>
   );

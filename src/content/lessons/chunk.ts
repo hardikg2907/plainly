@@ -65,8 +65,8 @@ export const chunk: Lesson = {
     {
       kind: "choice",
       ask: "A bank has one file of 80 pages with all its rules. Each search returns this whole file. What is wrong?",
-      options: ["The file has too few words to compare", "Its point mixes all topics, and each answer sends 80 pages", "Search can’t read a text about banks"], ok: 1,
-      miss: { 0: "It has too many words, about too many topics.", 2: "The topic is fine. The size is the problem." },
+      options: ["The file is too long for the model to read at all", "Its point mixes all topics, and each answer sends 80 pages", "Nothing, because the answer is always inside the file"], ok: 1,
+      miss: { 0: "Many models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
       hint: "Think of the point in the middle, and of the tokens that you pay for.",
       then: ["Every question finds the same file, so search does no work at all. And the model must read 80 pages to answer one question."],
       panel: scene("large", 1),

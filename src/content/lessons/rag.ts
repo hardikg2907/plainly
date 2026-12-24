@@ -60,8 +60,8 @@ export const rag: Lesson = {
       beats: [
         { say: `Models count text in [[token|tokens]], which are small pieces of words. Our model cuts “earbuds” into ${tokens.length}: ${tokens.slice(0, -1).join(", ")} and ${tokens.at(-1)}.`, pic: "The word “earbuds” falls into its tokens.", panel: scene("stack", 0) },
         { say: `One Deskly page has about ${tokensPerPage} tokens. All ${data.pages.length} pages have about ${say(data.pages.length * tokensPerPage)}.`, pic: "Two bars. Both are very short.", panel: scene("stack", 1) },
-        { say: "But each model has a limit for one prompt, the [[context-window|context window]]. For many models, it is about 200,000 tokens.", pic: "A line marks the limit of 200,000 tokens. Deskly’s bar is far below it.", panel: scene("stack", 2) },
-        { say: "A company with 5,000 pages is far above the limit. And you pay for every token, with every question.", pic: `A third bar for 5,000 pages, about ${say(5000 * tokensPerPage)} tokens, crosses the line.`, panel: scene("stack", 3) },
+        { say: "But each model has a limit for one prompt, the [[context-window|context window]]. Some models take 200,000 tokens, and others take a million.", pic: "A line marks a limit of 200,000 tokens. Deskly’s bar is far below it.", panel: scene("stack", 2) },
+        { say: "A company with 5,000 pages is far above such a limit. And you pay for every token, with every question.", pic: `A third bar for 5,000 pages, about ${say(5000 * tokensPerPage)} tokens, crosses the line.`, panel: scene("stack", 3) },
       ],
     },
     {
@@ -87,8 +87,8 @@ export const rag: Lesson = {
     {
       kind: "choice",
       ask: "Your assistant uses RAG. It tells a customer a wrong price, and it sounds sure. What do you check first?",
-      options: ["Which page search put into the prompt", "Whether the customer asked politely", "Whether the answer is long enough"], ok: 0,
-      miss: { 1: "The tone of the question does not put the right price into the prompt.", 2: "A longer answer from the wrong page is still wrong." },
+      options: ["Which page search put into the prompt", "Whether a larger model gives the right price", "Whether the temperature is too high"], ok: 0,
+      miss: { 1: "A larger model can’t know your price either. It must be in the prompt.", 2: "Less luck makes the answers more alike, but not more true." },
       hint: "What did the model write when it had the guarantee page?",
       then: ["If the wrong page went in, the model never had a chance. So good assistants show their source page, and good teams test their search."],
       panel: scene("find", 3),

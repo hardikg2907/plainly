@@ -55,19 +55,19 @@ export interface Pile { key: string; label: string; tone?: "ok" | "bad" }
 /**
  * Fifty runs, one dot for each. `states` lists the counts of every beat up to now, so each dot moves from its real old pile.
  */
-export function Dots({ piles, states, per = 5, className }: { piles: Pile[]; states: Record<string, number>[]; per?: number; className?: string }) {
+export function Dots({ piles, states, per = 5, big, className }: { piles: Pile[]; states: Record<string, number>[]; per?: number; big?: boolean; className?: string }) {
   const at = arrange(states);
   const most = Math.max(...states.flatMap((s) => Object.values(s)));
   return (
-    <ul className={cn("flex items-end justify-between gap-2", className)}>
+    <ul className={cn("flex items-start justify-between gap-2 [--dot:10px]", big && "sm:[--dot:15px]", className)}>
       {piles.map((p) => {
         const ids = at[p.key] ?? [];
         return (
           <li key={p.key} className="flex min-w-0 flex-1 flex-col items-center text-center">
-            <span aria-hidden="true" className="flex flex-wrap-reverse content-start gap-[3px]" style={{ width: per * 13 - 3, minHeight: Math.ceil(most / per) * 13 }}>
+            <span aria-hidden="true" className="flex flex-wrap-reverse content-start gap-[3px]" style={{ width: `calc(${per} * (var(--dot) + 3px) - 3px)`, minHeight: `calc(${Math.ceil(most / per)} * (var(--dot) + 3px))` }}>
               {ids.map((n) => (
                 <i key={n} data-flip={`dot-${n}`} data-wait={n * 12} style={wait(n * 24)}
-                  className={cn("sc-drop size-[10px] rounded-full", p.tone === "ok" ? "bg-good" : p.tone === "bad" ? "bg-bad" : "bg-foreground")} />
+                  className={cn("sc-drop size-[var(--dot)] rounded-full", p.tone === "ok" ? "bg-good" : p.tone === "bad" ? "bg-bad" : "bg-foreground")} />
               ))}
             </span>
             <span className="mt-1.5 w-full border-t-[1.5px] border-foreground pt-1 font-serif text-[22px] leading-none tabular-nums">{ids.length}</span>

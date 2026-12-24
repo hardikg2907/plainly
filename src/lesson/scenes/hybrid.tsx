@@ -41,7 +41,7 @@ export function Lists({ at }: { at: number }) {
   return (
     <div className="flex flex-col gap-3">
       <Ask small>{data.questions[CODE]!.question}</Ask>
-      <div className="relative mt-2 h-[150px] border-b-[1.5px] border-foreground">
+      <div className="relative mt-1 h-[116px] border-b-[1.5px] border-foreground">
         {strip.map((d, i) => {
           const right = d.page === RIGHT;
           return <i key={d.page} className={cn("sc-drop absolute size-[11px] -translate-x-1/2 rounded-full", !d.code ? "bg-foreground/25" : at === 3 && right ? "bg-good outline-2 outline-offset-2 outline-good" : at === 3 && !topThree.has(d.page) ? "bg-meaning/40" : "bg-meaning")} style={{ left: `${100 * d.x}%`, bottom: 3 + d.n * 14, ...wait(i * 25) }} />;

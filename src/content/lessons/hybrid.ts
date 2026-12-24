@@ -87,8 +87,8 @@ export const hybrid: Lesson = {
     {
       kind: "choice",
       ask: "You add keyword search to your company’s assistant. The total score goes up. What do you look at before you ship it?",
-      options: ["Each kind of question by itself", "Only the total, because it went up", "The name of the search product"], ok: 0,
-      miss: { 1: "Our total went up too, and plain questions still got worse.", 2: "The name does not show who gets worse results." },
+      options: ["Each kind of question by itself", "Only the total, because it went up", "Only the questions with codes, because you built it for them"], ok: 0,
+      miss: { 1: "Our total went up too, and plain questions still got worse.", 2: "The codes got better for us too. The other questions paid for it." },
       hint: "What happened to our plain questions?",
       then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That number hides the plain questions that got worse. The next lesson is about this.`],
       panel: { p: "board", methods: ["meaning", "position"] },

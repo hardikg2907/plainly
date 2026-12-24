@@ -33,9 +33,9 @@ export function Days({ at }: { at: number }) {
         {at === 3 ? <p className="sc-stamp w-fit rounded-md border-[1.5px] border-bad px-2 py-0.5 text-[15px] font-semibold text-bad">✕ never sent to the model</p> : null}
       </div>
       {at >= 2 ? (
-        <div>
+        <div className={cn("sc-soft", (at === 4 || at === 5) && "opacity-40")}>
           <Dots per={4} piles={PILES} states={at < 6 ? [piles(model.none)] : [piles(model.none), piles(model.page)]} />
-          <Note className="mt-3">{at < 6 ? "Without the page. " : "With the page in the prompt. "}{SOURCE}</Note>
+          <Note className="mt-3">{at < 6 ? at < 4 ? "Without the page. " : "Before, without the page. " : "With the page in the prompt. "}{SOURCE}</Note>
         </div>
       ) : null}
     </div>
@@ -67,7 +67,7 @@ export function Stack({ at }: { at: number }) {
           {at >= 2 ? (
             <div className="sc-fade absolute inset-y-0" style={{ left: `${(100 * LIMIT) / SCALE}%` }}>
               <span aria-hidden="true" className="absolute top-6 bottom-6 border-l-2 border-dashed border-foreground" />
-              <span className="absolute bottom-0 -translate-x-1/2 text-[14px] whitespace-nowrap">limit: {LIMIT.toLocaleString("en-US")} tokens</span>
+              <span className="absolute bottom-0 -translate-x-1/2 text-[14px] whitespace-nowrap">example of a limit: {LIMIT.toLocaleString("en-US")} tokens</span>
             </div>
           ) : null}
         </div>
@@ -97,9 +97,11 @@ export function Find({ at }: { at: number }) {
         <div className="flex flex-col gap-3">
           <Frame name="Prompt" className="sc-fade">
             <div className="flex flex-col gap-2">
-              {at === 3 ? <p className="sc-in rounded-[8px] border border-dashed border-foreground px-3 py-1.5 font-serif text-[15px] leading-snug">If the page does not answer the question, say that you don’t know.</p> : null}
-              {at < 3 ? <div key={sent} data-flip={`p-${sent}`}><Mini title={nameOf(sent!)} on /></div> : <Mini title={nameOf("warranty")} on />}
-              <Note>+ the question</Note>
+              {at === 3 ? <p className="sc-in rounded-[8px] border border-dashed border-foreground px-2.5 py-1 font-serif text-[14.5px] leading-snug">{model.rule.replace("'", "’")}</p> : null}
+              <div className="flex items-center gap-3">
+                <div key={sent} data-flip={`p-${sent}`} className="flex-1"><Mini title={nameOf(sent!)} on /></div>
+                <Note>+ the question</Note>
+              </div>
             </div>
           </Frame>
           {at >= 2 ? <><Dots per={5} piles={LUCK} states={at === 2 ? [piles(model.wrong)] : [piles(model.wrong), piles(model.wrongRule)]} /><Note>{SOURCE}</Note></> : null}

@@ -6,16 +6,17 @@ type Chance = { w: string; p: number };
 const SOURCE = `Measured with a small model, ${model.model}.`;
 const steps = model.next.map((s) => ({ take: s.take, words: s.words.filter((w) => w.p >= 1) }));
 
+const dash = (s: string) => s.replace(/(\d)-(\d)/g, "$1–$2");
 /** The next words that a model finds likely, each with its chance. */
 function Chances({ words, take, ms = 0, flip }: { words: Chance[]; take?: string; ms?: number; flip?: boolean }) {
   const most = words[0]!.p;
   return (
-    <ul className="flex flex-col gap-1.5">
+    <ul className="flex flex-col gap-2.5">
       {words.map((w, i) => (
-        <li key={w.w} className="sc-in grid grid-cols-[130px_1fr_46px] items-center gap-3" style={wait(ms + i * 90)}>
-          <span className={cn("font-serif text-[19px]", w.w === take && "font-semibold")}><span data-flip={flip ? `w-${w.w}` : undefined} className="inline-block">{w.w}</span></span>
-          <span aria-hidden="true" className="block h-3"><span className={cn("sc-bar block h-full rounded-full", w.w === take ? "bg-foreground" : "bg-foreground/35")} style={{ width: `${(100 * w.p) / most}%`, ...wait(ms + i * 90) }} /></span>
-          <span className="text-right text-[15px] tabular-nums">{w.p}%</span>
+        <li key={w.w} className="sc-in grid grid-cols-[142px_1fr_40px] items-center gap-2 sm:grid-cols-[172px_1fr_52px]" style={wait(ms + i * 90)}>
+          <span className={cn("font-serif text-[18px] whitespace-nowrap sm:text-[21px]", w.w === take && "font-semibold")}><span data-flip={flip ? `w-${w.w}` : undefined} className="inline-block">{dash(w.w)}</span></span>
+          <span aria-hidden="true" className="block h-4"><span className={cn("sc-bar block h-full rounded-full", w.w === take ? "bg-foreground" : "bg-foreground/35")} style={{ width: `${(100 * w.p) / most}%`, ...wait(ms + i * 90) }} /></span>
+          <span className="text-right text-[16px] tabular-nums">{w.p}%</span>
         </li>
       ))}
     </ul>
@@ -24,7 +25,7 @@ function Chances({ words, take, ms = 0, flip }: { words: Chance[]; take?: string
 
 function Sentence({ start, words, gap }: { start: string; words: string[]; gap: boolean }) {
   return (
-    <p className="min-h-[2.8em] font-serif text-[23px] leading-[1.4]">
+    <p className="min-h-[2.8em] font-serif text-[23px] leading-[1.4] sm:text-[28px]">
       {start}{" "}
       {words.map((w, i) => <span key={w}><span data-flip={`w-${w}`} className="sc-in inline-block font-semibold underline decoration-[1.5px] underline-offset-4" style={wait(i * 450)}>{w}</span> </span>)}
       {gap ? <span aria-label="a gap" className="inline-block w-24 border-b-2 border-dashed border-foreground" /> : null}
@@ -49,8 +50,8 @@ export function Grow({ at }: { at: number }) {
         <ol className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.take} className="sc-in border-t-[1.5px] border-foreground pt-1.5" style={wait(i * 450)}>
-              <Note>Word {i + 1}</Note>
-              {s.words.slice(0, 3).map((w) => <p key={w.w} className={cn("flex justify-between gap-2 font-serif text-[17px]", w.w === s.take ? "font-semibold" : "text-muted-foreground")}><span>{w.w}</span><span className="tabular-nums">{w.p}%</span></p>)}
+              <Note>Pick {i + 1}</Note>
+              {s.words.slice(0, 3).map((w) => <p key={w.w} className={cn("flex justify-between gap-2 font-serif text-[18px]", w.w === s.take ? "font-semibold" : "text-muted-foreground")}><span>{dash(w.w)}</span><span className="tabular-nums">{w.p}%</span></p>)}
             </li>
           ))}
         </ol>
@@ -67,7 +68,7 @@ export function Pile({ at }: { at: number }) {
       <Sentence start="Thank you for your order. Your lamp will be shipped within" words={[]} gap />
       {at === 0 ? <Chances words={steps[3]!.words.slice(0, 5)} /> : (
         <>
-          <Dots piles={SHIP} states={at < 3 ? [model.ship] : [model.ship, model.shipZero]} />
+          <Dots big piles={SHIP} states={at < 3 ? [model.ship] : [model.ship, model.shipZero]} />
           {at === 2 ? (
             <div className="flex flex-wrap gap-2.5">
               <Reply className="sc-in">…within 24 hours.</Reply>
@@ -86,11 +87,11 @@ export function Facts({ at }: { at: number }) {
   const nepal = at < 2;
   return (
     <div className="flex flex-col gap-4">
-      <div key={nepal ? "a" : "b"} className="sc-in"><Ask>{nepal ? "What is the capital of Nepal?" : "In which year did the shop Deskly open?"}</Ask></div>
-      {nepal ? <div key="dots-a"><Dots per={10} piles={[{ key: "Kathmandu", label: "Kathmandu", tone: "ok" }]} states={[model.capital]} /></div> : null}
-      {at === 3 ? <div key="dots-b"><Dots per={2} piles={YEARS.map(([key]) => ({ key, label: key }))} states={[Object.fromEntries(YEARS)]} className="gap-1" /></div> : null}
+      <div key={nepal ? "a" : "b"} className="sc-in"><Ask>{nepal ? "What is the capital of Nepal? Answer with one word." : "In which year did the online shop Deskly open? Answer with the year only."}</Ask></div>
+      {nepal ? <div key="dots-a"><Dots big per={10} piles={[{ key: "Kathmandu", label: "Kathmandu", tone: "ok" }]} states={[model.capital]} /></div> : null}
+      {at === 3 ? <div key="dots-b"><Dots big per={2} piles={YEARS.map(([key]) => ({ key, label: key }))} states={[Object.fromEntries(YEARS)]} className="gap-1" /></div> : null}
       {at === 1 || at === 2 ? (
-        <Paper key={`t${at}`} tag="Its training text, drawn very small" className="sc-in">
+        <Paper key={`t${at}`} tag="A very small part of its training text" className="sc-in">
           {at === 1 ? <>… <Mark>Kathmandu</Mark>, the capital of Nepal … flights to <Mark>Kathmandu</Mark> … the old city of <Mark>Kathmandu</Mark> … born in <Mark>Kathmandu</Mark> … a map of <Mark>Kathmandu</Mark> …</>
             : <>… opened a small shop … a desk for two people … founded in 2015 … the shop opened in 2019 … <span className="font-sans text-[15px] font-semibold text-bad">✕ nothing about Deskly</span></>}
         </Paper>
