@@ -77,7 +77,7 @@ export const QUESTIONS: Question[] = [
     ],
     more: [
       { q: "Recall is high, but users are unhappy. Why?", a: "Search may find the right page while the answer is still wrong. Or the test questions don’t look like the real ones." },
-      { q: "Can a model write the test questions?", a: "It can help to add more, but it copies words from the page. That makes search look too good, so I check them and keep real questions as the base." },
+      { q: "Can a model write the test questions?", a: "It can help to add more, but it often uses words from the page that a customer would not know. That can make search look too good, so I check them and keep real questions as the base." },
     ],
   },
   { id: "json", topic: "Model basics", text: "Your model must return JSON, but sometimes it breaks your app. What do you do?", parts: [], more: [] },

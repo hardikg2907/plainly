@@ -49,7 +49,7 @@ export const measure: Lesson = {
       kind: "number", value: inTop, tolerance: 0, unit: `of ${five.length}`,
       ask: "Your turn. In how many of these five questions is the right page in the first three?",
       hint: "Count the rows with place 1, 2 or 3.",
-      then: [`${inTop} of ${five.length}, so recall@3 is ${pct(inTop / five.length)} for these rows. If you send ten pages to the model, you measure recall@10.`],
+      then: [`${inTop} of ${five.length}, so recall@3 is ${pct(inTop / five.length)} for these rows. If you send ten pages to the model, you measure recall@10.`, "Each of our questions has one right page. Then some people call the same score hit rate."],
       panel: { p: "places", method: "meaning", qs: five },
     },
     {
@@ -64,9 +64,9 @@ export const measure: Lesson = {
     },
     {
       kind: "choice",
-      ask: "You build the same search for a factory. There, 8 of 10 questions have a part number. Which search is better?",
-      options: ["The old one, because it won in the shop", "The new one, because it is better at codes", "Nobody can say, because the test was made for a shop"], ok: 1,
-      miss: { 0: "It won there because few customers ask about codes. In the factory, many do.", 2: "The results for each group are measured. You can count them again with the new mix." },
+      ask: "Deskly opens a second chat for repair shops. It uses the same help pages, but there 8 of 10 questions have a code. Which search is better for this chat?",
+      options: ["The old one, because it won with the customers", "The new one, because it is better at codes", "Nobody can say, before the whole test runs again"], ok: 1,
+      miss: { 0: "It won there because few customers ask about codes. Repair shops often do.", 2: "The pages are the same, and the results for each group are measured. You can count them again with the new mix." },
       hint: "Which search was better at codes, and how many codes are there now?",
       then: [`With 80% codes, the new search is right ${pct(traffic(j, 0.8))} of the time, and the old one ${pct(traffic(m, 0.8))}. Move the slider to see where the winner changes.`],
       panel: scene("mix", 2), panelAfter: { p: "traffic", at: 80 },
