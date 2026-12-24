@@ -7,6 +7,8 @@ import { type Dot, placeLabels } from "./map-layout";
 import { Label } from "./parts";
 
 export const shortTitle = (id: string) => titleOf[id]!.replace(/,.*$/, "");
+// A narrow map has no room for the full product names.
+export const mapLabel = (id: string, narrow: boolean) => (narrow ? shortTitle(id).replace(/ (desk|floor) lamp$/, "") : shortTitle(id));
 const PLAIN = data.questions.map((q, i) => ({ q, i })).filter(({ q }) => q.kind === "plain");
 
 interface Props extends Omit<Extract<Panel, { p: "map" }>, "p"> {
@@ -18,7 +20,7 @@ export default function HelpMap({ q: first, free, onPick }: Props) {
   const [chosen, setChosen] = useState<number | null>(null);
   const q = chosen ?? first;
   const narrow = useNarrow();
-  const W = narrow ? 340 : 640, H = narrow ? 400 : 320, size = narrow ? 11.5 : 13;
+  const W = narrow ? 340 : 640, H = narrow ? 400 : 290, size = narrow ? 11.5 : 13;
   const pad = 14;
   const at = ([x, y]: [number, number]) => ({ x: pad + x * (W - 2 * pad), y: pad + y * (H - 2 * pad) });
 
@@ -30,7 +32,7 @@ export default function HelpMap({ q: first, free, onPick }: Props) {
   const asked = q === undefined ? null : at(data.map.questions[String(data.questions[q]!.id)]!);
   const dots: Dot[] = data.pages
     .filter((p) => data.map.pages[p.id])
-    .map((p) => ({ id: p.id, ...at(data.map.pages[p.id]!), text: scores.has(p.id) ? `${shortTitle(p.id)} ${scores.get(p.id)!.toFixed(2)}` : shortTitle(p.id) }));
+    .map((p) => ({ id: p.id, ...at(data.map.pages[p.id]!), text: scores.has(p.id) ? `${mapLabel(p.id, narrow)} ${scores.get(p.id)!.toFixed(2)}` : mapLabel(p.id, narrow) }));
   // The question's own point is placed too, so no page label covers it.
   const labels = placeLabels(asked ? [...dots, { id: "", ...asked, text: "The question" }] : dots, W, H, size);
   const spot = (id: string) => dots.find((d) => d.id === id)!;

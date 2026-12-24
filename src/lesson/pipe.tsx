@@ -37,7 +37,7 @@ export function PipeDiagram({ pipe }: { pipe: Pipe }) {
         const note = pipe.notes?.[n];
         // These two have a line under them, so their note sits beside the box.
         const side = n === "cut" ? (narrow ? "left" : "right") : n === "pages" && narrow ? "left" : null;
-        const from = narrow ? { "--from": "0px", transform: "" } : { "--from": n === "meaning" ? "48px" : "-48px" };
+        const from = narrow ? { "--from": "0px", transform: "" } : { "--from": n === "meaning" ? "46px" : "-46px" };
         return (
           <g key={n} data-node={n} className={cn(split(n) ? "pipe-split" : isNew(n) && "pipe-grow")} style={split(n) ? (from as React.CSSProperties) : undefined}>
             {focus ? <rect x={spot.x - spot.w / 2 - 4} y={spot.y - BOX / 2 - 4} width={spot.w + 8} height={BOX + 8} rx="13" fill="none" strokeWidth="1.5" className="stroke-foreground" /> : null}

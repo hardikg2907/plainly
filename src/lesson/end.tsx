@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
 import { PractiseLinks } from "@/components/practise-links";
@@ -17,6 +17,9 @@ export function End({ lesson, start }: { lesson: Lesson; start: string }) {
   const [ticks, setTicks] = useState<number[]>([]);
   const [startTicks, setStartTicks] = useState<number[]>([]);
   const of = question.parts.length;
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Only a new part of the page moves focus, never a key press in the answer box.
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [phase]);
 
   const move = (to: "review" | "done") => {
     setPhase(to);
@@ -31,7 +34,7 @@ export function End({ lesson, start }: { lesson: Lesson; start: string }) {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-8">
-      <h2 tabIndex={-1} id="ask" key={phase} ref={(el) => el?.focus({ preventScroll: true })} className="max-w-[28em] font-serif text-[26px] leading-snug font-medium min-[900px]:text-[30px]">
+      <h2 tabIndex={-1} id="ask" ref={heading} className="max-w-[28em] font-serif text-[26px] leading-snug font-medium min-[900px]:text-[30px]">
         {phase === "done" ? "Lesson finished." : question.text}
       </h2>
 

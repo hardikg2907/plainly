@@ -61,7 +61,12 @@ function Verdict({ step, answer }: { step: Step; answer: Answer }) {
     <div className={cn("animate-fade rounded-[10px] px-4 py-2.5", right ? "bg-good-soft" : "bg-bad-soft")}>
       <p className={cn("font-semibold", right ? "text-good" : "text-bad")}>{right ? "✓ Yes, that is right." : "✕ Not quite."}</p>
       {!right && chosen ? <p className="text-[14px] text-muted-foreground">You chose: <RichText text={chosen} words={false} /></p> : null}
-      <p className="text-[15px]">{right ? "" : "The answer: "}<RichText text={correctText(step)} words={false} /></p>
+      {step.kind === "order" ? (
+        <>
+          {right ? null : <p className="text-[15px]">The right order:</p>}
+          <ol className="list-decimal pl-5 text-[15px]">{step.items.map((item) => <li key={item}>{item}</li>)}</ol>
+        </>
+      ) : <p className="text-[15px]">{right ? "" : "The answer: "}<RichText text={correctText(step)} words={false} /></p>}
     </div>
   );
 }

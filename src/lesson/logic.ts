@@ -17,7 +17,7 @@ export function isRight(step: Step, answer: Answer) {
 export function correctText(step: Step) {
   switch (step.kind) {
     case "choice": return step.options[step.ok]!;
-    case "order": return step.items.join(", then ");
+    case "order": return step.items.join("\n");
     case "number": return `${step.value}${step.unit ? ` ${step.unit}` : ""}`;
     case "pick-page": return titleOf[step.page]!;
     case "explore": return "";

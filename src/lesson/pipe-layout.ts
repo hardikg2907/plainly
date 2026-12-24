@@ -6,19 +6,19 @@ export const BOX = 38;
 // Every box has one place in each layout. A box that is not shown leaves its place empty.
 export const WIDE: { width: number; height: number; at: Record<NodeId, Spot> } = {
   width: 680,
-  height: 264,
+  height: 238,
   at: {
     pages: { x: 50, y: 24, w: 96 },
     cut: { x: 190, y: 24, w: 124 },
-    meaning: { x: 190, y: 90, w: 126 },
-    search: { x: 190, y: 138, w: 126 },
-    keyword: { x: 190, y: 186, w: 126 },
-    question: { x: 50, y: 138, w: 96 },
-    join: { x: 318, y: 138, w: 80 },
-    prompt: { x: 424, y: 138, w: 80 },
-    model: { x: 528, y: 138, w: 80 },
-    answer: { x: 633, y: 138, w: 90 },
-    test: { x: 424, y: 228, w: 92 },
+    meaning: { x: 190, y: 80, w: 126 },
+    search: { x: 190, y: 126, w: 126 },
+    keyword: { x: 190, y: 172, w: 126 },
+    question: { x: 50, y: 126, w: 96 },
+    join: { x: 318, y: 126, w: 80 },
+    prompt: { x: 424, y: 126, w: 80 },
+    model: { x: 528, y: 126, w: 80 },
+    answer: { x: 633, y: 126, w: 90 },
+    test: { x: 424, y: 212, w: 92 },
   },
 };
 export const NARROW: typeof WIDE = {
@@ -84,6 +84,8 @@ export function line(a: Spot, b: Spot, check = false) {
     return `M${x1} ${a.y} C${mid} ${a.y} ${mid} ${b.y} ${x2} ${b.y}`;
   }
   const down = b.y > a.y ? 1 : -1;
+  // A curve with no sideways step measures wrongly in Chrome, and then the draw animation hides most of it.
+  if (a.x === b.x) return `M${a.x} ${a.y + (down * BOX) / 2} V${b.y - (down * BOX) / 2}`;
   const y1 = a.y + (down * BOX) / 2, y2 = b.y - (down * BOX) / 2, mid = (y1 + y2) / 2;
   return `M${a.x} ${y1} C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${y2}`;
 }
