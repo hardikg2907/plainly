@@ -7,6 +7,8 @@
 .sc-rise { transform-origin: bottom; animation: sc-rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
 .sc-line { stroke-dasharray: 1; animation: sc-line 600ms ease-out var(--d, 0ms) both; }
 .sc-stamp { animation: sc-stamp 380ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
+/* A scene that arrives with its page waits until the page stands still, or its first movement is lost in the fade. */
+:root:active-view-transition [class*="sc-"] { animation-play-state: paused; }
 /* For a part that stays and only changes its strength, place or length. */
 .sc-soft { transition: opacity 450ms ease-out var(--d, 0ms), transform 600ms cubic-bezier(0.3, 0.1, 0.2, 1) var(--d, 0ms); }
 
