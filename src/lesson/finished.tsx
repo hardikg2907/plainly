@@ -26,7 +26,9 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
   // The newest words, and the newest result that the site marked. Older marks have no result.
   const text = marks?.at(-1)?.text ?? "";
   const result = marks?.findLast((m) => m.cases);
-  const pipe = allPipes(lesson).at(-1);
+  // Only the boxes: the rings and the moving dot belong to the step that told that story.
+  const boxes = allPipes(lesson).at(-1);
+  const pipe = boxes && { show: boxes.show };
   const next = nextAfter(lesson, useProgress());
 
   const map = (
