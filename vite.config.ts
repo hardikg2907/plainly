@@ -33,5 +33,6 @@ export default defineConfig({
   worker: { format: "es" },
   server: { port: 4801 },
   preview: { port: 4802, headers },
-  build: { target: "es2023" },
+  // Every browser that runs this code knows modulepreload.
+  build: { target: "es2023", modulePreload: { polyfill: false } },
 });

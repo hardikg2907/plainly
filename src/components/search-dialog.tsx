@@ -13,13 +13,12 @@ const KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator
 /** Set `button={false}` on a screen without the top bar. The shortcut still works there. */
 export function SearchDialog({ button = true }: { button?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [visit, setVisit] = useState(0);
   const cameFrom = useRef<HTMLElement | null>(null);
-  const goingTo = useRef<string | null>(null);
 
   const change = (next: boolean) => {
     if (!next) return setOpen(false);
     cameFrom.current = document.activeElement as HTMLElement | null;
-    goingTo.current = null;
     if (Box) setOpen(true);
     // Without a connection the box can't load. The page stays as it is, and the next press tries again.
     else loadSearch().then(() => setOpen(true), () => {});
@@ -35,15 +34,17 @@ export function SearchDialog({ button = true }: { button?: boolean }) {
   }, [open]);
 
   const choose = (to: string) => {
-    goingTo.current = to === path() ? null : to;
     setOpen(false);
-    if (goingTo.current) go(to);
-    else cameFrom.current = null;
+    if (to === path()) {
+      cameFrom.current = null;
+      return;
+    }
+    // A new key removes the box at once. While it is open, the new page can't take the focus.
+    setVisit(visit + 1);
+    go(to);
   };
   const onClosed = (e: Event) => {
     e.preventDefault();
-    // A new page takes the focus itself.
-    if (goingTo.current) return;
     if (cameFrom.current) cameFrom.current.focus({ preventScroll: true });
     else arrive();
   };
@@ -57,7 +58,7 @@ export function SearchDialog({ button = true }: { button?: boolean }) {
           <kbd aria-hidden="true" className="hidden font-sans text-[14px] sm:inline">{KEY}</kbd>
         </Button>
       ) : null}
-      {Box ? <Box open={open} onOpenChange={change} onGo={choose} onClosed={onClosed} /> : null}
+      {Box ? <Box key={visit} open={open} onOpenChange={change} onGo={choose} onClosed={onClosed} /> : null}
     </>
   );
 }
