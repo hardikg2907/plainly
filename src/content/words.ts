@@ -10,7 +10,7 @@ export const WORDS: Word[] = [
   { id: "rag", name: "RAG", text: "Retrieval-augmented generation. You search your own text first, then the model answers from what you found." },
   { id: "embedding", name: "Embedding", text: "A list of numbers that stands for the meaning of a text. An embedding model makes it." },
   { id: "vector", name: "Vector search", text: "Search that compares embeddings, so it finds text with a similar meaning. A vector is a list of numbers." },
-  { id: "cosine", name: "Cosine similarity", text: "A score for how close two embeddings are. It looks at the direction of the two lists of numbers. 1 means the same direction, and 0 means that they have nothing in common." },
+  { id: "cosine", name: "Cosine similarity", text: "A score for how close two embeddings are. It looks at the direction of the two lists of numbers. 1 is the highest score and means the same direction. A lower score means that the texts are less alike." },
   { id: "chunk", name: "Chunk", text: "One piece of a longer document. Search works on chunks, not on whole documents." },
   { id: "overlap", name: "Overlap", text: "Text that two neighbouring chunks both contain, so nothing is lost at the cut." },
   { id: "bm25", name: "BM25", text: "The usual formula for keyword search. A word counts more when few pieces contain it." },

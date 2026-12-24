@@ -67,7 +67,7 @@ export const embed: Lesson = {
       ask: "Put the steps of vector search in order.",
       items: ["Turn every page into numbers, and save them", "A customer asks a question", "Turn the question into numbers with the same model", "Take the pages with the highest score"],
       hint: "The pages are ready before the first customer arrives.",
-      then: ["The pages need this work only once. After that, only the new question needs numbers, and then it is compared with the saved pages.", "Now try other questions on the map."],
+      then: ["The pages need this work only once, until their text changes. After that, only the new question needs numbers, and then it is compared with the saved pages.", "Now try other questions on the map."],
       panel: scene("numbers", 5), panelAfter: { p: "map", q: 4, free: true },
     },
     {
@@ -86,7 +86,7 @@ export const embed: Lesson = {
       options: ["The new pages are found more often, because the model is better", "The new pages stand at wrong places, so search finds them badly", "Nothing changes, until the questions use the newer model too"], ok: 1,
       miss: { 0: "A better model does not help when its numbers belong to another map.", 2: "The new pages are in the search already, with numbers that do not fit the old ones." },
       hint: "Which map do the new pages belong to, and which map does the question use?",
-      then: ["There is no error message. The new pages just come up for the wrong questions, or never. So save the name of the model next to the numbers."],
+      then: ["When both models give lists of the same length, there is no error message. The new pages just come up for the wrong questions, or never. So save the name of the model next to the numbers."],
       pipe: { show: [...base], focus: "search" },
       panel: scene("models", 0), panelAfter: scene("models", 3),
     },

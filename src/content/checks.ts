@@ -110,10 +110,10 @@ export const CHECKS: Record<string, Check[]> = {
       o("Agree, because 0.52 means that 48% of the words are missing", "The score does not count words. It says how close two meanings are."),
       o("Compare it with the other pages first. It may be far ahead of them", "A score says little alone. What counts is that the right page is clearly ahead."),
     ] },
-    { id: "embed-3", ask: "A new embedding model is out. A teammate switches the questions to it today, and wants to do the pages next month. What happens until then?", ok: 0, options: [
+    { id: "embed-3", ask: "A new embedding model is out. A teammate switches the questions to it today, and wants to do the pages next month. Both models give lists of the same length. What happens until then?", ok: 0, options: [
       o("Search returns wrong pages, and no error message tells you", "Questions and pages stand on two different maps."),
       o("Search gets a little better now, and much better next month", "The better model does not help while the pages have numbers from the old one."),
-      o("Search stops with an error, so somebody will notice it quickly", "Both are lists of numbers, so the comparison often still runs. It is just wrong."),
+      o("Search stops with an error, so somebody will notice it quickly", "The lists have the same length, so the comparison still runs. It is just wrong."),
     ] },
     { id: "embed-4", ask: "Somebody changes the text of one help page. What must your vector search do?", ok: 1, options: [
       o("Nothing, because the page keeps its title and its place in the list", "The numbers come from the text. The old numbers stand for the old text."),
@@ -131,7 +131,7 @@ export const CHECKS: Record<string, Check[]> = {
       o("The name of the model next to each vector", "So each question is compared only with pages from the same model."),
     ] },
     { id: "embed-7", ask: "You open the table and see the list of numbers for one page. Your boss asks which number stands for “delivery”. What do you say?", ok: 1, options: [
-      o("The first one, because the most important topic comes first", "The places in the list have no names and no order that we can read."),
+      o("The first one, because the most important topic comes first", "No place in the list stands for a topic with a name."),
       o("None of them. Only the whole list says where the text belongs", "One number alone has no meaning that we can read."),
       o("The largest one, because the page talks mostly about delivery", "A large number does not stand for a frequent word."),
     ] },
