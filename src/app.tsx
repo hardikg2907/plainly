@@ -2,6 +2,7 @@ import { Suspense, useEffect } from "react";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
+import { SearchDialog } from "@/components/search-dialog";
 import { TopBar } from "@/components/top-bar";
 import { usePath } from "@/lib/router";
 import { match } from "@/routes";
@@ -33,7 +34,7 @@ export function App() {
   const found = match(path);
   return (
     <>
-      {found?.route.bare ? null : (
+      {found?.route.bare ? <SearchDialog button={false} /> : (
         <>
           {/* A button, because a link to #main would change the route. */}
           <button type="button" className="sr-only rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50" onClick={() => document.querySelector<HTMLElement>("h1")?.focus()}>

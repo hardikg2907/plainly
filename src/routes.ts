@@ -26,6 +26,7 @@ export const ROUTES: Route[] = [
   route("/build", () => import("./views/build")),
   route("/build/:id", () => import("./views/project")),
   route("/words", () => import("./views/words")),
+  route("/words/:id", () => import("./views/words")),
 ];
 
 export function match(path: string): { route: Route; id: string } | null {

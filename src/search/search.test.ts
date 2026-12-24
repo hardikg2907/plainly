@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { LESSONS } from "@/content/lessons";
+import { WORDS } from "@/content/words";
+import { match } from "@/routes";
+import { DOCS, ENTRIES, startingPoints } from "./entries";
+import { FIRST_LESSON, firstLessons } from "./first-lesson";
+import { find, grouped, oneMistake, queryWords, toDocs } from "./match";
+
+const ids = (q: string) => find(DOCS, q).map((r) => r.entry.id);
+const entry = (id: string, title: string, detail = "") => ({ id, title, detail, group: "g", to: "/" });
+
+describe("find", () => {
+  it("matches words in any order", () => {
+    expect(ids("search vector")[0]).toBe("word-vector");
+    expect(new Set(ids("search vector"))).toEqual(new Set(ids("vector search")));
+  });
+  it.each([["embeding", "word-embedding"], ["halucination", "word-hallucination"], ["vectro", "word-vector"], ["rerankar", "word-reranker"], ["cosime", "word-cosine"]])("forgives the mistake in %s", (q, id) => expect(ids(q)).toContain(id));
+  it("does not treat a real word as a mistake", () => {
+    const docs = toDocs([entry("a", "Text"), entry("b", "Test")]);
+    expect(find(docs, "test").map((r) => r.entry.id)).toEqual(["b"]);
+  });
+  it("finds nothing for unknown words and for an empty search", () => {
+    expect(ids("bicycle zebra")).toEqual([]);
+    expect(ids("  ?! ")).toEqual([]);
+  });
+  it("puts a title match before a match in the text", () => {
+    const docs = toDocs([entry("text", "Other", "chunk chunk chunk"), entry("title", "A chunk of cake")]);
+    expect(find(docs, "chunk").map((r) => r.entry.id)).toEqual(["title", "text"]);
+    expect(ids("chunk")[0]).toBe("word-chunk");
+    expect(ids("rrf")[0]).toBe("word-rrf");
+  });
+  it("needs every word, but ignores small words", () => {
+    expect(queryWords("what is a chunk")).toEqual(["chunk"]);
+    expect(ids("chunk bicycle")).toEqual([]);
+  });
+  it("finds the short names that people use", () => {
+    for (const [q, id] of [["llm", "model"], ["golden set", "test-set"], ["hit rate", "recall"], ["recall@k", "recall"]]) expect(ids(q!)).toContain(`word-${id}`);
+  });
+  it("finds the lesson and the question behind a word", () => {
+    expect(ids("chunk")).toContain("lesson-chunk");
+    expect(ids("rrf")).toContain("lesson-hybrid");
+    expect(ids("cosine")).toContain("question-embed");
+  });
+  it("keeps the best group first and limits each group", () => {
+    const groups = grouped(find(DOCS, "search"), 3);
+    expect(groups.length).toBeGreaterThan(1);
+    for (const g of groups) expect(g.entries.length).toBeLessThanOrEqual(3);
+  });
+});
+
+it("one mistake is one letter added, missing, changed or swapped", () => {
+  for (const [a, b] of [["chunk", "chunks"], ["chnk", "chunk"], ["chank", "chunk"], ["chukn", "chunk"]]) expect(oneMistake(a!, b!), a).toBe(true);
+  for (const [a, b] of [["chn", "chunk"], ["cihnk", "chunk"], ["abcd", "badc"]]) expect(oneMistake(a!, b!), a).toBe(false);
+});
+
+describe("entries", () => {
+  it("every result leads to a real page and has its own id", () => {
+    for (const e of ENTRIES) expect(match(e.to), e.to).not.toBeNull();
+    expect(new Set(ENTRIES.map((e) => e.id)).size).toBe(ENTRIES.length);
+  });
+  it("a word shows its meaning and opens the word list at that word", () => {
+    const e = ENTRIES.find((x) => x.id === "word-chunk")!;
+    expect(e).toMatchObject({ detail: WORDS.find((w) => w.id === "chunk")!.text, to: "/words/chunk" });
+  });
+  it("starts with the first lesson that is not finished", () => {
+    expect(startingPoints([])[0]!.entries[0]!.id).toBe(`lesson-${LESSONS[0]!.id}`);
+    expect(startingPoints([LESSONS[0]!.id])[0]!.entries[0]!.id).toBe(`lesson-${LESSONS[1]!.id}`);
+  });
+});
+
+describe("first lesson of a word", () => {
+  it("every word has one", () => { for (const w of WORDS) expect(FIRST_LESSON.has(w.id), w.id).toBe(true); });
+  it("takes the earliest lesson when two use the same word", () => {
+    const step = (text: string) => ({ kind: "explore" as const, ask: "", then: [text], keep: "" });
+    const a = { ...LESSONS[0]!, id: "a", steps: [step("no word")] };
+    const b = { ...LESSONS[0]!, id: "b", steps: [step("a [[chunk|piece]] and [[token]]")] };
+    const c = { ...LESSONS[0]!, id: "c", steps: [step("[[chunk]]")] };
+    expect(firstLessons([a, b, c]).get("chunk")!.id).toBe("b");
+    expect(firstLessons([a, b, c]).get("token")!.id).toBe("b");
+  });
+});
