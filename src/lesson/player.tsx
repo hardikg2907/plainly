@@ -2,7 +2,7 @@ import { RotateCcwIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Lesson } from "@/content/types";
-import { get, saveFailed, saveStep } from "@/lib/store";
+import { get, saveFailed, saveStep, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
 import { LessonBar } from "./bar";
@@ -33,6 +33,9 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const page = useRef<HTMLElement>(null);
   const narrow = useNarrow();
   useTitle(lesson.title);
+  // The done screen has no way back into the ending, and a replay has no first screen.
+  const ended = useSelect((p) => p.drafts[`l-${lesson.question}`]?.stage === "done");
+  const first = useSelect((p) => (p.lessons[lesson.id]?.done ? 1 : 0));
 
   const { index, beat, replay, still } = place;
   const step = lesson.steps[index - 1];
@@ -56,7 +59,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   };
   const back = () => {
     if (show && beat > 0) setPlace({ ...place, beat: beat - 1, still: true });
-    else if (index > 0) go(index - 1, true);
+    else if (index > first && !ended) go(index - 1, true);
   };
   const again = () => setPlace({ ...place, replay: replay + 1, still: false });
   // Enter first jumps to the end of a movement, and then it moves on.
@@ -110,7 +113,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
       {question && answer === undefined && !hint ? <Button variant="link" size="bare" aria-keyshortcuts="H" onClick={() => setHint(true)}>Hint</Button> : null}
     </LessonBar>
   );
-  const backButton = index > 0 ? <Button variant="ghost" size="sm" onClick={back}>‹ Back</Button> : <span />;
+  const backButton = index > first && !ended ? <Button variant="ghost" size="sm" onClick={back}>‹ Back</Button> : <span />;
   const warning = saveFailed ? <p role="alert" className="text-[14px] text-bad">Your browser did not save this step.</p> : null;
 
   if (!step) {

@@ -162,9 +162,7 @@ it("talk: the timer waits for a click, counts by the clock and ends calmly", asy
   act(() => { vi.advanceTimersByTime(60_000); });
   expect(screen.getByText(/Time is up/)).toBeTruthy();
   fireEvent.click(button("I have finished"));
-  fireEvent.click(screen.getAllByRole("checkbox")[0]!);
-  fireEvent.click(button("Finish the drill"));
-  expect(screen.getByText(/You said 1 of 4 parts/)).toBeTruthy();
+  expect(screen.queryByRole("checkbox")).toBeNull();
   expect(done("explain-rag")).toBe(true);
 });
 

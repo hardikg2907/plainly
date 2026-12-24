@@ -2,10 +2,12 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CHECKS } from "@/content/checks";
 import { DRILLS } from "@/content/drills";
 import { LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { QUESTIONS } from "@/content/questions";
+import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
 import type { Progress } from "@/lib/store";
 import Check from "@/views/check";
@@ -19,7 +21,7 @@ import { answersOf, gainThisWeek, HIGHEST, history, nextRaise, nextStep, reachWi
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-21", ...over });
 const done = (...days: string[]) => Object.fromEntries(days.map((day, i) => [LESSONS[i]!.id, { step: 0, done: day }]));
-const mark = (day: string, got: number, kind: store.MarkKind, text = "") => ({ day, got, of: 4, kind, text });
+const mark = (day: string, got: number, kind: store.MarkKind, text = "") => ({ day, got, of: 3, kind, text, cases: true as const });
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -66,12 +68,12 @@ describe("the week plan", () => {
 });
 
 describe("the record", () => {
-  const p = at({ started: "2026-12-14", marks: { rag: [mark("2026-12-22", 3, "cold", "better"), mark("2026-12-15", 4, "lesson", "first")] } });
+  const p = at({ started: "2026-12-14", marks: { rag: [mark("2026-12-22", 3, "cold", "better"), mark("2026-12-15", 3, "lesson", "first")] } });
   it("moves only with answers from a return day, and starts at 0", () => {
-    expect(score({ ...p, marks: { rag: [mark(TODAY, 4, "lesson")] } })).toBe(0);
-    const s = Math.round(75 / QUESTIONS.length);
+    expect(score({ ...p, marks: { rag: [mark(TODAY, 3, "lesson")] } })).toBe(0);
+    const s = Math.round(100 / QUESTIONS.length);
     expect(history(p, TODAY)).toEqual([{ day: "2026-12-14", score: 0 }, { day: "2026-12-22", score: s }, { day: TODAY, score: s }]);
-    expect(gainThisWeek(p, TODAY)).toBe(Math.round(75 / QUESTIONS.length));
+    expect(gainThisWeek(p, TODAY)).toBe(Math.round(100 / QUESTIONS.length));
     expect(HIGHEST).toBe(Math.round((100 * QUESTIONS.filter((q) => q.parts.length).length) / QUESTIONS.length));
   });
   it("lists the answer from the lesson first", () => expect(answersOf(p, "rag").map((s) => s.text)).toEqual(["first", "better"]));
@@ -108,11 +110,11 @@ describe("Today after a lesson", () => {
     store.replaceAll(at({ lessons: done(TODAY) }));
     render(<Today />);
     const total = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter).length;
-    expect(screen.getByText(`You can now answer 1 of ${total} questions in this chapter.`)).toBeTruthy();
-    expect(screen.getByText("New:")).toBeTruthy();
+    expect(screen.getByText(`You have finished 1 of ${total} lessons in this chapter.`)).toBeTruthy();
+    expect(screen.getByText("New question:")).toBeTruthy();
     cleanup();
     render(<Today />);
-    expect(screen.queryByText("New:")).toBeNull();
+    expect(screen.queryByText("New question:")).toBeNull();
   });
   it("changes study days in a dialog", async () => {
     const user = userEvent.setup();
@@ -127,52 +129,77 @@ describe("Today after a lesson", () => {
 });
 
 describe("the check", () => {
+  type User = ReturnType<typeof userEvent.setup>;
+  /** Answers one set of three cases, the first `right` of them correctly. */
+  const answer = async (user: User, right: number, set: number, id = "rag") => {
+    for (const [i, c] of CHECKS[id]!.slice(3 * set, 3 * set + 3).entries()) {
+      const option = c.options[i < right ? c.ok : (c.ok + 1) % c.options.length]!;
+      await user.click(screen.getByRole("button", { name: plain(option.text) }));
+      await user.click(screen.getByRole("button", { name: i < 2 ? "Next case" : "See the result" }));
+    }
+  };
+  const skip = (user: User) => user.click(screen.getByRole("button", { name: "Skip to the three cases" }));
+  const due = { day: TODAY, gap: 0 };
+
   it("hides the outline until asked, and takes an answer said out loud", async () => {
     const user = userEvent.setup();
-    store.replaceAll(at({ lessons: done("2026-12-22"), due: { rag: { day: TODAY, gap: 0 } } }));
+    store.replaceAll(at({ lessons: done("2026-12-22"), due: { rag: due } }));
     render(<Check />);
     const part = QUESTIONS.find((q) => q.id === "rag")!.parts[0]!.name;
     expect(screen.queryByText(part)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Show the outline" }));
     expect(screen.getByText(part)).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Compare with a strong answer" }));
-    await user.click(screen.getAllByRole("checkbox")[0]!);
-    await user.click(screen.getByRole("button", { name: "Save my result" }));
+    await skip(user);
+    await answer(user, 1, 1);
     expect(store.get().marks.rag).toEqual([mark(TODAY, 1, "cold")]);
   });
-  const answer = async (user: ReturnType<typeof userEvent.setup>, ticks: number, save: string) => {
-    await user.type(screen.getByRole("textbox"), "my answer");
-    await user.click(screen.getByRole("button", { name: "Compare with a strong answer" }));
-    for (const box of screen.getAllByRole("checkbox").slice(0, ticks)) await user.click(box);
-    await user.click(screen.getByRole("button", { name: save }));
-  };
   it("saves due answers one by one, and shows the change that the store recorded", async () => {
     const user = userEvent.setup();
-    const due = { day: TODAY, gap: 0 };
-    store.replaceAll(at({ lessons: done("2026-12-22", "2026-12-22"), due: { rag: due, embed: due }, marks: { rag: [mark("2026-12-22", 0, "lesson")], embed: [mark("2026-12-22", 2, "lesson")] } }));
+    store.replaceAll(at({ lessons: done("2026-12-22", "2026-12-22"), due: { rag: due, embed: due } }));
     render(<Check />);
-    await answer(user, 4, "Save my result");
+    await user.type(screen.getByRole("textbox"), "my answer");
+    await user.click(screen.getByRole("button", { name: "Next: three cases" }));
+    await answer(user, 3, 1);
     expect(screen.getByText(`Up ${Math.round(100 / QUESTIONS.length)}`)).toBeTruthy();
     expect(screen.getByText(/comes back on Tuesday/)).toBeTruthy();
-    expect(store.get().marks.rag).toHaveLength(2);
+    expect(store.get().marks.rag).toEqual([mark(TODAY, 3, "cold", "my answer")]);
     await user.click(screen.getByRole("button", { name: "Next question (1 left)" }));
-    await answer(user, 1, "Save my result");
-    expect(screen.getByText(`Up ${Math.round(125 / QUESTIONS.length) - Math.round(100 / QUESTIONS.length)}`)).toBeTruthy();
+    await skip(user);
+    await answer(user, 1, 1, "embed");
+    expect(screen.getByText(`Up ${Math.round(400 / 3 / QUESTIONS.length) - Math.round(100 / QUESTIONS.length)}`)).toBeTruthy();
     expect(screen.getByText(/comes back tomorrow/)).toBeTruthy();
-    expect(store.readiness(store.get(), QUESTIONS.map((q) => q.id))).toBe(Math.round(125 / QUESTIONS.length));
+    expect(store.readiness(store.get(), QUESTIONS.map((q) => q.id))).toBe(Math.round(400 / 3 / QUESTIONS.length));
+  });
+  it("gives no second try after a reload, and keeps the words", async () => {
+    const user = userEvent.setup();
+    store.replaceAll(at({ lessons: done("2026-12-22"), due: { rag: due } }));
+    render(<Check />);
+    await user.type(screen.getByRole("textbox"), "half a thought");
+    cleanup();
+    render(<Check />);
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("half a thought");
+    await user.click(screen.getByRole("button", { name: "Next: three cases" }));
+    const first = CHECKS.rag![3]!;
+    await user.click(screen.getByRole("button", { name: plain(first.options[first.ok]!.text) }));
+    cleanup();
+    render(<Check />);
+    expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: plain(first.options[first.ok]!.text) })).toBeNull();
+    expect(store.get().marks).toEqual({});
   });
   it("says that early practice does not count, and records no answer", async () => {
     const user = userEvent.setup();
-    const due = { rag: { day: "2026-12-26", gap: 0 } };
-    store.replaceAll(at({ lessons: done(TODAY), due }));
+    const later = { rag: { day: "2026-12-26", gap: 0 } };
+    store.replaceAll(at({ lessons: done(TODAY), due: later }));
     render(<Check />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Nothing is due today");
     expect(screen.getByText(/It does not change your score/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /^Practise/ }));
-    await answer(user, 4, "Finish practice");
+    await skip(user);
+    await answer(user, 3, 0);
     expect(screen.getByText(/This was practice, so your readiness stays at 0/)).toBeTruthy();
     expect(store.get().marks).toEqual({});
-    expect(store.get().due).toEqual(due);
+    expect(store.get().due).toEqual(later);
   });
 });
 
@@ -200,9 +227,12 @@ describe("import", () => {
     expect(screen.getByRole("link", { name: "Start the lesson" })).toBeTruthy();
   });
   it("loads a file from before the starting questions were removed", async () => {
-    const old = { v: 1, started: TODAY, day0: { rag: "guess" }, lessons: done(TODAY), marks: { rag: [mark(TODAY, 1, "start" as store.MarkKind), mark(TODAY, 4, "lesson")] } };
+    const old = { v: 1, started: TODAY, day0: { rag: "guess" }, lessons: done(TODAY), marks: { rag: [{ day: TODAY, got: 1, of: 4, kind: "start", text: "" }, { day: TODAY, got: 4, of: 4, kind: "cold", text: "" }] } };
     const read = await readBackup(file(JSON.stringify(old)));
-    expect(read.ok && read.data.marks.rag).toEqual([mark(TODAY, 4, "lesson")]);
+    expect(read.ok && read.data.marks.rag).toEqual([{ day: TODAY, got: 4, of: 4, kind: "cold", text: "" }]);
+    // Marks that the reader gave with ticks stay as a record, and never count for the score.
+    expect(read.ok && score(read.data)).toBe(0);
+    expect(read.ok && stateOf(read.data, "rag")).toBe("learned");
     expect(read.ok && "day0" in read.data).toBe(false);
   });
   it("starts over only after a yes", async () => {
@@ -225,15 +255,15 @@ describe("import", () => {
 
 describe("the score within reach", () => {
   it("counts the newest answer of the questions that come back, and no others", () => {
-    const p = at({ marks: { rag: [mark(TODAY, 4, "lesson")], embed: [mark(TODAY, 2, "lesson")] } });
+    const p = at({ marks: { rag: [mark(TODAY, 3, "lesson")], embed: [mark(TODAY, 2, "lesson")] } });
     expect(score(p)).toBe(0);
     expect(reachWith(p, ["rag"])).toBe(Math.round(100 / QUESTIONS.length));
-    expect(reachWith(p, ["rag", "embed"])).toBe(Math.round(150 / QUESTIONS.length));
-    expect(reachWith(store.empty(), ["rag"])).toBe(0);
+    expect(reachWith(p, ["rag", "embed"])).toBe(Math.round(200 / QUESTIONS.length));
+    expect(reachWith(store.empty(), ["rag"])).toBe(Math.round(100 / QUESTIONS.length));
   });
   it("is said in one sentence on Today", () => {
     store.replaceAll(at({ activeDays: ["2026-12-22"], lessons: done("2026-12-22"), marks: { rag: [mark("2026-12-22", 3, "lesson")] }, due: { rag: { day: "2026-12-26", gap: 0 } } }));
     render(<Today />);
-    expect(screen.getByText(/1 question comes back on Saturday/).textContent).toBe(`1 question comes back on Saturday. Remember it, and you reach ${Math.round(75 / QUESTIONS.length)}.`);
+    expect(screen.getByText(/1 question comes back on Saturday/).textContent).toBe(`1 question comes back on Saturday. Answer all its cases right, and you reach ${Math.round(100 / QUESTIONS.length)}.`);
   });
 });

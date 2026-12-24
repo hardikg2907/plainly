@@ -1,7 +1,6 @@
 import { CheckIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
-import { PractiseLinks } from "@/components/practise-links";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { DRILLS } from "@/content/drills";
@@ -36,7 +35,7 @@ export const Hint = ({ text }: { text: string }) => (
   <p className="animate-fade border-l-[3px] pl-3.5 text-[16px] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
 );
 
-/** The points of a strong answer, when there is nothing to tick. */
+/** The points of a strong answer. */
 export const Points = ({ points }: { points: string[] }) => (
   <ul className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 font-serif text-[17px] leading-normal marker:text-muted-foreground">
     {points.map((p) => <li key={p}><RichText text={p} /></li>)}
@@ -44,7 +43,7 @@ export const Points = ({ points }: { points: string[] }) => (
 );
 
 /** The last part of every drill. The caller has already saved the drill as done. */
-export function DrillEnd({ drill, prompt, children }: { drill: Drill; prompt?: string; children?: ReactNode }) {
+export function DrillEnd({ drill, children }: { drill: Drill; children?: ReactNode }) {
   const next = nextDrill(get(), drill.id);
   const done = DRILLS.filter((d) => get().drills[d.id]).length;
   return (
@@ -54,13 +53,6 @@ export function DrillEnd({ drill, prompt, children }: { drill: Drill; prompt?: s
         <p className="mt-1 text-muted-foreground">It is saved. You have done {done} of {DRILLS.length} drills.</p>
       </div>
       {children}
-      {prompt ? (
-        <div>
-          <h3 className="font-semibold">Practise this with AI</h3>
-          <p className="mb-3 text-muted-foreground">It opens a chat with the question and your answer filled in.</p>
-          <PractiseLinks prompt={prompt} />
-        </div>
-      ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(next.kind)}>Next: {next.title}</Link></Button>
         <Button asChild variant="ghost"><Link to="/drills">All drills</Link></Button>

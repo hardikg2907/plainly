@@ -26,7 +26,7 @@ export default function DrillView({ id }: { id: string }) {
         <p><b className="font-semibold">Know this first.</b> <RichText text={NEEDS[drill.id] ?? ""} /></p>
         {lesson ? (
           <p className="mt-1 text-[14px] text-muted-foreground">
-            {learned ? "You learned it in " : "It comes from the lesson "}
+            {learned ? "You saw it in " : "It comes from the lesson "}
             <Link to={`/lesson/${lesson.id}`} className="underline underline-offset-4 hover:text-foreground">{lesson.title}</Link>
             {learned ? "." : ". You have not done that lesson yet, and you can still try this drill."}
           </p>

@@ -6,7 +6,21 @@ const GAPS = [2, 5, 12, 30];
 const MAX_TEXT = 4000;
 
 export type MarkKind = "lesson" | "cold";
-export interface Mark { day: string; got: number; of: number; kind: MarkKind; text: string }
+/** `cases` marks a score from questions that the site marked. Older marks were ticked by the reader and never count. */
+export interface Mark { day: string; got: number; of: number; kind: MarkKind; text: string; cases?: true }
+const STAGES = ["write", "compare", "cases", "done"] as const;
+/** An ending or a return question that is under way, saved after every change. */
+export interface Draft {
+  day: string;
+  stage: (typeof STAGES)[number];
+  text: string;
+  /** Which of the three sets of cases. */
+  set: number;
+  /** The chosen option of each marked case, as its place in the content. */
+  picks: number[];
+  /** The case on screen. */
+  at: number;
+}
 export interface Progress {
   v: 1;
   started: string | null;
@@ -17,8 +31,10 @@ export interface Progress {
   due: Record<string, { day: string; gap: number }>;
   drills: Record<string, string>;
   projects: Record<string, number[]>;
+  /** Keys are "l-", "c-" or "e-" and a question id: lesson, check and early practice. */
+  drafts: Record<string, Draft>;
 }
-export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, projects: {} });
+export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, projects: {}, drafts: {} });
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -43,15 +59,21 @@ export function clean(x: unknown): Progress | null {
     started: isDay(x.started) ? x.started : null,
     planDays: [...new Set(list(x.planDays, (d) => int(d, 0, 6), 7))].sort(),
     activeDays: [...new Set(list(x.activeDays, (d) => (isDay(d) ? d : null), 4000))].sort(),
-    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: int(v.step, 0, 99) ?? 0, done: isDay(v.done) ? v.done : null } : null)),
+    // Old lessons saved a start answer. Their step numbers do not fit the new ones.
+    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: "start" in v ? 0 : int(v.step, 0, 99) ?? 0, done: isDay(v.done) ? v.done : null } : null)),
     marks: entries(x.marks, (v) => list(v, (m) => {
       if (!isObj(m) || !isDay(m.day) || !["lesson", "cold"].includes(m.kind as string)) return null;
       const of = int(m.of, 1, 10), got = int(m.got, 0, 10);
-      return of === null || got === null || got > of ? null : { day: m.day, got, of, kind: m.kind as MarkKind, text: text(m.text) };
+      return of === null || got === null || got > of ? null : { day: m.day, got, of, kind: m.kind as MarkKind, text: text(m.text), ...(m.cases === true ? { cases: true as const } : {}) };
     }, 200)),
     due: entries(x.due, (v) => (isObj(v) && isDay(v.day) ? { day: v.day, gap: int(v.gap, 0, GAPS.length - 1) ?? 0 } : null)),
     drills: entries(x.drills, (v) => (isDay(v) ? v : null)),
     projects: entries(x.projects, (v) => list(v, (n) => int(n, 0, 99), 100)),
+    drafts: entries(x.drafts, (v) => {
+      if (!isObj(v) || !isDay(v.day) || !STAGES.includes(v.stage as Draft["stage"])) return null;
+      const picks = list(v.picks, (n) => int(n, 0, 9), 3);
+      return { day: v.day, stage: v.stage as Draft["stage"], text: text(v.text), set: int(v.set, 0, 2) ?? 0, picks, at: Math.min(int(v.at, 0, 2) ?? 0, picks.length) };
+    }),
   };
 }
 
@@ -87,24 +109,33 @@ const addMark = (p: Progress, id: string, m: Omit<Mark, "day">): Progress => ({ 
 
 export const setPlanDays = (planDays: number[]) => set({ ...state, planDays: [...planDays].sort() });
 export const saveStep = (id: string, step: number) => set({ ...state, lessons: { ...state.lessons, [id]: { ...(state.lessons[id] ?? { done: null }), step } } });
+export const saveDraft = (key: string, draft: Draft) => set({ ...state, drafts: { ...state.drafts, [key]: { ...draft, text: draft.text.slice(0, MAX_TEXT) } } });
+export function dropDraft(key: string) {
+  if (!state.drafts[key]) return;
+  const { [key]: _, ...drafts } = state.drafts;
+  set({ ...state, drafts });
+}
+/** Called when the third case is answered. */
 export function finishLesson(id: string, question: string, now: { got: number; text: string }, of: number) {
-  let p = addMark(active(state), question, { kind: "lesson", of, ...now });
-  const old = p.lessons[id];
-  p = { ...p, lessons: { ...p.lessons, [id]: { ...old, step: 0, done: old?.done ?? dayKey() } } };
-  if (!old?.done) p = { ...p, due: { ...p.due, [question]: { day: addDays(dayKey(), GAPS[0]!), gap: 0 } } };
+  let p = active(state);
+  const first = !p.lessons[id]?.done;
+  p = addMark(p, question, { kind: "lesson", of, ...now, cases: true });
+  const old = p.lessons[id] ?? { step: 0, done: null };
+  p = { ...p, lessons: { ...p.lessons, [id]: { ...old, step: 0, done: old.done ?? dayKey() } } };
+  if (first) p = { ...p, due: { ...p.due, [question]: { day: addDays(dayKey(), GAPS[0]!), gap: 0 } } };
   set(p);
 }
-/** An answer with at most one part missing. */
-export const isStrong = (got: number, of: number) => got >= of - 1;
-/** A cold answer counts only when it is due. A good one waits longer next time, and a weak one comes back tomorrow. */
+/** An answer counts only when the question is due. All right waits longer next time, and anything less comes back tomorrow. */
 export function finishCheck(question: string, got: number, of: number, answer: string) {
   const due = state.due[question];
-  if (!due || due.day > dayKey()) return set(active(state));
-  const good = isStrong(got, of);
+  if (!due || due.day > dayKey()) return practised();
+  const good = got === of;
   const gap = good ? Math.min(due.gap + 1, GAPS.length - 1) : 0;
-  const p = addMark(active(state), question, { kind: "cold", got, of, text: answer });
+  const p = addMark(active(state), question, { kind: "cold", got, of, text: answer, cases: true });
   set({ ...p, due: { ...p.due, [question]: { gap, day: addDays(dayKey(), good ? GAPS[gap]! : 1) } } });
 }
+/** Practice counts as a study day and changes nothing else. */
+export const practised = () => set(active(state));
 export const finishDrill = (id: string) => { const p = active(state); set({ ...p, drills: { ...p.drills, [id]: dayKey() } }); };
 export const toggleProject = (id: string, i: number) => {
   const now = state.projects[id] ?? [];
@@ -113,8 +144,9 @@ export const toggleProject = (id: string, i: number) => {
 };
 export const replaceAll = (p: Progress) => set(p);
 
-/** The newest answer from a day when the question came back. Answers written right after a lesson never count. */
-export const lastCold = (p: Progress, question: string) => (p.marks[question] ?? []).filter((m) => m.kind === "cold").at(-1) ?? null;
+/** The marks that move the score: cases answered on a day when the question came back. */
+export const counted = (p: Progress, question: string) => (p.marks[question] ?? []).filter((m) => m.kind === "cold" && m.cases);
+export const lastCold = (p: Progress, question: string) => counted(p, question).at(-1) ?? null;
 export const readiness = (p: Progress, questions: string[]) => Math.round((100 * questions.reduce((a, q) => { const m = lastCold(p, q); return a + (m ? m.got / m.of : 0); }, 0)) / questions.length);
 export const dueNow = (p: Progress, today = dayKey()) => Object.entries(p.due).filter(([, d]) => d.day <= today).map(([q]) => q);
 
