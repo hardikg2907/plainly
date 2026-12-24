@@ -2,6 +2,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
+import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./dialog";
@@ -49,4 +50,8 @@ it("a checkbox keeps its tick in the page, so only its line moves", async () => 
   await userEvent.click(box);
   expect(box.getAttribute("data-state")).toBe("checked");
   expect(box.querySelector("path")).toBeTruthy();
+});
+
+it("the last of two animations wins", () => {
+  expect(cn("data-[state=open]:animate-pop-in", "data-[state=open]:animate-drop-in")).toBe("data-[state=open]:animate-drop-in");
 });

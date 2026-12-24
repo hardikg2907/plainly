@@ -2,7 +2,7 @@
   "name": "plainly",
   "version": "0.1.0",
   "private": true,
-  "description": "Learn AI engineering one question at a time, and get ready for interviews.",
+  "description": "Learn how AI apps work, and get ready for the interview.",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
@@ -18,13 +18,15 @@
     "@fontsource-variable/instrument-sans": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@fontsource-variable/source-serif-4": "5.3.2",
+    "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
     "lucide-react": "1.96.0",
     "pyodide": "314.0.8",
     "radix-ui": "1.9.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
@@ -36,7 +38,6 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
     "jsdom": "31.3.0",
-    "tailwind-merge": "3.7.3",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.6",
