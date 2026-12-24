@@ -2,7 +2,7 @@ import { data, keywords, placeOf, rank, recall, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { bodyOf, Ask, Frame, Mark, Mini, Note, Paper, range, wait } from "./shapes";
 
-const CODE = 17; // E-339
+const CODE = 37; // E-781
 const PARTS = 3; // How do I pay in parts?
 const RIGHT = data.questions[CODE]!.page;
 const kw = keywords("section");
@@ -10,12 +10,21 @@ const place = placeOf("meaning", CODE);
 const vector = rank("meaning", CODE), keyword = rank("keyword", CODE), joined = rank("position", CODE);
 const short = (id: string) => titleOf[id]!.replace("Error codes, ", "Codes: ");
 
-const lines = (id: string, n: number) => bodyOf(id).split("\n").slice(0, n).map((l) => l.replace(/^- /, ""));
+// The lists were written by a script, so some lines pair a problem with an odd fix. The cards show only lines that make sense.
+const FITS = [/bank did not|service is busy|page timed out.*(five minutes|support)/, /card has expired.*(another card|support)/, /field is empty.*(empty field|support)/, /address is not complete.*(empty field|support)/, /too large.*(smaller file|support)/, /session ended.*(Sign in|support)/, /in the past.*(date\.|support)/, /used before.*support/];
+const lines = (id: string, code?: string) => {
+  const all = bodyOf(id).split("\n").map((l) => l.replace(/^- /, ""));
+  const good = all.filter((l) => FITS.some((f) => f.test(l)) && !/(bank|busy).*(field|card|date|file|Sign in)/.test(l));
+  const own = all.filter((l) => code && l.startsWith(code));
+  return { shown: [...new Set([...own, ...good])].slice(0, 3), left: all.length - Math.min(3, new Set([...own, ...good]).size) };
+};
+/** The other list with the most lines that make sense. */
+const OTHER = data.pages.filter((p) => p.id.startsWith("errors-") && p.id !== RIGHT).map((p) => ({ id: p.id, left: lines(p.id).left })).sort((a, b) => a.left - b.left)[0]!.id;
 const ListCard = ({ id, code, ms }: { id: string; code?: string; ms: number }) => (
   <div className="sc-in" style={wait(ms)}>
     <Paper tag="Help page" title={titleOf[id]}>
-      {lines(id, 4).map((l) => <p key={l} className="text-[15px]">{code && l.startsWith(code) ? <Mark>{l}</Mark> : l}</p>)}
-      <p className="text-[15px] text-muted-foreground">… and four more</p>
+      {lines(id, code).shown.map((l) => <p key={l} className="text-[15px]">{code && l.startsWith(code) ? <Mark>{l}</Mark> : l}</p>)}
+      <p className="text-[15px] text-muted-foreground">… and {lines(id, code).left} more</p>
     </Paper>
   </div>
 );
@@ -34,8 +43,8 @@ export function Lists({ at }: { at: number }) {
   if (at < 2) return (
     <div className="flex flex-col gap-4">
       <Ask>{data.questions[CODE]!.question}</Ask>
-      <div className="grid gap-3 sm:grid-cols-2"><ListCard id={RIGHT} code="E-339" ms={150} />{at === 1 ? <ListCard id={vector[0]!.page} ms={0} /> : null}</div>
-      {at === 1 ? <Note ms={400}>Two of the 24 lists. Only the codes are different.</Note> : null}
+      <div className="grid gap-3 sm:grid-cols-2"><ListCard id={RIGHT} code="E-781" ms={150} />{at === 1 ? <ListCard id={OTHER} ms={0} /> : null}</div>
+      {at === 1 ? <Note ms={400}>Two of the 24 lists. All of them look like this.</Note> : null}
     </div>
   );
   return (
@@ -64,31 +73,31 @@ export function Lists({ at }: { at: number }) {
 }
 
 const points = (word: string) => { const n = kw.piecesWith(word); return Math.log(1 + (kw.size - n + 0.5) / (n + 0.5)); };
-const WORDS = ["E-339", "order"].map((w) => ({ w, n: kw.piecesWith(w), p: points(w) }));
-const lit = data.sets.section.chunks.map((c) => c.text.includes("E-339"));
+const WORDS = ["E-781", "order"].map((w) => ({ w, n: kw.piecesWith(w), p: points(w) }));
+const lit = data.sets.section.chunks.map((c) => c.text.includes("E-781"));
 export function Code({ at }: { at: number }) {
   if (at === 1) return (
     <div className="flex flex-col gap-5">
-      <Ask>What does E-339 mean for my order?</Ask>
+      <Ask>What does E-781 mean for my order?</Ask>
       <ul className="flex flex-col gap-4">
         {WORDS.map((w, i) => (
           <li key={w.w} className="sc-in" style={wait(200 + i * 350)}>
             <p className="mb-1 flex justify-between gap-3 text-[15px]"><b>“{w.w}”</b><span>in {w.n} of {kw.size} pieces</span></p>
             <span aria-hidden="true" className="block h-4"><span className="sc-bar block h-full rounded-full bg-keyword" style={{ width: `${(100 * w.p) / WORDS[0]!.p}%`, ...wait(400 + i * 350) }} /></span>
-            <Note>{w.p.toFixed(1)} points</Note>
+            <Note>{i === 0 ? "rare, so it gets many points" : "common, so it gets few points"}</Note>
           </li>
         ))}
-        <li className="sc-in text-[15px] text-muted-foreground" style={wait(950)}>“what”, “does”, “for” and “my” are everywhere, so this search skips them.</li>
+        <li className="sc-in text-[15px] text-muted-foreground" style={wait(950)}>“what”, “does”, “for” and “my” are everywhere, so this search skips them. We made the question longer, to compare two words.</li>
       </ul>
     </div>
   );
   return (
     <div className="flex flex-col gap-4">
       <Ask small>{data.questions[CODE]!.question}</Ask>
-      <ul aria-label={`${kw.size} pieces. One of them contains E-339.`} className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5">
+      <ul aria-label={`${kw.size} pieces. One of them contains E-781.`} className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5">
         {range(kw.size).map((i) => <li key={i} className={cn("h-7 rounded-[4px] border", lit[i] ? "sc-stamp border-keyword bg-keyword-soft outline-2 outline-keyword" : "bg-card")} style={lit[i] ? wait(500) : undefined} />)}
       </ul>
-      <Note>All {kw.size} pieces of Deskly’s pages. “E-339” is in {kw.piecesWith("E-339")} of them.</Note>
+      <Note>All {kw.size} pieces of Deskly’s pages. “E-781” is in {kw.piecesWith("E-781")} of them.</Note>
       {at === 2 ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <p className="sc-in border-t-2 border-meaning pt-1.5 text-[15px]"><b className="text-meaning">Vector search</b><br />The right list is at place {place}.</p>
@@ -129,7 +138,7 @@ export function Join({ at }: { at: number }) {
           <Note ms={700}>These two numbers do not use the same scale.</Note>
         </div>
       ) : null}
-      {at === 2 ? <p className="sc-in text-[15px]" style={wait(900)}>Points = 1 ÷ (60 + place). First place gets 1/61, second place gets 1/62.</p> : null}
+      {at === 2 ? <p className="sc-in text-[15px]" style={wait(900)}>Points = 1 ÷ (60 + place). The 60 comes from the first paper about RRF. It keeps one first place from deciding alone.</p> : null}
       {at === 3 ? (
         <section className="sc-in">
           <h3 className="border-b-2 border-foreground pb-1 text-[15px] font-semibold">Joined by place</h3>

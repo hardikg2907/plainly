@@ -1,9 +1,10 @@
-import { answered, data, wordsSent } from "../../lib/search";
+import { answered, data, rightScore, wordsSent } from "../../lib/search";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
 const tiny = answered("tiny"), section = answered("section"), page = answered("page");
 const pieces = data.sets.tiny.chunks.filter((c) => c.page === "refund-policy").length;
+const normal = data.pages.filter((p) => !p.id.startsWith("errors-")).length;
 const lonely = data.sets.tiny.chunks.find((c) => c.page === "instalments" && c.text.startsWith("failures"))!.text;
 const before = ["question", "pages", "search", "prompt", "model", "answer"] as const;
 const cut = ["question", "pages", "cut", "search", "prompt", "model", "answer"] as const;
@@ -44,10 +45,10 @@ export const chunk: Lesson = {
     },
     {
       kind: "choice",
-      teach: ["Here is one of the 12-word pieces, exactly as search sees it."],
+      teach: ["Here is one of the small pieces, exactly as search sees it."],
       ask: "A customer asks: “What happens if my monthly payment fails?” Why will search have a problem with this piece?",
-      options: ["It has too many words", "It does not say what it is about", "It is about something else"], ok: 1,
-      miss: { 0: "It has only a few words. That is the problem.", 2: "It is the right place. But you only know this if you read the piece before it." },
+      options: ["It uses other words than the question", "It does not say what it is about", "It is about something else"], ok: 1,
+      miss: { 0: "Other words are fine, when the meaning is clear. Here it is not.", 2: "It is the right place. But you only know this if you read the piece before it." },
       hint: "Read the piece alone. Which plan? Which failures?",
       then: ["The words “payment” and “instalment” are in other pieces. Alone, this one could be about anything."],
       panel: { p: "piece", label: "One piece", text: lonely },
@@ -58,34 +59,36 @@ export const chunk: Lesson = {
       keep: "Large pieces send extra text, and one point can’t stand for many topics.",
       pipe: { show: [...cut], focus: "cut" },
       beats: [
-        { say: `So why not keep whole pages? On Deskly’s short pages they find ${page.hits} answers too. But they send ${wordsSent("page")} words each time, and sections send ${wordsSent("section")}.`, pic: `Two bars: ${wordsSent("section")} words for three sections, and ${wordsSent("page")} words for three whole pages.`, panel: scene("large", 0) },
-        { say: "Now think of a handbook with 50 pages. One point would stand for holidays, laptops and salaries. It is close to none of them.", pic: "Eight topics in a circle. The point for the whole handbook is in the middle, far from all of them.", panel: scene("large", 1) },
+        { say: `So why not keep whole pages? Deskly’s pages are short, so search finds ${page.hits} answers with them too. But whole pages send ${wordsSent("page")} words each time, and sections send only ${wordsSent("section")}.`, pic: `Two bars: ${wordsSent("section")} words for three sections, and ${wordsSent("page")} words for three whole pages.`, panel: scene("large", 0) },
+        { say: `Long texts are a larger problem. We put all ${normal} normal pages into one piece. For the same questions, its score is only ${rightScore("joined").toFixed(2)}, and the right section has ${rightScore("section").toFixed(2)}.`, pic: "Two bars. The bar for the long text is much shorter.", panel: scene("large", 1) },
+        { say: "Think of a handbook with 50 pages. One point must stand for holidays, laptops and salaries, so it is close to none of them.", pic: "Eight topics in a circle. The point for the whole handbook is in the middle, far from all of them.", panel: scene("large", 2) },
       ],
     },
     {
       kind: "choice",
       ask: "A bank has one file of 80 pages with all its rules. Each search returns this whole file. What is wrong?",
-      options: ["The file is too long for the model to read at all", "Its point mixes all topics, and each answer sends 80 pages", "Nothing, because the answer is always inside the file"], ok: 1,
+      options: ["The file is too long for the model to read at all", "Its one point stands for all topics", "Nothing, because the answer is always inside the file"], ok: 1,
       miss: { 0: "Many models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
       hint: "Think of the point in the middle, and of the tokens that you pay for.",
       then: ["Every question finds the same file, so search does no work at all. And the model must read 80 pages to answer one question."],
-      panel: scene("large", 1),
+      panel: scene("large", 2),
     },
     {
       kind: "show", title: "Cut at the headings, and add the title",
-      keep: "Cut at headings, and put the page title and the heading on every piece.",
+      keep: "Cut at headings, put the title on every piece, and test the size on real questions.",
       pipe: { show: [...cut], focus: "cut" },
       beats: [
         { say: "The writer of the page already sorted it into sections, with a heading for each. So cut there.", pic: "The refund page in four pieces. Each piece starts with its heading.", panel: scene("stamp", 0) },
         { say: "One problem is left. Read this piece alone. Which product is it about?", pic: "One piece: “We expect the next stock in six weeks.”", panel: scene("stamp", 1) },
         { say: "So put the page title and the heading on each piece. Now search and the model both know the product.", pic: "The title “SKU-4417 desk lamp, black” is stamped on the piece.", panel: scene("stamp", 2) },
         { say: "Some texts have no headings. Then let each piece repeat the end of the one before. This is called [[overlap]], and it saves sentences at the cut.", pic: "Two pieces. The last sentence of the first one is also the first sentence of the second.", panel: scene("stamp", 3) },
+        { say: "Very long sections need one more cut, between paragraphs. About 500 tokens is a usual start. Then test a smaller and a larger size on your own questions.", pic: "Three bars for sizes: 256, 512 and 1,024 tokens. The one in the middle is the start.", panel: scene("stamp", 4) },
       ],
     },
     {
       kind: "choice",
       ask: "You get 2,000 contracts. Each one has numbered clauses, such as “7.2 Late delivery”. How do you cut them?",
-      options: ["After every 500 words, the same for all files", "At each clause, with the contract name and the clause number on it", "Not at all, one piece for each contract"], ok: 1,
+      options: ["After every 500 words, the same for all files", "At each clause, with its name and number on it", "Not at all, so that each contract stays complete"], ok: 1,
       miss: { 0: "Many cuts would fall in the middle of a clause.", 2: "One contract has many topics, like the handbook with 50 pages." },
       hint: "Where did the writer already split the text?",
       then: ["People ask about a clause, so a clause is a good piece. The name and the number say where it comes from. Then test your cut on real questions, as we did."],

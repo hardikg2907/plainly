@@ -1,9 +1,9 @@
 import model from "../../data/model.json";
-import { data, rank, titleOf, tokens } from "../../lib/search";
+import { data, placeOf, rank, titleOf, tokens } from "../../lib/search";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
-const parcel = 0, app = 2, parts = 3;
+const parcel = 0, app = 2, parts = 3, lamp = 5;
 const size = model.vector.size;
 const right = rank("meaning", parcel)[0]!;
 const second = rank("meaning", parcel)[1]!;
@@ -13,7 +13,7 @@ const base = ["question", "pages", "search", "prompt", "model", "answer"] as con
 
 export const embed: Lesson = {
   id: "embed", chapter: "search", title: "Text as points", minutes: 9, question: "embed",
-  see: "You will see how a computer finds the right page, even when it shares no word with the question.",
+  see: "You will see how a computer finds the right page, even when it uses other words than the question.",
   steps: [
     {
       kind: "show", title: "The right page uses other words",
@@ -41,6 +41,7 @@ export const embed: Lesson = {
       beats: [
         { say: `We need a search that compares meaning. An [[embedding]] model helps: it reads a text and gives back a list of numbers.`, pic: `The page “Lost deliveries” goes in, and ${size} numbers come out.`, panel: scene("numbers", 0) },
         { say: `Our model gives ${size} numbers for every text. Think of them as an address: they say where the text belongs on a map.`, pic: "One point on an empty map, with the name “Lost deliveries”.", panel: scene("numbers", 1) },
+        { say: "How does it know which texts are similar? In its training, it saw many pairs of texts that belong together. It learned to give them similar numbers.", pic: "Two texts about a missing package are joined by a short line. A text about a password is far away.", panel: scene("numbers", 6) },
         { say: "We do this once for every page. Pages with a similar meaning get similar numbers, so they land close together.", pic: "All help pages land on the map. The three lamp pages are neighbours.", panel: scene("numbers", 2) },
       ],
     },
@@ -56,8 +57,9 @@ export const embed: Lesson = {
       keep: "Vector search takes the pages that are closest to the question. The score is cosine similarity.",
       beats: [
         { say: "Back to the parcel. When the question comes in, the same model turns it into numbers too. So it gets its own place on the map.", pic: "The question lands on the map.", panel: scene("numbers", 3) },
-        { say: "It lands next to “Lost deliveries”, and they share no words. The search takes the closest pages. This is [[vector|vector search]], because such a list of numbers is called a vector.", pic: "Lines run from the question to the closest pages.", panel: scene("numbers", 4) },
-        { say: `The score for “close” is called [[cosine|cosine similarity]]. It can’t go above 1. Here ${right.score.toFixed(2)} is enough to win, because the next page has only ${second.score.toFixed(2)}.`, pic: `“Lost deliveries” is first with ${right.score.toFixed(2)}, and “Parcel size limits” is second with ${second.score.toFixed(2)}.`, panel: scene("numbers", 5) },
+        { say: "It lands next to “Lost deliveries”, and they share no word that helps. The search takes the closest pages. This is [[vector|vector search]], because such a list of numbers is called a vector.", pic: "Lines run from the question to the closest pages.", panel: scene("numbers", 4) },
+        { say: `The score for “close” is called [[cosine|cosine similarity]]. It can’t go above 1. Look at the distance to the others: here ${right.score.toFixed(2)} wins clearly, because the next page has only ${second.score.toFixed(2)}.`, pic: `“Lost deliveries” is first with ${right.score.toFixed(2)}, and “Parcel size limits” is second with ${second.score.toFixed(2)}.`, panel: scene("numbers", 5) },
+        { say: `It is not always right. The question about a broken lamp lands next to the lamps. The guarantee page, which has the answer, is only at place ${placeOf("meaning", lamp)}.`, pic: "Lines run to three lamp pages. The guarantee page is in fourth place.", panel: scene("numbers", 7) },
       ],
     },
     {
@@ -65,24 +67,24 @@ export const embed: Lesson = {
       ask: "Put the steps of vector search in order.",
       items: ["Turn every page into numbers, and save them", "A customer asks a question", "Turn the question into numbers with the same model", "Take the pages with the highest score"],
       hint: "The pages are ready before the first customer arrives.",
-      then: ["The pages need this work only once. After that, each new question needs one short step and one comparison.", "Now try other questions on the map. For the broken lamp, the right page comes only at place 4."],
-      panel: scene("numbers", 5), panelAfter: { p: "map", q: 5, free: true },
+      then: ["The pages need this work only once. After that, only the new question needs numbers, and then it is compared with the saved pages.", "Now try other questions on the map."],
+      panel: scene("numbers", 5), panelAfter: { p: "map", q: 4, free: true },
     },
     {
       kind: "show", title: "Each model draws its own map",
       keep: "Questions and pages must use the same embedding model.",
       pipe: { show: [...base], focus: "search" },
       beats: [
-        { say: "One day a better embedding model comes out. It gives other numbers, so the same pages stand at other places.", pic: "Two maps with the same six pages. The places are different.", panel: scene("models", 0) },
-        { say: "Say that only the questions use the new model. The new numbers point to the wrong place on the old map.", pic: "The parcel question lands next to “Session problems” on the old map.", pipe: { show: [...base], focus: "search", notes: { question: { t: "new model" }, pages: { t: "old model", tone: "bad" } } }, panel: scene("models", 1) },
+        { say: "A better embedding model comes out. It gives other numbers, so the same pages stand at other places.", pic: "Two maps with the same six pages. The places are different.", panel: scene("models", 0) },
+        { say: "If only the questions use the new model, they land at the wrong place on the old map.", pic: "The parcel question lands next to “Session problems” on the old map.", pipe: { show: [...base], focus: "search", notes: { question: { t: "new model" }, pages: { t: "old model", tone: "bad" } } }, panel: scene("models", 1) },
         { say: "So first give every page new numbers from the new model. Then switch pages and questions together.", pic: "On the new map, the question lands next to “Lost deliveries” again.", pipe: { show: [...base], focus: "search", notes: { question: { t: "new model" }, pages: { t: "new model", tone: "ok" } } }, panel: scene("models", 2) },
       ],
     },
     {
       kind: "choice",
       ask: "A colleague adds 100 new pages with a newer embedding model. The old pages and the questions keep the old model. What happens?",
-      options: ["The new pages are found more often, because the model is better", "The new pages stand at wrong places, so search finds them badly", "Nothing, because all of them are numbers"], ok: 1,
-      miss: { 0: "A better model does not help when its numbers belong to another map.", 2: "They are all numbers, but the same number means something else in each model." },
+      options: ["The new pages are found more often, because the model is better", "The new pages stand at wrong places, so search finds them badly", "Nothing changes, until the questions use the newer model too"], ok: 1,
+      miss: { 0: "A better model does not help when its numbers belong to another map.", 2: "The new pages are in the search already, with numbers that do not fit the old ones." },
       hint: "Which map do the new pages belong to, and which map does the question use?",
       then: ["There is no error message. The new pages just come up for the wrong questions, or never. So save the name of the model next to the numbers."],
       pipe: { show: [...base], focus: "search" },
@@ -93,7 +95,7 @@ export const embed: Lesson = {
       keep: "Meaning becomes a place, and search takes the closest pages.",
       beats: [
         {
-          say: "Follow the parcel question to its answer. Search now compares meaning, not words.", pic: "A dot moves from the question through search, prompt and model to the answer.",
+          say: "Follow the parcel question to its answer. This search compares meaning, not words.", pic: "A dot moves from the question through search, prompt and model to the answer.",
           pipe: { show: [...base], ride: ["question", "search", "prompt", "model", "answer"] },
           panel: { p: "walk", stops: [
             { at: "question", text: "“My parcel never showed up.”" },

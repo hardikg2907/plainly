@@ -9,13 +9,12 @@ const steps = model.next.map((s) => ({ take: s.take, words: s.words.filter((w) =
 const dash = (s: string) => s.replace(/(\d)-(\d)/g, "$1–$2");
 /** The next words that a model finds likely, each with its chance. */
 function Chances({ words, take, ms = 0, flip }: { words: Chance[]; take?: string; ms?: number; flip?: boolean }) {
-  const most = words[0]!.p;
   return (
     <ul className="flex flex-col gap-2.5">
       {words.map((w, i) => (
         <li key={w.w} className="sc-in grid grid-cols-[142px_1fr_40px] items-center gap-2 sm:grid-cols-[172px_1fr_52px]" style={wait(ms + i * 90)}>
           <span className={cn("font-serif text-[18px] whitespace-nowrap sm:text-[21px]", w.w === take && "font-semibold")}><span data-flip={flip ? `w-${w.w}` : undefined} className="inline-block">{dash(w.w)}</span></span>
-          <span aria-hidden="true" className="block h-4"><span className={cn("sc-bar block h-full rounded-full", w.w === take ? "bg-foreground" : "bg-foreground/35")} style={{ width: `${(100 * w.p) / most}%`, ...wait(ms + i * 90) }} /></span>
+          <span aria-hidden="true" className="block h-4 rounded-full bg-muted"><span className={cn("sc-bar block h-full rounded-full", w.w === take ? "bg-foreground" : "bg-foreground/35")} style={{ width: `${w.p}%`, ...wait(ms + i * 90) }} /></span>
           <span className="text-right text-[16px] tabular-nums">{w.p}%</span>
         </li>
       ))}
@@ -56,7 +55,7 @@ export function Grow({ at }: { at: number }) {
           ))}
         </ol>
       ) : null}
-      {at > 0 ? <Note>{SOURCE}{at === 3 ? " It took the first word of each list." : ""}</Note> : null}
+      {at > 0 ? <Note>{SOURCE}{at === 3 ? " For this picture, it took the most likely one each time." : ""}</Note> : null}
     </div>
   );
 }
@@ -77,7 +76,7 @@ export function Pile({ at }: { at: number }) {
           ) : null}
         </>
       )}
-      <Note>{at === 0 ? SOURCE : at < 3 ? `${model.runs} answers from the same model, sorted by the longest time they allow.` : `${model.runs} more answers, now with temperature 0. Every one says 24 hours.`}</Note>
+      <Note>{at === 0 ? SOURCE : at < 3 ? `${model.runs} answers from the same model, sorted by the longest time they allow. “24 hours” is the most likely single answer, but many different answers end at 4 or 5 days.` : `${model.runs} more answers, now with temperature 0. Every one says 24 hours.`}</Note>
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import model from "@/data/model.json";
-import { data, rank, tokens } from "@/lib/search";
+import { data, placeOf, rank, tokens } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { MapDrawing, shortTitle } from "../panels/map";
 import { marked, sections } from "../panels/parts";
 import { Ask, bodyOf, nameOf, Note, Paper, wait } from "./shapes";
 
-const PARCEL = 0;
+const PARCEL = 0, LAMP = 5;
 const asked = data.questions[PARCEL]!.question;
 const LOST = "lost-deliveries", SIZE = "parcel-size";
 const timesIn = (id: string, word: string) => tokens(`${nameOf(id)} ${bodyOf(id)}`).filter((t) => t === tokens(word)[0]).length;
@@ -53,6 +53,34 @@ export function Numbers({ at }: { at: number }) {
       <Note>The real numbers from the model embeddinggemma. No single number has a meaning that we can read.</Note>
     </div>
   );
+  if (at === 6) return (
+    <div className="flex flex-col gap-6">
+      {([["Where is my package?", "My order has not arrived", true], ["Where is my package?", "How do I change my password?", false]] as const).map(([a, b, near], i) => (
+        <div key={b} className="sc-in" style={wait(i * 900)}>
+          <p className="mb-2 text-[15px] font-medium">{near ? "✓ These two belong together" : "✕ These two do not"}</p>
+          <div className={cn("flex items-center", near ? "max-w-[500px]" : "w-full")}>
+            <span className="rounded-[8px] border bg-card px-3 py-2 font-serif text-[16px] leading-snug">{a}</span>
+            <span aria-hidden="true" className="sc-line h-[2px] min-w-6 flex-1 bg-meaning" />
+            <span className="rounded-[8px] border bg-card px-3 py-2 font-serif text-[16px] leading-snug">{b}</span>
+          </div>
+          <Note className="mt-1.5">{near ? "So their numbers move closer." : "So their numbers move apart."}</Note>
+        </div>
+      ))}
+      <Note>We made these pairs up. A real model learns from a very large number of them.</Note>
+    </div>
+  );
+  if (at === 7) {
+    const place = placeOf("meaning", LAMP), list = rank("meaning", LAMP);
+    return (
+      <div className="flex flex-col gap-2.5">
+        <Ask small>{data.questions[LAMP]!.question}</Ask>
+        <MapDrawing question={LAMP} lines />
+        <ol className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+          {[0, 1, 2, place - 1].map((n) => <li key={n} className={cn("sc-in", n === place - 1 && "font-semibold")} style={wait(n * 200)}><b>{n + 1}.</b> {shortTitle(list[n]!.page)}{n === place - 1 ? <span className="text-good"> ✓ the right page</span> : null}</li>)}
+        </ol>
+      </div>
+    );
+  }
   const hits = rank("meaning", PARCEL).slice(0, 3).filter((h) => data.map.pages[h.page]);
   return (
     <div className="flex flex-col gap-2.5">

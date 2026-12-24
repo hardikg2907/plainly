@@ -1,5 +1,5 @@
 import model from "@/data/model.json";
-import { data, placeOf, recall, titleOf } from "@/lib/search";
+import { data, mrr, placeOf, recall, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { Dots, Frame, Mark, Note, Paper, range, Reply, wait } from "./shapes";
 import { piles } from "./rag";
@@ -7,7 +7,7 @@ import { piles } from "./rag";
 const text = (i: number) => data.questions[i]!.question;
 /** Real questions that make one of the two searches look good. */
 const LIKED = { old: [2, 3, 7], fresh: [17, 37, 22] };
-const SET = [0, 4, 8, 11, 17, 3];
+const SET = [0, 4, 8, 11, 37, 3];
 export function Examples({ at }: { at: number }) {
   if (at === 2) return (
     <div>
@@ -66,10 +66,11 @@ export function Run({ at }: { at: number }) {
   );
   if (at === 3) return (
     <ul className="flex flex-col gap-2.5">
-      {([["First", "1", 1], ["Second", "1/2", 1 / 2], ["Third", "1/3", 1 / 3], ["Not found", "0", 0]] as const).map(([name, p, v], i) => (
+      {([["First", "1", 1], ["Second", "1/2", 1 / 2], ["Third", "1/3", 1 / 3], ["Fourth", "1/4", 1 / 4], ["Not found", "0", 0]] as const).map(([name, p, v], i) => (
         <li key={name} className="sc-in grid grid-cols-[90px_1fr_48px] items-center gap-3 text-[16px]" style={wait(i * 220)}><span>{name}</span><span aria-hidden="true" className="block h-5"><span className="sc-bar block h-full rounded-full bg-foreground" style={{ width: `${100 * v}%`, ...wait(100 + i * 220) }} /></span><b className="font-serif text-[21px]">{p}</b></li>
       ))}
-      <li><Note>Points for the place of the right page. MRR is the average over all questions.</Note></li>
+      <li className="sc-in flex flex-wrap gap-x-6 border-t pt-2 text-[15px]" style={wait(1100)}><span>MRR of the old search: <b className="font-serif text-[21px]">{mrr("meaning").toFixed(2)}</b></span><span>MRR of the new search: <b className="font-serif text-[21px]">{mrr("position").toFixed(2)}</b></span></li>
+      <li><Note>The average over all {data.questions.length} questions. We measured this.</Note></li>
     </ul>
   );
   return (
@@ -84,6 +85,13 @@ export function Run({ at }: { at: number }) {
 const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code") }, j = { plain: recall("position", "plain"), code: recall("position", "code") };
 export const mixed = (r: typeof m, codes: number) => (1 - codes) * (r.plain.hits / r.plain.n) + codes * (r.code.hits / r.code.n);
 export function Mix({ at }: { at: number }) {
+  if (at === 3) return (
+    <div className="flex flex-col gap-5">
+      <Grid name="Old: plain questions" list={range(m.plain.n).map((i) => i < m.plain.hits)} />
+      <Grid name="New: plain questions" list={range(j.plain.n).map((i) => i < j.plain.hits)} ms={400} />
+      <Note>Each box is one plain question. The two searches are only {m.plain.hits - j.plain.hits} boxes apart.</Note>
+    </div>
+  );
   const codes = at === 2 ? 0.1 : m.code.n / (m.code.n + m.plain.n);
   const bars = [["Old: vector search", mixed(m, codes)], ["New: both, joined", mixed(j, codes)]] as const;
   const best = Math.max(...bars.map((b) => b[1]));
@@ -106,8 +114,8 @@ export function Mix({ at }: { at: number }) {
           </div>
         ))}
       </div>
-      {at >= 1 ? <div className="flex flex-col gap-3">{strip("Our test set", m.code.n / (m.code.n + m.plain.n), 0)}{strip("Questions in the shop, where 1 in 10 has a code", 0.1, 450)}</div> : null}
-      <Note>{at === 0 ? "Right page in the first three, for the whole test set." : at === 1 ? "The test results are measured. The mix in the shop is made up." : "The same results, now with the mix of the shop."}</Note>
+      {at >= 1 ? <div className="flex flex-col gap-3">{strip("Our test set", m.code.n / (m.code.n + m.plain.n), 0)}{strip("If 1 of 10 customers asks about a code", 0.1, 450)}</div> : null}
+      <Note>{at === 0 ? "Right page in the first three, for the whole test set." : at === 1 ? "The test results are measured. The mix of the customers is made up." : "The same results, now with this mix."}</Note>
     </div>
   );
 }
@@ -123,7 +131,7 @@ export function Answers({ at }: { at: number }) {
   );
   return (
     <div className="grid items-start gap-5 sm:grid-cols-2">
-      <Frame name="Prompt"><Paper title="Refund policy">Opened headphones and earbuds: <Mark>14 days</Mark>.</Paper><p className="mt-2 text-[15px] font-semibold text-good">✓ Search did its job.</p></Frame>
+      <Frame name="Prompt"><Paper title="Refund policy">Opened headphones and earbuds: <Mark>14 days</Mark>. All other opened items: 30 days.</Paper><p className="mt-2 text-[15px] font-semibold text-good">✓ Search did its job.</p></Frame>
       {at === 0 ? <div><Dots per={8} piles={[{ key: "14", label: "14 days", tone: "ok" }, { key: "30", label: "30 days", tone: "bad" }]} states={[{ "14": piles(model.page)["14"], "30": piles(model.page)["30"] }]} /><Note className="mt-3">The {model.runs} answers from lesson 2, with the right page in the prompt.</Note></div> : (
         <div className="flex flex-col gap-3">
           <div className="sc-in"><Reply>“You have <Mark>30 days</Mark> to return them.”</Reply></div>

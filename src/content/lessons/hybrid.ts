@@ -2,7 +2,7 @@ import { data, keywords, placeOf, rank, recall, titleOf } from "../../lib/search
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
-const code = 17; // E-339
+const code = 37; // E-781
 const parts = 3; // How do I pay in parts?
 const kw = keywords("section");
 const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code"), all: recall("meaning") };
@@ -21,9 +21,9 @@ export const hybrid: Lesson = {
       keep: "Exact codes have almost no meaning, so vector search mixes them up.",
       pipe: { show: [...one], focus: "search" },
       beats: [
-        { say: "Deskly has 24 lists of error codes. A customer asks what E-339 means, and one of the lists has the answer.", pic: "The question, and the list that has the line for E-339.", panel: scene("lists", 0) },
+        { say: "Deskly has 24 lists of error codes. A customer asks what E-781 means, and one of the lists has the answer.", pic: "The question, and the list that has the line for E-781.", panel: scene("lists", 0) },
         { say: "But every list says nearly the same: a code, a problem, and what to do. Their meanings are almost equal.", pic: "A second list comes next to it. Only the codes are different.", panel: scene("lists", 1) },
-        { say: "So all 24 lists have nearly the same distance to the question. Vector search can’t tell them apart.", pic: "Each page is a dot on a line of scores. The 24 lists stand in one narrow group.", panel: scene("lists", 2) },
+        { say: "So all 24 lists have nearly the same distance to the question. Vector search can’t see well which one is right.", pic: "Each page is a dot on a line of scores. The 24 lists stand in one narrow group.", panel: scene("lists", 2) },
         { say: `The right list lands at place ${placeOf("meaning", code)}. Only the first three pages go to the model, so it never sees the answer.`, pic: `The first three lists are wrong. The right one is at place ${placeOf("meaning", code)} and is left out.`, panel: scene("lists", 3) },
       ],
     },
@@ -40,16 +40,16 @@ export const hybrid: Lesson = {
       kind: "show", title: "Look for the exact word",
       keep: "Keyword search finds exact words, and a rare word counts most. The usual formula is BM25.",
       beats: [
-        { say: `Remember the simple search that compares words. It is usually called keyword search. “E-339” is in only ${kw.piecesWith("E-339")} of ${kw.size} pieces.`, pic: `A field of ${kw.size} small pieces. One lights up.`, pipe: { show: [...two], focus: "keyword" }, panel: scene("code", 0) },
-        { say: "A rare word says a lot about a page, so it gets many points. A word that is in many pieces gets few. The usual formula for this is [[bm25|BM25]].", pic: "Two bars. “E-339” is in one piece and gets the long bar. “order” is in ten pieces and gets a short one.", panel: scene("code", 1) },
+        { say: `Remember the simple search that compares words. It is usually called keyword search, and it looks through the same pieces. “E-781” is in only ${kw.piecesWith("E-781")} of ${kw.size} pieces.`, pic: `A field of ${kw.size} small pieces. One lights up.`, pipe: { show: [...two], focus: "keyword" }, panel: scene("code", 0) },
+        { say: "A rare word says a lot about a page, so it gets many points. A word that is in many pieces gets few. The usual formula for this is [[bm25|BM25]].", pic: "Two bars. “E-781” is in one piece and gets the long bar. “order” is in ten pieces and gets a short one.", panel: scene("code", 1) },
         { say: "Now the right list comes first.", pic: `Vector search has the right list at place ${placeOf("meaning", code)}, and keyword search has it at place ${placeOf("keyword", code)}.`, panel: scene("code", 2) },
       ],
     },
     {
       kind: "choice",
       ask: "“Is SKU-4471 in stock?” Which word gets the most points in keyword search?",
-      options: ["“is”", "“stock”", "“SKU-4471”"], ok: 2,
-      miss: { 0: "This word is everywhere, so keyword search skips it.", 1: `“stock” is in ${kw.piecesWith("stock")} pieces. One of the other words is in fewer.` },
+      options: ["“stock”", "“SKU-4471”", "Both get the same"], ok: 1,
+      miss: { 2: "A rare word gets more points than a common one.", 0: `“stock” is in ${kw.piecesWith("stock")} pieces. The other word is in fewer.` },
       hint: "Which word is in the fewest pieces?",
       then: [`“SKU-4471” is in only ${kw.piecesWith("SKU-4471")} pieces, so it counts most.`],
       panel: scene("code", 1),
@@ -58,7 +58,7 @@ export const hybrid: Lesson = {
       kind: "show", title: "Two lists, one prompt",
       keep: "Hybrid search runs both searches and joins the lists by place, with reciprocal rank fusion.",
       beats: [
-        { say: "Vector search understands meaning, and keyword search finds codes. So run both. This is [[hybrid|hybrid search]]. But now you have two lists for one prompt.", pic: "Two lists for E-339. The right page is far down in one, and first in the other.", pipe: { show: [...joined], focus: "join" }, panel: scene("join", 0) },
+        { say: "Vector search understands meaning, and keyword search finds codes. So run both. This is [[hybrid|hybrid search]]. But now you have two lists for one prompt.", pic: "Two lists for E-781. The right page is far down in one, and first in the other.", pipe: { show: [...joined], focus: "join" }, panel: scene("join", 0) },
         { say: "Can you add the two scores? The scales don’t fit. A vector score stops at 1, and a keyword score has no limit, so it decides almost alone.", pic: "A short bar for the best vector score, and a long one for the best keyword score.", panel: scene("join", 1) },
         { say: "So forget the scores and use the place. First place gets the most points, second place a little less, and so on.", pic: "The scores in both lists change into points: 1/61, 1/62, 1/63.", panel: scene("join", 2) },
         { say: "Then add the points for each page. The right list is in both, so it comes first. This is [[rrf|reciprocal rank fusion]], or RRF.", pic: "A third list. The right page has points from both searches and is at the top.", panel: scene("join", 3) },
@@ -70,7 +70,7 @@ export const hybrid: Lesson = {
       options: ["Page A", "Page B"], ok: 1,
       miss: { 0: "It gets the points for one first place, and nothing from the other list." },
       hint: "Page A gets points once. How often does page B get points?",
-      then: ["Two second places are worth nearly twice as much as one first place.", `On our small test, adding the raw scores finds as many pages as RRF: ${added.hits} and ${j.all.hits} of ${j.all.n}. People still like RRF, because it works without a common scale.`],
+      then: ["Two second places are worth nearly twice as much as one first place.", `On our small test, adding the raw scores also finds ${added.hits} of ${j.all.n}. With other scores it can go wrong. RRF never looks at the scores, so there is no scale to repair.`],
       panel: { p: "points" },
     },
     {
@@ -78,7 +78,7 @@ export const hybrid: Lesson = {
       keep: "Joining helps codes and hurts plain questions. A reranker can repair that, but it is slow.",
       pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" } } },
       beats: [
-        { say: `We tested it with ${m.code.n} questions about codes. Vector search finds ${m.code.hits} of the right pages. With both searches, all ${j.code.hits} are found.`, pic: `Two bars for codes: ${m.code.hits} of ${m.code.n}, and ${j.code.hits} of ${j.code.n}.`, panel: scene("price", 0) },
+        { say: `We tested it with ${m.code.n} questions about codes. Vector search finds ${m.code.hits} of the right pages. With both searches, it is all ${j.code.hits}.`, pic: `Two bars for codes: ${m.code.hits} of ${m.code.n}, and ${j.code.hits} of ${j.code.n}.`, panel: scene("price", 0) },
         { say: `But plain questions get worse. They fall from ${m.plain.hits} to ${j.plain.hits} of ${j.plain.n}.`, pic: `Two bars for plain questions: ${m.plain.hits}, and then ${j.plain.hits}.`, panel: scene("price", 1) },
         { say: `Here is why. For “How do I pay in parts?”, keyword search puts “Spare parts” first. Such weak results get points too, and they push the right page to place ${placeOf("position", parts)}.`, pic: `Vector search has the right page first. In the joined list it is at place ${placeOf("position", parts)}.`, panel: scene("price", 2) },
         { say: "A [[reranker]] can repair this. This second model reads the question together with each of the best 20 pages, and sorts them again. It is slow, so it only gets a short list.", pic: "20 pages go into a reranker, and three come out in a new order.", pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" }, prompt: { t: "best 3 of 20" } } }, panel: scene("price", 3) },
@@ -87,10 +87,10 @@ export const hybrid: Lesson = {
     {
       kind: "choice",
       ask: "You add keyword search to your company’s assistant. The total score goes up. What do you look at before you ship it?",
-      options: ["Each kind of question by itself", "Only the total, because it went up", "Only the questions with codes, because you built it for them"], ok: 0,
+      options: ["Each kind of question by itself", "The total, which shows that it got better", "The questions with codes, which you built it for"], ok: 0,
       miss: { 1: "Our total went up too, and plain questions still got worse.", 2: "The codes got better for us too. The other questions paid for it." },
       hint: "What happened to our plain questions?",
-      then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That number hides the plain questions that got worse. The next lesson is about this.`],
+      then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That number hides the plain questions that got worse. If many people ask those, repair them before you ship. The next lesson is about this.`],
       panel: { p: "board", methods: ["meaning", "position"] },
     },
     {
@@ -98,15 +98,15 @@ export const hybrid: Lesson = {
       keep: "Two searches, one joined list, and the best three go to the model.",
       beats: [
         {
-          say: "Follow E-339 through the full system. Both searches run each time. The dot takes the way that finds the code.", pic: "A dot moves from the question through keyword search and the join to the answer.",
+          say: "Follow E-781 through the full system. Both searches run each time. The dot takes the way that finds the code.", pic: "A dot moves from the question through keyword search and the join to the answer.",
           pipe: { show: [...joined], ride: ["question", "keyword", "join", "prompt", "model", "answer"] },
           panel: { p: "walk", stops: [
             { at: "question", text: `“${data.questions[code]!.question}”` },
             { at: "keyword", text: `It finds the code in one piece. Vector search has this page at place ${placeOf("meaning", code)}.` },
             { at: "join", text: `Both places give points, and “${titleOf[rank("position", code)[0]!.page]}” comes first.` },
             { at: "prompt", text: "The best three pages go in." },
-            { at: "model", text: "It reads the line for E-339." },
-            { at: "answer", text: "“The bank did not answer. Fill in the empty field.”" },
+            { at: "model", text: "It reads the line for E-781." },
+            { at: "answer", text: "“The bank did not answer. Try again in five minutes.”" },
           ] },
         },
       ],

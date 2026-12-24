@@ -132,7 +132,9 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const panel = panelAt(lesson, index - 1, at);
   const kept = lesson.steps.slice(0, answer !== undefined ? index : index - 1).filter((s) => s.kind === "show").map((s) => s.keep);
   const layout = narrow ? NARROW : WIDE;
-  const focusAt = pipe?.focus ? (100 * layout.at[pipe.focus].x) / layout.width : null;
+  // The arrow would point at a wrong box when another one stands below the box in focus.
+  const covered = pipe?.focus && pipe.show.some((n) => n !== pipe.focus && layout.at[n].x === layout.at[pipe.focus!].x && layout.at[n].y > layout.at[pipe.focus!].y);
+  const focusAt = pipe?.focus && !covered ? (100 * layout.at[pipe.focus].x) / layout.width : null;
   const shown = lastShow(lesson, index - 1);
   const replayButton = show ? <Button variant="ghost" size="sm" className="-my-1.5 text-muted-foreground" onClick={again}><RotateCcwIcon className="size-3.5" />Play again</Button> : null;
 

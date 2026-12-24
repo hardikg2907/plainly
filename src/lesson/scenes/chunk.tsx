@@ -1,4 +1,4 @@
-import { answered, data, wordsSent } from "@/lib/search";
+import { answered, data, rightScore, wordsSent } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { marked, sections } from "../panels/parts";
 import { Bar, bodyOf, Note, Paper, range, wait } from "./shapes";
@@ -59,7 +59,7 @@ export function Shatter({ at }: { at: number }) {
     <div className="flex flex-col gap-6">
       <Marks name="Pieces of 12 words" {...score.tiny} ms={0} />
       <Marks name="One piece for each section" {...score.section} ms={700} />
-      <Note>{score.tiny.n} questions on Deskly’s pages. ✓ means that the answer was in the three pieces that search found. We measured this.</Note>
+      <Note>{score.tiny.n} questions on Deskly’s pages. ✓ means that the answer was in the three pieces that search found. We measured this. Many sections are short too, but each one is a complete rule.</Note>
     </div>
   );
   const list = at === 0 ? [bodyOf(PAGE).replace(/^## /gm, "")] : tiny;
@@ -80,6 +80,7 @@ export function Shatter({ at }: { at: number }) {
   );
 }
 
+const normal = data.pages.filter((p) => !p.id.startsWith("errors-")).length;
 export function Large({ at }: { at: number }) {
   const rows = [["Three sections", wordsSent("section")], ["Three whole pages", wordsSent("page")]] as const;
   if (at === 0) return (
@@ -88,6 +89,14 @@ export function Large({ at }: { at: number }) {
         <div key={name} className="sc-in" style={wait(i * 400)}><p className="mb-1.5 flex justify-between text-[15px]"><span>{name}</span><b className="font-serif text-[21px] leading-none">{n} words</b></p><Bar value={n / rows[1][1]} ms={200 + i * 400} /></div>
       ))}
       <Note>Average text that goes to the model for one question. We measured this. Both ways found {score.page.hits} of {score.page.n} answers.</Note>
+    </div>
+  );
+  if (at === 1) return (
+    <div className="flex flex-col gap-6">
+      {([["The right section", rightScore("section")], [`All ${normal} normal pages in one piece`, rightScore("joined")]] as const).map(([name, n], i) => (
+        <div key={name} className="sc-in" style={wait(i * 400)}><p className="mb-1.5 flex justify-between text-[15px]"><span>{name}</span><b className="font-serif text-[21px] leading-none">{n.toFixed(2)}</b></p><Bar value={n} ms={200 + i * 400} /></div>
+      ))}
+      <Note>How close the text is to the question, on average for our {score.page.n} questions. We measured this. 1 is the highest score.</Note>
     </div>
   );
   const topics = ["Holidays", "Sick days", "Laptops", "Travel costs", "Security", "Parental leave", "Training", "Salaries"];
@@ -112,15 +121,26 @@ export function Stamp({ at }: { at: number }) {
     </ol>
   );
   if (at === 3) {
-    const a = "Take the lamp out of the box. Screw the foot to the pole. ", both = "Put the bulb in before you connect the cable. ", b = "Now press the foot switch once.";
+    const a = "Switch the lamp off and let it cool down. ", both = "The new bulb must have 5 watts. ", b = "A stronger one damages the lamp.";
     return (
       <div className="flex flex-col gap-4 font-serif text-[18px] leading-snug">
         <Paper tag="Piece 1"><span className="text-[18px]">{a}<b className="rounded-sm bg-accent underline decoration-2 underline-offset-2">{both}</b></span></Paper>
         <div className="sc-in sm:ml-14" style={wait(350)}><Paper tag="Piece 2"><span className="text-[18px]"><b className="rounded-sm bg-accent underline decoration-2 underline-offset-2">{both}</b>{b}</span></Paper></div>
-        <Note>The marked sentence is in both pieces. The text is made up.</Note>
+        <Note>The marked sentence is in both pieces. Without it, piece 2 would only say “a stronger one”. The text is made up.</Note>
       </div>
     );
   }
+  if (at === 4) return (
+    <div className="flex flex-col gap-4">
+      {([["Smaller", 256, "test this"], ["Start here", 512, "about 380 words"], ["Larger", 1024, "test this"]] as const).map(([name, n, note], i) => (
+        <div key={name} className="sc-in" style={wait(i === 1 ? 0 : 500 + i * 200)}>
+          <p className="mb-1.5 flex justify-between gap-3 text-[15px]"><span className={cn(i === 1 && "font-semibold")}>{name}: {n.toLocaleString("en-US")} tokens</span><span className="text-muted-foreground">{note}</span></p>
+          <Bar value={n / 1024} className={cn(i !== 1 && "bg-foreground/40")} ms={150} />
+        </div>
+      ))}
+      <Note>The start size is from Microsoft’s guide for Azure AI Search. It also starts with 25% overlap.</Note>
+    </div>
+  );
   return (
     <div className="flex flex-col gap-4">
       <div className="sc-in rounded-[8px] border bg-card px-5 py-4">

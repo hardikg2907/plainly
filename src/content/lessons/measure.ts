@@ -1,5 +1,5 @@
 import model from "../../data/model.json";
-import { data, placeOf, recall } from "../../lib/search";
+import { data, placeOf, recall, titleOf } from "../../lib/search";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
@@ -14,7 +14,7 @@ const tested = [...base, "test"] as const;
 
 export const measure: Lesson = {
   id: "measure", chapter: "search", title: "Prove that it got better", minutes: 9, question: "measure",
-  see: "You will see a new search win a test, and then lose with real customers.",
+  see: "You will see a new search win a test, and then lose with another mix of questions.",
   steps: [
     {
       kind: "show", title: "“How do you know?”",
@@ -32,7 +32,7 @@ export const measure: Lesson = {
       options: ["20 questions that the new search answers well", "40 questions from readers, each with the right book", "40 questions from readers, without the right books"], ok: 1,
       miss: { 0: "Then the new search wins before the test begins.", 2: "Without the right book, you can’t say if a result is right." },
       hint: "Our test set has two columns.",
-      then: ["Real questions keep the test fair, and the right answers make it possible to count. 30 to 50 questions are a good start."],
+      then: ["Real questions keep the test fair, and the right answers make it possible to count. 30 to 50 are a good start: you see large changes, and you can still check each one by hand."],
       panel: scene("examples", 2),
     },
     {
@@ -42,7 +42,7 @@ export const measure: Lesson = {
         { say: "Take one question and look for the right page in the results. We send three pages to the model, so places 1 to 3 count.", pic: "One question has its page at place 1 and counts. Another has it at place 4 and does not.", panel: scene("run", 0) },
         { say: `Now run all ${m.all.n} questions. The old search finds ${m.all.hits}. This score is called [[recall|recall@3]]: how often the right page is in the first 3.`, pic: `${m.all.n} boxes fill with marks. ${m.all.hits} of them are right.`, panel: scene("run", 1) },
         { say: `Then run the same questions with the new search. It finds ${j.all.hits}. Now you can compare.`, pic: `A second row of ${j.all.n} boxes, with ${j.all.hits} right.`, panel: scene("run", 2) },
-        { say: "A second score also looks at the place. First place gets 1 point, second gets 1/2, and third gets 1/3. The average is called [[mrr|MRR]].", pic: "Bars for the points: 1, 1/2, 1/3, and 0 for a page that is not found.", panel: scene("run", 3) },
+        { say: "A second score also looks at the place. First place gets 1 point, second gets 1/2, third gets 1/3, and so on. The average is called [[mrr|MRR]]. Here the new search wins too.", pic: "Bars for the points: 1, 1/2, 1/3, 1/4, and 0 for a page that is not found. Under them is the MRR of both searches.", panel: scene("run", 3) },
       ],
     },
     {
@@ -57,15 +57,16 @@ export const measure: Lesson = {
       keep: "Look at each group, and make the test set look like real use.",
       beats: [
         { say: `The new search wins the test, ${pct(j.all.hits / j.all.n)} against ${pct(m.all.hits / m.all.n)}. That looks ready to ship.`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
-        { say: `But look at the questions. In our test set, ${m.code.n} of ${m.all.n} are about codes. In the shop, only 1 customer in 10 asks about a code.`, pic: "Two strips. The test set is mostly codes, and the shop is mostly plain questions.", panel: scene("mix", 1) },
-        { say: `Now count with the mix of the shop. The old search is right ${pct(traffic(m, 0.1))} of the time, and the new one ${pct(traffic(j, 0.1))}. For real customers, it got worse.`, pic: "The bars change. Now the old search has the longer one.", panel: scene("mix", 2) },
+        { say: `But look at the questions. In our test set, ${m.code.n} of ${m.all.n} are about codes. Say that only 1 customer in 10 asks about a code.`, pic: "Two strips. The test set is mostly codes, and the customers ask mostly plain questions.", panel: scene("mix", 1) },
+        { say: `Now count with this mix. The old search is right ${pct(traffic(m, 0.1))} of the time, and the new one ${pct(traffic(j, 0.1))}. For these customers, it got worse.`, pic: "The bars change. Now the old search has the longer one.", panel: scene("mix", 2) },
+        { say: `But be careful. We have only ${m.plain.n} plain questions, and the difference is ${m.plain.hits - j.plain.hits} of them. That is a small number. Collect more plain questions before you decide.`, pic: `Two rows of ${m.plain.n} boxes: ${m.plain.hits} are right with the old search, and ${j.plain.hits} with the new one.`, panel: scene("mix", 3) },
       ],
     },
     {
       kind: "choice",
       ask: "You build the same search for a factory. There, 8 of 10 questions have a part number. Which search is better?",
-      options: ["The old one, because it won in the shop", "The new one, because it is better at codes"], ok: 1,
-      miss: { 0: "It won there because the shop has few codes. The factory has many." },
+      options: ["The old one, because it won in the shop", "The new one, because it is better at codes", "Nobody can say, because the test was made for a shop"], ok: 1,
+      miss: { 0: "It won there because few customers ask about codes. In the factory, many do.", 2: "The results for each group are measured. You can count them again with the new mix." },
       hint: "Which search was better at codes, and how many codes are there now?",
       then: [`With 80% codes, the new search is right ${pct(traffic(j, 0.8))} of the time, and the old one ${pct(traffic(m, 0.8))}. Move the slider to see where the winner changes.`],
       panel: scene("mix", 2), panelAfter: { p: "traffic", at: 80 },
@@ -76,14 +77,14 @@ export const measure: Lesson = {
       pipe: { show: [...tested], focus: "answer" },
       beats: [
         { say: `Remember the earbuds. The right page was in the prompt, and still ${model.page["30 days"]} of ${model.runs} answers said 30 days. A search test never sees this.`, pic: `The right page is in the prompt. ${model.page["14 days"]} dots are right, and ${model.page["30 days"]} are wrong.`, panel: scene("answers", 0) },
-        { say: "So check the answers too: is every claim on the page that the model got? This is called [[faithfulness]].", pic: "The answer says 30 days, and the page says 14 days. The answer fails.", pipe: { show: [...tested], focus: "answer", notes: { answer: { t: "test this too" } } }, panel: scene("answers", 1) },
+        { say: "So check the answers too: is every claim on the page? This is called [[faithfulness]]. A person can read some answers, and a second model can check many.", pic: "The answer says 30 days, and the page says 14 days. The answer fails.", pipe: { show: [...tested], focus: "answer", notes: { answer: { t: "test this too" } } }, panel: scene("answers", 1) },
         { say: "Run both tests after every change. When a customer finds a mistake, add the question to your test set.", pic: "Four steps: change, test, look at each group, and add new mistakes to the test set.", panel: scene("answers", 2) },
       ],
     },
     {
       kind: "choice",
       ask: "The right page is at place 1, but the answer names a wrong price. Which test finds this mistake?",
-      options: ["Recall@3", "MRR", "A test that compares the answer with the page"], ok: 2,
+      options: ["Recall@3, which looks at the first three pages", "MRR, which looks at the place of the right page", "A test that compares the answer with the page"], ok: 2,
       miss: { 0: "The page is in the first three, so recall@3 says that all is well.", 1: "The page is first, so it gets the full point." },
       hint: "Which of these tests reads the answer?",
       then: ["Search did its work, and the model misread the page. Only a test that reads the answers can see it."],
@@ -97,7 +98,7 @@ export const measure: Lesson = {
           say: "This is the full system of this chapter, and now it has a test. Follow one test question through it.", pic: "A dot moves from the test set through the join, the prompt and the model to the answer.",
           pipe: { show: [...tested], ride: ["test", "join", "prompt", "model", "answer"] },
           panel: { p: "walk", stops: [
-            { at: "test", text: `${data.questions.length} fixed questions, each with its right page.` },
+            { at: "test", text: `One of the ${data.questions.length}: “${data.questions[37]!.question}” Its right page is “${titleOf[data.questions[37]!.page]}”.` },
             { at: "join", text: "Recall@3 and MRR: is the right page here, and how early?" },
             { at: "prompt", text: "The best three pieces go in, as for a real customer." },
             { at: "model", text: "It writes an answer." },

@@ -10,25 +10,22 @@ export function piles(counts: Record<string, number>) {
   for (const [k, n] of Object.entries(counts)) out[k === "14 days" ? "14" : k === "30 days" ? "30" : k === "no number" ? "none" : "other"] += n;
   return out;
 }
-const PILES = [{ key: "14", label: "14 days", tone: "ok" as const }, { key: "30", label: "30 days", tone: "bad" as const }, { key: "other", label: "other time", tone: "bad" as const }, { key: "none", label: "no number" }];
+const PILES = [{ key: "14", label: "14 days", tone: "ok" as const }, { key: "30", label: "30 days", tone: "bad" as const }, { key: "other", label: "other time", tone: "bad" as const }, { key: "none", label: "no time" }];
 const LUCK = [{ key: "14", label: "14 days, by luck", tone: "bad" as const }, ...PILES.slice(1)];
 
 const RefundPage = ({ small }: { small?: boolean }) => (
-  <Paper tag="Help page" title="Refund policy">{small ? "Opened headphones and earbuds: " : "Opened headphones and earbuds have a shorter window of "}<Mark>14 days</Mark>{small ? "." : ", because we cannot resell them."}</Paper>
+  <Paper tag="Help page" title="Refund policy">{small ? "Opened headphones and earbuds: " : "Opened headphones and earbuds have a shorter window of "}<Mark>14 days</Mark>{small ? "." : ", because we cannot resell them. All other opened items follow the normal 30 days."}</Paper>
 );
 const QUESTION = model.question;
 
 export function Days({ at }: { at: number }) {
-  const inPrompt = at >= 4;
   const page = at >= 1 ? <div data-flip="page" className={cn("sc-in sc-soft", at === 3 && "opacity-50")}><RefundPage /></div> : null;
   return (
     <div className="grid items-start gap-5 sm:grid-cols-2">
       <div className="flex flex-col gap-3">
-        {inPrompt ? (
-          <Frame name="Prompt" className="sc-fade min-h-[120px]">
-            <div className="flex flex-col gap-3">{at >= 5 ? page : null}<div data-flip="ask" className="self-end"><Ask small>{QUESTION}</Ask></div></div>
-          </Frame>
-        ) : <div data-flip="ask"><Ask small={at > 0}>{QUESTION}</Ask></div>}
+        <Frame name="Prompt">
+          <div className="flex flex-col gap-3">{at >= 5 ? page : null}<div data-flip="ask" className="self-end"><Ask small>{QUESTION}</Ask></div></div>
+        </Frame>
         {at < 5 ? page : null}
         {at === 3 ? <p className="sc-stamp w-fit rounded-md border-[1.5px] border-bad px-2 py-0.5 text-[15px] font-semibold text-bad">✕ never sent to the model</p> : null}
       </div>
@@ -91,7 +88,7 @@ export function Find({ at }: { at: number }) {
             </li>
           ))}
         </ul>
-        <Note>{at === 0 ? "Six of the 40 pages. Search picks one." : at === 1 ? "The found page moves into the prompt." : "Now search picked the wrong page."}</Note>
+        <Note>{at === 0 ? "Six of the 40 pages. Search picks one." : at === 1 ? "The found page moves into the prompt." : "Now search picked the wrong page. It has no return time, so “no time” is the honest answer."}</Note>
       </div>
       {at === 0 ? null : (
         <div className="flex flex-col gap-3">
