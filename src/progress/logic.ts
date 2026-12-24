@@ -32,7 +32,7 @@ export const waitingIds = (p: Progress, today = dayKey()) => byDay(p).filter((q)
 
 const isDone = (p: Progress, l: Lesson) => Boolean(p.lessons[l.id]?.done);
 export const isHalf = (p: Progress, l: Lesson) => !isDone(p, l) && (p.lessons[l.id]?.step ?? 0) > 0;
-const lessonsLeft = (p: Progress) => { const left = LESSONS.filter((l) => !isDone(p, l)); return [...left.filter((l) => isHalf(p, l)), ...left.filter((l) => !isHalf(p, l))]; };
+export const lessonsLeft = (p: Progress) => { const left = LESSONS.filter((l) => !isDone(p, l)); return [...left.filter((l) => isHalf(p, l)), ...left.filter((l) => !isHalf(p, l))]; };
 const drillsLeft = (p: Progress) => DRILLS.filter((d) => !p.drills[d.id]);
 const projectsLeft = (p: Progress) => PROJECTS.filter((x) => !x.must.every((_, i) => p.projects[x.id]?.includes(i)));
 export const isNew = (p: Progress) => !p.activeDays.length && !LESSONS.some((l) => isDone(p, l) || isHalf(p, l));

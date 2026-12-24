@@ -2,13 +2,13 @@ import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
-import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
 import { interviewPrompt } from "@/lib/ask";
 import { backOn, dayKey } from "@/lib/dates";
 import { plain } from "@/lib/markup";
 import { type Progress, useProgress, useSelect } from "@/lib/store";
+import { lessonsLeft } from "@/progress/logic";
 
 /* The parts that the done screen and the finished page share, so that they look the same. */
 
@@ -80,11 +80,8 @@ export function Deeper({ lesson }: { lesson: Lesson }) {
   );
 }
 
-/** The next lesson to read: the first unfinished one after this one, else an earlier one. */
-export const nextAfter = (lesson: Lesson, p: Progress) => {
-  const at = LESSONS.indexOf(lesson);
-  return [...LESSONS.slice(at + 1), ...LESSONS.slice(0, at)].find((l) => !p.lessons[l.id]?.done);
-};
+/** The same lesson that Today offers, so that the two pages agree. */
+export const nextAfter = (lesson: Lesson, p: Progress) => lessonsLeft(p).find((l) => l.id !== lesson.id);
 
 export function Onward({ lesson }: { lesson: Lesson }) {
   const next = nextAfter(lesson, useProgress());
