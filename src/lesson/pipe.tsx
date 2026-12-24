@@ -36,7 +36,9 @@ export function PipeDiagram({ pipe }: { pipe: Pipe }) {
         const focus = pipe.focus === n;
         const note = pipe.notes?.[n];
         // These two have a line under them, so their note sits beside the box.
-        const side = n === "cut" ? (narrow ? "left" : "right") : n === "pages" && narrow ? "left" : null;
+        const side = n === "cut" && !narrow;
+        // On a phone the same two notes end at the box's right edge, clear of the line.
+        const end = narrow && (n === "cut" || n === "pages");
         const from = narrow ? { "--from": "0px", transform: "" } : { "--from": n === "meaning" ? "46px" : "-46px" };
         return (
           <g key={n} data-node={n} className={cn(split(n) ? "pipe-split" : isNew(n) && "pipe-grow")} style={split(n) ? (from as React.CSSProperties) : undefined}>
@@ -45,10 +47,11 @@ export function PipeDiagram({ pipe }: { pipe: Pipe }) {
             <text x={spot.x} y={spot.y + 5} textAnchor="middle" fontSize="14.5" className={cn("fill-foreground", focus ? "font-semibold" : "font-medium")}>{NAMES[n]}</text>
             {note ? (
               <text
-                x={side === "right" ? spot.x + spot.w / 2 + 10 : side === "left" ? spot.x - spot.w / 2 - 10 : spot.x}
+                x={side ? spot.x + spot.w / 2 + 10 : end ? spot.x + spot.w / 2 : spot.x}
                 y={side ? spot.y + 5 : spot.y + BOX / 2 + (focus ? 20 : 16)}
-                textAnchor={side === "right" ? "start" : side === "left" ? "end" : "middle"}
-                fontSize="13" className={TONE[note.tone ?? "soft"]}>
+                textAnchor={side ? "start" : end ? "end" : "middle"}
+                // The outline in the page colour keeps the note readable where a line passes under it.
+                fontSize="13" paintOrder="stroke" strokeWidth="5" className={cn("stroke-background", TONE[note.tone ?? "soft"])}>
                 {note.tone === "bad" ? "✕ " : note.tone === "ok" ? "✓ " : ""}{note.t}
               </text>
             ) : null}

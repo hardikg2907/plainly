@@ -23,19 +23,19 @@ export const WIDE: { width: number; height: number; at: Record<NodeId, Spot> } =
 };
 export const NARROW: typeof WIDE = {
   width: 340,
-  height: 330,
+  height: 298,
   at: {
     question: { x: 76, y: 24, w: 124 },
     pages: { x: 264, y: 24, w: 124 },
-    cut: { x: 264, y: 86, w: 124 },
-    meaning: { x: 88, y: 152, w: 140 },
-    search: { x: 170, y: 152, w: 140 },
-    keyword: { x: 252, y: 152, w: 140 },
-    join: { x: 170, y: 220, w: 100 },
-    test: { x: 292, y: 220, w: 92 },
-    prompt: { x: 54, y: 288, w: 100 },
-    model: { x: 170, y: 288, w: 100 },
-    answer: { x: 286, y: 288, w: 100 },
+    cut: { x: 264, y: 76, w: 124 },
+    meaning: { x: 88, y: 136, w: 140 },
+    search: { x: 170, y: 136, w: 140 },
+    keyword: { x: 252, y: 136, w: 140 },
+    join: { x: 170, y: 194, w: 100 },
+    test: { x: 292, y: 194, w: 92 },
+    prompt: { x: 54, y: 256, w: 100 },
+    model: { x: 170, y: 256, w: 100 },
+    answer: { x: 286, y: 256, w: 100 },
   },
 };
 

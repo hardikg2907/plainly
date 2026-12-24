@@ -22,7 +22,7 @@ export default function Chat({ q, a, tone, source, page, rule }: Extract<Panel, 
       </div>
       {a ? (
         <div className={cn("max-w-[85%] animate-fade self-start rounded-[18px] rounded-bl-sm border px-4 py-2.5", tone === "ok" ? "border-good bg-good-soft" : tone === "bad" ? "border-bad bg-bad-soft" : "bg-card")}>
-          {tone === "ok" || tone === "bad" ? <p className={cn("text-[14px] font-semibold", tone === "ok" ? "text-good" : "text-bad")}>{tone === "ok" ? "✓ Right answer" : "✕ Wrong answer"}</p> : null}
+          {tone === "ok" || tone === "bad" ? <p className={cn("text-[14px] font-semibold", tone === "ok" ? "text-good" : "text-bad")}>{tone === "ok" ? "✓ Good answer" : "✕ Bad answer"}</p> : null}
           <p className="font-serif text-[17px]">{a}</p>
         </div>
       ) : (
