@@ -57,6 +57,7 @@ No site navigation, so nothing distracts. A slim top bar has a close button, the
 - **So far** opens a short list of the `keep` lines of finished steps.
 - **Beats:** in a "show" step, the new sentence appears under the earlier ones, and the earlier ones turn quiet. Small dots show how many beats are left. Back goes one beat back. A quiet "Play again" sits on the picture.
 - **Start and end of a lesson:** as `docs/TEACHING.md` says. The start has nothing to type. The end shows the outline, takes a spoken or a written answer, and puts the strong answer next to it with the chat links (`src/lib/ask.ts`). Then come the three cases, one at a time, in the same form as the questions in the lesson. The last screen says what is new, that it is saved in this browser, and when the question comes back. After that come the two follow-up questions with hidden answers, the links to go deeper, and the next lesson.
+- **A finished lesson opens on what the reader has.** It never starts from zero again. The page shows the full diagram, the main point of each part, the reader's own answer next to the strong one, and the day when the question comes back. Each main point opens its part of the lesson. "Play the lesson again" is there, but it is not the main button.
 - **Nothing is lost.** Everything is saved as it happens: each step, the words in the answer box, and each marked case. The lesson is done when the third case is answered. No progress waits for a last button.
 
 ## The diagram
