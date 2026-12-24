@@ -8,7 +8,7 @@ import { questionOf } from "@/content/questions";
 import { sayDay } from "@/lib/dates";
 import { type Progress, useProgress } from "@/lib/store";
 import { CountUp } from "@/progress/count-up";
-import { count, doneLessons, gainThisWeek, type Next, nextStep, reachable, score } from "@/progress/logic";
+import { count, doneLessons, gainThisWeek, type Next, nextRaise, nextStep, reachWith, score } from "@/progress/logic";
 import { CanAnswer } from "@/progress/new";
 import { Over, SaveWarning, ScoreBar } from "@/progress/parts";
 import { Path } from "@/progress/path";
@@ -46,7 +46,8 @@ export default function Today() {
 
 function Dashboard({ p, next }: { p: Progress; next: Exclude<Next, { kind: "welcome" }> }) {
   const hero = heroOf(next);
-  const now = score(p), gain = gainThisWeek(p), reach = reachable(p);
+  const now = score(p), gain = gainThisWeek(p), raise = nextRaise(p);
+  const reach = raise.kind === "due" || raise.kind === "wait" ? reachWith(p, raise.ids) : 0;
   const seen = useSeen();
   const done = doneLessons(p).map((l) => l.id);
   const fresh = done.filter((id) => !seen.lessons.includes(id));
@@ -67,7 +68,6 @@ function Dashboard({ p, next }: { p: Progress; next: Exclude<Next, { kind: "welc
             <CountUp from={seen.score} to={now} /><span className="font-sans text-[15px] text-muted-foreground">{gain > 0 ? <b className="font-semibold text-good">Up {gain} this week</b> : "out of 100"}</span>
           </p>
           <ScoreBar score={now} reach={reach} />
-          {reach > now ? <p className="mb-2">If you remember your newest answers when the questions come back, you reach <b className="font-semibold">{reach}</b>.</p> : null}
           <NextRaise p={p} className="mb-2" />
           <p className="text-[14px] text-muted-foreground"><Link to="/readiness" className={quiet}>How it is counted, and your answers</Link></p>
         </section>

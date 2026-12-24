@@ -18,8 +18,11 @@ export const WRITTEN_CHAPTERS = CHAPTERS.filter((c) => c.ready).length;
 export const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 export const score = (p: Progress) => readiness(p, ALL_IDS);
-/** The score if every newest answer, also the ones right after a lesson, is repeated on its due day. */
-export const reachable = (p: Progress) => Math.round((100 * READY_IDS.reduce((sum, q) => { const m = p.marks[q]?.at(-1); return sum + (m ? m.got / m.of : 0); }, 0)) / ALL_IDS.length);
+/** The score if the newest answer to each of these questions is given again on its return day. */
+export const reachWith = (p: Progress, questions: string[]) => Math.round((100 * ALL_IDS.reduce((sum, q) => {
+  const m = questions.includes(q) ? p.marks[q]?.at(-1) : lastCold(p, q);
+  return sum + (m ? m.got / m.of : 0);
+}, 0)) / ALL_IDS.length);
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const longDay = (k: string) => parseDay(k).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 
@@ -109,28 +112,32 @@ export const gainThisWeek = (p: Progress, today = dayKey()) => score(p) - score(
 /** Every saved answer to one question, the oldest first. The first one was given right after the lesson. */
 export const answersOf = (p: Progress, q: string): Mark[] => [...(p.marks[q] ?? [])].sort((a, b) => a.day.localeCompare(b.day));
 
-export type State = "new" | "learned" | "remembered";
-export const STATE_NAMES: Record<State, string> = { new: "Not learned yet", learned: "Learned", remembered: "Remembered" };
+export type State = "unwritten" | "new" | "learned" | "remembered";
+export const STATE_NAMES: Record<State, string> = { unwritten: "Lesson not written yet", new: "Not learned yet", learned: "Learned", remembered: "Remembered" };
 
 /** Remembered means that the newest answer on a return day was strong. */
 export function stateOf(p: Progress, question: string): State {
+  if (!READY_IDS.includes(question)) return "unwritten";
   const cold = lastCold(p, question);
   if (cold && isStrong(cold.got, cold.of)) return "remembered";
   return p.marks[question]?.length || LESSONS.some((l) => l.question === question && isDone(p, l)) ? "learned" : "new";
 }
 
 export type Raise =
-  | { kind: "due"; count: number }
-  | { kind: "wait"; day: string; question: string }
+  | { kind: "due"; ids: string[] }
+  | { kind: "wait"; day: string; ids: string[] }
   | { kind: "lesson"; lesson: Lesson; half: boolean }
   | { kind: "none" };
 
 /** The next thing that can raise the score. */
 export function nextRaise(p: Progress, today = dayKey()): Raise {
   const due = dueIds(p, today);
-  if (due.length) return { kind: "due", count: due.length };
-  const soon = waitingIds(p, today)[0];
-  if (soon) return { kind: "wait", day: p.due[soon]!.day, question: soon };
+  if (due.length) return { kind: "due", ids: due };
+  const waiting = waitingIds(p, today);
+  if (waiting[0]) {
+    const day = p.due[waiting[0]]!.day;
+    return { kind: "wait", day, ids: waiting.filter((q) => p.due[q]!.day === day) };
+  }
   const lesson = lessonsLeft(p)[0];
   return lesson ? { kind: "lesson", lesson, half: isHalf(p, lesson) } : { kind: "none" };
 }

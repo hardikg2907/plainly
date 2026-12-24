@@ -30,7 +30,7 @@ function Row({ project }: { project: Project }) {
 
 export default function Build() {
   return (
-    <Page wide title="Build" intro="Three take-home projects, from small to large. Using AI tools is fine, and what counts is that you can explain the result.">
+    <Page wide title="Build" intro="A take-home is a small project that a company asks you to build before an interview. Here are three, from small to large. Using AI tools is fine, if you can explain the result.">
       <ul className="-mb-10">{PROJECTS.map((p) => <Row key={p.id} project={p} />)}</ul>
     </Page>
   );

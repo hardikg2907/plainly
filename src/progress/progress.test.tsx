@@ -13,7 +13,7 @@ import OldStart from "@/views/old-start";
 import Readiness from "@/views/readiness";
 import Today from "@/views/today";
 import { MAX_BYTES, readBackup } from "./backup";
-import { answersOf, gainThisWeek, HIGHEST, history, nextRaise, nextStep, reachable, score, stateOf, weekPlan } from "./logic";
+import { answersOf, gainThisWeek, HIGHEST, history, nextRaise, nextStep, reachWith, score, stateOf, weekPlan } from "./logic";
 
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-21", ...over });
@@ -79,11 +79,12 @@ describe("the record", () => {
     expect(stateOf(at({ lessons: done(TODAY) }), "rag")).toBe("learned");
     expect(stateOf(at({ marks: { rag: [mark(TODAY, 2, "cold")] } }), "rag")).toBe("learned");
     expect(stateOf(p, "rag")).toBe("remembered");
+    expect(stateOf(at({}), QUESTIONS.find((q) => !q.parts.length)!.id)).toBe("unwritten");
   });
   it("names the next thing that raises the score", () => {
     expect(nextRaise(at({}), TODAY)).toMatchObject({ kind: "lesson", lesson: { id: LESSONS[0]!.id } });
-    expect(nextRaise(at({ due: { rag: { day: "2026-12-26", gap: 0 } } }), TODAY)).toEqual({ kind: "wait", day: "2026-12-26", question: "rag" });
-    expect(nextRaise(at({ due: { rag: { day: TODAY, gap: 0 } } }), TODAY)).toEqual({ kind: "due", count: 1 });
+    expect(nextRaise(at({ due: { rag: { day: "2026-12-26", gap: 0 } } }), TODAY)).toEqual({ kind: "wait", day: "2026-12-26", ids: ["rag"] });
+    expect(nextRaise(at({ due: { rag: { day: TODAY, gap: 0 } } }), TODAY)).toEqual({ kind: "due", ids: ["rag"] });
   });
 });
 
@@ -222,10 +223,16 @@ describe("import", () => {
 });
 
 describe("the score within reach", () => {
-  it("uses the newest answer of each question, and the score itself does not", () => {
+  it("counts the newest answer of the questions that come back, and no others", () => {
     const p = at({ marks: { rag: [mark(TODAY, 4, "lesson")], embed: [mark(TODAY, 2, "lesson")] } });
     expect(score(p)).toBe(0);
-    expect(reachable(p)).toBe(Math.round(150 / QUESTIONS.length));
-    expect(reachable(store.empty())).toBe(0);
+    expect(reachWith(p, ["rag"])).toBe(Math.round(100 / QUESTIONS.length));
+    expect(reachWith(p, ["rag", "embed"])).toBe(Math.round(150 / QUESTIONS.length));
+    expect(reachWith(store.empty(), ["rag"])).toBe(0);
+  });
+  it("is said in one sentence on Today", () => {
+    store.replaceAll(at({ activeDays: ["2026-12-22"], lessons: done("2026-12-22"), marks: { rag: [mark("2026-12-22", 3, "lesson")] }, due: { rag: { day: "2026-12-26", gap: 0 } } }));
+    render(<Today />);
+    expect(screen.getByText(/1 question comes back on Saturday/).textContent).toBe(`1 question comes back on Saturday. Remember it, and you reach ${Math.round(75 / QUESTIONS.length)}.`);
   });
 });

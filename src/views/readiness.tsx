@@ -15,7 +15,7 @@ import { NextRaise } from "@/progress/raise";
 import { SavedData } from "@/progress/saved-data";
 import { ScoreLine } from "@/progress/score-line";
 
-const STATES: State[] = ["new", "learned", "remembered"];
+const STATES: State[] = ["new", "learned", "remembered", "unwritten"];
 
 /** The question whose newest answer is the most recent, so the page opens with then and now. */
 const freshest = (p: Progress) => READY_IDS.filter((q) => answersOf(p, q).length > 1).sort((a, b) => answersOf(p, b).at(-1)!.day.localeCompare(answersOf(p, a).at(-1)!.day))[0];
@@ -23,8 +23,8 @@ const freshest = (p: Progress) => READY_IDS.filter((q) => answersOf(p, q).length
 /** Shape carries the state, so it does not depend on colour. */
 function Sign({ state }: { state: State }) {
   return (
-    <span aria-hidden="true" className={cn("grid size-5 shrink-0 place-content-center rounded-full border-[1.5px]", state === "new" ? "border-dashed border-muted-foreground" : "border-foreground", state === "remembered" && "bg-foreground text-background")}>
-      {state === "remembered" ? <CheckIcon className="size-3.5" strokeWidth={3} /> : state === "learned" ? <span className="size-2 rounded-full bg-foreground" /> : null}
+    <span aria-hidden="true" className={cn("grid size-5 shrink-0 place-content-center rounded-full border-[1.5px]", state === "unwritten" ? "border-transparent" : state === "new" ? "border-dashed border-muted-foreground" : "border-foreground", state === "remembered" && "bg-foreground text-background")}>
+      {state === "remembered" ? <CheckIcon className="size-3.5" strokeWidth={3} /> : state === "learned" ? <span className="size-2 rounded-full bg-foreground" /> : state === "unwritten" ? <span className="h-0.5 w-3 bg-muted-foreground" /> : null}
     </span>
   );
 }
@@ -41,7 +41,7 @@ function Row({ q, p, open }: { q: Question; p: Progress; open: boolean }) {
         <span className="flex min-w-0 flex-1 flex-col gap-1.5 min-[700px]:flex-row min-[700px]:justify-between min-[700px]:gap-8">
           <span className="font-serif text-[19px] leading-snug">{q.text}</span>
           <span className="shrink-0 pt-0.5 text-[14px] min-[700px]:w-44">
-            <span className={cn("flex items-center gap-2", state === "new" ? "text-muted-foreground" : "font-semibold")}><Sign state={state} />{STATE_NAMES[state]}</span>
+            <span className={cn("flex items-center gap-2", state === "new" || state === "unwritten" ? "text-muted-foreground" : "font-semibold")}><Sign state={state} />{STATE_NAMES[state]}</span>
             {cold ? <span className="mt-1 block text-muted-foreground"><Parts got={cold.got} of={cold.of} /></span> : null}
           </span>
         </span>
@@ -77,7 +77,7 @@ export default function Readiness() {
       <section aria-labelledby="counted">
         <h2 id="counted" className="mb-2 font-semibold">How it is counted</h2>
         <div className="prose-teach text-muted-foreground">
-          <p>The score starts at 0. It counts only the answers that you give on the day a question comes back.</p>
+          <p>The score starts at 0. It counts your newest answer from a day when the question came back, so it can also fall a little.</p>
           <p className="mt-3">An answer right after a lesson does not count, because you have just read it.</p>
           <p className="mt-3">There are {ALL_IDS.length} questions, and each is worth {Number.isInteger(100 / ALL_IDS.length) ? "" : "about "}{WORTH} points. You get a share for each part that you say. The goal is {GOAL}.</p>
         </div>
@@ -86,7 +86,7 @@ export default function Readiness() {
         <h2 id="answers" className="font-serif text-[26px] font-medium">Your answers, then and now</h2>
         <p className="mt-1 text-muted-foreground">Open a question to compare your first answer with your newest one.</p>
         <ul className="my-4 flex flex-wrap gap-x-6 gap-y-2">
-          {counts.map((c) => <li key={c.state} className="flex items-center gap-2"><Sign state={c.state} /><b className="font-semibold">{c.n}</b> {STATE_NAMES[c.state].toLowerCase()}</li>)}
+          {counts.filter((c) => c.state !== "unwritten" || c.n > 0).map((c) => <li key={c.state} className="flex items-center gap-2"><Sign state={c.state} /><b className="font-semibold">{c.n}</b> {STATE_NAMES[c.state].toLowerCase()}</li>)}
         </ul>
         <p className="mb-3 text-[14px] text-muted-foreground">A question is remembered when you miss at most one part on a return day.</p>
         <div className="border-t">{QUESTIONS.map((q) => <Row key={q.id} q={q} p={p} open={q.id === open} />)}</div>
