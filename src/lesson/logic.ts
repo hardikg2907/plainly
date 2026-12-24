@@ -86,6 +86,15 @@ export function lastShow(lesson: Lesson, step: number) {
   return -1;
 }
 
+/** True when a question still shows a picture of the show step before it. That picture tells the older story, not the one in the question. */
+export function looksBack(lesson: Lesson, step: number, at: number) {
+  const s = lesson.steps[step]!;
+  const panel = panelAt(lesson, step, at);
+  if (s.kind === "show" || !panel || (at > 0 && s.panelAfter)) return false;
+  const from = lesson.steps[lastShow(lesson, step)];
+  return from?.kind === "show" && from.beats.some((b) => JSON.stringify(b.panel ?? from.panel) === JSON.stringify(panel));
+}
+
 /**
  * Gives each dot a pile for every state in turn. A dot moves only when its old pile gets smaller,
  * so the reader sees exactly the answers that changed.

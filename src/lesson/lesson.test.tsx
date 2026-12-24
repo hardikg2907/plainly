@@ -9,7 +9,7 @@ import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";
 import { data, rank } from "@/lib/search";
 import * as store from "@/lib/store";
-import { arrange, lastShow, mixed, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
+import { arrange, lastShow, looksBack, mixed, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
 import { EDGE, placeLabels } from "./panels/map-layout";
 import { mapLabel } from "./panels/map";
 import { crop, edges, line, NARROW, pointsOn, WIDE } from "./pipe-layout";
@@ -200,6 +200,40 @@ describe("teach before asking", () => {
       expect(text.length, text).toBeLessThanOrEqual(240);
       for (const sentence of text.split(/[.?!:]”? /)) expect(sentence.split(" ").length, sentence).toBeLessThanOrEqual(24);
     }
+  });
+});
+
+describe("the old picture under a new question", () => {
+  const title = "The last picture, to look back at";
+  const open = (lesson: Lesson, step: number) => { store.saveStep(lesson.id, step + 1); render(<Player lesson={lesson} />); };
+
+  it("says that it is there to look back at, and is quiet until the answer", async () => {
+    const user = userEvent.setup();
+    open(rag, 1);
+    expect(screen.getByRole("complementary", { name: title }).querySelector(".look-back")).toBeTruthy();
+    expect(screen.queryByText(/^A closer look/)).toBeNull();
+    await user.keyboard("1");
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(document.querySelector(".look-back")).toBeNull();
+    await user.keyboard("{Backspace}");
+    expect(screen.queryByText(title)).toBeNull();
+  });
+  it("does not touch a picture that the question brings, before or after the answer", async () => {
+    const user = userEvent.setup();
+    const all = LESSONS.flatMap((l) => l.steps.map((s, i) => ({ l, s, i })));
+    const own = all.find(({ l, s, i }) => s.kind === "choice" && s.panel && !looksBack(l, i, 0))!;
+    open(own.l, own.i);
+    expect(screen.queryByText(title)).toBeNull();
+    expect(document.querySelector(".look-back")).toBeNull();
+    cleanup();
+    const after = all.find(({ l, s, i }) => s.kind === "choice" && s.panelAfter && looksBack(l, i, 0))!;
+    open(after.l, after.i);
+    expect(screen.getByText(title)).toBeTruthy();
+    await user.keyboard("1");
+    expect(screen.queryByText(title)).toBeNull();
+  });
+  it("a map that takes the click is never an old picture", () => {
+    for (const l of LESSONS) l.steps.forEach((s, i) => { if (s.kind === "pick-page") expect(looksBack(l, i, 0)).toBe(false); });
   });
 });
 
