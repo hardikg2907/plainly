@@ -1,8 +1,0 @@
-{
-  "model": "qwen3.5:2b",
-  "question": "I opened the earbuds. How many days do I have to return them?",
-  "none": "You can return your earbuds within 30 days of receipt if they are defective or not as described.",
-  "right": "You have 14 days to return your opened earbuds as they fall under the \"Opened items\" category.",
-  "wrong": "You can return the earbuds within 14 days of opening them for a full refund.",
-  "wrongWithRule": "You don't need to return them; Deskly offers a two-year guarantee against faults for your earbuds."
-}

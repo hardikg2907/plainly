@@ -26,7 +26,7 @@ export interface Progress {
   started: string | null;
   planDays: number[];
   activeDays: string[];
-  lessons: Record<string, { step: number; done: string | null; start: string }>;
+  lessons: Record<string, { step: number; done: string | null }>;
   marks: Record<string, Mark[]>;
   due: Record<string, { day: string; gap: number }>;
   drills: Record<string, string>;
@@ -59,7 +59,8 @@ export function clean(x: unknown): Progress | null {
     started: isDay(x.started) ? x.started : null,
     planDays: [...new Set(list(x.planDays, (d) => int(d, 0, 6), 7))].sort(),
     activeDays: [...new Set(list(x.activeDays, (d) => (isDay(d) ? d : null), 4000))].sort(),
-    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: int(v.step, 0, 99) ?? 0, done: isDay(v.done) ? v.done : null, start: text(v.start) } : null)),
+    // Old lessons saved a start answer. Their step numbers do not fit the new ones.
+    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: "start" in v ? 0 : int(v.step, 0, 99) ?? 0, done: isDay(v.done) ? v.done : null } : null)),
     marks: entries(x.marks, (v) => list(v, (m) => {
       if (!isObj(m) || !isDay(m.day) || !["lesson", "cold"].includes(m.kind as string)) return null;
       const of = int(m.of, 1, 10), got = int(m.got, 0, 10);
@@ -107,10 +108,7 @@ const active = (p: Progress): Progress => { const d = dayKey(); return { ...p, s
 const addMark = (p: Progress, id: string, m: Omit<Mark, "day">): Progress => ({ ...p, marks: { ...p.marks, [id]: [...(p.marks[id] ?? []), { ...m, text: m.text.slice(0, MAX_TEXT), day: dayKey() }] } });
 
 export const setPlanDays = (planDays: number[]) => set({ ...state, planDays: [...planDays].sort() });
-export const saveStep = (id: string, step: number, start?: string) => {
-  const old = state.lessons[id] ?? { step: 0, done: null, start: "" };
-  set({ ...state, lessons: { ...state.lessons, [id]: { ...old, step, start: start ?? old.start } } });
-};
+export const saveStep = (id: string, step: number) => set({ ...state, lessons: { ...state.lessons, [id]: { ...(state.lessons[id] ?? { done: null }), step } } });
 export const saveDraft = (key: string, draft: Draft) => set({ ...state, drafts: { ...state.drafts, [key]: { ...draft, text: draft.text.slice(0, MAX_TEXT) } } });
 export function dropDraft(key: string) {
   if (!state.drafts[key]) return;
@@ -122,7 +120,7 @@ export function finishLesson(id: string, question: string, now: { got: number; t
   let p = active(state);
   const first = !p.lessons[id]?.done;
   p = addMark(p, question, { kind: "lesson", of, ...now, cases: true });
-  const old = p.lessons[id] ?? { step: 0, done: null, start: "" };
+  const old = p.lessons[id] ?? { step: 0, done: null };
   p = { ...p, lessons: { ...p.lessons, [id]: { ...old, step: 0, done: old.done ?? dayKey() } } };
   if (first) p = { ...p, due: { ...p.due, [question]: { day: addDays(dayKey(), GAPS[0]!), gap: 0 } } };
   set(p);

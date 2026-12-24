@@ -8,7 +8,7 @@ import type { Lesson } from "@/content/types";
 import { interviewPrompt } from "@/lib/ask";
 import { backOn, dayKey } from "@/lib/dates";
 import { plain } from "@/lib/markup";
-import { useSelect } from "@/lib/store";
+import { type Progress, useProgress, useSelect } from "@/lib/store";
 
 /* The parts that the done screen and the finished page share, so that they look the same. */
 
@@ -47,7 +47,7 @@ export function YourAnswer({ question: id, text }: { question: string; text: str
 
 /** The main point of each part. With `play`, a point opens its part of the lesson. */
 export function MainPoints({ lesson, play }: { lesson: Lesson; play?: (step: number) => void }) {
-  const points = lesson.steps.flatMap((s, i) => (s.keep ? [{ keep: s.keep, step: i + 1 }] : []));
+  const points = lesson.steps.flatMap((s, i) => (s.kind === "show" ? [{ keep: s.keep, step: i + 1 }] : []));
   return (
     <ol className="flex flex-col divide-y border-y">
       {points.map((point, n) => {
@@ -80,10 +80,14 @@ export function Deeper({ lesson }: { lesson: Lesson }) {
   );
 }
 
-export const nextAfter = (lesson: Lesson) => LESSONS[LESSONS.indexOf(lesson) + 1];
+/** The next lesson to read: the first unfinished one after this one, else an earlier one. */
+export const nextAfter = (lesson: Lesson, p: Progress) => {
+  const at = LESSONS.indexOf(lesson);
+  return [...LESSONS.slice(at + 1), ...LESSONS.slice(0, at)].find((l) => !p.lessons[l.id]?.done);
+};
 
 export function Onward({ lesson }: { lesson: Lesson }) {
-  const next = nextAfter(lesson);
+  const next = nextAfter(lesson, useProgress());
   return (
     <div className="flex flex-wrap gap-3 pb-6">
       {next ? <Button asChild><Link to={`/lesson/${next.id}`}>Next: {next.title}</Link></Button> : null}

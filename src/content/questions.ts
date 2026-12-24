@@ -1,11 +1,24 @@
 import type { Question } from "./types";
 
-/** The ten questions of the day 0 check. `parts` is empty while the chapter for the topic is not written. */
+/** The interview questions of the course. `parts` is empty while the chapter for the topic is not written. */
 export const QUESTIONS: Question[] = [
+  {
+    id: "model", topic: "Model basics", text: "What does a language model do when it writes an answer, and why can the same question get two different answers?",
+    parts: [
+      { name: "One word at a time", text: "It reads the text so far and picks a likely next word. Then it does this again, until the answer is complete." },
+      { name: "Why answers differ", text: "Several next words are likely, and the pick has some luck in it. A setting called temperature makes the luck larger or smaller." },
+      { name: "What it knows", text: "It knows its training text and the prompt. It can’t see our files, our database or earlier chats." },
+      { name: "What follows", text: "Likely is not the same as true. So I put the facts into the prompt, and I check the answers." },
+    ],
+    more: [
+      { q: "How does a chat app remember what I said before?", a: "The app sends the earlier messages again with each new question. The model itself keeps nothing between two answers." },
+      { q: "Are the answers correct at temperature 0?", a: "No. They are nearly always the same, but not more true. If the most likely word is wrong, you get the same wrong word each time." },
+    ],
+  },
   {
     id: "rag", topic: "Search", text: "Our assistant gives wrong answers about our own documents. Why does this happen, and how would you fix it?",
     parts: [
-      { name: "The cause", text: "The model never saw our documents, so it writes what sounds likely." },
+      { name: "The cause", text: "The model never saw our documents, so it writes what sounds likely. That is a hallucination." },
       { name: "The fix", text: "For each question, I search our pages and put the best few into the prompt. That is RAG." },
       { name: "Why not send everything", text: "All pages may not fit in the context window, and they make each question slower and more expensive." },
       { name: "The limit", text: "If search finds the wrong page, the answer is wrong. So I show the source, allow “I don’t know”, and test the search." },
@@ -18,14 +31,14 @@ export const QUESTIONS: Question[] = [
   {
     id: "embed", topic: "Search", text: "How does vector search find a page that shares no words with the question?",
     parts: [
-      { name: "The idea", text: "An embedding model turns text into a list of numbers. Similar meanings get similar numbers." },
-      { name: "The steps", text: "I embed all pieces once, embed the question when it arrives, and take the pieces with the highest cosine similarity." },
-      { name: "The speed", text: "With a lot of data I add an index such as HNSW. It is fast, but it can miss a few right results." },
-      { name: "The trap", text: "Questions and pages must use the same embedding model. If I change the model, I embed everything again." },
+      { name: "The idea", text: "An embedding model turns a text into a list of numbers. Similar meanings get similar numbers." },
+      { name: "The steps", text: "I turn all pages into numbers once. When a question arrives, I do the same with it and take the closest pages." },
+      { name: "The score", text: "“Close” is measured with cosine similarity. I compare the scores of one search with each other, because a good match can be far below 1." },
+      { name: "The trap", text: "Questions and pages must use the same embedding model. If I change the model, I give every page new numbers first." },
     ],
     more: [
-      { q: "Where would you store the vectors?", a: "In Postgres with pgvector, if we already run Postgres. A separate vector database makes sense when the size or a special feature needs it." },
-      { q: "Is a score of 0.54 good?", a: "It depends on the model. I compare scores of the same search with each other, and I check the limit on real questions." },
+      { q: "Where would you store the numbers?", a: "In Postgres with the extension pgvector, if we already run Postgres. A separate vector database makes sense when the size or a special feature needs it." },
+      { q: "Is it still fast with 10 million pages?", a: "Not if it compares the question with every page. An index such as HNSW links each point to its neighbours and skips most of the others. It is much faster, but it can miss a few right results." },
     ],
   },
   {
@@ -34,7 +47,7 @@ export const QUESTIONS: Question[] = [
       { name: "Why split", text: "One piece should hold one idea, so search can find it and the prompt stays short." },
       { name: "Too small", text: "Tiny pieces lose their meaning. A number gets cut away from the word that explains it." },
       { name: "Too large", text: "Large pieces mix many topics into one point, and they send text that nobody needs." },
-      { name: "How I choose", text: "I cut at headings, add the page title to each piece, and compare sizes on real questions." },
+      { name: "How I choose", text: "I cut at headings and add the page title to each piece. For long sections I start near 500 tokens, and I compare sizes on real questions." },
     ],
     more: [
       { q: "What is overlap for?", a: "Each piece repeats the end of the one before, so a sentence at the cut is not lost. It costs extra storage and gives some repeated results." },
@@ -46,7 +59,7 @@ export const QUESTIONS: Question[] = [
     parts: [
       { name: "The cause", text: "Vector search matches meaning. A code has almost none, and pages full of codes all look alike." },
       { name: "The fix", text: "I add keyword search, such as BM25, and run both. That is hybrid search." },
-      { name: "How to join", text: "I join by place with reciprocal rank fusion, because the two scores use different scales." },
+      { name: "How to join", text: "I join the two lists by place, with reciprocal rank fusion, because the scores use different scales." },
       { name: "The cost", text: "Weak keyword results can push down good pages for normal questions. I measure both groups, and I may add a reranker." },
     ],
     more: [
@@ -60,7 +73,7 @@ export const QUESTIONS: Question[] = [
       { name: "The test set", text: "I collect real questions and mark the right page for each. I start with 30 to 50." },
       { name: "The score", text: "I run old and new on the same set, and compare recall@k and MRR." },
       { name: "The groups", text: "I look at each kind of question, because one total can hide a group that got worse." },
-      { name: "The habit", text: "I run it on every change, add real failures to the set, and test the final answers separately." },
+      { name: "The habit", text: "I run it after every change, add real mistakes to the set, and test the answers separately." },
     ],
     more: [
       { q: "Recall is high, but users are unhappy. Why?", a: "Search may find the right page while the answer is still wrong. Or the test questions don’t look like the real ones." },

@@ -79,7 +79,7 @@ export default function Readiness() {
       <section aria-labelledby="counted">
         <h2 id="counted" className="mb-2 font-semibold">How it is counted</h2>
         <div className="prose-teach text-muted-foreground">
-          <p>The score starts at 0. When a question comes back, you answer three new cases. It counts your newest such day, so it can also fall a little.</p>
+          <p>The score starts at 0. When a question comes back, you answer three other cases. It counts your newest such day, so it can also fall a little.</p>
           <p className="mt-3">Cases right after a lesson do not count, because you have just read it.</p>
           <p className="mt-3">There are {ALL_IDS.length} questions, and each is worth {Number.isInteger(100 / ALL_IDS.length) ? "" : "about "}{WORTH} points. You get a share for each case that is right. The goal is {GOAL}.</p>
           <p className="mt-3">The score shows that you understand the ideas. Saying them well needs practice out loud.</p>

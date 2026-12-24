@@ -2,14 +2,20 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { LESSONS } from "@/content/lessons";
 import { rag } from "@/content/lessons/rag";
+import type { AskStep, Lesson, Pipe } from "@/content/types";
+import { WORDS } from "@/content/words";
+import answers from "@/data/model.json";
 import { data, rank } from "@/lib/search";
 import * as store from "@/lib/store";
-import { mixed, readNumber } from "./logic";
+import { arrange, lastShow, mixed, panelAt, pipeAt, readNumber } from "./logic";
 import { placeLabels } from "./panels/map-layout";
 import { mapLabel } from "./panels/map";
-import { edges, line, NARROW, WIDE } from "./pipe-layout";
+import { crop, edges, line, NARROW, pointsOn, WIDE } from "./pipe-layout";
 import { Player } from "./player";
+import { SCENES } from "./scenes";
+import { piles } from "./scenes/rag";
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 window.scrollTo = () => {};
@@ -18,48 +24,177 @@ afterEach(cleanup);
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const ask = () => document.getElementById("ask")!.textContent;
+const LINK = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
+const first = rag.steps[0]!;
+if (first.kind !== "show") throw new Error("a lesson starts with a show step");
 
 describe("a lesson", () => {
-  it("takes a wrong answer, a right answer, a hint, back and a reload", async () => {
+  it("shows first, then asks, and goes back one beat at a time", async () => {
     const user = userEvent.setup();
     const view = render(<Player lesson={rag} />);
-    await user.click(button("I don’t know yet"));
-    expect(ask()).toContain("30 days");
-
-    await user.keyboard("1");
-    expect(screen.getByText("✕ Not quite.")).toBeTruthy();
-    expect(document.activeElement).toBe(button("Continue"));
-    await user.keyboard("{Enter}");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    await user.click(button("Start"));
+    expect(ask()).toBe(first.title);
+    for (let i = 1; i < first.beats.length; i++) await user.keyboard("{Enter}");
+    expect(screen.getByText(`Part ${first.beats.length} of ${first.beats.length}`)).toBeTruthy();
+    await user.keyboard("{Backspace}");
+    expect(screen.getByText(`Part ${first.beats.length - 1} of ${first.beats.length}`)).toBeTruthy();
+    await user.click(button("Play again"));
+    await user.click(button("Continue"));
+    await user.click(button("Continue"));
+    expect(ask()).toContain("gift wrapping");
+    expect(store.get().lessons.rag?.step).toBe(2);
 
     await user.keyboard("h");
-    expect(screen.getByText(/The model can read whatever you send it/)).toBeTruthy();
-    await user.keyboard("2");
-    expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
-    await user.click(button("Continue"));
-    expect(store.get().lessons.rag?.step).toBe(3);
-
-    await user.keyboard("{Backspace}");
-    expect(ask()).toContain("simplest way");
-    expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
+    expect(screen.getByText("Hint.")).toBeTruthy();
+    await user.keyboard("1");
+    expect(screen.getByText("✕ Not quite.")).toBeTruthy();
+    expect(screen.getByText(/has not seen any help page/)).toBeTruthy();
+    expect(document.activeElement).toBe(button("Continue"));
+    await user.click(button("See the picture again"));
+    expect(ask()).toBe(first.title);
 
     view.unmount();
     render(<Player lesson={rag} />);
-    expect(ask()).toContain("simplest way");
+    expect(ask()).toBe(first.title);
   });
 
   it("orders items by click, with undo", async () => {
     const user = userEvent.setup();
-    const index = rag.steps.findIndex((s) => s.kind === "order");
-    const step = rag.steps[index]!;
+    const lesson = LESSONS.find((l) => l.steps.some((s) => s.kind === "order"))!;
+    const index = lesson.steps.findIndex((s) => s.kind === "order");
+    const step = lesson.steps[index]!;
     if (step.kind !== "order") throw new Error("no order step");
     expect(mixed(step.items)).not.toEqual(step.items);
-    store.saveStep("rag", index + 1);
-    render(<Player lesson={rag} />);
+    store.saveStep(lesson.id, index + 1);
+    render(<Player lesson={lesson} />);
     await user.click(button(new RegExp(step.items[1]!)));
     await user.click(button("Undo"));
     for (const item of step.items) await user.click(button(new RegExp(item)));
     await user.click(button("Check my order"));
     expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
+  });
+
+  it.each(LESSONS.map((l) => [l.id, l] as const))("%s plays every beat and every question to the end", async (_, lesson: Lesson) => {
+    const user = userEvent.setup();
+    render(<Player lesson={lesson} />);
+    await user.click(button("Start"));
+    for (const step of lesson.steps) {
+      if (step.kind === "show") {
+        expect(ask()).toBe(step.title);
+        for (const _beat of step.beats) await user.click(button("Continue"));
+        continue;
+      }
+      if (step.kind === "choice") await user.keyboard(String(step.ok + 1));
+      else if (step.kind === "order") { for (const item of step.items) await user.click(button(new RegExp(item))); await user.click(button("Check my order")); }
+      else if (step.kind === "number") { await user.type(screen.getByRole("textbox"), String(step.value)); await user.click(button("Check")); }
+      else { await user.click(screen.getByText("Choose from a list instead")); await user.click(button(/Session problems/)); }
+      expect(screen.getByText("✓ Yes, that is right."), step.ask).toBeTruthy();
+      await user.click(button("Continue"));
+    }
+    expect(store.get().lessons[lesson.id]?.step).toBe(lesson.steps.length + 1);
+  }, 20_000);
+});
+
+describe("teach before asking", () => {
+  const textOf = (s: AskStep) => [...(s.teach ?? []), s.ask, ...(s.kind === "choice" ? s.options : s.kind === "order" ? s.items : [])].join(" ");
+  /** The words that the reader must have met before a question may use them. A text can use a common word before its link, so only special names count. */
+  const names = new Map<string, RegExp>(WORDS.filter((w) => !["model", "training", "chunk"].includes(w.id)).map((w) => [w.id, new RegExp(`\\b${w.name.replace(/[@]/g, "\\@")}`, "i")]));
+
+  it.each(LESSONS.map((l) => [l.id, l] as const))("%s starts with a show step, and each question follows one", (_, lesson) => {
+    expect(lesson.steps[0]!.kind).toBe("show");
+    lesson.steps.forEach((s, i) => { if (s.kind !== "show") expect(lesson.steps[i - 1]!.kind, s.ask).toBe("show"); });
+    const shows = lesson.steps.filter((s) => s.kind === "show");
+    for (const s of shows.slice(0, -1)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(5); }
+    expect(lesson.steps.length - shows.length).toBeGreaterThanOrEqual(3);
+    expect(lesson.steps.at(-1)!.kind).toBe("show");
+  });
+
+  it("each word link is in a show step, and no question uses a word before that", () => {
+    const known = new Set<string>();
+    for (const lesson of LESSONS)
+      for (const s of lesson.steps) {
+        if (s.kind === "show") {
+          expect(s.title, lesson.id).not.toMatch(LINK);
+          for (const b of s.beats) for (const m of b.say.matchAll(LINK)) known.add(m[1]!);
+          continue;
+        }
+        const all = JSON.stringify(s);
+        for (const m of all.matchAll(LINK)) expect(known.has(m[1]!), `${lesson.id}: ${s.ask} links ${m[1]}`).toBe(true);
+        for (const [id, name] of names) if (name.test(textOf(s))) expect(known.has(id), `${lesson.id}: ${s.ask} uses ${id}`).toBe(true);
+      }
+    expect([...known].sort()).toEqual(WORDS.map((w) => w.id).sort());
+  });
+
+  it("every wrong option says why it is wrong", () => {
+    for (const l of LESSONS) for (const s of l.steps) if (s.kind === "choice") expect(Object.keys(s.miss).map(Number), s.ask).toEqual(s.options.map((_, i) => i).filter((i) => i !== s.ok));
+  });
+
+  it("the picture of a question was shown before it", () => {
+    for (const l of LESSONS) {
+      const seen = new Set<string>();
+      for (const s of l.steps) {
+        if (s.kind === "show") { for (const b of s.beats) if (b.panel?.p === "scene") seen.add(`${b.panel.id} ${b.panel.at}`); }
+        else if (s.panel?.p === "scene") expect(seen, s.ask).toContain(`${s.panel.id} ${s.panel.at}`);
+      }
+    }
+  });
+
+  it("every beat of a show step has a picture that exists, in order", () => {
+    for (const l of LESSONS) for (const s of l.steps) if (s.kind === "show") for (const b of s.beats) {
+      expect(b.pic.length, b.say).toBeGreaterThan(10);
+      expect(b.panel, b.say).toBeTruthy();
+      if (b.panel?.p === "scene") expect(SCENES[b.panel.id], b.panel.id).toBeTruthy();
+    }
+  });
+
+  it("a beat is short", () => {
+    for (const l of LESSONS) for (const s of l.steps) if (s.kind === "show") for (const b of s.beats) {
+      const text = b.say.replace(LINK, (_, id, t) => t ?? id);
+      expect(text.length, text).toBeLessThanOrEqual(240);
+      for (const sentence of text.split(/[.?!:]”? /)) expect(sentence.split(" ").length, sentence).toBeLessThanOrEqual(24);
+    }
+  });
+});
+
+describe("the answers that the lessons count", () => {
+  it("each question was asked as often as the lesson says", () => {
+    for (const k of ["ship", "shipZero", "capital", "year", "lampAlone", "lampAgain", "none", "page", "wrong", "wrongRule"] as const)
+      expect(Object.values(answers[k]).reduce((a: number, b) => a + (b ?? 0), 0), k).toBe(answers.runs);
+  });
+  it("tells the story that the lessons tell", () => {
+    expect(answers.none["30 days"]).toBeGreaterThan(answers.runs / 2);
+    expect(answers.page["14 days"]).toBeGreaterThan(answers.runs * 0.8);
+    expect(answers.page["30 days"]).toBeGreaterThan(0);
+    expect(Object.keys(answers.shipZero)).toEqual(["1 day"]);
+    expect(answers.lampAlone).toEqual({ other: answers.runs });
+    expect(piles(answers.wrongRule).none).toBeGreaterThan(piles(answers.wrong).none);
+  });
+});
+
+describe("moving parts", () => {
+  it("a dot leaves its pile only when the pile gets smaller", () => {
+    const before = arrange([{ a: 3, b: 5 }]), after = arrange([{ a: 3, b: 5 }, { a: 6, b: 2 }]);
+    expect(after.a!.slice(0, 3)).toEqual(before.a);
+    expect(after.b).toEqual(before.b!.slice(0, 2));
+    expect([...after.a!, ...after.b!].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  });
+  it("a moment without its own diagram keeps the last one", () => {
+    const a: Pipe = { show: ["question"] }, b: Pipe = { show: ["question", "model"] };
+    const lesson = { ...rag, steps: [{ kind: "show" as const, title: "", keep: "", pipe: a, beats: [{ say: "", pic: "" }, { say: "", pic: "", pipe: b }] }, { kind: "choice" as const, ask: "", options: [], ok: 0, miss: {}, hint: "", then: [], panelAfter: { p: "points" as const } }] };
+    expect([pipeAt(lesson, 0, 0), pipeAt(lesson, 0, 1), pipeAt(lesson, 1, 0), pipeAt(lesson, 1, 1)]).toEqual([a, b, b, b]);
+    expect([panelAt(lesson, 1, 0), panelAt(lesson, 1, 1)]).toEqual([undefined, { p: "points" }]);
+    expect(lastShow(lesson, 1)).toBe(0);
+  });
+  it("the ride follows the drawn lines", () => {
+    const d = line(WIDE.at.question, WIDE.at.keyword);
+    const points = pointsOn(d);
+    expect(points[0]).toEqual({ x: WIDE.at.question.x + WIDE.at.question.w / 2, y: WIDE.at.question.y });
+    expect(points.at(-1)!.x).toBeCloseTo(WIDE.at.keyword.x - WIDE.at.keyword.w / 2);
+    expect(points.at(-1)!.y).toBeCloseTo(WIDE.at.keyword.y);
+  });
+  it("the diagram is cut to the rows that a lesson uses", () => {
+    expect(crop(WIDE, ["question", "model"]).height).toBeLessThan(crop(WIDE, ["question", "pages", "test"]).height);
   });
 });
 

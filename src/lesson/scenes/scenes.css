@@ -1,0 +1,22 @@
+/* Lesson pictures. Each class shows the end state by itself, so a reader without motion loses nothing. `--d` delays a part. */
+.sc-in { animation: sc-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
+.sc-fade { animation: sc-fade 350ms ease-out var(--d, 0ms) both; }
+.sc-drop { animation: sc-drop 420ms cubic-bezier(0.3, 0.6, 0.3, 1) var(--d, 0ms) both; }
+.sc-left { animation: sc-left 480ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
+.sc-bar { transform-origin: left; animation: sc-bar 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
+.sc-rise { transform-origin: bottom; animation: sc-rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
+.sc-line { stroke-dasharray: 1; animation: sc-line 600ms ease-out var(--d, 0ms) both; }
+.sc-stamp { animation: sc-stamp 380ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
+/* A scene that arrives with its page waits until the page stands still, or its first movement is lost in the fade. */
+:root:active-view-transition [class*="sc-"] { animation-play-state: paused; }
+/* For a part that stays and only changes its strength, place or length. */
+.sc-soft { transition: opacity 450ms ease-out var(--d, 0ms), transform 600ms cubic-bezier(0.3, 0.1, 0.2, 1) var(--d, 0ms); }
+
+@keyframes sc-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes sc-fade { from { opacity: 0; } }
+@keyframes sc-drop { from { opacity: 0; transform: translateY(-70px); } }
+@keyframes sc-left { from { opacity: 0; transform: translateX(-36px); } }
+@keyframes sc-bar { from { transform: scaleX(0); } }
+@keyframes sc-rise { from { transform: scaleY(0); } }
+@keyframes sc-line { from { stroke-dashoffset: 1; } }
+@keyframes sc-stamp { from { opacity: 0; transform: scale(1.35); } }

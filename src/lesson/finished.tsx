@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
 import { longDay } from "@/progress/logic";
-import { useSelect } from "@/lib/store";
+import { useProgress, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { LessonBar } from "./bar";
+import { allPipes } from "./logic";
 import { PipeDiagram } from "./pipe";
 import { CasesResult, Deeper, isDue, MainPoints, nextAfter, ReturnDay, Saved, useDue, YourAnswer } from "./what-you-have";
 
@@ -25,8 +26,8 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
   // The newest words, and the newest result that the site marked. Older marks have no result.
   const text = marks?.at(-1)?.text ?? "";
   const result = marks?.findLast((m) => m.cases);
-  const pipe = lesson.steps.map((s) => s.pipeAfter ?? s.pipe).findLast((p) => p !== undefined);
-  const next = nextAfter(lesson);
+  const pipe = allPipes(lesson).at(-1);
+  const next = nextAfter(lesson, useProgress());
 
   const map = (
     <>

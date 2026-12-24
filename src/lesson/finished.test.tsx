@@ -7,16 +7,19 @@ import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
+import { nextStep } from "@/progress/logic";
 import LessonView from "@/views/lesson";
+import { allPipes } from "./logic";
 import { End } from "./end";
+import { Player } from "./player";
 
 const lesson = LESSONS[0]!;
 const question = questionOf(lesson.question);
-const points = lesson.steps.flatMap((s, i) => (s.keep ? [{ keep: plain(s.keep), step: i + 1 }] : []));
+const points = lesson.steps.flatMap((s, i) => (s.kind === "show" ? [{ keep: plain(s.keep), step: i + 1 }] : []));
 const finished = (due: string, step = 0): store.Progress => ({
   ...store.empty(),
   started: "2026-12-22",
-  lessons: { [lesson.id]: { step, done: "2026-12-22", start: "" } },
+  lessons: { [lesson.id]: { step, done: "2026-12-22" } },
   due: { [question.id]: { day: due, gap: 0 } },
   marks: { [question.id]: [{ day: "2026-12-22", got: 2, of: 3, kind: "lesson", text: "my own words", cases: true }] },
 });
@@ -95,5 +98,36 @@ describe("the done screen", () => {
     expect(screen.queryByText(/You can now answer/)).toBeNull();
     expect(screen.getByText("These ideas need one more look.")).toBeTruthy();
     expect(screen.getByText("Read the main points again")).toBeTruthy();
+  });
+});
+
+describe("the lessons and the ending together", () => {
+  it("starts an unfinished old lesson again, and keeps a finished one", () => {
+    const old = store.clean({ v: 1, lessons: { rag: { step: 7, done: "2026-12-20", start: "" }, embed: { step: 9, done: null, start: "x" } } })!;
+    expect(old.lessons).toEqual({ rag: { step: 0, done: "2026-12-20" }, embed: { step: 0, done: null } });
+    expect(store.clean({ v: 1, lessons: { embed: { step: 3, done: null } } })!.lessons.embed!.step).toBe(3);
+    expect(nextStep(old, "2026-12-24")).toMatchObject({ kind: "lesson", half: false, lesson: { id: LESSONS[0]!.id } });
+  });
+  it("draws every box of the lesson on the finished page", () => {
+    for (const l of LESSONS) {
+      const all = allPipes(l).flatMap((p) => p.show);
+      // The search box is replaced by the two searches that it splits into.
+      const missing = all.filter((n) => !allPipes(l).at(-1)!.show.includes(n) && !(n === "search" && all.includes("meaning")));
+      expect(missing, l.id).toEqual([]);
+    }
+  });
+  it("has no way back from the done screen, and no first screen in a replay", async () => {
+    const user = userEvent.setup();
+    store.saveStep(lesson.id, lesson.steps.length + 1);
+    store.saveDraft(`l-${question.id}`, { day: "2026-12-24", stage: "done", text: "", set: 0, picks: [0, 0, 0], at: 2 });
+    render(<Player lesson={lesson} />);
+    expect(screen.queryByRole("button", { name: "‹ Back" })).toBeNull();
+    await user.keyboard("{Backspace}{ArrowLeft}");
+    expect(screen.getByText("Lesson finished.")).toBeTruthy();
+    cleanup();
+    store.dropDraft(`l-${question.id}`);
+    store.saveStep(lesson.id, 1);
+    render(<Player lesson={lesson} />);
+    expect(screen.queryByRole("button", { name: "‹ Back" })).toBeNull();
   });
 });

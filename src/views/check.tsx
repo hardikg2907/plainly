@@ -111,7 +111,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
       {stage === "write" ? (
         <div className="-mt-4 flex flex-col gap-5">
           <p id="how" className="prose-teach text-muted-foreground">
-            {early ? "This is practice. It does not change your score, or the day the question comes back." : "Say it out loud, or write a few lines, or skip this. Then three new cases count."}
+            {early ? "This is practice. It does not change your score, or the day the question comes back." : "Say it out loud, or write a few lines, or skip this. Then three other cases count."}
           </p>
           <textarea ref={box} className="field min-h-32 resize-y" aria-labelledby="ask" aria-describedby="how" maxLength={4000} value={text} onChange={(e) => change({ text: e.target.value })}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) change({ stage: "cases" }); }} />
@@ -143,7 +143,7 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
   if (!waiting.length) {
     const next = nextStep(p);
     return (
-      <Page title={TITLE} heading="No questions are waiting yet" intro="A question comes here two days after you finish its lesson. You answer three new cases about it, and they move your readiness.">
+      <Page title={TITLE} heading="No questions are waiting yet" intro="A question comes here two days after you finish its lesson. You answer three other cases about it, and they move your readiness.">
         <div><Button asChild>{next.kind === "lesson" ? <Link to={`/lesson/${next.lesson.id}`}>{next.half ? "Continue" : "Start"}: {next.lesson.title}</Link> : <Link to="/">Go to Today</Link>}</Button></div>
       </Page>
     );

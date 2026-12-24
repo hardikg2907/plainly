@@ -20,7 +20,7 @@ import { answersOf, gainThisWeek, HIGHEST, history, nextRaise, nextStep, reachWi
 
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-21", ...over });
-const done = (...days: string[]) => Object.fromEntries(days.map((day, i) => [LESSONS[i]!.id, { step: 0, done: day, start: "" }]));
+const done = (...days: string[]) => Object.fromEntries(days.map((day, i) => [LESSONS[i]!.id, { step: 0, done: day }]));
 const mark = (day: string, got: number, kind: store.MarkKind, text = "") => ({ day, got, of: 3, kind, text, cases: true as const });
 
 beforeEach(() => {
@@ -36,11 +36,11 @@ describe("the next step", () => {
   const next = (over: Partial<Progress>) => nextStep(at({ activeDays: ["2026-12-21"], ...over }), TODAY);
   it("welcomes a new visitor", () => expect(nextStep(store.empty(), TODAY)).toEqual({ kind: "welcome" }));
   it("puts a due question before a half-finished lesson", () => {
-    const p = { lessons: { ...done("2026-12-22"), embed: { step: 3, done: null, start: "" } }, due: { rag: { day: TODAY, gap: 0 } } };
+    const p = { lessons: { ...done("2026-12-22"), embed: { step: 3, done: null } }, due: { rag: { day: TODAY, gap: 0 } } };
     expect(next(p)).toEqual({ kind: "check", ids: ["rag"] });
     expect(next({ ...p, due: { rag: { day: "2026-12-25", gap: 0 } } })).toMatchObject({ kind: "lesson", half: true, lesson: { id: "embed" } });
   });
-  it("prefers a half-finished later lesson to an earlier untouched one", () => expect(next({ lessons: { hybrid: { step: 2, done: null, start: "" } } })).toMatchObject({ half: true, lesson: { id: "hybrid" } }));
+  it("prefers a half-finished later lesson to an earlier untouched one", () => expect(next({ lessons: { hybrid: { step: 2, done: null } } })).toMatchObject({ half: true, lesson: { id: "hybrid" } }));
   it("welcomes someone who saved nothing but study days or old starting answers", () => {
     expect(nextStep(store.clean({ v: 1, started: "2026-12-01", day0: { rag: "guess" }, planDays: [2] })!, TODAY)).toEqual({ kind: "welcome" });
   });
@@ -79,7 +79,7 @@ describe("the record", () => {
   it("lists the answer from the lesson first", () => expect(answersOf(p, "rag").map((s) => s.text)).toEqual(["first", "better"]));
   it("moves a question from new to learned to remembered", () => {
     expect(stateOf(at({}), "rag")).toBe("new");
-    expect(stateOf(at({ lessons: done(TODAY) }), "rag")).toBe("learned");
+    expect(stateOf(at({ lessons: done(TODAY) }), LESSONS[0]!.question)).toBe("learned");
     expect(stateOf(at({ marks: { rag: [mark(TODAY, 2, "cold")] } }), "rag")).toBe("learned");
     expect(stateOf(p, "rag")).toBe("remembered");
     expect(stateOf(at({}), QUESTIONS.find((q) => !q.parts.length)!.id)).toBe("unwritten");
@@ -128,14 +128,11 @@ describe("Today after a lesson", () => {
   });
 });
 
-// Only one question has cases in this branch, so a second one borrows them.
-CHECKS.embed = CHECKS.rag!.map((c) => ({ ...c, id: c.id.replace("rag", "embed") }));
-
 describe("the check", () => {
   type User = ReturnType<typeof userEvent.setup>;
   /** Answers one set of three cases, the first `right` of them correctly. */
-  const answer = async (user: User, right: number, set: number) => {
-    for (const [i, c] of CHECKS.rag!.slice(3 * set, 3 * set + 3).entries()) {
+  const answer = async (user: User, right: number, set: number, id = "rag") => {
+    for (const [i, c] of CHECKS[id]!.slice(3 * set, 3 * set + 3).entries()) {
       const option = c.options[i < right ? c.ok : (c.ok + 1) % c.options.length]!;
       await user.click(screen.getByRole("button", { name: plain(option.text) }));
       await user.click(screen.getByRole("button", { name: i < 2 ? "Next case" : "See the result" }));
@@ -148,7 +145,7 @@ describe("the check", () => {
     const user = userEvent.setup();
     store.replaceAll(at({ lessons: done("2026-12-22"), due: { rag: due } }));
     render(<Check />);
-    const part = QUESTIONS[0]!.parts[0]!.name;
+    const part = QUESTIONS.find((q) => q.id === "rag")!.parts[0]!.name;
     expect(screen.queryByText(part)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Show the outline" }));
     expect(screen.getByText(part)).toBeTruthy();
@@ -168,7 +165,7 @@ describe("the check", () => {
     expect(store.get().marks.rag).toEqual([mark(TODAY, 3, "cold", "my answer")]);
     await user.click(screen.getByRole("button", { name: "Next question (1 left)" }));
     await skip(user);
-    await answer(user, 1, 1);
+    await answer(user, 1, 1, "embed");
     expect(screen.getByText(`Up ${Math.round(400 / 3 / QUESTIONS.length) - Math.round(100 / QUESTIONS.length)}`)).toBeTruthy();
     expect(screen.getByText(/comes back tomorrow/)).toBeTruthy();
     expect(store.readiness(store.get(), QUESTIONS.map((q) => q.id))).toBe(Math.round(400 / 3 / QUESTIONS.length));

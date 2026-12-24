@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Cases } from "@/components/cases";
+import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { CHECKS } from "@/content/checks";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
-import { wordOf } from "@/content/words";
+import { WORDS } from "@/content/words";
 import { useAttempt } from "@/lib/draft";
 import { type Draft, finishLesson } from "@/lib/store";
 import { FIRST_LESSON } from "@/search/first-lesson";
@@ -34,6 +35,7 @@ export function End({ lesson }: { lesson: Lesson }) {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-8">
+      {stage === "write" || stage === "compare" ? <p className="-mb-3 text-[15px] text-muted-foreground">{stage === "write" ? "Now you can answer this. Say it in your own words." : "Compare your answer with a strong one."}</p> : null}
       <h2 tabIndex={-1} id="ask" ref={heading} className={stage === "cases" ? "max-w-[40em] text-[15px] text-muted-foreground" : "max-w-[28em] font-serif text-[26px] leading-snug font-medium min-[900px]:text-[30px]"}>
         {stage === "done" ? "Lesson finished." : question.text}
       </h2>
@@ -71,7 +73,7 @@ function Done({ lesson, right, of, text }: { lesson: Lesson; right: number; of: 
   const question = questionOf(lesson.question);
   // On a due day the main points would give the cases away.
   const due = isDue(useDue(question.id));
-  const words = [...FIRST_LESSON].filter(([, l]) => l.id === lesson.id).map(([id]) => wordOf(id)).filter((w) => w !== undefined);
+  const words = WORDS.filter((w) => FIRST_LESSON.get(w.id) === lesson);
   return (
     <div className="flex animate-fade flex-col gap-10">
       <section aria-label="What is new" className="flex flex-col gap-3">
@@ -87,11 +89,19 @@ function Done({ lesson, right, of, text }: { lesson: Lesson; right: number; of: 
             )}
           </>
         )}
-        {words.length ? <p className="prose-teach">New words: {words.map((w) => w.name).join(", ")}.</p> : null}
         <ReturnDay question={question.id} />
         <p className="prose-teach">These cases do not count for your readiness, because you have just read the lesson.</p>
         <Saved />
       </section>
+
+      {words.length ? (
+        <section>
+          <h3 className="mb-2 font-semibold">Words from this lesson</h3>
+          <dl className="grid gap-x-8 sm:grid-cols-2">
+            {words.map((w) => <div key={w.id} className="border-b py-2.5"><dt className="font-semibold">{w.name}</dt><dd className="font-serif text-[16px] leading-snug text-muted-foreground">{w.text}</dd></div>)}
+          </dl>
+        </section>
+      ) : null}
 
       <details>
         <summary className="w-fit font-medium">Your words and the strong answer</summary>
@@ -100,10 +110,11 @@ function Done({ lesson, right, of, text }: { lesson: Lesson; right: number; of: 
 
       <section>
         <h3 className="mb-2 font-semibold">Two follow-up questions</h3>
+        <p className="text-muted-foreground">Interviewers often ask these next. Think of your answer first, and then open it.</p>
         {question.more.map((m) => (
           <details key={m.q} className="border-b py-3">
             <summary className="font-serif text-[19px]">{m.q}</summary>
-            <p className="prose-teach mt-2 text-muted-foreground">{m.a}</p>
+            <p className="prose-teach mt-2 text-muted-foreground"><RichText text={m.a} /></p>
           </details>
         ))}
       </section>

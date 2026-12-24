@@ -1,79 +1,117 @@
-import { answered, data, wordsSent } from "../../lib/search";
+import { answered, data, rightScore, wordsSent } from "../../lib/search";
 import type { Lesson } from "../types";
+import { scene } from "./scene";
 
 const tiny = answered("tiny"), section = answered("section"), page = answered("page");
-const lost = data.sets.tiny.chunks.map((c, i) => ({ c, i })).filter(({ c }) => c.page === "refund-policy" && (c.text.includes("earbuds") || c.text.includes("14 days"))).map(({ i }) => i);
-const base = ["question", "pages", "search", "prompt", "model", "answer"] as const;
+const pieces = data.sets.tiny.chunks.filter((c) => c.page === "refund-policy").length;
+const normal = data.pages.filter((p) => !p.id.startsWith("errors-")).length;
+const lonely = data.sets.tiny.chunks.find((c) => c.page === "instalments" && c.text.startsWith("failures"))!.text;
+const before = ["question", "pages", "search", "prompt", "model", "answer"] as const;
 const cut = ["question", "pages", "cut", "search", "prompt", "model", "answer"] as const;
 
 export const chunk: Lesson = {
-  id: "chunk", chapter: "search", title: "Cutting pages into pieces", minutes: 11, question: "chunk",
+  id: "chunk", chapter: "search", title: "Cutting pages into pieces", minutes: 9, question: "chunk",
+  see: "You will see one help page cut in a bad way and in a good way, and what each cut does to the answers.",
   steps: [
     {
-      kind: "choice",
-      teach: ["The refund page holds four different rules. The customer with the opened earbuds needs only one of them."],
-      ask: "What would you like search to return?",
-      options: ["The whole page", "Only the section about opened items", "Only the words “14 days”"], ok: 1,
-      hint: "What is the smallest text that still answers the question by itself?",
-      then: ["The section has the rule and the reason, and nothing else. The other three rules cost tokens, and they contain “30 days”, which can confuse the model.", "So we cut pages into pieces before we embed them. Most people call a piece a [[chunk]]."],
-      keep: "Search works on pieces of a page, not on whole pages.",
-      pipe: { show: [...base], focus: "pages" },
-      panel: { p: "page", id: "refund-policy" },
-      pipeAfter: { show: [...cut], focus: "cut" },
+      kind: "show", title: "One page, many topics",
+      keep: "Cut pages into pieces, so that each piece has one topic and its own place on the map.",
+      pipe: { show: [...before], focus: "pages" },
+      beats: [
+        { say: "Deskly’s refund page has four parts. The customer with the opened earbuds needs only one of them.", pic: "The page “Refund policy” with its four sections.", panel: scene("topics", 0) },
+        { say: "As one page, it gets one place on the map. That one point must stand for four topics.", pic: "Four topics on a map. The page is one point in the middle, close to none of them.", panel: scene("topics", 1) },
+        { say: "So we cut the page into pieces, and each piece gets its own point. A piece is called a [[chunk]].", pic: "The page comes apart into four pieces. Each one lands at its own topic.", pipe: { show: [...cut], focus: "cut" }, panel: scene("topics", 2) },
+      ],
     },
     {
       kind: "choice",
-      teach: [`We cut all pages in three ways: 12 words per piece, one piece per section, and no cut at all. Then we asked ${tiny.n} real questions each time.`],
-      ask: "Which cut found the fewest answers?",
-      options: ["12 words per piece", "One piece per section", "Whole pages"], ok: 0,
-      hint: "Read one 12-word piece by itself. Can you tell what it is about?",
-      then: [`With 12-word pieces, the answer was in the top three for only ${tiny.hits} of ${tiny.n} questions. Sections found ${section.hits}, and whole pages found ${page.hits}.`, "Now you can switch between the cuts and look at the pieces."],
-      keep: "Very small pieces lose answers.",
+      ask: "A customer asks: “How fast do I get my money back?” What should search bring from the refund page?",
+      options: ["The whole page", "The section “How the money comes back”", "Only the words “3 to 7 working days”"], ok: 1,
+      miss: { 0: "Three of its four parts are about something else.", 2: "Three days until what? These words alone don’t say." },
+      hint: "Take the smallest piece that still answers the question by itself.",
+      then: ["This section has the answer and nothing else. Its point on the map is close to questions about money."],
+      panel: scene("topics", 2),
+    },
+    {
+      kind: "show", title: "Too small, and the meaning is gone",
+      keep: "Very small pieces lose answers, because a cut takes a fact away from its subject.",
       pipe: { show: [...cut], focus: "cut" },
-      panel: { p: "cutter" }, panelAfter: { p: "cutter", open: true },
+      beats: [
+        { say: "How large should a piece be? The easy way is to count words. Let’s cut this page after every 12 words.", pic: "The page “Refund policy” before the cut.", panel: scene("shatter", 0) },
+        { say: `Now we have ${pieces} pieces. The cuts fall anywhere, even in the middle of a sentence.`, pic: `The page falls apart into ${pieces} small pieces.`, panel: scene("shatter", 1) },
+        { say: "Look at the rule for earbuds. One piece says “earbuds”, and the next one says “14 days”. No piece has the full answer.", pic: "Two neighbouring pieces stand out. One has “earbuds”, and the other has “14 days”.", panel: scene("shatter", 2) },
+        { say: `We asked ${tiny.n} questions. With 12-word pieces, search found ${tiny.hits} answers. With one piece for each section, it found ${section.hits}.`, pic: `Two rows of marks: ${tiny.hits} of ${tiny.n}, and ${section.hits} of ${section.n}.`, panel: scene("shatter", 3) },
+      ],
     },
     {
       kind: "choice",
-      teach: ["These two pieces sit next to each other on the refund page. The cut fell in the middle of a sentence."],
-      ask: "Why does search miss the piece with “14 days”?",
-      options: ["The piece is too long", "It lost the word that says what it is about", "The number is wrong"], ok: 1,
-      hint: "Search for “earbuds” in the second piece.",
-      then: ["“Earbuds” is in one piece and “14 days” is in the next. Neither piece answers the question alone.", "One repair is [[overlap]]: each piece repeats the last words of the piece before it. It helps at the cuts, but you store and send some text twice."],
-      keep: "A cut can separate a fact from its subject. Overlap repairs some of that.",
-      pipe: { show: [...cut], focus: "cut", notes: { cut: { t: "12 words", tone: "bad" } } },
-      panel: { p: "pieces", cut: "tiny", ids: lost, words: ["earbuds", "14 days"] },
+      teach: ["Here is one of the small pieces, exactly as search sees it."],
+      ask: "A customer asks: “What happens if my monthly payment fails?” Why will search have a problem with this piece?",
+      options: ["It uses other words than the question", "It does not say what it is about", "It is about something else"], ok: 1,
+      miss: { 0: "Other words are fine, when the meaning is clear. Here it is not.", 2: "It is the right place. But you only know this if you read the piece before it." },
+      hint: "Read the piece alone. Which plan? Which failures?",
+      then: ["The words “payment” and “instalment” are in other pieces. Alone, this one could be about anything."],
+      panel: { p: "piece", label: "One piece", text: lonely },
+      panelAfter: { p: "piece", label: "With the words before it", text: `If a payment fails: We try again after three days. After two ${lonely}`, note: "The page is “Instalment plans”." },
     },
     {
-      kind: "choice",
-      teach: [`Sections found ${section.hits} of ${section.n} answers, and whole pages found ${page.hits}.`],
-      ask: "They found the same number. Which one do you choose for a shop that keeps growing?",
-      options: ["Whole pages, because there is no work", "Sections, because they send less text and stay on one topic"], ok: 1,
-      hint: "Think of a 50-page manual instead of a short help page.",
-      then: [`Three sections send about ${wordsSent("section")} words to the model. Three whole pages send about ${wordsSent("page")}. Deskly’s pages are short, so the gap is still small.`, "On a 50-page manual, one point on the map would have to stand for 50 pages of topics. It would be close to everything and near nothing."],
+      kind: "show", title: "Too large, and the topics mix",
       keep: "Large pieces send extra text, and one point can’t stand for many topics.",
       pipe: { show: [...cut], focus: "cut" },
-      panel: { p: "cutter", open: true },
+      beats: [
+        { say: `So why not keep whole pages? Deskly’s pages are short, so search finds ${page.hits} answers with them too. But whole pages send ${wordsSent("page")} words each time, and sections send only ${wordsSent("section")}.`, pic: `Two bars: ${wordsSent("section")} words for three sections, and ${wordsSent("page")} words for three whole pages.`, panel: scene("large", 0) },
+        { say: `Long texts are a larger problem. We put all ${normal} normal pages into one piece. For the same questions, its score is only ${rightScore("joined").toFixed(2)}, and the right section has ${rightScore("section").toFixed(2)}.`, pic: "Two bars. The bar for the long text is much shorter.", panel: scene("large", 1) },
+        { say: "Think of a handbook with 50 pages. One point must stand for holidays, laptops and salaries, so it is close to none of them.", pic: "Eight topics in a circle. The point for the whole handbook is in the middle, far from all of them.", panel: scene("large", 2) },
+      ],
     },
     {
       kind: "choice",
-      teach: ["Here is one section by itself: “We expect the next stock in six weeks.”"],
-      ask: "A search for SKU-4417 should find it. What do you add to the piece?",
-      options: ["The page title and the section heading", "More sentences from another page", "Nothing, the model will work it out"], ok: 0,
-      hint: "Which product is the sentence about? How would search know?",
-      then: ["With the title, the piece says “SKU-4417 desk lamp, black. Stock.” first. Now both search and the model know what it is about.", "This small step helps a lot, and people often forget it. Our section pieces already have it."],
-      keep: "Put the page title and heading on every piece.",
-      pipe: { show: [...cut], focus: "cut", notes: { cut: { t: "by section" } } },
-      panel: { p: "page", id: "sku-4417" },
+      ask: "A bank has one file of 80 pages with all its rules. Each search returns this whole file. What is wrong?",
+      options: ["The file is too long for the model to read at all", "Its one point stands for all topics", "Nothing, because the answer is always inside the file"], ok: 1,
+      miss: { 0: "Many models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
+      hint: "Think of the point in the middle, and of the tokens that you pay for.",
+      then: ["Every question finds the same file, so search does no work at all. And the model must read 80 pages to answer one question."],
+      panel: scene("large", 2),
     },
     {
-      kind: "choice",
-      ask: "You get 2,000 contracts as PDFs. They have numbered clauses and tables. How do you cut them?",
-      options: ["Every 500 words, the same for all files", "By clause, with the contract name and clause number on each piece", "One piece per contract"], ok: 1,
-      hint: "The author already split the text for you.",
-      then: ["Follow the structure that the author made. A lawyer asks about a clause, so a clause is a good piece.", "PDFs make this hard. Headings disappear, tables break, and a scanned page is only a picture. So read the extracted text yourself before you build anything."],
-      keep: "Follow the document’s own structure, and check the extracted text first.",
+      kind: "show", title: "Cut at the headings, and add the title",
+      keep: "Cut at headings, put the title on every piece, and test the size on real questions.",
       pipe: { show: [...cut], focus: "cut" },
-      panelAfter: { p: "code", mark: [0, 1], text: "Contract: Paper supply, Norra Print\nClause 7.2: Late delivery\n\nIf the goods arrive more than ten days late,\nthe buyer may cancel the order without a fee.", note: "A made-up piece. The first two lines say which contract and which clause it is." },
+      beats: [
+        { say: "The writer of the page already sorted it into sections, with a heading for each. So cut there.", pic: "The refund page in four pieces. Each piece starts with its heading.", panel: scene("stamp", 0) },
+        { say: "One problem is left. Read this piece alone. Which product is it about?", pic: "One piece: “We expect the next stock in six weeks.”", panel: scene("stamp", 1) },
+        { say: "So put the page title and the heading on each piece. Now search and the model both know the product.", pic: "The title “SKU-4417 desk lamp, black” is stamped on the piece.", panel: scene("stamp", 2) },
+        { say: "Some texts have no headings. Then let each piece repeat the end of the one before. This is called [[overlap]], and it saves sentences at the cut.", pic: "Two pieces. The last sentence of the first one is also the first sentence of the second.", panel: scene("stamp", 3) },
+        { say: "Very long sections need one more cut, between paragraphs. About 500 tokens is a usual start. Then test a smaller and a larger size on your own questions.", pic: "Three bars for sizes: 256, 512 and 1,024 tokens. The one in the middle is the start.", panel: scene("stamp", 4) },
+      ],
+    },
+    {
+      kind: "choice",
+      ask: "You get 2,000 contracts. Each one has numbered clauses, such as “7.2 Late delivery”. How do you cut them?",
+      options: ["After every 500 words, the same for all files", "At each clause, with its name and number on it", "Not at all, so that each contract stays complete"], ok: 1,
+      miss: { 0: "Many cuts would fall in the middle of a clause.", 2: "One contract has many topics, like the handbook with 50 pages." },
+      hint: "Where did the writer already split the text?",
+      then: ["People ask about a clause, so a clause is a good piece. The name and the number say where it comes from. Then test your cut on real questions, as we did."],
+      panel: scene("stamp", 2),
+      panelAfter: { p: "piece", label: "A made-up piece", text: "Paper supply, Norra Print › 7.2 Late delivery\n\nIf the goods arrive more than ten days late, the buyer may cancel the order without a fee." },
+    },
+    {
+      kind: "show", title: "The whole picture",
+      keep: "Good pieces are cut once, before the first question comes.",
+      beats: [
+        {
+          say: "First the pages are cut, once. Then each question finds its piece. Follow both.", pic: "A dot moves from the help pages through the cut to search, and on to the answer.",
+          pipe: { show: [...cut], ride: ["pages", "cut", "search", "prompt", "model", "answer"] },
+          panel: { p: "walk", stops: [
+            { at: "pages", text: `Deskly has ${data.pages.length} help pages.` },
+            { at: "cut", text: `They become ${data.sets.section.chunks.length} pieces, one for each section, with the title on each.` },
+            { at: "search", text: "A question comes in, and the closest pieces win." },
+            { at: "prompt", text: "Only the best three pieces go in." },
+            { at: "model", text: `It reads about ${wordsSent("section")} words, and not whole pages.` },
+            { at: "answer", text: "“You have 14 days, because the earbuds are open.”" },
+          ] },
+        },
+      ],
     },
   ],
   links: [

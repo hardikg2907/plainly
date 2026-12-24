@@ -12,4 +12,4 @@ export const sayDay = (k: string, today = dayKey()) => {
 };
 
 /** One sentence for the return day, so that every page says it the same way. */
-export const backOn = (day: string) => `This question comes back ${sayDay(day)}, with three new cases.`;
+export const backOn = (day: string) => `This question comes back ${sayDay(day)}, with three other cases.`;

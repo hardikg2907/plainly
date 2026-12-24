@@ -1,31 +1,35 @@
 import type { Panel } from "@/content/types";
-import Angle from "./panels/angle";
 import Board from "./panels/board";
-import Chat from "./panels/chat";
 import Code from "./panels/code";
-import Cutter from "./panels/cutter";
 import HelpMap from "./panels/map";
-import Match from "./panels/match";
-import PageView from "./panels/page-view";
-import Pieces from "./panels/pieces";
+import Piece from "./panels/piece";
 import Places from "./panels/places";
 import Points from "./panels/points";
 import Results from "./panels/results";
 import Table from "./panels/table";
-import Tokens from "./panels/tokens";
 import Traffic from "./panels/traffic";
+import Walk from "./panels/walk";
+import { SCENES } from "./scenes";
+import { Stage } from "./stage";
 
-export function PanelView({ panel, answered, onPick }: { panel: Panel; answered: boolean; onPick?: (page: string) => void }) {
+interface Props {
+  panel: Panel;
+  answered: boolean;
+  replay: number;
+  still: boolean;
+  onPick?: (page: string) => void;
+}
+
+export function PanelView({ panel, answered, replay, still, onPick }: Props) {
   switch (panel.p) {
-    case "chat": return <Chat {...panel} />;
-    case "tokens": return <Tokens at={panel.at} />;
-    case "match": return <Match {...panel} />;
+    case "scene": {
+      const Scene = SCENES[panel.id];
+      return <Stage at={panel.at} replay={replay} still={still}>{(at) => <Scene at={at} />}</Stage>;
+    }
+    case "walk": return <Walk key={replay} {...panel} />;
     case "map": return <HelpMap q={panel.q} free={panel.free} onPick={onPick} />;
-    case "angle": return <Angle at={panel.at} />;
     case "code": return <Code {...panel} />;
-    case "cutter": return <Cutter {...panel} />;
-    case "pieces": return <Pieces {...panel} />;
-    case "page": return <PageView {...panel} />;
+    case "piece": return <Piece {...panel} />;
     case "results": return <Results {...panel} />;
     case "board": return <Board {...panel} />;
     case "points": return <Points answered={answered} />;

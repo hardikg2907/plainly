@@ -71,7 +71,7 @@ describe("entries", () => {
 describe("first lesson of a word", () => {
   it("every word has one", () => { for (const w of WORDS) expect(FIRST_LESSON.has(w.id), w.id).toBe(true); });
   it("takes the earliest lesson when two use the same word", () => {
-    const step = (text: string) => ({ kind: "explore" as const, ask: "", then: [text], keep: "" });
+    const step = (text: string) => ({ kind: "show" as const, title: "", beats: [{ say: text, pic: "" }], keep: "" });
     const a = { ...LESSONS[0]!, id: "a", steps: [step("no word")] };
     const b = { ...LESSONS[0]!, id: "b", steps: [step("a [[chunk|piece]] and [[token]]")] };
     const c = { ...LESSONS[0]!, id: "c", steps: [step("[[chunk]]")] };
