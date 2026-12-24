@@ -6,7 +6,7 @@ import { sayDay } from "@/lib/dates";
 import { get } from "@/lib/store";
 
 export function Start({ lesson, onStart }: { lesson: Lesson; onStart: (answer: string) => void }) {
-  const [text, setText] = useState(() => get().lessons[lesson.id]?.start || (get().day0[lesson.question] ?? ""));
+  const [text, setText] = useState(() => get().lessons[lesson.id]?.start ?? "");
   const done = get().lessons[lesson.id]?.done;
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 animate-fade flex-col gap-5 px-5 py-10 min-[900px]:justify-center">

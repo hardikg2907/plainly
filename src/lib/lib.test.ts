@@ -67,7 +67,7 @@ describe("progress", () => {
     expect(store.clean("x")).toBeNull();
     const p = store.clean({ v: 1, started: "nope", day0: { rag: "ok", "BAD KEY": "x" }, planDays: [1, 9, "2"], marks: { rag: [{ day: "2026-12-24", got: 9, of: 4, kind: "cold" }, { day: "2026-12-24", got: 2, of: 4, kind: "cold", text: 5 }] }, extra: 1 })!;
     expect(p.started).toBeNull();
-    expect(p.day0).toEqual({ rag: "ok" });
+    expect("day0" in p).toBe(false);
     expect(p.planDays).toEqual([1]);
     expect(p.marks.rag).toEqual([{ day: "2026-12-24", got: 2, of: 4, kind: "cold", text: "" }]);
     expect("extra" in p).toBe(false);

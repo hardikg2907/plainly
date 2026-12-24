@@ -13,6 +13,18 @@ export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   code: { name: "Write by hand", text: "Write one short function in Python, without AI." },
 };
 
+/** The one idea that each drill builds on, so a reader can tell whether to open the lesson first. */
+export const NEEDS: Record<string, string> = {
+  "two-models": "An [[embedding|embedding model]] turns text into a list of numbers. Search compares the numbers of the question with the numbers of each piece.",
+  "earbuds-log": "Search works with the text that it receives. Only its first few [[chunk|pieces]] go into the [[prompt]].",
+  "size-and-cost": "An [[embedding]] is a list of numbers that stands for the meaning of a text. A [[token]] is a small piece of text, and you pay for each one.",
+  "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] joins two result lists by place.",
+  "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
+  "contracts": "An assistant cuts documents into [[chunk|pieces]], finds the pieces that fit a question, and sends them to a model.",
+  "write-recall": "[[recall|Recall@k]] says how often the right page is in the first k results.",
+  "write-rrf": "[[rrf|Reciprocal rank fusion]] joins result lists by the place of each page, not by its score.",
+};
+
 export const DRILLS: Drill[] = [
   {
     id: "two-models", kind: "bug", title: "Search broke overnight", minutes: 4, lesson: "embed",

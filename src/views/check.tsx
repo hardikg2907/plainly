@@ -48,11 +48,13 @@ function Outcome({ id, answer, result }: { id: string; answer: string; result: R
   );
 }
 
-/** One question: write, compare, result. `early` answers are practice and are never scored. */
+/** One question: say or write, compare, result. `early` answers are practice and are never scored. */
 function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean; over: string; onLeave: () => void; leave: string | null }) {
   const [phase, setPhase] = useState<"write" | "review" | "done">("write");
   const [answer, setAnswer] = useState("");
   const [ticks, setTicks] = useState<number[]>([]);
+  const [outline, setOutline] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const q = questionOf(id);
@@ -61,9 +63,10 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
   useEffect(() => { if (phase !== "write") document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true }); }, [phase]);
 
   const move = (to: "review" | "done") => { setPhase(to); window.scrollTo(0, 0); };
+  const compare = (none: boolean) => { setGaveUp(none); move("review"); };
   const save = () => {
     const old = get();
-    finishCheck(id, ticks.length, q.parts.length, answer);
+    finishCheck(id, ticks.length, q.parts.length, gaveUp ? "" : answer);
     const now = get();
     // The page reports what was saved, not what it expected.
     setResult({ got: ticks.length, counted: (now.marks[id]?.length ?? 0) > (old.marks[id]?.length ?? 0), before: score(old), after: score(now) });
@@ -73,7 +76,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
   if (result) {
     return (
       <Page title={TITLE} wide heading={<><Over>{q.text}</Over>You said {result.got} of {q.parts.length} parts.</>}>
-        <Outcome id={id} answer={answer} result={result} />
+        <Outcome id={id} answer={gaveUp ? "" : answer} result={result} />
         <SaveWarning />
         <div className="flex flex-wrap gap-3">
           {leave ? <Button onClick={onLeave}>{leave}</Button> : null}
@@ -87,18 +90,30 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
       {phase === "write" ? (
         <div className="-mt-4 flex flex-col gap-5">
           <p id="how" className="prose-teach text-muted-foreground">
-            {early ? "This is practice. It does not change your score, or the day the question comes back." : "Answer without help. Say it out loud first, then write the short version."}
+            {early ? "This is practice. It does not change your score, or the day the question comes back." : "Answer without help. Say it out loud, or write a few lines. Both are fine."}
           </p>
           <textarea ref={box} className="field min-h-32 resize-y" aria-labelledby="ask" aria-describedby="how" maxLength={4000} value={answer} onChange={(e) => setAnswer(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && answer.trim()) move("review"); }} />
+            onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) compare(false); }} />
+          <div>
+            <button type="button" aria-expanded={outline} aria-controls="outline" className="rounded-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => setOutline(!outline)}>
+              {outline ? "Hide the outline" : "Show the outline"}
+            </button>
+            <div id="outline">
+              {outline ? (
+                <ol aria-label="The parts of a strong answer" className="mt-2 flex animate-fade list-decimal flex-wrap gap-x-10 gap-y-1 pl-5 font-serif text-[18px]">
+                  {q.parts.map((part) => <li key={part.name}>{part.name}</li>)}
+                </ol>
+              ) : null}
+            </div>
+          </div>
           <div className="flex flex-wrap gap-3">
-            <Button disabled={!answer.trim()} onClick={() => move("review")}>Compare with a strong answer</Button>
-            <Button variant="outline" onClick={() => { setAnswer(""); move("review"); }}>I don’t remember</Button>
+            <Button onClick={() => compare(false)}>Compare with a strong answer</Button>
+            <Button variant="outline" onClick={() => compare(true)}>I don’t remember</Button>
           </div>
         </div>
       ) : (
         <>
-          <AnswerReview parts={q.parts} answer={answer} ticks={ticks} onTicks={setTicks} />
+          <AnswerReview parts={q.parts} answer={gaveUp ? "" : answer.trim() || "You answered without writing. Tick what you said."} ticks={ticks} onTicks={setTicks} />
           <div><Button onClick={save}>{early ? "Finish practice" : "Save my result"}</Button></div>
         </>
       )}

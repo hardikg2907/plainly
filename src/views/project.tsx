@@ -11,13 +11,15 @@ import { PractiseLinks } from "@/components/practise-links";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { LESSONS } from "@/content/lessons";
 import { PROJECTS, projectOf } from "@/content/projects";
 import type { Project as ProjectData } from "@/content/types";
 import { interviewPrompt } from "@/lib/ask";
 import { plain } from "@/lib/markup";
-import { saveFailed, toggleProject } from "@/lib/store";
+import { saveFailed, toggleProject, useSelect } from "@/lib/store";
 
 const READY = "ready-for";
+const CHAPTER = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter);
 const toQuestions = () => {
   const heading = document.getElementById(READY);
   heading?.scrollIntoView({ block: "start" });
@@ -92,6 +94,18 @@ function Ways({ project }: { project: ProjectData }) {
   );
 }
 
+function KnowFirst() {
+  // The take-homes build on the first chapter, so that is what the reader needs.
+  const next = useSelect((p) => CHAPTER.find((l) => !p.lessons[l.id]?.done));
+  return (
+    <p className="-mb-6 max-w-[65ch] border-l-[3px] pl-4">
+      {next
+        ? <><b className="font-semibold">Know this first.</b> It uses the {CHAPTER.length} lessons of the first chapter. You can read it now, and build it after them. <Link to={`/lesson/${next.id}`} className="underline underline-offset-4">Next for you: {next.title}</Link></>
+        : <><b className="font-semibold">You are ready for this.</b> You have done all the lessons that it uses.</>}
+    </p>
+  );
+}
+
 const pair = "grid items-start gap-x-14 gap-y-14 min-[900px]:grid-cols-[3fr_2fr]";
 
 const promptFor = (project: ProjectData, question: string) =>
@@ -108,6 +122,7 @@ export default function Project({ id }: { id: string }) {
   const next = PROJECTS[PROJECTS.indexOf(project) + 1];
   return (
     <Page wide title={project.title} intro={`${project.size}, ${project.time.toLowerCase()}`} className="[&>div:last-child]:gap-14">
+      <KnowFirst />
       <div className="grid items-start gap-x-14 gap-y-7 min-[900px]:grid-cols-[2fr_3fr]">
         <section>
           <h2 className="font-serif text-[24px] leading-tight font-medium">What you build</h2>
