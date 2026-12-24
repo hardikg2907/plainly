@@ -7,7 +7,7 @@ The reader is a developer who has never worked with AI models. They want to lear
 
 ## The shape of a lesson
 ```
-Goal  →  [ show → one question ]  × 3 or 4  →  the whole picture  →  say it yourself  →  done
+Goal  →  [ show → one question ]  × 3 or 4  →  the whole picture  →  say it yourself  →  three new cases  →  done
 ```
 A lesson takes 7 to 10 minutes.
 
@@ -15,12 +15,31 @@ A lesson takes 7 to 10 minutes.
 2. **Show.** One idea, told in 2 to 5 beats. A beat is one or two short sentences and one change in the picture. The words and the picture say the same thing at the same moment. The reader moves on with Enter, when they are ready.
 3. **One question.** It checks the idea that was just shown, and nothing else. It uses a new example, so it is not a memory test. A wrong answer explains itself in one or two sentences and points back to the picture.
 4. **The whole picture.** The diagram plays once from start to end with everything in place.
-5. **Say it yourself.** The interview question comes back. Under it are the names of the parts of a strong answer, as an outline: "The cause. The fix. The limit." The reader says it out loud or writes a few lines, both are fine. Then they compare and tick what they said.
-6. **Done.** What is new: the question they can now answer, the words they now know, and the day when the question comes back.
+5. **Say it yourself.** The interview question comes back. Under it are the names of the parts of a strong answer, as an outline: "The cause. The fix. The limit." The reader says it out loud or writes a few lines, both are fine. Then the strong answer appears next to theirs, with a button that sends their answer to ChatGPT or Claude for feedback. This is practice and has no score.
+6. **Three new cases.** Three short questions that the site can mark, each about a situation that the lesson did not show.
+7. **Done.** What is new: the question they can now answer, the words they now know, and the day when the question comes back.
 
 A new word appears first in the picture, then in the text with its meaning, and only then in a question.
 
-When a question comes back days later, the outline is hidden behind "Show the outline". Remembering without it is the point.
+## The site marks, the reader does not
+A beginner can't judge their own answer, so the reader never ticks or grades it. Every score comes from questions with one right answer. The site says openly what the score means: you understand the ideas. Saying them well needs practice out loud, and the chat links are for that.
+
+## When a question comes back
+1. The interview question, with the outline hidden behind "Show the outline". The reader says or writes an answer, or skips it.
+2. Three new cases, different from the ones in the lesson. Only these count.
+3. The result, then the strong answer and the chat links. The strong answer never appears before the cases, because it would give them away.
+
+## The cases
+They live in `src/content/checks.ts`, nine for each interview question:
+```ts
+export interface Check { id: string; ask: string; options: { text: string; why: string }[]; ok: number }
+/** The key is the id of the interview question. Three for the lesson, then two sets of three for return days. */
+export const CHECKS: Record<string, Check[]>
+```
+- Each set of three covers three different parts of the strong answer.
+- Ask for a decision in a real situation: "A teammate wants a bigger model to fix the wrong refund days. What do you say?" Or show a candidate's answer and ask which part is missing or wrong. Never ask for a definition.
+- Three or four options. Every wrong one is a mistake that a real beginner makes, and `why` says in one or two sentences why it fails. No joke options, and the right one is not the longest.
+- Everything needed was shown in the lesson. Only the situation is new.
 
 ## The first chapter
 | # | Lesson | The idea the pictures must carry |

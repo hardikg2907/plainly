@@ -13,7 +13,6 @@ const PAGES: Entry[] = [
   { id: "build", title: "Build", detail: "Three take-home projects, from small to large", to: "/build", more: "projects portfolio" },
   { id: "words", title: "Words", detail: "Every term on this site, in plain words", to: "/words", more: "glossary dictionary terms meaning" },
   { id: "readiness", title: "Readiness", detail: "How ready you are for an interview", to: "/readiness", more: "score progress" },
-  { id: "start", title: "Before you start", detail: "Ten interview questions, answered without help", to: "/start", more: "day 0 first check" },
 ].map((p) => ({ ...p, id: `page-${p.id}`, group: "Pages" }));
 
 export const ENTRIES: Entry[] = [
@@ -21,7 +20,7 @@ export const ENTRIES: Entry[] = [
   ...WORDS.map((w) => ({ id: `word-${w.id}`, group: "Words", title: w.name, detail: w.text, to: `/words/${w.id}`, also: w.id })),
   ...QUESTIONS.map((q) => {
     const lesson = LESSONS.find((l) => l.question === q.id);
-    return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: lesson ? `Answered in the lesson “${lesson.title}”` : `${q.topic}. The lesson is not written yet, but you can try it in the first check.`, to: lesson ? `/lesson/${lesson.id}` : "/start", more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
+    return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: lesson ? `Answered in the lesson “${lesson.title}”` : `${q.topic}. The lesson is not written yet.`, to: lesson ? `/lesson/${lesson.id}` : "/readiness", more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
   }),
   ...DRILLS.map((d) => ({ id: `drill-${d.id}`, group: "Drills", title: d.title, detail: `${KINDS[d.kind].name}, ${d.minutes} min`, to: `/drills/${d.id}`, more: d.intro.map(plain).join(" ") })),
   ...PROJECTS.map((p) => ({ id: `project-${p.id}`, group: "Take-homes", title: p.title, detail: `${p.size}, ${p.time.toLowerCase()}`, to: `/build/${p.id}`, also: "take-home takehome project", more: plain(p.line) })),

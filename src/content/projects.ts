@@ -10,7 +10,7 @@ const pieces = data.sets.section.chunks.length;
 export const PROJECTS: Project[] = [
   {
     id: "help-centre", title: "Ask the help centre", size: "Small", time: "An evening",
-    line: `Build the assistant from this chapter as a small program that answers from ${data.pages.length} help pages.`,
+    line: `Build the assistant from the lessons as a small program that answers from ${data.pages.length} help pages.`,
     builds: ["You type a question. The program finds the best pieces, sends them to a model, and prints a short answer with its source. When no page has the answer, it says so."],
     example: "$ python ask.py \"I opened the earbuds. How many days do I have?\"\n\nYou have 14 days to return opened earbuds.\nSource: Refund policy, Opened items\n\n$ python ask.py \"Do you sell bicycles?\"\n\nI can’t find this in our help pages.",
     must: ["It cuts the pages by section and keeps the page title on each piece.", "It answers with the name of the page and section it used.", "It says that it can’t find an answer when the pages don’t have one.", "You ran `check.py`, and you know your recall@3 for plain and code questions. That is how often the right page is in the first three results.", "A README explains how to run it and one choice you made."],

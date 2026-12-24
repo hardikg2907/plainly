@@ -27,6 +27,6 @@ export function download(p: Progress) {
 
 export const contents = (p: Progress) => ({
   lessons: LESSONS.filter((l) => p.lessons[l.id]?.done).length,
-  answers: Object.values(p.day0).filter((t) => t.trim()).length + Object.values(p.marks).reduce((n, m) => n + m.length, 0),
+  answers: Object.values(p.marks).reduce((n, m) => n + m.length, 0),
   days: p.activeDays.length,
 });

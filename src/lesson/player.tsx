@@ -16,7 +16,6 @@ import { KeptLines, SoFar } from "./so-far";
 import { settle } from "./stage";
 import { Start } from "./start";
 import { StepText } from "./step";
-import "./scenes/scenes.css";
 
 /** Where the reader is. `still` shows the picture at its end, for a reader who goes back or comes back. */
 interface Place { index: number; beat: number; replay: number; still: boolean }

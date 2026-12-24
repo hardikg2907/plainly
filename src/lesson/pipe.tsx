@@ -3,6 +3,7 @@ import type { NodeId, Pipe } from "@/content/types";
 import { useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { BOX, crop, describe, edges, line, NAMES, NARROW, pointsOn, type Spot, WIDE } from "./pipe-layout";
+import "./scenes/scenes.css";
 
 const FILL: Partial<Record<NodeId, string>> = { meaning: "fill-meaning-soft stroke-meaning", keyword: "fill-keyword-soft stroke-keyword" };
 const stroke = (a: NodeId, b: NodeId) => (a === "meaning" || b === "meaning" ? "stroke-meaning" : a === "keyword" || b === "keyword" ? "stroke-keyword" : "stroke-foreground");
@@ -30,13 +31,13 @@ function Ride({ legs }: { legs: string[] }) {
 
 interface Props {
   pipe: Pipe;
-  /** Boxes that the reader has already seen. Only the other ones move. */
-  seen: NodeId[];
+  /** Boxes that the reader has already seen. Only the other ones move. Without it, nothing moves. */
+  seen?: NodeId[];
   /** All boxes of the lesson, so the drawing never changes its height. */
-  used: NodeId[];
+  used?: NodeId[];
 }
 /** The diagram that grows through a lesson. Keep it mounted between steps, so only new parts move. */
-export function PipeDiagram({ pipe, seen, used }: Props) {
+export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show }: Props) {
   const narrow = useNarrow();
   const layout = narrow ? NARROW : WIDE;
   const { at } = layout;

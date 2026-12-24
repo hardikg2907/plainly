@@ -28,7 +28,7 @@ export default function Words({ id }: { id: string }) {
     <Page wide title="Words" intro="Every term that the lessons use, in plain words.">
       <div className="max-w-md">
         <label htmlFor="word-filter" className="text-[14px] text-muted-foreground">Find a word</label>
-        <input id="word-filter" type="search" className="field [&::-webkit-search-cancel-button]:hidden" autoComplete="off" maxLength={100} value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input id="word-filter" type="search" placeholder="Type a word, such as token" className="field [&::-webkit-search-cancel-button]:hidden" autoComplete="off" maxLength={100} value={filter} onChange={(e) => setFilter(e.target.value)} />
         <p role="status" className="mt-2 text-[14px] text-muted-foreground">{hits ? `${shown.length} of ${WORDS.length} words` : `${WORDS.length} words`}</p>
       </div>
       {shown.length ? (
