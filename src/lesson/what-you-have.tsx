@@ -50,14 +50,17 @@ export const Saved = () => <p className="type-small text-muted-foreground">Saved
 
 /** What the reader built, or the way to a build that still waits. */
 export function Builds({ lesson, onOpen }: { lesson: Lesson; onOpen: (step: number) => void }) {
-  const built = useSelect((p) => p.builds[lesson.id]);
+  const built = useSelect((p) => p.builds[lesson.id]), gaps = useSelect((p) => p.gaps[lesson.id]);
   return lesson.steps.map((s, i) => {
     if (s.kind !== "build") return null;
-    const how = built?.[s.id], Icon = how === "passed" ? CircleCheckIcon : CircleDashedIcon;
+    const how = built?.[s.id], parts = s.parts?.length ?? 0, saved = gaps?.[s.id];
+    // With help in some parts, the rest is still the reader's own work.
+    const helped = how === "shown" && saved && parts > 0 && saved.right.length >= parts && saved.shown.length < parts ? saved.shown.length : 0;
+    const Icon = how === "passed" || helped ? CircleCheckIcon : CircleDashedIcon;
     return (
       <p key={s.id} className="type-body flex items-start gap-2.5">
-        <Icon aria-hidden="true" className={cn("mt-[0.1875rem] size-[1.125rem] shrink-0", how === "passed" ? "text-good" : "text-muted-foreground")} />
-        <span>{how === "passed" ? <>You built: {s.title}</> : <>{how === "shown" ? "You read the solution. You can still build it yourself:" : "Not built yet:"} <button type="button" onClick={() => onOpen(i + 1)} className="rounded-sm text-left font-medium text-primary-ink underline underline-offset-4 hover:text-foreground">{s.title}</button></>}</span>
+        <Icon aria-hidden="true" className={cn("mt-[0.1875rem] size-[1.125rem] shrink-0", how === "passed" || helped ? "text-good" : "text-muted-foreground")} />
+        <span>{how === "passed" ? <>You built: {s.title}</> : helped ? <>You built: {s.title}, with help in {helped} of its {parts} parts</> : <>{how === "shown" ? "You read the solution. You can still build it yourself:" : "Not built yet:"} <button type="button" onClick={() => onOpen(i + 1)} className="rounded-sm text-left font-medium text-primary-ink underline underline-offset-4 hover:text-foreground">{s.title}</button></>}</span>
       </p>
     );
   });
