@@ -77,9 +77,9 @@ function clashes(plot: Plot, text: number) {
 }
 
 describe("the names on the grids", () => {
-  // The text is 14 px on a phone. A low phone draws one unit as 12.2 px for `arrows` and 19 px for `learn`, so it is largest there.
+  // The text is 14 px on a phone. A low phone draws one unit as 16.2 px for `arrows`, 12.2 px for its last beat, and 19 px for `learn`.
   it("lie on nothing in `arrows`, at each beat", () => {
-    for (let at = 1; at <= 9; at++) expect(clashes(arrowsPlot(at, START), 1.15), `beat ${at}`).toEqual([]);
+    for (let at = 1; at <= 8; at++) expect(clashes(arrowsPlot(at, START), 0.87), `beat ${at}`).toEqual([]);
   });
   it("lie on nothing in `arrows`, at each place of the turned arrow", () => {
     for (let turn = 0; turn <= 180; turn++) expect(clashes(arrowsPlot(9, turn), 1.15), `${turn} degrees`).toEqual([]);

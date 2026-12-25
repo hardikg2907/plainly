@@ -275,7 +275,7 @@ export function Arrows({ at }: { at: number }) {
   const plot = arrowsPlot(at, turn), below = under(at, turn, setTurn);
   return (
     <div className="mx-auto max-w-[36em]">
-      <Grid plot={plot} still={at === 9} travels={at === 1} width={ARROWS} say="A grid with arrows from its corner. Each arrow goes to the place that its two numbers give.">
+      <Grid key={at === 9 ? "far" : "near"} plot={plot} still={at === 9} travels={at === 1} width={ARROWS} say="A grid with arrows from its corner. Each arrow goes to the place that its two numbers give.">
         {at ? undefined : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1em]">
             <Given name="Question" numbers={Q} />
@@ -324,8 +324,8 @@ function Rows() {
     <div className="mx-auto max-w-[32em] min-[900px]:text-[1.2em]">
       <ul className="mb-[0.8em] flex flex-wrap gap-x-[1.4em] gap-y-[0.2em] max-[899px]:[@media(max-height:700px)]:mb-0">
         <li className="flex items-center gap-[0.55em] font-medium"><OppositeMark />The opposite</li>
-        <li className="flex items-center gap-[0.55em] font-medium"><i aria-hidden="true" className={cn("block h-[0.9em] w-[1.5em] rounded-[0.25rem] outline", LAMP_ROW)} />The lamp sentence</li>
         <li className="flex items-center gap-[0.55em] font-medium"><SameMark />Same meaning, other words</li>
+        <li className="flex items-center gap-[0.55em] font-medium"><i aria-hidden="true" className={cn("block h-[0.9em] w-[1.5em] rounded-[0.25rem] outline", LAMP_ROW)} />The lamp sentence</li>
       </ul>
       <ul>
         {ROWS.map((r, i) => (

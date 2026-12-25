@@ -106,8 +106,8 @@ describe("a guess", () => {
     expect(screen.getByText("Make a guess. There is no wrong answer here.")).toBeTruthy();
     expect(button("Make a guess").disabled).toBe(true);
     await user.keyboard(String(order.indexOf(option) + 1));
-    const [guess, came] = [screen.getByText("You guessed:"), screen.getByText("The result:")].map((l) => l.parentElement!.textContent);
-    expect([guess, came]).toEqual(["You guessed:" + ["Lost deliveries, at 5", "Spare parts, at 10"][option], "The result:Lost deliveries, at 5"]);
+    const boxes = [...document.querySelectorAll("[data-result] > div")].map((box) => box.textContent);
+    expect(boxes).toEqual(option ? ["You guessed:Spare parts, at 10", "The result:Lost deliveries, at 5"] : ["The result, and also your guess:Lost deliveries, at 5"]);
     expect(Boolean(screen.queryByText("10 is 6 away from 4."))).toBe(option === 1);
     expect(screen.queryByText(/Not quite|that is right/)).toBeNull();
     expect(document.querySelector("main .text-bad, main .text-good")).toBeNull();

@@ -202,8 +202,7 @@ export const embed: Lesson = {
     },
     {
       id: "learn-ask", kind: "choice", guess: true,
-      teach: [`“${lampSet.text}.”`],
-      ask: "Which text gets the higher score with this sentence?",
+      ask: `Which text gets the higher score with “${lampSet.text}”?`,
       options: [`“${lampSet.opposite}.”`, `“${lampSet.same}.”`], ok: 0, miss: {},
       hint: "One text has the same meaning. The other one has nearly the same words.",
       then: [`The opposite gets ${lampSet.toOpposite.toFixed(2)}. The text with the same meaning gets only ${lampSet.toSame.toFixed(2)}.`],
@@ -215,7 +214,7 @@ export const embed: Lesson = {
         { say: "The two sentences about the guarantee have the same topic, and only one word is different.\nFor a customer, this “not” changes everything. For the score, it changes little.", pic: "The two sentences under each other. The word “not” is marked.", panel: scene("opposite", 0) },
         { say: `Was this bad luck? We tried ${tried} sentences, each with its opposite and with the same meaning in other words.\nFor ${closer} of them, the opposite had the higher score.`, pic: `${tried} rows, each with two points on a line of scores. In ${closer} of them, the opposite is further to the right.`, panel: scene("opposite", 1) },
         { say: `${tried} sentences are only a small test, and we wrote them ourselves. But researchers saw the same with other models.\nSo it can happen in your search too.`, pic: "The same rows.", panel: scene("opposite", 1) },
-        { say: "This is what a score can tell you: these two texts are about the same thing.\nIt can’t tell you if the page is right, or if it answers the question. Somebody still has to read it.", pic: "A page with a high score, and two open questions next to it: is it right, and does it answer?", panel: scene("opposite", 2) },
+        { say: "This is what a score can tell you: these two texts are about the same thing.\nIt can’t tell you if the page is right, or if it answers the question. For that, somebody or a model must read the page.", pic: "A page with a high score, and two open questions next to it: is it right, and does it answer?", panel: scene("opposite", 2) },
       ],
     },
     {

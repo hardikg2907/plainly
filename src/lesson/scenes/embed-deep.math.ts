@@ -60,9 +60,9 @@ export const list = ([x, y]: Point) => `[${x}, ${y}]`;
 
 /** The grid of the example, from the beat that draws it (1) to the arrow that the reader turns (9). */
 export function arrowsPlot(at: number, turn: number): Plot {
-  // The turned arrow reaches 5 to the left and 3 down, so the grid goes that far.
-  const view: Plot["view"] = { x: [-7, 11.7], y: [-4.7, 10.4] };
-  const turning = at === 9, angle = turning ? angleOf(Q) + turn : angleOf(PAGE);
+  // The turned arrow reaches 5 to the left and 3 down. Until then a closer view shows the arrows larger, in the same shape.
+  const turning = at === 9, view: Plot["view"] = turning ? { x: [-7, 11.7], y: [-4.7, 10.4] } : { x: [-2.8, 11.3], y: [-1.4, 9.986] };
+  const angle = turning ? angleOf(Q) + turn : angleOf(PAGE);
   const tip = turning ? turned(turn) : PAGE;
   const arrows = [arrowTo("q", Q, "question")];
   const labels: Label[] = [{ id: "q", x: 4.97, y: 2, side: "right", lines: ["Question", list(Q)], tone: "question", named: true }];
@@ -70,7 +70,7 @@ export function arrowsPlot(at: number, turn: number): Plot {
   arrows.push({ id: "page", angle, far: length(PAGE), tone: "page", faded: at === 6 });
   if (turning) labels.push({ id: "p", x: Math.max(-4.9, tip[0]), y: tip[1] + (tip[1] >= -0.01 ? 0.55 : -0.2), side: tip[1] >= -0.01 ? "above" : "below", lines: ["Page"], tone: "page", named: true });
   else if (at !== 6) labels.push({ id: "p", x: 2.35, y: 5, side: "left", lines: ["Page", list(PAGE)], tone: "page", named: true });
-  if (at >= 4 && at !== 6 && !turning) labels.push({ id: "long", x: 5.3, y: 8.9, side: "left", lines: ["Longer page", list(LONG)], tone: "page", named: true });
+  if (at >= 4 && at !== 6 && !turning) labels.push({ id: "long", x: 5.3, y: 8.8, side: "left", lines: ["Longer page", list(LONG)], tone: "page", named: true });
   const legs: Plot["legs"] = [];
   if (at === 6) {
     legs.push([[0, 0], [Q[0], 0]], [[Q[0], 0], Q]);

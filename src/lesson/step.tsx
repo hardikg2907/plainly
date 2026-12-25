@@ -75,7 +75,7 @@ function Verdict({ step, answer, right }: { step: AskStep; answer: Answer; right
   const miss = step.kind === "choice" && !right ? step.miss[answer as number] : undefined;
   const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? nameOf(answer as string) : step.kind === "number" ? String(answer) : null;
   if (step.kind === "order") return <><Result right={right} /><InOrder items={step.items} given={answer as string[]} right={right} /></>;
-  if (step.kind === "choice" && step.guess) return <Guessed guess={<RichText text={chosen!} words={false} />} why={miss ? <RichText text={miss} words={false} /> : undefined} came={<RichText text={correctText(step)} words={false} />} />;
+  if (step.kind === "choice" && step.guess) return <Guessed same={right} guess={<RichText text={chosen!} words={false} />} why={miss ? <RichText text={miss} words={false} /> : undefined} came={<RichText text={correctText(step)} words={false} />} />;
   return (
     <>
       <Result right={right} />

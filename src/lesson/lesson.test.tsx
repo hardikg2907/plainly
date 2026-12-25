@@ -113,7 +113,7 @@ describe("a lesson", () => {
       else if (step.kind === "order") { for (const item of step.items) await user.click(button(new RegExp(item))); await user.click(button("Check my order")); }
       else if (step.kind === "number") { await user.type(screen.getByRole("textbox"), String(step.value)); await user.click(button("Check")); }
       else { (await screen.findByRole("combobox", { name: "Choose the page from a list" })).focus(); await user.keyboard("{Enter}"); await user.click(await screen.findByRole("option", { name: "Session problems" })); }
-      expect(screen.getByText(step.kind === "choice" && step.guess ? "The result:" : "Yes, that is right."), step.ask).toBeTruthy();
+      expect(screen.getByText(step.kind === "choice" && step.guess ? "The result, and also your guess:" : "Yes, that is right."), step.ask).toBeTruthy();
       await user.click(button("Continue"));
     }
     expect(store.get().lessons[lesson.id]?.step).toBe("end");
