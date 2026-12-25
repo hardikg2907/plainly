@@ -1,5 +1,6 @@
 import { DRILLS, KINDS } from "@/content/drills";
 import { CHAPTERS, LESSONS } from "@/content/lessons";
+import { PLANNED } from "@/content/planned";
 import { PROJECTS } from "@/content/projects";
 import { QUESTIONS } from "@/content/questions";
 import { WORDS } from "@/content/words";
@@ -18,10 +19,10 @@ export const ENTRIES: Entry[] = [
   ...LESSONS.map((l) => ({ id: `lesson-${l.id}`, group: "Lessons", title: l.title, detail: `Lesson, ${l.minutes} min`, to: `/lesson/${l.id}`, more: [...WORDS.filter((w) => FIRST_LESSON.get(w.id) === l).map((w) => `${w.name} ${w.id}`), ...l.steps.flatMap((s) => (s.kind === "show" ? [plain(s.keep)] : []))].join(" ") })),
   ...WORDS.map((w) => ({ id: `word-${w.id}`, group: "Words", title: w.name, detail: w.text, to: `/words/${w.id}`, also: w.id })),
   ...QUESTIONS.map((q) => {
-    const lesson = LESSONS.find((l) => l.question === q.id);
-    const planned = CHAPTERS.find((c) => c.planned.some((x) => x.question === q.id));
-    return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: lesson ? `Answered in the lesson “${lesson.title}”` : `${q.topic}. The lesson is not written yet.`, to: lesson ? `/lesson/${lesson.id}` : planned ? `/chapter/${planned.id}` : "/progress", more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
+    const lesson = LESSONS.find((l) => l.question === q.id)!;
+    return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: `Answered in the lesson “${lesson.title}”`, to: `/lesson/${lesson.id}`, more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
   }),
+  ...CHAPTERS.flatMap((c) => (PLANNED[c.id]?.lessons ?? []).map((l) => ({ id: `question-${l.id}`, group: "Interview questions", title: l.question, detail: `Planned for the chapter “${c.title}”`, to: `/chapter/${c.id}`, more: l.title }))),
   ...DRILLS.map((d) => ({ id: `drill-${d.id}`, group: "Drills", title: d.title, detail: `${KINDS[d.kind].name}, ${d.minutes} min`, to: `/drills/${d.id}`, more: d.intro.map(plain).join(" ") })),
   ...PROJECTS.map((p) => ({ id: `project-${p.id}`, group: "Projects", title: p.title, detail: `${p.size}, ${p.time.toLowerCase()}`, to: `/build/${p.id}`, also: "take-home takehome project", more: plain(p.line) })),
   ...PAGES,

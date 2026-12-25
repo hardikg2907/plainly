@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Suspense } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { DRILLS } from "@/content/drills";
 import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
+import { PLANNED } from "@/content/planned";
 import { QUESTIONS } from "@/content/questions";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
@@ -99,13 +101,13 @@ describe("the two counts", () => {
     expect(stateOf(at({ lessons: done(TODAY) }), LESSONS[0]!.question)).toBe("learned");
     expect(stateOf(at({ marks: { rag: [mark(TODAY, 2, "cold")] } }), "rag")).toBe("learned");
     expect(stateOf(p, "rag")).toBe("remembered");
-    expect(stateOf(at({}), QUESTIONS.find((q) => !q.parts.length)!.id)).toBe("unwritten");
+    expect(stateOf(at({}), "json")).toBe("unwritten");
   });
   it("read progress that was saved before this look, and lose nothing", () => {
     // Written by the version with the score from 0 to 100.
     const saved = JSON.stringify({ v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-13", "2026-12-22"], lessons: { model: { step: 0, done: "2026-12-10" }, rag: { step: 0, done: "2026-12-13" }, embed: { step: 4, done: null } }, marks: { model: [{ day: "2026-12-10", got: 2, of: 3, kind: "lesson", text: "first", cases: true }, { day: "2026-12-12", got: 3, of: 3, kind: "cold", text: "again", cases: true }], rag: [{ day: "2026-12-13", got: 3, of: 3, kind: "lesson", text: "", cases: true }, { day: "2026-12-15", got: 4, of: 4, kind: "cold", text: "ticked" }] }, due: { model: { day: "2026-12-29", gap: 1 }, rag: { day: "2026-12-24", gap: 0 } }, drills: { "two-models": "2026-12-22" }, projects: { "help-centre": [0, 2] }, drafts: {} });
     const p = store.clean(JSON.parse(saved))!;
-    expect(JSON.stringify(p)).toBe(saved);
+    expect(p).toEqual({ ...JSON.parse(saved), rounds: {} });
     expect([finished(p).n, remembered(p)]).toEqual([2, 1]);
     localStorage.setItem("plainly.seen", JSON.stringify({ lessons: ["model"], score: 9 }));
     store.replaceAll(p);
@@ -154,19 +156,16 @@ describe("the course page", () => {
     expect(rows[1]!.getAttribute("aria-current")).toBe("step");
     expect(rows[1]!.textContent).toContain("You are here");
   });
-  it("opens a planned chapter with its lessons and questions", () => {
-    const planned = CHAPTERS.find((c) => !c.ready)!;
-    render(<Course id={planned.id} />);
-    expect(screen.getByText("This chapter is planned")).toBeTruthy();
-    for (const l of planned.planned) { expect(screen.getByText(l.title)).toBeTruthy(); expect(screen.getByText(QUESTIONS.find((q) => q.id === l.question)!.text)).toBeTruthy(); }
+  it.each(CHAPTERS.filter((c) => !c.ready).map((c) => c.id))("says that the chapter %s is planned, and leads nowhere else", async (id) => {
+    render(<Suspense><Course id={id} /></Suspense>);
+    expect(await screen.findByText("This chapter is planned")).toBeTruthy();
+    for (const l of PLANNED[id]!.lessons) { expect(screen.getByText(l.title)).toBeTruthy(); expect(screen.getByText(l.question)).toBeTruthy(); }
+    expect(within(screen.getByRole("main")).getAllByRole("link")).toHaveLength(1);
   });
   it("sends the old starting page to the course", () => {
     location.hash = "#/start";
     render(<OldStart />);
     expect(location.hash).toBe("#/");
-  });
-  it("a planned lesson never names a question that is already written", () => {
-    for (const l of CHAPTERS.flatMap((c) => c.planned)) expect(QUESTIONS.find((q) => q.id === l.question)?.parts).toEqual([]);
   });
 });
 

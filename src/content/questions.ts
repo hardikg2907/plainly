@@ -1,6 +1,6 @@
 import type { Question } from "./types";
 
-/** The interview questions of the course. `parts` is empty while the chapter for the topic is not written. */
+/** The interview questions of the written lessons. The planned ones stand in planned.ts. */
 export const QUESTIONS: Question[] = [
   {
     id: "model", topic: "Model basics", text: "What does a language model do when it writes an answer, and why can the same question get two different answers?",
@@ -114,10 +114,5 @@ export const QUESTIONS: Question[] = [
       { q: "Do you always need an index?", a: "No. If a customer has only a few thousand pieces, I can compare the question with all of them. It is fast enough, and it misses nothing." },
     ],
   },
-  { id: "json", topic: "Model basics", text: "Your model must return JSON, but sometimes it breaks your app. What do you do?", parts: [], more: [] },
-  { id: "agent", topic: "Agents", text: "Your agent calls the same tool again and again. How do you find out why, and how do you stop it?", parts: [], more: [] },
-  { id: "judge", topic: "Evals", text: "You use one model to grade the answers of another. Why should anyone trust that grade?", parts: [], more: [] },
-  { id: "inject", topic: "Security", text: "A user uploads a document that says “ignore your rules”. What can go wrong, and how do you protect the app?", parts: [], more: [] },
-  { id: "cost", topic: "Cost and speed", text: "Your AI feature is slow and costs too much. Where do you look first?", parts: [], more: [] },
 ];
 export const questionOf = (id: string) => QUESTIONS.find((q) => q.id === id)!;

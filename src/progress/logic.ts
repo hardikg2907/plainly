@@ -3,9 +3,8 @@ import type { DrillLine as Drill, LessonLine as Lesson, ProjectLine as Project }
 import { addDays, dayKey, parseDay, weekday } from "@/lib/dates";
 import { counted, dueNow, lastCold, type Mark, type Progress } from "@/lib/store";
 
-export const ALL_IDS = QUESTIONS.map((q) => q.id);
 /** Questions with a written lesson. Only these can come back. */
-export const READY_IDS = QUESTIONS.filter((q) => q.parts.length > 0).map((q) => q.id);
+export const READY_IDS = QUESTIONS.map((q) => q.id);
 /** Monday first. */
 export const WEEK = [1, 2, 3, 4, 5, 6, 0];
 /** Minutes for one question that came back: an answer and three cases. */

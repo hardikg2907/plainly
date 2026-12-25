@@ -1,5 +1,6 @@
 import { DRILLS, KINDS } from "./drills";
 import { CHAPTERS, LESSONS } from "./lessons";
+import { PLANNED } from "./planned";
 import { PROJECTS } from "./projects";
 import { QUESTIONS } from "./questions";
 
@@ -11,9 +12,10 @@ export const LESSON_LIST = LESSONS.map(({ id, chapter, title, minutes, question,
 export const DRILL_LIST = DRILLS.map(({ id, kind, title, minutes, lesson }) => ({ id, kind, title, minutes, lesson, name: KINDS[kind].name, line: KINDS[kind].text }));
 /** `must` holds the place of each must-have, without its text. The take-homes build on the first chapter. */
 export const PROJECT_LIST = PROJECTS.map(({ id, title, line, time, must }) => ({ id, chapter: LESSONS[0]!.chapter, title, line, time, must: must.map((_, i) => i) }));
-/** `parts` holds the names. It is empty while the lesson is not written. */
+/** `parts` holds the names. */
 export const QUESTION_LIST = QUESTIONS.map(({ id, text, short, parts }) => ({ id, text, short: short ?? text, parts: parts.map((p) => p.name) }));
 export const CHAPTER_LIST = CHAPTERS.map((c) => ({ ...c }));
+export const PLANNED_QUESTIONS = Object.values(PLANNED).reduce((n, c) => n + c.lessons.length, 0);
 export const questionOf = (id: string) => QUESTION_LIST.find((q) => q.id === id)!;
 
 export type LessonLine = (typeof LESSON_LIST)[number];
