@@ -27,11 +27,13 @@ export const pressNext = () => document.getElementById("next")?.click();
 interface FootProps {
   /** Left out where there is nothing to go back to. The button stands in the margin, so the main button never moves. */
   onBack?: () => void;
+  /** Two buttons stand in it, and on a phone the second one gets its own line. */
+  two?: boolean;
   children: ReactNode;
 }
-export function Foot({ onBack, children }: FootProps) {
+export function Foot({ onBack, two, children }: FootProps) {
   return (
-    <footer className="lesson-foot">
+    <footer className={cn("lesson-foot", two && "lesson-foot-two")}>
       <IconButton variant="outline" label="Back" keys="←" data-tip-side="top" aria-keyshortcuts="Backspace ArrowLeft" className="lesson-back size-12" disabled={!onBack} onClick={onBack}><ArrowLeftIcon /></IconButton>
       {children}
       {saveFailed ? <p role="alert" className="type-small ml-auto text-bad">Your browser did not save this step.</p> : null}

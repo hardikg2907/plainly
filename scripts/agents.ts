@@ -127,7 +127,7 @@ const address = (site: string, path: string) => site.replace(/\/$/, "") + path;
 const link = (site: string, title: string, path: string) => `[${escape(title)}](${address(site, path)})`;
 const outer = (title: string, url: string) => `[${escape(title)}](${/[()\s]/.test(url) ? `<${url}>` : url})`;
 const join = (blocks: (string | false | undefined)[]) => `${blocks.filter(Boolean).join("\n\n")}\n`;
-const links = (list: Link[]) => bullets(list.map((l) => `${outer(l.title, l.url)}. ${l.type}, ${l.length}, from ${md(l.from)}. ${md(l.why)}`));
+const links = (list: Link[]) => bullets(list.map((l) => [`${outer(l.title, l.url)}. ${l.type}, ${l.level ? `${l.level.toLowerCase()}, ` : ""}${l.length}, from ${md(l.from)}. ${md(l.why)}`, l.part && `The part to ${l.type === "Video" ? "watch" : "read"}: ${md(l.part)}.`, l.ask && `A question that it answers: ${md(l.ask)}`].filter(Boolean).join(" ")));
 
 // The made-up example of the points panel, whose rows live in its component.
 const POINTS = [["Page A", "1st", "missing", `${(1 / 61).toFixed(5)} + 0`, 1 / 61], ["Page B", "2nd", "2nd", `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, 2 / 62]] as const;
@@ -226,7 +226,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
       case "pick-page": {
         out.push(h(3, `Question ${++asked}`), ...(step.teach ?? []).map(md));
         panel(step.panel);
-        out.push(`**${md(step.ask)}**`);
+        out.push(`**${md(step.ask)}**`, step.kind === "choice" && step.guess && "Make a guess. There is no wrong answer here.");
         const order = optionOrder(lesson, i);
         const pages = data.pages.filter((p) => data.map.pages[p.id]).map((p) => md(p.title));
         if (step.kind === "choice") out.push(numbered(order.map((o) => md(step.options[o]!))));
@@ -234,7 +234,10 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
         else if (step.kind === "number") out.push(`Answer with a number${step.unit ? ` (${md(step.unit)})` : ""}.`);
         else out.push("Choose one page:", bullets(pages));
         out.push(`**Hint:** ${md(step.hint)}`, h(4, "Answer"));
-        if (step.kind === "choice") {
+        if (step.kind === "choice" && step.guess) {
+          const reasons = order.flatMap((o, n) => (step.miss[o] ? [`Option ${n + 1}: ${md(step.miss[o])}`] : []));
+          out.push(`The result: ${order.indexOf(step.ok) + 1}. ${md(step.options[step.ok]!)}`, reasons.length > 0 && "If you guessed another option:", bullets(reasons));
+        } else if (step.kind === "choice") {
           out.push(`Right answer: ${order.indexOf(step.ok) + 1}. ${md(step.options[step.ok]!)}`, "Why the other options are wrong:",
             bullets(order.flatMap((o, n) => (o === step.ok ? [] : [`Option ${n + 1}: ${md(step.miss[o]!)}`]))));
         } else if (step.kind === "order") out.push("The right order:", numbered(step.items.map(md)));
@@ -244,6 +247,20 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
         panel(step.panelAfter ?? step.panel, true);
         return;
       }
+      case "rest":
+        out.push(h(3, md(step.title)), ...step.say.split("\n").map(md), "This is a good place to stop. The rest of the lesson shows how it works.");
+        return;
+      case "build":
+        out.push(
+          h(3, md(step.title)), ...step.task.map(md),
+          step.given && "This code is there already, and it runs first:", step.given && fence(step.given, "python"),
+          step.data && `Data that the code can use: ${step.data.map((d) => `\`${d}\` from ${link(site, `${d}.json`, `/data/${d}.json`)}`).join(", ")}.`,
+          "Start with this code:", fence(step.starter, "python"), "The tests:",
+          table(["What it checks", "Call", "Result"], step.tests.map((t) => [t.why, `\`${t.call}\``, `${t.near === undefined ? "" : "about "}\`${t.want}\``])),
+          "**Hints:**", numbered(step.hints.map(md)), h(4, "A solution"), fence(step.solution, "python"), ...step.then.map(md),
+          `**Main point:** ${md(step.keep)}`,
+        );
+        return;
       default: return step satisfies never;
     }
   });
@@ -273,7 +290,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
   const used = new Set([...JSON.stringify([lesson, question, round]).matchAll(/\[\[([a-z0-9-]+)/g)].map((m) => m[1]!));
   const words = [...used].flatMap((id) => wordOf(id) ?? []);
   out.push(words.length > 0 && h(2, "Words in this lesson"), bullets(words.map((w) => `**${md(w.name)}:** ${md(w.text)}`)));
-  if (lesson.links.length) out.push(h(2, "To go deeper"), links(lesson.links));
+  if (lesson.links.length) out.push(h(2, "Go further"), links(lesson.links));
   out.push(h(2, "Sources"), bullets(lesson.sources.map((s) => `${outer(s.title, s.url)}. ${md(s.from)}, ${s.year}. ${md(s.backs)}`)));
 
   const at = LESSONS.indexOf(lesson), before = LESSONS[at - 1], after = LESSONS[at + 1];

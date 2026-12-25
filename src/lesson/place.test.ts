@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { LESSONS } from "@/content/lessons";
+import { ideaMinutes } from "@/content/minutes";
 import { LESSON_LIST } from "@/content/outline";
 import type { Draft } from "@/lib/store";
-import { nameAt, partsOf, placeAtEnd, placeIn } from "./place";
+import { deep } from "./deep.fixture";
+import { lessonState, nameAt, partsOf, placeAtEnd, placeIn } from "./place";
 
 const lesson = LESSONS[1]!, taught = lesson.steps.length;
 const at = (step: number, draft?: Partial<Draft>, within?: number) => placeIn(lesson, {
@@ -11,24 +13,24 @@ const at = (step: number, draft?: Partial<Draft>, within?: number) => placeIn(le
 }, within);
 
 describe("the place in a lesson", () => {
-  it("has one part for each idea, and the whole picture, the answer and the cases", () => {
+  it("has one part for each idea, each build and the cases", () => {
     for (const l of LESSONS) {
       const parts = partsOf(l);
-      expect(parts.length, l.id).toBe(l.steps.filter((s) => s.kind === "show").length + 2);
-      expect(parts.reduce((a, b) => a + b), l.id).toBe(l.steps.length + 2);
+      expect(parts.length, l.id).toBe(l.steps.filter((s) => s.kind === "show" || s.kind === "build").length + 1);
+      expect(parts.reduce((a, b) => a + b), l.id).toBe(l.steps.length + 1);
     }
   });
   it("counts the same with a full lesson and with its line on the course page", () => {
     LESSONS.forEach((l) => {
       const line = LESSON_LIST.find((x) => x.id === l.id)!;
       const p = { lessons: { [l.id]: { step: nameAt(l, 4), done: null } }, drafts: {} };
-      expect(placeIn(line, p)).toEqual(placeIn(l, p));
+      expect(placeIn(line, p)).toEqual(placeIn({ ...l, idea: ideaMinutes(l) }, p));
     });
   });
   it("only grows, and is full only after the last case", () => {
     const way = [
       ...Array.from({ length: taught }, (_, i) => [at(i + 1), at(i + 1, undefined, 0.5), at(i + 1, undefined, 1)]).flat(),
-      at(taught + 1), at(taught + 1, { stage: "compare" }), at(taught + 1, { stage: "cases" }), at(taught + 1, { stage: "cases", picks: [0] }), at(taught + 1, { stage: "cases", picks: [0, 0], at: 1 }),
+      at(taught + 1), at(taught + 1, { stage: "cases" }), at(taught + 1, { stage: "cases", picks: [0] }), at(taught + 1, { stage: "cases", picks: [0, 0], at: 1 }),
     ];
     way.slice(1).forEach((p, i) => {
       expect(p.share).toBeGreaterThanOrEqual(way[i]!.share);
@@ -37,13 +39,37 @@ describe("the place in a lesson", () => {
     });
     for (const p of way) { expect(p.share).toBeLessThan(1); expect(p.minutesLeft).toBeGreaterThan(0); }
     const done = at(taught + 1, { stage: "done", picks: [0, 0, 0], at: 2 });
-    expect(done).toEqual(placeAtEnd(lesson));
+    // The test keeps the lesson open, so only the state differs.
+    expect({ ...done, state: "finished" }).toEqual(placeAtEnd(lesson));
   });
-  it("names the whole picture, the answer and the cases as the last three parts", () => {
+  it("names the whole picture and the cases as the last two parts, also for a draft from an older ending", () => {
     const { parts } = at(1);
-    expect([at(taught).part, at(taught + 1).part, at(taught + 1, { stage: "compare" }).part, at(taught + 1, { stage: "cases" }).part]).toEqual([parts - 2, parts - 1, parts - 1, parts]);
+    expect([at(taught).part, at(taught + 1).part, at(taught + 1, { stage: "compare" }).part, at(taught + 1, { stage: "cases" }).part]).toEqual([parts - 1, parts, parts, parts]);
   });
   it("stays in the part of a question after its answer", () => {
     expect([at(2, undefined, 1).part, at(3).part]).toEqual([1, 2]);
+  });
+});
+
+describe("a lesson with a place to stop", () => {
+  const line = { ...deep, idea: 2 }, names = [...deep.steps.map((s) => s.id), "end"];
+  const place = (step: string, done: string | null = null) => placeIn(line, { lessons: { embed: { step, done } }, drafts: {} });
+
+  it("knows four states", () => {
+    expect(["", ...names].map((s) => lessonState(deep, { step: s, done: null }))).toEqual(["new", "started", "started", "started", "idea", "idea", "idea", "idea"]);
+    expect(lessonState(deep, { step: "", done: "2026-12-24" })).toBe("finished");
+    expect([lessonState(deep, undefined), lessonState(deep, { step: "gone", done: null })]).toEqual(["new", "new"]);
+    expect(place("two").state).toBe("idea");
+    // Without a place to stop there is no half.
+    expect(lessonState(lesson, { step: "end", done: null })).toBe("started");
+  });
+  it("has the idea full at the place to stop, and exactly the time of the second half left", () => {
+    for (const step of ["rest", "two"]) { expect(place(step).fill).toEqual([1, 0, 0, 0]); expect(place(step).minutesLeft).toBe(line.minutes - line.idea); }
+    expect(names.map((s) => place(s).part)).toEqual([1, 1, 1, 2, 2, 3, 4]);
+  });
+  it("leaves most of the time to the build", () => {
+    expect(place("build").minutesLeft - place("end").minutesLeft).toBeGreaterThanOrEqual(4);
+    const left = names.map((s) => place(s).minutesLeft);
+    expect(left).toEqual([...left].sort((a, b) => b - a));
   });
 });

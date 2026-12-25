@@ -14,7 +14,7 @@ function render(parts: Part[], words: boolean): ReactNode {
   return parts.map((p, i) => {
     if (p.t === "text") return isTerm(parts[i - 1]) ? <Fragment key={i}>{whole(p.v.slice(signsAt(p).length))}</Fragment> : <Fragment key={i}>{whole(p.v)}</Fragment>;
     if (p.t === "bold") return <strong key={i} className="font-semibold">{render(p.parts, words)}</strong>;
-    if (p.t === "code") return <code key={i} className="rounded bg-muted px-1 py-px font-mono text-[0.85em] min-[900px]:text-[max(0.85em,13px)]">{p.v}</code>;
+    if (p.t === "code") return <code key={i} className="rounded bg-muted box-decoration-clone px-1 py-px font-mono wrap-anywhere text-[0.85em] min-[900px]:text-[max(0.85em,13px)]">{p.v}</code>;
     const word = words ? wordOf(p.id) : undefined;
     if (!word) return p.v;
     const term = <Term key={i} name={word.name} meaning={word.text}>{p.v}</Term>, signs = signsAt(parts[i + 1]);

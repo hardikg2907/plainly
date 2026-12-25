@@ -73,4 +73,14 @@ describe("progress", () => {
     expect(p.marks.rag).toEqual([{ day: "2026-12-24", got: 2, of: 4, kind: "cold", text: "" }]);
     expect("extra" in p).toBe(false);
   });
+  it("keeps what the reader built, drops the rest, and never takes it away", () => {
+    const read = (builds: unknown) => store.clean({ v: 1, builds })!.builds;
+    expect([read("x"), read([1]), read({ embed: null, rag: "passed" })]).toEqual([{}, {}, {}]);
+    expect(read({ embed: { build: "passed", other: "shown", bad: "yes", "BAD KEY": "passed" } })).toEqual({ embed: { build: "passed", other: "shown" } });
+    store.saveBuild("embed", "build", "shown");
+    store.saveBuild("embed", "build", "passed");
+    store.saveBuild("embed", "build", "shown");
+    expect(store.get().builds).toEqual({ embed: { build: "passed" } });
+    expect(store.clean(JSON.parse(JSON.stringify(store.get())))).toEqual(store.get());
+  });
 });

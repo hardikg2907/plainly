@@ -86,7 +86,8 @@ export interface BuildStep extends Base {
   /** Files from public/data. Each one is a variable with the name of the file, without its ending. */
   data?: string[];
   starter: string;
-  tests: { call: string; want: string; /** What this test checks, in plain words. */ why: string }[];
+  /** `why` says in plain words what the test checks. With `near`, each number may differ from the wanted one by that much. */
+  tests: { call: string; want: string; why: string; near?: number }[];
   /** From a small push to nearly the answer. */
   hints: string[];
   solution: string;

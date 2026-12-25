@@ -1,17 +1,18 @@
-import { ChevronRightIcon, CircleCheckIcon, CircleDashedIcon, ClockIcon, RotateCcwIcon } from "lucide-react";
+import { ChevronRightIcon, CircleCheckIcon, CircleDashedIcon, ClockIcon, ContrastIcon, RotateCcwIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Link } from "@/components/link";
 import { Ring } from "@/components/ring";
 import { cn } from "@/lib/utils";
 
-/** `value` goes from 0 to 1 and is only read for a started row. */
-export type RowState = "finished" | "back" | "next" | "open" | "started";
-const SAY: Record<RowState, string> = { finished: "Finished", back: "", next: "", open: "Not started", started: "Started" };
+/** `value` goes from 0 to 1 and is only read for a started row. "idea" is a lesson whose first half is done. */
+export type RowState = "finished" | "back" | "next" | "open" | "started" | "idea";
+const SAY: Record<RowState, string> = { finished: "Finished", back: "", next: "", open: "Not started", started: "Started", idea: "" };
 
 function StateIcon({ state, value = 0, fresh }: { state: RowState; value?: number; fresh?: boolean }) {
   if (state === "finished") return <CircleCheckIcon aria-hidden="true" className={cn("size-[1.375rem] text-good", fresh && "new-check")} />;
   if (state === "back") return <RotateCcwIcon aria-hidden="true" className="size-[1.3125rem] text-primary-ink" />;
   if (state === "next") return <ChevronRightIcon aria-hidden="true" className="size-[1.375rem] text-primary-ink" strokeWidth={2.2} />;
+  if (state === "idea") return <ContrastIcon aria-hidden="true" className="size-[1.375rem] text-primary-ink" />;
   if (state === "started") return <Ring value={value} />;
   return <CircleDashedIcon aria-hidden="true" className="size-[1.375rem] text-muted-foreground opacity-60" />;
 }

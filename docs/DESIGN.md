@@ -121,7 +121,7 @@ The search box stands under the name and shows its keys, and ⌘K opens it from 
 └───────────────┴──────────────────────────────────────────────────────┘
 ```
 - **The next step** is the only filled panel: the next or half-finished lesson, its plain line, one button, the place in the lesson and the minutes left. When all lessons are finished, it is the question that is back, then a drill, then the project.
-- **Lesson rows:** drawing, title, the plain line, time or state, state icon. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
+- **Lesson rows:** drawing, title, the plain line, time or state, state icon. The states are not started, started, "Idea done" and finished, each with its own sign. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
 - **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
 - **Study days:** the seven days of this week, the finished ones ticked and today marked. The card is a link to the calendar on Progress. A due question always stands on its real day. The page never says "free day" when something is due.
 - **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
@@ -177,7 +177,7 @@ A reader knows these from every good app, so they must never have to ask for the
 ## Lesson screen
 No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bottom bar 5.25 rem (76 px) that never moves.
 
-- **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then the system, what you have read, and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
+- **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then the system, what you have read, and theme. The parts are: each idea with its question, the whole picture, each build, the three cases. A lesson with a place to stop shows two named groups, "The idea" and "How it works". The bar is full only when the lesson is done. The segment of a skipped build stays pale.
 - **A thought:** the words on the left, up to 37.5 rem (540 px), and the picture on the right, on the panel colour. The title is small and quiet, and the thought is the largest text. The words always start at the same height, so the eye never searches for them. The picture may use the whole height, and it may also leave space empty.
 - **Watch, then read:** a press takes the old words away and starts the picture. When the picture stands still, the new words fade in at their place. They never glide. Enter or a click during a movement jumps to its end.
 - **On a phone** the picture is always above the words. The words stay above the bottom bar, and the picture takes the rest. When a picture is taller than its place, the part that the thought is about has `data-now` and scrolls into view.
@@ -191,11 +191,16 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 - **What you have read** is a panel from the right with every part of the lesson. The part on screen lists the thoughts that the reader has read, and each one leads back to it. A finished part shows its `keep` line. A part that the reader has not seen yet is closed.
 - **The system** opens the diagram at any time, with the box that this part is about.
 - **Words:** `[[id|text]]` has a dotted underline and opens a small popover below the word. It never covers the title or the close button.
-- **Keyboard:** 1 to 4 choose, A to D put in order, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
-- **Your answer:** a box with an edge and a line of help inside. Next to it, "Cover these points" with the names of the parts. The instruction appears once. Saying it out loud is as good as writing it, and the button says what comes next.
-- **Done:** the result is the largest thing on the screen. The button for the next lesson is directly under it, visible without scrolling. While the follow-up round is open, its button is the main one, and the next lesson is the second one. Then come the day when the question returns, the words, the links and the closed sources.
-- **A finished lesson opens on what the reader has:** the main points at the right of the question, the reader's own answer next to the strong one, and the return day. Each main point looks like a link and opens its part. On the day when the question is due, the diagram, the main points and the strong answer stay closed until the reader has answered.
-- **Nothing is lost.** Each step (by its name, so a lesson can change), the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
+- **Keyboard:** 1 to 4 choose, A to D put in order, Enter continues, Backspace or the left arrow goes back, H shows the hint. In the editor, Enter writes a line and Cmd or Ctrl with Enter runs the tests. Do not catch other keys while the reader types.
+- **The start:** the title, the line, "You will understand", "You will build" when the lesson has a build, and the time. A lesson with a place to stop gives the time for each half.
+- **A place to stop** is a calm screen with a check mark, a title and a few sentences. "Continue: how it works" is the main button, and "Stop here for today" leads to the course. The lesson already counts from the next step, so a reader who comes back starts there.
+- **A guess** has one line under the question: "Make a guess. There is no wrong answer here." After it stand "You guessed" and "The result", also when both are the same. The signs and the sound are neutral.
+- **A build:** the task is on the left, and the editor and the tests are on the right. The task stays in view while the results get longer. After a run that fails, the page moves only so far that the result shows, so the code stays next to it. On a phone they stand under each other. "What you already have" opens the code that runs before the reader's code. Each test says first why it is there. The main button is "Run the tests" until the tests pass or the solution is open, and then it is "Continue". "Skip for now" is always there until then. A skipped build is not done, and the lesson says "Not built yet" with a way back.
+- **When our part of a build fails** (Python, the data, the code that we give), the text says that it is not the reader's mistake, and "Try again" stands next to it.
+- **Python** starts one step before the build, so it is ready when the reader needs it. It stops when the reader leaves the build.
+- **Done:** the result is the largest thing on the screen, then what the reader built, and the button for the next lesson, visible without scrolling. Then come the day when the question returns, "Go further", the closed sources, the words, and one quiet link to practise the question in an interview.
+- **A finished lesson opens on what the reader has:** the main points, what they built and the return day. Each main point looks like a link and opens its part. On the day when the question is due, the diagram and the main points stay closed until the reader has answered.
+- **Nothing is lost.** Each step (by its name, so a lesson can change), the code of a build and each answered case are saved as they happen. The lesson is done when the third case is answered.
 
 ## Follow-up round
 The same screen as a lesson, because the same conversation goes on. Its address is `/follow/` and the id of the lesson. The bar has one segment for each of the three questions.
@@ -209,7 +214,7 @@ The same screen as a lesson, because the same conversation goes on. Its address 
 - **Keyboard:** 1 to 3 choose, Enter continues, Backspace or the left arrow goes back, Esc closes the round.
 - **A code panel** in a round has text of at least 15 px on a wide screen. On a phone it goes from edge to edge, so a line of a log does not scroll.
 - **Closed:** before the lesson is finished, and on the day when its question is back. The page says why and leads to the lesson or to the question. No link leads to the round on that day.
-- The ways in are the finished lesson, the question on the interview page and the search. The close button and Esc lead to `/interview`. The result changes neither "finished" nor "remembered". The browser keeps one result for each day, and the calendar lists it.
+- The ways in are the question on the interview page and the search. The close button and Esc lead to `/interview`. The result changes neither "finished" nor "remembered". The browser keeps one result for each day, and the calendar lists it.
 
 ## The moment of a study day
 The first thing of a day that counts, a lesson, a return question, a drill or a follow-up round, lights the day. It plays on the end screen, next to the result, and never covers the result or the main button. On a phone it stands at the top, and the result comes right under it.

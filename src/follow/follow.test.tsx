@@ -181,20 +181,6 @@ describe("the way in", () => {
     expect(screen.getByRole("heading", { name: "Round not found" })).toBeTruthy();
   });
 
-  it("is the main button after the lesson, and the next lesson is the second one", () => {
-    render(<Done lesson={rag} right={3} of={3} text="" />);
-    const links = within(screen.getByRole("main")).getAllByRole("link");
-    expect(links[0]!.getAttribute("href")).toBe("/follow/rag");
-    expect(links[1]!.getAttribute("href")).toBe("/lesson/model");
-    for (const m of questionOf("rag").more) expect(screen.queryByText(m.q)).toBeNull();
-  });
-  it("gives the place to the next lesson when the round is done", () => {
-    start({ rounds: { rag: { step: 6, picks: [1, 2, 0], days: [{ day: TODAY, got: 3 }] } } });
-    render(<Done lesson={rag} right={3} of={3} text="" />);
-    expect(within(screen.getByRole("main")).getAllByRole("link")[0]!.getAttribute("href")).toBe("/lesson/model");
-    expect(screen.getByRole("link", { name: "Read them again" }).getAttribute("href")).toBe("/follow/rag");
-  });
-
   it("ends with the next interview question, and a way to all of them", async () => {
     start({ rounds: { rag: { step: 6, picks: [0, 0, 0], days: [{ day: BEFORE, got: 1 }] } } });
     await open();
@@ -203,14 +189,14 @@ describe("the way in", () => {
     expect(screen.getByRole("link", { name: "Close the round" }).getAttribute("href")).toBe("/interview");
   });
 
-  it("is on the finished lesson and on the question for a reader from before the rounds", () => {
+  it("is on the question, one press from the finished lesson, for a reader from before the rounds", () => {
     // Saved by a version that knew no rounds.
     const old = { v: 1, started: BEFORE, planDays: [1, 4], activeDays: [BEFORE], lessons: { rag: { step: 0, done: BEFORE } }, marks: {}, due: { rag: { day: addDays(TODAY, 1), gap: 0 } }, drills: {}, projects: {}, drafts: {} };
     const p = store.clean(old)!;
-    expect(p).toEqual({ ...old, lessons: { rag: { step: "", done: BEFORE } }, plans: [], drillDays: {}, rounds: {} });
+    expect(p).toEqual({ ...old, lessons: { rag: { step: "", done: BEFORE } }, plans: [], drillDays: {}, rounds: {}, builds: {} });
     store.replaceAll(p);
     render(<LessonView id="rag" />);
-    expect(screen.getByRole("link", { name: "Answer three follow-up questions" }).getAttribute("href")).toBe("/follow/rag");
+    expect(screen.getByRole("link", { name: "Practise this in an interview" }).getAttribute("href")).toBe("/interview/rag");
     cleanup();
     act(() => store.saveDraft("i-rag", { day: TODAY, stage: "compare", text: "", set: 0, picks: [], at: 0 }));
     render(<QuestionView id="rag" />);
@@ -223,7 +209,7 @@ describe("the way in", () => {
     expect(screen.getByRole("link", { name: "Answer it now" }).getAttribute("href")).toBe("/check");
     for (const f of round) for (const text of [f.ask, f.strong, ...f.options.map((o) => o.text)]) expect(document.body.textContent).not.toContain(text);
     store.saveDraft("i-rag", { day: TODAY, stage: "compare", text: "", set: 0, picks: [], at: 0 });
-    for (const page of [<LessonView id="rag" />, <Practice />, <Interview />, <QuestionView id="rag" />, <Done lesson={rag} right={3} of={3} text="" />]) {
+    for (const page of [<LessonView id="rag" />, <Practice />, <Interview />, <QuestionView id="rag" />, <Done lesson={rag} right={3} of={3} onJump={() => {}} />]) {
       cleanup();
       render(page);
       expect(document.querySelector('a[href="/follow/rag"]')).toBeNull();

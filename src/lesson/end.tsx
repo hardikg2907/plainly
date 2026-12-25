@@ -1,6 +1,5 @@
-import { use, useEffect, useEffectEvent, useRef, useState } from "react";
+import { use, useEffect, useEffectEvent, useRef } from "react";
 import { Cases } from "@/components/cases";
-import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
 import { useAttempt } from "@/lib/draft";
 import { LAST } from "@/lib/old-steps";
@@ -12,51 +11,45 @@ import { Done } from "./done";
 import { loadCases } from "./load";
 import type { LessonPart } from "./parts";
 import { placeIn } from "./place";
-import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "./screen";
+import { focusNext, Foot, isTyping, MainButton, Screen } from "./screen";
 import { seen } from "./seen";
-import { YourAnswer } from "./what-you-have";
 
-/** Say or write, compare, three cases, done. Every part is saved as it happens. */
+/** Three cases, then the done screen. Every answer is saved as it happens. */
 export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () => void; onJump: (part: LessonPart) => void }) {
-  const question = questionOf(lesson.question);
   const cases = use(loadCases(lesson.id));
-  const [draft, change] = useAttempt(`l-${question.id}`, 0);
-  const { stage, text, picks, at } = draft;
-  const [typing, setTyping] = useState(false);
+  const [draft, change] = useAttempt(`l-${lesson.question}`, 0);
+  const { picks, at } = draft, done = draft.stage === "done";
   const page = useRef<HTMLElement>(null);
   const p = useProgress();
-  // A new part starts at its top and takes focus. The cases move focus to their own question.
+  // A new screen starts at its top. The cases move the focus to their own question.
   useEffect(() => {
     if (page.current) for (const el of [page.current, ...page.current.children]) el.scrollTop = 0;
-    if (stage !== "cases") document.getElementById("ask")?.focus({ preventScroll: true });
-  }, [stage, at]);
+    if (done) document.getElementById("ask")?.focus({ preventScroll: true });
+  }, [done, at]);
   // The option that had focus is gone after an answer.
   const answered = picks.length > at;
-  useEffect(() => { if (stage === "cases" && answered) focusNext(); }, [stage, answered]);
+  useEffect(() => { if (!done && answered) focusNext(); }, [done, answered]);
 
-  useWarmMoment(stage === "cases" && at === cases.length - 1);
+  useWarmMoment(!done && at === cases.length - 1);
 
   const pick = (option: number) => {
     const next = [...picks, option];
     answerSound(option === cases[at]!.ok);
-    change({ picks: next });
-    if (next.length === cases.length) finishLesson(lesson.id, question.id, { got: next.filter((o, i) => o === cases[i]!.ok).length, text }, cases.length);
+    change({ stage: "cases", picks: next });
+    if (next.length === cases.length) finishLesson(lesson.id, lesson.question, { got: next.filter((o, i) => o === cases[i]!.ok).length, text: draft.text }, cases.length);
   };
-  const nextCase = () => {
+  const next = () => {
     if (!seen()) return;
     const last = at + 1 === cases.length;
     sound(last ? "finished" : "next");
-    change(last ? { stage: "done" } : { at: at + 1 });
+    change(last ? { stage: "done" } : { stage: "cases", at: at + 1 });
   };
-  const next = { write: () => { sound("next"); change({ stage: "compare" }); }, compare: () => { sound("part"); change({ stage: "cases" }); }, cases: nextCase, done: () => {} }[stage];
-  const back = { write: onLeave, compare: () => change({ stage: "write" }), cases: () => change({ stage: "compare" }), done: undefined }[stage];
+  const back = done ? undefined : at > 0 ? () => change({ stage: "cases", at: at - 1 }) : onLeave;
 
+  // The cases handle Enter and the number keys.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (stage === "done" || isTyping(e)) return;
-    if ((e.key === "Backspace" || e.key === "ArrowLeft") && back) back();
-    // The cases handle Enter together with their number keys.
-    else if (e.key === "Enter" && stage !== "cases" && !onControl(e)) next();
-    else return;
+    if (isTyping(e) || !back || (e.key !== "Backspace" && e.key !== "ArrowLeft")) return;
+    back();
     e.preventDefault();
   });
   useEffect(() => {
@@ -68,54 +61,15 @@ export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () 
   const place = placeIn(lesson, { lessons: { [lesson.id]: { step: LAST, done: null } }, drafts: p.drafts });
   const bar = <LessonBar lesson={lesson} place={place} onJump={onJump} />;
 
-  if (stage === "done") return <Screen bar={bar}><Done lesson={lesson} right={picks.filter((o, i) => o === cases[i]?.ok).length} of={cases.length} text={text} /></Screen>;
-  if (stage === "compare") {
-    return (
-      <Screen bar={bar} foot={<Foot onBack={back}><MainButton onClick={next}>Go to the three cases</MainButton></Foot>}>
-        <main ref={page} className="lesson-page">
-          <div className="mx-auto flex min-h-full w-full max-w-[79rem] animate-fade flex-col justify-center gap-7 px-(--side) py-8 short:gap-4 short:py-3">
-            <h2 tabIndex={-1} id="ask" className="lesson-ask max-w-[34em]">{question.text}</h2>
-            <YourAnswer question={question.id} text={text} />
-          </div>
-        </main>
-      </Screen>
-    );
-  }
-  if (stage === "cases") {
-    return (
-      <Screen bar={bar} foot={
-        <Foot onBack={back}>
-          {answered ? <MainButton onClick={next}>{at + 1 < cases.length ? "Next case" : "See your result"}</MainButton> : <MainButton disabled enter={false}>Choose an answer</MainButton>}
-        </Foot>
-      }>
-        <main ref={page} className="lesson-page lesson-alone">
-          <section aria-label="Lesson step" className="lesson-text"><Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={next} /></section>
-        </main>
-      </Screen>
-    );
-  }
+  if (done) return <Screen bar={bar}><Done lesson={lesson} right={picks.filter((o, i) => o === cases[i]?.ok).length} of={cases.length} onJump={onJump} /></Screen>;
   return (
-    <Screen bar={bar} foot={<Foot onBack={back}><MainButton enter={!typing} onClick={next}>Compare with a strong answer</MainButton></Foot>}>
-      <main ref={page} className="lesson-sides lesson-ask-first">
-        <section aria-label="Lesson step" className="lesson-text">
-          <div className="flex animate-fade flex-col gap-5">
-            <h2 tabIndex={-1} id="ask" className="lesson-ask">{question.text}</h2>
-            <div>
-              <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>
-              <textarea id="mine" className="field min-h-48" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text}
-                onChange={(e) => change({ text: e.target.value })} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
-                onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) next(); }} />
-            </div>
-          </div>
-        </section>
-        <div className="lesson-picture lesson-middle">
-          <div className="lesson-inner look-size">
-            <h3 className="t-title">Cover these points</h3>
-            <ol aria-label="The parts of a strong answer" className="flex flex-col">
-              {question.parts.map((part, i) => <li key={part.name} className="flex gap-[0.9em] border-b py-[0.7em] text-[1.1em] font-medium last:border-b-0"><span aria-hidden="true" className="w-[1em] text-muted-foreground">{i + 1}</span>{part.name}</li>)}
-            </ol>
-          </div>
-        </div>
+    <Screen bar={bar} foot={
+      <Foot onBack={back}>
+        {answered ? <MainButton onClick={next}>{at + 1 < cases.length ? "Next case" : "See your result"}</MainButton> : <MainButton disabled enter={false}>Choose an answer</MainButton>}
+      </Foot>
+    }>
+      <main ref={page} className="lesson-page lesson-alone">
+        <section aria-label="Lesson step" className="lesson-text"><Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={next} /></section>
       </main>
     </Screen>
   );

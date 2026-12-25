@@ -4,14 +4,18 @@ import { whenIdle } from "@/lib/idle";
 import { get, saveDraft, saveStep, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { answered, sound } from "@/sound/play";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/components/link";
 import { LessonBar } from "./bar";
+import { BuildPlace } from "./build-place";
 import { End } from "./end";
 import { loadChoose } from "./load";
-import { type Answer, isRight, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt } from "./logic";
+import { type Answer, isAsk, isRight, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt } from "./logic";
 import { useOver } from "./use-over";
 import { Look, Picture } from "./picture";
-import { endsPart, type LessonPart, openEnding } from "./parts";
-import { indexOf, nameAt, placeIn } from "./place";
+import { endsPart, type LessonPart, openCases } from "./parts";
+import { indexOf, nameAt, placeIn, restAt } from "./place";
+import { Rest } from "./rest";
 import { focusNext, Foot, isTyping, MainButton, onControl, pressNext, Screen } from "./screen";
 import { seen, showResult } from "./seen";
 import { ShowText } from "./show";
@@ -22,7 +26,7 @@ import { LETTERS, NUMBER_FORM, StepText } from "./step";
 /** Where the reader is. `still` shows the picture at its end, for a reader who goes back or comes back. */
 interface Place { index: number; beat: number; replay: number; still: boolean }
 
-/** `index` 0 is the first screen, 1 to N are the steps, and N + 1 is the last question. */
+/** `index` 0 is the first screen, 1 to N are the steps, and N + 1 is the ending. */
 export function Player({ lesson }: { lesson: Lesson }) {
   const last = lesson.steps.length + 1;
   const [place, setPlace] = useState<Place>(() => ({ index: indexOf(lesson, get().lessons[lesson.id]?.step), beat: 0, replay: 0, still: false }));
@@ -42,7 +46,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const { index, beat, replay, still } = place;
   const step = lesson.steps[index - 1];
   const show = step?.kind === "show" ? step : null;
-  const question = step && step.kind !== "show" ? step : null;
+  const question = isAsk(step) ? step : null;
   const order = question ? optionOrder(lesson, index - 1) : [];
   const answer = question ? answers[index] : undefined;
   const taught = lastShow(lesson, index - 1);
@@ -55,7 +59,8 @@ export function Player({ lesson }: { lesson: Lesson }) {
     const target = lesson.steps[to - 1];
     moved.current = true;
     if (!back) sound(index >= saved && endsPart(lesson, index) ? "part" : "next");
-    saveStep(lesson.id, nameAt(lesson, Math.max(to, indexOf(lesson, get().lessons[lesson.id]?.step))));
+    // At the place to stop, the idea is done. A reader who comes back later goes on after it.
+    saveStep(lesson.id, nameAt(lesson, Math.max(to === restAt(lesson) ? to + 1 : to, indexOf(lesson, get().lessons[lesson.id]?.step))));
     setPlace({ index: to, beat: at ?? (back && target?.kind === "show" ? target.beats.length - 1 : 0), replay: 0, still: back });
     setPicks([]);
     setEarly(0);
@@ -75,7 +80,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   } : undefined;
   const jump = (part: LessonPart) => {
     const key = `l-${lesson.question}`;
-    if (part.stage) saveDraft(key, openEnding(get().drafts[key], part.stage));
+    if (part.cases) saveDraft(key, openCases(get().drafts[key]));
     go(part.step, true, 0);
   };
   const again = () => setPlace({ ...place, replay: replay + 1, still: false });
@@ -84,7 +89,8 @@ export function Player({ lesson }: { lesson: Lesson }) {
 
   const give = (a: Answer) => {
     // The order and the number were chosen before.
-    if (question?.kind === "choice" || question?.kind === "pick-page") answered(isRight(question, a));
+    if (question?.kind === "choice" && question.guess) sound("choose");
+    else if (question?.kind === "choice" || question?.kind === "pick-page") answered(isRight(question, a));
     else if (question) sound(isRight(question, a) ? "right" : "notquite");
     setAnswers((all) => ({ ...all, [index]: a }));
   };
@@ -125,6 +131,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
       else if (show) enter();
       else pressNext();
     } else if (question && answer === undefined && e.key.toLowerCase() === "h") setHint(true);
+    else if (step?.kind === "build" && e.key.toLowerCase() === "h") document.getElementById("hint")?.click();
     else if (question?.kind === "choice" && answer === undefined && n >= 1 && n <= order.length) give(order[n - 1]!);
     else if (question?.kind === "order" && answer === undefined && n >= 1 && n <= question.items.length) {
       pick(mixed(question.items)[n - 1]!);
@@ -152,22 +159,31 @@ export function Player({ lesson }: { lesson: Lesson }) {
 
   if (!step) return <Screen bar={bar} foot={<Foot><MainButton onClick={() => go(1)}>Start</MainButton></Foot>}><Start lesson={lesson} /></Screen>;
 
+  const coming = lesson.steps[index], near = step.kind === "build" ? step : coming?.kind === "build" ? coming : undefined;
+
   const at = show ? beat : answer === undefined ? 0 : 1, moment = { step: index - 1, at };
   const before = at > 0 ? { step: index - 1, at: at - 1 } : index > 1 ? { step: index - 2, at: 99 } : undefined;
   const late = !pictured && answer !== undefined && question?.panelAfter ? panelAt(lesson, index - 1, 1) : undefined;
 
-  const main = show ? <MainButton onClick={enter}>Continue</MainButton>
+  const main = !show && !question ? null : show ? <MainButton onClick={enter}>Continue</MainButton>
     : answer !== undefined ? <MainButton onClick={next}>Continue</MainButton>
       : question!.kind === "order" ? <MainButton aria-disabled={missing > 0} onClick={check}>Check my order</MainButton>
         : question!.kind === "number" ? <MainButton type="submit" form={NUMBER_FORM}>Check</MainButton>
-          : <MainButton disabled enter={false}>{question!.kind === "choice" ? "Choose an answer" : "Choose a page"}</MainButton>;
+          : <MainButton disabled enter={false}>{question!.kind === "choice" ? (question!.guess ? "Make a guess" : "Choose an answer") : "Choose a page"}</MainButton>;
 
-  return (
+  const screen = step.kind === "build" ? null : step.kind === "rest" ? (
+    <Screen bar={bar} foot={
+      <Foot onBack={back} two>
+        <MainButton onClick={() => go(index + 1)}>Continue: how it works</MainButton>
+        <Button asChild variant="ghost" size="lg"><Link to="/">Stop here for today</Link></Button>
+      </Foot>
+    }><Rest key={index} step={step} /></Screen>
+  ) : (
     <Screen bar={bar} foot={<Foot onBack={back}>{main}</Foot>}>
       <main ref={page} className={show ? `lesson-sides lesson-story ${show.wide ? "lesson-wide" : ""}` : pictured ? "lesson-sides lesson-ask-first" : "lesson-page lesson-alone"}>
         <section aria-label="Lesson step" className="lesson-text">
           {show ? <ShowText key={index} id="ask" step={show} beat={beat} still={still} onReplay={again} />
-            : <StepText key={index} step={question!} order={order} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} early={early} hint={hint} onHint={() => setHint(true)} onLook={source ? () => over.show({ kind: "again", lesson, step: taught }) : undefined}
+            : <StepText key={index} step={question!} order={order} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} early={early} hint={hint} onHint={() => setHint(true)} onLook={source && !(question!.kind === "choice" && question!.guess) ? () => over.show({ kind: "again", lesson, step: taught }) : undefined}
               after={late ? <div className="look lesson-after"><Look lesson={lesson} moment={moment} panel={late} answered replay={0} still={false} /></div> : null} />}
         </section>
         {show || pictured ? (
@@ -177,5 +193,12 @@ export function Player({ lesson }: { lesson: Lesson }) {
       </main>
       {over.panel}
     </Screen>
+  );
+  return (
+    <>
+      {screen}
+      {/* One step before the build, it gets ready unseen. It has one place in the tree, so the running Python goes along. */}
+      {near ? <BuildPlace key={near.id} lesson={lesson.id} step={near} active={near === step} bar={bar} onBack={back} onNext={() => go(index + 1)} /> : null}
+    </>
   );
 }

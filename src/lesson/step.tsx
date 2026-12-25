@@ -6,7 +6,7 @@ import type { AskStep } from "@/content/types";
 import { type Answer, correctText, isRight, mixed, readNumber } from "./logic";
 import { cn } from "@/lib/utils";
 import { Choose } from "./load";
-import { Marked, Option, placeName, Result } from "./option";
+import { Guessed, Marked, Option, placeName, Result } from "./option";
 import { PAGES } from "./space/space.data";
 
 interface Props {
@@ -39,6 +39,7 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
       {/* The question is about this text, so it stands before the question. */}
       {open && step.panel?.p === "piece" ? <p className="w-fit rounded-lg border bg-panel px-4 py-3 text-[1.125rem] leading-snug font-medium">{step.panel.text}</p> : null}
       <h2 tabIndex={-1} id="ask" className="lesson-ask"><RichText text={step.ask} /></h2>
+      {open && step.kind === "choice" && step.guess ? <p className="type-label -mt-2 text-muted-foreground">Make a guess. There is no wrong answer here.</p> : null}
       {open ? (
         <>
           {step.kind === "choice" ? (
@@ -74,6 +75,7 @@ function Verdict({ step, answer, right }: { step: AskStep; answer: Answer; right
   const miss = step.kind === "choice" && !right ? step.miss[answer as number] : undefined;
   const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? nameOf(answer as string) : step.kind === "number" ? String(answer) : null;
   if (step.kind === "order") return <><Result right={right} /><InOrder items={step.items} given={answer as string[]} right={right} /></>;
+  if (step.kind === "choice" && step.guess) return <Guessed guess={<RichText text={chosen!} words={false} />} why={miss ? <RichText text={miss} words={false} /> : undefined} came={<RichText text={correctText(step)} words={false} />} />;
   return (
     <>
       <Result right={right} />

@@ -1,13 +1,9 @@
-import { ChevronRightIcon, ExternalLinkIcon, RotateCcwIcon } from "lucide-react";
+import { ChevronRightIcon, CircleCheckIcon, CircleDashedIcon, ExternalLinkIcon, RotateCcwIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
-import { questionOf } from "@/content/questions";
-import type { Lesson } from "@/content/types";
-import { interviewPrompt } from "@/lib/ask";
+import type { Lesson, Link as LinkType } from "@/content/types";
 import { backOn, dayKey } from "@/lib/dates";
-import { plain } from "@/lib/markup";
 import { type Progress, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { lessonsLeft, stateOf } from "@/progress/logic";
@@ -52,21 +48,22 @@ export function ReturnDay({ question }: { question: string }) {
 
 export const Saved = () => <p className="type-small text-muted-foreground">Saved in this browser.</p>;
 
-/** The reader's words next to the strong answer. On a due day the strong answer would give the cases away. */
-export function YourAnswer({ question: id, text }: { question: string; text: string }) {
-  const question = questionOf(id);
-  const due = useDue(id);
-  if (isDue(due)) {
+/** What the reader built, or the way to a build that still waits. */
+export function Builds({ lesson, onOpen }: { lesson: Lesson; onOpen: (step: number) => void }) {
+  const built = useSelect((p) => p.builds[lesson.id]);
+  return lesson.steps.map((s, i) => {
+    if (s.kind !== "build") return null;
+    const how = built?.[s.id], Icon = how === "passed" ? CircleCheckIcon : CircleDashedIcon;
     return (
-      <div className="max-w-2xl">
-        <h3 className="type-label mb-2 font-semibold text-muted-foreground">Your words</h3>
-        <p className="text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap">{text.trim() || "You wrote nothing this time."}</p>
-        <p className="mt-3 text-muted-foreground">The strong answer is hidden today, because it would give away the cases that are due.</p>
-      </div>
+      <p key={s.id} className="type-body flex items-start gap-2.5">
+        <Icon aria-hidden="true" className={cn("mt-[0.1875rem] size-[1.125rem] shrink-0", how === "passed" ? "text-good" : "text-muted-foreground")} />
+        <span>{how === "passed" ? <>You built: {s.title}</> : <>{how === "shown" ? "You read the solution. You can still build it yourself:" : "Not built yet:"} <button type="button" onClick={() => onOpen(i + 1)} className="rounded-sm text-left font-medium text-primary-ink underline underline-offset-4 hover:text-foreground">{s.title}</button></>}</span>
+      </p>
     );
-  }
-  return <AnswerReview parts={question.parts} answer={text} prompt={interviewPrompt(question.text, text, question.parts.map((p) => `${p.name}: ${plain(p.text)}`))} />;
+  });
 }
+
+export const Practise = ({ question }: { question: string }) => <p><Link to={`/interview/${question}`} className="type-body text-muted-foreground underline underline-offset-4 hover:text-foreground">Practise this in an interview</Link></p>;
 
 /** The main point of each part. With `play`, a point is a link that opens its part of the lesson. */
 export function MainPoints({ lesson, play }: { lesson: Lesson; play?: (step: number) => void }) {
@@ -99,15 +96,20 @@ const Outside = ({ url, children }: { url: string; children: ReactNode }) => (
   </a>
 );
 
-export function Deeper({ lesson }: { lesson: Lesson }) {
+const DO: Record<LinkType["type"], string> = { Video: "Watch", Article: "Read", Course: "Do", Paper: "Read", Docs: "Read" };
+/** What each source adds, which part of it is worth the time, and a question to read it with. */
+export function Further({ lesson }: { lesson: Lesson }) {
   return (
     <section>
-      <h3 className="type-section mb-3">Go deeper</h3>
-      <ul className="mb-3 flex flex-col gap-4">
+      <h3 className="type-section mb-3">Go further</h3>
+      <ul className="mb-3 flex max-w-[65ch] flex-col gap-6">
         {lesson.links.map((l) => (
           <li key={l.url} className="text-[1.0625rem]">
             <Outside url={l.url}>{l.title}</Outside>
-            <p className="type-label text-muted-foreground">{l.type}, {l.length}, from {l.from}. {l.why}</p>
+            <p className="type-label mt-0.5 text-muted-foreground">{l.type}{l.level ? `, ${l.level.toLowerCase()}` : ""}, {l.length}, from {l.from}</p>
+            <p className="mt-1 text-pretty">{l.why}</p>
+            {l.part ? <p className="mt-1 text-pretty"><b className="font-semibold">{DO[l.type]}:</b> {l.part}</p> : null}
+            {l.ask ? <p className="mt-1 text-pretty"><b className="font-semibold">Find out:</b> {l.ask}</p> : null}
           </li>
         ))}
       </ul>

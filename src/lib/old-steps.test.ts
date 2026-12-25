@@ -21,7 +21,9 @@ describe("progress from the time when a step had a number", () => {
       if (steps[i] !== LAST) expect(lesson.steps[at - 1]!.kind, `${id} ${i + 1}`).toBe("show");
     }
     expect(steps[0]).toBe(lesson.steps[0]!.id);
-    expect(steps[8]).toBe(lesson.steps.at(-1)!.id);
+    // The whole picture stood last, and now a place to stop can come after it.
+    const rest = lesson.steps.findIndex((s) => s.kind === "rest");
+    expect(steps[8]).toBe(lesson.steps.at(rest < 0 ? -1 : rest - 1)!.id);
     expect(steps[9]).toBe(LAST);
     // An idea and its question are the same place.
     for (const i of [0, 2, 4, 6]) expect(steps[i + 1]).toBe(steps[i]);
@@ -48,13 +50,13 @@ describe("a real export of the site before", () => {
     const back = await readBackup(new File([JSON.stringify(OLD)], "plainly.json"));
     if (!back.ok) throw new Error("the import failed");
     const p = back.data;
-    expect(p).toEqual({ ...OLD, lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "page", done: "2026-12-14" }, embed: { step: "closest", done: null }, scale: { step: LAST, done: null } } });
+    expect(p).toEqual({ ...OLD, builds: {}, lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "page", done: "2026-12-14" }, embed: { step: "closest", done: null }, scale: { step: LAST, done: null } } });
     // In the middle of a lesson, the reader is at the same idea, and the ideas before it are open.
     expect(embed.steps[indexOf(embed, p.lessons.embed!.step) - 1]!.kind).toBe("show");
     expect(placeIn(embed, p).part).toBe(3);
     expect(reached(embed, p)).toBe(3);
     // In the three cases, the answered one stays answered.
-    expect(reached(scale, p)).toBe(scale.steps.filter((s) => s.kind === "show").length + 2);
+    expect(reached(scale, p)).toBe(scale.steps.filter((s) => s.kind === "show").length + 1);
     expect(ROUNDS.rag).toBeTruthy();
     expect(p.rounds.rag).toEqual(OLD.rounds.rag);
   });
