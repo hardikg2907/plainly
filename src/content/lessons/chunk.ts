@@ -61,7 +61,7 @@ export const chunk: Lesson = {
       options: ["It uses other words than the question", "It does not say what it is about", "It is about something else"], ok: 1,
       miss: { 0: "Other words are fine, when the meaning is clear. Here it is not.", 2: "It is the right place. But you only know this if you read the piece before it." },
       hint: "Read the piece alone. Which plan? Which failures?",
-      then: ["The words “payment” and “instalment” are in other pieces. Alone, this one could be about anything."],
+      then: ["Alone, this piece could be about anything."],
       panel: { p: "piece", label: "One piece", text: lonely },
       panelAfter: { p: "piece", label: "With the words before it", text: `If a payment fails: We try again after three days. After two ${lonely}` },
     },
@@ -81,7 +81,7 @@ export const chunk: Lesson = {
       options: ["The file is too long for any language model to read", "The whole file has only one point, for all its topics", "Nothing, because the answer is always inside the file"], ok: 1,
       miss: { 0: "Many language models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
       hint: "Think of the point in the middle, and of the tokens that you pay for.",
-      then: ["Every question finds the same file, so search does no work at all. And the model must read 80 pages to answer one question."],
+      then: ["Every question finds the same file, so search does no work. And the model must read 80 pages each time."],
     },
     {
       id: "headings", kind: "show", title: "Cut at the headings, and add the title",
@@ -181,7 +181,7 @@ export const chunk: Lesson = {
       ask: "The same text of 1,000 words, in pieces of 200 words. Now each piece repeats the last 100 words of the one before. How many pieces are there?",
       value: 9, tolerance: 0, unit: "pieces",
       hint: "The first piece covers 200 words. How many new words does each further piece bring?",
-      then: ["Each further piece brings 200\u00a0−\u00a0100\u00a0=\u00a0100 new words. 200\u00a0+\u00a08\u00a0×\u00a0100\u00a0=\u00a01,000, so there are 9 pieces.", "As a formula: (1,000\u00a0−\u00a0100)\u00a0÷\u00a0(200\u00a0−\u00a0100)\u00a0=\u00a09. In general it is (words − overlap) ÷ (size − overlap), rounded up. These pieces hold 1,800 words, almost twice the text."],
+      then: ["Each further piece brings 200\u00a0−\u00a0100\u00a0=\u00a0100 new words. 200\u00a0+\u00a08\u00a0×\u00a0100\u00a0=\u00a01,000, so there are 9 pieces. They hold 1,800 words, almost twice the text.", "As a formula: (words − overlap) ÷ (size − overlap), rounded up."],
     },
     {
       id: "long", kind: "show", title: "A fact at the very end",

@@ -68,7 +68,7 @@ const Piece = ({ n, size, className }: { n: number; size: number; className?: st
 
 const Key = ({ part, name, value }: { part: keyof typeof PART; name: string; value?: number }) => (
   <li className="flex items-center gap-[0.4em] whitespace-nowrap">
-    <i aria-hidden="true" className={cn("block size-[0.85em] rounded-[2px]", PART[part])} />{name}{value === undefined ? null : <b className="sc-fade font-semibold">{value}</b>}
+    <i aria-hidden="true" className={cn("block size-[0.85em] rounded-[2px]", PART[part], part === "answer" && "border")} />{name}{value === undefined ? null : <b className="sc-fade font-semibold">{value}</b>}
   </li>
 );
 
@@ -159,7 +159,7 @@ function Asked({ answered }: { answered?: boolean }) {
   );
 }
 
-const Legend = ({ filled, sign, children }: { filled?: boolean; sign: string; children: ReactNode }) => (
+const Legend = ({ filled, sign, children }: { filled?: boolean; sign: ReactNode; children: ReactNode }) => (
   <li className="flex items-center gap-[0.55em]">
     <i aria-hidden="true" className={cn("grid size-[1.5em] place-items-center rounded-[0.3em] border font-semibold not-italic", filled ? "border-foreground bg-foreground text-background" : "border-control-border bg-card")}><span className="t-small">{sign}</span></i>
     <span>{children}</span>
@@ -185,7 +185,8 @@ export function Marks({ at }: { at: number }) {
       <ul className="mt-[1em] flex flex-col gap-[0.4em]">
         {at ? (
           <>
-            <li className="font-semibold">{ASKED} wrote an answer</li>
+            <Legend sign={<PenLineIcon className="size-[1em]" strokeWidth={2} />}>In {ASKED} of {ASKED}, the model wrote an answer</Legend>
+            <li>Dark: the {CODES} questions about an error code</li>
             <li className="font-semibold">0 said that the model does not know</li>
           </>
         ) : (

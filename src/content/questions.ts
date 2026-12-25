@@ -91,7 +91,7 @@ export const QUESTIONS: Question[] = [
     short: "The right page was in the prompt. Why is the answer wrong?",
     parts: [
       { name: "Find the place", text: "I look at the steps of one wrong answer, from the front: the search, the prompt, the answer. Then I ask several times with only the right page. If the answers get much better, the other pages were in the way." },
-      { name: "Help the model", text: "I send a few good pieces. I ask for a source for each claim, and I allow “I don’t know”." },
+      { name: "Help the model", text: "I send a few good pieces. I ask for a quote for each claim, and I allow “I don’t know”." },
       { name: "Check the answer", text: "Code checks that each quote is really on the page. Then a person or a second model checks that the quote backs up the claim." },
       { name: "The price", text: "A strict rule can also refuse good questions. So I count two errors: wrong answers, and refusals when the page has the answer." },
     ],
@@ -112,6 +112,7 @@ export const QUESTIONS: Question[] = [
     more: [
       { q: "Why not give each customer their own index?", a: "This is the strongest wall between them, and it is a good choice for a few large customers. With many thousands of small ones, it is a lot to run. Then I share one index and filter by customer in every search." },
       { q: "Do you always need an index?", a: "No. If a customer has only a few thousand pieces, I can compare the question with all of them. It is fast enough, and it misses nothing." },
+      { q: "How do you estimate the memory of a vector index?", a: "For each piece, I count the numbers of its vector times the bytes for one number, and then the links. That times the number of pieces is a good first estimate. If it is too much, I store smaller numbers and measure what the search loses." },
     ],
   },
 ];

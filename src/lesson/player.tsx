@@ -6,6 +6,7 @@ import { useTitle } from "@/lib/title";
 import { answered, sound } from "@/sound/play";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/link";
+import { cn } from "@/lib/utils";
 import { LessonBar } from "./bar";
 import { BuildPlace } from "./build-place";
 import { End } from "./end";
@@ -21,7 +22,7 @@ import { seen, showResult } from "./seen";
 import { ShowText } from "./show";
 import { settle } from "./stage";
 import { Start } from "./start";
-import { LETTERS, NUMBER_FORM, StepText } from "./step";
+import { LETTERS, NUMBER_FIELD, NUMBER_FORM, StepText } from "./step";
 
 /** Where the reader is. `still` shows the picture at its end, for a reader who goes back or comes back. */
 interface Place { index: number; beat: number; replay: number; still: boolean }
@@ -129,6 +130,8 @@ export function Player({ lesson }: { lesson: Lesson }) {
       e.preventDefault();
       return;
     }
+    // The digits of an answer go into its field, also when the reader has not clicked it. The key itself still types.
+    if (question?.kind === "number" && answer === undefined && /^[\d.]$/.test(e.key)) { document.getElementById(NUMBER_FIELD)?.focus(); return; }
     const free = !onControl(e), n = question?.kind === "order" && LETTERS.includes(e.key.toUpperCase()) ? LETTERS.indexOf(e.key.toUpperCase()) + 1 : Number(e.key);
     if (e.key === "Enter") {
       // An option that already has its place does nothing with Enter, so Enter sends the order from there too.
@@ -186,7 +189,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
     }><Rest key={index} step={step} /></Screen>
   ) : (
     <Screen bar={bar} foot={<Foot onBack={back}>{main}</Foot>}>
-      <main ref={page} className={show ? `lesson-sides lesson-story ${show.wide ? "lesson-wide" : ""}` : pictured ? "lesson-sides lesson-ask-first" : "lesson-page lesson-alone"}>
+      <main ref={page} className={show ? `lesson-sides lesson-story ${show.wide ? "lesson-wide" : ""}` : pictured ? cn("lesson-sides lesson-ask-first", answer !== undefined && "lesson-answered", question?.panelAfter && "lesson-shows-answer") : "lesson-page lesson-alone"}>
         <section aria-label="Lesson step" className="lesson-text">
           {show ? <ShowText key={index} id="ask" step={show} beat={beat} still={still} onReplay={again} />
             : <StepText key={index} step={question!} order={order} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} early={early} hint={hint} onHint={() => setHint(true)} onLook={source && !(question!.kind === "choice" && question!.guess) ? () => over.show({ kind: "again", lesson, step: taught }) : undefined}

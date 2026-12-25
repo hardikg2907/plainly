@@ -96,10 +96,13 @@ const InOrder = ({ items, given, right }: { items: string[]; given: string[]; ri
     {items.map((item, i) => {
       const had = given.indexOf(item) === i;
       return (
-        <li key={item} className="flex items-baseline gap-3.5 px-4 py-2.5 text-[1.0625rem] leading-snug max-[599px]:flex-wrap max-[599px]:gap-y-1">
+        <li key={item} className="flex items-baseline gap-3.5 px-4 py-2.5 text-[1.0625rem] leading-snug">
           <span className="w-9 shrink-0 font-semibold text-muted-foreground">{placeName(i + 1)}</span>
-          <span className="flex-1 font-medium max-[599px]:basis-[70%]">{item}</span>
-          {right ? null : <span className={cn("type-label flex items-center gap-1.5 font-semibold whitespace-nowrap max-[599px]:ml-[3.125rem]", had ? "text-good" : "text-bad")}>{had ? <><CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.6} /><span className="self-baseline">you had this</span></> : `you had it ${placeName(given.indexOf(item) + 1)}`}</span>}
+          {/* On a phone, the note follows the words, so it takes no line of its own. */}
+          <span className="flex-1 min-[600px]:flex min-[600px]:items-baseline min-[600px]:gap-3.5">
+            <span className="mr-2 flex-1 font-medium">{item}</span>
+            {right ? null : <span className={cn("type-label inline-flex items-center gap-1.5 font-semibold whitespace-nowrap", had ? "text-good" : "text-bad")}>{had ? <><CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.6} /><span className="self-baseline">you had this</span></> : `you had it ${placeName(given.indexOf(item) + 1)}`}</span>}
+          </span>
         </li>
       );
     })}
@@ -126,22 +129,25 @@ function Order({ items, picks, onPick, onUndo, early }: { items: string[]; picks
 }
 
 /** The main button in the bottom bar sends this form. */
-export const NUMBER_FORM = "number-form";
+export const NUMBER_FORM = "number-form", NUMBER_FIELD = "number-field";
+/** "of 4" also says what the highest answer can be. */
+const highest = (unit?: string) => Number(/^of (\d+)$/.exec(unit ?? "")?.[1] ?? Infinity);
 function NumberForm({ unit, onAnswer }: { unit?: string; onAnswer: (n: number) => void }) {
   const [text, setText] = useState("");
-  const [bad, setBad] = useState(false);
+  const [bad, setBad] = useState("");
   return (
     <form id={NUMBER_FORM} noValidate className="flex flex-col gap-3" onSubmit={(e) => {
       e.preventDefault();
       const n = readNumber(text);
-      if (n === null) setBad(true);
+      if (n === null) setBad("Type a number, such as 3 or 0.5.");
+      else if (n > highest(unit)) setBad(`There are only ${highest(unit)}. Type a number up to ${highest(unit)}.`);
       else onAnswer(n);
     }}>
       <div className="flex items-center gap-3">
-        <input className="field !w-28 text-center !text-[1.375rem] font-semibold" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby={unit ? "unit" : undefined} aria-invalid={bad} value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} />
+        <input id={NUMBER_FIELD} className="field !w-28 text-center !text-[1.375rem] font-semibold" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby={unit ? "unit" : undefined} aria-invalid={bad !== ""} value={text} onChange={(e) => { setText(e.target.value); setBad(""); }} />
         {unit ? <span id="unit" className="type-teach">{unit}</span> : null}
       </div>
-      {bad ? <p role="alert" className="type-label text-bad">Type a number, such as 3 or 0.5.</p> : null}
+      {bad ? <p role="alert" className="type-label text-bad">{bad}</p> : null}
     </form>
   );
 }

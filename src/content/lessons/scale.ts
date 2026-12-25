@@ -99,7 +99,7 @@ export const scale: Lesson = {
       ask: "A question comes in. Put the walk through the index in order.",
       items: ["Start at a piece on the upper layer", "Take long steps, until no neighbour is closer", "Go down to the same piece on the lower layer", "Take short steps towards the question"],
       hint: "First the motorway, and then the small streets.",
-      then: ["The long links bring the search near the question in a few steps. The short links are needed for the last part, because most pieces stand only on the lower layer."],
+      then: ["The long links bring the search near the question. Most pieces stand only on the lower layer, so the last part needs the short links."],
     },
     {
       id: "list", kind: "show", title: "Keep a list, not only one piece",
@@ -135,8 +135,8 @@ export const scale: Lesson = {
     },
     {
       id: "miss-ask", kind: "choice",
-      ask: "Since yesterday, your search takes 2 ms and not 8. The pages are the same. A teammate is happy. What do you check?",
-      options: ["How many of the true top 10 it still finds", "Nothing, because the same pages give the same results", "The score of the first result, because a high score means that nothing was missed"], ok: 0,
+      ask: "Since yesterday, your search takes 2 ms and not 8. The pages are the same. What do you check?",
+      options: ["How many of the true top 10 it still finds", "Nothing, because the same pages give the same results", "The first score, because a high one means that nothing was missed"], ok: 0,
       miss: { 1: "With an index, the setting matters too. Perhaps the list is shorter now, and the search misses more.", 2: "This score is about the piece that was found. It says nothing about the pieces that were missed." },
       hint: "The slider changed two values, and the time was only one of them.",
       then: ["Ask some real questions with the exact search too, and count what the fast one misses."],
@@ -159,7 +159,7 @@ export const scale: Lesson = {
       id: "rights-ask", kind: "number", value: 1, tolerance: 0, unit: "of 50",
       ask: "A shop owns 2% of all pieces, and the pieces of all shops are well mixed. The search takes the best 50, and then the filter removes the other shops. About how many are left?",
       hint: "How much is 2% of 50?",
-      then: ["About one, and sometimes none. The shop may have ten good pieces, but the model gets only one of them.", `To take more first is a weak repair. In our test, the best ${count(afterOf(1000).take)} still held only ${afterOf(1000).found.toFixed(1)} of the 10 right pieces, and took ${Math.round(afterOf(1000).ms / afterOf(100).ms)} times longer than the best 100.`],
+      then: ["About one, and sometimes none. The shop may have ten good pieces, but the model gets only one of them.", `To take more first helps little. In our test, the best ${count(afterOf(1000).take)} still held only ${afterOf(1000).found.toFixed(1)} of the 10 right pieces.`],
     },
     {
       id: "rest", kind: "rest", title: "You have the idea",
@@ -195,7 +195,7 @@ export const scale: Lesson = {
         { say: "The join makes one list. A [[reranker]] could sort it again, as with the error codes. That takes time, so add it only if your test shows that it helps.", pic: "The box “Join” is marked.", pipe: stop("join"), panel: { p: "stop", title: "First in the joined list", lines: ["Shipping costs › Fast shipping"] } },
         { say: "The best three pieces go into the prompt. All of them belong to Deskly, so no secret of another shop can come out.", pic: "The box “Prompt” is marked.", pipe: stop("prompt"), panel: { p: "stop", lines: ["Three pieces of Deskly", "“How much is fast shipping?”"] } },
         { say: "The model reads the new price, because the change has reached the index too.", pic: "The box “Model” is marked.", pipe: stop("model"), panel: { p: "stop", lines: ["Reads “12.90 euros”"] } },
-        { say: "The customer gets the right price, from a search that is fast, private and up to date.", pic: "The box “Answer” is marked.", pipe: stop("answer"), panel: { p: "stop", lines: ["“Fast shipping costs 12.90 euros.”"] } },
+        { say: "The customer gets the right price, from a search that is fast, private and up to date. The test set, which is not drawn here, still checks every change.", pic: "The box “Answer” is marked.", pipe: stop("answer"), panel: { p: "stop", lines: ["“Fast shipping costs 12.90 euros.”"] } },
       ],
     },
     {
@@ -214,8 +214,7 @@ export const scale: Lesson = {
       ask: `The shops will have 10 million pieces, with ${size} numbers each, ${BYTES} bytes for each number, and the same links. About how much memory do they need, in GB?`,
       hint: "First the bytes for one piece: numbers and links. Then 10 million times that.",
       then: [
-        `${count(numbers)}\u00a0+\u00a0${links}\u00a0=\u00a0${count(numbers + links)} bytes for each piece, and 10 million times that is ${gb((numbers + links) * 1e7, 0)}\u00a0GB. As a formula: numbers\u00a0×\u00a0${BYTES}\u00a0+\u00a0M\u00a0×\u00a02\u00a0×\u00a0${BYTES}, where M is the setting of ${SETTING}. The text of the pieces is not in this sum.`,
-        `We checked this with the index of ${count(file.pieces)} pieces of Wikipedia. Another model made its vectors, with ${count(file.numbers)} numbers each. The formula says ${gb(sum, 3)}\u00a0GB, and the file has ${gb(file.bytes, 3)}\u00a0GB.`,
+        `${count(numbers)}\u00a0+\u00a0${links}\u00a0=\u00a0${count(numbers + links)} bytes for each piece, and 10 million times that is ${gb((numbers + links) * 1e7, 0)}\u00a0GB. As a formula: numbers\u00a0×\u00a0${BYTES}\u00a0+\u00a0M\u00a0×\u00a02\u00a0×\u00a0${BYTES}, where M is the setting of ${SETTING}. On a real index of ${count(file.pieces)} pieces, it gives ${gb(sum, 3)}\u00a0GB, and the file has ${gb(file.bytes, 3)}.`,
       ],
     },
     {
@@ -229,7 +228,7 @@ export const scale: Lesson = {
     },
     {
       id: "road-ask", kind: "choice",
-      ask: "A has a score of 0.1, B has 0.5, C has 0.3 and D has 0.9. The walk starts at A. Where does it stop?",
+      ask: "Pieces A, B, C and D stand on one road, in this order. Their scores are 0.1, 0.5, 0.3 and 0.9. The walk starts at A. Where does it stop?",
       options: ["It stops at B", "It goes on and stops at C", "It goes on and stops at D"], ok: 0,
       miss: { 1: "C has a lower score than B, so the walk does not move from B to C.", 2: "D has the highest score, but the way to it leads over C, and C is lower than B." },
       hint: "At each piece, the walk looks only at the neighbours, not at the whole road.",
@@ -249,7 +248,7 @@ export const scale: Lesson = {
       panelAfter: scene("walk", 2),
       options: ["About 90 times in 100", "About 60 times in 100", "About 25 times in 100"], ok: 2, miss: {},
       hint: "The walk has no list and no second try.",
-      then: [`In ${per100(four.found)} of 100 walks. It compared only ${four.compared.toFixed(0)} of the ${walked.pieces} pieces on average, so it skipped a lot, and it mostly stopped too early.`],
+      then: [`In ${per100(four.found)} of 100 walks. It compared only ${four.compared.toFixed(0)} of the ${walked.pieces} pieces on average, and it mostly stopped too early.`],
     },
     {
       id: "stuck", kind: "show", title: "Longer lists and better links",
@@ -265,11 +264,11 @@ export const scale: Lesson = {
     },
     {
       id: "stuck-ask", kind: "choice",
-      ask: "A new piece gets its links, and it already has one to X. Y has a score of 0.85 to the new piece and 0.95 to X. Does the rule link Y too? The numbers are made up.",
+      ask: "A new piece already has a link to X. Y has a score of 0.85 to the new piece and 0.95 to X. (We made this up.) Does the rule link Y too?",
       options: ["Yes, because 0.85 is a high score", "No, because Y is closer to X than to the new piece", "No, because X is closer to the new piece than Y is"], ok: 1,
       miss: { 0: "The rule does not only look at this score. Y is even closer to X, which the new piece has already.", 2: "Then a piece could never get a second link. The rule compares the two scores of Y." },
       hint: "Compare the two scores of Y: to the new piece, and to X.",
-      then: ["0.95 is higher than 0.85, so Y gets no link. The way to Y can go over X, and the new piece keeps room for a link to another place."],
+      then: ["0.95 is higher than 0.85, so Y gets no link. The way to Y can go over X."],
     },
     {
       id: "build", kind: "build", title: "Build the walk of an index",

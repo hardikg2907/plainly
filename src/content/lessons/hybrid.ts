@@ -105,11 +105,11 @@ export const hybrid: Lesson = {
     },
     {
       id: "price-ask", kind: "choice",
-      ask: "You add keyword search to your company’s assistant. In total, it finds more right pages. What do you look at before you ship it?",
+      ask: "You add keyword search to an assistant. In total, it finds more right pages. What do you check before you ship it?",
       options: ["Each kind of question by itself", "The total, which shows that it got better", "The questions with codes, which you built it for"], ok: 0,
       miss: { 1: `Our total went up too, and ${normal.worse} plain questions still got worse.`, 2: `The codes got better for us too. But ${normal.worse} plain questions got worse, and you would not see that.` },
       hint: "What happened to our plain questions?",
-      then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That number hides that no plain question got better, and ${normal.worse} got worse. So test more plain questions before you ship. The next lesson is about this.`, `The wording matters too. With the same plain questions in other words, joined search found ${OTHER_WORDS.joined} and vector search ${OTHER_WORDS.meaning}. So the loss was much smaller.`],
+      then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That hides ${normal.worse} plain questions that got worse. With other wording, we lost only ${OTHER_WORDS.meaning - OTHER_WORDS.joined}, so test more of them first.`],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
@@ -226,7 +226,7 @@ export const hybrid: Lesson = {
       options: ["Show more results, so that the right document is among them", "Write numbers in one form in documents and questions", "Nothing, because the joined list will find it"], ok: 1,
       miss: { 0: "A document without the same word gets no points at all, so a longer list still does not have it.", 2: `With our codes typed this way, the joined list found only ${TYPED.joined.joined} of ${TYPED.joined.n}.` },
       hint: "Which two texts must have the same word?",
-      then: ["Then both sides have the same words. Change the documents and the questions in the same way, and test it on real questions."],
+      then: ["Then both sides have the same words. Test the change on real questions."],
     },
     {
       id: "build", kind: "build", title: "Build both searches",

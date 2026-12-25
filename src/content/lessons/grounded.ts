@@ -108,7 +108,7 @@ export const grounded: Lesson = {
       id: "refuse", kind: "show", title: "Let it say “I don’t know”",
       keep: "A rule for “I don’t know” stops some made-up answers. Count two errors: wrong answers and wrong refusals.",
       beats: [
-        { say: "Until now, the right page was in the prompt. But what if the search misses it?\nHere, the page about gift cards is missing. The honest answer is “I don’t know”.", pic: "The prompt holds three lists of error codes and the question “How long can I use a gift card?”", panel: scene("refuse", 0) },
+        { say: "Until now, the right page was in the prompt. But what if the search misses it?\nHere it brought three lists of error codes, and no page that says how long a card lasts. The honest answer is “I don’t know”.", pic: "The prompt holds three lists of error codes and the question “How long can I use a gift card?”", panel: scene("refuse", 0) },
         { say: `But our model says 12 months. No page in the prompt says this, so it is made up.\nWe asked the first ten questions without their page. Of ${n} answers, ${counts.missing.direct.wrong} were made up.`, pic: `The answer “12 months” appears, and then a bar: ${counts.missing.direct.wrong} of ${n} answers are made up.`, panel: scene("refuse", 1) },
         { say: `You already know a rule that helps: the model may say that it doesn’t know.\nWith this rule, ${counts.missingRule.direct.wrong} of ${n} answers are made up. That is better, but not zero.`, pic: `The rule comes into the prompt. A second bar shows ${counts.missingRule.direct.wrong} of ${n} made-up answers.`, panel: scene("refuse", 2) },
         { say: "So should the rule be as strict as possible? No, because it can also stop a good answer.\nHere the page has the answer, and the model still says “I don’t know”. This is a [[wrong-refusal|wrong refusal]].", pic: "Now the page “Gift cards” is in the prompt, with “last three years” marked. The answer is still “I don’t know”.", panel: scene("refuse", 3) },
@@ -119,17 +119,15 @@ export const grounded: Lesson = {
       ],
     },
     {
-      id: "refuse-ask", kind: "number", value: 2, tolerance: 0, unit: "of 6",
-      ask: "Your turn. You test six questions. How many of them get a wrong refusal?",
+      id: "refuse-ask", kind: "number", value: 1, tolerance: 0, unit: "of 4",
+      ask: "Your turn. How many of these four questions get a wrong refusal?",
       hint: "Look for “I don’t know”, and then look if a page has the answer.",
-      then: ["The questions about cash and about Japan: a page has the answer, and the assistant refused.", "“I don’t know” about old desks is honest. The shop in Paris is the other error: it is made up."],
-      panel: { p: "table", title: "Six test questions (made up)", head: ["Question", "Is it on a page?", "The assistant says"], rows: [
-        ["How long does a gift card last?", "Yes", "Three years"],
+      then: ["The question about cash: a page has the answer, and the assistant refused.", "“I don’t know” about old desks is honest. The shop in Paris is the other error: it is made up."],
+      panel: { p: "table", title: "Four test questions (made up)", head: ["Question", "On a page?", "Assistant"], rows: [
+        ["How long is a gift card valid?", "Yes", "Three years"],
         ["Do you buy old desks?", "No", "I don’t know"],
         ["Can I get my refund in cash?", "Yes", "I don’t know"],
-        ["Do you have a shop in Paris?", "No", "Yes, near the station"],
-        ["Do you deliver to Japan?", "Yes", "I don’t know"],
-        ["How heavy can a parcel be?", "Yes", "30 kg"],
+        ["Do you have a shop in Paris?", "No", "Yes, one"],
       ] },
     },
     {
@@ -152,14 +150,14 @@ export const grounded: Lesson = {
       options: ["Send it, because the quote really stands on the page", "Stop it, because the quote does not say this", "Stop it, because the model invented the quote"], ok: 1,
       miss: { 0: "The sentence is real, but only the light is free in it.", 2: "The code found the sentence on the page, so it is not invented." },
       hint: "What exactly is free in the quote?",
-      then: ["A real quote must also back up the answer. And if the page is old, a wrong answer can pass both checks."],
+      then: ["A real quote must also back up the answer. If the page is old, a wrong answer can still pass."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "Three places, one order: the search, the prompt, the answer.",
       beats: [
         { say: "Let us follow the keyboard question once more, and check each of the three places.", pic: "The box “Question” is marked, with the question about the keyboard.", pipe: stop("question"), panel: { p: "stop", lines: [`“${keyboard.ask}”`] } },
-        { say: "The search is place one. The right page is among the results.", pic: "The box “Search” is marked, with the page “Refund policy”.", pipe: stop("search"), panel: { p: "stop", title: "Among the results", lines: ["Refund policy"] } },
+        { say: "The search is place one. Here it is one box, with the cut, both searches and the join inside. The right page is among the results.", pic: "The box “Search” is marked, with the page “Refund policy”.", pipe: stop("search"), panel: { p: "stop", title: "Among the results", lines: ["Refund policy"] } },
         { say: "The prompt is place two. We send only a few good pieces, and a rule that allows “I don’t know”.", pic: "The box “Prompt” is marked. It holds the rule, a piece of the refund page and the question.", pipe: stop("prompt"), panel: { p: "stop", lines: ["Say if you don’t know", "Refund policy › Opened items", "“I opened a keyboard …”"] } },
         { say: "The model reads the pieces. With its answer, it also gives us the sentence that it used.", pic: "The box “Model” is marked, with the quote from the page.", pipe: stop("model"), panel: { p: "stop", title: "The quote", lines: [`“${samples.good.quote}”`] } },
         { say: "The answer is place three. Code finds the quote on the page, and a reader checks that it backs up the answer.", pic: "The box “Answer” is marked, with an answer that says 30 days.", pipe: stop("answer"), panel: { p: "stop", lines: [`“${samples.good.answer}”`] } },
@@ -206,11 +204,11 @@ export const grounded: Lesson = {
     },
     {
       id: "price-ask", kind: "choice",
-      ask: "A bank’s assistant sometimes invents a fee. A teammate says: “Take the strictest rule we can write. Then nothing can go wrong.” What do you say?",
+      ask: "A bank’s assistant sometimes invents a fee. A teammate says: “Take the strictest rule. Then nothing can go wrong.” What do you say?",
       options: ["Yes, because an invented fee is the worst error that it can make", "Count both errors for each rule on our questions, then compare the cost", "No, we take no rule, so that it never refuses a customer"], ok: 1,
       miss: { 0: `A strict rule also refuses good questions. And ours still made up ${counts.missingStrict.direct.wrong} of ${n} answers without the page.`, 2: `With no rule, ${counts.missing.direct.wrong} of ${n} answers without the page were made up in our test.` },
       hint: "What did the stricter rule do to questions that the page answers?",
-      then: ["A strict rule is not free, and it does not stop every made-up answer. The counts and your prices decide."],
+      then: ["A strict rule is not free, and it does not stop every made-up answer."],
     },
     {
       id: "match", kind: "show", title: "How code checks a quote",
@@ -230,7 +228,7 @@ export const grounded: Lesson = {
       options: ["“last three years.”", "“gift cards are sent by email and last three years”", "“Gift cards last three years.”"], ok: 1,
       miss: { 0: "These words stand on the page, but they are only a piece of a sentence.", 2: "Words are left out, so this sentence does not stand on the page." },
       hint: "Which one is a whole sentence of the page?",
-      then: ["The small first letter and the missing dot do not matter. The whole sentence is there, so it passes."],
+      then: ["The small first letter and the missing dot do not matter."],
     },
     {
       id: "long", kind: "show", title: "Does the place of the page matter?",

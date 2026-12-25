@@ -30,8 +30,8 @@ export function Start({ lesson }: { lesson: Lesson }) {
           <p className="type-label flex items-center gap-2 text-muted-foreground"><ClockIcon aria-hidden="true" className="size-[1.125rem] shrink-0" />{time(lesson)}{lesson.id === FIRST ? ". You need no AI knowledge." : ""}</p>
         </div>
       </section>
-      <div className="lesson-picture grid place-items-center !py-7" style={ON_PANEL}>
-        <LargeFigure lesson={lesson.id} className="h-auto w-full max-w-[37.5rem] animate-fade" />
+      <div className="lesson-picture grid place-items-center !py-7 max-[599px]:!py-4" style={ON_PANEL}>
+        <LargeFigure lesson={lesson.id} className="h-auto w-full max-w-[37.5rem] animate-fade max-[599px]:max-w-[17rem]" />
       </div>
     </main>
   );

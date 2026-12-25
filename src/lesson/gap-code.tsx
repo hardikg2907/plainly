@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef } from "react";
+import { type CSSProperties, Fragment, useLayoutEffect, useRef } from "react";
 import { gapsIn, labelOf, straight } from "./gaps";
 import { python } from "./panels/code";
 
@@ -16,14 +16,14 @@ interface Props {
   about: string;
 }
 
-/** Code to read, with a text field in each gap. A long line scrolls inside the code. */
+/** Code to read, with a text field in each gap. A long line scrolls inside the code. On a phone it goes on under itself, with a deeper indent. */
 export function GapCode({ code, texts, onType, locked, wrong, about }: Props) {
   let gap = -1;
   return (
-    <pre className="code-gaps overflow-x-auto rounded-[0.625rem] border bg-background py-3 font-mono text-[0.9375rem] leading-[2.125rem]">
-      <code className="block w-max min-w-full px-4 max-[599px]:px-3">
+    <pre className="code-gaps overflow-x-auto rounded-[0.625rem] border bg-background py-3 font-mono text-[0.9375rem] leading-[2.125rem] max-[599px]:leading-[1.75rem]">
+      <code className="block w-max min-w-full px-4 max-[599px]:w-auto max-[599px]:px-3">
         {code.trimEnd().split("\n").map((line, i) => (
-          <span key={i} className="block h-[2.125rem]">
+          <span key={i} className="block min-h-[2.125rem] max-[599px]:min-h-[1.75rem] max-[599px]:pl-(--deep) max-[599px]:-indent-(--deep) max-[599px]:wrap-anywhere max-[599px]:whitespace-pre-wrap" style={{ "--deep": `${line.search(/\S|$/) + 2}ch` } as CSSProperties}>
             {line.split("___").map((piece, k) => {
               if (k) gap += 1;
               const n = gap;
@@ -55,6 +55,6 @@ function Gap({ label, id, last, text, onType, locked, wrong, about }: { label: s
         if (!e.repeat) e.currentTarget.form?.requestSubmit();
       }}
       onChange={(e) => onType(straight(e.target.value))}
-      className="h-[1.875rem] rounded-md border-2 border-primary-ink bg-primary-soft px-[0.375rem] align-middle font-mono text-[1em] leading-none text-foreground outline-none focus:outline-2 focus:outline-offset-1 focus:outline-ring aria-invalid:border-bad" />
+      className="h-[1.875rem] max-w-full max-[599px]:h-[1.625rem] rounded-md border-2 border-primary-ink bg-primary-soft px-[0.375rem] align-middle font-mono text-[1em] leading-none text-foreground outline-none focus:outline-2 focus:outline-offset-1 focus:outline-ring aria-invalid:border-bad" />
   );
 }

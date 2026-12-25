@@ -80,7 +80,7 @@ export const measure: Lesson = {
       id: "count-ask", kind: "number", value: inTop, tolerance: 0, unit: `of ${four.length}`,
       ask: "Your turn. In how many of these four questions is the right page in the first three?",
       hint: "Count the rows with place 1, 2 or 3.",
-      then: [`${inTop} of ${four.length}, so recall@3 is ${pct(inTop / four.length)} for these rows. If you send ten pieces to the model, you measure recall@10.`, "Each of our questions has one right page. Then some people call the same score hit rate."],
+      then: [`${inTop} of ${four.length}, so recall@3 is ${pct(inTop / four.length)} for these rows. With one right page for each question, some people call this score hit rate.`],
       panel: { p: "places", method: "meaning", qs: four },
     },
     {
@@ -102,7 +102,7 @@ export const measure: Lesson = {
       options: ["The old one, because it looked better for the customers", "The new one, because it is better at codes", "Nobody can say, before the whole test runs again"], ok: 1,
       miss: { 0: "It looked better there because few customers ask about codes. Repair shops often do.", 2: "The pages are the same, and each group is measured. Only the mix is new." },
       hint: "Which search was better at codes, and how many codes are there now?",
-      then: [`With 8 codes in 10 questions, the new search gets ${pct(traffic(j, 0.8))}, and the old one ${pct(traffic(m, 0.8))}. This is hardly luck: ${moved.code.better} codes got better, and ${moved.code.worse || "none"} got worse.`],
+      then: [`With 8 codes in 10 questions, the new search gets ${pct(traffic(j, 0.8))}, and the old one ${pct(traffic(m, 0.8))}.`],
     },
     {
       id: "answers", kind: "show", title: "Test the answers too",
@@ -224,7 +224,7 @@ export const measure: Lesson = {
       ask: "After another change, 4 questions got better, and none got worse. What is the chance that luck alone gives such a clear split?",
       value: oneSided(4), tolerance: 0.006,
       hint: "Multiply 1/2 four times. Then count both sides.",
-      then: ["2 × 1/16 = 0.125, so luck does this in 1 of 8 tries. Four better questions look good, but they are not yet a proof.", "In short: 2 × (1/2)ⁿ, when all n changed questions go the same way. It works for results that are right or wrong, not for MRR."],
+      then: ["2 × 1/16 = 0.125, so luck does this in 1 of 8 tries. That is not yet a proof. In short: 2 × (1/2)ⁿ, when all n changed questions go the same way."],
     },
     {
       id: "full", kind: "show", title: "All codes found",
@@ -254,11 +254,11 @@ export const measure: Lesson = {
     },
     {
       id: "sure-use-ask", kind: "choice",
-      ask: "Your team wrote 30 test questions. The search finds all 30, and the range is 100% to 100%. Your manager wants to promise that it always finds the page. What do you say?",
+      ask: "The search finds all of your 30 test questions, and the range is 100% to 100%. Your manager wants to promise that it always works. What do you say?",
       options: ["Yes, because even the low end of the range is 100%", "Not yet. Let us add real questions from customers first", "Not yet. Let us draw 100,000 new tests, not 10,000"], ok: 1,
       miss: { 0: "The range only mixes your 30 results. It never sees another question.", 2: "The bag still holds only “right”, so each new test still gives 100%." },
       hint: "What can never come out of this bag?",
-      then: ["Customers ask and type in their own ways. Only new questions can show what the search misses. And even for questions like these, about 3 ÷ 30, so 10%, can still fail."],
+      then: ["Even for questions like these, about 3 ÷ 30, so 10%, can still fail. And other questions can fail more often."],
     },
     {
       id: "build", kind: "build", title: "Build the test",

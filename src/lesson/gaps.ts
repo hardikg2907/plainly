@@ -55,7 +55,9 @@ export interface Trouble { /** Plain words. */ say: string; /** The message of P
 const TIMES = "To multiply, Python needs the sign `*` between two things.";
 const SIGNS: Record<string, string> = { "×": "Python does not know the sign ×. To multiply, write `*`.", "·": "Python does not know the sign ·. To multiply, write `*`.", "÷": "Python does not know the sign ÷. To divide, write `/`.", "−": "This minus sign is not the one from the keyboard. Write `-`.", "–": "This minus sign is not the one from the keyboard. Write `-`.", "²": "Python does not know the sign ². Multiply the thing by itself with `*`.", "√": "Python does not know the sign √. Use the function `sqrt`." };
 
-function unknown(name: string, names: string[], functions: string[]) {
+function unknown(name: string, known: string[], allFunctions: string[]) {
+  // One name can be both, for example an input that is called like an earlier function.
+  const names = [...new Set(known)], functions = [...new Set(allFunctions)].filter((f) => !names.includes(f));
   const all = [...names, ...functions], twin = all.find((n) => n !== name && n.toLowerCase() === name.toLowerCase());
   const glued = names.some((a) => names.some((b) => a + b === name));
   return [

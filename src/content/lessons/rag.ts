@@ -209,7 +209,7 @@ export const rag: Lesson = {
     {
       id: "mixed-ask", kind: "choice",
       ask: "Your script checks that each answer names the right delivery price. All pass. A teammate says: “So all answers are right.” What do you say?",
-      options: ["Yes, because the price is what the customer asked for", "No. The script sees only the price, and another part of the answer can be false", "No, we should run the script ten times to be sure"], ok: 1,
+      options: ["Yes, because the price is what the customer asked for", "No. The script sees only the price, and the rest can be false", "No, we should run the script ten times to be sure"], ok: 1,
       miss: { 0: "The parcel answer had the right 30 kg, and a false rule right after it.", 2: "The script gives the same result each time. It still reads only the price." },
       hint: "What did the script look for in the parcel answer?",
       then: ["A key-word check is only a first filter. Somebody still has to read the answers."],

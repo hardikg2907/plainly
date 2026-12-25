@@ -144,7 +144,7 @@ function Band({ parts, say, children }: { parts: Part[]; say: string; children?:
     </div>
   );
 }
-const SHADE = ["bg-foreground/45", "bg-foreground/30", "bg-foreground/18"];
+const SHADE = ["bg-foreground/55", "bg-foreground/32", "bg-foreground/14"];
 
 export function Strip({ at }: { at: number }) {
   return (
@@ -279,7 +279,7 @@ export function Cut({ at }: { at: number }) {
           ))}
         </tbody>
       </table>
-      <Note className="mt-[0.8em]">After “Your lamp will”. The words below the line are out.</Note>
+      <Note className="mt-[0.8em]">After “Your lamp will”. The crossed-out words are out.</Note>
     </div>
   );
   const rows = [{ label: "Every word", value: RIGHT.hot }, { label: "The list cut", value: RIGHT.cut }, { label: "Temperature 0", value: RIGHT.cold }];

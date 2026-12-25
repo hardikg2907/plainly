@@ -180,7 +180,7 @@
   /* The code font draws <=> and != as one sign, which teaches the wrong operator. */
   code, pre, kbd, textarea, .font-mono { font-variant-ligatures: none; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-  h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+  :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
 }
 
 /* The text roles of the type table. A class for the weight or the colour next to one of these still wins. */

@@ -66,7 +66,7 @@ export const embed: Lesson = {
       id: "map-ask", kind: "pick-page", page: rank("meaning", app)[0]!.page,
       ask: "A customer writes: “The app keeps logging me out.” Click the page where this question will land.",
       hint: "Forget the words. What went wrong for this customer?",
-      then: ["To be logged out means that the session ended. The question says it in other words, and it still lands next to “Session problems”."],
+      then: ["To be logged out means that the session ended. The question says it with other words."],
       panel: { p: "map" }, panelAfter: { p: "map", q: app },
     },
     {
@@ -88,7 +88,7 @@ export const embed: Lesson = {
       ask: "Put the steps of vector search in order.",
       items: ["Turn every page into numbers, and save them", "A customer asks a question", "Turn the question into numbers with the same model", "Take the pages with the highest score"],
       hint: "The pages are ready before the first customer arrives.",
-      then: ["The pages come first. They get their numbers once, long before a customer asks. After that, only the new question needs numbers."],
+      then: ["The pages get their numbers once, long before a customer asks. After that, only the new question needs numbers."],
     },
     {
       id: "limit", kind: "show", title: "The closest page can be wrong",
@@ -113,10 +113,10 @@ export const embed: Lesson = {
     {
       id: "models-ask", kind: "choice",
       ask: "A colleague adds 100 new pages with a newer embedding model. The old pages and the questions keep the old model. What happens?",
-      options: ["The new pages are found more often, because the model is better", "The new pages stand at wrong places, so search finds them badly", "Nothing changes, until the questions use the newer model too"], ok: 1,
+      options: ["The new pages are found more often, because the model is better", "The new pages stand at wrong places, and are hard to find", "Nothing changes, until the questions use the newer model too"], ok: 1,
       miss: { 0: "A better model does not help when its numbers belong to another map.", 2: "The new pages are in the search already, with numbers that do not fit the old ones." },
       hint: "Which map do the new pages belong to, and which map does the question use?",
-      then: ["When both models give lists of the same length, there is no error message. The new pages just come up for the wrong questions, or never. So save the name of the model next to the numbers."],
+      then: ["If both models give lists of the same length, no error message comes. So save the model’s name next to the numbers."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
@@ -224,7 +224,7 @@ export const embed: Lesson = {
     },
     {
       id: "opposite-ask", kind: "choice",
-      ask: "“Can I return sale items?” The best result is an old page that says yes, with 0.71. The second one is the new page that says no, with 0.69. We made these scores up. What do you change?",
+      ask: "“Can I return sale items?” An old page says yes, with a score of 0.71. The new page says no, with 0.69. (We made this up.) What do you change?",
       options: ["Nothing, because the page with the highest score is the right one", "Take old pages out of the search, because the score can’t see which one is valid", "Show only pages with a score above 0.70"], ok: 1,
       miss: { 0: "Both pages are about sale items, so both are close. The score does not know which rule is valid today.", 2: "Then only the old page is left, and it is wrong." },
       hint: "What does the score know about the date of a page?",

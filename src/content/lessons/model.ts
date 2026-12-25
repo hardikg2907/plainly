@@ -245,7 +245,7 @@ export const model: Lesson = {
     },
     {
       id: "cut-ask", kind: "choice",
-      ask: "Your assistant answers questions about orders at temperature 1.8, and every word can be picked. Now and then an answer turns into strange text. What do you change?",
+      ask: "An assistant for orders runs at temperature 1.8, and every word can be picked. Some answers turn into strange text. What do you change?",
       options: ["Raise the temperature to 2, so that the good words stand out", "Lower the temperature, and keep only the likeliest words", "Use a model that knows more words, so the right one is among them"], ok: 1,
       miss: { 0: "A higher temperature brings the chances closer together, so strange words win even more often.", 2: "The right words are there already. More rare words only make the problem larger." },
       hint: "Which words should not be on the strip at all?",
