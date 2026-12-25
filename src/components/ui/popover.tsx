@@ -27,7 +27,7 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-[10px] border bg-popover p-4 text-popover-foreground shadow-md outline-hidden data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in",
+          "z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-[10px] border bg-popover p-4 text-popover-foreground shadow-lg outline-hidden data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in",
           className
         )}
         {...props}
@@ -46,7 +46,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-header"
-      className={cn("flex flex-col gap-1 text-sm", className)}
+      className={cn("flex flex-col gap-1 type-label", className)}
       {...props}
     />
   )
@@ -56,7 +56,7 @@ function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <div
       data-slot="popover-title"
-      className={cn("font-medium", className)}
+      className={cn("font-semibold", className)}
       {...props}
     />
   )

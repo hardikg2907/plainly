@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, ViewTransition } from "react";
+import { type ComponentType, Suspense, useEffect, useLayoutEffect, useState, ViewTransition } from "react";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
@@ -32,6 +32,13 @@ function Arrive({ path }: { path: string }) {
   return null;
 }
 
+/** Tooltips need a layout library, so they arrive after the page. */
+function LateTips() {
+  const [Tips, setTips] = useState<ComponentType | null>(null);
+  useEffect(() => whenIdle(() => { import("@/components/tips").then((m) => setTips(() => m.default)).catch(() => {}); }), []);
+  return Tips ? <Tips /> : null;
+}
+
 function NotFound() {
   return (
     <Page title="Page not found" intro="There is no page at this address. The link may be old, or a letter may be wrong.">
@@ -49,10 +56,11 @@ export function App() {
   return (
     <>
       <ThemeColor />
+      <LateTips />
       {found?.route.bare ? <SearchDialog button={false} /> : (
         <>
           {/* A button, because a link to #main would change the route. */}
-          <button type="button" className="sr-only rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50" onClick={() => document.querySelector<HTMLElement>("h1")?.focus()}>
+          <button type="button" className="sr-only rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50" onClick={() => document.querySelector<HTMLElement>("h1")?.focus()}>
             Skip to content
           </button>
           <TopBar path={path} />

@@ -51,7 +51,7 @@ export const earlyRoute = (): Plugin => {
       const main = new Set(needs(all.filter((c) => c.isEntry), all));
       const view = (...names: string[]) => needs(all.filter((c) => names.some((n) => holds(c, `/src/views/${n}.tsx`))), all).filter((c) => !main.has(c)).map((c) => c.fileName);
       const pages = { "": view("home", "today"), new: view("home", "welcome"), lesson: view("lesson"), drills: view("drills"), build: view("build"), words: view("words"), readiness: view("readiness"), check: view("check") };
-      const fonts = Object.keys(bundle).filter((f) => /(instrument-sans-latin-wght|source-serif-4-latin-opsz)-normal/.test(f));
+      const fonts = Object.keys(bundle).filter((f) => /geist-latin-wght-normal/.test(f));
       const source = `(()=>{
 const add=(rel,file,more)=>document.head.append(Object.assign(document.createElement("link"),{rel,href:"/"+file},more));
 let at=location.hash.split("/")[1]||"";try{if(!at&&!localStorage.getItem("plainly.v1"))at="new"}catch{}

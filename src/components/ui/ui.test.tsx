@@ -13,9 +13,9 @@ it("a button gives its look to a link, and both click handlers run", async () =>
   const outer = vi.fn(), inner = vi.fn();
   render(<Button asChild className="px-7" onClick={outer}><a href="#/x" className="mt-4" onClick={inner}>Go</a></Button>);
   const link = screen.getByRole("link", { name: "Go" });
-  expect(link.className).toContain("rounded-full");
+  expect(link.className).toContain("rounded-lg");
   expect(link.className).toContain("px-7");
-  expect(link.className).not.toContain("px-5");
+  expect(link.className).not.toContain("px-4");
   expect(link.className).toContain("mt-4");
   expect(link.getAttribute("type")).toBeNull();
   await userEvent.click(link);
