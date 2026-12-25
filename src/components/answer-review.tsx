@@ -16,15 +16,15 @@ export function AnswerReview({ parts, answer, prompt }: Props) {
   return (
     <div className="flex flex-col gap-8">
       <div className="grid gap-6 min-[900px]:grid-cols-[2fr_3fr] min-[900px]:gap-8">
-        <div className="rounded-[10px] border p-5">
+        <div className="rounded-[0.625rem] border p-5">
           <h3 className="type-label mb-2 font-semibold text-muted-foreground">Your words</h3>
-          <p className={cn("text-[17px] leading-relaxed break-words whitespace-pre-wrap", !mine && "text-muted-foreground")}>{mine || "You wrote nothing this time."}</p>
+          <p className={cn("text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap", !mine && "text-muted-foreground")}>{mine || "You wrote nothing this time."}</p>
         </div>
-        <div className="rounded-[10px] border border-control-border p-5">
+        <div className="rounded-[0.625rem] border border-control-border p-5">
           <h3 className="type-label mb-3 font-semibold text-muted-foreground">A strong answer</h3>
           <ul className="flex flex-col gap-3.5">
             {parts.map((part) => (
-              <li key={part.text} className="text-[17px] leading-relaxed">
+              <li key={part.text} className="text-[1.0625rem] leading-relaxed">
                 {part.name ? <b className="block font-semibold">{part.name}</b> : null}
                 <RichText text={part.text} />
               </li>

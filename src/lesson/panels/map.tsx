@@ -3,7 +3,7 @@ import type { Panel } from "@/content/types";
 import { data, rank, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { Ask, now, Say } from "../scenes/shapes";
-import { useWidth } from "../use-width";
+import { readable, rem, useRoom } from "../use-room";
 import { useShort } from "../pipe";
 import { type Dot, placeLabels } from "./map-layout";
 import { Label } from "./parts";
@@ -14,7 +14,7 @@ export const mapLabel = (id: string, narrow: boolean) => (narrow ? shortTitle(id
 const PLAIN = data.questions.map((q, i) => ({ q, i })).filter(({ q }) => q.kind === "plain");
 
 export const PAD = 16;
-/** One unit is one pixel, so the names are never smaller than they look here. A smaller map needs more height, or its names touch. */
+/** One unit is one pixel at the full size of the site, so the names are never smaller than they look here. A smaller map needs more height, or its names touch. */
 export function mapSize(width: number, short = false) {
   const narrow = width < 540;
   return { W: width, H: narrow ? (width < 335 ? 380 : 320) : width < 650 ? 320 : short ? 230 : 280, size: !narrow ? 14 : width < 330 ? 12.5 : 13, narrow };
@@ -32,7 +32,11 @@ interface Drawing {
 }
 export function MapDrawing({ pages, question: q, lines, arrive, onPick }: Drawing) {
   const holder = useRef<HTMLDivElement>(null);
-  const { W, H, size, narrow } = mapSize(useWidth(holder, 724), useShort());
+  const { width, scale } = useRoom(holder, 724);
+  const { W, H, size: full, narrow } = mapSize(width, useShort());
+  const size = readable(full, scale);
+  // The room around a name is generous, so a slightly larger text keeps the places of the full size.
+  const place = narrow ? size : full;
   const pad = PAD;
   const at = ([x, y]: [number, number]) => ({ x: pad + x * (W - 2 * pad), y: pad + y * (H - 2 * pad) });
 
@@ -45,11 +49,11 @@ export function MapDrawing({ pages, question: q, lines, arrive, onPick }: Drawin
     .filter((p) => data.map.pages[p.id])
     .map((p) => ({ id: p.id, ...at(data.map.pages[p.id]!), text: scores.has(p.id) ? `${mapLabel(p.id, narrow)} ${scores.get(p.id)!.toFixed(2)}` : mapLabel(p.id, narrow) }));
   // The question's own point is placed too, so no page label covers it.
-  const labels = placeLabels(asked ? [...all, { id: "", ...asked, text: "The question" }] : all, W, H, size);
+  const labels = placeLabels(asked ? [...all, { id: "", ...asked, text: "The question" }] : all, W, H, place);
   const spot = (id: string) => all.find((d) => d.id === id)!;
   return (
     <div ref={holder} {...now(q === undefined && !pages)}>
-    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block rounded-lg border bg-card font-sans" role="img"
+    <svg style={{ width: rem(W), height: rem(H) }} viewBox={`0 0 ${W} ${H}`} className="block rounded-lg border bg-card font-sans" role="img"
       aria-label={`A map of ${pages?.length ?? all.length} help pages. Pages with a similar meaning are close together.`}>
       {asked ? drawn.map((h, i) => <line key={h.page} pathLength={1} x1={asked.x} y1={asked.y} x2={spot(h.page).x} y2={spot(h.page).y} className="sc-line stroke-meaning" style={{ "--d": `${i * 250}ms` } as React.CSSProperties} strokeWidth={h === hits[0] ? 2.5 : 1.25} />) : null}
       {labels.filter((l) => l.id && (!pages || pages.includes(l.id))).map((l, i) => (

@@ -27,6 +27,6 @@ export function marked(text: string, words: string[], tone: keyof typeof MARK = 
   if (!words.length) return text;
   const escaped = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   return text.split(new RegExp(`(\\b(?:${escaped.join("|")})\\b)`, "gi")).map((part, i) =>
-    i % 2 ? <mark key={i} className={cn("rounded-[3px] px-[0.15em] font-semibold text-foreground underline decoration-2 underline-offset-[0.2em]", MARK[tone])}>{part}</mark> : part,
+    i % 2 ? <mark key={i} className={cn("rounded-[0.1875rem] px-[0.15em] font-semibold text-foreground underline decoration-2 underline-offset-[0.2em]", MARK[tone])}>{part}</mark> : part,
   );
 }

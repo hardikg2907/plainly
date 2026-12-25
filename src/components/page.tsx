@@ -20,14 +20,14 @@ interface Props {
 export function Page({ title, heading, intro, stats, wide, className, children }: Props) {
   useTitle(title);
   return (
-    <main className={cn("mx-auto w-full max-w-[1240px] px-5 pt-6 pb-16 min-[900px]:px-10 min-[900px]:pt-[30px]", className)}>
+    <main className={cn("mx-auto w-full max-w-[77.5rem] px-5 pt-6 pb-16 min-[900px]:px-10 min-[900px]:pt-[1.875rem]", className)}>
       <div className="flex items-start justify-between gap-x-6 gap-y-2 max-[699px]:flex-col">
-        <h1 tabIndex={-1} className={cn("type-page min-w-0 text-balance max-[699px]:text-[28px]", !wide && "max-w-2xl")}>{heading ?? title}</h1>
-        <div className="flex shrink-0 items-center gap-6 min-[700px]:min-h-9 min-[900px]:-my-0.5 min-[900px]:min-h-10">
+        <h1 tabIndex={-1} className={cn("type-page min-w-0 text-balance max-[699px]:text-[1.75rem]", !wide && "max-w-2xl")}>{heading ?? title}</h1>
+        <div className="flex shrink-0 items-center gap-6 max-[699px]:max-w-full max-[699px]:flex-wrap max-[699px]:gap-y-1 min-[700px]:min-h-9 min-[900px]:-my-0.5 min-[900px]:min-h-10">
           {stats}
         </div>
       </div>
-      {intro ? <div className="mt-2 max-w-[65ch] text-[17px] leading-normal text-muted-foreground">{intro}</div> : null}
+      {intro ? <div className="mt-2 max-w-[65ch] text-[1.0625rem] leading-normal text-muted-foreground">{intro}</div> : null}
       {children ? <div className={cn("mt-6 flex flex-col gap-8", !wide && "max-w-2xl")}>{children}</div> : null}
     </main>
   );

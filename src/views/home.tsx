@@ -40,14 +40,14 @@ function Written({ p, chapter }: { p: Progress; chapter: Chapter }) {
   return (
     <>
       <NextPanel p={p} lesson={lesson} />
-      <div className="grid items-start gap-x-7 gap-y-6 min-[1160px]:grid-cols-[minmax(0,1fr)_316px]">
+      <div className="grid items-start gap-x-7 gap-y-6 min-[1044px]:grid-cols-[minmax(0,1fr)_19.75rem]">
         <section aria-label="Lessons">
           <List>
             {lessonsIn(chapter.id).map((l) => <LessonRow key={l.id} p={p} lesson={l} here={l === lesson} due={due.includes(l.question)} />)}
             <PracticeRow p={p} chapter={chapter.id} here={step === "drill" || step === "project"} />
           </List>
         </section>
-        <div className="grid gap-4 min-[700px]:max-[1159px]:grid-cols-2">
+        <div className="grid gap-4 min-[700px]:max-[1043px]:grid-cols-2">
           {/* The panel above already shows the question in this case. */}
           {step === "check" ? null : <Back p={p} />}
           <StudyWeek p={p} />
@@ -63,10 +63,10 @@ function Planned({ p, chapter }: { p: Progress; chapter: Chapter }) {
     <>
       <section aria-labelledby="planned" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border bg-panel px-5 py-6 min-[700px]:px-8">
         <div>
-          <h2 id="planned" className="type-section flex items-center gap-2.5"><CircleDashedIcon aria-hidden="true" className="size-[22px] shrink-0 text-muted-foreground" />This chapter is planned</h2>
-          <p className="mt-1.5 text-[17px] text-muted-foreground">{chapter.text} The lessons are not written yet.</p>
+          <h2 id="planned" className="type-section flex items-center gap-2.5"><CircleDashedIcon aria-hidden="true" className="size-[1.375rem] shrink-0 text-muted-foreground" />This chapter is planned</h2>
+          <p className="mt-1.5 text-[1.0625rem] text-muted-foreground">{chapter.text} The lessons are not written yet.</p>
         </div>
-        <Button asChild variant="outline"><Link to="/">Go to “{now.title}”</Link></Button>
+        <Button asChild variant="outline" className="max-w-full shrink"><Link to="/">Go to “{now.title}”</Link></Button>
       </section>
       {chapter.planned.length ? (
         <section aria-labelledby="will">
@@ -84,7 +84,7 @@ export default function Course({ id }: { id: string }) {
   const chapter = id ? CHAPTERS.find((c) => c.id === id) : currentChapter(p);
   if (!chapter) return <Page title="Chapter not found" intro="There is no chapter at this address."><div><Button asChild><Link to="/">Go to the course</Link></Button></div></Page>;
   return (
-    <Page wide title={chapter.title} stats={<Stats p={p} />} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-[22px]">
+    <Page wide title={chapter.title} stats={<Stats p={p} />} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-[1.375rem]">
       <SaveWarning />
       {chapter.ready ? <Written p={p} chapter={chapter} /> : <Planned p={p} chapter={chapter} />}
     </Page>

@@ -24,7 +24,7 @@ const OTHER = data.pages.filter((p) => p.id.startsWith("errors-") && p.id !== RI
 const ListCard = ({ id, code, ms }: { id: string; code?: string; ms: number }) => (
   <div className="sc-in" style={wait(ms)}>
     <Paper tag="Help page" title={titleOf[id]}>
-      <div className="mt-[0.4em] flex flex-col gap-[0.45em] text-[0.94em]">
+      <div className="mt-[0.4em] flex flex-col gap-[0.45em] text-[max(var(--smallest),0.94em)]">
         {lines(id, code).shown.map((l) => <p key={l}>{code && l.startsWith(code) ? <Mark>{l}</Mark> : l}</p>)}
         <p className="text-muted-foreground">… and {lines(id, code).left} more</p>
       </div>
@@ -90,7 +90,7 @@ export function Code({ at }: { at: number }) {
     <div className="flex flex-col gap-[1.1em]">
       <Ask>{data.questions[CODE]!.question}</Ask>
       <ul aria-label={`${kw.size} pieces. One of them contains E-781.`} className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-[0.35em]">
-        {range(kw.size).map((i) => <li key={i} className={cn("h-[1.7em] rounded-[4px] border", lit[i] ? "sc-stamp border-keyword bg-keyword outline-2 outline-offset-2 outline-keyword" : "border-track bg-card")} style={lit[i] ? wait(500) : undefined} />)}
+        {range(kw.size).map((i) => <li key={i} className={cn("h-[1.7em] rounded-[0.25rem] border", lit[i] ? "sc-stamp border-keyword bg-keyword outline-2 outline-offset-2 outline-keyword" : "border-track bg-card")} style={lit[i] ? wait(500) : undefined} />)}
       </ul>
       <Note>All {kw.size} pieces of Deskly’s pages. “E-781” is in {kw.piecesWith("E-781")} of them.</Note>
       {at === 2 ? (
@@ -181,7 +181,7 @@ export function Price({ at }: { at: number }) {
   return (
     <div>
       <div className="grid items-center gap-[1.1em] @lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
-        <div><p className="mb-[0.6em] font-semibold">Best 20 pages</p><ul className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in h-[2.1em] rounded-[4px] border", [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-track bg-card")} style={wait(i * 25)} />)}</ul></div>
+        <div><p className="mb-[0.6em] font-semibold">Best 20 pages</p><ul className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in h-[2.1em] rounded-[0.25rem] border", [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-track bg-card")} style={wait(i * 25)} />)}</ul></div>
         <span aria-hidden="true" className="text-center text-muted-foreground">→</span>
         <div className="sc-in" style={wait(500)}><Frame name="Reranker"><Note>It reads the question together with one page, 20 times.</Note></Frame></div>
         <span aria-hidden="true" className="text-center text-muted-foreground">→</span>

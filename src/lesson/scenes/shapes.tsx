@@ -35,14 +35,14 @@ export const Say = ({ tone, children, className, ms }: { tone: Good; children: R
 
 /** What a person asks. It has the icon of the box "Question". */
 export const Ask = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <p className={cn("flex w-fit items-start gap-[0.6em] rounded-xl rounded-bl-[3px] border border-control-border bg-card px-[0.9em] py-[0.55em] font-medium", className)}>
+  <p className={cn("flex w-fit items-start gap-[0.6em] rounded-xl rounded-bl-[0.1875rem] border border-control-border bg-card px-[0.9em] py-[0.55em] font-medium", className)}>
     <MessageSquareIcon aria-hidden="true" strokeWidth={1.8} className="mt-[0.16em] size-[1.1em] shrink-0 text-muted-foreground" /><span>{children}</span>
   </p>
 );
 
 /** What a model writes. */
 export const Reply = ({ children, tone, className }: { children: ReactNode; tone?: Good; className?: string }) => (
-  <p className={cn("w-fit rounded-xl rounded-br-[3px] border px-[0.9em] py-[0.55em]", tone === "ok" ? "border-good bg-good-soft" : tone === "bad" ? "border-bad bg-bad-soft" : "bg-card", className)}>{children}</p>
+  <p className={cn("w-fit rounded-xl rounded-br-[0.1875rem] border px-[0.9em] py-[0.55em]", tone === "ok" ? "border-good bg-good-soft" : tone === "bad" ? "border-bad bg-bad-soft" : "bg-card", className)}>{children}</p>
 );
 
 /** A help page, or one piece of it. */
@@ -58,8 +58,8 @@ export const Paper = ({ title, children, className, tag }: { title?: ReactNode; 
 export const Mini = ({ title, on, className }: { title: string; on?: boolean; className?: string }) => (
   <div className={cn("rounded-lg border bg-card px-[0.7em] py-[0.6em]", on && "border-foreground", className)}>
     <p className={cn("t-small truncate", on ? "font-semibold" : "text-muted-foreground")}>{title}</p>
-    <span aria-hidden="true" className="mt-[0.45em] block h-[3px] rounded-full bg-track" />
-    <span aria-hidden="true" className="mt-[0.3em] block h-[3px] w-2/3 rounded-full bg-track" />
+    <span aria-hidden="true" className="mt-[0.45em] block h-[0.1875rem] rounded-full bg-track" />
+    <span aria-hidden="true" className="mt-[0.3em] block h-[0.1875rem] w-2/3 rounded-full bg-track" />
   </div>
 );
 
@@ -75,14 +75,14 @@ export const Frame = ({ id, name, children, className }: { id?: NodeId; name?: s
 };
 
 /** Marks words that matter. The line under them shows it without colour. */
-export const Mark = ({ children }: { children: ReactNode }) => <mark className="rounded-[3px] bg-accent px-[0.15em] font-semibold text-foreground underline decoration-2 underline-offset-[0.2em]">{children}</mark>;
+export const Mark = ({ children }: { children: ReactNode }) => <mark className="rounded-[0.1875rem] bg-accent px-[0.15em] font-semibold text-foreground underline decoration-2 underline-offset-[0.2em]">{children}</mark>;
 
 /** Right or wrong in a row of small boxes, one for each question. */
 export const Ticks = ({ list, columns, ms = 0, step = 35 }: { list: boolean[]; columns: number; ms?: number; step?: number }) => (
   <span aria-hidden="true" className="grid gap-[0.28em]" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
     {list.map((ok, i) => {
       const Icon = ok ? CheckIcon : XIcon;
-      return <i key={i} className={cn("sc-in grid h-[1.7em] place-items-center rounded-[4px] border", ok ? "border-good bg-good-soft text-good" : "border-bad bg-bad-soft text-bad")} style={wait(ms + i * step)}><Icon strokeWidth={3} className="size-[0.85em] max-w-full" /></i>;
+      return <i key={i} className={cn("sc-in grid h-[1.7em] place-items-center rounded-[0.25rem] border", ok ? "border-good bg-good-soft text-good" : "border-bad bg-bad-soft text-bad")} style={wait(ms + i * step)}><Icon strokeWidth={3} className="size-[0.85em] max-w-full" /></i>;
     })}
   </span>
 );
@@ -111,7 +111,7 @@ export function Bars({ rows, label = "6.5em", room = "4em", ms = 0, step = 250, 
           <li key={r.id ?? i} className="sc-in grid grid-cols-[var(--label)_1fr] items-center gap-[1em]" style={wait(ms + i * step)}>
             <span className={cn("font-medium", r.strong && "font-semibold")}>{r.label}</span>
             <span className="relative block" style={{ height: thick, marginRight: "var(--room)" }}>
-              <span aria-hidden="true" className={cn("sc-bar absolute inset-y-0 left-0 min-w-[3px] rounded-[2px]", glide && "sc-soft", BAR[r.tone ?? "ink"])} style={{ width: glide ? "100%" : `${100 * r.value}%`, transform: glide ? `scaleX(${r.value})` : undefined, ...wait(ms + i * step + 100) }} />
+              <span aria-hidden="true" className={cn("sc-bar absolute inset-y-0 left-0 min-w-[0.1875rem] rounded-[2px]", glide && "sc-soft", BAR[r.tone ?? "ink"])} style={{ width: glide ? "100%" : `${100 * r.value}%`, transform: glide ? `scaleX(${r.value})` : undefined, ...wait(ms + i * step + 100) }} />
               <span className="absolute inset-y-0 flex items-center" style={{ left: `calc(${100 * r.value}% + 0.7em)` }}>
                 <b data-flip={r.id ? `v-${r.id}` : undefined} className={cn("sc-fade font-semibold whitespace-nowrap", r.tone === "bad" && "text-bad")} style={wait(ms + i * step + 350)}>{r.text}</b>
               </span>

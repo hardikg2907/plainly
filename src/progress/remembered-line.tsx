@@ -19,7 +19,7 @@ export function RememberedLine({ points, top }: { points: { day: string; n: numb
             <path d={`${line}V100H0Z`} className="fill-primary-soft" />
             <path d={line} className="stroke-ring" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </svg>
-          <span aria-hidden="true" className="absolute left-full flex -translate-x-[5px] -translate-y-1/2 items-center gap-2" style={{ top: `${y(last.n)}%` }}><span className="size-2.5 rounded-full bg-ring" /><b className="type-row">{last.n}</b></span>
+          <span aria-hidden="true" className="absolute left-full flex -translate-x-[0.3125rem] -translate-y-1/2 items-center gap-2" style={{ top: `${y(last.n)}%` }}><span className="size-2.5 rounded-full bg-ring" /><b className="type-row">{last.n}</b></span>
         </div>
       </div>
       <figcaption aria-hidden="true" className="type-small mt-3 flex justify-between pr-14 pl-6 text-muted-foreground"><span>{longDay(first.day)}</span>{first === last ? null : <span>{longDay(last.day)}</span>}</figcaption>

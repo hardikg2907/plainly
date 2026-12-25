@@ -44,7 +44,7 @@ function Part({ drill, index, onAnswer, onNext }: { drill: OfKind<"numbers">; in
         <form noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); check(); }}>
           <div className="flex items-baseline gap-3">
             <input className="field max-w-40" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby="unit" aria-invalid={unread} value={text} onChange={(e) => { setText(e.target.value); setUnread(false); }} />
-            <span id="unit" className="text-[17px]">{part.unit}</span>
+            <span id="unit" className="text-[1.0625rem]">{part.unit}</span>
           </div>
           <div aria-live="polite" className="flex max-w-xl flex-col gap-4">
             {unread ? <p className="text-bad">Type a number, such as 1,650 or 3.1.</p> : null}
@@ -61,7 +61,7 @@ function Part({ drill, index, onAnswer, onNext }: { drill: OfKind<"numbers">; in
         <div className="flex animate-fade flex-col gap-4">
           <div aria-live="polite" className="flex flex-col gap-4">
             <Verdict right={state === "right" || undefined} title={state === "right" ? `Yes, ${text.trim()} is close enough.` : "This is how to get there."}>
-              <span className="font-mono text-[15px]">{part.work}</span>
+              <span className="font-mono text-[0.9375rem]">{part.work}</span>
             </Verdict>
             <p className="prose-teach"><RichText text={part.then} /></p>
           </div>

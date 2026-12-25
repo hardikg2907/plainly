@@ -2,6 +2,7 @@ import { answered, data, rightScore, wordsSent } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { marked, sections } from "../panels/parts";
 import { Bars, bodyOf, Mark, Note, now, Paper, range, Say, Ticks, Title, wait } from "./shapes";
+import { Sketch } from "./sketch";
 
 const PAGE = "refund-policy";
 const parts = sections(bodyOf(PAGE));
@@ -26,19 +27,19 @@ export function Topics({ at }: { at: number }) {
       {at >= 1 ? (
         <figure data-now>
           <figcaption className="mb-[0.6em] font-semibold">{cut ? "Four pieces, four points" : "One page, one point"}</figcaption>
-          <svg viewBox="0 0 300 260" className="sc-fade w-full rounded-lg border bg-card font-sans" role="img" aria-label={cut ? "Four points, each at its own topic." : "One point in the middle, between four topics."}>
-            {parts.map((s, i) => {
+          <Sketch view={{ width: 300, height: 260 }} className="sc-fade" label={cut ? "Four points, each at its own topic." : "One point in the middle, between four topics."}>
+            {(text) => parts.map((s, i) => {
               const [x, y] = SPOTS[i]!;
               return (
                 <g key={s.head}>
                   {cut ? null : <line x1={x} y1={y} x2="150" y2="134" pathLength={1} className="sc-line stroke-foreground/40" style={wait(200 + i * 120)} />}
-                  <text x={x} y={y > 130 ? y + 28 : y - 18} textAnchor="middle" fontSize="15.5" className="fill-muted-foreground font-medium">{TOPICS[i]}</text>
+                  <text x={x} y={y > 130 ? y + 28 : y - 18} textAnchor="middle" fontSize={text(15.5)} className="fill-muted-foreground font-medium">{TOPICS[i]}</text>
                   {/* The one point splits, and each part goes to its topic. */}
                   <circle cx={cut ? x : 150} cy={cut ? y : 134} r="8" className="sc-in fill-meaning" style={wait(cut ? 300 + i * 150 : 700)} />
                 </g>
               );
             })}
-          </svg>
+          </Sketch>
           <Note className="mt-[0.5em]">A drawing, to show the idea.</Note>
         </figure>
       ) : null}
@@ -99,13 +100,15 @@ export function Large({ at }: { at: number }) {
   );
   return (
     <div>
-      <svg viewBox="0 0 640 300" className="w-full rounded-lg border bg-card font-sans" role="img" aria-label="Eight topics around one point in the middle. The point is far from each topic.">
+      <Sketch view={{ width: 640, height: 300 }} label="Eight topics around one point in the middle. The point is far from each topic.">
+        {(text) => <>
         {HANDBOOK.map((t, i) => {
           const a = (i / HANDBOOK.length) * 2 * Math.PI, x = 320 + 240 * Math.cos(a), y = 146 + 116 * Math.sin(a);
-          return <g key={t}><line x1={x} y1={y} x2="320" y2="146" pathLength={1} className="sc-line stroke-foreground/35" style={wait(i * 90)} /><text x={x} y={y + 6} textAnchor="middle" fontSize="18" paintOrder="stroke" strokeWidth="12" className="fill-muted-foreground stroke-card font-medium">{t}</text></g>;
+          return <g key={t}><line x1={x} y1={y} x2="320" y2="146" pathLength={1} className="sc-line stroke-foreground/35" style={wait(i * 90)} /><text x={x} y={y + 6} textAnchor="middle" fontSize={text(18)} paintOrder="stroke" strokeWidth="12" className="fill-muted-foreground stroke-card font-medium">{t}</text></g>;
         })}
-        <g className="sc-in" style={wait(900)}><circle cx="320" cy="146" r="10" className="fill-meaning" /><text x="320" y="180" textAnchor="middle" fontSize="18" paintOrder="stroke" strokeWidth="8" className="fill-foreground stroke-card font-semibold">the whole handbook</text></g>
-      </svg>
+        <g className="sc-in" style={wait(900)}><circle cx="320" cy="146" r="10" className="fill-meaning" /><text x="320" y="180" textAnchor="middle" fontSize={text(18)} paintOrder="stroke" strokeWidth="8" className="fill-foreground stroke-card font-semibold">the whole handbook</text></g>
+        </>}
+      </Sketch>
       <Note className="mt-[0.6em]">A made-up handbook with 50 pages, as one point.</Note>
     </div>
   );

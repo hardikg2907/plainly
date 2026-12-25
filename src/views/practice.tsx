@@ -39,7 +39,7 @@ function DrillRow({ p, drill, here }: { p: Progress; drill: DrillLine; here: boo
   return (
     <Row to={`/drills/${drill.id}`} onPoint={() => preloadKind(drill.kind)} art={<Figure lesson={drill.lesson} />} title={drill.title} line={`${drill.name}${drill.kind === "code" ? " (optional)" : ""}. ${drill.line}`} here={here} later={!done && !ready}
       state={done ? "finished" : ready ? "next" : "open"} strong={!done && ready}
-      note={done ? `Done ${sayDay(done)}` : <><span>{ready ? "Ready" : `After: ${titleOf(drill.lesson)}`}</span><Minutes className="whitespace-nowrap min-[700px]:w-[76px]">{drill.minutes} min</Minutes></>} />
+      note={done ? `Done ${sayDay(done)}` : <><span>{ready ? "Ready" : `After: ${titleOf(drill.lesson)}`}</span><Minutes className="whitespace-nowrap min-[700px]:w-[4.75rem]">{drill.minutes} min</Minutes></>} />
   );
 }
 
@@ -48,7 +48,7 @@ function ProjectRow({ p, project }: { p: Progress; project: ProjectLine }) {
   return (
     <Row to={`/build/${project.id}`} art={<Figure lesson={ART[project.id] ?? "rag"} />} title={project.title} line={project.line} later={!ready && !ticks}
       state={ticks === of ? "finished" : ticks ? "started" : ready ? "next" : "open"} value={ticks / of} strong={ready && !ticks}
-      note={<><span>{ticks ? `${ticks} of ${of} done` : ready ? "Ready" : `After all ${count(lessons.of, "lesson")}`}</span><Minutes className="min-[700px]:w-[150px]">{project.time}</Minutes></>} />
+      note={<><span>{ticks ? `${ticks} of ${of} done` : ready ? "Ready" : `After all ${count(lessons.of, "lesson")}`}</span><Minutes className="min-[700px]:w-[9.375rem]">{project.time}</Minutes></>} />
   );
 }
 /** The drawing of the idea that each project is about. */
@@ -64,7 +64,7 @@ export default function Practice() {
     return () => cancelAnimationFrame(frame);
   }, []);
   return (
-    <Page wide title="Practice" stats={<p className="type-label text-muted-foreground"><b className="text-[19px] leading-6 font-bold text-foreground">{DRILLS.filter((d) => p.drills[d.id]).length}</b> of {count(DRILLS.length, "drill")} done</p>} className="[&>div:last-child]:mt-5">
+    <Page wide title="Practice" stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{DRILLS.filter((d) => p.drills[d.id]).length}</b> of {count(DRILLS.length, "drill")} done</p>} className="[&>div:last-child]:mt-5">
       <Suggested p={p} />
       {CHAPTERS.filter((c) => drillsIn(c.id).length || projectsIn(c.id).length).map((c) => (
         <section key={c.id} aria-labelledby={`c-${c.id}`} className="flex flex-col gap-3">

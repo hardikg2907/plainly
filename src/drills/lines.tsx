@@ -38,7 +38,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
     <>
       <Ask text={drill.ask} />
       <div className="grid items-start gap-6 min-[900px]:grid-cols-[minmax(0,13fr)_minmax(0,8fr)] min-[900px]:gap-8">
-        <ol aria-label={log ? "Log" : "Code"} className="overflow-x-auto rounded-[10px] border bg-panel py-2 font-mono text-[14px] leading-6">
+        <ol aria-label={log ? "Log" : "Code"} className="overflow-x-auto rounded-[0.625rem] border bg-panel py-2 font-mono text-sm leading-6">
           {drill.lines.map((line, i) => {
             const right = !open && drill.bad.includes(i);
             const wrong = tried.includes(i);
@@ -66,7 +66,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
             {state === "shown" ? <Verdict title={`The problem is in ${drill.bad.length > 1 ? "lines" : "line"} ${drill.bad.map((b) => b + 1).join(" and ")}.`} /> : null}
             {open && last !== null ? <Verdict key={last} right={false} title={`Not line ${last + 1}.`}><RichText text={noteFor(drill, last)} /></Verdict> : null}
             {open && hint ? <Hint text={drill.hint} /> : null}
-            {open ? null : <Prose lines={drill.then} className="[&_p]:text-[17px]" />}
+            {open ? null : <Prose lines={drill.then} className="[&_p]:text-[1.0625rem]" />}
           </div>
           {open ? (
             <div className="flex flex-wrap gap-2.5">
@@ -86,7 +86,7 @@ function LogText({ line }: { line: string }) {
   const name = line.slice(0, 11).trim();
   const [, place, score, title] = /^(\d+)\s+(\d\.\d+)\s+(.*)$/.exec(line.slice(11)) ?? [];
   return (
-    <span className="grid gap-x-1 pr-2 sm:grid-cols-[5.5rem_1fr]">
+    <span className="grid gap-x-1 pr-2 min-[900px]:pr-0 sm:grid-cols-[5.5rem_1fr]">
       <span className="text-muted-foreground">{name}</span>
       {place ? <span className="grid grid-cols-[1.5rem_3rem_1fr]"><span>{place}</span><span>{score}</span><span>{title}</span></span> : <span>{line.slice(11)}</span>}
     </span>

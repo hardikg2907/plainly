@@ -24,20 +24,20 @@ export function Ask({ text, id = "ask", arrive }: { text: string; id?: string; a
 /** Without `right`, the reader asked to see the answer, so it is not marked. */
 export function Verdict({ right, title, children }: { right?: boolean; title: string; children?: ReactNode }) {
   return (
-    <div className={cn("animate-fade rounded-[10px] border px-4 py-3.5", right === undefined ? "bg-panel" : right ? "border-good/40 bg-good-soft" : "border-bad/40 bg-bad-soft")}>
+    <div className={cn("animate-fade rounded-[0.625rem] border px-4 py-3.5", right === undefined ? "bg-panel" : right ? "border-good/40 bg-good-soft" : "border-bad/40 bg-bad-soft")}>
       <p className={cn("flex items-start gap-2 font-semibold", right === undefined ? null : right ? "text-good" : "text-bad")}>{right === undefined ? null : right ? <CircleCheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" /> : <CircleXIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />}{title}</p>
-      {children ? <div className="mt-1 text-[16px] leading-normal">{children}</div> : null}
+      {children ? <div className="mt-1 text-[1rem] leading-normal">{children}</div> : null}
     </div>
   );
 }
 
 export const Hint = ({ text }: { text: string }) => (
-  <p className="animate-fade rounded-[10px] border bg-panel px-4 py-3 text-[16px] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
+  <p className="animate-fade rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
 );
 
 /** The points of a strong answer. */
 export const Points = ({ points }: { points: string[] }) => (
-  <ul className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 text-[16px] leading-normal marker:text-muted-foreground">
+  <ul className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 text-[1rem] leading-normal marker:text-muted-foreground">
     {points.map((p) => <li key={p}><RichText text={p} /></li>)}
   </ul>
 );
@@ -78,7 +78,7 @@ export function Timer({ left, seconds, big, over }: { left: number; seconds: num
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline gap-4">
-        <span role="timer" aria-label="Time left" className={cn("tabular-nums", big ? "text-[64px] leading-none font-bold tracking-[-0.03em]" : "text-[26px] leading-none font-bold")}>{clock(left)}</span>
+        <span role="timer" aria-label="Time left" className={cn("tabular-nums", big ? "text-[4rem] leading-none font-bold tracking-[-0.03em]" : "text-[1.625rem] leading-none font-bold")}>{clock(left)}</span>
         <span aria-live="polite" className="text-muted-foreground">{left === 0 ? over : ""}</span>
       </div>
       <div aria-hidden="true" className="h-1 rounded-full bg-track">

@@ -26,11 +26,11 @@ export default function DrillView({ id }: { id: string }) {
   const lesson = lessonOf(drill.lesson);
   return (
     <Page wide title={drill.title} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-6" intro={
-      <p className="flex flex-wrap items-center gap-x-5 text-[16px]"><span>{KINDS[drill.kind].name}</span><span className="flex items-center gap-1.5"><ClockIcon aria-hidden="true" className="size-4" />{drill.minutes} min</span></p>
+      <p className="flex flex-wrap items-center gap-x-5 text-[1rem]"><span>{KINDS[drill.kind].name}</span><span className="flex items-center gap-1.5"><ClockIcon aria-hidden="true" className="size-4" />{drill.minutes} min</span></p>
     }>
-      <div className={cn("grid items-start gap-6", ASIDE.has(drill.kind) && "min-[1160px]:grid-cols-[minmax(0,1fr)_316px] min-[1160px]:gap-x-14")}>
-        <aside aria-label="Know this first" className={cn("max-w-[65ch] rounded-[10px] border bg-panel px-4 py-3.5", ASIDE.has(drill.kind) && "min-[1160px]:order-last")}>
-          {ASIDE.has(drill.kind) ? <Figure lesson={drill.lesson} className="mb-3 max-[1159px]:hidden" /> : null}
+      <div className={cn("grid items-start gap-6", ASIDE.has(drill.kind) && "min-[1044px]:grid-cols-[minmax(0,1fr)_19.75rem] min-[1044px]:gap-x-14")}>
+        <aside aria-label="Know this first" className={cn("max-w-[65ch] rounded-[0.625rem] border bg-panel px-4 py-3.5", ASIDE.has(drill.kind) && "min-[1044px]:order-last")}>
+          {ASIDE.has(drill.kind) ? <Figure lesson={drill.lesson} className="mb-3 max-[1043px]:hidden" /> : null}
           <p><b className="font-semibold">Know this first.</b> <RichText text={NEEDS[drill.id] ?? ""} /></p>
           {lesson ? (
             <p className="type-label mt-1.5 text-muted-foreground">

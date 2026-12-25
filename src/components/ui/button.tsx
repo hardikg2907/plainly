@@ -4,7 +4,7 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-semibold transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] active:duration-75 disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-semibold transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] active:duration-75 disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-[1.125rem] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -17,11 +17,11 @@ const buttonVariants = cva(
         danger: "bg-bad text-background hover:bg-bad/90 active:bg-bad/85",
       },
       size: {
-        default: "min-h-11 px-4 py-2 text-[16px]",
-        lg: "min-h-[50px] gap-2.5 px-5 py-2.5 text-[17px]",
-        sm: "min-h-10 px-3.5 py-1.5 text-[15px]",
+        default: "min-h-[max(2.75rem,40px)] px-4 py-2 text-[1rem]",
+        lg: "min-h-[3.125rem] gap-2.5 px-5 py-2.5 text-[1.0625rem]",
+        sm: "min-h-10 px-3.5 py-1.5 text-[0.9375rem]",
         icon: "size-10 [&_svg]:size-5",
-        bare: "py-1 text-[14px]",
+        bare: "py-1 text-sm",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

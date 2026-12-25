@@ -50,7 +50,7 @@ export function Cases({ cases, picks, at, onPick, onNext, button }: Props) {
     <section aria-label={`Case ${at + 1} of ${cases.length}`} className="flex max-w-2xl flex-col gap-5">
       <div>
         <p className="type-label mb-2 font-medium text-muted-foreground">Case {at + 1} of {cases.length}</p>
-        <h2 ref={heading} tabIndex={-1} className="type-section text-pretty min-[900px]:text-[25px]"><RichText text={c.ask} /></h2>
+        <h2 ref={heading} tabIndex={-1} className="type-section text-pretty min-[900px]:text-[1.5625rem]"><RichText text={c.ask} /></h2>
       </div>
       {open ? (
         <ul key={c.id} className="flex animate-fade flex-col gap-2.5">

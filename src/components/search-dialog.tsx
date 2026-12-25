@@ -24,7 +24,7 @@ export const SearchButton = ({ side, className }: { side?: "right"; className?: 
 export const SearchField = ({ className }: { className?: string }) => (
   <button type="button" className={cn("type-label flex h-10 w-full items-center gap-2.5 rounded-lg border bg-background px-2.5 text-muted-foreground transition-colors hover:text-foreground", className)} {...OPENS}>
     <SearchIcon aria-hidden="true" className="size-[1.125rem]" />Search
-    <kbd aria-hidden="true" className="ml-auto rounded border bg-sidebar px-1.5 font-sans text-[0.8125rem] leading-5 font-medium">{KEYS}</kbd>
+    <kbd aria-hidden="true" className="ml-auto rounded border bg-sidebar px-1.5 font-sans text-sm leading-5 font-medium">{KEYS}</kbd>
   </button>
 );
 

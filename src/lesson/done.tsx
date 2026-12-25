@@ -48,7 +48,7 @@ export function Done({ lesson, right, of, text }: { lesson: Lesson; right: numbe
         <section>
           <h3 className="type-section">Two follow-up questions</h3>
           <p className="type-body mb-2 text-muted-foreground">Interviewers often ask these next. Think of your answer first, and then open it.</p>
-          {question.more.map((m) => <Closed key={m.q} title={m.q}><p className="max-w-[65ch] text-[17px] leading-relaxed text-muted-foreground"><RichText text={m.a} /></p></Closed>)}
+          {question.more.map((m) => <Closed key={m.q} title={m.q}><p className="max-w-[65ch] text-[1.0625rem] leading-relaxed text-muted-foreground"><RichText text={m.a} /></p></Closed>)}
         </section>
         <section>
           <Closed title="Your words and the strong answer"><YourAnswer question={question.id} text={text} /></Closed>
