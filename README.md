@@ -46,16 +46,11 @@ npm run dev        # http://localhost:4801
 
 ### Publish it
 
-The site is on Vercel, in the project `learnplainly`. A push to GitHub does not publish anything. These commands upload only the finished files:
+A push to `main` publishes the site. Vercel runs the tests and the build first, and when one of them fails, the old version stays online. A push to another branch makes a private preview with its own address.
 
-```sh
-vercel link --project learnplainly   # only the first time
-vercel pull --yes --environment=production
-vercel build --prod
-vercel deploy --prebuilt --prod
-```
+To go back to an earlier version, choose it in the Vercel project `learnplainly` and press Promote, or run `vercel rollback`.
 
-`npm run build` and `vercel build` empty the folder `dist` first.
+`npm run build` empties the folder `dist` first.
 
 ## Where things are
 
