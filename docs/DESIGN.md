@@ -58,6 +58,9 @@ Geist for everything, JetBrains Mono for code only. Numbers use tabular figures.
 - Space inside a group is smaller than space between groups. Steps of 4 px.
 - The content fills the window well. No screen leaves its lower half empty at 1440 × 900 while the content sits at the top: centre it, or make the picture larger.
 
+## Logo
+One point that opens into two paths, white on a `primary` square with round corners. `src/components/logo.tsx` draws it in the menu, and `scripts/draw_images.mjs` draws the icon files and the share picture. Only the owner changes the logo.
+
 ## Icons
 Lucide, 18 to 22 px, line width about 1.8. An icon replaces text when its meaning is common, and it always has the same meaning.
 
@@ -87,12 +90,13 @@ A side menu, 288 px wide, on every page outside a lesson:
 - **Chapters:** every chapter of the course, with a progress ring and "3/6". A chapter that is not written yet has the dashed circle, and its tooltip says "Planned".
 - At the bottom: study days in a row, theme, settings.
 
-Search is an icon at the top right of each page, and ⌘K opens it from everywhere. Below 900 px the side menu becomes a drawer behind a menu button, with the name in a top bar. Use the shadcn parts for the side menu, drawer, tooltip and dialogs.
+The search box stands under the name and shows its keys, and ⌘K opens it from everywhere. A button next to the name closes the side menu to a strip of icons, ⌘B does the same, and the site remembers it. Below 900 px the side menu becomes a drawer behind a menu button, with the name and a search icon in a top bar. Use the shadcn parts for the side menu, drawer, tooltip and dialogs.
 
 ## Course page (home)
 ```
 ┌───────────────┬──────────────────────────────────────────────────────┐
-│ Plainly       │ Finding the right page        ✓ 3 of 6   ◎ 2      ⌕ │
+│ Plainly    ◧  │ Finding the right page           ✓ 3 of 6   ◎ 2     │
+│ ⌕ Search  ⌘K  │                                                      │
 │ ▣ Course      │ ┌──────────────────────────────────────────────────┐ │
 │   Practice  2 │ │ Cutting pages into pieces            [ drawing ] │ │
 │   Words       │ │ [▷ Continue]  ━━━──  3 of 7    ◷ 4 min left      │ │
@@ -127,6 +131,29 @@ One page, `/progress`, answers one question: am I getting better?
 4. Saved progress: export, import, start over.
 
 The old address `/readiness` still works.
+
+## The basics
+A reader knows these from every good app, so they must never have to ask for them. Try each one in a browser before a change is finished.
+
+**Finding the way**
+- Every page below a main page starts with a link back, such as "← Practice".
+- Back in the browser returns to the page and to the same place in it.
+- Each screen has one way out that is always visible, and Esc does the same: a lesson, a drill, a dialog, a popover.
+- A lesson has a list of its parts, and a click opens a part that the reader has seen. The segments of the bar do the same. The next and the previous lesson are in this list.
+- The menu, the theme and the last place stay as the reader left them.
+
+**Finding out what is possible**
+- `?` opens the list of all keys. The settings and the search lead to it too.
+- The search also finds actions: change the theme, open the settings, close the menu, export the progress, show the keys. It starts with the reader’s own next step, and an icon shows the kind of each result.
+- The settings have a gear and the name "Settings": theme (as the computer, light, dark), study days, saved progress, keys.
+- Each number or sign that is not clear by itself explains itself on hover and on focus, such as "remembered" and the days in a row.
+- A long list has filters: by kind, and "ready for you". What is ready stands first.
+
+**Knowing what happened**
+- Each action answers at once, at the place of the click or in a short message at the edge: copied, exported, imported, saved.
+- What deletes something asks first, or can be undone for a few seconds.
+- Something that takes longer than half a second shows that it works. A failure says what to do next.
+- Text is readable at once. A movement never hides it for longer than 200 ms.
 
 ## Lesson screen
 No side menu, so nothing distracts. Top bar 64 px, the lesson, then a bottom bar 84 px that never moves.
