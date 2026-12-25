@@ -236,7 +236,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
         out.push(`**Hint:** ${md(step.hint)}`, h(4, "Answer"));
         if (step.kind === "choice" && step.guess) {
           const reasons = order.flatMap((o, n) => (step.miss[o] ? [`Option ${n + 1}: ${md(step.miss[o])}`] : []));
-          out.push(`What happened: ${order.indexOf(step.ok) + 1}. ${md(step.options[step.ok]!)}`, reasons.length > 0 && "If you guessed another option:", bullets(reasons));
+          out.push(`The result: ${order.indexOf(step.ok) + 1}. ${md(step.options[step.ok]!)}`, reasons.length > 0 && "If you guessed another option:", bullets(reasons));
         } else if (step.kind === "choice") {
           out.push(`Right answer: ${order.indexOf(step.ok) + 1}. ${md(step.options[step.ok]!)}`, "Why the other options are wrong:",
             bullets(order.flatMap((o, n) => (o === step.ok ? [] : [`Option ${n + 1}: ${md(step.miss[o]!)}`]))));

@@ -55,7 +55,7 @@ export function Guessed({ guess, why, came }: { guess: ReactNode; why?: ReactNod
     <div data-result="" className="flex scroll-mt-4 scroll-mb-24 flex-col gap-2.5">
       {line(CircleDotIcon, "You guessed:", guess)}
       {why ? <p className="text-[1.0625rem] leading-normal text-pretty short:text-base short:leading-normal">{why}</p> : null}
-      {line(ArrowRightIcon, "What happened:", came)}
+      {line(ArrowRightIcon, "The result:", came)}
     </div>
   );
 }

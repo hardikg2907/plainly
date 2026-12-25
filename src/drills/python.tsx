@@ -70,7 +70,7 @@ export function Hints({ hints, shown, onMore, children }: { hints: string[]; sho
     <>
       {shown ? (
         <ol aria-label="Hints" aria-live="polite" className="flex flex-col gap-3">
-          {hints.slice(0, shown).map((h, i) => <li key={h} ref={intoView} className="animate-under scroll-mt-6 scroll-mb-6 rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
+          {hints.slice(0, shown).map((h, i) => <li key={h} ref={intoView} className="animate-under scroll-mt-6 scroll-mb-20 rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
         </ol>
       ) : null}
       <div className="flex flex-wrap gap-2.5">
@@ -120,10 +120,10 @@ function Results({ result, stale, why, fold }: { result: RunResult; stale: boole
   return (
     <div className={cn("flex animate-fade flex-col gap-3", stale && "opacity-70")}>
       {result.error ? <Verdict right={false} title="Your code does not run yet."><span className="font-mono text-sm">{say(result.error)}</span></Verdict>
-        : <p className={cn("font-semibold", all ? "text-good" : "text-bad")}>{all ? "✓ All" : `✕ ${good} of`} {result.tests.length} tests pass.{stale ? <span className="font-normal text-muted-foreground"> This is from your last run.</span> : null}</p>}
+        : <p data-head={why && !all ? "" : undefined} className={cn("scroll-mb-36 font-semibold", all ? "text-good" : "text-bad")}>{all ? "✓ All" : `✕ ${good} of`} {result.tests.length} tests pass.{stale ? <span className="font-normal text-muted-foreground"> This is from your last run.</span> : null}</p>}
+      {!result.error && result.tests.length && result.tests.every((t) => t.got === "None") ? <p className="text-muted-foreground">Your function gives back None. Did you forget <code className="font-mono">return</code>?</p> : null}
       <Printed text={result.printed} />
       {!result.tests.length ? null : fold && all ? <details><summary className="type-label w-fit cursor-pointer rounded-sm text-muted-foreground hover:text-primary-ink">See each test</summary><div className="mt-2">{rows}</div></details> : rows}
-      {!result.error && result.tests.length && result.tests.every((t) => t.got === "None") ? <p className="text-muted-foreground">Your function gives back None. Did you forget <code className="font-mono">return</code>?</p> : null}
     </div>
   );
 }

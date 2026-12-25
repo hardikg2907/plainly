@@ -106,8 +106,8 @@ describe("a guess", () => {
     expect(screen.getByText("Make a guess. There is no wrong answer here.")).toBeTruthy();
     expect(button("Make a guess").disabled).toBe(true);
     await user.keyboard(String(order.indexOf(option) + 1));
-    const [guess, came] = [screen.getByText("You guessed:"), screen.getByText("What happened:")].map((l) => l.parentElement!.textContent);
-    expect([guess, came]).toEqual(["You guessed:" + ["Lost deliveries, at 5", "Spare parts, at 10"][option], "What happened:Lost deliveries, at 5"]);
+    const [guess, came] = [screen.getByText("You guessed:"), screen.getByText("The result:")].map((l) => l.parentElement!.textContent);
+    expect([guess, came]).toEqual(["You guessed:" + ["Lost deliveries, at 5", "Spare parts, at 10"][option], "The result:Lost deliveries, at 5"]);
     expect(Boolean(screen.queryByText("10 is 6 away from 4."))).toBe(option === 1);
     expect(screen.queryByText(/Not quite|that is right/)).toBeNull();
     expect(document.querySelector("main .text-bad, main .text-good")).toBeNull();
@@ -178,6 +178,7 @@ describe("the build", () => {
     const user = userEvent.setup();
     at("build");
     await say({ t: "ready" });
+    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
     await user.keyboard("{Enter}");
     expect(button("Running").getAttribute("aria-disabled")).toBe("true");
     await reply({ tests: test(false) });
@@ -185,6 +186,8 @@ describe("the build", () => {
     expect(row.textContent!.indexOf(build.tests[0]!.why)).toBeLessThan(row.textContent!.indexOf(build.tests[0]!.call));
     expect(play.sound).toHaveBeenLastCalledWith("notquite");
     expect(screen.queryByText(build.then[0]!)).toBeNull();
+    // Only the first line of a long result comes into view, so that the code stays next to it.
+    expect(scrolled.mock.contexts.at(-1)).toBe(screen.getByText(/0 of 2 tests pass/));
     expect(store.get().builds).toEqual({});
     await user.click(button("Run the tests"));
     await reply();
@@ -377,7 +380,7 @@ describe("the course page and the text files", () => {
     const { toHtml } = await import("../../scripts/html");
     const text = lessonMarkdown("embed", "");
     for (const line of ["You have the idea", "Next, you see how the score is made.", "Make a guess. There is no wrong answer here.", build.title, "def score(a, b):", "| The closest page wins | `best(4)` | `'Lost deliveries'` |", "return max(points", build.then[0]!, "The part to watch: Minutes 2 to 5.", "[points.json](/data/points.json)"]) expect(text).toContain(line);
-    expect(text).toMatch(/What happened: \d\. Lost deliveries, at 5/);
+    expect(text).toMatch(/The result: \d\. Lost deliveries, at 5/);
     expect(text).not.toMatch(/undefined|\[object/);
     expect(toHtml(text)).toContain("<td>The closest page wins</td><td><code>best(4)</code></td>");
   });
