@@ -62,7 +62,7 @@ export function Picture({ lesson, moment, before, replay, still, answered, onRep
       {onReplay && !stacked ? <Replay className="absolute top-3 right-3 z-1" onClick={onReplay} /> : null}
       <div className="lesson-inner">
         {show?.wide && pipe ? <Tour key={replay} pipe={pipe} used={usedBoxes(lesson)} card={panel?.p === "stop" ? panel : undefined} />
-          : pipe ? <div {...now(!panel || panel.p === "walk")} className="lesson-pipe"><PipeDiagram key={replay} pipe={pipe} seen={still ? pipe.show : (earlier?.show ?? [])} used={usedBoxes(lesson)} notes={hasNotes(lesson)} /></div> : null}
+          : pipe ? <div {...now(!panel || panel.p === "walk")} className="lesson-pipe"><PipeDiagram key={replay} pipe={pipe} seen={still ? pipe.show : (earlier?.show ?? [])} used={pipe.show} notes={hasNotes(lesson)} /></div> : null}
         {panel && !(show?.wide && pipe) ? <aside aria-label="A closer look" className={cn("look", !pipe && "!mt-0")}><Look lesson={lesson} moment={moment} panel={panel} answered={answered} replay={replay} still={still} onPick={onPick} /></aside> : null}
       </div>
     </div>

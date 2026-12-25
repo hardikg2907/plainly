@@ -5,11 +5,12 @@ import { MODEL as model, PAGE_COUNT, tokensPerPage } from "./rag.data";
 import { piles } from "./piles";
 
 const SOURCE = `${model.runs} real answers from a small model, ${model.model}.`;
-const PILES = [{ key: "14", label: "14 days", tone: "ok" as const }, { key: "30", label: "30 days", tone: "bad" as const }, { key: "other", label: "other time", tone: "bad" as const }, { key: "none", label: "no time" }];
+const PILES = [{ key: "14", label: "14 days", tone: "ok" as const }, { key: "30", label: "30 days", tone: "bad" as const }, { key: "other", label: "other", tone: "bad" as const }, { key: "none", label: "no time" }];
 const LUCK = [{ key: "14", label: "14 days, by luck", tone: "bad" as const }, ...PILES.slice(1)];
 
+/** A phone shows the second rule only where it is the subject. */
 const Page = ({ other }: { other?: boolean }) => (
-  <Paper tag="Help page" title="Refund policy">Opened headphones and earbuds have a shorter window of <Mark>14 days</Mark>, because we cannot resell them. All other opened items follow the normal {other ? <Mark>30 days</Mark> : "30 days"}.</Paper>
+  <Paper title="Refund policy" className="max-[899px]:py-[0.5em]">Opened headphones and earbuds have a shorter window of <Mark>14 days</Mark>, because we cannot resell them.<span className={cn(!other && "max-[899px]:hidden")}> All other opened items follow the normal {other ? <Mark>30 days</Mark> : "30 days"}.</span></Paper>
 );
 /** The prompt stands on top in every beat, and what it gets comes from below. */
 const COLUMN = "mx-auto flex max-w-[36em] flex-col gap-[1.2em] max-[899px]:gap-[0.8em]";
@@ -28,8 +29,8 @@ export function Days({ at }: { at: number }) {
       </Frame></div>
       {inside ? null : page}
       {/* The room is there from the start, so the prompt stands still. */}
-      <div {...now(at === 2 || at === 6)} className={cn("sc-soft min-h-[9.5em]", !counts && "max-[899px]:min-h-0", (at === 4 || at === 5) && "opacity-40")}>
-        {counts ? <><Dots per={10} piles={PILES} states={at < 6 ? [piles(model.none)] : [piles(model.none), piles(model.page)]} />{at === 2 ? <Note className="mt-[0.8em]">{SOURCE}</Note> : null}</> : null}
+      <div {...now(at === 2 || at === 6)} className={cn("sc-soft min-h-[9.5em] max-[899px]:min-h-0", (at === 4 || at === 5) && "opacity-40")}>
+        {counts ? <><Dots per={10} piles={PILES} states={at < 6 ? [piles(model.none)] : [piles(model.none), piles(model.page)]} />{at === 2 ? <Note className="mt-[0.8em] max-[899px]:mt-[0.4em]">{SOURCE}</Note> : null}</> : null}
       </div>
     </div>
   );
@@ -89,9 +90,9 @@ export function Find({ at }: { at: number }) {
     <div className={COLUMN}>
       <div {...now(at === 1 || at === 2)}><Frame id="prompt" className={cn("bg-card", at >= 3 ? "min-h-[14.5em] max-[899px]:min-h-0" : "min-h-[11.5em] max-[899px]:min-h-[10.5em]")}>
         <div className="flex flex-col gap-[0.6em]">
-          {at === 4 ? <p className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em]"><b className="font-semibold">Rule: </b>{model.rule.replace("'", "’")}</p> : null}
-          {sent ? <div key={sent} data-flip={`p-${sent}`} className="w-1/2 max-[599px]:w-full"><Mini title={nameOf(sent)} on className={WHOLE} /></div> : null}
-          <div data-flip="ask" className={cn(at === 4 && "max-[899px]:hidden")}><Ask>{model.question}</Ask></div>
+          {at === 4 ? <p className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em] max-[899px]:py-[0.3em]"><b className="font-semibold">Rule: </b>{model.rule.replace("'", "’")}</p> : null}
+          {sent ? <div key={sent} data-flip={`p-${sent}`} className="w-1/2 max-[599px]:w-full"><Mini title={nameOf(sent)} on className={cn(WHOLE, at === 4 && "max-[899px]:py-[0.35em] max-[899px]:[&>span]:hidden")} /></div> : null}
+          <div data-flip="ask"><Ask>{model.question}</Ask></div>
         </div>
       </Frame></div>
       {at < 3 ? (
@@ -102,7 +103,7 @@ export function Find({ at }: { at: number }) {
             </li>
           ))}
         </ul>
-      ) : <div data-now className="min-h-[9.5em]"><Dots per={10} piles={LUCK} states={at === 3 ? [piles(model.wrong)] : [piles(model.wrong), piles(model.wrongRule)]} /></div>}
+      ) : <div data-now className="min-h-[9.5em] max-[899px]:min-h-0"><Dots per={10} piles={LUCK} states={at === 3 ? [piles(model.wrong)] : [piles(model.wrong), piles(model.wrongRule)]} /></div>}
     </div>
   );
 }

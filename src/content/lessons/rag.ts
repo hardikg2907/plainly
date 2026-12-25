@@ -21,7 +21,7 @@ export const rag: Lesson = {
       id: "wrong", kind: "show", title: "A wrong answer that sounds right",
       keep: "The model never saw your pages, so it writes what sounds likely.",
       beats: [
-        { say: "This is the assistant from the last lesson. The question goes into the prompt, and the model writes the answer.\nNow it gets a real job, in a shop. The two pale boxes come later in this lesson.", pic: "The diagram with four boxes: question, prompt, model, answer. Two more boxes are pale.", pipe: { show: start } },
+        { say: "This is the assistant from the last lesson. The question goes into the prompt, and the model writes the answer.\nNow it gets a real job, in a shop.", pic: "The diagram with four boxes: question, prompt, model, answer.", pipe: { show: start } },
         { say: "You work at Deskly, a small online shop. Its new assistant answers the customers.\nOne of them has opened a pair of earbuds, and wants to send them back.", pic: "The customer’s question stands alone in the prompt: “I opened the earbuds. How many days do I have to return them?”", panel: scene("days", 0) },
         { say: "Let us first look up the right answer. Deskly has a help page about it.\nOpened earbuds can go back for 14 days.", pic: "The help page “Refund policy”, with “14 days” marked. It stands outside the prompt.", panel: scene("days", 1) },
         { say: `Now we send the question to a real model, ${runs} times. Each dot is one answer.\n${model.none["30 days"]} answers say 30 days. Only ${model.none["14 days"]} say 14.`, pic: `${runs} dots: ${model.none["14 days"]} at 14 days, ${model.none["30 days"]} at 30 days, and a few others.`, panel: scene("days", 2) },
