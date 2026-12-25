@@ -46,10 +46,10 @@ function Row({ q, p, open }: { q: Question; p: Saved; open: boolean }) {
   return (
     <li>
       <details open={open} className="group">
-        <summary className="grid list-none grid-cols-[1.375rem_minmax(0,1fr)_1.25rem] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-muted focus-visible:-outline-offset-2 min-[900px]:grid-cols-[1.375rem_minmax(0,1fr)_9.5rem_7.5rem_10.5rem_1.25rem] [&::-webkit-details-marker]:hidden">
+        <summary className="press grid list-none grid-cols-[1.375rem_minmax(0,1fr)_1.25rem] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-muted focus-visible:-outline-offset-2 min-[900px]:grid-cols-[1.375rem_minmax(0,1fr)_9.5rem_7.5rem_10.5rem_1.25rem] [&::-webkit-details-marker]:hidden">
           <Icon aria-hidden="true" className={cn("size-[1.375rem]", look)} />
           <span className="type-row font-medium">{q.text}</span>
-          <ChevronDownIcon aria-hidden="true" className="size-5 text-muted-foreground transition-transform group-open:rotate-180 min-[900px]:order-last" />
+          <ChevronDownIcon aria-hidden="true" className="size-5 text-muted-foreground transition-transform duration-(--calm) group-open:rotate-180 min-[900px]:order-last" />
           <span className="type-label col-start-2 font-medium min-[900px]:col-start-auto">{STATE_NAMES[state]}</span>
           <span className="type-label col-start-2 text-muted-foreground min-[900px]:col-start-auto">{cold ? <Right got={cold.got} of={cold.of} /> : null}</span>
           <span className={cn("type-label col-start-2 inline-flex items-center gap-1.5 min-[900px]:col-start-auto", now ? "font-semibold text-primary-ink" : "text-muted-foreground")}>

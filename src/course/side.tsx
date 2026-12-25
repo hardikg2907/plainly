@@ -11,7 +11,7 @@ import { CHECK_MINUTES, count, dueIds, waitingIds, week, type WeekDay } from "@/
 
 const Card = ({ icon, title, id, to, children }: { icon: ReactNode; title: string; id: string; to?: string; children: ReactNode }) => {
   const inner = <><h2 id={id} className="flex items-center gap-[0.5625rem] text-[1rem] leading-[1.4] font-semibold [&_svg]:size-[1.1875rem] [&_svg]:text-primary-ink">{icon}{title}{to ? <ChevronRightIcon aria-hidden="true" className="ml-auto text-muted-foreground!" /> : null}</h2>{children}</>;
-  return <section aria-labelledby={id} className="rounded-[0.625rem] border">{to ? <Link to={to} aria-labelledby={id} className="block rounded-[0.625rem] p-[1.125rem] transition-colors hover:bg-muted">{inner}</Link> : <div className="p-[1.125rem]">{inner}</div>}</section>;
+  return <section aria-labelledby={id} className="rounded-[0.625rem] border">{to ? <Link to={to} aria-labelledby={id} className="block rounded-[0.625rem] press p-[1.125rem] transition-colors hover:bg-muted">{inner}</Link> : <div className="p-[1.125rem]">{inner}</div>}</section>;
 };
 
 /** The question that is due, or the day when the next one comes. */

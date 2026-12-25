@@ -54,7 +54,7 @@ function Checklist({ project }: { project: ProjectData }) {
       <ul className="mt-4 overflow-hidden rounded-[0.625rem] border">
         {project.must.map((m, i) => (
           <li key={m} className="border-t first:border-0">
-            <label htmlFor={`${id}-${i}`} className="flex gap-4 px-4 py-3.5 transition-colors hover:bg-muted">
+            <label htmlFor={`${id}-${i}`} className="press flex gap-4 px-4 py-3.5 transition-colors hover:bg-muted">
               <Checkbox id={`${id}-${i}`} className="mt-0.5" checked={ticked[i]} onCheckedChange={() => toggleProject(project.id, i)} />
               <span className="text-[1.0625rem] leading-relaxed"><RichText text={m} words={false} /></span>
             </label>
