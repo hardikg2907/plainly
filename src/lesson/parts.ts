@@ -12,6 +12,9 @@ export const partList = (lesson: Lesson): LessonPart[] => [
   { title: "The three cases", step: lesson.steps.length + 1, stage: "cases" },
 ];
 
+/** Does a part end with this step? The next idea, or the ending, begins after it. The first screen is no part. */
+export const endsPart = (lesson: Lesson, step: number) => step > 0 && (lesson.steps[step]?.kind ?? "show") === "show";
+
 /** The number of parts that the reader has seen, from the first one on. A finished lesson is open everywhere. */
 export function reached(lesson: Lesson, p: Pick<Progress, "lessons" | "drafts">) {
   const saved = p.lessons[lesson.id], draft = p.drafts[`l-${lesson.question}`];

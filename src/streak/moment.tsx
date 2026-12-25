@@ -5,6 +5,7 @@ import { STILL, useMedia } from "@/lib/media";
 import { get, type Progress } from "@/lib/store";
 import { nextPlanned, runs } from "@/lib/streak";
 import { week } from "@/progress/logic";
+import { fireSound } from "@/sound/play";
 import { FLAME, lookOf } from "./looks";
 import "./moment.css";
 
@@ -25,7 +26,7 @@ export function Moment({ load }: { load: () => Promise<typeof import("./fire")> 
   const [{ days, now, name, then, look, today }] = useState(() => { const p = get(), today = dayKey(), words = lines(p, today); return { ...words, today, look: lookOf(words.now), days: week(p, today) }; });
   const [state, setState] = useState<"wait" | "fire" | "still">("wait");
   const still = useMedia(STILL), box = useRef<HTMLElement>(null);
-  const start = useEffectEvent((fire: typeof import("./fire")) => fire.ignite(box.current!, { n: now, still, onFail: () => setState("still") }));
+  const start = useEffectEvent((fire: typeof import("./fire")) => fire.ignite(box.current!, { n: now, still, onFail: () => setState("still"), onBeat: fireSound }));
   useEffect(() => {
     let end = () => {}, over = false;
     const rest = () => { if (!over) { over = true; setState("still"); } };

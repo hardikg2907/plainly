@@ -2,10 +2,11 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, beforeEach, expect, it } from "vitest";
+import { LESSONS } from "@/content/lessons";
 import { rag } from "@/content/lessons/rag";
 import * as store from "@/lib/store";
 import LessonView from "@/views/lesson";
-import { partList } from "./parts";
+import { endsPart, partList } from "./parts";
 import { loadAll } from "./load-all";
 import { nameAt } from "./place";
 
@@ -128,4 +129,12 @@ it("shows the whole system over the lesson, and gives the focus back", async () 
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(document.activeElement).toBe(open);
   expect(location.pathname).toBe("/lesson/rag");
+});
+
+it("knows which step ends a part", () => {
+  for (const lesson of LESSONS) {
+    const ends = [0, ...lesson.steps.map((_, i) => i + 1)].filter((step) => endsPart(lesson, step));
+    // The ending has two more parts, and its own screens say when they end.
+    expect(ends, lesson.id).toHaveLength(partList(lesson).length - 2);
+  }
 });

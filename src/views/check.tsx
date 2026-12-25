@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/progress/before-after";
 import { answersOf, dueIds, nextStep, READY_IDS, remembered, waitingIds } from "@/progress/logic";
 import { Over, SaveWarning } from "@/progress/parts";
+import { answered, sound } from "@/sound/play";
 import { useStudyMoment, useWarmMoment } from "@/streak/use-moment";
 
 const TITLE = "Check";
@@ -101,10 +102,17 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
 
   const pick = (option: number) => {
     const next = [...picks, option];
+    answered(option === cases[at]!.ok);
     change({ picks: next, day: dayKey() });
     if (next.length < cases.length) return;
     if (early) practised();
     else finishCheck(id, next.filter((o, i) => o === cases[i]!.ok).length, cases.length, text);
+  };
+  const toCases = () => { sound("next"); change({ stage: "cases" }); };
+  const nextCase = () => {
+    const last = at + 1 === cases.length;
+    sound(last ? "finished" : "next");
+    change(last ? { stage: "done" } : { at: at + 1 });
   };
   // The count as it was before this day's cases, also after a reload of the result.
   const earlier = () => {
@@ -131,13 +139,13 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
           <div>
             <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>
             <textarea id="mine" ref={box} className="field min-h-40" aria-describedby="how" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text} onChange={(e) => change({ text: e.target.value })}
-              onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) change({ stage: "cases" }); }} />
+              onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) toCases(); }} />
             <p id="how" className="type-label mt-2 text-muted-foreground">
               {early ? "This is practice. It does not change your counts, or the day when the question comes back." : "Then come three new cases. When all three are right, the question counts as remembered."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button size="lg" onClick={() => change({ stage: "cases" })}>Go to the three cases</Button>
+            <Button size="lg" onClick={toCases}>Go to the three cases</Button>
             <Button variant="ghost" size="lg" aria-expanded={outline} aria-controls="outline" onClick={() => setOutline(!outline)}><ListIcon />{outline ? "Hide the points" : "Show the points to cover"}</Button>
             <Later />
           </div>
@@ -150,7 +158,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
           </div>
         </div>
       ) : (
-        <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={() => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" })} button={at + 1 < cases.length ? "Next case" : "See the result"} />
+        <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={nextCase} button={at + 1 < cases.length ? "Next case" : "See the result"} />
       )}
       {stage === "cases" && picks.length === at ? <div className="-ml-5"><Later /></div> : null}
       <SaveWarning />
@@ -199,9 +207,9 @@ export default function Check() {
   const top = () => window.scrollTo(0, 0);
   // A closed tab keeps a result. Going to another page puts it away.
   useEffect(() => () => { if (path() !== "/check") tidy(Object.keys(get().drafts).filter((k) => !k.startsWith("l-"))); }, []);
-  if (early) return <Round key={early} id={early} early over="Practice, not counted" leave="Practise another" onLeave={() => { tidy([`e-${early}`]); setEarly(null); top(); }} />;
+  if (early) return <Round key={early} id={early} early over="Practice, not counted" leave="Practise another" onLeave={() => { sound("next"); tidy([`e-${early}`]); setEarly(null); top(); }} />;
   const id = queue[at];
   if (!id) return <Nothing onPractise={(q) => { setEarly(q); top(); }} />;
   const left = queue.length - at - 1;
-  return <Round key={id} id={id} early={false} over={queue.length === 1 ? "Due today" : `Due today, ${at + 1} of ${queue.length}`} leave={left ? `Next question (${left} left)` : null} onLeave={() => { tidy([`c-${id}`]); setAt(at + 1); top(); }} />;
+  return <Round key={id} id={id} early={false} over={queue.length === 1 ? "Due today" : `Due today, ${at + 1} of ${queue.length}`} leave={left ? `Next question (${left} left)` : null} onLeave={() => { sound("next"); tidy([`c-${id}`]); setAt(at + 1); top(); }} />;
 }

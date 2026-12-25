@@ -3,6 +3,7 @@ import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { finishDrill } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
 import { Ask, DrillEnd, Hint, Prose, Sides, Verdict } from "./parts";
 
@@ -24,6 +25,8 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
   const log = drill.kind === "log";
 
   const finish = (how: "found" | "shown") => {
+    if (how === "found") sound("choose", "right", "finished");
+    else sound("finished");
     setState(how);
     finishDrill(drill.id);
   };
@@ -31,7 +34,10 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
     if (!open) return;
     setLast(i);
     if (drill.bad.includes(i)) finish("found");
-    else if (!tried.includes(i)) setTried([...tried, i]);
+    else {
+      sound("choose", "notquite");
+      if (!tried.includes(i)) setTried([...tried, i]);
+    }
   };
 
   const task = (

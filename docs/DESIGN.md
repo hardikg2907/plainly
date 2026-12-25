@@ -156,8 +156,8 @@ A reader knows these from every good app, so they must never have to ask for the
 
 **Finding out what is possible**
 - `?` opens the list of the keys that work on this page, but not while the reader types. The settings and the search lead to it too. A new key goes into `keysFor` in `src/frame/keys.tsx`.
-- The search also finds actions: change the theme, open the settings, close the menu, export the progress, show the keys. A follow-up round is found by "follow-up" or by the title of its lesson, while it is open. The search starts with the reader’s own next step, and an icon shows the kind of each result.
-- The settings have a gear and the name "Settings": theme (as the computer, light, dark), study days, saved progress, keys.
+- The search also finds actions: change the theme, turn sounds on or off, open the settings, close the menu, export the progress, show the keys. A follow-up round is found by "follow-up" or by the title of its lesson, while it is open. The search starts with the reader’s own next step, and an icon shows the kind of each result.
+- The settings have a gear and the name "Settings": theme (as the computer, light, dark), sounds, study days, saved progress, keys.
 - Each number or sign that is not clear by itself explains itself on hover, on focus and on a tap, such as "remembered" and the days in a row. Use `Explain` in `src/components/explain.tsx`.
 - A long list has filters with their counts: by kind, and "Ready for you". The follow-up rounds stand under "All" and "Explain and design", and the ones that are open and not done under "Ready for you". The counts hold only what has a row, so a round that waits for its lesson is not in them. What is ready stands first, and what is done stands last. The choice stays while the site is open, and an empty list says what makes a drill ready.
 
@@ -213,6 +213,18 @@ The first thing of a day that counts, a lesson, a return question, a drill or a 
 - **Words stay readable.** All text over the fire has at least 4.5 to 1, and the week is visible without scrolling, also at 375 px width.
 - **It never costs the page.** The code loads during the last question or while a drill is open, and only on a day when it will play. Reduced motion shows the finished picture. Without WebGL a plainer fire is drawn, and after a fault there is a still picture.
 - **In code:** `useStudyMoment()` gives an end screen the moment, or nothing. `useWarmMoment(last)` prepares it during the last question. Both are in `src/streak/use-moment.tsx`.
+
+## Sounds
+A soft tap on a small bar of wood confirms what the reader did. It is a part of the instrument and never a reward.
+
+- **Off for a new reader.** `ON_AT_FIRST` in `src/sound/choice.ts` is the one place for that. The end of the first lesson offers the sounds in one line, only to a reader who has not chosen. The settings, the search ("Turn sounds on") and the key M change them, and turning them on plays one tap.
+- **Seven sounds:** choose, right, not quite, next step, a part is done, finished, and the study day. "Right" and "not quite" come 0.11 seconds after the choice, as one touch. "Not quite" is lower and softer, and never a wrong note. "Finished" belongs to a lesson, a round, a return question and a drill.
+- **Quiet and short.** A sound that comes often is quieter than one that comes seldom. One small sound plays at a time, and each one is a little different. Going back, opening a part, a hint and a menu are silent.
+- **The study day** has the only long sound. The fire tells when each part of its story happens (`onBeat` in `src/streak/fire.ts`), so the sound follows the picture on a slow computer too. With reduced motion, only the last chord plays.
+- **Never the only sign.** Whatever a sound says also stands on the screen, and a screen reader says it.
+- **It costs nothing when it is off.** `src/sound/wood.ts` makes all sounds with Web Audio, and it loads only when the sounds are on, at the first press of a visit. A sound that would come more than 0.25 seconds late stays away, so the first press can be silent. A hidden tab is silent.
+- **In code:** call `sound("next")` or `answered(right)` from `src/sound/play.ts`, in the handler where the result is known, and never in an effect or in a button.
+- The choice belongs to the computer, as the theme does. It is not in an export, and "Start over" keeps it.
 
 ## The study calendar
 It stands at the top of Progress: one month, Monday first, with the run and the best run above it.
