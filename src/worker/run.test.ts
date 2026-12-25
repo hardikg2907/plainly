@@ -3,7 +3,8 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { DRILLS } from "../content/drills";
 import { LESSONS } from "../content/lessons";
-import { build, POINTS } from "../lesson/deep.fixture";
+import { assemble, fillIn, gapsIn, isEmpty } from "../lesson/gaps";
+import { build, inParts, POINTS } from "../lesson/deep.fixture";
 import runner from "./run.py?raw";
 import type { RunResult, Test } from "./types";
 
@@ -73,6 +74,25 @@ describe("what is there before the reader's code", () => {
     prepare(step.given ?? "", JSON.stringify(data));
     expect(run(step.solution, step.tests).tests.filter((t) => !t.ok)).toEqual([]);
     expect(run(step.starter, step.tests).tests.some((t) => !t.ok)).toBe(true);
+  });
+  const inPieces = [...builds.filter((b) => b.step.parts), { name: "the test lesson", step: inParts, data: { points: JSON.stringify(POINTS) } }];
+  it.each(inPieces)("the parts in $name need the idea, and together they are the whole task", ({ name, step, data }) => {
+    prepare(step.given ?? "", JSON.stringify(data));
+    const parts = step.parts!, fills = parts.map((p) => p.fill), all = (r: RunResult) => !r.error && r.tests.every((t) => t.ok);
+    expect(parts.length).toBeGreaterThanOrEqual(name === "the test lesson" ? 2 : 3);
+    expect(parts.length).toBeLessThanOrEqual(5);
+    parts.forEach((p, i) => {
+      const at = `${name}, ${p.title}`, before = fills.slice(0, i), check = (texts: string[]) => run(assemble(parts, [...before, texts]), p.tests);
+      expect(gapsIn(p.code), at).toBe(p.fill.length);
+      expect(p.fill.length, at).toBeGreaterThan(0);
+      expect(p.fill.some(isEmpty), at).toBe(false);
+      expect(check(p.fill).tests.filter((t) => !t.ok), at).toEqual([]);
+      p.fill.forEach((_, g) => { for (const bad of ["", "None", "0", "nothing_here"]) expect(all(check(p.fill.map((f, n) => (n === g ? bad : f)))), `${at}, gap ${g + 1} with “${bad}”`).toBe(false); });
+      // The meaning of a line stands next to a line that is there.
+      for (const x of p.python ?? []) expect(x.code.split("…").every((piece) => fillIn(p.code, p.fill).includes(piece)), `${at}: ${x.code}`).toBe(true);
+    });
+    expect(run(assemble(parts, fills), step.tests).tests.filter((t) => !t.ok)).toEqual([]);
+    if (step.play) { const out = run(`${assemble(parts, fills)}\n${step.play}`); expect(out.error).toBeNull(); expect(out.printed).not.toBe(""); }
   });
   it("the line of an error is a line of the reader, also when the given code breaks", () => {
     prepare("\n\n\n\ndef half(x):\n    return x / 0\n", "{}");

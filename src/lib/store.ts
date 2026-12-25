@@ -31,7 +31,20 @@ export interface SavedRound {
   /** Every day with a complete round, the newest one last, and how many strong replies the reader chose on it. */
   days: { day: string; got: number }[];
 }
-/** The tests passed, or the reader opened the solution. */
+/** A build in small parts. Each list has one entry for each part, with the text of each gap. */
+export interface Gaps {
+  /** The part on screen, from 0. After the last part comes the finished code. */
+  at: number;
+  /** What stands in the gaps now. */
+  typed: string[][];
+  /** The last answers that were right. They end before the first part that is still open. */
+  right: string[][];
+  /** The parts where the reader asked for the answer. */
+  shown: number[];
+  /** The reader writes everything without help. */
+  alone?: true;
+}
+/** The tests passed, or the reader opened the solution or an answer. */
 export type Built = "passed" | "shown";
 export const ROUND_END = 6;
 export interface Progress {
@@ -55,8 +68,10 @@ export interface Progress {
   rounds: Record<string, SavedRound>;
   /** What the reader built in each lesson, by the name of its step. A step that they skipped is not here. */
   builds: Record<string, Record<string, Built>>;
+  /** The answers in a build with parts, by lesson and by step. */
+  gaps: Record<string, Record<string, Gaps>>;
 }
-export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {}, rounds: {}, builds: {} });
+export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {}, rounds: {}, builds: {}, gaps: {} });
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -109,6 +124,13 @@ export function clean(x: unknown): Progress | null {
       return { step: Math.min(int(v.step, 0, ROUND_END) ?? 0, furthest), picks, days: [...results].map(([day, got]) => ({ day, got })).sort((a, b) => a.day.localeCompare(b.day)) };
     }),
     builds: entries(x.builds, (v) => (isObj(v) ? entries(v, (how) => (how === "passed" || how === "shown" ? how : null)) : null)),
+    gaps: entries(x.gaps, (v) => (isObj(v) ? entries(v, (g) => {
+      if (!isObj(g)) return null;
+      // An entry that does not fit becomes empty and stays, because its place says which part it belongs to.
+      const texts = (y: unknown) => list(y, (part) => list(part, (t) => (typeof t === "string" ? t.slice(0, 200).replace(/[\r\n]/g, " ") : ""), 9), 9);
+      const right = texts(g.right);
+      return { at: Math.min(int(g.at, 0, 9) ?? 0, right.length), typed: texts(g.typed), right, shown: [...new Set(list(g.shown, (n) => int(n, 0, 8), 9))], ...(g.alone === true ? { alone: true as const } : {}) };
+    }) : null)),
   };
 }
 
@@ -186,6 +208,7 @@ export function saveBuild(lesson: string, step: string, how: Built) {
   const before = state.builds[lesson];
   if (before?.[step] !== "passed") set({ ...state, builds: { ...state.builds, [lesson]: { ...before, [step]: how } } });
 }
+export const saveGaps = (lesson: string, step: string, next: Gaps) => set({ ...state, gaps: { ...state.gaps, [lesson]: { ...state.gaps[lesson], [step]: next } } });
 /** Practice counts as a study day and changes nothing else. */
 export const practised = () => set(active(state));
 export function finishDrill(id: string) {

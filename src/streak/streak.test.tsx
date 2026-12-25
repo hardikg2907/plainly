@@ -86,7 +86,7 @@ describe("saved data", () => {
   const OLD = { v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-12", "2026-12-14", "2026-12-17", "2026-12-19", "2026-12-21"], lessons: { model: { step: 0, done: "2026-12-10" } }, marks: {}, due: {}, drills: { "two-models": "2026-12-19" }, projects: {}, drafts: {} };
   it("reads old progress with the same run as before", () => {
     const p = store.clean(OLD)!;
-    expect(p).toEqual({ ...OLD, lessons: { model: { step: "", done: "2026-12-10" } }, plans: [], drillDays: {}, rounds: {}, builds: {} });
+    expect(p).toEqual({ ...OLD, lessons: { model: { step: "", done: "2026-12-10" } }, plans: [], drillDays: {}, rounds: {}, builds: {}, gaps: {} });
     expect(runs(p, TODAY)).toEqual({ now: 6, best: 6 });
     expect(doneOn(p, "2026-12-19")).toEqual([{ kind: "drill", title: "Search broke overnight", note: "Drill done" }]);
   });

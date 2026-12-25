@@ -4,7 +4,7 @@ import type { Progress } from "@/lib/store";
 
 type Kind = Step["kind"];
 /** Works with a full lesson and with a line of LESSON_LIST, so a list page needs no teaching text. `idea` is the time up to the place to stop. */
-interface Line { id: string; question: string; minutes: number; idea?: number; steps: readonly { id: string; kind: Kind }[] }
+interface Line { id: string; question: string; minutes: number; idea?: number; steps: readonly { id: string; kind: Kind; /** The parts of a build, or their number. */ parts?: number | readonly unknown[] }[] }
 type Steps = Pick<Line, "steps">;
 
 /** The place of a saved step: 0 is the first screen, 1 to N are the steps, and N + 1 is the ending. A name that the lesson does not have starts it again. */
@@ -71,12 +71,13 @@ export interface Place {
 }
 
 /** Where the reader is in a lesson, from what is saved. The lesson screen and the course page both show this. `within` is the finished share of the step on screen. */
-export function placeIn(lesson: Line, p: Pick<Progress, "lessons" | "drafts">, within = 0): Place {
+export function placeIn(lesson: Line, p: Pick<Progress, "lessons" | "drafts" | "gaps">, within = 0): Place {
   const taught = lesson.steps.length, parts = partsOf(lesson), saved = p.lessons[lesson.id];
   const at = indexOf(lesson, saved?.step);
   const draft = p.drafts[`l-${lesson.question}`];
   // There is nothing to do at the place to stop, so to be there is to have finished it.
-  const share = at && at === restAt(lesson) ? 1 : within;
+  const now = lesson.steps[at - 1], pieces = typeof now?.parts === "number" ? now.parts : now?.parts?.length;
+  const share = at && at === restAt(lesson) ? 1 : now && pieces ? Math.min(1, (p.gaps[lesson.id]?.[now.id]?.right.length ?? 0) / pieces) : within;
   const finished = at <= taught ? Math.max(0, at - 1) + (at ? share : 0) : taught + (draft?.stage === "done" ? 1 : (draft?.picks.length ?? 0) / 3);
   // An answered question is still the step on screen, so the number follows the page and not the finished share.
   const step = Math.max(1, at);

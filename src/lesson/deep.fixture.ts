@@ -16,6 +16,26 @@ export const build: BuildStep = {
   solution: "def best(question):\n    return max(points, key=lambda name: score(question, points[name]))\n",
   then: ["Your function looks at every page. That is fine for a small shop."],
 };
+/** The same task in parts. One part has two gaps. */
+export const inParts: BuildStep = {
+  ...build,
+  parts: [
+    {
+      title: "The score of a page", say: "This function gives the score of one page. Which two numbers do we compare?",
+      code: "def of(question, name):\n    number = points[name]\n    return score(___, ___)\n", fill: ["question", "number"],
+      python: [{ code: "number = points[name]", means: "`number` is now the number of this page." }],
+      tests: [{ why: "One away", call: "of(4, 'Lost deliveries')", want: "-1" }, { why: "Nearly the same", call: "of(9.999, 'Spare parts')", want: "0", near: 0.01 }],
+      hint: "One is the question, and the other is the number of the page.",
+    },
+    {
+      title: "The best page", say: "This function goes through all pages. How do we get the score of one page?",
+      code: "def best(question):\n    return max(points, key=lambda name: ___)\n", fill: ["of(question, name)"],
+      tests: [{ why: "The closest page wins", call: "best(4)", want: "'Lost deliveries'" }, { why: "Another question gives another page", call: "best(9)", want: "'Spare parts'" }],
+      hint: "You wrote a function for this in part 1.",
+    },
+  ],
+  play: "print(best(9))",
+};
 export const POINTS = { "Lost deliveries": 5, "Spare parts": 10 };
 
 export const deep: Lesson = {
@@ -42,3 +62,5 @@ export const deep: Lesson = {
   ],
   sources: [{ title: "A source", from: "Somebody", url: "https://example.com/source", year: 2026, backs: "Nothing, because this lesson is made up." }],
 };
+/** The same lesson with the build in parts. */
+export const deepParts: Lesson = { ...deep, steps: deep.steps.map((s) => (s === build ? inParts : s)) };

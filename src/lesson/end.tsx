@@ -58,7 +58,7 @@ export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () 
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  const place = placeIn(lesson, { lessons: { [lesson.id]: { step: LAST, done: null } }, drafts: p.drafts });
+  const place = placeIn(lesson, { lessons: { [lesson.id]: { step: LAST, done: null } }, drafts: p.drafts, gaps: p.gaps });
   const bar = <LessonBar lesson={lesson} place={place} onJump={onJump} />;
 
   if (done) return <Screen bar={bar}><Done lesson={lesson} right={picks.filter((o, i) => o === cases[i]?.ok).length} of={cases.length} onJump={onJump} /></Screen>;

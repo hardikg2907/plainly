@@ -117,7 +117,7 @@ describe("the two counts", () => {
     const saved = JSON.stringify({ v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-13", "2026-12-22"], lessons: { model: { step: 0, done: "2026-12-10" }, rag: { step: 0, done: "2026-12-13" }, embed: { step: 4, done: null } }, marks: { model: [{ day: "2026-12-10", got: 2, of: 3, kind: "lesson", text: "first", cases: true }, { day: "2026-12-12", got: 3, of: 3, kind: "cold", text: "again", cases: true }], rag: [{ day: "2026-12-13", got: 3, of: 3, kind: "lesson", text: "", cases: true }, { day: "2026-12-15", got: 4, of: 4, kind: "cold", text: "ticked" }] }, due: { model: { day: "2026-12-29", gap: 1 }, rag: { day: "2026-12-24", gap: 0 } }, drills: { "two-models": "2026-12-22" }, projects: { "help-centre": [0, 2] }, drafts: {} });
     const p = store.clean(JSON.parse(saved))!;
     // An old number of a step becomes the name of the part where the reader was.
-    expect(p).toEqual({ ...JSON.parse(saved), lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "", done: "2026-12-13" }, embed: { step: "map", done: null } }, plans: [], drillDays: {}, rounds: {}, builds: {} });
+    expect(p).toEqual({ ...JSON.parse(saved), lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "", done: "2026-12-13" }, embed: { step: "map", done: null } }, plans: [], drillDays: {}, rounds: {}, builds: {}, gaps: {} });
     expect([finished(p).n, remembered(p)]).toEqual([2, 1]);
     localStorage.setItem("plainly.seen", JSON.stringify({ lessons: ["model"], score: 9 }));
     store.replaceAll(p);

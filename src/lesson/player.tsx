@@ -43,6 +43,8 @@ export function Player({ lesson }: { lesson: Lesson }) {
   // The saved step is the furthest one, so going back never loses it.
   const saved = useSelect((p) => indexOf(lesson, p.lessons[lesson.id]?.step));
 
+  const gaps = useSelect((p) => p.gaps);
+
   const { index, beat, replay, still } = place;
   const step = lesson.steps[index - 1];
   const show = step?.kind === "show" ? step : null;
@@ -107,7 +109,8 @@ export function Player({ lesson }: { lesson: Lesson }) {
 
   // A screen reader and the keyboard start from the new text. The option that had focus is gone after an answer, so the main button takes it.
   const focusText = useEffectEvent(() => {
-    if (moved.current && answer === undefined) document.getElementById("ask")?.focus({ preventScroll: true });
+    // A gap in the code has taken the focus already.
+    if (moved.current && answer === undefined && !document.activeElement?.closest("[data-gap]")) document.getElementById("ask")?.focus({ preventScroll: true });
   });
   useEffect(() => focusText(), [index]);
   useEffect(() => { if (answer !== undefined) { showResult(); focusNext(); } }, [answer]);
@@ -118,7 +121,10 @@ export function Player({ lesson }: { lesson: Lesson }) {
     if (e.key === "Backspace" || e.key === "ArrowLeft") {
       // In an order step, Backspace first takes back the last click.
       if (e.key === "Backspace" && picks.length && answer === undefined) undo();
-      else if (back && !(e.target as HTMLElement).closest("pre")) back();
+      else if ((e.target as HTMLElement).closest("pre")) return;
+      // A build has its own way back, through its parts.
+      else if (step?.kind === "build") document.querySelector<HTMLElement>(".lesson-back")?.click();
+      else if (back) back();
       else return;
       e.preventDefault();
       return;
@@ -150,7 +156,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   if (index === last) return <End lesson={lesson} onJump={jump} onLeave={index > first ? () => go(index - 1, true) : undefined} />;
 
   const within = show ? beat / show.beats.length : answer === undefined ? 0 : 1;
-  const placeAt = (step: number, share: number) => placeIn(lesson, { lessons: { [lesson.id]: { step: nameAt(lesson, step), done: null } }, drafts: get().drafts }, share);
+  const placeAt = (step: number, share: number) => placeIn(lesson, { lessons: { [lesson.id]: { step: nameAt(lesson, step), done: null } }, drafts: get().drafts, gaps }, share);
   const here = placeAt(index, within), far = saved > index ? placeAt(saved, 0) : here;
   const bar = (
     <LessonBar lesson={lesson} place={{ ...far, part: here.part }} onJump={jump} pipe={step ? pipeAt(lesson, index - 1, show ? beat : 0) : undefined}

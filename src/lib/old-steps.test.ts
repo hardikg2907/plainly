@@ -50,7 +50,7 @@ describe("a real export of the site before", () => {
     const back = await readBackup(new File([JSON.stringify(OLD)], "plainly.json"));
     if (!back.ok) throw new Error("the import failed");
     const p = back.data;
-    expect(p).toEqual({ ...OLD, builds: {}, lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "page", done: "2026-12-14" }, embed: { step: "closest", done: null }, scale: { step: LAST, done: null } } });
+    expect(p).toEqual({ ...OLD, builds: {}, gaps: {}, lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "page", done: "2026-12-14" }, embed: { step: "closest", done: null }, scale: { step: LAST, done: null } } });
     // In the middle of a lesson, the reader is at the same idea, and the ideas before it are open.
     expect(embed.steps[indexOf(embed, p.lessons.embed!.step) - 1]!.kind).toBe("show");
     expect(placeIn(embed, p).part).toBe(3);

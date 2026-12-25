@@ -9,7 +9,7 @@ import { CHAPTERS, LESSONS, lessonOf } from "../src/content/lessons/index.ts";
 import { PLANNED } from "../src/content/planned.ts";
 import { PROJECTS, projectOf } from "../src/content/projects.ts";
 import { QUESTIONS } from "../src/content/questions.ts";
-import type { Drill, Lesson, Link, Panel, Round } from "../src/content/types.ts";
+import type { BuildTest, Drill, Lesson, Link, Panel, Round } from "../src/content/types.ts";
 import { WORDS, wordOf } from "../src/content/words.ts";
 import { correctText, mixed, optionOrder } from "../src/lesson/logic.ts";
 import { NAMES } from "../src/lesson/pipe-layout.ts";
@@ -122,6 +122,8 @@ const fence = (text: string, language = "") => {
 };
 const table = (head: string[], rows: (string | number)[][]) =>
   [head, head.map(() => "---"), ...rows.map((r) => r.map((c) => md(String(c))))].map((r) => `| ${r.join(" | ")} |`).join("\n");
+
+const tests = (list: BuildTest[]) => table(["What it checks", "Call", "Result"], list.map((t) => [t.why, `\`${t.call}\``, `${t.near === undefined ? "" : "about "}\`${t.want}\``]));
 
 const address = (site: string, path: string) => site.replace(/\/$/, "") + path;
 const link = (site: string, title: string, path: string) => `[${escape(title)}](${address(site, path)})`;
@@ -252,12 +254,23 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
         return;
       case "build":
         out.push(
-          h(3, md(step.title)), ...step.task.map(md),
+          h(3, md(step.title)), ...(step.parts ? [] : step.task.map(md)),
           step.given && "This code is there already, and it runs first:", step.given && fence(step.given, "python"),
           step.data && `Data that the code can use: ${step.data.map((d) => `\`${d}\` from ${link(site, `${d}.json`, `/data/${d}.json`)}`).join(", ")}.`,
-          "Start with this code:", fence(step.starter, "python"), "The tests:",
-          table(["What it checks", "Call", "Result"], step.tests.map((t) => [t.why, `\`${t.call}\``, `${t.near === undefined ? "" : "about "}\`${t.want}\``])),
-          "**Hints:**", numbered(step.hints.map(md)), h(4, "A solution"), fence(step.solution, "python"), ...step.then.map(md),
+        );
+        if (step.parts) {
+          out.push(`This Python task has ${step.parts.length} small parts. In each part, fill every \`___\`. The code of the earlier parts runs first. Any answer that passes the tests is right.`);
+          step.parts.forEach((p, n) => out.push(
+            h(4, `Part ${n + 1} of ${step.parts!.length}: ${md(p.title)}`), md(p.say), fence(p.code, "python"),
+            p.python && "What the Python means:", p.python && bullets(p.python.map((x) => `\`${x.code}\` ${md(x.means)}`)),
+            "The tests:", tests(p.tests), `**Hint:** ${md(p.hint)}`, `**What fits:** ${p.fill.map((f) => `\`${f}\``).join(", then ")}`,
+          ));
+          out.push(h(4, "The whole task without help"), ...step.task.map(md));
+        }
+        out.push(
+          "Start with this code:", fence(step.starter, "python"), "The tests:", tests(step.tests),
+          "**Hints:**", numbered(step.hints.map(md)), h(4, "A solution"), fence(step.solution, "python"),
+          step.play && "Run this line with it:", step.play && fence(step.play, "python"), ...step.then.map(md),
           `**Main point:** ${md(step.keep)}`,
         );
         return;
