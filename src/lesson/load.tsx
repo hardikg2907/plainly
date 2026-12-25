@@ -18,6 +18,7 @@ const FILES = {
   hybrid: () => import("./scenes/hybrid"),
   measure: () => import("./scenes/measure"),
   grounded: () => import("./scenes/grounded"),
+  "grounded-deep": () => import("./scenes/grounded-deep"),
   scale: () => import("./scenes/scale"),
   space: () => import("./space/space"),
   try: () => import("./panels/try"),
@@ -35,6 +36,7 @@ export const SCENE_FILES: Record<SceneId, File> = {
   lists: "hybrid", code: "hybrid", join: "hybrid", price: "hybrid",
   examples: "measure", run: "measure", mix: "measure", answers: "measure",
   broken: "grounded", crowd: "grounded", refuse: "grounded", proof: "grounded",
+  graded: "grounded-deep", lay: "grounded-deep", named: "grounded-deep", sheets: "grounded-deep", tally: "grounded-deep", weigh: "grounded-deep",
   skip: "scale", effort: "scale", rights: "scale", fresh: "scale",
 };
 /** The id of a scene, with a capital, is the name of its component in the file. */
@@ -50,7 +52,7 @@ const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promis
   chunk: { text: () => import("@/content/lessons/chunk").then((m) => m.chunk), cases: () => import("./cases/chunk.data"), files: ["chunk"] },
   hybrid: { text: () => import("@/content/lessons/hybrid").then((m) => m.hybrid), cases: () => import("./cases/hybrid.data"), files: ["hybrid"] },
   measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure"] },
-  grounded: { text: () => import("@/content/lessons/grounded").then((m) => m.grounded), cases: () => import("./cases/grounded.data"), files: ["grounded"] },
+  grounded: { text: () => import("@/content/lessons/grounded").then((m) => m.grounded), cases: () => import("./cases/grounded.data"), files: ["grounded"], later: ["grounded-deep"] },
   scale: { text: () => import("@/content/lessons/scale").then((m) => m.scale), cases: () => import("./cases/scale.data"), files: ["scale"] },
 };
 const lessonAt = (id: string) => (Object.hasOwn(LESSONS, id) ? LESSONS[id] : undefined);

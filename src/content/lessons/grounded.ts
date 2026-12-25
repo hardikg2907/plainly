@@ -36,6 +36,9 @@ const num = (x: number) => x.toLocaleString("en-US");
 const { place: placed, quotes } = deep;
 const moved = placed.moved.middle, movedLast = placed.moved.last;
 const { seeds, pages: allPages, middlePlace } = deep;
+/** When `n` coins are thrown, one side comes up `k` times or more in 1 of this many tries. */
+const choose = (n: number, k: number): number => (k === 0 ? 1 : (choose(n, k - 1) * (n - k + 1)) / k);
+const uneven = (n: number, k: number) => Math.round(2 ** (n - 1) / Array.from({ length: n - k + 1 }, (_, i) => choose(n, k + i)).reduce((a, b) => a + b, 0));
 /** The code that runs before the reader's code. The page is a shorter copy of the refund page. */
 const GIVEN = String.raw`import re
 
@@ -180,20 +183,20 @@ export const grounded: Lesson = {
       id: "named", kind: "show", title: "Why a quote, and not a page title?",
       keep: "A model writes the title of its source like any other text. A quote is something that code can look for.",
       beats: [
-        { say: "There is a shorter way to show the source. We ask the model to name the page after its answer.\nWhy is that not enough? The model writes this title like all its other words.", pic: "An answer about the opened keyboard. Under it stands a page title, written by the model." },
-        { say: "So the title can look right while the page says something else.\nIn a study from 2023, even the best models often gave sources that did not fully back up their answers.", pic: "The title leads to its page. The page does not say what the answer says." },
-        { say: "And code can do little with a title. It sees that the page exists, but not what the answer took from it.\nA quote claims to be a sentence of the page, and code can check that.", pic: "A title and a quote, side by side. Only the quote can be laid on the page, sentence on sentence." },
+        { say: "There is a shorter way to show the source. We ask the model to name the page after its answer.\nWhy is that not enough? The model writes this title like all its other words.", pic: "An answer about the opened keyboard. Under it stands a page title, written by the model.", panel: scene("named", 0) },
+        { say: "So the title can look right while the page says something else.\nIn a study from 2023, even the best models often gave sources that did not fully back up their answers.", pic: "The title leads to its page. The page does not say what the answer says.", panel: scene("named", 1) },
+        { say: "And code can do little with a title. It sees that the page exists, but not what the answer took from it.\nA quote claims to be a sentence of the page, and code can check that.", pic: "A title and a quote, side by side. Only the quote can be laid on the page, sentence on sentence.", panel: scene("named", 2) },
       ],
     },
     {
       id: "trade", kind: "show", title: "Two errors that pull against each other",
       keep: "A stricter rule stops more made-up answers, and refuses more good questions. So give each error a price.",
       beats: [
-        { say: "Our rule was: say that you don’t know. We also tried a stricter one.\nIt adds: answer only if a page states the answer word for word, and you are completely sure.", pic: "The two rules, one under the other." },
-        { say: `Without the right page, our rule left ${counts.missingRule.direct.wrong} of ${n} answers made up, and the strict rule ${counts.missingStrict.direct.wrong}.\nWith the right page, they refused ${oursRefused} and ${strictRefused} of ${2 * n} good questions. So each rule is better at one thing.`, pic: `A table. Made-up answers of ${n}: ${counts.missingRule.direct.wrong} with our rule, ${counts.missingStrict.direct.wrong} with the strict one. Wrong refusals of ${2 * n}: ${oursRefused} and ${strictRefused}.` },
-        { say: `Which is better? It depends on how often the right page is missing. Say 1 question in 10. We made this share up.\nOf ${num(ASKED)} questions, ${NO_PAGE} then have no page, and ${num(WITH_PAGE)} have it.`, pic: `${num(ASKED)} questions in two parts: ${NO_PAGE} without the page, and ${num(WITH_PAGE)} with it.` },
-        { say: `Now take our rule. Of the ${NO_PAGE} without a page, ${counts.missingRule.direct.wrong} in every ${n} are made up: ${ours.made} answers.\nOf the ${num(WITH_PAGE)} with a page, ${oursRefused} in every ${2 * n} are refused: ${ours.refused}.`, pic: `Under the ${NO_PAGE} stand ${ours.made} made-up answers. Under the ${num(WITH_PAGE)} stand ${ours.refused} wrong refusals.` },
-        { say: `The two errors are not equally bad. Say a made-up answer costs ${PRICE} points, and a wrong refusal costs 1. These prices are made up too.\nOur rule then costs ${ours.made} × ${PRICE} + ${ours.refused} × 1 = ${cost(ours, PRICE)} points.`, pic: `${ours.made} times ${PRICE} points and ${ours.refused} times 1 point make ${cost(ours, PRICE)}.` },
+        { say: "Our rule was: say that you don’t know. We also tried a stricter one.\nIt adds: answer only if a page states the answer word for word, and you are completely sure.", pic: "The two rules, one under the other.", panel: scene("weigh", 0) },
+        { say: `Without the right page, our rule left ${counts.missingRule.direct.wrong} of ${n} answers made up, and the strict rule ${counts.missingStrict.direct.wrong}.\nWith the right page, they refused ${oursRefused} and ${strictRefused} of ${2 * n} good questions. So each rule is better at one thing.`, pic: `A table. Made-up answers of ${n}: ${counts.missingRule.direct.wrong} with our rule, ${counts.missingStrict.direct.wrong} with the strict one. Wrong refusals of ${2 * n}: ${oursRefused} and ${strictRefused}.`, panel: scene("weigh", 1) },
+        { say: `Which is better? It depends on how often the right page is missing. Say 1 question in 10. We made this share up.\nOf ${num(ASKED)} questions, ${NO_PAGE} then have no page, and ${num(WITH_PAGE)} have it.`, pic: `${num(ASKED)} questions in two parts: ${NO_PAGE} without the page, and ${num(WITH_PAGE)} with it.`, panel: scene("weigh", 2) },
+        { say: `Now take our rule. Of the ${NO_PAGE} without a page, ${counts.missingRule.direct.wrong} in every ${n} are made up: ${ours.made} answers.\nOf the ${num(WITH_PAGE)} with a page, ${oursRefused} in every ${2 * n} are refused: ${ours.refused}.`, pic: `Under the ${NO_PAGE} stand ${ours.made} made-up answers. Under the ${num(WITH_PAGE)} stand ${ours.refused} wrong refusals.`, panel: scene("weigh", 3) },
+        { say: `The two errors are not equally bad. Say a made-up answer costs ${PRICE} points, and a wrong refusal costs 1. These prices are made up too.\nOur rule then costs ${ours.made} × ${PRICE} + ${ours.refused} × 1 = ${cost(ours, PRICE)} points.`, pic: `${ours.made} times ${PRICE} points and ${ours.refused} times 1 point make ${cost(ours, PRICE)}.`, panel: scene("weigh", 4) },
       ],
     },
     {
@@ -206,9 +209,9 @@ export const grounded: Lesson = {
       id: "price", kind: "show", title: "The price decides",
       keep: "Cost = made-up answers × their price + wrong refusals × their price. The best rule depends on your prices.",
       beats: [
-        { say: `You have just used this formula: cost = made up × its price + wrong refusals × its price.\nFor the strict rule, that was ${strict.made} × ${PRICE} + ${strict.refused} × 1 = ${cost(strict, PRICE)}.`, pic: `The formula. Under each part stands its number: ${strict.made}, ${PRICE}, ${strict.refused}, 1 and ${cost(strict, PRICE)}.` },
-        { say: `Now change one price. Say a made-up answer also costs only 1 point.\nOur rule costs ${ours.made} + ${ours.refused} = ${cost(ours, 1)}, and the strict rule ${strict.made} + ${strict.refused} = ${cost(strict, 1)}. Now our rule wins.`, pic: `Two sums: ${cost(ours, 1)} for our rule, and ${cost(strict, 1)} for the strict rule.` },
-        { say: `So no rule is best for everybody. Here, the strict one wins only when a made-up answer costs over ${EVEN} times as much as a wrong refusal.\nThe gaps are small, so count again on your own questions.`, pic: `A line for the price of a made-up answer. Below ${EVEN}, our rule is cheaper. Above it, the strict rule is.` },
+        { say: `You have just used this formula: cost = made up × its price + wrong refusals × its price.\nFor the strict rule, that was ${strict.made} × ${PRICE} + ${strict.refused} × 1 = ${cost(strict, PRICE)}.`, pic: `The formula. Under each part stands its number: ${strict.made}, ${PRICE}, ${strict.refused}, 1 and ${cost(strict, PRICE)}.`, panel: scene("weigh", 5) },
+        { say: `Now change one price. Say a made-up answer also costs only 1 point.\nOur rule costs ${ours.made} + ${ours.refused} = ${cost(ours, 1)}, and the strict rule ${strict.made} + ${strict.refused} = ${cost(strict, 1)}. Now our rule wins.`, pic: `Two sums: ${cost(ours, 1)} for our rule, and ${cost(strict, 1)} for the strict rule.`, panel: scene("weigh", 6) },
+        { say: `So no rule is best for everybody. Here, the strict one wins only when a made-up answer costs over ${EVEN} times as much as a wrong refusal.\nThe gaps are small, so count again on your own questions.`, pic: `A line for the price of a made-up answer. Below ${EVEN}, our rule is cheaper. Above it, the strict rule is.`, panel: scene("weigh", 7) },
       ],
     },
     {
@@ -223,11 +226,11 @@ export const grounded: Lesson = {
       id: "match", kind: "show", title: "How code checks a quote",
       keep: "Make both texts alike, cut them into sentences, and pass only whole sentences that stand in a row.",
       beats: [
-        { say: "How does code look for a quote? The shortest check asks if these characters stand on the page.\nTake the quote “pay refunds in cash.” It stands on the refund page, so the check says yes.", pic: "The words “pay refunds in cash.” are marked on the refund page." },
-        { say: "But read the whole sentence on the page: “We do not pay refunds in cash.”\nThe piece says the opposite. So a quote must be a whole sentence, or several in a row.", pic: "The mark grows to the whole sentence, and “We do not” comes into view." },
-        { say: "This check also fails the other way. A model can put quote marks around a sentence, or drop a capital letter.\nThen the characters differ, and a good quote is rejected.", pic: "A quote with quote marks and a small first letter. The check says no, although the sentence is on the page." },
-        { say: `We checked ${quotes.n} quotes from our model. Character for character, only ${quotes.exact} stood on a page, and without outer quote marks ${quotes.unquoted}.\nSo first we make both texts alike: small letters, one kind of quote mark, single spaces.`, pic: `Two bars of ${quotes.n} quotes: ${quotes.exact} found as written, and ${quotes.unquoted} found without the outer quote marks.` },
-        { say: "Then we cut both texts into sentences, at each end of a sentence or line, and drop the last dot.\nA quote passes only if its sentences stand on the page, whole and in a row.", pic: "The page falls into a list of sentences. The sentence of the quote lies on one of them, from start to end." },
+        { say: "How does code look for a quote? The shortest check asks if these characters stand on the page.\nTake the quote “pay refunds in cash.” It stands on the refund page, so the check says yes.", pic: "The words “pay refunds in cash.” are marked on the refund page.", panel: scene("lay", 0) },
+        { say: "But read the whole sentence on the page: “We do not pay refunds in cash.”\nThe piece says the opposite. So a quote must be a whole sentence, or several in a row.", pic: "The mark grows to the whole sentence, and “We do not” comes into view.", panel: scene("lay", 1) },
+        { say: "This check also fails the other way. A model can put quote marks around a sentence, or drop a capital letter.\nThen the characters differ, and a good quote is rejected.", pic: "A quote with quote marks and a small first letter. The check says no, although the sentence is on the page.", panel: scene("lay", 2) },
+        { say: `We checked ${quotes.n} quotes from our model. Character for character, only ${quotes.exact} stood on a page, and without outer quote marks ${quotes.unquoted}.\nSo first we make both texts alike: small letters, one kind of quote mark, single spaces.`, pic: `Two bars of ${quotes.n} quotes: ${quotes.exact} found as written, and ${quotes.unquoted} found without the outer quote marks. Under them, one quote is made alike in three steps: small letters, one kind of quote mark, single spaces.`, panel: scene("lay", 3) },
+        { say: "Then we cut both texts into sentences, at each end of a sentence or line, and drop the last dot.\nA quote passes only if its sentences stand on the page, whole and in a row.", pic: "The page falls into a list of sentences. The sentence of the quote lies on one of them, from start to end.", panel: scene("lay", 4) },
       ],
     },
     {
@@ -243,9 +246,9 @@ export const grounded: Lesson = {
       id: "long", kind: "show", title: "Does the place of the page matter?",
       keep: "We moved one page in a long prompt: first, middle or last.",
       beats: [
-        { say: `So far, the prompt held a few pages. What if it holds all ${allPages} help pages?\nThe right page can stand first, in the middle or last. Nothing else changes.`, pic: `A prompt with ${allPages} small pages. The right one moves from the first place to the middle and to the end.` },
-        { say: `Take this question: “${placed.hour.ask}” The answer is no, because a session ends after 30 minutes.\nWe asked it ${seeds} times with the page in each place.`, pic: "The question, and the page “Session problems” with “30 minutes” marked." },
-        { say: `With the right page first, ${placed.hour.first} of ${seeds} answers were right.\nNow the same page moves to the middle, with ${middlePlace - 1} pages before it and ${allPages - middlePlace} after it.`, pic: "The right page moves from the top of the prompt to the middle." },
+        { say: `So far, the prompt held a few pages. What if it holds all ${allPages}, with the right one first, in the middle or last?\nAll of it fits: about ${num(Math.round(placed.tokens / 100) * 100)} tokens, and the model can read ${num(placed.window)}.`, pic: `The prompt fits under the limit. Three rows of ${allPages} small pages: the right one stands first, in the middle and last.`, panel: scene("sheets", 0) },
+        { say: `Take this question: “${placed.hour.ask}” The answer is no, because a session ends after 30 minutes.\nWe asked it ${seeds} times with the page in each place.`, pic: "The question, the page “Session problems” with “30 minutes” marked, and the row of pages with this one first.", panel: scene("sheets", 1) },
+        { say: `With the right page first, ${placed.hour.first} of ${seeds} answers were right.\nNow the same page moves to the middle, with ${middlePlace - 1} pages before it and ${allPages - middlePlace} after it.`, pic: "The right page moves from the top of the prompt to the middle.", panel: scene("sheets", 2) },
       ],
     },
     {
@@ -253,17 +256,17 @@ export const grounded: Lesson = {
       ask: `How many of the ${seeds} answers are right with the page in the middle?`,
       options: [`All ${seeds} again`, "About 3", "None"], ok: 2, miss: {},
       hint: "The model gets the same pages and the same question. Only one page has another place.",
-      then: [`With the page in the middle, ${placed.hour.middle} of ${seeds} were right. With the page last, it was ${placed.hour.last} of ${seeds}.`],
+      then: [`With the page in the middle, ${placed.hour.middle} of ${seeds} were right. With the page last, it was ${placed.hour.last} of ${seeds}.`, "In the middle, one answer said both yes and no, and we count it as wrong."],
     },
     {
       id: "moved", kind: "show", title: "One question fell, most did not",
       keep: "The place of a page can change an answer. Test the order on your own questions, and keep the prompt short.",
       beats: [
-        { say: `Here is one answer with the page last: “${placed.hour.sample}”\nThe model had the 30 minutes, and still said yes.`, pic: "The answer under the long prompt, with “still signed in” marked as false." },
-        { say: `Why does the place do this? We can’t see inside the model, and we don’t know.\nSo we looked at more questions: ${placed.questions} of them, ${seeds} times in each place.`, pic: `${placed.questions} rows of answers for the three places.` },
-        { say: `With the page first, ${placed.first} of ${placed.of} answers were right. In the middle it was ${placed.middle}, and last ${placed.last}.\nThat looks like a rule: put the best page first. But wait.`, pic: `Three bars of right answers: ${placed.first} first, ${placed.middle} in the middle, and ${placed.last} last.` },
-        { say: `${seeds} answers to one question are not ${seeds} new tests. So count questions. From first to middle, ${moved.worse} got worse, ${moved.better} better and ${moved.same} stayed.\nFrom first to last, ${movedLast.worse} got worse and ${movedLast.better} better. This can be luck.`, pic: `${placed.questions} questions, each marked as worse, better or the same when the page leaves the first place.` },
-        { say: "Studies differ too. In one, models did worst with the middle of a long prompt. Another saw no clear effect.\nSo don’t copy a rule. Test the order on your own questions, and keep the prompt short.", pic: "A short prompt, and two orders of its pages that are tested with the same questions." },
+        { say: `Here is one answer with the page last: “${placed.hour.sample}”\nThe model had the 30 minutes, and still said yes.`, pic: "The answer under the long prompt, with “still signed in” marked as false.", panel: scene("sheets", 3) },
+        { say: `Why does the place do this? We can’t see inside the model, and we don’t know.\nSo we looked at more questions: ${placed.questions} of them, ${seeds} times in each place.`, pic: `${placed.questions} rows of answers for the three places.`, panel: scene("tally", 0) },
+        { say: `With the page first, ${placed.first} of ${placed.of} answers were right. In the middle it was ${placed.middle}, and last ${placed.last}.\nThat looks like a rule: put the best page first. But wait.`, pic: `Three bars of right answers: ${placed.first} first, ${placed.middle} in the middle, and ${placed.last} last.`, panel: scene("tally", 1) },
+        { say: `${seeds} answers to one question are not ${seeds} new tests, so count questions. From first to middle, ${moved.worse} got worse, ${moved.better} better.\nLuck alone does that in about 1 of ${uneven(moved.worse + moved.better, moved.worse)} tries. From first to last: ${movedLast.worse} worse, ${movedLast.better} better.`, pic: `${placed.questions} questions, each marked as worse, better or the same when the page leaves the first place.`, panel: scene("tally", 2) },
+        { say: "Studies differ too. In one, models did worst with the middle of a long prompt. Another saw no clear effect.\nSo don’t copy a rule. Test the order on your own questions, and keep the prompt short.", pic: "A short prompt, and two orders of its pages that are tested with the same questions.", panel: scene("tally", 3) },
       ],
     },
     {
@@ -278,10 +281,10 @@ export const grounded: Lesson = {
       id: "passed", kind: "show", title: "A real quote, a wrong answer",
       keep: "A passed quote says that the sentence is real. It says nothing about the answer.",
       beats: [
-        { say: `Back to the check. We ran it on our ${quotes.n} quotes, from ${quotes.n / seeds} questions asked ${seeds} times each.\n${quotes.passed} quotes passed: each one is whole sentences of a page.`, pic: `${quotes.n} small boxes, one for each quote. ${quotes.passed} of them pass.` },
-        { say: `But how many of those answers were wrong? We read all ${quotes.passed}, and ${quotes.passedWrong} were wrong.\nIn one, the quote is: “${quotes.example.quote}”`, pic: `${quotes.passedWrong} of the passed boxes are marked as wrong. The quote of one of them stands out.` },
-        { say: `And its answer is: “${quotes.example.answer}”\nSo a passed quote says that the sentence is real, and nothing about the answer next to it.`, pic: "The real quote, and under it the answer that says the opposite." },
-        { say: `The check can also reject a good quote. ${quotes.glued} times, the model put a heading in front: “${quotes.gluedExample}”\nSo read some rejected answers too.`, pic: "The heading and the sentence under it, joined into one line. The check says no." },
+        { say: `Back to the check. We ran it on our ${quotes.n} quotes, from ${quotes.n / seeds} questions asked ${seeds} times each.\n${quotes.passed} quotes passed: each one is whole sentences of a page.`, pic: `${quotes.n} small boxes, one for each quote. ${quotes.passed} of them pass.`, panel: scene("graded", 0) },
+        { say: `But how many of those answers were wrong? We read all ${quotes.passed}, and ${quotes.passedWrong} were wrong.\nIn one, the quote is: “${quotes.example.quote}”`, pic: `${quotes.passedWrong} of the passed boxes are marked as wrong. The quote of one of them stands out.`, panel: scene("graded", 1) },
+        { say: `And its answer is: “${quotes.example.answer}”\nSo a passed quote says that the sentence is real, and nothing about the answer next to it.`, pic: "The real quote, and under it the answer that says the opposite.", panel: scene("graded", 2) },
+        { say: `The check can also reject a good quote. ${quotes.glued} times, the model put a heading in front: “${quotes.gluedExample}”\nSo read some rejected answers too.`, pic: "The heading and the sentence under it, joined into one line. The check says no.", panel: scene("graded", 3) },
       ],
     },
     {
@@ -353,7 +356,7 @@ export const grounded: Lesson = {
           hint: "By hand, you took the quote and looked for it on the page.",
         },
       ],
-      play: `print(find_quote("Opened headphones and earbuds have a shorter window of 14 days, because we cannot resell them.", page))`,
+      play: `print(find_quote("We do not pay refunds in cash.", page))\nprint(find_quote("pay refunds in cash.", page))`,
       starter: "def find_quote(quote, page):\n    # True only if the quote is one or more whole sentences of the page\n    return quote in page\n",
       tests: [
         { why: "A real sentence of the page", call: `find_quote("We do not pay refunds in cash.", page)`, want: "True" },
@@ -371,7 +374,7 @@ export const grounded: Lesson = {
       solution: "def same_run(wanted, have, i):\n    count = len(wanted)\n    run = have[i:i + count]\n    return run == wanted\n\ndef in_page(wanted, have):\n    count = len(wanted)\n    for i in range(len(have)):\n        if count > 0 and same_run(wanted, have, i):\n            return True\n    return False\n\ndef find_quote(quote, page):\n    wanted = quote_sentences(quote)\n    have = sentences(page)\n    return in_page(wanted, have)\n",
       then: [
         "This is the first check of a grounded answer. It can still reject a good quote, such as one with a heading in front.",
-        "The line below prints `True`, because the sentence is on the page. Now imagine the answer next to it: “You have 14 days to return your keyboard.” What did your check miss, and who must find it?",
+        "The two lines print `True` and `False`. You can change them, and any text works here. Try the sentence of the page about 14 days. If the answer next to it says that you have 14 days for your keyboard, what does your check miss?",
       ],
     },
   ],

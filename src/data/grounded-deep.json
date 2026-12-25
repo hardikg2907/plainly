@@ -21,6 +21,85 @@
     "same": 6
    }
   },
+  "window": 8192,
+  "tokens": 4859,
+  "byQuestion": [
+   {
+    "first": 4,
+    "middle": 5,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 3,
+    "last": 2
+   },
+   {
+    "first": 5,
+    "middle": 5,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 4,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 5,
+    "last": 4
+   },
+   {
+    "first": 2,
+    "middle": 2,
+    "last": 3
+   },
+   {
+    "first": 4,
+    "middle": 3,
+    "last": 0
+   },
+   {
+    "first": 4,
+    "middle": 4,
+    "last": 5
+   },
+   {
+    "first": 4,
+    "middle": 4,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 5,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 5,
+    "last": 5
+   },
+   {
+    "first": 4,
+    "middle": 4,
+    "last": 4
+   },
+   {
+    "first": 4,
+    "middle": 4,
+    "last": 1
+   },
+   {
+    "first": 5,
+    "middle": 4,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 0,
+    "last": 0
+   }
+  ],
   "hour": {
    "ask": "I did not use the site for an hour. Am I still signed in?",
    "first": 5,
@@ -35,6 +114,7 @@
   "passedWrong": 17,
   "rejected": 15,
   "glued": 5,
+  "gluedHeading": "If a payment fails",
   "gluedExample": "If a payment fails We try again after three days.",
   "exact": 23,
   "unquoted": 87,

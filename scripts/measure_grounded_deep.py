@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL, SEEDS = "qwen3.5:2b", 5
+# The context window of the test with all pages, in tokens.
+WINDOW = 8192
 PAGES = {f.stem: f.read_text().strip() for f in sorted((ROOT / "public/takehome/help-centre").glob("*.md"))}
 RECORD = (ROOT / "scripts/record_grounded.mjs").read_text()
 NEAR = {q["id"]: q["near"] for group in json.loads((ROOT / "src/data/grounded.json").read_text())["questions"].values() for q in group}
@@ -28,7 +30,8 @@ def ask(rule, ids, q, seed, context):
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": QUESTIONS[q]["ask"]}]}
     request = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(body).encode(), {"content-type": "application/json"})
     with urllib.request.urlopen(request, timeout=600) as reply:
-        return json.load(reply)["message"]["content"].strip()
+        out = json.load(reply)
+        return out["message"]["content"].strip(), out["prompt_eval_count"]
 
 
 def pages_for_quote(q, seed):
@@ -48,9 +51,10 @@ def record(path):
             if test == "place":
                 ids = [p for p in PAGES if p != QUESTIONS[q]["page"]]
                 ids.insert(PLACES[place], QUESTIONS[q]["page"])
-                saved[test].append({"place": place, "q": q, "seed": seed, "text": ask(RULE, ids, q, seed, 8192)})
+                text, tokens = ask(RULE, ids, q, seed, WINDOW)
+                saved[test].append({"place": place, "q": q, "seed": seed, "text": text, "tokens": tokens})
             else:
-                saved[test].append({"q": q, "seed": seed, "text": ask(QUOTE, pages_for_quote(q, seed), q, seed, 4096)})
+                saved[test].append({"q": q, "seed": seed, "text": ask(QUOTE, pages_for_quote(q, seed), q, seed, 4096)[0]})
             path.write_text(json.dumps(saved, indent=0))
     return saved
 
@@ -58,6 +62,7 @@ def record(path):
 REFUSES = re.compile(r"(don['’]t|do not|doesn['’]t|does not|didn['’]t|not) (know|have|say|state|specify|mention|contain|provide|list|include|give|cover|answer|find|see)|(can['’]t|cannot|can not|could not|couldn['’]t|unable to) (find|answer|tell|determine|confirm|say|provide)|no (information|mention|details?|specific|answer|data|page)|not (sure|certain|specified|stated|mentioned|provided|listed|given|covered|clear|completely sure)|unknown", re.I)
 NO = re.compile(r"can ?not|can['’]t|not able|unable|no longer|not (refundable|eligible)|not allow|don['’]t receive|outside (of )?our|not cover|exceeds our|(won['’]t|not) work|(has|have|be) expired|session (will )?end|sign(ed)? ?out|don['’]t qualify|do not (automatically )?pay|lose your", re.I)
 COURIER = r"couriers? (cannot|can['’]t|could not|does not) find|(you|courier) cannot find"
+# Right: the customer reads the right number, yes or no for their case, whatever stands next to it. Wrong: another one, an unclear one, or both yes and no.
 # A person read all answers of the first test that the patterns mark as wrong or refused, and all answers with a quote that passed.
 READ = {"place/card/last/1": "refused", "place/desk/last/0": "wrong", "place/desk/middle/2": "wrong", "place/hour/last/1": "wrong", "place/late/first/2": "wrong",
         "place/late/middle/0": "right", "place/late/middle/4": "right", "place/name/first/1": "right", "place/name/first/4": "wrong", "place/name/last/0": "wrong",
@@ -114,6 +119,7 @@ def places(rows):
     moved = {p: {"better": sum(n[p] > n["first"] for n in by.values()), "worse": sum(n[p] < n["first"] for n in by.values()), "same": sum(n[p] == n["first"] for n in by.values())} for p in ("middle", "last")}
     sample = next(r["text"] for r in rows if key(r) == "place/hour/last/3")
     return {"questions": len(PLACED), "of": len(PLACED) * SEEDS, **{p: sum(n[p] for n in by.values()) for p in PLACES}, "moved": moved,
+            "window": WINDOW, "tokens": max(r["tokens"] for r in rows), "byQuestion": [by[q] for q in PLACED],
             "hour": {"ask": QUESTIONS["hour"]["ask"], **by["hour"], "sample": sample}}
 
 
@@ -122,10 +128,12 @@ def quotes(rows):
     passed = [(r, q) for r, q, pages in found if any(passes(q, p) for p in pages)]
     rejected = [(q.strip("\"'“”"), pages) for r, q, pages in found if not any(passes(q, p) for p in pages)]
     # A heading joined to the sentence under it: without the heading, the quote would pass.
-    glued = sum(any(q.startswith(h + " ") and passes(q[len(h):], page) for page in pages for h in re.findall(r"^## (.+)$", page, re.M)) for q, pages in rejected)
+    heads = [next((h for page in pages for h in re.findall(r"^## (.+)$", page, re.M) if q.startswith(h + " ") and passes(q[len(h):], page)), None) for q, pages in rejected]
+    glued = sum(bool(h) for h in heads)
     example = next((r, q) for r, q in passed if key(r) == "quotes/hour/2")
     return {"n": len(rows), "passed": len(passed), "passedWrong": sum(mark(r) == "wrong" for r, _ in passed), "rejected": len(rejected), "glued": glued,
-            "gluedExample": next(q for r, raw, _ in found if key(r) == "quotes/payment/0" for q in [raw.strip('"')]),
+            "gluedHeading": next(h for h, (q, _) in zip(heads, rejected) if h and q.startswith("If a payment fails")),
+            "gluedExample": next(raw.strip('"') for r, raw, _ in found if key(r) == "quotes/payment/0"),
             "exact": sum(bool(q) and any(q in p for p in pages) for _, q, pages in found),
             "unquoted": sum(bool(q) and any(q.strip("\"'“”") in p for p in pages) for _, q, pages in found),
             "example": {"quote": example[1].strip('"'), "answer": answer_of(example[0]["text"])}}
