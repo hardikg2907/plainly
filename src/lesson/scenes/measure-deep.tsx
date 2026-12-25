@@ -5,7 +5,7 @@ import { BAG, BAG_HIGH, BAG_LOW, CHANGED, CODES, END, FOUND, HUNDRED, MRR, NEW, 
 import { Ask, Note, range, wait } from "./shapes";
 
 /** These pictures have few parts, so they are drawn larger beside the words. */
-const BOX = "mx-auto w-full max-w-[32em] min-[900px]:text-[1.3em]";
+const BOX = "mx-auto w-full max-w-[30em] min-[900px]:text-[1.55em]";
 const QUIET = "text-muted-foreground";
 
 /** Right or wrong, with a sign and not only a colour. */
@@ -127,7 +127,7 @@ const Bag = ({ balls, small, children }: { balls: boolean[]; small?: boolean; ch
   </div>
 );
 /** One new test: the result of each draw, in its order. */
-const Draws = ({ list, ms, step = 350, small }: { list: boolean[]; ms: number; step?: number; small?: boolean }) => (
+const Draws = ({ list, ms, step = 160, small }: { list: boolean[]; ms: number; step?: number; small?: boolean }) => (
   <ol aria-label={`New test: ${list.map(word).join(", ")}`} className="flex justify-center gap-[0.4em]">
     {list.map((ok, i) => <li key={i}><Ball ok={ok} ms={ms + i * step} className={small ? "size-[1.6em]" : undefined} /></li>)}
   </ol>
@@ -170,8 +170,8 @@ export function Draw({ at }: { at: number }) {
       <Bag balls={FIVE} />
       <ul className="mt-[1.1em] flex flex-col items-center gap-[0.45em]">
         {THREE.map((list, i) => (
-          <li key={i} className="sc-in flex items-center gap-[0.9em]" style={wait(i * 500)}>
-            <Draws list={list} ms={i * 500} step={60} small />
+          <li key={i} className="sc-in flex items-center gap-[0.9em]" style={wait(i * 280)}>
+            <Draws list={list} ms={i * 280} step={40} small />
             <span className="w-[4em] font-semibold whitespace-nowrap">{list.filter(Boolean).length} right</span>
           </li>
         ))}
@@ -186,7 +186,7 @@ export function Draw({ at }: { at: number }) {
           <>
             <p className="sc-fade flex items-center justify-center gap-[0.45em] font-medium"><Undo2Icon aria-hidden="true" className="size-[1.2em]" />Draw one, write it down, put it back</p>
             <div className="mt-[0.8em]"><Draws list={ONE} ms={300} /></div>
-            <p className="sc-fade mt-[0.5em] text-center font-semibold" style={wait(2000)}>One new test</p>
+            <p className="sc-fade mt-[0.5em] text-center font-semibold" style={wait(1000)}>One new test</p>
           </>
         )}
       </div>
@@ -245,7 +245,7 @@ const Coin = ({ better, ms }: { better: boolean; ms: number }) => (
 );
 const Coins = ({ sides, ms = 0 }: { sides: boolean[]; ms?: number }) => (
   <span role="img" aria-label={`${sides.length} coins: ${sides.map((s) => (s ? "better" : "worse")).join(", ")}`} className="flex flex-wrap justify-center gap-[0.35em]">
-    {sides.map((s, i) => <Coin key={i} better={s} ms={ms + i * 120} />)}
+    {sides.map((s, i) => <Coin key={i} better={s} ms={ms + i * 70} />)}
   </span>
 );
 const Calc = ({ children, ms }: { children: ReactNode; ms: number }) => <p className="sc-in mt-[0.8em] text-center text-[1.5em] leading-snug max-[899px]:text-[1.25em]" style={wait(ms)}>{children}</p>;
@@ -279,11 +279,11 @@ export function Flips({ at }: { at: number }) {
     <div className={BOX}>
       {[false, true].map((better, i) => (
         <p key={String(better)} className="mt-[0.5em] flex items-center justify-center gap-[0.9em] first:mt-0">
-          <Coins sides={all(plain, better)} ms={i * 500} />
-          <b className="sc-fade text-[1.4em] font-semibold" style={wait(400 + i * 500)}>{`1/${2 ** plain}`}</b>
+          <Coins sides={all(plain, better)} ms={i * 300} />
+          <b className="sc-fade text-[1.4em] font-semibold" style={wait(300 + i * 300)}>{`1/${2 ** plain}`}</b>
         </p>
       ))}
-      <Calc ms={1100}>2 × {`1/${2 ** plain}`} = <b className="font-semibold">{2 * 0.5 ** plain}</b></Calc>
+      <Calc ms={800}>2 × {`1/${2 ** plain}`} = <b className="font-semibold">{2 * 0.5 ** plain}</b></Calc>
     </div>
   );
   if (at === 3) return (
@@ -293,8 +293,8 @@ export function Flips({ at }: { at: number }) {
         {TRIES.map((sides, i) => {
           const same = sides.every((s) => s === sides[0]);
           return (
-            <li key={i} className={cn("sc-in rounded-lg border-[1.5px] px-[0.4em] py-[0.5em] text-center text-[0.8em]", same ? "border-foreground bg-card" : "border-dashed border-control-border")} style={wait(i * 300)}>
-              <Coins sides={sides} ms={i * 300} />
+            <li key={i} className={cn("sc-in rounded-lg border-[1.5px] px-[0.4em] py-[0.5em] text-center text-[0.8em]", same ? "border-foreground bg-card" : "border-dashed border-control-border")} style={wait(i * 220)}>
+              <Coins sides={sides} ms={i * 220} />
               <span className={cn("mt-[0.4em] block font-semibold", !same && QUIET)}>{same ? "All the same side" : "Mixed"}</span>
             </li>
           );
@@ -306,7 +306,7 @@ export function Flips({ at }: { at: number }) {
     <div className={BOX}>
       <p className="mb-[0.8em] text-center font-semibold">Questions with a code that changed</p>
       <div className="mx-auto max-w-[17em]"><Coins sides={all(code, true)} /></div>
-      <Calc ms={1200}>2 × (1/2)<sup>{code}</sup> = <b className="font-semibold">{(2 * 0.5 ** code).toFixed(3)}</b></Calc>
+      <Calc ms={800}>2 × (1/2)<sup>{code}</sup> = <b className="font-semibold">{(2 * 0.5 ** code).toFixed(3)}</b></Calc>
     </div>
   );
 }

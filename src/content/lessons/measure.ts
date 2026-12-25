@@ -162,7 +162,7 @@ export const measure: Lesson = {
     {
       id: "by-hand-ask", kind: "number",
       ask: "The places are 1, 3, not found and 2. What is the MRR? Give two decimal places.",
-      value: MRR, tolerance: 0.006,
+      value: Number(MRR.toFixed(2)), tolerance: 0.006,
       hint: "Add the points of the four questions. Then divide by the number of questions.",
       then: [`(${points}) ÷ ${PLACES.length} = ${MRR.toFixed(2)}. We divide by all ${PLACES.length} questions, also by the one without a page.`],
     },
