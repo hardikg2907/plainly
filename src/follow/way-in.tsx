@@ -5,7 +5,7 @@ import type { Lesson } from "@/content/types";
 import { useProgress, useSelect } from "@/lib/store";
 import { ROUND_MINUTES, roundState } from "./logic";
 
-export const useRoundState = (lesson: Lesson) => roundState(useProgress(), lesson);
+export const useRoundState = (lesson: Pick<Lesson, "id" | "question">) => roundState(useProgress(), lesson);
 
 /** The main button after a lesson, while its round is open. */
 export function RoundButton({ lesson }: { lesson: Lesson }) {
@@ -14,7 +14,7 @@ export function RoundButton({ lesson }: { lesson: Lesson }) {
 }
 
 /** Says why the round is there, or what came out of it. On a due day it says nothing. */
-export function RoundLine({ lesson }: { lesson: Lesson }) {
+export function RoundLine({ lesson }: { lesson: Pick<Lesson, "id" | "question"> }) {
   const state = useRoundState(lesson), last = useSelect((p) => p.rounds[lesson.id]?.days.at(-1));
   if (state === "due" || state === "locked") return null;
   return (

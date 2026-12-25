@@ -47,7 +47,7 @@ export interface Progress {
   /** Every day with this drill. `drills` holds only the newest one, and older data has only that. */
   drillDays: Record<string, string[]>;
   projects: Record<string, number[]>;
-  /** Keys are "l-", "c-" or "e-" and a question id: lesson, check and early practice. */
+  /** Keys are "l-", "c-", "e-" or "i-" and a question id: lesson, check, early practice and interview. */
   drafts: Record<string, Draft>;
   /** The key is the id of the lesson. */
   rounds: Record<string, SavedRound>;

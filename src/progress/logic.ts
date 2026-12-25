@@ -1,6 +1,7 @@
 import { CHAPTER_LIST as CHAPTERS, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, PROJECT_LIST as PROJECTS, QUESTION_LIST as QUESTIONS } from "@/content/outline";
 import type { DrillLine as Drill, LessonLine as Lesson, ProjectLine as Project } from "@/content/outline";
 import { addDays, dayKey, parseDay, weekday } from "@/lib/dates";
+import { drillsOf } from "@/drills/logic";
 import { indexOf } from "@/lesson/place";
 import { counted, dueNow, lastCold, type Mark, type Progress } from "@/lib/store";
 
@@ -57,7 +58,8 @@ export function nextStep(p: Progress, today = dayKey()): Next {
   if (lesson) return { kind: "lesson", lesson, half: isHalf(p, lesson) };
   const ids = dueIds(p, today);
   if (ids.length) return { kind: "check", ids };
-  const drill = DRILLS.find((d) => !p.drills[d.id]);
+  // The course leads to hands-on work. The reader opens the interview section when they want it.
+  const drill = drillsOf("practice").find((d) => !p.drills[d.id]);
   if (drill) return { kind: "drill", drill };
   const project = PROJECTS.find((x) => ticksOf(p, x) < x.must.length);
   if (project) return { kind: "project", project };

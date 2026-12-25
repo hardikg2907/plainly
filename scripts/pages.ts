@@ -18,6 +18,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   lesson: { js: 173, html: 13.5 },
   round: { js: 149, html: 11 },
   practice: { js: 108, html: 11 },
+  interview: { js: 108, html: 11 },
+  question: { js: 118, html: 11 },
   drill: { js: 120, html: 11 },
   project: { js: 123, html: 11 },
   words: { js: 103, html: 11 },
@@ -26,7 +28,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
 export function kindOf(path: string) {
   if (path === "/" || path.startsWith("/chapter/")) return "course";
   if (/^\/(practice|drills|build)$/.test(path)) return "practice";
-  return Object.entries({ lesson: "lesson", follow: "round", drills: "drill", build: "project", words: "words" }).find(([start]) => path.split("/")[1] === start)?.[1] ?? "other";
+  if (path === "/interview") return "interview";
+  return Object.entries({ interview: "question", lesson: "lesson", follow: "round", drills: "drill", build: "project", words: "words" }).find(([start]) => path.split("/")[1] === start)?.[1] ?? "other";
 }
 export interface Size { path: string; js: number; html: number; files: string[] }
 /** The largest page of each kind, and what is wrong with the ones that are over their limit. */
@@ -73,7 +76,7 @@ const watchImports = (): Plugin => ({
  */
 export function waits(path: string) {
   if (/^\/(progress|readiness)$/.test(path)) return "date";
-  if (/^\/($|check$|(chapter|lesson|follow)\/)/.test(path)) return "main";
+  if (/^\/($|check$|(chapter|lesson|follow|interview)\/)/.test(path)) return "main";
   return path.startsWith("/words") ? "same" : "text";
 }
 

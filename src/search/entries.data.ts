@@ -15,6 +15,7 @@ export const ROUND_GROUP = "Follow-up rounds";
 export const PAGES: Entry[] = [
   { id: "course", title: "Course", detail: "Your next step, and all chapters and lessons", to: "/", more: "home today plan week streak syllabus" },
   { id: "practice", title: "Practice", detail: "Short drills, and projects to build", to: "/practice", more: "practise exercises drills build projects take-home portfolio" },
+  { id: "interview", title: "Interview", detail: "Interview questions, follow-up rounds, and drills for talking and design", to: "/interview", more: "job questions answer explain defend design mock practise" },
   { id: "words", title: "Words", detail: "Every term on this site, in plain words", to: "/words", more: "glossary dictionary terms meaning" },
   { id: "progress", title: "Progress", detail: "What you have finished, and what you remember", to: "/progress", more: "score answers export import" },
 ].map((p) => ({ ...p, id: `page-${p.id}`, group: "Pages" }));
@@ -25,7 +26,7 @@ export const ENTRIES: Entry[] = [
   ...WORDS.map((w) => ({ id: `word-${w.id}`, group: "Words", title: w.name, detail: w.text, to: `/words/${w.id}`, also: w.id })),
   ...QUESTIONS.map((q) => {
     const lesson = LESSONS.find((l) => l.question === q.id)!;
-    return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: `Answered in the lesson “${lesson.title}”`, to: `/lesson/${lesson.id}`, more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
+    return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: `Explained in the lesson “${lesson.title}”`, to: `/interview/${q.id}`, more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
   }),
   ...CHAPTERS.flatMap((c) => (PLANNED[c.id]?.lessons ?? []).map((l) => ({ id: `question-${l.id}`, group: "Interview questions", title: l.question, detail: `Planned for the chapter “${c.title}”`, to: `/chapter/${c.id}`, more: `${l.title} ${l.line}` }))),
   ...LESSON_LIST.filter((l) => ROUNDS[l.id]).map((l) => ({ id: `round-${l.id}`, group: ROUND_GROUP, title: `Follow-up: ${l.title}`, detail: `Three harder questions, ${ROUND_MINUTES} min`, to: `/follow/${l.id}`, also: "followup round", round: { id: l.id, question: l.question } })),

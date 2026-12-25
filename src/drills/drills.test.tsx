@@ -9,9 +9,9 @@ import { empty, get, replaceAll } from "@/lib/store";
 import DrillView, { prepare } from "@/views/drill";
 import Drills from "@/views/practice";
 import type { Ask, Reply, RunResult } from "@/worker/types";
-import { countOf, type Filter, FILTERS, keepFilter, showDrills, showProjects, showRounds } from "./filter";
+import { countOf, FILTERS, keepFilter, showDrills, showProjects } from "./filter";
 import { DRILL_LIST, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
-import { close, nextDrill, readAmount, suggest } from "./logic";
+import { close, drillsOf, nextDrill, readAmount, sectionOf, suggest } from "./logic";
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
@@ -51,31 +51,40 @@ describe("logic", () => {
     expect(close(3.22, { value: 3.07, tolerance: 0.15 })).toBe(true);
     expect(close(3.3, { value: 3.07, tolerance: 0.15 })).toBe(false);
   });
-  it("suggests drills of finished lessons, and by-hand drills last", () => {
+  it("suggests drills of finished lessons from one section, and by-hand drills last", () => {
     const lesson = { step: "", done: "2026-12-01" };
     expect(suggest({ lessons: {}, drills: {} })).toBeNull();
-    expect(suggest({ lessons: { rag: lesson }, drills: {} })!.id).toBe("explain-rag");
+    // The only drill of this lesson is for talking, so Practice has nothing for it.
+    expect(suggest({ lessons: { rag: lesson }, drills: {} })).toBeNull();
+    expect(suggest({ lessons: { rag: lesson }, drills: {} }, "interview")!.id).toBe("explain-rag");
     const hybrid = { lessons: { hybrid: lesson }, drills: {} };
-    expect(suggest(hybrid)!.id).toBe("router-or-rrf");
-    expect(nextDrill(hybrid, "router-or-rrf").id).toBe("write-rrf");
-    expect(suggest({ lessons: { hybrid: lesson }, drills: { "router-or-rrf": "2026-12-05", "write-rrf": "2026-12-03" } })!.id).toBe("write-rrf");
+    expect(suggest(hybrid)!.id).toBe("write-rrf");
+    expect(suggest(hybrid, "interview")!.id).toBe("router-or-rrf");
+    expect(suggest({ lessons: { hybrid: lesson, chunk: lesson }, drills: {} })!.id).toBe("earbuds-log");
+    expect(suggest({ lessons: { embed: lesson }, drills: { "two-models": "2026-12-05", "size-and-cost": "2026-12-03" } })!.id).toBe("size-and-cost");
   });
-  it("always has a next drill", () => {
+  it("always has a next drill in the same section", () => {
     const all = Object.fromEntries(DRILLS.map((d) => [d.id, "2026-12-01"]));
-    for (const d of DRILLS) for (const drills of [{}, all]) expect(nextDrill({ lessons: {}, drills }, d.id).id).not.toBe(d.id);
+    for (const d of DRILLS) for (const drills of [{}, all]) {
+      const next = nextDrill({ lessons: {}, drills }, d.id);
+      expect([next.id === d.id, sectionOf(next)]).toEqual([false, sectionOf(d)]);
+    }
   });
 });
 
 describe("pages", () => {
-  it("lists every drill, marks the done ones and suggests one", () => {
-    replaceAll({ ...empty(), drills: { "two-models": "2026-01-02" }, lessons: { rag: { step: "", done: "2026-01-01" } } });
+  it("lists every hands-on drill, marks the done ones and suggests one", () => {
+    replaceAll({ ...empty(), drills: { "two-models": "2026-01-02" }, lessons: { embed: { step: "", done: "2026-01-01" } } });
     render(<Drills />);
-    for (const d of DRILLS) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
+    for (const d of drillsOf("practice", DRILL_LIST)) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
+    for (const d of drillsOf("interview", DRILL_LIST)) expect(screen.queryByText(d.title)).toBeNull();
+    expect(screen.queryByRole("region", { name: "Follow-up rounds" })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/interview/i);
     expect(screen.getAllByText(/^Done /)).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/explain-rag");
+    expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/size-and-cost");
     expect(screen.getAllByText(/\(optional\)/)).toHaveLength(DRILLS.filter((d) => d.kind === "code").length);
     // A drill that waits names its lesson, and a project says that it comes after all of them.
-    expect(screen.getAllByText("After: Chunking")).toHaveLength(DRILLS.filter((d) => d.lesson === "chunk").length);
+    expect(screen.getAllByText("After: Chunking")).toHaveLength(drillsOf("practice", DRILL_LIST).filter((d) => d.lesson === "chunk").length);
     expect(screen.getAllByText(`After all ${LESSONS.length} lessons`)).toHaveLength(3);
   });
   it("sends a new reader to the first lesson", () => {
@@ -275,24 +284,15 @@ describe("the filters of Practice", () => {
   afterEach(() => keepFilter("all"));
 
   it("puts what is ready first and what is done last", () => {
-    const p = having(["hybrid"], ["router-or-rrf"]), ids = showDrills(p, DRILL_LIST, "all").map((d) => d.id);
-    expect(ids[0]).toBe("write-rrf");
-    expect(ids.at(-1)).toBe("router-or-rrf");
-    expect(ids).toHaveLength(DRILL_LIST.length);
-    expect(showDrills(p, DRILL_LIST, "ready").map((d) => d.id)).toEqual(["write-rrf"]);
+    const p = having(["embed", "hybrid"], ["two-models"]), ids = showDrills(p, DRILL_LIST, "all").map((d) => d.id);
+    expect(ids[0]).toBe("size-and-cost");
+    expect(ids.at(-1)).toBe("two-models");
+    expect(ids).toHaveLength(drillsOf("practice", DRILL_LIST).length);
+    expect(showDrills(p, DRILL_LIST, "ready").map((d) => d.id)).toEqual(["size-and-cost", "write-rrf"]);
   });
   it("shows each drill and project under one kind", () => {
     const kinds = FILTERS.map((f) => f.id).filter((id) => id !== "all" && id !== "ready");
     expect(kinds.reduce((n, id) => n + countOf(empty(), id), 0)).toBe(countOf(empty(), "all"));
-  });
-  it("counts an open round under All and Explain and design, and under Ready for you until it is done", () => {
-    const lesson = { step: "", done: "2026-12-20" }, p = { ...empty(), lessons: { rag: lesson, model: lesson }, due: { model: { day: "2026-01-01", gap: 0 } } };
-    const rounds = (q: typeof p, f: Filter) => showRounds(q, LESSON_LIST, f).map((l) => l.id);
-    expect(FILTERS.map((f) => rounds(p, f.id).length)).toEqual([2, 1, 0, 0, 2, 0, 0]);
-    expect(rounds(p, "ready")).toEqual(["rag"]);
-    expect(countOf(p, "explain") - countOf(empty(), "explain")).toBe(2);
-    const done = { ...p, rounds: { rag: { step: 6, picks: [0, 0, 0], days: [{ day: "2026-12-21", got: 1 }] } } };
-    expect([rounds(done, "ready"), rounds(done, "all")]).toEqual([[], ["model", "rag"]]);
   });
   it("a project is ready after all the lessons of its chapter", () => {
     expect(showProjects(empty(), PROJECT_LIST, "ready")).toEqual([]);
@@ -319,4 +319,12 @@ it("Escape leaves a drill, but not from the code", async () => {
   act(() => (document.activeElement as HTMLElement).blur());
   await userEvent.keyboard("{Escape}");
   expect(location.pathname).toBe("/practice");
+});
+
+it("a drill for talking or design leads back to the interview page", async () => {
+  history.replaceState(null, "", "/drills/explain-rag");
+  await open("explain-rag");
+  expect(screen.getByRole("link", { name: "Interview" }).getAttribute("href")).toBe("/interview");
+  await userEvent.keyboard("{Escape}");
+  expect(location.pathname).toBe("/interview");
 });
