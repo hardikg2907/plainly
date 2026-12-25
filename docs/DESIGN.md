@@ -49,13 +49,14 @@ Geist for everything, JetBrains Mono for code only. Numbers use tabular figures.
 
 | Role | rem | On a laptop | Weight |
 |---|---|---|---|
-| Lesson step title | 2.75 | 39.6 px | 700, tracking -0.028em, line 1.12 |
+| Result of a lesson | 2.75 | 39.6 px | 700, tracking -0.028em, line 1.12 |
+| Title over a thought | 1.25 | 18 px | 600, muted |
 | Next step title | 2.125 | 30.6 px | 700 |
 | Page title | 2 | 28.8 px | 700 |
 | Section title | 1.375 | 19.8 px | 600 |
 | Row title | 1.0625 | 15.3 px | 600 |
 | Body | 1 | 14.4 px | 400 |
-| Teaching text | 1.25 | 18 px | 400, line 1.58. The current sentence is 1.5 rem, 21.6 px / 500 in full ink, and the earlier ones are muted |
+| Teaching text | 1.25 | 18 px | 400, line 1.58. A thought is 1.625 rem, 23.4 px / 500 in full ink, line 1.5 |
 | Second line, label | 0.9375 | 13.5 px | 400 or 500 |
 | Smallest | 0.875, never under 13 px | 13 px | 400 |
 
@@ -169,20 +170,25 @@ A reader knows these from every good app, so they must never have to ask for the
 ## Lesson screen
 No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bottom bar 5.25 rem (76 px) that never moves.
 
-- **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then hint, parts and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
-- **Left, up to 37.5 rem (540 px):** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. The picture side fits every window from 1280 × 720 up without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed. There, the part that a beat is about has `data-now`, and it scrolls into view when the beat starts.
-- **Bottom bar:** back, and one main button with the Enter sign. It is always in the same place, so the reader never searches for it.
+- **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then the system, what you have read, and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
+- **A thought:** the words on the left, up to 37.5 rem (540 px), and the picture on the right, on the panel colour. The title is small and quiet, and the thought is the largest text. The words always start at the same height, so the eye never searches for them. The picture may use the whole height, and it may also leave space empty.
+- **Watch, then read:** a press takes the old words away and starts the picture. When the picture stands still, the new words fade in at their place. They never glide. Enter or a click during a movement jumps to its end.
+- **On a phone** the picture is always above the words. The words stay above the bottom bar, and the picture takes the rest. When a picture is taller than its place, the part that the thought is about has `data-now` and scrolls into view.
+- **The whole picture** takes the full width: the diagram, a card under the active box, and one sentence.
+- **Bottom bar:** one main button with the Enter sign. It starts where the text starts and says "Continue" while the lesson teaches. Back stands in the margin at its left, so the main button never moves. On a phone the main button takes the rest of the width.
 - **One step at a time.** After an answer, the options give way to the explanation, and the main button is "Continue". Mark a wrong choice kindly: "Not quite." and then the reason. A wrong answer never blocks the reader.
-- **A question** has options with a visible edge, a number key at the left and a hover state. The hint sits directly under them, as well as in the top bar.
-- **"Show the picture again"** plays the picture in place. It never moves the reader to another step.
-- **Beats:** the new sentence appears under the earlier ones, and the earlier ones turn quiet. Back goes one beat back. A replay icon sits on the picture.
+- **A question** stands alone in one column in the middle. It has a picture only when the reader needs it to answer. The options have a visible edge, a number key at the left and a hover state. The hint sits directly under them.
+- **Put in order:** an open line shows a letter as its key, and a chosen one shows its place as "1st", so the two never look alike. The answer is one list in the right order. Each line says "you had this" or "you had it at 2".
+- **"Look at the picture again"** opens the thoughts of this idea over the question. The reader goes through them at their own speed and comes back to the same place.
+- **Back** goes one thought back and shows it at its end. A replay icon sits on the picture.
+- **What you have read** is a panel from the right with every part of the lesson. The part on screen lists the thoughts that the reader has read, and each one leads back to it. A finished part shows its `keep` line. A part that the reader has not seen yet is closed.
+- **The system** opens the diagram at any time, with the box that this part is about.
 - **Words:** `[[id|text]]` has a dotted underline and opens a small popover below the word. It never covers the title or the close button.
-- **Parts** opens a list of the parts of the lesson, with the `keep` line of each finished one, and the previous and the next lesson. A part that the reader has not seen yet is closed.
-- **Keyboard:** 1 to 4 choose, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
+- **Keyboard:** 1 to 4 choose, A to D put in order, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
 - **Your answer:** a box with an edge and a line of help inside. Next to it, "Cover these points" with the names of the parts. The instruction appears once. Saying it out loud is as good as writing it, and the button says what comes next.
 - **Done:** the result is the largest thing on the screen, with a short drawing of the finished diagram. The button for the next lesson is directly under it, visible without scrolling. While the follow-up round is open, its button is the main one, and the next lesson is the second one. Then come the day when the question returns, the words, the links and the closed sources.
 - **A finished lesson opens on what the reader has:** the full diagram, the main points, the reader's own answer next to the strong one, and the return day. Each main point looks like a link and opens its part. On the day when the question is due, the diagram, the main points and the strong answer stay closed until the reader has answered.
-- **Nothing is lost.** Each step, the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
+- **Nothing is lost.** Each step (by its name, so a lesson can change), the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
 
 ## Follow-up round
 The same screen as a lesson, because the same conversation goes on. Its address is `/follow/` and the id of the lesson. The bar has one segment for each of the three questions.
@@ -218,18 +224,24 @@ It stands at the top of Progress: one month, Monday first, with the run and the 
 ## Drills and projects
 The page fills the window: the task and its material on the left, the work or the answer on the right, and one column below 900 px. The name, the kind and the minutes stand at the top. A project shows what it builds and its data before the list of must-haves.
 
+## The controls
+Use the shadcn parts in `src/components/ui` for a list to choose from, a text box, a table, an accordion, a radio group and a group of toggles. Our own are the options of a question, the order question, the calendar, the code editor, the segments of the bar and the hidden file input, because shadcn has no part that does the same. A part that only one screen needs, such as the select, loads with that screen. A page stays under its limit.
+
+## Measured distance
+Pages stand around a question at their real distance: the length of the line is 1 minus the score, times one scale. Only the direction is free. The fan opens to the right, and on a phone downward. A name never lies on a point, a line or another name, and a test checks this for every question and size (`src/lesson/space`).
+
 ## The diagram
-It is the memory of the course, so it must be exact and steady. Boxes are 6.5 rem (94 px) high with an icon and a name: Question, Help pages, Search, Prompt, Model, Answer. Each box has a fixed place, and boxes never jump. The box in focus is filled with the accent. A part that is not there yet is a quiet dashed box. The panel below looks inside the box in focus. Charts have one title, direct labels and no legend when a label can stand at the bar.
+It is the memory of the course, so it must be exact and steady. It is on the screen when a box is new or changes and in the whole picture, and a button in the top bar opens it at any time. Boxes are 6.5 rem (94 px) high with an icon and a name: Question, Help pages, Search, Prompt, Model, Answer. Each box has a fixed place, and boxes never jump. The box in focus is filled with the accent. A part that is not there yet is a quiet dashed box. Charts have one title, direct labels and no legend when a label can stand at the bar.
 
 ## Motion explains or confirms
-- **Explains:** in a lesson, the picture moves together with the words. One movement takes 300 to 700 ms, and a whole beat stays under 2.5 seconds.
+- **Explains:** in a lesson, the picture moves first and the words come after it. Never two sides at once. One movement takes 300 to 900 ms, and a whole thought stays under 1.5 seconds. The words fade in 160 ms.
 - **Confirms:** a press, a tick, a saved answer or a new count reacts within 100 ms and settles within 250 ms. When a lesson is done, the diagram draws itself once and the count goes up by one. The only celebration is the moment of a study day.
 - Pages change with a short, quiet transition, never longer than 200 ms.
 - A click shows at once: the menu marks the new page. When the page needs more than 200 ms, a thin line at the top says so, and after a second a text for screen readers (`src/frame/waiting.tsx`). No spinner.
 - The page that the reader asked for loads first. Everything else waits in `src/lib/idle.ts`, one after the other, and stays away on a slow line.
-- The reader is never made to wait. Enter jumps to the end of a movement, and the main button always works.
+- The reader is never made to wait. Enter and the main button jump to the end of a movement.
 - Things ease out when they arrive. Nothing bounces, loops or blinks.
-- Animate only `transform`, `opacity` and line drawing. Reduced motion shows the end state of each beat.
+- Animate only `transform`, `opacity` and line drawing. Reduced motion shows the end state of each thought.
 
 ## Every page
 - Works at 375 px width, but the laptop comes first.
