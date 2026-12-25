@@ -58,6 +58,9 @@ Geist for everything, JetBrains Mono for code only. Numbers use tabular figures.
 - Space inside a group is smaller than space between groups. Steps of 4 px.
 - The content fills the window well. No screen leaves its lower half empty at 1440 × 900 while the content sits at the top: centre it, or make the picture larger.
 
+## Logo
+One point that opens into two paths, white on a `primary` square with round corners. `src/components/logo.tsx` draws it in the menu, and `scripts/draw_images.mjs` draws the icon files and the share picture. Only the owner changes the logo.
+
 ## Icons
 Lucide, 18 to 22 px, line width about 1.8. An icon replaces text when its meaning is common, and it always has the same meaning.
 

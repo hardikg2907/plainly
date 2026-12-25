@@ -1,5 +1,6 @@
-import { BookAIcon, ChartLineIcon, CircleCheckIcon, CircleDashedIcon, FlameIcon, type LucideIcon, MapIcon, MessageSquareIcon, TargetIcon } from "lucide-react";
+import { BookAIcon, ChartLineIcon, CircleCheckIcon, CircleDashedIcon, FlameIcon, type LucideIcon, MapIcon, TargetIcon } from "lucide-react";
 import { Link } from "@/components/link";
+import { Logo } from "@/components/logo";
 import { Ring } from "@/components/ring";
 import { ThemeButton } from "@/components/theme-button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
@@ -17,7 +18,7 @@ const PAGES: { to: string; name: string; icon: LucideIcon; also: string[] }[] = 
 
 export const Name = () => (
   <Link to="/" className="flex items-center gap-2.5 rounded-lg text-[21px] leading-[1.4] font-bold tracking-[-0.02em]">
-    <span aria-hidden="true" className="grid size-6 place-items-center rounded-[6px] bg-primary text-primary-foreground"><MessageSquareIcon className="size-3.5" strokeWidth={2.6} /></span>
+    <Logo className="size-6" />
     Plainly
   </Link>
 );
