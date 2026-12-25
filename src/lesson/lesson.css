@@ -102,8 +102,6 @@
   /* The segments get a line of their own under the title. */
   .lesson-bar { grid-template-columns: minmax(0, 1fr) auto; height: 4.75rem; padding: 0 0.5rem; gap: 0 0.5rem; align-content: center; }
   .lesson-bar > .lesson-count { grid-row: 2; grid-column: 1 / -1; padding: 0 0.5rem; }
-  /* The names of the two halves stand over their segments. */
-  .lesson-bar-named { height: 6.25rem; row-gap: 0.375rem; }
   .lesson-foot { height: 4.5rem; padding-inline: 1rem; }
   .lesson-foot > #next { flex: 1; }
   .lesson-foot-two { flex-wrap: wrap; align-content: center; row-gap: 0.25rem; height: 7.25rem; }
@@ -166,4 +164,4 @@
   .lesson-foot { height: 4rem; }
   .lesson-story .lesson-text { position: static; }
 }
-@media (max-height: 520px) and (max-width: 899px) { .lesson-bar { height: 4.5rem; } .lesson-bar-named { height: 6rem; } }
+@media (max-height: 520px) and (max-width: 899px) { .lesson-bar { height: 4.5rem; } }

@@ -36,7 +36,7 @@ export function LessonBar({ lesson, place, onJump, closed, pipe, read, onRead }:
   const group = named ? groups.findLast((g) => place.part > g.from)!.name : "";
   useEscape(() => go("/"));
   return (
-    <header className={cn("lesson-bar", named && "lesson-bar-named")}>
+    <header className="lesson-bar">
       <div className="flex min-w-0 items-center gap-2">
         <IconButton asChild label="Close the lesson" keys="Esc" aria-keyshortcuts="Escape"><Link to="/"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
         <h1 tabIndex={-1} className="type-row min-[600px]:truncate max-[599px]:line-clamp-2 max-[599px]:text-[0.9375rem] max-[599px]:leading-[1.15] max-[599px]:text-balance">{lesson.title}</h1>
@@ -47,7 +47,7 @@ export function LessonBar({ lesson, place, onJump, closed, pipe, read, onRead }:
         <div aria-hidden="true" className={cn("flex flex-1", named && "gap-2.5")}>
           {groups.map((g) => (
             <div key={g.name} className="min-w-0" style={{ flex: g.parts.length }}>
-              {named ? <p className={cn("type-small -mb-1.5 truncate px-[0.1875rem] leading-tight", !done && g.name === group ? "font-semibold" : "text-muted-foreground")}>{g.name}</p> : null}
+              {named ? <p className={cn("type-small -mb-1.5 truncate max-[899px]:hidden px-[0.1875rem] leading-tight", !done && g.name === group ? "font-semibold" : "text-muted-foreground")}>{g.name}</p> : null}
               <div className="flex">
                 {g.parts.map((part, n) => {
                   const i = g.from + n, open = i < seen, here = !done && i + 1 === place.part;
