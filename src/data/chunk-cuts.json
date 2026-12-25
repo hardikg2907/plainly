@@ -1,0 +1,46 @@
+{
+ "model": "embeddinggemma",
+ "questions": 14,
+ "cuts": [
+  {
+   "cut": "12 words",
+   "title": false,
+   "found": 6
+  },
+  {
+   "cut": "12 words",
+   "title": true,
+   "found": 8
+  },
+  {
+   "cut": "24 words",
+   "title": false,
+   "found": 12
+  },
+  {
+   "cut": "24 words",
+   "title": true,
+   "found": 13
+  },
+  {
+   "cut": "48 words",
+   "title": false,
+   "found": 13
+  },
+  {
+   "cut": "48 words",
+   "title": true,
+   "found": 13
+  },
+  {
+   "cut": "sections",
+   "title": false,
+   "found": 12
+  },
+  {
+   "cut": "sections",
+   "title": true,
+   "found": 13
+  }
+ ]
+}

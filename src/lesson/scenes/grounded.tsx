@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import data from "@/data/grounded.json";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
+import { FORMAT } from "./grounded-deep.data";
 import { Ask, Bars, Frame, type Good, Mark, Mini, nameOf, Note, now, Paper, range, Reply, Say, Title, wait } from "./shapes";
 
 const { counts, samples } = data;
@@ -174,10 +175,10 @@ const Link = ({ tone, who, children, ms = 0 }: { tone?: Good; who?: string; chil
 );
 export function Proof({ at }: { at: number }) {
   const stacked = useMedia(STACKED);
-  if (at === 6) return (
+  if (at >= 6) return (
     <div>
       <Title>Made-up answers without the right page</Title>
-      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With the rule"), invented(counts.missingQuote.direct.wrong, "quote", "With the rule and a quote")]} />
+      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With the rule"), invented(counts.missingQuote.direct.wrong, "quote", "With the rule and a quote"), ...(at === 7 ? [invented(FORMAT.fair, "fair", "And a place for “I don’t know”")] : [])]} />
       <Note className="mt-[1.6em]">Ten questions, {data.each} answers each. Another model can do better or worse, so test yours.</Note>
     </div>
   );

@@ -1,5 +1,6 @@
 import deep from "../../data/grounded-deep.json";
 import data from "../../data/grounded.json";
+import { ASKED, COST, EVEN, NO_PAGE, OURS, PRICE, REAL, STRICT, WITH_PAGE } from "../../lesson/scenes/grounded-deep.data";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
 
@@ -19,23 +20,10 @@ const n = data.questions.direct.length * each;
 const refused = counts.threeRule.direct.refused + counts.threeRule.step.refused;
 const keyboard = data.questions.direct.find((q) => q.id === "keyboard")!;
 
-/** How often a question has no page, and what each error costs. All of it is made up. */
-const ASKED = 2000, NO_PAGE = ASKED / 10, WITH_PAGE = ASKED - NO_PAGE, PRICE = 5;
-/** What one rule does to these questions, at the rates that we measured. */
-const errors = (rule: "missingRule" | "missingStrict", with_: "threeRule" | "threeStrict") => ({
-  made: (counts[rule].direct.wrong * NO_PAGE) / n,
-  refused: ((counts[with_].direct.refused + counts[with_].step.refused) * WITH_PAGE) / (2 * n),
-});
-const ours = errors("missingRule", "threeRule"), strict = errors("missingStrict", "threeStrict");
-const cost = (e: typeof ours, price: number) => e.made * price + e.refused;
-/** The strict rule is cheaper when a made-up answer costs more than this many wrong refusals. */
-const EVEN = (strict.refused - ours.refused) / (ours.made - strict.made);
-const oursRefused = counts.threeRule.direct.refused + counts.threeRule.step.refused;
-const strictRefused = counts.threeStrict.direct.refused + counts.threeStrict.step.refused;
 const num = (x: number) => x.toLocaleString("en-US");
-const { place: placed, quotes } = deep;
+const { place: placed, quotes } = deep, fair = deep.format.without;
 const moved = placed.moved.middle, movedLast = placed.moved.last;
-const { seeds, pages: allPages, middlePlace } = deep;
+const { seeds, pages: allPages } = deep;
 /** When `n` coins are thrown, one side comes up `k` times or more in 1 of this many tries. */
 const choose = (n: number, k: number): number => (k === 0 ? 1 : (choose(n, k - 1) * (n - k + 1)) / k);
 const uneven = (n: number, k: number) => Math.round(2 ** (n - 1) / Array.from({ length: n - k + 1 }, (_, i) => choose(n, k + i)).reduce((a, b) => a + b, 0));
@@ -68,7 +56,7 @@ We send the money to the card or account you paid with. We do not pay refunds in
 `;
 
 export const grounded: Lesson = {
-  id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 29, question: "grounded",
+  id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 30, question: "grounded",
   see: "Why the right page can still give a wrong answer, and how code checks a quote.",
   builds: "A check in Python: is this quote on the page?",
   steps: [
@@ -117,7 +105,7 @@ export const grounded: Lesson = {
     },
     {
       id: "refuse", kind: "show", title: "Let it say “I don’t know”",
-      keep: "A rule for “I don’t know” stops some made-up answers. Count two errors: made-up answers and wrong refusals.",
+      keep: "A rule for “I don’t know” stops some made-up answers. Count two errors: wrong answers and wrong refusals.",
       beats: [
         { say: "Until now, the right page was in the prompt. But what if the search misses it?\nHere, the page about gift cards is missing. The honest answer is “I don’t know”.", pic: "The prompt holds three lists of error codes and the question “How long can I use a gift card?”", panel: scene("refuse", 0) },
         { say: `But our model says 12 months. No page in the prompt says this, so it is made up.\nWe asked the first ten questions without their page. Of ${n} answers, ${counts.missing.direct.wrong} were made up.`, pic: `The answer “12 months” appears, and then a bar: ${counts.missing.direct.wrong} of ${n} answers are made up.`, panel: scene("refuse", 1) },
@@ -125,7 +113,7 @@ export const grounded: Lesson = {
         { say: "So should the rule be as strict as possible? No, because it can also stop a good answer.\nHere the page has the answer, and the model still says “I don’t know”. This is a [[wrong-refusal|wrong refusal]].", pic: "Now the page “Gift cards” is in the prompt, with “last three years” marked. The answer is still “I don’t know”.", panel: scene("refuse", 3) },
         { say: `How often does this happen? With the right page and the rule, our model refused only ${refused} of ${2 * n} times.\nBut in another test, one model refused more than half of the questions that it could answer.`, pic: `A field of ${2 * n} small boxes, one for each answer. ${refused} of them are marked as wrong refusals.`, panel: scene("refuse", 4) },
         { say: "So a model can be wrong in two ways. First, take the questions that a page answers.\nHere we want an answer, and “I don’t know” is a wrong refusal.", pic: "A table with one row. The page has the answer: an answer can be right, and “I don’t know” is a wrong refusal.", panel: scene("refuse", 5) },
-        { say: "For questions that no page answers, it is the other way round.\n“I don’t know” is honest, and an answer is made up.", pic: "The second row. No page has the answer: an answer is made up, and “I don’t know” is honest.", panel: scene("refuse", 6) },
+        { say: "For questions that no page answers, it is the other way round.\n“I don’t know” is honest, and an answer is made up. That is one kind of wrong answer.", pic: "The second row. No page has the answer: an answer is made up, and “I don’t know” is honest.", panel: scene("refuse", 6) },
         { say: "So we always count both errors. A model that refuses every question makes nothing up.\nBut it helps nobody.", pic: "The same table. The two errors stand out: the wrong refusal and the made-up answer.", panel: scene("refuse", 7) },
       ],
     },
@@ -145,7 +133,7 @@ export const grounded: Lesson = {
     },
     {
       id: "proof", kind: "show", title: "Check the answer against the page",
-      keep: "Ask for a quote. Code checks that it is real, and a reader checks that it backs up the answer.",
+      keep: "Ask for a quote, and leave room for “I don’t know”. Code checks that it is real, and a reader checks that it backs up the answer.",
       beats: [
         { say: "The last place is the answer. How do we check that it says what the page says?\nWe also ask the model for a quote: the sentence on the page that it used.", pic: "The keyboard question and the refund page. Under them stand a quote and an answer with 30 days.", panel: scene("proof", 0) },
         { say: "Then code looks for this sentence on the page. Here it finds it, word for word.\nA pointer from an answer to its source is called a [[citation]].", pic: "A line joins the quote with the same sentence on the page.", panel: scene("proof", 1) },
@@ -153,8 +141,8 @@ export const grounded: Lesson = {
         { say: "So is a real quote enough? The code finds this one on the page, word for word.\nNow read the quote and the answer together. Do they fit?", pic: "The page about gift cards. A line joins it with the quote “last three years”. The answer says that a card of two years will not work.", panel: scene("proof", 3) },
         { say: "They don’t. The card lasts three years, so after two years it still works.\nBut the answer says the opposite. The code can’t see this, because it only looks for the sentence.", pic: "Between the quote and the answer stands a cross. “Three years” and “two years old” are marked.", panel: scene("proof", 4) },
         { say: "So we need a second check: does the quote back up the answer? This is [[faithfulness]] again, tested on the quote.\nA person can read some answers. A second model can read many, but it can be wrong too.", pic: "The two checks get their names. Code checks the quote against the page, and a reader checks the answer against the quote.", panel: scene("proof", 5) },
-        { say: `Does asking for a quote make a model more honest? Not in our small test.\nWithout the right page, ${counts.missingRule.direct.wrong} of ${n} answers were [[hallucination|hallucinations]] with the rule. With the rule and a quote, it was ${counts.missingQuote.direct.wrong}.`, pic: `Two bars with made-up answers: ${counts.missingRule.direct.wrong} of ${n} with the rule, and ${counts.missingQuote.direct.wrong} of ${n} with the rule and a quote.`, panel: scene("proof", 6) },
-        { say: `Then why ask for one? It gives code something to check, and it shows a reader where to look.\nBut it proves little alone: in ${counts.missingQuote.quotes.copiedButWrong} of these ${counts.missingQuote.direct.wrong} made-up answers, the quote really stood on a page.`, pic: "The same two bars.", panel: scene("proof", 6) },
+        { say: `Be careful how you ask for it. Without the right page, our rule left ${counts.missingRule.direct.wrong} of ${n} answers as [[hallucination|hallucinations]].\nWhen we also asked for a quote, it was ${counts.missingQuote.direct.wrong}. The form had a line for the quote, and none for “I don’t know”.`, pic: `Two bars with made-up answers: ${counts.missingRule.direct.wrong} of ${n} with the rule, and ${counts.missingQuote.direct.wrong} of ${n} with the rule and a quote.`, panel: scene("proof", 6) },
+        { say: `So we said what to write without an answer: only “I don’t know”, and no quote. Then it was ${fair.wrong} of ${n}, about the same as without a quote.\nA fixed form needs a place for “I don’t know”.`, pic: `A third bar: ${fair.wrong} of ${n} when the form also allows “I don’t know”.`, panel: scene("proof", 7) },
       ],
     },
     {
@@ -191,28 +179,28 @@ export const grounded: Lesson = {
     },
     {
       id: "trade", kind: "show", title: "Two errors that pull against each other",
-      keep: "A stricter rule stops more made-up answers, and refuses more good questions. So give each error a price.",
+      keep: "A stricter rule can stop wrong answers, and it can refuse good questions. So give each error a price.",
       beats: [
-        { say: "Our rule was: say that you don’t know. We also tried a stricter one.\nIt adds: answer only if a page states the answer word for word, and you are completely sure.", pic: "The two rules, one under the other.", panel: scene("cost", 0) },
-        { say: `Without the right page, our rule left ${counts.missingRule.direct.wrong} of ${n} answers made up, and the strict rule ${counts.missingStrict.direct.wrong}.\nWith the right page, they refused ${oursRefused} and ${strictRefused} of ${2 * n} good questions. So each rule is better at one thing.`, pic: `A table. Made-up answers of ${n}: ${counts.missingRule.direct.wrong} with our rule, ${counts.missingStrict.direct.wrong} with the strict one. Wrong refusals of ${2 * n}: ${oursRefused} and ${strictRefused}.`, panel: scene("cost", 1) },
-        { say: `Which is better? It depends on how often the right page is missing. Say 1 question in 10. We made this share up.\nOf ${num(ASKED)} questions, ${NO_PAGE} then have no page, and ${num(WITH_PAGE)} have it.`, pic: `${num(ASKED)} questions in two parts: ${NO_PAGE} without the page, and ${num(WITH_PAGE)} with it.`, panel: scene("cost", 2) },
-        { say: `Now take our rule. Of the ${NO_PAGE} without a page, ${counts.missingRule.direct.wrong} in every ${n} are made up: ${ours.made} answers.\nOf the ${num(WITH_PAGE)} with a page, ${oursRefused} in every ${2 * n} are refused: ${ours.refused}.`, pic: `Under the ${NO_PAGE} stand ${ours.made} made-up answers. Under the ${num(WITH_PAGE)} stand ${ours.refused} wrong refusals.`, panel: scene("cost", 3) },
-        { say: `The two errors are not equally bad. Say a made-up answer costs ${PRICE} points, and a wrong refusal costs 1. These prices are made up too.\nOur rule then costs ${ours.made} × ${PRICE} + ${ours.refused} × 1 = ${cost(ours, PRICE)} points.`, pic: `${ours.made} times ${PRICE} points and ${ours.refused} times 1 point make ${cost(ours, PRICE)}.`, panel: scene("cost", 4) },
+        { say: "Our rule was: say that you don’t know. We also wrote a stricter one.\nIt adds: answer only if a page states the answer word for word, and you are completely sure.", pic: "The two rules, one under the other.", panel: scene("cost", 0) },
+        { say: `Say that you test both rules with ${num(ASKED)} questions. We made these results up.\nThe strict rule gives fewer wrong answers, ${STRICT.wrong} and not ${OURS.wrong}. But it refuses ${STRICT.refused} good questions, and ours only ${OURS.refused}.`, pic: `A table. Wrong answers: ${OURS.wrong} with our rule, ${STRICT.wrong} with the strict one. Wrong refusals: ${OURS.refused} and ${STRICT.refused}.`, panel: scene("cost", 1) },
+        { say: `Where do the ${OURS.wrong} come from? For ${NO_PAGE} questions there is no page, and the model makes up ${OURS.made} answers.\nFor the other ${num(WITH_PAGE)}, the page is there, and ${OURS.misread} answers are still wrong. Count both kinds.`, pic: `${num(ASKED)} questions in two parts. ${OURS.made} of the ${NO_PAGE} without a page are made up, and ${OURS.misread} of the ${num(WITH_PAGE)} with the page are wrong. Together: ${OURS.wrong}.`, panel: scene("cost", 2) },
+        { say: `Now give each error a price. Say a wrong answer costs ${PRICE} points, and a wrong refusal costs 1. These prices are made up too.\nOur rule then costs ${OURS.wrong} × ${PRICE} + ${OURS.refused} × 1 = ${num(COST.ours)} points.`, pic: `${OURS.wrong} times ${PRICE} points and ${OURS.refused} times 1 point make ${num(COST.ours)}.`, panel: scene("cost", 4) },
       ],
     },
     {
-      id: "trade-ask", kind: "number", value: cost(strict, PRICE), tolerance: 0, unit: "points",
-      ask: `For the same ${num(ASKED)} questions, the strict rule gives ${strict.made} made-up answers and ${strict.refused} wrong refusals. A made-up answer costs ${PRICE} points, and a wrong refusal costs 1. What does the strict rule cost?`,
-      hint: `Give each error its price, then add. Our rule was ${ours.made} × ${PRICE} + ${ours.refused} × 1.`,
-      then: [`${strict.made} × ${PRICE} + ${strict.refused} × 1 = ${cost(strict, PRICE)}. Our rule cost ${cost(ours, PRICE)}. So at these prices, the strict rule is cheaper in this count.`],
+      id: "trade-ask", kind: "number", value: COST.strict, tolerance: 0, unit: "points",
+      ask: `For the same ${num(ASKED)} questions, the strict rule gives ${STRICT.wrong} wrong answers and ${STRICT.refused} wrong refusals. A wrong answer costs ${PRICE} points, and a wrong refusal costs 1. What does the strict rule cost?`,
+      hint: `Give each error its price, then add. Our rule was ${OURS.wrong} × ${PRICE} + ${OURS.refused} × 1.`,
+      then: [`${STRICT.wrong} × ${PRICE} + ${STRICT.refused} × 1 = ${num(COST.strict)}. Our rule cost ${num(COST.ours)}. So at these prices, the strict rule is cheaper.`],
     },
     {
       id: "price", kind: "show", title: "The price decides",
-      keep: "Cost = made-up answers × their price + wrong refusals × their price. The best rule depends on your prices.",
+      keep: "Cost = wrong answers × their price + wrong refusals × their price. The best rule depends on your prices.",
       beats: [
-        { say: `You have just used this formula: cost = made up × its price + wrong refusals × its price.\nFor the strict rule, that was ${strict.made} × ${PRICE} + ${strict.refused} × 1 = ${cost(strict, PRICE)}.`, pic: `The formula. Under each part stands its number: ${strict.made}, ${PRICE}, ${strict.refused}, 1 and ${cost(strict, PRICE)}.`, panel: scene("cost", 5) },
-        { say: `Now change one price. Say a made-up answer also costs only 1 point.\nOur rule costs ${ours.made} + ${ours.refused} = ${cost(ours, 1)}, and the strict rule ${strict.made} + ${strict.refused} = ${cost(strict, 1)}. Now our rule wins.`, pic: `Two sums: ${cost(ours, 1)} for our rule, and ${cost(strict, 1)} for the strict rule.`, panel: scene("cost", 6) },
-        { say: `So no rule is best for everybody. Here, the strict one wins only when a made-up answer costs over ${EVEN} times as much as a wrong refusal.\nThe gaps are small, so count again on your own questions.`, pic: `A line for the price of a made-up answer. Below ${EVEN}, our rule is cheaper. Above it, the strict rule is.`, panel: scene("cost", 7) },
+        { say: `You have just used this formula: cost = wrong answers × their price + wrong refusals × their price.\nFor the strict rule, that was ${STRICT.wrong} × ${PRICE} + ${STRICT.refused} × 1 = ${num(COST.strict)}.`, pic: `The formula. Under each part stands its number: ${STRICT.wrong}, ${PRICE}, ${STRICT.refused}, 1 and ${num(COST.strict)}.`, panel: scene("cost", 5) },
+        { say: `Now change one price. Say a wrong answer also costs only 1 point.\nOur rule costs ${OURS.wrong} + ${OURS.refused} = ${COST.oursEven}, and the strict rule ${STRICT.wrong} + ${STRICT.refused} = ${COST.strictEven}. Now our rule wins.`, pic: `Two sums: ${COST.oursEven} for our rule, and ${COST.strictEven} for the strict rule.`, panel: scene("cost", 6) },
+        { say: `So no rule is best for everybody. Here, the strict one wins only when a wrong answer costs more than ${EVEN} times as much as a wrong refusal.\nSo ask what a wrong answer does to your customers.`, pic: `A line for the price of a wrong answer. Below ${EVEN}, our rule is cheaper. Above it, the strict rule is.`, panel: scene("cost", 7) },
+        { say: "And the real rules? We tested both with our model. The strict one made up a little less without the page, but it did worse with the page.\nThese gaps are small enough to be luck. So this test does not show a winner.", pic: `A table of real counts. Made up without the page, of ${n}: ${REAL.ours.made} with our rule and ${REAL.strict.made} with the strict one. Wrong with the page, of ${2 * n}: ${REAL.ours.misread} and ${REAL.strict.misread}. Refused with the page, of ${2 * n}: ${REAL.ours.refused} and ${REAL.strict.refused}.`, panel: { p: "table", title: "Both rules, measured with our model", head: ["What we counted", "Our rule", "Strict rule"], rows: [[`Made up without the page, of ${n}`, String(REAL.ours.made), String(REAL.strict.made)], [`Wrong with the page, of ${2 * n}`, String(REAL.ours.misread), String(REAL.strict.misread)], [`Refused with the page, of ${2 * n}`, String(REAL.ours.refused), String(REAL.strict.refused)]] } },
       ],
     },
     {
@@ -248,22 +236,22 @@ export const grounded: Lesson = {
       keep: "We moved one page in a long prompt: first, middle or last.",
       beats: [
         { say: `So far, the prompt held a few pages. What if it holds all ${allPages}, with the right one first, in the middle or last?\nWith the rule and the question, that is about ${num(Math.round(placed.tokens / 100) * 100)} tokens. It fits, and the model can read ${num(placed.window)}.`, pic: `The prompt fits under the limit. Three rows of ${allPages} small pages: the right one stands first, in the middle and last.`, panel: scene("sheets", 0) },
-        { say: `Take this question: “${placed.hour.ask}” The answer is no, because a session ends after 30 minutes.\nWe asked it ${seeds} times with the page in each place.`, pic: "The question, the page “Session problems” with “30 minutes” marked, and the row of pages with this one first.", panel: scene("sheets", 1) },
-        { say: `With the right page first, ${placed.hour.first} of ${seeds} answers were right.\nNow the same page moves to the middle, with ${middlePlace - 1} pages before it and ${allPages - middlePlace} after it.`, pic: "The right page moves from the top of the prompt to the middle.", panel: scene("sheets", 2) },
+        { say: `Take this question: “${placed.example.ask}” The answer is yes, because the page says that cards last three years.\nWe asked it ${seeds} times with the page in each place.`, pic: "The question, the page “Gift cards” with “three years” marked, and the row of pages with this one first.", panel: scene("sheets", 1) },
+        { say: `With the right page first, ${placed.example.first} of ${seeds} answers were right.\nNow the same page moves to the end, after ${allPages - 1} other pages.`, pic: "The right page moves from the top of the prompt to the end.", panel: scene("sheets", 2) },
       ],
     },
     {
       id: "long-guess", kind: "choice", guess: true,
-      ask: `How many of the ${seeds} answers are right with the page in the middle?`,
-      options: [`All ${seeds} again`, "About 3", "None"], ok: 2, miss: {},
+      ask: `How many of the ${seeds} answers are right with the page at the end?`,
+      options: [`All ${seeds}`, "About 3", "None"], ok: 2, miss: {},
       hint: "The model gets the same pages and the same question. Only one page has another place.",
-      then: [`With the page in the middle, ${placed.hour.middle} of ${seeds} were right. With the page last, it was ${placed.hour.last} of ${seeds}.`, "In the middle, one answer said both yes and no, and we count it as wrong."],
+      then: [`With the page at the end, ${placed.example.last} of ${seeds} were right. In the middle, it was ${placed.example.middle} of ${seeds}.`, "At the end, one answer said that it does not know, and one could not decide. We count both as not right."],
     },
     {
       id: "moved", kind: "show", title: "One question fell, most did not",
-      keep: "The place of a page can change an answer. Test the order on your own questions, and keep the prompt short.",
+      keep: "One question can look like proof. Count many questions, and then test the order on your own.",
       beats: [
-        { say: `Here is one answer with the page last: “${placed.hour.sample}”\nThe model had the 30 minutes, and still said yes.`, pic: "The answer under the long prompt, with “still signed in” marked as false.", panel: scene("sheets", 3) },
+        { say: `Here is one answer with the page last: “${placed.example.sample}”\nThe model had the three years, and still said no.`, pic: "The answer under the long prompt, marked as wrong.", panel: scene("sheets", 3) },
         { say: `Why does the place do this? We can’t see inside the model, and we don’t know.\nSo we looked at more questions: ${placed.questions} of them, ${seeds} times in each place.`, pic: `${placed.questions} rows of answers for the three places.`, panel: scene("tally", 0) },
         { say: `With the page first, ${placed.first} of ${placed.of} answers were right. In the middle it was ${placed.middle}, and last ${placed.last}.\nThat looks like a rule: put the best page first. But wait.`, pic: `Three bars of right answers: ${placed.first} first, ${placed.middle} in the middle, and ${placed.last} last.`, panel: scene("tally", 1) },
         { say: `${seeds} answers to one question are not ${seeds} new tests, so count questions. From first to middle, ${moved.worse} got worse, ${moved.better} better.\nLuck alone does that in about 1 of ${uneven(moved.worse + moved.better, moved.worse)} tries. From first to last: ${movedLast.worse} worse, ${movedLast.better} better.`, pic: `${placed.questions} questions, each marked as worse, better or the same when the page leaves the first place.`, panel: scene("tally", 2) },
@@ -274,7 +262,7 @@ export const grounded: Lesson = {
       id: "moved-ask", kind: "choice",
       ask: "A teammate says: “Put the best page at the start. It is proven that this always wins.” What do you say?",
       options: ["Agreed. We put it at the start, and there is nothing to test", "We try both orders on our own questions, and then we choose", "The place never matters, so any order is fine"], ok: 1,
-      miss: { 0: `In our test the start looked best, but ${moved.same} of ${placed.questions} questions did not change from first to middle. One study saw no clear effect.`, 2: `For one question it mattered a lot: ${placed.hour.first} of ${seeds} right at the start, and ${placed.hour.middle} of ${seeds} in the middle.` },
+      miss: { 0: `In our test the start looked a little better, but ${moved.same} of ${placed.questions} questions did not change from first to middle. One study saw no clear effect.`, 2: `For one question the results were far apart: ${placed.example.first} of ${seeds} right at the start, and ${placed.example.last} of ${seeds} at the end.` },
       hint: "Did all questions change in the same way?",
       then: ["The place can matter, and it does not always. Only a test on your own pages and questions shows it."],
     },
@@ -374,7 +362,7 @@ export const grounded: Lesson = {
       ],
       solution: "def same_run(wanted, have, i):\n    count = len(wanted)\n    run = have[i:i + count]\n    return run == wanted\n\ndef in_page(wanted, have):\n    count = len(wanted)\n    for i in range(len(have)):\n        if count > 0 and same_run(wanted, have, i):\n            return True\n    return False\n\ndef find_quote(quote, page):\n    wanted = quote_sentences(quote)\n    have = sentences(page)\n    return in_page(wanted, have)\n",
       then: [
-        "This is the first check of a grounded answer. It can still reject a good quote, such as one with a heading in front.",
+        "This is the first check of a grounded answer. It can still reject a good quote, such as one with a heading in front. And it can pass a bad one: a dot in the middle of a sentence, as in “e.g. gift cards.”, looks like its end. So “gift cards.” would pass.",
         "The two lines print `True` and `False`. You can change them, and any text works here. Try the sentence of the page about 14 days. If the answer next to it says that you have 14 days for your keyboard, what does your check miss?",
       ],
     },

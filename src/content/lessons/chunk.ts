@@ -1,9 +1,11 @@
+import blind from "../../data/chunk-cuts.json";
 import deep from "../../data/chunk-deep.json";
 import { answered, data, rightScore, wordsSent } from "../../lib/search";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
 
 const tiny = answered("tiny"), section = answered("section"), page = answered("page");
+const longer = blind.cuts.find((c) => c.cut === "48 words" && !c.title)!.found;
 const pieces = data.sets.tiny.chunks.filter((c) => c.page === "refund-policy").length;
 const normal = data.pages.filter((p) => !p.id.startsWith("errors-")).length;
 const lonely = data.sets.tiny.chunks.find((c) => c.page === "instalments" && c.text.startsWith("failures"))!.text;
@@ -49,7 +51,7 @@ export const chunk: Lesson = {
         { say: "Here is the rule for the earbuds again. One piece names the earbuds, and the next one says “14 days”.\nNo piece says both.", pic: "Two neighbouring pieces stand out. One has “earbuds”, and the other has “14 days”.", panel: scene("shatter", 2) },
         { say: "If the search brings the first piece, the model does not learn the time.\nIf it brings the second one, the model reads “14 days”, but not for which product.", pic: "The same two pieces stand out.", panel: scene("shatter", 2) },
         { say: `Is this a real problem? We asked ${tiny.n} questions, and looked at the best three pieces for each.\nWith the small pieces, only ${tiny.hits} times the answer was in there.`, pic: `A row of marks: ${tiny.hits} of ${tiny.n} are right.`, panel: scene("shatter", 3) },
-        { say: `Then we cut the same pages in another way: one piece for each section.\nNow the answer was there ${section.hits} times. The place of the cut makes the difference.`, pic: `A second row of marks: ${section.hits} of ${section.n} are right.`, panel: scene("shatter", 4) },
+        { say: `So 12 words are too few. With 48 words in each piece, the answer was there ${longer} times, and with one piece for each section ${section.hits} times.\nWe take the sections, because each one has one topic and a heading.`, pic: `Two more rows of marks: ${longer} of ${section.n} with 48 words, and ${section.hits} of ${section.n} with sections.`, panel: scene("shatter", 4) },
       ],
     },
     {
@@ -121,7 +123,7 @@ export const chunk: Lesson = {
     },
     {
       id: "blur", kind: "show", title: "One list for a whole page",
-      keep: "The model makes one list of numbers for each token, and averages them into one list for the whole text.",
+      keep: "Our model makes one list of numbers for each token, and averages them into one list for the whole text.",
       beats: [
         { say: "The easiest way is no cut at all: one [[embedding]] for each page. But we saw that its point is close to no topic.\nWhy? The answer is in how the model makes its numbers.", pic: "A whole page goes into the embedding model, and one list of numbers comes out.", panel: scene("blur", 0) },
         { say: "The model reads the page as [[token|tokens]]: short words, or parts of words. It makes one list of numbers for each token.\nThe words around a token change its list too.", pic: "The page falls into tokens, and each token gets its own short list of numbers.", panel: scene("blur", 1) },
@@ -202,7 +204,7 @@ export const chunk: Lesson = {
       keep: "An embedding model reads only so many tokens. The rest can be cut off without any error.",
       beats: [
         { say: `Why does nothing change? Our model reads at most ${limit} tokens, and our long text has more.\nSo the end was cut off, and the model never saw our last sentence.`, pic: `The long text has a line at ${limit} tokens. All that comes after it is pale, with the last sentence.`, panel: scene("unread", 3) },
-        { say: "And nothing told us. The program that runs the model cuts the end by default.\nYou get a list of numbers, as always, and no error message.", pic: "A list of numbers comes out, and it looks like any other.", panel: scene("unread", 4) },
+        { say: "And nothing told us. The program that runs the model cuts the end by default.\nYou get a list of numbers, as always, and no error message. Only the count of tokens in the reply shows it: it stops at the limit.", pic: "A list of numbers comes out, and it looks like any other.", panel: scene("unread", 4) },
         { say: `We tried the same with 1,000 words, which the model can read to the end. There the sentence counts.\nThe score is ${short.q_end.toFixed(2)} with it, and ${short.q_without.toFixed(2)} without it.`, pic: "A shorter text fits under the line. With and without its last sentence, the two scores differ.", panel: scene("unread", 5) },
         { say: "So count the tokens of a text before you embed it. A long text must be split into pieces that fit.\nOur model runs in a program called Ollama. Its setting “truncate” cuts off the end. Set it to false, and you get an error.", pic: "The setting truncate is set to false, and an error message says that the text is too long.", panel: scene("unread", 6) },
       ],
@@ -305,7 +307,7 @@ export const chunk: Lesson = {
     { title: "Chunk documents", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents", year: 2026, backs: "Start with 512 tokens and 25% overlap, cut at headings, and add the title to each piece." },
     { title: "Develop a RAG solution: chunking phase", from: "Azure Architecture Center", url: "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase", year: 2026, backs: "Pieces that are too small lose the sense, and the best cut depends on the documents." },
     { title: "Contextual Retrieval in AI Systems", from: "Anthropic", url: "https://www.anthropic.com/research/contextual-retrieval", year: 2024, backs: "A piece alone may not say what it is about, so add that to the piece." },
-    { title: "EmbeddingGemma model card", from: "Google", url: "https://ai.google.dev/gemma/docs/embeddinggemma/model_card", year: 2026, backs: "An embedding model has a limit too. The model in our tests reads about 2,000 tokens." },
+    { title: "EmbeddingGemma model card", from: "Google", url: "https://gemma.ai/models/embeddinggemma/model-card-v1/", year: 2026, backs: "An embedding model has a limit too. The model in our tests reads about 2,000 tokens." },
     { title: "EmbeddingGemma: Powerful and Lightweight Text Representations", from: "Google", url: "https://arxiv.org/abs/2509.20354", year: 2025, backs: "The model averages the lists of numbers of all tokens into one." },
     { title: "Ollama API", from: "Ollama", url: "https://github.com/ollama/ollama/blob/main/docs/api.md", year: 2026, backs: "By default, a text that is too long loses its end. With “truncate” set to false, there is an error." },
   ],

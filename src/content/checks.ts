@@ -175,7 +175,7 @@ export const CHECKS: Record<string, Check[]> = {
     { id: "chunk-6", ask: "You get the text of a long interview, without any heading. How do you cut it?", ok: 2, options: [
       o("Not at all, because a text without headings has only one topic", "An interview can have many topics. One point can’t stand for all of them."),
       o("After each sentence, because a sentence is the only clear border", "Many sentences need the one before. Alone, they say too little."),
-      o("Into parts that each repeat the end of the one before", "This is overlap. A sentence at the cut is then in both parts."),
+      o("Into parts that each repeat the end of the one before", "This is overlap. A sentence at the cut is then in both parts. If you know who speaks, cut where the speaker changes."),
     ] },
     { id: "chunk-7", ask: "A candidate says: “I cut after every 100 words. It is simple, and it works for all files.” What do you worry about?", ok: 2, options: [
       o("Nothing. A fixed size makes all points on the map equally exact", "The size is equal, but the content is not. A cut can fall anywhere."),

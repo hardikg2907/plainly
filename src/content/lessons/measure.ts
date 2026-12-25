@@ -239,15 +239,16 @@ export const measure: Lesson = {
       ask: `What range comes out for these ${CODES.n} results of ${CODES.n}?`,
       options: ["About 85% to 100%", "100% to 100%", "About 95% to 100%"], ok: 1, miss: {},
       hint: "Which results are in the bag?",
-      then: [`Each of the ${DRAWS.toLocaleString("en-US")} new tests has ${CODES.n} of ${CODES.n} right. So the range is ${CODES.from} to ${CODES.to}.`],
+      then: [`Each of the ${DRAWS.toLocaleString("en-US")} new tests has ${CODES.n} of ${CODES.n} right. So the range is ${CODES.from} to ${CODES.to}. But can we trust it?`],
     },
     {
       id: "sure", kind: "show", title: "A range of 100% to 100%",
-      keep: "A range knows nothing about questions that are not in the test.",
+      keep: "When all n results are right, this range shows no luck. Up to about 3 ÷ n can still fail, and more for other kinds of questions.",
       beats: [
-        { say: "This range looks like certainty, as if the search can never fail on a code.\nBut the bag holds only “right”. However often we draw, no “wrong” can come out of it.", pic: `A bag with ${CODES.n} balls, and all say right. The band is only a point at 100%.`, panel: scene("certain", 2) },
-        { say: `And we know that the search can fail on codes. In the last lesson, customers typed “E781”, without the hyphen.\nBefore our repair, the joined search then found ${TYPED.hits} of ${TYPED.n}.`, pic: `Two scores: ${CODES.hits} of ${CODES.n} for “E-781”, and ${TYPED.hits} of ${TYPED.n} for “E781”.`, panel: scene("certain", 3) },
-        { say: "Those questions were not in the bag, so the range could not know about them.\nA range shows luck among questions like yours. It shows nothing about other kinds of questions.", pic: "The bag on one side. The questions without a hyphen lie outside of it.", panel: scene("certain", 4) },
+        { say: "This range looks like certainty, as if the search can never fail on a code.\nBut the bag holds only “right”. However often we draw, no “wrong” can come out. So this way to find a range fails at 0% and at 100%.", pic: `A bag with ${CODES.n} balls, and all say right. The band is only a point at 100%.`, panel: scene("certain", 2) },
+        { say: `There is a simple rule for this case. When all n results are right, up to about 3 ÷ n of such questions can still fail.\nHere that is 3 ÷ ${CODES.n}, or about ${Math.round(300 / CODES.n)}%. So “${100 - Math.round(300 / CODES.n)}% to 100%” is the honest range.`, pic: `A bag with ${CODES.n} balls, and all say right.`, panel: scene("certain", 1) },
+        { say: `And for other questions, it is worse. In the last lesson, customers typed “E781”, without the hyphen.\nBefore our repair, the joined search then found ${TYPED.hits} of ${TYPED.n}.`, pic: `Two scores: ${CODES.hits} of ${CODES.n} for “E-781”, and ${TYPED.hits} of ${TYPED.n} for “E781”.`, panel: scene("certain", 3) },
+        { say: "Those questions were not in the bag, so no range could know about them.\nEach range, also the one with 3 ÷ n, is only about questions like yours. It shows nothing about other kinds.", pic: "The bag on one side. The questions without a hyphen lie outside of it.", panel: scene("certain", 4) },
         { say: "So be careful with a range at 0% or 100%. Add questions of other kinds, such as codes typed in other ways.\nAnd say what you tested: all codes found, when they are typed as on the page.", pic: "The score of 100% gets a label: codes typed as on the page.", panel: scene("certain", 5) },
       ],
     },
@@ -257,7 +258,7 @@ export const measure: Lesson = {
       options: ["Yes, because even the low end of the range is 100%", "Not yet. Let us add real questions from customers first", "Not yet. Let us draw 100,000 new tests, not 10,000"], ok: 1,
       miss: { 0: "The range only mixes your 30 results. It never sees another question.", 2: "The bag still holds only “right”, so each new test still gives 100%." },
       hint: "What can never come out of this bag?",
-      then: ["Customers ask and type in their own ways. Only new questions can show what the search misses."],
+      then: ["Customers ask and type in their own ways. Only new questions can show what the search misses. And even for questions like these, about 3 ÷ 30, so 10%, can still fail."],
     },
     {
       id: "build", kind: "build", title: "Build the test",
@@ -354,7 +355,7 @@ export const measure: Lesson = {
         { why: "With five places, more questions count, and MRR keeps its rule", call: "scores([1, 3, 0, 5], 5)", want: "(0.75, 0.3833)", near: 0.001 },
         { why: "The five results from this lesson", call: "score_range([1, 1, 1, 1, 0])", want: "(0.4, 1.0)" },
         { why: "Our old search: 29 of 38", call: "score_range([1] * 29 + [0] * 9)", want: "(0.6316, 0.8947)", near: 0.03 },
-        { why: "Only right results give no doubt", call: "score_range([1] * 24)", want: "(1.0, 1.0)" },
+        { why: "When all results are right, every new test is right too", call: "score_range([1] * 24)", want: "(1.0, 1.0)" },
       ],
       hints: [
         "For recall, count the places from 1 to `k`. Place 0 means “not found”, so never divide by it.",
@@ -364,7 +365,7 @@ export const measure: Lesson = {
       solution: "from random import Random\n\ndef hits(places, k=3):\n    marks = []\n    for place in places:\n        if place > 0 and place <= k:\n            marks.append(1)\n        else:\n            marks.append(0)\n    return marks\n\ndef scores(places, k=3):\n    points = 0\n    for place in places:\n        if place > 0:\n            points = points + 1 / place\n    total = len(places)\n    recall = sum(hits(places, k)) / total\n    return recall, points / total\n\ndef draw(marks, rng):\n    size = len(marks)\n    drawn = rng.choices(marks, k=size)\n    return sum(drawn) / size\n\ndef score_range(marks, rounds=10000, seed=1):\n    rng = Random(seed)\n    results = []\n    for i in range(rounds):\n        results.append(draw(marks, rng))\n    results.sort()\n    cut = int(rounds * 0.025)\n    return results[cut], results[-1 - cut]\n",
       then: [
         `The codes, typed as on the page, give ${CODES.from} to ${CODES.to}. Typed as “E781”, they give ${TYPED.from} to ${TYPED.to}. The plain questions give ${PLAIN.from} to ${PLAIN.to}.`,
-        "All three ranges are calculated correctly. Which one is true for Deskly depends on what its customers ask, and how they type.",
+        "The range for the codes is too good: with 24 of 24, about 3 ÷ 24 can still fail. Which of the three is true for Deskly depends on what its customers ask, and how they type.",
       ],
     },
   ],

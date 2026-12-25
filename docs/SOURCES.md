@@ -2,15 +2,15 @@
 
 Where the facts in the lessons come from. This page is for the people who write the next chapters. Readers see the short list under each lesson, in `sources`.
 
-We checked each claim against a page that we opened, or we measured it again. Where neither was possible, the table says so. Last check: 25 December 2026.
+We checked each claim against a page that we opened, or we measured it again. Where neither was possible, the table says so. Last check: 26 December 2026.
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 205 | The source or the measurement says the same. |
+| supported | 207 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
-| wrong, fixed | 6 | The source or the measurement says something else. |
+| wrong, fixed | 9 | The source or the measurement says something else. |
 | our own advice | 12 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 251 | |
+| all | 256 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -79,8 +79,8 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | picture | Ten balls land on a strip with the chances of the first gap: 7, 2 and 1. | example | our own example | The shares are measured. The balls are made up, and the picture says so. |
 | beat | The pick has luck in it, and likely words win more often. | fact | supported | [Claude glossary](https://platform.claude.com/docs/en/about-claude/glossary): “controls the randomness of a model’s predictions” |
 | picture | 50 endings of one sentence fall into five groups. At temperature 0, all 50 say 24 hours. | measured | supported | `model.json`: We read all 50 answers again. |
-| beat, word | At temperature 0, the model takes the most likely word each time. | fact | supported | [Gemini prompt guide](https://ai.google.dev/gemini-api/docs/prompting-strategies): “response is always selected” |
-| word | Some newer models no longer let you change the temperature. Before: not said. | fact | too strong, fixed | [Gemini prompt guide](https://ai.google.dev/gemini-api/docs/prompting-strategies): “These models silently ignore in-range” |
+| beat, word | At temperature 0, the model takes the most likely word each time. | fact | supported | [Gemini prompt guide](https://aistudio.google.com/docs/prompting-strategies): “response is always selected” |
+| word | Some newer models no longer let you change the temperature. Before: not said. | fact | too strong, fixed | [Gemini prompt guide](https://aistudio.google.com/docs/prompting-strategies): “These models silently ignore in-range” |
 | follow-up | At temperature 0, the answers are nearly always the same. | fact | supported | [Claude glossary](https://platform.claude.com/docs/en/about-claude/glossary): “the results will not be fully deterministic” |
 | beat, follow-up | Likely is not the same as true, also at temperature 0. | fact | supported | [Kalai 2025](https://arxiv.org/abs/2509.04664): “producing plausible yet incorrect statements” |
 | beat | For a well-known fact, the likely words are mostly true. For a fact that the model never read, they only sound true. | fact | supported | [Mallen 2022](https://arxiv.org/abs/2212.10511): “LMs struggle”. with facts about less popular things. |
@@ -122,6 +122,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | word | The answer counts in the context window too. Before: not said. | fact | too strong, fixed | [Claude, context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): “including the response itself” |
 | beat, word | You usually pay for each token. Before: “with every model, you pay”. | fact | too strong, fixed | [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing): “MTok”. Prices are per million tokens. A model on your own computer sends no bill. |
 | beat, strong answer, case | A model can miss a fact in a very long prompt. | fact | supported | [Chroma 2025](https://www.trychroma.com/research/context-rot): “performance grows increasingly unreliable as input length grows”. [Claude, context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): “As token count grows, accuracy and recall degrade”. [Liu 2023](https://arxiv.org/abs/2307.03172) found the middle worst. Chroma tested 11 places in its simple task and saw no clear effect of the place, so we write about length and not about the middle. [Gemini, long context](https://ai.google.dev/gemini-api/docs/long-context) reports about 99% for one fact, and less for several. |
+| beat | A provider can keep a repeated text and charge less for it. | fact | supported | [Anthropic 2024](https://www.anthropic.com/research/contextual-retrieval): “costs by up to 90%” |
 | beat | RAG searches first, and then the model writes from what was found. | fact | supported | [Lewis 2020](https://arxiv.org/abs/2005.11401): “retrieve text documents z and use them” |
 | beat, picture | With the wrong page, 23 of 50 answers name a return time. With the rule, 11 do. Before: 19 and 10. | measured | wrong, fixed | `model.json`: The script missed times in words, such as “two years”, and counted “2-year guarantee”. We read all 100 answers one by one. |
 | beat | Some answers with the wrong page say 14 days, and that is only luck. | measured | supported | `model.json`: 8 of 50. The page about the guarantee has no return time. |
@@ -148,11 +149,11 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, word | An embedding is a list of numbers, and similar meanings get similar numbers. | fact | supported | [Sentence-BERT 2019](https://arxiv.org/abs/1908.10084): “semantically similar sentences”. are close together. |
 | beat | An embedding model learns from many pairs of texts that belong together. | fact | supported | [E5, Wang 2022](https://arxiv.org/abs/2212.03533): “contrastive”. The model learns from text pairs. |
 | beat | Our model gives 768 numbers, and no single number has a meaning that we can read. | fact | supported | [Simon Willison](https://simonwillison.net/2023/Oct/23/embeddings/): “Nobody fully understands what those individual numbers mean” |
-| beat, strong answer | Cosine similarity can’t go above 1. | fact | supported | [Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings): “Values range from -1 (opposite) to 1 (greatest similarity)” |
-| word | A lower score means less alike. Before: “0 means that they have nothing in common”. | fact | wrong, fixed | [Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings): “Values range from -1 (opposite) to 1 (greatest similarity)”. 0 is in the middle. In our data, unrelated texts often score above 0. |
+| beat, strong answer | Cosine similarity can’t go above 1. | fact | supported | [Gemini embeddings](https://aistudio.google.com/docs/embeddings): “Values range from -1 (opposite) to 1 (greatest similarity)” |
+| word | A lower score means less alike. Before: “0 means that they have nothing in common”. | fact | wrong, fixed | [Gemini embeddings](https://aistudio.google.com/docs/embeddings): “Values range from -1 (opposite) to 1 (greatest similarity)”. 0 is in the middle. In our data, unrelated texts often score above 0. |
 | beat | 0.54 against 0.34 for the parcel question. The lamp question has its page at place 4. | measured | supported | `search.json`: The search data came out the same in a new run. |
 | keep, strong answer | Questions and pages must use the same embedding model. | fact | supported | [Azure, retrieval phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval): “You must use the same embedding model that embedded the chunks” |
-| beat | A new model means new numbers for every page. | fact | supported | [Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings): “re-embed all of your existing data” |
+| beat | A new model means new numbers for every page. | fact | supported | [Gemini embeddings](https://aistudio.google.com/docs/embeddings): “re-embed all of your existing data” |
 | then | With lists of the same length, no error message warns you. Before: “There is no error message”. | fact | too strong, fixed | [Simon Willison](https://simonwillison.net/2023/Oct/23/embeddings/): “The length is defined by the embedding model you are using”. Two lengths can’t be compared, so that case does give an error. |
 | then | The pages need numbers once, until their text changes. Before: “only once”. | fact | too strong, fixed | It follows from how it works, and case embed-4 says it. |
 | follow-up | pgvector stores the numbers in Postgres. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “Each vector takes `4 * dimensions + 8` bytes of storage” |
@@ -173,7 +174,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 |---|---|---|---|---|
 | beat | One point for a long text stands for all its topics, so it is close to none. | fact | supported | `search.json`: Measured on one model: 0.30 for all normal pages in one piece, and 0.54 for the right section. |
 | beat, strong answer | Very small pieces lose the sense. | fact | supported | [Azure, chunking phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase): “Chunks that are too small and don't contain sufficient context” |
-| beat, picture | 12-word pieces find 6 of 14 answers, and sections find 13. | measured | too strong, fixed | `check_claims.mjs`: The sections also had a title. With titles on both, it is 8 and 13, and the picture now says so. |
+| beat, picture | 12-word pieces find 6 of 14 answers, 48-word pieces and sections find 13. Before: “the place of the cut makes the difference”. | measured | too strong, fixed | `chunk-cuts.json`: the size made the difference. Only the sections had a title. Without it, they find 12. |
 | beat | Whole pages also find 13, but send 138 words and not 53. | measured | supported | `search.json`: Computed again. |
 | beat, strong answer | Cut at the headings. | advice | supported | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “heading syntax that can be used to chunk data by sections” |
 | beat, strong answer | Put the page title on each piece. | advice | supported | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “append the document title to chunks” [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval): “prepending chunk-specific explanatory context to each chunk” |
@@ -182,7 +183,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | picture | The guide starts with 25% overlap. | number | supported | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “an initial overlap of 25%”. It says that the best amount varies. |
 | beat | 512 tokens are about 380 words. | number | supported | 512 ÷ 1.35, the same rule as in lesson 2. |
 | beat, strong answer | Compare sizes on your own questions. | advice | supported | [Azure, chunking phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase): “the results vary for different document types” |
-| miss | Many language models can read 80 pages. Before: “the model”, which could also mean the embedding model. | fact | too strong, fixed | [EmbeddingGemma card](https://ai.google.dev/gemma/docs/embeddinggemma/model_card): “Maximum input context length of 2K”. An embedding model reads much less. |
+| miss | Many language models can read 80 pages. Before: “the model”, which could also mean the embedding model. | fact | too strong, fixed | [EmbeddingGemma card](https://gemma.ai/models/embeddinggemma/model-card-v1/): “Maximum input context length of 2K”. An embedding model reads much less. |
 | follow-up | Keep a table with its header row, and read scanned pages with text recognition first. | advice | supported | [Azure, preparation phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-preparation-phase): “Long tables might require repeating headers in chunks” |
 | beat | The model makes a list for each token, and the words around a token change it. | fact | supported | [EmbeddingGemma paper](https://arxiv.org/abs/2509.20354): “with bidirectional attention, and produce a sequence of token embeddings” |
 | beat, keep | The model averages these lists into one, and then changes it more. | fact | supported | [EmbeddingGemma paper](https://arxiv.org/abs/2509.20354): “mean pooling P, which averages the token embeddings along the sequence axis to generate a single embedding” |
@@ -206,6 +207,8 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, word | RRF gives each page 1 ÷ (60 + place) points from each list. | fact | supported | [Azure, RRF scoring](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking): “1/(rank + k)” |
 | word | The 60 comes from the first paper, and some tools use another number. Before: only the first half. | fact | too strong, fixed | [Cormack 2009](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf): “where k = 60 was fixed during a pilot investigation” [Supabase docs](https://supabase.com/docs/guides/ai/hybrid-search): “rrf_k int = 50” |
 | word | The 60 keeps one first place from deciding alone. | fact | supported | [Cormack 2009](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf): “the impact of high rankings by outlier systems”. The constant makes it smaller. |
+| beat | 1.2 and 0.75 are the usual settings of BM25. | fact | supported | [Elastic, BM25](https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables): “By default, k1 has a value of 1.2 in Elasticsearch” |
+| beat | Search programs cut a code in different ways. | fact | supported | [Elastic, standard tokenizer](https://www.elastic.co/docs/reference/text-analysis/analysis-standard-tokenizer): it cuts “Brown-Foxes” into “Brown” and “Foxes”. Ours keeps “E-781” as one word. |
 | beat | The first paper found 60 good, and the choice not critical. | fact | supported | [Cormack 2009](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf): “but that the choice was not critical” |
 | beat, picture | Codes go from 16 to 24 of 24: 8 got better and none got worse, so this is hardly luck. | measured | supported | `search.json`, `measure_reranker.py`: Exact sign test, two-sided: p = 0.008. |
 | beat, picture, strong answer, drill | Plain questions go from 13 to 10 of 14, and this can be luck. Before: “plain questions get worse”. | measured | too strong, fixed | `measure_reranker.py`: 0 got better and 3 got worse. Exact sign test, two-sided: p = 0.25. For all 38 questions, 8 got better and 3 got worse, p = 0.23. |
@@ -249,6 +252,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | follow-up, project | A model often writes questions with words from the page. Before: “it copies words from the page”. | fact | too strong, fixed | [Curse of Knowledge 2026](https://arxiv.org/abs/2608.25245): “yet they may contain concepts that presuppose answer-side” |
 | picture | We wrote the test questions ourselves. Before: not said. | example | too strong, fixed | The lesson asks for real questions, so it must say that ours are made up. |
 | beat, picture | The old search has a range of 63 to 89%, the new one 79 to 97%, and 24 of 24 gives 100 to 100%. | measured | supported | `measure-ranges.json`: 10,000 draws, seed 1. |
+| beat, question | After n right results of n, up to about 3 ÷ n can still fail: 12% for 24 of 24. Drawing again shows no luck there. | number | supported | Computed: 1 − 0.05^(1/24) = 11.7%. The exact range for 24 of 24 is 86 to 100%. |
 | build | Typed as E781 the codes give 42 to 83%, and the plain questions 43 to 93%. | measured | supported | `measure-ranges.json`: the joined search, the same draws as the reader's code. |
 | beat | Typed as E781, the joined search finds 15 of 24 codes. | measured | supported | `hybrid-typed.json`. |
 | beat, word | Keep the system fixed, draw again from the test results, and take the middle 95%. | fact | supported | [Raschka 2022](https://sebastianraschka.com/blog/2022/confidence-intervals-for-ml.html), Method 3: “we keep the model fixed and just resample the test set” |
@@ -281,7 +285,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | beat, picture | 63 of 100 answers are right when the question needs one step of thinking. | measured | supported | `grounded.json`: ten other questions with a yes or a no. The answer to half of them is no. |
 | beat, picture | Without the right page, 85 of 100 answers make something up. With the rule, it is 40. | measured | supported | `grounded.json`: a stricter rule gives 34, and asking for the title of the page gives 33. |
 | beat, picture | With the right page, the rule causes 2 wrong refusals in 200 answers. | measured | supported | `grounded.json`: a stricter rule causes 5. The lesson says that other models refuse much more. |
-| beat, picture | Without the right page, asking for a quote gives 61 made-up answers, and the rule alone 40. | measured | supported | `grounded.json`: 79 of these 100 quotes are real sentences from another page. |
+| beat, picture | Without the right page, asking for a quote gives 61 made-up answers, the rule alone 40, and a form with a place for “I don’t know” 43. Before: “a quote does not make a model more honest”. | measured | wrong, fixed | `grounded.json`, `grounded-deep.json`: the first form had no place for “I don’t know”. |
 | follow-up | 184 of 200 quotes stand on a page word for word. In 31 of them the answer is wrong. | measured | supported | `grounded.json`: 13 quotes were changed, and 3 answers had none. |
 | beat | A stronger model or plainer words on the page can repair a wrong answer with only the right page. | advice | our own advice | It follows from the first test. We did not measure it. |
 | question, picture | Six test questions, 20 chats with unhappy users, two questions for one page, three orders, two models. | example | supported | Made up, and each picture says so. |
@@ -289,15 +293,15 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | follow-up | A question from a model often uses the words of the page. | fact | supported | See chapter 6. The two questions in the picture are made up. |
 | follow-up | Fine-tuning is weaker at adding facts. Long prompts make answers less reliable. Some models take a million tokens. | fact | supported | See chapter 2. |
 | beat | A title that the model writes as its source can be wrong or weak. | fact | supported | [Gao 2023](https://arxiv.org/abs/2305.14627): “even the best models lack complete citation support 50% of the time”. On one data set. |
-| beat, question | With all 40 pages in the prompt, one question was right 5 of 5 times with its page first, and 0 of 5 in the middle and last. | measured | supported | `grounded-deep.json`, `qwen3.5:2b`. |
-| beat, picture | Over 15 questions: 66, 57 and 54 of 75 right. By question, first to middle: 5 worse, 1 better. First to last: 5 worse, 4 better. | measured | supported | `grounded-deep.json`. A small test, and the lesson says that it can be luck. |
+| beat, question | With all 40 pages in the prompt, one question was right 4 of 5 times with its page first, 3 in the middle and 0 at the end. Before: a question about a session, 5, 0 and 0. | measured | wrong, fixed | `grounded-deep.json`, `qwen3.5:2b`. The page gave two fair answers to the old question. With a clear question, it was 5, 5 and 5. |
+| beat, picture | Over 15 questions: 66, 62 and 59 of 75 right. By question, first to middle: 4 worse, 1 better. First to last: 4 worse, 4 better. | measured | supported | `grounded-deep.json`. A small test, and the lesson says that it can be luck. |
 | beat, picture | All 40 pages make a prompt of about 4,900 tokens, under the window of 8,192 in this test. | measured | supported | `grounded-deep.json`: the model's own prompt count. |
-| beat | Coins split 5 to 1 or more in about 1 of 5 tries. | number | supported | Computed: 14 of 64 results of 6 throws. |
+| beat | 5 coins split 4 to 1 or more in about 1 of 3 tries. | number | supported | Computed: 12 of 32 results of 5 throws. |
 | beat | In one study, models did worst with the middle of a long prompt. | fact | supported | [Liu 2023](https://arxiv.org/abs/2307.03172): “significantly degrades when models must access relevant information in the middle of long contexts” |
 | beat | Another study saw no clear effect of the place. | fact | supported | [Chroma 2025](https://www.trychroma.com/research/context-rot): 11 needle positions, on one simple task. |
-| beat | Of 100 quotes, 23 stand on a page as written, and 87 without the outer quote marks. 85 pass the check, and 17 of those answers are wrong. 5 rejected quotes have a heading in front. | measured | supported | `grounded-deep.json`. We read all 85 passed answers. |
+| beat | Of 100 quotes, 22 stand on a page as written, and 86 without the outer quote marks. 84 pass the check, and 15 of those answers are wrong. 5 rejected quotes have a heading in front. | measured | supported | `grounded-deep.json`. We read all 84 passed answers. |
 | beat, build | A quote passes only as whole sentences. | advice | our own advice | [Claude, citations](https://platform.claude.com/docs/en/build-with-claude/citations) cuts pages into sentences: “plain text and PDF documents are automatically chunked into sentences”. It does not say that a checker must do so. |
-| beat, question | The prices of the two errors and the share of questions without a page. | example | supported | Made up, and the lesson says so. |
+| beat, question | The results of the two rules, and the prices of the two errors. Before: measured results that left out wrong answers with the right page. | example | wrong, fixed | Made up, and the lesson says so. The real counts of both rules stand in a table: 40 and 34 made up of 100, 35 and 40 wrong of 200, 2 and 5 refused of 200 (`grounded.json`). These gaps can be luck. |
 | link | A wrong answer can be scored worse than “I don’t know”. | advice | supported | [OpenAI 2025](https://openai.com/index/why-language-models-hallucinate/): “Penalize confident errors more than you penalize uncertainty” |
 
 ## 8. Vector indexes and access control
@@ -321,6 +325,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | beat | A rule in the prompt does not protect a text that is in the prompt. | fact | supported | [Azure, multitenant RAG](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag): “Only data that the user is authorized to access should be used as grounding data”. The page gives the rule, not a test of a prompt. |
 | beat, strong answer | The app takes the customer from the login. | advice | supported | [Azure, multitenant RAG](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag): “derives the tenant context and authorization rules from the authenticated request” |
 | beat, picture, question | A filter after the search leaves few results. | measured | supported | `scale.json`. [Azure, vector filters](https://learn.microsoft.com/en-us/azure/search/vector-search-filters): “it might not return enough matching documents”. [AWS on pgvector](https://aws.amazon.com/blogs/database/supercharging-vector-search-performance-and-relevance-with-pgvector-0-8-0-on-amazon-aurora-postgresql/): “if only 10% of your data matched the filter, you’d get roughly four usable results” |
+| follow-up | pgvector 1.0 goes on through the index when a filter leaves too few results. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “pgvector 1.0 enables iterative index scans by default for HNSW” |
 | beat | Of ten results, a shop with 1% of the pieces keeps 0.1 on average. | number | supported | 1% of 10. Our test in `scale.json` gave 0.11, and nothing at all for 448 of 500 questions. |
 | beat | A filter inside the search gives all ten. | measured | supported | `scale.json`: For a customer whose pieces are all compared. [Azure, vector filters](https://learn.microsoft.com/en-us/azure/search/vector-search-filters): “Prefiltering guarantees that k results are returned if they exist in the index” |
 | beat, strong answer | The index does not notice a deleted page by itself. | fact | supported | [Azure, changed and deleted files](https://learn.microsoft.com/en-us/azure/search/search-how-to-index-azure-blob-changed-deleted): “An indexer doesn't track object deletion in data sources” |
@@ -362,7 +367,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
-| two-models | The distances between two models mean nothing. | fact | supported | [Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings): “directly compare embeddings generated by one model with embeddings generated by” |
+| two-models | The distances between two models mean nothing. | fact | supported | [Gemini embeddings](https://aistudio.google.com/docs/embeddings): “directly compare embeddings generated by one model with embeddings generated by” |
 | size-and-cost | 1 million × 768 × 4 bytes is about 3.1 GB, and the index and the text need more. | number | supported | [pgvector README](https://github.com/pgvector/pgvector): “Each vector takes `4 * dimensions + 8` bytes of storage” |
 | size-and-cost | 1,650 million tokens a month, and 27% less with two pieces. | number | supported | Computed again. The price is named as an example. |
 | router-or-rrf | The rule finds 37 of 38, and RRF 34. | measured | supported | `search.json`: Computed again. |
@@ -380,7 +385,7 @@ We read all 72 cases in `src/content/checks.ts` with one question: can an expert
 | rag-1 | The case did not say that the page was missing from the prompt, so “it read the page but trusts its training” was possible. | It asks for the most likely reason, and says that the other one is rare. |
 | rag-6 | The same problem, with a price. | It asks for a more likely explanation. |
 | embed-3 | With two list lengths, the search does stop with an error, so a “wrong” option was right. | The case says that both lists have the same length. |
-| embed-7 | It said that the numbers have no order. Some models put the most useful numbers first ([Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings)). | The reason only says that no number stands for a topic. |
+| embed-7 | It said that the numbers have no order. Some models put the most useful numbers first ([Gemini embeddings](https://aistudio.google.com/docs/embeddings)). | The reason only says that no number stands for a topic. |
 | chunk-1 | It said that a long text is never cut. An embedding model has a limit. | The reason names the limit, and why the option is still wrong. |
 | chunk-7 | “Cuts will fall inside rules” is not certain. | “Cuts can fall inside a rule”. |
 | hybrid-1 | It said that all part numbers have this problem. In our own test, vector search found all four product codes. The missing page was a fair answer too. | “Many part pages look alike”. The case says that the page exists, and one option is new. |

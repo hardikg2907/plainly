@@ -1,7 +1,7 @@
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, EqualIcon, FileTextIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ASKED, BY_QUESTION, COST, EVEN, HOUR, MIDDLE, MODEL, MOVED, N, NO_PAGE, OURS, PAGES, PLACED, PRICE, QUOTES, RULE, STRICT, TOKENS, TRIES, WINDOW, WITH_PAGE } from "./grounded-deep.data";
+import { ASKED, BY_QUESTION, CARD, COST, EVEN, MIDDLE, MODEL, MOVED, NO_PAGE, OURS, PAGES, PLACED, PRICE, QUOTES, RULE, STRICT, TOKENS, TRIES, WINDOW, WITH_PAGE } from "./grounded-deep.data";
 import { Ask, Bars, Mark, Note, now, Paper, range, Reply, Say, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -55,30 +55,28 @@ export function Named({ at }: { at: number }) {
   );
 }
 
-/** The share of a block that is one kind of error. A sign and a name say which. */
-const Part = ({ share }: { share: number }) => <span aria-hidden="true" className="sc-rise absolute inset-x-0 bottom-0 flex items-center justify-center overflow-hidden border-t-[1.5px] border-bad bg-bad-soft text-bad" style={{ height: `max(0.3em, ${100 * share}%)` }}>{share > 0.2 ? <XIcon className="size-[1.2em]" strokeWidth={3} /> : null}</span>;
-/** All questions, to scale: those without a page, and those with it. */
-function Blocks({ rule, marked, small }: { rule: typeof OURS; marked: boolean; small?: boolean }) {
-  return (
-    <div aria-hidden="true" className={cn("flex gap-[0.3em]", small ? "h-[2.6em] max-[899px]:h-[1.8em]" : "h-[7em] max-[899px]:h-[4.2em]")}>
-      <span className="relative flex-[1] overflow-hidden rounded-[0.25rem] border-[1.5px] border-muted-foreground bg-card">{marked ? <Part share={rule.made / NO_PAGE} /> : null}</span>
-      <span className="relative flex-[9] overflow-hidden rounded-[0.25rem] border-[1.5px] border-muted-foreground bg-card">{marked ? <Part share={rule.refused / WITH_PAGE} /> : null}</span>
-    </div>
-  );
-}
-const Under = ({ left, right }: { left: ReactNode; right: ReactNode }) => <p className="flex flex-wrap items-baseline justify-between gap-x-[1em]">{left}{right}</p>;
+const cost = (r: typeof OURS, price: number) => r.wrong * price + r.refused;
+/** The share of a block that got a wrong answer. */
+const Part = ({ share }: { share: number }) => <span aria-hidden="true" className="sc-rise absolute inset-x-0 bottom-0 flex items-center justify-center overflow-hidden border-t-[1.5px] border-bad bg-bad-soft text-bad" style={{ height: `${100 * share}%` }}>{share > 0.2 ? <XIcon className="size-[1.2em]" strokeWidth={3} /> : null}</span>;
+/** The wrong answers and the wrong refusals of one rule, as long as their points. */
+const Points = ({ rule, price, of }: { rule: typeof OURS; price: number; of: number }) => (
+  <div aria-hidden="true" className="sc-bar flex h-[1.5em] overflow-hidden rounded-[0.25rem] border-[1.5px] border-muted-foreground" style={{ width: `${(100 * cost(rule, price)) / of}%` }}>
+    <span className="border-r-[1.5px] border-bad bg-bad-soft" style={{ width: `${(100 * rule.wrong * price) / cost(rule, price)}%` }} />
+    <span className="flex-1 bg-card" />
+  </div>
+);
 
 /** Each number stands over its name, so the line is the calculation that the reader did. */
-function Sum({ rule, travels }: { rule: typeof OURS; travels?: boolean }) {
-  const total = rule.made * PRICE + rule.refused;
-  const terms: [string, number, string?][] = [["made up", rule.made, "made"], ["price", PRICE], ["refused", rule.refused, "refused"], ["price", 1], ["cost", total]];
+function Sum({ rule }: { rule: typeof OURS }) {
+  const total = cost(rule, PRICE);
+  const terms: [string, number][] = [["wrong", rule.wrong], ["price", PRICE], ["refused", rule.refused], ["price", 1], ["cost", total]];
   return (
-    <p aria-label={`${rule.made} × ${PRICE} + ${rule.refused} × 1 = ${total}`} className="flex items-start justify-center gap-[0.55em] text-center text-[1.35em] max-[899px]:text-[1.1em]">
-      {terms.map(([name, value, flip], i) => (
+    <p aria-label={`${count(rule.wrong)} × ${PRICE} + ${rule.refused} × 1 = ${count(total)}`} className="flex items-start justify-center gap-[0.55em] text-center text-[1.35em] max-[899px]:text-[1.1em]">
+      {terms.map(([name, value], i) => (
         <span aria-hidden="true" key={i} className="contents">
           {i ? <span className="sc-fade mt-[0.1em] text-muted-foreground" style={wait(400)}>{["×", "+", "×", "="][i - 1]}</span> : null}
           <span className="flex flex-col items-center">
-            <b data-flip={travels ? flip : undefined} className={cn("text-[1.3em] leading-tight font-semibold", !(travels && flip) && "sc-fade")} style={wait(300 + i * 150)}>{count(value)}</b>
+            <b className="sc-fade text-[1.3em] leading-tight font-semibold" style={wait(300 + i * 150)}>{count(value)}</b>
             <span className="t-small text-muted-foreground">{name}</span>
           </span>
         </span>
@@ -87,7 +85,7 @@ function Sum({ rule, travels }: { rule: typeof OURS; travels?: boolean }) {
   );
 }
 
-/** The price of a made-up answer, from 1 to 5 points. */
+/** The price of a wrong answer, from 1 to 5 points. */
 const spot = (price: number) => `${(100 * (price - 1)) / (PRICE - 1)}%`;
 
 export function Cost({ at }: { at: number }) {
@@ -100,18 +98,33 @@ export function Cost({ at }: { at: number }) {
   if (at === 1) return (
     <div className={COLUMN}>
       <table className="w-full table-fixed border-collapse text-left">
-        <thead><tr className="border-b-[1.5px] border-muted-foreground align-bottom"><td className="w-[30%]" /><th scope="col" className="pr-[0.6em] pb-[0.4em] font-semibold">Made up, of {N} without the page</th><th scope="col" className="pb-[0.4em] font-semibold">Refused, of {2 * N} with the page</th></tr></thead>
+        <caption className="pb-[0.6em] text-left font-semibold">{count(ASKED)} questions with each rule</caption>
+        <thead><tr className="border-b-[1.5px] border-muted-foreground align-bottom"><td className="w-[30%]" /><th scope="col" className="pr-[0.6em] pb-[0.4em] font-semibold">Wrong answers</th><th scope="col" className="pb-[0.4em] font-semibold">Wrong refusals</th></tr></thead>
         <tbody>
           {([["Our rule", OURS], ["Strict rule", STRICT]] as const).map(([name, r], i) => (
             <tr key={name} className="sc-in h-[3em] border-b" style={wait(200 + i * 300)}>
               <th scope="row" className="font-medium">{name}</th>
               <td className="text-[1.5em] font-semibold">{r.wrong}</td>
-              <td className="text-[1.5em] font-semibold">{r.refusedOf}</td>
+              <td className="text-[1.5em] font-semibold">{r.refused}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <Note ms={800}>Counted with {MODEL}.</Note>
+      <Note ms={800}>We made these results up.</Note>
+    </div>
+  );
+  if (at === 2) return (
+    <div className={COLUMN}>
+      <p className="font-semibold">{count(ASKED)} questions, with our rule</p>
+      <div>
+        <p className="flex flex-wrap items-baseline justify-between gap-x-[1em]"><span>{NO_PAGE}: no page</span><span>{count(WITH_PAGE)}: the page is there</span></p>
+        <div aria-hidden="true" className="mt-[0.3em] flex h-[7em] gap-[0.3em] max-[899px]:h-[4.2em]">
+          <span className="relative flex-[1] overflow-hidden rounded-[0.25rem] border-[1.5px] border-muted-foreground bg-card"><Part share={OURS.made / NO_PAGE} /></span>
+          <span className="relative flex-[9] overflow-hidden rounded-[0.25rem] border-[1.5px] border-muted-foreground bg-card"><Part share={OURS.misread / WITH_PAGE} /></span>
+        </div>
+        <p className="mt-[0.3em] flex flex-wrap items-baseline justify-between gap-x-[1em] font-semibold text-bad"><span>{OURS.made} made up</span><span>{OURS.misread} wrong, with the page</span></p>
+      </div>
+      <p className="sc-fade text-center text-[1.35em] font-semibold max-[899px]:text-[1.1em]" style={wait(700)}>{OURS.made} + {OURS.misread} = {OURS.wrong} wrong answers</p>
     </div>
   );
   if (at === 6) return (
@@ -119,9 +132,9 @@ export function Cost({ at }: { at: number }) {
       {([["Our rule", OURS, COST.oursEven, COST.strictEven], ["Strict rule", STRICT, COST.strictEven, COST.oursEven]] as const).map(([name, r, mine, other], i) => (
         <div key={name} className="sc-in" style={wait(i * 500)}>
           <p className="mb-[0.3em] font-semibold">{name}</p>
-          <Blocks rule={r} marked small />
+          <Points rule={r} price={1} of={Math.max(mine, other)} />
           <p className="mt-[0.35em] flex flex-wrap items-center gap-x-[0.9em]">
-            <span><b className="text-[1.25em] font-semibold">{r.made} × 1 + {r.refused} × 1 = {mine}</b></span>
+            <b className="text-[1.25em] font-semibold">{r.wrong} × 1 + {r.refused} × 1 = {mine}</b>
             {mine < other ? <Say tone="ok" ms={900}>cheaper</Say> : null}
           </p>
         </div>
@@ -130,7 +143,7 @@ export function Cost({ at }: { at: number }) {
   );
   if (at === 7) return (
     <div className={COLUMN}>
-      <Caption className="!mb-0">Points that a made-up answer costs. A wrong refusal costs 1.</Caption>
+      <Caption className="!mb-0">Points that a wrong answer costs. A wrong refusal costs 1.</Caption>
       <div className="relative mx-[0.6em] mt-[3.4em] mb-[2.2em]">
         <div aria-hidden="true" className="sc-bar flex h-[1.2em] overflow-hidden rounded-[0.25rem] border-[1.5px] border-muted-foreground">
           <span className="bg-card" style={{ width: spot(EVEN) }} />
@@ -139,27 +152,19 @@ export function Cost({ at }: { at: number }) {
         <p className="sc-fade absolute bottom-full left-0 mb-[0.35em] max-w-[8em] font-semibold" style={wait(600)}>our rule is cheaper</p>
         <p className="sc-fade absolute right-0 bottom-full mb-[0.35em] max-w-[10em] text-right font-semibold" style={wait(900)}>the strict rule is cheaper</p>
         <span aria-hidden="true" className="sc-fade absolute -inset-y-[0.4em] w-[2.5px] bg-foreground" style={{ left: spot(EVEN), ...wait(400) }} />
-        {[1, EVEN, 3, 4, PRICE].map((p) => <span key={p} className={cn("sc-fade absolute top-full mt-[0.45em] -translate-x-1/2", p === EVEN && "font-semibold")} style={{ left: spot(p), ...wait(500) }}>{p}</span>)}
+        {[1, 2, 3, EVEN, PRICE].map((p) => <span key={p} className={cn("sc-fade absolute top-full mt-[0.45em] -translate-x-1/2", p === EVEN && "font-semibold")} style={{ left: spot(p), ...wait(500) }}>{p}</span>)}
       </div>
     </div>
   );
-  const rule = at === 5 ? STRICT : OURS, marked = at >= 3, summed = at >= 4;
+  const strict = at === 5;
   return (
     <div className={COLUMN}>
-      <p className="font-semibold">{at === 5 ? `${count(ASKED)} questions, with the strict rule` : marked ? `${count(ASKED)} questions, with our rule` : `${count(ASKED)} questions`}</p>
+      <p className="font-semibold">{count(ASKED)} questions, with {strict ? "the strict" : "our"} rule</p>
       <div>
-        <Under left={<span>{NO_PAGE}: no page</span>} right={<span>{count(WITH_PAGE)}: the page is there</span>} />
-        <div className="mt-[0.3em]"><Blocks key={at === 5 ? "strict" : "ours"} rule={rule} marked={marked} /></div>
-        {marked ? (
-          <div className="mt-[0.3em] min-h-[1.5em]">
-            <Under
-              left={<span className="font-semibold text-bad">{summed ? null : <b data-flip="made" className="mr-[0.3em] inline-block">{rule.made}</b>}made up</span>}
-              right={<span className="font-semibold text-bad">{summed ? null : <b data-flip="refused" className="mr-[0.3em] inline-block">{rule.refused}</b>}wrong refusals</span>}
-            />
-          </div>
-        ) : <div className="mt-[0.3em] min-h-[1.5em]"><Note ms={600}>The share of 1 in 10 is made up.</Note></div>}
+        <Points key={at} rule={strict ? STRICT : OURS} price={PRICE} of={Math.max(COST.ours, COST.strict)} />
+        <p className="mt-[0.3em] flex flex-wrap items-baseline justify-between gap-x-[1em]"><span className="font-semibold text-bad">wrong answers</span><span>wrong refusals</span></p>
       </div>
-      {summed ? <div key={at} {...now(true)}><Sum rule={rule} travels={at === 4} /><Note className="mt-[0.4em] text-center" ms={900}>The prices are made up.</Note></div> : null}
+      <div key={`sum ${at}`} {...now(true)}><Sum rule={strict ? STRICT : OURS} /><Note className="mt-[0.4em] text-center" ms={900}>The prices are made up.</Note></div>
     </div>
   );
 }
@@ -253,7 +258,7 @@ function Tries({ right, ms = 0 }: { right?: number; ms?: number }) {
     </span>
   );
 }
-const SessionPage = () => <Paper title="Session problems" className={PAPER}>For safety we end a session after <Mark>30 minutes</Mark> without activity.</Paper>;
+const CardPage = () => <Paper title="Gift cards" className={PAPER}>Gift cards are sent by email and last <Mark>three years</Mark>.</Paper>;
 
 export function Sheets({ at }: { at: number }) {
   if (at === 0) return (
@@ -271,22 +276,22 @@ export function Sheets({ at }: { at: number }) {
     <div className={COLUMN}>
       <ul className="flex flex-col gap-[0.5em] max-[899px]:gap-[0.3em]">
         {PLACES.map(([key, , name], i) => (
-          <li key={key} className="flex items-center justify-between gap-[1em]"><span className="font-medium">{name}</span><Tries right={HOUR[key]} ms={i * 350} /></li>
+          <li key={key} className="flex items-center justify-between gap-[1em]"><span className="font-medium">{name}</span><Tries right={CARD[key]} ms={i * 350} /></li>
         ))}
       </ul>
       <Row at={PAGES} flip />
-      <div className="ml-auto"><Reply tone="bad">“Yes, you are <Mark>still signed in</Mark> because we keep your session open without activity for up to 30 minutes.”</Reply></div>
+      <div className="ml-auto"><Reply tone="bad">“{CARD.sample}”</Reply></div>
     </div>
   );
   return (
     <div className={COLUMN}>
-      <Ask>{HOUR.ask}</Ask>
-      {at === 1 ? <div className="sc-in"><SessionPage /></div> : null}
-      <div><Caption>{at === 1 ? "All pages, the right one first" : "All pages"}</Caption><Row at={at === 1 ? 1 : MIDDLE} flip /></div>
+      <Ask>{CARD.ask}</Ask>
+      {at === 1 ? <div className="sc-in"><CardPage /></div> : null}
+      <div><Caption>{at === 1 ? "All pages, the right one first" : "All pages, the right one last"}</Caption><Row at={at === 1 ? 1 : PAGES} flip /></div>
       {at === 2 ? (
         <ul className="flex flex-col gap-[0.5em]">
-          <li className="flex items-center justify-between gap-[1em]"><span className="font-medium">First</span><Tries right={HOUR.first} /></li>
-          <li className="flex items-center justify-between gap-[1em]"><span className="font-medium">In the middle</span><Tries ms={600} /></li>
+          <li className="flex items-center justify-between gap-[1em]"><span className="font-medium">First</span><Tries right={CARD.first} /></li>
+          <li className="flex items-center justify-between gap-[1em]"><span className="font-medium">Last</span><Tries ms={600} /></li>
         </ul>
       ) : null}
     </div>
@@ -391,7 +396,7 @@ export function Graded({ at }: { at: number }) {
   );
   if (at === 2) return (
     <div className={COLUMN}>
-      <Ask>{HOUR.ask}</Ask>
+      <Ask>{QUOTES.example.ask}</Ask>
       <Card title="Quote"><p>“{QUOTES.example.quote}”</p><Say tone="ok" className="mt-[0.3em]">passed: it is on the page</Say></Card>
       <div className="sc-in ml-auto" style={wait(200)}><Reply tone="bad">“{QUOTES.example.answer}”</Reply></div>
     </div>

@@ -182,7 +182,7 @@ export const hybrid: Lesson = {
         { say: `A is first in one list, so it gets 1 ÷ 61 = ${four(RRF.first)}.\nB is second in both lists, so it gets 2 × 1 ÷ 62 = ${four(RRF.second)}, almost twice as much.`, pic: `A has ${four(RRF.first)}. B has ${four(RRF.second)}.`, panel: scene("byhand", 1) },
         { say: "So the formula is short. For each page, add one part for each list that has the page.\nscore = 1 ÷ (60 + place) + 1 ÷ (60 + place)", pic: "The formula, with 62 under both places for page B.", panel: scene("byhand", 2) },
         { say: "The 60 decides how much “in both lists” is worth. Use 0 in its place, and one first place gets 1.\nTwo second places get 0.5 + 0.5, also 1. A tie.", pic: "With 0: A gets 1, and B gets 0.5 + 0.5 = 1.", panel: scene("byhand", 3) },
-        { say: `Is 60 the best number? Its first paper found it good, and not critical. On our ${CONSTANT.n} questions, 0 found ${CONSTANT.zero} and 60 found ${CONSTANT.sixty}.\nSo test it on your own questions.`, pic: `Two bars: ${CONSTANT.zero} of ${CONSTANT.n} with 0, and ${CONSTANT.sixty} of ${CONSTANT.n} with 60.`, panel: scene("byhand", 4) },
+        { say: `Is 60 the best number? Its first paper found it good, and not critical. On our ${CONSTANT.n} questions, 0 found ${CONSTANT.zero} and 60 found ${CONSTANT.sixty}.\nAll ${CONSTANT.zero - CONSTANT.sixty} are plain questions. So few can be luck, so test it on your own.`, pic: `Two bars: ${CONSTANT.zero} of ${CONSTANT.n} with 0, and ${CONSTANT.sixty} of ${CONSTANT.n} with 60.`, panel: scene("byhand", 4) },
       ],
     },
     {
@@ -209,9 +209,9 @@ export const hybrid: Lesson = {
     },
     {
       id: "typed", kind: "show", title: "Exact means exact",
-      keep: "Keyword search needs the very same words. Write codes in one way, in the pages and in the questions.",
+      keep: "Keyword search needs the very same words. Look how your search cuts a code, and write codes in one way.",
       beats: [
-        { say: "Why? Before it counts, a program cuts each text into words. “E-781” with its hyphen stays one word.\n“E781” becomes two words, “e” and “781”. No page has them.", pic: "The page gives the word “e-781”. The question gives the words “e” and “781”. No line joins them.", panel: scene("typed", 2) },
+        { say: "Why? Our program first cuts each text into words. “E-781” stays one word, and “E781” becomes two, “e” and “781”. No page has them.\nOther programs cut in another way, so look what yours does.", pic: "The page gives the word “e-781”. The question gives the words “e” and “781”. No line joins them.", panel: scene("typed", 2) },
         { say: `Vector search does not need the same letters. It finds ${TYPED.joined.meaning} of ${TYPED.joined.n}, and the joined list finds ${TYPED.joined.joined}.\nThis is still far from all ${TYPED.joined.n}.`, pic: `Three bars for “E781”: keyword ${TYPED.joined.keyword}, vector ${TYPED.joined.meaning}, joined ${TYPED.joined.joined}.`, panel: scene("typed", 3) },
         { say: `It can even get worse. Some customers type “error 781”. The word “error” is in ${ERROR.pieces} pieces.\nSo keyword search gives a full list, and most of it is wrong.`, pic: `The keyword list for “error 781”. It is long, and the right page is not at the top.`, panel: scene("typed", 4) },
         { say: `RRF gives this weak list the same weight as the good one. Joined, we find ${TYPED.word.joined} of ${TYPED.word.n}.\nVector search alone found ${TYPED.word.meaning}. The join made it worse.`, pic: `Three bars for “error 781”: keyword ${TYPED.word.keyword}, vector ${TYPED.word.meaning}, joined ${TYPED.word.joined}.`, panel: scene("typed", 5) },
@@ -326,7 +326,7 @@ export const hybrid: Lesson = {
       ],
       solution: "from math import log\n\ndef rare(total, with_word):\n    without = total - with_word\n    return log(1 + (without + 0.5) / (with_word + 0.5))\n\ndef factor(count, length, average):\n    b = 0.25 + 0.75 * length / average\n    return count * 2.2 / (count + 1.2 * b)\n\ndef bm25(question, pages):\n    average = sum(len(words) for words in pages.values()) / len(pages)\n    scores = {name: 0 for name in pages}\n    for word in set(question):\n        with_word = sum(word in words for words in pages.values())\n        points = rare(len(pages), with_word)\n        for name, words in pages.items():\n            count = words.count(word)\n            if count:\n                times = factor(count, len(words), average)\n                scores[name] += points * times\n    return scores\n\ndef rrf(lists, k=60):\n    points = {}\n    for ranked in lists:\n        for place, name in enumerate(ranked, start=1):\n            points[name] = points.get(name, 0) + 1 / (k + place)\n    return sorted(points, key=lambda name: (-points[name], name))\n",
       then: [
-        "`words_of` cuts the question into words, as our search does. `bm25` gives each of our real pieces a score, and `best` takes the three highest.",
+        "`words_of` cuts the question into words, as our search does. `bm25` gives each of our real pieces a score, and `best` takes the three highest. It leaves out pieces with 0. Do this before you join two lists too, or pieces without any of the words get points.",
         "Now ask with “E781” and with “error 781”. The first finds nothing, and the second finds the wrong lists. And why does the lost parcel not find the page “Lost deliveries”?",
       ],
     },

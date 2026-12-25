@@ -115,7 +115,7 @@ export const model: Lesson = {
       id: "sees-ask", kind: "choice",
       ask: "A chat app greets you by the name that you typed last week. How does it know your name?",
       options: ["The model learned your name last week", "The app saved it and puts it into the prompt", "The model looked it up in the app’s database"], ok: 1,
-      miss: { 0: "The model keeps nothing between two answers.", 2: "The model can’t open a database. It only reads the prompt." },
+      miss: { 0: "The model keeps nothing between two answers.", 2: "The model by itself can’t open a database. It only reads the prompt." },
       hint: "What had to happen before the model could say “brass”?",
       then: ["A model has no memory. When an app seems to remember, it sends the old text again in the prompt."],
     },
@@ -361,6 +361,7 @@ export const model: Lesson = {
       solution: "from math import exp\n\ndef weights(scores, temperature):\n    result = {}\n    for word, score in scores.items():\n        result[word] = exp(score / temperature)\n    return result\n\ndef shares(numbers):\n    total = sum(numbers.values())\n    result = {}\n    for word, number in numbers.items():\n        result[word] = number / total\n    return result\n\ndef chances(scores, temperature):\n    if temperature == 0:\n        result = {}\n        for word in scores:\n            result[word] = 0.0\n        best = max(scores, key=scores.get)\n        result[best] = 1.0\n        return result\n    return shares(weights(scores, temperature))\n\ndef pick(chances, r):\n    end = 0.0\n    for word, chance in chances.items():\n        end = end + chance\n        if r < end:\n            return word\n    return word\n",
       then: [
         `\`model_scores\` holds the ${listed.length} likeliest words after “Your lamp will”. This line prints about ${(listedBe / 100).toFixed(2)}, so ${Math.round(listedBe)}% for “be” at temperature 2. Our model picked “be” in only ${double.be} of ${picks} tries.`,
+        "With large scores and a very low temperature, `exp` gets too large for Python. Real code first takes the top score away from every score. The chances stay the same.",
         "Your function is right. So which words does `model_scores` not have, and what does that do to the strip?",
       ],
     },
@@ -373,7 +374,7 @@ export const model: Lesson = {
   sources: [
     { title: "Glossary", from: "Claude docs", url: "https://platform.claude.com/docs/en/about-claude/glossary", year: 2026, backs: "A model predicts the next word, and temperature changes how random the choice is." },
     { title: "Tracing the thoughts of a large language model", from: "Anthropic", url: "https://www.anthropic.com/research/tracing-thoughts-language-model", year: 2025, backs: "Claude writes one word at a time, and it can plan some words ahead." },
-    { title: "Prompt design strategies", from: "Gemini API docs", url: "https://ai.google.dev/gemini-api/docs/prompting-strategies", year: 2026, backs: "Temperature 0 takes the most likely choice, and newer Gemini models ignore the setting." },
+    { title: "Prompt design strategies", from: "Gemini API docs", url: "https://aistudio.google.com/docs/prompting-strategies", year: 2026, backs: "Temperature 0 takes the most likely choice, and newer Gemini models ignore the setting." },
     { title: "When Not to Trust Language Models", from: "Mallen and others", url: "https://arxiv.org/abs/2212.10511", year: 2022, backs: "Models remember well-known facts well, and rare facts badly." },
     { title: "Why Language Models Hallucinate", from: "OpenAI and Georgia Tech", url: "https://arxiv.org/abs/2509.04664", year: 2025, backs: "A model often guesses when it does not know, and the guess sounds sure." },
     { title: "Using the Messages API", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/working-with-messages", year: 2026, backs: "The model keeps nothing between two calls, so the app sends the old messages again." },

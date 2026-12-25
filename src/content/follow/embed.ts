@@ -20,7 +20,7 @@ export const round: Round = [
       { text: "In the memory of the app, because nothing is faster than that", why: "Each server would need its own copy, and every change must reach all of them. After a restart, the vectors are gone." },
     ],
     ok: 1,
-    strong: "I start with Postgres and pgvector, because we already run it. 200,000 vectors need less than one gigabyte. The text, the vector and the rights stay in one place, so they change together. I move to a special vector database when a measurement shows that Postgres is too slow.",
+    strong: "I start with Postgres and pgvector, because we already run it. 200,000 vectors need less than one gigabyte, and an index needs at least as much again. The text, the vector and the rights stay in one place, so they change together. I move to a special vector database when a measurement shows that Postgres is too slow.",
   },
   {
     ask: "You want to change to a newer embedding model, but the search may never stop. What is your plan?",

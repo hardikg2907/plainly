@@ -1,4 +1,4 @@
-// Prints the measurements behind docs/SOURCES.md that no lesson shows. It writes nothing.
+// Prints the measurements behind docs/SOURCES.md, and writes the cuts by number of words to src/data/chunk-cuts.json.
 // Needs Ollama with embeddinggemma. Run: node scripts/check_claims.mjs
 import fs from "node:fs";
 const data = JSON.parse(fs.readFileSync(new URL("../src/data/search.json", import.meta.url), "utf8"));
@@ -31,6 +31,7 @@ for (const errors of [true, false]) {
 // Which part of the gain comes from the cut, and which from the title on the piece?
 const asked = await embed(plain.map((q) => `task: search result | query: ${q.question}`));
 const every = (n) => data.pages.flatMap((p) => { const w = words(flat(p)), out = []; for (let i = 0; i < w.length; i += n) out.push({ page: p.id, text: w.slice(i, i + n).join(" ") }); return out; });
+const cuts = [];
 for (const [name, pieces] of [["12 words", every(12)], ["24 words", every(24)], ["48 words", every(48)], ["sections", data.sets.section.chunks]])
   for (const title of [false, true]) {
     const vectors = await embed(pieces.map((c) => (title ? `title: ${titles[c.page]} | text: ${c.head ? `${c.head}. ` : ""}${c.text}` : `title: none | text: ${c.text}`)));
@@ -38,5 +39,7 @@ for (const [name, pieces] of [["12 words", every(12)], ["24 words", every(24)], 
       const text = vectors.map((v, j) => [cos(asked[i], v), j]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, j]) => pieces[j].text).join(" ");
       return q.must.some((m) => text.includes(m));
     }).length;
+    cuts.push({ cut: name, title, found });
     console.log(`${name}, ${title ? "with" : "without"} the title: ${found} of ${plain.length} answers found`);
   }
+fs.writeFileSync(new URL("../src/data/chunk-cuts.json", import.meta.url), `${JSON.stringify({ model: "embeddinggemma", questions: plain.length, cuts }, null, 1)}\n`);

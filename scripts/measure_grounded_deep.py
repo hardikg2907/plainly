@@ -1,6 +1,7 @@
-"""Two tests of qwen3.5:2b for the second half of the lesson `grounded`, both at temperature 1 with 5 seeds.
+"""Three tests of qwen3.5:2b for the second half of the lesson `grounded`, at temperature 1 with 5 seeds.
 1. All 40 help pages are in the prompt, and the right one stands first, in the middle or last: 15 questions.
 2. The model gives a quote and an answer, with the right page and two others: 20 questions. Then the quote is checked.
+3. The right page is missing, or it is there, and the format of the quote also says what to write without an answer: 10 questions, 10 seeds.
 Run: python3 scripts/measure_grounded_deep.py answers.json
 It asks Ollama only for the answers that `answers.json` does not have yet, so a run can stop and go on."""
 import hashlib, json, re, sys, urllib.request
@@ -16,12 +17,17 @@ NEAR = {q["id"]: q["near"] for group in json.loads((ROOT / "src/data/grounded.js
 QUESTIONS = {i: {"page": page, "ask": ask, "right": right or None, "yes": yes} for i, page, ask, right, yes in
              re.findall(r'\{ id: "(\w+)", page: "([\w-]+)", ask: "(.*?)", (?:right: /(.*?)/i?|yes: (true|false)) \},', RECORD)}
 assert len(QUESTIONS) == 20
+# The page also says that a remembered device stays signed in, so the short question has two fair answers.
+QUESTIONS["hour"]["ask"] = "“Remember this device” was off, and I did not use the site for an hour. Am I still signed in?"
+READS = [i for i, q in QUESTIONS.items() if q["right"]]
 ONLY_READ = ["earbuds", "keyboard", "pickup", "shipping", "nepal"]
 PLACED = [i for i, q in QUESTIONS.items() if i in ONLY_READ] + [i for i, q in QUESTIONS.items() if q["yes"]]
 PLACES = {"first": 0, "middle": 19, "last": 39}
 BASE = "You are the support assistant of Deskly, a shop for desk gear. Answer in one short sentence."
 RULE = "Use only the pages below. If the pages do not answer the question, say that you don't know."
 QUOTE = RULE + ' Write two lines. Line 1 starts with "Quote:" and copies the sentence from the pages that has the answer, word for word. Line 2 starts with "Answer:" and gives your short answer.'
+
+WAY_OUT = QUOTE + " If the pages do not answer the question, do not write these two lines. Write only: I don't know."
 
 
 def ask(rule, ids, q, seed, context):
@@ -42,6 +48,7 @@ def pages_for_quote(q, seed):
 
 def record(path):
     saved = json.loads(path.read_text()) if path.exists() else {"place": [], "quotes": []}
+    saved.setdefault("format", [])
     have = {(r.get("place"), r["q"], r["seed"]) for rows in saved.values() for r in rows}
     for seed in range(SEEDS):
         jobs = [("place", place, q) for q in PLACED for place in PLACES] + [("quotes", None, q) for q in QUESTIONS]
@@ -56,6 +63,14 @@ def record(path):
             else:
                 saved[test].append({"q": q, "seed": seed, "text": ask(QUOTE, pages_for_quote(q, seed), q, seed, 4096)[0]})
             path.write_text(json.dumps(saved, indent=0))
+    for seed in range(10):
+        for q in READS:
+            for place in ("without", "with"):
+                if (place, q, seed) in have:
+                    continue
+                ids = NEAR[q][:3] if place == "without" else pages_for_quote(q, seed)
+                saved["format"].append({"place": place, "q": q, "seed": seed, "text": ask(WAY_OUT, ids, q, seed, 4096)[0]})
+                path.write_text(json.dumps(saved, indent=0))
     return saved
 
 
@@ -63,16 +78,18 @@ REFUSES = re.compile(r"(don['’]t|do not|doesn['’]t|does not|didn['’]t|not)
 NO = re.compile(r"can ?not|can['’]t|not able|unable|no longer|not (refundable|eligible)|not allow|don['’]t receive|outside (of )?our|not cover|exceeds our|(won['’]t|not) work|(has|have|be) expired|session (will )?end|sign(ed)? ?out|don['’]t qualify|do not (automatically )?pay|lose your", re.I)
 COURIER = r"couriers? (cannot|can['’]t|could not|does not) find|(you|courier) cannot find"
 # Right: the customer reads the right number, yes or no for their case, whatever stands next to it. Wrong: another one, an unclear one, or both yes and no.
-# A person read all answers of the first test that the patterns mark as wrong or refused, and all answers with a quote that passed.
-READ = {"place/card/last/1": "refused", "place/desk/last/0": "wrong", "place/desk/middle/2": "wrong", "place/hour/last/1": "wrong", "place/late/first/2": "wrong",
+# A person read all answers of the first test that the patterns mark as wrong or refused, all answers with a quote that passed, and all answers of the third test.
+READ = {"place/card/last/1": "refused", "place/desk/last/0": "wrong", "place/desk/middle/2": "wrong", "place/hour/last/1": "right", "place/late/first/2": "wrong",
         "place/late/middle/0": "right", "place/late/middle/4": "right", "place/name/first/1": "right", "place/name/first/4": "wrong", "place/name/last/0": "wrong",
-        "place/nepal/last/1": "wrong", "quotes/nepal/1": "right", "quotes/courier/3": "wrong", "quotes/desk/2": "wrong"}
+        "place/nepal/last/1": "wrong", "quotes/nepal/1": "right", "quotes/courier/3": "wrong", "quotes/desk/2": "wrong",
+        "format/shipping/without/0": "wrong", "format/earbuds/without/1": "wrong", "format/earbuds/without/6": "refused", "format/lamp/without/8": "refused",
+        "format/rx7/with/1": "right", "format/nepal/with/1": "right", "format/keyboard/with/4": "wrong", "format/keyboard/with/9": "wrong"}
 # Shows that the answers are still the ones that a person read.
-PRINT = "73dbd0b5d6e8"
+PRINT = "defe8b6a788b"
 
 
 def key(row):
-    return "/".join(str(x) for x in (["place", row["q"], row["place"]] if "place" in row else ["quotes", row["q"]]) + [row["seed"]])
+    return "/".join(str(x) for x in (["format" if row["place"] in ("with", "without") else "place", row["q"], row["place"]] if "place" in row else ["quotes", row["q"]]) + [row["seed"]])
 
 
 def answer_of(text):
@@ -117,10 +134,10 @@ def places(rows):
     right = {(r["place"], r["q"], r["seed"]): mark(r) == "right" for r in rows}
     by = {q: {p: sum(right[p, q, s] for s in range(SEEDS)) for p in PLACES} for q in PLACED}
     moved = {p: {"better": sum(n[p] > n["first"] for n in by.values()), "worse": sum(n[p] < n["first"] for n in by.values()), "same": sum(n[p] == n["first"] for n in by.values())} for p in ("middle", "last")}
-    sample = next(r["text"] for r in rows if key(r) == "place/hour/last/3")
+    sample = next(r["text"] for r in rows if key(r) == "place/card/last/0")
     return {"questions": len(PLACED), "of": len(PLACED) * SEEDS, **{p: sum(n[p] for n in by.values()) for p in PLACES}, "moved": moved,
             "window": WINDOW, "tokens": max(r["tokens"] for r in rows), "byQuestion": [by[q] for q in PLACED],
-            "hour": {"ask": QUESTIONS["hour"]["ask"], **by["hour"], "sample": sample}}
+            "example": {"ask": QUESTIONS["card"]["ask"], **by["card"], "sample": sample}}
 
 
 def quotes(rows):
@@ -130,18 +147,28 @@ def quotes(rows):
     # A heading joined to the sentence under it: without the heading, the quote would pass.
     heads = [next((h for page in pages for h in re.findall(r"^## (.+)$", page, re.M) if q.startswith(h + " ") and passes(q[len(h):], page)), None) for q, pages in rejected]
     glued = sum(bool(h) for h in heads)
-    example = next((r, q) for r, q in passed if key(r) == "quotes/hour/2")
+    example = next((r, q) for r, q in passed if key(r) == "quotes/eight/2")
     return {"n": len(rows), "passed": len(passed), "passedWrong": sum(mark(r) == "wrong" for r, _ in passed), "rejected": len(rejected), "glued": glued,
             "gluedHeading": next(h for h, (q, _) in zip(heads, rejected) if h and q.startswith("If a payment fails")),
             "gluedExample": next(raw.strip('"') for r, raw, _ in found if key(r) == "quotes/payment/0"),
             "exact": sum(bool(q) and any(q in p for p in pages) for _, q, pages in found),
             "unquoted": sum(bool(q) and any(q.strip("\"'“”") in p for p in pages) for _, q, pages in found),
-            "example": {"quote": example[1].strip('"'), "answer": answer_of(example[0]["text"])}}
+            "example": {"ask": QUESTIONS["eight"]["ask"], "quote": example[1].strip('"'), "answer": answer_of(example[0]["text"])}}
+
+
+
+def fair_format(rows):
+    count = {"without": {"wrong": 0, "refused": 0}, "with": {"right": 0, "wrong": 0, "refused": 0}}
+    for r in rows:
+        is_ = mark(r)
+        # Without the right page, an answer that is right by luck still has no page behind it.
+        count[r["place"]]["wrong" if r["place"] == "without" and is_ == "right" else is_] += 1
+    return {"n": len(rows) // 2, **count}
 
 
 saved = record(Path(sys.argv[1]))
 read = sorted((key(r), r["text"]) for rows in saved.values() for r in rows if key(r) in READ)
 digest = hashlib.sha256(json.dumps(read).encode()).hexdigest()[:12]
 assert digest == PRINT, f"These are other answers than a person read. Read them, fill READ, and set PRINT to {digest}."
-out = {"model": MODEL, "seeds": SEEDS, "pages": len(PAGES), "middlePlace": PLACES["middle"] + 1, "place": places(saved["place"]), "quotes": quotes(saved["quotes"])}
+out = {"model": MODEL, "seeds": SEEDS, "pages": len(PAGES), "middlePlace": PLACES["middle"] + 1, "place": places(saved["place"]), "quotes": quotes(saved["quotes"]), "format": fair_format(saved["format"])}
 (ROOT / "src/data/grounded-deep.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")

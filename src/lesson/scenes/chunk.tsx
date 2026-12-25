@@ -69,11 +69,12 @@ const Score = ({ second }: { second: "section" | "page" | null }) => (
   <div className="flex flex-col gap-[1.6em]">
     <Title className="!mb-0">Answer in the best three pieces</Title>
     {second === "page" ? null : <Marks name="Pieces of 12 words" {...score.tiny} ms={0} />}
-    {second ? <Marks key={second} name="One piece for each section" {...score.section} ms={0} /> : null}
+    {second === "section" ? <Marks name="Pieces of 48 words" {...score.longer} ms={0} /> : null}
+    {second ? <Marks key={second} name="One piece for each section" {...score.section} ms={second === "section" ? 500 : 0} /> : null}
     {second === "page" ? <Marks name="Whole pages" {...score.page} ms={400} /> : null}
-    {/* The room of the second row and of the note is there from the start. */}
-    {second ? null : <div className="h-[4em]" />}
-    {second === "page" ? null : <div className="min-h-[2.8em]">{second ? <Note>This is a small test. The sections also have the title of their page. With the title on the small pieces too, the sections still won.</Note> : null}</div>}
+    {/* The room of the other rows and of the note is there from the start. */}
+    {second ? null : <div className="h-[9.5em]" />}
+    {second === "page" ? null : <div className="min-h-[2.8em]">{second ? <Note>This is a small test. Only the sections have the title of their page. Without it, they find 1 fewer.</Note> : null}</div>}
   </div>
 );
 export function Shatter({ at }: { at: number }) {
