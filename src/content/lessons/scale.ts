@@ -364,7 +364,7 @@ export const scale: Lesson = {
   ],
   sources: [
     { title: "Efficient and robust approximate nearest neighbor search", from: "Malkov and Yashunin", url: "https://arxiv.org/abs/1603.09320", year: 2016, backs: "HNSW starts on a layer with few points and long links. It can choose links that lead in different directions, and its lowest layer keeps twice as many." },
-    { title: "pgvector", from: "pgvector on GitHub", url: "https://github.com/pgvector/pgvector", year: 2026, backs: "An index gives up some right results for speed. Compare it with exact search. A common setting for the links is 16." },
+    { title: "pgvector", from: "pgvector on GitHub", url: "https://github.com/pgvector/pgvector", year: 2026, backs: "An index gives up some right results for speed. Compare it with exact search. A common setting for the links is 16, and numbers can be stored in half the room." },
     { title: "Guidelines to choose an index", from: "FAISS", url: "https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index", year: 2026, backs: "The index stays in memory. Each number takes 4 bytes, and the links add to it." },
     { title: "Vector query filters", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/vector-search-filters", year: 2026, backs: "A filter after the search can return too few results when it lets only few pieces through." },
     { title: "Vector and embedding weaknesses", from: "OWASP", url: "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/", year: 2025, backs: "In a shared index, the text of one group can come up for another. The search must know the rights." },
