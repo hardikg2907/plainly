@@ -15,7 +15,7 @@ vi.mock("./wood", () => ({ makeWood: () => { wood.made++; return wood; } }));
 
 const hide = (hidden: boolean) => vi.spyOn(document, "hidden", "get").mockReturnValue(hidden);
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 20)); });
-const lesson = (...ids: string[]) => replaceAll({ ...empty(), lessons: Object.fromEntries(ids.map((id) => [id, { step: 0, done: "2026-12-24" }])) });
+const lesson = (...ids: string[]) => replaceAll({ ...empty(), lessons: Object.fromEntries(ids.map((id) => [id, { step: "", done: "2026-12-24" }])) });
 /** As another tab does it, and the only way back to a reader who has not chosen. */
 const forget = () => { localStorage.clear(); window.dispatchEvent(new StorageEvent("storage", { key: "plainly.sounds", newValue: null })); };
 

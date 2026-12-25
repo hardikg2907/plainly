@@ -11,7 +11,7 @@ import { Notices } from "./notices";
 import Tips from "./tips";
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
-const done = (...ids: string[]) => replaceAll({ ...empty(), lessons: Object.fromEntries(ids.map((id) => [id, { step: 0, done: "2026-12-24" }])) });
+const done = (...ids: string[]) => replaceAll({ ...empty(), lessons: Object.fromEntries(ids.map((id) => [id, { step: "", done: "2026-12-24" }])) });
 const [a, b, c] = LESSON_LIST.map((l) => l.id) as [string, string, string];
 const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 beforeEach(() => { localStorage.clear(); replaceAll(empty()); });

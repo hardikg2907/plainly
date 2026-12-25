@@ -9,18 +9,27 @@ The reader is a developer who has never worked with AI models. They want to lear
 ```
 Goal  →  [ show → one question ]  × 3 or 4  →  the whole picture  →  say it yourself  →  three new cases  →  done  →  follow-up round
 ```
-A lesson takes 7 to 10 minutes, and the follow-up round about 3 more.
+A lesson takes 10 to 13 minutes, and the follow-up round about 3 more. A hard mechanism may need more: the lesson about indexes takes 19. Depth comes before a short time, but still one thought at a time.
 
-1. **Goal.** One screen. "After this lesson, you can answer:" and the interview question. Then what the reader will see, in one line, and a Start button. Nothing to type.
-2. **Show.** One idea, told in 2 to 5 beats. A beat is one or two short sentences and one change in the picture. The words and the picture say the same thing at the same moment. The reader moves on with Enter, when they are ready.
-3. **One question.** It checks the idea that was just shown, and nothing else. It uses a new example, so it is not a memory test. A wrong answer explains itself in one or two sentences and offers the picture again, in place.
-4. **The whole picture.** The diagram plays once from start to end with everything in place.
+1. **Goal.** One screen. The title with its plain line, what the reader will see, in one line, and the interview question that they can answer after the lesson. Then a Start button. Nothing to type.
+2. **Show.** One idea, told in 2 to 8 thoughts. Each thought has the screen for itself, see "One thought at a time". The reader moves on with Enter, when they are ready.
+3. **One question.** It checks the idea that was just shown, and nothing else. It uses a new example, so it is not a memory test. A wrong answer explains itself in one or two sentences and offers the picture again. An idea can also end with something to try, without a question.
+4. **The whole picture.** One question goes through the whole diagram, one box and one sentence at a time.
 5. **Say it yourself.** The interview question comes back. Under it are the names of the parts of a strong answer, as an outline: "The cause. The fix. The limit." The reader says it out loud or writes a few lines, both are fine. Then the strong answer appears next to theirs, with a button that sends their answer to ChatGPT or Claude for feedback. This is practice and has no score.
 6. **Three new cases.** Three short questions that the site can mark, each about a situation that the lesson did not show.
 7. **Done.** The text follows the result. With two or three cases right: the question they can now answer. With fewer: a kind word, and a way back to the main points. Then the words they met, and the day when the question comes back.
 8. **Follow-up round.** The main button on the done screen, and the reader can also skip it. See below.
 
 A new word appears first in the picture, then in the text with its meaning, and only then in a question.
+
+## One thought at a time
+The reader watches, and then reads. A press on "Continue" starts one movement. The picture moves and stands still, and only then the new words appear.
+
+- **One thought** has one new idea or one new word, and at most about 35 words. When it needs more, it is two thoughts.
+- **It follows from the one before.** Say how, with "so", "because" or "but". A list of short facts is hard to follow, even when each fact is easy. Read the thoughts out loud, one after the other.
+- **Fill the gap.** Ask at each thought: what would a beginner ask now? If the next thought does not answer it, a thought is missing.
+- **Earlier words leave the screen.** The reader can go back one thought, or open everything that they have read. So a thought must make sense when only its picture stands next to it.
+- **Too much for the main line** goes into the popover of a word: an exact number that nobody needs in order to follow, an exception, the reason for a constant. Keep every idea that the interview answer needs.
 
 ## The site marks, the reader does not
 A beginner can't judge their own answer, so the reader never ticks or grades it. Every score comes from questions with one right answer. The site says openly what the score means: you understand the ideas. Saying them well needs practice out loud, and the chat links are for that.
@@ -56,8 +65,12 @@ export const CHECKS: Record<string, Check[]>
 ## Pictures
 - A picture shows the mechanism, not a mood. If the reader covers the text, they can still tell what happens.
 - One thing moves at a time. The eye always knows where to look.
+- A name, a number or a label is in the picture only when the words on this screen use it. Other things of the same kind are quiet points without a name. Empty space is fine.
+- A picture never repeats the sentence next to it.
+- The diagram of the system is on the screen only when it is the subject: when a box is new or changes, and in the whole picture.
+- A flat map shows only that similar things stand close together. When a lesson compares things with a question, it draws the measured distance: 1 minus the score.
 - The same thing always looks the same: a question, a page, a piece, a number, the model. The shapes return in every lesson.
-- Numbers in a picture are measured with the scripts in `scripts/`, or the picture says that they are made up.
+- Numbers in a picture are measured with the scripts in `scripts/`, or the picture says that they are made up. The source of a measurement stands in one line where the number first appears. A longer note goes behind the "i" button.
 - A small test can show luck. When fewer than about 30 cases stand behind a difference, the lesson says so.
 
 ## Facts
@@ -66,4 +79,9 @@ Collect the sources first, and write the lesson from them. Open each source, not
 ## Words
 - One idea per sentence, about 15 words. Talk to the reader as "you".
 - Use Deskly, the small shop, for every example, so the reader never has to learn a new story.
+- **Title and plain line.** The title of a lesson or a chapter names the topic, as people in the field say it: "Embeddings and vector search". It may use a term that nobody has explained yet, because `line` always stands with it and says in plain words what the reader learns: "Find text with a similar meaning". Inside a lesson, each term is still explained first.
 - No word that was not explained before. Read each step as someone who has only seen the steps before it.
+- Two short sentences that belong together are better than one long one. Three short ones without a link are a list.
+
+## In code
+A lesson is a file in `src/content/lessons`. Each step has an `id`, and saved progress uses it. Never change the `id` of a step that readers have seen. When you remove or split a step, send its old name to a step that exists in `src/lib/old-steps.ts`. A `say` holds one thought, with a line break between its two parts.

@@ -48,7 +48,7 @@ function fit(name: string, spot: Spot, size: number, icon: number) {
   return { lines, icon: Math.max(...lines.map(wide)) + icon + 7 <= room };
 }
 
-function Box({ id, spot, away, focus, stop, scale }: { id: NodeId; spot: Spot; away?: boolean; focus?: boolean; stop?: number; scale: number }) {
+function Box({ id, spot, away, focus, past, stop, scale }: { id: NodeId; spot: Spot; away?: boolean; focus?: boolean; past?: boolean; stop?: number; scale: number }) {
   const Icon = ICONS[id];
   const { x, y, w, h } = spot;
   const tall = spot.look === "tall", big = h > 90;
@@ -66,6 +66,7 @@ function Box({ id, spot, away, focus, stop, scale }: { id: NodeId; spot: Spot; a
   return (
     <>
       <rect {...rect} className={away ? "fill-panel stroke-control-border/55" : (FILL[id] ?? "fill-panel stroke-muted-foreground")} strokeDasharray={away ? "4 4" : undefined} />
+      {past ? <rect {...rect} className="fill-primary-soft stroke-primary-ink" /> : null}
       {stop === undefined ? null : <rect {...rect} className="sc-fade fill-primary-soft stroke-primary-ink" style={delay(stop)} />}
       {away ? null : <rect {...rect} className={cn("sc-soft fill-primary stroke-primary", focus ? "opacity-100" : "opacity-0")} />}
       <g className={ink}>
@@ -86,19 +87,15 @@ interface Props {
   used?: NodeId[];
   /** True when some moment of the lesson writes a note under a box, so the height never changes. */
   notes?: boolean;
-  /** Draws the whole diagram once, box after box. */
-  draw?: boolean;
 }
 /** The diagram that grows through a lesson. Keep it mounted between steps, so only new parts move. */
-export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = false, draw = false }: Props) {
+export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = false }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const { width, scale } = useRoom(holder, 724);
   const { at, height, narrow } = layoutOf(used, width, useShort(), notes);
   const away = missing(pipe.show, used);
   const spot = (n: NodeId) => at[n]!;
-  const isNew = (n: NodeId) => !draw && !seen.includes(n) && !away.includes(n);
-  const order = [...pipe.show].sort((a, b) => spot(a).x - spot(b).x);
-  const turn = (n: NodeId) => order.indexOf(n) * 130;
+  const isNew = (n: NodeId) => !seen.includes(n) && !away.includes(n);
   const legs = pipe.ride?.slice(1).map((b, i) => line(spot(pipe.ride![i]!), spot(b)));
 
   return (
@@ -109,7 +106,7 @@ export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = 
             const check = a === "test", quiet = away.includes(a) || away.includes(b);
             return (
               <path key={`${a}-${b}`} d={line(spot(a), spot(b))} pathLength={check ? undefined : 1} strokeDasharray={check ? "4 4" : undefined}
-                className={cn(quiet ? "stroke-control-border/55" : (LINE[a] ?? LINE[b] ?? "stroke-muted-foreground/70"), (draw || isNew(a) || isNew(b)) && (check ? "sc-fade" : "sc-line"))} style={draw ? delay(turn(b)) : undefined} />
+                className={cn(quiet ? "stroke-control-border/55" : (LINE[a] ?? LINE[b] ?? "stroke-muted-foreground/70"), (isNew(a) || isNew(b)) && (check ? "sc-fade" : "sc-line"))} />
             );
           })}
         </g>
@@ -119,12 +116,14 @@ export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = 
           const split = (n === "meaning" || n === "keyword") && isNew(n);
           // A box in the slim row has a line under it, so its note stands beside it.
           const beside = s.look === "slim";
+          // On a phone, the line to the lower row leaves this box downwards and to the left, so the note stands right of it.
+          const right = !beside && edges(pipe.show).some(([a, b]) => a === n && spot(b).y > s.y + s.h);
           const stop = pipe.ride?.indexOf(n) ?? -1;
           return (
-            <g key={n} data-node={n} className={cn(split ? "pipe-split" : isNew(n) ? "pipe-grow" : draw && "sc-fade")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : draw ? delay(turn(n)) : undefined}>
-              <Box id={n} spot={s} scale={scale} focus={pipe.focus === n} stop={stop < 0 ? undefined : 200 + stop * LEG} />
+            <g key={n} data-node={n} className={cn(split ? "pipe-split" : isNew(n) && "pipe-grow")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : undefined}>
+              <Box id={n} spot={s} scale={scale} focus={pipe.focus === n} past={pipe.past?.includes(n)} stop={stop < 0 ? undefined : 200 + stop * LEG} />
               {note ? (
-                <text x={beside ? s.x + s.w / 2 + 10 : s.x} y={beside ? s.y + 5 : s.y + s.h / 2 + (narrow ? 17 : 20)} textAnchor={beside ? "start" : "middle"}
+                <text x={beside ? s.x + s.w / 2 + 10 : right ? s.x + 7 : s.x} y={beside ? s.y + 5 : s.y + s.h / 2 + (narrow ? 17 : 20)} textAnchor={beside || right ? "start" : "middle"}
                   // The outline in the colour of the panel keeps the note readable where a line passes under it.
                   fontSize={readable(14, scale)} paintOrder="stroke" strokeWidth="5" className={cn("stroke-panel font-medium", TONE[note.tone ?? "soft"])}>
                   {note.tone === "bad" ? "✕ " : note.tone === "ok" ? "✓ " : ""}{note.t}

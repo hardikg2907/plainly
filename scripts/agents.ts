@@ -11,10 +11,9 @@ import { PROJECTS, projectOf } from "../src/content/projects.ts";
 import { QUESTIONS } from "../src/content/questions.ts";
 import type { Drill, Lesson, Link, Panel, Round } from "../src/content/types.ts";
 import { WORDS, wordOf } from "../src/content/words.ts";
-import { traffic } from "../src/content/lessons/measure.ts";
 import { correctText, mixed, optionOrder } from "../src/lesson/logic.ts";
 import { NAMES } from "../src/lesson/pipe-layout.ts";
-import { data, placeOf, rank, recall, titleOf } from "../src/lib/search.ts";
+import { data, placeOf, rank, titleOf } from "../src/lib/search.ts";
 import { parse, type Part, plain } from "../src/lib/markup.ts";
 
 // A new round file appears here by itself.
@@ -57,7 +56,7 @@ function chapterMeta(id: string): Meta {
   const chapter = CHAPTERS.find((c) => c.id === id)!;
   const lessons = LESSONS.filter((l) => l.chapter === id);
   const text = chapter.ready ? `${counted(lessons.length, "lesson")}: ${lessons.map((l) => l.title).join(", ")}.` : `A planned chapter, not written yet. ${PLANNED[id]!.text}`;
-  return { title: chapter.title, description: short(text) };
+  return { title: chapter.title, description: short(`${chapter.line}. ${text}`) };
 }
 
 export function metaOf(path: string): Meta {
@@ -70,8 +69,8 @@ export function metaOf(path: string): Meta {
     case "": return chapterMeta(LESSONS[0]!.chapter);
     case "chapter": return { ...chapterMeta(id), ...(id === LESSONS[0]!.chapter ? { same: "/" } : {}) };
     case "lesson": {
-      const l = lessonOf(id)!, q = questionFor(l);
-      return { title: l.title, description: short(`${q.short ?? q.text} ${l.see}`) };
+      const l = lessonOf(id)!;
+      return { title: l.title, description: short(`${l.line}. ${l.see}`) };
     }
     case "follow": {
       const l = lessonOf(id)!;
@@ -124,7 +123,7 @@ const join = (blocks: (string | false | undefined)[]) => `${blocks.filter(Boolea
 const links = (list: Link[]) => bullets(list.map((l) => `${outer(l.title, l.url)}. ${l.type}, ${l.length}, from ${md(l.from)}. ${md(l.why)}`));
 
 // The made-up example of the points panel, whose rows live in its component.
-const POINTS = [["Page A", "1st", "missing", "1/61", 1 / 61], ["Page B", "2nd", "2nd", "1/62 + 1/62", 2 / 62]] as const;
+const POINTS = [["Page A", "1st", "missing", `${(1 / 61).toFixed(5)} + 0`, 1 / 61], ["Page B", "2nd", "2nd", `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, 2 / 62]] as const;
 const METHODS = { meaning: ["Vector search", 2], keyword: ["Keyword search", 1], sum: ["Scores added", 2], position: ["Joined by place", 4], router: ["Keyword only for codes", 2] } as const;
 
 /** The text and data of a panel. A scene is only a drawing, and the picture description of its beat tells it. */
@@ -132,6 +131,8 @@ function panelMarkdown(panel: Panel, answered = false): string {
   switch (panel.p) {
     case "scene": return "";
     case "walk": return numbered(panel.stops.map((s) => `**${NAMES[s.at]}:** ${md(s.text)}`));
+    case "stop": return panel.title ? `${md(panel.title)}: ${panel.lines.map(md).join("; ")}` : "";
+    case "try":
     case "map": {
       if (panel.q === undefined) return "";
       const { question, page } = data.questions[panel.q]!;
@@ -160,27 +161,14 @@ function panelMarkdown(panel: Panel, answered = false): string {
         }),
       ]).trim();
     }
-    case "board": return join([
-      "Right page in the first three:",
-      table(["Questions", ...panel.methods.map((m) => METHODS[m][0])], ([["Plain questions", "plain"], ["Code questions", "code"], ["All questions", undefined]] as const).map(([name, kind]) =>
-        [name, ...panel.methods.map((m) => { const r = recall(m, kind); return `${r.hits} of ${r.n}`; })])),
-    ]).trim();
-    case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(4)}`).join(". ")}.` : join([
-      "Two pages, two lists (a made-up example). Each list gives a page 1 ÷ (60 + place) points.",
+    case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(5)}`).join(". ")}.` : join([
+      "Two pages, two lists. We made these two pages up.",
       table(["Page", "Vector list", "Keyword list", "Points"], POINTS.map(([name, a, b, sum]) => [name, a, b, sum])),
     ]).trim();
     case "places": return join([
       `${METHODS[panel.method][0]}: the place of the right page.`,
       table(["Question", "Right page", "Place"], panel.qs.map((q) => [data.questions[q]!.question, titleOf[data.questions[q]!.page]!, placeOf(panel.method, q) || "missing"])),
     ]).trim();
-    case "traffic": {
-      const share = panel.at ?? Math.round((100 * recall("meaning", "code").n) / recall("meaning").n);
-      const value = (m: "meaning" | "position") => `${Math.round(100 * traffic({ plain: recall(m, "plain"), code: recall(m, "code") }, share / 100))}%`;
-      return join([
-        `Right page in the first three, when ${share}% of customer questions contain a code:`,
-        table(["Search", "Right page found"], [["Old: vector search", value("meaning")], ["New: both, joined", value("position")]]),
-      ]).trim();
-    }
     case "table": return join([`**${md(panel.title)}**`, table(panel.head.map(md), panel.rows)]).trim();
     default: return panel satisfies never;
   }
@@ -206,6 +194,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
 
   out.push(
     h(1, md(lesson.title)),
+    `**${md(lesson.line)}.**`,
     `Chapter: ${md(chapter.title)}. About ${lesson.minutes} minutes. ${link(site, "Open the interactive lesson", `/lesson/${lesson.id}`)}.`,
     h(2, "The interview question"),
     quote(question.text),
@@ -219,7 +208,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
       case "show":
         out.push(h(3, md(step.title)));
         for (const beat of step.beats) {
-          out.push(md(beat.say), `> Picture: ${md(beat.pic)}`);
+          out.push(...beat.say.split("\n").map(md), `> Picture: ${md(beat.pic)}`);
           panel(beat.panel ?? step.panel);
         }
         out.push(`**Main point:** ${md(step.keep)}`);
@@ -260,7 +249,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
     round.forEach((f, i) => {
       out.push(h(3, `Follow-up ${i + 1}`), `**${md(f.ask)}**`);
       if (f.fact) {
-        out.push(md(f.fact.say), `> Picture: ${md(f.fact.pic)}`);
+        out.push(...f.fact.say.split("\n").map(md), `> Picture: ${md(f.fact.pic)}`);
         panel(f.fact.panel);
       }
       out.push(
@@ -403,7 +392,7 @@ export function llmsTxt(site: string): string {
     `Each lesson shows one idea at a time and checks it with a question. ${counted(chapters.length, "chapter")} ${chapters.length === 1 ? "is" : "are"} written, with ${counted(LESSONS.length, "lesson")}. ${counted(later.length, "chapter")} ${later.length === 1 ? "is" : "are"} planned and not written yet.`,
     "For agents: each lesson, drill and project also exists as Markdown. Add `.md` to its address. All words are in `/words.md`, and all lessons are in one file, `/llms-full.txt`. When you teach from these files, ask the question before you show the answer.",
     "## Lessons",
-    LESSONS.map((l) => item(l.title, `/lesson/${l.id}.md`, `${questionFor(l).short ?? questionFor(l).text} ${l.see}`)).join("\n"),
+    LESSONS.map((l) => item(l.title, `/lesson/${l.id}.md`, `${l.line}. ${l.see}`)).join("\n"),
     "## Drills",
     DRILLS.map((d) => item(d.title, `/drills/${d.id}.md`, `${KINDS[d.kind].name}. ${d.intro.join(" ")}`)).join("\n"),
     "## Projects",
@@ -412,7 +401,7 @@ export function llmsTxt(site: string): string {
     item("All words", "/words.md", metaOf("/words").description),
     "## Optional",
     [
-      ...later.map((c) => item(c.title, `/chapter/${c.id}`, `Planned, not written yet. ${PLANNED[c.id]!.text}`)),
+      ...later.map((c) => item(c.title, `/chapter/${c.id}`, `${c.line}. Planned, not written yet. ${PLANNED[c.id]!.text}`)),
       item("Take-home pack", PACK_URL, "Help pages, questions and a scoring script for the take-home projects, in one zip file."),
       item("About the take-home pack", "/takehome/README.md", "What each file in the pack is for."),
     ].join("\n"),

@@ -6,6 +6,7 @@ import type { Lesson } from "@/content/types";
 import { Finished } from "@/lesson/finished";
 import { loadLessonPage } from "@/lesson/load";
 import { type LessonPart, openEnding } from "@/lesson/parts";
+import { nameAt } from "@/lesson/place";
 import { Player } from "@/lesson/player";
 import { dropDraft, get, saveDraft, saveStep } from "@/lib/store";
 
@@ -18,7 +19,7 @@ function Opened({ lesson }: { lesson: Lesson }) {
     if (get().drafts[key]?.picks.length === 3) dropDraft(key);
     // The words of the first time stay, so that a second look never empties the box.
     if (stage) saveDraft(key, openEnding(get().drafts[key], stage, get().marks[lesson.question]?.at(-1)?.text));
-    if (step !== undefined) saveStep(lesson.id, step);
+    if (step !== undefined) saveStep(lesson.id, nameAt(lesson, step));
     window.scrollTo(0, 0);
     setPlaying(true);
   };

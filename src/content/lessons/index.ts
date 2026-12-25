@@ -11,11 +11,11 @@ import { scale } from "./scale";
 export const LESSONS: Lesson[] = [model, rag, embed, chunk, hybrid, measure, grounded, scale];
 /** The lessons of a chapter that is not ready stand in planned.ts. */
 export const CHAPTERS: Chapter[] = [
-  { id: "search", title: "Finding the right page", ready: true },
-  { id: "basics", title: "Calling a model", ready: false },
-  { id: "evals", title: "Judging answers", ready: false },
-  { id: "agents", title: "Letting it act", ready: false },
-  { id: "run", title: "Running it", ready: false },
-  { id: "interview", title: "The interview", ready: false },
+  { id: "search", title: "Search and RAG", line: "Find the right page and give it to the model", ready: true },
+  { id: "basics", title: "LLM APIs and prompting", line: "Write good prompts, and handle a call that fails", ready: false },
+  { id: "evals", title: "Evaluation (evals)", line: "Find out if the answers are good, and if they stay good", ready: false },
+  { id: "agents", title: "Agents", line: "Let a model use tools, inside safe limits", ready: false },
+  { id: "run", title: "LLMs in production", line: "Find mistakes, costs and delays in a real app", ready: false },
+  { id: "interview", title: "Interview practice", line: "Design a system, and talk about your own", ready: false },
 ];
 export const lessonOf = (id: string) => LESSONS.find((l) => l.id === id);

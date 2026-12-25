@@ -1,15 +1,19 @@
 import type { Step } from "@/content/types";
+import { LAST } from "@/lib/old-steps";
 import type { Progress } from "@/lib/store";
 
 type Kind = Step["kind"];
 /** Works with a full lesson and with a line of LESSON_LIST, so a list page needs no teaching text. */
-interface Line { id: string; question: string; minutes: number; steps: readonly (Kind | { kind: Kind })[] }
-const kindsOf = (l: Line) => l.steps.map((s) => (typeof s === "string" ? s : s.kind));
+interface Line { id: string; question: string; minutes: number; steps: readonly { id: string; kind: Kind }[] }
+
+/** The place of a saved step: 0 is the first screen, 1 to N are the steps, and N + 1 is the last question. A name that the lesson does not have starts it again. */
+export const indexOf = (lesson: Pick<Line, "steps">, name = "") => (name === LAST ? lesson.steps.length + 1 : lesson.steps.findIndex((s) => s.id === name) + 1);
+export const nameAt = (lesson: Pick<Line, "steps">, index: number) => (index > lesson.steps.length ? LAST : (lesson.steps[index - 1]?.id ?? ""));
 
 /** The number of steps in each part. An idea and its question are one part. The whole picture, the answer and the three cases follow. */
 export function partsOf(lesson: Line) {
   const out: number[] = [];
-  for (const kind of kindsOf(lesson)) {
+  for (const { kind } of lesson.steps) {
     if (kind === "show") out.push(1);
     else out[out.length - 1]! += 1;
   }
@@ -40,7 +44,7 @@ export interface Place {
 /** Where the reader is in a lesson, from what is saved. The lesson screen and the course page both show this. `within` is the finished share of the step on screen. */
 export function placeIn(lesson: Line, p: Pick<Progress, "lessons" | "drafts">, within = 0): Place {
   const taught = lesson.steps.length, parts = partsOf(lesson);
-  const at = Math.min(p.lessons[lesson.id]?.step ?? 0, taught + 1);
+  const at = indexOf(lesson, p.lessons[lesson.id]?.step);
   const draft = p.drafts[`l-${lesson.question}`];
   const ending = { write: 0, compare: 0.5, cases: 1 + (draft?.picks.length ?? 0) / 3, done: 2 }[draft?.stage ?? "write"];
   const finished = at <= taught ? Math.max(0, at - 1) + (at ? within : 0) : taught + ending;

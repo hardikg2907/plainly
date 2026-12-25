@@ -2,38 +2,48 @@ import type { Method } from "../lib/search";
 
 export type NodeId = "question" | "pages" | "cut" | "search" | "meaning" | "keyword" | "join" | "prompt" | "model" | "answer" | "test";
 export type Tone = "ok" | "bad" | "soft";
-/** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. */
-export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
+/** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. `past` are the boxes where it has been. */
+export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; past?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
-export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh";
+export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh";
 export type Panel =
-  /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. */
-  | { p: "scene"; id: SceneId; at: number }
+  /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. With `enter`, it begins at the beat before it and moves. */
+  | { p: "scene"; id: SceneId; at: number; enter?: boolean }
   /** The stops of the ride through the diagram, one line each. */
   | { p: "walk"; stops: { at: NodeId; text: string }[] }
-  | { p: "map"; q?: number; free?: boolean }
+  /** What stands in one box while a question goes through the diagram. */
+  | { p: "stop"; title?: string; lines: string[] }
+  /** All pages on the map, to pick one. With `q`, the question has landed. */
+  | { p: "map"; q?: number }
+  /** The reader chooses a question and sees how far the pages are. */
+  | { p: "try"; q: number }
   | { p: "code"; text: string; mark?: number[]; note?: string }
   | { p: "piece"; label: string; text: string; note?: string }
   | { p: "results"; q: number; methods: Method[]; k?: number; simple?: boolean }
-  | { p: "board"; methods: Method[] }
   | { p: "points" }
   | { p: "places"; method: Method; qs: number[] }
-  | { p: "traffic"; at?: number }
   | { p: "table"; title: string; head: string[]; rows: string[][]; strong?: number };
 
-/** One or two short sentences, and one change in the picture. */
+/** One thought: at most one new idea, and one change in the picture. */
 export interface Beat {
+  /** A line break stands between its two parts. */
   say: string;
   /** The same change in words, for a reader who can't see the picture. */
   pic: string;
   pipe?: Pipe;
   panel?: Panel;
 }
-interface Base { pipe?: Pipe; panel?: Panel }
+interface Base {
+  /** Saved progress uses this name. Never change it for a step that readers have seen, see src/lib/old-steps.ts. */
+  id: string;
+  pipe?: Pipe; panel?: Panel;
+}
 /** Teaches one idea. There is nothing to answer. */
 export interface ShowStep extends Base {
   kind: "show";
   title: string;
+  /** The picture takes the full width, and the words stand under it. */
+  wide?: boolean;
   beats: Beat[];
   /** One line for the "So far" list. */
   keep: string;
@@ -60,7 +70,8 @@ export type Step = ShowStep | AskStep;
 export interface Link { title: string; from: string; url: string; type: "Video" | "Article"; length: string; why: string }
 /** Where a claim comes from. For a page that changes, `year` is the year when we read it. `backs` names the idea. */
 export interface Source { title: string; from: string; url: string; year: number; backs: string }
-export interface Lesson { id: string; chapter: string; title: string; minutes: number; question: string;
+/** `title` is the name of the topic, as people in the field say it. `line` says in plain words what the reader learns, and stands with the title wherever they choose a lesson. */
+export interface Lesson { id: string; chapter: string; title: string; line: string; minutes: number; question: string;
   /** What the reader will see, in one line, for the first screen. */
   see: string;
   steps: Step[]; links: Link[]; sources: Source[];
@@ -68,11 +79,11 @@ export interface Lesson { id: string; chapter: string; title: string; minutes: n
 /** `short` is the same question in one line, for lists. */
 export interface Question { id: string; text: string; short?: string; topic: string; parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
 /** A lesson that is not written yet, with its interview question. The question keeps this id when the lesson is written. */
-export interface PlannedLesson { id: string; title: string; question: string }
+export interface PlannedLesson { id: string; title: string; line: string; question: string }
 /** `text` says what the reader will do in the chapter, and what they build at its end. */
 export interface PlannedChapter { text: string; lessons: PlannedLesson[] }
 /** `ready` is true when the lessons are written. */
-export interface Chapter { id: string; title: string; ready: boolean }
+export interface Chapter { id: string; title: string; line: string; ready: boolean }
 export interface Word { id: string; name: string; text: string }
 
 interface DrillBase { id: string; title: string; minutes: number; lesson: string; intro: string[] }

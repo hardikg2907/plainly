@@ -8,7 +8,7 @@ import { QUESTIONS } from "./questions";
  * Names, times and order without the teaching text. A page that only lists or links the content reads this file.
  * The build turns it into plain data, so such a page does not load every lesson.
  */
-export const LESSON_LIST = LESSONS.map(({ id, chapter, title, minutes, question, steps }) => ({ id, chapter, title, minutes, question, steps: steps.map((s) => s.kind) }));
+export const LESSON_LIST = LESSONS.map(({ id, chapter, title, line, minutes, question, steps }) => ({ id, chapter, title, line, minutes, question, steps: steps.map(({ id, kind }) => ({ id, kind })) }));
 export const DRILL_LIST = DRILLS.map(({ id, kind, title, minutes, lesson }) => ({ id, kind, title, minutes, lesson, name: KINDS[kind].name, line: KINDS[kind].text }));
 /** `must` holds the place of each must-have, without its text. The take-homes build on the first chapter. */
 export const PROJECT_LIST = PROJECTS.map(({ id, title, line, time, must }) => ({ id, chapter: LESSONS[0]!.chapter, title, line, time, must: must.map((_, i) => i) }));

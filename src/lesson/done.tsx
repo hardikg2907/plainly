@@ -9,7 +9,6 @@ import { useProgress } from "@/lib/store";
 import { FIRST_LESSON } from "@/search/first-lesson.data";
 import { SoundOffer } from "@/sound/offer";
 import { useStudyMoment } from "@/streak/use-moment";
-import { Boxes } from "./picture";
 import { Closed, Deeper, isDue, MainPoints, nextAfter, ReturnDay, Saved, Top, useDue, YourAnswer } from "./what-you-have";
 
 /** The end of a lesson: the result, the way on, and then everything that the reader takes along. */
@@ -23,7 +22,7 @@ export function Done({ lesson, right, of, text }: { lesson: Lesson; right: numbe
   const words = WORDS.filter((w) => FIRST_LESSON[w.id] === lesson.id);
   return (
     <main className="lesson-page">
-      <Top picture={due ? undefined : <Boxes lesson={lesson} draw />} moment={moment}>
+      <Top moment={moment}>
         <p className="type-label font-medium text-muted-foreground">Lesson finished</p>
         <h2 tabIndex={-1} id="ask" className="type-step lesson-title -mt-2 text-balance">You got {right}{"\u00a0"}of{"\u00a0"}{of} cases right.</h2>
         <p className="type-teach text-pretty">{right >= 2 ? <>You can now answer a new interview question: “{question.text}”</> : "These ideas need one more look. You find the main points below."}</p>

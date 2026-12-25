@@ -17,8 +17,8 @@ import { loadAll } from "./load-all";
 beforeAll(loadAll);
 const lesson = LESSONS[0]!;
 const question = questionOf(lesson.question);
-const points = lesson.steps.flatMap((s, i) => (s.kind === "show" ? [{ keep: plain(s.keep), step: i + 1 }] : []));
-const finished = (due: string, step = 0): store.Progress => ({
+const points = lesson.steps.flatMap((s) => (s.kind === "show" ? [{ keep: plain(s.keep), step: s.id }] : []));
+const finished = (due: string, step = ""): store.Progress => ({
   ...store.empty(),
   started: "2026-12-22",
   lessons: { [lesson.id]: { step, done: "2026-12-22" } },
@@ -61,7 +61,7 @@ describe("a finished lesson", () => {
     open();
     await user.click(screen.getByRole("button", { name: "Play the lesson again" }));
     expect(heading()).toBeNull();
-    store.saveStep(lesson.id, 3);
+    store.saveStep(lesson.id, lesson.steps[2]!.id);
     cleanup();
     open();
     expect(heading()).toBeTruthy();
@@ -106,8 +106,8 @@ describe("the done screen", () => {
 describe("the lessons and the ending together", () => {
   it("starts an unfinished old lesson again, and keeps a finished one", () => {
     const old = store.clean({ v: 1, lessons: { rag: { step: 7, done: "2026-12-20", start: "" }, embed: { step: 9, done: null, start: "x" } } })!;
-    expect(old.lessons).toEqual({ rag: { step: 0, done: "2026-12-20" }, embed: { step: 0, done: null } });
-    expect(store.clean({ v: 1, lessons: { embed: { step: 3, done: null } } })!.lessons.embed!.step).toBe(3);
+    expect(old.lessons).toEqual({ rag: { step: "", done: "2026-12-20" }, embed: { step: "", done: null } });
+    expect(store.clean({ v: 1, lessons: { embed: { step: 3, done: null } } })!.lessons.embed!.step).toBe("map");
     expect(nextStep(old, "2026-12-24")).toMatchObject({ kind: "lesson", half: false, lesson: { id: LESSONS[0]!.id } });
   });
   it("draws every box of the lesson on the finished page", () => {
@@ -120,7 +120,7 @@ describe("the lessons and the ending together", () => {
   });
   it("has no way back from the done screen, and no first screen in a replay", async () => {
     const user = userEvent.setup();
-    store.saveStep(lesson.id, lesson.steps.length + 1);
+    store.saveStep(lesson.id, "end");
     store.saveDraft(`l-${question.id}`, { day: "2026-12-24", stage: "done", text: "", set: 0, picks: [0, 0, 0], at: 2 });
     render(<Player lesson={lesson} />);
     expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
@@ -128,7 +128,7 @@ describe("the lessons and the ending together", () => {
     expect(screen.getByText("Lesson finished")).toBeTruthy();
     cleanup();
     store.dropDraft(`l-${question.id}`);
-    store.saveStep(lesson.id, 1);
+    store.saveStep(lesson.id, lesson.steps[0]!.id);
     render(<Player lesson={lesson} />);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Back" }).disabled).toBe(true);
   });

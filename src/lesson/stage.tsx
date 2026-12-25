@@ -9,6 +9,25 @@ export function settle(root: Element | null) {
   return all.length > 0;
 }
 
+export const stands = (root: Element | null) => running(root).every((a) => a.playState === "finished");
+
+/** No picture takes longer. After this time the words come in any case. */
+const MOST = 2500;
+/** Calls back when nothing inside `root` moves any more. A drawing with `data-early` has no size yet, so its movement comes in a moment. The returned function takes the wish back. */
+export function whenStill(root: Element | null, done: () => void) {
+  const end = performance.now() + MOST;
+  let live = true;
+  const look = () => {
+    if (!live) return;
+    const all = running(root).filter((a) => a.playState !== "finished"), rest = end - performance.now();
+    if (rest <= 0 || (!all.length && !root?.querySelector("[data-rewind], [data-early]"))) done();
+    else if (all.length) void Promise.race([Promise.allSettled(all.map((a) => a.finished)), new Promise((ok) => setTimeout(ok, rest))]).then(look);
+    else requestAnimationFrame(look);
+  };
+  look();
+  return () => { live = false; };
+}
+
 interface Props {
   /** The beat of the scene. */
   at: number;
@@ -16,6 +35,8 @@ interface Props {
   replay: number;
   /** Shows the end of the beat at once, for a reader who goes back. */
   still: boolean;
+  /** Begins at the beat before it, so that the first beat of a step can move too. */
+  enter?: boolean;
   children: (at: number) => ReactNode;
 }
 interface State { shown: number; at: number; replay: number; rewind: boolean }
@@ -28,13 +49,16 @@ const placeOf = (el: HTMLElement) => { const { left, top } = el.getBoundingClien
  */
 export class Stage extends Component<Props, State, Places> {
   root = createRef<HTMLDivElement>();
-  state: State = { shown: this.props.at, at: this.props.at, replay: this.props.replay, rewind: false };
+  state: State = { shown: this.enters() ? this.props.at - 1 : this.props.at, at: this.props.at, replay: this.props.replay, rewind: this.enters() };
 
   static getDerivedStateFromProps(p: Props, s: State): Partial<State> | null {
     if (p.at !== s.at) return { at: p.at, shown: p.at, replay: p.replay, rewind: false };
     // To play a beat again, the scene first stands at the beat before it for one unseen render.
     if (p.replay !== s.replay) return { replay: p.replay, shown: p.at - 1, rewind: true };
     return null;
+  }
+  enters() {
+    return Boolean(this.props.enter) && !this.props.still && this.props.at > 0 && !quick();
   }
   parts() {
     return [...(this.root.current?.querySelectorAll<HTMLElement>("[data-flip]") ?? [])];
@@ -44,9 +68,11 @@ export class Stage extends Component<Props, State, Places> {
   }
   componentDidMount() {
     if (this.props.still) settle(this.root.current);
+    // The first place must be on the screen before anything can leave it.
+    if (this.state.rewind) requestAnimationFrame(() => requestAnimationFrame(() => { if (this.root.current) this.setState({ shown: this.state.at, rewind: false }); }));
   }
   componentDidUpdate(_: Props, old: State, before: Places) {
-    if (this.state.rewind) {
+    if (this.state.rewind && !old.rewind) {
       settle(this.root.current);
       this.setState({ shown: this.props.at, rewind: false });
     } else if (this.props.still) settle(this.root.current);
@@ -76,6 +102,6 @@ export class Stage extends Component<Props, State, Places> {
     }
   }
   render() {
-    return <div ref={this.root}>{this.state.shown < 0 ? null : this.props.children(this.state.shown)}</div>;
+    return <div ref={this.root} data-rewind={this.state.rewind ? "" : undefined} className="lesson-stage">{this.state.shown < 0 ? null : this.props.children(this.state.shown)}</div>;
   }
 }

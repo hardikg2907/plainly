@@ -125,5 +125,5 @@ export function describe(pipe: Pipe, not: NodeId[] = []) {
     const note = pipe.notes?.[n];
     return note ? `${NAMES[n]} (${note.t})` : NAMES[n];
   });
-  return `Diagram of the system: ${boxes.join(", ")}.${not.length ? ` Not there yet: ${not.map((n) => NAMES[n]).join(", ")}.` : ""}${pipe.focus ? ` The panel below looks inside ${NAMES[pipe.focus]}.` : ""}`;
+  return `Diagram of the system: ${boxes.join(", ")}.${not.length ? ` Not there yet: ${not.map((n) => NAMES[n]).join(", ")}.` : ""}${pipe.focus ? ` ${NAMES[pipe.focus]} is marked.` : ""}`;
 }

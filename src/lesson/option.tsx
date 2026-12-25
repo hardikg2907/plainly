@@ -5,20 +5,22 @@ import { cn } from "@/lib/utils";
 const BOX = "flex w-full items-center gap-3.5 rounded-lg border px-4 py-3 short:py-2 text-left text-[1.0625rem] leading-snug font-medium";
 
 interface Props {
-  /** The key that chooses it. */
-  n: number;
+  /** The key that chooses it: a number, or a letter in a question about an order. */
+  n: number | string;
   children: ReactNode;
   onClick: () => void;
   /** The place that the reader gave it, in a question about an order. */
   chosen?: number;
 }
+const PLACES = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+export const placeName = (n: number) => PLACES[n - 1]!;
 /** One answer to choose, with its number key at the left. */
 export function Option({ n, children, onClick, chosen }: Props) {
   return (
     <button type="button" onClick={onClick} aria-pressed={chosen === undefined ? undefined : chosen > 0}
       className={cn(BOX, "group min-h-14 transition-colors duration-100", chosen ? "border-primary-ink bg-primary-soft" : "border-control-border bg-background hover:border-primary-ink hover:bg-primary-soft active:bg-primary-soft")}>
-      {chosen ? <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-ink text-[0.9375rem] font-semibold text-background"><span className="sr-only">Place </span>{chosen}</span>
-        : <kbd aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-md border border-control-border font-sans text-[0.9375rem] font-medium text-muted-foreground group-hover:border-primary-ink group-hover:text-primary-ink">{n}</kbd>}
+      {chosen ? <span className="grid h-7 w-10 shrink-0 place-items-center rounded-full bg-primary-ink text-[0.9375rem] font-semibold text-background">{placeName(chosen)}</span>
+        : <kbd aria-hidden="true" className={cn("grid h-7 shrink-0 place-items-center rounded-md border border-control-border font-sans text-[0.9375rem] font-medium text-muted-foreground group-hover:border-primary-ink group-hover:text-primary-ink", chosen === undefined ? "w-7" : "w-10")}>{n}</kbd>}
       <span>{children}</span>
     </button>
   );

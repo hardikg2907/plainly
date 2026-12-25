@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { LESSONS } from "@/content/lessons";
 import { LESSON_LIST } from "@/content/outline";
 import type { Draft } from "@/lib/store";
-import { partsOf, placeAtEnd, placeIn } from "./place";
+import { nameAt, partsOf, placeAtEnd, placeIn } from "./place";
 
 const lesson = LESSONS[1]!, taught = lesson.steps.length;
 const at = (step: number, draft?: Partial<Draft>, within?: number) => placeIn(lesson, {
-  lessons: { [lesson.id]: { step, done: null } },
+  lessons: { [lesson.id]: { step: nameAt(lesson, step), done: null } },
   drafts: draft ? { [`l-${lesson.question}`]: { day: "2026-12-24", stage: "write", text: "", set: 0, picks: [], at: 0, ...draft } } : {},
 }, within);
 
@@ -21,7 +21,7 @@ describe("the place in a lesson", () => {
   it("counts the same with a full lesson and with its line on the course page", () => {
     LESSONS.forEach((l) => {
       const line = LESSON_LIST.find((x) => x.id === l.id)!;
-      const p = { lessons: { [l.id]: { step: 4, done: null } }, drafts: {} };
+      const p = { lessons: { [l.id]: { step: nameAt(l, 4), done: null } }, drafts: {} };
       expect(placeIn(line, p)).toEqual(placeIn(l, p));
     });
   });

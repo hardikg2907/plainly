@@ -5,7 +5,7 @@ A free site that teaches AI engineering to developers with 1 to 4 years of exper
 Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` before you touch a lesson. `docs/SYLLABUS.md` is the plan for all chapters.
 
 ## Rules
-- **Plain words.** Short sentences, everyday words. Explain a term where it first appears, with `[[word-id|text]]`, and never use it before that. No idioms, no hype, no emoji, no all-caps labels.
+- **Plain words.** Short sentences, everyday words. Explain a term where it first appears, with `[[word-id|text]]`, and never use it before that. Only the title of a lesson or a chapter may use a term early, because its plain `line` stands with it. No idioms, no hype, no emoji, no all-caps labels.
 - **Only true claims.** Numbers in lessons come from `src/lib/search.ts`, which reads real search results. Never type a measured number into text. Say so when an example is made up.
 - **Content is data.** Lessons, drills and projects live in `src/content`. Do not put teaching text in components. Do not change content unless your task says so; report mistakes instead.
 - **Typed and tested.** `npm run typecheck`, `npm test` and `npm run build` must pass. Tests live next to the code.

@@ -1,5 +1,5 @@
-import { change, coins, reranker } from "@/lib/measured";
-import { data, keywords, type Method, placeOf, rank, recall } from "@/lib/search";
+import { change, reranker } from "@/lib/measured";
+import { data, keywords, type Method, placeOf, rank, tokens } from "@/lib/search";
 
 const CODE = 37; // E-781
 const PARTS = 3; // How do I pay in parts?
@@ -31,6 +31,7 @@ export const KEYWORDS = {
   code: kw.piecesWith("E-781"),
   words: ["E-781", "order"].map((w) => { const n = kw.piecesWith(w); return { w, n, p: Math.log(1 + (kw.size - n + 0.5) / (n + 0.5)) }; }),
   lit: data.sets.section.chunks.map((c) => c.text.includes("E-781")),
+  order: data.sets.section.chunks.map((c) => tokens(`${data.pages.find((p) => p.id === c.page)!.title} ${c.head ?? ""} ${c.text}`).includes(tokens("order")[0]!)),
 };
 
 const asked = data.questions[PARTS]!;
@@ -41,9 +42,13 @@ export const PARTS_ASKED = {
 };
 
 const kinds = <T>(of: (kind: "plain" | "code") => T) => ({ plain: of("plain"), code: of("code") });
-export const CHANGE = { joined: kinds((k) => change("meaning", "position", k)), minilm: kinds((k) => change("position", "minilm", k)), mxbai: kinds((k) => change("position", "mxbai", k)) };
-export const RECALL = kinds((k) => recall("position", k));
-export const RERANK_MS = { minilm: reranker("minilm").ms, mxbai: reranker("mxbai").ms };
-export const LOST = CHANGE.joined.plain.worse, WON = CHANGE.joined.code.better;
-export const ODDS = { lost: coins(LOST), won: coins(WON) };
-export const QUESTION_COUNT = data.questions.length;
+export const CHANGE = kinds((k) => change("meaning", "position", k));
+/** The three questions of a kind that a reranker moved most, with the old and the new place of the right page. */
+const moved = (kind: "plain" | "code", first: number) => data.questions
+  .map((q, i) => ({ i, kind: q.kind, question: q.question, from: placeOf("position", i), to: reranker("mxbai").places[i]! }))
+  .filter((m) => m.kind === kind && (kind === "plain" ? m.from > 3 && m.to <= 3 : m.from <= 3 && m.to > 3))
+  .sort((a, b) => Number(b.i === first) - Number(a.i === first) || Math.abs(b.to - b.from) - Math.abs(a.to - a.from))
+  .slice(0, 3).map(({ question, from, to }) => ({ question, from, to }));
+export const MOVED = { plain: moved("plain", PARTS), code: moved("code", -1) };
+const parcel = data.questions.findIndex((q) => q.question === "My parcel never showed up");
+export const BOTH = [parcel, CODE].map((i) => ({ question: data.questions[i]!.question, meaning: placeOf("meaning", i), keyword: placeOf("keyword", i) }));

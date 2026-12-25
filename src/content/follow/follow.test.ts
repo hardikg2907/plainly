@@ -4,7 +4,7 @@ import type { Round } from "../types";
 
 const files = import.meta.glob<{ round: Round }>("./*.ts", { eager: true });
 const rounds = Object.entries(files).filter(([path]) => !path.endsWith(".test.ts")).map(([path, m]) => [path.slice(2, -3), m.round] as const);
-const sentences = (text: string) => text.split(/(?<=[.?!]”?) /);
+const sentences = (text: string) => text.split(/(?<=[.?!]”?)\s/);
 
 describe("the follow-up rounds", () => {
   it("belong to questions that have a lesson", () => {

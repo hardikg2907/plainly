@@ -1,6 +1,7 @@
 import { CHAPTER_LIST as CHAPTERS, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, PROJECT_LIST as PROJECTS, QUESTION_LIST as QUESTIONS } from "@/content/outline";
 import type { DrillLine as Drill, LessonLine as Lesson, ProjectLine as Project } from "@/content/outline";
 import { addDays, dayKey, parseDay, weekday } from "@/lib/dates";
+import { indexOf } from "@/lesson/place";
 import { counted, dueNow, lastCold, type Mark, type Progress } from "@/lib/store";
 
 /** Questions with a written lesson. Only these can come back. */
@@ -20,7 +21,7 @@ export const dueIds = (p: Progress, today = dayKey()) => { const due = dueNow(p,
 export const waitingIds = (p: Progress, today = dayKey()) => byDay(p).filter((q) => p.due[q]!.day > today);
 
 export const isDone = (p: Progress, l: Lesson) => Boolean(p.lessons[l.id]?.done);
-export const isHalf = (p: Progress, l: Lesson) => !isDone(p, l) && (p.lessons[l.id]?.step ?? 0) > 0;
+export const isHalf = (p: Progress, l: Lesson) => !isDone(p, l) && indexOf(l, p.lessons[l.id]?.step) > 0;
 export const lessonsLeft = (p: Progress) => { const left = LESSONS.filter((l) => !isDone(p, l)); return [...left.filter((l) => isHalf(p, l)), ...left.filter((l) => !isHalf(p, l))]; };
 export const isNew = (p: Progress) => !p.activeDays.length && !LESSONS.some((l) => isDone(p, l) || isHalf(p, l));
 export const doneLessons = (p: Progress) => LESSONS.filter((l) => isDone(p, l));

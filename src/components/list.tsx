@@ -28,6 +28,8 @@ interface Props {
   art: ReactNode;
   title: string;
   line: string;
+  /** A second line, such as the question that a planned lesson answers. */
+  more?: string;
   /** The short text at the right: a time or a state. */
   note?: ReactNode;
   /** The note names something to do now. */
@@ -46,13 +48,14 @@ interface Props {
 const row = "grid min-h-[4.125rem] grid-cols-[2.75rem_minmax(0,1fr)_1.625rem] items-center gap-x-3.5 px-4 py-2.5 min-[700px]:grid-cols-[2.75rem_minmax(0,1fr)_auto_1.625rem] min-[700px]:py-1.5";
 
 /** One lesson, drill or project. The whole row is the link. */
-export function Row({ to, art, title, line, note, strong, state, value, fresh, here, later, onPoint }: Props) {
+export function Row({ to, art, title, line, more, note, strong, state, value, fresh, here, later, onPoint }: Props) {
   const inside = (
     <>
       <span aria-hidden="true" className={cn("row-span-2 grid place-items-center text-foreground min-[700px]:row-span-1", later && "opacity-50")}>{art}</span>
       <span className="min-w-0">
         <span className={cn("type-row block", later && "font-medium")}>{title}</span>
         <span className="type-label block text-muted-foreground">{line}</span>
+        {more ? <span className="type-label mt-1 block">{more}</span> : null}
       </span>
       <span className={cn("type-label col-start-2 flex flex-wrap items-center gap-x-4 max-[699px]:mt-1 min-[700px]:col-start-auto min-[700px]:justify-end", strong ? "font-semibold text-primary-ink" : "text-muted-foreground")}>{note}</span>
       <span className="col-start-3 row-span-2 row-start-1 grid place-items-center min-[700px]:col-start-auto min-[700px]:row-span-1 min-[700px]:row-start-auto">

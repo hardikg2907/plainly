@@ -4,7 +4,7 @@ export const round: Round = [
   {
     ask: "You get a PDF with 40 pages and many price tables. How do you cut it?",
     fact: {
-      say: "Most PDFs have no real table inside, only text at places on a page. When you read the text out and cut it, the numbers can lose their header row.",
+      say: "Most PDFs have no real table inside, only text at places on a page.\nWhen you read the text out and cut it, the numbers can lose their header row.",
       pic: "Two rows that were cut out of a made-up table: a desk lamp and a desk chair, each with three numbers. Nothing says what the numbers mean.",
       panel: { p: "code", text: "Desk lamp      48    36   12\nDesk chair    189   149    1", note: "A made-up piece of a table. The header row was “Product, price, price for shops, pieces in a box”. It is in the piece before." },
     },
@@ -29,7 +29,7 @@ export const round: Round = [
   {
     ask: "Small pieces give you a more exact search. But now the model often gets one sentence without the text around it. What do you send?",
     fact: {
-      say: "The piece that you search does not have to be the text that you send. Each small piece can know which section it comes from.",
+      say: "The piece that you search does not have to be the text that you send.\nEach small piece can know which section it comes from.",
       pic: "A table. The small piece is used to search, and it has the name of its section.",
       panel: { p: "table", title: "One small piece, as it is saved", head: ["Field", "Value"], rows: [["Text for the search", "“For earbuds, it is 14 days when they are open.”"], ["Comes from", "Refund policy › Opened items"]] },
     },

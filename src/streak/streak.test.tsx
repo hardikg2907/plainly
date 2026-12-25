@@ -86,7 +86,7 @@ describe("saved data", () => {
   const OLD = { v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-12", "2026-12-14", "2026-12-17", "2026-12-19", "2026-12-21"], lessons: { model: { step: 0, done: "2026-12-10" } }, marks: {}, due: {}, drills: { "two-models": "2026-12-19" }, projects: {}, drafts: {} };
   it("reads old progress with the same run as before", () => {
     const p = store.clean(OLD)!;
-    expect(p).toEqual({ ...OLD, plans: [], drillDays: {}, rounds: {} });
+    expect(p).toEqual({ ...OLD, lessons: { model: { step: "", done: "2026-12-10" } }, plans: [], drillDays: {}, rounds: {} });
     expect(runs(p, TODAY)).toEqual({ now: 6, best: 6 });
     expect(doneOn(p, "2026-12-19")).toEqual([{ kind: "drill", title: "Search broke overnight", note: "Drill done" }]);
   });
@@ -109,7 +109,7 @@ describe("saved data", () => {
 });
 
 describe("the moment", () => {
-  const ready = (day = TODAY) => { const p = store.get(); store.replaceAll({ ...p, lessons: { ...p.lessons, rag: { step: 99, done: null } }, drafts: { "l-rag": { day, stage: "cases", text: "", set: 0, picks: [0, 0], at: 2 } } }); };
+  const ready = (day = TODAY) => { const p = store.get(); store.replaceAll({ ...p, lessons: { ...p.lessons, rag: { step: "end", done: null } }, drafts: { "l-rag": { day, stage: "cases", text: "", set: 0, picks: [0, 0], at: 2 } } }); };
   const finish = async (user: ReturnType<typeof userEvent.setup>) => {
     render(<LessonView id="rag" />);
     await user.click(screen.getAllByRole("button", { name: new RegExp(CHECKS.rag![2]!.options[0]!.text.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) })[0]!);
@@ -136,7 +136,7 @@ describe("the moment", () => {
     expect(moment()!.textContent).toContain("2study days in a rowThe next planned day is tomorrow.");
   });
   it("does not play for a finished lesson that is opened again", () => {
-    store.replaceAll(at({ activeDays: [TODAY], lessons: { rag: { step: 0, done: TODAY } } }));
+    store.replaceAll(at({ activeDays: [TODAY], lessons: { rag: { step: "", done: TODAY } } }));
     render(<LessonView id="rag" />);
     expect(screen.getByText(/You finished this lesson/)).toBeTruthy();
     expect(moment()).toBeNull();
@@ -185,7 +185,7 @@ describe("the moment", () => {
 
 describe("the calendar", () => {
   const p = at({
-    planDays: [1, 4, 6], activeDays: ["2026-12-01", "2026-12-17", "2026-12-22", TODAY], lessons: { model: { step: 0, done: "2026-12-17" } },
+    planDays: [1, 4, 6], activeDays: ["2026-12-01", "2026-12-17", "2026-12-22", TODAY], lessons: { model: { step: "", done: "2026-12-17" } },
     marks: { model: [mark("2026-12-17", 2, "lesson"), mark(TODAY, 3, "cold")], rag: [mark("2026-12-17", 3, "cold", false)] }, drills: { "two-models": TODAY }, drillDays: { "two-models": ["2026-12-17", TODAY] },
   });
   it("lists what was done on a day", () => {

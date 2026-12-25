@@ -23,12 +23,12 @@ export const Note = ({ children, className, ms }: { children: ReactNode; classNa
 );
 
 export type Good = "ok" | "bad";
-/** Right or wrong, as a sign and a word. */
+/** Right or wrong, as a sign and a word. The words, and not the sign, stand on the line of the text around it. */
 export const Say = ({ tone, children, className, ms }: { tone: Good; children: ReactNode; className?: string; ms?: number }) => {
   const Icon = tone === "ok" ? CheckIcon : XIcon;
   return (
     <span className={cn("inline-flex items-start gap-[0.4em] font-semibold", tone === "ok" ? "text-good" : "text-bad", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
-      <Icon aria-hidden="true" strokeWidth={2.6} className="mt-[0.18em] size-[1.05em] shrink-0" /><span>{children}</span>
+      <Icon aria-hidden="true" strokeWidth={2.6} className="mt-[0.18em] size-[1.05em] shrink-0" /><span className="self-baseline">{children}</span>
     </span>
   );
 };
@@ -124,7 +124,7 @@ export function Bars({ rows, label = "6.5em", room = "4em", ms = 0, step = 250, 
   );
 }
 
-export interface Pile { key: string; label: string; tone?: Good }
+export interface Pile { key: string; label: ReactNode; tone?: Good }
 /**
  * Fifty runs, one dot for each. `states` lists the counts of every beat up to now, so each dot moves from its real old pile.
  */

@@ -14,7 +14,7 @@ export const round: Round = [
       { text: "I ask some real questions with the exact search too, and compare", why: "The exact search shows the true top ten, so you can count what the index missed." },
     ],
     ok: 2,
-    strong: "I take a few hundred real questions, run each with the index and with the exact search, and compare the two top tens. The exact search is slow, but nobody waits for this test. I repeat it when the data grows or a setting changes. If the number falls, the search must look further, or I build the index again.",
+    strong: "I take a few hundred real questions, run each with the index and with the exact search, and compare the two top tens. The exact search is slow, but nobody waits for this test. I repeat it when the data grows or a setting changes. If the number falls, the search needs a longer list, or I build the index again.",
   },
   {
     ask: `One customer has ${count(filter.ownPieces)} of our ${count(large.pieces)} pieces. How do you search for them?`,
@@ -23,7 +23,7 @@ export const round: Round = [
       pic: "A table with three ways, how many of the right ten each one found, and the time.",
       panel: {
         p: "table", title: "How many of the customer’s true top 10 are found?", head: ["Way", "Found", "Time"],
-        rows: [["Follow the index, and keep only their pieces", `${usual.found.toFixed(1)} of 10`, `${usual.ms.toFixed(1)} ms`], ["The same, but look ten times further", `${more.found.toFixed(1)} of 10`, `${more.ms.toFixed(1)} ms`], ["No index: compare all of their pieces", `${filter.own.back} of 10`, `${filter.own.ms.toFixed(1)} ms`]],
+        rows: [["Follow the index, and keep only their pieces", `${usual.found.toFixed(1)} of 10`, `${usual.ms.toFixed(1)} ms`], ["The same, with a list ten times longer", `${more.found.toFixed(1)} of 10`, `${more.ms.toFixed(1)} ms`], ["No index: compare all of their pieces", `${filter.own.back} of 10`, `${filter.own.ms.toFixed(1)} ms`]],
       },
     },
     options: [
@@ -32,7 +32,7 @@ export const round: Round = [
       { text: "I follow the index and filter on the way, with the usual setting", why: `Nobody else’s text comes back, but in our test it found only ${usual.found.toFixed(1)} of 10. Most links lead to pieces of others.` },
     ],
     ok: 1,
-    strong: "The filter belongs inside the search, but how depends on the size of the customer. For a small one, I compare all of their pieces, which is exact and still fast. For a large one, I use the index with the filter, and let it look further. Some databases choose the way by themselves, so I measure what mine does.",
+    strong: "The filter belongs inside the search, but how depends on the size of the customer. For a small one, I compare all of their pieces, which is exact and still fast. For a large one, I use the index with the filter, and give it a longer list. Some databases choose the way by themselves, so I measure what mine does.",
   },
   {
     ask: "A page was deleted an hour ago. Its pieces are gone from the index too. But the assistant still quotes it. What do you check next?",

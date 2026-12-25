@@ -14,7 +14,8 @@ const entry = (id: string, title: string, detail = "") => ({ id, title, detail, 
 
 describe("find", () => {
   it("matches words in any order", () => {
-    expect(ids("search vector")[0]).toBe("word-vector");
+    expect(ids("search vector")[0]).toBe("lesson-embed");
+    expect(ids("vector search")[0]).toBe("word-vector");
     expect(new Set(ids("search vector"))).toEqual(new Set(ids("vector search")));
   });
   it.each([["embeding", "word-embedding"], ["halucination", "word-hallucination"], ["vectro", "word-vector"], ["rerankar", "word-reranker"], ["cosime", "word-cosine"]])("forgives the mistake in %s", (q, id) => expect(ids(q)).toContain(id));
@@ -57,7 +58,7 @@ it("one mistake is one letter added, missing, changed or swapped", () => {
 });
 
 describe("follow-up rounds", () => {
-  const done = { step: 0, done: "2026-12-20" }, all = { ...store.empty(), lessons: Object.fromEntries(LESSONS.map((l) => [l.id, done])) };
+  const done = { step: "", done: "2026-12-20" }, all = { ...store.empty(), lessons: Object.fromEntries(LESSONS.map((l) => [l.id, done])) };
   const rounds = (q: string, p: store.Progress) => search(q, p).flatMap((g) => g.entries).filter((e) => e.round).map((e) => e.to);
   it.each(["follow-up", "followup", "follow up"])("finds every open one by %s", (q) => {
     expect(rounds(q, all)).toEqual(LESSONS.map((l) => `/follow/${l.id}`));
@@ -86,9 +87,9 @@ describe("entries", () => {
     expect(e).toMatchObject({ detail: WORDS.find((w) => w.id === "chunk")!.text, to: "/words/chunk" });
   });
   it("starts with the first lesson that is not finished", () => {
-    const first = LESSONS[0]!, second = LESSONS[1]!, p = store.empty(), done = { step: 0, done: "2026-12-20" };
+    const first = LESSONS[0]!, second = LESSONS[1]!, p = store.empty(), done = { step: "", done: "2026-12-20" };
     expect(startingPoints(p)[0]!.entries.map((e) => e.id)).toEqual([`lesson-${first.id}`]);
-    const next = startingPoints({ ...p, lessons: { [first.id]: done, [second.id]: { step: 3, done: null } }, due: { [first.question]: { day: "2026-12-22", gap: 0 } } })[0]!.entries;
+    const next = startingPoints({ ...p, lessons: { [first.id]: done, [second.id]: { step: "page", done: null } }, due: { [first.question]: { day: "2026-12-22", gap: 0 } } })[0]!.entries;
     expect(next.map((e) => e.id)).toEqual([`lesson-${second.id}`, `check-${first.question}`]);
     expect(next[0]!.detail).toMatch(/^Continue, \d+ min left$/);
   });
@@ -97,7 +98,7 @@ describe("entries", () => {
 describe("first lesson of a word", () => {
   it("every word has one", () => { for (const w of WORDS) expect(FIRST_LESSON[w.id], w.id).toBeTruthy(); });
   it("takes the earliest lesson when two use the same word", () => {
-    const step = (text: string) => ({ kind: "show" as const, title: "", beats: [{ say: text, pic: "" }], keep: "" });
+    const step = (text: string) => ({ id: "one", kind: "show" as const, title: "", beats: [{ say: text, pic: "" }], keep: "" });
     const a = { ...LESSONS[0]!, id: "a", steps: [step("no word")] };
     const b = { ...LESSONS[0]!, id: "b", steps: [step("a [[chunk|piece]] and [[token]]")] };
     const c = { ...LESSONS[0]!, id: "c", steps: [step("[[chunk]]")] };

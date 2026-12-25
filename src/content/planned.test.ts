@@ -6,21 +6,21 @@ import { QUESTIONS } from "./questions";
 
 /** The chapters of docs/SYLLABUS.md, read from their tables. The optional lessons stand under a heading without a number. */
 const plan = readFileSync("docs/SYLLABUS.md", "utf8").split(/^## /m).flatMap((part) => {
-  const head = /^\d+\. (.+) \(`([a-z]+)`\)/.exec(part);
+  const head = /^\d+\. (.+) \(`([a-z]+)`\)\n(.+)\.\n/.exec(part);
   if (!head) return [];
-  const lessons = [...part.matchAll(/^\| `([a-z]+)` \| (.+?) \| (.+?) \|/gm)].map(([, id, title, question]) => ({ id, title, question }));
-  return [{ id: head[2]!, title: head[1]!, lessons }];
+  const lessons = [...part.matchAll(/^\| `([a-z]+)` \| \*\*(.+?)\*\*<br>(.+?) \| (.+?) \|/gm)].map(([, id, title, line, question]) => ({ id, title, line, question }));
+  return [{ id: head[2]!, title: head[1]!, line: head[3]!, lessons }];
 });
 
 describe("the chapters", () => {
   it("are the six chapters of the syllabus, in its order", () => {
     expect(plan).toHaveLength(6);
-    expect(CHAPTERS.map(({ id, title }) => ({ id, title }))).toEqual(plan.map(({ id, title }) => ({ id, title })));
+    expect(CHAPTERS.map(({ id, title, line }) => ({ id, title, line }))).toEqual(plan.map(({ id, title, line }) => ({ id, title, line })));
   });
   it.each(plan.map((c) => [c.id, c] as const))("%s has the lessons and the questions of the syllabus", (id, { lessons }) => {
     expect(lessons.length).toBeGreaterThan(0);
     if (CHAPTERS.find((c) => c.id === id)!.ready) {
-      const written = LESSONS.filter((l) => l.chapter === id).map((l) => ({ id: l.id, title: l.title, question: QUESTIONS.find((q) => q.id === l.question)!.text }));
+      const written = LESSONS.filter((l) => l.chapter === id).map((l) => ({ id: l.id, title: l.title, line: l.line, question: QUESTIONS.find((q) => q.id === l.question)!.text }));
       expect(written).toEqual(lessons);
       expect(PLANNED[id]).toBeUndefined();
     } else expect(PLANNED[id]!.lessons).toEqual(lessons);

@@ -75,6 +75,14 @@ export function pipeAt(lesson: Lesson, step: number, at: number): Pipe | undefin
   }
   return undefined;
 }
+/** True when the diagram is the subject of a beat: something in it is new, or the beat has no other picture. */
+export function pipeChanges(lesson: Lesson, step: number, at: number) {
+  const s = lesson.steps[step]!, own = s.kind === "show" ? (s.beats[at]?.pipe ?? s.pipe) : undefined;
+  if (!own) return false;
+  if (s.kind === "show" && (s.wide || !panelAt(lesson, step, at))) return true;
+  const before = at > 0 ? pipeAt(lesson, step, at - 1) : step > 0 ? pipeAt(lesson, step - 1, 99) : undefined;
+  return JSON.stringify(before) !== JSON.stringify(own);
+}
 export function panelAt(lesson: Lesson, step: number, at: number): Panel | undefined {
   const s = lesson.steps[step]!;
   return s.kind === "show" ? (s.beats[at]?.panel ?? s.panel) : (at > 0 && s.panelAfter) || s.panel;
@@ -86,14 +94,8 @@ export function lastShow(lesson: Lesson, step: number) {
   return -1;
 }
 
-/** True when a question still shows a picture of the show step before it. That picture tells the older story, not the one in the question. */
-export function looksBack(lesson: Lesson, step: number, at: number) {
-  const s = lesson.steps[step]!;
-  const panel = panelAt(lesson, step, at);
-  if (s.kind === "show" || !panel || (at > 0 && s.panelAfter)) return false;
-  const from = lesson.steps[lastShow(lesson, step)];
-  return from?.kind === "show" && from.beats.some((b) => JSON.stringify(b.panel ?? from.panel) === JSON.stringify(panel));
-}
+/** True when a question has a picture that the reader needs in order to answer. A piece of text stands above its question, and not at the side. */
+export const needsPicture = (lesson: Lesson, step: number) => { const { panel } = lesson.steps[step]!; return panel !== undefined && panel.p !== "piece"; };
 
 /**
  * Gives each dot a pile for every state in turn. A dot moves only when its old pile gets smaller,

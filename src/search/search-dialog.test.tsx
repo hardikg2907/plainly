@@ -26,12 +26,12 @@ it("opens with the keyboard, moves with the arrows and opens the result with Ent
   expect(document.activeElement).toBe(box);
   expect(within(screen.getByRole("listbox")).getByText("Your next step")).toBeTruthy();
   await user.type(box, "embeding");
-  await waitFor(() => expect(chosen()?.textContent).toContain("A list of numbers that stands for the meaning"));
+  await waitFor(() => expect(chosen()?.textContent).toContain("Embeddings and vector search"));
   const first = chosen();
   await user.keyboard("{ArrowDown}");
   expect(chosen()).not.toBe(first);
   await user.keyboard("{ArrowUp}{Enter}");
-  expect(location.pathname).toBe("/words/embedding");
+  expect(location.pathname).toBe("/lesson/embed");
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 

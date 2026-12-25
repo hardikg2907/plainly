@@ -30,7 +30,7 @@ window.scrollTo = () => {};
 Element.prototype.scrollIntoView = () => {};
 
 const TODAY = dayKey(), BEFORE = addDays(TODAY, -3), rag = lessonOf("rag")!;
-const start = (more: Partial<store.Progress> = {}) => store.replaceAll({ ...store.empty(), started: BEFORE, activeDays: [BEFORE], lessons: { rag: { step: 0, done: BEFORE } }, due: { rag: { day: addDays(TODAY, 2), gap: 0 } }, ...more });
+const start = (more: Partial<store.Progress> = {}) => store.replaceAll({ ...store.empty(), started: BEFORE, activeDays: [BEFORE], lessons: { rag: { step: "", done: BEFORE } }, due: { rag: { day: addDays(TODAY, 2), gap: 0 } }, ...more });
 const open = (id = "rag") => act(async () => render(<Suspense><FollowView id={id} /></Suspense>));
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const ask = () => document.getElementById("ask")!.textContent;
@@ -43,7 +43,7 @@ describe("a follow-up round", () => {
   it("plays with the keyboard, explains a wrong reply and ends with all three strong replies", async () => {
     const user = userEvent.setup();
     await open();
-    expect(document.title).toBe("Follow-up: Why assistants make things up · Plainly");
+    expect(document.title).toBe("Follow-up: RAG basics · Plainly");
     expect(ask()).toBe(round[0].ask);
     expect(screen.getByText("Your answer so far").nextSibling!.textContent).toBe(questionOf("rag").parts[1]!.text);
     expect(screen.queryByRole("list", { name: "Three replies" })).toBeNull();
@@ -158,7 +158,7 @@ describe("a follow-up round", () => {
   });
 
   it("offers only the questions that it did not ask", async () => {
-    start({ lessons: { embed: { step: 0, done: BEFORE } }, due: {}, rounds: { embed: { step: 6, picks: embedRound.map((f) => f.ok), days: [{ day: BEFORE, got: 3 }] } } });
+    start({ lessons: { embed: { step: "", done: BEFORE } }, due: {}, rounds: { embed: { step: 6, picks: embedRound.map((f) => f.ok), days: [{ day: BEFORE, got: 3 }] } } });
     await open("embed");
     const [asked, other] = questionOf("embed").more;
     expect(screen.queryByText(asked!.q)).toBeNull();
@@ -197,7 +197,7 @@ describe("the way in", () => {
     // Saved by a version that knew no rounds.
     const old = { v: 1, started: BEFORE, planDays: [1, 4], activeDays: [BEFORE], lessons: { rag: { step: 0, done: BEFORE } }, marks: {}, due: { rag: { day: addDays(TODAY, 1), gap: 0 } }, drills: {}, projects: {}, drafts: {} };
     const p = store.clean(old)!;
-    expect(p).toEqual({ ...old, plans: [], drillDays: {}, rounds: {} });
+    expect(p).toEqual({ ...old, lessons: { rag: { step: "", done: BEFORE } }, plans: [], drillDays: {}, rounds: {} });
     store.replaceAll(p);
     render(<LessonView id="rag" />);
     expect(screen.getByRole("link", { name: "Answer three follow-up questions" }).getAttribute("href")).toBe("/follow/rag");

@@ -3,12 +3,11 @@ import { describe, expect, it } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { LESSONS } from "@/content/lessons";
 import { ROUNDS } from "@/follow/rounds";
-import { data, type Method, rank, recall, titleOf } from "@/lib/search";
+import { data, type Method, rank, titleOf } from "@/lib/search";
 import { bakeSource } from "../../scripts/bake";
 import { panelsOf, panelsOfRound } from "./every-panel";
-import { PAGES, QUESTIONS } from "./panels/map.data";
 import { RANKING } from "./panels/ranking.data";
-import { RECALL } from "./panels/recall.data";
+import { PAGES } from "./space/space.data";
 import { titleOf as titles } from "./titles.data";
 
 const files = import.meta.glob<Record<string, unknown>>(["./**/*.data.ts", "../build/*.data.ts", "../search/*.data.ts"], { eager: true });
@@ -35,15 +34,8 @@ describe("the tables that the build bakes", () => {
     }
   });
 
-  it("holds the count of every method and kind", () => {
-    for (const method of ["meaning", "keyword", "sum", "position", "router"] as const)
-      expect(RECALL[method]).toEqual({ plain: recall(method, "plain"), code: recall(method, "code"), all: recall(method) });
-  });
-
-  it("holds the map for every question that the reader can choose", () => {
+  it("holds the title of every page, and every page that has a place", () => {
     expect(PAGES.map((p) => p.id)).toEqual(data.pages.filter((p) => data.map.pages[p.id]).map((p) => p.id));
-    expect(QUESTIONS).toHaveLength(data.questions.length);
-    data.questions.forEach((q, i) => expect(QUESTIONS[i]).toEqual({ question: q.question, kind: q.kind, page: q.page, at: data.map.questions[String(q.id)], top: hits("meaning", i, 3) }));
     expect(titles).toEqual(titleOf);
   });
 });

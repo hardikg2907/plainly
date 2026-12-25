@@ -14,7 +14,7 @@ export function Screen({ bar, foot, children }: { bar: ReactNode; foot?: ReactNo
 /** The one button that goes on. The code finds it by its id, to give it focus after an answer. */
 export function MainButton({ children, enter = true, className, ...props }: ComponentProps<typeof Button> & { enter?: boolean }) {
   return (
-    <Button id="next" size="lg" aria-keyshortcuts={enter ? "Enter" : undefined} className={cn("px-6 text-[1.125rem] max-[599px]:px-5 max-[599px]:text-[1.0625rem] max-[374px]:px-3 max-[374px]:text-base disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100 aria-disabled:bg-secondary aria-disabled:text-muted-foreground", className)} {...props}>
+    <Button id="next" size="lg" aria-keyshortcuts={enter ? "Enter" : undefined} className={cn("px-6 text-[1.125rem] max-[599px]:px-5 max-[599px]:text-[1.0625rem] max-[399px]:px-3 max-[399px]:text-base disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100 aria-disabled:bg-secondary aria-disabled:text-muted-foreground", className)} {...props}>
       {children}
       {enter ? <CornerDownLeftIcon aria-hidden="true" strokeWidth={2.2} className="max-[599px]:hidden" /> : null}
     </Button>
@@ -25,14 +25,14 @@ export const focusNext = () => document.getElementById("next")?.focus({ preventS
 export const pressNext = () => document.getElementById("next")?.click();
 
 interface FootProps {
-  /** Left out where there is nothing to go back to. The button keeps its place, so the main button never moves. */
+  /** Left out where there is nothing to go back to. The button stands in the margin, so the main button never moves. */
   onBack?: () => void;
   children: ReactNode;
 }
 export function Foot({ onBack, children }: FootProps) {
   return (
     <footer className="lesson-foot">
-      <IconButton variant="outline" label="Back" keys="←" data-tip-side="top" aria-keyshortcuts="Backspace ArrowLeft" className="size-12" disabled={!onBack} onClick={onBack}><ArrowLeftIcon /></IconButton>
+      <IconButton variant="outline" label="Back" keys="←" data-tip-side="top" aria-keyshortcuts="Backspace ArrowLeft" className="lesson-back size-12" disabled={!onBack} onClick={onBack}><ArrowLeftIcon /></IconButton>
       {children}
       {saveFailed ? <p role="alert" className="type-small ml-auto text-bad">Your browser did not save this step.</p> : null}
     </footer>
@@ -40,6 +40,6 @@ export function Foot({ onBack, children }: FootProps) {
 }
 
 /** True for a key press that belongs to a text field, a slider or a dialog. */
-export const isTyping = (e: KeyboardEvent) => e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || Boolean((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable], [role=dialog], [role=slider]"));
+export const isTyping = (e: KeyboardEvent) => e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || Boolean((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable], [role=dialog], [role=listbox]") || (e.key !== "Enter" && (e.target as HTMLElement).closest?.("[role=slider]")));
 /** A focused button or link handles Enter by itself. */
 export const onControl = (e: KeyboardEvent) => Boolean((e.target as HTMLElement).closest?.("button, a, summary"));

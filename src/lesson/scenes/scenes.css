@@ -11,6 +11,12 @@
 :root:active-view-transition [class*="sc-"] { animation-play-state: paused; }
 /* For a part that stays and only changes its strength, place or length. */
 .sc-soft { transition: opacity 450ms ease-out var(--d, 0ms), transform 600ms cubic-bezier(0.3, 0.1, 0.2, 1) var(--d, 0ms); }
+/* The points of the measured picture. They travel to their place, and the names wait for them. */
+.sp-move { transition: transform 900ms cubic-bezier(0.3, 0.1, 0.2, 1) var(--d, 0ms), opacity 300ms ease-out; }
+.sp-soft { transition: opacity 400ms ease-out; }
+.sp-dot { transition: fill 300ms ease-out, r 300ms ease-out; }
+/* The colour of the ground around a name keeps it readable where an arc passes under it. */
+.sp-halo { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
 
 @keyframes sc-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes sc-fade { from { opacity: 0; } }
@@ -21,9 +27,6 @@
 @keyframes sc-line { from { stroke-dashoffset: 1; } }
 @keyframes sc-stamp { from { opacity: 0; transform: scale(1.35); } }
 
-/* An old picture under a new question. Grey text instead of opacity, because opacity would take the small text under 4.5 to 1. */
 /* Text in a picture is never smaller than the smallest text of the site, also when the picture has little room. Use these two only on text without other text inside. */
 .t-small { font-size: max(var(--smallest), 0.82em); line-height: 1.4; }
 .t-title { font-size: 1.22em; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 0.9em; }
-.look-back { --foreground: var(--muted-foreground); --primary: var(--muted-foreground); --card-foreground: var(--muted-foreground); color: var(--foreground); filter: saturate(0.5); }
-.look-back .sc-soft { opacity: 1; }

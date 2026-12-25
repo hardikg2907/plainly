@@ -8,7 +8,7 @@ export const round: Round = [
   {
     ask: "You search the help pages for each question. Now a customer writes: “Where is my order 5521?” Do you search the pages for this too?", ok: 1,
     fact: {
-      say: "Deskly keeps its orders in a database, one row for each order. A program can read a row by its number. The status can change every hour.",
+      say: "Deskly keeps its orders in a database, one row for each order. A program can read a row by its number.\nThe status can change every hour.",
       pic: "A table with three made-up orders: the number, the item and the status. Order 5521 is with the courier.",
       panel: { p: "table", title: "Orders in the database (made up)", head: ["Order", "Item", "Status"], rows: [["5520", "Desk", "Delivered"], ["5521", "Lamp", "With the courier"], ["5522", "Chair", "Being packed"]], strong: 1 },
     },
@@ -31,7 +31,7 @@ export const round: Round = [
   {
     ask: "Then keep the pages, but drop the search. Some models read a million tokens in one call. Why don’t you send all your pages?", ok: 0,
     fact: {
-      say: `Deskly’s ${data.pages.length} short pages have about ${few} tokens. A company with 5,000 pages like these has about ${many}. A model with a limit of a million could take both.`,
+      say: `Deskly’s ${data.pages.length} short pages have about ${few} tokens. A company with 5,000 pages like these has about ${many}.\nA model with a limit of a million could take both.`,
       pic: `A table: ${data.pages.length} pages have about ${few} tokens, and 5,000 pages about ${many}. Both are under a limit of 1,000,000.`,
       panel: { p: "table", title: "Tokens for each question", head: ["You send", "Tokens", "Under 1,000,000?"], rows: [[`All ${data.pages.length} pages`, few, "Yes"], ["All 5,000 pages", many, "Yes"]] },
     },

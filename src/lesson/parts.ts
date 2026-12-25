@@ -1,8 +1,9 @@
 import type { Lesson } from "@/content/types";
 import { dayKey } from "@/lib/dates";
 import type { Draft, Progress } from "@/lib/store";
+import { indexOf } from "./place";
 
-/** One segment of the bar. `step` is the saved step number where it starts, and `stage` is its place in the ending. */
+/** One segment of the bar. `step` is the place of the step where it starts, from 1, and `stage` is its place in the ending. */
 export interface LessonPart { title: string; step: number; keep?: string; stage?: "write" | "cases" }
 
 export const partList = (lesson: Lesson): LessonPart[] => [
@@ -19,7 +20,7 @@ export function reached(lesson: Lesson, p: Pick<Progress, "lessons" | "drafts">)
   const saved = p.lessons[lesson.id], draft = p.drafts[`l-${lesson.question}`];
   const parts = partList(lesson);
   if (saved?.done) return parts.length;
-  return parts.filter((x) => x.step <= (saved?.step ?? 0) && (x.stage !== "cases" || draft?.stage === "cases" || draft?.stage === "done" || Boolean(draft?.picks.length))).length;
+  return parts.filter((x) => x.step <= indexOf(lesson, saved?.step) && (x.stage !== "cases" || draft?.stage === "cases" || draft?.stage === "done" || Boolean(draft?.picks.length))).length;
 }
 
 /** The ending at one of its two parts. The words and the answered cases stay. */

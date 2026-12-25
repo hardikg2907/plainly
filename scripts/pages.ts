@@ -11,10 +11,11 @@ const SRC = `${ROOT}src/`;
 /**
  * The most that a page of each kind may load before it works, in gzipped kilobytes: its JavaScript, and its HTML.
  * Each has about 10% of room, to catch an accident such as every lesson in the first load.
+ * The HTML of a lesson holds its whole text, for a reader without scripts, so a deep lesson needs more than the other pages.
  */
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  lesson: { js: 173, html: 11 },
+  lesson: { js: 173, html: 13.5 },
   round: { js: 149, html: 11 },
   practice: { js: 108, html: 11 },
   drill: { js: 120, html: 11 },
