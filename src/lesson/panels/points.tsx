@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { Label } from "./parts";
 
 const PAGES = [
-  { name: "Page A", list1: "1st", list2: "missing", sum: (1 / 61).toFixed(5), total: 1 / 61 },
+  { name: "Page A", list1: "1st", list2: "missing", sum: `${(1 / 61).toFixed(5)} + 0`, total: 1 / 61 },
   { name: "Page B", list1: "2nd", list2: "2nd", sum: `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, total: 2 / 62 },
 ];
 

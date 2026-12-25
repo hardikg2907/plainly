@@ -15,7 +15,7 @@ export const round: Round = [
       { text: "Because RRF knows which of the two searches is right", why: "RRF does not know it either. It sees only places, and it trusts both lists equally." },
     ],
     ok: 1,
-    strong: "A vector score stops at 1, and a keyword score has no fixed limit. On one test the sum can look fine, and with other questions the keyword score decides alone. RRF looks only at the places, so there is no scale to repair. With enough test questions, I could bring both scores to one scale and compare that with RRF.",
+    strong: "A vector score stops at 1, and a keyword score has no fixed limit. On one test the sum can look fine, and with other questions the keyword score decides alone. RRF looks only at the places, so the size of a score does not matter. With enough test questions, I could bring both scores to one scale and compare that with RRF.",
   },
   {
     ask: "A reranker often sorts better than vector search, but it is much slower. What is the reason?",

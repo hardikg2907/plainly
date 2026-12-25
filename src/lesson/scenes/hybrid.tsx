@@ -42,7 +42,7 @@ export function Lists({ at }: { at: number }) {
     </div>
   );
   return (
-    <div className="flex flex-col gap-[0.9em]">
+    <div className="flex flex-col gap-[0.9em] max-[899px]:gap-[0.6em]">
       <div className="text-[1.1em] max-[899px]:text-[1em]"><Ask>{question}</Ask></div>
       <div>
         <div className="relative h-[8.2em] border-b-[1.5px] border-muted-foreground max-[899px]:h-[7em]">
@@ -53,7 +53,7 @@ export function Lists({ at }: { at: number }) {
           <p className="t-small absolute top-0 left-0 max-w-[45%] text-muted-foreground">other pages</p>
           <p className="t-small absolute top-0 right-0 max-w-[45%] text-right font-semibold text-meaning">24 error lists</p>
         </div>
-        <div className="mt-[0.3em] flex justify-end"><Note>closer to the question →</Note></div>
+        <div className={cn("mt-[0.3em] flex justify-end", at === 4 && "max-[899px]:hidden")}><Note>closer to the question →</Note></div>
       </div>
       <div className="min-h-[11em] max-[899px]:min-h-0">
         {at === 4 ? (
@@ -66,16 +66,16 @@ export function Lists({ at }: { at: number }) {
 
 const Field = ({ lit, ms, small }: { lit: boolean[]; ms: number; small?: boolean }) => (
   <ul aria-hidden="true" className={cn("grid grid-cols-[repeat(15,minmax(0,1fr))]", small ? "gap-[0.25em]" : "gap-[0.35em]")}>
-    {lit.map((on, i) => <li key={i} className={cn("rounded-[0.25rem] border", small ? "h-[1.15em]" : "h-[1.7em]", on ? "sc-stamp border-keyword bg-keyword" : "border-control-border bg-card")} style={on ? wait(ms) : undefined} />)}
+    {lit.map((on, i) => <li key={i} className={cn("rounded-[0.25rem] border", small ? "h-[1.15em] max-[899px]:h-[0.9em]" : "h-[1.7em]", on ? "sc-stamp border-keyword bg-keyword" : "border-control-border bg-card")} style={on ? wait(ms) : undefined} />)}
   </ul>
 );
 export function Code({ at }: { at: number }) {
   if (at === 1 || at === 2) return (
     <div className="mx-auto max-w-[36em]">
       <div className="mb-[1.6em] text-[1.1em] max-[899px]:mb-[0.9em]"><Ask>What does E-781 mean for my order?</Ask></div>
-      <div className="min-h-[17em] max-[899px]:min-h-[14em]">
+      <div className="min-h-[17em] max-[899px]:min-h-[12em]">
         {at === 1 ? (
-          <div className="flex flex-col gap-[1.3em]">
+          <div className="flex flex-col gap-[1.3em] max-[899px]:gap-[0.8em]">
             {KEYWORDS.words.map((w, i) => (
               <section key={w.w} className="sc-in" style={wait(i * 500)}>
                 <p className="mb-[0.5em] font-medium"><b className="font-semibold text-keyword">“{w.w}”</b> in {w.n} of {KEYWORDS.size} pieces</p>
@@ -115,6 +115,24 @@ const lists: Record<"vector" | "keyword", { page: string; place: number; score: 
   keyword: keyword.map((h) => ({ page: h.page, place: 1, score: h.score })),
 };
 const points = (at: number) => (1 / (60 + at)).toFixed(4);
+/** How long each bar can be: the first one ends, and the second one does not. `one` is a score of 1 on the scale of the bars above. */
+const Limits = ({ one }: { one: number }) => (
+  <>
+    <Title>Highest possible score</Title>
+    <ul className="flex flex-col gap-[0.9em] font-semibold">
+      {([["Vector search", one, "1", "bg-meaning"], ["Keyword search", 1, "no limit", "bg-keyword"]] as const).map(([name, width, text, tone], i) => (
+        <li key={name} className="sc-in grid grid-cols-[8.8em_1fr] items-center gap-[1em]" style={wait(i * 350)}>
+          <span className="font-medium">{name}</span>
+          <span className="flex items-center gap-[0.7em]">
+            <span aria-hidden="true" className="flex items-center" style={{ width: `calc((100% - 3.4em) * ${width})` }}><i className={cn("h-[3px] flex-1", tone)} />{i ? <ArrowRightIcon className="-ml-[0.6em] size-[1.2em] text-keyword" /> : <i className={cn("h-[1em] w-[3px]", tone)} />}</span>
+            <span className="whitespace-nowrap">{text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </>
+);
+
 export function Join({ at }: { at: number }) {
   const stacked = useMedia(STACKED);
   if (at === 0) return (
@@ -132,24 +150,26 @@ export function Join({ at }: { at: number }) {
     </div>
   );
   const top = lists.keyword[0]!.score, best = lists.vector[0]!.score;
-  if (at === 1) return (
+  if (at < 3) return (
     <div>
       <Title>Best score for E-781</Title>
       <Bars label="8.8em" room="3.4em" thick="2.2em" gap="1.4em" step={350} rows={[{ label: "Vector search", value: best / top, text: best.toFixed(2), tone: "meaning" }, { label: "Keyword search", value: 1, text: top.toFixed(2), tone: "keyword" }]} />
+      {/* The place for this row is there before it comes, so the bars do not jump. */}
+      <div className="mt-[1.8em] min-h-[6.5em]">{at === 2 ? <Limits one={1 / top} /> : null}</div>
     </div>
   );
   const list = (id: "vector" | "keyword") => (
     <section>
-      <ResultList of={id === "vector" ? "meaning" : "keyword"} right={RIGHT} ms={at === 2 ? 0 : -1200} rows={lists[id].map((r) => ({
-        page: r.page, name: short(r.page), place: r.place, end: <span data-flip={at === 2 ? `${id}-${r.page}` : undefined} className="inline-block">{points(r.place)}</span>,
+      <ResultList of={id === "vector" ? "meaning" : "keyword"} right={RIGHT} ms={at === 3 ? 0 : -1200} rows={lists[id].map((r) => ({
+        page: r.page, name: short(r.page), place: r.place, end: <span data-flip={at === 3 ? `${id}-${r.page}` : undefined} className="inline-block">{points(r.place)}</span>,
       }))} />
     </section>
   );
   return (
     <div className="flex flex-col gap-[1.6em]">
-      {at === 3 && stacked ? null : <div className={cn("sc-soft grid gap-[1.4em] @lg:grid-cols-2 max-[899px]:gap-[0.8em]", at === 3 && "opacity-50")}>{list("vector")}{list("keyword")}</div>}
+      {at === 4 && stacked ? null : <div className={cn("sc-soft grid gap-[1.4em] @lg:grid-cols-2 max-[899px]:gap-[0.8em]", at === 4 && "opacity-50")}>{list("vector")}{list("keyword")}</div>}
       <div className="min-h-[13em] max-[899px]:min-h-0">
-        {at === 3 ? (
+        {at === 4 ? (
           <div data-now><ResultList of="position" title="Both lists, points added" right={RIGHT} rows={joined.map((h, i) => {
             const from = ([["vector", BEST.vectorAll], ["keyword", BEST.keywordAll]] as const).flatMap(([id, all]) => { const p = all.indexOf(h.page) + 1; return p ? [{ id, p }] : []; });
             return { page: h.page, name: short(h.page), place: i + 1, end: from.map(({ id, p }, k) => <span key={id}>{k ? " + " : ""}<span data-flip={`${id}-${h.page}`} data-wait={i * 250} className="inline-block">{points(p)}</span></span>) };
@@ -219,14 +239,14 @@ export function Price({ at }: { at: number }) {
     </div>
   );
   if (at >= 6) return at === 6 ? <Moves key="plain" rows={MOVED.plain} tone="ok" /> : <Moves key="code" rows={MOVED.code} tone="bad" />;
-  const box = "h-[2.1em] rounded-[0.25rem] border";
+  const box = "h-[2.1em] max-[899px]:h-[1.5em] rounded-[0.25rem] border";
   return (
-    <div className="grid items-center gap-[1.1em] @lg:grid-cols-[1fr_auto_1fr_auto_1fr] max-[899px]:gap-[0.7em]">
-      <div><p className="mb-[0.6em] font-semibold">Best 20 pages</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in", box, [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-control-border bg-card")} style={wait(i * 25)} />)}</ul></div>
+    <div className="grid items-center gap-[1.1em] @lg:grid-cols-[1fr_auto_1fr_auto_1fr] max-[899px]:gap-[0.3em]">
+      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">Best 20 pages</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in", box, [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-control-border bg-card")} style={wait(i * 25)} />)}</ul></div>
       <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
-      <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads the question together with one page, 20 times</p></Frame></div>
+      <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads the question and one page, 20 times</p></Frame></div>
       <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
-      <div><p className="mb-[0.6em] font-semibold">The new best three</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
+      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">The new best three</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
     </div>
   );
 }

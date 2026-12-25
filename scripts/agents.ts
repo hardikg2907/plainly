@@ -124,7 +124,7 @@ const join = (blocks: (string | false | undefined)[]) => `${blocks.filter(Boolea
 const links = (list: Link[]) => bullets(list.map((l) => `${outer(l.title, l.url)}. ${l.type}, ${l.length}, from ${md(l.from)}. ${md(l.why)}`));
 
 // The made-up example of the points panel, whose rows live in its component.
-const POINTS = [["Page A", "1st", "missing", (1 / 61).toFixed(5), 1 / 61], ["Page B", "2nd", "2nd", `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, 2 / 62]] as const;
+const POINTS = [["Page A", "1st", "missing", `${(1 / 61).toFixed(5)} + 0`, 1 / 61], ["Page B", "2nd", "2nd", `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, 2 / 62]] as const;
 const METHODS = { meaning: ["Vector search", 2], keyword: ["Keyword search", 1], sum: ["Scores added", 2], position: ["Joined by place", 4], router: ["Keyword only for codes", 2] } as const;
 
 /** The text and data of a panel. A scene is only a drawing, and the picture description of its beat tells it. */

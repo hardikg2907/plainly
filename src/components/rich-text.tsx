@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { useLazyPopover } from "@/components/lazy-popover";
 import { wordOf } from "@/content/words";
 import { type Part, parse } from "@/lib/markup";
@@ -6,10 +6,13 @@ import { type Part, parse } from "@/lib/markup";
 /** The signs right after a word, such as a comma. A word is a button, so without help the line can break before them. */
 const signsAt = (p?: Part) => (p?.t === "text" ? /^[^\s\w]+/.exec(p.v)?.[0] : undefined) ?? "";
 
+/** A browser breaks a line after the hyphen of a code such as E-781. */
+const whole = (text: string): ReactNode => /[A-Z]-\d/.test(text) ? text.split(/([A-Z]+-\d+)/).map((s, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{s}</span> : s)) : text;
+
 function render(parts: Part[], words: boolean): ReactNode {
   const isTerm = (p?: Part) => words && p?.t === "word" && wordOf(p.id) !== undefined;
   return parts.map((p, i) => {
-    if (p.t === "text") return isTerm(parts[i - 1]) ? p.v.slice(signsAt(p).length) : p.v;
+    if (p.t === "text") return isTerm(parts[i - 1]) ? <Fragment key={i}>{whole(p.v.slice(signsAt(p).length))}</Fragment> : <Fragment key={i}>{whole(p.v)}</Fragment>;
     if (p.t === "bold") return <strong key={i} className="font-semibold">{render(p.parts, words)}</strong>;
     if (p.t === "code") return <code key={i} className="rounded bg-muted px-1 py-px font-mono text-[0.85em] min-[900px]:text-[max(0.85em,13px)]">{p.v}</code>;
     const word = words ? wordOf(p.id) : undefined;
