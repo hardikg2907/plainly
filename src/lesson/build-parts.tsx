@@ -11,6 +11,7 @@ import { isTouch } from "@/lib/media";
 import { type Gaps, get, saveBuild, useSelect } from "@/lib/store";
 import { sound } from "@/sound/play";
 import type { Outcome } from "@/worker/client";
+import { OwnComputer } from "./own-computer";
 import type { BuildProps } from "./build-place";
 import { GapCode, gapId } from "./gap-code";
 import { assemble, fitting, functionsIn, gapsIn, isEmpty, namesAt, sameTexts, type Trouble, troubleOf } from "./gaps";
@@ -269,6 +270,7 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
         </div>
         <div aria-live="polite">{out ? <div data-result="" className="scroll-mt-4 scroll-mb-6"><Output out={out} miss={step.tries?.miss} /></div> : null}</div>
         {ran ? <Prose lines={step.then} className="animate-fade [&_p]:text-[1.125rem]" /> : null}
+        {ran && step.own ? <OwnComputer own={step.own} /> : null}
       </section>
     </main>
   );
