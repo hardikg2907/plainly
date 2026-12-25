@@ -1,12 +1,17 @@
-import { BookAIcon, ChartLineIcon, CircleCheckIcon, CircleDashedIcon, FlameIcon, type LucideIcon, MapIcon, TargetIcon } from "lucide-react";
+import { BookAIcon, ChartLineIcon, CircleCheckIcon, CircleDashedIcon, FlameIcon, type LucideIcon, MapIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, TargetIcon } from "lucide-react";
+import { flushSync } from "react-dom";
+import { IconButton } from "@/components/icon-button";
 import { Link } from "@/components/link";
 import { Logo } from "@/components/logo";
 import { Ring } from "@/components/ring";
+import { SearchButton, SearchField } from "@/components/search-dialog";
 import { ThemeButton } from "@/components/theme-button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { CHAPTER_LIST as CHAPTERS } from "@/content/outline";
+import { keysOf } from "@/lib/keys";
 import { streak, useProgress } from "@/lib/store";
 import { chapterCount, count, currentChapter, drillsReady } from "@/progress/logic";
+import { toggleMenu, useSmallMenu } from "./menu";
 import { SettingsButton } from "./settings-button";
 
 const PAGES: { to: string; name: string; icon: LucideIcon; also: string[] }[] = [
@@ -23,6 +28,15 @@ export const Name = () => (
   </Link>
 );
 
+const isHere = (path: string, { to, also }: (typeof PAGES)[number]) => path === to || also.some((a) => path === a || path.startsWith(`${a}/`)) || (to !== "/" && path.startsWith(`${to}/`));
+
+/** Makes the menu small or large. The other menu has its own button, and that one takes the focus. */
+function SizeButton() {
+  const small = useSmallMenu(), Icon = small ? PanelLeftOpenIcon : PanelLeftCloseIcon;
+  const press = () => { flushSync(toggleMenu); document.getElementById("menu-size")?.focus({ preventScroll: true }); };
+  return <IconButton id="menu-size" label={small ? "Open the menu" : "Close the menu"} keys={keysOf("B")} data-tip-side={small ? "right" : "bottom"} aria-keyshortcuts="Meta+B Control+B" className="text-muted-foreground max-[899px]:hidden" onClick={press}><Icon /></IconButton>;
+}
+
 function ChapterSign({ ready, done, of }: { ready: boolean; done: number; of: number }) {
   if (!ready || done === 0) return <CircleDashedIcon aria-hidden="true" strokeWidth={1.6} />;
   return done === of ? <CircleCheckIcon aria-hidden="true" className="text-good" /> : <Ring value={done / of} />;
@@ -35,12 +49,14 @@ export function SideMenu({ path }: { path: string }) {
   const open = /^\/chapter\/([a-z0-9-]+)/.exec(path)?.[1] ?? currentChapter(p).id;
   return (
     <Sidebar>
-      <SidebarHeader><Name /></SidebarHeader>
+      <SidebarHeader className="justify-between pr-0"><Name /><SizeButton /></SidebarHeader>
+      {/* On a narrow screen the top bar has the search. */}
+      <SearchField className="mb-4 max-[899px]:hidden" />
       <SidebarContent>
         <nav aria-label="Main">
           <SidebarMenu>
-            {PAGES.map(({ to, name, icon: Icon, also }) => {
-              const here = path === to || also.some((a) => path === a || path.startsWith(`${a}/`)) || (to !== "/" && path.startsWith(`${to}/`));
+            {PAGES.map((page) => {
+              const { to, name, icon: Icon } = page, here = isHere(path, page);
               return (
                 <SidebarMenuItem key={to}>
                   <SidebarMenuButton asChild isActive={here}>
@@ -82,6 +98,33 @@ export function SideMenu({ path }: { path: string }) {
         <ThemeButton />
         <SettingsButton />
       </SidebarFooter>
+    </Sidebar>
+  );
+}
+
+/** Only the signs, for a reader who wants more room. */
+export function SmallMenu({ path }: { path: string }) {
+  const ready = drillsReady(useProgress()).length;
+  return (
+    <Sidebar className="items-center px-0">
+      <Link to="/" aria-label="Plainly" className="mb-3 rounded-lg p-1.5"><Logo className="size-6" /></Link>
+      <SizeButton />
+      <SearchButton side="right" className="text-muted-foreground" />
+      <nav aria-label="Main" className="mt-3 flex flex-1 flex-col gap-1">
+        {PAGES.map((page) => {
+          const { to, name, icon: Icon } = page, here = isHere(path, page);
+          return (
+            <SidebarMenuButton key={to} asChild isActive={here} className="relative w-[2.875rem] justify-center px-0">
+              <Link to={to} aria-label={to === "/practice" && ready ? `${name}, ${ready} ready` : name} aria-current={here ? "page" : undefined} data-tip={name} data-tip-side="right">
+                <Icon aria-hidden="true" />
+                {to === "/practice" && ready ? <span aria-hidden="true" className="absolute top-2 right-2 size-2 rounded-full bg-primary" /> : null}
+              </Link>
+            </SidebarMenuButton>
+          );
+        })}
+      </nav>
+      <ThemeButton />
+      <SettingsButton />
     </Sidebar>
   );
 }

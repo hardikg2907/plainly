@@ -70,7 +70,7 @@ export function App() {
           </button>
         </>
       )}
-      <div className={bare ? undefined : "min-[900px]:grid min-[900px]:grid-cols-[288px_minmax(0,1fr)]"}>
+      <div className={bare ? undefined : "min-[900px]:grid min-[900px]:grid-cols-[auto_minmax(0,1fr)]"}>
       {bare ? null : <Frame path={path} />}
       <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
         <ViewTransition key={path} default="none" enter={ARRIVE} exit={ARRIVE}>

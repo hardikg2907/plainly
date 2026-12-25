@@ -90,12 +90,13 @@ A side menu, 288 px wide, on every page outside a lesson:
 - **Chapters:** every chapter of the course, with a progress ring and "3/6". A chapter that is not written yet has the dashed circle, and its tooltip says "Planned".
 - At the bottom: study days in a row, theme, settings.
 
-Search is an icon at the top right of each page, and ⌘K opens it from everywhere. Below 900 px the side menu becomes a drawer behind a menu button, with the name in a top bar. Use the shadcn parts for the side menu, drawer, tooltip and dialogs.
+The search box stands under the name and shows its keys, and ⌘K opens it from everywhere. A button next to the name closes the side menu to a strip of icons, ⌘B does the same, and the site remembers it. Below 900 px the side menu becomes a drawer behind a menu button, with the name and a search icon in a top bar. Use the shadcn parts for the side menu, drawer, tooltip and dialogs.
 
 ## Course page (home)
 ```
 ┌───────────────┬──────────────────────────────────────────────────────┐
-│ Plainly       │ Finding the right page        ✓ 3 of 6   ◎ 2      ⌕ │
+│ Plainly    ◧  │ Finding the right page           ✓ 3 of 6   ◎ 2     │
+│ ⌕ Search  ⌘K  │                                                      │
 │ ▣ Course      │ ┌──────────────────────────────────────────────────┐ │
 │   Practice  2 │ │ Cutting pages into pieces            [ drawing ] │ │
 │   Words       │ │ [▷ Continue]  ━━━──  3 of 7    ◷ 4 min left      │ │
