@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 import { Label } from "./parts";
 
 const PAGES = [
-  { name: "Page A", list1: "1st", list2: "missing", sum: "1/61", total: 1 / 61 },
-  { name: "Page B", list1: "2nd", list2: "2nd", sum: "1/62 + 1/62", total: 2 / 62 },
+  { name: "Page A", list1: "1st", list2: "missing", sum: (1 / 61).toFixed(4), total: 1 / 61 },
+  { name: "Page B", list1: "2nd", list2: "2nd", sum: `${(1 / 62).toFixed(4)} + ${(1 / 62).toFixed(4)}`, total: 2 / 62 },
 ];
 
 /** The totals stay hidden until the reader has answered, because they are the answer. */
@@ -34,7 +34,7 @@ export default function Points({ answered }: { answered: boolean }) {
           ))}
         </tbody>
       </table>
-      <Label className="mt-[1em]">A made-up example. Each list gives a page 1 ÷ (60 + place) points.</Label>
+      <Label className="mt-[1em]">We made these two pages up.</Label>
     </>
   );
 }

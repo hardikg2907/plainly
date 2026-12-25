@@ -15,7 +15,7 @@ export const WORDS: Word[] = [
   { id: "overlap", name: "Overlap", text: "Text that two neighbouring chunks both contain, so nothing is lost at the cut." },
   { id: "bm25", name: "BM25", text: "The usual formula for keyword search. A word counts more when few pieces contain it." },
   { id: "hybrid", name: "Hybrid search", text: "Vector search and keyword search together, joined into one list." },
-  { id: "rrf", name: "Reciprocal rank fusion", text: "A way to join result lists by place. Each list gives a page 1 ÷ (60 + place) points. Short name: RRF." },
+  { id: "rrf", name: "Reciprocal rank fusion", text: "A way to join result lists by place. Each list gives a page 1 ÷ (60 + place) points, and the points are added. The 60 comes from the first paper about it. It keeps one first place from deciding alone. Short name: RRF." },
   { id: "reranker", name: "Reranker", text: "A second model that reads the question together with each found page and sorts the pages again." },
   { id: "test-set", name: "Test set", text: "Fixed questions with known right answers. You use the same set before and after a change. Also called a golden set." },
   { id: "recall", name: "Recall@k", text: "How often the right page is in the first k results. When each question has one right page, some people call it hit rate." },
