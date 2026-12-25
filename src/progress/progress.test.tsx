@@ -182,6 +182,10 @@ describe("the side menu", () => {
     expect(screen.getByRole("link", { name: /^Practice/ }).textContent).toContain(`${DRILLS.filter((d) => known.includes(d.lesson)).length} drills ready`);
     expect(screen.getByRole("link", { name: /^Practice/ }).getAttribute("aria-current")).toBe("page");
   });
+  it("marks the course for the check, because the way back leads there", () => {
+    render(<SideMenu path="/check" />);
+    expect(screen.getByRole("link", { name: "Course" }).getAttribute("aria-current")).toBe("page");
+  });
   it("changes study days in a dialog", async () => {
     const user = userEvent.setup();
     render(<><SideMenu path="/" /><Panels path="/" /></>);
@@ -235,6 +239,22 @@ describe("the check", () => {
     expect(screen.getByText("This question does not count as remembered yet.")).toBeTruthy();
     expect(screen.getByText(/comes back tomorrow/)).toBeTruthy();
     expect(remembered(store.get())).toBe(1);
+  });
+  it("Later and Escape leave the question due, and the words stay", async () => {
+    const user = userEvent.setup();
+    store.replaceAll(at({ lessons: done("2026-12-22"), due: { rag: due } }));
+    location.hash = "/check";
+    const page = render(<Check />);
+    await user.type(screen.getByRole("textbox"), "my answer");
+    await user.click(screen.getByRole("link", { name: "Later" }));
+    expect(location.hash).toBe("#/");
+    page.unmount();
+    location.hash = "/check";
+    render(<Check />);
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("my answer");
+    await user.keyboard("{Escape}");
+    expect(location.hash).toBe("#/");
+    expect([store.get().due.rag, store.get().marks.rag]).toEqual([due, undefined]);
   });
   it("gives no second try after a reload, and keeps the words", async () => {
     const user = userEvent.setup();
