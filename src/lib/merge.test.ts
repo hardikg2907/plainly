@@ -11,12 +11,17 @@ const lists = (file: string) => [...readFileSync(src + file, "utf8").matchAll(/"
 const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx") && !f.includes(".test."));
 
 it("merges the classes of this site as the full tailwind-merge does", () => {
-  const all = [...new Set(files.flatMap(lists))], bases = [...new Set(files.filter((f) => f.startsWith("components/")).flatMap(lists))];
+  const all = [...new Set(files.flatMap(lists))];
   expect(all.length).toBeGreaterThan(500);
   const wrong = new Set<string>();
-  for (const a of bases) for (const b of all) {
+  for (const a of all) for (const b of all) {
     const both = `${a} ${b}`, mine = merge(both).split(" "), theirs = [...new Set(full(both).split(" "))];
     if (mine.sort().join() !== theirs.sort().join()) wrong.add(`${both}: only here ${mine.filter((c) => !theirs.includes(c)).join(" ")}, only there ${theirs.filter((c) => !mine.includes(c)).join(" ")}`);
   }
   expect([...wrong].slice(0, 5)).toEqual([]);
-}, 30_000);
+}, 60_000);
+
+it("keeps only the last value of a property that a class sets directly", () => {
+  expect(merge("[--size:0.68em] [--dot:1em] [--size:0.46em]")).toBe("[--dot:1em] [--size:0.46em]");
+  expect(merge("[--size:1em] hover:[--size:2em]")).toBe("[--size:1em] hover:[--size:2em]");
+});
