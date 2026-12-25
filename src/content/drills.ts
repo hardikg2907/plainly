@@ -21,7 +21,6 @@ export const NEEDS: Record<string, string> = {
   "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] joins two result lists by place.",
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|pieces]], finds the pieces that fit a question, and sends them to a model.",
-  "write-recall": "[[recall|Recall@k]] says how often the right page is in the first k results.",
   "write-rrf": "[[rrf|Reciprocal rank fusion]] joins result lists by the place of each page, not by its score.",
 };
 
@@ -83,21 +82,6 @@ export const DRILLS: Drill[] = [
       { name: "Prove it", ask: "How do you know it works?", points: ["Take 30 to 50 real questions from the legal team, with the right clause marked.", "Measure search and answers separately, and also test that a user can’t reach a private contract."] },
       { name: "What breaks", ask: "What fails first?", points: ["Bad text from scanned PDFs, and tables that lose their rows.", "Two versions of the same contract. Search should prefer the valid one."] },
     ],
-  },
-  {
-    id: "write-recall", kind: "code", title: "Write recall@k", minutes: 8, lesson: "measure",
-    intro: ["This function tells you if a search got better. It is short, so write it by hand and know each line."],
-    task: ["`results` is a list of result lists, one for each question. `right` holds the right page for each question.", "Return how often the right page is in the first `k` results, as a number from 0 to 1. Return 0 when there are no questions."],
-    starter: "def recall_at_k(results, right, k):\n    # your code here\n    pass\n",
-    tests: [
-      { call: "recall_at_k([['a','b','c'], ['x','y','z']], ['b','q'], 3)", want: "0.5" },
-      { call: "recall_at_k([['a','b','c']], ['c'], 2)", want: "0" },
-      { call: "recall_at_k([['a'], ['b'], ['c']], ['a','b','c'], 5)", want: "1" },
-      { call: "recall_at_k([], [], 3)", want: "0" },
-    ],
-    hints: ["`zip(results, right)` gives you one result list and its right page at a time.", "`page in pages[:k]` is true when the page is in the first k.", "Handle the empty list before you divide."],
-    solution: "def recall_at_k(results, right, k):\n    if not right:\n        return 0\n    hits = sum(page in pages[:k] for pages, page in zip(results, right))\n    return hits / len(right)\n",
-    then: ["The empty list matters: with no questions, the division would crash. So the function returns 0."],
   },
   {
     id: "write-rrf", kind: "code", title: "Write RRF", minutes: 10, lesson: "hybrid",
