@@ -3,12 +3,12 @@ import { useState } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { LESSON_LIST as LESSONS, QUESTION_LIST as QUESTIONS } from "@/content/outline";
+import { LESSON_LIST as LESSONS, PLANNED_QUESTIONS, QUESTION_LIST as QUESTIONS } from "@/content/outline";
 import { dayKey, sayDay } from "@/lib/dates";
 import { get, lastCold, type Progress as Saved, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/progress/before-after";
-import { answersOf, ALL_IDS, count, finished, READY_IDS, remembered, rememberedLine, type State, STATE_NAMES, stateOf } from "@/progress/logic";
+import { answersOf, count, finished, READY_IDS, remembered, rememberedLine, type State, STATE_NAMES, stateOf } from "@/progress/logic";
 import { Right, SaveWarning } from "@/progress/parts";
 import { RememberedLine } from "@/progress/remembered-line";
 import { SavedData } from "@/progress/saved-data";
@@ -81,7 +81,7 @@ export default function Progress() {
   const p = useProgress();
   const [open] = useState(() => freshest(get()));
   const { n, of } = finished(p), points = rememberedLine(p);
-  const later = ALL_IDS.length - READY_IDS.length;
+  const later = PLANNED_QUESTIONS;
   return (
     <Page wide title="Progress" className="[&>div:last-child]:gap-10">
       <SaveWarning />
@@ -101,7 +101,7 @@ export default function Progress() {
       <section aria-labelledby="answers">
         <h2 id="answers" className="type-section">Your questions</h2>
         <p className="mb-4 text-muted-foreground">Open one to see your first answer next to your newest one.</p>
-        <ul className="divide-y overflow-hidden rounded-[0.625rem] border">{QUESTIONS.filter((q) => READY_IDS.includes(q.id)).map((q) => <Row key={q.id} q={q} p={p} open={q.id === open} />)}</ul>
+        <ul className="divide-y overflow-hidden rounded-[0.625rem] border">{QUESTIONS.map((q) => <Row key={q.id} q={q} p={p} open={q.id === open} />)}</ul>
         {later ? <p className="type-label mt-3 text-muted-foreground">{count(later, "more question belongs", "more questions belong")} to chapters that are planned.</p> : null}
       </section>
       <SavedData />

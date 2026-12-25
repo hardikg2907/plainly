@@ -30,8 +30,8 @@ export const round: Round = [
     ask: `Your test has ${plain.n} plain questions. After you add keyword search, ${plain.worse} of them get worse and none gets better. Is that real?`,
     fact: {
       say: "Think of coins. If a change had no real effect, each question that moves would go up or down by luck, like a coin.",
-      pic: `A table. ${plain.worse} coins show the same side in 1 of ${coins(plain.worse)} tries, and ${code.better} coins in 1 of ${coins(code.better)}.`,
-      panel: { p: "table", title: "How often do all coins show the same side?", head: ["Coins", "By luck alone"], rows: [plain.worse, 5, code.better].map((n) => [String(n), `1 of ${coins(n)} tries`]) },
+      pic: `A table. ${plain.worse} plain questions got worse, and ${plain.worse} coins show the same side in 1 of ${coins(plain.worse)} tries. ${code.better} questions with codes got better, and ${code.better} coins do it in 1 of ${coins(code.better)}.`,
+      panel: { p: "table", title: "How often do all coins show the same side?", head: ["What moved", "Coins", "By luck alone"], rows: [[`${plain.worse} plain questions got worse`, plain.worse], [`${code.better} questions with codes got better`, code.better]].map(([what, n]) => [String(what), String(n), `1 of ${coins(Number(n))} tries`]) },
     },
     options: [
       { text: "It can be luck, so I test more plain questions", why: `With ${plain.worse} coins, this happens in 1 of ${coins(plain.worse)} tries. That is far too often to be sure.` },

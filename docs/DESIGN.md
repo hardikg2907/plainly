@@ -123,7 +123,7 @@ The search box stands under the name and shows its keys, and ⌘K opens it from 
 - **Lesson rows:** drawing, title, the interview question in short, time or state, state icon. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
 - **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
 - **Study days:** the seven days of this week, the finished ones ticked and today marked. The card is a link to the calendar on Progress. A due question always stands on its real day. The page never says "free day" when something is due.
-- **Another chapter** in the side menu opens the same page for that chapter. A planned chapter shows its lessons and their questions, and says that it is planned.
+- **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
 - **The first visit** shows the same frame, so the whole course is visible at once. The panel says what the site is and for whom, in one sentence, with "Start the first lesson", "6 lessons, about 55 minutes" and "Free, no account". It is never a page without a syllabus.
 
 ## The two counts
@@ -132,7 +132,7 @@ There is no score from 0 to 100, and no goal that the reader can't reach today.
 - **Remembered:** questions where the reader got all three cases right on a return day. It can fall when a question comes back and goes wrong.
 
 ## Practice
-One page, `/practice`, with the drills and the take-homes of each chapter. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Text as points". A take-home says "After all 6 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
+One page, `/practice`, with the drills, the follow-up rounds and the take-homes of each chapter. A round takes a row when its lesson is finished, and one line says how many more will open. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Text as points". A take-home says "After all 6 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
 
 ## Progress
 One page, `/progress`, answers one question: am I getting better?
@@ -155,10 +155,10 @@ A reader knows these from every good app, so they must never have to ask for the
 
 **Finding out what is possible**
 - `?` opens the list of the keys that work on this page, but not while the reader types. The settings and the search lead to it too. A new key goes into `keysFor` in `src/frame/keys.tsx`.
-- The search also finds actions: change the theme, open the settings, close the menu, export the progress, show the keys. It starts with the reader’s own next step, and an icon shows the kind of each result.
+- The search also finds actions: change the theme, open the settings, close the menu, export the progress, show the keys. A follow-up round is found by "follow-up" or by the title of its lesson, while it is open. The search starts with the reader’s own next step, and an icon shows the kind of each result.
 - The settings have a gear and the name "Settings": theme (as the computer, light, dark), study days, saved progress, keys.
 - Each number or sign that is not clear by itself explains itself on hover, on focus and on a tap, such as "remembered" and the days in a row. Use `Explain` in `src/components/explain.tsx`.
-- A long list has filters with their counts: by kind, and "Ready for you". What is ready stands first, and what is done stands last. The choice stays while the site is open, and an empty list says what makes a drill ready.
+- A long list has filters with their counts: by kind, and "Ready for you". The follow-up rounds stand under "All" and "Explain and design", and the ones that are open and not done under "Ready for you". The counts hold only what has a row, so a round that waits for its lesson is not in them. What is ready stands first, and what is done stands last. The choice stays while the site is open, and an empty list says what makes a drill ready.
 
 **Knowing what happened**
 - Each action answers at once, at the place of the click or in a short message at the lower edge: copied, exported, imported, saved. On a laptop the message stands at the right, so it covers no button. Use `notify` in `src/lib/notice.ts`, with an undo when something was deleted.
@@ -180,12 +180,26 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 - **Parts** opens a list of the parts of the lesson, with the `keep` line of each finished one, and the previous and the next lesson. A part that the reader has not seen yet is closed.
 - **Keyboard:** 1 to 4 choose, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
 - **Your answer:** a box with an edge and a line of help inside. Next to it, "Cover these points" with the names of the parts. The instruction appears once. Saying it out loud is as good as writing it, and the button says what comes next.
-- **Done:** the result is the largest thing on the screen, with a short drawing of the finished diagram. The button for the next lesson is directly under it, visible without scrolling. Then come the day when the question returns, the words, the two follow-up questions, the links and the closed sources.
+- **Done:** the result is the largest thing on the screen, with a short drawing of the finished diagram. The button for the next lesson is directly under it, visible without scrolling. While the follow-up round is open, its button is the main one, and the next lesson is the second one. Then come the day when the question returns, the words, the links and the closed sources.
 - **A finished lesson opens on what the reader has:** the full diagram, the main points, the reader's own answer next to the strong one, and the return day. Each main point looks like a link and opens its part. On the day when the question is due, the diagram, the main points and the strong answer stay closed until the reader has answered.
 - **Nothing is lost.** Each step, the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
 
+## Follow-up round
+The same screen as a lesson, because the same conversation goes on. Its address is `#/follow/` and the id of the lesson. The bar has one segment for each of the three questions.
+
+- **Left:** the reply that the question digs into, then "The interviewer asks" and the question, the largest text. The label over the reply says who spoke: "Your answer so far" at the first question, "You said" when the reader chose the strong reply, and "A strong reply" when not.
+- **A fact comes before the replies.** It stands under the question with its picture at the right. Then it turns quiet, and the three replies appear under it.
+- **Right:** the picture of the fact, or the diagram of the lesson. After the choice, "How to say it" appears under it with the strong reply in full.
+- **Nothing jumps.** The replies, the explanation and "How to say it" keep their room before they show. On a phone they do not, because it has no room to give away.
+- **The end:** the three questions with their strong replies, to read out loud or copy, and then the next lesson. "More questions like these" holds the follow-up questions that the round did not ask.
+- **First study of the day:** the moment of the study day takes the place of the list at the right. The list stands directly under it, and the main button "Read the three replies" leads there. After a reload the list is at the right again. A round from an earlier day never shows the moment.
+- **Keyboard:** 1 to 3 choose, Enter continues, Backspace or the left arrow goes back, Esc closes the round.
+- **A code panel** in a round has text of at least 15 px on a wide screen. On a phone it goes from edge to edge, so a line of a log does not scroll.
+- **Closed:** before the lesson is finished, and on the day when its question is back. The page says why and leads to the lesson or to the question. No link leads to the round on that day.
+- The ways in are the done screen, the finished lesson, Practice and the search. The result changes neither "finished" nor "remembered". The browser keeps one result for each day, and the calendar lists it.
+
 ## The moment of a study day
-The first thing of a day that counts, a lesson, a return question or a drill, lights the day. It plays on the end screen, next to the result, and never covers the result or the main button.
+The first thing of a day that counts, a lesson, a return question, a drill or a follow-up round, lights the day. It plays on the end screen, next to the result, and never covers the result or the main button. On a phone it stands at the top, and the result comes right under it.
 
 - **What happens:** an outline of the flame, one flash, the fire, the count goes from yesterday to today, and today gets its tick in the week. It takes about three seconds. The reader can go on at once.
 - **It grows with the run.** Day 1 is small. Day 5, 10, 25 and 50 each have a richer fire, and after day 50 every 25 days. From day 10 there are side flames, and from day 25 a taller flame with a blue-white heart. All other days look alike. `src/streak/looks.ts` holds the steps.
@@ -198,7 +212,7 @@ The first thing of a day that counts, a lesson, a return question or a drill, li
 It stands at the top of Progress: one month, Monday first, with the run and the best run above it.
 
 - A finished day is filled, a planned day has a ring, today has the accent and a line under the number, and a missed planned day stays quiet. The page never blames.
-- A click on a day lists what the reader did on it: lessons, questions with their result, drills. The arrow keys move between days, and two buttons change the month.
+- A click on a day lists what the reader did on it: lessons, questions with their result, follow-up rounds, drills. The arrow keys move between days, and two buttons change the month.
 - The run follows the plan of its time. A change of the study days counts from that day, so it never breaks or mends an earlier run.
 
 ## Drills and projects

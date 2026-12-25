@@ -25,6 +25,7 @@ export const ROUTES: Route[] = [
   route("/", () => import("./views/home")),
   route("/start", () => import("./views/old-start")),
   route("/lesson/:id", () => import("./views/lesson"), true),
+  route("/follow/:id", () => import("./views/follow"), true),
   route("/check", () => import("./views/check")),
   route("/chapter/:id", () => import("./views/home")),
   route("/progress", () => import("./views/progress")),

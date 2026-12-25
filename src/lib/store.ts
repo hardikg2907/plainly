@@ -21,6 +21,16 @@ export interface Draft {
   /** The case on screen. */
   at: number;
 }
+/** A follow-up round. It changes neither what is finished nor what is remembered. */
+export interface SavedRound {
+  /** The step on screen: two for each of the three questions, and then the list. */
+  step: number;
+  /** The chosen reply of each answered question, as its place in the content. */
+  picks: number[];
+  /** Every day with a complete round, the newest one last, and how many strong replies the reader chose on it. */
+  days: { day: string; got: number }[];
+}
+export const ROUND_END = 6;
 export interface Progress {
   v: 1;
   started: string | null;
@@ -37,8 +47,10 @@ export interface Progress {
   projects: Record<string, number[]>;
   /** Keys are "l-", "c-" or "e-" and a question id: lesson, check and early practice. */
   drafts: Record<string, Draft>;
+  /** The key is the id of the lesson. */
+  rounds: Record<string, SavedRound>;
 }
-export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {} });
+export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {}, rounds: {} });
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -81,6 +93,14 @@ export function clean(x: unknown): Progress | null {
       if (!isObj(v) || !isDay(v.day) || !STAGES.includes(v.stage as Draft["stage"])) return null;
       const picks = list(v.picks, (n) => int(n, 0, 9), 3);
       return { day: v.day, stage: v.stage as Draft["stage"], text: text(v.text), set: int(v.set, 0, 2) ?? 0, picks, at: Math.min(int(v.at, 0, 2) ?? 0, picks.length) };
+    }),
+    rounds: entries(x.rounds, (v) => {
+      if (!isObj(v)) return null;
+      const picks = list(v.picks, (n) => int(n, 0, 2), 3);
+      const results = new Map(list(v.days, (d) => { const got = isObj(d) ? int(d.got, 0, 3) : null; return isObj(d) && isDay(d.day) && got !== null ? [d.day, got] as const : null; }, 400));
+      // Nobody stands behind a question that has no reply yet.
+      const furthest = picks.length === 3 ? ROUND_END : 2 * picks.length + 1;
+      return { step: Math.min(int(v.step, 0, ROUND_END) ?? 0, furthest), picks, days: [...results].map(([day, got]) => ({ day, got })).sort((a, b) => a.day.localeCompare(b.day)) };
     }),
   };
 }
@@ -146,6 +166,13 @@ export function finishCheck(question: string, got: number, of: number, answer: s
   const gap = good ? Math.min(due.gap + 1, GAPS.length - 1) : 0;
   const p = addMark(active(state), question, { kind: "cold", got, of, text: answer, cases: true });
   set({ ...p, due: { ...p.due, [question]: { gap, day: addDays(dayKey(), good ? GAPS[gap]! : 1) } } });
+}
+export const saveRound = (id: string, next: Partial<SavedRound>) => set({ ...state, rounds: { ...state.rounds, [id]: { ...(state.rounds[id] ?? { step: 0, picks: [], days: [] }), ...next } } });
+/** Called when the third reply is chosen. It counts as a study day, and a day keeps its newest result. */
+export function finishRound(id: string, picks: number[], got: number) {
+  const day = dayKey(), before = (state.rounds[id]?.days ?? []).filter((d) => d.day !== day);
+  set(active(state));
+  saveRound(id, { picks, days: [...before, { day, got }] });
 }
 /** Practice counts as a study day and changes nothing else. */
 export const practised = () => set(active(state));

@@ -10,6 +10,12 @@
 .lesson-one-row { padding-top: clamp(1.5rem, 13dvh, 9.375rem); }
 .lesson-middle { display: flex; padding-top: 1.75rem; }
 .lesson-middle > * { margin-block: auto; }
+/* A follow-up question has one picture and then the strong reply, so both may be larger. */
+.stack { display: grid; }
+.stack > * { grid-area: 1 / 1; min-width: 0; }
+.lesson-talk { container-type: inline-size; padding-block: 1.75rem; }
+.lesson-talk .look-size { font-size: clamp(1rem, min(2.5dvh, 3cqw), 1.375rem); }
+.lesson-talk pre { font-size: 1.0625rem; }
 .lesson-inner { width: 100%; max-width: 55rem; margin-inline: auto; }
 .lesson-page { flex: 1; }
 
@@ -32,6 +38,11 @@
 .lesson-ask { font-size: 1.875rem; line-height: 1.24; font-weight: 700; letter-spacing: -0.02em; text-wrap: pretty; }
 
 @media (max-width: 1223px) { .lesson { --side: 4rem; --edge: 2.75rem; } .lesson-picture { padding-right: 2.75rem; } }
+/* A follow-up question has the reply before it above, and two explained replies below. */
+@media (min-width: 900px) and (min-height: 780px) and (max-height: 889px), (min-width: 900px) and (max-width: 1223px) and (min-height: 780px) {
+  .lesson-round .lesson-ask { font-size: 1.5625rem; }
+  .lesson-round .lesson-text { padding-block: 1.25rem; }
+}
 /* A laptop window under 900 px high needs less space above the diagram and the closer look, or the picture side scrolls. */
 @media (min-width: 900px) and (min-height: 780px) and (max-height: 900px) {
   .lesson-picture { padding-bottom: 0.75rem; }
@@ -73,9 +84,12 @@
   .lesson-top-text { padding: 1.75rem 1rem; }
   .lesson-top-moment .lesson-top-text { padding-block: 1.125rem; }
   .lesson-top-moment .lesson-top-text > div { gap: 0.875rem; }
-  .lesson-top-stage { height: 18.5rem; }
+  /* The moment starts as the screen opens, so it stands where the reader looks first. */
+  .lesson-top-stage { order: -1; height: 18.5rem; }
   .lesson-top-picture { border-left: 0; border-top: 1px solid var(--border); padding: 1.5rem 1rem; }
   .lesson-more { padding: 2.25rem 1rem 3.5rem; gap: 2.75rem; }
+  /* A log line of 40 letters needs the whole width of a phone. */
+  .lesson-talk pre { margin-inline: -1rem; border-inline: 0; border-radius: 0; font-size: var(--smallest); }
   .lesson-ask-first .lesson-picture { border-top: 1px solid var(--border); flex: 1 0 auto; }
 }
 /* A very low window, such as a large zoom, keeps its room for the text. */

@@ -3,6 +3,7 @@ import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
+import { RoundButton, RoundLine, useRoundState } from "@/follow/way-in";
 import { useProgress, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { longDay } from "@/progress/logic";
@@ -26,6 +27,7 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
   const text = marks?.at(-1)?.text ?? "";
   const result = marks?.findLast((m) => m.cases);
   const next = nextAfter(lesson, useProgress());
+  const round = ["new", "half"].includes(useRoundState(lesson));
 
   const points = (
     <section aria-labelledby="points">
@@ -43,11 +45,14 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
           <h2 tabIndex={-1} className="type-next text-pretty max-[899px]:text-[1.625rem]">{question.text}</h2>
           <div className="flex flex-wrap items-center gap-3">
             {due ? <Button asChild size="lg"><Link to="/check">Answer it now<ArrowRightIcon /></Link></Button>
+              : round ? <RoundButton lesson={lesson} />
               : next ? <Button asChild size="lg" className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}<ArrowRightIcon /></Link></Button>
                 : <Button asChild size="lg"><Link to="/">Back to the course</Link></Button>}
+            {round && next ? <Button asChild variant="outline" size="lg" className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}</Link></Button> : null}
             {stopped > 0 ? <Button variant="outline" size="lg" onClick={() => play()}>Continue where you stopped</Button> : null}
             <Button variant="ghost" size="lg" onClick={() => play(1)}>Play the lesson again</Button>
           </div>
+          <RoundLine lesson={lesson} />
           {due ? null : <ReturnDay question={question.id} />}
         </Top>
 

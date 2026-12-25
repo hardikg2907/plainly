@@ -8,12 +8,13 @@ import { SearchButton, SearchField } from "@/components/search-dialog";
 import { ThemeButton } from "@/components/theme-button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { CHAPTER_LIST as CHAPTERS } from "@/content/outline";
+import { countOf } from "@/drills/filter";
 import { keysOf } from "@/lib/keys";
 import { dayKey } from "@/lib/dates";
 import { type Progress, useProgress } from "@/lib/store";
 import { runs } from "@/lib/streak";
 import { cn } from "@/lib/utils";
-import { chapterCount, count, currentChapter, drillsReady } from "@/progress/logic";
+import { chapterCount, count, currentChapter } from "@/progress/logic";
 import { toggleMenu, useSmallMenu } from "./menu";
 import { SettingsButton } from "./settings-button";
 
@@ -59,7 +60,7 @@ function StudyDays({ p, small }: { p: Progress; small?: boolean }) {
 /** Everything in the side menu. It stands in the page on a wide screen and in the drawer on a narrow one. */
 export function SideMenu({ path }: { path: string }) {
   const p = useProgress();
-  const ready = drillsReady(p).length;
+  const ready = countOf(p, "ready");
   const open = /^\/chapter\/([a-z0-9-]+)/.exec(path)?.[1] ?? currentChapter(p).id;
   return (
     <Sidebar>
@@ -76,7 +77,7 @@ export function SideMenu({ path }: { path: string }) {
                   <SidebarMenuButton asChild isActive={here}>
                     <Link to={to} aria-current={here ? "page" : undefined}>
                       <Icon aria-hidden="true" />{name}
-                      {to === "/practice" && ready > 0 ? <SidebarMenuBadge>{ready}<span className="sr-only"> {ready === 1 ? "drill" : "drills"} ready</span></SidebarMenuBadge> : null}
+                      {to === "/practice" && ready > 0 ? <SidebarMenuBadge>{ready}<span className="sr-only"> ready for you</span></SidebarMenuBadge> : null}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -115,7 +116,7 @@ export function SideMenu({ path }: { path: string }) {
 
 /** Only the signs, for a reader who wants more room. */
 export function SmallMenu({ path }: { path: string }) {
-  const p = useProgress(), ready = drillsReady(p).length;
+  const p = useProgress(), ready = countOf(p, "ready");
   return (
     <Sidebar className="items-center px-0">
       <Link to="/" aria-label="Plainly" className="mb-3 rounded-lg p-1.5"><Logo className="size-6" /></Link>

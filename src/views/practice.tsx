@@ -7,14 +7,15 @@ import { List, Minutes, Row } from "@/components/list";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { CHAPTER_LIST as CHAPTERS, type DrillLine, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, type ProjectLine } from "@/content/outline";
-import { countOf, type Filter, FILTERS, keepFilter, lastFilter, showDrills, showProjects } from "@/drills/filter";
+import { countOf, type Filter, FILTERS, keepFilter, lastFilter, showDrills, showProjects, showRounds } from "@/drills/filter";
 import { preloadKind } from "@/drills/kinds";
 import { nextLesson, suggest } from "@/drills/logic";
+import { Rounds } from "@/follow/practice";
 import { sayDay } from "@/lib/dates";
 import { path } from "@/lib/router";
 import { type Progress, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { chapterCount, count, drillsIn, projectsIn, ticksOf } from "@/progress/logic";
+import { chapterCount, count, drillsIn, lessonsIn, projectsIn, ticksOf } from "@/progress/logic";
 import { arrive } from "@/search/arrive";
 
 const titleOf = (lesson: string) => LESSONS.find((l) => l.id === lesson)!.title;
@@ -101,7 +102,7 @@ export default function Practice() {
     const frame = requestAnimationFrame(arrive);
     return () => cancelAnimationFrame(frame);
   }, []);
-  const chapters = CHAPTERS.map((c) => ({ ...c, drills: showDrills(p, drillsIn(c.id), filter), projects: showProjects(p, projectsIn(c.id), filter) })).filter((c) => c.drills.length || c.projects.length);
+  const chapters = CHAPTERS.map((c) => ({ ...c, drills: showDrills(p, drillsIn(c.id), filter), rounds: showRounds(p, lessonsIn(c.id), filter), projects: showProjects(p, projectsIn(c.id), filter) })).filter((c) => c.drills.length || c.rounds.length || c.projects.length);
   return (
     <Page wide title="Practice" stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{DRILLS.filter((d) => p.drills[d.id]).length}</b> of {count(DRILLS.length, "drill")} done</p>} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-6">
       <Suggested p={p} />
@@ -110,9 +111,10 @@ export default function Practice() {
         <section key={c.id} aria-labelledby={`c-${c.id}`} className="flex flex-col gap-3">
           <h2 id={`c-${c.id}`} className="type-section">{c.title}</h2>
           {c.drills.length ? <><h3 className="sr-only">Drills</h3><List>{c.drills.map((d) => <DrillRow key={d.id} p={p} drill={d} here={d.id === now?.id && !p.drills[d.id]} />)}</List></> : null}
+          <Rounds p={p} chapter={c.id} filter={filter} className={c.drills.length ? "mt-4" : undefined} />
           {c.projects.length ? (
             <>
-              <div className={c.drills.length ? "mt-4" : undefined}>
+              <div className={c.drills.length || c.rounds.length ? "mt-4" : undefined}>
                 <h3 tabIndex={-1} data-arrive className="type-section">Projects to build</h3>
                 <p className="text-muted-foreground">Companies often send a small project before an interview. These build on all the lessons of the chapter.</p>
               </div>

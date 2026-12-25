@@ -16,6 +16,8 @@ it("lists only the keys that work on the page", () => {
   expect(texts("/lesson/rag")).not.toContain("Choose an answer");
   expect(texts("/lesson/rag")).toContain("Close the lesson");
   expect(texts("/lesson/rag")).not.toContain("Open or close the side menu");
+  expect(texts("/follow/rag", true)).toEqual(["Go on", "Choose a reply", "Go back", "Close the round", "Search lessons and actions", "Show this list", "Close a dialog or a small window"]);
+  expect(texts("/follow/rag")).not.toContain("Choose a reply");
   expect(texts("/check")).toContain("Go to the course");
   expect(texts("/build")).not.toContain("Go to Practice");
   expect(texts("/build/help-centre")).toContain("Go to Practice");

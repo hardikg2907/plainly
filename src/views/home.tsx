@@ -1,4 +1,5 @@
-import { CircleDashedIcon, TargetIcon } from "lucide-react";
+import { TargetIcon } from "lucide-react";
+import { lazy } from "react";
 import { Figure } from "@/components/figures";
 import { Link } from "@/components/link";
 import { List, Minutes, Row, type RowState } from "@/components/list";
@@ -13,6 +14,8 @@ import { type Progress, useProgress } from "@/lib/store";
 import { count, currentChapter, drillsIn, drillsReady, dueIds, isDone, isHalf, lessonsIn, lessonsLeft, nextStep, projectsIn } from "@/progress/logic";
 import { SaveWarning } from "@/progress/parts";
 
+/** Few readers open a planned chapter, so its questions are not part of the first page. */
+const Planned = lazy(() => import("@/course/planned"));
 type Chapter = (typeof CHAPTERS)[number];
 
 function LessonRow({ p, lesson, here, due }: { p: Progress; lesson: LessonLine; here: boolean; due: boolean }) {
@@ -57,27 +60,6 @@ function Written({ p, chapter }: { p: Progress; chapter: Chapter }) {
   );
 }
 
-function Planned({ p, chapter }: { p: Progress; chapter: Chapter }) {
-  const now = currentChapter(p);
-  return (
-    <>
-      <section aria-labelledby="planned" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border bg-panel px-5 py-6 min-[700px]:px-8">
-        <div>
-          <h2 id="planned" className="type-section flex items-center gap-2.5"><CircleDashedIcon aria-hidden="true" className="size-[1.375rem] shrink-0 text-muted-foreground" />This chapter is planned</h2>
-          <p className="mt-1.5 text-[1.0625rem] text-muted-foreground">{chapter.text} The lessons are not written yet.</p>
-        </div>
-        <Button asChild variant="outline" className="max-w-full shrink"><Link to="/">Go to “{now.title}”</Link></Button>
-      </section>
-      {chapter.planned.length ? (
-        <section aria-labelledby="will">
-          <h2 id="will" className="type-section mb-3">Lessons and their questions</h2>
-          <List>{chapter.planned.map((l) => <Row key={l.title} art={<CircleDashedIcon className="size-6 text-muted-foreground" strokeWidth={1.6} />} title={l.title} line={questionOf(l.question).text} state="open" note="Planned" />)}</List>
-        </section>
-      ) : null}
-    </>
-  );
-}
-
 /** The course, one chapter at a time. Without an id it opens where the reader is. */
 export default function Course({ id }: { id: string }) {
   const p = useProgress();
@@ -86,7 +68,7 @@ export default function Course({ id }: { id: string }) {
   return (
     <Page wide title={chapter.title} stats={<Stats p={p} />} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-[1.375rem]">
       <SaveWarning />
-      {chapter.ready ? <Written p={p} chapter={chapter} /> : <Planned p={p} chapter={chapter} />}
+      {chapter.ready ? <Written p={p} chapter={chapter} /> : <Planned chapter={chapter.id} />}
     </Page>
   );
 }
