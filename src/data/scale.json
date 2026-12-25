@@ -1,0 +1,116 @@
+{
+ "numbers": 1024,
+ "questions": 500,
+ "k": 10,
+ "links": 16,
+ "small": {
+  "pieces": 20000,
+  "exactMs": 6.9,
+  "index": [
+   {
+    "effort": 10,
+    "ms": 0.13,
+    "found": 7.02,
+    "compared": 239
+   },
+   {
+    "effort": 40,
+    "ms": 0.31,
+    "found": 9.1,
+    "compared": 530
+   },
+   {
+    "effort": 100,
+    "ms": 0.59,
+    "found": 9.68,
+    "compared": 1007
+   },
+   {
+    "effort": 400,
+    "ms": 2.74,
+    "found": 9.93,
+    "compared": 2859
+   }
+  ]
+ },
+ "large": {
+  "pieces": 200000,
+  "exactMs": 75.0,
+  "index": [
+   {
+    "effort": 10,
+    "ms": 0.52,
+    "found": 8.11,
+    "compared": 297
+   },
+   {
+    "effort": 40,
+    "ms": 0.75,
+    "found": 9.37,
+    "compared": 654
+   },
+   {
+    "effort": 100,
+    "ms": 1.12,
+    "found": 9.66,
+    "compared": 1267
+   },
+   {
+    "effort": 400,
+    "ms": 3.28,
+    "found": 9.88,
+    "compared": 3882
+   }
+  ]
+ },
+ "filter": {
+  "owners": 100,
+  "ownPieces": 2000,
+  "questions": 500,
+  "want": 10,
+  "after": [
+   {
+    "take": 10,
+    "back": 0.11,
+    "none": 448,
+    "full": 0,
+    "found": 0.11,
+    "ms": 0.45
+   },
+   {
+    "take": 100,
+    "back": 0.99,
+    "none": 178,
+    "full": 0,
+    "found": 0.99,
+    "ms": 0.93
+   },
+   {
+    "take": 1000,
+    "back": 8.7,
+    "none": 0,
+    "full": 265,
+    "found": 8.44,
+    "ms": 8.3
+   }
+  ],
+  "own": {
+   "back": 10,
+   "ms": 0.63
+  },
+  "inside": [
+   {
+    "effort": 40,
+    "back": 5.61,
+    "found": 2.67,
+    "ms": 0.51
+   },
+   {
+    "effort": 400,
+    "back": 10.0,
+    "found": 7.82,
+    "ms": 3.09
+   }
+  ]
+ }
+}

@@ -57,11 +57,11 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "router-or-rrf", kind: "choose", title: "Two ways to keep the codes", minutes: 6, lesson: "hybrid",
-    intro: ["Both options find all 24 error codes. You must choose one for Deskly.", `On our test set, the rule finds ${router.hits} of ${router.n} and RRF finds ${joined.hits} of ${joined.n}. The gap comes from plain questions: ${plain.r.hits} against ${plain.j.hits} of ${plain.j.n}.`],
+    intro: ["Both options find all 24 error codes. You must choose one for Deskly.", `On our test set, the rule finds ${router.hits} of ${router.n} and RRF finds ${joined.hits} of ${joined.n}. The gap comes from plain questions: ${plain.r.hits} against ${plain.j.hits} of ${plain.j.n}. With so few questions, a gap of ${plain.r.hits - plain.j.hits} can be luck.`],
     ask: "Which one do you ship, and why? Start with “because”.",
     options: [
-      { name: "A rule", text: "If the question contains something like E-339, use keyword search. If not, use vector search.", points: ["It scores best on our test set, and it keeps plain questions as good as before.", "It is simple, fast and easy to explain.", "The cost: it can fail on mixed questions, such as “E-339 and my money is gone”, and on codes written another way, such as “error 339”.", "We wrote the rule after we saw the test questions, so its score is too kind. I would test it on new questions."] },
-      { name: "RRF", text: "Always run both searches and join the lists by place.", points: ["It works for mixed questions, names and codes in any form, with no rule to maintain.", "It does not depend on what a code looks like.", "The cost: plain questions got worse, because weak keyword results get points too.", "I would add a reranker to win those back, and measure again."] },
+      { name: "A rule", text: "If the question contains something like E-339, use keyword search. If not, use vector search.", points: ["It scores best on our test set, and it leaves plain questions as they were.", "It is simple, fast and easy to explain.", "The cost: it can fail on mixed questions, such as “E-339 and my money is gone”, and on codes written another way, such as “error 339”.", "We wrote the rule after we saw the test questions, so its score is too kind. I would test it on new questions."] },
+      { name: "RRF", text: "Always run both searches and join the lists by place.", points: ["It works for mixed questions, names and codes in any form, with no rule to maintain.", "It does not depend on what a code looks like.", "The cost: plain questions may get worse, because weak keyword results get points too. Our test is too small to be sure.", "I would test more plain questions first. A reranker is an option, but the two that we tried did not help both groups."] },
     ],
     closing: ["Both choices can be right. A strong answer names the cost of your own choice, and says what you would measure next."],
   },

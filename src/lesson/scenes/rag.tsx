@@ -72,6 +72,8 @@ export function Stack({ at }: { at: number }) {
 }
 
 const SHELF = ["shipping-costs", "refund-policy", "gift-cards", "warranty", "countries", "spare-parts"];
+/** The two columns are narrow, so a long title needs a second line. */
+const WHOLE = "[&>p]:whitespace-normal";
 export function Find({ at }: { at: number }) {
   const sent = at === 0 ? null : at === 1 ? "refund-policy" : "warranty";
   return (
@@ -81,7 +83,7 @@ export function Find({ at }: { at: number }) {
         <ul aria-label="Help pages" className="grid grid-cols-2 gap-[0.6em]">
           {SHELF.map((id, i) => (
             <li key={id} className="min-h-[3.4em]">
-              {id === sent ? <span className="block h-full rounded-lg border border-dashed border-control-border" /> : <div data-flip={`p-${id}`} className="sc-in" style={wait(at === 0 ? i * 70 : 0)}><Mini title={nameOf(id)} on={at === 0 && id === "refund-policy"} /></div>}
+              {id === sent ? <span className="block h-full rounded-lg border border-dashed border-control-border" /> : <div data-flip={`p-${id}`} className="sc-in" style={wait(at === 0 ? i * 70 : 0)}><Mini title={nameOf(id)} on={at === 0 && id === "refund-policy"} className={WHOLE} /></div>}
             </li>
           ))}
         </ul>
@@ -93,7 +95,7 @@ export function Find({ at }: { at: number }) {
             <div className="flex flex-col gap-[0.6em]">
               {at === 3 ? <p className="t-small sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em]"><b className="font-semibold">Rule: </b>{model.rule.replace("'", "’")}</p> : null}
               <div className="flex items-center gap-[0.8em]">
-                <div key={sent} data-flip={`p-${sent}`} className="flex-1"><Mini title={nameOf(sent!)} on /></div>
+                <div key={sent} data-flip={`p-${sent}`} className="flex-1"><Mini title={nameOf(sent!)} on className={WHOLE} /></div>
                 <Note>+ the question</Note>
               </div>
             </div>

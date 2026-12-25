@@ -19,7 +19,7 @@ export default function Traffic({ at }: { at?: number }) {
       <h3 className="t-title">Right page in the first three, for your mix</h3>
       <Bars glide label="8.8em" room="8em" gap="0.8em" thick="2.1em" rows={rows.map(([label], i) => ({
         id: label, label, value: values[i]!, strong: values[i] === best, tone: i ? "ink" as const : "meaning" as const,
-        text: <>{Math.round(100 * values[i]!)}%{values[i] === best ? <Say tone="ok" className="ml-[0.7em]">better</Say> : null}</>,
+        text: <>{Math.round(100 * values[i]!)}%{values[i] === best ? <Say tone="ok" className="ml-[0.7em]">higher</Say> : null}</>,
       }))} />
       <p aria-live="polite" className="sr-only">{rows.map(([name], i) => `${name}: ${Math.round(100 * values[i]!)}%`).join(", ")}</p>
       <div className="mt-[2em]">

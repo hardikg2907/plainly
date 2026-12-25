@@ -1,3 +1,4 @@
+import { change, coins, reranker } from "@/lib/measured";
 import { data, keywords, placeOf, rank, recall, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { type Column, ResultList } from "../panels/result-list";
@@ -140,25 +141,53 @@ export function Join({ at }: { at: number }) {
 }
 
 const Score = ({ name, kind }: { name: string; kind: "plain" | "code" }) => {
-  const a = recall("meaning", kind), b = recall("position", kind), up = b.hits > a.hits;
+  const c = change("meaning", "position", kind);
   return (
     <section className="sc-in">
-      <Title>{name}</Title>
-      <Bars label="6.4em" room="10em" gap="0.7em" step={300} ms={100} rows={[
-        { label: "Vector search", value: a.hits / a.n, text: `${a.hits} of ${a.n}`, tone: "meaning" },
-        { label: "Both, joined", value: b.hits / b.n, strong: true, text: <>{b.hits} of {b.n} <Say tone={up ? "ok" : "bad"} className="ml-[0.4em]">{up ? "better" : "worse"}</Say></> },
+      <div className="mb-[0.7em] flex flex-wrap items-baseline justify-between gap-x-[1.2em]"><Title className="!mb-0">{name}</Title><p className="sc-in flex gap-x-[1.2em]" style={wait(700)}><Say tone="ok">{c.better} got better</Say><Say tone="bad">{c.worse} got worse</Say></p></div>
+      <Bars label="6.8em" room="4.6em" gap="0.7em" step={300} ms={100} rows={[
+        { label: "Vector search", value: c.before / c.n, text: `${c.before} of ${c.n}`, tone: "meaning" },
+        { label: "Both, joined", value: c.after / c.n, strong: true, text: `${c.after} of ${c.n}` },
       ]} />
     </section>
   );
 };
-export function Price({ at }: { at: number }) {
-  if (at < 2) return (
-    <div className="flex flex-col gap-[1.9em]">
-      <Score name="Questions with an error code" kind="code" />
-      {at === 1 ? <div data-now><Score name="Plain questions" kind="plain" /></div> : null}
-      <Note>How often the right page was in the first three. Measured on our {data.questions.length} test questions.</Note>
+const LOST = change("meaning", "position", "plain").worse, WON = change("meaning", "position", "code").better;
+function Rerankers() {
+  const kinds = [["Plain questions", "plain"], ["Code questions", "code"]] as const, ids = ["minilm", "mxbai"] as const;
+  const cell = "px-[0.35em] py-[0.8em] align-top whitespace-nowrap";
+  return (
+    <div>
+      <table className="w-full border-collapse text-left">
+        <caption className="t-title text-left">Right page in the first three</caption>
+        <thead><tr className="border-b-[1.5px] border-muted-foreground"><td />{["Joined list", "First reranker", "Second reranker"].map((h) => <th key={h} scope="col" className="px-[0.35em] pb-[0.4em] align-bottom font-semibold">{h}</th>)}</tr></thead>
+        <tbody>
+          {kinds.map(([name, kind]) => (
+            <tr key={kind} className="border-b">
+              <th scope="row" className="py-[0.8em] pr-[0.5em] font-medium">{name}</th>
+              <td className={cell}><b className="text-[1.3em] font-semibold">{recall("position", kind).hits}</b> <span className="text-muted-foreground">of {recall("position", kind).n}</span></td>
+              {ids.map((id, i) => {
+                const c = change("position", id, kind), by = c.after - c.before;
+                return <td key={id} className={cell}><span className="sc-in block" style={wait(300 + i * 500)}><b className="text-[1.3em] font-semibold">{c.after}</b> <span className="text-muted-foreground">of {c.n}</span><br />{by ? <Say tone={by > 0 ? "ok" : "bad"}>{Math.abs(by)} {by > 0 ? "more" : "fewer"}</Say> : <span className="text-muted-foreground">the same</span>}</span></td>;
+              })}
+            </tr>
+          ))}
+          <tr><th scope="row" className="py-[0.8em] pr-[0.5em] font-medium">Extra time</th><td className={cell}>none</td>{ids.map((id) => <td key={id} className={cell}>{(reranker(id).ms / 1000).toFixed(1)} s</td>)}</tr>
+        </tbody>
+      </table>
+      <Note className="mt-[0.9em]">Two small free models on a laptop, 20 pages for each question. A larger model or other pages can give another result. {recall("position", "plain").n} plain questions are few, so a change of 2 can be luck.</Note>
     </div>
   );
+}
+export function Price({ at }: { at: number }) {
+  if (at < 2) return (
+    <div className="flex flex-col gap-[1.5em]">
+      <Score name="Questions with an error code" kind="code" />
+      {at === 1 ? <div data-now><Score name="Plain questions" kind="plain" /></div> : null}
+      {at === 1 ? <Note ms={1000}>Think of coins. {LOST} coins all show the same side in 1 of {coins(LOST)} tries, so {LOST} changes in one direction can be luck. With {WON} coins, it is 1 of {coins(WON)}.</Note> : <Note>How often the right page was in the first three. Measured on our {data.questions.length} test questions.</Note>}
+    </div>
+  );
+  if (at === 4) return <Rerankers />;
   if (at === 2) {
     const right = data.questions[PARTS]!.page;
     return (
@@ -187,7 +216,7 @@ export function Price({ at }: { at: number }) {
         <span aria-hidden="true" className="text-center text-muted-foreground">→</span>
         <div><p className="mb-[0.6em] font-semibold">Best 3, in a new order</p><div className="grid grid-cols-3 gap-[0.4em] @lg:grid-cols-1">{["First", "Second", "Third"].map((t, i) => <div key={t} className="sc-in" style={wait(950 + i * 180)}><Mini title={t} on /></div>)}</div></div>
       </div>
-      <Note className="mt-[1.4em]">A drawing. We did not measure a reranker here. Real systems often give it 50 to 150 results.</Note>
+      <Note className="mt-[1.4em]">A drawing. Real systems often give it 50 to 150 results.</Note>
     </div>
   );
 }

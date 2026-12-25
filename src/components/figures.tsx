@@ -13,6 +13,7 @@ const SMALL: Record<string, ReactNode> = {
   hybrid: <><path d="M7 12h12c8 0 6 12 14 12h8M7 36h12c8 0 6-12 14-12" /><circle cx="36" cy="24" r="3" className={mark} /></>,
   measure: <><path d="M8 6v34h34" /><path d="M12 33l8-7 7 3 12-15" /><circle cx="39" cy="14" r="2.8" className={mark} /></>,
   grounded: <><rect x="6" y="7" width="17" height="25" rx="2" /><path d="M10 14h9M10 25h6" /><path d="M10 19.5h9" className="stroke-primary-ink" /><path d="M19 19.5h9" strokeDasharray="2 3" /><rect x="28" y="12" width="14" height="15" rx="2" className={mark} /><path d="M31.5 19.5l2.5 2.5 4.5-5" className="stroke-primary-ink" /><path d="M6 41h36" /></>,
+  scale: <><path d="M10 12l12 8 14 6M10 12l2 17 13 11 11-14M22 20L12 29M22 20l3 20M22 20L38 9l-2 17" /><g className="fill-background"><circle cx="12" cy="29" r="2.4" /><circle cx="25" cy="40" r="2.4" /><circle cx="38" cy="9" r="2.4" /></g><path d="M10 12l12 8 14 6" className="stroke-primary-ink" strokeWidth="2.6" /><circle cx="10" cy="12" r="2.6" className={mark} /><circle cx="22" cy="20" r="2.6" className={mark} /><circle cx="36" cy="26" r="3.4" className={mark} /></>,
 };
 
 /** The small drawing of a lesson, for lists. The title stands next to it, so it needs no name of its own. */
@@ -134,6 +135,19 @@ const LARGE: Record<string, ReactNode> = {
       <path d="M294 126l11 11M305 126l-11 11" />
       <path d="M202 52C160 52 160 77 110 77M202 92C160 92 160 121 100 121" strokeDasharray="3 4" className={line} />
       <path d="M202 132h-34" {...dots} />
+    </>
+  ),
+  // A map with links. The way to the closest point touches only a few of them, and a wall keeps the other part out.
+  scale: (
+    <>
+      <path d="M24 30L70 52 58 104 24 136M70 52L112 26 160 40M58 104L104 88 112 26M58 104L96 146 24 136M96 146L148 126 104 88 160 40M148 126L196 146M160 40L204 78 148 126M196 146L204 78" {...soft} />
+      <g className="fill-hero"><circle cx="58" cy="104" r="4.5" /><circle cx="24" cy="136" r="4.5" /><circle cx="112" cy="26" r="4.5" /><circle cx="160" cy="40" r="4.5" /><circle cx="96" cy="146" r="4.5" /><circle cx="196" cy="146" r="4.5" /></g>
+      <path d="M24 30L70 52 104 88 148 126" strokeWidth="3" className={line} />
+      <g className="fill-hero-mark stroke-hero-mark"><circle cx="24" cy="30" r="5" /><circle cx="70" cy="52" r="5" /><circle cx="104" cy="88" r="5" /></g>
+      <circle cx="148" cy="126" r="13" strokeWidth="2" className={box} /><circle cx="148" cy="126" r="5" className="fill-hero-mark stroke-hero-mark" />
+      <path d="M232 8v168" strokeDasharray="5 5" />
+      <path d="M262 34L304 58 276 102 310 142 262 156 276 102" strokeDasharray="1 5" opacity="0.8" />
+      <g opacity="0.55"><circle cx="262" cy="34" r="4.5" /><circle cx="304" cy="58" r="4.5" /><circle cx="276" cy="102" r="4.5" /><circle cx="310" cy="142" r="4.5" /><circle cx="262" cy="156" r="4.5" /></g>
     </>
   ),
 };

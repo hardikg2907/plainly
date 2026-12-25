@@ -65,7 +65,7 @@ export const QUESTIONS: Question[] = [
       { name: "The cause", text: "Vector search matches meaning. A code has very little, and pages full of codes look alike, so it often picks the wrong one." },
       { name: "The fix", text: "I add keyword search, such as BM25, and run both. That is hybrid search." },
       { name: "How to join", text: "I join the two lists by place, with reciprocal rank fusion, because the scores use different scales." },
-      { name: "The cost", text: "Weak keyword results can push down good pages for normal questions. I measure both groups, and I may add a reranker." },
+      { name: "The cost", text: "Weak keyword results can push down good pages for normal questions. I measure each group, with enough questions to rule out luck. I add a reranker only if it helps there." },
     ],
     more: [
       { q: "Why not add the two scores?", a: "Cosine similarity stops at 1, and BM25 has no fixed limit. So the keyword score can decide almost everything." },
@@ -78,7 +78,7 @@ export const QUESTIONS: Question[] = [
     parts: [
       { name: "The test set", text: "I collect real questions and mark the right page for each. I start with 30 to 50." },
       { name: "The score", text: "I run old and new on the same set, and compare recall@k and MRR." },
-      { name: "The groups", text: "I look at each kind of question, because one total can hide a group that got worse." },
+      { name: "The groups", text: "I look at each kind of question, because one total can hide a group that got worse. A small difference can be luck, so I add more questions." },
       { name: "The habit", text: "I run it after every change, add real mistakes to the set, and test the answers separately." },
     ],
     more: [
@@ -98,6 +98,20 @@ export const QUESTIONS: Question[] = [
     more: [
       { q: "Would a larger model fix it?", a: "Sometimes. If the answer is wrong with only the right page in the prompt, I try a stronger model. First I read the page myself, because the text may be unclear." },
       { q: "Where in the prompt do you put the best page?", a: "In some tests, models used the start and the end of a long prompt best. Other tests saw no clear effect. So I keep the prompt short, and I test the order on our own questions." },
+    ],
+  },
+  {
+    id: "scale", topic: "Search", text: "We go from 40 pages to 10 million, and each customer may see only their own. What changes in the search?",
+    short: "10 million pages, and each customer sees only their own. What changes?",
+    parts: [
+      { name: "The index", text: "Comparing the question with everything is too slow. An index such as HNSW compares only a small part, but it can miss some. So I measure it against the exact search." },
+      { name: "The rights", text: "The app takes the customer from the login, never from the prompt. Every search uses it as a filter while it searches, so private text never reaches the model." },
+      { name: "Fresh pages", text: "The index is a copy. When a page changes or is deleted, its pieces must change too, and I compare both lists regularly." },
+      { name: "The order", text: "A reranker can sort a short list again. I add it only when my test shows that it helps enough for the extra time." },
+    ],
+    more: [
+      { q: "Why not give each customer their own index?", a: "This is the strongest wall between them, and it is a good choice for a few large customers. With many thousands of small ones, it is a lot to run. Then I share one index and filter by customer in every search." },
+      { q: "Do you always need an index?", a: "No. If a customer has only a few thousand pieces, I can compare the question with all of them. It is fast enough, and it misses nothing." },
     ],
   },
   { id: "json", topic: "Model basics", text: "Your model must return JSON, but sometimes it breaks your app. What do you do?", parts: [], more: [] },

@@ -16,7 +16,7 @@ export const WORDS: Word[] = [
   { id: "bm25", name: "BM25", text: "The usual formula for keyword search. A word counts more when few pieces contain it." },
   { id: "hybrid", name: "Hybrid search", text: "Vector search and keyword search together, joined into one list." },
   { id: "rrf", name: "Reciprocal rank fusion", text: "A way to join result lists by place. Each list gives a page 1 ÷ (60 + place) points. Short name: RRF." },
-  { id: "reranker", name: "Reranker", text: "A second model that reads the question together with each found page and puts the pages in a better order." },
+  { id: "reranker", name: "Reranker", text: "A second model that reads the question together with each found page and sorts the pages again." },
   { id: "test-set", name: "Test set", text: "Fixed questions with known right answers. You use the same set before and after a change. Also called a golden set." },
   { id: "recall", name: "Recall@k", text: "How often the right page is in the first k results. When each question has one right page, some people call it hit rate." },
   { id: "mrr", name: "MRR", text: "Mean reciprocal rank. 1 point for first place, 1/2 for second, 1/3 for third, then the average over all questions." },
@@ -24,5 +24,8 @@ export const WORDS: Word[] = [
   { id: "distractor", name: "Distractor", text: "A page in the prompt that has the topic of the question, but not its answer. It can lead the model away from the right page." },
   { id: "wrong-refusal", name: "Wrong refusal", text: "The model says that it doesn’t know, although the pages in the prompt have the answer. Also called over-refusal." },
   { id: "citation", name: "Citation", text: "A pointer from a claim to its source, such as a quote or a link to the page. It shows where to check, but it does not prove that the claim is right." },
+  { id: "index", name: "Vector index", text: "Links between similar pieces, made before the first question. A search follows them and skips most pieces, so it is fast, but it can miss some." },
+  { id: "hnsw", name: "HNSW", text: "A common kind of vector index. It has a thin map with long links for the first steps, and a full map with short links for the last ones." },
+  { id: "tenant", name: "Tenant", text: "One customer of a system that many customers share, such as one shop. Each tenant may see only its own data." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
