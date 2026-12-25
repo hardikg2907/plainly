@@ -1,0 +1,76 @@
+{
+ "day": "2026-12-25",
+ "model": "embeddinggemma",
+ "questions": 14,
+ "question": "How many days do I have to return opened earbuds?",
+ "fact": "Opened earbuds can be returned within 14 days.",
+ "sections": [
+  {
+   "sections": 1,
+   "cos": 0.4949,
+   "top3": 13,
+   "tokens": 39
+  },
+  {
+   "sections": 2,
+   "cos": 0.4462,
+   "top3": 11,
+   "tokens": 68
+  },
+  {
+   "sections": 4,
+   "cos": 0.4167,
+   "top3": 11,
+   "tokens": 119
+  },
+  {
+   "sections": 8,
+   "cos": 0.4022,
+   "top3": 9,
+   "tokens": 224
+  },
+  {
+   "sections": 16,
+   "cos": 0.3769,
+   "top3": 9,
+   "tokens": 437
+  }
+ ],
+ "long": [
+  {
+   "filler_words": 300,
+   "tokens": 387,
+   "same_with_and_without_end": 0.97407,
+   "q_end": 0.456,
+   "q_without": 0.309
+  },
+  {
+   "filler_words": 1000,
+   "tokens": 1287,
+   "same_with_and_without_end": 0.995279,
+   "q_end": 0.426,
+   "q_without": 0.363
+  },
+  {
+   "filler_words": 1400,
+   "tokens": 1812,
+   "same_with_and_without_end": 0.997003,
+   "q_end": 0.408,
+   "q_without": 0.363
+  },
+  {
+   "filler_words": 2000,
+   "tokens": 2048,
+   "same_with_and_without_end": 1.0,
+   "q_end": 0.362,
+   "q_without": 0.362
+  },
+  {
+   "filler_words": 3000,
+   "tokens": 2048,
+   "same_with_and_without_end": 1.0,
+   "q_end": 0.362,
+   "q_without": 0.362
+  }
+ ]
+}
