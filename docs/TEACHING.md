@@ -84,4 +84,4 @@ Collect the sources first, and write the lesson from them. Open each source, not
 - Two short sentences that belong together are better than one long one. Three short ones without a link are a list.
 
 ## In code
-A lesson is a file in `src/content/lessons`. Each step has an `id`, and saved progress uses it. Never change the `id` of a step that readers have seen. When you remove or split a step, send its old name to a step that exists in `src/lib/old-steps.ts`. A `say` holds one thought, with a line break between its two parts.
+A lesson is a file in `src/content/lessons`. Each step has an `id`, and saved progress uses it. With another `id`, a reader who is in the middle of the lesson starts it again. A `say` holds one thought, with a line break between its two parts.

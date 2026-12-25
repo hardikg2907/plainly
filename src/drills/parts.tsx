@@ -14,7 +14,7 @@ import { preloadKind } from "./kinds";
 import { clock, drillsOf, nextDrill, SECTIONS, sectionOf } from "./logic";
 
 // They stand in their own file, because a lesson uses them too and must not load the texts of all drills.
-export { Prose, Verdict } from "./said";
+export { Hint, Prose, Verdict } from "./said";
 
 /** The idea to know first stands last, because most readers come from its lesson. */
 function KnowFirst({ drill }: { drill: Drill }) {
@@ -50,10 +50,6 @@ export function Ask({ text, id = "ask", arrive }: { text: string; id?: string; a
   useEffect(() => { if (arrive) ref.current?.focus(); }, [arrive]);
   return <h2 ref={ref} tabIndex={-1} id={id} className="max-w-[30em] type-section"><RichText text={text} /></h2>;
 }
-
-export const Hint = ({ text }: { text: string }) => (
-  <p className="animate-under rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
-);
 
 /** The points of a strong answer. */
 export const Points = ({ points }: { points: string[] }) => (

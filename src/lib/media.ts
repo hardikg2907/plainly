@@ -9,6 +9,8 @@ export const SHORT = "(max-height: 779px), (max-height: 799px) and (max-width: 8
 export const WIDE = "(min-width: 900px)";
 /** The reader asked for less movement. */
 export const STILL = "(prefers-reduced-motion: reduce)";
+/** A finger is the main pointer, so a focused text field opens a keyboard over the page. */
+export const isTouch = () => query("(pointer: coarse)")?.matches ?? false;
 export const isWide = () => query(WIDE)?.matches ?? false;
 export function useMedia(q: string) {
   return useSyncExternalStore(
