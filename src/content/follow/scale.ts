@@ -19,7 +19,7 @@ export const round: Round = [
   {
     ask: `One customer has ${count(filter.ownPieces)} of our ${count(large.pieces)} pieces. How do you search for them?`,
     fact: {
-      say: "The filter can work in different ways inside the search. We measured three of them for a customer with 1% of the pieces.",
+      say: "The filter can work in different ways inside the search. We measured three of them for a made-up customer with 1% of the pieces, picked at random.",
       pic: "A table with three ways, how many of the right ten each one found, and the time.",
       panel: {
         p: "table", title: "How many of the customer’s true top 10 are found?", head: ["Way", "Found", "Time"],

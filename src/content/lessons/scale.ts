@@ -94,7 +94,7 @@ export const scale: Lesson = {
       kind: "show", title: "The whole picture",
       keep: "The login sets the filter, the index makes it fast, and a reranker comes last, if it helps.",
       beats: [
-        { say: `One part can come last: the order. A [[reranker]] can sort the short list again. In our test it took about ${(reranker("minilm").ms / 1000).toFixed(1)} seconds, and neither of our two helped every group. So measure before you add one.`, pic: "A table. One reranker changes nothing, and the other one helps plain questions and hurts codes.", panel: scene("price", 4) },
+        { say: `Last comes the order. A [[reranker]] can sort the short list again. It took ${(reranker("minilm").ms / 1000).toFixed(1)} seconds or more, and neither of our two helped both groups. So measure first.`, pic: "A table. One reranker changes nothing, and the other one helps plain questions and hurts codes.", panel: scene("price", 4) },
         {
           say: "Now follow a question from Deskly through the large system. Both searches use the same filter.", pic: "A dot moves from the question through vector search, the join, the prompt and the model to the answer.",
           pipe: { show: [...base], ride: ["question", "meaning", "join", "prompt", "model", "answer"] },
