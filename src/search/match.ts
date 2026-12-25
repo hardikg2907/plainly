@@ -5,6 +5,8 @@ export interface Entry {
   /** Shown under the title. */
   detail: string;
   to: string;
+  /** An action in place of an address. Then `to` is empty. */
+  act?: string;
   /** Other names that count as much as the title. */
   also?: string;
   /** Text that can match, but is not shown. */

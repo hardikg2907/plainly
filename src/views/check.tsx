@@ -18,6 +18,7 @@ import { answersOf, dueIds, nextStep, READY_IDS, remembered, waitingIds } from "
 import { Over, SaveWarning } from "@/progress/parts";
 
 const TITLE = "Check";
+const BACK = { to: "/", name: "Course" };
 const upper = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** A finished attempt stays on screen for the rest of its day, so a reload shows the result again. */
@@ -60,6 +61,9 @@ function Outcome({ id, early, right, before, text }: { id: string; early: boolea
   );
 }
 
+/** Leaves the question for another time. The words and the answered cases stay, and nothing counts. */
+const Later = () => <Button asChild variant="ghost" size="lg" data-tip="The question stays here, and your results do not change"><Link to="/">Later</Link></Button>;
+
 /** One question: say or write or skip, three cases, result. `early` rounds are practice and are never scored. */
 function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean; over: string; onLeave: () => void; leave: string | null }) {
   const key = `${early ? "e" : "c"}-${id}`;
@@ -96,7 +100,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
 
   if (stage === "done") {
     return (
-      <Page title={TITLE} wide heading={<><Over>{q.text}</Over>You got {right}{"\u00a0"}of{"\u00a0"}{cases.length} cases right.</>}>
+      <Page title={TITLE} back={BACK} wide heading={<><Over>{q.text}</Over>You got {right}{"\u00a0"}of{"\u00a0"}{cases.length} cases right.</>}>
         <Outcome id={id} early={early} right={right} before={earlier()} text={text} />
         <SaveWarning />
         <div className="flex flex-wrap gap-3">
@@ -107,7 +111,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
     );
   }
   return (
-    <Page title={TITLE} heading={<><Over>{over}</Over><span id="ask" className={stage === "cases" ? "block text-[1.0625rem] leading-snug font-medium tracking-normal text-muted-foreground" : "block text-pretty"}>{q.text}</span></>}>
+    <Page title={TITLE} back={BACK} heading={<><Over>{over}</Over><span id="ask" className={stage === "cases" ? "block text-[1.0625rem] leading-snug font-medium tracking-normal text-muted-foreground" : "block text-pretty"}>{q.text}</span></>}>
       {stage === "write" ? (
         <div className="flex flex-col gap-5">
           <div>
@@ -121,6 +125,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
           <div className="flex flex-wrap items-center gap-3">
             <Button size="lg" onClick={() => change({ stage: "cases" })}>Go to the three cases</Button>
             <Button variant="ghost" size="lg" aria-expanded={outline} aria-controls="outline" onClick={() => setOutline(!outline)}><ListIcon />{outline ? "Hide the points" : "Show the points to cover"}</Button>
+            <Later />
           </div>
           <div id="outline">
             {outline ? (
@@ -133,6 +138,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
       ) : (
         <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={() => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" })} button={at + 1 < cases.length ? "Next case" : "See the result"} />
       )}
+      {stage === "cases" && picks.length === at ? <div><Later /></div> : null}
       <SaveWarning />
     </Page>
   );
@@ -144,13 +150,13 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
   if (!waiting.length) {
     const next = nextStep(p);
     return (
-      <Page title={TITLE} heading="No questions are waiting yet" intro="A question comes here two days after you finish its lesson. You answer three other cases about it. When all three are right, the question counts as remembered.">
+      <Page title={TITLE} back={BACK} heading="No questions are waiting yet" intro="A question comes here two days after you finish its lesson. You answer three other cases about it. When all three are right, the question counts as remembered.">
         <div><Button asChild>{next.kind === "lesson" ? <Link to={`/lesson/${next.lesson.id}`}>{next.half ? "Continue" : "Start"}: {next.lesson.title}</Link> : <Link to="/">Go to the course</Link>}</Button></div>
       </Page>
     );
   }
   return (
-    <Page title={TITLE} heading="Nothing is due today" intro={`The next question comes back ${sayDay(p.due[waiting[0]!]!.day)}. Waiting is part of the plan: only an answer after a break shows what you remember.`}>
+    <Page title={TITLE} back={BACK} heading="Nothing is due today" intro={`The next question comes back ${sayDay(p.due[waiting[0]!]!.day)}. Waiting is part of the plan: only an answer after a break shows what you remember.`}>
       <section aria-labelledby="early">
         <h2 id="early" className="type-section">Practise early</h2>
         <p className="mb-3 text-muted-foreground">It uses the cases from the lesson. It does not change your counts, or the day when a question comes back.</p>

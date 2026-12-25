@@ -23,7 +23,7 @@ it("opens with the keyboard, moves with the arrows and opens the result with Ent
   render(<SearchDialog />);
   const { user, box } = await open();
   expect(document.activeElement).toBe(box);
-  expect(within(screen.getByRole("listbox")).getByText("Good places to start")).toBeTruthy();
+  expect(within(screen.getByRole("listbox")).getByText("Your next step")).toBeTruthy();
   await user.type(box, "embeding");
   await waitFor(() => expect(chosen()?.textContent).toContain("A list of numbers that stands for the meaning"));
   const first = chosen();

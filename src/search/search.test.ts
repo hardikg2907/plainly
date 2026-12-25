@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LESSONS } from "@/content/lessons";
 import { WORDS } from "@/content/words";
+import * as store from "@/lib/store";
 import { match } from "@/routes";
 import { DOCS, ENTRIES, startingPoints } from "./entries";
 import { FIRST_LESSON, firstLessons } from "./first-lesson";
@@ -58,13 +59,19 @@ describe("entries", () => {
     for (const e of ENTRIES) expect(match(e.to), e.to).not.toBeNull();
     expect(new Set(ENTRIES.map((e) => e.id)).size).toBe(ENTRIES.length);
   });
+  it.each([["dark", "action-dark"], ["reset", "action-reset"], ["start over", "action-reset"], ["settings", "action-settings"], ["shortcuts", "action-keys"], ["backup", "action-export"], ["export", "action-export"], ["theme", "action-dark"], ["sidebar", "action-menu"]])("finds an action for %s", (query, id) => {
+    expect(ids(query)[0]).toBe(id);
+  });
   it("a word shows its meaning and opens the word list at that word", () => {
     const e = ENTRIES.find((x) => x.id === "word-chunk")!;
     expect(e).toMatchObject({ detail: WORDS.find((w) => w.id === "chunk")!.text, to: "/words/chunk" });
   });
   it("starts with the first lesson that is not finished", () => {
-    expect(startingPoints([])[0]!.entries[0]!.id).toBe(`lesson-${LESSONS[0]!.id}`);
-    expect(startingPoints([LESSONS[0]!.id])[0]!.entries[0]!.id).toBe(`lesson-${LESSONS[1]!.id}`);
+    const first = LESSONS[0]!, second = LESSONS[1]!, p = store.empty(), done = { step: 0, done: "2026-12-20" };
+    expect(startingPoints(p)[0]!.entries.map((e) => e.id)).toEqual([`lesson-${first.id}`]);
+    const next = startingPoints({ ...p, lessons: { [first.id]: done, [second.id]: { step: 3, done: null } }, due: { [first.question]: { day: "2026-12-22", gap: 0 } } })[0]!.entries;
+    expect(next.map((e) => e.id)).toEqual([`lesson-${second.id}`, `check-${first.question}`]);
+    expect(next[0]!.detail).toMatch(/^Continue, \d+ min left$/);
   });
 });
 

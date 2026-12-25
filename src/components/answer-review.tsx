@@ -8,19 +8,21 @@ interface Props {
   answer: string;
   /** Left out when the links would only repeat ones that follow. */
   prompt?: string;
+  /** One under the other, in a narrow place. */
+  stacked?: boolean;
 }
 
 /** The reader's own words next to a strong answer. Nobody ticks or grades them here. */
-export function AnswerReview({ parts, answer, prompt }: Props) {
+export function AnswerReview({ parts, answer, prompt, stacked }: Props) {
   const mine = answer.trim();
   return (
     <div className="flex flex-col gap-8">
-      <div className="grid gap-6 min-[900px]:grid-cols-[2fr_3fr] min-[900px]:gap-8">
-        <div className="rounded-[0.625rem] border p-5">
+      <div className={cn("grid gap-6", !stacked && "min-[900px]:grid-cols-[2fr_3fr] min-[900px]:gap-8")}>
+        <div className="rounded-[0.625rem] border bg-background p-5">
           <h3 className="type-label mb-2 font-semibold text-muted-foreground">Your words</h3>
           <p className={cn("text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap", !mine && "text-muted-foreground")}>{mine || "You wrote nothing this time."}</p>
         </div>
-        <div className="rounded-[0.625rem] border border-control-border p-5">
+        <div className="rounded-[0.625rem] border border-control-border bg-background p-5">
           <h3 className="type-label mb-3 font-semibold text-muted-foreground">A strong answer</h3>
           <ul className="flex flex-col gap-3.5">
             {parts.map((part) => (

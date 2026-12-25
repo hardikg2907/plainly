@@ -20,7 +20,7 @@ export const useDue = (question: string) => useSelect((p) => p.due[question]?.da
 /** The first part of the page: words at the left, the finished diagram at the right. It is high enough to stand alone. */
 export const Top = ({ children, picture }: { children: ReactNode; picture?: ReactNode }) => (
   <div className={cn("lesson-top", picture ? "lesson-top-two" : undefined)}>
-    <div className="lesson-top-text"><div className="flex animate-fade flex-col gap-5">{children}</div></div>
+    <div className="lesson-top-text"><div className="flex flex-col gap-5">{children}</div></div>
     {picture ? <div className="lesson-top-picture"><div className="lesson-inner">{picture}</div></div> : null}
   </div>
 );
