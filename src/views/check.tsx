@@ -112,7 +112,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
         <div className="flex flex-col gap-5">
           <div>
             <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>
-            <textarea id="mine" ref={box} className="field min-h-40 resize-y" aria-describedby="how" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text} onChange={(e) => change({ text: e.target.value })}
+            <textarea id="mine" ref={box} className="field min-h-40" aria-describedby="how" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text} onChange={(e) => change({ text: e.target.value })}
               onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) change({ stage: "cases" }); }} />
             <p id="how" className="type-label mt-2 text-muted-foreground">
               {early ? "This is practice. It does not change your counts, or the day when the question comes back." : "Then come three new cases. When all three are right, the question counts as remembered."}

@@ -84,7 +84,7 @@ export function End({ lesson, onLeave }: { lesson: Lesson; onLeave?: () => void 
               <h2 tabIndex={-1} id="ask" className="lesson-ask">{question.text}</h2>
               <div>
                 <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>
-                <textarea id="mine" className="field min-h-48 resize-y" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text}
+                <textarea id="mine" className="field min-h-48" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text}
                   onChange={(e) => change({ text: e.target.value })} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
                   onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) next(); }} />
               </div>

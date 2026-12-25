@@ -36,7 +36,7 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
         {parts.map((p, i) => (
           <div key={p.name}>
             <label htmlFor={`note-${i}`}><span className="type-row">{p.name}</span><span className="block text-muted-foreground">{p.ask}</span></label>
-            <textarea id={`note-${i}`} className="field mt-2 min-h-24 resize-y" maxLength={3000} value={note(i)} onChange={(e) => write(i, e.target.value)} />
+            <textarea id={`note-${i}`} className="field mt-2 min-h-24" maxLength={3000} value={note(i)} onChange={(e) => write(i, e.target.value)} />
           </div>
         ))}
       </div>

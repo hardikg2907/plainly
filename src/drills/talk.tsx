@@ -28,7 +28,7 @@ export default function Talk({ drill }: { drill: OfKind<"talk"> }) {
         </div>
         <div>
           <label htmlFor="notes" className="type-label mb-1.5 block font-medium">Notes, only if you want them</label>
-          <textarea id="notes" className="field min-h-28 resize-y" maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <textarea id="notes" className="field min-h-28" maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
       </div>
     </>

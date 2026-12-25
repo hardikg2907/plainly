@@ -34,7 +34,7 @@ export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
       {chosen ? (
         <div className="flex max-w-2xl animate-fade flex-col gap-4">
           <label htmlFor="why" className="font-semibold">Why do you choose “{chosen.name}”?</label>
-          <textarea id="why" className="field min-h-24 resize-y" maxLength={4000} value={why} onChange={(e) => setWhy(e.target.value)} />
+          <textarea id="why" className="field min-h-24" maxLength={4000} value={why} onChange={(e) => setWhy(e.target.value)} />
           <div><Button onClick={() => setPhase("mine")}>Compare my reasons</Button></div>
         </div>
       ) : null}

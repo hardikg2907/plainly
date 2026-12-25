@@ -170,6 +170,7 @@
 @layer components {
   .prose-teach { font-size: 18px; line-height: 1.58; max-width: 65ch; }
   .field { width: 100%; border: 1px solid var(--control-border); border-radius: 8px; background: var(--background); padding: 10px 14px; font-size: 17px; line-height: 1.55; }
+  textarea.field { resize: none; field-sizing: content; max-height: 50vh; }
   .field::placeholder { color: var(--muted-foreground); }
   .field:focus-visible { outline: 2px solid var(--ring); outline-offset: -1px; }
   .on-hero :focus-visible { outline-color: var(--hero-foreground); }
