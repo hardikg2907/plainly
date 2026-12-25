@@ -21,7 +21,7 @@ export function Done({ lesson, right, of, text }: { lesson: Lesson; right: numbe
     <main className="lesson-page">
       <Top picture={due ? undefined : <Boxes lesson={lesson} draw />}>
         <p className="type-label font-medium text-muted-foreground">Lesson finished</p>
-        <h2 tabIndex={-1} id="ask" className="type-step lesson-title -mt-2 text-balance">You got {right} of {of} cases right.</h2>
+        <h2 tabIndex={-1} id="ask" className="type-step lesson-title -mt-2 text-balance">You got {right}{"\u00a0"}of{"\u00a0"}{of} cases right.</h2>
         <p className="type-teach text-pretty">{right >= 2 ? <>You can now answer a new interview question: “{question.text}”</> : "These ideas need one more look. You find the main points below."}</p>
         <div className="flex flex-wrap items-center gap-3">
           {next ? <Button asChild size="lg" className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}<ArrowRightIcon /></Link></Button> : null}

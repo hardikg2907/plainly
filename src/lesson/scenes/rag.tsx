@@ -21,7 +21,7 @@ const QUESTION = model.question;
 export function Days({ at }: { at: number }) {
   const page = at >= 1 ? <div data-flip="page" className="sc-in relative">
     <div className={cn("sc-soft", at === 3 && "opacity-50")}><RefundPage /></div>
-    {at === 3 ? <p className="sc-stamp absolute top-[0.7em] right-[0.7em] rounded-md border-[1.5px] border-bad bg-panel px-[0.7em] py-[0.2em]"><Say tone="bad">never sent to the model</Say></p> : null}
+    {at === 3 ? <p className="sc-stamp t-small absolute -top-[1em] right-[0.7em] rounded-md border-[1.5px] border-bad bg-panel px-[0.7em] py-[0.15em]"><Say tone="bad">never sent to the model</Say></p> : null}
   </div> : null;
   return (
     <div className="grid items-start gap-[1.4em] @lg:grid-cols-2">

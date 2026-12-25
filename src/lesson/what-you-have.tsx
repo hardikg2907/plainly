@@ -10,7 +10,7 @@ import { backOn, dayKey } from "@/lib/dates";
 import { plain } from "@/lib/markup";
 import { type Progress, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { lessonsLeft } from "@/progress/logic";
+import { lessonsLeft, stateOf } from "@/progress/logic";
 
 /* The parts that the done screen and the finished page share, so that they look the same. */
 
@@ -40,11 +40,12 @@ export const CasesResult = ({ right, of }: { right: number; of: number }) => <p 
 
 export function ReturnDay({ question }: { question: string }) {
   const due = useDue(question);
+  const known = useSelect((p) => stateOf(p, question) === "remembered");
   if (!due) return null;
   return (
     <p className="type-body flex items-start gap-2.5 text-muted-foreground">
       <RotateCcwIcon aria-hidden="true" className="mt-[3px] size-[18px] shrink-0" />
-      <span>{isDue(due) ? <>The question is due now. <Link to="/check" className="font-medium text-primary-ink underline underline-offset-4">Answer it now</Link>.</> : `${backOn(due)} It counts as remembered when you get all three right.`}</span>
+      <span>{isDue(due) ? <>The question is due now. <Link to="/check" className="font-medium text-primary-ink underline underline-offset-4">Answer it now</Link>.</> : `${backOn(due)} ${known ? "It counts as remembered now." : "It counts as remembered when you get all three right."}`}</span>
     </p>
   );
 }

@@ -96,7 +96,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
 
   if (stage === "done") {
     return (
-      <Page title={TITLE} wide heading={<><Over>{q.text}</Over>You got {right} of {cases.length} cases right.</>}>
+      <Page title={TITLE} wide heading={<><Over>{q.text}</Over>You got {right}{"\u00a0"}of{"\u00a0"}{cases.length} cases right.</>}>
         <Outcome id={id} early={early} right={right} before={earlier()} text={text} />
         <SaveWarning />
         <div className="flex flex-wrap gap-3">
