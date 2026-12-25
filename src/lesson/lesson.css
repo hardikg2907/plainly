@@ -51,6 +51,7 @@
   .lesson-picture { border-left: 0; padding: 20px 16px; }
   .lesson-look-only .lesson-pipe { display: none; }
   .lesson-look-only .look { margin-top: 0; }
+  .lesson-caption { position: sticky; top: 0; z-index: 1; padding-block: 8px; background: var(--panel); }
   .look-label { position: static; margin-bottom: 10px; }
   .lesson-title { font-size: 24px; margin-bottom: 8px; }
   .lesson-ask { font-size: 23px; }

@@ -1,7 +1,7 @@
 import model from "@/data/model.json";
 import { data, tokensPerPage } from "@/lib/search";
 import { cn } from "@/lib/utils";
-import { Ask, Bars, Dots, Frame, Mark, Mini, nameOf, Note, Paper, Say, Title, wait } from "./shapes";
+import { Ask, Bars, Dots, Frame, Mark, Mini, nameOf, Note, now, Paper, Say, Title, wait } from "./shapes";
 
 const SOURCE = `${model.runs} real answers from a small model, ${model.model}.`;
 /** Puts the counted answers into the four piles that the pictures use. */
@@ -20,19 +20,19 @@ const QUESTION = model.question;
 
 export function Days({ at }: { at: number }) {
   const page = at >= 1 ? <div data-flip="page" className="sc-in relative">
-    <div className={cn("sc-soft", at === 3 && "opacity-50")}><RefundPage /></div>
-    {at === 3 ? <p className="sc-stamp t-small absolute -top-[1em] right-[0.7em] rounded-md border-[1.5px] border-bad bg-panel px-[0.7em] py-[0.15em]"><Say tone="bad">never sent to the model</Say></p> : null}
+    <div {...now(at === 1 || at === 3)} className={cn("sc-soft", at === 3 && "opacity-50")}><RefundPage /></div>
+    {at === 3 ? <p data-now className="sc-stamp t-small absolute -top-[1em] right-[0.7em] rounded-md border-[1.5px] border-bad bg-panel px-[0.7em] py-[0.15em]"><Say tone="bad">never sent to the model</Say></p> : null}
   </div> : null;
   return (
     <div className="grid items-start gap-[1.4em] @lg:grid-cols-2">
       <div className="flex flex-col gap-[0.9em]">
-        <Frame id="prompt">
+        <div {...now(at === 4 || at === 5)}><Frame id="prompt">
           <div className="flex flex-col gap-[0.7em]">{at >= 5 ? page : null}<div data-flip="ask"><Ask>{QUESTION}</Ask></div></div>
-        </Frame>
+        </Frame></div>
         {at < 5 ? page : null}
       </div>
       {at >= 2 ? (
-        <div className={cn("sc-soft", (at === 4 || at === 5) && "opacity-40")}>
+        <div {...now(at === 2 || at > 5)} className={cn("sc-soft", (at === 4 || at === 5) && "opacity-40")}>
           <Dots per={5} piles={PILES} states={at < 6 ? [piles(model.none)] : [piles(model.none), piles(model.page)]} />
           <Note className="mt-[1em]">{at < 6 ? at < 4 ? "Without the page. " : "Before, without the page. " : "With the page in the prompt. "}{SOURCE}</Note>
         </div>
@@ -85,10 +85,10 @@ export function Find({ at }: { at: number }) {
             </li>
           ))}
         </ul>
-        <Note>{at === 0 ? `Six of the ${data.pages.length} pages. Search picks one.` : at === 1 ? "The found page moves into the prompt." : "Now search picked the wrong page. It has no return time, so “no time” is the honest answer."}</Note>
+        <div {...now(at === 1 || at === 2)}><Note>{at === 0 ? `Six of the ${data.pages.length} pages. Search picks one.` : at === 1 ? "The found page moves into the prompt." : "Now search picked the wrong page. It has no return time, so “no time” is the honest answer."}</Note></div>
       </div>
       {at === 0 ? null : (
-        <div className="flex flex-col gap-[0.8em]">
+        <div data-now className="flex flex-col gap-[0.8em] short:gap-[0.4em]">
           <Frame id="prompt" className="sc-fade">
             <div className="flex flex-col gap-[0.6em]">
               {at === 3 ? <p className="t-small sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em]"><b className="font-semibold">Rule: </b>{model.rule.replace("'", "’")}</p> : null}

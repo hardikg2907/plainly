@@ -1,7 +1,7 @@
 import { answered, data, rightScore, wordsSent } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { marked, sections } from "../panels/parts";
-import { Bars, bodyOf, Mark, Note, Paper, range, Say, Ticks, Title, wait } from "./shapes";
+import { Bars, bodyOf, Mark, Note, now, Paper, range, Say, Ticks, Title, wait } from "./shapes";
 
 const PAGE = "refund-policy";
 const parts = sections(bodyOf(PAGE));
@@ -24,7 +24,7 @@ export function Topics({ at }: { at: number }) {
         ))}
       </div>
       {at >= 1 ? (
-        <figure>
+        <figure data-now>
           <figcaption className="mb-[0.6em] font-semibold">{cut ? "Four pieces, four points" : "One page, one point"}</figcaption>
           <svg viewBox="0 0 300 260" className="sc-fade w-full rounded-lg border bg-card font-sans" role="img" aria-label={cut ? "Four points, each at its own topic." : "One point in the middle, between four topics."}>
             {parts.map((s, i) => {
@@ -65,15 +65,15 @@ export function Shatter({ at }: { at: number }) {
   return (
     <div className="flex flex-col gap-[0.9em]">
       {at === 0 ? <Paper tag="Help page" title="Refund policy"><div className="mt-[0.5em] flex flex-col gap-[0.6em]">{parts.map((s) => <p key={s.head}><b className="font-semibold">{s.head}.</b> {s.text}</p>)}</div></Paper> : (
-        <ol className="grid grid-cols-2 gap-[0.45em] @lg:grid-cols-3">
+        <ol className="grid grid-cols-2 gap-[0.3em] @lg:grid-cols-3 @lg:gap-[0.45em]">
           {tiny.map((t, i) => {
             const on = near.includes(i);
-            return <li key={t} className={cn("t-small sc-in sc-soft rounded-md border bg-card px-[0.7em] py-[0.5em]", at === 2 && (on ? "border-foreground font-medium" : "opacity-35"))} style={wait(at === 1 ? i * 60 : 0)}>{at === 2 && on ? marked(t, ["earbuds", "14 days"], "plain") : t}</li>;
+            return <li key={t} {...now(at === 1 || on)} className={cn("t-small sc-in sc-soft rounded-md border bg-card px-[0.5em] py-[0.2em] @lg:px-[0.7em] @lg:py-[0.5em]", at === 2 && (on ? "border-foreground font-medium" : "opacity-35"))} style={wait(at === 1 ? i * 60 : 0)}>{at === 2 && on ? marked(t, ["earbuds", "14 days"], "plain") : t}</li>;
           })}
         </ol>
       )}
       {at === 2 ? (
-        <p className="sc-in flex flex-wrap gap-x-[1.6em] font-medium" style={wait(500)}><span>Who is it about? Only in piece {near[0]! + 1}.</span><span>How many days? Only in piece {near[1]! + 1}.</span></p>
+        <p data-now className="sc-in flex flex-wrap gap-x-[1.6em] font-medium" style={wait(500)}><span>Who is it about? Only in piece {near[0]! + 1}.</span><span>How many days? Only in piece {near[1]! + 1}.</span></p>
       ) : <Note>{at === 0 ? "One help page, before the cut." : `The same page in ${tiny.length} pieces of 12 words.`}</Note>}
     </div>
   );

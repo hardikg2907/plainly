@@ -14,7 +14,7 @@ export function Screen({ bar, foot, children }: { bar: ReactNode; foot?: ReactNo
 /** The one button that goes on. The code finds it by its id, to give it focus after an answer. */
 export function MainButton({ children, enter = true, className, ...props }: ComponentProps<typeof Button> & { enter?: boolean }) {
   return (
-    <Button id="next" size="lg" aria-keyshortcuts={enter ? "Enter" : undefined} className={cn("px-6 text-[18px] max-[599px]:px-5 max-[599px]:text-[17px] disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100", className)} {...props}>
+    <Button id="next" size="lg" aria-keyshortcuts={enter ? "Enter" : undefined} className={cn("px-6 text-[18px] max-[599px]:px-5 max-[599px]:text-[17px] max-[374px]:px-3 max-[374px]:text-base disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100", className)} {...props}>
       {children}
       {enter ? <CornerDownLeftIcon aria-hidden="true" strokeWidth={2.2} className="max-[599px]:hidden" /> : null}
     </Button>

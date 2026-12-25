@@ -1,7 +1,7 @@
 import model from "@/data/model.json";
 import { data, mrr, placeOf, recall, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
-import { Bars, Dots, Frame, Mark, Note, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
+import { Bars, Dots, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
 import { piles } from "./rag";
 
 const text = (i: number) => data.questions[i]!.question;
@@ -28,7 +28,7 @@ export function Examples({ at }: { at: number }) {
     <div className="flex flex-col gap-[1.2em]">
       <div className="grid gap-[1.6em] @lg:grid-cols-2">
         {side("New: both searches, joined", LIKED.fresh, "position")}
-        {at === 1 ? side("Old: vector search", LIKED.old, "meaning") : null}
+        {at === 1 ? <div data-now>{side("Old: vector search", LIKED.old, "meaning")}</div> : null}
       </div>
       <Note>Real results from Deskly’s two searches. We picked these questions on purpose.</Note>
     </div>
@@ -78,7 +78,7 @@ export function Run({ at }: { at: number }) {
     <div className="flex flex-col gap-[1.6em]">
       <Title className="!mb-0">Right page in the first three</Title>
       <Grid name={at === 1 ? "Vector search" : "Old: vector search"} list={old} />
-      {at === 2 ? <Grid name="New: both searches, joined" list={fresh} /> : null}
+      {at === 2 ? <div data-now><Grid name="New: both searches, joined" list={fresh} /></div> : null}
       <Note>{at === 2 ? "Each number is a recall@3 score. " : ""}Each box is one test question. A tick means that the right page was in the first three.</Note>
     </div>
   );
@@ -114,7 +114,7 @@ export function Mix({ at }: { at: number }) {
         id, label, value, strong: value === best, tone: id === "old" ? "meaning" as const : "ink" as const,
         text: <>{Math.round(100 * value)}%{value === best ? <Say tone="ok" className="ml-[0.7em]">better</Say> : null}</>,
       }))} />
-      {at >= 1 ? <div className="mt-[1.6em] flex flex-col gap-[0.9em]">{strip("Our test set", m.code.n / (m.code.n + m.plain.n), 0)}{strip("If 1 of 10 customers asks about a code", 0.1, 450)}</div> : null}
+      {at >= 1 ? <div {...now(at === 1)} className="mt-[1.6em] flex flex-col gap-[0.9em]">{strip("Our test set", m.code.n / (m.code.n + m.plain.n), 0)}{strip("If 1 of 10 customers asks about a code", 0.1, 450)}</div> : null}
       <Note className="mt-[1.2em]">{at === 0 ? "For the whole test set. We measured this." : at === 1 ? "The test results are measured. The mix of the customers is made up." : "The same results, now with this mix."}</Note>
     </div>
   );
@@ -135,7 +135,7 @@ export function Answers({ at }: { at: number }) {
     <div className="grid items-start gap-[1.4em] @lg:grid-cols-2">
       <Frame id="prompt"><Paper title="Refund policy">Opened headphones and earbuds: <Mark>14 days</Mark>. All other opened items: 30 days.</Paper><p className="mt-[0.8em]"><Say tone="ok">Search did its job.</Say></p></Frame>
       {at === 0 ? <div><Dots per={6} piles={[{ key: "14", label: "14 days", tone: "ok" }, { key: "30", label: "30 days", tone: "bad" }]} states={[{ "14": piles(model.page)["14"], "30": piles(model.page)["30"] }]} /><Note className="mt-[1em]">The {model.runs} answers from lesson 2, with the right page in the prompt.</Note></div> : (
-        <div className="flex flex-col items-start gap-[1em]">
+        <div data-now className="flex flex-col items-start gap-[1em]">
           <div className="sc-in text-[1.1em]"><Reply>“You have <Mark>30 days</Mark> to return them.”</Reply></div>
           <p className="sc-in" style={wait(400)}>Is “30 days for earbuds” on the page?</p>
           <p className="sc-stamp rounded-md border-[1.5px] border-bad px-[0.7em] py-[0.2em]" style={wait(900)}><Say tone="bad">No. The answer fails.</Say></p>

@@ -1,7 +1,7 @@
 import { data, keywords, placeOf, rank, recall, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { type Column, ResultList } from "../panels/result-list";
-import { Ask, Bars, bodyOf, Frame, Mark, Mini, Note, Paper, range, Say, Title, wait } from "./shapes";
+import { Ask, Bars, bodyOf, Frame, Mark, Mini, Note, now, Paper, range, Say, Title, wait } from "./shapes";
 
 const CODE = 37; // E-781
 const PARTS = 3; // How do I pay in parts?
@@ -46,8 +46,8 @@ export function Lists({ at }: { at: number }) {
   if (at < 2) return (
     <div className="flex flex-col gap-[1.1em]">
       <div className="text-[1.1em]"><Ask>{data.questions[CODE]!.question}</Ask></div>
-      <div className="grid gap-[0.9em] @lg:grid-cols-2"><ListCard id={RIGHT} code="E-781" ms={150} />{at === 1 ? <ListCard id={OTHER} ms={0} /> : null}</div>
-      {at === 1 ? <Note ms={400}>Two of the 24 lists. All of them look like this.</Note> : null}
+      <div className="grid gap-[0.9em] @lg:grid-cols-2"><ListCard id={RIGHT} code="E-781" ms={150} />{at === 1 ? <div data-now><ListCard id={OTHER} ms={0} /></div> : null}</div>
+      {at === 1 ? <div data-now><Note ms={400}>Two of the 24 lists. All of them look like this.</Note></div> : null}
     </div>
   );
   return (
@@ -65,7 +65,7 @@ export function Lists({ at }: { at: number }) {
         <div className="mt-[0.3em] flex justify-between"><Note>0</Note><Note>closer to the question →</Note><Note>{TOP}</Note></div>
       </div>
       {at === 3 ? (
-        <ResultList right={RIGHT} ms={200} rows={[...vector.slice(0, 3), vector[place - 1]!].map((h, i) => ({ page: h.page, name: short(h.page), place: i < 3 ? i + 1 : place, end: i < 3 ? <span className="t-small font-normal text-muted-foreground">goes to the model</span> : <span className="t-small text-bad">left out</span> }))} />
+        <div data-now><ResultList right={RIGHT} ms={200} rows={[...vector.slice(0, 3), vector[place - 1]!].map((h, i) => ({ page: h.page, name: short(h.page), place: i < 3 ? i + 1 : place, end: i < 3 ? <span className="t-small font-normal text-muted-foreground">goes to the model</span> : <span className="t-small text-bad">left out</span> }))} /></div>
       ) : <Note>Real scores. Each dot is one help page.</Note>}
     </div>
   );
@@ -79,7 +79,7 @@ export function Code({ at }: { at: number }) {
     <div>
       <div className="mb-[1.4em] text-[1.1em]"><Ask>What does E-781 mean for my order?</Ask></div>
       <Title>Points for each word</Title>
-      <Bars label="4.6em" room="8.4em" thick="2.2em" gap="1.2em" ms={200} step={350} rows={WORDS.map((w, i) => ({
+      <Bars label="4.6em" room="10em" thick="2.2em" gap="1.2em" ms={200} step={350} rows={WORDS.map((w, i) => ({
         label: `“${w.w}”`, value: w.p / WORDS[0]!.p, tone: "keyword" as const, strong: true,
         text: <span className="font-normal"><b className="font-semibold">{i === 0 ? "rare" : "common"}</b><span className="t-small text-muted-foreground"> in {w.n} of {kw.size} pieces</span></span>,
       }))} />
@@ -94,7 +94,7 @@ export function Code({ at }: { at: number }) {
       </ul>
       <Note>All {kw.size} pieces of Deskly’s pages. “E-781” is in {kw.piecesWith("E-781")} of them.</Note>
       {at === 2 ? (
-        <div className="grid gap-[1.2em] @lg:grid-cols-2">
+        <div data-now className="grid gap-[1.2em] @lg:grid-cols-2">
           {([["Vector search", place, "border-meaning", "text-meaning"], ["Keyword search", placeOf("keyword", CODE), "border-keyword", "text-keyword"]] as const).map(([name, at, edge, ink], i) => (
             <p key={name} className={cn("sc-in border-t-2 pt-[0.5em]", edge)} style={wait(i * 250)}><b className={cn("font-semibold", ink)}>{name}</b><br />{at === 1 ? <Say tone="ok"><span className="font-medium text-foreground">The right list is at place {at}</span></Say> : <span className="font-medium">The right list is at place {at}</span>}</p>
           ))}
@@ -123,17 +123,17 @@ export function Join({ at }: { at: number }) {
     <div className="flex flex-col gap-[1.2em]">
       <div className="grid gap-[1.4em] @lg:grid-cols-2">{list("vector")}{list("keyword")}</div>
       {at === 1 ? (
-        <div>
+        <div data-now>
           <Bars label="8.8em" room="3.4em" gap="0.7em" step={300} rows={[{ label: "Best vector score", value: best / top, text: best.toFixed(2), tone: "meaning" }, { label: "Best keyword score", value: 1, text: top.toFixed(2), tone: "keyword" }]} />
           <Note className="mt-[0.8em]" ms={700}>These two numbers do not use the same scale.</Note>
         </div>
       ) : null}
-      {at === 2 ? <p className="sc-in" style={wait(900)}><b className="font-semibold">Points = 1 ÷ (60 + place).</b> The 60 comes from the first paper about RRF, and some tools use another number. It keeps one first place from deciding alone.</p> : null}
+      {at === 2 ? <p data-now className="sc-in" style={wait(900)}><b className="font-semibold">Points = 1 ÷ (60 + place).</b> The 60 comes from the first paper about RRF, and some tools use another number. It keeps one first place from deciding alone.</p> : null}
       {at === 3 ? (
-        <ResultList of="position" right={RIGHT} ms={200} rows={joined.slice(0, 3).map((h, i) => {
+        <div data-now><ResultList of="position" right={RIGHT} ms={200} rows={joined.slice(0, 3).map((h, i) => {
           const v = vector.findIndex((x) => x.page === h.page) + 1, k = keyword.findIndex((x) => x.page === h.page) + 1;
           return { page: h.page, name: short(h.page), place: i + 1, end: <>{[v && `1/${60 + v}`, k && `1/${60 + k}`].filter(Boolean).join(" + ")} = {h.score.toFixed(3)}</> };
-        })} />
+        })} /></div>
       ) : null}
     </div>
   );
@@ -144,7 +144,7 @@ const Score = ({ name, kind }: { name: string; kind: "plain" | "code" }) => {
   return (
     <section className="sc-in">
       <Title>{name}</Title>
-      <Bars label="6.4em" room="8.4em" gap="0.7em" step={300} ms={100} rows={[
+      <Bars label="6.4em" room="10em" gap="0.7em" step={300} ms={100} rows={[
         { label: "Vector search", value: a.hits / a.n, text: `${a.hits} of ${a.n}`, tone: "meaning" },
         { label: "Both, joined", value: b.hits / b.n, strong: true, text: <>{b.hits} of {b.n} <Say tone={up ? "ok" : "bad"} className="ml-[0.4em]">{up ? "better" : "worse"}</Say></> },
       ]} />
@@ -155,7 +155,7 @@ export function Price({ at }: { at: number }) {
   if (at < 2) return (
     <div className="flex flex-col gap-[1.9em]">
       <Score name="Questions with an error code" kind="code" />
-      {at === 1 ? <Score name="Plain questions" kind="plain" /> : null}
+      {at === 1 ? <div data-now><Score name="Plain questions" kind="plain" /></div> : null}
       <Note>How often the right page was in the first three. Measured on our {data.questions.length} test questions.</Note>
     </div>
   );
@@ -168,7 +168,7 @@ export function Price({ at }: { at: number }) {
           {(["meaning", "keyword", "position"] as Column[]).map((method, n) => {
             const hits = rank(method, PARTS).slice(0, 3), at = placeOf(method, PARTS);
             return (
-              <section key={method} className="sc-in" style={wait(n * 350)}>
+              <section key={method} {...now(n > 0)} className="sc-in" style={wait(n * 350)}>
                 <ResultList of={method} right={right} rows={hits.map((h, i) => ({ page: h.page, name: titleOf[h.page]!, place: i + 1 }))} />
                 {hits.some((h) => h.page === right) ? null : <p className="mt-[0.6em]"><Say tone="bad" className="t-small">Right page: {at ? `place ${at}` : "not found"}</Say></p>}
               </section>
@@ -181,11 +181,11 @@ export function Price({ at }: { at: number }) {
   return (
     <div>
       <div className="grid items-center gap-[1.1em] @lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
-        <div><p className="mb-[0.6em] font-semibold">Best 20 pages</p><ul className="grid grid-cols-5 gap-[0.35em]">{range(20).map((i) => <li key={i} className={cn("sc-in h-[2.1em] rounded-[4px] border", [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-track bg-card")} style={wait(i * 25)} />)}</ul></div>
+        <div><p className="mb-[0.6em] font-semibold">Best 20 pages</p><ul className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in h-[2.1em] rounded-[4px] border", [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-track bg-card")} style={wait(i * 25)} />)}</ul></div>
         <span aria-hidden="true" className="text-center text-muted-foreground">→</span>
         <div className="sc-in" style={wait(500)}><Frame name="Reranker"><Note>It reads the question together with one page, 20 times.</Note></Frame></div>
         <span aria-hidden="true" className="text-center text-muted-foreground">→</span>
-        <div><p className="mb-[0.6em] font-semibold">Best 3, in a new order</p><div className="flex flex-col gap-[0.4em]">{["First", "Second", "Third"].map((t, i) => <div key={t} className="sc-in" style={wait(950 + i * 180)}><Mini title={t} on /></div>)}</div></div>
+        <div><p className="mb-[0.6em] font-semibold">Best 3, in a new order</p><div className="grid grid-cols-3 gap-[0.4em] @lg:grid-cols-1">{["First", "Second", "Third"].map((t, i) => <div key={t} className="sc-in" style={wait(950 + i * 180)}><Mini title={t} on /></div>)}</div></div>
       </div>
       <Note className="mt-[1.4em]">A drawing. We did not measure a reranker here. Real systems often give it 50 to 150 results.</Note>
     </div>
