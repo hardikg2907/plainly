@@ -156,7 +156,7 @@ describe("the way in", () => {
     // Saved by a version that knew no rounds.
     const old = { v: 1, started: BEFORE, planDays: [1, 4], activeDays: [BEFORE], lessons: { rag: { step: 0, done: BEFORE } }, marks: {}, due: { rag: { day: addDays(TODAY, 1), gap: 0 } }, drills: {}, projects: {}, drafts: {} };
     const p = store.clean(old)!;
-    expect(p).toEqual({ ...old, rounds: {} });
+    expect(p).toEqual({ ...old, plans: [], drillDays: {}, rounds: {} });
     store.replaceAll(p);
     render(<LessonView id="rag" />);
     expect(screen.getByRole("link", { name: "Answer three follow-up questions" }).getAttribute("href")).toBe("#/follow/rag");

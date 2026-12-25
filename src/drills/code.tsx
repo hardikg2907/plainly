@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import Code from "@/lesson/panels/code";
+import { notify } from "@/lib/notice";
 import { finishDrill } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { type Outcome, type Python, startPython, type Status } from "@/worker/client";
@@ -9,7 +10,7 @@ import type { Problem, RunResult } from "@/worker/types";
 import { useDraft } from "./draft";
 import { Editor } from "./editor";
 import type { OfKind } from "./kinds";
-import { DrillEnd, Prose, Verdict } from "./parts";
+import { DrillEnd, Prose, Sides, Verdict } from "./parts";
 
 const passed = (o: Outcome | null) => o !== null && typeof o !== "string" && !o.error && o.tests.every((t) => t.ok);
 const badLine = (o: Outcome | null) => (o === null || typeof o === "string" ? null : (o.error?.line ?? o.tests.find((t) => t.error)?.error?.line ?? null));
@@ -48,45 +49,40 @@ export default function CodeDrill({ drill }: { drill: OfKind<"code"> }) {
   };
 
   return (
-    <>
-      <div className="grid items-start gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[900px]:gap-10">
-        <div className="flex flex-col gap-5">
-          <Prose lines={drill.task} className="[&_p]:text-[1.0625rem]" />
-          {hints ? (
-            <ol aria-label="Hints" aria-live="polite" className="flex flex-col gap-3">
-              {drill.hints.slice(0, hints).map((h, i) => <li key={h} className="animate-fade rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
-            </ol>
-          ) : null}
-          <div className="flex flex-wrap gap-2.5">
-            {hints < drill.hints.length ? <Button variant="outline" size="sm" onClick={() => setHints(hints + 1)}>{hints ? "Next hint" : "Hint"} ({hints + 1} of {drill.hints.length})</Button> : null}
-            {outcome && !solution ? <Button variant="ghost" size="sm" onClick={() => setSolution(true)}>Show a solution</Button> : null}
-          </div>
-          {outcome || solution ? null : <p className="type-label text-muted-foreground">You can open a solution after your first try.</p>}
+    <Sides drill={drill} task={
+      <>
+        <Prose lines={[...drill.intro, ...drill.task]} className="[&_p]:text-[1.0625rem]" />
+        {hints ? (
+          <ol aria-label="Hints" aria-live="polite" className="flex flex-col gap-3">
+            {drill.hints.slice(0, hints).map((h, i) => <li key={h} className="animate-fade rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
+          </ol>
+        ) : null}
+        <div className="flex flex-wrap gap-2.5">
+          {hints < drill.hints.length ? <Button variant="outline" size="sm" onClick={() => setHints(hints + 1)}>{hints ? "Next hint" : "Hint"} ({hints + 1} of {drill.hints.length})</Button> : null}
+          {outcome && !solution ? <Button variant="ghost" size="sm" onClick={() => setSolution(true)}>Show a solution</Button> : null}
         </div>
-
-        <div className="flex min-w-0 flex-col gap-4">
-          <Editor value={code} badLine={stale ? null : badLine(outcome)} onRun={run} onChange={setCode} />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Button aria-disabled={busy || status === "failed"} className="aria-disabled:opacity-45" onClick={run}>{busy ? "Running" : "Run the tests"}</Button>
-            {code === drill.starter ? null : <Button variant="ghost" size="sm" onClick={() => setCode(drill.starter)}>Start again</Button>}
-            <p role="status" className="type-label text-muted-foreground">
-              {status === "starting" ? (busy ? "Python is starting. Your code runs right after." : "Python is starting. The first time takes a few seconds.") : status === "ready" ? "Python is ready." : ""}
-            </p>
-          </div>
-          {status === "failed" ? (
-            <div role="alert" className="flex flex-wrap items-center gap-3">
-              <p className="text-bad">Python did not start. Check your connection, then try again.</p>
-              <Button size="sm" variant="outline" onClick={() => { setStatus("starting"); setAttempt(attempt + 1); }}>Try again</Button>
-            </div>
-          ) : null}
-          <div aria-live="polite" className={cn(busy && "opacity-50")}>
-            {outcome === "slow" ? <Verdict right={false} title="We stopped your code after 5 seconds.">Look for a loop that never ends. Your code is still here.</Verdict>
-              : outcome === "crashed" ? (status === "failed" ? null : <Verdict right={false} title="Python stopped working.">We started it again. Your code is still here.</Verdict>)
-                : outcome ? <Results result={outcome} stale={stale} /> : null}
-          </div>
-        </div>
+        {outcome || solution ? null : <p className="type-label text-muted-foreground">You can open a solution after your first try.</p>}
+      </>
+    }>
+      <Editor value={code} badLine={stale ? null : badLine(outcome)} onRun={run} onChange={setCode} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button aria-disabled={busy || status === "failed"} className="aria-disabled:opacity-45" onClick={run}>{busy ? "Running" : "Run the tests"}</Button>
+        {code === drill.starter ? null : <Button variant="ghost" size="sm" onClick={() => { const mine = code; setCode(drill.starter); notify("Your code is at the start again.", () => setCode(mine)); }}>Start again</Button>}
+        <p role="status" className="type-label text-muted-foreground">
+          {status === "starting" ? (busy ? "Python is starting. Your code runs right after." : "Python is starting. The first time takes a few seconds.") : status === "ready" ? "Python is ready." : ""}
+        </p>
       </div>
-
+      {status === "failed" ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3">
+          <p className="text-bad">Python did not start. Check your connection, then try again.</p>
+          <Button size="sm" variant="outline" onClick={() => { setStatus("starting"); setAttempt(attempt + 1); }}>Try again</Button>
+        </div>
+      ) : null}
+      <div aria-live="polite" className={cn(busy && "opacity-50")}>
+        {outcome === "slow" ? <Verdict right={false} title="We stopped your code after 5 seconds.">Look for a loop that never ends. Your code is still here.</Verdict>
+          : outcome === "crashed" ? (status === "failed" ? null : <Verdict right={false} title="Python stopped working.">We started it again. Your code is still here.</Verdict>)
+            : outcome ? <Results result={outcome} stale={stale} /> : null}
+      </div>
       {solution ? (
         <section className="flex animate-fade flex-col gap-3">
           <h2 className="type-section">A solution</h2>
@@ -95,7 +91,7 @@ export default function CodeDrill({ drill }: { drill: OfKind<"code"> }) {
         </section>
       ) : null}
       {finished ? <DrillEnd drill={drill}><Prose lines={drill.then} /></DrillEnd> : null}
-    </>
+    </Sides>
   );
 }
 

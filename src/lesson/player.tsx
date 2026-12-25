@@ -4,16 +4,16 @@ import { IconButton } from "@/components/icon-button";
 import type { Lesson } from "@/content/types";
 import { plain } from "@/lib/markup";
 import { STACKED, useMedia } from "@/lib/media";
-import { get, saveStep, useSelect } from "@/lib/store";
+import { get, saveDraft, saveStep, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { LessonBar } from "./bar";
 import { End } from "./end";
 import { type Answer, lastShow, mixed, optionOrder } from "./logic";
 import { Picture } from "./picture";
+import { type LessonPart, openEnding } from "./parts";
 import { placeIn } from "./place";
 import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "./screen";
 import { ShowText } from "./show";
-import { SoFar } from "./so-far";
 import { settle } from "./stage";
 import { Start } from "./start";
 import { NUMBER_FORM, StepText } from "./step";
@@ -41,6 +41,9 @@ export function Player({ lesson }: { lesson: Lesson }) {
   useTitle(lesson.title);
   const first = useSelect((p) => (p.lessons[lesson.id]?.done ? 1 : 0));
 
+  // The saved step is the furthest one, so going back never loses it.
+  const saved = useSelect((p) => p.lessons[lesson.id]?.step ?? 0);
+
   const { index, beat, replay, still } = place;
   const step = lesson.steps[index - 1];
   const show = step?.kind === "show" ? step : null;
@@ -54,7 +57,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const go = (to: number, back = false) => {
     const target = lesson.steps[to - 1];
     moved.current = true;
-    saveStep(lesson.id, to);
+    saveStep(lesson.id, Math.max(to, get().lessons[lesson.id]?.step ?? 0));
     setPlace({ index: to, beat: back && target?.kind === "show" ? target.beats.length - 1 : 0, replay: 0, still: back });
     setPicks([]);
     setHint(false);
@@ -70,6 +73,11 @@ export function Player({ lesson }: { lesson: Lesson }) {
     if (show && beat > 0) setPlace({ ...place, beat: beat - 1, still: true });
     else go(index - 1, true);
   } : undefined;
+  const jump = (part: LessonPart) => {
+    const key = `l-${lesson.question}`;
+    if (part.stage) saveDraft(key, openEnding(get().drafts[key], part.stage));
+    go(part.step, true);
+  };
   const again = () => setPlace({ ...place, replay: replay + 1, still: false });
   // Enter first jumps to the end of a movement, and then it moves on.
   const enter = () => { if (![...(page.current?.querySelectorAll("[data-moves]") ?? [])].map(settle).some(Boolean)) next(); };
@@ -129,15 +137,16 @@ export function Player({ lesson }: { lesson: Lesson }) {
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  if (index === last) return <End lesson={lesson} onLeave={index > first ? () => go(index - 1, true) : undefined} />;
+  if (index === last) return <End lesson={lesson} onJump={jump} onLeave={index > first ? () => go(index - 1, true) : undefined} />;
 
   const within = show ? beat / show.beats.length : answer === undefined ? 0 : 1;
   const kept = lesson.steps.slice(0, answer !== undefined ? index : Math.max(0, index - 1)).filter((s) => s.kind === "show").map((s) => s.keep);
   const canHint = question !== null && answer === undefined && !hint;
+  const placeAt = (step: number, share: number) => placeIn(lesson, { lessons: { [lesson.id]: { step, done: null } }, drafts: get().drafts }, share);
+  const here = placeAt(index, within), far = saved > index ? placeAt(saved, 0) : here;
   const bar = (
-    <LessonBar lesson={lesson} place={placeIn(lesson, { lessons: { [lesson.id]: { step: index, done: null } }, drafts: {} }, within)}>
+    <LessonBar lesson={lesson} place={{ ...far, part: here.part }} onJump={jump}>
       <IconButton label="Hint" keys="H" aria-keyshortcuts="H" disabled={!canHint} onClick={() => setHint(true)}><LightbulbIcon /></IconButton>
-      <SoFar lines={kept} />
     </LessonBar>
   );
 

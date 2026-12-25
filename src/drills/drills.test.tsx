@@ -9,6 +9,8 @@ import { empty, get, replaceAll } from "@/lib/store";
 import DrillView from "@/views/drill";
 import Drills from "@/views/practice";
 import type { Ask, Reply, RunResult } from "@/worker/types";
+import { countOf, FILTERS, keepFilter, showDrills, showProjects } from "./filter";
+import { DRILL_LIST, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
 import { close, nextDrill, readAmount, suggest } from "./logic";
 
 class FakeWorker {
@@ -33,6 +35,7 @@ beforeEach(() => {
   FakeWorker.all = [];
   vi.stubGlobal("Worker", FakeWorker);
   vi.stubGlobal("scrollTo", () => {});
+  Element.prototype.scrollIntoView = () => {};
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -259,4 +262,47 @@ describe("code", () => {
     await start();
     expect(editor().value).toBe("if x:\n    y\nz    ");
   });
+});
+
+describe("the filters of Practice", () => {
+  const lesson = { step: 0, done: "2026-12-01" };
+  const having = (lessons: string[], drills: string[] = []) => ({ ...empty(), started: "2026-12-01", lessons: Object.fromEntries(lessons.map((id) => [id, lesson])), drills: Object.fromEntries(drills.map((id) => [id, "2026-12-02"])) });
+  afterEach(() => keepFilter("all"));
+
+  it("puts what is ready first and what is done last", () => {
+    const p = having(["hybrid"], ["router-or-rrf"]), ids = showDrills(p, DRILL_LIST, "all").map((d) => d.id);
+    expect(ids[0]).toBe("write-rrf");
+    expect(ids.at(-1)).toBe("router-or-rrf");
+    expect(ids).toHaveLength(DRILL_LIST.length);
+    expect(showDrills(p, DRILL_LIST, "ready").map((d) => d.id)).toEqual(["write-rrf"]);
+  });
+  it("shows each drill and project under one kind", () => {
+    const kinds = FILTERS.map((f) => f.id).filter((id) => id !== "all" && id !== "ready");
+    expect(kinds.reduce((n, id) => n + countOf(empty(), id), 0)).toBe(countOf(empty(), "all"));
+  });
+  it("a project is ready after all the lessons of its chapter", () => {
+    expect(showProjects(empty(), PROJECT_LIST, "ready")).toEqual([]);
+    expect(showProjects(having(LESSON_LIST.map((l) => l.id)), PROJECT_LIST, "ready")).toEqual(PROJECT_LIST);
+  });
+  it("says why nothing is ready, and keeps the choice for the way back", async () => {
+    const page = render(<Drills />);
+    await userEvent.click(button(/^Ready for you/));
+    expect(screen.getByText("Nothing is ready yet")).toBeTruthy();
+    await userEvent.click(button(/^Projects/));
+    page.unmount();
+    render(<Drills />);
+    expect(button(/^Projects/).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("Nothing is ready yet")).toBeNull();
+  });
+});
+
+it("Escape leaves a drill, but not from the code", async () => {
+  location.hash = "/drills/write-rrf";
+  render(<DrillView id="write-rrf" />);
+  (await screen.findByLabelText("Your Python code")).focus();
+  await userEvent.keyboard("{Escape}");
+  expect(location.hash).toBe("#/drills/write-rrf");
+  act(() => (document.activeElement as HTMLElement).blur());
+  await userEvent.keyboard("{Escape}");
+  expect(location.hash).toBe("#/practice");
 });

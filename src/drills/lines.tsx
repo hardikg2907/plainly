@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { finishDrill } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { OfKind } from "./kinds";
-import { Ask, DrillEnd, Hint, Prose, Verdict } from "./parts";
+import { Ask, DrillEnd, Hint, Prose, Sides, Verdict } from "./parts";
 
 type LinesDrill = OfKind<"bug" | "log">;
 
@@ -34,50 +34,50 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
     else if (!tried.includes(i)) setTried([...tried, i]);
   };
 
-  return (
+  const task = (
     <>
+      <Prose lines={drill.intro} />
       <Ask text={drill.ask} />
-      <div className="grid items-start gap-6 min-[900px]:grid-cols-[minmax(0,13fr)_minmax(0,8fr)] min-[900px]:gap-8">
-        <ol aria-label={log ? "Log" : "Code"} className="overflow-x-auto rounded-[0.625rem] border bg-panel py-2 font-mono text-sm leading-6">
-          {drill.lines.map((line, i) => {
-            const right = !open && drill.bad.includes(i);
-            const wrong = tried.includes(i);
-            const row = cn("grid w-full min-w-max grid-cols-[2rem_1.25rem_1fr] px-2 py-1 text-left", log && "min-w-0", right ? "bg-good-soft" : wrong ? "bg-bad-soft" : null);
-            const number = <span className="pr-2 text-right text-muted-foreground select-none">{i + 1}</span>;
-            if (!line.trim()) return <li key={i} className={row}>{number}</li>;
-            return (
-              <li key={i}>
-                <button type="button" aria-disabled={!open} className={cn(row, "focus-visible:-outline-offset-2", open ? !wrong && "hover:bg-accent" : "cursor-default")} onClick={() => pick(i)}>
-                  {number}
-                  <span className={cn("font-sans font-semibold", right ? "text-good" : "text-bad")}>
-                    <span aria-hidden="true">{right ? "✓" : wrong ? "✕" : ""}</span>
-                    <span className="sr-only">{right ? "The problem: " : wrong ? "Not the problem: " : ""}</span>
-                  </span>
-                  {log ? <LogText line={line} /> : <span className={cn("pr-3 whitespace-pre", line.trimStart().startsWith("#") && "text-muted-foreground")}>{line}</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className="flex flex-col gap-4">
-          <div aria-live="polite" className="flex flex-col gap-4 empty:-mb-4">
-            {state === "found" ? <Verdict right title={drill.bad.length > 1 ? `Yes. Lines ${drill.bad.map((b) => b + 1).join(" and ")} do not fit together.` : "Yes, it starts here."} /> : null}
-            {state === "shown" ? <Verdict title={`The problem is in ${drill.bad.length > 1 ? "lines" : "line"} ${drill.bad.map((b) => b + 1).join(" and ")}.`} /> : null}
-            {open && last !== null ? <Verdict key={last} right={false} title={`Not line ${last + 1}.`}><RichText text={noteFor(drill, last)} /></Verdict> : null}
-            {open && hint ? <Hint text={drill.hint} /> : null}
-            {open ? null : <Prose lines={drill.then} className="[&_p]:text-[1.0625rem]" />}
-          </div>
-          {open ? (
-            <div className="flex flex-wrap gap-2.5">
-              {hint ? null : <Button variant="outline" size="sm" onClick={() => setHint(true)}>Hint</Button>}
-              {tried.length >= 2 ? <Button variant="ghost" size="sm" onClick={() => finish("shown")}>Show me</Button> : null}
-            </div>
-          ) : null}
+      {open && hint ? <Hint text={drill.hint} /> : null}
+      {open ? (
+        <div className="flex flex-wrap gap-2.5">
+          {hint ? null : <Button variant="outline" size="sm" onClick={() => setHint(true)}>Hint</Button>}
+          {tried.length >= 2 ? <Button variant="ghost" size="sm" onClick={() => finish("shown")}>Show me</Button> : null}
         </div>
+      ) : null}
+    </>
+  );
+  return (
+    <Sides drill={drill} task={task}>
+      <ol aria-label={log ? "Log" : "Code"} className="overflow-x-auto rounded-[0.625rem] border border-control-border bg-background py-2 font-mono text-[0.9375rem] leading-6">
+        {drill.lines.map((line, i) => {
+          const right = !open && drill.bad.includes(i);
+          const wrong = tried.includes(i);
+          const row = cn("grid w-full min-w-max grid-cols-[2rem_1.25rem_1fr] px-2 py-1.5 text-left", log && "min-w-0", right ? "bg-good-soft" : wrong ? "bg-bad-soft" : null);
+          const number = <span className="pr-2 text-right text-muted-foreground select-none">{i + 1}</span>;
+          if (!line.trim()) return <li key={i} className={row}>{number}</li>;
+          return (
+            <li key={i}>
+              <button type="button" aria-disabled={!open} className={cn(row, "focus-visible:-outline-offset-2", open ? !wrong && "hover:bg-accent" : "cursor-default")} onClick={() => pick(i)}>
+                {number}
+                <span className={cn("font-sans font-semibold", right ? "text-good" : "text-bad")}>
+                  <span aria-hidden="true">{right ? "✓" : wrong ? "✕" : ""}</span>
+                  <span className="sr-only">{right ? "The problem: " : wrong ? "Not the problem: " : ""}</span>
+                </span>
+                {log ? <LogText line={line} /> : <span className={cn("pr-3 whitespace-pre", line.trimStart().startsWith("#") && "text-muted-foreground")}>{line}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <div aria-live="polite" className="flex flex-col gap-4 empty:-mb-5">
+        {state === "found" ? <Verdict right title={drill.bad.length > 1 ? `Yes. Lines ${drill.bad.map((b) => b + 1).join(" and ")} do not fit together.` : "Yes, it starts here."} /> : null}
+        {state === "shown" ? <Verdict title={`The problem is in ${drill.bad.length > 1 ? "lines" : "line"} ${drill.bad.map((b) => b + 1).join(" and ")}.`} /> : null}
+        {open && last !== null ? <Verdict key={last} right={false} title={`Not line ${last + 1}.`}><RichText text={noteFor(drill, last)} /></Verdict> : null}
+        {open ? null : <Prose lines={drill.then} className="[&_p]:text-[1.0625rem]" />}
       </div>
       {open ? null : <DrillEnd drill={drill} />}
-    </>
+    </Sides>
   );
 }
 

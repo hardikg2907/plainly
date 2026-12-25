@@ -6,7 +6,7 @@ import { plain } from "@/lib/markup";
 import { finishDrill } from "@/lib/store";
 import { useDraft } from "./draft";
 import type { OfKind } from "./kinds";
-import { Ask, DrillEnd, Points, Prose } from "./parts";
+import { Ask, DrillEnd, Points, Prose, Sides } from "./parts";
 
 const FIRST = "Because ";
 
@@ -18,13 +18,12 @@ export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
   const reason = why.trim() === FIRST.trim() ? "" : why.trim();
 
   if (phase === "write" || !chosen) return (
-    <>
-      <Ask text={drill.ask} />
+    <Sides drill={drill} task={<><Prose lines={drill.intro} /><Ask text={drill.ask} /></>}>
       <fieldset>
         <legend className="sr-only">Your choice</legend>
-        <div className="grid gap-3 min-[900px]:grid-cols-2">
+        <div className="grid gap-3">
           {drill.options.map((o, i) => (
-            <label key={o.name} className="flex cursor-pointer gap-3 rounded-lg border border-control-border px-4 py-4 transition-colors hover:bg-accent has-checked:border-ring has-checked:bg-primary-soft has-checked:inset-ring has-checked:inset-ring-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring">
+            <label key={o.name} className="flex cursor-pointer gap-3 rounded-lg border border-control-border bg-background px-4 py-4 transition-colors hover:bg-accent has-checked:border-ring has-checked:bg-primary-soft has-checked:inset-ring has-checked:inset-ring-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring">
               <input type="radio" name="option" className="mt-1 size-[1.125rem] shrink-0 accent-primary outline-none" checked={pick === i} onChange={() => setPick(i)} />
               <span><span className="type-row">{o.name}</span><span className="block text-[1rem] leading-normal">{o.text}</span></span>
             </label>
@@ -38,14 +37,13 @@ export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
           <div><Button onClick={() => setPhase("mine")}>Compare my reasons</Button></div>
         </div>
       ) : null}
-    </>
+    </Sides>
   );
 
   const other = drill.options.filter((o) => o !== chosen);
   return (
-    <>
-      <Ask key={chosen.name} arrive text={`You chose: ${chosen.name}`} />
-      <AnswerReview parts={chosen.points.map((text) => ({ text }))} answer={reason} prompt={interviewPrompt(plain([...drill.intro, ...drill.options.map((o) => `${o.name}: ${o.text}`), drill.ask].join(" ")), reason ? `${chosen.name}. ${reason}` : "", chosen.points.map(plain))} />
+    <Sides drill={drill} task={<><Prose lines={drill.intro} /><Ask key={chosen.name} arrive text={`You chose: ${chosen.name}`} /><p>{chosen.text}</p></>}>
+      <AnswerReview stacked parts={chosen.points.map((text) => ({ text }))} answer={reason} prompt={interviewPrompt(plain([...drill.intro, ...drill.options.map((o) => `${o.name}: ${o.text}`), drill.ask].join(" ")), reason ? `${chosen.name}. ${reason}` : "", chosen.points.map(plain))} />
       {phase === "mine" ? <div><Button onClick={() => { finishDrill(drill.id); setPhase("both"); }}>See the other side</Button></div> : (
         <>
           {other.map((o) => (
@@ -58,6 +56,6 @@ export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
           <DrillEnd drill={drill} />
         </>
       )}
-    </>
+    </Sides>
   );
 }

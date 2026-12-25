@@ -33,6 +33,7 @@ export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const cameFrom = useRef<HTMLElement | null>(null);
   const goingTo = useRef<string | null>(null);
+  const then = useRef<(() => void) | undefined>(undefined);
   const fail = useLoadFailure();
 
   const change = (next: boolean) => {
@@ -54,7 +55,9 @@ export function SearchDialog() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const choose = (to: string) => {
+  const choose = (to: string, act?: () => void) => {
+    then.current = act;
+    if (act) return setOpen(false);
     goingTo.current = to === path() ? null : to;
     setOpen(false);
     if (goingTo.current) go(to);
@@ -64,8 +67,12 @@ export function SearchDialog() {
     e.preventDefault();
     // A new page takes the focus itself.
     if (goingTo.current) return;
+    const act = then.current;
+    then.current = undefined;
     if (cameFrom.current) cameFrom.current.focus({ preventScroll: true });
     else arrive();
+    // An action starts after the box is gone, so a dialog that it opens gives the focus back to the page.
+    act?.();
   };
 
   return Box ? <Box open={open} onOpenChange={change} onGo={choose} onClosed={onClosed} /> : null;

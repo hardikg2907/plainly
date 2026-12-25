@@ -75,6 +75,8 @@
   --good-soft: light-dark(#e2f3ea, #15352a);
   --bad: light-dark(#c2362b, #ff8a7a);
   --bad-soft: light-dark(#fbe9e6, #45211e);
+  /* Only for the study day: the flame in the menu and in the calendar. */
+  --flame: light-dark(#d9731a, #f59a45);
   --overlay: light-dark(rgb(14 20 34 / 0.35), rgb(0 0 0 / 0.6));
   /* A terminal is dark in both themes. */
   --terminal: light-dark(#0f1830, #0a0d12);
@@ -126,6 +128,7 @@
   --color-good-soft: var(--good-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-flame: var(--flame);
   --color-overlay: var(--overlay);
   --color-terminal: var(--terminal);
   --color-terminal-foreground: var(--terminal-foreground);
@@ -189,10 +192,11 @@
 .pipe-split { animation: pipe-split 550ms cubic-bezier(0.3, 0.1, 0.3, 1) both; }
 .pipe-draw { stroke-dasharray: 1; animation: pipe-draw 550ms ease-out both; }
 .map-land { animation: map-land 700ms cubic-bezier(0.3, 0.1, 0.3, 1) both; }
-@keyframes pipe-grow { from { opacity: 0; transform: scale(0.9); } }
+/* The words in a box are readable within 200 ms, also while the box still moves. */
+@keyframes pipe-grow { from { opacity: 0; transform: scale(0.9); } 40% { opacity: 1; } }
 @keyframes pipe-split { from { opacity: 0.3; transform: translateY(var(--from)); } }
 @keyframes pipe-draw { from { stroke-dashoffset: 1; } }
-@keyframes map-land { from { opacity: 0; transform: translateY(-40px); } }
+@keyframes map-land { from { opacity: 0; transform: translateY(-40px); } 25% { opacity: 1; } }
 
 /* An opened section arrives from under its title. Closing is instant. */
 details::details-content { opacity: 0; transform: translateY(-6px); }

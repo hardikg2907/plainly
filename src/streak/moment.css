@@ -1,0 +1,66 @@
+/* The moment of a study day. It is dark in both themes, and its sizes follow the height of its place. */
+.moment { position: relative; overflow: hidden; container-type: size; height: 100%; background: var(--hero); color: var(--hero-foreground); --warm: 0; --shake: none; }
+.moment-in { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; transform: var(--shake); }
+.moment-in > * { position: relative; }
+/* It is larger than the panel, so that the shake never shows an edge. */
+.moment-in > canvas { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); }
+.moment-flame { --flame-size: min(var(--size) * 1rem, var(--size) * 1.85cqh / (0.3 + 0.7 * var(--tall))); width: var(--flame-size); height: var(--flame-size); margin-top: calc(var(--flame-size) * ((var(--tall) - 1) * 0.75 + 0.04)); }
+.moment-number { font-size: min(var(--number) * 1rem, var(--number) * 2.2cqh); line-height: 1.02; height: 1.02em; min-width: 2em; font-weight: 700; letter-spacing: -0.045em; }
+.moment-name { margin-top: 0.35rem; font-size: 1.5rem; line-height: 1.5; font-weight: 600; letter-spacing: -0.01em; color: color-mix(in srgb, #ffd9ae calc(var(--warm) * 45%), #fff); }
+.moment-then { margin-top: 0.3rem; font-size: 1.0625rem; color: color-mix(in srgb, #ffb27a calc(var(--warm) * 20%), #ccd6ec); text-shadow: 0 0 0.5rem var(--hero), 0 0 0.25rem var(--hero); }
+.moment-week { display: grid; grid-template-columns: repeat(7, 3.1rem); margin-top: 1.8rem; font-size: 0.9375rem; color: color-mix(in srgb, #ffb27a calc(var(--warm) * 20%), #dbe3f4); text-shadow: 0 0 0.4rem var(--hero), 0 0 0.2rem var(--hero); }
+.moment-week b { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+.moment-week [data-now] b { color: #fff; font-weight: 700; }
+.moment-week span { display: grid; place-items: center; width: 2rem; height: 2rem; margin: auto; border-radius: 50%; border: 1.5px solid color-mix(in srgb, #ff9a4d calc(var(--warm) * 50%), rgb(169 182 212 / 0.3)); color: var(--hero); }
+.moment-week [data-planned] span { border-color: color-mix(in srgb, #ffb27a calc(var(--warm) * 50%), var(--hero-muted)); }
+.moment-week svg { width: 1.1rem; height: 1.1rem; opacity: 0; }
+
+/* A day is lit by the fire, or stands lit in the still picture. */
+.moment-week [data-lit], .moment[data-state="still"] [data-on] { background: #fff3e2; border-color: #fff3e2; }
+.moment-week [data-lit] svg, .moment[data-state="still"] [data-on] svg { opacity: 1; }
+.moment-week [data-today][data-lit], .moment[data-state="still"] [data-today] { background: #ffa24a; border-color: #ffa24a; box-shadow: 0 0 1.1rem rgb(255 140 50 / 0.75); }
+@media (prefers-reduced-motion: no-preference) {
+  .moment[data-state="fire"] [data-lit] { animation: moment-flare 0.7s ease-out; }
+  .moment[data-state="fire"] [data-today][data-lit] { animation: moment-flare-today 0.9s ease-out; }
+}
+@keyframes moment-flare { 0% { background: #fff; box-shadow: 0 0 2rem 0.5rem rgb(255 170 80 / 0.95); transform: scale(1.35); } }
+@keyframes moment-flare-today { 0% { background: #fff; border-color: #fff; box-shadow: 0 0 3.4rem 1.1rem rgb(255 150 60); transform: scale(1.7); } }
+
+/* While it burns, the canvas draws the number and the flame. The text stays for screen readers. */
+.moment[data-state="fire"] .moment-number { color: transparent; }
+.moment-flame svg { width: 100%; height: 100%; overflow: visible; opacity: 0; filter: drop-shadow(0 0 1.6rem rgb(255 130 40 / 0.8)) drop-shadow(0 0 5rem rgb(255 110 30 / 0.55)); }
+.moment[data-state="still"] svg { opacity: 1; }
+.moment-flame path { transform-origin: 12px 21px; fill: #ef6a1f; }
+.moment-flame path:nth-child(2) { fill: #ffae42; transform: scale(0.72); }
+.moment-flame path:nth-child(3) { fill: #fff0cc; transform: scale(0.42); }
+
+/* A narrow place, such as a phone: the flame stands next to the number. */
+@container (max-width: 30rem) {
+  .moment-in { grid-template-columns: auto auto; column-gap: 1.25rem; place-content: end center; justify-items: start; padding-bottom: 1.1rem; text-align: left; }
+  .moment-flame { --flame-size: var(--phone); grid-row: 1 / 4; align-self: end; margin: 0; }
+  .moment-number { font-size: 4.75rem; min-width: 0; }
+  .moment-name { font-size: 1.1875rem; }
+  .moment-then { font-size: 0.9375rem; max-width: 10.5rem; }
+  .moment-week { grid-column: 1 / 3; justify-self: center; grid-template-columns: repeat(7, 2.9rem); margin-top: 1rem; text-align: center; }
+}
+@container (max-width: 22.5rem) {
+  .moment-in { column-gap: 0.75rem; }
+  .moment-flame { --flame-size: calc(var(--phone) * 0.86); }
+  .moment-name { font-size: 1.0625rem; }
+  .moment-week { grid-template-columns: repeat(7, 2.65rem); }
+}
+@container (max-width: 19.5rem) {
+  .moment-in { column-gap: 0.5rem; }
+  .moment-flame { --flame-size: calc(var(--phone) * 0.72); }
+  .moment-name { font-size: 1rem; }
+  .moment-then { font-size: var(--smallest); }
+  .moment-week { grid-template-columns: repeat(7, 2.45rem); }
+}
+/* A panel in a page is lower than the picture side of a lesson. */
+@container (min-width: 30.01rem) and (max-height: 40rem) {
+  .moment-number { font-size: min(var(--number) * 1rem, var(--number) * 2cqh); }
+  .moment-week { margin-top: 1.1rem; }
+}
+/* On an end screen that is a page with a menu, the moment is a panel of its own. */
+.moment-panel { height: clamp(28rem, 68dvh, 38rem); border-radius: 0.75rem; overflow: hidden; }
+@media (max-width: 899px) { .moment-panel { height: 18.5rem; } }

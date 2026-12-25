@@ -1,0 +1,17 @@
+import { BookAIcon, BookOpenIcon, ChartLineIcon, DownloadIcon, HammerIcon, KeyboardIcon, type LucideIcon, MapIcon, MessageCircleQuestionMarkIcon, MonitorIcon, MoonIcon, PanelLeftIcon, RotateCcwIcon, SettingsIcon, SunIcon, TargetIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import type { Entry } from "./match";
+
+const KINDS: Record<string, [name: string, icon: LucideIcon]> = {
+  lesson: ["Lesson", BookOpenIcon], word: ["Word", BookAIcon], question: ["Interview question", MessageCircleQuestionMarkIcon],
+  drill: ["Drill", TargetIcon], project: ["Project", HammerIcon], page: ["Page", MapIcon], action: ["Action", SettingsIcon], check: ["Question that is back", RotateCcwIcon],
+};
+/** A page has the icon that it has in the menu, and an action shows what it does. */
+const OWN: Record<string, LucideIcon> = {
+  "page-practice": TargetIcon, "page-words": BookAIcon, "page-progress": ChartLineIcon,
+  "action-dark": MoonIcon, "action-light": SunIcon, "action-computer": MonitorIcon, "action-keys": KeyboardIcon, "action-menu": PanelLeftIcon, "action-export": DownloadIcon, "action-import": UploadIcon, "action-reset": Trash2Icon,
+};
+
+export function KindIcon({ entry }: { entry: Entry }) {
+  const [name, icon] = KINDS[entry.id.split("-")[0]!]!, Icon = OWN[entry.id] ?? icon;
+  return <><Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" /><span className="sr-only">{name}: </span></>;
+}

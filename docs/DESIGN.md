@@ -27,8 +27,10 @@ The pictures in `docs/reference/` are the approved look: `course-light.png`, `co
 | meaning / meaning-soft | `#0c6f78` / `#dcf0f1` | `#58c4cb` / `#11343a` | always vector search |
 | keyword / keyword-soft | `#865008` / `#f8e8cc` | `#e9b25f` / `#46320f` | always keyword search |
 | good / good-soft | `#177a4c` / `#e2f3ea` | `#5fd09a` / `#15352a` | right, finished |
+| flame | `#d9731a` | `#f59a45` | the flame and today's tick, only when today is a study day |
 | bad / bad-soft | `#c2362b` / `#fbe9e6` | `#ff8a7a` / `#45211e` | wrong, too much |
 
+- Orange belongs to the study day alone: the moment, the lit flame in the side menu and the calendar. Never use it for a warning, a button or decoration.
 - Vector search is teal, so nobody mistakes it for the accent.
 - The site follows the computer, and a button changes it. Every colour is a token with two values in `src/index.css`. Never write a fixed colour in a component.
 - Text contrast is at least 4.5 to 1. The edge of a control is at least 3 to 1. Colour is never the only sign.
@@ -82,9 +84,9 @@ Lucide, 1.125 to 1.375 rem (16 to 20 px), line width about 1.8. An icon replaces
 | `clock` | time | "9 min" |
 | `flame` | study days in a row | "3 days" |
 | `play` | start or continue | "Continue" |
-| `lightbulb`, `list`, `x`, `arrow-left` | hint, so far, close, back | no |
+| `lightbulb`, `list`, `x`, `arrow-left` | hint, parts of the lesson, close, back | no |
 | `corner-down-left` | the Enter key works here | on the main button |
-| `search`, `moon` / `sun`, `settings-2` | search, theme, study days and saved progress | no |
+| `search`, `moon` / `sun`, `settings` (a gear) | search, theme, settings | no |
 
 - A button with only an icon is at least 2.5 × 2.5 rem (36 × 36 px, and 40 × 40 px on a phone), has an `aria-label`, and shows its name and its key in a tooltip on hover and on focus.
 - Never use an icon alone for something that the reader meets only once.
@@ -97,7 +99,7 @@ A side menu, 18 rem (259 px) wide, on every page outside a lesson:
 - The name.
 - **Course, Practice, Words, Progress**, with an icon and a word. Practice shows a badge with the number of drills that are ready.
 - **Chapters:** every chapter of the course, with a progress ring and "3/6". A chapter that is not written yet has the dashed circle, and its tooltip says "Planned".
-- At the bottom: study days in a row, theme, settings.
+- At the bottom: study days in a row, theme, settings. The flame is grey until today counts, and then it is lit. A click opens the calendar on Progress.
 
 The search box stands under the name and shows its keys, and ⌘K opens it from everywhere. A button next to the name closes the side menu to a strip of icons, 4.25 rem (61 px) wide, ⌘B does the same, and the site remembers it. Below 900 px the side menu becomes a drawer behind a menu button, with the name and a search icon in a top bar. Use the shadcn parts for the side menu, drawer, tooltip and dialogs.
 
@@ -120,7 +122,7 @@ The search box stands under the name and shows its keys, and ⌘K opens it from 
 - **The next step** is the only filled panel: the next or half-finished lesson, its interview question, one button, the place in the lesson and the minutes left. When all lessons are finished, it is the question that is back, then a drill, then the project.
 - **Lesson rows:** drawing, title, the interview question in short, time or state, state icon. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
 - **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
-- **Study days:** the seven days of this week, the finished ones ticked and today marked. A due question always stands on its real day. The page never says "free day" when something is due.
+- **Study days:** the seven days of this week, the finished ones ticked and today marked. The card is a link to the calendar on Progress. A due question always stands on its real day. The page never says "free day" when something is due.
 - **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
 - **The first visit** shows the same frame, so the whole course is visible at once. The panel says what the site is and for whom, in one sentence, with "Start the first lesson", "6 lessons, about 55 minutes" and "Free, no account". It is never a page without a syllabus.
 
@@ -145,21 +147,21 @@ The old address `/readiness` still works.
 A reader knows these from every good app, so they must never have to ask for them. Try each one in a browser before a change is finished.
 
 **Finding the way**
-- Every page below a main page starts with a link back, such as "← Practice".
+- Every page below a main page starts with a link back, such as "← Practice" (`src/components/back.tsx`). Esc does the same, but not from the code box. The check also has "Later", which leaves the question due.
 - Back in the browser returns to the page and to the same place in it.
 - Each screen has one way out that is always visible, and Esc does the same: a lesson, a drill, a dialog, a popover.
 - A lesson has a list of its parts, and a click opens a part that the reader has seen. The segments of the bar do the same. The next and the previous lesson are in this list.
 - The menu, the theme and the last place stay as the reader left them.
 
 **Finding out what is possible**
-- `?` opens the list of all keys. The settings and the search lead to it too.
+- `?` opens the list of the keys that work on this page, but not while the reader types. The settings and the search lead to it too. A new key goes into `keysFor` in `src/frame/keys.tsx`.
 - The search also finds actions: change the theme, open the settings, close the menu, export the progress, show the keys. It starts with the reader’s own next step, and an icon shows the kind of each result.
 - The settings have a gear and the name "Settings": theme (as the computer, light, dark), study days, saved progress, keys.
-- Each number or sign that is not clear by itself explains itself on hover and on focus, such as "remembered" and the days in a row.
-- A long list has filters: by kind, and "ready for you". What is ready stands first.
+- Each number or sign that is not clear by itself explains itself on hover, on focus and on a tap, such as "remembered" and the days in a row. Use `Explain` in `src/components/explain.tsx`.
+- A long list has filters with their counts: by kind, and "Ready for you". What is ready stands first, and what is done stands last. The choice stays while the site is open, and an empty list says what makes a drill ready.
 
 **Knowing what happened**
-- Each action answers at once, at the place of the click or in a short message at the edge: copied, exported, imported, saved.
+- Each action answers at once, at the place of the click or in a short message at the lower edge: copied, exported, imported, saved. On a laptop the message stands at the right, so it covers no button. Use `notify` in `src/lib/notice.ts`, with an undo when something was deleted.
 - What deletes something asks first, or can be undone for a few seconds.
 - Something that takes longer than half a second shows that it works. A failure says what to do next.
 - Text is readable at once. A movement never hides it for longer than 200 ms.
@@ -167,7 +169,7 @@ A reader knows these from every good app, so they must never have to ask for the
 ## Lesson screen
 No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bottom bar 5.25 rem (76 px) that never moves.
 
-- **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then hint, so far and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
+- **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then hint, parts and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
 - **Left, up to 37.5 rem (540 px):** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. The picture side fits every window from 1280 × 720 up without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed. There, the part that a beat is about has `data-now`, and it scrolls into view when the beat starts.
 - **Bottom bar:** back, and one main button with the Enter sign. It is always in the same place, so the reader never searches for it.
 - **One step at a time.** After an answer, the options give way to the explanation, and the main button is "Continue". Mark a wrong choice kindly: "Not quite." and then the reason. A wrong answer never blocks the reader.
@@ -175,7 +177,7 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 - **"Show the picture again"** plays the picture in place. It never moves the reader to another step.
 - **Beats:** the new sentence appears under the earlier ones, and the earlier ones turn quiet. Back goes one beat back. A replay icon sits on the picture.
 - **Words:** `[[id|text]]` has a dotted underline and opens a small popover below the word. It never covers the title or the close button.
-- **So far** opens a short list of the `keep` lines of finished steps.
+- **Parts** opens a list of the parts of the lesson, with the `keep` line of each finished one, and the previous and the next lesson. A part that the reader has not seen yet is closed.
 - **Keyboard:** 1 to 4 choose, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
 - **Your answer:** a box with an edge and a line of help inside. Next to it, "Cover these points" with the names of the parts. The instruction appears once. Saying it out loud is as good as writing it, and the button says what comes next.
 - **Done:** the result is the largest thing on the screen, with a short drawing of the finished diagram. The button for the next lesson is directly under it, visible without scrolling. While the follow-up round is open, its button is the main one, and the next lesson is the second one. Then come the day when the question returns, the words, the links and the closed sources.
@@ -193,12 +195,32 @@ The same screen as a lesson, because the same conversation goes on. Its address 
 - **Closed:** before the lesson is finished, and on the day when its question is back. The page says why and leads to the lesson or to the question. No link leads to the round on that day.
 - The ways in are the done screen, the finished lesson and Practice. The result changes neither "finished" nor "remembered".
 
+## The moment of a study day
+The first thing of a day that counts, a lesson, a return question or a drill, lights the day. It plays on the end screen, next to the result, and never covers the result or the main button.
+
+- **What happens:** an outline of the flame, one flash, the fire, the count goes from yesterday to today, and today gets its tick in the week. It takes about three seconds. The reader can go on at once.
+- **It grows with the run.** Day 1 is small. Day 5, 10, 25 and 50 each have a richer fire, and after day 50 every 25 days. From day 10 there are side flames, and from day 25 a taller flame with a blue-white heart. All other days look alike. `src/streak/looks.ts` holds the steps.
+- **Once a day,** also after a reload, in another tab or after going back. A finished lesson that is opened again does not play it. It plays after a wrong result too, so its words are only about the day.
+- **Words stay readable.** All text over the fire has at least 4.5 to 1, and the week is visible without scrolling, also at 375 px width.
+- **It never costs the page.** The code loads during the last question or while a drill is open, and only on a day when it will play. Reduced motion shows the finished picture. Without WebGL a plainer fire is drawn, and after a fault there is a still picture.
+- **In code:** `useStudyMoment()` gives an end screen the moment, or nothing. `useWarmMoment(last)` prepares it during the last question. Both are in `src/streak/use-moment.tsx`.
+
+## The study calendar
+It stands at the top of Progress: one month, Monday first, with the run and the best run above it.
+
+- A finished day is filled, a planned day has a ring, today has the accent and a line under the number, and a missed planned day stays quiet. The page never blames.
+- A click on a day lists what the reader did on it: lessons, questions with their result, drills. The arrow keys move between days, and two buttons change the month.
+- The run follows the plan of its time. A change of the study days counts from that day, so it never breaks or mends an earlier run.
+
+## Drills and projects
+The page fills the window: the task and its material on the left, the work or the answer on the right, and one column below 900 px. The name, the kind and the minutes stand at the top. A project shows what it builds and its data before the list of must-haves.
+
 ## The diagram
 It is the memory of the course, so it must be exact and steady. Boxes are 6.5 rem (94 px) high with an icon and a name: Question, Help pages, Search, Prompt, Model, Answer. Each box has a fixed place, and boxes never jump. The box in focus is filled with the accent. A part that is not there yet is a quiet dashed box. The panel below looks inside the box in focus. Charts have one title, direct labels and no legend when a label can stand at the bar.
 
 ## Motion explains or confirms
 - **Explains:** in a lesson, the picture moves together with the words. One movement takes 300 to 700 ms, and a whole beat stays under 2.5 seconds.
-- **Confirms:** a press, a tick, a saved answer or a new count reacts within 100 ms and settles within 250 ms. When a lesson is done, the diagram draws itself once and the count goes up by one. That is the only celebration.
+- **Confirms:** a press, a tick, a saved answer or a new count reacts within 100 ms and settles within 250 ms. When a lesson is done, the diagram draws itself once and the count goes up by one. The only celebration is the moment of a study day.
 - Pages change with a short, quiet transition, never longer than 200 ms.
 - The reader is never made to wait. Enter jumps to the end of a movement, and the main button always works.
 - Things ease out when they arrive. Nothing bounces, loops or blinks.

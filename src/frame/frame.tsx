@@ -3,7 +3,7 @@ import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useLoadFailure } from "@/components/error-boundary";
 import { IconButton } from "@/components/icon-button";
 import { SearchButton } from "@/components/search-dialog";
-import { useMedia } from "@/lib/media";
+import { useMedia, WIDE } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { DrawerProps } from "./drawer";
 import { toggleMenu, useSmallMenu } from "./menu";
@@ -59,6 +59,6 @@ function WideMenu({ path }: { path: string }) {
 }
 
 export function Frame({ path }: { path: string }) {
-  const wide = useMedia("(min-width: 900px)");
+  const wide = useMedia(WIDE);
   return wide ? <WideMenu path={path} /> : <NarrowBar path={path} />;
 }
