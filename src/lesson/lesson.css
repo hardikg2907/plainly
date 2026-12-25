@@ -6,7 +6,7 @@
 .lesson-text, .lesson-picture, .lesson-page { overflow-y: auto; min-width: 0; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
 .lesson-text { display: flex; flex-direction: column; padding: 28px var(--edge) 28px var(--side); }
 .lesson-text > * { margin-block: auto; }
-.lesson-picture { position: relative; border-left: 1px solid var(--border); background: var(--panel); padding: clamp(24px, 6dvh, 104px) 60px 28px var(--edge); }
+.lesson-picture { position: relative; border-left: 1px solid var(--border); background: var(--panel); padding: clamp(24px, 6dvh, 104px) 60px 20px var(--edge); }
 .lesson-one-row { padding-top: clamp(24px, 13dvh, 150px); }
 .lesson-middle { display: flex; padding-top: 28px; }
 .lesson-middle > * { margin-block: auto; }
@@ -35,7 +35,7 @@
   .lesson-text .type-teach { font-size: 17px; line-height: 1.45; }
   .lesson-text .type-now { font-size: 20px; line-height: 1.42; }
   .lesson-text { padding-block: 14px; }
-  .lesson-picture { padding-block: 20px 14px; }
+  .lesson-picture { padding-block: 20px 4px; }
   .lesson-one-row { padding-top: 48px; }
   .look { margin-top: 30px; }
 }

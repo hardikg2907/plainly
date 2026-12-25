@@ -115,7 +115,7 @@ export function Models({ at }: { at: number }) {
   );
   if (at === 3) return (
     <div className="grid items-center gap-[1.4em] @lg:grid-cols-[3fr_2fr]">
-      {map("Old numbers for the pages and the question", OLD, [54, 88], false, ["New page: Lost abroad", 280, 152])}
+      {map("The search, with old numbers for the pages and the question", OLD, [54, 88], false, ["New page: Lost abroad", 280, 152])}
       <div className="flex flex-col gap-[0.9em]">
         <p><Say tone="bad">The new page is far from the question.</Say> It is about lost parcels, but its numbers belong to the new map.</p>
         <Note>We drew this map to show the idea. The places are made up.</Note>
