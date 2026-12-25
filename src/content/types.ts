@@ -65,7 +65,12 @@ export interface Lesson { id: string; chapter: string; title: string; minutes: n
   see: string;
   steps: Step[]; links: Link[]; sources: Source[];
 }
-export interface Question { id: string; text: string; topic: string; parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
+/** `short` is the same question in one line, for lists. */
+export interface Question { id: string; text: string; short?: string; topic: string; parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
+/** A lesson that is not written yet. `question` is the id of its interview question. */
+export interface PlannedLesson { title: string; question: string }
+/** `ready` is true when the lessons are written. A planned chapter lists what will be in it. */
+export interface Chapter { id: string; title: string; text: string; ready: boolean; planned: PlannedLesson[] }
 export interface Word { id: string; name: string; text: string }
 
 interface DrillBase { id: string; title: string; minutes: number; lesson: string; intro: string[] }

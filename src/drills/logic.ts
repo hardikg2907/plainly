@@ -1,6 +1,4 @@
-import { DRILLS } from "@/content/drills";
-import { LESSONS } from "@/content/lessons";
-import type { Drill } from "@/content/types";
+import { DRILL_LIST as DRILLS, type DrillLine as Drill, LESSON_LIST as LESSONS } from "@/content/outline";
 import type { Progress } from "@/lib/store";
 
 type State = Pick<Progress, "drills" | "lessons">;

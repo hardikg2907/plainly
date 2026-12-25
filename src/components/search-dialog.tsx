@@ -1,18 +1,26 @@
 import { SearchIcon } from "lucide-react";
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useLoadFailure } from "@/components/error-boundary";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/icon-button";
 import { go, path } from "@/lib/router";
 import { arrive } from "@/search/arrive";
+import { cn } from "@/lib/utils";
 import type { SearchBoxProps } from "@/search/search-box";
 
 let Box: ComponentType<SearchBoxProps> | null = null;
 export const loadSearch = () => import("@/search/search-box").then((m) => { Box = m.default; });
 const preload = () => void loadSearch().catch(() => {});
-const KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
+const KEYS = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
 
-/** Set `button={false}` on a screen without the top bar. The shortcut still works there. */
-export function SearchDialog({ button = true }: { button?: boolean }) {
+let openBox = () => {};
+
+/** Any page can have this button. The box itself is in the page once. */
+export const SearchButton = ({ className }: { className?: string }) => (
+  <IconButton label="Search" keys={KEYS} className={cn("text-primary-ink", className)} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={() => openBox()} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}><SearchIcon /></IconButton>
+);
+
+/** The search box. ⌘K opens it from everywhere, also in a lesson. */
+export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const cameFrom = useRef<HTMLElement | null>(null);
   const goingTo = useRef<string | null>(null);
@@ -27,6 +35,7 @@ export function SearchDialog({ button = true }: { button?: boolean }) {
     else loadSearch().then(() => setOpen(true), fail);
   };
   useEffect(() => {
+    openBox = () => change(true);
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
       e.preventDefault();
@@ -50,16 +59,5 @@ export function SearchDialog({ button = true }: { button?: boolean }) {
     else arrive();
   };
 
-  return (
-    <>
-      {button ? (
-        <Button variant="ghost" size="sm" className="max-sm:size-10 max-sm:p-0" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={() => change(true)} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}>
-          <SearchIcon />
-          <span className="sr-only">Search</span>
-          <kbd aria-hidden="true" className="hidden font-sans text-[14px] sm:inline">{KEY}</kbd>
-        </Button>
-      ) : null}
-      {Box ? <Box open={open} onOpenChange={change} onGo={choose} onClosed={onClosed} /> : null}
-    </>
-  );
+  return Box ? <Box open={open} onOpenChange={change} onGo={choose} onClosed={onClosed} /> : null;
 }

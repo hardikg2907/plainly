@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SearchButton } from "@/components/search-dialog";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
 
@@ -8,20 +9,28 @@ interface Props {
   /** Replaces the visible heading text, when it is not the same as the title. */
   heading?: ReactNode;
   intro?: ReactNode;
-  /** For pages with two columns or a table. */
+  /** Counts at the right of the heading. */
+  stats?: ReactNode;
+  /** For pages with two columns, a list or a table. */
   wide?: boolean;
   className?: string;
   children?: ReactNode;
 }
 
-/** Width, heading and spacing for every page that has the top bar. */
-export function Page({ title, heading, intro, wide, className, children }: Props) {
+/** Heading, search and spacing for every page that has the side menu. */
+export function Page({ title, heading, intro, stats, wide, className, children }: Props) {
   useTitle(title);
   return (
-    <main className={cn("mx-auto w-full px-5 pt-10 pb-20 min-[900px]:pt-14", wide ? "max-w-5xl" : "max-w-2xl", className)}>
-      <h1 tabIndex={-1} className="font-serif text-[28px] leading-tight font-medium min-[900px]:text-[32px]">{heading ?? title}</h1>
-      {intro ? <div className="prose-teach mt-3 text-muted-foreground">{intro}</div> : null}
-      {children ? <div className="mt-8 flex flex-col gap-8">{children}</div> : null}
+    <main className={cn("mx-auto w-full max-w-[1240px] px-5 pt-6 pb-16 min-[900px]:px-10 min-[900px]:pt-[30px]", className)}>
+      <div className="flex items-start justify-between gap-x-6 gap-y-2 max-[699px]:flex-col">
+        <h1 tabIndex={-1} className={cn("type-page min-w-0 text-balance max-[699px]:text-[28px]", !wide && "max-w-2xl")}>{heading ?? title}</h1>
+        <div className="flex shrink-0 items-center gap-6 min-[700px]:min-h-9 min-[900px]:-my-0.5 min-[900px]:min-h-10">
+          {stats}
+          <SearchButton className="-mr-2.5 max-[899px]:hidden" />
+        </div>
+      </div>
+      {intro ? <div className="mt-2 max-w-[65ch] text-[17px] leading-normal text-muted-foreground">{intro}</div> : null}
+      {children ? <div className={cn("mt-6 flex flex-col gap-8", !wide && "max-w-2xl")}>{children}</div> : null}
     </main>
   );
 }

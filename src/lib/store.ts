@@ -6,7 +6,7 @@ const GAPS = [2, 5, 12, 30];
 const MAX_TEXT = 4000;
 
 export type MarkKind = "lesson" | "cold";
-/** `cases` marks a score from questions that the site marked. Older marks were ticked by the reader and never count. */
+/** `cases` stands on a result that the site marked. Older marks were ticked by the reader and never count. */
 export interface Mark { day: string; got: number; of: number; kind: MarkKind; text: string; cases?: true }
 const STAGES = ["write", "compare", "cases", "done"] as const;
 /** An ending or a return question that is under way, saved after every change. */
@@ -144,7 +144,7 @@ export const toggleProject = (id: string, i: number) => {
 };
 export const replaceAll = (p: Progress) => set(p);
 
-/** The marks that move the score: cases answered on a day when the question came back. */
+/** The marks that say what is remembered: cases answered on a day when the question came back. */
 export const counted = (p: Progress, question: string) => (p.marks[question] ?? []).filter((m) => m.kind === "cold" && m.cases);
 export const lastCold = (p: Progress, question: string) => counted(p, question).at(-1) ?? null;
 export const readiness = (p: Progress, questions: string[]) => Math.round((100 * questions.reduce((a, q) => { const m = lastCold(p, q); return a + (m ? m.got / m.of : 0); }, 0)) / questions.length);

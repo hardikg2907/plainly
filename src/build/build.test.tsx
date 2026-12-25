@@ -6,7 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { PROJECTS } from "@/content/projects";
 import { data } from "@/lib/search";
 import { empty, get, replaceAll } from "@/lib/store";
-import Build from "@/views/build";
+import Practice from "@/views/practice";
 import Project from "@/views/project";
 import { PACK_URL } from "./pack";
 import { readExample } from "./read-example";
@@ -33,14 +33,14 @@ describe("checklist", () => {
   });
   it("does not count saved items that do not exist", () => {
     replaceAll({ ...empty(), projects: { "help-centre": [0, 50, 51, 52, 53] } });
-    render(<Build />);
-    expect(screen.getByText("1 of 5 must-haves done")).toBeTruthy();
+    render(<Practice />);
+    expect(screen.getByText("1 of 5 done")).toBeTruthy();
   });
 });
 
 it("an unknown project shows a link back", () => {
   render(<Project id="nope" />);
-  expect(document.querySelector('a[href="#/build"]')).toBeTruthy();
+  expect(document.querySelector('a[href="#/practice"]')).toBeTruthy();
 });
 
 it("reads every example as the thing that it becomes", () => {

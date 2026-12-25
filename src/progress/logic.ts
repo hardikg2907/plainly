@@ -3,24 +3,16 @@ import type { DrillLine as Drill, LessonLine as Lesson, ProjectLine as Project }
 import { addDays, dayKey, parseDay, weekday } from "@/lib/dates";
 import { counted, dueNow, lastCold, type Mark, type Progress, readiness } from "@/lib/store";
 
-export const GOAL = 70;
 export const ALL_IDS = QUESTIONS.map((q) => q.id);
-/** Questions with a written lesson. Only these can be checked and scored. */
+/** Questions with a written lesson. Only these can come back. */
 export const READY_IDS = QUESTIONS.filter((q) => q.parts.length > 0).map((q) => q.id);
-export const HIGHEST = Math.round((100 * READY_IDS.length) / ALL_IDS.length);
-/** What one question is worth, to one decimal. */
-export const WORTH = Math.round(1000 / ALL_IDS.length) / 10;
-export const WRITTEN_CHAPTERS = CHAPTERS.filter((c) => c.ready).length;
 /** Monday first. */
 export const WEEK = [1, 2, 3, 4, 5, 6, 0];
+/** Minutes for one question that came back: an answer and three cases. */
+export const CHECK_MINUTES = 2;
 
+/** From 0 to 100. Only the page of a return question still shows it. */
 export const score = (p: Progress) => readiness(p, ALL_IDS);
-/** The score if every case of these questions is answered right. */
-export const reachWith = (p: Progress, questions: string[]) => Math.round((100 * ALL_IDS.reduce((sum, q) => {
-  if (questions.includes(q)) return sum + 1;
-  const m = lastCold(p, q);
-  return sum + (m ? m.got / m.of : 0);
-}, 0)) / ALL_IDS.length);
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const longDay = (k: string) => parseDay(k).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 
@@ -30,13 +22,32 @@ export const dueIds = (p: Progress, today = dayKey()) => { const due = dueNow(p,
 /** Questions that come back later, the soonest first. */
 export const waitingIds = (p: Progress, today = dayKey()) => byDay(p).filter((q) => p.due[q]!.day > today);
 
-const isDone = (p: Progress, l: Lesson) => Boolean(p.lessons[l.id]?.done);
+export const isDone = (p: Progress, l: Lesson) => Boolean(p.lessons[l.id]?.done);
 export const isHalf = (p: Progress, l: Lesson) => !isDone(p, l) && (p.lessons[l.id]?.step ?? 0) > 0;
+/** The place in a lesson. The ending is one step more than the content has. */
+export function placeIn(p: Progress, l: Lesson) {
+  const of = l.steps.length + 1, at = Math.min(p.lessons[l.id]?.step ?? 0, of);
+  return { at, of, left: Math.max(1, Math.round(l.minutes * (1 - at / of))) };
+}
 export const lessonsLeft = (p: Progress) => { const left = LESSONS.filter((l) => !isDone(p, l)); return [...left.filter((l) => isHalf(p, l)), ...left.filter((l) => !isHalf(p, l))]; };
-const drillsLeft = (p: Progress) => DRILLS.filter((d) => !p.drills[d.id]);
-const projectsLeft = (p: Progress) => PROJECTS.filter((x) => !x.must.every((_, i) => p.projects[x.id]?.includes(i)));
 export const isNew = (p: Progress) => !p.activeDays.length && !LESSONS.some((l) => isDone(p, l) || isHalf(p, l));
 export const doneLessons = (p: Progress) => LESSONS.filter((l) => isDone(p, l));
+
+/** The chapter where the reader is: the one with the next lesson, or the last written one when all are finished. */
+export const currentChapter = (p: Progress) => CHAPTERS.find((c) => c.id === (lessonsLeft(p)[0] ?? LESSONS.at(-1)!).chapter)!;
+export const lessonsIn = (chapter: string) => LESSONS.filter((l) => l.chapter === chapter);
+export function chapterCount(p: Progress, chapter: string) {
+  const lessons = lessonsIn(chapter);
+  return { done: lessons.filter((l) => isDone(p, l)).length, of: lessons.length };
+}
+export const drillsIn = (chapter: string) => { const ids = lessonsIn(chapter).map((l) => l.id); return DRILLS.filter((d) => ids.includes(d.lesson)); };
+export const projectsIn = (chapter: string) => PROJECTS.filter((x) => x.chapter === chapter);
+
+const drillOpen = (p: Progress, d: Drill) => Boolean(p.lessons[d.lesson]?.done) && !p.drills[d.id];
+/** Drills that wait for the reader, because their lesson is finished. */
+export const drillsReady = (p: Progress, drills = DRILLS) => drills.filter((d) => drillOpen(p, d));
+/** Imported data can hold ticks that no longer exist, so only real items count. */
+export const ticksOf = (p: Progress, x: Project) => x.must.filter((i) => p.projects[x.id]?.includes(i)).length;
 
 export type Next =
   | { kind: "welcome" }
@@ -46,17 +57,16 @@ export type Next =
   | { kind: "project"; project: Project }
   | { kind: "wait"; day: string | null };
 
-/** The one thing to do now. Something that is due comes first, then something that is half finished. */
+/** The one thing to do now. Lessons come first, and a question that is back stands next to them until they are finished. */
 export function nextStep(p: Progress, today = dayKey()): Next {
   if (isNew(p)) return { kind: "welcome" };
+  const lesson = lessonsLeft(p)[0];
+  if (lesson) return { kind: "lesson", lesson, half: isHalf(p, lesson) };
   const ids = dueIds(p, today);
   if (ids.length) return { kind: "check", ids };
-  const lesson = lessonsLeft(p)[0];
-  const half = lesson ? isHalf(p, lesson) : false;
-  if (lesson) return { kind: "lesson", lesson, half };
-  const drill = drillsLeft(p)[0];
+  const drill = DRILLS.find((d) => !p.drills[d.id]);
   if (drill) return { kind: "drill", drill };
-  const project = projectsLeft(p)[0];
+  const project = PROJECTS.find((x) => ticksOf(p, x) < x.must.length);
   if (project) return { kind: "project", project };
   const soon = waitingIds(p, today)[0];
   return { kind: "wait", day: soon ? p.due[soon]!.day : null };
@@ -64,84 +74,42 @@ export function nextStep(p: Progress, today = dayKey()): Next {
 
 export const mondayOf = (day: string) => addDays(day, -((weekday(day) + 6) % 7));
 
-export interface PlanDay { day: string; state: "done" | "planned" | "missed" | "free"; items: string[] }
-
-const doneOn = (p: Progress, day: string) => {
-  const checks = READY_IDS.reduce((n, q) => n + counted(p, q).filter((m) => m.day === day).length, 0);
-  return [
-    ...(checks ? [`${count(checks, "question")} answered`] : []),
-    ...LESSONS.filter((l) => p.lessons[l.id]?.done === day).map((l) => l.title),
-    ...DRILLS.filter((d) => p.drills[d.id] === day).map((d) => d.title),
-  ];
-};
-
-/** Monday to Sunday: what happened on past days, and what each planned day will hold. */
-export function weekPlan(p: Progress, today = dayKey()): PlanDay[] {
-  const lessons = lessonsLeft(p).map((l) => l.title);
-  const extra = [...drillsLeft(p), ...projectsLeft(p)].map((x) => x.title);
-  const back = byDay(p);
+export interface WeekDay { day: string; done: boolean; planned: boolean; due: number }
+/** Monday to Sunday. A question stands on the day when it comes back, whether or not that is a study day. One that waited stands on today. */
+export function week(p: Progress, today = dayKey()): WeekDay[] {
+  const back = byDay(p).map((q) => (p.due[q]!.day < today ? today : p.due[q]!.day));
   return WEEK.map((_, i) => {
     const day = addDays(mondayOf(today), i);
-    const planned = p.planDays.includes(weekday(day));
-    if (p.activeDays.includes(day) && day <= today) return { day, state: "done", items: doneOn(p, day) };
-    if (day < today) return { day, state: planned && p.started && p.started <= day ? "missed" : "free", items: [] };
-    if (!planned) return { day, state: "free", items: [] };
-    const due = back.filter((q) => p.due[q]!.day <= day);
-    back.splice(0, due.length);
-    const study = lessons.shift() ?? (due.length ? undefined : extra.shift());
-    return { day, state: "planned", items: [...(due.length ? [`${count(due.length, "question comes", "questions come")} back`] : []), ...(study ? [study] : [])] };
+    return { day, done: day <= today && p.activeDays.includes(day), planned: p.planDays.includes(weekday(day)), due: back.filter((d) => d === day).length };
   });
 }
-
-const upTo = (p: Progress, ok: (day: string) => boolean): Progress => ({ ...p, marks: Object.fromEntries(Object.entries(p.marks).map(([q, list]) => [q, list.filter((m) => ok(m.day))])) });
-
-/** The score on each day that changed it, from 0 on the first day to today, so the last step stays visible. */
-export function history(p: Progress, today = dayKey()) {
-  const days = [...new Set(READY_IDS.flatMap((q) => counted(p, q).map((m) => m.day)))].sort();
-  const points = days.map((day) => ({ day, score: score(upTo(p, (d) => d <= day)) }));
-  const last = points.at(-1);
-  if (!last) return [];
-  if (p.started && p.started < points[0]!.day) points.unshift({ day: p.started, score: 0 });
-  if (last.day < today) points.push({ day: today, score: last.score });
-  return points;
-}
-export const gainThisWeek = (p: Progress, today = dayKey()) => score(p) - score(upTo(p, (d) => d < mondayOf(today)));
 
 /** Every saved answer to one question, the oldest first. The first one was given right after the lesson. */
 export const answersOf = (p: Progress, q: string): Mark[] => [...(p.marks[q] ?? [])].sort((a, b) => a.day.localeCompare(b.day));
 
 export type State = "unwritten" | "new" | "learned" | "remembered";
-export const STATE_NAMES: Record<State, string> = { unwritten: "Lesson not written yet", new: "Not finished yet", learned: "Lesson finished", remembered: "Remembered" };
+export const STATE_NAMES: Record<State, string> = { unwritten: "Planned", new: "Not started", learned: "Lesson finished", remembered: "Remembered" };
 
+const isRemembered = (p: Progress, question: string) => { const cold = lastCold(p, question); return cold !== null && cold.got === cold.of; };
 /** Remembered means that every case was right on the newest return day. */
 export function stateOf(p: Progress, question: string): State {
   if (!READY_IDS.includes(question)) return "unwritten";
-  const cold = lastCold(p, question);
-  if (cold && cold.got === cold.of) return "remembered";
+  if (isRemembered(p, question)) return "remembered";
   return p.marks[question]?.length || LESSONS.some((l) => l.question === question && isDone(p, l)) ? "learned" : "new";
 }
 
-export type Raise =
-  | { kind: "due"; ids: string[] }
-  | { kind: "wait"; day: string; ids: string[] }
-  | { kind: "lesson"; lesson: Lesson; half: boolean }
-  | { kind: "none" };
+/** The two counts of the site. */
+export const finished = (p: Progress) => ({ n: doneLessons(p).length, of: LESSONS.length });
+export const remembered = (p: Progress) => READY_IDS.filter((q) => isRemembered(p, q)).length;
 
-/** The next thing that can raise the score. */
-export function nextRaise(p: Progress, today = dayKey()): Raise {
-  const due = dueIds(p, today);
-  if (due.length) return { kind: "due", ids: due };
-  const waiting = waitingIds(p, today);
-  if (waiting[0]) {
-    const day = p.due[waiting[0]]!.day;
-    return { kind: "wait", day, ids: waiting.filter((q) => p.due[q]!.day === day) };
-  }
-  const lesson = lessonsLeft(p)[0];
-  return lesson ? { kind: "lesson", lesson, half: isHalf(p, lesson) } : { kind: "none" };
-}
-
-/** How many questions of one chapter the reader has finished. */
-export function chapterCount(p: Progress, chapter: string) {
-  const lessons = LESSONS.filter((l) => l.chapter === chapter);
-  return { done: lessons.filter((l) => isDone(p, l)).length, of: lessons.length };
+const upTo = (p: Progress, day: string): Progress => ({ ...p, marks: Object.fromEntries(Object.entries(p.marks).map(([q, list]) => [q, list.filter((m) => m.day <= day)])) });
+/** How many questions were remembered after each return day, from the first day to today. Empty before the first return day. */
+export function rememberedLine(p: Progress, today = dayKey()) {
+  const days = [...new Set(READY_IDS.flatMap((q) => counted(p, q).map((m) => m.day)))].sort();
+  const points = days.map((day) => ({ day, n: remembered(upTo(p, day)) }));
+  const last = points.at(-1);
+  if (!last) return [];
+  if (p.started && p.started < points[0]!.day) points.unshift({ day: p.started, n: 0 });
+  if (last.day < today) points.push({ day: today, n: last.n });
+  return points;
 }
