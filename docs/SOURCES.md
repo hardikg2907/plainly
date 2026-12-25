@@ -6,17 +6,19 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 119 | The source or the measurement says the same. |
+| supported | 127 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
 | our own advice | 6 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 159 | |
+| all | 167 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
 ## What we measured
 - `src/data/model.json`: 50 answers from `qwen3.5:2b` for each question. Record them with `scripts/record_model.mjs`.
 - `src/data/search.json`: 40 made-up help pages and 38 questions with `embeddinggemma`. Build it with `scripts/build_search_data.mjs`.
+- `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
+- `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
 - `src/data/rerank.json`: two rerankers on our 38 questions. Run `scripts/joined_lists.mjs`, and then `scripts/measure_reranker.py`.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
@@ -128,6 +130,14 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | follow-up | pgvector stores the numbers in Postgres. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “Each vector takes `4 * dimensions + 8` bytes of storage” |
 | follow-up | A separate vector database makes sense when size or a feature needs it. | advice | our own advice | A choice for each team. |
 | follow-up | HNSW links neighbours, is much faster, and can miss a few right results. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “trades some recall for speed” [HNSW 2016](https://arxiv.org/abs/1603.09320): “logarithmic complexity scaling” |
+| beat, keep | A model that reads two texts together compares them better, but keeps nothing for later. | fact | supported | [Cross-Encoders](https://sbert.net/examples/cross_encoder/applications/README.html): “Cross-Encoder achieve higher performance than Bi-Encoders”, and it “does not produce a sentence embedding”. |
+| then | 10,000 sentences make about 50 million pairs. | number | supported | [Sentence-BERT 2019](https://arxiv.org/abs/1908.10084): “49 995 000 inference computations” |
+| beat | All pairs took about 65 hours, and 10,000 embeddings about 5 seconds. Comparing them took about a hundredth of a second. | number | supported | [Sentence-BERT 2019](https://arxiv.org/abs/1908.10084): “~65 hours”, “~5 seconds with SBERT”, “~0.01 seconds”. This was on one graphics card of 2019. |
+| beat, build | The dot product, the length and the cosine of the example arrows. | number | supported | Arithmetic, and the tests of the build calculate it again. |
+| beat | A training step turns the arrows. The scores 0.60, 0.73, 0.80 and 0.67 are made up, and the lesson says so. | fact | supported | [E5, Wang 2022](https://arxiv.org/abs/2212.03533): “contrastive”. The scores follow from the places of the arrows on the grid. |
+| then, beat | For 8 of 12 sentences, the opposite has a higher score than the same meaning in other words. | measured | supported | `opposites.json`. We wrote the sentences, so this shows only that it happens. |
+| beat | Researchers saw the same with other embedding models. | fact | supported | [Cao 2025](https://arxiv.org/abs/2504.00584): “interpreting negated text pairs as semantically similar” |
+| build | The search with real numbers finds “Lost deliveries” first. | measured | supported | `public/data/vectors.json`. The scores are within 0.002 of `search.json`. |
 
 ## 4. Chunking
 
