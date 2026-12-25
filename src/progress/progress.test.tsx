@@ -116,6 +116,21 @@ describe("the course page", () => {
     expect(screen.getByText(`${LESSONS.length} lessons, about 55 minutes`)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
+  it("counts the steps of a started lesson as the lesson itself does, also in its ending", () => {
+    const l = LESSONS[0]!, of = l.steps.length + 2, facts = () => document.querySelector(".on-hero")!.textContent;
+    const open = (step: number, stage?: "compare" | "cases") => {
+      cleanup();
+      store.replaceAll(at({ lessons: { [l.id]: { step, done: null } }, drafts: stage ? { [`l-${l.question}`]: { day: TODAY, stage, text: "", set: 0, picks: stage === "cases" ? [0] : [], at: 0 } } : {} }));
+      render(<Course id="" />);
+    };
+    open(5);
+    expect(facts()).toContain(`Step 5 of ${of}`);
+    open(l.steps.length + 1, "compare");
+    expect(facts()).toContain(`Step ${of - 1} of ${of}`);
+    open(l.steps.length + 1, "cases");
+    expect(facts()).toContain(`Step ${of} of ${of}`);
+    expect(facts()).toContain("1 min left");
+  });
   it("marks the place of the reader, and sends a due row to its question", () => {
     store.replaceAll(at({ lessons: done("2026-12-22"), due: { [LESSONS[0]!.question]: { day: TODAY, gap: 0 } } }));
     render(<Course id="" />);
@@ -170,7 +185,7 @@ describe("the check", () => {
       await user.click(screen.getByRole("button", { name: i < 2 ? "Next case" : "See the result" }));
     }
   };
-  const skip = (user: User) => user.click(screen.getByRole("button", { name: "Skip to the three cases" }));
+  const skip = (user: User) => user.click(screen.getByRole("button", { name: "Go to the three cases" }));
   const due = { day: TODAY, gap: 0 };
 
   it("hides the outline until asked, and takes an answer said out loud", async () => {
@@ -179,7 +194,7 @@ describe("the check", () => {
     render(<Check />);
     const part = QUESTIONS.find((q) => q.id === "rag")!.parts[0]!.name;
     expect(screen.queryByText(part)).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Show the outline" }));
+    await user.click(screen.getByRole("button", { name: "Show the points to cover" }));
     expect(screen.getByText(part)).toBeTruthy();
     await skip(user);
     await answer(user, 1, 1);
@@ -190,17 +205,18 @@ describe("the check", () => {
     store.replaceAll(at({ lessons: done("2026-12-22", "2026-12-22"), due: { rag: due, embed: due } }));
     render(<Check />);
     await user.type(screen.getByRole("textbox"), "my answer");
-    await user.click(screen.getByRole("button", { name: "Next: three cases" }));
+    await user.click(screen.getByRole("button", { name: "Go to the three cases" }));
     await answer(user, 3, 1);
-    expect(screen.getByText(`Up ${Math.round(100 / QUESTIONS.length)}`)).toBeTruthy();
+    expect(screen.getByText("This question counts as remembered.")).toBeTruthy();
+    expect(screen.getByText(/^Remembered:/).textContent).toBe("Remembered: 0 →to 1.");
     expect(screen.getByText(/comes back on Tuesday/)).toBeTruthy();
     expect(store.get().marks.rag).toEqual([mark(TODAY, 3, "cold", "my answer")]);
     await user.click(screen.getByRole("button", { name: "Next question (1 left)" }));
     await skip(user);
     await answer(user, 1, 1, "embed");
-    expect(screen.getByText(`Up ${Math.round(400 / 3 / QUESTIONS.length) - Math.round(100 / QUESTIONS.length)}`)).toBeTruthy();
+    expect(screen.getByText("This question does not count as remembered yet.")).toBeTruthy();
     expect(screen.getByText(/comes back tomorrow/)).toBeTruthy();
-    expect(store.readiness(store.get(), QUESTIONS.map((q) => q.id))).toBe(Math.round(400 / 3 / QUESTIONS.length));
+    expect(remembered(store.get())).toBe(1);
   });
   it("gives no second try after a reload, and keeps the words", async () => {
     const user = userEvent.setup();
@@ -210,12 +226,12 @@ describe("the check", () => {
     cleanup();
     render(<Check />);
     expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("half a thought");
-    await user.click(screen.getByRole("button", { name: "Next: three cases" }));
+    await user.click(screen.getByRole("button", { name: "Go to the three cases" }));
     const first = CHECKS.rag![3]!;
     await user.click(screen.getByRole("button", { name: plain(first.options[first.ok]!.text) }));
     cleanup();
     render(<Check />);
-    expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
+    expect(screen.getByText("Yes, that is right.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: plain(first.options[first.ok]!.text) })).toBeNull();
     expect(store.get().marks).toEqual({});
   });
@@ -225,11 +241,11 @@ describe("the check", () => {
     store.replaceAll(at({ lessons: done(TODAY), due: later }));
     render(<Check />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Nothing is due today");
-    expect(screen.getByText(/It does not change your score/)).toBeTruthy();
+    expect(screen.getByText(/It does not change your counts/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /^Practise/ }));
     await skip(user);
     await answer(user, 3, 0);
-    expect(screen.getByText(/This was practice, so your readiness stays at 0/)).toBeTruthy();
+    expect(screen.getByText(/This was practice, so your counts stay the same/)).toBeTruthy();
     expect(store.get().marks).toEqual({});
     expect(store.get().due).toEqual(later);
   });

@@ -4,8 +4,9 @@ import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
 import { LESSON_LIST as LESSONS, type LessonLine, questionOf } from "@/content/outline";
 import { sayDay } from "@/lib/dates";
+import { placeIn } from "@/lesson/place";
 import type { Progress } from "@/lib/store";
-import { CHECK_MINUTES, count, isHalf, isNew, nextStep, placeIn } from "@/progress/logic";
+import { CHECK_MINUTES, count, isHalf, isNew, nextStep } from "@/progress/logic";
 
 const Go = ({ to, children }: { to: string; children: string }) => (
   <Button asChild variant="hero" size="lg"><Link to={to}><PlayIcon aria-hidden="true" strokeWidth={2.4} />{children}</Link></Button>
@@ -27,11 +28,11 @@ const Welcome = (
 export function NextPanel({ p, lesson }: { p: Progress; lesson?: LessonLine }) {
   if (isNew(p)) return Welcome;
   if (lesson) {
-    const half = isHalf(p, lesson), { at, of, left } = placeIn(p, lesson);
+    const half = isHalf(p, lesson), { step, of, minutesLeft } = placeIn(lesson, p);
     return (
       <Hero lesson={lesson.id} title={lesson.title} text={questionOf(lesson.question).text}>
         <Go to={`/lesson/${lesson.id}`}>{half ? "Continue" : "Start"}</Go>
-        {half ? <><Place at={at} of={of} /><HeroTime>{left} min left</HeroTime></> : <HeroTime>{lesson.minutes} min</HeroTime>}
+        {half ? <><Place at={step} of={of} /><HeroTime>{minutesLeft} min left</HeroTime></> : <HeroTime>{lesson.minutes} min</HeroTime>}
       </Hero>
     );
   }

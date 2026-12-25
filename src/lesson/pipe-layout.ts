@@ -5,9 +5,6 @@ export interface Spot { x: number; y: number; w: number; h: number; look: "tall"
 export type Spots = Partial<Record<NodeId, Spot>>;
 export interface Layout { width: number; height: number; at: Spots; narrow: boolean }
 
-/** The first page draws its own small boxes with this height. */
-export const BOX = 38;
-
 export const NAMES: Record<NodeId, string> = {
   question: "Question", pages: "Help pages", cut: "Cut into pieces", search: "Search", meaning: "Vector search", keyword: "Keyword search",
   join: "Join", prompt: "Prompt", model: "Model", answer: "Answer", test: "Test set",

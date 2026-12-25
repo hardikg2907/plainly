@@ -147,7 +147,6 @@ export const replaceAll = (p: Progress) => set(p);
 /** The marks that say what is remembered: cases answered on a day when the question came back. */
 export const counted = (p: Progress, question: string) => (p.marks[question] ?? []).filter((m) => m.kind === "cold" && m.cases);
 export const lastCold = (p: Progress, question: string) => counted(p, question).at(-1) ?? null;
-export const readiness = (p: Progress, questions: string[]) => Math.round((100 * questions.reduce((a, q) => { const m = lastCold(p, q); return a + (m ? m.got / m.of : 0); }, 0)) / questions.length);
 export const dueNow = (p: Progress, today = dayKey()) => Object.entries(p.due).filter(([, d]) => d.day <= today).map(([q]) => q);
 
 /** Planned days in a row with some study. Today breaks the streak only when it is over. */

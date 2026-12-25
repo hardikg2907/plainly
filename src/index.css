@@ -124,7 +124,6 @@
   --color-terminal: var(--terminal);
   --color-terminal-foreground: var(--terminal-foreground);
   --font-sans: "Geist Variable", "Geist Fallback", system-ui, sans-serif;
-  --font-serif: var(--font-sans);
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --animate-fade: fade 200ms ease-out both;
   --animate-fade-out: fade-out 120ms ease-in both;

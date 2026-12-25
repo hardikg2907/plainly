@@ -11,7 +11,7 @@ const PAGES: Entry[] = [
   { id: "course", title: "Course", detail: "Your next step, and all chapters and lessons", to: "/", more: "home today plan week streak syllabus" },
   { id: "practice", title: "Practice", detail: "Short drills, and projects to build", to: "/practice", more: "practise exercises drills build projects take-home portfolio" },
   { id: "words", title: "Words", detail: "Every term on this site, in plain words", to: "/words", more: "glossary dictionary terms meaning" },
-  { id: "progress", title: "Progress", detail: "What you have finished, and what you remember", to: "/progress", more: "readiness score answers export import" },
+  { id: "progress", title: "Progress", detail: "What you have finished, and what you remember", to: "/progress", more: "score answers export import" },
 ].map((p) => ({ ...p, id: `page-${p.id}`, group: "Pages" }));
 
 export const ENTRIES: Entry[] = [

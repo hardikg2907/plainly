@@ -1,7 +1,7 @@
 import { CHAPTER_LIST as CHAPTERS, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, PROJECT_LIST as PROJECTS, QUESTION_LIST as QUESTIONS } from "@/content/outline";
 import type { DrillLine as Drill, LessonLine as Lesson, ProjectLine as Project } from "@/content/outline";
 import { addDays, dayKey, parseDay, weekday } from "@/lib/dates";
-import { counted, dueNow, lastCold, type Mark, type Progress, readiness } from "@/lib/store";
+import { counted, dueNow, lastCold, type Mark, type Progress } from "@/lib/store";
 
 export const ALL_IDS = QUESTIONS.map((q) => q.id);
 /** Questions with a written lesson. Only these can come back. */
@@ -11,8 +11,6 @@ export const WEEK = [1, 2, 3, 4, 5, 6, 0];
 /** Minutes for one question that came back: an answer and three cases. */
 export const CHECK_MINUTES = 2;
 
-/** From 0 to 100. Only the page of a return question still shows it. */
-export const score = (p: Progress) => readiness(p, ALL_IDS);
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const longDay = (k: string) => parseDay(k).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 
@@ -24,11 +22,6 @@ export const waitingIds = (p: Progress, today = dayKey()) => byDay(p).filter((q)
 
 export const isDone = (p: Progress, l: Lesson) => Boolean(p.lessons[l.id]?.done);
 export const isHalf = (p: Progress, l: Lesson) => !isDone(p, l) && (p.lessons[l.id]?.step ?? 0) > 0;
-/** The place in a lesson. The ending is one step more than the content has. */
-export function placeIn(p: Progress, l: Lesson) {
-  const of = l.steps.length + 1, at = Math.min(p.lessons[l.id]?.step ?? 0, of);
-  return { at, of, left: Math.max(1, Math.round(l.minutes * (1 - at / of))) };
-}
 export const lessonsLeft = (p: Progress) => { const left = LESSONS.filter((l) => !isDone(p, l)); return [...left.filter((l) => isHalf(p, l)), ...left.filter((l) => !isHalf(p, l))]; };
 export const isNew = (p: Progress) => !p.activeDays.length && !LESSONS.some((l) => isDone(p, l) || isHalf(p, l));
 export const doneLessons = (p: Progress) => LESSONS.filter((l) => isDone(p, l));

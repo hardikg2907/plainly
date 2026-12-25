@@ -39,15 +39,15 @@ describe("content", () => {
 
 describe("progress", () => {
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 24, 21)); store.replaceAll({ ...store.empty(), started: "2026-12-24" }); });
-  it("a lesson answer never moves readiness, and a cold answer on the due day does", () => {
+  it("a lesson answer never counts, and a cold answer on the due day does", () => {
     store.finishLesson("l", "rag", { got: 3, text: "x" }, 3);
-    expect(store.readiness(store.get(), ["rag"])).toBe(0);
+    expect(store.lastCold(store.get(), "rag")).toBeNull();
     store.finishCheck("rag", 3, 3, "early");
-    expect(store.readiness(store.get(), ["rag"])).toBe(0);
+    expect(store.lastCold(store.get(), "rag")).toBeNull();
     vi.setSystemTime(new Date(2026, 11, 26, 9));
     expect(store.dueNow(store.get())).toEqual(["rag"]);
     store.finishCheck("rag", 3, 3, "cold");
-    expect(store.readiness(store.get(), ["rag"])).toBe(100);
+    expect(store.lastCold(store.get(), "rag")).toMatchObject({ got: 3, of: 3 });
     expect(store.get().due.rag).toEqual({ day: "2026-12-31", gap: 1 });
   });
   it("a weak cold answer comes back tomorrow", () => {

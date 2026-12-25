@@ -8,17 +8,18 @@ import { Button } from "@/components/ui/button";
 import { CHAPTER_LIST as CHAPTERS, type LessonLine, questionOf } from "@/content/outline";
 import { NextPanel } from "@/course/next";
 import { Back, StudyWeek } from "@/course/side";
+import { placeIn } from "@/lesson/place";
 import { type Progress, useProgress } from "@/lib/store";
-import { count, currentChapter, drillsIn, drillsReady, dueIds, isDone, isHalf, lessonsIn, lessonsLeft, nextStep, placeIn, projectsIn } from "@/progress/logic";
+import { count, currentChapter, drillsIn, drillsReady, dueIds, isDone, isHalf, lessonsIn, lessonsLeft, nextStep, projectsIn } from "@/progress/logic";
 import { SaveWarning } from "@/progress/parts";
 
 type Chapter = (typeof CHAPTERS)[number];
 
 function LessonRow({ p, lesson, here, due }: { p: Progress; lesson: LessonLine; here: boolean; due: boolean }) {
-  const done = isDone(p, lesson), half = isHalf(p, lesson), { at, of } = placeIn(p, lesson);
+  const done = isDone(p, lesson), half = isHalf(p, lesson), { step, of } = placeIn(lesson, p);
   const state: RowState = due ? "back" : done ? "finished" : here ? "next" : half ? "started" : "open";
   return (
-    <Row to={due ? "/check" : `/lesson/${lesson.id}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={questionOf(lesson.question).short} state={state} value={at / of} here={here} later={!done && !here && !half}
+    <Row to={due ? "/check" : `/lesson/${lesson.id}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={questionOf(lesson.question).short} state={state} value={step / of} here={here} later={!done && !here && !half}
       strong={due || here} note={due ? "Back today" : here ? "You are here" : <Minutes>{lesson.minutes} min</Minutes>} />
   );
 }
