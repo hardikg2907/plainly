@@ -18,7 +18,7 @@ export const grounded: Lesson = {
       pipe: { show: [...full] },
       beats: [
         { say: "A customer opened a keyboard. The page gives 30 days, but the assistant says 14. This is a real answer from our small model.", pic: "The question, the wrong answer with 14 days, and the page with “30 days” marked.", pipe: { show: [...full], focus: "answer" }, panel: scene("broken", 0) },
-        { say: "An app can save each step of a question. Open the steps of this one, and look at three places, in this order.", pic: "A list with three places: the search, the prompt and the answer. Each has its own question.", pipe: { show: [...full] }, panel: scene("broken", 1) },
+        { say: "An app can save each step of a question. Look at three places, in this order.", pic: "A list with three places: the search, the prompt and the answer. Each has its own question.", pipe: { show: [...full] }, panel: scene("broken", 1) },
         { say: "First the search: is the right page among the results? If not, repair the search. No prompt can bring back a missing page.", pic: "Place 1, the search: yes, the page is there.", pipe: { show: [...full], focus: "search", notes: { search: { t: "page found", tone: "ok" } } }, panel: scene("broken", 2) },
         { say: "Then the prompt: can the model use the page? Other pages can get in the way, or a rule can be missing.", pic: "Place 2, the prompt: not sure yet.", pipe: { show: [...full], focus: "prompt", notes: { search: { t: "page found", tone: "ok" }, prompt: { t: "not sure yet" } } }, panel: scene("broken", 3) },
         { say: "Last the answer: does it say what the page says? Here it does not, and nobody compared the two.", pic: "Place 3, the answer: no, 14 is not 30.", pipe: { show: [...full], focus: "answer", notes: { search: { t: "page found", tone: "ok" }, prompt: { t: "not sure yet" }, answer: { t: "not checked", tone: "bad" } } }, panel: scene("broken", 4) },
@@ -26,7 +26,7 @@ export const grounded: Lesson = {
     },
     {
       kind: "choice",
-      ask: "A library assistant names a wrong closing time. The page with the right time was in the prompt. A teammate wants to improve the search. What do you say?",
+      ask: "A library assistant names a wrong closing time. The right page was in the prompt. A teammate wants to improve the search. What do you say?",
       options: ["Good idea, because each wrong answer starts with the search", "The search did its job, so I look at the prompt next", "The page is the problem, so we write it again first"], ok: 1,
       miss: { 0: "Here the right page was found, so a better search changes nothing.", 2: "The page has the right time. First find out if the model could use it." },
       hint: "Which of the three places is already fine?",
@@ -38,10 +38,10 @@ export const grounded: Lesson = {
       keep: "Ask again with only the right page. Then you see if the other pages are in the way, or if the model can’t use the page.",
       pipe: { show: [...full], focus: "prompt" },
       beats: [
-        { say: "Ask 20 times with all the pages, and 20 times with only the right one. If that is much better, the others were in the way.", pic: "The prompt holds only the page “Refund policy” and the question. Two other pages stand outside.", panel: scene("crowd", 0) },
+        { say: "Test it: ask 20 times with all the pages, and 20 times with only the right one. If that is much better, the others were in the way.", pic: "The prompt holds only the page “Refund policy” and the question. Two other pages stand outside.", panel: scene("crowd", 0) },
         { say: `We did this with ten questions. With only the right page, ${counts.one.direct.right} of ${n} answers are right. With 9 others, it is ${counts.ten.direct.right}. Here, the others do no harm.`, pic: `Three bars: ${counts.one.direct.right} right answers with only the right page, ${counts.three.direct.right} with 2 other pages, and ${counts.ten.direct.right} with 9.`, panel: scene("crowd", 1) },
         { say: "Our pages are short. In tests with long prompts, one page on the same topic made answers worse: a [[distractor]]. So send few, good pages.", pic: "Three pages: one has the answer, one has the same topic but no answer, and one has another topic.", panel: scene("crowd", 2) },
-        { say: `Ten other questions need one step of thinking: is 8 kg less than 10 kg? Only ${counts.three.step.right} of ${n} answers are right.`, pic: `The answer says that 8 kg is above the limit of 10 kg. Two bars: ${counts.three.direct.right} right answers when the model only reads, and ${counts.three.step.right} when it must think one step.`, panel: scene("crowd", 3) },
+        { say: `Ten other questions need one step of thinking: is 8 kg less than 10 kg? Only ${counts.three.step.right} of ${n} are right.`, pic: `The answer says that 8 kg is above the limit of 10 kg. Two bars: ${counts.three.direct.right} right answers when the model only reads, and ${counts.three.step.right} when it must think one step.`, panel: scene("crowd", 3) },
         { say: "A better search can’t repair this. Try a stronger model, or plainer words on the page.", pic: "Two things to try: a stronger model, and plainer words on the page.", panel: scene("crowd", 4) },
       ],
     },
@@ -59,11 +59,11 @@ export const grounded: Lesson = {
       keep: "A rule for “I don’t know” stops some made-up answers. Count two errors: made-up answers and wrong refusals.",
       pipe: { show: [...full], focus: "prompt" },
       beats: [
-        { say: `What if the right page is missing? We ask the ten questions again, with 3 other pages. ${counts.missing.direct.wrong} of ${n} answers make something up.`, pic: `The model says that a gift card lasts 12 months. No page in the prompt says this. A bar shows ${counts.missing.direct.wrong} made-up answers.`, panel: scene("refuse", 0) },
-        { say: `You know this rule: “If the pages do not answer the question, say that you don’t know.” With it, ${counts.missingRule.direct.wrong} are still made up.`, pic: `The rule is in the prompt. A second bar shows ${counts.missingRule.direct.wrong} made-up answers and ${counts.missingRule.direct.refused} times “I don’t know”.`, panel: scene("refuse", 1) },
+        { say: `What if the right page is missing? We ask the ten questions again, with 3 other pages. ${counts.missing.direct.wrong} of ${n} answers are made up.`, pic: `The model says that a gift card lasts 12 months. No page in the prompt says this. A bar shows ${counts.missing.direct.wrong} made-up answers.`, panel: scene("refuse", 0) },
+        { say: `You know this rule: “If the pages do not answer the question, say that you don’t know.” With it, ${counts.missingRule.direct.wrong} are made up.`, pic: `The rule is in the prompt. A second bar shows ${counts.missingRule.direct.wrong} made-up answers and ${counts.missingRule.direct.refused} times “I don’t know”.`, panel: scene("refuse", 1) },
         { say: "But the rule can also do harm. The page has the answer, and the model still says “I don’t know”. This is a [[wrong-refusal|wrong refusal]].", pic: "The page “Gift cards” is in the prompt, and the answer is “I don’t know”.", panel: scene("refuse", 2) },
         { say: `${cost}. But in another test, one model refused over 60% of the questions that it could answer.`, pic: `Two bars with the right page in the prompt. Without the rule and with it, the parts are nearly the same, and “I don’t know” is ${refused} of ${2 * n}.`, panel: scene("refuse", 3) },
-        { say: "So count both errors. An assistant that refuses everything makes nothing up, and helps nobody.", pic: "A table. When the pages have the answer, a refusal is wrong. When they don’t, a refusal is honest and an answer is made up.", panel: scene("refuse", 4) },
+        { say: "So count both errors. A model that always refuses makes nothing up, but helps nobody.", pic: "A table. When the pages have the answer, a refusal is wrong. When they don’t, a refusal is honest and an answer is made up.", panel: scene("refuse", 4) },
       ],
     },
     {
@@ -86,7 +86,7 @@ export const grounded: Lesson = {
       pipe: { show: [...full], focus: "answer" },
       beats: [
         { say: "Ask the model for a quote with each answer: the sentence on the page that it used. A pointer to the source is called a [[citation]].", pic: "An answer with 30 days, and under it the sentence from the page.", panel: scene("proof", 0) },
-        { say: "Code can check if the page has this sentence. It does not: the page says it only about earbuds and headphones.", pic: "The quote says “opened items”, and the page says “opened headphones and earbuds”. The check fails.", panel: scene("proof", 1) },
+        { say: "Code can check if the page has this sentence. It does not: the page says this about earbuds.", pic: "The quote says “opened items”, and the page says “opened headphones and earbuds”. The check fails.", panel: scene("proof", 1) },
         { say: "A real quote is not enough. This one is on the page, word for word. But read the answer.", pic: "The quote says that gift cards last three years. The answer says that a card of two years does not work. Code finds the quote on the page.", panel: scene("proof", 2) },
         { say: "So a reader checks if the quote backs up the answer. This is a test of [[faithfulness]]. A person can read some answers, and a second model many.", pic: "A second check: a reader compares the quote with the answer. It fails, because two years is less than three.", panel: scene("proof", 3) },
         { say: `And a quote does not make a model honest. Without the right page, ours made up ${counts.missingQuote.direct.wrong} answers, and not ${counts.missingRule.direct.wrong}. But this is a small test.`, pic: `Two bars: ${counts.missingRule.direct.wrong} made-up answers with the rule, and ${counts.missingQuote.direct.wrong} with the rule and a quote.`, panel: scene("proof", 4) },
