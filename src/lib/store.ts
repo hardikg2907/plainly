@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { addDays, dayKey, daysBetween, weekday } from "./dates";
+import { addDays, dayKey } from "./dates";
 
 const KEY = "plainly.v1";
 const GAPS = [2, 5, 12, 30];
@@ -25,16 +25,20 @@ export interface Progress {
   v: 1;
   started: string | null;
   planDays: number[];
+  /** The plans before this one. Each was in use on the days before `until`, so a new plan never changes an old run. */
+  plans: { until: string; days: number[] }[];
   activeDays: string[];
   lessons: Record<string, { step: number; done: string | null }>;
   marks: Record<string, Mark[]>;
   due: Record<string, { day: string; gap: number }>;
   drills: Record<string, string>;
+  /** Every day with this drill. `drills` holds only the newest one, and older data has only that. */
+  drillDays: Record<string, string[]>;
   projects: Record<string, number[]>;
   /** Keys are "l-", "c-" or "e-" and a question id: lesson, check and early practice. */
   drafts: Record<string, Draft>;
 }
-export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, projects: {}, drafts: {} });
+export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {} });
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -54,11 +58,14 @@ function entries<T>(x: unknown, read: (v: unknown) => T | null): Record<string, 
 export function clean(x: unknown): Progress | null {
   if (!isObj(x) || x.v !== 1) return null;
   const list = <T,>(v: unknown, ok: (i: unknown) => T | null, max: number) => (Array.isArray(v) ? v.slice(0, max).map(ok).filter((i): i is T => i !== null) : []);
+  const weekdays = (v: unknown) => [...new Set(list(v, (d) => int(d, 0, 6), 7))].sort();
+  const days = (v: unknown, max: number) => [...new Set(list(v, (d) => (isDay(d) ? d : null), max))].sort();
   return {
     v: 1,
     started: isDay(x.started) ? x.started : null,
-    planDays: [...new Set(list(x.planDays, (d) => int(d, 0, 6), 7))].sort(),
-    activeDays: [...new Set(list(x.activeDays, (d) => (isDay(d) ? d : null), 4000))].sort(),
+    planDays: weekdays(x.planDays),
+    plans: list(x.plans, (v) => (isObj(v) && isDay(v.until) ? { until: v.until, days: weekdays(v.days) } : null), 500).sort((a, b) => a.until.localeCompare(b.until)),
+    activeDays: days(x.activeDays, 4000),
     // Old lessons saved a start answer. Their step numbers do not fit the new ones.
     lessons: entries(x.lessons, (v) => (isObj(v) ? { step: "start" in v ? 0 : int(v.step, 0, 99) ?? 0, done: isDay(v.done) ? v.done : null } : null)),
     marks: entries(x.marks, (v) => list(v, (m) => {
@@ -68,6 +75,7 @@ export function clean(x: unknown): Progress | null {
     }, 200)),
     due: entries(x.due, (v) => (isObj(v) && isDay(v.day) ? { day: v.day, gap: int(v.gap, 0, GAPS.length - 1) ?? 0 } : null)),
     drills: entries(x.drills, (v) => (isDay(v) ? v : null)),
+    drillDays: entries(x.drillDays, (v) => days(v, 400)),
     projects: entries(x.projects, (v) => list(v, (n) => int(n, 0, 99), 100)),
     drafts: entries(x.drafts, (v) => {
       if (!isObj(v) || !isDay(v.day) || !STAGES.includes(v.stage as Draft["stage"])) return null;
@@ -107,7 +115,12 @@ export const useSelect = <T,>(select: (p: Progress) => T) => useSyncExternalStor
 const active = (p: Progress): Progress => { const d = dayKey(); return { ...p, started: p.started ?? d, activeDays: p.activeDays.includes(d) ? p.activeDays : [...p.activeDays, d] }; };
 const addMark = (p: Progress, id: string, m: Omit<Mark, "day">): Progress => ({ ...p, marks: { ...p.marks, [id]: [...(p.marks[id] ?? []), { ...m, text: m.text.slice(0, MAX_TEXT), day: dayKey() }] } });
 
-export const setPlanDays = (planDays: number[]) => set({ ...state, planDays: [...planDays].sort() });
+export function setPlanDays(next: number[]) {
+  const today = dayKey(), planDays = [...next].sort(), last = state.plans.at(-1);
+  // Before the first study day there is no run to protect. Several changes on one day count as one.
+  const plans = !state.started || last?.until === today ? state.plans : [...state.plans, { until: today, days: state.planDays }];
+  set({ ...state, planDays, plans });
+}
 export const saveStep = (id: string, step: number) => set({ ...state, lessons: { ...state.lessons, [id]: { ...(state.lessons[id] ?? { done: null }), step } } });
 export const saveDraft = (key: string, draft: Draft) => set({ ...state, drafts: { ...state.drafts, [key]: { ...draft, text: draft.text.slice(0, MAX_TEXT) } } });
 export function dropDraft(key: string) {
@@ -136,7 +149,10 @@ export function finishCheck(question: string, got: number, of: number, answer: s
 }
 /** Practice counts as a study day and changes nothing else. */
 export const practised = () => set(active(state));
-export const finishDrill = (id: string) => { const p = active(state); set({ ...p, drills: { ...p.drills, [id]: dayKey() } }); };
+export function finishDrill(id: string) {
+  const p = active(state), today = dayKey(), before = p.drillDays[id] ?? (p.drills[id] ? [p.drills[id]] : []);
+  set({ ...p, drills: { ...p.drills, [id]: today }, drillDays: { ...p.drillDays, [id]: before.includes(today) ? before : [...before, today] } });
+}
 export const toggleProject = (id: string, i: number) => {
   const now = state.projects[id] ?? [];
   const p = active(state);
@@ -148,15 +164,3 @@ export const replaceAll = (p: Progress) => set(p);
 export const counted = (p: Progress, question: string) => (p.marks[question] ?? []).filter((m) => m.kind === "cold" && m.cases);
 export const lastCold = (p: Progress, question: string) => counted(p, question).at(-1) ?? null;
 export const dueNow = (p: Progress, today = dayKey()) => Object.entries(p.due).filter(([, d]) => d.day <= today).map(([q]) => q);
-
-/** Planned days in a row with some study. Today breaks the streak only when it is over. */
-export function streak(p: Progress, today = dayKey()) {
-  if (!p.started) return 0;
-  const done = new Set(p.activeDays);
-  let n = 0;
-  for (let d = today; daysBetween(p.started, d) >= 0; d = addDays(d, -1)) {
-    if (done.has(d)) n++;
-    else if (p.planDays.includes(weekday(d)) && d !== today) break;
-  }
-  return n;
-}

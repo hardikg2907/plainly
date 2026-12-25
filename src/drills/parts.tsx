@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { DRILLS, NEEDS } from "@/content/drills";
 import { lessonOf } from "@/content/lessons";
 import type { Drill } from "@/content/types";
+import { STILL } from "@/lib/media";
 import { get, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { useStudyMoment } from "@/streak/use-moment";
 import { preloadKind } from "./kinds";
 import { clock, nextDrill } from "./logic";
 
@@ -75,17 +77,21 @@ export const Points = ({ points }: { points: string[] }) => (
 export function DrillEnd({ drill, children }: { drill: Drill; children?: ReactNode }) {
   const next = nextDrill(get(), drill.id);
   const done = DRILLS.filter((d) => get().drills[d.id]).length;
+  const moment = useStudyMoment(), top = useRef<HTMLElement>(null);
+  // The end of a drill opens under the reader's work, where the fire would burn unseen.
+  useEffect(() => { if (moment) top.current?.scrollIntoView({ block: "start", behavior: matchMedia(STILL).matches ? "auto" : "smooth" }); }, []);
   return (
-    <section aria-label="Drill finished" className="flex animate-fade flex-col gap-6 border-t pt-6">
+    <section ref={top} aria-label="Drill finished" className="flex scroll-mt-4 animate-fade flex-col gap-6 border-t pt-6">
       <div role="status">
         <h2 className="flex items-center gap-2.5 type-section"><CircleCheckIcon aria-hidden="true" className="size-6 text-good" />Drill done</h2>
         <p className="mt-1 text-muted-foreground">It is saved. You have done {done} of {DRILLS.length} drills.</p>
       </div>
-      {children}
+      {moment ? null : children}
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(next.kind)}>Next: {next.title}</Link></Button>
         <Button asChild variant="ghost"><Link to="/practice">All drills</Link></Button>
       </div>
+      {moment ? <><div className="moment-panel">{moment}</div>{children}</> : null}
     </section>
   );
 }

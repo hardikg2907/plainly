@@ -4,6 +4,7 @@ import { LESSONS } from "../content/lessons";
 import { WORDS } from "../content/words";
 import { DRILLS } from "../content/drills";
 import { answered, data, placeOf, rank, recall } from "./search";
+import { runs } from "./streak";
 import * as store from "./store";
 
 describe("search results that the lessons state", () => {
@@ -58,9 +59,9 @@ describe("progress", () => {
   });
   it("the streak skips days that were not planned, and stops at a missed planned day", () => {
     const p = { ...store.empty(), started: "2026-12-14", planDays: [1, 4], activeDays: ["2026-12-17", "2026-12-21", "2026-12-24"] };
-    expect(store.streak(p, "2026-12-24")).toBe(3);
-    expect(store.streak({ ...p, activeDays: ["2026-12-17", "2026-12-24"] }, "2026-12-24")).toBe(1);
-    expect(store.streak({ ...p, activeDays: ["2026-12-17", "2026-12-21"] }, "2026-12-24")).toBe(2);
+    expect(runs(p, "2026-12-24").now).toBe(3);
+    expect(runs({ ...p, activeDays: ["2026-12-17", "2026-12-24"] }, "2026-12-24").now).toBe(1);
+    expect(runs({ ...p, activeDays: ["2026-12-17", "2026-12-21"] }, "2026-12-24").now).toBe(2);
   });
   it("import drops bad data", () => {
     expect(store.clean({ v: 2 })).toBeNull();

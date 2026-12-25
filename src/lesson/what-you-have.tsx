@@ -17,11 +17,11 @@ import { lessonsLeft, stateOf } from "@/progress/logic";
 export const isDue = (day: string | undefined) => day !== undefined && day <= dayKey();
 export const useDue = (question: string) => useSelect((p) => p.due[question]?.day);
 
-/** The first part of the page: words at the left, the finished diagram at the right. It is high enough to stand alone. */
-export const Top = ({ children, picture }: { children: ReactNode; picture?: ReactNode }) => (
-  <div className={cn("lesson-top", picture ? "lesson-top-two" : undefined)}>
+/** The first part of the page: words at the left, the finished diagram at the right. It is high enough to stand alone. A `moment` takes the place of the diagram. */
+export const Top = ({ children, picture, moment }: { children: ReactNode; picture?: ReactNode; moment?: ReactNode }) => (
+  <div className={cn("lesson-top", moment ? "lesson-top-two lesson-top-moment" : picture ? "lesson-top-two" : undefined)}>
     <div className="lesson-top-text"><div className="flex flex-col gap-5">{children}</div></div>
-    {picture ? <div className="lesson-top-picture"><div className="lesson-inner">{picture}</div></div> : null}
+    {moment ? <div className="lesson-top-stage">{moment}</div> : picture ? <div className="lesson-top-picture"><div className="lesson-inner">{picture}</div></div> : null}
   </div>
 );
 

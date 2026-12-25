@@ -75,6 +75,8 @@
   --good-soft: light-dark(#e2f3ea, #15352a);
   --bad: light-dark(#c2362b, #ff8a7a);
   --bad-soft: light-dark(#fbe9e6, #45211e);
+  /* Only for the study day: the flame in the menu and in the calendar. */
+  --flame: light-dark(#d9731a, #f59a45);
   --overlay: light-dark(rgb(14 20 34 / 0.35), rgb(0 0 0 / 0.6));
   /* A terminal is dark in both themes. */
   --terminal: light-dark(#0f1830, #0a0d12);
@@ -126,6 +128,7 @@
   --color-good-soft: var(--good-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-flame: var(--flame);
   --color-overlay: var(--overlay);
   --color-terminal: var(--terminal);
   --color-terminal-foreground: var(--terminal-foreground);

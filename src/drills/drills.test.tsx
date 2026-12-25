@@ -33,6 +33,7 @@ beforeEach(() => {
   FakeWorker.all = [];
   vi.stubGlobal("Worker", FakeWorker);
   vi.stubGlobal("scrollTo", () => {});
+  Element.prototype.scrollIntoView = () => {};
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 

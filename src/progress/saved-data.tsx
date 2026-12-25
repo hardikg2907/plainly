@@ -6,6 +6,7 @@ import { go } from "@/lib/router";
 import { notify } from "@/lib/notice";
 import { empty, get, type Progress, replaceAll, saveFailed } from "@/lib/store";
 import { contents, exportProgress, readBackup } from "./backup";
+import { forgetShown } from "@/streak/shown";
 import { forgetSeen, readSeen, writeSeen } from "./seen";
 
 const ROWS = [["lessons", "Lessons finished"], ["answers", "Answers"], ["days", "Study days"]] as const;
@@ -42,6 +43,7 @@ export function SavedData({ clearing: asked = false, onCleared }: Props) {
     const before = get(), seen = readSeen();
     replaceAll(empty());
     forgetSeen();
+    forgetShown();
     setClearing(false);
     onCleared?.();
     go("/");

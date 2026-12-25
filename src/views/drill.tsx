@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { KINDS, drillOf } from "@/content/drills";
+import { useWarmMoment } from "@/streak/use-moment";
 import { VIEWS } from "@/drills/kinds";
 
 const BACK = { to: "/practice", name: "Practice" };
 
 export default function DrillView({ id }: { id: string }) {
   const drill = drillOf(id);
+  useWarmMoment(drill !== undefined);
   if (!drill) return (
     <Page back={BACK} title="Drill not found" intro="There is no drill at this address.">
       <p><Link to="/practice" className="text-primary-ink underline underline-offset-4">See all drills</Link></p>

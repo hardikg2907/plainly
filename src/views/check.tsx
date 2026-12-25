@@ -1,5 +1,5 @@
 import { BrainIcon, ListIcon, RotateCcwIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AnswerReview } from "@/components/answer-review";
 import { Cases } from "@/components/cases";
 import { Link } from "@/components/link";
@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/progress/before-after";
 import { answersOf, dueIds, nextStep, READY_IDS, remembered, waitingIds } from "@/progress/logic";
 import { Over, SaveWarning } from "@/progress/parts";
+import { useStudyMoment, useWarmMoment } from "@/streak/use-moment";
 
 const TITLE = "Check";
 const BACK = { to: "/", name: "Course" };
@@ -28,28 +29,36 @@ const setFor = (p: Progress, id: string, early: boolean) => (early ? 0 : 1 + (co
 /** Drops finished attempts, once the reader has seen them and moved on. */
 const tidy = (keys: string[]) => keys.forEach((k) => { if (get().drafts[k]?.picks.length === 3) dropDraft(k); });
 
-function Outcome({ id, early, right, before, text }: { id: string; early: boolean; right: number; before: number; text: string }) {
+/** What the result means, the ways on, and then the words. The moment of the study day stands next to the first two. */
+function Outcome({ id, early, right, before, text, buttons }: { id: string; early: boolean; right: number; before: number; text: string; buttons: ReactNode }) {
   const p = useProgress();
+  const moment = useStudyMoment();
   const q = questionOf(id);
   const due = p.due[id]?.day;
   const after = remembered(p), counts = right === 3;
+  const result = early ? (
+    <p className="type-teach">This was practice, so your counts stay the same.{due ? ` ${backOn(due)}` : ""}</p>
+  ) : (
+    <div className="flex flex-col gap-3">
+      <p className="flex items-start gap-3 text-[1.125rem] leading-normal">
+        <BrainIcon aria-hidden="true" className={cn("mt-[0.1875rem] size-[1.375rem] shrink-0", counts ? "text-primary-ink" : "text-muted-foreground")} />
+        <span>
+          <b className="font-semibold">{counts ? "This question counts as remembered." : after < before ? "This question does not count as remembered any more." : "This question does not count as remembered yet."}</b>{" "}
+          {counts ? null : "It counts when you get all three right on a day when it comes back. "}
+          <span className="whitespace-nowrap">Remembered: {after === before ? after : <>{before} <span aria-hidden="true">→</span><span className="sr-only">to</span> {after}</>}.</span>
+        </span>
+      </p>
+      {due ? <p className="flex items-start gap-3 text-[1.125rem] leading-normal"><RotateCcwIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.375rem] shrink-0 text-muted-foreground" /><span>{counts ? "It waits longer now. " : ""}{backOn(due)}</span></p> : null}
+    </div>
+  );
   return (
     <>
-      {early ? (
-        <p className="type-teach">This was practice, so your counts stay the same.{due ? ` ${backOn(due)}` : ""}</p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <p className="flex items-start gap-3 text-[1.125rem] leading-normal">
-            <BrainIcon aria-hidden="true" className={cn("mt-[0.1875rem] size-[1.375rem] shrink-0", counts ? "text-primary-ink" : "text-muted-foreground")} />
-            <span>
-              <b className="font-semibold">{counts ? "This question counts as remembered." : after < before ? "This question does not count as remembered any more." : "This question does not count as remembered yet."}</b>{" "}
-              {counts ? null : "It counts when you get all three right on a day when it comes back. "}
-              <span className="whitespace-nowrap">Remembered: {after === before ? after : <>{before} <span aria-hidden="true">→</span><span className="sr-only">to</span> {after}</>}.</span>
-            </span>
-          </p>
-          {due ? <p className="flex items-start gap-3 text-[1.125rem] leading-normal"><RotateCcwIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.375rem] shrink-0 text-muted-foreground" /><span>{counts ? "It waits longer now. " : ""}{backOn(due)}</span></p> : null}
+      {moment ? (
+        <div className="grid items-center gap-8 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="flex flex-col gap-6">{result}{buttons}</div>
+          <div className="moment-panel max-[899px]:order-first">{moment}</div>
         </div>
-      )}
+      ) : result}
       <AnswerReview parts={q.parts} answer={text} prompt={interviewPrompt(q.text, text, q.parts.map((x) => `${x.name}: ${plain(x.text)}`))} />
       {!early && answersOf(p, id).length > 1 ? (
         <section aria-label="Then and now">
@@ -57,6 +66,8 @@ function Outcome({ id, early, right, before, text }: { id: string; early: boolea
           <BeforeAfter answers={answersOf(p, id)} />
         </section>
       ) : null}
+      <SaveWarning />
+      {moment ? null : buttons}
     </>
   );
 }
@@ -85,6 +96,8 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
     }
   }, [stage]);
 
+  useWarmMoment(stage === "cases" && at === cases.length - 1);
+
   const pick = (option: number) => {
     const next = [...picks, option];
     change({ picks: next, day: dayKey() });
@@ -101,12 +114,12 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
   if (stage === "done") {
     return (
       <Page title={TITLE} back={BACK} wide heading={<><Over>{q.text}</Over>You got {right}{"\u00a0"}of{"\u00a0"}{cases.length} cases right.</>}>
-        <Outcome id={id} early={early} right={right} before={earlier()} text={text} />
-        <SaveWarning />
-        <div className="flex flex-wrap gap-3">
-          {leave ? <Button onClick={onLeave}>{leave}</Button> : null}
-          <Button asChild variant={leave ? "outline" : "default"}><Link to="/">Back to the course</Link></Button>
-        </div>
+        <Outcome id={id} early={early} right={right} before={earlier()} text={text} buttons={
+          <div className="flex flex-wrap gap-3">
+            {leave ? <Button onClick={onLeave}>{leave}</Button> : null}
+            <Button asChild variant={leave ? "outline" : "default"}><Link to="/">Back to the course</Link></Button>
+          </div>
+        } />
       </Page>
     );
   }

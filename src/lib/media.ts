@@ -7,6 +7,8 @@ export const STACKED = "(max-width: 899px)";
 export const SHORT = "(max-height: 779px), (max-height: 799px) and (max-width: 899px)";
 /** The side menu stands next to the page. */
 export const WIDE = "(min-width: 900px)";
+/** The reader asked for less movement. */
+export const STILL = "(prefers-reduced-motion: reduce)";
 export const isWide = () => query(WIDE)?.matches ?? false;
 export function useMedia(q: string) {
   return useSyncExternalStore(

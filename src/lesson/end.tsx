@@ -5,6 +5,7 @@ import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
 import { useAttempt } from "@/lib/draft";
 import { finishLesson, useProgress } from "@/lib/store";
+import { useWarmMoment } from "@/streak/use-moment";
 import { LessonBar } from "./bar";
 import { Done } from "./done";
 import { WholePicture } from "./picture";
@@ -30,6 +31,8 @@ export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () 
   // The option that had focus is gone after an answer.
   const answered = picks.length > at;
   useEffect(() => { if (stage === "cases" && answered) focusNext(); }, [stage, answered]);
+
+  useWarmMoment(stage === "cases" && at === cases.length - 1);
 
   const pick = (option: number) => {
     const next = [...picks, option];
