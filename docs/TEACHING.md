@@ -13,7 +13,7 @@ A lesson takes 7 to 10 minutes.
 
 1. **Goal.** One screen. "After this lesson, you can answer:" and the interview question. Then what the reader will see, in one line, and a Start button. Nothing to type.
 2. **Show.** One idea, told in 2 to 5 beats. A beat is one or two short sentences and one change in the picture. The words and the picture say the same thing at the same moment. The reader moves on with Enter, when they are ready.
-3. **One question.** It checks the idea that was just shown, and nothing else. It uses a new example, so it is not a memory test. A wrong answer explains itself in one or two sentences and points back to the picture.
+3. **One question.** It checks the idea that was just shown, and nothing else. It uses a new example, so it is not a memory test. A wrong answer explains itself in one or two sentences and offers the picture again, in place.
 4. **The whole picture.** The diagram plays once from start to end with everything in place.
 5. **Say it yourself.** The interview question comes back. Under it are the names of the parts of a strong answer, as an outline: "The cause. The fix. The limit." The reader says it out loud or writes a few lines, both are fine. Then the strong answer appears next to theirs, with a button that sends their answer to ChatGPT or Claude for feedback. This is practice and has no score.
 6. **Three new cases.** Three short questions that the site can mark, each about a situation that the lesson did not show.

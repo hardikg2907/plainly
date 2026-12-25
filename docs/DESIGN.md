@@ -1,76 +1,163 @@
 # Design
 
-The reader is a developer on a laptop, often tired, after work. The site must feel calm, clear and a little addictive: one question, one answer, one new part in the diagram.
+The reader is a developer on a laptop, often tired, after work. The site must look like a professional tool that they trust: classic, calm and exact. It gets its character from good drawings and clear type, not from decoration.
 
-`docs/reference/lesson-sketch.html` is the approved direction for look and mood. The real site improves on it: a wide laptop layout, more help for beginners, better type.
+The pictures in `docs/reference/` are the approved look: `course-light.png`, `course-dark.png`, `lesson-light.png`, `lesson-dark.png`. The HTML files next to them hold the measurements. The text in them is an example.
 
-## Look
-- **Mood:** warm paper, black ink, a lot of space. Nothing blinks or begs for attention. Not a dashboard, not a card grid, not a default shadcn template.
-- **Colour means something.** Ink is for text and main buttons. Blue is always vector search, amber is always keyword search, green is right, red is wrong. Do not use these four for decoration.
+## Three rules above all others
+1. **One thing stands out on each screen.** The accent colour marks the next step and the reader's place. Nothing else is filled with it.
+2. **The reader always knows where they are.** The whole course, the finished part and the current lesson are visible on every page outside a lesson. Inside a lesson, the part and the number of parts are visible.
+3. **Nobody has to guess.** A control looks like a control. A place to write looks like a box. A button says what happens when you press it.
 
-| Token | Light | Dark |
+## Colour
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| background | `#ffffff` | `#0e1117` | page |
+| sidebar | `#f5f6f8` | `#0a0d12` | side menu |
+| panel | `#f7f8fa` | `#141922` | the picture side of a lesson |
+| popover | `#ffffff` | `#181d27` | things that float |
+| foreground | `#0e1422` | `#eef1f7` | text |
+| muted-foreground | `#596275` | `#98a2b5` | second line, labels |
+| border | `#e2e5eb` | `#242a36` | hairlines |
+| control-border | `#868fa1` | `#667188` | edge of an input, an option or a checkbox |
+| primary | `#1f4fe6` | `#3a66f5` | the main button, with white text |
+| primary-ink | `#1b45cc` | `#8fadff` | accent text, links, active icons |
+| primary-soft | `#eef3ff` | `#172342` | the current row, the chosen option |
+| hero | `#0f1830` | `#141d35` | the panel with the next step. Text `#ffffff`, second line `#a9b6d4`, button `#3a66f5`, thin lines `#6f8fdc`, marked part `#4a78ff` |
+| meaning / meaning-soft | `#0c6f78` / `#dcf0f1` | `#58c4cb` / `#11343a` | always vector search |
+| keyword / keyword-soft | `#865008` / `#f8e8cc` | `#e9b25f` / `#46320f` | always keyword search |
+| good / good-soft | `#177a4c` / `#e2f3ea` | `#5fd09a` / `#15352a` | right, finished |
+| bad / bad-soft | `#c2362b` / `#fbe9e6` | `#ff8a7a` / `#45211e` | wrong, too much |
+
+- Vector search is teal, so nobody mistakes it for the accent.
+- The site follows the computer, and a button changes it. Every colour is a token with two values in `src/index.css`. Never write a fixed colour in a component.
+- Text contrast is at least 4.5 to 1. The edge of a control is at least 3 to 1. Colour is never the only sign.
+
+## Type
+Geist for everything, JetBrains Mono for code only. Numbers use tabular figures.
+
+| Role | Size / weight |
+|---|---|
+| Lesson step title | 44 / 700, tracking -0.028em, line 1.12 |
+| Next step title | 34 / 700 |
+| Page title | 32 / 700 |
+| Section title | 22 / 600 |
+| Row title | 17 / 600 |
+| Body | 16 / 400 |
+| Teaching text | 20 / 400, line 1.58. The current sentence is 24 / 500 in full ink, and the earlier ones are muted |
+| Second line, label | 15 / 400 or 500 |
+| Smallest | 14, never smaller |
+
+- A heading is always larger or heavier than the text under it.
+- Two weights do the work: 400 to read, 600 or 700 to find. No all-caps labels, no serif, no italic for decoration.
+- No line is longer than 65 characters.
+
+## Shape and space
+- Corners: 8 px for buttons, inputs and boxes, 10 to 12 px for panels. No pills, except a small count badge.
+- Hairlines separate things. Shadows only under things that float: dialogs, popovers, the search box.
+- Space inside a group is smaller than space between groups. Steps of 4 px.
+- The content fills the window well. No screen leaves its lower half empty at 1440 × 900 while the content sits at the top: centre it, or make the picture larger.
+
+## Icons
+Lucide, 18 to 22 px, line width about 1.8. An icon replaces text when its meaning is common, and it always has the same meaning.
+
+| Icon | Meaning | Text next to it |
 |---|---|---|
-| background | `#f8f7f3` | `#1a1916` |
-| foreground, primary | `#23211c` | `#ece9e0` |
-| muted-foreground | `#66635a` | `#aaa598` |
-| border | `#dcd9cf` | `#403d35` |
-| card, popover | `#ffffff` | `#24221e`, `#2a2823` |
-| meaning / meaning-soft | `#1a6e8a` / `#dcedf2` | `#6fbfdb` / `#17343f` |
-| keyword / keyword-soft | `#a8640a` / `#f8e8cc` | `#dd9d3f` / `#46320f` |
-| good / good-soft | `#23724a` / `#deefe4` | `#6fc59a` / `#1b3728` |
-| bad / bad-soft | `#b23a2c` / `#f8e3df` | `#f08f80` / `#47231d` |
+| `map`, `target`, `book-a`, `chart-line` | Course, Practice, Words, Progress | yes, always |
+| `circle-check`, `circle-dashed`, progress ring | finished, not started, started | no |
+| `rotate-ccw` | a question is back | "Back today" in lists |
+| `brain` | remembered | the number |
+| `clock` | time | "9 min" |
+| `flame` | study days in a row | "3 days" |
+| `play` | start or continue | "Continue" |
+| `lightbulb`, `list`, `x`, `arrow-left` | hint, so far, close, back | no |
+| `corner-down-left` | the Enter key works here | on the main button |
+| `search`, `moon` / `sun`, `settings-2` | search, theme, study days and saved progress | no |
 
-- **Dark mode:** the site follows the computer, and a button in the top bar changes it. Dark is warm paper at night, not blue-black. Every colour is a token with a light and a dark value in `src/index.css`. Never write a fixed colour in a component.
-- **Type:** Source Serif 4 for questions, teaching text and big numbers. Instrument Sans for buttons, labels and navigation. JetBrains Mono for code only. Questions are 28 to 32 px on a laptop, teaching text is 19 to 20 px with a line height of 1.6, and labels are 14 to 15 px. No line is longer than 65 characters.
-- **Shape:** Diagram boxes 10 px, buttons fully round, inputs a single line under the text. Shadows only on things that float: dialogs, popovers, the search box.
-- **Motion explains or confirms. It never decorates.**
-  - Explains: in a lesson, the picture moves together with the words. One movement takes 300 to 700 ms, and a whole beat stays under 2.5 seconds.
-  - Confirms: a press, a tick, a saved answer or a new score reacts within 100 ms and settles within 250 ms.
-  - Pages change with a short, quiet transition, never longer than 200 ms.
-  - The reader is never made to wait. Enter jumps to the end of a movement, and Continue always works.
-  - Things ease out when they arrive. Nothing bounces, loops or blinks.
-  - Animate only `transform`, `opacity` and line drawing, so it stays smooth on a slow laptop.
-  - Reduced motion shows the end state of each beat, and the lesson still makes sense.
+- A button with only an icon is at least 40 × 40 px, has an `aria-label`, and shows its name and its key in a tooltip on hover and on focus.
+- Never use an icon alone for something that the reader meets only once.
+
+## Drawings
+Each lesson has one small line drawing of its own idea, in `src/components/figures.tsx`: bars for the next word, a page that feeds an answer, points on a map, a page in pieces, two lists that join, a line that rises. One line width, one marked part in the accent colour. It is 44 px in lists. The next step shows a large and more detailed one, about 330 × 184 px. Drawings are technical and quiet: no faces, no mascots, no scenes.
+
+## The frame
+A side menu, 288 px wide, on every page outside a lesson:
+- The name.
+- **Course, Practice, Words, Progress**, with an icon and a word. Practice shows a badge with the number of drills that are ready.
+- **Chapters:** every chapter of the course, with a progress ring and "3/6". A chapter that is not written yet has the dashed circle, and its tooltip says "Planned".
+- At the bottom: study days in a row, theme, settings.
+
+Search is an icon at the top right of each page, and ⌘K opens it from everywhere. Below 900 px the side menu becomes a drawer behind a menu button, with the name in a top bar. Use the shadcn parts for the side menu, drawer, tooltip and dialogs.
+
+## Course page (home)
+```
+┌───────────────┬──────────────────────────────────────────────────────┐
+│ Plainly       │ Finding the right page        ✓ 3 of 6   ◎ 2      ⌕ │
+│ ▣ Course      │ ┌──────────────────────────────────────────────────┐ │
+│   Practice  2 │ │ Cutting pages into pieces            [ drawing ] │ │
+│   Words       │ │ [▷ Continue]  ━━━──  5 of 10   ◷ 4 min left      │ │
+│   Progress    │ └──────────────────────────────────────────────────┘ │
+│ Chapters      │ ┌ lesson rows ──────────────────┐ ┌ Back today ────┐ │
+│ ◑ Finding 3/6 │ │ ▤ What a language model does ✓│ │ the question   │ │
+│ ◌ Talking …   │ │ ▤ …                           │ │ [Answer, 2 min]│ │
+│ ◌ …           │ │ ▤ Cutting pages   You are here│ └────────────────┘ │
+│ ♨ 3 days  ☾ ⚙ │ │ ▤ Drills and a project        │ ┌ 3 study days ──┐ │
+└───────────────┴──────────────────────────────────────────────────────┘
+```
+- **The next step** is the only filled panel: the next or half-finished lesson, its interview question, one button, the place in the lesson and the minutes left. When all lessons are finished, it is the question that is back, then a drill, then the project.
+- **Lesson rows:** drawing, title, the interview question in short, time or state, state icon. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
+- **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
+- **Study days:** the seven days of this week, the finished ones ticked and today marked. A due question always stands on its real day. The page never says "free day" when something is due.
+- **Another chapter** in the side menu opens the same page for that chapter. A planned chapter shows its lessons and their questions, and says that it is planned.
+- **The first visit** shows the same frame, so the whole course is visible at once. The panel says what the site is and for whom, in one sentence, with "Start the first lesson", "6 lessons, about 55 minutes" and "Free, no account". It is never a page without a syllabus.
+
+## The two counts
+There is no score from 0 to 100, and no goal that the reader can't reach today.
+- **Finished:** lessons done, out of the lessons that are written.
+- **Remembered:** questions where the reader got all three cases right on a return day. It can fall when a question comes back and goes wrong.
+
+## Practice
+One page, `/practice`, with the drills and the take-homes of each chapter. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Text as points". A take-home says "After all 6 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
+
+## Progress
+One page, `/progress`, answers one question: am I getting better?
+1. The two counts, large.
+2. A line that shows the remembered questions day by day. With no return day yet, it says when the first one comes.
+3. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
+4. Saved progress: export, import, start over.
+
+The old address `/readiness` still works.
 
 ## Lesson screen
-No site navigation, so nothing distracts. A slim top bar has a close button, the lesson title, a progress line and a quiet "Hint" link.
+No side menu, so nothing distracts. Top bar 64 px, the lesson, then a bottom bar 84 px that never moves.
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│ ×   Text as points   ━━━━━━━━━━───────────────        Hint   │
-├───────────────────────────┬──────────────────────────────────┤
-│  Teaching text (serif)    │   The diagram that grows         │
-│                           │   [Question]─[Search]─[Prompt]…  │
-│  The question, large      │                                  │
-│                           ├──────────────────────────────────┤
-│  ( option )               │   The panel: a close look at the │
-│  ( option )               │   part that the diagram marks    │
-│                           │                                  │
-│  ‹ Back        So far (3) │                                  │
-└───────────────────────────┴──────────────────────────────────┘
-```
-
-- Left column about 44%, right column about 56%, and the page fits a 1280 × 720 window without scrolling for most steps. Below 900 px the diagram moves above the text.
+- **Top bar:** close, the lesson title, one segment for each part and "3 of 5", then hint, so far and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
+- **Left, 600 px:** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. Most steps fit 1280 × 720 without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed.
+- **Bottom bar:** back, and one main button with the Enter sign. It is always in the same place, so the reader never searches for it.
 - **One step at a time.** After an answer, the options give way to the explanation, and the main button is "Continue". Mark a wrong choice kindly: "Not quite." and then the reason. A wrong answer never blocks the reader.
-- **Keyboard:** 1 to 4 choose, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
-- **Words:** `[[id|text]]` has a dotted underline and opens a small popover with the meaning from `words.ts`. This is the main help for a reader who feels lost.
+- **A question** has options with a visible edge, a number key at the left and a hover state. The hint sits directly under them, as well as in the top bar.
+- **"Show the picture again"** plays the picture in place. It never moves the reader to another step.
+- **Beats:** the new sentence appears under the earlier ones, and the earlier ones turn quiet. Back goes one beat back. A replay icon sits on the picture.
+- **Words:** `[[id|text]]` has a dotted underline and opens a small popover below the word. It never covers the title or the close button.
 - **So far** opens a short list of the `keep` lines of finished steps.
-- **Beats:** in a "show" step, the new sentence appears under the earlier ones, and the earlier ones turn quiet. Small dots show how many beats are left. Back goes one beat back. A quiet "Play again" sits on the picture.
-- **Start and end of a lesson:** as `docs/TEACHING.md` says. The start has nothing to type. The end shows the outline, takes a spoken or a written answer, and puts the strong answer next to it with the chat links (`src/lib/ask.ts`). Then come the three cases, one at a time, in the same form as the questions in the lesson. The last screen says what is new, that it is saved in this browser, and when the question comes back. After that come the two follow-up questions with hidden answers, the links to go deeper with the sources closed under them, and the next lesson.
-- **A finished lesson opens on what the reader has.** It never starts from zero again. The page shows the full diagram, the main point of each part, the reader's own answer next to the strong one, and the day when the question comes back. Each main point opens its part of the lesson. On the day when the question is due, the diagram, the main points and the strong answer stay closed until the reader has answered. "Play the lesson again" is there, but it is not the main button.
-- **Nothing is lost.** Everything is saved as it happens: each step, the words in the answer box, and each marked case. The lesson is done when the third case is answered. No progress waits for a last button.
+- **Keyboard:** 1 to 4 choose, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
+- **Your answer:** a box with an edge and a line of help inside. Next to it, "Cover these points" with the names of the parts. The instruction appears once. Saying it out loud is as good as writing it, and the button says what comes next.
+- **Done:** the result is the largest thing on the screen, with a short drawing of the finished diagram. The button for the next lesson is directly under it, visible without scrolling. Then come the day when the question returns, the words, the two follow-up questions, the links and the closed sources.
+- **A finished lesson opens on what the reader has:** the full diagram, the main points, the reader's own answer next to the strong one, and the return day. Each main point looks like a link and opens its part. On the day when the question is due, the diagram, the main points and the strong answer stay closed until the reader has answered.
+- **Nothing is lost.** Each step, the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
 
 ## The diagram
-It is the memory of the course, so it must be beautiful and steady. Each box has a fixed place, and boxes never jump. Lines connect each visible box to the next visible one. `focus` marks one box, and the panel below looks inside it. Notes sit under a box in small text with their tone.
+It is the memory of the course, so it must be exact and steady. Boxes are 104 px high with an icon and a name: Question, Help pages, Search, Prompt, Model, Answer. Each box has a fixed place, and boxes never jump. The box in focus is filled with the accent. A part that is not there yet is a quiet dashed box. The panel below looks inside the box in focus. Charts have one title, direct labels and no legend when a label can stand at the bar.
 
-## Other pages
-- **First visit:** what the site is, one button that opens the first lesson, and one small picture that plays once and shows how a lesson looks. No questions, no setup.
-- **Top bar:** the name, Today, Drills, Build, Words, a search button that shows ⌘K, and the theme button.
-- **Today:** one clear next step with one main button. Then the readiness number with the goal line at 70, this week's plan, and the chapter as a path of lessons. Later chapters are named honestly as "not written yet".
-- Every empty page says what to do next.
-- Every page works at 375 px width, but the laptop comes first.
+## Motion explains or confirms
+- **Explains:** in a lesson, the picture moves together with the words. One movement takes 300 to 700 ms, and a whole beat stays under 2.5 seconds.
+- **Confirms:** a press, a tick, a saved answer or a new count reacts within 100 ms and settles within 250 ms. When a lesson is done, the diagram draws itself once and the count goes up by one. That is the only celebration.
+- Pages change with a short, quiet transition, never longer than 200 ms.
+- The reader is never made to wait. Enter jumps to the end of a movement, and the main button always works.
+- Things ease out when they arrive. Nothing bounces, loops or blinks.
+- Animate only `transform`, `opacity` and line drawing. Reduced motion shows the end state of each beat.
 
-## Readiness
-The score starts at 0. It counts the three cases that the reader answered on the newest day when the question came back, so it can also fall a little after a weak day. All three right means "remembered", and the question waits longer. Otherwise it comes back tomorrow with other cases. The page then says when the question returns, and never blames the reader. Cases right after a lesson do not count, and the page says why. A finished lesson must still show at once: the number of finished lessons grows on the same day, and it stands above the score, so 0 never looks like lost progress. Each question moves through three states: not finished yet, lesson finished, remembered. The page always shows the next thing that raises the score.
-
-The number of questions grows with the chapters, so the text and the highest score are always computed, never typed.
+## Every page
+- Works at 375 px width, but the laptop comes first.
+- An empty page says what to do next.
+- Counts and limits are computed from the content, never typed.
