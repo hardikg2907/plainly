@@ -121,7 +121,7 @@ describe("the two counts", () => {
     render(<Course id="" />);
     expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toBe("/lesson/embed");
     expect(screen.getByRole("link", { name: "Answer, 2 min" })).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem("plainly.seen")!)).toEqual({ finished: 2, remembered: 1 });
+    expect(JSON.parse(localStorage.getItem("plainly.seen")!)).toEqual({ finished: 2, remembered: 1, lessons: ["model", "rag"] });
   });
 });
 

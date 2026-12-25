@@ -63,7 +63,7 @@ export function Verdict({ right, title, children }: { right?: boolean; title: st
 }
 
 export const Hint = ({ text }: { text: string }) => (
-  <p className="animate-fade rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
+  <p className="animate-under rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
 );
 
 /** The points of a strong answer. */

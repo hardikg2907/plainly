@@ -95,7 +95,8 @@ export default function Practice() {
   const p = useProgress();
   const now = suggest(p);
   const [filter, setFilter] = useState(lastFilter);
-  const pick = (f: Filter) => { keepFilter(f); setFilter(f); };
+  const [picked, setPicked] = useState(false);
+  const pick = (f: Filter) => { keepFilter(f); setFilter(f); setPicked(true); };
   // The old address of the take-homes opens at their part of the page, one frame after the app scrolled to the top.
   useEffect(() => {
     if (!path().startsWith("/build") || cameBack()) return;
@@ -107,22 +108,25 @@ export default function Practice() {
     <Page wide title="Practice" stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{DRILLS.filter((d) => p.drills[d.id]).length}</b> of {count(DRILLS.length, "drill")} done</p>} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-6">
       <Suggested p={p} />
       <Filters p={p} now={filter} onPick={pick} />
-      {chapters.length ? chapters.map((c) => (
-        <section key={c.id} aria-labelledby={`c-${c.id}`} className="flex flex-col gap-3">
-          <h2 id={`c-${c.id}`} className="type-section">{c.title}</h2>
-          {c.drills.length ? <><h3 className="sr-only">Drills</h3><List>{c.drills.map((d) => <DrillRow key={d.id} p={p} drill={d} here={d.id === now?.id && !p.drills[d.id]} />)}</List></> : null}
-          <Rounds p={p} chapter={c.id} filter={filter} className={c.drills.length ? "mt-4" : undefined} />
-          {c.projects.length ? (
-            <>
-              <div className={c.drills.length || c.rounds.length ? "mt-4" : undefined}>
-                <h3 tabIndex={-1} data-arrive className="type-section">Projects to build</h3>
-                <p className="text-muted-foreground">Companies often send a small project before an interview. These build on all the lessons of the chapter.</p>
-              </div>
-              <List>{c.projects.map((x) => <ProjectRow key={x.id} p={p} project={x} />)}</List>
-            </>
-          ) : null}
-        </section>
-      )) : <NothingReady p={p} onAll={() => pick("all")} />}
+      {/* A new list arrives as a whole, also when its first row is the same. The first one comes with the page. */}
+      <div key={filter} className={cn("flex flex-col gap-6", picked && "animate-quick")}>
+        {chapters.length ? chapters.map((c) => (
+          <section key={c.id} aria-labelledby={`c-${c.id}`} className="flex flex-col gap-3">
+            <h2 id={`c-${c.id}`} className="type-section">{c.title}</h2>
+            {c.drills.length ? <><h3 className="sr-only">Drills</h3><List>{c.drills.map((d) => <DrillRow key={d.id} p={p} drill={d} here={d.id === now?.id && !p.drills[d.id]} />)}</List></> : null}
+            <Rounds p={p} chapter={c.id} filter={filter} className={c.drills.length ? "mt-4" : undefined} />
+            {c.projects.length ? (
+              <>
+                <div className={c.drills.length || c.rounds.length ? "mt-4" : undefined}>
+                  <h3 tabIndex={-1} data-arrive className="type-section">Projects to build</h3>
+                  <p className="text-muted-foreground">Companies often send a small project before an interview. These build on all the lessons of the chapter.</p>
+                </div>
+                <List>{c.projects.map((x) => <ProjectRow key={x.id} p={p} project={x} />)}</List>
+              </>
+            ) : null}
+          </section>
+        )) : <NothingReady p={p} onAll={() => pick("all")} />}
+      </div>
       <p role="status" className="sr-only">{filter === "all" ? "" : `${countOf(p, filter)} shown`}</p>
     </Page>
   );

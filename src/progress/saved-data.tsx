@@ -37,7 +37,7 @@ export function SavedData({ clearing: asked = false, onCleared }: Props) {
     replaceAll(file);
     setFile(null);
     if (saveFailed) setNote("The file is open in this tab, but your browser did not save it. Its storage may be full or blocked.");
-    else notify("Imported. Your progress now comes from the file.", () => replaceAll(before));
+    else notify("Imported. Your progress now comes from the file.", () => replaceAll(before), true);
   };
   const clear = () => {
     const before = get(), seen = readSeen();
@@ -47,7 +47,7 @@ export function SavedData({ clearing: asked = false, onCleared }: Props) {
     setClearing(false);
     onCleared?.();
     go("/");
-    notify("Your progress is deleted.", () => { replaceAll(before); writeSeen(seen); });
+    notify("Your progress is deleted.", () => { replaceAll(before); writeSeen(seen); }, true);
   };
   const now = contents(get()), then = file ? contents(file) : now;
 

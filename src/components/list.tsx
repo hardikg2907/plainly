@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 export type RowState = "finished" | "back" | "next" | "open" | "started";
 const SAY: Record<RowState, string> = { finished: "Finished", back: "", next: "", open: "Not started", started: "Started" };
 
-function StateIcon({ state, value = 0 }: { state: RowState; value?: number }) {
-  if (state === "finished") return <CircleCheckIcon aria-hidden="true" className="size-[1.375rem] text-good" />;
+function StateIcon({ state, value = 0, fresh }: { state: RowState; value?: number; fresh?: boolean }) {
+  if (state === "finished") return <CircleCheckIcon aria-hidden="true" className={cn("size-[1.375rem] text-good", fresh && "new-check")} />;
   if (state === "back") return <RotateCcwIcon aria-hidden="true" className="size-[1.3125rem] text-primary-ink" />;
   if (state === "next") return <ChevronRightIcon aria-hidden="true" className="size-[1.375rem] text-primary-ink" strokeWidth={2.2} />;
   if (state === "started") return <Ring value={value} />;
@@ -34,6 +34,8 @@ interface Props {
   strong?: boolean;
   state: RowState;
   value?: number;
+  /** Finished since the last visit, so its check mark draws itself once. */
+  fresh?: boolean;
   /** The place of the reader. */
   here?: boolean;
   /** Not reached yet, so it steps back. */
@@ -44,7 +46,7 @@ interface Props {
 const row = "grid min-h-[4.125rem] grid-cols-[2.75rem_minmax(0,1fr)_1.625rem] items-center gap-x-3.5 px-4 py-2.5 min-[700px]:grid-cols-[2.75rem_minmax(0,1fr)_auto_1.625rem] min-[700px]:py-1.5";
 
 /** One lesson, drill or project. The whole row is the link. */
-export function Row({ to, art, title, line, note, strong, state, value, here, later, onPoint }: Props) {
+export function Row({ to, art, title, line, note, strong, state, value, fresh, here, later, onPoint }: Props) {
   const inside = (
     <>
       <span aria-hidden="true" className={cn("row-span-2 grid place-items-center text-foreground min-[700px]:row-span-1", later && "opacity-50")}>{art}</span>
@@ -54,7 +56,7 @@ export function Row({ to, art, title, line, note, strong, state, value, here, la
       </span>
       <span className={cn("type-label col-start-2 flex flex-wrap items-center gap-x-4 max-[699px]:mt-1 min-[700px]:col-start-auto min-[700px]:justify-end", strong ? "font-semibold text-primary-ink" : "text-muted-foreground")}>{note}</span>
       <span className="col-start-3 row-span-2 row-start-1 grid place-items-center min-[700px]:col-start-auto min-[700px]:row-span-1 min-[700px]:row-start-auto">
-        <StateIcon state={state} value={value} />
+        <StateIcon state={state} value={value} fresh={fresh} />
         {SAY[state] ? <span className="sr-only">{SAY[state]}</span> : null}
       </span>
     </>
@@ -62,7 +64,7 @@ export function Row({ to, art, title, line, note, strong, state, value, here, la
   return (
     <li>
       {to ? (
-        <Link to={to} onMouseEnter={onPoint} aria-current={here ? "step" : undefined} className={cn(row, "transition-colors duration-150 focus-visible:-outline-offset-2", here ? "bg-primary-soft" : "hover:bg-muted")}>{inside}</Link>
+        <Link to={to} onMouseEnter={onPoint} aria-current={here ? "step" : undefined} className={cn(row, "press transition-colors focus-visible:-outline-offset-2", here ? "bg-primary-soft" : "hover:bg-muted")}>{inside}</Link>
       ) : <div className={row}>{inside}</div>}
     </li>
   );
