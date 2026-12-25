@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 159 | The source or the measurement says the same. |
+| supported | 166 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
 | our own advice | 10 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 203 | |
+| all | 210 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -19,6 +19,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/search.json`: 40 made-up help pages and 38 questions with `embeddinggemma`. Build it with `scripts/build_search_data.mjs`.
 - `src/data/model-deep.json`: high temperatures, and the chance of right and wrong answers, with `qwen3.5:2b`. Record it with `scripts/measure_model.mjs`, which also writes `public/data/model_scores.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
+- `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
@@ -179,6 +180,13 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, strong answer | Compare sizes on your own questions. | advice | supported | [Azure, chunking phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase): “the results vary for different document types” |
 | miss | Many language models can read 80 pages. Before: “the model”, which could also mean the embedding model. | fact | too strong, fixed | [EmbeddingGemma card](https://ai.google.dev/gemma/docs/embeddinggemma/model_card): “Maximum input context length of 2K”. An embedding model reads much less. |
 | follow-up | Keep a table with its header row, and read scanned pages with text recognition first. | advice | supported | [Azure, preparation phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-preparation-phase): “Long tables might require repeating headers in chunks” |
+| beat | The model makes a list for each token, and the words around a token change it. | fact | supported | [EmbeddingGemma paper](https://arxiv.org/abs/2509.20354): “with bidirectional attention, and produce a sequence of token embeddings” |
+| beat, keep | The model averages these lists into one, and then changes it more. | fact | supported | [EmbeddingGemma paper](https://arxiv.org/abs/2509.20354): “mean pooling P, which averages the token embeddings along the sequence axis to generate a single embedding” |
+| beat, then | The made-up average page scores 0.71 with two topics and 0.5 with four, or 1 ÷ √n. | number | supported | Arithmetic, and `chunk-deep.test.ts`. The numbers are made up, and the lesson says so. |
+| beat | With 15 other sections, the right one scores 0.38 and not 0.49, and is in the best three for 9 of 14 and not 13. | measured | supported | `chunk-deep.json`. Small test, random sections from other pages. |
+| beat, then | Overlap gives more pieces and saves text twice. | number | supported | Arithmetic for our own cutter. |
+| beat | By default, the program cuts the end of a long text, and gives an error with `truncate` set to false. | fact | supported | [Ollama API](https://github.com/ollama/ollama/blob/main/docs/api.md): “truncates the end of each input to fit within context length. Returns error if `false` and context length is exceeded. Defaults to `true`” |
+| guess, beat | With 3,000 words, one more sentence at the end changes nothing. With 1,000 words, the score is 0.43 with it and 0.36 without. | measured | supported | `chunk-deep.json`. One sentence, one model. The same rule also stands further up in both texts. |
 
 ## 5. Hybrid search and reranking
 

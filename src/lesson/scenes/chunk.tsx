@@ -43,7 +43,7 @@ export function Topics({ at }: { at: number }) {
     <div className={cn("flex flex-col rounded-lg", apart ? "gap-[0.7em] max-[899px]:gap-[0.4em]" : "border bg-card py-[0.4em]")}>
       {apart ? null : <p className="px-[0.95em] pt-[0.4em] text-[1.1em] font-semibold">Refund policy</p>}
       {parts.map((s, i) => (
-        <div key={s.head} data-flip={`part-${i}`} data-wait={i * 90} className={cn("px-[0.95em] py-[0.55em]", apart && "rounded-lg border bg-card")}>
+        <div key={s.head} data-flip={`part-${i}`} data-wait={i * 90} className={cn("px-[0.95em] py-[0.55em] max-[899px]:py-[0.45em]", apart && "rounded-lg border bg-card")}>
           <p className="font-semibold">{s.head}</p>
           <p className="t-small line-clamp-2 text-muted-foreground">{s.text}</p>
         </div>
