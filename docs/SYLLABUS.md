@@ -1,0 +1,87 @@
+# The syllabus
+
+Six chapters, 30 main lessons and 4 optional ones. At the end, the reader can take the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
+
+Each main lesson has one interview question, a strong answer with four parts, nine cases and a follow-up round. `docs/TEACHING.md` says how they work. The follow-up column names the three questions that an interviewer asks next.
+
+A line here is a plan, not a source. Collect the sources first, and change the line when they say something else.
+
+## 1. Finding the right page (`search`)
+Proof: improve a search, add a reranker, and report the numbers.
+
+| Id | Lesson | Interview question | The idea that the pictures carry | Follow-up round |
+|---|---|---|---|---|
+| `model` | What a language model does | What does a language model do when it writes an answer, and why can the same question get two different answers? | It writes one likely word at a time. | How does a chat remember? Is temperature 0 correct? The context window is twice as large now, so what gets better? |
+| `rag` | Why assistants make things up | Our assistant gives wrong answers about our own documents. Why does this happen, and how would you fix it? | Put the right page into the prompt, and the answer changes. | When not RAG? Why not fine-tune? Why not send all pages? |
+| `embed` | Text as points | How does vector search find a page that shares no words with the question? | Near means similar. | Where do the numbers live? How do you change the embedding model without a break? Two good pages have a low score, so is the search bad? |
+| `chunk` | Cutting pages into pieces | How do you split documents for search, and how do you choose the size? | One piece holds one idea and keeps its title. | A 40-page PDF with tables? What is overlap for? A small piece is found, but the model needs the text around it: what do you send? |
+| `hybrid` | When meaning is not enough | Users say the assistant can’t find error codes, but the pages exist. Why, and what do you do? | Two searches, joined by place. | Why not add the scores? What does a reranker do, and what does it cost? Your test has 14 plain questions and 3 got worse: is that real? |
+| `measure` | Prove that it got better | How do you know that your new search is better than the old one? | Same questions, before and after, group by group. | Recall is high and users are unhappy, why? Can a model write the test questions? How many questions are enough? |
+| `grounded` | Right page, wrong answer | The right page was in the prompt, and the answer is still wrong. What do you do? | Three places can break: the search, the prompt, the answer. Check them in this order. | You send 20 pieces and not 3, so what gets better and what gets worse? It says “I don’t know” too often: how do you see it? How do you show a source that a user can trust? |
+| `scale` | Big and private search | We go from 40 pages to 10 million, and each customer may see only their own. What changes in the search? | An index skips most pages, and the filter for rights is part of the search. | The index is fast but misses pages: how do you notice? Filter before or after the search? A page was deleted an hour ago and is still quoted: why? |
+
+## 2. Calling a model (`basics`)
+Proof: repair a broken function that calls a model.
+
+| Id | Lesson | Interview question | The idea that the pictures carry | Follow-up round |
+|---|---|---|---|---|
+| `prompts` | Prompts that hold up | How do you write a prompt that still works for 1,000 different inputs? | Task, rules, examples and data have their own places. Each change runs against the same inputs. | Rule or example, which first? The prompt has 60 rules now, so what do you do? Write a prompt for this messy case. |
+| `json` | JSON you can trust | Your model must return JSON, but sometimes it breaks your app. What do you do? | The form can be guaranteed. The values can’t. | The JSON is valid and the price is wrong: what now? The answer stopped in the middle: why? A new field is needed: what breaks? |
+| `fail` | When the call fails | The model API times out in the middle of a request. What does your app do? | Some errors get better when you wait, and some never do. | How do you retry without doing the action twice? Everyone retries at the same second: what happens? When do you change to another model? |
+| `choose` | Which model, or fine-tune? | How do you choose a model, and when would you fine-tune one? | Start with your test set, not with a leaderboard. | A small model is right 92% of the time and costs a tenth: do you take it? How do you send easy and hard questions to different models? The provider retires your model: what do you do? |
+
+## 3. Judging answers (`evals`)
+Proof: label 50 answers, and measure how often the judge disagrees with you.
+
+| Id | Lesson | Interview question | The idea that the pictures carry | Follow-up round |
+|---|---|---|---|---|
+| `testset` | From failures to a test set | You have an AI feature and no tests. How do you build the first test set? | Read real answers, name each failure, count the names, test the largest group first. | You have no users yet: where do the questions come from? Who decides what is right? When is the set old? |
+| `judge` | Can you trust the judge? | You use one model to grade the answers of another. Why should anyone trust that grade? | A judge is a test too, so test it against people. | It agrees with people 90% of the time, and 90% of the answers are good: what does that tell you? It likes long answers: what do you do? When is plain code better than a judge? |
+| `release` | Before each release | You change the prompt, and the score falls from 90% to 86%. Do you ship it? | A small fall can be luck. Look at the cases that changed. | How many cases show a fall of 4 points? Which cases may never fail? The same prompt gives another score on each run: why? |
+| `live` | Is it still good with real users? | The feature is live. How do you notice that the answers get worse? | Take a sample every day, listen to users, and turn each failure into a test. | Only 1% of users click thumbs down: what is that worth? The tests pass and complaints go up: what changed? How do you try a new prompt on some users first? |
+
+## 4. Letting it act (`agents`)
+Proof: build a support agent with limits.
+
+| Id | Lesson | Interview question | The idea that the pictures carry | Follow-up round |
+|---|---|---|---|---|
+| `tools` | Tools and the loop | How does a model use a tool, and who really runs it? | The model writes a request. Your code runs it and sends the result back. | It picks the wrong tool: what do you change? You have 60 tools now: what goes wrong? A tool returns an error: what does the model get? |
+| `agent` | Stuck in a loop | Your agent calls the same tool again and again. How do you find out why, and how do you stop it? | The same input comes back each time, so nothing changes. | Which limits do you set? The limit is reached: what does the user see? How do you tell a slow run from a stuck one? |
+| `workflow` | Workflow, one agent or several? | When is an agent the wrong solution? | If you know the steps, write the steps. | When do you need several agents? Two agents change the same file: what happens? Do you use a framework, and why? |
+| `context` | Long chats | The chat gets longer than the model can read. What do you keep, and what do you drop? | A summary makes room, and something is always lost. | The summary lost the order number: how do you stop that? When do you save the chat? A longer window came out: do you still need this? |
+| `approve` | Before it acts | What do you put in place before an agent may send money or delete data? | Reading is free, and acting needs a gate. | People click “yes” to everything: what now? The agent stops in the middle: how do you go on? Whose rights does the agent have? |
+| `inject` | Tricked prompts | A user uploads a document that says “ignore your rules”. What can go wrong, and how do you protect the app? | Text from outside can carry orders, and the model can’t always tell. | Is a rule in the prompt enough? The agent reads email and can send email: where is the danger? How do you test this? |
+| `mcp` | Shared tools (MCP) | What is MCP, and when would you use it instead of your own tool code? | One plug for many apps. | What does it not solve? Do you trust a server that someone else wrote? How does a user log in? |
+| `agenttest` | Test an agent | How do you test an agent that takes a different path each time? | Grade the result first, then the path. | It is right 80% of the time in one try, so how often is it right in five tries in a row? How do you test a tool that sends email? It got the right answer in the wrong way: does it pass? |
+
+## 5. Running it (`run`)
+Proof: read a real trace and cut its cost.
+
+| Id | Lesson | Interview question | The idea that the pictures carry | Follow-up round |
+|---|---|---|---|---|
+| `trace` | Follow a request | A user says that the assistant gave a wrong answer yesterday. How do you find out what happened? | One id follows the question through every step. | What do you save, and what do you never save? Which numbers go on the dashboard? You can’t repeat the problem: what now? |
+| `cost` | What it costs | Your AI feature costs three times the plan. Where do you look first? | Count the tokens of one question, and find the largest part. | What does a prompt cache save, and when does it not? One user causes half the cost: what do you do? The cheap model needs two tries: is it cheap? |
+| `speed` | Speed and streaming | Users wait ten seconds for an answer. How do you make it faster? | The time to the first word, and the time to the last one. | Why SSE and not WebSocket? What breaks when you stream JSON? Which steps can run at the same time? |
+| `private` | Private data | How do you keep personal data away from an outside model? | Remove it, replace it, or keep it in the house. | The replaced name must come back in the answer: how? Your logs have it too: what now? A user asks you to delete their data: where is it? |
+
+## 6. The interview (`interview`)
+Proof: a design in 45 minutes, and a build with AI in two hours.
+
+| Id | Lesson | Interview question | The idea that the pictures carry | Follow-up round |
+|---|---|---|---|---|
+| `design` | Design a whole system | Design a support assistant for a shop with a million customers. You have 45 minutes. | Ask, draw the one path of a question, then go deep in two places. | What breaks first with ten times the users? What do you leave out of version 1? How do you know that it works? |
+| `defend` | Defend your project | Walk me through an AI system that you built. What would you change today? | One question from the click to the answer, one number, one mistake. | Why this and not the simple way? How did you get the test data? What did the AI write, and how do you know that it is right? |
+
+## Optional
+| Id | Lesson | Question |
+|---|---|---|
+| `memory` | Memory across chats | How does an assistant remember a user from last month? |
+| `fields` | Files into fields | How do you turn 10,000 invoices into rows, and know which ones are wrong? |
+| `tune` | Fine-tuning basics | You decided to fine-tune. What do you prepare, and how do you check the result? |
+| `inside` | Inside the model | What is attention, and why does a longer prompt take more work? |
+
+## Not on this site
+Training a model from zero, step-by-step courses for one framework, and live coding.
+
+## Order of work
+Chapter 1 first, then chapters 2 and 3 at the same time, then 4, 5 and 6. A chapter opens when all of its lessons, cases and sources are checked.

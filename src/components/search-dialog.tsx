@@ -2,6 +2,7 @@ import { SearchIcon } from "lucide-react";
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useLoadFailure } from "@/components/error-boundary";
 import { IconButton } from "@/components/icon-button";
+import { keysOf } from "@/lib/keys";
 import { go, path } from "@/lib/router";
 import { arrive } from "@/search/arrive";
 import { cn } from "@/lib/utils";
@@ -10,13 +11,21 @@ import type { SearchBoxProps } from "@/search/search-box";
 let Box: ComponentType<SearchBoxProps> | null = null;
 export const loadSearch = () => import("@/search/search-box").then((m) => { Box = m.default; });
 const preload = () => void loadSearch().catch(() => {});
-const KEYS = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
+const KEYS = keysOf("K");
 
 let openBox = () => {};
 
-/** Any page can have this button. The box itself is in the page once. */
-export const SearchButton = ({ className }: { className?: string }) => (
-  <IconButton label="Search" keys={KEYS} className={cn("text-primary-ink", className)} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={() => openBox()} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}><SearchIcon /></IconButton>
+const OPENS = { "aria-haspopup": "dialog", "aria-keyshortcuts": "Meta+K Control+K", onClick: () => openBox(), onMouseEnter: preload, onFocus: preload, onTouchStart: preload } as const;
+
+/** For a narrow bar. The box itself is in the page once. */
+export const SearchButton = ({ side, className }: { side?: "right"; className?: string }) => <IconButton label="Search" keys={KEYS} data-tip-side={side} className={className} {...OPENS}><SearchIcon /></IconButton>;
+
+/** Looks like a field and shows its keys, so nobody has to know them. */
+export const SearchField = ({ className }: { className?: string }) => (
+  <button type="button" className={cn("type-label flex h-10 w-full items-center gap-2.5 rounded-lg border bg-background px-2.5 text-muted-foreground transition-colors hover:text-foreground", className)} {...OPENS}>
+    <SearchIcon aria-hidden="true" className="size-[1.125rem]" />Search
+    <kbd aria-hidden="true" className="ml-auto rounded border bg-sidebar px-1.5 font-sans text-sm leading-5 font-medium">{KEYS}</kbd>
+  </button>
 );
 
 /** The search box. ⌘K opens it from everywhere, also in a lesson. */

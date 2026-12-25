@@ -2,7 +2,7 @@
 
 A free site that teaches AI engineering to developers with 1 to 4 years of experience and no AI knowledge. It shows one idea at a time, checks it with a question, and gets people ready for interviews. It is a static site: no server, no accounts, no AI calls. Progress lives in local storage.
 
-Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` before you touch a lesson.
+Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` before you touch a lesson. `docs/SYLLABUS.md` is the plan for all chapters.
 
 ## Rules
 - **Plain words.** Short sentences, everyday words. Explain a term where it first appears, with `[[word-id|text]]`, and never use it before that. No idioms, no hype, no emoji, no all-caps labels.

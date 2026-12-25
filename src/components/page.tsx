@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { SearchButton } from "@/components/search-dialog";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +16,7 @@ interface Props {
   children?: ReactNode;
 }
 
-/** Heading, search and spacing for every page that has the side menu. */
+/** Heading, counts and spacing for every page that has the side menu. */
 export function Page({ title, heading, intro, stats, wide, className, children }: Props) {
   useTitle(title);
   return (
@@ -26,7 +25,6 @@ export function Page({ title, heading, intro, stats, wide, className, children }
         <h1 tabIndex={-1} className={cn("type-page min-w-0 text-balance max-[699px]:text-[1.75rem]", !wide && "max-w-2xl")}>{heading ?? title}</h1>
         <div className="flex shrink-0 items-center gap-6 max-[699px]:max-w-full max-[699px]:flex-wrap max-[699px]:gap-y-1 min-[700px]:min-h-9 min-[900px]:-my-0.5 min-[900px]:min-h-10">
           {stats}
-          <SearchButton className="-mr-2.5 max-[899px]:hidden" />
         </div>
       </div>
       {intro ? <div className="mt-2 max-w-[65ch] text-[1.0625rem] leading-normal text-muted-foreground">{intro}</div> : null}
