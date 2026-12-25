@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { Check } from "@/content/checks";
 import { mixed } from "@/lesson/logic";
 import { Marked, Option, Result } from "@/lesson/option";
+import { seen, showResult } from "@/lesson/seen";
 
 /** The places of the options in a mixed order, which stays the same for the same case. */
 const order = (c: Check) => { const texts = c.options.map((o) => o.text); return mixed(texts).map((t) => texts.indexOf(t)); };
@@ -28,6 +29,8 @@ export function Cases({ cases, picks, at, onPick, onNext, button }: Props) {
   const shown = order(c);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), [c.id]);
+  useEffect(() => { if (!open) showResult(); }, [open, c.id]);
+  const next = () => { if (seen()) onNext(); };
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const t = e.target as HTMLElement;
@@ -35,7 +38,7 @@ export function Cases({ cases, picks, at, onPick, onNext, button }: Props) {
     const n = Number(e.key);
     if (open && n >= 1 && n <= shown.length) onPick(shown[n - 1]!);
     // A focused button or link handles Enter by itself.
-    else if (!open && e.key === "Enter" && !t.closest("button, a, summary")) onNext();
+    else if (!open && e.key === "Enter" && !t.closest("button, a, summary")) next();
     else return;
     e.preventDefault();
   });
@@ -66,7 +69,7 @@ export function Cases({ cases, picks, at, onPick, onNext, button }: Props) {
           </>
         )}
       </div>
-      {open || !button ? null : <div><Button size="lg" autoFocus onClick={onNext}>{button}</Button></div>}
+      {open || !button ? null : <div><Button size="lg" autoFocus onClick={next}>{button}</Button></div>}
     </section>
   );
 }

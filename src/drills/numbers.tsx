@@ -1,7 +1,8 @@
 import { CheckIcon } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
+import { seen, showResult } from "@/lesson/seen";
 import { finishDrill } from "@/lib/store";
 import type { OfKind } from "./kinds";
 import { close, readAmount } from "./logic";
@@ -49,6 +50,7 @@ function Part({ drill, index, onAnswer, onNext, children }: { drill: NumbersDril
   };
 
   const open = state === "open";
+  useEffect(() => { if (!open) showResult(); }, [open]);
   const task = (
     <>
       {index ? null : <Prose lines={drill.intro} />}
@@ -88,7 +90,7 @@ function Part({ drill, index, onAnswer, onNext, children }: { drill: NumbersDril
             </Verdict>
             <p className="prose-teach"><RichText text={part.then} /></p>
           </div>
-          {onNext ? <div><Button autoFocus onClick={onNext}>Next calculation</Button></div> : null}
+          {onNext ? <div><Button autoFocus onClick={() => { if (seen()) onNext(); }}>Next calculation</Button></div> : null}
         </div>
       )}
       {children ?? <Steps drill={drill} at={index} />}

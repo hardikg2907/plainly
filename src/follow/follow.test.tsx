@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
-import { beforeAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { round as embedRound } from "@/content/follow/embed";
 import { round } from "@/content/follow/rag";
 import { CHAPTERS, LESSONS, lessonOf } from "@/content/lessons";
@@ -20,6 +20,9 @@ import { asText } from "./end";
 import { momentOf, roundState } from "./logic";
 import { ROUNDS } from "./rounds";
 import { loadAll } from "@/lesson/load-all";
+
+// These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
+vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
 
 beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };

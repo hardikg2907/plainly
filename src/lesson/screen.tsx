@@ -14,13 +14,15 @@ export function Screen({ bar, foot, children }: { bar: ReactNode; foot?: ReactNo
 /** The one button that goes on. The code finds it by its id, to give it focus after an answer. */
 export function MainButton({ children, enter = true, className, ...props }: ComponentProps<typeof Button> & { enter?: boolean }) {
   return (
-    <Button id="next" size="lg" aria-keyshortcuts={enter ? "Enter" : undefined} className={cn("px-6 text-[1.125rem] max-[599px]:px-5 max-[599px]:text-[1.0625rem] max-[374px]:px-3 max-[374px]:text-base disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100", className)} {...props}>
+    <Button id="next" size="lg" aria-keyshortcuts={enter ? "Enter" : undefined} className={cn("px-6 text-[1.125rem] max-[599px]:px-5 max-[599px]:text-[1.0625rem] max-[374px]:px-3 max-[374px]:text-base disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100 aria-disabled:bg-secondary aria-disabled:text-muted-foreground", className)} {...props}>
       {children}
       {enter ? <CornerDownLeftIcon aria-hidden="true" strokeWidth={2.2} className="max-[599px]:hidden" /> : null}
     </Button>
   );
 }
 export const focusNext = () => document.getElementById("next")?.focus({ preventScroll: true });
+/** Enter does what the main button does, so the two can never differ. */
+export const pressNext = () => document.getElementById("next")?.click();
 
 interface FootProps {
   /** Left out where there is nothing to go back to. The button keeps its place, so the main button never moves. */
