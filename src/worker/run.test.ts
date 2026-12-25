@@ -1,7 +1,6 @@
 import { loadPyodide } from "pyodide";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { DRILLS } from "../content/drills";
 import { LESSONS } from "../content/lessons";
 import { hybrid } from "../content/lessons/hybrid";
 import { assemble, fillIn, gapsIn, isEmpty } from "../lesson/gaps";
@@ -24,12 +23,6 @@ beforeAll(async () => {
 afterEach(() => prepare("", "{}"));
 
 describe("the Python runner", () => {
-  for (const d of DRILLS) if (d.kind === "code") {
-    it(`the solution of ${d.id} passes every test, and the starter does not`, () => {
-      expect(run(d.solution, d.tests).tests.map((t) => t.ok)).toEqual(d.tests.map(() => true));
-      expect(run(d.starter, d.tests).tests.some((t) => !t.ok)).toBe(true);
-    });
-  }
   it("uses Python equality, with a tiny difference for floats", () => {
     const ok = (got: string, want: string) => run("", [{ call: got, want }]).tests[0]!.ok;
     expect(ok("0.1 + 0.2", "0.3")).toBe(true);

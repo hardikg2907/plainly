@@ -12,7 +12,6 @@ const loads: Record<Kind, () => Promise<{ default: ComponentType<{ drill: never 
   choose: () => import("./choose"),
   talk: () => import("./talk"),
   design: () => import("./design"),
-  code: () => import("./code"),
 };
 export const loadKind = keep((k) => loads[k as Kind]().then((m) => m.default as unknown as ComponentType<{ drill: Drill }>)) as (k: Kind) => Promise<ComponentType<{ drill: Drill }>>;
 export const preloadKind = (k: Kind) => void loadKind(k).catch(() => {});

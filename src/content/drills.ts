@@ -10,7 +10,6 @@ export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   choose: { name: "Pick and defend", text: "Choose between two good options and say why." },
   talk: { name: "60-second answer", text: "Explain one idea out loud, against a timer." },
   design: { name: "Mini design", text: "Sketch a whole system in ten minutes." },
-  code: { name: "Write by hand", text: "Write one short function in Python, without AI." },
 };
 
 /** The one idea that each drill builds on, so a reader can tell whether to open the lesson first. */

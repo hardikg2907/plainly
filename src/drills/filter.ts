@@ -3,13 +3,13 @@ import type { Progress } from "@/lib/store";
 import { chapterCount, drillsReady, ticksOf } from "@/progress/logic";
 import { drillsOf } from "./logic";
 
-export type Filter = "all" | "ready" | "find" | "numbers" | "code" | "projects";
+export type Filter = "all" | "ready" | "find" | "numbers" | "projects";
 export const FILTERS: { id: Filter; name: string }[] = [
   { id: "all", name: "All" }, { id: "ready", name: "Ready for you" }, { id: "find", name: "Find the fault" }, { id: "numbers", name: "Numbers" },
-  { id: "code", name: "Code" }, { id: "projects", name: "Projects" },
+  { id: "projects", name: "Projects" },
 ];
 /** Kinds that feel alike share a filter, because each kind alone has only one or two. The other kinds stand on the interview page. */
-const KIND: Partial<Record<DrillLine["kind"], Filter>> = { bug: "find", log: "find", numbers: "numbers", code: "code" };
+const KIND: Partial<Record<DrillLine["kind"], Filter>> = { bug: "find", log: "find", numbers: "numbers" };
 
 const projectReady = (p: Progress, x: ProjectLine) => { const { done, of } = chapterCount(p, x.chapter); return done === of && ticksOf(p, x) < x.must.length; };
 /** Ready first, then the ones that wait for a lesson, and the finished ones last. */

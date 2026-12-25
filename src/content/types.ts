@@ -151,8 +151,7 @@ export type Drill =
   | (DrillBase & { kind: "numbers"; parts: { ask: string; unit: string; value: number; tolerance: number; hint: string; work: string; then: string }[] })
   | (DrillBase & { kind: "choose"; ask: string; options: { name: string; text: string; points: string[] }[]; closing: string[] })
   | (DrillBase & { kind: "talk"; seconds: number; ask: string; points: string[] })
-  | (DrillBase & { kind: "design"; seconds: number; ask: string; parts: { name: string; ask: string; points: string[] }[] })
-  | (DrillBase & { kind: "code"; task: string[]; starter: string; tests: { call: string; want: string }[]; hints: string[]; solution: string; then: string[] });
+  | (DrillBase & { kind: "design"; seconds: number; ask: string; parts: { name: string; ask: string; points: string[] }[] });
 
 export interface Project {
   id: string; title: string; size: "Small" | "Medium" | "Large"; time: string; line: string;
