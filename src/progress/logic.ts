@@ -80,15 +80,17 @@ export function week(p: Progress, today = dayKey()): WeekDay[] {
 /** Every saved answer to one question, the oldest first. The first one was given right after the lesson. */
 export const answersOf = (p: Progress, q: string): Mark[] => [...(p.marks[q] ?? [])].sort((a, b) => a.day.localeCompare(b.day));
 
-export type State = "unwritten" | "new" | "learned" | "remembered";
-export const STATE_NAMES: Record<State, string> = { unwritten: "Planned", new: "Not started", learned: "Lesson finished", remembered: "Remembered" };
+export type State = "unwritten" | "new" | "started" | "learned" | "remembered";
+export const STATE_NAMES: Record<State, string> = { unwritten: "Planned", new: "Not started", started: "Lesson started", learned: "Lesson finished", remembered: "Remembered" };
 
 const isRemembered = (p: Progress, question: string) => { const cold = lastCold(p, question); return cold !== null && cold.got === cold.of; };
 /** Remembered means that every case was right on the newest return day. */
 export function stateOf(p: Progress, question: string): State {
   if (!READY_IDS.includes(question)) return "unwritten";
   if (isRemembered(p, question)) return "remembered";
-  return p.marks[question]?.length || LESSONS.some((l) => l.question === question && isDone(p, l)) ? "learned" : "new";
+  const lesson = LESSONS.find((l) => l.question === question);
+  if (p.marks[question]?.length || (lesson && isDone(p, lesson))) return "learned";
+  return lesson && isHalf(p, lesson) ? "started" : "new";
 }
 
 /** The two counts of the site. */

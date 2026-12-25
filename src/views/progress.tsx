@@ -1,4 +1,4 @@
-import { BrainIcon, ChevronDownIcon, CircleCheckIcon, CircleDashedIcon, CircleDotIcon, type LucideIcon, RotateCcwIcon } from "lucide-react";
+import { BrainIcon, ChevronDownIcon, CircleCheckIcon, CircleDashedIcon, CircleDotDashedIcon, CircleDotIcon, type LucideIcon, RotateCcwIcon } from "lucide-react";
 import { useState } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
@@ -20,6 +20,7 @@ const freshest = (p: Saved) => READY_IDS.filter((q) => answersOf(p, q).length > 
 
 const SIGNS: Record<State, { icon: LucideIcon; look: string }> = {
   new: { icon: CircleDashedIcon, look: "text-muted-foreground" },
+  started: { icon: CircleDotDashedIcon, look: "text-foreground" },
   learned: { icon: CircleDotIcon, look: "text-foreground" },
   remembered: { icon: BrainIcon, look: "text-primary-ink" },
   unwritten: { icon: CircleDashedIcon, look: "text-muted-foreground" },
@@ -56,7 +57,7 @@ function Row({ q, p, open }: { q: Question; p: Saved; open: boolean }) {
         </summary>
         <div className="flex flex-col gap-5 px-4 pt-2 pb-6 min-[700px]:pl-[54px]">
           {answers.length ? <BeforeAfter answers={answers} /> : null}
-          {state === "new" ? <div><Button asChild variant="outline" size="sm"><Link to={`/lesson/${lesson.id}`}>Open “{lesson.title}”</Link></Button></div>
+          {state === "new" || state === "started" ? <div><Button asChild variant="outline" size="sm"><Link to={`/lesson/${lesson.id}`}>Open “{lesson.title}”</Link></Button></div>
             : now ? <div><Button asChild variant="outline" size="sm"><Link to="/check">Answer it now</Link></Button></div> : null}
         </div>
       </details>
