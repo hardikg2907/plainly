@@ -1,3 +1,4 @@
+import deep from "../../data/grounded-deep.json";
 import data from "../../data/grounded.json";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
@@ -18,9 +19,55 @@ const n = data.questions.direct.length * each;
 const refused = counts.threeRule.direct.refused + counts.threeRule.step.refused;
 const keyboard = data.questions.direct.find((q) => q.id === "keyboard")!;
 
+/** How often a question has no page, and what each error costs. All of it is made up. */
+const ASKED = 2000, NO_PAGE = ASKED / 10, WITH_PAGE = ASKED - NO_PAGE, PRICE = 5;
+/** What one rule does to these questions, at the rates that we measured. */
+const errors = (rule: "missingRule" | "missingStrict", with_: "threeRule" | "threeStrict") => ({
+  made: (counts[rule].direct.wrong * NO_PAGE) / n,
+  refused: ((counts[with_].direct.refused + counts[with_].step.refused) * WITH_PAGE) / (2 * n),
+});
+const ours = errors("missingRule", "threeRule"), strict = errors("missingStrict", "threeStrict");
+const cost = (e: typeof ours, price: number) => e.made * price + e.refused;
+/** The strict rule is cheaper when a made-up answer costs more than this many wrong refusals. */
+const EVEN = (strict.refused - ours.refused) / (ours.made - strict.made);
+const oursRefused = counts.threeRule.direct.refused + counts.threeRule.step.refused;
+const strictRefused = counts.threeStrict.direct.refused + counts.threeStrict.step.refused;
+const num = (x: number) => x.toLocaleString("en-US");
+const { place: placed, quotes } = deep;
+const moved = placed.moved.middle, movedLast = placed.moved.last;
+const { seeds, pages: allPages, middlePlace } = deep;
+/** The code that runs before the reader's code. The page is a shorter copy of the refund page. */
+const GIVEN = String.raw`import re
+
+def tidy(text):
+    """The same text with one kind of quote mark, single spaces and small letters."""
+    for curly, straight in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"')):
+        text = text.replace(curly, straight)
+    return " ".join(text.lower().split())
+
+def sentences(text):
+    """A sentence ends at a dot, ! or ? before a space, or at the end of a line."""
+    parts = re.split(r"(?<=[.!?])\s+|\n+", text)
+    return [tidy(part).rstrip(".!?") for part in parts if part.strip()]
+
+def quote_sentences(quote):
+    """The sentences of a quote, without the quote marks around it."""
+    return sentences(tidy(quote).strip("\"'"))
+
+page = """## How long you have
+You can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.
+
+## Opened items
+Opened headphones and earbuds have a shorter window of 14 days, because we cannot resell them.
+
+## How the money comes back
+We send the money to the card or account you paid with. We do not pay refunds in cash."""
+`;
+
 export const grounded: Lesson = {
-  id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 13, question: "grounded",
-  see: "Why a model can read the right page and still answer wrong, and where to look first.",
+  id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 29, question: "grounded",
+  see: "Why a model can read the right page and still answer wrong, where to look first, and how code checks its quote.",
+  builds: "The check in Python that says if a quote really stands on a page.",
   steps: [
     {
       id: "places", kind: "show", title: "Three places can break",
@@ -125,9 +172,214 @@ export const grounded: Lesson = {
         { say: "The answer is place three. Code finds the quote on the page, and a reader checks that it backs up the answer.", pic: "The box “Answer” is marked, with an answer that says 30 days.", pipe: stop("answer"), panel: { p: "stop", lines: [`“${samples.good.answer}”`] } },
       ],
     },
+    {
+      id: "rest", kind: "rest", title: "You have the idea",
+      say: "You know where an answer can break, and why we ask for a quote.\nNext, you weigh the two errors with numbers, see how code checks a quote, and build that check.",
+    },
+    {
+      id: "named", kind: "show", title: "Why a quote, and not a page title?",
+      keep: "A model writes the title of its source like any other text. A quote is something that code can look for.",
+      beats: [
+        { say: "There is a shorter way to show the source. We ask the model to name the page after its answer.\nWhy is that not enough? The model writes this title like all its other words.", pic: "An answer about the opened keyboard. Under it stands a page title, written by the model." },
+        { say: "So the title can look right while the page says something else.\nIn a study from 2023, even the best models often gave sources that did not fully back up their answers.", pic: "The title leads to its page. The page does not say what the answer says." },
+        { say: "And code can do little with a title. It sees that the page exists, but not what the answer took from it.\nA quote claims to be a sentence of the page, and code can check that.", pic: "A title and a quote, side by side. Only the quote can be laid on the page, sentence on sentence." },
+      ],
+    },
+    {
+      id: "trade", kind: "show", title: "Two errors that pull against each other",
+      keep: "A stricter rule stops more made-up answers, and refuses more good questions. So give each error a price.",
+      beats: [
+        { say: "Our rule was: say that you don’t know. We also tried a stricter one.\nIt adds: answer only if a page states the answer word for word, and you are completely sure.", pic: "The two rules, one under the other." },
+        { say: `Without the right page, our rule left ${counts.missingRule.direct.wrong} of ${n} answers made up, and the strict rule ${counts.missingStrict.direct.wrong}.\nWith the right page, they refused ${oursRefused} and ${strictRefused} of ${2 * n} good questions. So each rule is better at one thing.`, pic: `A table. Made-up answers of ${n}: ${counts.missingRule.direct.wrong} with our rule, ${counts.missingStrict.direct.wrong} with the strict one. Wrong refusals of ${2 * n}: ${oursRefused} and ${strictRefused}.` },
+        { say: `Which is better? It depends on how often the right page is missing. Say 1 question in 10. We made this share up.\nOf ${num(ASKED)} questions, ${NO_PAGE} then have no page, and ${num(WITH_PAGE)} have it.`, pic: `${num(ASKED)} questions in two parts: ${NO_PAGE} without the page, and ${num(WITH_PAGE)} with it.` },
+        { say: `Now take our rule. Of the ${NO_PAGE} without a page, ${counts.missingRule.direct.wrong} in every ${n} are made up: ${ours.made} answers.\nOf the ${num(WITH_PAGE)} with a page, ${oursRefused} in every ${2 * n} are refused: ${ours.refused}.`, pic: `Under the ${NO_PAGE} stand ${ours.made} made-up answers. Under the ${num(WITH_PAGE)} stand ${ours.refused} wrong refusals.` },
+        { say: `The two errors are not equally bad. Say a made-up answer costs ${PRICE} points, and a wrong refusal costs 1. These prices are made up too.\nOur rule then costs ${ours.made} × ${PRICE} + ${ours.refused} × 1 = ${cost(ours, PRICE)} points.`, pic: `${ours.made} times ${PRICE} points and ${ours.refused} times 1 point make ${cost(ours, PRICE)}.` },
+      ],
+    },
+    {
+      id: "trade-ask", kind: "number", value: cost(strict, PRICE), tolerance: 0, unit: "points",
+      ask: `For the same ${num(ASKED)} questions, the strict rule gives ${strict.made} made-up answers and ${strict.refused} wrong refusals. A made-up answer costs ${PRICE} points, and a wrong refusal costs 1. What does the strict rule cost?`,
+      hint: `Give each error its price, then add. Our rule was ${ours.made} × ${PRICE} + ${ours.refused} × 1.`,
+      then: [`${strict.made} × ${PRICE} + ${strict.refused} × 1 = ${cost(strict, PRICE)}. Our rule cost ${cost(ours, PRICE)}. So at these prices, the strict rule is cheaper in this count.`],
+    },
+    {
+      id: "price", kind: "show", title: "The price decides",
+      keep: "Cost = made-up answers × their price + wrong refusals × their price. The best rule depends on your prices.",
+      beats: [
+        { say: `You have just used this formula: cost = made up × its price + wrong refusals × its price.\nFor the strict rule, that was ${strict.made} × ${PRICE} + ${strict.refused} × 1 = ${cost(strict, PRICE)}.`, pic: `The formula. Under each part stands its number: ${strict.made}, ${PRICE}, ${strict.refused}, 1 and ${cost(strict, PRICE)}.` },
+        { say: `Now change one price. Say a made-up answer also costs only 1 point.\nOur rule costs ${ours.made} + ${ours.refused} = ${cost(ours, 1)}, and the strict rule ${strict.made} + ${strict.refused} = ${cost(strict, 1)}. Now our rule wins.`, pic: `Two sums: ${cost(ours, 1)} for our rule, and ${cost(strict, 1)} for the strict rule.` },
+        { say: `So no rule is best for everybody. Here, the strict one wins only when a made-up answer costs over ${EVEN} times as much as a wrong refusal.\nThe gaps are small, so count again on your own questions.`, pic: `A line for the price of a made-up answer. Below ${EVEN}, our rule is cheaper. Above it, the strict rule is.` },
+      ],
+    },
+    {
+      id: "price-ask", kind: "choice",
+      ask: "A bank’s assistant sometimes invents a fee. A teammate says: “Take the strictest rule we can write. Then nothing can go wrong.” What do you say?",
+      options: ["Yes, because an invented fee is the worst error that it can make", "Count both errors for each rule on our questions, then compare the cost", "No, we take no rule, so that it never refuses a customer"], ok: 1,
+      miss: { 0: `A strict rule also refuses good questions. And ours still made up ${counts.missingStrict.direct.wrong} of ${n} answers without the page.`, 2: `With no rule, ${counts.missing.direct.wrong} of ${n} answers without the page were made up in our test.` },
+      hint: "What did the stricter rule do to questions that the page answers?",
+      then: ["A strict rule is not free, and it does not stop every made-up answer. The counts and your prices decide."],
+    },
+    {
+      id: "match", kind: "show", title: "How code checks a quote",
+      keep: "Make both texts alike, cut them into sentences, and pass only whole sentences that stand in a row.",
+      beats: [
+        { say: "How does code look for a quote? The shortest check asks if these characters stand on the page.\nTake the quote “pay refunds in cash.” It stands on the refund page, so the check says yes.", pic: "The words “pay refunds in cash.” are marked on the refund page." },
+        { say: "But read the whole sentence on the page: “We do not pay refunds in cash.”\nThe piece says the opposite. So a quote must be a whole sentence, or several in a row.", pic: "The mark grows to the whole sentence, and “We do not” comes into view." },
+        { say: "This check also fails the other way. A model can put quote marks around a sentence, or drop a capital letter.\nThen the characters differ, and a good quote is rejected.", pic: "A quote with quote marks and a small first letter. The check says no, although the sentence is on the page." },
+        { say: `We checked ${quotes.n} quotes from our model. Character for character, only ${quotes.exact} stood on a page, and without outer quote marks ${quotes.unquoted}.\nSo first we make both texts alike: small letters, one kind of quote mark, single spaces.`, pic: `Two bars of ${quotes.n} quotes: ${quotes.exact} found as written, and ${quotes.unquoted} found without the outer quote marks.` },
+        { say: "Then we cut both texts into sentences, at each end of a sentence or line, and drop the last dot.\nA quote passes only if its sentences stand on the page, whole and in a row.", pic: "The page falls into a list of sentences. The sentence of the quote lies on one of them, from start to end." },
+      ],
+    },
+    {
+      id: "match-ask", kind: "choice",
+      teach: ["The page “Gift cards” says: “Gift cards are sent by email and last three years. Enter the code at checkout.”"],
+      ask: "Which quote passes the check?",
+      options: ["“last three years.”", "“gift cards are sent by email and last three years”", "“Gift cards last three years.”"], ok: 1,
+      miss: { 0: "These words stand on the page, but they are only a piece of a sentence.", 2: "Words are left out, so this sentence does not stand on the page." },
+      hint: "Which one is a whole sentence of the page?",
+      then: ["The small first letter and the missing dot do not matter. The whole sentence is there, so it passes."],
+    },
+    {
+      id: "long", kind: "show", title: "Does the place of the page matter?",
+      keep: "We moved one page in a long prompt: first, middle or last.",
+      beats: [
+        { say: `So far, the prompt held a few pages. What if it holds all ${allPages} help pages?\nThe right page can stand first, in the middle or last. Nothing else changes.`, pic: `A prompt with ${allPages} small pages. The right one moves from the first place to the middle and to the end.` },
+        { say: `Take this question: “${placed.hour.ask}” The answer is no, because a session ends after 30 minutes.\nWe asked it ${seeds} times with the page in each place.`, pic: "The question, and the page “Session problems” with “30 minutes” marked." },
+        { say: `With the right page first, ${placed.hour.first} of ${seeds} answers were right.\nNow the same page moves to the middle, with ${middlePlace - 1} pages before it and ${allPages - middlePlace} after it.`, pic: "The right page moves from the top of the prompt to the middle." },
+      ],
+    },
+    {
+      id: "long-guess", kind: "choice", guess: true,
+      ask: `How many of the ${seeds} answers are right with the page in the middle?`,
+      options: [`All ${seeds} again`, "About 3", "None"], ok: 2, miss: {},
+      hint: "The model gets the same pages and the same question. Only one page has another place.",
+      then: [`With the page in the middle, ${placed.hour.middle} of ${seeds} were right. With the page last, it was ${placed.hour.last} of ${seeds}.`],
+    },
+    {
+      id: "moved", kind: "show", title: "One question fell, most did not",
+      keep: "The place of a page can change an answer. Test the order on your own questions, and keep the prompt short.",
+      beats: [
+        { say: `Here is one answer with the page last: “${placed.hour.sample}”\nThe model had the 30 minutes, and still said yes.`, pic: "The answer under the long prompt, with “still signed in” marked as false." },
+        { say: `Why does the place do this? We can’t see inside the model, and we don’t know.\nSo we looked at more questions: ${placed.questions} of them, ${seeds} times in each place.`, pic: `${placed.questions} rows of answers for the three places.` },
+        { say: `With the page first, ${placed.first} of ${placed.of} answers were right. In the middle it was ${placed.middle}, and last ${placed.last}.\nThat looks like a rule: put the best page first. But wait.`, pic: `Three bars of right answers: ${placed.first} first, ${placed.middle} in the middle, and ${placed.last} last.` },
+        { say: `${seeds} answers to one question are not ${seeds} new tests. So count questions. From first to middle, ${moved.worse} got worse, ${moved.better} better and ${moved.same} stayed.\nFrom first to last, ${movedLast.worse} got worse and ${movedLast.better} better. This can be luck.`, pic: `${placed.questions} questions, each marked as worse, better or the same when the page leaves the first place.` },
+        { say: "Studies differ too. In one, models did worst with the middle of a long prompt. Another saw no clear effect.\nSo don’t copy a rule. Test the order on your own questions, and keep the prompt short.", pic: "A short prompt, and two orders of its pages that are tested with the same questions." },
+      ],
+    },
+    {
+      id: "moved-ask", kind: "choice",
+      ask: "A teammate says: “Put the best page at the start. It is proven that this always wins.” What do you say?",
+      options: ["Agreed. We put it at the start, and there is nothing to test", "We try both orders on our own questions, and then we choose", "The place never matters, so any order is fine"], ok: 1,
+      miss: { 0: `In our test the start looked best, but ${moved.same} of ${placed.questions} questions did not change from first to middle. One study saw no clear effect.`, 2: `For one question it mattered a lot: ${placed.hour.first} of ${seeds} right at the start, and ${placed.hour.middle} of ${seeds} in the middle.` },
+      hint: "Did all questions change in the same way?",
+      then: ["The place can matter, and it does not always. Only a test on your own pages and questions shows it."],
+    },
+    {
+      id: "passed", kind: "show", title: "A real quote, a wrong answer",
+      keep: "A passed quote says that the sentence is real. It says nothing about the answer.",
+      beats: [
+        { say: `Back to the check. We ran it on our ${quotes.n} quotes, from ${quotes.n / seeds} questions asked ${seeds} times each.\n${quotes.passed} quotes passed: each one is whole sentences of a page.`, pic: `${quotes.n} small boxes, one for each quote. ${quotes.passed} of them pass.` },
+        { say: `But how many of those answers were wrong? We read all ${quotes.passed}, and ${quotes.passedWrong} were wrong.\nIn one, the quote is: “${quotes.example.quote}”`, pic: `${quotes.passedWrong} of the passed boxes are marked as wrong. The quote of one of them stands out.` },
+        { say: `And its answer is: “${quotes.example.answer}”\nSo a passed quote says that the sentence is real, and nothing about the answer next to it.`, pic: "The real quote, and under it the answer that says the opposite." },
+        { say: `The check can also reject a good quote. ${quotes.glued} times, the model put a heading in front: “${quotes.gluedExample}”\nSo read some rejected answers too.`, pic: "The heading and the sentence under it, joined into one line. The check says no." },
+      ],
+    },
+    {
+      id: "passed-ask", kind: "choice",
+      ask: "Your check passes 95 of 100 quotes. A teammate writes in the report: “95% of our answers are right.” What do you say?",
+      options: ["That is fine, because each of these quotes stands on a page", "It shows 95 real quotes. Somebody must still check the answers", "Only the 5 rejected ones can be wrong, so we check these"], ok: 1,
+      miss: { 0: "A quote can stand on a page while the answer next to it says something else.", 2: `In our test, ${quotes.passedWrong} answers with a passed quote were wrong.` },
+      hint: "What does the check compare? Does it read the answer?",
+      then: ["The check compares the quote with the page. It never reads the answer, so it can’t say that the answer is right."],
+    },
+    {
+      id: "build", kind: "build", title: "Build the quote check",
+      keep: "You wrote the check that passes only whole sentences of a page.",
+      task: [
+        "Now you write the check of a quote. `find_quote(quote, page)` gives back `True` only if the quote is one or more whole sentences of the page, in a row. Capital letters, kinds of quote marks and extra spaces must not matter.",
+        "`sentences(text)` is ready for you: it gives the list of the sentences of a text, all made alike, without the last dot. `quote_sentences(quote)` does the same, and first takes off the quote marks around the quote. `page` is a shorter copy of the refund page.",
+      ],
+      given: GIVEN,
+      parts: [
+        {
+          title: "Compare at one place",
+          say: "`wanted` is the list of sentences of the quote, and `have` is the list of sentences of the page. The code takes a run of page sentences, as many as the quote has, from place `i`. When does the quote stand at this place?",
+          code: "def same_run(wanted, have, i):\n    count = len(wanted)\n    run = have[i:i + count]\n    return ___\n",
+          fill: ["run == wanted"],
+          python: [
+            { code: "def same_run(wanted, have, i):", means: "This starts a function with the name `same_run`. It takes two lists and a number." },
+            { code: "count = len(wanted)", means: "`count` is how many sentences the list `wanted` has." },
+            { code: "run = have[i:i + count]", means: "`run` is the `count` sentences of `have` that start at place `i`. The first place is 0." },
+            { code: "return …", means: "This gives the result back. A comparison gives `True` or `False`, and `==` asks if two things are equal." },
+          ],
+          tests: [
+            { why: "Each letter stands for a sentence. The quote is a and b, at the start of the page", call: `same_run(["a", "b"], ["a", "b", "c"], 0)`, want: "True" },
+            { why: "The same two sentences in another order", call: `same_run(["c", "b"], ["a", "b", "c"], 1)`, want: "False" },
+            { why: "Only the first sentence of the quote is right", call: `same_run(["b", "d"], ["a", "b", "c"], 1)`, want: "False" },
+          ],
+          hint: "The quote stands here when the run from the page and the quote are the same list.",
+        },
+        {
+          title: "Try every place",
+          say: "Now the code tries each place of the page with your `same_run`. But there is a trap. A quote with no sentence is equal to an empty run, so it would pass. What must be true about `count`, the number of sentences in the quote?",
+          code: "def in_page(wanted, have):\n    count = len(wanted)\n    for i in range(len(have)):\n        if ___ and same_run(wanted, have, i):\n            return True\n    return False\n",
+          fill: ["count > 0"],
+          python: [
+            { code: "for i in range(len(have)):", means: "This repeats the lines under it, with `i` = 0, then 1, and so on, once for each sentence of the page." },
+            { code: "if … and …:", means: "The line under it runs only when both sides are true." },
+            { code: "return True", means: "This stops the function and says yes. `return False` at the end says no." },
+          ],
+          tests: [
+            { why: "Two sentences at the start of the page", call: `in_page(["a", "b"], ["a", "b", "c"])`, want: "True" },
+            { why: "One sentence at the end", call: `in_page(["c"], ["a", "b", "c"])`, want: "True" },
+            { why: "An empty quote backs up nothing", call: `in_page([], ["a", "b", "c"])`, want: "False" },
+          ],
+          hint: "An empty quote has 0 sentences. A real quote has more than that. `>` means “is more than”.",
+        },
+        {
+          title: "Look for the quote on the page",
+          say: "Now the check itself. `wanted` gets the sentences of the quote, and `have` those of the page. `in_page` looks for its first list inside its second one. Which list goes where?",
+          code: "def find_quote(quote, page):\n    wanted = quote_sentences(quote)\n    have = sentences(page)\n    return in_page(___, ___)\n",
+          fill: ["wanted", "have"],
+          python: [
+            { code: "wanted = quote_sentences(quote)", means: "This function is ready for you. It takes off the outer quote marks, makes the text alike and cuts it into sentences." },
+            { code: "have = sentences(page)", means: "This one is ready too. It does the same for the page." },
+          ],
+          tests: [
+            { why: "A real sentence of the page", call: `find_quote("We do not pay refunds in cash.", page)`, want: "True" },
+            { why: "The piece that says the opposite", call: `find_quote("pay refunds in cash.", page)`, want: "False" },
+            { why: "A real sentence with quote marks around it", call: `find_quote('"We do not pay refunds in cash."', page)`, want: "True" },
+          ],
+          hint: "By hand, you took the quote and looked for it on the page.",
+        },
+      ],
+      play: `print(find_quote("Opened headphones and earbuds have a shorter window of 14 days, because we cannot resell them.", page))`,
+      starter: "def find_quote(quote, page):\n    # True only if the quote is one or more whole sentences of the page\n    return quote in page\n",
+      tests: [
+        { why: "A real sentence of the page", call: `find_quote("We do not pay refunds in cash.", page)`, want: "True" },
+        { why: "Other quote marks, a small first letter, two spaces and no dot", call: `find_quote("“we do not  pay refunds in cash”", page)`, want: "True" },
+        { why: "A piece of a sentence that says the opposite", call: `find_quote("pay refunds in cash.", page)`, want: "False" },
+        { why: "A changed number", call: `find_quote("You can ask for your money back within 14 days of delivery.", page)`, want: "False" },
+        { why: "An empty quote", call: `find_quote("", page)`, want: "False" },
+        { why: "Two sentences that stand together", call: `find_quote("You can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.", page)`, want: "True" },
+      ],
+      hints: [
+        "Do not compare the two texts as they are. `sentences(page)` and `quote_sentences(quote)` give you two lists.",
+        "`have[i:i + n]` is the run of `n` sentences from place `i`. Compare it with the list of the quote.",
+        "Try each `i` in `range(len(have))`. Give back `False` for a quote with no sentences.",
+      ],
+      solution: "def same_run(wanted, have, i):\n    count = len(wanted)\n    run = have[i:i + count]\n    return run == wanted\n\ndef in_page(wanted, have):\n    count = len(wanted)\n    for i in range(len(have)):\n        if count > 0 and same_run(wanted, have, i):\n            return True\n    return False\n\ndef find_quote(quote, page):\n    wanted = quote_sentences(quote)\n    have = sentences(page)\n    return in_page(wanted, have)\n",
+      then: [
+        "This is the first check of a grounded answer. It can still reject a good quote, such as one with a heading in front.",
+        "The line below prints `True`, because the sentence is on the page. Now imagine the answer next to it: “You have 14 days to return your keyboard.” What did your check miss, and who must find it?",
+      ],
+    },
   ],
   links: [
-    { title: "There Are Only 6 RAG Evals", from: "Jason Liu", url: "https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/", type: "Article", length: "10 min", why: "It compares the question, the found text and the answer with each other, two at a time." },
+    { title: "There Are Only 6 RAG Evals", from: "Jason Liu", url: "https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/", type: "Article", length: "8 min", level: "Medium", why: "It compares the question, the found text and the answer with each other, two at a time.", part: "The sections about tier 1 and tier 2", ask: "Which two things does faithfulness compare?" },
+    { title: "Context Rot", from: "Chroma", url: "https://www.youtube.com/watch?v=TUjQuC4ugak", type: "Video", length: "8 min", level: "Easy", why: "What long prompts and near-miss texts do, with charts.", part: "All of it, or from 4:28 about distractors", ask: "What makes a text a distractor, and not only extra text?" },
+    { title: "Why language models hallucinate", from: "OpenAI", url: "https://openai.com/index/why-language-models-hallucinate/", type: "Article", length: "8 min", level: "Easy", why: "Why a model guesses when only right answers count.", part: "From the start to the end of “A better way to grade evaluations”", ask: "Why can a model that guesses score higher than one that says “I don’t know”?" },
+    { title: "Lost in the Middle", from: "Liu and others", url: "https://aclanthology.org/2024.tacl-1.9.pdf", type: "Paper", length: "15 min", level: "Hard", why: "The measurement of the place of a text, with several models.", part: "The introduction and figure 5", ask: "Where in the prompt did the models do worst?" },
   ],
   sources: [
     { title: "How should I approach evaluating my RAG system?", from: "Hamel Husain and Shreya Shankar", url: "https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html", year: 2026, backs: "Look at the search first, and then at what the model writes from the pages." },
@@ -136,5 +388,7 @@ export const grounded: Lesson = {
     { title: "RefusalBench", from: "Muhamed and others", url: "https://arxiv.org/abs/2510.10390", year: 2025, backs: "Some models refuse too often. The most careful one refused over 60% of the questions that it could answer." },
     { title: "Reduce hallucinations", from: "Claude docs", url: "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations", year: 2026, backs: "Allow “I don’t know”, ask for exact quotes, and check each claim against a quote." },
     { title: "Enabling Large Language Models to Generate Text with Citations", from: "Gao and others", url: "https://arxiv.org/abs/2305.14627", year: 2023, backs: "Even the best models of that year often gave sources that did not fully back up the answer." },
+    { title: "Lost in the Middle: How Language Models Use Long Contexts", from: "Liu and others", url: "https://arxiv.org/abs/2307.03172", year: 2023, backs: "In their tests, models often did best with the start or the end of a long prompt, and worse with the middle." },
+    { title: "Citations", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/citations", year: 2026, backs: "A sentence is a usual unit of a quote: the pages are cut into sentences, and an answer points to them." },
   ],
 };

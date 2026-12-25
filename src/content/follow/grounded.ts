@@ -1,8 +1,9 @@
 import measured from "../../data/grounded.json";
-import { data, recall, tokensPerPage } from "../../lib/search";
+import counted from "../../data/rag-tokens.json";
+import { data, recall } from "../../lib/search";
 import type { Round } from "../types";
 
-const sizes = [3, 10, 20].map((k) => ({ k, found: recall("meaning", undefined, "section", k).hits, tokens: (k * tokensPerPage).toLocaleString("en-US") }));
+const sizes = [3, 10, 20].map((k) => ({ k, found: recall("meaning", undefined, "section", k).hits, tokens: (Math.round((k * counted.all.tokens) / counted.all.pages / 10) * 10).toLocaleString("en-US") }));
 const [few, , many] = sizes as [(typeof sizes)[0], (typeof sizes)[0], (typeof sizes)[0]];
 const all = data.questions.length;
 const { copied, copiedButWrong } = measured.counts.threeQuote.quotes;
