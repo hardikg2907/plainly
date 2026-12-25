@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { addDays, dayKey } from "./dates";
-import { stepName } from "./old-steps";
+import { stepName } from "./steps";
 
 const KEY = "plainly.v1";
 const GAPS = [2, 5, 12, 30];
@@ -99,8 +99,7 @@ export function clean(x: unknown): Progress | null {
     planDays: weekdays(x.planDays),
     plans: list(x.plans, (v) => (isObj(v) && isDay(v.until) ? { until: v.until, days: weekdays(v.days) } : null), 500).sort((a, b) => a.until.localeCompare(b.until)),
     activeDays: days(x.activeDays, 4000),
-    // Old lessons saved a start answer. Their step numbers do not fit the new ones.
-    lessons: entries(x.lessons, (v, id) => (isObj(v) ? { step: "start" in v ? "" : stepName(id, v.step), done: isDay(v.done) ? v.done : null } : null)),
+    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: stepName(v.step), done: isDay(v.done) ? v.done : null } : null)),
     marks: entries(x.marks, (v) => list(v, (m) => {
       if (!isObj(m) || !isDay(m.day) || !["lesson", "cold"].includes(m.kind as string)) return null;
       const of = int(m.of, 1, 10), got = int(m.got, 0, 10);

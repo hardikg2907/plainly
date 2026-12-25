@@ -2,7 +2,7 @@ import { use, useEffect, useEffectEvent, useRef } from "react";
 import { Cases } from "@/components/cases";
 import type { Lesson } from "@/content/types";
 import { useAttempt } from "@/lib/draft";
-import { LAST } from "@/lib/old-steps";
+import { LAST } from "@/lib/steps";
 import { finishLesson, useProgress } from "@/lib/store";
 import { answered as answerSound, sound } from "@/sound/play";
 import { useWarmMoment } from "@/streak/use-moment";

@@ -112,20 +112,6 @@ describe("the two counts", () => {
     expect(stateOf(p, "rag")).toBe("remembered");
     expect(stateOf(at({}), "json")).toBe("unwritten");
   });
-  it("read progress that was saved before this look, and lose nothing", () => {
-    // Written by the version with the score from 0 to 100.
-    const saved = JSON.stringify({ v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-13", "2026-12-22"], lessons: { model: { step: 0, done: "2026-12-10" }, rag: { step: 0, done: "2026-12-13" }, embed: { step: 4, done: null } }, marks: { model: [{ day: "2026-12-10", got: 2, of: 3, kind: "lesson", text: "first", cases: true }, { day: "2026-12-12", got: 3, of: 3, kind: "cold", text: "again", cases: true }], rag: [{ day: "2026-12-13", got: 3, of: 3, kind: "lesson", text: "", cases: true }, { day: "2026-12-15", got: 4, of: 4, kind: "cold", text: "ticked" }] }, due: { model: { day: "2026-12-29", gap: 1 }, rag: { day: "2026-12-24", gap: 0 } }, drills: { "two-models": "2026-12-22" }, projects: { "help-centre": [0, 2] }, drafts: {} });
-    const p = store.clean(JSON.parse(saved))!;
-    // An old number of a step becomes the name of the part where the reader was.
-    expect(p).toEqual({ ...JSON.parse(saved), lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "", done: "2026-12-13" }, embed: { step: "map", done: null } }, plans: [], drillDays: {}, rounds: {}, builds: {}, gaps: {} });
-    expect([finished(p).n, remembered(p)]).toEqual([2, 1]);
-    localStorage.setItem("plainly.seen", JSON.stringify({ lessons: ["model"], score: 9 }));
-    store.replaceAll(p);
-    render(<Course id="" />);
-    expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toBe("/lesson/embed");
-    expect(screen.getByRole("link", { name: "Answer, 2 min" })).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem("plainly.seen")!)).toEqual({ finished: 2, remembered: 1, lessons: ["model", "rag"] });
-  });
 });
 
 describe("the course page", () => {
@@ -314,15 +300,6 @@ describe("import", () => {
     cleanup();
     render(<><Course id="" /><Check /></>);
     expect(screen.getByRole("link", { name: "Start" })).toBeTruthy();
-  });
-  it("loads a file from before the starting questions were removed", async () => {
-    const old = { v: 1, started: TODAY, day0: { rag: "guess" }, lessons: done(TODAY), marks: { rag: [{ day: TODAY, got: 1, of: 4, kind: "start", text: "" }, { day: TODAY, got: 4, of: 4, kind: "cold", text: "" }] } };
-    const read = await readBackup(file(JSON.stringify(old)));
-    expect(read.ok && read.data.marks.rag).toEqual([{ day: TODAY, got: 4, of: 4, kind: "cold", text: "" }]);
-    // Marks that the reader gave with ticks stay as a record, and never count as remembered.
-    expect(read.ok && remembered(read.data)).toBe(0);
-    expect(read.ok && stateOf(read.data, "rag")).toBe("learned");
-    expect(read.ok && "day0" in read.data).toBe(false);
   });
   it("starts over only after a yes", async () => {
     const user = userEvent.setup();
