@@ -1,18 +1,26 @@
-import { useEffect, useRef } from "react";
+import { CheckIcon, ClipboardCheckIcon, CpuIcon, FilesIcon, FileTextIcon, type LucideIcon, MergeIcon, MessageSquareIcon, ScissorsIcon, SearchIcon, WaypointsIcon, WholeWordIcon } from "lucide-react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import type { NodeId, Pipe } from "@/content/types";
 import { useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { BOX, crop, describe, edges, line, NAMES, NARROW, pointsOn, type Spot, WIDE } from "./pipe-layout";
+import { describe, edges, layoutOf, line, missing, NAMES, pointsOn, type Spot } from "./pipe-layout";
+import { useWidth } from "./use-width";
 import "./scenes/scenes.css";
 
+export const ICONS: Record<NodeId, LucideIcon> = {
+  question: MessageSquareIcon, pages: FilesIcon, cut: ScissorsIcon, search: SearchIcon, meaning: WaypointsIcon, keyword: WholeWordIcon,
+  join: MergeIcon, prompt: FileTextIcon, model: CpuIcon, answer: CheckIcon, test: ClipboardCheckIcon,
+};
 const FILL: Partial<Record<NodeId, string>> = { meaning: "fill-meaning-soft stroke-meaning", keyword: "fill-keyword-soft stroke-keyword" };
-const stroke = (a: NodeId, b: NodeId) => (a === "meaning" || b === "meaning" ? "stroke-meaning" : a === "keyword" || b === "keyword" ? "stroke-keyword" : "stroke-foreground");
+const LINE: Partial<Record<NodeId, string>> = { meaning: "stroke-meaning", keyword: "stroke-keyword" };
 const TONE = { ok: "fill-good", bad: "fill-bad", soft: "fill-muted-foreground" };
-
-export const useNarrow = () => useMedia("(max-width: 599px)");
+/** A laptop with little height gets lower boxes, so the closer look fits under them. */
+const SHORT = "(max-height: 799px)";
+export const useShort = () => useMedia(SHORT);
 
 /** One leg of the ride. The list under the diagram uses the same time, so both arrive together. */
 export const LEG = 330;
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /** The dot that carries one question from box to box. It is gone when it arrives. */
 function Ride({ legs }: { legs: string[] }) {
@@ -26,66 +34,108 @@ function Ride({ legs }: { legs: string[] }) {
     const ride = el.animate(frames, { duration: points.length * LEG, delay: 200 });
     return () => ride.cancel();
   }, [path]);
-  return <circle ref={dot} r="7" className="fill-foreground stroke-background" strokeWidth="2" opacity="0" />;
+  return <circle ref={dot} r="6" className="fill-primary stroke-panel" strokeWidth="2" opacity="0" />;
+}
+
+/** Text in an SVG does not wrap, so a long name is cut at a space. The widths are estimates, on the generous side. */
+function fit(name: string, spot: Spot, size: number, icon: number) {
+  const wide = (s: string) => s.length * size * 0.545;
+  const room = spot.w - 12;
+  if (spot.look === "tall") return { lines: wide(name) <= room ? [name] : name.split(" "), icon: true };
+  if (wide(name) + icon + 7 <= room) return { lines: [name], icon: true };
+  if (spot.h < 46) return { lines: [name], icon: false };
+  const cut = name.lastIndexOf(" ");
+  const lines = [name.slice(0, cut), name.slice(cut + 1)];
+  return { lines, icon: Math.max(...lines.map(wide)) + icon + 7 <= room };
+}
+
+function Box({ id, spot, away, focus, stop }: { id: NodeId; spot: Spot; away?: boolean; focus?: boolean; stop?: number }) {
+  const Icon = ICONS[id];
+  const { x, y, w, h } = spot;
+  const tall = spot.look === "tall", big = h > 90;
+  const size = tall ? (big && w > 100 ? 17 : w > 84 ? 16 : 14.5) : w > 118 ? 15 : 14;
+  const icon = tall ? (big ? 26 : 22) : 18;
+  const { lines, icon: drawn } = fit(NAMES[id], spot, size, icon);
+  const rect = { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 8, strokeWidth: 1.5 };
+  const ink = focus ? "text-primary-foreground" : away ? "text-muted-foreground" : "text-foreground";
+  const step = size * 1.2;
+  const textWidth = Math.max(...lines.map((l) => l.length)) * size * 0.53;
+  // The icon and the name stand in the middle of the box together.
+  const group = icon + (big ? 10 : 6) + step * lines.length;
+  const iconAt = tall ? { x: x - icon / 2, y: y - group / 2 } : { x: x - (textWidth + icon + 7) / 2, y: y - icon / 2 };
+  const textAt = tall ? { x, y: y + group / 2 - step * lines.length } : { x: drawn ? iconAt.x + icon + 7 : x, y: y - (step * lines.length) / 2 };
+  return (
+    <>
+      <rect {...rect} className={away ? "fill-panel stroke-control-border/55" : (FILL[id] ?? "fill-panel stroke-muted-foreground")} strokeDasharray={away ? "4 4" : undefined} />
+      {stop === undefined ? null : <rect {...rect} className="sc-fade fill-primary-soft stroke-primary-ink" style={delay(stop)} />}
+      {away ? null : <rect {...rect} className={cn("sc-soft fill-primary stroke-primary", focus ? "opacity-100" : "opacity-0")} />}
+      <g className={ink}>
+        {drawn || tall ? <Icon {...iconAt} width={icon} height={icon} strokeWidth={1.7} /> : null}
+        {lines.map((l, i) => (
+          <text key={l} x={textAt.x} y={textAt.y + step * i + step * 0.77} textAnchor={tall || !drawn ? "middle" : "start"} fontSize={size} fill="currentColor" className="font-semibold">{l}</text>
+        ))}
+      </g>
+    </>
+  );
 }
 
 interface Props {
   pipe: Pipe;
   /** Boxes that the reader has already seen. Only the other ones move. Without it, nothing moves. */
   seen?: NodeId[];
-  /** All boxes of the lesson, so the drawing never changes its height. */
+  /** All boxes of the lesson. The ones that are not in `pipe` are drawn as missing. */
   used?: NodeId[];
+  /** True when some moment of the lesson writes a note under a box, so the height never changes. */
+  notes?: boolean;
+  /** Draws the whole diagram once, box after box. */
+  draw?: boolean;
 }
 /** The diagram that grows through a lesson. Keep it mounted between steps, so only new parts move. */
-export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show }: Props) {
-  const narrow = useNarrow();
-  const layout = narrow ? NARROW : WIDE;
-  const { at } = layout;
-  const view = crop(layout, used);
-  const isNew = (n: NodeId) => !seen.includes(n);
-  const split = (n: NodeId) => (n === "meaning" || n === "keyword") && isNew(n);
-  const stops = pipe.ride?.map((n) => at[n]);
+export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = false, draw = false }: Props) {
+  const holder = useRef<HTMLDivElement>(null);
+  const width = useWidth(holder, 724);
+  const { at, height, narrow } = layoutOf(used, width, useShort(), notes);
+  const away = missing(pipe.show, used);
+  const spot = (n: NodeId) => at[n]!;
+  const isNew = (n: NodeId) => !draw && !seen.includes(n) && !away.includes(n);
+  const order = [...pipe.show].sort((a, b) => spot(a).x - spot(b).x);
+  const turn = (n: NodeId) => order.indexOf(n) * 130;
+  const legs = pipe.ride?.slice(1).map((b, i) => line(spot(pipe.ride![i]!), spot(b)));
 
   return (
-    <svg viewBox={`0 ${view.top} ${layout.width} ${view.height}`} role="img" aria-label={describe(pipe)} className="block w-full overflow-visible font-sans">
-      <g fill="none" strokeWidth="1.5">
-        {edges(pipe.show, at).map(([a, b]) => {
-          const check = a === "test";
+    <div ref={holder}>
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={describe(pipe, away)} className="block overflow-visible font-sans">
+        <g fill="none" strokeWidth="1.5">
+          {edges([...pipe.show, ...away]).map(([a, b]) => {
+            const check = a === "test", quiet = away.includes(a) || away.includes(b);
+            return (
+              <path key={`${a}-${b}`} d={line(spot(a), spot(b))} pathLength={check ? undefined : 1} strokeDasharray={check ? "4 4" : undefined}
+                className={cn(quiet ? "stroke-control-border/55" : (LINE[a] ?? LINE[b] ?? "stroke-muted-foreground/70"), (draw || isNew(a) || isNew(b)) && (check ? "sc-fade" : "sc-line"))} style={draw ? delay(turn(b)) : undefined} />
+            );
+          })}
+        </g>
+        {away.map((n) => <g key={n} data-node={n}><Box id={n} spot={spot(n)} away /></g>)}
+        {pipe.show.map((n) => {
+          const s = spot(n), note = pipe.notes?.[n];
+          const split = (n === "meaning" || n === "keyword") && isNew(n);
+          // A box in the slim row has a line under it, so its note stands beside it.
+          const beside = s.look === "slim";
+          const stop = pipe.ride?.indexOf(n) ?? -1;
           return (
-            <path key={`${a}-${b}`} d={line(at[a], at[b], check)} pathLength={check ? undefined : 1} strokeDasharray={check ? "4 4" : undefined}
-              className={cn(stroke(a, b), (isNew(a) || isNew(b)) && (check ? "animate-fade" : "pipe-draw"))} />
+            <g key={n} data-node={n} className={cn(split ? "pipe-split" : isNew(n) ? "pipe-grow" : draw && "sc-fade")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : draw ? delay(turn(n)) : undefined}>
+              <Box id={n} spot={s} focus={pipe.focus === n} stop={stop < 0 ? undefined : 200 + stop * LEG} />
+              {note ? (
+                <text x={beside ? s.x + s.w / 2 + 10 : s.x} y={beside ? s.y + 5 : s.y + s.h / 2 + (narrow ? 17 : 20)} textAnchor={beside ? "start" : "middle"}
+                  // The outline in the colour of the panel keeps the note readable where a line passes under it.
+                  fontSize="14" paintOrder="stroke" strokeWidth="5" className={cn("stroke-panel font-medium", TONE[note.tone ?? "soft"])}>
+                  {note.tone === "bad" ? "✕ " : note.tone === "ok" ? "✓ " : ""}{note.t}
+                </text>
+              ) : null}
+            </g>
           );
         })}
-      </g>
-      {pipe.show.map((n) => {
-        const spot: Spot = at[n];
-        const focus = pipe.focus === n;
-        const note = pipe.notes?.[n];
-        // These two have a line under them, so their note sits beside the box.
-        const side = n === "cut" && !narrow;
-        // On a phone the same two notes end at the box's right edge, clear of the line.
-        const end = narrow && (n === "cut" || n === "pages");
-        const from = narrow ? { "--from": "0px", transform: "" } : { "--from": n === "meaning" ? "46px" : "-46px" };
-        return (
-          <g key={n} data-node={n} className={cn(split(n) ? "pipe-split" : isNew(n) && "pipe-grow")} style={split(n) ? (from as React.CSSProperties) : undefined}>
-            {pipe.ride?.includes(n) ? <rect x={spot.x - spot.w / 2 - 4} y={spot.y - BOX / 2 - 4} width={spot.w + 8} height={BOX + 8} rx="13" fill="none" strokeWidth="1.5" className="sc-fade stroke-foreground" style={{ "--d": `${200 + pipe.ride.indexOf(n) * LEG}ms` } as React.CSSProperties} /> : null}
-            {focus ? <rect x={spot.x - spot.w / 2 - 4} y={spot.y - BOX / 2 - 4} width={spot.w + 8} height={BOX + 8} rx="13" fill="none" strokeWidth="1.5" className="stroke-foreground" /> : null}
-            <rect x={spot.x - spot.w / 2} y={spot.y - BOX / 2} width={spot.w} height={BOX} rx="10" strokeWidth="1.5" className={FILL[n] ?? "fill-card stroke-foreground"} />
-            <text x={spot.x} y={spot.y + 5} textAnchor="middle" fontSize="14.5" className={cn("fill-foreground", focus ? "font-semibold" : "font-medium")}>{NAMES[n]}</text>
-            {note ? (
-              <text
-                x={side ? spot.x + spot.w / 2 + 10 : end ? spot.x + spot.w / 2 : spot.x}
-                y={side ? spot.y + 5 : spot.y + BOX / 2 + (focus ? 20 : 16)}
-                textAnchor={side ? "start" : end ? "end" : "middle"}
-                // The outline in the page colour keeps the note readable where a line passes under it.
-                fontSize="13" paintOrder="stroke" strokeWidth="5" className={cn("stroke-background", TONE[note.tone ?? "soft"])}>
-                {note.tone === "bad" ? "✕ " : note.tone === "ok" ? "✓ " : ""}{note.t}
-              </text>
-            ) : null}
-          </g>
-        );
-      })}
-      {stops ? <Ride legs={stops.slice(1).map((b, i) => line(stops[i]!, b))} /> : null}
-    </svg>
+        {legs ? <Ride legs={legs} /> : null}
+      </svg>
+    </div>
   );
 }

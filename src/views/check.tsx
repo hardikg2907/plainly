@@ -127,10 +127,10 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
               ) : null}
             </div>
           </div>
-          <div><Button onClick={() => change({ stage: "cases" })}>{text.trim() ? "Next: three cases" : "Skip to the three cases"}</Button></div>
+          <div><Button onClick={() => change({ stage: "cases" })}>Go to the three cases</Button></div>
         </div>
       ) : (
-        <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={() => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" })} last="See the result" />
+        <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={() => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" })} button={at + 1 < cases.length ? "Next case" : "See the result"} />
       )}
       <SaveWarning />
     </Page>

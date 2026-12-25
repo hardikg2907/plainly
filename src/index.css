@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant short (@media (max-height: 799px));
 
 /* Only the Latin files. The second of each pair loads when an answer has a letter such as ő. */
 @font-face {

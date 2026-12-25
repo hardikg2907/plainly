@@ -1,126 +1,112 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Cases } from "@/components/cases";
-import { RichText } from "@/components/rich-text";
-import { Button } from "@/components/ui/button";
 import { CHECKS } from "@/content/checks";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
-import { WORDS } from "@/content/words";
 import { useAttempt } from "@/lib/draft";
-import { type Draft, finishLesson } from "@/lib/store";
-import { FIRST_LESSON } from "@/search/first-lesson";
-import { CasesResult, Deeper, isDue, MainPoints, Onward, ReturnDay, Saved, useDue, YourAnswer } from "./what-you-have";
+import { finishLesson, useProgress } from "@/lib/store";
+import { LessonBar } from "./bar";
+import { Done } from "./done";
+import { WholePicture } from "./picture";
+import { placeIn } from "./place";
+import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "./screen";
+import { YourAnswer } from "./what-you-have";
 
 /** Say or write, compare, three cases, done. Every part is saved as it happens. */
-export function End({ lesson }: { lesson: Lesson }) {
+export function End({ lesson, onLeave }: { lesson: Lesson; onLeave?: () => void }) {
   const question = questionOf(lesson.question);
-  const key = `l-${question.id}`;
   const cases = CHECKS[question.id]!.slice(0, 3);
-  const [draft, change] = useAttempt(key, 0);
+  const [draft, change] = useAttempt(`l-${question.id}`, 0);
   const { stage, text, picks, at } = draft;
-  const heading = useRef<HTMLHeadingElement>(null);
-  const first = useRef(true);
-  // A new part of the page starts at its top and takes focus. The cases move focus to their own question.
+  const [typing, setTyping] = useState(false);
+  const page = useRef<HTMLElement>(null);
+  const p = useProgress();
+  // A new part starts at its top and takes focus. The cases move focus to their own question.
   useEffect(() => {
-    if (!first.current) window.scrollTo(0, 0);
-    first.current = false;
-    if (stage !== "cases") heading.current?.focus({ preventScroll: true });
-  }, [stage]);
+    if (page.current) for (const el of [page.current, ...page.current.children]) el.scrollTop = 0;
+    if (stage !== "cases") document.getElementById("ask")?.focus({ preventScroll: true });
+  }, [stage, at]);
+  // The option that had focus is gone after an answer.
+  const answered = picks.length > at;
+  useEffect(() => { if (stage === "cases" && answered) focusNext(); }, [stage, answered]);
 
   const pick = (option: number) => {
     const next = [...picks, option];
     change({ picks: next });
     if (next.length === cases.length) finishLesson(lesson.id, question.id, { got: next.filter((o, i) => o === cases[i]!.ok).length, text }, cases.length);
   };
+  const nextCase = () => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" });
+  const next = { write: () => change({ stage: "compare" }), compare: () => change({ stage: "cases" }), cases: nextCase, done: () => {} }[stage];
+  const back = { write: onLeave, compare: () => change({ stage: "write" }), cases: () => change({ stage: "compare" }), done: undefined }[stage];
 
-  return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-8">
-      {stage === "write" || stage === "compare" ? <p className="-mb-3 text-[15px] text-muted-foreground">{stage === "write" ? "Now you can answer this. Say it in your own words." : "Compare your answer with a strong one."}</p> : null}
-      <h2 tabIndex={-1} id="ask" ref={heading} className={stage === "cases" ? "max-w-[40em] text-[15px] text-muted-foreground" : "max-w-[28em] font-serif text-[26px] leading-snug font-medium min-[900px]:text-[30px]"}>
-        {stage === "done" ? "Lesson finished." : question.text}
-      </h2>
-      {stage === "write" ? <Write draft={draft} change={change} parts={question.parts.map((p) => p.name)} /> : null}
-      {stage === "compare" ? (
-        <>
-          <YourAnswer question={question.id} text={text} />
-          <div className="flex flex-wrap items-center gap-3 border-t pt-6">
-            <Button onClick={() => change({ stage: "cases" })}>Next: three cases</Button>
-            <Button variant="ghost" className="max-sm:px-0" onClick={() => change({ stage: "write" })}>‹ Change my words</Button>
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (stage === "done" || isTyping(e)) return;
+    if ((e.key === "Backspace" || e.key === "ArrowLeft") && back) back();
+    // The cases handle Enter together with their number keys.
+    else if (e.key === "Enter" && stage !== "cases" && !onControl(e)) next();
+    else return;
+    e.preventDefault();
+  });
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => onKey(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  const place = placeIn(lesson, { lessons: { [lesson.id]: { step: lesson.steps.length + 1, done: null } }, drafts: p.drafts });
+  const bar = <LessonBar lesson={lesson} place={place} />;
+
+  if (stage === "done") return <Screen bar={bar}><Done lesson={lesson} right={picks.filter((o, i) => o === cases[i]?.ok).length} of={cases.length} text={text} /></Screen>;
+  if (stage === "compare") {
+    return (
+      <Screen bar={bar} foot={<Foot onBack={back}><MainButton onClick={next}>Go to the three cases</MainButton></Foot>}>
+        <main ref={page} className="lesson-page">
+          <div className="mx-auto flex min-h-full w-full max-w-[1264px] animate-fade flex-col justify-center gap-7 px-(--side) py-8">
+            <h2 tabIndex={-1} id="ask" className="lesson-ask max-w-[34em]">{question.text}</h2>
+            <YourAnswer question={question.id} text={text} />
           </div>
-        </>
-      ) : null}
-      {stage === "cases" ? <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={() => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" })} last="See what is new" /> : null}
-      {stage === "done" ? <Done lesson={lesson} right={picks.filter((o, i) => o === cases[i]?.ok).length} of={cases.length} text={text} /> : null}
-    </main>
-  );
-}
-
-function Write({ draft, change, parts }: { draft: Draft; change: (next: Partial<Draft>) => void; parts: string[] }) {
+        </main>
+      </Screen>
+    );
+  }
   return (
-    <div className="flex max-w-2xl flex-col gap-5">
-      <p id="again" className="prose-teach text-muted-foreground">Now say it yourself. Say it out loud, or write a few lines. Both are fine, and this part has no score.</p>
-      <ol aria-label="The parts of a strong answer" className="flex list-decimal flex-wrap gap-x-10 gap-y-1 pl-5 font-serif text-[18px]">
-        {parts.map((p) => <li key={p}>{p}</li>)}
-      </ol>
-      <textarea className="field min-h-36 resize-y" aria-labelledby="ask" aria-describedby="again" maxLength={4000} value={draft.text} onChange={(e) => change({ text: e.target.value })}
-        onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) change({ stage: "compare" }); }} />
-      <div><Button onClick={() => change({ stage: "compare" })}>Compare with a strong answer</Button></div>
-    </div>
-  );
-}
-
-function Done({ lesson, right, of, text }: { lesson: Lesson; right: number; of: number; text: string }) {
-  const question = questionOf(lesson.question);
-  // On a due day the main points would give the cases away.
-  const due = isDue(useDue(question.id));
-  const words = WORDS.filter((w) => FIRST_LESSON.get(w.id) === lesson);
-  return (
-    <div className="flex animate-fade flex-col gap-10">
-      <section aria-label="What is new" className="flex flex-col gap-3">
-        <CasesResult right={right} of={of} />
-        {right >= 2 ? <p className="prose-teach">You can now answer a new interview question: “{question.text}”</p> : (
-          <>
-            <p className="prose-teach">These ideas need one more look.</p>
-            {due ? null : (
-              <details>
-                <summary className="w-fit font-medium underline underline-offset-4">Read the main points again</summary>
-                <div className="mt-3"><MainPoints lesson={lesson} /></div>
-              </details>
-            )}
-          </>
-        )}
-        <ReturnDay question={question.id} />
-        <p className="prose-teach">These cases do not count for your readiness, because you have just read the lesson.</p>
-        <Saved />
-      </section>
-
-      {words.length ? (
-        <section>
-          <h3 className="mb-2 font-semibold">Words from this lesson</h3>
-          <dl className="grid gap-x-8 sm:grid-cols-2">
-            {words.map((w) => <div key={w.id} className="border-b py-2.5"><dt className="font-semibold">{w.name}</dt><dd className="font-serif text-[16px] leading-snug text-muted-foreground">{w.text}</dd></div>)}
-          </dl>
+    <Screen bar={bar} foot={
+      <Foot onBack={back}>
+        {stage === "write" ? <MainButton enter={!typing} onClick={next}>Compare with a strong answer</MainButton>
+          : answered ? <MainButton onClick={next}>{at + 1 < cases.length ? "Next case" : "See your result"}</MainButton>
+            : <MainButton disabled enter={false}>Choose an answer</MainButton>}
+      </Foot>
+    }>
+      <main ref={page} className="lesson-sides lesson-ask-first">
+        <section aria-label="Lesson step" className="lesson-text">
+          {stage === "write" ? (
+            <div className="flex animate-fade flex-col gap-5">
+              <h2 tabIndex={-1} id="ask" className="lesson-ask">{question.text}</h2>
+              <div>
+                <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>
+                <textarea id="mine" className="field min-h-48 resize-y" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text}
+                  onChange={(e) => change({ text: e.target.value })} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) next(); }} />
+              </div>
+            </div>
+          ) : <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={next} />}
         </section>
-      ) : null}
-
-      <details>
-        <summary className="w-fit font-medium">Your words and the strong answer</summary>
-        <div className="mt-4"><YourAnswer question={question.id} text={text} /></div>
-      </details>
-
-      <section>
-        <h3 className="mb-2 font-semibold">Two follow-up questions</h3>
-        <p className="text-muted-foreground">Interviewers often ask these next. Think of your answer first, and then open it.</p>
-        {question.more.map((m) => (
-          <details key={m.q} className="border-b py-3">
-            <summary className="font-serif text-[19px]">{m.q}</summary>
-            <p className="prose-teach mt-2 text-muted-foreground"><RichText text={m.a} /></p>
-          </details>
-        ))}
-      </section>
-
-      <Deeper lesson={lesson} />
-      <Onward lesson={lesson} />
-    </div>
+        <WholePicture lesson={lesson}>
+          {stage === "write" ? (
+            <>
+              <h3 className="t-title">Cover these points</h3>
+              <ol aria-label="The parts of a strong answer" className="flex flex-col">
+                {question.parts.map((part, i) => <li key={part.name} className="flex gap-[0.9em] border-b py-[0.7em] text-[1.1em] font-medium last:border-b-0"><span aria-hidden="true" className="w-[1em] text-muted-foreground">{i + 1}</span>{part.name}</li>)}
+              </ol>
+            </>
+          ) : (
+            <>
+              <h3 className="t-small mb-[0.4em] text-muted-foreground">The interview question</h3>
+              <p className="text-[1.22em] leading-snug font-medium text-pretty">{question.text}</p>
+            </>
+          )}
+        </WholePicture>
+      </main>
+    </Screen>
   );
 }

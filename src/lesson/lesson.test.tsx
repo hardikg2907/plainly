@@ -11,8 +11,9 @@ import { data, rank } from "@/lib/search";
 import * as store from "@/lib/store";
 import { arrange, lastShow, looksBack, mixed, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
 import { EDGE, placeLabels } from "./panels/map-layout";
-import { mapLabel } from "./panels/map";
-import { crop, edges, line, NARROW, pointsOn, WIDE } from "./pipe-layout";
+import { mapLabel, mapSize, PAD } from "./panels/map";
+import { usedBoxes } from "./picture";
+import { edges, layoutOf, line, missing, pointsOn } from "./pipe-layout";
 import { Player } from "./player";
 import { SCENES } from "./scenes";
 import { piles } from "./scenes/rag";
@@ -36,9 +37,10 @@ describe("a lesson", () => {
     await user.click(button("Start"));
     expect(ask()).toBe(first.title);
     for (let i = 1; i < first.beats.length; i++) await user.keyboard("{Enter}");
-    expect(screen.getByText(`Part ${first.beats.length} of ${first.beats.length}`)).toBeTruthy();
+    const lines = () => screen.getAllByRole("listitem").filter((li) => li.hasAttribute("data-line")).length;
+    expect(lines()).toBe(first.beats.length);
     await user.keyboard("{Backspace}");
-    expect(screen.getByText(`Part ${first.beats.length - 1} of ${first.beats.length}`)).toBeTruthy();
+    expect(lines()).toBe(first.beats.length - 1);
     await user.click(button("Play again"));
     await user.click(button("Continue"));
     await user.click(button("Continue"));
@@ -46,17 +48,21 @@ describe("a lesson", () => {
     expect(store.get().lessons.rag?.step).toBe(2);
 
     await user.keyboard("h");
-    expect(screen.getByText("Hint.")).toBeTruthy();
+    expect(screen.getByText("Hint:")).toBeTruthy();
     await user.keyboard(String(optionOrder(rag, 1).indexOf(0) + 1));
-    expect(screen.getByText("✕ Not quite.")).toBeTruthy();
+    expect(screen.getByText("Not quite.")).toBeTruthy();
     expect(screen.getByText(/has not seen any help page/)).toBeTruthy();
     expect(document.activeElement).toBe(button("Continue"));
-    await user.click(button("See the picture again"));
-    expect(ask()).toBe(first.title);
+    // The picture plays next to the question, so the reader keeps their place.
+    await user.click(button("Show the picture again"));
+    expect(ask()).toContain("gift wrapping");
+    expect(screen.getByText(`The picture again, 1 of ${first.beats.length}`)).toBeTruthy();
+    await user.click(button("Stop the picture"));
+    expect(screen.queryByText(/^The picture again/)).toBeNull();
 
     view.unmount();
     render(<Player lesson={rag} />);
-    expect(ask()).toBe(first.title);
+    expect(ask()).toContain("gift wrapping");
   });
 
   it("orders items by click, with undo", async () => {
@@ -72,7 +78,7 @@ describe("a lesson", () => {
     await user.click(button("Undo"));
     for (const item of step.items) await user.click(button(new RegExp(item)));
     await user.click(button("Check my order"));
-    expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
+    expect(screen.getByText("Yes, that is right.")).toBeTruthy();
   });
 
   it.each(LESSONS.map((l) => [l.id, l] as const))("%s plays every beat and every question to the end", async (_, lesson: Lesson) => {
@@ -89,7 +95,7 @@ describe("a lesson", () => {
       else if (step.kind === "order") { for (const item of step.items) await user.click(button(new RegExp(item))); await user.click(button("Check my order")); }
       else if (step.kind === "number") { await user.type(screen.getByRole("textbox"), String(step.value)); await user.click(button("Check")); }
       else { await user.click(screen.getByText("Choose from a list instead")); await user.click(button(/Session problems/)); }
-      expect(screen.getByText("✓ Yes, that is right."), step.ask).toBeTruthy();
+      expect(screen.getByText("Yes, that is right."), step.ask).toBeTruthy();
       await user.click(button("Continue"));
     }
     expect(store.get().lessons[lesson.id]?.step).toBe(lesson.steps.length + 1);
@@ -132,9 +138,9 @@ describe("the order of the options", () => {
       expect(names()).toEqual(before);
       if (way === "key") await user.keyboard(String(i + 1));
       else await user.click(options()[i]!.querySelector("button")!);
-      if (o === c.s.ok) expect(screen.getByText("✓ Yes, that is right.")).toBeTruthy();
+      if (o === c.s.ok) expect(screen.getByText("Yes, that is right.")).toBeTruthy();
       else {
-        expect(screen.getByText(/^You chose:/).textContent).toBe(`You chose: ${c.s.options[o]}`);
+        expect(screen.getByText("You chose").parentElement!.textContent).toBe(`You chose${c.s.options[o]}`);
         expect(screen.getByText(c.s.miss[o]!)).toBeTruthy();
       }
       cleanup();
@@ -267,14 +273,11 @@ describe("moving parts", () => {
     expect(lastShow(lesson, 1)).toBe(0);
   });
   it("the ride follows the drawn lines", () => {
-    const d = line(WIDE.at.question, WIDE.at.keyword);
-    const points = pointsOn(d);
-    expect(points[0]).toEqual({ x: WIDE.at.question.x + WIDE.at.question.w / 2, y: WIDE.at.question.y });
-    expect(points.at(-1)!.x).toBeCloseTo(WIDE.at.keyword.x - WIDE.at.keyword.w / 2);
-    expect(points.at(-1)!.y).toBeCloseTo(WIDE.at.keyword.y);
-  });
-  it("the diagram is cut to the rows that a lesson uses", () => {
-    expect(crop(WIDE, ["question", "model"]).height).toBeLessThan(crop(WIDE, ["question", "pages", "test"]).height);
+    const { question, keyword } = layoutOf(["question", "meaning", "keyword", "model"], 720).at;
+    const points = pointsOn(line(question!, keyword!));
+    expect(points[0]).toEqual({ x: question!.x + question!.w / 2, y: question!.y });
+    expect(points.at(-1)!.x).toBeCloseTo(keyword!.x - keyword!.w / 2);
+    expect(points.at(-1)!.y).toBeCloseTo(keyword!.y);
   });
 });
 
@@ -282,18 +285,33 @@ describe("drawing", () => {
   it("reads typed numbers", () => {
     expect([readNumber("0,5"), readNumber("1/2"), readNumber(" 4 "), readNumber(""), readNumber("1/0"), readNumber("x")]).toEqual([0.5, 0.5, 4, null, null, null]);
   });
-  it("draws a straight line between boxes that are one above the other", () => {
-    for (const layout of [WIDE, NARROW]) {
-      for (const [a, b] of edges(["question", "pages", "cut", "meaning", "keyword", "join", "prompt", "model", "answer", "test"], layout.at))
-        if (layout.at[a].x === layout.at[b].x) expect(line(layout.at[a], layout.at[b])).not.toContain("C");
+  it.each([[343, false], [660, true], [724, false], [880, false]])("the boxes of every lesson fit side by side at %i wide", (width, short) => {
+    for (const l of LESSONS) {
+      const used = usedBoxes(l), { at, height } = layoutOf(used, width, short, true);
+      const boxes = used.filter((n) => !(n === "search" && used.includes("meaning"))).map((n) => ({ n, ...at[n]! }));
+      for (const b of boxes) {
+        expect(b.x - b.w / 2, `${l.id} ${b.n}`).toBeGreaterThanOrEqual(-0.01);
+        expect(b.x + b.w / 2, `${l.id} ${b.n}`).toBeLessThanOrEqual(width + 0.01);
+        expect(b.y + b.h / 2, `${l.id} ${b.n}`).toBeLessThanOrEqual(height);
+        for (const c of boxes) if (c.n !== b.n) expect(Math.abs(b.x - c.x) >= (b.w + c.w) / 2 || Math.abs(b.y - c.y) >= (b.h + c.h) / 2, `${l.id}: ${b.n} and ${c.n}`).toBe(true);
+      }
+      // A line between boxes in the same column or row is straight.
+      for (const [a, b] of edges(used)) if (at[a]!.x === at[b]!.x || at[a]!.y === at[b]!.y) expect(line(at[a]!, at[b]!), `${a} to ${b}`).not.toContain("C");
     }
   });
-  it.each([[640, 290, 13], [340, 400, 11.5]])("keeps map labels apart at %i wide", (w, h, size) => {
+  it("a missing box is one that comes later, and the single search is not missing next to the two that replace it", () => {
+    const used = ["question", "search", "meaning", "keyword", "join", "model"] as const;
+    expect(missing(["question", "search", "model"], [...used])).toEqual(["join"]);
+    expect(missing(["question", "meaning", "model"], [...used])).toEqual(["keyword", "join"]);
+    expect(missing([...used], [...used])).toEqual([]);
+  });
+  it.each([[320, false], [343, false], [398, false], [600, false], [660, true], [660, false], [724, false], [880, false]])("keeps map labels apart at %i wide, in a low window: %s", (width, short) => {
+    const { W: w, H: h, size, narrow } = mapSize(width, short);
     data.questions.forEach((q, i) => {
       if (q.kind !== "plain") return;
       const scored = new Set(rank("meaning", i).slice(0, 3).map((x) => x.page));
-      const at = ([x, y]: [number, number]) => ({ x: 14 + x * (w - 28), y: 14 + y * (h - 28) });
-      const dots = data.pages.filter((p) => data.map.pages[p.id]).map((p) => ({ id: p.id, ...at(data.map.pages[p.id]!), text: scored.has(p.id) ? `${mapLabel(p.id, w < 500)} 0.00` : mapLabel(p.id, w < 500) }));
+      const at = ([x, y]: [number, number]) => ({ x: PAD + x * (w - 2 * PAD), y: PAD + y * (h - 2 * PAD) });
+      const dots = data.pages.filter((p) => data.map.pages[p.id]).map((p) => ({ id: p.id, ...at(data.map.pages[p.id]!), text: scored.has(p.id) ? `${mapLabel(p.id, narrow)} 0.00` : mapLabel(p.id, narrow) }));
       const boxes = placeLabels([...dots, { id: "", ...at(data.map.questions[String(q.id)]!), text: "The question" }], w, h, size).map((l) => [l.id, ...l.box] as const);
       const clashes = boxes.flatMap((a, n) => boxes.slice(n + 1).filter((b) => a[1] < b[3] && b[1] < a[3] && a[2] < b[4] && b[2] < a[4]).map((b) => `${q.question}: ${a[0]} / ${b[0]}`));
       expect(clashes).toEqual([]);

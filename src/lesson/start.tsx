@@ -1,16 +1,25 @@
-import { Button } from "@/components/ui/button";
-import type { Lesson } from "@/content/types";
+import { ClockIcon } from "lucide-react";
+import type { CSSProperties } from "react";
+import { LargeFigure } from "@/components/figures";
 import { questionOf } from "@/content/questions";
+import type { Lesson } from "@/content/types";
 
-export function Start({ lesson, onStart }: { lesson: Lesson; onStart: () => void }) {
+// The large drawings are made for a dark panel. Here they take the colours of the page.
+const ON_PANEL = { "--hero": "var(--panel)", "--hero-foreground": "var(--foreground)", "--hero-line": "var(--muted-foreground)", "--hero-mark": "var(--primary-ink)" } as CSSProperties;
+
+export function Start({ lesson }: { lesson: Lesson }) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 animate-fade flex-col gap-5 px-5 py-10 min-[900px]:justify-center">
-      <p className="text-[15px] text-muted-foreground">After this lesson, you can answer:</p>
-      <h2 tabIndex={-1} id="ask" className="font-serif text-[28px] leading-snug font-medium min-[900px]:text-[32px]">“{questionOf(lesson.question).text}”</h2>
-      <p className="prose-teach">{lesson.see}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-4">
-        <Button autoFocus aria-keyshortcuts="Enter" onClick={onStart}>Start</Button>
-        <span className="text-[14px] text-muted-foreground">About {lesson.minutes} minutes. You need no AI knowledge, because we show everything first.</span>
+    <main className="lesson-sides lesson-ask-first">
+      <section aria-label="Lesson step" className="lesson-text">
+        <div className="flex animate-fade flex-col gap-5">
+          <p className="type-teach text-muted-foreground">After this lesson, you can answer:</p>
+          <h2 tabIndex={-1} id="ask" className="type-next text-pretty max-[899px]:text-[26px]">{questionOf(lesson.question).text}</h2>
+          <p className="type-teach">{lesson.see}</p>
+          <p className="type-label flex items-center gap-2 text-muted-foreground"><ClockIcon aria-hidden="true" className="size-[18px]" />{lesson.minutes} minutes. You need no AI knowledge.</p>
+        </div>
+      </section>
+      <div className="lesson-picture grid place-items-center !py-7" style={ON_PANEL}>
+        <LargeFigure lesson={lesson.id} className="h-auto w-full max-w-[600px] animate-fade" />
       </div>
     </main>
   );

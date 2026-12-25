@@ -1,0 +1,45 @@
+import { CircleCheckIcon, CircleXIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+const BOX = "flex w-full items-center gap-3.5 rounded-lg border px-4 py-3 short:py-2 text-left text-[17px] leading-snug font-medium";
+
+interface Props {
+  /** The key that chooses it. */
+  n: number;
+  children: ReactNode;
+  onClick: () => void;
+  /** The place that the reader gave it, in a question about an order. */
+  chosen?: number;
+}
+/** One answer to choose, with its number key at the left. */
+export function Option({ n, children, onClick, chosen }: Props) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={chosen === undefined ? undefined : chosen > 0}
+      className={cn(BOX, "group min-h-14 transition-colors duration-100", chosen ? "border-primary-ink bg-primary-soft" : "border-control-border bg-background hover:border-primary-ink hover:bg-primary-soft active:bg-primary-soft")}>
+      {chosen ? <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-ink text-[15px] font-semibold text-background"><span className="sr-only">Place </span>{chosen}</span>
+        : <kbd aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-md border border-control-border font-sans text-[15px] font-medium text-muted-foreground group-hover:border-primary-ink group-hover:text-primary-ink">{n}</kbd>}
+      <span>{children}</span>
+    </button>
+  );
+}
+
+/** An option after the answer: what the reader chose, or what is right. */
+export function Marked({ right, label, children, why }: { right: boolean; label: string; children: ReactNode; why?: ReactNode }) {
+  const Icon = right ? CircleCheckIcon : CircleXIcon;
+  return (
+    <div>
+      <div className={cn(BOX, "items-start", right ? "border-good bg-good-soft" : "border-bad bg-bad-soft")}>
+        <Icon aria-hidden="true" className={cn("mt-px size-[22px] shrink-0", right ? "text-good" : "text-bad")} />
+        <div>
+          <p className={cn("type-small font-semibold", right ? "text-good" : "text-bad")}>{label}</p>
+          <div>{children}</div>
+        </div>
+      </div>
+      {why ? <p className="mt-2.5 text-[17px] short:mt-1.5 short:text-base short:leading-normal leading-normal text-pretty">{why}</p> : null}
+    </div>
+  );
+}
+
+/** "Not quite" is kind, and it is as large as "Yes". */
+export const Result = ({ right }: { right: boolean }) => <p className={cn("type-section", right ? "text-good" : "text-bad")}>{right ? "Yes, that is right." : "Not quite."}</p>;
