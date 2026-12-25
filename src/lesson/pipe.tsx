@@ -116,12 +116,14 @@ export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = 
           const split = (n === "meaning" || n === "keyword") && isNew(n);
           // A box in the slim row has a line under it, so its note stands beside it.
           const beside = s.look === "slim";
+          // On a phone, the line to the lower row leaves this box downwards and to the left, so the note stands right of it.
+          const right = !beside && edges(pipe.show).some(([a, b]) => a === n && spot(b).y > s.y + s.h);
           const stop = pipe.ride?.indexOf(n) ?? -1;
           return (
             <g key={n} data-node={n} className={cn(split ? "pipe-split" : isNew(n) && "pipe-grow")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : undefined}>
               <Box id={n} spot={s} scale={scale} focus={pipe.focus === n} past={pipe.past?.includes(n)} stop={stop < 0 ? undefined : 200 + stop * LEG} />
               {note ? (
-                <text x={beside ? s.x + s.w / 2 + 10 : s.x} y={beside ? s.y + 5 : s.y + s.h / 2 + (narrow ? 17 : 20)} textAnchor={beside ? "start" : "middle"}
+                <text x={beside ? s.x + s.w / 2 + 10 : right ? s.x + 7 : s.x} y={beside ? s.y + 5 : s.y + s.h / 2 + (narrow ? 17 : 20)} textAnchor={beside || right ? "start" : "middle"}
                   // The outline in the colour of the panel keeps the note readable where a line passes under it.
                   fontSize={readable(14, scale)} paintOrder="stroke" strokeWidth="5" className={cn("stroke-panel font-medium", TONE[note.tone ?? "soft"])}>
                   {note.tone === "bad" ? "✕ " : note.tone === "ok" ? "✓ " : ""}{note.t}
