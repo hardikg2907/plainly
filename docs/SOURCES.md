@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 187 | The source or the measurement says the same. |
+| supported | 198 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
 | our own advice | 11 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 232 | |
+| all | 243 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -22,6 +22,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
 - `src/data/grounded-deep.json`: the place of the right page among all 40, and 100 checked quotes, with `qwen3.5:2b`. Score them with `scripts/measure_grounded_deep.py`.
+- `src/data/scale-walk.json`: a greedy walk on one layer of our 58 pieces, and the size of an index file. Measure it with `scripts/measure_scale_walk.mjs`.
 - `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
@@ -300,7 +301,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | beat | On an upper layer, it goes to the closest neighbour until no neighbour is closer. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “greedily traverses through the elements from the upper layer until a local minimum is reached”. There, the list has room for one piece. |
 | beat | On the lowest layer, it keeps a list of candidates, until all their neighbours are compared. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “a dynamic list W of ef closest found elements”, “until the neighborhood of every element from the list is evaluated” |
 | beat | The start is always the same piece. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “the enter point is a fixed parameter” |
-| beat | A new piece gets linked to the pieces closest to it. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “connecting them to the M closest neighbors”. The paper also has a rule that picks neighbours in different directions. The lesson leaves this out. |
+| beat | A new piece gets linked to the pieces closest to it. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “connecting them to the M closest neighbors”. The paper also has a rule that picks neighbours in different directions. The second half of the lesson uses it. |
 | beat | Chance decides which pieces stand on an upper layer too. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “an integer maximum layer l is randomly selected with an exponentially decaying probability distribution” |
 | beat | More pieces mean more layers. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “a logarithmic scaling of the expected number of layers in the structure” |
 | beat, picture | On a made-up map with 84 points, the walk compares 33 points without the upper layer and 15 with it. A list of three compares 12 points on the lower layer, and a list of six compares 18. | example | supported | `walk-map.ts` runs algorithm 2 of the paper. Each point has links to its three closest, and chance picks the upper layer. No link was changed by hand. We chose a map on which the short list misses a close piece. |
@@ -319,6 +320,17 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | after the question, case | A copy of the rights in the index can be old too. | fact | supported | [AWS, access control for RAG](https://aws.amazon.com/blogs/machine-learning/rethinking-access-control-for-rag-with-amazon-quick-and-amazon-bedrock/): “are a snapshot in time from when the last sync ran” |
 | beat, strong answer | A reranker needs a measurement before you add it. | measured | supported | `rerank.json`: No reranker helped both groups. |
 | more, case | A customer with few pieces needs no index. | advice | supported | [Elastic, kNN](https://www.elastic.co/docs/solutions/search/vector/knn): exact search “is best for small datasets, pre-filtered subsets” |
+| beat | A fast index usually stays in memory. | fact | supported | [FAISS guidelines](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index): “all Faiss indexes are stored in RAM” |
+| beat, question | A vector takes numbers × 4 bytes, and its links M × 2 × 4 bytes. | number | supported | [FAISS guidelines](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index): “The memory usage is (d * 4 + M * 2 * 4) bytes per vector” |
+| beat | A common setting for the links is 16. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “the max number of connections per layer (16 by default)” |
+| beat | The lowest layer keeps up to twice as many links. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “2∙M is a good choice for Mmax0” |
+| beat | A number can also be stored in 2 bytes. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “Each half vector takes `2 * dimensions + 8` bytes of storage” |
+| beat | With 2 bytes, the search can get a little less exact. | fact | supported | [Pinecone](https://www.pinecone.io/learn/series/faiss/hnsw/): “Quantization (half precision, scalar, product, or binary) shrinks any of these, usually at some cost in recall” |
+| after the question | For 200,000 pieces of 1,024 numbers, the formula says 0.845 GB and the file has 0.848 GB. | measured | supported | `scale-walk.json` |
+| beat, question, build | On one layer of 58 pieces with 4 links, the walk found the closest piece in 24 of 100 walks, with room for 10 in 68, with the link rule in 95. | measured | supported | `scale-walk.json`. A small test: one layer, not HNSW. |
+| beat | The 96 links that the 24 code lists choose stay among the lists, and 83 of 100 walks from there to a piece outside end in a list. | measured | supported | `scale-walk.json`. A small test. |
+| beat, question | A link is kept only if the candidate is closer to the new piece than to every piece already linked. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “creates a connection to a candidate only if it is closer to the base (inserted) element compared to any of the already connected candidates” |
+| link | A walk stops early at a piece with no closer neighbour. | fact | supported | [Pinecone](https://www.pinecone.io/learn/series/faiss/hnsw/): “This is a local minimum and acts as our stopping condition” |
 
 ## The follow-up rounds of `embed`, `chunk`, `hybrid` and `scale`
 

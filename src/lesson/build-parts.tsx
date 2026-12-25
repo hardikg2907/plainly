@@ -251,7 +251,7 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
         <Prose className="[&_p]:text-[1.125rem]" lines={[helped ? "This is the whole code." : "This is the whole code, with your answers in it.", ...(step.play ? [`The last line uses it. Press “Run it” to see what comes out. ${step.tries ? "" : " You can also change that line and run it again."}`] : [])]} />
         {step.tries ? (
           <div>
-            <p className="text-[1.0625rem] leading-normal text-pretty">{step.tries.say}</p>
+            <p className="text-[1.0625rem] leading-normal text-pretty"><RichText text={step.tries.say} /></p>
             <ul className="mt-2 flex flex-col items-start gap-1.5">
               {step.tries.lines.map((t) => <li key={t.name}><Button variant="outline" size="sm" aria-disabled={python.busy} className="h-auto min-h-9 py-1.5 text-left whitespace-normal" onClick={() => change(t.code)}>{t.name}</Button></li>)}
             </ul>
