@@ -67,7 +67,7 @@ describe("pages", () => {
     render(<Drills />);
     for (const d of DRILLS) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/^Done /)).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("#/drills/explain-rag");
+    expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/explain-rag");
     expect(screen.getAllByText(/\(optional\)/)).toHaveLength(DRILLS.filter((d) => d.kind === "code").length);
     // A drill that waits names its lesson, and a project says that it comes after all of them.
     expect(screen.getAllByText("After: Cutting pages into pieces")).toHaveLength(DRILLS.filter((d) => d.lesson === "chunk").length);
@@ -75,7 +75,7 @@ describe("pages", () => {
   });
   it("sends a new reader to the first lesson", () => {
     render(<Drills />);
-    expect(screen.getByRole("link", { name: "Start the lesson" }).getAttribute("href")).toBe(`#/lesson/${LESSONS[0]!.id}`);
+    expect(screen.getByRole("link", { name: "Start the lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
   });
   it("says what to know first, and is kind about a lesson that is not done", async () => {
     for (const d of DRILLS) {
@@ -84,7 +84,7 @@ describe("pages", () => {
     }
     await open("two-models");
     expect(screen.getByText(/you can still try this drill/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Text as points" }).getAttribute("href")).toBe("#/lesson/embed");
+    expect(screen.getByRole("link", { name: "Text as points" }).getAttribute("href")).toBe("/lesson/embed");
     cleanup();
     replaceAll({ ...empty(), lessons: { embed: { step: 0, done: "2026-01-01" } } });
     await open("two-models");
@@ -306,12 +306,12 @@ describe("the filters of Practice", () => {
 });
 
 it("Escape leaves a drill, but not from the code", async () => {
-  location.hash = "/drills/write-rrf";
+  history.replaceState(null, "", "/drills/write-rrf");
   render(<DrillView id="write-rrf" />);
   (await screen.findByLabelText("Your Python code")).focus();
   await userEvent.keyboard("{Escape}");
-  expect(location.hash).toBe("#/drills/write-rrf");
+  expect(location.pathname).toBe("/drills/write-rrf");
   act(() => (document.activeElement as HTMLElement).blur());
   await userEvent.keyboard("{Escape}");
-  expect(location.hash).toBe("#/practice");
+  expect(location.pathname).toBe("/practice");
 });

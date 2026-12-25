@@ -3,6 +3,7 @@ import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { WORDS } from "@/content/words";
+import { cameBack } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { arrive } from "@/search/arrive";
 import { FIRST_LESSON } from "@/search/first-lesson";
@@ -18,7 +19,7 @@ export default function Words({ id }: { id: string }) {
   const shown = hits ? SORTED.filter((w) => hits.has(w.id)) : SORTED;
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || cameBack()) return;
     // The app scrolls every new page to the top first, so this waits one frame.
     const frame = requestAnimationFrame(arrive);
     return () => cancelAnimationFrame(frame);

@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: less && q.includes("reduced-motion"), addEventListener: () => {}, removeEventListener: () => {} }));
   // jsdom has no canvas, so each test here is a browser without one.
   HTMLCanvasElement.prototype.getContext = () => null;
-  location.hash = "";
+  history.replaceState(null, "", "/");
   localStorage.clear();
   forgetShown();
   store.replaceAll(store.empty());
@@ -213,7 +213,7 @@ describe("the calendar", () => {
   it("opens from the flame in the menu and from the card on the course page", () => {
     store.replaceAll(p);
     render(<><SideMenu path="/" /><Course id="" /></>);
-    expect(screen.getByRole("link", { name: /of study in a row, with today/ }).getAttribute("href")).toBe("#/progress");
-    expect(screen.getByRole("link", { name: /study days? in a row$|^1 study day$/ }).getAttribute("href")).toBe("#/progress");
+    expect(screen.getByRole("link", { name: /of study in a row, with today/ }).getAttribute("href")).toBe("/progress");
+    expect(screen.getByRole("link", { name: /study days? in a row$|^1 study day$/ }).getAttribute("href")).toBe("/progress");
   });
 });

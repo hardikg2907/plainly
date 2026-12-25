@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
         <p className="mt-3 max-w-xl text-[1.0625rem] text-muted-foreground">Your saved progress is still in this browser. The site may have changed since you opened it, so load the page again first.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button onClick={() => location.reload()}>Load again</Button>
-          <Button variant="outline" onClick={() => { location.hash = "/"; location.reload(); }}>Back to the course</Button>
+          <Button variant="outline" onClick={() => location.assign("/")}>Back to the course</Button>
         </div>
       </main>
     );

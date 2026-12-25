@@ -40,7 +40,7 @@ describe("checklist", () => {
 
 it("an unknown project shows a link back", () => {
   render(<Project id="nope" />);
-  expect(document.querySelector('a[href="#/practice"]')).toBeTruthy();
+  expect(document.querySelector('a[href="/practice"]')).toBeTruthy();
 });
 
 it("reads every example as the thing that it becomes", () => {

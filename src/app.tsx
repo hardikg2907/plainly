@@ -6,7 +6,7 @@ import { ThemeColor } from "@/components/theme-button";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/frame/frame";
 import { Panels } from "@/frame/panels";
-import { usePath } from "@/lib/router";
+import { startAt, usePath } from "@/lib/router";
 import { whenIdle } from "@/lib/idle";
 import { useTitle } from "@/lib/title";
 import { match, preload } from "@/routes";
@@ -20,14 +20,14 @@ function Arrive({ path }: { path: string }) {
   // Before the browser takes its picture of the new page, or the page would jump during the transition.
   useLayoutEffect(() => {
     if (lastPath !== null && lastPath !== path) {
-      window.scrollTo(0, 0);
+      window.scrollTo(0, startAt());
       document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
     }
     lastPath = path;
   }, [path]);
   // The pages behind the main links of this page, then the search box, so the next click never waits.
   useEffect(() => whenIdle(() => {
-    for (const a of [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="#/"]')].slice(0, 3)) preload(a.hash.slice(1));
+    for (const a of [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/"]')].slice(0, 3)) preload(a.pathname);
     loadSearch().catch(() => {});
   }), [path]);
   return null;
@@ -66,7 +66,7 @@ export function App() {
       <Panels path={path} />
       {bare ? null : (
         <>
-          {/* A button, because a link to #main would change the route. */}
+          {/* A button, because a link to #main would add an entry to the history. */}
           <button type="button" className="sr-only rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50" onClick={() => document.querySelector<HTMLElement>("h1")?.focus()}>
             Skip to content
           </button>

@@ -15,7 +15,6 @@ import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
 import type { Progress } from "@/lib/store";
 import Check from "@/views/check";
-import OldStart from "@/views/old-start";
 import Course from "@/views/home";
 import LessonView from "@/views/lesson";
 import ProgressPage from "@/views/progress";
@@ -33,7 +32,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 11, 24, 21));
   vi.stubGlobal("scrollTo", () => {});
-  location.hash = "";
+  history.replaceState(null, "", "/");
   store.replaceAll(store.empty());
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -115,7 +114,7 @@ describe("the two counts", () => {
     localStorage.setItem("plainly.seen", JSON.stringify({ lessons: ["model"], score: 9 }));
     store.replaceAll(p);
     render(<Course id="" />);
-    expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toBe("#/lesson/embed");
+    expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toBe("/lesson/embed");
     expect(screen.getByRole("link", { name: "Answer, 2 min" })).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("plainly.seen")!)).toEqual({ finished: 2, remembered: 1 });
   });
@@ -124,7 +123,7 @@ describe("the two counts", () => {
 describe("the course page", () => {
   it("shows a first visitor every lesson, the total time and one way to start", () => {
     render(<Course id="" />);
-    expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`#/lesson/${LESSONS[0]!.id}`);
+    expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
     for (const l of LESSONS) expect(screen.getByText(l.title)).toBeTruthy();
     expect(screen.getByText(`${LESSONS.length} lessons, about ${5 * Math.round(LESSONS.reduce((sum, l) => sum + l.minutes, 0) / 5)} minutes`)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
@@ -155,7 +154,7 @@ describe("the course page", () => {
     store.replaceAll(at({ lessons: done("2026-12-22"), due: { [LESSONS[0]!.question]: { day: TODAY, gap: 0 } } }));
     render(<Course id="" />);
     const rows = within(screen.getByRole("region", { name: "Lessons" })).getAllByRole("link");
-    expect(rows[0]!.getAttribute("href")).toBe("#/check");
+    expect(rows[0]!.getAttribute("href")).toBe("/check");
     expect(rows[1]!.getAttribute("aria-current")).toBe("step");
     expect(rows[1]!.textContent).toContain("You are here");
   });
@@ -165,18 +164,13 @@ describe("the course page", () => {
     for (const l of PLANNED[id]!.lessons) { expect(screen.getByText(l.title)).toBeTruthy(); expect(screen.getByText(l.question)).toBeTruthy(); }
     expect(within(screen.getByRole("main")).getAllByRole("link")).toHaveLength(1);
   });
-  it("sends the old starting page to the course", () => {
-    location.hash = "#/start";
-    render(<OldStart />);
-    expect(location.hash).toBe("#/");
-  });
 });
 
 describe("the side menu", () => {
   it("lists every chapter, counts what is ready in Practice and marks the page", () => {
     store.replaceAll(at({ lessons: done("2026-12-22", "2026-12-22", "2026-12-23") }));
     render(<SideMenu path="/drills/two-models" />);
-    for (const c of CHAPTERS) expect(screen.getByRole("link", { name: new RegExp(c.title) }).getAttribute("href")).toBe(`#/chapter/${c.id}`);
+    for (const c of CHAPTERS) expect(screen.getByRole("link", { name: new RegExp(c.title) }).getAttribute("href")).toBe(`/chapter/${c.id}`);
     const known = LESSONS.slice(0, 3).map((l) => l.id);
     expect(screen.getByRole("link", { name: /^Practice/ }).textContent).toContain(`${DRILLS.filter((d) => known.includes(d.lesson)).length + known.length} ready for you`);
     expect(screen.getByRole("link", { name: /^Practice/ }).getAttribute("aria-current")).toBe("page");
@@ -242,17 +236,17 @@ describe("the check", () => {
   it("Later and Escape leave the question due, and the words stay", async () => {
     const user = userEvent.setup();
     store.replaceAll(at({ lessons: done("2026-12-22"), due: { rag: due } }));
-    location.hash = "/check";
+    history.replaceState(null, "", "/check");
     const page = render(<Check />);
     await user.type(screen.getByRole("textbox"), "my answer");
     await user.click(screen.getByRole("link", { name: "Later" }));
-    expect(location.hash).toBe("#/");
+    expect(location.pathname).toBe("/");
     page.unmount();
-    location.hash = "/check";
+    history.replaceState(null, "", "/check");
     render(<Check />);
     expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("my answer");
     await user.keyboard("{Escape}");
-    expect(location.hash).toBe("#/");
+    expect(location.pathname).toBe("/");
     expect([store.get().due.rag, store.get().marks.rag]).toEqual([due, undefined]);
   });
   it("gives no second try after a reload, and keeps the words", async () => {
