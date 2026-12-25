@@ -5,7 +5,6 @@ import { questionOf } from "@/content/questions";
 import type { FollowUp, Lesson, Round } from "@/content/types";
 import { Marked, Option, Result } from "@/lesson/option";
 import { PanelView } from "@/lesson/panel-view";
-import { Boxes } from "@/lesson/picture";
 import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "@/lesson/screen";
 import { seen, showResult } from "@/lesson/seen";
 import { finishRound, get, saveRound, useSelect } from "@/lib/store";
@@ -72,6 +71,8 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
   const bar = <RoundBar title={lesson.title} at={m.at + 1} fill={fillOf(m)} />;
   if (m.stage === "end") return <Screen bar={bar}><End lesson={lesson} round={round} picks={picks} /></Screen>;
 
+  // Without its own picture, a question stands alone, and the words to say come under the replies.
+  const pictured = Boolean(round[m.at]!.fact?.panel);
   const now = round[m.at]!, chosen = m.stage === "told" ? picks[m.at]! : undefined;
   return (
     <Screen bar={bar} foot={
@@ -80,7 +81,7 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
           : <MainButton onClick={next}>{m.stage === "fact" ? "Continue" : m.at + 1 < round.length ? "Next question" : "See all three"}</MainButton>}
       </Foot>
     }>
-      <main ref={page} className="lesson-sides lesson-ask-first lesson-round">
+      <main ref={page} className={cn("lesson-round", pictured ? "lesson-sides lesson-ask-first" : "lesson-page lesson-alone")}>
         <section aria-label={`Question ${m.at + 1} of ${round.length}`} className="lesson-text">
           <div key={m.at} className="flex animate-fade flex-col gap-5 short:gap-3">
             <Before lesson={lesson} round={round} at={m.at} picks={picks} />
@@ -91,19 +92,19 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
             <div className="stack">
               {m.stage === "fact" ? <p className="type-now text-pretty"><RichText text={now.fact!.say} /></p> : null}
               {/* The replies and each explanation keep their room while they do not show, so the question above never moves. */}
-              <Waiting waits={m.stage !== "reply"}>
+              {pictured || m.stage === "reply" ? <Waiting waits={m.stage !== "reply"}>
                 {now.fact ? <p className="type-body mb-5 text-pretty text-muted-foreground max-[899px]:hidden short:mb-3"><RichText text={now.fact.say} /></p> : null}
                 <ul id="replies" tabIndex={-1} aria-label="Three replies" className="flex flex-col gap-2.5 outline-none">
                   {now.options.map((o, i) => <li key={o.text}><Option n={i + 1} onClick={() => pick(i)}>{o.text}</Option></li>)}
                 </ul>
-              </Waiting>
-              {now.options.map((o, i) => <Waiting key={o.text} waits><Told now={now} chosen={i} /></Waiting>)}
+              </Waiting> : null}
+              {pictured && now.options.map((o, i) => <Waiting key={o.text} waits><Told now={now} chosen={i} /></Waiting>)}
               {/* It lies over the replies, so while it is empty it must let clicks through. */}
-              <div aria-live="polite" className="empty:pointer-events-none">{chosen === undefined ? null : <Told now={now} chosen={chosen} />}</div>
+              <div aria-live="polite" className="empty:pointer-events-none">{chosen === undefined ? null : <><Told now={now} chosen={chosen} />{pictured ? null : <Strong text={now.strong} className="mt-6 animate-fade short:mt-4" />}</>}</div>
             </div>
           </div>
         </section>
-        <Side key={m.at} lesson={lesson} now={now} told={chosen !== undefined} />
+        {pictured ? <Side key={m.at} now={now} told={chosen !== undefined} /> : null}
       </main>
     </Screen>
   );
@@ -137,18 +138,22 @@ function Told({ now, chosen }: { now: FollowUp; chosen: number }) {
   );
 }
 
-/** The picture of the question, or the diagram of the lesson, and then the words to say. */
-const Side = ({ lesson, now, told }: { lesson: Lesson; now: FollowUp; told: boolean }) => (
+const Strong = ({ text, className }: { text: string; className?: string }) => (
+  <section aria-labelledby="strong" className={cn("rounded-[0.625rem] border border-control-border bg-card px-[1.2em] py-[1em]", className)}>
+    <h3 id="strong" className="type-label mb-[0.4em] font-semibold text-muted-foreground">How to say it</h3>
+    <p className="leading-relaxed text-pretty">{text}</p>
+  </section>
+);
+
+/** The picture of the question, and then the words to say. */
+const Side = ({ now, told }: { now: FollowUp; told: boolean }) => (
   <div className="lesson-picture lesson-middle lesson-talk">
     <div className="lesson-inner look-size flex animate-fade flex-col gap-[1.8em]">
       <aside aria-label="A closer look">
-        {now.fact?.panel ? <><PanelView panel={now.fact.panel} answered={false} replay={0} still /><p className="sr-only">{now.fact.pic}</p></> : <Boxes lesson={lesson} />}
+        <PanelView panel={now.fact!.panel!} answered={false} replay={0} still /><p className="sr-only">{now.fact!.pic}</p>
       </aside>
       <Waiting waits={!told}>
-        <section aria-labelledby="strong" className="rounded-[0.625rem] border border-control-border bg-card px-[1.2em] py-[1em]">
-          <h3 id="strong" className="type-label mb-[0.4em] font-semibold text-muted-foreground">How to say it</h3>
-          <p className="leading-relaxed text-pretty">{now.strong}</p>
-        </section>
+        <Strong text={now.strong} />
       </Waiting>
     </div>
   </div>

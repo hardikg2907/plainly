@@ -186,8 +186,8 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 - **Words:** `[[id|text]]` has a dotted underline and opens a small popover below the word. It never covers the title or the close button.
 - **Keyboard:** 1 to 4 choose, A to D put in order, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
 - **Your answer:** a box with an edge and a line of help inside. Next to it, "Cover these points" with the names of the parts. The instruction appears once. Saying it out loud is as good as writing it, and the button says what comes next.
-- **Done:** the result is the largest thing on the screen, with a short drawing of the finished diagram. The button for the next lesson is directly under it, visible without scrolling. While the follow-up round is open, its button is the main one, and the next lesson is the second one. Then come the day when the question returns, the words, the links and the closed sources.
-- **A finished lesson opens on what the reader has:** the full diagram, the main points, the reader's own answer next to the strong one, and the return day. Each main point looks like a link and opens its part. On the day when the question is due, the diagram, the main points and the strong answer stay closed until the reader has answered.
+- **Done:** the result is the largest thing on the screen. The button for the next lesson is directly under it, visible without scrolling. While the follow-up round is open, its button is the main one, and the next lesson is the second one. Then come the day when the question returns, the words, the links and the closed sources.
+- **A finished lesson opens on what the reader has:** the main points at the right of the question, the reader's own answer next to the strong one, and the return day. Each main point looks like a link and opens its part. On the day when the question is due, the diagram, the main points and the strong answer stay closed until the reader has answered.
 - **Nothing is lost.** Each step (by its name, so a lesson can change), the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
 
 ## Follow-up round
@@ -195,7 +195,7 @@ The same screen as a lesson, because the same conversation goes on. Its address 
 
 - **Left:** the reply that the question digs into, then "The interviewer asks" and the question, the largest text. The label over the reply says who spoke: "Your answer so far" at the first question, "You said" when the reader chose the strong reply, and "A strong reply" when not.
 - **A fact comes before the replies.** It stands under the question with its picture at the right. Then it turns quiet, and the three replies appear under it.
-- **Right:** the picture of the fact, or the diagram of the lesson. After the choice, "How to say it" appears under it with the strong reply in full.
+- **Right:** the picture of the fact. A question without a fact stands alone, like a question in a lesson. After the choice, "How to say it" appears under it with the strong reply in full.
 - **Nothing jumps.** The replies, the explanation and "How to say it" keep their room before they show. On a phone they do not, because it has no room to give away.
 - **The end:** the three questions with their strong replies, to read out loud or copy, and then the next lesson. "More questions like these" holds the follow-up questions that the round did not ask.
 - **First study of the day:** the moment of the study day takes the place of the list at the right. The list stands directly under it, and the main button "Read the three replies" leads there. After a reload the list is at the right again. A round from an earlier day never shows the moment.
@@ -235,7 +235,7 @@ It is the memory of the course, so it must be exact and steady. It is on the scr
 
 ## Motion explains or confirms
 - **Explains:** in a lesson, the picture moves first and the words come after it. Never two sides at once. One movement takes 300 to 900 ms, and a whole thought stays under 1.5 seconds. The words fade in 160 ms.
-- **Confirms:** a press, a tick, a saved answer or a new count reacts within 100 ms and settles within 250 ms. When a lesson is done, the diagram draws itself once and the count goes up by one. The only celebration is the moment of a study day.
+- **Confirms:** a press, a tick, a saved answer or a new count reacts within 100 ms and settles within 250 ms. When a lesson is done, the count goes up by one. The only celebration is the moment of a study day.
 - Pages change with a short, quiet transition, never longer than 200 ms.
 - A click shows at once: the menu marks the new page. When the page needs more than 200 ms, a thin line at the top says so, and after a second a text for screen readers (`src/frame/waiting.tsx`). No spinner.
 - The page that the reader asked for loads first. Everything else waits in `src/lib/idle.ts`, one after the other, and stays away on a slow line.

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { Lesson, NodeId, Panel } from "@/content/types";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
@@ -68,18 +68,3 @@ export function Picture({ lesson, moment, before, replay, still, answered, onRep
     </div>
   );
 }
-
-/** The finished diagram of a lesson, without the marks of one step. With `draw` it draws itself once. */
-export function Boxes({ lesson, draw }: { lesson: Lesson; draw?: boolean }) {
-  const last = allPipes(lesson).at(-1);
-  return last ? <PipeDiagram pipe={{ show: last.show }} draw={draw} /> : null;
-}
-/** The finished diagram with something under it, for the parts after the last step. */
-export const WholePicture = ({ lesson, children }: { lesson: Lesson; children: ReactNode }) => (
-  <div className="lesson-picture lesson-look-only lesson-middle">
-    <div className="lesson-inner">
-      <div className="lesson-pipe"><Boxes lesson={lesson} /></div>
-      <div className="look"><div className="look-size">{children}</div></div>
-    </div>
-  </div>
-);

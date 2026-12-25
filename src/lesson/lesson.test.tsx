@@ -242,6 +242,23 @@ describe("the picture of a question", () => {
   });
 });
 
+describe("the parts after the last step", () => {
+  const diagram = () => document.querySelector("svg [data-node]");
+  it("never repeat the diagram, and a case stands alone", async () => {
+    const user = userEvent.setup();
+    store.saveStep("rag", "end");
+    render(<Player lesson={rag} />);
+    expect(screen.getByRole("heading", { name: "Cover these points" })).toBeTruthy();
+    expect(diagram()).toBeNull();
+    await user.click(button("Compare with a strong answer"));
+    expect(diagram()).toBeNull();
+    await user.click(button("Go to the three cases"));
+    expect(screen.getByText("Case 1 of 3")).toBeTruthy();
+    expect(document.querySelector(".lesson-picture")).toBeNull();
+    expect(diagram()).toBeNull();
+  });
+});
+
 describe("watch, and then read", () => {
   /** A movement that ends when the test says so. */
   const movement = () => { let end = () => {}; const finished = new Promise<void>((ok) => { end = ok; }); const a = { playState: "running", finished, finish: () => { a.playState = "finished"; end(); } }; return a; };

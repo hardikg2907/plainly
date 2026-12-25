@@ -87,19 +87,15 @@ interface Props {
   used?: NodeId[];
   /** True when some moment of the lesson writes a note under a box, so the height never changes. */
   notes?: boolean;
-  /** Draws the whole diagram once, box after box. */
-  draw?: boolean;
 }
 /** The diagram that grows through a lesson. Keep it mounted between steps, so only new parts move. */
-export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = false, draw = false }: Props) {
+export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = false }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const { width, scale } = useRoom(holder, 724);
   const { at, height, narrow } = layoutOf(used, width, useShort(), notes);
   const away = missing(pipe.show, used);
   const spot = (n: NodeId) => at[n]!;
-  const isNew = (n: NodeId) => !draw && !seen.includes(n) && !away.includes(n);
-  const order = [...pipe.show].sort((a, b) => spot(a).x - spot(b).x);
-  const turn = (n: NodeId) => order.indexOf(n) * 130;
+  const isNew = (n: NodeId) => !seen.includes(n) && !away.includes(n);
   const legs = pipe.ride?.slice(1).map((b, i) => line(spot(pipe.ride![i]!), spot(b)));
 
   return (
@@ -110,7 +106,7 @@ export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = 
             const check = a === "test", quiet = away.includes(a) || away.includes(b);
             return (
               <path key={`${a}-${b}`} d={line(spot(a), spot(b))} pathLength={check ? undefined : 1} strokeDasharray={check ? "4 4" : undefined}
-                className={cn(quiet ? "stroke-control-border/55" : (LINE[a] ?? LINE[b] ?? "stroke-muted-foreground/70"), (draw || isNew(a) || isNew(b)) && (check ? "sc-fade" : "sc-line"))} style={draw ? delay(turn(b)) : undefined} />
+                className={cn(quiet ? "stroke-control-border/55" : (LINE[a] ?? LINE[b] ?? "stroke-muted-foreground/70"), (isNew(a) || isNew(b)) && (check ? "sc-fade" : "sc-line"))} />
             );
           })}
         </g>
@@ -122,7 +118,7 @@ export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = 
           const beside = s.look === "slim";
           const stop = pipe.ride?.indexOf(n) ?? -1;
           return (
-            <g key={n} data-node={n} className={cn(split ? "pipe-split" : isNew(n) ? "pipe-grow" : draw && "sc-fade")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : draw ? delay(turn(n)) : undefined}>
+            <g key={n} data-node={n} className={cn(split ? "pipe-split" : isNew(n) && "pipe-grow")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : undefined}>
               <Box id={n} spot={s} scale={scale} focus={pipe.focus === n} past={pipe.past?.includes(n)} stop={stop < 0 ? undefined : 200 + stop * LEG} />
               {note ? (
                 <text x={beside ? s.x + s.w / 2 + 10 : s.x} y={beside ? s.y + 5 : s.y + s.h / 2 + (narrow ? 17 : 20)} textAnchor={beside ? "start" : "middle"}
