@@ -1,3 +1,4 @@
+import { change, coins } from "../../lib/measured";
 import { data, keywords, placeOf, rank, recall, titleOf } from "../../lib/search";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
@@ -8,6 +9,9 @@ const kw = keywords("section");
 const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code"), all: recall("meaning") };
 const j = { plain: recall("position", "plain"), code: recall("position", "code"), all: recall("position") };
 const added = recall("sum");
+const codes = change("meaning", "position", "code"), normal = change("meaning", "position", "plain");
+const first = { plain: change("position", "minilm", "plain"), code: change("position", "minilm", "code") };
+const second = { plain: change("position", "mxbai", "plain"), code: change("position", "mxbai", "code") };
 const one = ["question", "pages", "cut", "search", "prompt", "model", "answer"] as const;
 const two = ["question", "pages", "cut", "meaning", "keyword", "prompt", "model", "answer"] as const;
 const joined = ["question", "pages", "cut", "meaning", "keyword", "join", "prompt", "model", "answer"] as const;
@@ -75,22 +79,23 @@ export const hybrid: Lesson = {
     },
     {
       kind: "show", title: "What it costs",
-      keep: "In our test, joining helped codes and hurt plain questions. A reranker may repair that, but it is slow.",
+      keep: "Joining found every code. Plain questions may have got worse, and a reranker did not simply repair them.",
       pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" } } },
       beats: [
-        { say: `We tested it with ${m.code.n} questions about codes. Vector search finds ${m.code.hits} of the right pages. With both searches, it is all ${j.code.hits}.`, pic: `Two bars for codes: ${m.code.hits} of ${m.code.n}, and ${j.code.hits} of ${j.code.n}.`, panel: scene("price", 0) },
-        { say: `But plain questions get worse. They fall from ${m.plain.hits} to ${j.plain.hits} of ${j.plain.n}.`, pic: `Two bars for plain questions: ${m.plain.hits}, and then ${j.plain.hits}.`, panel: scene("price", 1) },
-        { say: `Here is why. For “How do I pay in parts?”, keyword search puts “Spare parts” first. Such weak results get points too, and they push the right page to place ${placeOf("position", parts)}.`, pic: `Vector search has the right page first. In the joined list it is at place ${placeOf("position", parts)}.`, panel: scene("price", 2) },
-        { say: "A [[reranker]] may repair this. This second model reads the question together with each page on a short list, here 20, and sorts them again. It is too slow to read every page.", pic: "20 pages go into a reranker, and three come out in a new order.", pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" }, prompt: { t: "best 3 of 20" } } }, panel: scene("price", 3) },
+        { say: `We tested both searches together. For codes, the right pages went from ${m.code.hits} to ${j.code.hits} of ${j.code.n}. ${codes.better} got better and ${codes.worse || "none"} got worse, so this is hardly luck.`, pic: `Two bars for codes: ${m.code.hits} of ${m.code.n}, and ${j.code.hits} of ${j.code.n}.`, panel: scene("price", 0) },
+        { say: `Plain questions went from ${m.plain.hits} to ${j.plain.hits} of ${j.plain.n}. Only ${normal.worse} of them changed, so this can be luck. To be sure, we need many more.`, pic: `Two bars for plain questions: ${m.plain.hits}, and then ${j.plain.hits}. All ${normal.worse} changes go in one direction, and that happens with ${normal.worse} coins in 1 of ${coins(normal.worse)} tries.`, panel: scene("price", 1) },
+        { say: `Still, one of them shows a cause. For “How do I pay in parts?”, keyword search puts “Spare parts” first, and this weak result gets points too.`, pic: `Vector search has the right page first. The two others start with “Spare parts”. In the joined list it is at place ${placeOf("position", parts)}.`, panel: scene("price", 2) },
+        { say: "A [[reranker]] is a second model. It reads the question together with each page on a short list, here 20, and sorts them again. It is too slow for all pages.", pic: "20 pages go into a reranker, and three come out in a new order.", pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" }, prompt: { t: "best 3 of 20" } } }, panel: scene("price", 3) },
+        { say: `We tried two small ones. One helped no group. The other found ${second.plain.after - second.plain.before} more plain questions, but it lost ${second.code.worse} codes. So measure it before you add it.`, pic: `A table. The joined list has ${j.plain.hits} plain questions and ${j.code.hits} codes. The first reranker has ${first.plain.after} and ${first.code.after}, and the second one ${second.plain.after} and ${second.code.after}.`, panel: scene("price", 4) },
       ],
     },
     {
       kind: "choice",
       ask: "You add keyword search to your company’s assistant. The total score goes up. What do you look at before you ship it?",
       options: ["Each kind of question by itself", "The total, which shows that it got better", "The questions with codes, which you built it for"], ok: 0,
-      miss: { 1: "Our total went up too, and plain questions still got worse.", 2: "The codes got better for us too. The other questions paid for it." },
+      miss: { 1: `Our total went up too, and ${normal.worse} plain questions still got worse.`, 2: `The codes got better for us too. But ${normal.worse} plain questions got worse, and you would not see that.` },
       hint: "What happened to our plain questions?",
-      then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That number hides the plain questions that got worse. If many people ask those, repair them before you ship. The next lesson is about this.`],
+      then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That number hides that no plain question got better, and ${normal.worse} got worse. So test more plain questions before you ship. The next lesson is about this.`],
       panel: { p: "board", methods: ["meaning", "position"] },
     },
     {
@@ -113,7 +118,7 @@ export const hybrid: Lesson = {
     },
   ],
   links: [
-    { title: "Hybrid search", from: "Supabase docs", url: "https://supabase.com/docs/guides/ai/hybrid-search", type: "Article", length: "10 min", why: "RRF built in Postgres, with the full query." },
+    { title: "Hybrid search in Postgres", from: "Neon guides", url: "https://neon.com/guides/hybrid-search-postgres-bm25-vector-rrf", type: "Article", length: "15 min", why: "BM25, vector search and RRF in one query, with the same 60 as here. It uses two extensions of this company." },
   ],
   sources: [
     { title: "Contextual Retrieval in AI Systems", from: "Anthropic", url: "https://www.anthropic.com/research/contextual-retrieval", year: 2024, backs: "Vector search can miss an exact error code, and BM25 finds it. A reranker sorts the best 150." },
