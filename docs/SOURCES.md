@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 207 | The source or the measurement says the same. |
+| supported | 208 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 9 | The source or the measurement says something else. |
 | our own advice | 12 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 256 | |
+| all | 257 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -300,6 +300,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | beat | In one study, models did worst with the middle of a long prompt. | fact | supported | [Liu 2023](https://arxiv.org/abs/2307.03172): “significantly degrades when models must access relevant information in the middle of long contexts” |
 | beat | Another study saw no clear effect of the place. | fact | supported | [Chroma 2025](https://www.trychroma.com/research/context-rot): 11 needle positions, on one simple task. |
 | beat | Of 100 quotes, 22 stand on a page as written, and 86 without the outer quote marks. 84 pass the check, and 15 of those answers are wrong. 5 rejected quotes have a heading in front. | measured | supported | `grounded-deep.json`. We read all 84 passed answers. |
+| beat, program | A line inside a page can give orders to the model. In our test, it obeyed in 1 of 20 answers, and in 0 of 20 without the line. | measured | supported | `grounded-deep.json`. [OWASP](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): “accepts input from external sources, such as websites or files” |
 | beat, build | A quote passes only as whole sentences. | advice | our own advice | [Claude, citations](https://platform.claude.com/docs/en/build-with-claude/citations) cuts pages into sentences: “plain text and PDF documents are automatically chunked into sentences”. It does not say that a checker must do so. |
 | beat, question | The results of the two rules, and the prices of the two errors. Before: measured results that left out wrong answers with the right page. | example | wrong, fixed | Made up, and the lesson says so. The real counts of both rules stand in a table: 40 and 34 made up of 100, 35 and 40 wrong of 200, 2 and 5 refused of 200 (`grounded.json`). These gaps can be luck. |
 | link | A wrong answer can be scored worse than “I don’t know”. | advice | supported | [OpenAI 2025](https://openai.com/index/why-language-models-hallucinate/): “Penalize confident errors more than you penalize uncertainty” |
