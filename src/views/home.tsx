@@ -14,6 +14,7 @@ import { keep } from "@/lib/load";
 import { type Progress, useProgress } from "@/lib/store";
 import { count, currentChapter, drillsIn, drillsReady, dueIds, isDone, isHalf, lessonsIn, lessonsLeft, nextStep, projectsIn } from "@/progress/logic";
 import { SaveWarning } from "@/progress/parts";
+import { freshLesson, useSeen } from "@/progress/seen";
 
 /** Few readers open a planned chapter, so its questions are not part of the first page. */
 const planned = keep(() => import("@/course/planned"));
@@ -24,11 +25,11 @@ function Planned({ chapter }: { chapter: string }) {
   return <View chapter={chapter} />;
 }
 
-function LessonRow({ p, lesson, here, due }: { p: Progress; lesson: LessonLine; here: boolean; due: boolean }) {
+function LessonRow({ p, lesson, here, due, fresh }: { p: Progress; lesson: LessonLine; here: boolean; due: boolean; fresh: boolean }) {
   const done = isDone(p, lesson), half = isHalf(p, lesson), { share } = placeIn(lesson, p);
   const state: RowState = due ? "back" : done ? "finished" : here ? "next" : half ? "started" : "open";
   return (
-    <Row to={due ? "/check" : `/lesson/${lesson.id}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={questionOf(lesson.question).short} state={state} value={share} here={here} later={!done && !here && !half}
+    <Row to={due ? "/check" : `/lesson/${lesson.id}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={questionOf(lesson.question).short} state={state} value={share} fresh={fresh} here={here} later={!done && !here && !half}
       strong={due || here} note={due ? "Back today" : here ? "You are here" : <Minutes>{lesson.minutes} min</Minutes>} />
   );
 }
@@ -45,14 +46,14 @@ function PracticeRow({ p, chapter, here }: { p: Progress; chapter: string; here:
 
 function Written({ p, chapter }: { p: Progress; chapter: Chapter }) {
   const lesson = lessonsLeft(p).find((l) => l.chapter === chapter.id);
-  const due = dueIds(p), step = nextStep(p).kind;
+  const due = dueIds(p), step = nextStep(p).kind, fresh = freshLesson(p, useSeen());
   return (
     <>
       <NextPanel p={p} lesson={lesson} />
       <div className="grid items-start gap-x-7 gap-y-6 min-[1044px]:grid-cols-[minmax(0,1fr)_19.75rem]">
         <section aria-label="Lessons">
           <List>
-            {lessonsIn(chapter.id).map((l) => <LessonRow key={l.id} p={p} lesson={l} here={l === lesson} due={due.includes(l.question)} />)}
+            {lessonsIn(chapter.id).map((l) => <LessonRow key={l.id} p={p} lesson={l} here={l === lesson} due={due.includes(l.question)} fresh={l === fresh} />)}
             <PracticeRow p={p} chapter={chapter.id} here={step === "drill" || step === "project"} />
           </List>
         </section>
