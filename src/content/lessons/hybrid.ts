@@ -1,5 +1,6 @@
 import { change, coins } from "../../lib/measured";
 import { data, keywords, placeOf, rank, recall, titleOf } from "../../lib/search";
+import { pieces } from "../../lib/say";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
@@ -45,7 +46,7 @@ export const hybrid: Lesson = {
       keep: "Keyword search finds exact words, and a rare word counts most. The usual formula is BM25.",
       beats: [
         { say: `Remember the simple search that compares words. It is usually called keyword search, and it looks through the same pieces. “E-781” is in only ${kw.piecesWith("E-781")} of ${kw.size} pieces.`, pic: `A field of ${kw.size} small pieces. One lights up.`, pipe: { show: [...two], focus: "keyword" }, panel: scene("code", 0) },
-        { say: "A rare word says a lot about a page, so it gets many points. A word that is in many pieces gets few. The usual formula for this is [[bm25|BM25]].", pic: "Two bars. “E-781” is in one piece and gets the long bar. “order” is in ten pieces and gets a short one.", panel: scene("code", 1) },
+        { say: "A rare word says a lot about a page, so it gets many points. A word that is in many pieces gets few. The usual formula for this is [[bm25|BM25]].", pic: `Two bars. “E-781” is in ${pieces(kw.piecesWith("E-781"))} and gets the long bar. “order” is in ${pieces(kw.piecesWith("order"))} and gets a short one.`, panel: scene("code", 1) },
         { say: "Now the right list comes first.", pic: `Vector search has the right list at place ${placeOf("meaning", code)}, and keyword search has it at place ${placeOf("keyword", code)}.`, panel: scene("code", 2) },
       ],
     },
