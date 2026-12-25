@@ -57,7 +57,7 @@ export function Builds({ lesson, onOpen }: { lesson: Lesson; onOpen: (step: numb
     return (
       <p key={s.id} className="type-body flex items-start gap-2.5">
         <Icon aria-hidden="true" className={cn("mt-[0.1875rem] size-[1.125rem] shrink-0", how === "passed" ? "text-good" : "text-muted-foreground")} />
-        <span>{how === "passed" ? <>You built: {s.title}</> : <>{how === "shown" ? "You read the solution, and can still build it yourself:" : "Not built yet:"} <button type="button" onClick={() => onOpen(i + 1)} className="rounded-sm text-left font-medium text-primary-ink underline underline-offset-4 hover:text-foreground">{s.title}</button></>}</span>
+        <span>{how === "passed" ? <>You built: {s.title}</> : <>{how === "shown" ? "You read the solution. You can still build it yourself:" : "Not built yet:"} <button type="button" onClick={() => onOpen(i + 1)} className="rounded-sm text-left font-medium text-primary-ink underline underline-offset-4 hover:text-foreground">{s.title}</button></>}</span>
       </p>
     );
   });

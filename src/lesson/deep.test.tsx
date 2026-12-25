@@ -185,9 +185,10 @@ describe("the build", () => {
     const row = screen.getByText(build.tests[0]!.why).closest("li")!;
     expect(row.textContent!.indexOf(build.tests[0]!.why)).toBeLessThan(row.textContent!.indexOf(build.tests[0]!.call));
     expect(play.sound).toHaveBeenLastCalledWith("notquite");
+    expect(screen.getAllByText(/^Expected/).map((e) => e.textContent)).toEqual(["Expected 'Lost deliveries'", "Expected 'Spare parts'", "Expected about 1.667"]);
     expect(screen.queryByText(build.then[0]!)).toBeNull();
     // Only the first line of a long result comes into view, so that the code stays next to it.
-    expect(scrolled.mock.contexts.at(-1)).toBe(screen.getByText(/0 of 2 tests pass/));
+    expect(scrolled.mock.contexts.at(-1)).toBe(screen.getByText(/0 of 3 tests pass/));
     expect(store.get().builds).toEqual({});
     await user.click(button("Run the tests"));
     await reply();
@@ -303,6 +304,10 @@ describe("the end of a deep lesson", () => {
     end({ embed: { build: "passed" } });
     expect(screen.getByText(`You built: ${build.title}`)).toBeTruthy();
   });
+  it("says when the reader only read the solution", () => {
+    end({ embed: { build: "shown" } });
+    expect(button(build.title).parentElement!.textContent).toBe(`You read the solution. You can still build it yourself: ${build.title}`);
+  });
   it("leads to a build that waits, and comes back to the result", async () => {
     const user = userEvent.setup();
     end({});
@@ -379,7 +384,7 @@ describe("the course page and the text files", () => {
     const { lessonMarkdown } = await import("../../scripts/agents");
     const { toHtml } = await import("../../scripts/html");
     const text = lessonMarkdown("embed", "");
-    for (const line of ["You have the idea", "Next, you see how the score is made.", "Make a guess. There is no wrong answer here.", build.title, "def score(a, b):", "| The closest page wins | `best(4)` | `'Lost deliveries'` |", "return max(points", build.then[0]!, "The part to watch: Minutes 2 to 5.", "[points.json](/data/points.json)"]) expect(text).toContain(line);
+    for (const line of ["You have the idea", "Next, you see how the score is made.", "Make a guess. There is no wrong answer here.", build.title, "def score(a, b):", "| The closest page wins | `best(4)` | `'Lost deliveries'` |", "return max(points", "| about `1.667` |", build.then[0]!, "The part to watch: Minutes 2 to 5.", "[points.json](/data/points.json)"]) expect(text).toContain(line);
     expect(text).toMatch(/The result: \d\. Lost deliveries, at 5/);
     expect(text).not.toMatch(/undefined|\[object/);
     expect(toHtml(text)).toContain("<td>The closest page wins</td><td><code>best(4)</code></td>");

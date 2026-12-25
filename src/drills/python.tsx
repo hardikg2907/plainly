@@ -3,7 +3,7 @@ import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { type Outcome, type Python, startPython, type Status } from "@/worker/client";
-import type { Fault, Problem, RunResult, Setup } from "@/worker/types";
+import type { Fault, Problem, RunResult, Setup, Test } from "@/worker/types";
 import { Verdict } from "./said";
 
 /* What a code drill and the build step of a lesson share: a running Python, and how the page shows what came out. */
@@ -12,7 +12,7 @@ export const passed = (o: Outcome | null) => o !== null && typeof o !== "string"
 export const badLine = (o: Outcome | null) => (o === null || typeof o === "string" ? null : (o.error?.line ?? o.tests.find((t) => t.error)?.error?.line ?? null));
 
 /** Python starts with the component and stops with it. `ran` is the code of the last run. */
-export function usePython(tests: { call: string; want: string }[], setup?: Setup) {
+export function usePython(tests: Test[], setup?: Setup) {
   const [status, setStatus] = useState<Status>("starting");
   const [fault, setFault] = useState<Fault>("python");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -81,13 +81,16 @@ export function Hints({ hints, shown, onMore, children }: { hints: string[]; sho
   );
 }
 
+/** What each test checks, in the order of the results, and how exact its number must be. */
+type About = { why: string; near?: number }[];
+
 /** What the last run gave. */
-export const OutcomeView = ({ outcome, status, busy, stale, why, fold }: Pick<Running, "outcome" | "status" | "busy"> & { stale: boolean; why?: string[]; fold?: boolean }) => (
+export const OutcomeView = ({ outcome, status, busy, stale, about, fold }: Pick<Running, "outcome" | "status" | "busy"> & { stale: boolean; about?: About; fold?: boolean }) => (
   <div aria-live="polite" className={cn(busy && "opacity-50")}>
     {outcome === null ? null : <div data-result="" className="scroll-mt-4 scroll-mb-6">
     {outcome === "slow" ? <Verdict right={false} title="We stopped your code after 5 seconds.">Look for a loop that never ends. Your code is still here.</Verdict>
       : outcome === "crashed" ? (status === "failed" ? null : <Verdict right={false} title="Python stopped working.">We started it again. Your code is still here.</Verdict>)
-        : <Results result={outcome} stale={stale} why={why} fold={fold} />}
+        : <Results result={outcome} stale={stale} about={about} fold={fold} />}
     </div>}
   </div>
 );
@@ -96,7 +99,7 @@ const say = (p: Problem) => `${p.line ? `Line ${p.line}: ` : ""}${p.text}`;
 const Printed = ({ text }: { text: string }) => (text ? <div className="mt-1"><span className="type-label text-muted-foreground">Printed</span><pre className="max-h-40 overflow-auto font-mono text-sm whitespace-pre-wrap">{text.trimEnd()}</pre></div> : null);
 
 /** `why` says what each test checks, and stands before its call. With `fold`, the rows of a run without a mistake open on a press. */
-function Results({ result, stale, why, fold }: { result: RunResult; stale: boolean; why?: string[]; fold?: boolean }) {
+function Results({ result, stale, about, fold }: { result: RunResult; stale: boolean; about?: About; fold?: boolean }) {
   const good = result.tests.filter((t) => t.ok).length;
   const all = good === result.tests.length;
   const rows = (
@@ -105,10 +108,10 @@ function Results({ result, stale, why, fold }: { result: RunResult; stale: boole
         <li key={t.call} className="grid grid-cols-[1.5rem_1fr] py-2">
           <span className={cn("font-semibold", t.ok ? "text-good" : "text-bad")}><span aria-hidden="true">{t.ok ? "✓" : "✕"}</span><span className="sr-only">{t.ok ? "Passed" : "Failed"}</span></span>
           <div className="min-w-0">
-            {why?.[i] ? <p className="mb-0.5 font-medium">{why[i]}</p> : null}
+            {about?.[i] ? <p className="mb-0.5 font-medium">{about[i].why}</p> : null}
             <code className="font-mono text-sm break-words">{t.call}</code>
             <p className="flex flex-wrap gap-x-5 type-label text-muted-foreground">
-              <span>Expected <code className="font-mono text-foreground">{t.want}</code></span>
+              <span>Expected {about?.[i]?.near === undefined ? null : "about "}<code className="font-mono text-foreground">{t.want}</code></span>
               {t.error ? <span className="text-bad">{say(t.error)}</span> : <span>Got <code className={cn("font-mono break-all", t.ok ? "text-foreground" : "text-bad")}>{t.got}</code></span>}
             </p>
             <Printed text={t.printed} />
@@ -120,7 +123,7 @@ function Results({ result, stale, why, fold }: { result: RunResult; stale: boole
   return (
     <div className={cn("flex animate-fade flex-col gap-3", stale && "opacity-70")}>
       {result.error ? <Verdict right={false} title="Your code does not run yet."><span className="font-mono text-sm">{say(result.error)}</span></Verdict>
-        : <p data-head={why && !all ? "" : undefined} className={cn("scroll-mb-36 font-semibold", all ? "text-good" : "text-bad")}>{all ? "✓ All" : `✕ ${good} of`} {result.tests.length} tests pass.{stale ? <span className="font-normal text-muted-foreground"> This is from your last run.</span> : null}</p>}
+        : <p data-head={about && !all ? "" : undefined} className={cn("scroll-mb-36 font-semibold", all ? "text-good" : "text-bad")}>{all ? "✓ All" : `✕ ${good} of`} {result.tests.length} tests pass.{stale ? <span className="font-normal text-muted-foreground"> This is from your last run.</span> : null}</p>}
       {!result.error && result.tests.length && result.tests.every((t) => t.got === "None") ? <p className="text-muted-foreground">Your function gives back None. Did you forget <code className="font-mono">return</code>?</p> : null}
       <Printed text={result.printed} />
       {!result.tests.length ? null : fold && all ? <details><summary className="type-label w-fit cursor-pointer rounded-sm text-muted-foreground hover:text-primary-ink">See each test</summary><div className="mt-2">{rows}</div></details> : rows}

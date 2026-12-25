@@ -1,10 +1,10 @@
-import type { Ask, Fault, Reply, RunResult, Setup } from "./types";
+import type { Ask, Fault, Reply, RunResult, Setup, Test } from "./types";
 
 export const LIMIT_MS = 5000;
 export type Status = "starting" | "ready" | "running" | "failed";
 /** "slow" means that we stopped the code. "crashed" means that Python itself broke. */
 export type Outcome = RunResult | "slow" | "crashed";
-export interface Python { run: (code: string, tests: { call: string; want: string }[]) => Promise<Outcome>; stop: () => void }
+export interface Python { run: (code: string, tests: Test[]) => Promise<Outcome>; stop: () => void }
 
 export const newWorker = () => new Worker(new URL("./python.worker.ts", import.meta.url), { type: "module" });
 

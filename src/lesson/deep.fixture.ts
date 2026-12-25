@@ -10,6 +10,7 @@ export const build: BuildStep = {
   tests: [
     { why: "The closest page wins", call: "best(4)", want: "'Lost deliveries'" },
     { why: "Another question gives another page", call: "best(9)", want: "'Spare parts'" },
+    { why: "Its number, divided by 3", call: "best(4) and points[best(4)] / 3", want: "1.667", near: 0.001 },
   ],
   hints: ["`score` is there already.", "`max(points, key=...)` gives you the best name.", "The key of a name is `score(question, points[name])`."],
   solution: "def best(question):\n    return max(points, key=lambda name: score(question, points[name]))\n",

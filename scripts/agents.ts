@@ -256,7 +256,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
           step.given && "This code is there already, and it runs first:", step.given && fence(step.given, "python"),
           step.data && `Data that the code can use: ${step.data.map((d) => `\`${d}\` from ${link(site, `${d}.json`, `/data/${d}.json`)}`).join(", ")}.`,
           "Start with this code:", fence(step.starter, "python"), "The tests:",
-          table(["What it checks", "Call", "Result"], step.tests.map((t) => [t.why, `\`${t.call}\``, `\`${t.want}\``])),
+          table(["What it checks", "Call", "Result"], step.tests.map((t) => [t.why, `\`${t.call}\``, `${t.near === undefined ? "" : "about "}\`${t.want}\``])),
           "**Hints:**", numbered(step.hints.map(md)), h(4, "A solution"), fence(step.solution, "python"), ...step.then.map(md),
           `**Main point:** ${md(step.keep)}`,
         );

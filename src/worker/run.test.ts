@@ -5,11 +5,11 @@ import { DRILLS } from "../content/drills";
 import { LESSONS } from "../content/lessons";
 import { build, POINTS } from "../lesson/deep.fixture";
 import runner from "./run.py?raw";
-import type { RunResult } from "./types";
+import type { RunResult, Test } from "./types";
 
 let raw: (code: string, tests: string) => string;
 let prepare: (given: string, data: string) => void;
-const run = (code: string, tests: { call: string; want: string }[] = []) => JSON.parse(raw(code, JSON.stringify(tests))) as RunResult;
+const run = (code: string, tests: Test[] = []) => JSON.parse(raw(code, JSON.stringify(tests))) as RunResult;
 
 // This is the real Python, not a fake.
 beforeAll(async () => {
@@ -36,6 +36,14 @@ describe("the Python runner", () => {
     expect(ok("'0.5'", "0.5")).toBe(false);
     expect(ok("0.501", "0.5")).toBe(false);
     expect(ok("None", "0")).toBe(false);
+  });
+  it("lets a number be a little off when the test says how much", () => {
+    const ok = (got: string, want: string, near?: number) => run("", [{ call: got, want, near }]).tests[0]!.ok;
+    const chances = "{'be': 0.66524, 'arrive': 0.24473, 'ship': 0.09003}", want = "{'be': 0.665, 'arrive': 0.245, 'ship': 0.09}";
+    expect([ok(chances, want, 0.001), ok(chances, want), ok(chances, want, 0.0001)]).toEqual([true, false, false]);
+    for (const [got, wanted] of [["0.6652", "0.665"], ["1", "1.0005"], ["-0.0004", "0"], ["[1.0001, (2.0001, {'a': 3.0001})]", "[1, (2, {'a': 3})]"], ["{'a': 'x', 'b': None, 'c': True}", "{'a': 'x', 'b': None, 'c': True}"], ["float('inf')", "float('inf')"]] as const) expect(ok(got, wanted, 0.001), got).toBe(true);
+    for (const [got, wanted] of [["0.667", "0.665"], ["float('nan')", "0"], ["float('nan')", "float('nan')"], ["[float('nan')]", "[float('nan')]"], ["float('inf')", "1"], ["10 ** 400", "1.5"], ["True", "1"], ["1", "True"], ["[True]", "[1]"], ["{'a': False}", "{'a': 0}"], ["[1.0]", "(1.0,)"], ["[1.0]", "[1.0, 2.0]"], ["{'a': 1.0}", "{'b': 1.0}"], ["'1'", "1"], ["None", "0"]] as const) expect(ok(got, wanted, 0.001), got).toBe(false);
+    expect([ok("0.4", "0.3", 0.1), ok("0.6", "0.5", 0.1), ok("0.61", "0.5", 0.1)]).toEqual([true, true, false]);
   });
   it("names the line of a syntax error and of a crash", () => {
     expect(run("def f():\n    return (1\n").error).toMatchObject({ line: 2 });

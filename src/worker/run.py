@@ -52,6 +52,29 @@ def same(got, want):
     return False
 
 
+def is_number(value):
+    # Python counts True as 1.
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def about(got, want, near):
+    """Like same, but a number may be off by `near`, also inside a list, a tuple or a dict."""
+    if is_number(got) and is_number(want):
+        try:
+            # The tiny extra part is for a limit such as 0.4 - 0.3, which a computer makes a little more than 0.1.
+            return got == want or abs(got - want) <= near + 1e-12
+        except OverflowError:
+            return False
+    if isinstance(got, bool) or isinstance(want, bool):
+        return got is want
+    for kind in (list, tuple):
+        if isinstance(got, kind) and isinstance(want, kind):
+            return len(got) == len(want) and all(about(g, w, near) for g, w in zip(got, want))
+    if isinstance(got, dict) and isinstance(want, dict):
+        return got.keys() == want.keys() and all(about(got[k], want[k], near) for k in want)
+    return same(got, want)
+
+
 def problem(error):
     line = None
     if isinstance(error, SyntaxError) and error.filename == FILE:
@@ -106,7 +129,8 @@ def check(code, test):
         with quiet(out):
             got = eval(test["call"], space)
             row["got"] = repr(got)[:MAX_VALUE]
-            row["ok"] = same(got, eval(test["want"], {}))
+            want, near = eval(test["want"], {}), test.get("near")
+            row["ok"] = same(got, want) if near is None else about(got, want, near)
     except BaseException as error:
         row["error"] = problem(error)
     row["printed"] = out.text()

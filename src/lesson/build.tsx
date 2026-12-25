@@ -84,7 +84,7 @@ export default function Build({ lesson, step, active, bar, onBack, onNext }: Bui
             {code === step.starter ? null : <Button variant="ghost" size="sm" onClick={() => { const mine = code; setCode(step.starter); notify("Your code is at the start again.", () => setCode(mine)); }}>Start again</Button>}
             <PythonStatus status={status} busy={busy} />
           </div>
-          <OutcomeView outcome={outcome} status={status} busy={busy} stale={stale} why={step.tests.map((t) => t.why)} fold />
+          <OutcomeView outcome={outcome} status={status} busy={busy} stale={stale} about={step.tests} fold />
           {solution ? (
             <section className="flex animate-fade flex-col gap-3">
               <h3 ref={answer} tabIndex={-1} className="type-section scroll-mt-6">A solution</h3>

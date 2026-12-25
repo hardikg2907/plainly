@@ -1,3 +1,5 @@
+/** With `near`, a number may differ from the wanted one by that much, also inside a list, a tuple or a dict. */
+export interface Test { call: string; want: string; near?: number }
 export interface Problem { line: number | null; text: string }
 export interface TestResult { call: string; want: string; got: string | null; ok: boolean; error: Problem | null; printed: string }
 /** `error` is set when the code itself does not load, and then no test runs. */
