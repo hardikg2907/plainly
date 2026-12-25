@@ -77,8 +77,8 @@ const DIVIDE = "mx-auto w-full border-t-[1.5px] border-foreground pt-[0.15em] te
 const Fraction = ({ name, terms, id, value }: { name: string; terms: string[]; id: string; value: string }) => (
   <p className="flex items-center justify-center gap-[0.6em] text-[1.3em]">
     <span className="font-semibold">{name} =</span>
-    <span className="inline-grid justify-items-center">
-      <span className="flex gap-[0.35em] pb-[0.1em]">{terms.map((t, i) => <span key={i} className="flex gap-[0.35em]">{i ? <span>+</span> : null}<b data-flip={`${id}${i}`} data-wait={i * 120} className="inline-block font-semibold">{t}</b></span>)}</span>
+    <span className="inline-flex flex-col items-stretch">
+      <span className="flex justify-center gap-[0.35em] pb-[0.1em]">{terms.map((t, i) => <span key={i} className="flex gap-[0.35em]">{i ? <span>+</span> : null}<b data-flip={`${id}${i}`} data-wait={i * 120} className="inline-block font-semibold">{t}</b></span>)}</span>
       <span className={DIVIDE}>{terms.length}</span>
     </span>
     <span className="sc-fade whitespace-nowrap" style={wait(900)}>= {value}</span>
@@ -202,6 +202,7 @@ const REAL = [rowOf("old", "Old search", OLD), rowOf("new", "New search", NEW)];
 const SIZES = [rowOf("ten", `${TEN.hits} of ${TEN.n}`, TEN), rowOf("hundred", `${HUNDRED.hits} of ${HUNDRED.n}`, HUNDRED)];
 const wide = (from: string, to: string) => ({ left: from, width: `calc(${to} - ${from})` });
 
+const HATCH = "repeating-linear-gradient(45deg, var(--muted-foreground) 0 2px, transparent 2px 6px)";
 /** One range on a line from 0 to 100%. */
 const Range = ({ row, shared, ms }: { row: Row; shared?: { from: string; to: string }; ms: number }) => (
   <li className="sc-in" style={wait(ms)}>
@@ -212,7 +213,7 @@ const Range = ({ row, shared, ms }: { row: Row; shared?: { from: string; to: str
     <div aria-hidden="true" className="relative mt-[0.25em] h-[1.5em]">
       <span className="absolute inset-x-0 top-1/2 h-[2px] bg-border" />
       <span className="sc-bar absolute inset-y-0 min-w-[3px] rounded-[0.25rem] border-[1.5px] border-foreground bg-card" style={{ ...wide(row.from, row.to), ...wait(ms + 250) }} />
-      {shared ? <span className="sc-fade absolute inset-y-0 border-x-2 border-foreground bg-[repeating-linear-gradient(45deg,var(--color-muted-foreground)_0_2px,transparent_2px_6px)]" style={{ ...wide(shared.from, shared.to), ...wait(500) }} /> : null}
+      {shared ? <span className="sc-fade absolute inset-y-0 border-x-2 border-foreground" style={{ ...wide(shared.from, shared.to), backgroundImage: HATCH, ...wait(500) }} /> : null}
       <span className="absolute top-1/2 size-[0.7em] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground" style={{ left: row.score }} />
     </div>
   </li>
@@ -238,7 +239,7 @@ export function Bounds({ at }: { at: number }) {
 }
 
 const Coin = ({ better, ms }: { better: boolean; ms: number }) => (
-  <span className={cn("sc-drop grid size-[3.7em] place-content-center justify-items-center rounded-full border-[1.5px] leading-none", better ? "border-good bg-good-soft text-good" : "border-dashed border-bad bg-bad-soft text-bad")} style={wait(ms)}>
+  <span className={cn("sc-drop flex size-[3.7em] flex-col items-center justify-center rounded-full border-[1.5px] leading-none", better ? "border-good bg-good-soft text-good" : "border-dashed border-bad bg-bad-soft text-bad")} style={wait(ms)}>
     {better ? <CheckIcon aria-hidden="true" strokeWidth={3} className="size-[1.1em]" /> : <XIcon aria-hidden="true" strokeWidth={3} className="size-[1.1em]" />}
     <b className="t-small mt-[0.1em] font-semibold">{better ? "better" : "worse"}</b>
   </span>
