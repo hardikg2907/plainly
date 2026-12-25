@@ -1,6 +1,7 @@
 import type { Panel } from "@/content/types";
-import { data, placeOf, titleOf } from "@/lib/search";
+import { titleOf } from "../titles.data";
 import { METHOD } from "./parts";
+import { RANKING } from "./ranking.data";
 
 export default function Places({ method, qs }: Extract<Panel, { p: "places" }>) {
   return (
@@ -15,11 +16,11 @@ export default function Places({ method, qs }: Extract<Panel, { p: "places" }>) 
       </thead>
       <tbody>
         {qs.map((q) => {
-          const place = placeOf(method, q);
+          const { question, page, place } = RANKING[`${method} ${q}`]!;
           return (
             <tr key={q} className="border-b">
-              <td className="py-[0.7em]">{data.questions[q]!.question}</td>
-              <td className="px-[0.6em] text-muted-foreground">{titleOf[data.questions[q]!.page]!.replace("Error codes, ", "Codes: ")}</td>
+              <td className="py-[0.7em]">{question}</td>
+              <td className="px-[0.6em] text-muted-foreground">{titleOf[page]!.replace("Error codes, ", "Codes: ")}</td>
               <td className="text-right text-[1.3em] font-semibold">{place || "missing"}</td>
             </tr>
           );

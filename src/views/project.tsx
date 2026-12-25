@@ -11,7 +11,7 @@ import { PractiseLinks } from "@/components/practise-links";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { LESSONS } from "@/content/lessons";
+import { LESSON_LIST as LESSONS } from "@/content/outline";
 import { PROJECTS, projectOf } from "@/content/projects";
 import type { Project as ProjectData } from "@/content/types";
 import { interviewPrompt } from "@/lib/ask";

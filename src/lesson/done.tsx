@@ -6,9 +6,9 @@ import type { Lesson } from "@/content/types";
 import { WORDS } from "@/content/words";
 import { RoundButton, RoundLine, useRoundState } from "@/follow/way-in";
 import { useProgress } from "@/lib/store";
-import { FIRST_LESSON } from "@/search/first-lesson";
 import { useStudyMoment } from "@/streak/use-moment";
 import { Boxes } from "./picture";
+import { WORDS_OF } from "./words.data";
 import { Closed, Deeper, isDue, MainPoints, nextAfter, ReturnDay, Saved, Top, useDue, YourAnswer } from "./what-you-have";
 
 /** The end of a lesson: the result, the way on, and then everything that the reader takes along. */
@@ -19,7 +19,7 @@ export function Done({ lesson, right, of, text }: { lesson: Lesson; right: numbe
   const next = nextAfter(lesson, useProgress());
   const round = ["new", "half"].includes(useRoundState(lesson));
   const moment = useStudyMoment();
-  const words = WORDS.filter((w) => FIRST_LESSON.get(w.id) === lesson);
+  const words = WORDS.filter((w) => WORDS_OF[lesson.id]!.includes(w.id));
   return (
     <main className="lesson-page">
       <Top picture={due ? undefined : <Boxes lesson={lesson} draw />} moment={moment}>

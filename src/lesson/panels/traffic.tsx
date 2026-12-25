@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { traffic } from "@/content/lessons/measure";
-import { type Method, recall } from "@/lib/search";
+import type { Method } from "@/lib/search";
 import { Bars, Say } from "../scenes/shapes";
 import { Label } from "./parts";
+import { RECALL } from "./recall.data";
 
-const counts = (m: Method) => ({ plain: recall(m, "plain"), code: recall(m, "code") });
+const counts = (m: Method) => RECALL[m];
 
 export default function Traffic({ at }: { at?: number }) {
-  const code = recall("meaning", "code").n, total = recall("meaning").n;
+  const code = RECALL.meaning.code.n, total = RECALL.meaning.all.n;
   // Starts at the mix of the test set, so the first view matches the total in the question.
   const [share, setShare] = useState(at ?? Math.round((100 * code) / total));
   const rows = [["Old: vector search", counts("meaning")], ["New: both, joined", counts("position")]] as const;

@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { lessonOf } from "@/content/lessons";
 import type { Lesson } from "@/content/types";
 import { Finished } from "@/lesson/finished";
+import { loadLessonPage } from "@/lesson/load";
 import { type LessonPart, openEnding } from "@/lesson/parts";
 import { Player } from "@/lesson/player";
 import { dropDraft, get, saveDraft, saveStep } from "@/lib/store";
@@ -25,8 +25,11 @@ function Opened({ lesson }: { lesson: Lesson }) {
   return playing ? <Player lesson={lesson} /> : <Finished lesson={lesson} play={play} />;
 }
 
+/** Loads everything that the first render needs, so the router can wait for it. */
+export const prepare = (id: string): Promise<unknown> => loadLessonPage(id);
+
 export default function LessonView({ id }: { id: string }) {
-  const lesson = lessonOf(id);
+  const lesson = use(loadLessonPage(id));
   if (lesson) return <Opened key={id} lesson={lesson} />;
   return (
     <Page title="Lesson not found" intro="There is no lesson at this address.">

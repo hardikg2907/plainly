@@ -1,17 +1,19 @@
 import { useRef, useState } from "react";
 import type { Panel } from "@/content/types";
-import { data, rank, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { Ask, now, Say } from "../scenes/shapes";
+import { titleOf } from "../titles.data";
 import { readable, rem, useRoom } from "../use-room";
 import { useShort } from "../pipe";
+import { PAGES, QUESTIONS } from "./map.data";
 import { type Dot, placeLabels } from "./map-layout";
 import { Label } from "./parts";
 
 export const shortTitle = (id: string) => titleOf[id]!.replace(/,.*$/, "");
 // A narrow map has no room for the full product names.
 export const mapLabel = (id: string, narrow: boolean) => (narrow ? shortTitle(id).replace(/ (desk|floor) lamp$/, "") : shortTitle(id));
-const PLAIN = data.questions.map((q, i) => ({ q, i })).filter(({ q }) => q.kind === "plain");
+const PLAIN = QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => q.kind === "plain");
+const DRAWN = new Set(PAGES.map((p) => p.id));
 
 export const PAD = 16;
 /** One unit is one pixel at the full size of the site, so the names are never smaller than they look here. A smaller map needs more height, or its names touch. */
@@ -40,14 +42,13 @@ export function MapDrawing({ pages, question: q, lines, arrive, onPick }: Drawin
   const pad = PAD;
   const at = ([x, y]: [number, number]) => ({ x: pad + x * (W - 2 * pad), y: pad + y * (H - 2 * pad) });
 
-  const hits = q === undefined || !lines ? [] : rank("meaning", q).slice(0, 3);
+  const hits = q === undefined || !lines ? [] : QUESTIONS[q]!.top;
   const scores = new Map(hits.map((h) => [h.page, h.score]));
   // The error code lists are not drawn on the map, but one of them can still be third closest.
-  const drawn = hits.filter((h) => data.map.pages[h.page]);
-  const asked = q === undefined ? null : at(data.map.questions[String(data.questions[q]!.id)]!);
-  const all: Dot[] = data.pages
-    .filter((p) => data.map.pages[p.id])
-    .map((p) => ({ id: p.id, ...at(data.map.pages[p.id]!), text: scores.has(p.id) ? `${mapLabel(p.id, narrow)} ${scores.get(p.id)!.toFixed(2)}` : mapLabel(p.id, narrow) }));
+  const drawn = hits.filter((h) => DRAWN.has(h.page));
+  const asked = q === undefined ? null : at(QUESTIONS[q]!.at);
+  const all: Dot[] = PAGES
+    .map((p) => ({ id: p.id, ...at(p.at), text: scores.has(p.id) ? `${mapLabel(p.id, narrow)} ${scores.get(p.id)!.toFixed(2)}` : mapLabel(p.id, narrow) }));
   // The question's own point is placed too, so no page label covers it.
   const labels = placeLabels(asked ? [...all, { id: "", ...asked, text: "The question" }] : all, W, H, place);
   const spot = (id: string) => all.find((d) => d.id === id)!;
@@ -82,9 +83,9 @@ interface Props extends Omit<Extract<Panel, { p: "map" }>, "p"> {
 export default function HelpMap({ q: first, free, onPick }: Props) {
   const [chosen, setChosen] = useState<number | null>(null);
   const q = chosen ?? first;
-  const hits = q === undefined ? [] : rank("meaning", q).slice(0, 3);
-  const hidden = hits.filter((h) => !data.map.pages[h.page]);
-  const right = q === undefined ? null : data.questions[q]!.page;
+  const hits = q === undefined ? [] : QUESTIONS[q]!.top;
+  const hidden = hits.filter((h) => !DRAWN.has(h.page));
+  const right = q === undefined ? null : QUESTIONS[q]!.page;
 
   return (
     <div className="flex flex-col gap-[0.8em]">
@@ -92,10 +93,10 @@ export default function HelpMap({ q: first, free, onPick }: Props) {
         <label className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-semibold">Try a question</span>
           <select value={q} onChange={(e) => setChosen(Number(e.target.value))} className="type-body min-h-11 min-w-0 flex-1 rounded-lg border border-control-border bg-background px-3">
-            {PLAIN.map(({ q: item, i }) => <option key={item.id} value={i}>{item.question}</option>)}
+            {PLAIN.map(({ q: item, i }) => <option key={i} value={i}>{item.question}</option>)}
           </select>
         </label>
-      ) : q !== undefined ? <Ask>{data.questions[q]!.question}</Ask> : null}
+      ) : q !== undefined ? <Ask>{QUESTIONS[q]!.question}</Ask> : null}
       <MapDrawing key={q} question={q} lines onPick={onPick} />
       {right ? (
         <p aria-live="polite">

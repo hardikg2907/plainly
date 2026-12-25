@@ -3,10 +3,10 @@ import { useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import type { AskStep } from "@/content/types";
-import { data } from "@/lib/search";
 import { type Answer, correctText, isRight, mixed, readNumber } from "./logic";
 import { Marked, Option, Result } from "./option";
 import { shortTitle } from "./panels/map";
+import { PAGES } from "./panels/map.data";
 
 interface Props {
   step: AskStep;
@@ -119,7 +119,7 @@ function PageList({ onAnswer }: { onAnswer: (page: string) => void }) {
     <details>
       <summary className="type-label relative w-fit before:absolute before:inset-x-0 before:-inset-y-1.5 font-medium text-primary-ink underline underline-offset-4">Choose from a list instead</summary>
       <ul className="mt-3 flex flex-wrap gap-1.5">
-        {data.pages.filter((p) => data.map.pages[p.id]).map((p) => (
+        {PAGES.map((p) => (
           <li key={p.id}><Button variant="outline" size="sm" onClick={() => onAnswer(p.id)}>{shortTitle(p.id)}</Button></li>
         ))}
       </ul>

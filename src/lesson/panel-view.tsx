@@ -1,4 +1,5 @@
 import type { Panel } from "@/content/types";
+import { Scene, Traffic } from "./load";
 import Board from "./panels/board";
 import Code from "./panels/code";
 import HelpMap from "./panels/map";
@@ -7,9 +8,7 @@ import Places from "./panels/places";
 import Points from "./panels/points";
 import Results from "./panels/results";
 import Table from "./panels/table";
-import Traffic from "./panels/traffic";
 import Walk from "./panels/walk";
-import { SCENES } from "./scenes";
 import { Stage } from "./stage";
 
 interface Props {
@@ -22,10 +21,7 @@ interface Props {
 
 export function PanelView({ panel, answered, replay, still, onPick }: Props) {
   switch (panel.p) {
-    case "scene": {
-      const Scene = SCENES[panel.id];
-      return <Stage at={panel.at} replay={replay} still={still}>{(at) => <Scene at={at} />}</Stage>;
-    }
+    case "scene": return <Stage at={panel.at} replay={replay} still={still}>{(at) => <Scene id={panel.id} at={at} />}</Stage>;
     case "walk": return <Walk key={replay} {...panel} />;
     case "map": return <HelpMap q={panel.q} free={panel.free} onPick={onPick} />;
     case "code": return <Code {...panel} />;

@@ -1,0 +1,64 @@
+import { type ComponentType, use } from "react";
+import type { Check } from "@/content/checks";
+import type { Lesson, Panel, SceneId } from "@/content/types";
+import { keep } from "@/lib/load";
+
+/** The files that draw pictures. A lesson loads only the ones that its panels use. */
+const FILES = {
+  model: () => import("./scenes/model"),
+  rag: () => import("./scenes/rag"),
+  embed: () => import("./scenes/embed"),
+  chunk: () => import("./scenes/chunk"),
+  hybrid: () => import("./scenes/hybrid"),
+  measure: () => import("./scenes/measure"),
+  grounded: () => import("./scenes/grounded"),
+  scale: () => import("./scenes/scale"),
+  traffic: () => import("./panels/traffic"),
+};
+export type File = keyof typeof FILES;
+
+export const SCENE_FILES: Record<SceneId, File> = {
+  grow: "model", pile: "model", facts: "model", memory: "model",
+  days: "rag", stack: "rag", find: "rag",
+  words: "embed", numbers: "embed", models: "embed",
+  topics: "chunk", shatter: "chunk", large: "chunk", stamp: "chunk",
+  lists: "hybrid", code: "hybrid", join: "hybrid", price: "hybrid",
+  examples: "measure", run: "measure", mix: "measure", answers: "measure",
+  broken: "grounded", crowd: "grounded", refuse: "grounded", proof: "grounded",
+  skip: "scale", effort: "scale", rights: "scale", fresh: "scale",
+};
+/** The id of a scene, with a capital, is the name of its component in the file. */
+export const sceneName = (id: SceneId) => id[0]!.toUpperCase() + id.slice(1);
+
+export const filesFor = (panels: Panel[]) => [...new Set(panels.flatMap((p): File[] => (p.p === "scene" ? [SCENE_FILES[p.id]] : p.p === "traffic" ? ["traffic"] : [])))];
+export const loadFile = keep((file) => FILES[file as File]() as Promise<object>);
+
+const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promise<{ CASES: Check[] }>; files: File[] }> = {
+  model: { text: () => import("@/content/lessons/model").then((m) => m.model), cases: () => import("./cases/model.data"), files: ["model"] },
+  rag: { text: () => import("@/content/lessons/rag").then((m) => m.rag), cases: () => import("./cases/rag.data"), files: ["rag"] },
+  embed: { text: () => import("@/content/lessons/embed").then((m) => m.embed), cases: () => import("./cases/embed.data"), files: ["embed"] },
+  chunk: { text: () => import("@/content/lessons/chunk").then((m) => m.chunk), cases: () => import("./cases/chunk.data"), files: ["chunk"] },
+  hybrid: { text: () => import("@/content/lessons/hybrid").then((m) => m.hybrid), cases: () => import("./cases/hybrid.data"), files: ["hybrid"] },
+  measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure", "traffic"] },
+  grounded: { text: () => import("@/content/lessons/grounded").then((m) => m.grounded), cases: () => import("./cases/grounded.data"), files: ["grounded"] },
+  scale: { text: () => import("@/content/lessons/scale").then((m) => m.scale), cases: () => import("./cases/scale.data"), files: ["scale", "hybrid"] },
+};
+const lessonAt = (id: string) => (Object.hasOwn(LESSONS, id) ? LESSONS[id] : undefined);
+
+/** The text of one lesson, or nothing for an unknown id. */
+export const loadLesson = keep(async (id) => lessonAt(id)?.text());
+export const loadCases = keep(async (id) => (await lessonAt(id)?.cases())?.CASES ?? []);
+/** The text, the cases and the pictures, so that nothing is missing when the reader reaches it. */
+export const loadLessonPage = keep(async (id) => {
+  const [lesson] = await Promise.all([loadLesson(id), loadCases(id), ...(lessonAt(id)?.files ?? []).map(loadFile)]);
+  return lesson;
+});
+
+export function Scene({ id, at }: { id: SceneId; at: number }) {
+  const Draw = (use(loadFile(SCENE_FILES[id])) as Record<string, ComponentType<{ at: number }>>)[sceneName(id)]!;
+  return <Draw at={at} />;
+}
+export function Traffic({ at }: { at?: number }) {
+  const { default: Draw } = use(loadFile("traffic")) as { default: ComponentType<{ at?: number }> };
+  return <Draw at={at} />;
+}

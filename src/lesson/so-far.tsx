@@ -1,10 +1,10 @@
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ListIcon, LockIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { IconButton } from "@/components/icon-button";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { LESSONS } from "@/content/lessons";
+import { useLazyPopover } from "@/components/lazy-popover";
+import { LESSON_LIST as LESSONS } from "@/content/outline";
 import type { Lesson } from "@/content/types";
 import { cn } from "@/lib/utils";
 import { type LessonPart, partList } from "./parts";
@@ -35,17 +35,17 @@ const row = "grid w-full grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] items-start g
 
 /** Every part of the lesson with its main point. A press opens a part that the reader has seen. */
 export function Parts({ lesson, here, seen, why, onJump }: Props) {
-  const [open, setOpen] = useState(false);
+  const popover = useLazyPopover();
   const jumped = useRef(false);
-  const at = LESSONS.indexOf(lesson), before = LESSONS[at - 1], after = LESSONS[at + 1];
+  const at = LESSONS.findIndex((l) => l.id === lesson.id), before = LESSONS[at - 1], after = LESSONS[at + 1];
   const parts = partList(lesson);
-  const press = (part: LessonPart) => { jumped.current = true; setOpen(false); onJump(part); };
+  const press = (part: LessonPart) => { jumped.current = true; popover.setOpen(false); onJump(part); };
   // After a jump the new part has the focus already.
   const closing = (e: Event) => { if (jumped.current) e.preventDefault(); jumped.current = false; };
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild><IconButton label="Parts of this lesson"><ListIcon /></IconButton></PopoverTrigger>
-      <PopoverContent aria-label="Parts of this lesson" side="bottom" align="end" sideOffset={10} collisionPadding={12} onCloseAutoFocus={closing} className="flex max-h-[min(44rem,calc(100dvh-6rem))] w-[27rem] max-w-[calc(100vw-1.5rem)] flex-col p-0">
+    <>
+      <IconButton {...popover.trigger} label="Parts of this lesson"><ListIcon /></IconButton>
+      {popover.panel({ "aria-label": "Parts of this lesson", side: "bottom", align: "end", sideOffset: 10, collisionPadding: 12, onCloseAutoFocus: closing, className: "flex max-h-[min(44rem,calc(100dvh-6rem))] w-[27rem] max-w-[calc(100vw-1.5rem)] flex-col p-0", children: <>
         <p className="type-row px-5 pt-4 pb-2">Parts of this lesson</p>
         <ol className="min-h-0 flex-1 overflow-y-auto pb-2">
           {parts.map((part, i) => {
@@ -74,7 +74,7 @@ export function Parts({ lesson, here, seen, why, onJump }: Props) {
           {before ? <Link to={`/lesson/${before.id}`}><ArrowLeftIcon aria-hidden="true" className="size-4 shrink-0" /><span><span className="type-small block font-normal text-muted-foreground">Previous lesson<span className="sr-only">: </span></span>{before.title}</span></Link> : <span />}
           {after ? <Link to={`/lesson/${after.id}`} className="justify-end border-l text-right"><span><span className="type-small block font-normal text-muted-foreground">Next lesson<span className="sr-only">: </span></span>{after.title}</span><ArrowRightIcon aria-hidden="true" className="size-4 shrink-0" /></Link> : null}
         </nav>
-      </PopoverContent>
-    </Popover>
+      </> })}
+    </>
   );
 }
