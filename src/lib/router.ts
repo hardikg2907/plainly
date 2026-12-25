@@ -3,7 +3,7 @@ import { addTransitionType, startTransition, useEffect, useState } from "react";
 export const path = () => location.hash.replace(/^#/, "") || "/";
 export const go = (to: string) => { location.hash = to; };
 
-const inLesson = (p: string) => /^\/(lesson|follow)\//.test(p);
+export const inLesson = (p: string) => /^\/(lesson|follow)\//.test(p);
 /** Names the movement for index.css: a step in, a step out, or a change between two equal pages. */
 export const movement = (from: string, to: string) => (inLesson(from) === inLesson(to) ? "page" : inLesson(to) ? "step-in" : "step-out");
 

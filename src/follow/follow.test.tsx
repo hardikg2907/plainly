@@ -11,6 +11,8 @@ import { Done } from "@/lesson/done";
 import { addDays, dayKey } from "@/lib/dates";
 import * as store from "@/lib/store";
 import { finished, remembered } from "@/progress/logic";
+import { doneOn } from "@/streak/done-on";
+import { forgetShown, markShown } from "@/streak/shown";
 import FollowView from "@/views/follow";
 import LessonView from "@/views/lesson";
 import Practice from "@/views/practice";
@@ -20,6 +22,7 @@ import { ROUNDS } from "./rounds";
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView = () => {};
 
 const TODAY = dayKey(), BEFORE = addDays(TODAY, -3), rag = lessonOf("rag")!;
 const start = (more: Partial<store.Progress> = {}) => store.replaceAll({ ...store.empty(), started: BEFORE, activeDays: [BEFORE], lessons: { rag: { step: 0, done: BEFORE } }, due: { rag: { day: addDays(TODAY, 2), gap: 0 } }, ...more });
@@ -28,7 +31,7 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const ask = () => document.getElementById("ask")!.textContent;
 const wrong = (i: number) => (round[i]!.ok + 1) % 3;
 
-beforeEach(() => start());
+beforeEach(() => { start(); forgetShown(); });
 afterEach(cleanup);
 
 describe("a follow-up round", () => {
@@ -83,6 +86,8 @@ describe("a follow-up round", () => {
   });
 
   it("opens at the same place after a reload", async () => {
+    // The moment plays once, so it is the only thing that a reload takes away.
+    markShown();
     const user = userEvent.setup();
     await open();
     for (const key of ["{Enter}", "2", "{Enter}", "3", "{Enter}", "{Enter}", "1", "{Enter}"]) {
@@ -101,23 +106,54 @@ describe("a follow-up round", () => {
     await open();
     await user.keyboard("{Enter}2{Enter}3{Enter}{Enter}1");
     const after = store.get();
-    expect(after.rounds.rag!.last).toEqual({ day: TODAY, got: 3 });
+    expect(after.rounds.rag!.days).toEqual([{ day: TODAY, got: 3 }]);
     expect([finished(after), remembered(after)]).toEqual([finished(before), remembered(before)]);
     expect([after.lessons, after.marks, after.due, after.drills]).toEqual([before.lessons, before.marks, before.due, before.drills]);
     expect(after.activeDays).toEqual([BEFORE, TODAY]);
   });
 
   it("starts again without losing the last result", async () => {
-    start({ rounds: { rag: { step: 6, picks: [1, 2, 0], last: { day: BEFORE, got: 3 } } } });
+    start({ rounds: { rag: { step: 6, picks: [1, 2, 0], days: [{ day: BEFORE, got: 3 }] } } });
     const user = userEvent.setup();
     await open();
     await user.click(button("Do the round again"));
     expect(ask()).toBe(round[0].ask);
-    expect(store.get().rounds.rag!.last).toEqual({ day: BEFORE, got: 3 });
+    expect(store.get().rounds.rag!.days).toEqual([{ day: BEFORE, got: 3 }]);
+  });
+
+  it("shows the moment of the study day once, and leads from it to the replies", async () => {
+    const user = userEvent.setup();
+    start({ rounds: { rag: { step: 5, picks: [0, 0], days: [] } } });
+    await open();
+    await user.keyboard("1{Enter}");
+    expect(screen.getByRole("region", { name: "Study days" })).toBeTruthy();
+    await user.click(button("Read the three replies"));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Read these out loud" }));
+    cleanup();
+    await open();
+    expect(screen.queryByRole("region", { name: "Study days" })).toBeNull();
+    expect(screen.getByText(round[2].strong)).toBeTruthy();
+  });
+  it("has no moment for a round from an earlier day", async () => {
+    start({ activeDays: [BEFORE, TODAY], rounds: { rag: { step: 6, picks: [0, 0, 0], days: [{ day: BEFORE, got: 1 }] } } });
+    await open();
+    expect(screen.queryByRole("region", { name: "Study days" })).toBeNull();
+  });
+  it("closes with Escape, but an open dialog takes the key first", async () => {
+    const user = userEvent.setup();
+    location.hash = "#/follow/rag";
+    await open();
+    const dialog = document.body.appendChild(document.createElement("div"));
+    dialog.setAttribute("role", "dialog");
+    await user.keyboard("{Escape}");
+    expect(location.hash).toBe("#/follow/rag");
+    dialog.remove();
+    await user.keyboard("{Escape}");
+    expect(location.hash).toBe("#/");
   });
 
   it("offers only the questions that it did not ask", async () => {
-    start({ lessons: { embed: { step: 0, done: BEFORE } }, due: {}, rounds: { embed: { step: 6, picks: embedRound.map((f) => f.ok), last: { day: BEFORE, got: 3 } } } });
+    start({ lessons: { embed: { step: 0, done: BEFORE } }, due: {}, rounds: { embed: { step: 6, picks: embedRound.map((f) => f.ok), days: [{ day: BEFORE, got: 3 }] } } });
     await open("embed");
     const [asked, other] = questionOf("embed").more;
     expect(screen.queryByText(asked!.q)).toBeNull();
@@ -146,7 +182,7 @@ describe("the way in", () => {
     for (const m of questionOf("rag").more) expect(screen.queryByText(m.q)).toBeNull();
   });
   it("gives the place to the next lesson when the round is done", () => {
-    start({ rounds: { rag: { step: 6, picks: [1, 2, 0], last: { day: TODAY, got: 3 } } } });
+    start({ rounds: { rag: { step: 6, picks: [1, 2, 0], days: [{ day: TODAY, got: 3 }] } } });
     render(<Done lesson={rag} right={3} of={3} text="" />);
     expect(within(screen.getByRole("main")).getAllByRole("link")[0]!.getAttribute("href")).toBe("#/lesson/model");
     expect(screen.getByRole("link", { name: "Read them again" }).getAttribute("href")).toBe("#/follow/rag");
@@ -167,7 +203,7 @@ describe("the way in", () => {
   });
 
   it("stays closed on the day when the question is back, also in the middle of a round", async () => {
-    start({ due: { rag: { day: TODAY, gap: 0 } }, rounds: { rag: { step: 3, picks: [1], last: null } } });
+    start({ due: { rag: { day: TODAY, gap: 0 } }, rounds: { rag: { step: 3, picks: [1], days: [] } } });
     await open();
     expect(screen.getByRole("link", { name: "Answer it now" }).getAttribute("href")).toBe("#/check");
     for (const f of round) for (const text of [f.ask, f.strong, ...f.options.map((o) => o.text)]) expect(document.body.textContent).not.toContain(text);
@@ -195,8 +231,20 @@ describe("saved rounds", () => {
   it("drop what does not fit", () => {
     expect(read({ rag: "x", embed: null, "BAD KEY": { step: 1 } })).toEqual({});
     expect(read([1])).toEqual({});
-    expect(read({ rag: { step: 99, picks: [7, "a", 1], last: { day: "soon", got: 2 } } })).toEqual({ rag: { step: 0, picks: [1], last: null } });
-    expect(read({ rag: { step: 2, picks: [1], last: { day: TODAY, got: 9 } } }).rag!.last).toBeNull();
+    expect(read({ rag: { step: 99, picks: [7, "a", 1], last: { day: "soon", got: 2 } } })).toEqual({ rag: { step: 0, picks: [1], days: [] } });
+    expect(read({ rag: { step: 2, picks: [1], days: [{ day: TODAY, got: 9 }] } }).rag!.days).toEqual([]);
+    expect(read({ rag: { step: 0, picks: [], days: "x" } }).rag!.days).toEqual([]);
+  });
+  it("keep one result for each day, in order", () => {
+    const days = [{ day: TODAY, got: 1 }, null, { day: BEFORE, got: 2, more: "x" }, { day: TODAY, got: 3 }, { day: "soon", got: 1 }];
+    expect(read({ rag: { step: 0, picks: [], days } }).rag!.days).toEqual([{ day: BEFORE, got: 2 }, { day: TODAY, got: 3 }]);
+    start({ rounds: { rag: { step: 4, picks: [0, 0], days: [{ day: BEFORE, got: 1 }] } } });
+    store.finishRound("rag", [0, 0, 0], 2);
+    store.finishRound("rag", [1, 1, 1], 0);
+    expect(store.get().rounds.rag!.days).toEqual([{ day: BEFORE, got: 1 }, { day: TODAY, got: 0 }]);
+    expect(store.clean(JSON.parse(localStorage.getItem("plainly.v1")!))).toEqual(store.get());
+    expect(doneOn(store.get(), BEFORE).at(-1)).toEqual({ kind: "round", title: rag.title, note: "Follow-up round, 1 of 3 strong replies" });
+    expect(doneOn(store.get(), TODAY).map((e) => e.note)).toEqual(["Follow-up round, 0 of 3 strong replies"]);
   });
   it("never stand behind a question without a reply", () => {
     expect(read({ rag: { step: 6, picks: [] } }).rag!.step).toBe(1);
@@ -207,8 +255,8 @@ describe("saved rounds", () => {
     const p = store.get();
     expect(roundState({ ...p, lessons: {} }, rag)).toBe("locked");
     expect(roundState(p, rag)).toBe("new");
-    expect(roundState({ ...p, rounds: { rag: { step: 1, picks: [], last: null } } }, rag)).toBe("half");
-    expect(roundState({ ...p, rounds: { rag: { step: 6, picks: [0, 0, 0], last: { day: TODAY, got: 0 } } } }, rag)).toBe("done");
+    expect(roundState({ ...p, rounds: { rag: { step: 1, picks: [], days: [] } } }, rag)).toBe("half");
+    expect(roundState({ ...p, rounds: { rag: { step: 6, picks: [0, 0, 0], days: [{ day: TODAY, got: 0 }] } } }, rag)).toBe("done");
   });
 });
 

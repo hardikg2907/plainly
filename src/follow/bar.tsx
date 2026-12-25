@@ -2,16 +2,19 @@ import { CircleCheckIcon, XIcon } from "lucide-react";
 import { IconButton } from "@/components/icon-button";
 import { Link } from "@/components/link";
 import { ThemeButton } from "@/components/theme-button";
+import { useEscape } from "@/lib/escape";
+import { go } from "@/lib/router";
 
 interface Props { title: string; /** The question on screen, from 1. Left out when there is none. */ at?: number; fill?: number[] }
 
 /** The bar of the lesson, with one segment for each of the three questions. */
 export function RoundBar({ title, at = 0, fill }: Props) {
   const done = fill?.every((f) => f === 1) && at > fill.length;
+  useEscape(() => go("/"));
   return (
     <header className="lesson-bar">
       <div className="flex min-w-0 items-center gap-2">
-        <IconButton asChild label="Close the round"><Link to="/"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
+        <IconButton asChild label="Close the round" keys="Esc" aria-keyshortcuts="Escape"><Link to="/"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
         <h1 tabIndex={-1} className="type-row truncate"><span className="font-normal text-muted-foreground max-[599px]:sr-only">Follow-up: </span>{title}</h1>
       </div>
       {fill ? (

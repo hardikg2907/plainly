@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { DRILL_LIST as DRILLS } from "@/content/outline";
 import { keysOf } from "@/lib/keys";
 import { isWide } from "@/lib/media";
+import { inLesson } from "@/lib/router";
 import type { PanelProps } from "./panels";
 
 interface Group { name: string; keys: { keys: string[]; text: string }[] }
@@ -17,6 +18,11 @@ export function keysFor(path: string, open: { steps: boolean; wide: boolean }): 
       ...(open.steps ? [key("Go on", "Enter"), key("Choose an answer", "1", "to", "4"), key("Go back", "←", "or", "Backspace"), key("Show the hint of a question", "H")] : []),
       key("Close the lesson", "Esc"),
     ] });
+  } else if (page === "follow") {
+    groups.push({ name: "In this round", keys: [
+      ...(open.steps ? [key("Go on", "Enter"), key("Choose a reply", "1", "to", "3"), key("Go back", "←", "or", "Backspace")] : []),
+      key("Close the round", "Esc"),
+    ] });
   } else if (below) {
     const drill = page === "drills" ? DRILLS.find((d) => d.id === id) : undefined;
     groups.push({ name: page === "check" ? "In this check" : page === "build" ? "In this project" : "In this drill", keys: [
@@ -28,7 +34,7 @@ export function keysFor(path: string, open: { steps: boolean; wide: boolean }): 
   }
   groups.push({ name: "Everywhere", keys: [
     key("Search lessons and actions", keysOf("K")),
-    ...(open.wide && page !== "lesson" ? [key("Open or close the side menu", keysOf("B"))] : []),
+    ...(open.wide && !inLesson(path) ? [key("Open or close the side menu", keysOf("B"))] : []),
     key("Show this list", "?"),
     key("Close a dialog or a small window", "Esc"),
   ] });

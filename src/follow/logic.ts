@@ -29,5 +29,5 @@ export function roundState(p: Progress, lesson: { id: string; question: string }
   if (back !== undefined && back <= today) return "due";
   const r = p.rounds[lesson.id];
   if (r && r.step < ROUND_END && (r.step > 0 || r.picks.length > 0)) return "half";
-  return r?.last ? "done" : "new";
+  return r?.days.length ? "done" : "new";
 }

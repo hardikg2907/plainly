@@ -1,4 +1,4 @@
-import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, FlameIcon, type LucideIcon, RotateCcwIcon, SparklesIcon, TargetIcon } from "lucide-react";
+import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, FlameIcon, type LucideIcon, MessageSquareIcon, RotateCcwIcon, SparklesIcon, TargetIcon } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Explain, MEANS, Term } from "@/components/explain";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { count } from "@/progress/logic";
 import { doneOn, type Entry } from "./done-on";
 
-const SIGNS: Record<Entry["kind"], LucideIcon> = { lesson: BookOpenIcon, back: RotateCcwIcon, drill: TargetIcon, other: SparklesIcon };
+const SIGNS: Record<Entry["kind"], LucideIcon> = { lesson: BookOpenIcon, back: RotateCcwIcon, round: MessageSquareIcon, drill: TargetIcon, other: SparklesIcon };
 const KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 const long = (day: string) => parseDay(day).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const monthOf = (day: string) => day.slice(0, 7);

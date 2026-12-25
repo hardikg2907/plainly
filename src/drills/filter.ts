@@ -1,4 +1,5 @@
-import { DRILL_LIST as DRILLS, type DrillLine, PROJECT_LIST as PROJECTS, type ProjectLine } from "@/content/outline";
+import { DRILL_LIST as DRILLS, type DrillLine, LESSON_LIST as LESSONS, type LessonLine, PROJECT_LIST as PROJECTS, type ProjectLine } from "@/content/outline";
+import { roundState } from "@/follow/logic";
 import type { Progress } from "@/lib/store";
 import { chapterCount, drillsReady, ticksOf } from "@/progress/logic";
 
@@ -18,7 +19,13 @@ export function showDrills(p: Progress, drills: DrillLine[], filter: Filter) {
   return drills.filter((d) => filter === "all" || (filter === "ready" ? ready.includes(d) : KIND[d.kind] === filter)).toSorted((a, b) => rank(a) - rank(b));
 }
 export const showProjects = (p: Progress, projects: ProjectLine[], filter: Filter) => projects.filter((x) => filter === "all" || filter === "projects" || (filter === "ready" && projectReady(p, x)));
-export const countOf = (p: Progress, filter: Filter) => showDrills(p, DRILLS, filter).length + showProjects(p, PROJECTS, filter).length;
+const PLACE = { half: 0, new: 0, due: 1, done: 2, locked: 3 };
+/** The lessons whose follow-up round has a row. A round before its lesson has none, so the counts leave it out too. */
+export function showRounds(p: Progress, lessons: LessonLine[], filter: Filter) {
+  const rank = (l: LessonLine) => PLACE[roundState(p, l)];
+  return lessons.filter((l) => (filter === "ready" ? rank(l) === 0 : (filter === "all" || filter === "explain") && rank(l) < 3)).toSorted((a, b) => rank(a) - rank(b));
+}
+export const countOf = (p: Progress, filter: Filter) => showDrills(p, DRILLS, filter).length + showRounds(p, LESSONS, filter).length + showProjects(p, PROJECTS, filter).length;
 
 /** Stays while the site is open, so a reader who comes back from a drill finds the same list. */
 let last: Filter = "all";

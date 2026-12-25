@@ -10,12 +10,13 @@ import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "@/less
 import { finishRound, get, saveRound, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
+import { useWarmMoment } from "@/streak/use-moment";
 import { RoundBar } from "./bar";
 import { End } from "./end";
 import { fillOf, momentOf, stepAfter, stepBefore, strongOnes } from "./logic";
 import { ROUNDS } from "./rounds";
 
-const NEW = { step: 0, picks: [], last: null };
+const NEW = { step: 0, picks: [], days: [] };
 
 /** The interview goes on. The saved step says what is on screen, so a closed tab loses nothing. */
 export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
@@ -25,6 +26,7 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
   const page = useRef<HTMLElement>(null);
   const moved = useRef(false);
   useTitle(`Follow-up: ${lesson.title}`);
+  useWarmMoment(m.at === round.length - 1);
 
   const go = (to: number) => { moved.current = true; saveRound(lesson.id, { step: to }); };
   const next = () => go(stepAfter(m));

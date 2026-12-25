@@ -9,7 +9,7 @@ import { empty, get, replaceAll } from "@/lib/store";
 import DrillView from "@/views/drill";
 import Drills from "@/views/practice";
 import type { Ask, Reply, RunResult } from "@/worker/types";
-import { countOf, FILTERS, keepFilter, showDrills, showProjects } from "./filter";
+import { countOf, type Filter, FILTERS, keepFilter, showDrills, showProjects, showRounds } from "./filter";
 import { DRILL_LIST, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
 import { close, nextDrill, readAmount, suggest } from "./logic";
 
@@ -279,6 +279,15 @@ describe("the filters of Practice", () => {
   it("shows each drill and project under one kind", () => {
     const kinds = FILTERS.map((f) => f.id).filter((id) => id !== "all" && id !== "ready");
     expect(kinds.reduce((n, id) => n + countOf(empty(), id), 0)).toBe(countOf(empty(), "all"));
+  });
+  it("counts an open round under All and Explain and design, and under Ready for you until it is done", () => {
+    const lesson = { step: 0, done: "2026-12-20" }, p = { ...empty(), lessons: { rag: lesson, model: lesson }, due: { model: { day: "2026-01-01", gap: 0 } } };
+    const rounds = (q: typeof p, f: Filter) => showRounds(q, LESSON_LIST, f).map((l) => l.id);
+    expect(FILTERS.map((f) => rounds(p, f.id).length)).toEqual([2, 1, 0, 0, 2, 0, 0]);
+    expect(rounds(p, "ready")).toEqual(["rag"]);
+    expect(countOf(p, "explain") - countOf(empty(), "explain")).toBe(2);
+    const done = { ...p, rounds: { rag: { step: 6, picks: [0, 0, 0], days: [{ day: "2026-12-21", got: 1 }] } } };
+    expect([rounds(done, "ready"), rounds(done, "all")]).toEqual([[], ["model", "rag"]]);
   });
   it("a project is ready after all the lessons of its chapter", () => {
     expect(showProjects(empty(), PROJECT_LIST, "ready")).toEqual([]);

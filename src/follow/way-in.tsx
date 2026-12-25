@@ -15,7 +15,7 @@ export function RoundButton({ lesson }: { lesson: Lesson }) {
 
 /** Says why the round is there, or what came out of it. On a due day it says nothing. */
 export function RoundLine({ lesson }: { lesson: Lesson }) {
-  const state = useRoundState(lesson), last = useSelect((p) => p.rounds[lesson.id]?.last);
+  const state = useRoundState(lesson), last = useSelect((p) => p.rounds[lesson.id]?.days.at(-1));
   if (state === "due" || state === "locked") return null;
   return (
     <p className="type-body flex items-start gap-2.5 text-muted-foreground">
