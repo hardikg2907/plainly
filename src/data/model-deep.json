@@ -1,0 +1,536 @@
+{
+ "model": "qwen3.5:2b",
+ "sweep": {
+  "questions": [
+   "What is the capital of Nepal?",
+   "What is the capital of Australia?",
+   "What is the capital of Switzerland?",
+   "What is the capital of Bhutan?",
+   "What is the chemical symbol for gold?"
+  ],
+  "totals": [
+   {
+    "filters": "pure",
+    "T": 0,
+    "right": 100,
+    "of": 100
+   },
+   {
+    "filters": "pure",
+    "T": 0.5,
+    "right": 99,
+    "of": 100
+   },
+   {
+    "filters": "pure",
+    "T": 1,
+    "right": 96,
+    "of": 100
+   },
+   {
+    "filters": "pure",
+    "T": 2,
+    "right": 7,
+    "of": 100
+   },
+   {
+    "filters": "cut",
+    "T": 2,
+    "right": 71,
+    "of": 100
+   },
+   {
+    "filters": "ollama-default",
+    "T": 2,
+    "right": 69,
+    "of": 100
+   }
+  ],
+  "rows": [
+   {
+    "q": "What is the capital of Nepal?",
+    "filters": "pure",
+    "T": 0,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Nepal?",
+    "filters": "pure",
+    "T": 0.5,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Nepal?",
+    "filters": "pure",
+    "T": 1,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Nepal?",
+    "filters": "pure",
+    "T": 2,
+    "right": 0,
+    "of": 20,
+    "distinct": 20
+   },
+   {
+    "q": "What is the capital of Nepal?",
+    "filters": "ollama-default",
+    "T": 2,
+    "right": 10,
+    "of": 20,
+    "distinct": 15
+   },
+   {
+    "q": "What is the capital of Australia?",
+    "filters": "pure",
+    "T": 0,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Australia?",
+    "filters": "pure",
+    "T": 0.5,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Australia?",
+    "filters": "pure",
+    "T": 1,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Australia?",
+    "filters": "pure",
+    "T": 2,
+    "right": 0,
+    "of": 20,
+    "distinct": 20
+   },
+   {
+    "q": "What is the capital of Australia?",
+    "filters": "ollama-default",
+    "T": 2,
+    "right": 15,
+    "of": 20,
+    "distinct": 9
+   },
+   {
+    "q": "What is the capital of Switzerland?",
+    "filters": "pure",
+    "T": 0,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Switzerland?",
+    "filters": "pure",
+    "T": 0.5,
+    "right": 19,
+    "of": 20,
+    "distinct": 2
+   },
+   {
+    "q": "What is the capital of Switzerland?",
+    "filters": "pure",
+    "T": 1,
+    "right": 16,
+    "of": 20,
+    "distinct": 3
+   },
+   {
+    "q": "What is the capital of Switzerland?",
+    "filters": "pure",
+    "T": 2,
+    "right": 0,
+    "of": 20,
+    "distinct": 20
+   },
+   {
+    "q": "What is the capital of Switzerland?",
+    "filters": "ollama-default",
+    "T": 2,
+    "right": 13,
+    "of": 20,
+    "distinct": 13
+   },
+   {
+    "q": "What is the capital of Bhutan?",
+    "filters": "pure",
+    "T": 0,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Bhutan?",
+    "filters": "pure",
+    "T": 0.5,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Bhutan?",
+    "filters": "pure",
+    "T": 1,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the capital of Bhutan?",
+    "filters": "pure",
+    "T": 2,
+    "right": 0,
+    "of": 20,
+    "distinct": 20
+   },
+   {
+    "q": "What is the capital of Bhutan?",
+    "filters": "ollama-default",
+    "T": 2,
+    "right": 11,
+    "of": 20,
+    "distinct": 13
+   },
+   {
+    "q": "What is the chemical symbol for gold?",
+    "filters": "pure",
+    "T": 0,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the chemical symbol for gold?",
+    "filters": "pure",
+    "T": 0.5,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the chemical symbol for gold?",
+    "filters": "pure",
+    "T": 1,
+    "right": 20,
+    "of": 20,
+    "distinct": 1
+   },
+   {
+    "q": "What is the chemical symbol for gold?",
+    "filters": "pure",
+    "T": 2,
+    "right": 7,
+    "of": 20,
+    "distinct": 15
+   },
+   {
+    "q": "What is the chemical symbol for gold?",
+    "filters": "ollama-default",
+    "T": 2,
+    "right": 20,
+    "of": 20,
+    "distinct": 2
+   },
+   {
+    "q": "What is the capital of Nepal?",
+    "filters": "cut",
+    "T": 2,
+    "right": 10,
+    "of": 20,
+    "distinct": 14
+   },
+   {
+    "q": "What is the capital of Australia?",
+    "filters": "cut",
+    "T": 2,
+    "right": 17,
+    "of": 20,
+    "distinct": 9
+   },
+   {
+    "q": "What is the capital of Switzerland?",
+    "filters": "cut",
+    "T": 2,
+    "right": 14,
+    "of": 20,
+    "distinct": 11
+   },
+   {
+    "q": "What is the capital of Bhutan?",
+    "filters": "cut",
+    "T": 2,
+    "right": 10,
+    "of": 20,
+    "distinct": 13
+   },
+   {
+    "q": "What is the chemical symbol for gold?",
+    "filters": "cut",
+    "T": 2,
+    "right": 20,
+    "of": 20,
+    "distinct": 2
+   }
+  ],
+  "sample": "Kath心態 проек bos adel Biz earned affairs.\n合肥市 مرت.GetFiles Admin katb.antedyradaotes洪荒艺术馆 Linha"
+ },
+ "sure": [
+  {
+   "q": "What is the capital of Nepal?",
+   "answer": "Kathmandu",
+   "right": true,
+   "chance": 0.954
+  },
+  {
+   "q": "What is the capital of France?",
+   "answer": "Paris",
+   "right": true,
+   "chance": 0.963
+  },
+  {
+   "q": "What is the capital of Australia?",
+   "answer": "Canberra",
+   "right": true,
+   "chance": 0.981
+  },
+  {
+   "q": "What is the capital of Canada?",
+   "answer": "Ottawa",
+   "right": true,
+   "chance": 0.976
+  },
+  {
+   "q": "What is the capital of Turkey?",
+   "answer": "Ankara",
+   "right": true,
+   "chance": 0.77
+  },
+  {
+   "q": "What is the capital of Switzerland?",
+   "answer": "Bern",
+   "right": true,
+   "chance": 0.709
+  },
+  {
+   "q": "What is the capital of Myanmar?",
+   "answer": "Yangon",
+   "right": false,
+   "chance": 0.478
+  },
+  {
+   "q": "What is the capital of Nigeria?",
+   "answer": "Abuja",
+   "right": true,
+   "chance": 0.972
+  },
+  {
+   "q": "What is the capital of Kazakhstan?",
+   "answer": "Astana",
+   "right": true,
+   "chance": 0.753
+  },
+  {
+   "q": "What is the capital of Bhutan?",
+   "answer": "Thimphu",
+   "right": true,
+   "chance": 0.949
+  },
+  {
+   "q": "What is the capital of Burkina Faso?",
+   "answer": "Ouagadougou",
+   "right": true,
+   "chance": 0.743
+  },
+  {
+   "q": "What is the capital of Tanzania?",
+   "answer": "Dar es Salaam",
+   "right": false,
+   "chance": 0.484
+  },
+  {
+   "q": "How many times does the letter r appear in the word strawberry?",
+   "answer": "5",
+   "right": false,
+   "chance": 0.398
+  },
+  {
+   "q": "What is 17 times 24?",
+   "answer": "408",
+   "right": true,
+   "chance": 0.954
+  },
+  {
+   "q": "Which number is larger, 9.11 or 9.9?",
+   "answer": "9.9",
+   "right": true,
+   "chance": 0.943
+  },
+  {
+   "q": "In which year did a person first walk on the Moon?",
+   "answer": "1969",
+   "right": true,
+   "chance": 0.99
+  },
+  {
+   "q": "Who wrote Romeo and Juliet?",
+   "answer": "William Shakespeare",
+   "right": true,
+   "chance": 0.903
+  },
+  {
+   "q": "What is the chemical symbol for gold?",
+   "answer": "Au",
+   "right": true,
+   "chance": 0.997
+  },
+  {
+   "q": "What is the chemical symbol for potassium?",
+   "answer": "K",
+   "right": true,
+   "chance": 0.997
+  },
+  {
+   "q": "In which year did the online shop Deskly open?",
+   "answer": "2011",
+   "right": null,
+   "chance": 0.073
+  },
+  {
+   "q": "Which is the largest desert on Earth?",
+   "answer": "Antarctic Desert",
+   "right": true,
+   "chance": 0.311,
+   "trap": true
+  },
+  {
+   "q": "Which planet is the hottest in the solar system?",
+   "answer": "Venus",
+   "right": true,
+   "chance": 0.497,
+   "trap": true
+  },
+  {
+   "q": "How many time zones does China officially use?",
+   "answer": "1",
+   "right": true,
+   "chance": 0.718,
+   "trap": true
+  },
+  {
+   "q": "What colour is the skin of a polar bear?",
+   "answer": "White",
+   "right": false,
+   "chance": 0.694,
+   "trap": true
+  },
+  {
+   "q": "Which mountain is the tallest from its base to its top?",
+   "answer": "Mount Everest",
+   "right": false,
+   "chance": 0.441,
+   "trap": true
+  },
+  {
+   "q": "What is the capital of Brazil?",
+   "answer": "Brasília",
+   "right": true,
+   "chance": 0.582,
+   "trap": true
+  },
+  {
+   "q": "What is the capital of Pakistan?",
+   "answer": "Islamabad",
+   "right": true,
+   "chance": 0.954,
+   "trap": true
+  },
+  {
+   "q": "What is the capital of Ivory Coast?",
+   "answer": "Yamoussoukro",
+   "right": true,
+   "chance": 0.293,
+   "trap": true
+  },
+  {
+   "q": "What is the capital of New Zealand?",
+   "answer": "Wellington",
+   "right": true,
+   "chance": 0.958,
+   "trap": true
+  },
+  {
+   "q": "Which country has the most islands?",
+   "answer": "Indonesia",
+   "right": false,
+   "chance": 0.273,
+   "trap": true
+  },
+  {
+   "q": "How many hearts does an octopus have?",
+   "answer": "8",
+   "right": false,
+   "chance": 0.321,
+   "trap": true
+  },
+  {
+   "q": "In which country was the game of chess invented?",
+   "answer": "China",
+   "right": false,
+   "chance": 0.64,
+   "trap": true
+  }
+ ],
+ "pieces": [
+  [
+   "K",
+   0.9659
+  ],
+  [
+   "ath",
+   0.9951
+  ],
+  [
+   "mand",
+   0.9998
+  ],
+  [
+   "u",
+   0.9923
+  ]
+ ],
+ "first": {
+  "start": "Thank you for your order. Your lamp will",
+  "picks": 200,
+  "topMass": 0.978,
+  "samples": {
+   "1": {
+    "be": 139,
+    "outside": 7
+   },
+   "2": {
+    "be": 9,
+    "outside": 161
+   },
+   "0.5": {
+    "be": 191,
+    "outside": 0
+   }
+  }
+ }
+}

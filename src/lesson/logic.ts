@@ -16,11 +16,13 @@ export function isRight(step: AskStep, answer: Answer) {
   }
 }
 
+export const withUnit = (n: number, unit?: string) => `${n}${unit ? (unit === "%" ? "%" : ` ${unit}`) : ""}`;
+
 export function correctText(step: AskStep) {
   switch (step.kind) {
     case "choice": return step.options[step.ok]!;
     case "order": return step.items.join("\n");
-    case "number": return `${step.value}${step.unit ? ` ${step.unit}` : ""}`;
+    case "number": return withUnit(step.value, step.unit);
     case "pick-page": return titleOf[step.page]!;
   }
 }
