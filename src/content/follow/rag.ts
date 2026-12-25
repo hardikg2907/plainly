@@ -1,8 +1,10 @@
-import { data, tokensPerPage } from "../../lib/search";
+import counted from "../../data/rag-tokens.json";
+import { data } from "../../lib/search";
 import type { Round } from "../types";
 
 const say = (n: number) => (Math.round(n / 100) * 100).toLocaleString("en-US");
-const few = say(data.pages.length * tokensPerPage), many = say(5000 * tokensPerPage);
+const perPage = counted.all.tokens / counted.all.pages;
+const few = say(counted.all.tokens), many = say(Math.round(5000 * perPage / 10000) * 10000);
 
 export const round: Round = [
   {

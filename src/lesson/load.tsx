@@ -9,7 +9,9 @@ import type { ChooseProps } from "./choose";
 /** The files that draw pictures. A lesson loads only the ones that its panels use. */
 const FILES = {
   model: () => import("./scenes/model"),
+  "model-deep": () => import("./scenes/model-deep"),
   rag: () => import("./scenes/rag"),
+  "rag-deep": () => import("./scenes/rag-deep"),
   embed: () => import("./scenes/embed"),
   "embed-deep": () => import("./scenes/embed-deep"),
   chunk: () => import("./scenes/chunk"),
@@ -25,7 +27,9 @@ export type File = keyof typeof FILES;
 
 export const SCENE_FILES: Record<SceneId, File> = {
   grow: "model", pile: "model", facts: "model", memory: "model",
+  cut: "model-deep", exam: "model-deep", rare: "model-deep", scores: "model-deep", sharpen: "model-deep", softmax: "model-deep", strip: "model-deep", sure: "model-deep",
   days: "rag", stack: "rag", find: "rag",
+  bare: "rag-deep", count: "rag-deep", marks: "rag-deep", parcel: "rag-deep", places: "rag-deep", room: "rag-deep",
   words: "embed", numbers: "embed", pairs: "embed", space: "embed", models: "embed",
   together: "embed-deep", once: "embed-deep", arrows: "embed-deep", learn: "embed-deep", opposite: "embed-deep",
   topics: "chunk", shatter: "chunk", large: "chunk", stamp: "chunk",
@@ -42,8 +46,8 @@ export const filesFor = (panels: Panel[]) => [...new Set(panels.flatMap((p): Fil
 export const loadFile = keep((file) => FILES[file as File]() as Promise<object>);
 
 const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promise<{ CASES: Check[] }>; files: File[]; later?: File[] }> = {
-  model: { text: () => import("@/content/lessons/model").then((m) => m.model), cases: () => import("./cases/model.data"), files: ["model"] },
-  rag: { text: () => import("@/content/lessons/rag").then((m) => m.rag), cases: () => import("./cases/rag.data"), files: ["rag"] },
+  model: { text: () => import("@/content/lessons/model").then((m) => m.model), cases: () => import("./cases/model.data"), files: ["model"], later: ["model-deep"] },
+  rag: { text: () => import("@/content/lessons/rag").then((m) => m.rag), cases: () => import("./cases/rag.data"), files: ["rag"], later: ["rag-deep"] },
   embed: { text: () => import("@/content/lessons/embed").then((m) => m.embed), cases: () => import("./cases/embed.data"), files: ["embed", "space", "try"], later: ["embed-deep"] },
   chunk: { text: () => import("@/content/lessons/chunk").then((m) => m.chunk), cases: () => import("./cases/chunk.data"), files: ["chunk"], later: ["chunk-deep"] },
   hybrid: { text: () => import("@/content/lessons/hybrid").then((m) => m.hybrid), cases: () => import("./cases/hybrid.data"), files: ["hybrid"] },

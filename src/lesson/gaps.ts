@@ -74,6 +74,7 @@ export function troubleOf(outcome: Outcome, part: Pick<BuildPart, "tests">, name
   if (error) {
     const python = error.text, name = /^NameError: name '(\w+)'/.exec(python)?.[1];
     const sign = /^SyntaxError: invalid (?:non-printable )?character '(.)'/u.exec(python)?.[1];
+    const missing = /^TypeError: .* missing \d+ required positional arguments?: (.+)$/.exec(python)?.[1]!.match(/\w+(?=')/g);
     return {
       python,
       say: name ? unknown(name, names, functions)
@@ -82,6 +83,7 @@ export function troubleOf(outcome: Outcome, part: Pick<BuildPart, "tests">, name
             : /^(Syntax|Indentation)Error/.test(python) ? "Python can't read this line. Look at the signs: each bracket and each quote needs a second one that closes it."
               : /^RecursionError/.test(python) ? "This function calls itself again and again, without an end."
                 : /^ZeroDivisionError/.test(python) ? "Here Python must divide by 0, and nobody can do that."
+                  : missing ? `This function needs ${missing.length > 1 ? `${missing.length} more values` : "one more value"}: ${listOf(missing)}.`
                   : /^TypeError/.test(python) ? "Python can't do this with these values. Look at what each name stands for: one number, a list or a text."
                     : "Python can run this line, but it stops with a mistake.",
     };
