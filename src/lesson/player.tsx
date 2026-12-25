@@ -166,7 +166,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
     <Screen bar={bar} foot={<Foot onBack={back}>{main}</Foot>}>
       <main ref={page} className={show ? `lesson-sides lesson-story ${show.wide ? "lesson-wide" : ""}` : pictured ? "lesson-sides lesson-ask-first" : "lesson-page lesson-alone"}>
         <section aria-label="Lesson step" className="lesson-text">
-          {show ? <ShowText key={index} id="ask" step={show} beat={beat} still={still} />
+          {show ? <ShowText key={index} id="ask" step={show} beat={beat} still={still} onReplay={again} />
             : <StepText key={index} step={question!} order={order} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} early={early} hint={hint} onHint={() => setHint(true)} onLook={source ? () => over.show({ kind: "again", lesson, step: taught }) : undefined}
               after={late ? <div className="look lesson-after"><Look lesson={lesson} moment={moment} panel={late} answered replay={0} still={false} /></div> : null} />}
         </section>
