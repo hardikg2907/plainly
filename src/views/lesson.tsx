@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
+import { Button } from "@/components/ui/button";
 import { lessonOf } from "@/content/lessons";
 import type { Lesson } from "@/content/types";
 import { Finished } from "@/lesson/finished";
@@ -26,7 +27,7 @@ export default function LessonView({ id }: { id: string }) {
   if (lesson) return <Opened key={id} lesson={lesson} />;
   return (
     <Page title="Lesson not found" intro="There is no lesson at this address.">
-      <p><Link to="/" className="underline underline-offset-4">Go to Today</Link></p>
+      <div><Button asChild><Link to="/">Go to the course</Link></Button></div>
     </Page>
   );
 }

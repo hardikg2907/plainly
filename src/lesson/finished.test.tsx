@@ -96,7 +96,7 @@ describe("the done screen", () => {
   it("offers the main points after one right case", () => {
     show([ok[0]!, wrong[1]!, wrong[2]!]);
     expect(screen.queryByText(/You can now answer/)).toBeNull();
-    expect(screen.getByText("These ideas need one more look.")).toBeTruthy();
+    expect(screen.getByText(/^These ideas need one more look/)).toBeTruthy();
     expect(screen.getByText("Read the main points again")).toBeTruthy();
   });
 });
@@ -121,13 +121,13 @@ describe("the lessons and the ending together", () => {
     store.saveStep(lesson.id, lesson.steps.length + 1);
     store.saveDraft(`l-${question.id}`, { day: "2026-12-24", stage: "done", text: "", set: 0, picks: [0, 0, 0], at: 2 });
     render(<Player lesson={lesson} />);
-    expect(screen.queryByRole("button", { name: "‹ Back" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
     await user.keyboard("{Backspace}{ArrowLeft}");
-    expect(screen.getByText("Lesson finished.")).toBeTruthy();
+    expect(screen.getByText("Lesson finished")).toBeTruthy();
     cleanup();
     store.dropDraft(`l-${question.id}`);
     store.saveStep(lesson.id, 1);
     render(<Player lesson={lesson} />);
-    expect(screen.queryByRole("button", { name: "‹ Back" })).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Back" }).disabled).toBe(true);
   });
 });

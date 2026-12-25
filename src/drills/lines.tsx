@@ -38,7 +38,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
     <>
       <Ask text={drill.ask} />
       <div className="grid items-start gap-6 min-[900px]:grid-cols-[minmax(0,13fr)_minmax(0,8fr)] min-[900px]:gap-8">
-        <ol aria-label={log ? "Log" : "Code"} className="overflow-x-auto rounded-[10px] border bg-card py-2 font-mono text-[14px] leading-6">
+        <ol aria-label={log ? "Log" : "Code"} className="overflow-x-auto rounded-[10px] border bg-panel py-2 font-mono text-[14px] leading-6">
           {drill.lines.map((line, i) => {
             const right = !open && drill.bad.includes(i);
             const wrong = tried.includes(i);

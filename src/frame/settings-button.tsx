@@ -1,13 +1,15 @@
+import { Settings2Icon } from "lucide-react";
 import { type ComponentType, useRef, useState } from "react";
 import { useLoadFailure } from "@/components/error-boundary";
-import type { StudyBoxProps } from "./study-box";
+import { IconButton } from "@/components/icon-button";
+import type { SettingsProps } from "./settings";
 
-let Box: ComponentType<StudyBoxProps> | null = null;
-const load = () => import("./study-box").then((m) => { Box = m.default; });
+let Box: ComponentType<SettingsProps> | null = null;
+const load = () => import("./settings").then((m) => { Box = m.default; });
 const preload = () => void load().catch(() => {});
 
 /** Few readers open this, so the dialog loads when they point at the button. */
-export function StudyDialog() {
+export function SettingsButton() {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const fail = useLoadFailure();
@@ -18,9 +20,7 @@ export function StudyDialog() {
   };
   return (
     <>
-      <button ref={button} type="button" aria-haspopup="dialog" className="rounded-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={show} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}>
-        Change study days
-      </button>
+      <IconButton ref={button} label="Study days and saved progress" data-tip-side="top" aria-haspopup="dialog" onClick={show} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}><Settings2Icon /></IconButton>
       {Box ? <Box open={open} onOpenChange={setOpen} onClosed={(e) => { e.preventDefault(); button.current?.focus({ preventScroll: true }); }} /> : null}
     </>
   );

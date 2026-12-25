@@ -1,21 +1,27 @@
+import { ListIcon } from "lucide-react";
+import { IconButton } from "@/components/icon-button";
 import { RichText } from "@/components/rich-text";
-import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export const KeptLines = ({ lines }: { lines: string[] }) => (
-  <ol className="flex list-decimal flex-col gap-2 pl-5 font-serif text-[17px] leading-snug marker:text-muted-foreground">
-    {lines.map((line) => <li key={line}><RichText text={line} words={false} /></li>)}
+  <ol className="flex flex-col gap-3">
+    {lines.map((line, i) => (
+      <li key={line} className="flex gap-3 type-body">
+        <span aria-hidden="true" className="w-4 shrink-0 font-semibold text-muted-foreground">{i + 1}</span>
+        <span><RichText text={line} words={false} /></span>
+      </li>
+    ))}
   </ol>
 );
 
+/** The main points of the finished steps, one press away. */
 export function SoFar({ lines }: { lines: string[] }) {
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm">So far ({lines.length})</Button>
-      </PopoverTrigger>
-      <PopoverContent aria-label="So far" side="top" align="end" className="max-h-[60vh] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto">
-        {lines.length ? <KeptLines lines={lines} /> : <p className="text-muted-foreground">Finish a step, and its main point shows here.</p>}
+      <PopoverTrigger asChild><IconButton label="So far"><ListIcon /></IconButton></PopoverTrigger>
+      <PopoverContent aria-label="So far" side="bottom" align="end" sideOffset={10} collisionPadding={12} className="max-h-[70dvh] w-[400px] max-w-[calc(100vw-24px)] overflow-y-auto p-5">
+        <p className="type-row mb-3">So far</p>
+        {lines.length ? <KeptLines lines={lines} /> : <p className="type-body text-muted-foreground">Finish a step, and its main point shows here.</p>}
       </PopoverContent>
     </Popover>
   );

@@ -1,4 +1,4 @@
-import { CheckIcon } from "lucide-react";
+import { CircleCheckIcon } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { type ReactNode, useId } from "react";
 import { Example } from "@/build/example";
@@ -29,7 +29,7 @@ const toQuestions = () => {
 function Part({ title, id, intro, children }: { title: string; id?: string; intro?: string; children: ReactNode }) {
   return (
     <section className="max-w-2xl">
-      <h2 id={id} tabIndex={-1} className="scroll-mt-6 font-serif text-[24px] leading-tight font-medium">{title}</h2>
+      <h2 id={id} tabIndex={-1} className="scroll-mt-6 type-section">{title}</h2>
       {intro ? <p className="mt-1 text-muted-foreground">{intro}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
@@ -50,12 +50,12 @@ function Checklist({ project }: { project: ProjectData }) {
   return (
     <Part title="Must have" intro="Tick each one when it works. Your ticks are saved in this browser.">
       <Meter done={done} of={of} />
-      <ul className="mt-4">
+      <ul className="mt-4 overflow-hidden rounded-[10px] border">
         {project.must.map((m, i) => (
-          <li key={m} className="border-b first:border-t">
-            <label htmlFor={`${id}-${i}`} className="flex gap-4 py-3.5">
-              <Checkbox id={`${id}-${i}`} className="mt-[7px]" checked={ticked[i]} onCheckedChange={() => toggleProject(project.id, i)} />
-              <span className="font-serif text-[19px] leading-relaxed"><RichText text={m} words={false} /></span>
+          <li key={m} className="border-t first:border-0">
+            <label htmlFor={`${id}-${i}`} className="flex gap-4 px-4 py-3.5 transition-colors hover:bg-muted">
+              <Checkbox id={`${id}-${i}`} className="mt-0.5" checked={ticked[i]} onCheckedChange={() => toggleProject(project.id, i)} />
+              <span className="text-[17px] leading-relaxed"><RichText text={m} words={false} /></span>
             </label>
           </li>
         ))}
@@ -64,8 +64,8 @@ function Checklist({ project }: { project: ProjectData }) {
       <div role="status">
         {all ? (
           <div className="mt-5 animate-fade rounded-[10px] bg-good-soft px-5 py-5">
-            <p className="flex items-center gap-2.5 font-serif text-[21px] font-medium"><CheckIcon aria-hidden="true" className="size-5 text-good" />You built it.</p>
-            <p className="mt-1 mb-4 font-serif text-[18px] leading-relaxed">Every must-have is done, and this is real work that you can show. Now practise how you talk about it.</p>
+            <p className="flex items-center gap-2.5 type-section"><CircleCheckIcon aria-hidden="true" className="size-5 text-good" />You built it.</p>
+            <p className="mt-1 mb-4 text-[17px] leading-relaxed">Every must-have is done, and this is real work that you can show. Now practise how you talk about it.</p>
             <Button onClick={toQuestions}>Questions to be ready for</Button>
           </div>
         ) : null}
@@ -74,13 +74,13 @@ function Checklist({ project }: { project: ProjectData }) {
   );
 }
 
-const tab = "min-h-11 flex-1 rounded-full px-4 text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground";
+const tab = "min-h-10 flex-1 rounded-[6px] px-4 text-[15px] font-semibold text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-primary-soft data-[state=active]:text-primary-ink data-[state=active]:inset-ring data-[state=active]:inset-ring-ring";
 
 function Ways({ project }: { project: ProjectData }) {
   return (
     <Part title="How to build it" intro="Both ways are good. Pick one, or mix them.">
       <Tabs.Root defaultValue="ai">
-        <Tabs.List aria-label="How to build it" className="flex max-w-sm rounded-full border-[1.5px] border-foreground p-1">
+        <Tabs.List aria-label="How to build it" className="flex max-w-sm gap-1 rounded-lg border border-control-border p-1">
           <Tabs.Trigger value="ai" className={tab}>With AI tools</Tabs.Trigger>
           <Tabs.Trigger value="hand" className={tab}>By hand</Tabs.Trigger>
         </Tabs.List>
@@ -98,7 +98,7 @@ function KnowFirst() {
   // The take-homes build on the first chapter, so that is what the reader needs.
   const next = useSelect((p) => CHAPTER.find((l) => !p.lessons[l.id]?.done));
   return (
-    <p className="-mb-6 max-w-[65ch] border-l-[3px] pl-4">
+    <p className="max-w-[65ch] rounded-[10px] border bg-panel px-4 py-3.5">
       {next
         ? <><b className="font-semibold">Know this first.</b> It uses the {CHAPTER.length} lessons of the first chapter. You can read it now, and build it after them. <Link to={`/lesson/${next.id}`} className="underline underline-offset-4">Next for you: {next.title}</Link></>
         : <><b className="font-semibold">You are ready for this.</b> You have done all the lessons that it uses.</>}
@@ -115,17 +115,17 @@ export default function Project({ id }: { id: string }) {
   const project = projectOf(id);
   if (!project)
     return (
-      <Page title="Project not found" intro="There is no take-home at this address.">
-        <p><Link to="/build" className="underline underline-offset-4">See the three take-homes</Link></p>
+      <Page title="Project not found" intro="There is no project at this address.">
+        <p><Link to="/practice" className="underline underline-offset-4">See all projects</Link></p>
       </Page>
     );
   const next = PROJECTS[PROJECTS.indexOf(project) + 1];
   return (
-    <Page wide title={project.title} intro={`${project.size}, ${project.time.toLowerCase()}`} className="[&>div:last-child]:gap-14">
+    <Page wide title={project.title} intro={`${project.size}, ${project.time.toLowerCase()}`} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-11">
       <KnowFirst />
       <div className="grid items-start gap-x-14 gap-y-7 min-[900px]:grid-cols-[2fr_3fr]">
         <section>
-          <h2 className="font-serif text-[24px] leading-tight font-medium">What you build</h2>
+          <h2 className="type-section">What you build</h2>
           {project.builds.map((b) => <p key={b} className="prose-teach mt-3"><RichText text={b} /></p>)}
         </section>
         <Example project={project} />
@@ -144,7 +144,7 @@ export default function Project({ id }: { id: string }) {
           {project.talk.map((q) => (
             <li key={q} className="border-b py-5 first:border-t">
               <div role="group" aria-label={q}>
-                <p className="mb-3 font-serif text-[21px] leading-snug">{q}</p>
+                <p className="mb-3 type-row">{q}</p>
                 <PractiseLinks prompt={promptFor(project, q)} />
               </div>
             </li>
@@ -156,16 +156,16 @@ export default function Project({ id }: { id: string }) {
           <ul className="flex flex-col gap-3">
             {project.links.map((l) => (
               <li key={l.url}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" className="font-serif text-[19px] underline underline-offset-4">{l.title}<span className="sr-only"> (new tab)</span></a>
-                <p className="text-[14px] text-muted-foreground">{l.type}, {l.length}, from {l.from}. {l.why}</p>
+                <a href={l.url} target="_blank" rel="noopener noreferrer" className="type-row text-primary-ink underline underline-offset-4">{l.title}<span className="sr-only"> (new tab)</span></a>
+                <p className="type-label text-muted-foreground">{l.type}, {l.length}, from {l.from}. {l.why}</p>
               </li>
             ))}
           </ul>
         </Part>
       ) : null}
-      <nav aria-label="Take-homes" className="flex flex-wrap gap-3">
+      <nav aria-label="Projects" className="flex flex-wrap gap-3">
         {next ? <Button asChild variant="outline"><Link to={`/build/${next.id}`}>Next: {next.title}</Link></Button> : null}
-        <Button asChild variant={next ? "ghost" : "outline"}><Link to="/build">All take-homes</Link></Button>
+        <Button asChild variant={next ? "ghost" : "outline"}><Link to="/practice">All projects</Link></Button>
       </nav>
     </Page>
   );

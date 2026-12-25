@@ -8,12 +8,12 @@ const NAMES: Record<MarkKind, string> = { lesson: "Right after the lesson", cold
 function Answer({ said, now }: { said: Mark; now?: boolean }) {
   const text = said.text.trim();
   return (
-    <div className={cn("flex min-w-0 flex-col gap-2 border-t-2 pt-3", now ? "border-foreground" : "border-border")}>
-      <h3 className="text-[14px] text-muted-foreground">
+    <div className={cn("flex min-w-0 flex-col gap-2 border-t-2 pt-3", now ? "border-ring" : "border-border")}>
+      <h3 className="type-label text-muted-foreground">
         <b className="font-semibold text-foreground">{NAMES[said.kind]}</b>{`, ${longDay(said.day)}`}
       </h3>
-      <p className={cn("font-serif text-[18px] leading-relaxed break-words whitespace-pre-wrap", !now && "text-muted-foreground", !text && "italic")}>{text || "Nothing written this time."}</p>
-      {said.cases ? <p className="mt-1 text-[14px]"><Right got={said.got} of={said.of} />{said.kind === "lesson" ? <span className="text-muted-foreground">, not counted</span> : null}</p> : null}
+      <p className={cn("text-[17px] leading-relaxed break-words whitespace-pre-wrap", (!now || !text) && "text-muted-foreground")}>{text || "Nothing written this time."}</p>
+      {said.cases ? <p className="type-label mt-1"><Right got={said.got} of={said.of} />{said.kind === "lesson" ? <span className="text-muted-foreground">, not counted</span> : null}</p> : null}
     </div>
   );
 }
@@ -26,7 +26,7 @@ export function BeforeAfter({ answers }: { answers: Mark[] }) {
     return (
       <div className="flex max-w-xl flex-col gap-4">
         <Answer said={first} />
-        <p className="text-[14px] text-muted-foreground">Your next answer will stand next to this one.</p>
+        <p className="type-label text-muted-foreground">Your next answer will stand next to this one.</p>
       </div>
     );
   }
@@ -39,7 +39,7 @@ export function BeforeAfter({ answers }: { answers: Mark[] }) {
       </div>
       {between.length ? (
         <details>
-          <summary className="w-fit text-[14px] text-muted-foreground underline underline-offset-4">Show the {between.length === 1 ? "answer" : `${between.length} answers`} in between</summary>
+          <summary className="w-fit type-label text-muted-foreground underline underline-offset-4">Show the {between.length === 1 ? "answer" : `${between.length} answers`} in between</summary>
           <div className="mt-4 flex max-w-xl flex-col gap-6">{between.map((s, i) => <Answer key={i} said={s} />)}</div>
         </details>
       ) : null}

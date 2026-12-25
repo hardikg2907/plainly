@@ -1,0 +1,74 @@
+/* The frame of the lesson screen. Its two bars never move, and only the parts between them scroll. */
+.lesson { --side: 88px; --edge: 56px; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.lesson-bar { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 32vw, 460px) minmax(0, 1fr); align-items: center; gap: 0 20px; height: 64px; flex: none; padding: 0 24px 0 14px; border-bottom: 1px solid var(--border); }
+.lesson-foot { display: flex; align-items: center; gap: 14px; height: 84px; flex: none; padding: 0 24px 0 var(--side); border-top: 1px solid var(--border); background: var(--background); }
+.lesson-sides { display: grid; flex: 1; min-height: 0; grid-template-columns: clamp(480px, 41.67vw, 600px) minmax(0, 1fr); }
+.lesson-text, .lesson-picture, .lesson-page { overflow-y: auto; min-width: 0; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
+.lesson-text { display: flex; flex-direction: column; padding: 28px var(--edge) 28px var(--side); }
+.lesson-text > * { margin-block: auto; }
+.lesson-picture { position: relative; border-left: 1px solid var(--border); background: var(--panel); padding: clamp(24px, 6dvh, 104px) 60px 20px var(--edge); }
+.lesson-one-row { padding-top: clamp(24px, 13dvh, 150px); }
+.lesson-middle { display: flex; padding-top: 28px; }
+.lesson-middle > * { margin-block: auto; }
+.lesson-inner { width: 100%; max-width: 880px; margin-inline: auto; }
+.lesson-page { flex: 1; }
+
+/* The closer look under the diagram. Its text follows the height and the width that it has, and the scenes use em. */
+.look { position: relative; container-type: inline-size; margin-top: clamp(24px, 4.8dvh, 60px); }
+/* It stands in the gap above the picture, so the picture keeps its place. */
+.look-label { position: absolute; bottom: calc(100% + 6px); }
+.look-size { font-size: clamp(15px, min(2.1dvh, 2.5cqw), 20px); line-height: 1.4; }
+
+/* The first part of the done screen and of a finished lesson. The next part looks in from below, so the reader knows that there is more. */
+.lesson-top { display: grid; align-items: stretch; border-bottom: 1px solid var(--border); }
+.lesson-top-two { grid-template-columns: clamp(480px, 41.67vw, 600px) minmax(0, 1fr); min-height: min(calc(100dvh - 128px), 640px); }
+.lesson-top-text { display: grid; align-items: center; padding: 40px 40px 40px var(--side); max-width: 900px; }
+.lesson-top-picture { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 40px 60px 40px var(--edge); background: var(--panel); border-left: 1px solid var(--border); min-width: 0; }
+.lesson-more { display: flex; flex-direction: column; gap: 52px; max-width: 1240px; padding: 48px 60px 72px var(--side); }
+
+.lesson-ask { font-size: 30px; line-height: 1.24; font-weight: 700; letter-spacing: -0.02em; text-wrap: pretty; }
+
+@media (max-width: 1359px) { .lesson { --side: 64px; --edge: 44px; } .lesson-picture { padding-right: 44px; } }
+@media (max-height: 799px) {
+  .lesson-title { font-size: 36px; }
+  .lesson-ask { font-size: 23px; }
+  .lesson-text .type-teach { font-size: 17px; line-height: 1.45; }
+  .lesson-text .type-now { font-size: 20px; line-height: 1.42; }
+  .lesson-text { padding-block: 14px; }
+  .lesson-picture { padding-block: 20px 4px; }
+  .lesson-one-row { padding-top: 48px; }
+  .look { margin-top: 30px; }
+}
+
+@media (max-width: 899px) {
+  .lesson { --side: 16px; --edge: 16px; }
+  /* The segments get a line of their own under the title. */
+  .lesson-bar { grid-template-columns: minmax(0, 1fr) auto; height: 76px; padding: 0 8px; gap: 0 8px; align-content: center; }
+  .lesson-bar > .lesson-count { grid-row: 2; grid-column: 1 / -1; padding: 0 8px; }
+  .lesson-foot { height: 72px; }
+  .lesson-sides { display: flex; flex-direction: column; overflow-y: auto; }
+  .lesson-text, .lesson-picture { overflow: visible; min-height: auto; flex: none; }
+  .lesson-picture { border-left: 0; padding: 20px 16px; }
+  .lesson-look-only .lesson-pipe { display: none; }
+  .lesson-look-only .look { margin-top: 0; }
+  .look-label { position: static; margin-bottom: 10px; }
+  .lesson-title { font-size: 24px; margin-bottom: 8px; }
+  .lesson-ask { font-size: 23px; }
+  .lesson-text .type-teach { font-size: 18px; line-height: 1.5; }
+  .lesson-text .type-now { font-size: 19px; line-height: 1.45; }
+  /* The picture stands above its words, and the words stay in view while the picture scrolls. */
+  .lesson-story .lesson-picture { order: 1; flex: 1 0 auto; }
+  .lesson-story .lesson-text { order: 2; position: sticky; bottom: 0; z-index: 1; border-top: 1px solid var(--border); background: var(--background); padding-block: 14px 16px; }
+  .lesson-top-two { display: flex; flex-direction: column; min-height: 0; }
+  .lesson-top-text { padding: 28px 16px; }
+  .lesson-top-picture { border-left: 0; border-top: 1px solid var(--border); padding: 24px 16px; }
+  .lesson-more { padding: 36px 16px 56px; gap: 44px; }
+  .lesson-ask-first .lesson-picture { border-top: 1px solid var(--border); flex: 1 0 auto; }
+}
+/* A very low window, such as a large zoom, keeps its room for the text. */
+@media (max-height: 520px) {
+  .lesson-bar { height: 52px; }
+  .lesson-foot { height: 64px; }
+  .lesson-story .lesson-text { position: static; }
+}
+@media (max-height: 520px) and (max-width: 899px) { .lesson-bar { height: 72px; } }

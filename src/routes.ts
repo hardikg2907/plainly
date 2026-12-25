@@ -5,7 +5,7 @@ export interface Route {
   path: string;
   load: () => Promise<{ default: View }>;
   View: LazyExoticComponent<View>;
-  /** No top bar, so nothing distracts from a lesson. */
+  /** No side menu, so nothing distracts from a lesson. */
   bare?: boolean;
 }
 
@@ -26,10 +26,13 @@ export const ROUTES: Route[] = [
   route("/start", () => import("./views/old-start")),
   route("/lesson/:id", () => import("./views/lesson"), true),
   route("/check", () => import("./views/check")),
-  route("/readiness", () => import("./views/readiness")),
-  route("/drills", () => import("./views/drills")),
+  route("/chapter/:id", () => import("./views/home")),
+  route("/progress", () => import("./views/progress")),
+  route("/readiness", () => import("./views/progress")),
+  route("/practice", () => import("./views/practice")),
+  route("/drills", () => import("./views/practice")),
   route("/drills/:id", () => import("./views/drill")),
-  route("/build", () => import("./views/build")),
+  route("/build", () => import("./views/practice")),
   route("/build/:id", () => import("./views/project")),
   route("/words", () => import("./views/words")),
   route("/words/:id", () => import("./views/words")),

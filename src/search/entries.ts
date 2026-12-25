@@ -1,5 +1,5 @@
 import { DRILLS, KINDS } from "@/content/drills";
-import { LESSONS } from "@/content/lessons";
+import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { QUESTIONS } from "@/content/questions";
 import { WORDS } from "@/content/words";
@@ -8,11 +8,10 @@ import { FIRST_LESSON } from "./first-lesson";
 import { type Entry, toDocs } from "./match";
 
 const PAGES: Entry[] = [
-  { id: "today", title: "Today", detail: "Your next step and this week’s plan", to: "/", more: "home plan week streak" },
-  { id: "drills", title: "Drills", detail: "Short exercises for one skill at a time", to: "/drills", more: "practice practise exercises" },
-  { id: "build", title: "Build", detail: "Three take-home projects, from small to large", to: "/build", more: "projects portfolio" },
+  { id: "course", title: "Course", detail: "Your next step, and all chapters and lessons", to: "/", more: "home today plan week streak syllabus" },
+  { id: "practice", title: "Practice", detail: "Short drills, and projects to build", to: "/practice", more: "practise exercises drills build projects take-home portfolio" },
   { id: "words", title: "Words", detail: "Every term on this site, in plain words", to: "/words", more: "glossary dictionary terms meaning" },
-  { id: "readiness", title: "Readiness", detail: "How ready you are for an interview", to: "/readiness", more: "score progress" },
+  { id: "progress", title: "Progress", detail: "What you have finished, and what you remember", to: "/progress", more: "score answers export import" },
 ].map((p) => ({ ...p, id: `page-${p.id}`, group: "Pages" }));
 
 export const ENTRIES: Entry[] = [
@@ -20,10 +19,11 @@ export const ENTRIES: Entry[] = [
   ...WORDS.map((w) => ({ id: `word-${w.id}`, group: "Words", title: w.name, detail: w.text, to: `/words/${w.id}`, also: w.id })),
   ...QUESTIONS.map((q) => {
     const lesson = LESSONS.find((l) => l.question === q.id);
-    return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: lesson ? `Answered in the lesson “${lesson.title}”` : `${q.topic}. The lesson is not written yet.`, to: lesson ? `/lesson/${lesson.id}` : "/readiness", more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
+    const planned = CHAPTERS.find((c) => c.planned.some((x) => x.question === q.id));
+    return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: lesson ? `Answered in the lesson “${lesson.title}”` : `${q.topic}. The lesson is not written yet.`, to: lesson ? `/lesson/${lesson.id}` : planned ? `/chapter/${planned.id}` : "/progress", more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
   }),
   ...DRILLS.map((d) => ({ id: `drill-${d.id}`, group: "Drills", title: d.title, detail: `${KINDS[d.kind].name}, ${d.minutes} min`, to: `/drills/${d.id}`, more: d.intro.map(plain).join(" ") })),
-  ...PROJECTS.map((p) => ({ id: `project-${p.id}`, group: "Take-homes", title: p.title, detail: `${p.size}, ${p.time.toLowerCase()}`, to: `/build/${p.id}`, also: "take-home takehome project", more: plain(p.line) })),
+  ...PROJECTS.map((p) => ({ id: `project-${p.id}`, group: "Projects", title: p.title, detail: `${p.size}, ${p.time.toLowerCase()}`, to: `/build/${p.id}`, also: "take-home takehome project", more: plain(p.line) })),
   ...PAGES,
 ];
 export const DOCS = toDocs(ENTRIES);

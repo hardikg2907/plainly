@@ -9,31 +9,32 @@ const PAGES = [
 /** The totals stay hidden until the reader has answered, because they are the answer. */
 export default function Points({ answered }: { answered: boolean }) {
   return (
-    <div className="flex flex-col gap-3">
-      <Label>A made-up example. Each list gives a page 1 ÷ (60 + place) points.</Label>
+    <>
       <table className="w-full border-collapse text-left">
+        <caption className="t-title text-left">Two pages, two lists</caption>
         <thead>
-          <tr className="border-b-2 border-foreground text-[14px]">
+          <tr className="border-b-[1.5px] border-muted-foreground">
             <td />
-            <th scope="col" className="px-2 py-1 font-semibold text-meaning">Vector list</th>
-            <th scope="col" className="px-2 py-1 font-semibold text-keyword-ink">Keyword list</th>
-            <th scope="col" className="px-2 py-1 font-semibold">Points</th>
+            <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold text-meaning">Vector list</th>
+            <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold text-keyword">Keyword list</th>
+            <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold">Points</th>
           </tr>
         </thead>
-        <tbody className="font-serif text-[18px]">
+        <tbody>
           {PAGES.map((p) => (
-            <tr key={p.name} className="border-b">
-              <th scope="row" className="py-4 pr-2 font-sans text-[15px]">{p.name}</th>
-              <td className="px-2">{p.list1}</td>
-              <td className={cn("px-2", p.list2 === "missing" && "text-muted-foreground")}>{p.list2}</td>
-              <td className="px-2">
+            <tr key={p.name} className="border-b text-[1.1em]">
+              <th scope="row" className="py-[1em] pr-2 font-semibold">{p.name}</th>
+              <td className="px-[0.6em]">{p.list1}</td>
+              <td className={cn("px-[0.6em]", p.list2 === "missing" && "text-muted-foreground")}>{p.list2}</td>
+              <td className="px-[0.6em]">
                 {p.sum}
-                {answered ? <b className="block animate-fade text-[24px]">= {p.total.toFixed(4)}</b> : <span className="block text-[24px] text-muted-foreground">= ?</span>}
+                {answered ? <b className="block animate-fade text-[1.3em] font-semibold">= {p.total.toFixed(4)}</b> : <span className="block text-[1.3em] text-muted-foreground">= ?</span>}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+      <Label className="mt-[1em]">A made-up example. Each list gives a page 1 ÷ (60 + place) points.</Label>
+    </>
   );
 }

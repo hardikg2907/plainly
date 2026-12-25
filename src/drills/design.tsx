@@ -35,8 +35,8 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
       <div className="grid gap-x-12 gap-y-7 min-[900px]:grid-cols-2">
         {parts.map((p, i) => (
           <div key={p.name}>
-            <label htmlFor={`note-${i}`}><span className="font-serif text-[19px] font-semibold">{p.name}</span><span className="block text-muted-foreground">{p.ask}</span></label>
-            <textarea id={`note-${i}`} className="field min-h-20 resize-y text-[17px]" maxLength={3000} value={note(i)} onChange={(e) => write(i, e.target.value)} />
+            <label htmlFor={`note-${i}`}><span className="type-row">{p.name}</span><span className="block text-muted-foreground">{p.ask}</span></label>
+            <textarea id={`note-${i}`} className="field mt-2 min-h-24 resize-y" maxLength={3000} value={note(i)} onChange={(e) => write(i, e.target.value)} />
           </div>
         ))}
       </div>
@@ -51,7 +51,7 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
   return (
     <>
       <div>
-        <p className="mb-1 text-[14px] text-muted-foreground">Part {at + 1} of {parts.length}: {part.ask}</p>
+        <p className="mb-1 type-label text-muted-foreground">Part {at + 1} of {parts.length}: {part.ask}</p>
         <Ask key={at} arrive text={part.name} />
       </div>
       <AnswerReview key={part.name} parts={part.points.map((text) => ({ text }))} answer={note(at)} prompt={last ? prompt : undefined} />

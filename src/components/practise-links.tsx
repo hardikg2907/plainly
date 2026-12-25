@@ -19,7 +19,7 @@ export function PractiseLinks({ prompt, className }: { prompt: string; className
         </Button>
       ))}
       <Button variant="ghost" className="max-sm:px-0" onClick={copy}>Copy</Button>
-      <span aria-live="polite" className="text-[14px] text-muted-foreground">
+      <span aria-live="polite" className="type-label text-muted-foreground">
         {copied === "yes" ? "Copied." : copied === "no" ? "Your browser did not allow the copy." : ""}
       </span>
     </div>

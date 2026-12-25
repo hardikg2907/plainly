@@ -8,7 +8,7 @@ function Frame({ caption, children }: { caption: string; children: ReactNode }) 
   return (
     <figure className="min-w-0">
       {children}
-      <figcaption className="mt-2.5 text-[14px] text-muted-foreground">{caption}</figcaption>
+      <figcaption className="mt-2.5 type-label text-muted-foreground">{caption}</figcaption>
     </figure>
   );
 }
@@ -20,8 +20,8 @@ export function Example({ project }: { project: Project }) {
     return (
       <Frame caption="An example of the finished program.">
         <div className="overflow-hidden rounded-[10px] border bg-terminal text-terminal-foreground">
-          <div className="flex h-9 items-center px-4">{Dots}</div>
-          <div className="flex flex-col gap-5 px-4 pt-1 pb-5 font-mono text-[13px] leading-relaxed">
+          <div className="flex h-10 items-center px-4">{Dots}</div>
+          <div className="flex flex-col gap-5 px-4 pt-1 pb-5 font-mono text-[14px] leading-relaxed">
             {ex.runs.map((r) => (
               <div key={r.command}>
                 <p className="pl-[2ch] -indent-[2ch] break-words"><span aria-hidden="true" className="opacity-60">$ </span>{r.command}</p>
@@ -49,7 +49,7 @@ export function Example({ project }: { project: Project }) {
               ))}
             </tbody>
           </table>
-          <dl className="mt-5 flex flex-col gap-3 font-serif text-[17px]">
+          <dl className="mt-5 flex flex-col gap-3 text-[16px]">
             {ex.notes.map((n) => (
               <div key={n.name} className="flex items-end gap-2">
                 <dt className="shrink-0 font-semibold">{n.name}</dt>
@@ -65,11 +65,11 @@ export function Example({ project }: { project: Project }) {
       <div className="overflow-hidden rounded-[10px] border bg-card">
         <div className="flex h-11 items-center gap-4 border-b bg-muted px-4">
           {Dots}
-          <span aria-hidden="true" className="flex-1 truncate rounded-full bg-card px-3 py-0.5 text-[14px] text-muted-foreground">{project.id}.example</span>
+          <span aria-hidden="true" className="flex-1 truncate rounded-full bg-card px-3 py-0.5 type-label text-muted-foreground">{project.id}.example</span>
         </div>
         <div className="px-5 py-5 sm:px-6">
           <p className="mb-1 font-semibold">{ex.title}</p>
-          <ul>{ex.items.map((i) => <li key={i} className="border-b py-2.5 font-serif text-[17px] leading-snug last:border-0 last:pb-0">{i}</li>)}</ul>
+          <ul>{ex.items.map((i) => <li key={i} className="border-b py-2.5 text-[16px] leading-snug last:border-0 last:pb-0">{i}</li>)}</ul>
         </div>
       </div>
     </Frame>

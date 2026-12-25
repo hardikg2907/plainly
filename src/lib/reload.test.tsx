@@ -106,8 +106,8 @@ it.each([["offline", () => { offline(); return failLoad(); }], ["for a code erro
 
 type Dialog = [name: string, file: string, load: () => Promise<ComponentType>];
 const dialogs: Dialog[] = [
-  ["Search", "@/search/search-box", async () => (await import("@/components/search-dialog")).SearchDialog],
-  ["Change study days", "@/progress/study-box", async () => (await import("@/progress/study-dialog")).StudyDialog],
+  ["Search", "@/search/search-box", async () => { const { SearchButton, SearchDialog } = await import("@/components/search-dialog"); return () => <><SearchButton /><SearchDialog /></>; }],
+  ["Study days and saved progress", "@/frame/settings", async () => (await import("@/frame/settings-button")).SettingsButton],
 ];
 
 /** Renders a dialog button whose box fails to load with this error, and presses it. */

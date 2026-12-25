@@ -1,4 +1,4 @@
-import { DRILLS } from "./drills";
+import { DRILLS, KINDS } from "./drills";
 import { CHAPTERS, LESSONS } from "./lessons";
 import { PROJECTS } from "./projects";
 import { QUESTIONS } from "./questions";
@@ -8,11 +8,11 @@ import { QUESTIONS } from "./questions";
  * The build turns it into plain data, so such a page does not load every lesson.
  */
 export const LESSON_LIST = LESSONS.map(({ id, chapter, title, minutes, question, steps }) => ({ id, chapter, title, minutes, question, steps: steps.map((s) => s.kind) }));
-export const DRILL_LIST = DRILLS.map(({ id, kind, title, minutes, lesson }) => ({ id, kind, title, minutes, lesson }));
-/** `must` holds the place of each must-have, without its text. */
-export const PROJECT_LIST = PROJECTS.map(({ id, title, line, time, must }) => ({ id, title, line, time, must: must.map((_, i) => i) }));
+export const DRILL_LIST = DRILLS.map(({ id, kind, title, minutes, lesson }) => ({ id, kind, title, minutes, lesson, name: KINDS[kind].name, line: KINDS[kind].text }));
+/** `must` holds the place of each must-have, without its text. The take-homes build on the first chapter. */
+export const PROJECT_LIST = PROJECTS.map(({ id, title, line, time, must }) => ({ id, chapter: LESSONS[0]!.chapter, title, line, time, must: must.map((_, i) => i) }));
 /** `parts` holds the names. It is empty while the lesson is not written. */
-export const QUESTION_LIST = QUESTIONS.map(({ id, text, parts }) => ({ id, text, parts: parts.map((p) => p.name) }));
+export const QUESTION_LIST = QUESTIONS.map(({ id, text, short, parts }) => ({ id, text, short: short ?? text, parts: parts.map((p) => p.name) }));
 export const CHAPTER_LIST = CHAPTERS.map((c) => ({ ...c }));
 export const questionOf = (id: string) => QUESTION_LIST.find((q) => q.id === id)!;
 

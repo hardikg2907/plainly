@@ -1,3 +1,4 @@
+import { BrainIcon, ListIcon, RotateCcwIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnswerReview } from "@/components/answer-review";
 import { Cases } from "@/components/cases";
@@ -11,8 +12,9 @@ import { backOn, dayKey, sayDay } from "@/lib/dates";
 import { useAttempt } from "@/lib/draft";
 import { plain } from "@/lib/markup";
 import { counted, dropDraft, finishCheck, get, type Progress, practised, useProgress } from "@/lib/store";
+import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/progress/before-after";
-import { answersOf, dueIds, nextStep, READY_IDS, score, waitingIds } from "@/progress/logic";
+import { answersOf, dueIds, nextStep, READY_IDS, remembered, waitingIds } from "@/progress/logic";
 import { Over, SaveWarning } from "@/progress/parts";
 
 const TITLE = "Check";
@@ -29,29 +31,28 @@ function Outcome({ id, early, right, before, text }: { id: string; early: boolea
   const p = useProgress();
   const q = questionOf(id);
   const due = p.due[id]?.day;
-  const after = score(p);
+  const after = remembered(p), counts = right === 3;
   return (
     <>
-      <div className="prose-teach">
-        {early ? <p>This was practice, so your readiness stays at {after}.{due ? ` ${backOn(due)}` : ""}</p> : (
-          <>
-            <p className="mb-3 font-serif text-[30px] leading-tight">
-              {after === before ? `Readiness stays at ${after}` : <>Readiness {before} <span aria-hidden="true">→</span><span className="sr-only">to</span> {after}</>}
-              {after > before ? <span className="ml-3 font-sans text-[15px] font-semibold text-good">Up {after - before}</span> : null}
-            </p>
-            <p>
-              {right === 3 ? "All three right, so the question waits longer. " : ""}
-              {due ? backOn(due) : ""}
-              {after < before ? " The score counts your newest day, and the next one can bring it back." : ""}
-            </p>
-          </>
-        )}
-        <p className="mt-2 text-[14px] font-sans text-muted-foreground">✓ Saved in this browser.</p>
-      </div>
+      {early ? (
+        <p className="type-teach">This was practice, so your counts stay the same.{due ? ` ${backOn(due)}` : ""}</p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <p className="flex items-start gap-3 text-[18px] leading-normal">
+            <BrainIcon aria-hidden="true" className={cn("mt-[3px] size-[22px] shrink-0", counts ? "text-primary-ink" : "text-muted-foreground")} />
+            <span>
+              <b className="font-semibold">{counts ? "This question counts as remembered." : after < before ? "This question does not count as remembered any more." : "This question does not count as remembered yet."}</b>{" "}
+              {counts ? null : "It counts when you get all three right on a day when it comes back. "}
+              <span className="whitespace-nowrap">Remembered: {after === before ? after : <>{before} <span aria-hidden="true">→</span><span className="sr-only">to</span> {after}</>}.</span>
+            </span>
+          </p>
+          {due ? <p className="flex items-start gap-3 text-[18px] leading-normal"><RotateCcwIcon aria-hidden="true" className="mt-[3px] size-[22px] shrink-0 text-muted-foreground" /><span>{counts ? "It waits longer now. " : ""}{backOn(due)}</span></p> : null}
+        </div>
+      )}
       <AnswerReview parts={q.parts} answer={text} prompt={interviewPrompt(q.text, text, q.parts.map((x) => `${x.name}: ${plain(x.text)}`))} />
       {!early && answersOf(p, id).length > 1 ? (
         <section aria-label="Then and now">
-          <h2 className="mb-3 font-serif text-[24px] font-medium">Then and now</h2>
+          <h2 className="type-section mb-3">Then and now</h2>
           <BeforeAfter answers={answersOf(p, id)} />
         </section>
       ) : null}
@@ -67,7 +68,6 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
   const [draft, change] = useAttempt(key, setFor(get(), id, early));
   const { stage, text, picks, at, set } = draft;
   const [outline, setOutline] = useState(false);
-  const [before] = useState(() => score(get()));
   const box = useRef<HTMLTextAreaElement>(null);
   const q = questionOf(id);
   const cases = CHECKS[id]!.slice(3 * set, 3 * set + 3);
@@ -88,49 +88,50 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
     if (early) practised();
     else finishCheck(id, next.filter((o, i) => o === cases[i]!.ok).length, cases.length, text);
   };
-  // The score as it was before this day's cases, also after a reload of the result.
+  // The count as it was before this day's cases, also after a reload of the result.
   const earlier = () => {
     const p = get();
-    return score({ ...p, marks: { ...p.marks, [id]: (p.marks[id] ?? []).filter((m) => !(m.kind === "cold" && m.day === draft.day)) } });
+    return remembered({ ...p, marks: { ...p.marks, [id]: (p.marks[id] ?? []).filter((m) => !(m.kind === "cold" && m.day === draft.day)) } });
   };
 
   if (stage === "done") {
     return (
-      <Page title={TITLE} wide heading={<><Over>{q.text}</Over>You got {right} of {cases.length} cases right.</>}>
-        <Outcome id={id} early={early} right={right} before={early ? before : earlier()} text={text} />
+      <Page title={TITLE} wide heading={<><Over>{q.text}</Over>You got {right}{"\u00a0"}of{"\u00a0"}{cases.length} cases right.</>}>
+        <Outcome id={id} early={early} right={right} before={earlier()} text={text} />
         <SaveWarning />
         <div className="flex flex-wrap gap-3">
           {leave ? <Button onClick={onLeave}>{leave}</Button> : null}
-          <Button asChild variant={leave ? "outline" : "default"}><Link to="/">Back to Today</Link></Button>
+          <Button asChild variant={leave ? "outline" : "default"}><Link to="/">Back to the course</Link></Button>
         </div>
       </Page>
     );
   }
   return (
-    <Page title={TITLE} heading={<><Over>{over}</Over><span id="ask" className={stage === "cases" ? "block text-[17px] leading-snug text-muted-foreground" : "block max-w-[26em] text-balance"}>{q.text}</span></>}>
+    <Page title={TITLE} heading={<><Over>{over}</Over><span id="ask" className={stage === "cases" ? "block text-[17px] leading-snug font-medium tracking-normal text-muted-foreground" : "block text-pretty"}>{q.text}</span></>}>
       {stage === "write" ? (
-        <div className="-mt-4 flex flex-col gap-5">
-          <p id="how" className="prose-teach text-muted-foreground">
-            {early ? "This is practice. It does not change your score, or the day the question comes back." : "Say it out loud, or write a few lines, or skip this. Then three other cases count."}
-          </p>
-          <textarea ref={box} className="field min-h-32 resize-y" aria-labelledby="ask" aria-describedby="how" maxLength={4000} value={text} onChange={(e) => change({ text: e.target.value })}
-            onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) change({ stage: "cases" }); }} />
+        <div className="flex flex-col gap-5">
           <div>
-            <button type="button" aria-expanded={outline} aria-controls="outline" className="rounded-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => setOutline(!outline)}>
-              {outline ? "Hide the outline" : "Show the outline"}
-            </button>
-            <div id="outline">
-              {outline ? (
-                <ol aria-label="The parts of a strong answer" className="mt-2 flex animate-fade list-decimal flex-wrap gap-x-10 gap-y-1 pl-5 font-serif text-[18px]">
-                  {q.parts.map((part) => <li key={part.name}>{part.name}</li>)}
-                </ol>
-              ) : null}
-            </div>
+            <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>
+            <textarea id="mine" ref={box} className="field min-h-40 resize-y" aria-describedby="how" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text} onChange={(e) => change({ text: e.target.value })}
+              onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) change({ stage: "cases" }); }} />
+            <p id="how" className="type-label mt-2 text-muted-foreground">
+              {early ? "This is practice. It does not change your counts, or the day when the question comes back." : "Then come three new cases. When all three are right, the question counts as remembered."}
+            </p>
           </div>
-          <div><Button onClick={() => change({ stage: "cases" })}>{text.trim() ? "Next: three cases" : "Skip to the three cases"}</Button></div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="lg" onClick={() => change({ stage: "cases" })}>Go to the three cases</Button>
+            <Button variant="ghost" size="lg" aria-expanded={outline} aria-controls="outline" onClick={() => setOutline(!outline)}><ListIcon />{outline ? "Hide the points" : "Show the points to cover"}</Button>
+          </div>
+          <div id="outline">
+            {outline ? (
+              <ol aria-label="The parts of a strong answer" className="animate-fade divide-y border-y">
+                {q.parts.map((part, i) => <li key={part.name} className="flex gap-4 py-3 text-[17px] font-medium"><span aria-hidden="true" className="w-4 text-muted-foreground">{i + 1}</span>{part.name}</li>)}
+              </ol>
+            ) : null}
+          </div>
         </div>
       ) : (
-        <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={() => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" })} last="See the result" />
+        <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={() => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" })} button={at + 1 < cases.length ? "Next case" : "See the result"} />
       )}
       <SaveWarning />
     </Page>
@@ -143,29 +144,29 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
   if (!waiting.length) {
     const next = nextStep(p);
     return (
-      <Page title={TITLE} heading="No questions are waiting yet" intro="A question comes here two days after you finish its lesson. You answer three other cases about it, and they move your readiness.">
-        <div><Button asChild>{next.kind === "lesson" ? <Link to={`/lesson/${next.lesson.id}`}>{next.half ? "Continue" : "Start"}: {next.lesson.title}</Link> : <Link to="/">Go to Today</Link>}</Button></div>
+      <Page title={TITLE} heading="No questions are waiting yet" intro="A question comes here two days after you finish its lesson. You answer three other cases about it. When all three are right, the question counts as remembered.">
+        <div><Button asChild>{next.kind === "lesson" ? <Link to={`/lesson/${next.lesson.id}`}>{next.half ? "Continue" : "Start"}: {next.lesson.title}</Link> : <Link to="/">Go to the course</Link>}</Button></div>
       </Page>
     );
   }
   return (
     <Page title={TITLE} heading="Nothing is due today" intro={`The next question comes back ${sayDay(p.due[waiting[0]!]!.day)}. Waiting is part of the plan: only an answer after a break shows what you remember.`}>
       <section aria-labelledby="early">
-        <h2 id="early" className="font-semibold">Practise early</h2>
-        <p className="mb-3 text-muted-foreground">It uses the cases from the lesson. It does not change your score, or the day a question comes back.</p>
-        <ul className="divide-y border-y">
+        <h2 id="early" className="type-section">Practise early</h2>
+        <p className="mb-3 text-muted-foreground">It uses the cases from the lesson. It does not change your counts, or the day when a question comes back.</p>
+        <ul className="divide-y rounded-[10px] border px-4">
           {waiting.map((id) => (
             <li key={id} className="flex flex-col items-start gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
               <div>
-                <p className="font-serif text-[19px] leading-snug">{questionOf(id).text}</p>
-                <p className="mt-1 text-[14px] text-muted-foreground">{upper(`comes back ${sayDay(p.due[id]!.day)}`)}</p>
+                <p className="type-row">{questionOf(id).text}</p>
+                <p className="type-label mt-1 text-muted-foreground">{upper(`comes back ${sayDay(p.due[id]!.day)}`)}</p>
               </div>
               <Button variant="outline" size="sm" aria-label={`Practise: ${questionOf(id).text}`} onClick={() => onPractise(id)}>Practise</Button>
             </li>
           ))}
         </ul>
       </section>
-      <p><Link to="/" className="underline underline-offset-4">Back to Today</Link></p>
+      <div><Button asChild variant="outline"><Link to="/">Back to the course</Link></Button></div>
     </Page>
   );
 }

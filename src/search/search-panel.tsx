@@ -4,6 +4,8 @@ import { get } from "@/lib/store";
 import { DOCS, startingPoints } from "./entries";
 import { find, grouped } from "./match";
 
+const Key = ({ children }: { children: string }) => <kbd className="rounded border border-control-border px-1.5 font-sans font-medium text-foreground">{children}</kbd>;
+
 export default function SearchPanel({ onGo }: { onGo: (to: string) => void }) {
   const [text, setText] = useState("");
   const query = useDeferredValue(text).trim();
@@ -23,22 +25,22 @@ export default function SearchPanel({ onGo }: { onGo: (to: string) => void }) {
           <CommandGroup key={g.name} heading={g.name}>
             {g.entries.map((e) => (
               <CommandItem key={e.id} value={e.id} onSelect={() => onGo(e.to)}>
-                <p className="text-[16px] leading-snug font-medium">{e.title}</p>
-                <p className={g.name === "Words" ? "font-serif text-[16px] leading-snug" : "text-[14px] text-muted-foreground"}>{e.detail}</p>
+                <p className="type-row">{e.title}</p>
+                <p className={"type-label text-muted-foreground"}>{e.detail}</p>
               </CommandItem>
             ))}
           </CommandGroup>
         ))}
         {query && !shown.length ? (
           <div className="px-5 py-8">
-            <p className="font-serif text-[19px]">Nothing matches “{query}”.</p>
+            <p className="type-row">Nothing matches “{query}”.</p>
             <p className="mt-1 text-muted-foreground">Try one word, such as “chunk”, “recall” or “cost”.</p>
           </div>
         ) : null}
       </CommandList>
       <p role="status" className="sr-only">{query ? `${shown.length} ${shown.length === 1 ? "result" : "results"}` : ""}</p>
-      <p aria-hidden="true" className="hidden shrink-0 gap-5 border-t px-5 py-2.5 text-[14px] text-muted-foreground sm:flex">
-        <span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span>
+      <p aria-hidden="true" className="hidden shrink-0 gap-5 border-t px-5 py-3 type-small text-muted-foreground sm:flex">
+        <span><Key>↑</Key> <Key>↓</Key> move</span><span><Key>Enter</Key> open</span><span><Key>Esc</Key> close</span>
       </p>
     </Command>
   );
