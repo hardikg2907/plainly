@@ -30,6 +30,13 @@
 @media (min-width: 900px) { :root { font-size: 90%; } }
 
 :root {
+  /* The movements of the site. Quick: a press, and what leaves. Calm: what arrives. Full: a bar or a ring that fills. */
+  --curve: cubic-bezier(0.2, 0, 0, 1);
+  --quick: 120ms;
+  --calm: 180ms;
+  --full: 250ms;
+  /* Lies over a row while the reader presses it. */
+  --press: light-dark(rgb(14 20 34 / 0.08), rgb(255 255 255 / 0.1));
   /* The smallest text. It stops at 13 px. */
   --smallest: max(0.875rem, 13px);
   --background: light-dark(#ffffff, #0e1117);
@@ -136,14 +143,21 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --text-sm: var(--smallest);
   --text-sm--line-height: initial;
-  --animate-fade: fade 200ms ease-out both;
-  --animate-fade-out: fade-out 120ms ease-in both;
-  --animate-pop-in: pop-in 160ms cubic-bezier(0.2, 0, 0, 1) both;
-  --animate-pop-out: pop-out 110ms ease-in both;
-  --animate-drop-in: drop-in 180ms cubic-bezier(0.2, 0, 0, 1) both;
-  --animate-rise-out: rise-out 120ms ease-in both;
-  --animate-slide-in: slide-in 200ms cubic-bezier(0.2, 0, 0, 1) both;
-  --animate-slide-out: slide-out 140ms ease-in both;
+  --default-transition-duration: var(--quick);
+  --default-transition-timing-function: var(--curve);
+  --animate-fade: fade var(--calm) var(--curve) both;
+  --animate-quick: fade var(--quick) var(--curve) both;
+  --animate-under: under var(--calm) var(--curve) both;
+  --animate-rise: rise var(--calm) var(--curve) both;
+  --animate-fade-out: fade-out var(--quick) var(--curve) both;
+  --animate-pop-in: pop-in var(--calm) var(--curve) both;
+  --animate-pop-out: pop-out var(--quick) var(--curve) both;
+  --animate-drop-in: drop-in var(--calm) var(--curve) both;
+  --animate-rise-out: rise-out var(--quick) var(--curve) both;
+  --animate-slide-in: slide-in var(--calm) var(--curve) both;
+  --animate-slide-out: slide-out var(--quick) var(--curve) both;
+  @keyframes under { from { opacity: 0; transform: translateY(-4px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
   @keyframes fade { from { opacity: 0; } }
   @keyframes fade-out { to { opacity: 0; } }
   @keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
@@ -198,9 +212,25 @@
 @keyframes pipe-draw { from { stroke-dashoffset: 1; } }
 @keyframes map-land { from { opacity: 0; transform: translateY(-40px); } 25% { opacity: 1; } }
 
+/* A pressed row gets darker at once, over any colour that it has. */
+.press:active { background-image: linear-gradient(var(--press), var(--press)); }
+
+/* The course page after a lesson: the check mark, then the count, then the ring in the menu. Each waits until the one before it stands still. */
+.new-check > :last-child { stroke-dasharray: 12 24; animation: draw-check var(--full) var(--curve) var(--wait, 250ms) both; }
+.new-ring { animation: fill-ring var(--full) var(--curve) var(--wait, 680ms) both; }
+.new-count { position: relative; display: inline-block; overflow: clip; animation: none; }
+.new-count > span { display: inline-block; animation: count-in var(--calm) var(--curve) var(--wait, 500ms) both; }
+/* The old number is only a picture, so nobody hears or finds two numbers. */
+.new-count::before { content: attr(data-old) / ""; position: absolute; left: 0; opacity: 0; animation: count-out var(--calm) var(--curve) var(--wait, 500ms) both; }
+/* The line is 11.3 long. It starts at its right end, and a hand starts at the left. */
+@keyframes draw-check { from { stroke-dashoffset: -12; } }
+@keyframes fill-ring { from { stroke-dasharray: var(--before) 100; } }
+@keyframes count-in { from { opacity: 0; transform: translateY(70%); } }
+@keyframes count-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-70%); } }
+
 /* An opened section arrives from under its title. Closing is instant. */
 details::details-content { opacity: 0; transform: translateY(-6px); }
-details[open]::details-content { opacity: 1; transform: none; transition: opacity 180ms ease-out, transform 180ms ease-out; }
+details[open]::details-content { opacity: 1; transform: none; transition: opacity var(--calm) var(--curve), transform var(--calm) var(--curve); }
 @starting-style { details[open]::details-content { opacity: 0; transform: translateY(-6px); } }
 
 /* The page as the build wrote it, until the app replaces it. It holds every form of the menu and the signs, and what the browser knows picks one. */
@@ -246,7 +276,7 @@ details[open]::details-content { opacity: 1; transform: none; transition: opacit
 
 /* Page changes. The top bar is outside the moving part, so it stays still, and a click works at any moment. */
 ::view-transition { pointer-events: none; }
-::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 180ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--calm); animation-timing-function: var(--curve); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-old(.turn), ::view-transition-old(.deeper), ::view-transition-old(.back) { animation: fade-out 80ms ease-out both; }
