@@ -1,3 +1,4 @@
+import deep from "../../data/chunk-deep.json";
 import { answered, data, rightScore, wordsSent } from "../../lib/search";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
@@ -8,12 +9,17 @@ const normal = data.pages.filter((p) => !p.id.startsWith("errors-")).length;
 const lonely = data.sets.tiny.chunks.find((c) => c.page === "instalments" && c.text.startsWith("failures"))!.text;
 const cut: NodeId[] = ["question", "pages", "cut", "search", "prompt", "model", "answer"];
 const ride: NodeId[] = ["pages", "cut", "question", "search", "prompt", "model", "answer"];
+const alone = deep.sections[0]!, mixed = deep.sections.at(-1)!;
+const short = deep.long.find((r) => r.filler_words === 1000)!, long = deep.long.at(-1)!;
+/** The most that the embedding model read of any text. */
+const limit = long.tokens.toLocaleString("en-US");
 /** The pages are ready first, and then the question comes. */
 const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const chunk: Lesson = {
-  id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 11, question: "chunk",
-  see: "How to cut a help page into pieces, and what a good and a bad cut do to the answers.",
+  id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 26, question: "chunk",
+  see: "How to cut pages into pieces, and what the model never reads.",
+  builds: "A cutter in Python for headings and for long texts.",
   steps: [
     {
       id: "topics", kind: "show", title: "One page, many topics",
@@ -64,13 +70,13 @@ export const chunk: Lesson = {
         { say: `Small pieces lose the meaning. So why don’t we just keep the whole pages?\nDeskly’s pages are short, and with whole pages the answer was there ${page.hits} times too.`, pic: `Two rows of marks: sections with ${section.hits} of ${section.n}, and whole pages with ${page.hits} of ${page.n}.`, panel: scene("large", 0) },
         { say: `But look at how much text goes to the model. Three sections have about ${wordsSent("section")} words, and three whole pages have ${wordsSent("page")}.\nWe pay for all of it, and most of it does not help.`, pic: `Two bars: ${wordsSent("section")} words for three sections, and ${wordsSent("page")} words for three whole pages.`, panel: scene("large", 1) },
         { say: `A long text has one more problem: it is hard to find. To see this, we made one long text from ${normal} pages.\nThe right section scores ${rightScore("section").toFixed(2)}, and the long text only ${rightScore("joined").toFixed(2)}. So it is further away.`, pic: "Two lines from the question. The one to the right section is short, and the one to the long text is much longer.", panel: scene("large", 2) },
-        { say: "You can see why with a company handbook of 50 pages.\nIts one point must stand for holidays, laptops, salaries and more. So it is in the middle, and close to none of them.", pic: "Eight topics in a circle. The point for the whole handbook is in the middle, far from all of them.", panel: scene("large", 3) },
+        { say: "You can see why with a handbook of 50 pages.\nEven if a model could read all of it, its one point would stand for holidays, laptops, salaries and more. So it is in the middle, close to none of them.", pic: "Eight topics in a circle. The point for the whole handbook is in the middle, far from all of them.", panel: scene("large", 3) },
       ],
     },
     {
       id: "large-ask", kind: "choice",
       ask: "A bank has one file of 80 pages with all its rules. Each search returns this whole file. What is wrong?",
-      options: ["The file is too long for any language model to read", "Its one point stands for all topics", "Nothing, because the answer is always inside the file"], ok: 1,
+      options: ["The file is too long for any language model to read", "The whole file has only one point, for all its topics", "Nothing, because the answer is always inside the file"], ok: 1,
       miss: { 0: "Many language models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
       hint: "Think of the point in the middle, and of the tokens that you pay for.",
       then: ["Every question finds the same file, so search does no work at all. And the model must read 80 pages to answer one question."],
@@ -109,14 +115,198 @@ export const chunk: Lesson = {
         { say: "The answer has the right number, and the piece still knows which product it is for.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days, because the earbuds are open.”"] } },
       ],
     },
+    {
+      id: "rest", kind: "rest", title: "You have the idea",
+      say: "You can cut a page into pieces that search can find, and you know what a bad cut does.\nNext, you calculate why one point can’t hold many topics, find a cut that nobody reports, and build the cutter.",
+    },
+    {
+      id: "blur", kind: "show", title: "One list for a whole page",
+      keep: "The model makes one list of numbers for each token, and averages them into one list for the whole text.",
+      beats: [
+        { say: "The easiest way is no cut at all: one [[embedding]] for each page. But we saw that its point is close to no topic.\nWhy? The answer is in how the model makes its numbers.", pic: "A whole page goes into the embedding model, and one list of numbers comes out.", panel: scene("blur", 0) },
+        { say: "The model reads the page as [[token|tokens]]: short words, or parts of words. It makes one list of numbers for each token.\nThe words around a token change its list too.", pic: "The page falls into tokens, and each token gets its own short list of numbers.", panel: scene("blur", 1) },
+        { say: "But search wants one list for the whole page, not hundreds of them. So the model takes their average.\nAt each place, it adds the numbers, and divides by the number of lists.", pic: "The numbers at the first place of all lists run together into one number. The other places follow.", panel: scene("blur", 2) },
+        { say: "The model then changes this average a little more, and we leave that step out.\nWhat matters here: all topics of the page are now mixed in the same numbers.", pic: "One list is left for the whole page, with the colours of all its topics mixed.", panel: scene("blur", 3) },
+      ],
+    },
+    {
+      id: "average", kind: "show", title: "A page with four topics",
+      keep: "An average of four different topics is not the list of any one of them.",
+      beats: [
+        { say: "What does an average do to a topic? We try it with numbers that we made up. Here, each topic has its own place in the list.\nRefunds are [4,\u00a00,\u00a00,\u00a00], and delivery is [0,\u00a04,\u00a00,\u00a00].", pic: "Two lists, one for refunds and one for delivery. Each has a 4 at another place.", panel: scene("average", 0) },
+        { say: "Gift cards and stock take the third and the fourth place. Now one page holds all four topics.\nAt the first place, its average is 4\u00a0+\u00a00\u00a0+\u00a00\u00a0+\u00a00, divided by 4. So the page is [1,\u00a01,\u00a01,\u00a01].", pic: "Four lists stand under each other. Each place is added and divided by 4, and the page gets 1, 1, 1, 1.", panel: scene("average", 1) },
+        { say: "A customer asks about refunds. Pretend that the question is [4,\u00a00,\u00a00,\u00a00] too.\nThe refund piece alone has the same list, so its [[cosine|cosine similarity]] is 1, the highest score.", pic: "The question and the refund piece have the same list. Their score is 1.", panel: scene("average", 2) },
+        { say: "Now work out the score of the whole page. Take the [[dot-product|dot product]], and divide it by both lengths.\nFor a length, multiply each number by itself, add the results, and take the square root.", pic: "The question and the page stand under each other. The score is still missing.", panel: scene("average", 3) },
+      ],
+    },
+    {
+      id: "average-ask", kind: "number",
+      ask: "The question is [4,\u00a00,\u00a00,\u00a00], and the page is [1,\u00a01,\u00a01,\u00a01]. What is the cosine similarity?",
+      value: 0.5, tolerance: 0.001,
+      hint: "Only the first place adds to the dot product. The length of the page is the square root of 1\u00a0+\u00a01\u00a0+\u00a01\u00a0+\u00a01.",
+      then: ["The score is 4\u00a0÷\u00a0(4\u00a0×\u00a02)\u00a0=\u00a00.5. The refund piece alone gets 1, so inside a page with three other topics it gets only half of that."],
+      panelAfter: scene("average", 4),
+    },
+    {
+      id: "dilute", kind: "show", title: "More topics, lower score",
+      keep: "The more sections one piece holds, the lower its score for a question about one of them, on average.",
+      beats: [
+        { say: "There is a rule behind your result. With two topics, the page is [2,\u00a02,\u00a00,\u00a00], and the score is 0.71. With four, it is 0.5.\nFor n topics, it is 1 ÷ √n.", pic: "The formula 1 ÷ √n. Under it, for four topics: 1\u00a0÷\u00a02\u00a0=\u00a00.5.", panel: scene("dilute", 0) },
+        { say: "A real model is not so tidy. Its topics have no places of their own, and the average is not its last step.\nSo does the score really fall? We measured it.", pic: "The made-up lists leave. Sections of the real help pages stand ready.", panel: scene("dilute", 1) },
+        { say: `We asked our ${deep.questions} questions again. For each one, we put the right section into one piece with other sections, picked at random.\nAlone it scores ${alone.cos.toFixed(2)} on average, with ${mixed.sections - 1} others ${mixed.cos.toFixed(2)}.`, pic: `The average score falls step by step, from ${alone.cos.toFixed(2)} for one section to ${mixed.cos.toFixed(2)} for ${mixed.sections}.`, panel: scene("dilute", 2) },
+        { say: `So the fall is real, but smaller than in our rule. And the piece gets harder to find.\nAlone, it was in the best three for ${alone.top3} of ${deep.questions} questions, and with the others for ${mixed.top3}. This is a small test.`, pic: `Two rows of marks: ${alone.top3} of ${deep.questions} questions find the section alone, and ${mixed.top3} find the long piece.`, panel: scene("dilute", 3) },
+      ],
+    },
+    {
+      id: "dilute-ask", kind: "choice",
+      ask: "To save space, a teammate joins eight answers from a list of common questions into one piece. What do you expect for a question about one of them?",
+      options: ["The same score, because the answer is still in the piece", "A lower score, so other pieces can pass it", "A higher score, because the piece has more words"], ok: 1,
+      miss: { 0: "The words are there, but the one point now stands for eight topics.", 2: "More words about other things pull the point away from this question." },
+      hint: "How many topics does the one list of this piece have to hold?",
+      then: ["Each answer adds its own topic to the average. In our test, more sections in one piece gave a lower score on average."],
+    },
+    {
+      id: "repeat", kind: "show", title: "What overlap costs",
+      keep: "With overlap, there are more pieces, and the same text is saved more than once.",
+      beats: [
+        { say: "Cutting has a price too, when the pieces [[overlap]]. We can count it.\nTake a made-up text of 1,000 words, and pieces of 200 words. Without overlap, that makes 5 pieces.", pic: "A long bar of 1,000 words, cut into 5 pieces of 200 words.", panel: scene("repeat", 0) },
+        { say: "Now each piece repeats the last 50 words of the one before. The first piece ends at word 200.\nThe second one brings only 150 new words, so it ends at word 350.", pic: "The second piece starts inside the first one, and ends at word 350.", panel: scene("repeat", 1) },
+        { say: "We go on in steps of 150, until we reach word 1,000. That takes 7 pieces, and the last one is short.\nTogether they hold 1,300 words, so 300 words are saved twice.", pic: "Seven pieces cover the bar, and the parts that two pieces share are marked.", panel: scene("repeat", 2) },
+      ],
+    },
+    {
+      id: "repeat-ask", kind: "number",
+      ask: "The same text of 1,000 words, in pieces of 200 words. Now each piece repeats the last 100 words of the one before. How many pieces are there?",
+      value: 9, tolerance: 0, unit: "pieces",
+      hint: "The first piece covers 200 words. How many new words does each further piece bring?",
+      then: ["Each further piece brings 200\u00a0−\u00a0100\u00a0=\u00a0100 new words. 200\u00a0+\u00a08\u00a0×\u00a0100\u00a0=\u00a01,000, so there are 9 pieces.", "As a formula: (1,000\u00a0−\u00a0100)\u00a0÷\u00a0(200\u00a0−\u00a0100)\u00a0=\u00a09. In general it is (words − overlap) ÷ (size − overlap), rounded up. These pieces hold 1,800 words, almost twice the text."],
+    },
+    {
+      id: "long", kind: "show", title: "A fact at the very end",
+      keep: "A test for the end of a text: make the embedding with the last sentence, and without it.",
+      beats: [
+        { say: "Now a case that surprised us. We made a long text of 3,000 words from our help pages.\nAt its very end, we put one more sentence about opened earbuds.", pic: "A very long text, shown as many lines. Its new last sentence is marked.", panel: scene("unread", 0) },
+        { say: `The sentence says: “${deep.fact}”\nThen we asked: “${deep.question}”`, pic: "The last sentence, and next to it the question.", panel: scene("unread", 1) },
+        { say: "The refund page is one of these pages. So the rule for earbuds is already in the long text, further up.\nWe test only one thing: what the last sentence adds.", pic: "A line near the start of the long text is marked too. It holds the rule about earbuds from the refund page.", panel: scene("unread", 2) },
+      ],
+    },
+    {
+      id: "long-guess", kind: "choice", guess: true,
+      ask: "We take the last sentence away, and make the embedding of the long text again. What happens to the score for the question?",
+      options: ["It falls a lot, because the last sentence answers the question so directly", "It falls a little, because it was one sentence of many", "It does not change at all"], ok: 2, miss: {},
+      hint: "The model averages the lists of all tokens that it reads.",
+      then: [`The score is ${long.q_end.toFixed(2)} with the sentence, and ${long.q_without.toFixed(2)} without it.`],
+    },
+    {
+      id: "unread", kind: "show", title: "The end was never read",
+      keep: "An embedding model reads only so many tokens. The rest can be cut off without any error.",
+      beats: [
+        { say: `Why does nothing change? Our model reads at most ${limit} tokens, and our long text has more.\nSo the end was cut off, and the model never saw our last sentence.`, pic: `The long text has a line at ${limit} tokens. All that comes after it is pale, with the last sentence.`, panel: scene("unread", 3) },
+        { say: "And nothing told us. The program that runs the model cuts the end by default.\nYou get a list of numbers, as always, and no error message.", pic: "A list of numbers comes out, and it looks like any other.", panel: scene("unread", 4) },
+        { say: `We tried the same with 1,000 words, which the model can read to the end. There the sentence counts.\nThe score is ${short.q_end.toFixed(2)} with it, and ${short.q_without.toFixed(2)} without it.`, pic: "A shorter text fits under the line. With and without its last sentence, the two scores differ.", panel: scene("unread", 5) },
+        { say: "So count the tokens of a text before you embed it. A long text must be split into pieces that fit.\nOur program has a setting “truncate”, to cut off the end. Set it to false, and you get an error.", pic: "The setting truncate is set to false, and an error message says that the text is too long.", panel: scene("unread", 6) },
+      ],
+    },
+    {
+      id: "unread-ask", kind: "choice",
+      ask: "A teammate saves each manual of 40 pages as one piece. Questions about the first page work, questions about the last chapter never do, and there is no error. What do you check first?",
+      options: ["How many tokens the embedding model reads", "Whether the language model can read 40 pages", "Whether the last chapter has a clear heading"], ok: 0,
+      miss: { 1: "The search does not find the manual for these questions, so the language model never gets it.", 2: "A heading helps only when the model reads it." },
+      hint: "What can happen to the end of a long text?",
+      then: ["A manual of 40 pages has many more tokens than our model reads, so the last chapter may not be in its numbers at all. Cut it into pieces that fit."],
+    },
+    {
+      id: "build", kind: "build", title: "Cut the pages yourself",
+      keep: "You wrote a cutter for headings, and one for long texts with overlap.",
+      task: [
+        "Now you write the cutter. `split_by_heading(title, body)` cuts one page at its headings, and puts the title and the heading on each piece. In `body`, a line that starts with `## ` is a heading.",
+        "`cut_long(words, size, overlap)` cuts a long list of words into pieces that overlap.",
+      ],
+      parts: [
+        {
+          title: "Save one piece",
+          say: "This function saves one piece that we have collected, line by line. A piece with no text is left out. A piece alone may not say what it is about. What must stand above its text?",
+          code: "def add_piece(pieces, name, lines):\n    text = \"\\n\".join(lines).strip()\n    if text != \"\":\n        pieces.append(___ + \"\\n\" + text)\n    return pieces\n",
+          fill: ["name"],
+          python: [
+            { code: "def add_piece(pieces, name, lines):", means: "This starts a function with the name `add_piece`. It gets the list of pieces, the name of the new piece and its lines." },
+            { code: "text = \"\\n\".join(lines).strip()", means: "This puts the lines together into one text, with a line break between them. `strip()` takes away empty space at both ends." },
+            { code: "if text != \"\":", means: "The lines under it run only when the text is not empty." },
+            { code: "pieces.append(…)", means: "This adds one more piece to the end of the list. `+` puts two texts together, and `\\n` is a line break." },
+          ],
+          tests: [
+            { why: "The piece about the lamp gets its name", call: "add_piece([], 'SKU-4417 desk lamp, black > Stock', ['We expect the next stock in six weeks.'])", want: "['SKU-4417 desk lamp, black > Stock\\nWe expect the next stock in six weeks.']" },
+            { why: "No text, no piece", call: "add_piece([], 'Refund policy', [''])", want: "[]" },
+          ],
+          hint: "In the lesson, we put the title and the heading on every piece. The function gets both as `name`.",
+        },
+        {
+          title: "Cut at the headings",
+          say: "A line that starts with `## ` is a heading. It ends one piece and starts the next. A heading such as “Stock” does not say which product. What must the name of the new piece have before the heading?",
+          code: "def split_by_heading(title, body):\n    pieces = []\n    name = title\n    lines = []\n    for line in body.split(\"\\n\"):\n        if line.startswith(\"## \"):\n            add_piece(pieces, name, lines)\n            name = ___ + \" > \" + line[3:]\n            lines = []\n        else:\n            lines.append(line)\n    add_piece(pieces, name, lines)\n    return pieces\n",
+          fill: ["title"],
+          python: [
+            { code: "for line in body.split(\"\\n\"):", means: "`split` cuts the text at each line break. The lines under it run once for each line." },
+            { code: "line.startswith(\"## \")", means: "This is true when the line begins with `## `, the mark of a heading. A text in Python stands in quotes." },
+            { code: "line[3:]", means: "This is the line without its first 3 characters, so the heading without its marks. `+` puts it after `\" > \"`." },
+          ],
+          tests: [
+            { why: "Without the title, nobody knows which lamp is sold out", call: "split_by_heading('SKU-4417', '## Stock\\nSold out.\\n\\n## Details\\nBlack lamp.')", want: "['SKU-4417 > Stock\\nSold out.', 'SKU-4417 > Details\\nBlack lamp.']" },
+            { why: "Pages without any heading must not disappear", call: "split_by_heading('Error codes', '- E-442: used.')", want: "['Error codes\\n- E-442: used.']" },
+          ],
+          hint: "Think of the lamp page. Its name stands on every piece, and the function gets it as `title`.",
+        },
+        {
+          title: "Cut a long text",
+          say: "A long section needs a second cut. This function takes a piece of `size` words, and then moves its start forward. The next piece repeats `overlap` words. How many words forward does the start move?",
+          code: "def cut_long(words, size, overlap):\n    pieces = []\n    for start in range(0, len(words), ___):\n        pieces.append(words[start:start + size])\n        if start + size >= len(words):\n            break\n    return pieces\n",
+          fill: ["size - overlap"],
+          python: [
+            { code: "for start in range(0, len(words), …):", means: "`start` is first 0. Each time, it goes forward by the third number in the brackets, as long as there are words left." },
+            { code: "words[start:start + size]", means: "This is the part of the list from place `start`, with `size` words or fewer at the end. The first word has the place 0." },
+            { code: "break", means: "This leaves the loop, because the last piece has reached the end." },
+          ],
+          tests: [
+            { why: "The text that you counted: 7 pieces", call: "len(cut_long(['word'] * 1000, 200, 50))", want: "7" },
+            { why: "With half as overlap: 9 pieces", call: "len(cut_long(['word'] * 1000, 200, 100))", want: "9" },
+            { why: "Each piece starts with the last word of the one before", call: "cut_long(['a', 'b', 'c', 'd', 'e', 'f', 'g'], 4, 1)", want: "[['a', 'b', 'c', 'd'], ['d', 'e', 'f', 'g']]" },
+          ],
+          hint: "You counted this: with 200 words and an overlap of 50, each further piece brings 150 new words.",
+        },
+      ],
+      play: "print([len(piece) for piece in cut_long([\"word\"] * 3000, 380, 95)])",
+      starter: "def split_by_heading(title, body):\n    # one piece for each \"## \" heading, with the title and the heading on it\n    return []\n\ndef cut_long(words, size, overlap):\n    # pieces of at most size words, and each one repeats the last overlap words\n    return []\n",
+      tests: [
+        { why: "One piece for each heading, and each keeps the title", call: "split_by_heading('SKU-4417', '## Stock\\nSold out.\\n\\n## Details\\nBlack lamp.')", want: "['SKU-4417 > Stock\\nSold out.', 'SKU-4417 > Details\\nBlack lamp.']" },
+        { why: "Pages without any heading must not disappear", call: "split_by_heading('Error codes', '- E-442: used.')", want: "['Error codes\\n- E-442: used.']" },
+        { why: "Text before the first heading stays, and an empty section makes no piece", call: "split_by_heading('T', 'Hello.\\n## Empty\\n## Full\\nText.')", want: "['T\\nHello.', 'T > Full\\nText.']" },
+        { why: "The text that you counted: 7 pieces", call: "len(cut_long(['word'] * 1000, 200, 50))", want: "7" },
+        { why: "Each piece starts with the last word of the one before", call: "cut_long(['a', 'b', 'c', 'd', 'e', 'f', 'g'], 4, 1)", want: "[['a', 'b', 'c', 'd'], ['d', 'e', 'f', 'g']]" },
+        { why: "Without overlap, the last piece can be short", call: "cut_long(['a', 'b', 'c', 'd', 'e'], 2, 0)", want: "[['a', 'b'], ['c', 'd'], ['e']]" },
+      ],
+      hints: [
+        "Go through `body.split(\"\\n\")`. A line that starts with `\"## \"` ends one piece and starts the next.",
+        "Write a small function that saves the piece that you have, and call it also after the last line.",
+        "In `cut_long`, move the start by `size - overlap`. Stop when a piece reaches the end.",
+      ],
+      solution: "def add_piece(pieces, name, lines):\n    text = \"\\n\".join(lines).strip()\n    if text != \"\":\n        pieces.append(name + \"\\n\" + text)\n    return pieces\n\ndef split_by_heading(title, body):\n    pieces = []\n    name = title\n    lines = []\n    for line in body.split(\"\\n\"):\n        if line.startswith(\"## \"):\n            add_piece(pieces, name, lines)\n            name = title + \" > \" + line[3:]\n            lines = []\n        else:\n            lines.append(line)\n    add_piece(pieces, name, lines)\n    return pieces\n\ndef cut_long(words, size, overlap):\n    pieces = []\n    for start in range(0, len(words), size - overlap):\n        pieces.append(words[start:start + size])\n        if start + size >= len(words):\n            break\n    return pieces\n",
+      then: [
+        "3,000 words become 11 pieces of at most 380 words, which is about 500 tokens. So the model can read each piece to its end. Can you see why the last sentence of a long text is now safe?",
+        "Words are only a stand-in for tokens, and codes and numbers take more tokens. So count the tokens of your real pieces. And never let the overlap be as large as the size, because then the start can’t move forward.",
+      ],
+    },
   ],
   links: [
-    { title: "Chunking Strategies to Improve LLM RAG Pipeline Performance", from: "Weaviate", url: "https://weaviate.io/blog/chunking-strategies-for-rag", type: "Article", length: "22 min", why: "All common ways to cut, with pictures." },
+    { title: "ChunkViz", from: "Greg Kamradt", url: "https://chunkviz.up.railway.app/", type: "Docs", length: "5 min", level: "Easy", why: "A tool that colours each piece of a text. It counts characters, not tokens, and the page uses Google Analytics.", part: "Paste a text, and move “Chunk Size” and “Chunk Overlap”", ask: "With size 25 and no overlap, how many cuts fall inside a word?" },
+    { title: "Evaluating Chunking Strategies for Retrieval", from: "Chroma", url: "https://www.trychroma.com/research/evaluating-chunking", type: "Article", length: "10 min", level: "Medium", why: "Measured sizes and overlaps. Overlap helps in one setup and not in another.", part: "The results, with their two tables", ask: "With the small model, which of the two ways to cut needs the overlap?" },
+    { title: "Late Chunking", from: "Günther and others", url: "https://arxiv.org/abs/2409.04701", type: "Paper", length: "10 min", level: "Hard", why: "A way to read the whole text first and cut after, so that a piece keeps its context.", part: "Section 1, with Figure 1 and Table 1", ask: "What can a piece’s numbers hold in late chunking that they can’t when you cut first?" },
   ],
   sources: [
     { title: "Chunk documents", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents", year: 2026, backs: "Start with 512 tokens and 25% overlap, cut at headings, and add the title to each piece." },
     { title: "Develop a RAG solution: chunking phase", from: "Azure Architecture Center", url: "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase", year: 2026, backs: "Pieces that are too small lose the sense, and the best cut depends on the documents." },
     { title: "Contextual Retrieval in AI Systems", from: "Anthropic", url: "https://www.anthropic.com/research/contextual-retrieval", year: 2024, backs: "A piece alone may not say what it is about, so add that to the piece." },
     { title: "EmbeddingGemma model card", from: "Google", url: "https://ai.google.dev/gemma/docs/embeddinggemma/model_card", year: 2026, backs: "An embedding model has a limit too. The model in our tests reads about 2,000 tokens." },
+    { title: "EmbeddingGemma: Powerful and Lightweight Text Representations", from: "Google", url: "https://arxiv.org/abs/2509.20354", year: 2025, backs: "The model averages the lists of numbers of all tokens into one." },
+    { title: "Ollama API", from: "Ollama", url: "https://github.com/ollama/ollama/blob/main/docs/api.md", year: 2026, backs: "By default, a text that is too long loses its end. With “truncate” set to false, there is an error." },
   ],
 };

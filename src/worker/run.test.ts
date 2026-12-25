@@ -3,8 +3,10 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { DRILLS } from "../content/drills";
 import { LESSONS } from "../content/lessons";
+import { hybrid } from "../content/lessons/hybrid";
 import { assemble, fillIn, gapsIn, isEmpty } from "../lesson/gaps";
 import { build, inParts, POINTS } from "../lesson/deep.fixture";
+import { data, tokens } from "../lib/search";
 import runner from "./run.py?raw";
 import type { RunResult, Test } from "./types";
 
@@ -94,6 +96,11 @@ describe("what is there before the reader's code", () => {
     expect(run(assemble(parts, fills), step.tests).tests.filter((t) => !t.ok)).toEqual([]);
     if (step.play) { const out = run(`${assemble(parts, fills)}\n${step.play}`); expect(out.error).toBeNull(); expect(out.printed).not.toBe(""); }
     for (const t of step.tries?.lines ?? []) expect(run(`${assemble(parts, fills)}\n${t.code}`).error, t.name).toBeNull();
+  });
+  it("cuts a question into words in Python as the search of the lessons does", () => {
+    prepare(hybrid.steps.find((s) => s.kind === "build")!.given!, "{}");
+    const asked = data.questions.map((q) => q.question);
+    expect(run(`import json\nprint(json.dumps([words_of(q) for q in ${JSON.stringify(asked)}]))`).printed).toBe(`${JSON.stringify(asked.map(tokens)).replaceAll(",", ", ")}\n`);
   });
   it("the line of an error is a line of the reader, also when the given code breaks", () => {
     prepare("\n\n\n\ndef half(x):\n    return x / 0\n", "{}");

@@ -21,7 +21,6 @@ export const NEEDS: Record<string, string> = {
   "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] joins two result lists by place.",
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|pieces]], finds the pieces that fit a question, and sends them to a model.",
-  "write-rrf": "[[rrf|Reciprocal rank fusion]] joins result lists by the place of each page, not by its score.",
 };
 
 export const DRILLS: Drill[] = [
@@ -82,21 +81,6 @@ export const DRILLS: Drill[] = [
       { name: "Prove it", ask: "How do you know it works?", points: ["Take 30 to 50 real questions from the legal team, with the right clause marked.", "Measure search and answers separately, and also test that a user can’t reach a private contract."] },
       { name: "What breaks", ask: "What fails first?", points: ["Bad text from scanned PDFs, and tables that lose their rows.", "Two versions of the same contract. Search should prefer the valid one."] },
     ],
-  },
-  {
-    id: "write-rrf", kind: "code", title: "Write RRF", minutes: 10, lesson: "hybrid",
-    intro: ["You know what reciprocal rank fusion does. Now write it from memory."],
-    task: ["`lists` holds several result lists, best page first. A page gets 1 / (60 + place) points from each list, and the first place is 1.", "Return all pages, with the highest total first."],
-    starter: "def rrf(lists):\n    # your code here\n    pass\n",
-    tests: [
-      { call: "rrf([['a','b'], ['c','b']])", want: "['b', 'a', 'c']" },
-      { call: "rrf([['a','b','c']])", want: "['a', 'b', 'c']" },
-      { call: "rrf([['a'], ['b','a'], ['b','a']])", want: "['a', 'b']" },
-      { call: "rrf([])", want: "[]" },
-    ],
-    hints: ["Keep the points in a dictionary, with the page as the key.", "`enumerate(pages, 1)` counts places from 1.", "`sorted(points, key=points.get, reverse=True)` puts the highest total first. Equal pages keep the order in which you added them."],
-    solution: "def rrf(lists):\n    points = {}\n    for pages in lists:\n        for place, page in enumerate(pages, 1):\n            points[page] = points.get(page, 0) + 1 / (60 + place)\n    return sorted(points, key=points.get, reverse=True)\n",
-    then: ["The usual follow-up is “Why 60?”. It keeps the first place from winning by too much. It comes from the first paper about RRF, which found that the exact number is not critical."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
