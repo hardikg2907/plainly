@@ -10,10 +10,10 @@ import { Ask, nameOf, Note, Paper, wait } from "./shapes";
 export { Space };
 const LOST = "lost-deliveries", SIZE = "parcel-size";
 
-const Page = ({ id, words = [] }: { id: keyof typeof BODY; words?: string[] }) => (
+const Page = ({ id, words = [], other }: { id: keyof typeof BODY; words?: string[]; other?: boolean }) => (
   // Both pages have the same height, so the question above them stands still.
-  <Paper title={marked(nameOf(id), words)} tag="Help page" className="min-h-[13.5em]">
-    <div className="mt-[0.4em] flex flex-col gap-[0.7em]">{sections(BODY[id]).map((s) => <p key={s.head}><b className="font-semibold">{marked(s.head, words)}.</b> {marked(s.text, words)}</p>)}</div>
+  <Paper title={marked(nameOf(id), words, other ? "other" : "keyword")} tag="Help page" className="min-h-[13.5em]">
+    <div className="mt-[0.4em] flex flex-col gap-[0.7em]">{sections(BODY[id]).map((s) => <p key={s.head}><b className="font-semibold">{marked(s.head, words, other ? "other" : "keyword")}.</b> {marked(s.text, words, other ? "other" : "keyword")}</p>)}</div>
   </Paper>
 );
 export function Words({ at }: { at: number }) {
@@ -21,7 +21,7 @@ export function Words({ at }: { at: number }) {
     <div className="mx-auto flex max-w-[34em] flex-col gap-[1.4em]">
       <div data-flip="ask" className={cn("w-fit", at === 0 && "text-[1.2em]")}><Ask>{ASKED}</Ask></div>
       {at === 1 ? <div className="sc-in" style={wait(300)}><Page id={SIZE} words={["parcel"]} /></div> : null}
-      {at >= 2 ? <div className="sc-in" style={wait(150)}><Page id={LOST} words={at === 3 ? ["order", "courier", "couriers"] : []} /></div> : null}
+      {at >= 2 ? <div className="sc-in" style={wait(150)}><Page id={LOST} other words={at === 3 ? ["order", "courier", "couriers"] : []} /></div> : null}
     </div>
   );
 }

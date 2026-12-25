@@ -94,7 +94,7 @@ const InOrder = ({ items, given, right }: { items: string[]; given: string[]; ri
         <li key={item} className="flex items-baseline gap-3.5 px-4 py-2.5 text-[1.0625rem] leading-snug max-[599px]:flex-wrap max-[599px]:gap-y-1">
           <span className="w-9 shrink-0 font-semibold text-muted-foreground">{placeName(i + 1)}</span>
           <span className="flex-1 font-medium max-[599px]:basis-[70%]">{item}</span>
-          {right ? null : <span className={cn("type-label flex items-center gap-1.5 font-semibold whitespace-nowrap max-[599px]:ml-[3.125rem]", had ? "text-good" : "text-bad")}>{had ? <><CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.6} />you had this</> : `you had it ${placeName(given.indexOf(item) + 1)}`}</span>}
+          {right ? null : <span className={cn("type-label flex items-center gap-1.5 font-semibold whitespace-nowrap max-[599px]:ml-[3.125rem]", had ? "text-good" : "text-bad")}>{had ? <><CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.6} /><span className="self-baseline">you had this</span></> : `you had it ${placeName(given.indexOf(item) + 1)}`}</span>}
         </li>
       );
     })}

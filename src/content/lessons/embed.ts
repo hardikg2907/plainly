@@ -27,7 +27,7 @@ export const embed: Lesson = {
         { say: "A customer writes to us that a parcel never showed up.\nOne of our help pages has the answer. But how does the search know which one?", pic: "The question “My parcel never showed up”.", panel: scene("words", 0) },
         { say: `The simplest search looks for the same words.\nThe page “Parcel size limits” has the word “parcel” ${count} times, so this search puts it first.`, pic: "The page “Parcel size limits”. Each “parcel” lights up.", panel: scene("words", 1) },
         { say: "But this customer does not ask how large a parcel can be.\nThey need another page: “Lost deliveries”. It says what to do when an order does not arrive.", pic: "The page “Lost deliveries” takes the place of the other one.", panel: scene("words", 2) },
-        { say: "Now look for the word “parcel” on this page. It is not there. The page says “order” and “courier”.\nSo a search for the same words can’t find it.", pic: "On the page “Lost deliveries”, the words “order” and “courier” light up. The word “parcel” is nowhere.", panel: scene("words", 3) },
+        { say: "Now look for the word “parcel” on this page. It is not there. The page says “order” and “courier”.\nSo a search for the same words can’t find it.", pic: "On the page “Lost deliveries”, the words “order” and “courier” get a dashed frame. The word “parcel” is nowhere.", panel: scene("words", 3) },
       ],
     },
     {
