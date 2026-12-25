@@ -1,4 +1,5 @@
 import model from "../../data/model.json";
+import { change } from "../../lib/measured";
 import { data, placeOf, recall, titleOf } from "../../lib/search";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
@@ -7,6 +8,7 @@ const five = [14, 22, 24, 28, 37];
 const inTop = five.filter((q) => { const p = placeOf("meaning", q); return p > 0 && p <= 3; }).length;
 const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code"), all: recall("meaning") };
 const j = { plain: recall("position", "plain"), code: recall("position", "code"), all: recall("position") };
+const moved = { plain: change("meaning", "position", "plain"), all: change("meaning", "position") };
 export const traffic = (r: { plain: { hits: number; n: number }; code: { hits: number; n: number } }, codeShare: number) => (1 - codeShare) * (r.plain.hits / r.plain.n) + codeShare * (r.code.hits / r.code.n);
 const pct = (x: number) => `${Math.round(100 * x)}%`;
 const base = ["question", "pages", "cut", "meaning", "keyword", "join", "prompt", "model", "answer"] as const;
@@ -14,7 +16,7 @@ const tested = [...base, "test"] as const;
 
 export const measure: Lesson = {
   id: "measure", chapter: "search", title: "Prove that it got better", minutes: 9, question: "measure",
-  see: "You will see a new search win a test, and then lose with another mix of questions.",
+  see: "You will see a new search win a small test, and then look worse with another mix of questions.",
   steps: [
     {
       kind: "show", title: "“How do you know?”",
@@ -41,8 +43,8 @@ export const measure: Lesson = {
       beats: [
         { say: "Take one question and look for the right page in the results. We send three pages to the model, so places 1 to 3 count.", pic: "One question has its page at place 1 and counts. Another has it at place 4 and does not.", panel: scene("run", 0) },
         { say: `Now run all ${m.all.n} questions. The old search finds ${m.all.hits}. This score is called [[recall|recall@3]]: how often the right page is in the first 3.`, pic: `${m.all.n} boxes fill with marks. ${m.all.hits} of them are right.`, panel: scene("run", 1) },
-        { say: `Then run the same questions with the new search. It finds ${j.all.hits}. Now you can compare.`, pic: `A second row of ${j.all.n} boxes, with ${j.all.hits} right.`, panel: scene("run", 2) },
-        { say: "A second score also looks at the place. First place gets 1 point, second gets 1/2, third gets 1/3, and so on. The average is called [[mrr|MRR]]. Here the new search wins too.", pic: "Bars for the points: 1, 1/2, 1/3, 1/4, and 0 for a page that is not found. Under them is the MRR of both searches.", panel: scene("run", 3) },
+        { say: `Then run the same questions with the new search. It finds ${moved.all.after}: ${moved.all.better} questions got better, and ${moved.all.worse} got worse. So few changes can still be luck.`, pic: `A second row of ${j.all.n} boxes, with ${j.all.hits} right.`, panel: scene("run", 2) },
+        { say: "A second score also looks at the place. First place gets 1 point, second 1/2, third 1/3, and so on. The average is called [[mrr|MRR]]. Here the new search is higher too.", pic: "Bars for the points: 1, 1/2, 1/3, 1/4, and 0 for a page that is not found. Under them is the MRR of both searches.", panel: scene("run", 3) },
       ],
     },
     {
@@ -56,17 +58,17 @@ export const measure: Lesson = {
       kind: "show", title: "A total can lie",
       keep: "Look at each group, and make the test set look like real use.",
       beats: [
-        { say: `The new search wins the test, ${pct(j.all.hits / j.all.n)} against ${pct(m.all.hits / m.all.n)}. That looks ready to ship.`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
-        { say: `But look at the questions. In our test set, ${m.code.n} of ${m.all.n} are about codes. Say that only 1 customer in 10 asks about a code.`, pic: "Two strips. The test set is mostly codes, and the customers ask mostly plain questions.", panel: scene("mix", 1) },
-        { say: `Now count with this mix. The old search is right ${pct(traffic(m, 0.1))} of the time, and the new one ${pct(traffic(j, 0.1))}. For these customers, it got worse.`, pic: "The bars change. Now the old search has the longer one.", panel: scene("mix", 2) },
-        { say: `But be careful. We have only ${m.plain.n} plain questions, and the difference is ${m.plain.hits - j.plain.hits} of them. That is a small number. Collect more plain questions before you decide.`, pic: `Two rows of ${m.plain.n} boxes: ${m.plain.hits} are right with the old search, and ${j.plain.hits} with the new one.`, panel: scene("mix", 3) },
+        { say: `The new search wins our small test, ${pct(j.all.hits / j.all.n)} against ${pct(m.all.hits / m.all.n)}. Is it ready to ship?`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
+        { say: `Look at the questions first. In our test set, ${m.code.n} of ${m.all.n} are about codes. Say that only 1 customer in 10 asks about a code.`, pic: "Two strips. The test set is mostly codes, and the customers ask mostly plain questions.", panel: scene("mix", 1) },
+        { say: `Now count with this mix. The old search is right ${pct(traffic(m, 0.1))} of the time, and the new one ${pct(traffic(j, 0.1))}. For these customers, the new one looks worse.`, pic: "The bars change. Now the old search has the longer one.", panel: scene("mix", 2) },
+        { say: `Only ${moved.plain.better + moved.plain.worse} of ${moved.plain.n} plain questions changed, so this can be luck too. Collect more of them before you decide.`, pic: `Two rows of ${m.plain.n} boxes: ${m.plain.hits} are right with the old search, and ${j.plain.hits} with the new one.`, panel: scene("mix", 3) },
       ],
     },
     {
       kind: "choice",
       ask: "Deskly opens a second chat for repair shops. It uses the same help pages, but there 8 of 10 questions have a code. Which search is better for this chat?",
-      options: ["The old one, because it won with the customers", "The new one, because it is better at codes", "Nobody can say, before the whole test runs again"], ok: 1,
-      miss: { 0: "It won there because few customers ask about codes. Repair shops often do.", 2: "The pages are the same, and the results for each group are measured. You can count them again with the new mix." },
+      options: ["The old one, because it looked better for the customers", "The new one, because it is better at codes", "Nobody can say, before the whole test runs again"], ok: 1,
+      miss: { 0: "It looked better there because few customers ask about codes. Repair shops often do.", 2: "The pages are the same, and the results for each group are measured. You can count them again with the new mix." },
       hint: "Which search was better at codes, and how many codes are there now?",
       then: [`With 80% codes, the new search is right ${pct(traffic(j, 0.8))} of the time, and the old one ${pct(traffic(m, 0.8))}. Move the slider to see where the winner changes.`],
       panel: scene("mix", 2), panelAfter: { p: "traffic", at: 80 },

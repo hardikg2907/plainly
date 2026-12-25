@@ -11,7 +11,7 @@ describe("search results that the lessons state", () => {
     expect(recall("keyword", "code")).toEqual({ hits: 24, n: 24 });
     expect(recall("meaning", "code").hits).toBeLessThan(20);
   });
-  it("joining helps codes and hurts plain questions", () => {
+  it("joining finds more codes and fewer plain questions", () => {
     expect(recall("position", "code").hits).toBe(24);
     expect(recall("position", "plain").hits).toBeLessThan(recall("meaning", "plain").hits);
   });

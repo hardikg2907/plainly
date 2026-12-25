@@ -78,7 +78,7 @@ export const QUESTIONS: Question[] = [
     parts: [
       { name: "The test set", text: "I collect real questions and mark the right page for each. I start with 30 to 50." },
       { name: "The score", text: "I run old and new on the same set, and compare recall@k and MRR." },
-      { name: "The groups", text: "I look at each kind of question, because one total can hide a group that got worse." },
+      { name: "The groups", text: "I look at each kind of question, because one total can hide a group that got worse. A small difference can be luck, so I add more questions." },
       { name: "The habit", text: "I run it after every change, add real mistakes to the set, and test the answers separately." },
     ],
     more: [

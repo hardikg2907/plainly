@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 97 | The source or the measurement says the same. |
-| too strong, fixed | 26 | It was partly true. The table shows the new text, and the old one after “Before”. |
+| supported | 96 | The source or the measurement says the same. |
+| too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
 | our own advice | 4 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 133 | |
+| all | 134 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -175,7 +175,8 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, word | Recall@3 is how often the right page is in the first three. With one right page, it is also called hit rate. | fact | supported | [DataTalksClub](https://datatalks.club/courses/llm-zoomcamp/04-evaluation/05-search-metrics): “each query has one correct document” [Jason Liu](https://jxnl.co/writing/2024/02/05/when-to-lgtm-at-k/): “recall is the fraction of relevant documents retrieved” |
 | beat, word | MRR is the average of 1, 1/2, 1/3 and so on, and 0 when the page is not found. | fact | supported | [TREC-8 report](https://trec.nist.gov/pubs/trec8/papers/qa_report.pdf): The score is the reciprocal of the first right place. We read this page as a picture. |
 | beat | Recall@3 goes from 29 to 34 of 38, and MRR from 0.66 to 0.89. | measured | supported | `search.json`: Computed again. |
-| beat | With 1 code in 10 questions, the old search has 90% and the new one 74%. | measured | supported | `search.json`: Computed from the two groups. The mix is made up, and the picture says so. |
+| beat, picture | 8 questions got better and 3 got worse, and so few changes can be luck. Before: “The new search wins the test. That looks ready to ship.” | measured | too strong, fixed | `measured.ts`: Exact sign test, two-sided: p = 0.23. |
+| beat | With 1 code in 10 questions, the old search has 90% and the new one 74%, so the new one looks worse. Before: “it got worse”. | measured | too strong, fixed | `search.json`: Computed from the two groups. The difference comes from 3 of 14 plain questions, and that can be luck (p = 0.25). The mix is made up, and the picture says so. |
 | question | Repair shops use the same pages and ask more about codes. Before: a factory with its own pages. | example | wrong, fixed | Results on the pages of a shop say nothing about the pages of a factory. The “wrong” option was the better answer. |
 | beat, word | Faithfulness asks if every claim is backed by the pages in the prompt. | fact | supported | [Ragas 2023](https://arxiv.org/abs/2309.15217): “made in the answer can be inferred from the con” |
 | beat | A second model can check many answers. | fact | supported | [Zheng 2023](https://arxiv.org/abs/2306.05685): “the same level of agreement between humans”. The paper also names weak spots, such as bias. |
