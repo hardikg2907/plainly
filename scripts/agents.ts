@@ -271,6 +271,10 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
           "Start with this code:", fence(step.starter, "python"), "The tests:", tests(step.tests),
           "**Hints:**", numbered(step.hints.map(md)), h(4, "A solution"), fence(step.solution, "python"),
           step.play && "Run this line with it:", step.play && fence(step.play, "python"), ...step.then.map(md),
+          ...(step.own ? [h(4, "Run it on your own computer"), md(step.own.say), ...step.own.steps.flatMap((s, n) => [
+            `${n + 1}. ${md(s.say)}${s.links ? ` ${s.links.map((l) => (l.url.startsWith("/") ? link(site, l.title, l.url) : outer(l.title, l.url))).join(", ")}` : ""}`,
+            s.code && fence(s.code.text, s.code.python ? "python" : "sh"),
+          ]), md(step.own.then)] : []),
           `**Main point:** ${md(step.keep)}`,
         );
         return;

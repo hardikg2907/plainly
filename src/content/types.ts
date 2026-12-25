@@ -114,7 +114,10 @@ export interface BuildStep extends Base {
   hints: string[];
   solution: string;
   then: string[];
+  /** The same with the real tools, for a reader who wants more. Nobody needs it to go on. */
+  own?: OwnComputer;
 }
+export interface OwnComputer { say: string; steps: { say: string; links?: { title: string; url: string }[]; code?: { text: string; name: string; python?: boolean } }[]; then: string }
 export type Step = ShowStep | AskStep | RestStep | BuildStep;
 
 export interface Link { title: string; from: string; url: string; type: "Video" | "Article" | "Course" | "Paper" | "Docs"; length: string; why: string;
