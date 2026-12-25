@@ -12,6 +12,7 @@ const SMALL: Record<string, ReactNode> = {
   chunk: <><rect x="9" y="5" width="30" height="10" rx="1.5" /><rect x="9" y="19" width="30" height="10" rx="1.5" className={mark} /><rect x="9" y="33" width="30" height="10" rx="1.5" /></>,
   hybrid: <><path d="M7 12h12c8 0 6 12 14 12h8M7 36h12c8 0 6-12 14-12" /><circle cx="36" cy="24" r="3" className={mark} /></>,
   measure: <><path d="M8 6v34h34" /><path d="M12 33l8-7 7 3 12-15" /><circle cx="39" cy="14" r="2.8" className={mark} /></>,
+  grounded: <><rect x="6" y="7" width="17" height="25" rx="2" /><path d="M10 14h9M10 25h6" /><path d="M10 19.5h9" className="stroke-primary-ink" /><path d="M19 19.5h9" strokeDasharray="2 3" /><rect x="28" y="12" width="14" height="15" rx="2" className={mark} /><path d="M31.5 19.5l2.5 2.5 4.5-5" className="stroke-primary-ink" /><path d="M6 41h36" /></>,
 };
 
 /** The small drawing of a lesson, for lists. The title stands next to it, so it needs no name of its own. */
@@ -118,6 +119,21 @@ const LARGE: Record<string, ReactNode> = {
       <g className="fill-hero"><circle cx="48" cy="134" r="4.5" /><circle cx="98" cy="122" r="4.5" /><circle cx="148" cy="126" r="4.5" /><circle cx="198" cy="104" r="4.5" /></g>
       <circle cx="248" cy="66" r="4.5" className="fill-hero stroke-hero-mark" strokeWidth="2" /><circle cx="298" cy="34" r="6" className="fill-hero-mark stroke-hero-mark" />
       <path d="M48 174h16M98 174h16M148 174h16M198 174h16M248 174h16" transform="translate(-8 0)" {...soft} /><path d="M290 174h16" strokeWidth="3" className={line} />
+    </>
+  ),
+  // An answer with three claims. Two of them lead back to a line on the page, and the third has no line.
+  grounded: (
+    <>
+      <rect x="12" y="14" width="112" height="156" rx="3" />
+      <path d="M24 32h50" /><path d="M24 48h86M24 62h72M24 92h86M24 106h64M24 136h86M24 150h48" {...soft} />
+      <path d="M24 77h80M24 121h70" strokeWidth="3" className={line} />
+      <rect x="206" y="32" width="112" height="120" rx="3" />
+      <rect x="206" y="32" width="112" height="40" rx="3" strokeWidth="2" className={box} /><rect x="206" y="72" width="112" height="40" strokeWidth="2" className={box} />
+      <path d="M218 52h58M218 92h50" /><path d="M218 132h64" {...dots} />
+      <path d="M292 52l5 5 9-11M292 92l5 5 9-11" strokeWidth="2.4" className={line} />
+      <path d="M294 126l11 11M305 126l-11 11" />
+      <path d="M202 52C160 52 160 77 110 77M202 92C160 92 160 121 100 121" strokeDasharray="3 4" className={line} />
+      <path d="M202 132h-34" {...dots} />
     </>
   ),
 };
