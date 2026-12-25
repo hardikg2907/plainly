@@ -2,9 +2,11 @@ import { type ComponentType, Suspense, useEffect, useLayoutEffect, useState, Vie
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Link } from "@/components/link";
 import { loadSearch, SearchDialog } from "@/components/search-dialog";
+import { Notices } from "@/components/notices";
 import { ThemeColor } from "@/components/theme-button";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/frame/frame";
+import { Panels } from "@/frame/panels";
 import { usePath } from "@/lib/router";
 import { whenIdle } from "@/lib/idle";
 import { useTitle } from "@/lib/title";
@@ -62,6 +64,8 @@ export function App() {
       <ThemeColor />
       <LateTips />
       <SearchDialog />
+      <Panels path={path} />
+      <Notices high={bare} />
       {bare ? null : (
         <>
           {/* A button, because a link to #main would change the route. */}

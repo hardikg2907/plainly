@@ -8,12 +8,13 @@ import { finishLesson, useProgress } from "@/lib/store";
 import { LessonBar } from "./bar";
 import { Done } from "./done";
 import { WholePicture } from "./picture";
+import type { LessonPart } from "./parts";
 import { placeIn } from "./place";
 import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "./screen";
 import { YourAnswer } from "./what-you-have";
 
 /** Say or write, compare, three cases, done. Every part is saved as it happens. */
-export function End({ lesson, onLeave }: { lesson: Lesson; onLeave?: () => void }) {
+export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () => void; onJump: (part: LessonPart) => void }) {
   const question = questionOf(lesson.question);
   const cases = CHECKS[question.id]!.slice(0, 3);
   const [draft, change] = useAttempt(`l-${question.id}`, 0);
@@ -54,7 +55,7 @@ export function End({ lesson, onLeave }: { lesson: Lesson; onLeave?: () => void 
   }, []);
 
   const place = placeIn(lesson, { lessons: { [lesson.id]: { step: lesson.steps.length + 1, done: null } }, drafts: p.drafts });
-  const bar = <LessonBar lesson={lesson} place={place} />;
+  const bar = <LessonBar lesson={lesson} place={place} onJump={onJump} />;
 
   if (stage === "done") return <Screen bar={bar}><Done lesson={lesson} right={picks.filter((o, i) => o === cases[i]?.ok).length} of={cases.length} text={text} /></Screen>;
   if (stage === "compare") {

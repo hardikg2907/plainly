@@ -35,8 +35,10 @@ export default function Tips() {
       else if (at && !(e.target as Element).closest?.("[data-slot=tooltip-content]")) later();
     };
     const focus = (e: FocusEvent) => { const el = tipOf(e.target); if (el?.matches(":focus-visible")) show(el, 0); };
+    // A finger has no hover, so a tap opens the explanation of a number. The next tap closes it.
+    const tap = (e: MouseEvent) => { const el = tipOf(e.target); if (el && "explain" in el.dataset) show(el, 0); };
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") hide(); };
-    const on = [["pointerover", over], ["pointerdown", hide], ["focusin", focus], ["focusout", hide], ["keydown", key]] as const;
+    const on = [["pointerover", over], ["pointerdown", hide], ["click", tap], ["focusin", focus], ["focusout", hide], ["keydown", key]] as const;
     for (const [name, f] of on) document.addEventListener(name, f as EventListener, true);
     addEventListener("scroll", hide, { capture: true, passive: true });
     addEventListener("hashchange", hide);

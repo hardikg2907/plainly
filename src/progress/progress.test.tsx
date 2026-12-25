@@ -7,6 +7,8 @@ import { DRILLS } from "@/content/drills";
 import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { QUESTIONS } from "@/content/questions";
+import { Notices } from "@/components/notices";
+import { dayKey } from "@/lib/dates";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
 import type { Progress } from "@/lib/store";
@@ -16,6 +18,7 @@ import Course from "@/views/home";
 import LessonView from "@/views/lesson";
 import ProgressPage from "@/views/progress";
 import { MAX_BYTES, readBackup } from "./backup";
+import { Panels } from "@/frame/panels";
 import { SideMenu } from "@/frame/side-menu";
 import { answersOf, finished, nextStep, remembered, rememberedLine, stateOf, week } from "./logic";
 
@@ -139,7 +142,7 @@ describe("the course page", () => {
         const bar = screen.getByRole("progressbar", { name: "Lesson progress" });
         expect(bar.getAttribute("aria-valuetext"), `${l.id} ${step}`).toBe(`Part ${said}`);
         expect(bar.parentElement!.querySelector("p")!.textContent).toBe(said);
-        const shares = [...bar.querySelectorAll<HTMLElement>("[style]")].map((x) => Number(/[\d.]+/.exec(x.style.transform)![0]));
+        const shares = [...bar.parentElement!.querySelectorAll<HTMLElement>("[style]")].map((x) => Number(/[\d.]+/.exec(x.style.transform)![0]));
         expect(width).toBeCloseTo((100 * shares.reduce((a, b) => a + b)) / shares.length, 3);
         cleanup();
       }
@@ -181,8 +184,8 @@ describe("the side menu", () => {
   });
   it("changes study days in a dialog", async () => {
     const user = userEvent.setup();
-    render(<SideMenu path="/" />);
-    await user.click(screen.getByRole("button", { name: "Study days and saved progress" }));
+    render(<><SideMenu path="/" /><Panels path="/" /></>);
+    await user.click(screen.getByRole("button", { name: "Settings" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Monday" }));
     expect(store.get().planDays).toEqual([4, 6]);
     await user.keyboard("{Escape}");
@@ -306,6 +309,25 @@ describe("import", () => {
     expect(store.get().started).not.toBeNull();
     await user.click(await screen.findByRole("button", { name: "Delete and start over" }));
     expect(store.get()).toEqual(store.empty());
+  });
+  it("gives everything back with Undo, and says where a broken file goes wrong", async () => {
+    const user = userEvent.setup();
+    store.replaceAll(at({ drills: { mine: TODAY } }));
+    render(<><ProgressPage /><Notices /></>);
+    await user.click(screen.getByRole("button", { name: "Start over" }));
+    await user.click(await screen.findByRole("button", { name: "Delete and start over" }));
+    expect(store.get()).toEqual(store.empty());
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(store.get().drills).toEqual({ mine: TODAY });
+    await user.upload(screen.getByLabelText("Progress file"), file('{"v":2}'));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Nothing changed.*Choose the .json file/);
+    expect(store.get().drills).toEqual({ mine: TODAY });
+  });
+  it("answers an export with the name of the file", async () => {
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} }));
+    render(<><ProgressPage /><Notices /></>);
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect((await screen.findByText(/^Exported/)).textContent).toContain(`plainly-progress-${dayKey()}.json`);
   });
   it("warns when the browser did not save", async () => {
     render(<ProgressPage />);

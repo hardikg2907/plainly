@@ -24,15 +24,20 @@ function fade(change: () => void) {
   document.startViewTransition(change).finished.then(done, done);
 }
 
-/** Choosing what the computer already uses removes the choice, so the site follows the computer again. */
-export function setTheme(theme: Theme) {
-  const system: Theme = typeof matchMedia === "function" && matchMedia(DARK).matches ? "dark" : "light";
-  const next = theme === system ? null : theme;
+/** `null` follows the computer. */
+export function setTheme(next: Theme | null) {
   fade(() => show(next));
   try {
     if (next) localStorage.setItem(KEY, next);
     else localStorage.removeItem(KEY);
   } catch { /* The theme still changes for this visit. */ }
+}
+
+/** For the button. Going back to what the computer already uses removes the choice, so the site follows the computer again. */
+export function flipTheme(now: Theme) {
+  const next: Theme = now === "dark" ? "light" : "dark";
+  const system: Theme = typeof matchMedia === "function" && matchMedia(DARK).matches ? "dark" : "light";
+  setTheme(next === system ? null : next);
 }
 
 const onStorage = (e: StorageEvent) => { if (e.key === KEY || e.key === null) show(isTheme(e.newValue) ? e.newValue : null); };
@@ -45,7 +50,10 @@ const subscribe = (f: () => void) => {
   };
 };
 
+/** What the reader chose, or null for the computer's theme. */
+export const useThemeChoice = () => useSyncExternalStore(subscribe, chosen);
+
 export function useTheme(): Theme {
   const system = useMedia(DARK) ? "dark" : "light";
-  return useSyncExternalStore(subscribe, chosen) ?? system;
+  return useThemeChoice() ?? system;
 }

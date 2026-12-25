@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { rag } from "@/content/lessons/rag";
+import * as store from "@/lib/store";
+import LessonView from "@/views/lesson";
+import { partList } from "./parts";
+
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
+window.scrollTo = () => {};
+const parts = partList(rag), key = `l-${rag.question}`;
+const saved = (step: number, more: Partial<store.Progress> = {}) => store.replaceAll({ ...store.empty(), lessons: { rag: { step, done: null } }, ...more });
+const ask = () => document.getElementById("ask")!.textContent;
+const openList = async (user: ReturnType<typeof userEvent.setup>) => { await user.click(screen.getByRole("button", { name: "Parts of this lesson" })); return screen.findByRole("dialog", { name: "Parts of this lesson" }); };
+beforeEach(() => { store.replaceAll(store.empty()); location.hash = "/lesson/rag"; });
+afterEach(cleanup);
+
+it("Escape closes the lesson, and with an open list it closes only the list", async () => {
+  const user = userEvent.setup();
+  saved(parts[1]!.step);
+  render(<LessonView id="rag" />);
+  await openList(user);
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(location.hash).toBe("#/lesson/rag");
+  await user.keyboard("{Escape}");
+  expect(location.hash).toBe("#/");
+});
+
+it("opens a part that the reader has seen, and keeps the furthest place", async () => {
+  const user = userEvent.setup();
+  const far = parts[2]!.step;
+  saved(far);
+  render(<LessonView id="rag" />);
+  const list = within(await openList(user));
+  expect(list.getByRole("button", { current: "step" }).textContent).toContain(parts[2]!.title);
+  await user.click(list.getByRole("button", { name: new RegExp(parts[0]!.title) }));
+  expect(ask()).toBe(parts[0]!.title);
+  expect(document.activeElement).toBe(document.getElementById("ask"));
+  expect(store.get().lessons.rag!.step).toBe(far);
+  expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toMatch(/^Part 1 of/);
+  // The way forward again is one press.
+  await user.click(within(await openList(user)).getByRole("button", { name: new RegExp(parts[2]!.title) }));
+  expect(ask()).toBe(parts[2]!.title);
+});
+
+it("does not open a part that the reader has not seen, and says why", async () => {
+  const user = userEvent.setup();
+  saved(parts[1]!.step);
+  render(<LessonView id="rag" />);
+  const list = within(await openList(user));
+  expect(list.queryByRole("button", { name: new RegExp(parts[3]!.title) })).toBeNull();
+  expect(list.getByText(parts[3]!.title).closest("li")!.textContent).toContain("closed");
+  expect(list.getByText(/opens when you have done the parts before it/)).toBeTruthy();
+  const segments = [...document.querySelectorAll<HTMLElement>(".lesson-count button")];
+  expect(segments).toHaveLength(parts.length);
+  await user.click(segments[3]!);
+  expect(ask()).toBe(parts[1]!.title);
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await user.click(segments[0]!);
+  expect(ask()).toBe(parts[0]!.title);
+});
+
+it("keeps the words and the answered cases on a jump", async () => {
+  const user = userEvent.setup();
+  saved(rag.steps.length + 1, { drafts: { [key]: { day: "2026-12-24", stage: "cases", text: "My words", set: 0, picks: [0, 1], at: 1 } } });
+  render(<LessonView id="rag" />);
+  await user.click(within(await openList(user)).getByRole("button", { name: /Your answer/ }));
+  expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("My words");
+  await user.click(within(await openList(user)).getByRole("button", { name: new RegExp(parts[0]!.title) }));
+  await user.click(within(await openList(user)).getByRole("button", { name: /The three cases/ }));
+  expect(screen.getByText("Case 1 of 3")).toBeTruthy();
+  expect(store.get().drafts[key]).toMatchObject({ text: "My words", picks: [0, 1] });
+});
+
+it("opens every part of a finished lesson, with the old words, and leads to the lessons next to it", async () => {
+  const user = userEvent.setup();
+  store.replaceAll({ ...store.empty(), lessons: { rag: { step: 0, done: "2026-12-20" } }, marks: { [rag.question]: [{ day: "2026-12-20", got: 3, of: 3, kind: "lesson", text: "Old words", cases: true }] } });
+  render(<LessonView id="rag" />);
+  const list = within(await openList(user));
+  expect(list.getAllByRole("button")).toHaveLength(parts.length);
+  expect(list.getByRole("link", { name: /^Previous lesson/ }).getAttribute("href")).toBe("#/lesson/model");
+  expect(list.getByRole("link", { name: /^Next lesson/ }).getAttribute("href")).toBe("#/lesson/embed");
+  await user.click(list.getByRole("button", { name: /Your answer/ }));
+  expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Old words");
+  expect(store.get().lessons.rag!.done).toBe("2026-12-20");
+});
+
+it("keeps the parts closed on the day when the question is back", async () => {
+  const user = userEvent.setup();
+  store.replaceAll({ ...store.empty(), lessons: { rag: { step: 0, done: "2026-12-20" } }, due: { [rag.question]: { day: "2026-12-22", gap: 0 } } });
+  render(<LessonView id="rag" />);
+  const list = within(await openList(user));
+  expect(list.queryAllByRole("button")).toHaveLength(0);
+  expect(list.getByText(/closed until you have answered/)).toBeTruthy();
+});

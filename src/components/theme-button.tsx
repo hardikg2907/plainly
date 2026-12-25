@@ -1,11 +1,11 @@
 import { MoonIcon, SunIcon } from "lucide-react";
 import { IconButton } from "@/components/icon-button";
-import { setTheme, useTheme } from "@/lib/theme";
+import { flipTheme, useTheme } from "@/lib/theme";
 
 export function ThemeButton({ className }: { className?: string }) {
-  const dark = useTheme() === "dark";
+  const theme = useTheme(), dark = theme === "dark";
   return (
-    <IconButton className={className} label={dark ? "Use light mode" : "Use dark mode"} onClick={() => setTheme(dark ? "light" : "dark")}>
+    <IconButton className={className} label={dark ? "Use light mode" : "Use dark mode"} onClick={() => flipTheme(theme)}>
       {dark ? <SunIcon /> : <MoonIcon />}
     </IconButton>
   );

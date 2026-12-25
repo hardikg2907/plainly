@@ -5,6 +5,9 @@ const query = (q: string) => (typeof matchMedia === "function" ? matchMedia(q) :
 export const STACKED = "(max-width: 899px)";
 /** A laptop with little height, or a phone that is not tall. The same as `short` in index.css and the rule in lesson.css. */
 export const SHORT = "(max-height: 779px), (max-height: 799px) and (max-width: 899px)";
+/** The side menu stands next to the page. */
+export const WIDE = "(min-width: 900px)";
+export const isWide = () => query(WIDE)?.matches ?? false;
 export function useMedia(q: string) {
   return useSyncExternalStore(
     (f) => {

@@ -1,5 +1,6 @@
 import { BookAIcon, ChartLineIcon, CircleCheckIcon, CircleDashedIcon, FlameIcon, type LucideIcon, MapIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, TargetIcon } from "lucide-react";
 import { flushSync } from "react-dom";
+import { Explain, MEANS, Term } from "@/components/explain";
 import { IconButton } from "@/components/icon-button";
 import { Link } from "@/components/link";
 import { Logo } from "@/components/logo";
@@ -91,10 +92,10 @@ export function SideMenu({ path }: { path: string }) {
         </nav>
       </SidebarContent>
       <SidebarFooter>
-        <p data-tip="Study days in a row" data-tip-side="top" className="type-label mr-auto flex items-center gap-2.5 text-muted-foreground">
+        <Explain text={MEANS.days} side="top" className="type-label mr-auto flex min-h-10 items-center gap-2.5 text-muted-foreground">
           <FlameIcon aria-hidden="true" className="size-[1.1875rem]" />
-          <span><b className="font-semibold text-foreground">{count(days, "day")}</b><span className="sr-only"> of study in a row</span></span>
-        </p>
+          <Term><b className="font-semibold text-foreground">{count(days, "day")}</b><span className="sr-only"> of study in a row</span></Term>
+        </Explain>
         <ThemeButton />
         <SettingsButton />
       </SidebarFooter>
