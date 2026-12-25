@@ -10,7 +10,7 @@ export const round: Round = [
     ask: `On our small test, adding the raw scores finds ${sum.hits} of ${sum.n} pages, and RRF finds ${rrf.hits === sum.hits ? "the same number" : rrf.hits}. Why would you still not just add them?`,
     options: [
       { text: "Because a sum takes more time than RRF for each question", why: "Both are a few additions. The time goes into the two searches." },
-      { text: "Because nothing keeps the two scales in balance for the next question", why: "A keyword score has no upper limit. With other words or longer pages, it can decide alone." },
+      { text: "Because nothing keeps the two scales in balance", why: "A keyword score has no upper limit. With other words or longer pages, it can decide alone." },
       { text: "Because RRF knows which of the two searches is right", why: "RRF does not know it either. It sees only places, and it trusts both lists equally." },
     ],
     ok: 1,
@@ -34,7 +34,7 @@ export const round: Round = [
       panel: { p: "table", title: "How often do all coins show the same side?", head: ["Coins", "By luck alone"], rows: [plain.worse, 5, code.better].map((n) => [String(n), `1 of ${coins(n)} tries`]) },
     },
     options: [
-      { text: "It can be luck, so I test more plain questions before I decide", why: `With ${plain.worse} coins, this happens in 1 of ${coins(plain.worse)} tries. That is far too often to be sure.` },
+      { text: "It can be luck, so I test more plain questions", why: `With ${plain.worse} coins, this happens in 1 of ${coins(plain.worse)} tries. That is far too often to be sure.` },
       { text: `Yes. ${plain.worse} of ${plain.n} is ${Math.round((100 * plain.worse) / plain.n)}%, and that is a large loss`, why: "The percentage looks large because the group is small. Only a few questions moved." },
       { text: "No. The group is so small that I can leave the result out", why: "The test does not show that all is well. It is a warning, and more questions can answer it." },
     ],

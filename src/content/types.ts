@@ -5,7 +5,7 @@ export type Tone = "ok" | "bad" | "soft";
 /** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. */
 export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
-export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "skip" | "effort" | "rights" | "fresh";
+export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh";
 export type Panel =
   /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. */
   | { p: "scene"; id: SceneId; at: number }

@@ -68,7 +68,7 @@ export const measure: Lesson = {
       kind: "choice",
       ask: "Deskly opens a second chat for repair shops. It uses the same help pages, but there 8 of 10 questions have a code. Which search is better for this chat?",
       options: ["The old one, because it looked better for the customers", "The new one, because it is better at codes", "Nobody can say, before the whole test runs again"], ok: 1,
-      miss: { 0: "It looked better there because few customers ask about codes. Repair shops often do.", 2: "The pages are the same, and the results for each group are measured. You can count them again with the new mix." },
+      miss: { 0: "It looked better there because few customers ask about codes. Repair shops often do.", 2: "The pages are the same, and each group is measured. Only the mix is new." },
       hint: "Which search was better at codes, and how many codes are there now?",
       then: [`With 80% codes, the new search is right ${pct(traffic(j, 0.8))} of the time, and the old one ${pct(traffic(m, 0.8))}. Move the slider to see where the winner changes.`],
       panel: scene("mix", 2), panelAfter: { p: "traffic", at: 80 },

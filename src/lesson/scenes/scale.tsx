@@ -39,7 +39,7 @@ function WalkMap({ at }: { at: number }) {
           <g className={at === 3 ? "sc-in" : undefined}>
             <path d={`M${goal.x - 7 * k} ${goal.y}h${14 * k}M${goal.x} ${goal.y - 7 * k}v${14 * k}`} className="stroke-foreground" strokeWidth={3 * k} />
             {small ? <path d={`M${goal.x} ${goal.y + 16}V${HEIGHT - 2}`} className="stroke-foreground" strokeWidth="1.5" strokeDasharray="2 5" /> : null}
-            <text x={goal.x + (small ? 0 : 20)} y={small ? HEIGHT + 20 : goal.y + 58} textAnchor="middle" fontSize={text(14.5 * k)} strokeWidth="5" paintOrder="stroke" className="fill-foreground stroke-card font-semibold">The question</text>
+            <text x={goal.x + (small ? 0 : 8)} y={small ? HEIGHT + 20 : goal.y - 13} textAnchor={small ? "middle" : "end"} fontSize={text(14.5 * k)} strokeWidth="5" paintOrder="stroke" className="fill-foreground stroke-card font-semibold">The question</text>
           </g>
         </>
       ) : null}

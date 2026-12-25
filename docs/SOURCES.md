@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 96 | The source or the measurement says the same. |
+| supported | 119 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
-| our own advice | 4 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 134 | |
+| our own advice | 6 | We found no source. It is a choice, and an interview answer can differ. |
+| all | 159 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -184,6 +184,37 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | follow-up, project | A model often writes questions with words from the page. Before: “it copies words from the page”. | fact | too strong, fixed | [Curse of Knowledge 2026](https://arxiv.org/abs/2608.25245): “yet they may contain concepts that presuppose answer-side” |
 | picture | We wrote the test questions ourselves. Before: not said. | example | too strong, fixed | The lesson asks for real questions, so it must say that ours are made up. |
 
+## 7. Right page, wrong answer, and the four follow-up rounds
+We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json` has the counts. `qwen3.5:2b` answered 20 questions in 13 settings, 10 times each. A pattern marked the answers, and we read each answer that the pattern could not decide. The questions, the prompts and the marks are in the script.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat, strong answer | Look at the search first, and then at the prompt and the answer. | advice | supported | [Husain and Shankar, evaluating RAG](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html): “debug retrieval first using IR metrics, then tackle generation quality”. They name two parts, the search and the writing. The split of the second part into prompt and answer is ours. |
+| beat, case | A model can give a wrong answer with the right page in the prompt. | fact | supported | [Joren 2024](https://arxiv.org/abs/2411.06037): “hallucinate or abstain often, even with sufficient context”. For smaller models. The full paper says: “open-book QA cannot be solved by improving retrieval alone”. |
+| beat, strong answer | One other page on the same topic can already make the answers worse. | fact | supported | [Chroma 2025](https://www.trychroma.com/research/context-rot): “Even a single distractor reduces performance relative to the baseline” |
+| strong answer, case | Send only the right page. If the answer is now right, the other pages were in the way. | advice | our own advice | It follows from the test with and without other pages in [Chroma 2025](https://www.trychroma.com/research/context-rot). We found no guide that gives it as a step. |
+| done screen | In some tests, models used the start and the end of a long prompt best. Others saw no clear effect. | fact | supported | [Liu 2023](https://arxiv.org/abs/2307.03172): “performance is often highest when relevant information occurs at the beginning or end”. [Chroma 2025](https://www.trychroma.com/research/context-rot) tested 11 places in its simple task and saw no clear effect. |
+| beat, strong answer | Allow the model to say that it does not know. | advice | supported | [Claude, reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations): “Explicitly give Claude permission to admit uncertainty” |
+| beat, strong answer, word | A model can also refuse questions that the pages answer. | fact | supported | [RefusalBench 2025](https://arxiv.org/abs/2510.10390): “refusing over 60% of answerable queries”. This is the extreme case in the paper, not the usual one. [Zhou 2025](https://arxiv.org/abs/2509.01476): “LLMs exhibit significant over-refusal behavior” |
+| beat, strong answer | Ask for a quote or a source for each claim. | advice | supported | [Claude, reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations): “having it cite quotes and sources for each of its claims”. The guide advises to extract quotes first for long documents, above 20,000 tokens. |
+| beat | A source next to an answer does not always back it up. | fact | supported | [Gao 2023](https://arxiv.org/abs/2305.14627): “even the best models lack complete citation support 50% of the time”. On one data set, with models from 2023. |
+| beat | A second model can check if a source backs up a claim. | fact | supported | [Thakur 2025](https://arxiv.org/abs/2504.15205): “LLM judges can be a reliable alternative for support assessment”. The model and a person agreed fully in 56% of the cases, on a scale with three levels. |
+| case | The check compares the answer with the page, and not with the world. | fact | supported | [Ragas 2023](https://arxiv.org/abs/2309.15217): “the answer should be grounded in the given context” |
+| follow-up | With 3 pages, the right one is there for 29 of 38 questions. With 20 pages, for all 38. | measured | supported | `search.json`: Vector search over sections. 20 pages have about 1,800 tokens, and 3 have about 270. |
+| follow-up | The app makes the link to the source, and not the model. | advice | supported | [Claude, citations](https://platform.claude.com/docs/en/build-with-claude/citations): “citations are guaranteed to contain valid pointers to the provided documents”. There the API makes the pointer. |
+| beat, picture | A small model answers 14 days for an opened keyboard, and the page says 30. | measured | supported | `grounded.json`: a real answer, with the right page and two others in the prompt and a strict rule. |
+| beat, picture | Right answers with only the right page, with 2 others and with 9 others: 91, 93 and 92 of 100. | measured | supported | `grounded.json`: ten questions, 10 answers each. The differences are small and can be luck. The lesson says that the others do no harm here. |
+| beat, picture | 63 of 100 answers are right when the question needs one step of thinking. | measured | supported | `grounded.json`: ten other questions with a yes or a no. The answer to half of them is no. |
+| beat, picture | Without the right page, 85 of 100 answers make something up. With the rule, it is 40. | measured | supported | `grounded.json`: a stricter rule gives 34, and asking for the title of the page gives 33. |
+| beat, picture | With the right page, the rule causes 2 wrong refusals in 200 answers. | measured | supported | `grounded.json`: a stricter rule causes 5. The lesson says that other models refuse much more. |
+| beat, picture | Without the right page, asking for a quote gives 61 made-up answers, and the rule alone 40. | measured | supported | `grounded.json`: 79 of these 100 quotes are real sentences from another page. |
+| follow-up | 184 of 200 quotes stand on a page word for word. In 31 of them the answer is wrong. | measured | supported | `grounded.json`: 13 quotes were changed, and 3 answers had none. |
+| beat | A stronger model or plainer words on the page can repair a wrong answer with only the right page. | advice | our own advice | It follows from the first test. We did not measure it. |
+| question, picture | Six test questions, 20 chats with unhappy users, two questions for one page, three orders, two models. | example | supported | Made up, and each picture says so. |
+| follow-up | How far luck can move a score of 80%: about 11 points with 50 questions, and about 2 with 1,000. | number | supported | Computed: 1.96 × √(0.8 × 0.2 ÷ n). |
+| follow-up | A question from a model often uses the words of the page. | fact | supported | See chapter 6. The two questions in the picture are made up. |
+| follow-up | Fine-tuning is weaker at adding facts. Long prompts make answers less reliable. Some models take a million tokens. | fact | supported | See chapter 2. |
+
 ## 8. Big and private search
 
 | Where | Claim | Kind | Verdict | Evidence |
@@ -208,7 +239,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, strong answer | A reranker needs a measurement before you add it. | measured | supported | `rerank.json`: No reranker helped both groups. |
 | more, case | A customer with few pieces needs no index. | advice | supported | [Elastic, kNN](https://www.elastic.co/docs/solutions/search/vector/knn): exact search “is best for small datasets, pre-filtered subsets” |
 
-## The follow-up rounds
+## The follow-up rounds of `embed`, `chunk`, `hybrid` and `scale`
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
@@ -239,7 +270,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | help-centre | 58 pieces don’t need a database. | advice | supported | [pgvector README](https://github.com/pgvector/pgvector): “exact nearest neighbor search, which provides perfect recall”. Comparing all of them is the exact way. |
 
 ## The cases
-We read all 63 cases in `src/content/checks.ts` with one question: can an expert defend a “wrong” option? We changed eleven, and later the explanation of one more.
+We read all 72 cases in `src/content/checks.ts` with one question: can an expert defend a “wrong” option? We changed twelve, and the explanation of one more. We read the 24 follow-ups with the same question.
 
 | Case | What was wrong | What we did |
 |---|---|---|
@@ -255,6 +286,7 @@ We read all 63 cases in `src/content/checks.ts` with one question: can an expert
 | hybrid-6 | “The best 20 or so” is less than real systems use. | “A short list, such as the best 50”. |
 | hybrid-8 | The explanation said to measure both groups, but not that a small group proves little. | It now says “with enough questions in each group”. |
 | hybrid-9 | “Nearly none” was too strong for the meaning of a code. | “Very little”. |
+| grounded-5 | One wrong answer can be luck, so “the other pages got in the way” was not certain. | The test has 20 answers with the other pages, and 20 without them. |
 
 ## Open
 - [The Stanford book on information retrieval](https://nlp.stanford.edu/IR-book/) is the standard text for recall and MRR. Its server did not answer, so we do not cite it.

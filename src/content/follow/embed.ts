@@ -20,7 +20,7 @@ export const round: Round = [
       { text: "In the memory of the app, because nothing is faster than that", why: "Each server would need its own copy, and every change must reach all of them. After a restart, the vectors are gone." },
     ],
     ok: 1,
-    strong: "I start with Postgres and pgvector, because we already run it. 200,000 vectors need less than one gigabyte. The text, the vector and the rights stay in one place, so they change together. I move to a special vector database when a measurement shows that Postgres is too slow, or when we need a feature that it does not have.",
+    strong: "I start with Postgres and pgvector, because we already run it. 200,000 vectors need less than one gigabyte. The text, the vector and the rights stay in one place, so they change together. I move to a special vector database when a measurement shows that Postgres is too slow.",
   },
   {
     ask: "You want to change to a newer embedding model. Users search day and night, so the search may never stop. What is your plan?",
@@ -30,7 +30,7 @@ export const round: Round = [
       { text: "Build a second list of vectors next to the old one, test it, and then switch", why: "The old search works until the new one is complete. Questions and pages switch at the same moment." },
     ],
     ok: 2,
-    strong: "I keep the old vectors and build a second set with the new model. During this time, a changed page goes into both. Then I run my test questions on both sets. If the new one is better, I switch questions and pages together, and I keep the old set for some days, so I can go back.",
+    strong: "I keep the old vectors and build a second set with the new model. During this time, a changed page goes into both. Then I run my test questions on both sets. If the new one is better, I switch questions and pages together, and I keep the old set for some days.",
   },
   {
     ask: "The two right pages are at place 1 and 2, with scores of 0.41 and 0.39. Your boss says: “Less than half. The search is bad.” What do you answer?",
@@ -40,7 +40,7 @@ export const round: Round = [
       panel: { p: "table", title: "Right page at place 1, measured", head: ["Question", "Page", "Score"], rows: shown.map(({ q, top }) => [q.question, titleOf[top.page]!, top.score.toFixed(2)]) },
     },
     options: [
-      { text: "The order is right, and the score is not a percentage", why: "Both right pages are on top, and this is what the search must do. A test on many questions says if it is good." },
+      { text: "The order is right. A score is not a percentage", why: "Both right pages are on top, and this is what the search must do. A test on many questions says if it is good." },
       { text: "True, so the search should drop every page under 0.5", why: "This limit would remove both right pages. A good limit depends on the model, and you find it with a test." },
       { text: "True, so we need a model that gives higher scores", why: "Each model has its own scale. Another one can give 0.8 to right and to wrong pages." },
     ],
