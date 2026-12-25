@@ -82,6 +82,12 @@ describe("entries", () => {
   it.each([["dark", "action-dark"], ["reset", "action-reset"], ["start over", "action-reset"], ["settings", "action-settings"], ["shortcuts", "action-keys"], ["backup", "action-export"], ["export", "action-export"], ["theme", "action-dark"], ["sidebar", "action-menu"]])("finds an action for %s", (query, id) => {
     expect(ids(query)[0]).toBe(id);
   });
+  it("an interview question opens on its own page, and the section is a page", () => {
+    for (const l of LESSONS) expect(ENTRIES.find((x) => x.id === `question-${l.question}`)!.to).toBe(`/interview/${l.question}`);
+    expect(ids("interview")[0]).toBe("page-interview");
+    expect(match("/interview/rag")!.route.bare).toBe(true);
+    expect(match("/interview")!.route.bare).toBeFalsy();
+  });
   it("a word shows its meaning and opens the word list at that word", () => {
     const e = ENTRIES.find((x) => x.id === "word-chunk")!;
     expect(e).toMatchObject({ detail: WORDS.find((w) => w.id === "chunk")!.text, to: "/words/chunk" });

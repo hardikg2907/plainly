@@ -17,7 +17,7 @@ const minutes = LESSONS.reduce((sum, l) => sum + l.minutes, 0);
 const ABOUT = 5 * Math.round(minutes / 5);
 
 const Welcome = (
-  <Hero lesson={LESSONS[0]!.id} title="Learn how AI apps work, from zero" text="Short lessons with pictures and plain words, for developers who have never worked with AI and want to be ready for the interview.">
+  <Hero lesson={LESSONS[0]!.id} title="Learn how AI apps work, from zero" text="Short lessons with pictures and plain words, for developers who have never worked with AI and want to build with it.">
     <Go to={`/lesson/${LESSONS[0]!.id}`}>Start the first lesson</Go>
     <HeroTime>{count(LESSONS.length, "lesson")}, about {ABOUT} minutes</HeroTime>
     <Fact>Free, no account</Fact>

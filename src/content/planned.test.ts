@@ -13,8 +13,8 @@ const plan = readFileSync("docs/SYLLABUS.md", "utf8").split(/^## /m).flatMap((pa
 });
 
 describe("the chapters", () => {
-  it("are the six chapters of the syllabus, in its order", () => {
-    expect(plan).toHaveLength(6);
+  it("are the seven chapters of the syllabus, in its order", () => {
+    expect(plan).toHaveLength(7);
     expect(CHAPTERS.map(({ id, title, line }) => ({ id, title, line }))).toEqual(plan.map(({ id, title, line }) => ({ id, title, line })));
   });
   it.each(plan.map((c) => [c.id, c] as const))("%s has the lessons and the questions of the syllabus", (id, { lessons }) => {

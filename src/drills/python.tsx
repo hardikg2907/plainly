@@ -70,7 +70,7 @@ export function Hints({ hints, shown, onMore, children }: { hints: string[]; sho
     <>
       {shown ? (
         <ol aria-label="Hints" aria-live="polite" className="flex flex-col gap-3">
-          {hints.slice(0, shown).map((h, i) => <li key={h} ref={intoView} className="animate-under scroll-my-4 rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
+          {hints.slice(0, shown).map((h, i) => <li key={h} ref={intoView} className="animate-under scroll-mt-6 scroll-mb-6 rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
         </ol>
       ) : null}
       <div className="flex flex-wrap gap-2.5">

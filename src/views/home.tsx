@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { CHAPTER_LIST as CHAPTERS, type LessonLine } from "@/content/outline";
 import { NextPanel } from "@/course/next";
 import { Back, StudyWeek } from "@/course/side";
+import { drillsOf } from "@/drills/logic";
 import { placeIn } from "@/lesson/place";
 import { keep } from "@/lib/load";
 import { type Progress, useProgress } from "@/lib/store";
@@ -36,7 +37,7 @@ function LessonRow({ p, lesson, here, due, fresh }: { p: Progress; lesson: Lesso
 
 /** Practice belongs to a chapter, so it is the last row of the lessons. */
 function PracticeRow({ p, chapter, here }: { p: Progress; chapter: string; here: boolean }) {
-  const drills = drillsIn(chapter), projects = projectsIn(chapter), ready = drillsReady(p, drills).length;
+  const drills = drillsOf("practice", drillsIn(chapter)), projects = projectsIn(chapter), ready = drillsReady(p, drills).length;
   if (!drills.length && !projects.length) return null;
   return (
     <Row to="/practice" art={<TargetIcon className="size-6 text-muted-foreground" strokeWidth={1.7} />} title="Drills and projects" line={`${count(drills.length, "short drill")}, then ${count(projects.length, "project")} to build yourself`}

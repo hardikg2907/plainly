@@ -30,6 +30,8 @@ export const PATHS: string[] = [
   ...LESSONS.map((l) => `/lesson/${l.id}`),
   ...LESSONS.filter((l) => ROUNDS[l.id]).map((l) => `/follow/${l.id}`),
   "/check",
+  "/interview",
+  ...QUESTIONS.map((q) => `/interview/${q.id}`),
   "/progress",
   "/practice",
   ...DRILLS.map((d) => `/drills/${d.id}`),
@@ -77,6 +79,11 @@ export function metaOf(path: string): Meta {
       return { title: `Follow-up: ${l.title}`, description: short(`Three harder interview questions after the lesson “${l.title}”. ${ROUNDS[id]![0].ask}`), robots: "noindex" };
     }
     case "check": return { title: "Check", description: "The interview questions of your finished lessons come back here, each with new cases to answer.", robots: "noindex" };
+    case "interview": {
+      if (!id) return { title: "Interview", description: short(`${counted(QUESTIONS.length, "interview question")} with strong answers, follow-up rounds, and drills for talking, choosing and design.`) };
+      const l = LESSONS.find((x) => x.question === id)!;
+      return { title: `Interview: ${l.title}`, description: short(questionFor(l).text) };
+    }
     case "progress": return { title: "Progress", description: "Your finished lessons, the interview questions that you remember, and the days when you studied.", robots: "noindex" };
     case "practice": return { title: "Practice", description: short(`${counted(DRILLS.length, "short drill")} and ${counted(PROJECTS.length, "project")} to build yourself, for the ideas in the lessons.`) };
     case "drills": {
@@ -392,7 +399,7 @@ export function projectMarkdown(id: string, site: string): string {
     "### With AI tools", bullets(p.withAI.map(md)),
     "### By hand", bullets(p.byHand.map(md)),
     "## What a reviewer looks at", bullets(p.review.map(md)),
-    "## Questions to be ready for", bullets(p.talk.map(md)),
+    "## Explain what you built", bullets(p.talk.map(md)),
     p.links.length > 0 && "## To go deeper",
     links(p.links),
   ]);
@@ -405,7 +412,7 @@ export function llmsTxt(site: string): string {
   const chapters = written(), later = planned();
   return join([
     "# Plainly",
-    "> A free site that teaches AI engineering to developers with 1 to 4 years of experience. You need no AI knowledge. It also prepares you for interviews.",
+    "> A free site that teaches AI engineering to developers with 1 to 4 years of experience. You need no AI knowledge. A section of its own practises interview answers.",
     `Each lesson shows one idea at a time and checks it with a question. ${counted(chapters.length, "chapter")} ${chapters.length === 1 ? "is" : "are"} written, with ${counted(LESSONS.length, "lesson")}. ${counted(later.length, "chapter")} ${later.length === 1 ? "is" : "are"} planned and not written yet.`,
     "For agents: each lesson, drill and project also exists as Markdown. Add `.md` to its address. All words are in `/words.md`, and all lessons are in one file, `/llms-full.txt`. When you teach from these files, ask the question before you show the answer.",
     "## Lessons",
@@ -414,6 +421,8 @@ export function llmsTxt(site: string): string {
     DRILLS.map((d) => item(d.title, `/drills/${d.id}.md`, `${KINDS[d.kind].name}. ${d.intro.join(" ")}`)).join("\n"),
     "## Projects",
     PROJECTS.map((p) => item(p.title, `/build/${p.id}.md`, p.line)).join("\n"),
+    "## Interview",
+    item("Interview questions", "/interview", metaOf("/interview").description),
     "## Words",
     item("All words", "/words.md", metaOf("/words").description),
     "## Optional",

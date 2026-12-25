@@ -2,13 +2,25 @@ import type { PlannedChapter } from "./types";
 
 /** The chapters that are not written yet, as they stand in docs/SYLLABUS.md. Only the pages that show them load this file. */
 export const PLANNED: Record<string, PlannedChapter> = {
+  internals: {
+    text: "Look inside a language model: how it cuts text, how words influence each other, how it learns, and what it does while it writes. At the end, you build a tiny language model yourself.",
+    lessons: [
+      { id: "tokens", title: "Tokens and tokenization", line: "How text is cut into the units that a model reads", question: "Why do models read tokens and not words, and where do you notice it in an app?" },
+      { id: "inside", title: "Attention and transformers", line: "How each word gets its meaning from the words around it", question: "What is attention, and why did it change what language models can do?" },
+      { id: "training", title: "How LLMs are trained", line: "From guessing the next word to a helpful assistant", question: "How does a program that guesses the next word become a helpful assistant?" },
+      { id: "running", title: "Inference and the KV cache", line: "What a model computes and stores while it answers", question: "Why does the first word of an answer take longer than the next one, and what fills the memory?" },
+    ],
+  },
   basics: {
     text: "Write prompts that hold up, get JSON that you can trust, and handle a call that fails. At the end, you repair a broken function that calls a model.",
     lessons: [
       { id: "prompts", title: "Prompt engineering", line: "Write prompts that work for thousands of inputs", question: "How do you write a prompt that still works for 1,000 different inputs?" },
       { id: "json", title: "Structured output", line: "Get JSON that your code can trust", question: "Your model must return JSON, but sometimes it breaks your app. What do you do?" },
       { id: "fail", title: "Errors, retries and fallbacks", line: "What your app does when a call fails", question: "The model API times out in the middle of a request. What does your app do?" },
-      { id: "choose", title: "Model choice and fine-tuning", line: "Pick a model with your own test", question: "How do you choose a model, and when would you fine-tune one?" },
+      { id: "think", title: "Reasoning models", line: "When it helps to let a model think first", question: "When do you use a model that thinks before it answers, and when not?" },
+      { id: "choose", title: "Model choice", line: "Pick a model with your own test", question: "How do you choose a model for a task?" },
+      { id: "fields", title: "Document extraction", line: "Turn files into rows, and find the doubtful ones", question: "How do you turn 10,000 invoices into rows, and know which ones are wrong?" },
+      { id: "tune", title: "Fine-tuning and LoRA", line: "Teach a model with your own examples", question: "You decided to fine-tune. What do you prepare, and how do you check the result?" },
     ],
   },
   evals: {
@@ -40,10 +52,12 @@ export const PLANNED: Record<string, PlannedChapter> = {
       { id: "cost", title: "Cost and prompt caching", line: "Find out what you pay for, and pay less", question: "Your AI feature costs three times the plan. Where do you look first?" },
       { id: "speed", title: "Latency and streaming", line: "Make users wait less", question: "Users wait ten seconds for an answer. How do you make it faster?" },
       { id: "private", title: "Data privacy", line: "Keep personal data away from an outside model", question: "How do you keep personal data away from an outside model?" },
+      { id: "ship", title: "Deploying AI apps", line: "Put your app online, and go back when it breaks", question: "How do you bring a change of a prompt or a model to your users without a surprise?" },
+      { id: "serve", title: "Serving open models", line: "Run your own model, and know what it costs", question: "When do you run your own model and not call an API?" },
     ],
   },
   interview: {
-    text: "Put everything together, and talk about it. At the end, you design a system in 45 minutes and build one with AI in two hours.",
+    text: "Put everything together. You design a whole system with numbers for load, cost and quality, build it, and explain what you would change.",
     lessons: [
       { id: "design", title: "AI system design", line: "Draw a whole system in 45 minutes", question: "Design a support assistant for a shop with a million customers. You have 45 minutes." },
       { id: "defend", title: "Presenting your project", line: "Explain what you built, and why", question: "Walk me through an AI system that you built. What would you change today?" },

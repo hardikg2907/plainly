@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DRILL_LIST as DRILLS } from "@/content/outline";
+import { SECTIONS, sectionOfId } from "@/drills/logic";
 import { keysOf } from "@/lib/keys";
 import { isWide } from "@/lib/media";
 import { inLesson } from "@/lib/router";
@@ -24,13 +25,20 @@ export function keysFor(path: string, open: { steps: boolean; wide: boolean; cod
       ...(open.steps ? [key("Go on", "Enter"), key("Choose a reply", "1", "to", "3"), key("Go back", "←", "or", "Backspace")] : []),
       key("Close the round", "Esc"),
     ] });
+  } else if (page === "interview" && id) {
+    groups.push({ name: "In this question", keys: [
+      key("Compare, from the answer box", keysOf("Enter")),
+      key("Go on", "Enter"),
+      key("Go back to your answer", "←", "or", "Backspace"),
+      key("Close the question", "Esc"),
+    ] });
   } else if (below) {
     const drill = page === "drills" ? DRILLS.find((d) => d.id === id) : undefined;
     groups.push({ name: page === "check" ? "In this check" : page === "build" ? "In this project" : "In this drill", keys: [
       ...(page === "check" ? [key("Go to the cases, from the answer box", keysOf("Enter")), key("Choose an answer to a case", "1", "to", "4"), key("Go on after a case", "Enter")] : []),
       ...(drill?.kind === "code" ? [key("Run the tests, from the code", keysOf("Enter")), key("Leave the code box", "Esc", "then", "Tab")] : []),
       ...(drill?.kind === "numbers" ? [key("Check your number", "Enter")] : []),
-      key(page === "check" ? "Go to the course" : "Go to Practice", "Esc"),
+      key(page === "check" ? "Go to the course" : `Go to ${page === "drills" ? SECTIONS[sectionOfId(id!)].name : "Practice"}`, "Esc"),
     ] });
   }
   groups.push({ name: "Everywhere", keys: [

@@ -24,6 +24,11 @@ it("lists only the keys that work on the page", () => {
   const code = DRILLS.find((d) => d.kind === "code")!, choose = DRILLS.find((d) => d.kind === "choose")!;
   expect(texts(`/drills/${code.id}`)).toContain("Leave the code box");
   expect(texts(`/drills/${choose.id}`)).not.toContain("Leave the code box");
+  expect(texts(`/drills/${choose.id}`)).toContain("Go to Interview");
+  expect(texts(`/drills/${code.id}`)).toContain("Go to Practice");
+  expect(texts("/interview/rag")).toEqual(expect.arrayContaining(["Compare, from the answer box", "Go on", "Close the question"]));
+  expect(texts("/interview/rag")).not.toContain("Open or close the side menu");
+  expect(texts("/interview")).toContain("Open or close the side menu");
 });
 
 it("opens with ?, but not while the reader types, and gives the focus back", async () => {

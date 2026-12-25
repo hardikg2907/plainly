@@ -33,6 +33,8 @@ export const ROUTES: Route[] = [
   route("/drills/:id", () => import("./views/drill")),
   route("/build", () => import("./views/practice")),
   route("/build/:id", () => import("./views/project")),
+  route("/interview", () => import("./views/interview")),
+  route("/interview/:id", () => import("./views/question"), true),
   route("/words", () => import("./views/words")),
   route("/words/:id", () => import("./views/words")),
 ];
