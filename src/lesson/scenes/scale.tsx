@@ -4,80 +4,145 @@ import { Slider } from "@/components/ui/slider";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { AFTER, ALL_PIECES, ALL_SECONDS, PIECES, scale, USUAL } from "./scale.data";
+import { MAP as map, NEAR, type Near } from "./scale-near";
 import { Ask, Bars, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
 import { Sketch } from "./sketch";
-import { build, HEIGHT, type Link, WIDTH } from "./walk-map";
+import { HEIGHT, type Link, LONG_LIST, SHORT_LIST, WIDTH } from "./walk-map";
 
 const count = (n: number) => n.toLocaleString("en-US");
 const { small, large, filter, questions } = scale;
 const hundreds = (n: number) => count(Math.round(n / 100) * 100);
 
-const map = build();
 const LEG = 230;
 /** One movement of the walk is short, so that the whole way fits into a second. */
-const leg = (ms: number) => ({ ...wait(ms), animationDuration: `${LEG + 70}ms` });
+const leg = (ms: number, length = LEG) => ({ ...wait(ms), animationDuration: `${length + 70}ms` });
 const legs = (path: number[]) => path.slice(1).map((b, i) => [path[i]!, b] as Link);
+type Text = (size: number) => number;
+const Label = ({ x, y, size, ink = "fill-foreground", anchor = "start", children }: { x: number; y: number; size: number; ink?: string; anchor?: "start" | "middle"; children: string }) => <text x={x} y={y} textAnchor={anchor} fontSize={size} strokeWidth="5" paintOrder="stroke" className={cn("stroke-card font-semibold", ink)}>{children}</text>;
+const Cross = ({ x, y, r, width }: { x: number; y: number; r: number; width: number }) => <path d={`M${x - r} ${y - r}l${2 * r} ${2 * r}M${x - r} ${y + r}l${2 * r} ${-2 * r}`} className="stroke-foreground" strokeWidth={width} />;
 
-/** Two maps above each other. The same point stands at the same place on both. */
-function Maps({ at }: { at: number }) {
-  // The drawing is half as wide on a phone, so its points and names are larger there and it leans less.
-  const phone = useMedia(STACKED), k = phone ? 1.7 : 1;
-  const flat = phone ? 0.66 : 0.6, lean = phone ? 26 : 84, name = phone ? 38 : 30, size = phone ? 27 : 17;
-  const { dots, goal, long, short, top, low, close, missed } = map;
-  const deep = HEIGHT * flat, down = deep + name;
-  const on = (level: 0 | 1, { x, y }: { x: number; y: number }) => ({ x: x + lean * (1 - y / HEIGHT), y: name + level * down + y * flat });
-  const line = (level: 0 | 1, [a, b]: Link) => { const p = on(level, dots[a]!), q = on(level, dots[b]!); return `M${p.x} ${p.y}L${q.x} ${q.y}`; };
-  const upper = at >= 4, walks = at >= 5, lands = at >= 6, counts = at === 7;
-  const landing = dots[top.path.at(-1)!]!, end = on(1, dots[low.path.at(-1)!]!), lost = on(1, dots[missed]!);
-  const plane = (level: 0 | 1) => { const c = [[0, 0], [WIDTH, 0], [WIDTH, HEIGHT], [0, HEIGHT]].map(([x, y]) => on(level, { x: x!, y: y! })); return `M${c.map((p) => `${p.x} ${p.y}`).join("L")}Z`; };
-  const points = (level: 0 | 1, seen: Set<number>) => dots.map((d, i) => {
-    if (!level && !d.big) return null;
-    const { x, y } = on(level, d), hit = seen.has(i);
-    return <circle key={i} cx={x} cy={y} r={(hit ? 6.5 : level ? 3.6 : 5) * (phone ? 1.4 : 1)} strokeWidth="1.5" className={cn("sc-soft stroke-card", hit ? "fill-meaning" : "fill-muted-foreground", counts && !hit && "opacity-45")} />;
-  });
-  const way = (level: 0 | 1, path: number[], moves: boolean, ms: number) => legs(path).map((l, i) => <path key={i} d={line(level, l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3.5 * k} style={leg(moves ? ms + i * LEG : 0)} />);
-  const cross = (level: 0 | 1) => { const p = on(level, goal), r = (level ? 5 : 7) * k; return <path d={`M${p.x - r} ${p.y - r}l${2 * r} ${2 * r}M${p.x - r} ${p.y + r}l${2 * r} ${-2 * r}`} className="stroke-foreground" strokeWidth={2.6 * k} />; };
-  const label = (x: number, y: number, words: string, ink = "fill-foreground", anchor: "start" | "middle" | "end" = "start") => (text: (n: number) => number) => <text x={x} y={y} textAnchor={anchor} fontSize={text(size)} strokeWidth="5" paintOrder="stroke" className={cn("stroke-card font-semibold", ink)}>{words}</text>;
-  const start = on(0, dots[map.start]!), asked = on(0, goal);
+/** The whole map, seen from above. First the points, then the links of one point, then all links, and then a walk with short steps only. */
+function Flat({ at }: { at: number }) {
+  const phone = useMedia(STACKED), k = phone ? 1.6 : 1, band = phone ? 40 : 28;
+  const { dots, goal, short, slow, one } = map, piece = dots[one.path[1]!]!, own = short.filter((l) => l.includes(one.path[1]!));
+  const line = ([a, b]: Link) => `M${dots[a]!.x} ${dots[a]!.y}L${dots[b]!.x} ${dots[b]!.y}`;
+  const asks = at === 3 || at >= 6, step = 85, on = new Set(at === 4 ? own.flat() : at >= 6 ? slow.path : []), start = dots[map.start]!;
   return (
-    <Sketch view={{ width: WIDTH + lean, height: 2 * down + name }} className="fill-none" label={upper ? "Two maps above each other. The upper one has few points and long links, the lower one has all points and short links." : "A map with many points. Short links join each point with its neighbours."}>
-      {(text) => (
+    <Sketch view={{ width: WIDTH, height: HEIGHT + band, top: -band }} className="fill-none" label="A map with many points, seen from above.">
+      {(text: Text) => (
         <>
-          <path d={plane(1)} className="fill-muted" />
-          <path d={short.map((l) => line(1, l)).join("")} className={cn(at === 3 ? "sc-fade" : "sc-soft", "stroke-control-border", counts && "opacity-40")} strokeWidth={k} style={at === 3 ? wait(500) : undefined} />
-          {upper ? (
-            <g className={at === 4 ? "sc-in" : undefined}>
-              <path d={plane(0)} className="fill-muted" />
-              <path d={long.map((l) => line(0, l)).join("")} className={cn("sc-soft stroke-control-border", counts && "opacity-40")} strokeWidth={1.4 * k} />
-            </g>
-          ) : null}
-          {lands ? <path d={`M${on(0, landing).x} ${on(0, landing).y}V${on(1, landing).y}`} className="sc-fade stroke-meaning" strokeWidth={2.4 * k} strokeDasharray="4 5" /> : null}
-          {walks ? way(0, top.path, at === 5, 350) : null}
-          {lands ? way(1, low.path, at === 6, 200) : null}
-          {upper ? <g className={at === 4 ? "sc-in" : undefined}>{points(0, walks ? top.seen : new Set())}</g> : null}
-          <g className={at === 3 ? "sc-fade" : undefined}>{points(1, lands ? low.seen : new Set())}</g>
-          {at === 4 ? <g className="sc-fade" style={wait(350)}>{label(on(0, { x: 0, y: 0 }).x, name - 10, "Few points, long links")(text)}{label(on(1, { x: 0, y: 0 }).x, name + down - 10, "All points, short links")(text)}</g> : null}
-          {walks && !counts ? cross(0) : null}
-          {lands && !counts ? cross(1) : null}
-          {at === 5 ? <>{label(start.x, start.y - 11 * k, "Start", undefined, "middle")(text)}{label(asked.x + 10 * k, phone ? down + name - 10 : asked.y + 26, "The question", undefined, phone ? "middle" : "end")(text)}</> : null}
-          {at === 6 ? (
-            <g className="sc-fade" style={wait(200 + (low.path.length - 1) * LEG)}>
-              <circle cx={end.x} cy={end.y} r={10 * k} className="stroke-good" strokeWidth={2.6 * k} />
-              {label(end.x, 2 * down + name - 9, "The closest piece", "fill-good", "middle")(text)}
-            </g>
-          ) : null}
-          {at === 8 ? (
-            <g className="sc-fade" style={wait(700)}>
-              <circle cx={lost.x} cy={lost.y} r={11 * k} className="stroke-bad" strokeWidth={2.6 * k} strokeDasharray="5 3" />
-              {label(lost.x, lost.y - (phone ? 26 : 18), "Missed", "fill-bad", "middle")(text)}
-              <title>{`The point at place ${close.indexOf(missed) + 1} is not on the way.`}</title>
-            </g>
-          ) : null}
+          {at >= 5 ? <path d={short.map(line).join("")} className={cn("stroke-control-border", at === 5 && "sc-fade")} strokeWidth={k} /> : null}
+          {at === 4 ? own.map((l, i) => <path key={i} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3 * k} style={wait(200 + i * 200)} />) : null}
+          {at >= 6 ? legs(slow.path).map((l, i) => <path key={i} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3.2 * k} style={leg(200 + i * step, step)} />) : null}
+          <g className={at === 3 ? "sc-fade" : undefined}>{dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={(on.has(i) ? 6 : 4) * (phone ? 1.35 : 1)} strokeWidth="1.5" className={cn("sc-soft stroke-card", on.has(i) ? "fill-meaning" : "fill-muted-foreground")} />)}</g>
+          {at === 4 ? <circle cx={piece.x} cy={piece.y} r={11 * k} className="sc-fade stroke-foreground" strokeWidth={2 * k} /> : null}
+          {asks ? <g className={at === 3 ? "sc-fade" : undefined} style={at === 3 ? wait(400) : undefined}><path d={`M${goal.x} ${goal.y - 9 * k}V-4`} className="stroke-foreground" strokeWidth={1.4 * k} strokeDasharray="2 5" /><Cross {...goal} r={6 * k} width={2.6 * k} /><Label x={goal.x} y={-11} anchor="middle" size={text(phone ? 25 : 17)}>The question</Label></g> : null}
+          {at >= 6 ? <Label x={start.x} y={-11} anchor="middle" size={text(phone ? 25 : 17)}>Start</Label> : null}
+          {at >= 6 ? <path d={`M${start.x} ${start.y - 9 * k}V-4`} className="stroke-foreground" strokeWidth={1.4 * k} strokeDasharray="2 5" /> : null}
         </>
       )}
     </Sketch>
   );
 }
+
+/** Two layers above each other. The same point stands at the same place on both. */
+function Layers({ at }: { at: number }) {
+  // The drawing is half as wide on a phone, so its points and names are larger there and it leans less.
+  const phone = useMedia(STACKED), k = phone ? 1.7 : 1;
+  const flat = phone ? 0.66 : 0.6, lean = phone ? 26 : 84, name = phone ? 38 : 30, size = phone ? 27 : 17;
+  const { dots, goal, long, short, top, one } = map;
+  const down = HEIGHT * flat + name;
+  const on = (level: 0 | 1, { x, y }: { x: number; y: number }) => ({ x: x + lean * (1 - y / HEIGHT), y: name + level * down + y * flat });
+  const line = (level: 0 | 1, [a, b]: Link) => { const p = on(level, dots[a]!), q = on(level, dots[b]!); return `M${p.x} ${p.y}L${q.x} ${q.y}`; };
+  const linked = at >= 9, walks = at >= 10, lands = at >= 11, counts = at === 12;
+  const plane = (level: 0 | 1) => `M${[[0, 0], [WIDTH, 0], [WIDTH, HEIGHT], [0, HEIGHT]].map(([x, y]) => { const c = on(level, { x: x!, y: y! }); return `${c.x} ${c.y}`; }).join("L")}Z`;
+  const points = (level: 0 | 1, seen?: Set<number>) => dots.map((d, i) => {
+    if (!level && !d.big) return null;
+    const { x, y } = on(level, d), hit = seen?.has(i);
+    return <circle key={i} cx={x} cy={y} r={(hit ? 6.5 : level ? 3.6 : 5) * (phone ? 1.4 : 1)} strokeWidth="1.5" className={cn("sc-soft stroke-card", hit ? "fill-meaning" : "fill-muted-foreground", counts && !hit && "opacity-45")} />;
+  });
+  const way = (level: 0 | 1, path: number[], moves: boolean) => legs(path).map((l, i) => <path key={i} d={line(level, l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3.5 * k} style={leg(moves ? 300 + i * LEG : 0)} />);
+  const landing = dots[map.landing]!, start = on(0, dots[map.start]!), asked = on(0, goal), below = on(1, goal);
+  return (
+    <Sketch view={{ width: WIDTH + lean, height: 2 * down + 10 }} className="fill-none" label="Two layers above each other. The upper one has few points, and the lower one has all of them.">
+      {(text: Text) => (
+        <>
+          <path d={plane(1)} className="fill-muted" />
+          <path d={short.map((l) => line(1, l)).join("")} className={cn("sc-soft stroke-control-border", counts && "opacity-40")} strokeWidth={k} />
+          <path d={plane(0)} className={cn("fill-muted", at === 8 && "sc-fade")} />
+          {linked ? <path d={long.map((l) => line(0, l)).join("")} className={cn(at === 9 ? "sc-fade" : "sc-soft", "stroke-control-border", counts && "opacity-40")} strokeWidth={1.4 * k} /> : null}
+          {lands ? <path d={`M${on(0, landing).x} ${on(0, landing).y}V${on(1, landing).y}`} className="sc-fade stroke-meaning" strokeWidth={2.4 * k} strokeDasharray="4 5" /> : null}
+          {walks ? way(0, top.path, at === 10) : null}
+          {lands ? way(1, one.path, at === 11) : null}
+          <g className={at === 8 ? "sc-in" : undefined} style={at === 8 ? wait(350) : undefined}>{points(0, walks ? top.seen : undefined)}</g>
+          <g>{points(1, lands ? one.seen : undefined)}</g>
+          {walks ? null : <><Label x={on(0, { x: 0, y: 0 }).x} y={name - 10} size={text(size)}>Upper layer</Label><Label x={on(1, { x: 0, y: 0 }).x} y={name + down - 10} size={text(size)}>Lower layer</Label></>}
+          {walks && !counts ? <Cross {...asked} r={7 * k} width={2.6 * k} /> : null}
+          {lands && !counts ? <Cross {...below} r={5 * k} width={2.4 * k} /> : null}
+          {at === 10 ? <><Label x={start.x} y={start.y - 11 * k} anchor="middle" size={text(size)}>Start</Label><Label x={asked.x + (phone ? 24 : 0)} y={asked.y - 12 * k} anchor="middle" size={text(size)}>The question</Label></> : null}
+        </>
+      )}
+    </Sketch>
+  );
+}
+
+/** Where the name of a piece stands, so that it covers no line, no ring and no other word. */
+const BESIDE: Record<string, [number, number]> = { A: [10, 3], B: [-13, 4], C: [-13, 4], D: [10, 3], G: [0, 14] };
+const CROP = { left: 374, top: 36, width: 212, height: 180 };
+/** The list of the search. It is always sorted, and a tick means that the neighbours of this piece are compared. */
+const List = ({ now: { list, room, done } }: { now: Near }) => {
+  const next = list.find((r) => !done.includes(r.id));
+  return (
+    <div>
+      <p className="mb-[0.5em] font-medium">The list, closest first</p>
+      <ol className="flex gap-[0.4em] min-[900px]:flex-col">
+        {list.map((r) => (
+          <li key={r.id} data-flip={`list-${r.name}`} className="sc-in flex items-center gap-[0.7em] max-[899px]:flex-col max-[899px]:gap-[0.1em]">
+            <b className={cn("grid size-[2em] place-items-center rounded-[0.35rem] border-[1.5px] bg-card font-semibold", r === next ? "border-foreground outline-2 outline-offset-1 outline-foreground" : "border-control-border")}>{r.name}</b>
+            {r === next ? <span className="t-small font-semibold">next</span> : <Say tone="ok" className="t-small font-normal"><span className="max-[899px]:sr-only">neighbours compared</span></Say>}
+          </li>
+        ))}
+      </ol>
+      <p className="t-small mt-[0.6em] text-muted-foreground max-[899px]:hidden">Room for {room}</p>
+    </div>
+  );
+};
+/** The lower layer near the question, seen from above. A point is teal when it was compared. */
+function Close({ at }: { at: number }) {
+  const phone = useMedia(STACKED), size = phone ? 12 : 9, now = NEAR[at]!;
+  const { dots, goal, short, landing } = map, spot = (i: number) => dots[i]!;
+  const line = ([a, b]: Link) => `M${spot(a).x} ${spot(a).y}L${spot(b).x} ${spot(b).y}`;
+  return (
+    <div className={cn("grid items-center gap-[1.6em] max-[899px]:gap-[0.6em]", now.list.length > 0 ? "min-[900px]:grid-cols-[1.7fr_1fr]" : "mx-auto w-full max-w-[36em]")}>
+      <div className="max-[899px]:mx-auto max-[899px]:w-[15em]">
+        <Sketch view={{ width: CROP.width, height: CROP.height, top: CROP.top }} className="fill-none" label="A part of the lower layer, near the question.">
+          {(text: Text) => (
+            <g transform={`translate(${-CROP.left} 0)`}>
+              <path d={short.map(line).join("")} className="stroke-control-border" strokeWidth="0.7" />
+              {now.old.map((l) => <path key={l.join()} d={line(l)} className="stroke-meaning" strokeWidth="2" />)}
+              {now.fresh.map((l) => <path key={l.join()} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth="2" style={wait(100)} />)}
+              {dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={now.seen.includes(i) ? 4 : 2.8} strokeWidth="1" className={cn("stroke-card", now.seen.includes(i) ? "fill-meaning" : "fill-muted-foreground")} />)}
+              <Cross {...goal} r={4} width={2} />
+              <Label x={goal.x + 8} y={goal.y + 3} size={text(size * 0.9)}>question</Label>
+              {now.names.map(({ id, name }) => <Label key={id} x={spot(id).x + (BESIDE[name]?.[0] ?? -6)} y={spot(id).y + (BESIDE[name]?.[1] ?? -6)} anchor="middle" size={text(size)}>{name}</Label>)}
+              {now.ring ? <circle cx={spot(now.ring.id).x} cy={spot(now.ring.id).y} r="8" className={cn("sc-fade", now.ring.bad ? "stroke-bad" : "stroke-good")} strokeWidth="1.8" strokeDasharray={now.ring.bad ? "3.5 2.5" : undefined} style={wait(450)} /> : null}
+              {at === 0 ? <circle cx={spot(landing).x} cy={spot(landing).y} r="7" className="stroke-meaning" strokeWidth="1.4" strokeDasharray="2 2.5" /> : null}
+            </g>
+          )}
+        </Sketch>
+      </div>
+      {now.list.length ? <List now={now} /> : null}
+    </div>
+  );
+}
+/** What a longer list costs, and what it brings. */
+const Longer = () => (
+  <div className="mx-auto max-w-[36em]">
+    <Title>Pieces compared on the lower layer</Title>
+    <Bars label="6.4em" room="6em" thick="2.2em" gap="1.4em" step={400} rows={[[SHORT_LIST, map.few], [LONG_LIST, map.many]].map(([room, r]) => ({ label: `List of ${room as number}`, value: (r as typeof map.few).seen.size / map.many.seen.size, text: `${(r as typeof map.few).seen.size} pieces`, tone: "meaning" as const }))} />
+    <p className="mt-[1.6em] flex flex-wrap gap-x-[1.6em] gap-y-[0.4em]"><span>Found of the three closest pieces:</span><Say tone="bad" ms={700}>List of {SHORT_LIST}: 2</Say><Say tone="ok" ms={850}>List of {LONG_LIST}: 3</Say></p>
+  </div>
+);
 
 export function Skip({ at }: { at: number }) {
   if (at === 0) return (
@@ -105,10 +170,11 @@ export function Skip({ at }: { at: number }) {
       </div>
     );
   }
+  if (at >= 13) return at === 19 ? <Longer /> : <Close at={at - 13} />;
   return (
     <div className="flex flex-col gap-[0.7em] max-[899px]:gap-[0.3em]">
-      <Maps at={at} />
-      <div className="min-h-[1.4em]">{at === 3 || at === 4 ? <Note>{at === 3 ? "We made this map up." : "A real index can have more than two maps."}</Note> : null}</div>
+      {at < 8 ? <Flat at={at} /> : <Layers at={at} />}
+      <div className="min-h-[1.4em]">{at === 3 ? <Note>We made this map up. The searches on it are real.</Note> : null}</div>
     </div>
   );
 }
@@ -123,12 +189,13 @@ function Setting() {
         { id: "found", label: "Found", value: r.found / scale.k, text: `${r.found.toFixed(1)} of ${scale.k}`, tone: "meaning" },
         { id: "time", label: "Time", value: r.ms / slowest, text: `${r.ms.toFixed(1)} ms` },
       ]} />
-      <p aria-live="polite" className="sr-only">{`Compares about ${hundreds(r.compared)} pieces. Finds ${r.found.toFixed(1)} of ${scale.k}. Takes ${r.ms.toFixed(1)} ms.`}</p>
+      <p aria-live="polite" className="sr-only">{`A list of ${r.effort} compares about ${hundreds(r.compared)} pieces. Finds ${r.found.toFixed(1)} of ${scale.k}. Takes ${r.ms.toFixed(1)} ms.`}</p>
       <div className="mt-[2.4em] max-[899px]:mt-[1.6em]">
-        <p className="mb-[1em] flex items-baseline justify-between gap-4 font-medium"><span>How far the search looks</span><b className="font-semibold whitespace-nowrap">about {hundreds(r.compared)} pieces</b></p>
-        <Slider min={0} max={all.length - 1} step={1} value={[step]} onValueChange={([v]) => setStep(v!)} thumbLabel={`How far the search looks, in ${all.length} steps`} />
+        <p className="mb-[1em] flex items-baseline justify-between gap-4 font-medium"><span>Room in the list</span><b className="text-[1.3em] leading-none font-semibold">{r.effort}</b></p>
+        <Slider min={0} max={all.length - 1} step={1} value={[step]} onValueChange={([v]) => setStep(v!)} thumbLabel={`Room in the list, in ${all.length} steps`} />
       </div>
-      <Note className="mt-[1.6em]">{count(large.pieces)} pieces and {questions} questions. Other data gives other numbers.</Note>
+      <p className="mt-[1.2em]">The search compares about {hundreds(r.compared)} of {count(large.pieces)} pieces.</p>
+      <Note className="mt-[0.6em]">Measured with {questions} questions. Other data gives other numbers.</Note>
     </div>
   );
 }
