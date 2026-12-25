@@ -61,19 +61,54 @@ interface AskBase extends Base {
 /** Checks the idea of the show step before it. */
 export type AskStep =
   /** `miss` says why each wrong option is wrong, by its index. */
-  | (AskBase & { kind: "choice"; options: string[]; ok: number; miss: Record<number, string> })
+  | (AskBase & { kind: "choice"; options: string[]; ok: number; miss: Record<number, string>;
+      /** The reader predicts something that nobody has shown yet. The result then says what happened, and never "wrong". */
+      guess?: true })
   | (AskBase & { kind: "order"; items: string[] })
   | (AskBase & { kind: "number"; value: number; tolerance: number; unit?: string })
   | (AskBase & { kind: "pick-page"; page: string });
-export type Step = ShowStep | AskStep;
+/** A good place to stop. The idea is complete before it, and how it works comes after it. A lesson has at most one. */
+export interface RestStep extends Base {
+  kind: "rest";
+  title: string;
+  /** What the reader has now, and what comes next. */
+  say: string;
+}
+/** The reader writes a small part of the system in Python. */
+export interface BuildStep extends Base {
+  kind: "build";
+  title: string;
+  /** One line for the "So far" list. */
+  keep: string;
+  task: string[];
+  /** Python that runs before the code of the reader, such as the parts from earlier lessons. The page shows it on request. */
+  given?: string;
+  /** Files from public/data. Each one is a variable with the name of the file, without its ending. */
+  data?: string[];
+  starter: string;
+  tests: { call: string; want: string; /** What this test checks, in plain words. */ why: string }[];
+  /** From a small push to nearly the answer. */
+  hints: string[];
+  solution: string;
+  then: string[];
+}
+export type Step = ShowStep | AskStep | RestStep | BuildStep;
 
-export interface Link { title: string; from: string; url: string; type: "Video" | "Article"; length: string; why: string }
+export interface Link { title: string; from: string; url: string; type: "Video" | "Article" | "Course" | "Paper" | "Docs"; length: string; why: string;
+  level?: "Easy" | "Medium" | "Hard";
+  /** The part to read or watch, such as a heading or minutes. */
+  part?: string;
+  /** A question that this part answers. */
+  ask?: string;
+}
 /** Where a claim comes from. For a page that changes, `year` is the year when we read it. `backs` names the idea. */
 export interface Source { title: string; from: string; url: string; year: number; backs: string }
 /** `title` is the name of the topic, as people in the field say it. `line` says in plain words what the reader learns, and stands with the title wherever they choose a lesson. */
 export interface Lesson { id: string; chapter: string; title: string; line: string; minutes: number; question: string;
   /** What the reader will see, in one line, for the first screen. */
   see: string;
+  /** What the reader will build, in one line, for the first screen. */
+  builds?: string;
   steps: Step[]; links: Link[]; sources: Source[];
 }
 /** `short` is the same question in one line, for lists. */
