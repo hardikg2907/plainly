@@ -13,4 +13,4 @@ export const release = () => { hold(); if (now) timer = setTimeout(() => show(nu
 export function notify(text: string, undo?: () => void) { show({ id: ++id, text, undo }); release(); }
 export const dismiss = () => { hold(); show(null); };
 
-export const useNotice = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => now);
+export const useNotice = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => now, () => null);

@@ -1,0 +1,38 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { write } from "../src/written";
+import { metaOf } from "./agents";
+import { head, waits } from "./pages";
+
+const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const SITE = "https://example.com";
+
+it.each(["/", "/chapter/basics", "/lesson/rag", "/follow/rag", "/check", "/progress", "/practice", "/drills/write-rrf", "/build/help-centre", "/words"])("writes %s with its heading, and without a script", async (path) => {
+  const html = await write(path);
+  expect(html).toMatch(/<h1/);
+  expect(html).not.toMatch(/<script|<template/);
+});
+
+it("writes each form of the menu, because the build knows no screen", async () => {
+  const html = await write("/words");
+  for (const form of ["on-large-menu", "on-small-menu", "Open the menu", "on-mac", "on-other"]) expect(html).toContain(form);
+});
+
+it("gives each page its own title, description and address", () => {
+  const html = head(index, SITE, "/lesson/rag", metaOf("/lesson/rag"));
+  expect(html).toContain("<title>Why assistants make things up · Plainly</title>");
+  expect(html).toContain('<link rel="canonical" href="https://example.com/lesson/rag" />');
+  expect(html).toContain('<meta property="og:url" content="https://example.com/lesson/rag" />');
+  expect(head(index, SITE, "/words/rag", metaOf("/words/rag"))).toContain('<link rel="canonical" href="https://example.com/words" />');
+  const own = head(index, SITE, "/progress", metaOf("/progress"));
+  expect(own).toContain('content="noindex"');
+  expect(own).not.toContain("canonical");
+});
+
+it("writes signs in a title as text", () => {
+  expect(head(index, SITE, "/x", { title: 'A "<b>" & $& more', description: "d" })).toContain("<title>A &quot;&lt;b>&quot; &amp; $&amp; more · Plainly</title>");
+});
+
+it("hides what depends on progress or on the day", () => {
+  expect(["/", "/chapter/basics", "/check", "/lesson/rag", "/follow/rag", "/progress", "/practice", "/drills/write-rrf", "/words", "/words/rag"].map(waits)).toEqual(["main", "main", "main", "all", "all", "date", "text", "text", "same", "same"]);
+});

@@ -1,4 +1,4 @@
-import { type ComponentType, Suspense, useEffect, useLayoutEffect, useState, ViewTransition } from "react";
+import { type ComponentType, Suspense, use, useEffect, useLayoutEffect, useState, ViewTransition } from "react";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Link } from "@/components/link";
 import { loadSearch, SearchDialog } from "@/components/search-dialog";
@@ -9,7 +9,7 @@ import { Panels } from "@/frame/panels";
 import { startAt, usePath } from "@/lib/router";
 import { whenIdle } from "@/lib/idle";
 import { useTitle } from "@/lib/title";
-import { match, preload } from "@/routes";
+import { match, preload, type Route } from "@/routes";
 
 let lastPath: string | null = null;
 /** Without a type it is the first page of the visit, and that one just appears. */
@@ -54,8 +54,13 @@ function NotFound() {
   );
 }
 
-export function App() {
-  const path = usePath();
+function Found({ route, id }: { route: Route; id: string }) {
+  const View = use(route.load(id));
+  return <View id={id} />;
+}
+
+export function App({ first }: { first?: string }) {
+  const path = usePath(first);
   const found = match(path);
   const bare = found?.route.bare;
   return (
@@ -78,7 +83,7 @@ export function App() {
         <ViewTransition key={path} default="none" enter={ARRIVE} exit={ARRIVE}>
           <div>
             <ErrorBoundary>
-              {found ? <found.route.View id={found.id} /> : <NotFound />}
+              {found ? <Found route={found.route} id={found.id} /> : <NotFound />}
               <Arrive path={path} />
             </ErrorBoundary>
           </div>

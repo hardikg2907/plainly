@@ -15,7 +15,7 @@ import { type Progress, useProgress } from "@/lib/store";
 import { runs } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 import { chapterCount, count, currentChapter } from "@/progress/logic";
-import { toggleMenu, useSmallMenu } from "./menu";
+import { toggleMenu } from "./menu";
 import { SettingsButton } from "./settings-button";
 
 const PAGES: { to: string; name: string; icon: LucideIcon; also: string[] }[] = [
@@ -35,8 +35,8 @@ export const Name = () => (
 const isHere = (path: string, { to, also }: (typeof PAGES)[number]) => path === to || also.some((a) => path === a || path.startsWith(`${a}/`)) || (to !== "/" && path.startsWith(`${to}/`));
 
 /** Makes the menu small or large. The other menu has its own button, and that one takes the focus. */
-function SizeButton() {
-  const small = useSmallMenu(), Icon = small ? PanelLeftOpenIcon : PanelLeftCloseIcon;
+function SizeButton({ small }: { small: boolean }) {
+  const Icon = small ? PanelLeftOpenIcon : PanelLeftCloseIcon;
   const press = () => { flushSync(toggleMenu); document.getElementById("menu-size")?.focus({ preventScroll: true }); };
   return <IconButton id="menu-size" label={small ? "Open the menu" : "Close the menu"} keys={keysOf("B")} data-tip-side={small ? "right" : "bottom"} aria-keyshortcuts="Meta+B Control+B" className="text-muted-foreground max-[899px]:hidden" onClick={press}><Icon /></IconButton>;
 }
@@ -50,7 +50,7 @@ function ChapterSign({ ready, done, of }: { ready: boolean; done: number; of: nu
 function StudyDays({ p, small }: { p: Progress; small?: boolean }) {
   const today = dayKey(), days = count(runs(p, today).now, "day"), lit = p.activeDays.includes(today);
   return (
-    <Link to="/progress" data-study-days="" data-tip={small ? `${days} of study in a row` : "Open your study days"} data-tip-side={small ? "right" : "top"} className={cn("type-label flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 hover:bg-accent", small ? "size-10 justify-center px-0" : "mr-auto -ml-2.5")}>
+    <Link to="/progress" data-yours="" data-study-days="" data-tip={small ? `${days} of study in a row` : "Open your study days"} data-tip-side={small ? "right" : "top"} className={cn("type-label flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 hover:bg-accent", small ? "size-10 justify-center px-0" : "mr-auto -ml-2.5")}>
       <FlameIcon aria-hidden="true" className={cn("size-[1.1875rem] shrink-0", lit ? "fill-flame text-flame" : "text-muted-foreground")} />
       <b className={cn("font-semibold", small && "sr-only")}>{days}</b><span className="sr-only"> of study in a row{lit ? ", with today" : ""}. Open the calendar.</span>
     </Link>
@@ -64,7 +64,7 @@ export function SideMenu({ path }: { path: string }) {
   const open = /^\/chapter\/([a-z0-9-]+)/.exec(path)?.[1] ?? currentChapter(p).id;
   return (
     <Sidebar>
-      <SidebarHeader className="justify-between pr-0"><Name /><SizeButton /></SidebarHeader>
+      <SidebarHeader className="justify-between pr-0"><Name /><SizeButton small={false} /></SidebarHeader>
       {/* On a narrow screen the top bar has the search. */}
       <SearchField className="mb-4 max-[899px]:hidden" />
       <SidebarContent>
@@ -77,7 +77,7 @@ export function SideMenu({ path }: { path: string }) {
                   <SidebarMenuButton asChild isActive={here}>
                     <Link to={to} aria-current={here ? "page" : undefined}>
                       <Icon aria-hidden="true" />{name}
-                      {to === "/practice" && ready > 0 ? <SidebarMenuBadge>{ready}<span className="sr-only"> ready for you</span></SidebarMenuBadge> : null}
+                      {to === "/practice" && ready > 0 ? <SidebarMenuBadge data-yours="">{ready}<span className="sr-only"> ready for you</span></SidebarMenuBadge> : null}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -87,7 +87,7 @@ export function SideMenu({ path }: { path: string }) {
         </nav>
         <nav aria-labelledby="chapters">
           <SidebarGroupLabel id="chapters">Chapters</SidebarGroupLabel>
-          <SidebarMenu>
+          <SidebarMenu data-yours="">
             {CHAPTERS.map((c) => {
               const { done, of } = chapterCount(p, c.id);
               return (
@@ -120,7 +120,7 @@ export function SmallMenu({ path }: { path: string }) {
   return (
     <Sidebar className="items-center px-0">
       <Link to="/" aria-label="Plainly" className="mb-3 rounded-lg p-1.5"><Logo className="size-6" /></Link>
-      <SizeButton />
+      <SizeButton small />
       <SearchButton side="right" className="text-muted-foreground" />
       <nav aria-label="Main" className="mt-3 flex flex-1 flex-col gap-1">
         {PAGES.map((page) => {
@@ -129,7 +129,7 @@ export function SmallMenu({ path }: { path: string }) {
             <SidebarMenuButton key={to} asChild isActive={here} className="relative w-[2.875rem] justify-center px-0">
               <Link to={to} aria-label={to === "/practice" && ready ? `${name}, ${ready} ready` : name} aria-current={here ? "page" : undefined} data-tip={name} data-tip-side="right">
                 <Icon aria-hidden="true" />
-                {to === "/practice" && ready ? <span aria-hidden="true" className="absolute top-2 right-2 size-2 rounded-full bg-primary" /> : null}
+                {to === "/practice" && ready ? <span aria-hidden="true" data-yours="" className="absolute top-2 right-2 size-2 rounded-full bg-primary" /> : null}
               </Link>
             </SidebarMenuButton>
           );

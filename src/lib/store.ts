@@ -128,9 +128,9 @@ function set(next: Progress) {
 if (typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY) { state = load(); subs.forEach((f) => f()); } });
 export const get = () => state;
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
-export const useProgress = () => useSyncExternalStore(subscribe, get);
+export const useProgress = () => useSyncExternalStore(subscribe, get, get);
 /** Re-renders only when the selected value changes. The selector must return a stored value or a primitive. */
-export const useSelect = <T,>(select: (p: Progress) => T) => useSyncExternalStore(subscribe, () => select(state));
+export const useSelect = <T,>(select: (p: Progress) => T) => useSyncExternalStore(subscribe, () => select(state), () => select(state));
 
 const active = (p: Progress): Progress => { const d = dayKey(); return { ...p, started: p.started ?? d, activeDays: p.activeDays.includes(d) ? p.activeDays : [...p.activeDays, d] }; };
 const addMark = (p: Progress, id: string, m: Omit<Mark, "day">): Progress => ({ ...p, marks: { ...p.marks, [id]: [...(p.marks[id] ?? []), { ...m, text: m.text.slice(0, MAX_TEXT), day: dayKey() }] } });

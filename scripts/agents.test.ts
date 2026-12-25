@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { existsSync, readFileSync } from "node:fs";
 import { cleanup, render, waitFor } from "@testing-library/react";
-import { createElement, type ComponentType, Suspense } from "react";
+import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PACK_FOR } from "@/build/pack";
 import { DRILLS } from "@/content/drills";
@@ -12,15 +12,7 @@ import { ROUNDS } from "@/follow/rounds";
 import Points from "@/lesson/panels/points";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
-import Check from "@/views/check";
-import Drill from "@/views/drill";
-import Follow from "@/views/follow";
-import Course from "@/views/home";
-import Lesson from "@/views/lesson";
-import Practice from "@/views/practice";
-import Progress from "@/views/progress";
-import Project from "@/views/project";
-import Words from "@/views/words";
+import { match } from "@/routes";
 import { files, lessonMarkdown, llmsTxt, metaOf, PATHS, SAME, sitemap } from "./agents";
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
@@ -117,22 +109,11 @@ describe("page data", () => {
     expect(() => metaOf("/nothing")).toThrow();
   });
 
-  const pages: [string, ComponentType<{ id: string }>, string][] = [
-    ["/", Course, ""],
-    ["/chapter/basics", Course, "basics"],
-    ["/lesson/rag", Lesson, "rag"],
-    ["/follow/rag", Follow, "rag"],
-    ["/check", Check, ""],
-    ["/progress", Progress, ""],
-    ["/practice", Practice, ""],
-    [`/drills/${DRILLS[0]!.id}`, Drill, DRILLS[0]!.id],
-    [`/build/${PROJECTS[0]!.id}`, Project, PROJECTS[0]!.id],
-    ["/words", Words, ""],
-    [`/words/${WORDS[0]!.id}`, Words, WORDS[0]!.id],
-  ];
-  it.each(pages)("%s has the title that the page sets", async (path, View, id) => {
+  const pages = ["/", "/chapter/basics", "/lesson/rag", "/follow/rag", "/check", "/progress", "/practice", `/drills/${DRILLS[0]!.id}`, `/build/${PROJECTS[0]!.id}`, "/words", `/words/${WORDS[0]!.id}`];
+  it.each(pages)("%s has the title that the page sets", async (path) => {
     document.title = "";
-    render(createElement(Suspense, { fallback: null }, createElement(View, { id })));
+    const { route, id } = match(path)!;
+    render(createElement(await route.load(id), { id }));
     const { title } = metaOf(path);
     await waitFor(() => expect(document.title).toBe(title === "Plainly" ? title : `${title} · Plainly`));
   });

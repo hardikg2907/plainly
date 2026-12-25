@@ -3,10 +3,10 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { bakeContent } from "./scripts/bake.ts";
-import { earlyRoute, firstPageLimit } from "./scripts/first-page.ts";
+import { likeTheHost, pages } from "./scripts/pages.ts";
 
 // The preview server sends the same headers as production, so a blocked script shows up before a deploy.
-const rules = JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8")) as { headers: { headers: { key: string; value: string }[] }[] };
+const rules = JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8")) as { redirects: { source: string; destination: string }[]; headers: { headers: { key: string; value: string }[] }[] };
 const headers = Object.fromEntries(rules.headers[0]!.headers.map((h) => [h.key, h.value]));
 
 // The only place for the address of the site. Some apps show the share image only with a full address.
@@ -28,7 +28,7 @@ const python = () => {
 };
 
 export default defineConfig({
-  plugins: [siteAddress(), bakeContent(), react(), tailwindcss(), python(), firstPageLimit(), earlyRoute()],
+  plugins: [siteAddress(), bakeContent(), react(), tailwindcss(), python(), pages(SITE), likeTheHost(rules.redirects)],
   resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
   worker: { format: "es" },
   server: { port: 4801 },

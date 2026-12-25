@@ -3,10 +3,7 @@
   "framework": "vite",
   "redirects": [{ "source": "/start", "destination": "/", "permanent": false }],
   "trailingSlash": false,
-  "rewrites": [
-    { "source": "/(check|progress|readiness|practice|drills|build|words)", "destination": "/index.html" },
-    { "source": "/(chapter|lesson|follow|drills|build|words)/:id", "destination": "/index.html" }
-  ],
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)",

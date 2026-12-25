@@ -203,6 +203,22 @@ details::details-content { opacity: 0; transform: translateY(-6px); }
 details[open]::details-content { opacity: 1; transform: none; transition: opacity 180ms ease-out, transform 180ms ease-out; }
 @starting-style { details[open]::details-content { opacity: 0; transform: translateY(-6px); } }
 
+/* The page as the build wrote it, until the app replaces it. It holds every form of the menu and the signs, and what the browser knows picks one. */
+.on-small-menu, .on-dark, .on-mac, :root[data-mac] .on-other, :root[data-theme="dark"] .on-light { display: none; }
+:root[data-mac] .on-mac { display: inline; }
+:root[data-theme="dark"] .on-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .on-light { display: none; }
+  :root:not([data-theme="light"]) .on-dark { display: block; }
+}
+@media (min-width: 900px) {
+  :root[data-menu="small"] .on-large-menu { display: none; }
+  :root[data-menu="small"] .on-small-menu { display: block; }
+}
+/* The page was written for a new reader, on another day. Whatever is different for this reader keeps its room and stays empty. */
+[data-written] [data-today], [data-written="date"] main, :root[data-saved] [data-written] [data-yours], :root[data-saved] [data-written="all"], :root[data-saved] [data-written="main"] main, :root[data-saved] [data-written="text"] main { visibility: hidden; }
+:root[data-saved] [data-written="text"] main h1, [data-written="date"] main h1 { visibility: visible; }
+
 /* Page changes. The top bar is outside the moving part, so it stays still, and a click works at any moment. */
 ::view-transition { pointer-events: none; }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 180ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }

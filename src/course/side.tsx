@@ -40,7 +40,7 @@ export function StudyWeek({ p }: { p: Progress }) {
   const today = dayKey(), days = week(p, today), run = runs(p, today).now;
   return (
     <Card id="week" to="/progress" icon={<FlameIcon aria-hidden="true" className={cn(days.some((d) => d.day === today && d.done) && "fill-flame text-flame!")} />} title={run ? run === 1 ? "1 study day" : `${run} study days in a row` : "Your week"}>
-      <ol className="type-small mt-3.5 grid grid-cols-7 text-center text-muted-foreground">
+      <ol data-today="" className="type-small mt-3.5 grid grid-cols-7 text-center text-muted-foreground">
         {days.map((d) => (
           <li key={d.day} aria-current={d.day === today ? "date" : undefined} data-tip={d.due ? `${count(d.due, "question comes", "questions come")} back` : undefined}>
             <span className="sr-only">{say(d, today)}</span>

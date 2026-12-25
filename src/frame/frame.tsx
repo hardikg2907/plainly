@@ -4,6 +4,7 @@ import { useLoadFailure } from "@/components/error-boundary";
 import { IconButton } from "@/components/icon-button";
 import { SearchButton } from "@/components/search-dialog";
 import { useMedia, WIDE } from "@/lib/media";
+import { STATIC } from "@/lib/static";
 import { cn } from "@/lib/utils";
 import type { DrawerProps } from "./drawer";
 import { toggleMenu, useSmallMenu } from "./menu";
@@ -51,14 +52,26 @@ function WideMenu({ path }: { path: string }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  return (
-    <aside aria-label="Menu" className={cn("sticky top-0 h-dvh overflow-hidden border-r bg-sidebar transition-[width] duration-200 ease-out", small ? "w-[4.25rem]" : "w-72")}>
-      {small ? <SmallMenu path={path} /> : <SideMenu path={path} />}
-    </aside>
-  );
+  return <MenuBox path={path} small={small} />;
 }
+
+const MenuBox = ({ path, small, className }: { path: string; small: boolean; className?: string }) => (
+  <aside aria-label="Menu" className={cn("sticky top-0 h-dvh overflow-hidden border-r bg-sidebar transition-[width] duration-200 ease-out", small ? "w-[4.25rem]" : "w-72", className)}>
+    {small ? <SmallMenu path={path} /> : <SideMenu path={path} />}
+  </aside>
+);
+
+/** The written page does not know the screen or the reader's choice, so it holds each form, and index.css shows the right one. */
+const EveryMenu = ({ path }: { path: string }) => (
+  <>
+    <div className="contents min-[900px]:hidden"><NarrowBar path={path} /></div>
+    <MenuBox path={path} small={false} className="on-large-menu max-[899px]:hidden" />
+    <MenuBox path={path} small className="on-small-menu max-[899px]:hidden" />
+  </>
+);
 
 export function Frame({ path }: { path: string }) {
   const wide = useMedia(WIDE);
+  if (STATIC) return <EveryMenu path={path} />;
   return wide ? <WideMenu path={path} /> : <NarrowBar path={path} />;
 }

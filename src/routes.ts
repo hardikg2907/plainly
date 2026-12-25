@@ -1,19 +1,24 @@
-import { type ComponentType, lazy, type LazyExoticComponent } from "react";
+import type { ComponentType } from "react";
+import { keep } from "@/lib/load";
 
 type View = ComponentType<{ id: string }>;
+/** Views without an id ignore the prop. `prepare` loads what the page needs for its first render, so it never shows half of itself. */
+interface Module { default: View | ComponentType; prepare?: (id: string) => Promise<unknown> }
 export interface Route {
   path: string;
-  load: () => Promise<{ default: View }>;
-  View: LazyExoticComponent<View>;
+  load: (id: string) => Promise<View>;
   /** No side menu, so nothing distracts from a lesson. */
   bare?: boolean;
 }
 
-// Views without an id ignore the prop, so one component type covers every route.
-const route = (path: string, load: () => Promise<{ default: ComponentType<{ id: string }> | ComponentType }>, bare?: boolean): Route => {
-  const typed = load as Route["load"];
-  return { path, load: typed, View: lazy(typed), bare };
-};
+const route = (path: string, load: () => Promise<Module>, bare?: boolean): Route => ({
+  path, bare,
+  load: keep(async (id) => {
+    const view = await load();
+    await view.prepare?.(id);
+    return view.default as View;
+  }),
+});
 
 export const ROUTES: Route[] = [
   route("/", () => import("./views/home")),
@@ -39,4 +44,6 @@ export function match(path: string): { route: Route; id: string } | null {
   }
   return null;
 }
-export const preload = (path: string) => void match(path)?.route.load().catch(() => {});
+/** Loads the whole page. An unknown address needs nothing. */
+export const open = async (path: string) => { const found = match(path); await found?.route.load(found.id); };
+export const preload = (path: string) => void open(path).catch(() => {});
