@@ -62,12 +62,15 @@ export const PythonFault = ({ status, fault, onRetry }: Pick<Running, "status" |
 ) : null;
 
 /** The hints so far, and the button for the next one. `children` stand next to that button. */
+/** On a narrow screen, the key H also opens a hint that stands above the visible part. */
+const intoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "nearest" });
+
 export function Hints({ hints, shown, onMore, children }: { hints: string[]; shown: number; onMore: () => void; children?: ReactNode }) {
   return (
     <>
       {shown ? (
         <ol aria-label="Hints" aria-live="polite" className="flex flex-col gap-3">
-          {hints.slice(0, shown).map((h, i) => <li key={h} className="animate-under rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
+          {hints.slice(0, shown).map((h, i) => <li key={h} ref={intoView} className="animate-under scroll-my-4 rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
         </ol>
       ) : null}
       <div className="flex flex-wrap gap-2.5">

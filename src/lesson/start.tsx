@@ -13,7 +13,7 @@ const FIRST = "model";
 /** A lesson with a place to stop has two times. */
 function time(lesson: Lesson) {
   const idea = ideaMinutes(lesson);
-  return idea === undefined ? `${lesson.minutes} minutes` : `${idea} minutes for the idea, ${Math.max(1, lesson.minutes - idea)} for how it works`;
+  return idea === undefined ? `${lesson.minutes} minutes` : `${idea} ${idea === 1 ? "minute" : "minutes"} for the idea, ${Math.max(1, lesson.minutes - idea)} for how it works`;
 }
 
 export function Start({ lesson }: { lesson: Lesson }) {

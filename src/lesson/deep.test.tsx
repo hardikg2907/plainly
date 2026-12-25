@@ -327,7 +327,7 @@ describe("the end of a deep lesson", () => {
     render(<Player lesson={deep} />);
     expect(screen.getByText("You will understand").parentElement!.textContent).toBe(`You will understand${deep.see}`);
     expect(screen.getByText("You will build").parentElement!.textContent).toBe(`You will build${deep.builds}`);
-    expect(screen.getByText(/minutes for the idea, \d+ for how it works/)).toBeTruthy();
+    expect(screen.getByText(/^1 minute for the idea, 8 for how it works$/)).toBeTruthy();
     await user.keyboard("{Enter}{Enter}{Enter}");
     await user.keyboard("1");
     read();

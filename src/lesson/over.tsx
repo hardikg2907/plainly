@@ -81,6 +81,12 @@ function Again({ lesson, step, onClose }: Of<"again"> & { onClose: () => void })
   );
 }
 
+/** Only the list itself moves. scrollIntoView would also move the page behind the panel, which is still coming in. */
+const showPlace = (el: HTMLElement | null) => {
+  const box = el?.closest<HTMLElement>("[data-list]");
+  if (box) box.scrollTop += Math.max(0, el!.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom);
+};
+
 const row = "grid w-full grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] items-start gap-x-3 px-6 py-3 text-left";
 function Read({ lesson, here, seen, why, read, onJump, onRead, leave }: Of<"read"> & { leave: (go: () => void) => void }) {
   const at = LESSONS.findIndex((l) => l.id === lesson.id), before = LESSONS[at - 1], after = LESSONS[at + 1];
@@ -103,7 +109,7 @@ function Read({ lesson, here, seen, why, read, onJump, onRead, leave }: Of<"read
             </>
           );
           return (
-            <li key={part.title} className={cn(now && "bg-primary-soft/60")}>
+            <li key={part.title} ref={now ? showPlace : undefined} className={cn(now && "bg-primary-soft/60")}>
               {shut ? <div className={row}>{inside}<span className="sr-only">, closed</span></div>
                 : <button type="button" aria-current={now ? "step" : undefined} onClick={() => leave(() => onJump(part))} className={cn(row, "transition-colors hover:bg-muted focus-visible:-outline-offset-2")}>{inside}</button>}
               {now && read && step?.kind === "show" ? (
@@ -124,7 +130,7 @@ function Read({ lesson, here, seen, why, read, onJump, onRead, leave }: Of<"read
         <SheetTitle>What you have read</SheetTitle>
         <SheetClose asChild><IconButton label="Close"><XIcon /></IconButton></SheetClose>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div data-list="" className="min-h-0 flex-1 overflow-y-auto">
         {groupsOf(lesson).map((g) => (g.name ? <section key={g.name}><h3 className="type-label border-b bg-panel px-6 py-2 font-semibold text-muted-foreground">{g.name}</h3>{list(g)}</section> : list(g)))}
       </div>
       {seen < parts.length ? <p className="type-label flex gap-2.5 border-t px-6 py-3 text-muted-foreground"><LockIcon aria-hidden="true" className="mt-[0.1875rem] size-4 shrink-0" />{why}</p> : null}
