@@ -2,6 +2,7 @@
  "day": "2026-12-25",
  "model": "embeddinggemma",
  "questions": 14,
+ "error": "the input length exceeds the context length",
  "question": "How many days do I have to return opened earbuds?",
  "fact": "Opened earbuds can be returned within 14 days.",
  "sections": [

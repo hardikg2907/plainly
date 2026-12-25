@@ -18,7 +18,7 @@ const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, 
 
 export const chunk: Lesson = {
   id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 36, question: "chunk",
-  see: "How to cut a help page into pieces, why a long piece is hard to find, and which text the model never reads.",
+  see: "How to cut a page into pieces, why long pieces are hard to find, and what the model never reads.",
   builds: "A cutter in Python for headings and for long texts.",
   steps: [
     {
@@ -70,7 +70,7 @@ export const chunk: Lesson = {
         { say: `Small pieces lose the meaning. So why don’t we just keep the whole pages?\nDeskly’s pages are short, and with whole pages the answer was there ${page.hits} times too.`, pic: `Two rows of marks: sections with ${section.hits} of ${section.n}, and whole pages with ${page.hits} of ${page.n}.`, panel: scene("large", 0) },
         { say: `But look at how much text goes to the model. Three sections have about ${wordsSent("section")} words, and three whole pages have ${wordsSent("page")}.\nWe pay for all of it, and most of it does not help.`, pic: `Two bars: ${wordsSent("section")} words for three sections, and ${wordsSent("page")} words for three whole pages.`, panel: scene("large", 1) },
         { say: `A long text has one more problem: it is hard to find. To see this, we made one long text from ${normal} pages.\nThe right section scores ${rightScore("section").toFixed(2)}, and the long text only ${rightScore("joined").toFixed(2)}. So it is further away.`, pic: "Two lines from the question. The one to the right section is short, and the one to the long text is much longer.", panel: scene("large", 2) },
-        { say: "You can see why with a company handbook of 50 pages.\nIts one point must stand for holidays, laptops, salaries and more. So it is in the middle, and close to none of them.", pic: "Eight topics in a circle. The point for the whole handbook is in the middle, far from all of them.", panel: scene("large", 3) },
+        { say: "You can see why with a handbook of 50 pages.\nEven if a model could read all of it, its one point would stand for holidays, laptops, salaries and more. So it is in the middle, close to none of them.", pic: "Eight topics in a circle. The point for the whole handbook is in the middle, far from all of them.", panel: scene("large", 3) },
       ],
     },
     {
@@ -133,24 +133,25 @@ export const chunk: Lesson = {
       id: "average", kind: "show", title: "A page with four topics",
       keep: "An average of four different topics is not the list of any one of them.",
       beats: [
-        { say: "What does an average do to a topic? We try it with numbers that we made up. Here, each topic has its own place in the list.\nRefunds are [4, 0, 0, 0], and delivery is [0, 4, 0, 0].", pic: "Two lists, one for refunds and one for delivery. Each has a 4 at another place.", panel: scene("average", 0) },
-        { say: "Gift cards and stock take the third and the fourth place. Now one page holds all four topics.\nAt the first place, its average is 4 + 0 + 0 + 0, divided by 4. So the page is [1, 1, 1, 1].", pic: "Four lists stand under each other. Each place is added and divided by 4, and the page gets 1, 1, 1, 1.", panel: scene("average", 1) },
-        { say: "A customer asks about refunds. Pretend that the question is [4, 0, 0, 0] too.\nThe refund piece alone has the same list, so its [[cosine|cosine similarity]] is 1, the highest score.", pic: "The question and the refund piece have the same list. Their score is 1.", panel: scene("average", 2) },
+        { say: "What does an average do to a topic? We try it with numbers that we made up. Here, each topic has its own place in the list.\nRefunds are [4,\u00a00,\u00a00,\u00a00], and delivery is [0,\u00a04,\u00a00,\u00a00].", pic: "Two lists, one for refunds and one for delivery. Each has a 4 at another place.", panel: scene("average", 0) },
+        { say: "Gift cards and stock take the third and the fourth place. Now one page holds all four topics.\nAt the first place, its average is 4\u00a0+\u00a00\u00a0+\u00a00\u00a0+\u00a00, divided by 4. So the page is [1,\u00a01,\u00a01,\u00a01].", pic: "Four lists stand under each other. Each place is added and divided by 4, and the page gets 1, 1, 1, 1.", panel: scene("average", 1) },
+        { say: "A customer asks about refunds. Pretend that the question is [4,\u00a00,\u00a00,\u00a00] too.\nThe refund piece alone has the same list, so its [[cosine|cosine similarity]] is 1, the highest score.", pic: "The question and the refund piece have the same list. Their score is 1.", panel: scene("average", 2) },
         { say: "Now work out the score of the whole page. Take the [[dot-product|dot product]], and divide it by both lengths.\nFor a length, multiply each number by itself, add the results, and take the square root.", pic: "The question and the page stand under each other. The score is still missing.", panel: scene("average", 3) },
       ],
     },
     {
       id: "average-ask", kind: "number",
-      ask: "The question is [4, 0, 0, 0], and the page is [1, 1, 1, 1]. What is the cosine similarity?",
+      ask: "The question is [4,\u00a00,\u00a00,\u00a00], and the page is [1,\u00a01,\u00a01,\u00a01]. What is the cosine similarity?",
       value: 0.5, tolerance: 0.001,
-      hint: "Only the first place adds to the dot product. The length of the page is the square root of 1 + 1 + 1 + 1.",
-      then: ["The dot product is 4 × 1 = 4. The lengths are 4 and 2, so the score is 4 ÷ (4 × 2) = 0.5.", "The refund piece alone gets 1. Inside a page with three other topics, it gets only half of that."],
+      hint: "Only the first place adds to the dot product. The length of the page is the square root of 1\u00a0+\u00a01\u00a0+\u00a01\u00a0+\u00a01.",
+      then: ["The score is 4\u00a0÷\u00a0(4\u00a0×\u00a02)\u00a0=\u00a00.5. The refund piece alone gets 1, so inside a page with three other topics it gets only half of that."],
+      panelAfter: scene("average", 4),
     },
     {
       id: "dilute", kind: "show", title: "More topics, lower score",
       keep: "The more sections one piece holds, the lower its score for a question about one of them, on average.",
       beats: [
-        { say: "There is a rule behind your result. With two topics, the page is [2, 2, 0, 0], and the score is 0.71. With four, it is 0.5.\nFor a number of topics n, it is 1 ÷ √n.", pic: "The formula 1 ÷ √n. Under it, for four topics: 1 ÷ 2 = 0.5.", panel: scene("dilute", 0) },
+        { say: "There is a rule behind your result. With two topics, the page is [2,\u00a02,\u00a00,\u00a00], and the score is 0.71. With four, it is 0.5.\nFor n topics, it is 1 ÷ √n.", pic: "The formula 1 ÷ √n. Under it, for four topics: 1\u00a0÷\u00a02\u00a0=\u00a00.5.", panel: scene("dilute", 0) },
         { say: "A real model is not so tidy. Its topics have no places of their own, and the average is not its last step.\nSo does the score really fall? We measured it.", pic: "The made-up lists leave. Sections of the real help pages stand ready.", panel: scene("dilute", 1) },
         { say: `We asked our ${deep.questions} questions again. For each one, we put the right section into one piece with other sections, picked at random.\nAlone it scores ${alone.cos.toFixed(2)} on average, with ${mixed.sections - 1} others ${mixed.cos.toFixed(2)}.`, pic: `The average score falls step by step, from ${alone.cos.toFixed(2)} for one section to ${mixed.cos.toFixed(2)} for ${mixed.sections}.`, panel: scene("dilute", 2) },
         { say: `So the fall is real, but smaller than in our rule. And the piece gets harder to find.\nAlone, it was in the best three for ${alone.top3} of ${deep.questions} questions, and with the others for ${mixed.top3}. This is a small test.`, pic: `Two rows of marks: ${alone.top3} of ${deep.questions} questions find the section alone, and ${mixed.top3} find the long piece.`, panel: scene("dilute", 3) },
@@ -178,20 +179,21 @@ export const chunk: Lesson = {
       ask: "The same text of 1,000 words, in pieces of 200 words. Now each piece repeats the last 100 words of the one before. How many pieces are there?",
       value: 9, tolerance: 0, unit: "pieces",
       hint: "The first piece covers 200 words. How many new words does each further piece bring?",
-      then: ["Each further piece brings 200 − 100 = 100 new words. 200 + 8 × 100 = 1,000, so there are 9 pieces.", "As a formula: (1,000 − 100) ÷ (200 − 100) = 9. In general it is (words − overlap) ÷ (size − overlap), rounded up. These pieces hold 1,800 words, almost twice the text."],
+      then: ["Each further piece brings 200\u00a0−\u00a0100\u00a0=\u00a0100 new words. 200\u00a0+\u00a08\u00a0×\u00a0100\u00a0=\u00a01,000, so there are 9 pieces.", "As a formula: (1,000\u00a0−\u00a0100)\u00a0÷\u00a0(200\u00a0−\u00a0100)\u00a0=\u00a09. In general it is (words − overlap) ÷ (size − overlap), rounded up. These pieces hold 1,800 words, almost twice the text."],
     },
     {
       id: "long", kind: "show", title: "A fact at the very end",
       keep: "A test for the end of a text: make the embedding with the last sentence, and without it.",
       beats: [
-        { say: "Now a case that surprised us. We made a long text of 3,000 words from our help pages.\nAt its very end, we put one more sentence about opened earbuds.", pic: "A very long text. Its last sentence is marked.", panel: scene("unread", 0) },
+        { say: "Now a case that surprised us. We made a long text of 3,000 words from our help pages.\nAt its very end, we put one more sentence about opened earbuds.", pic: "A very long text, shown as many lines. Its new last sentence is marked.", panel: scene("unread", 0) },
         { say: `The sentence says: “${deep.fact}”\nThen we asked: “${deep.question}”`, pic: "The last sentence, and next to it the question.", panel: scene("unread", 1) },
+        { say: "The refund page is one of these pages. So the rule for earbuds is already in the long text, further up.\nWe test only one thing: what the last sentence adds.", pic: "A line near the start of the long text is marked too. It holds the rule about earbuds from the refund page.", panel: scene("unread", 2) },
       ],
     },
     {
       id: "long-guess", kind: "choice", guess: true,
       ask: "We take the last sentence away, and make the embedding of the long text again. What happens to the score for the question?",
-      options: ["It falls a lot, because the sentence with the answer is gone", "It falls a little, because it was one sentence of many", "It does not change at all"], ok: 2, miss: {},
+      options: ["It falls a lot, because the last sentence answers the question so directly", "It falls a little, because it was one sentence of many", "It does not change at all"], ok: 2, miss: {},
       hint: "The model averages the lists of all tokens that it reads.",
       then: [`It does not change at all. The score is ${long.q_end.toFixed(2)} with the sentence, and ${long.q_without.toFixed(2)} without it.`],
     },
@@ -199,10 +201,10 @@ export const chunk: Lesson = {
       id: "unread", kind: "show", title: "The end was never read",
       keep: "An embedding model reads only so many tokens. The rest can be cut off without any error.",
       beats: [
-        { say: `Why does nothing change? Our model reads at most ${limit} tokens, and our long text has more.\nSo the end was cut off, and the model never saw our last sentence.`, pic: `The long text has a line at ${limit} tokens. All that comes after it is pale, with the last sentence.`, panel: scene("unread", 2) },
-        { say: "And nothing told us. The program that runs the model cuts the end by default.\nYou get a list of numbers, as always, and no error message.", pic: "A list of numbers comes out, and it looks like any other.", panel: scene("unread", 3) },
-        { say: `We tried the same with 1,000 words, which the model can read to the end. There the sentence counts.\nThe score is ${short.q_end.toFixed(2)} with it, and ${short.q_without.toFixed(2)} without it.`, pic: "A shorter text fits under the line. With and without its last sentence, the two scores differ.", panel: scene("unread", 4) },
-        { say: "So count the tokens of a text before you embed it, and cut what is too long.\nOur program also has a setting with the name “truncate”. Set it to false, and you get an error instead.", pic: "The setting truncate is set to false, and an error message says that the text is too long.", panel: scene("unread", 5) },
+        { say: `Why does nothing change? Our model reads at most ${limit} tokens, and our long text has more.\nSo the end was cut off, and the model never saw our last sentence.`, pic: `The long text has a line at ${limit} tokens. All that comes after it is pale, with the last sentence.`, panel: scene("unread", 3) },
+        { say: "And nothing told us. The program that runs the model cuts the end by default.\nYou get a list of numbers, as always, and no error message.", pic: "A list of numbers comes out, and it looks like any other.", panel: scene("unread", 4) },
+        { say: `We tried the same with 1,000 words, which the model can read to the end. There the sentence counts.\nThe score is ${short.q_end.toFixed(2)} with it, and ${short.q_without.toFixed(2)} without it.`, pic: "A shorter text fits under the line. With and without its last sentence, the two scores differ.", panel: scene("unread", 5) },
+        { say: "So count the tokens of a text before you embed it. A long text must be split into pieces that fit.\nOur program has a setting “truncate”, to cut off the end. Set it to false, and you get an error.", pic: "The setting truncate is set to false, and an error message says that the text is too long.", panel: scene("unread", 6) },
       ],
     },
     {
@@ -240,19 +242,19 @@ export const chunk: Lesson = {
         },
         {
           title: "Cut at the headings",
-          say: "Now we go through a page line by line. A heading ends one piece and starts the next. How does such a line start? And which title stands on every piece, before the heading?",
-          code: "def split_by_heading(title, body):\n    pieces = []\n    name = title\n    lines = []\n    for line in body.split(\"\\n\"):\n        if line.startswith(___):\n            add_piece(pieces, name, lines)\n            name = ___ + \" > \" + line[3:]\n            lines = []\n        else:\n            lines.append(line)\n    add_piece(pieces, name, lines)\n    return pieces\n",
-          fill: ["\"## \"", "title"],
+          say: "A line that starts with `## ` is a heading. It ends one piece and starts the next. A heading such as “Stock” does not say which product. What must the name of the new piece have before the heading?",
+          code: "def split_by_heading(title, body):\n    pieces = []\n    name = title\n    lines = []\n    for line in body.split(\"\\n\"):\n        if line.startswith(\"## \"):\n            add_piece(pieces, name, lines)\n            name = ___ + \" > \" + line[3:]\n            lines = []\n        else:\n            lines.append(line)\n    add_piece(pieces, name, lines)\n    return pieces\n",
+          fill: ["title"],
           python: [
             { code: "for line in body.split(\"\\n\"):", means: "`split` cuts the text at each line break. The lines under it run once for each line." },
-            { code: "line.startswith(…)", means: "This is true when the line begins with the text in the brackets. A text in Python stands in quotes." },
-            { code: "line[3:]", means: "This is the line without its first 3 characters, so the heading without its marks." },
+            { code: "line.startswith(\"## \")", means: "This is true when the line begins with `## `, the mark of a heading. A text in Python stands in quotes." },
+            { code: "line[3:]", means: "This is the line without its first 3 characters, so the heading without its marks. `+` puts it after `\" > \"`." },
           ],
           tests: [
             { why: "Without the title, nobody knows which lamp is sold out", call: "split_by_heading('SKU-4417', '## Stock\\nSold out.\\n\\n## Details\\nBlack lamp.')", want: "['SKU-4417 > Stock\\nSold out.', 'SKU-4417 > Details\\nBlack lamp.']" },
             { why: "Pages without any heading must not disappear", call: "split_by_heading('Error codes', '- E-442: used.')", want: "['Error codes\\n- E-442: used.']" },
           ],
-          hint: "The task says how a heading line starts. The title of the page is in `title`.",
+          hint: "Think of the lamp page. Its name stands on every piece, and the function gets it as `title`.",
         },
         {
           title: "Cut a long text",
