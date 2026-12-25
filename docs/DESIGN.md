@@ -235,7 +235,7 @@ It is the memory of the course, so it must be exact and steady. Boxes are 6.5 re
 - Counts and limits are computed from the content, never typed.
 
 ## How a page arrives
-The build writes one HTML file for each address (`scripts/pages.ts`), so the text shows before any script runs. The app then loads everything that the page needs and replaces the written page in one frame.
+The build writes one HTML file for each address (`scripts/pages.ts`), so the text shows before any script runs. The app then loads everything that the page needs and replaces the written page in one frame. Nothing that already stood there moves or fades in again (`src/lib/take-over.ts`).
 
 - The written page is for a new reader. The build knows no screen size, no theme, no progress and no date. `STATIC` in `src/lib/static.ts` is true while it writes.
 - `public/early.js` runs before the first paint. It sets the saved theme and the menu size, and marks a reader with saved progress.

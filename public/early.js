@@ -27,6 +27,16 @@
     addEventListener("error", (e) => { if (e.target instanceof HTMLScriptElement) delete html.dataset.saved; }, true);
   }
 
+  // The app scrolls to this word, or to the projects. The written page starts there, or it would jump. After a reload or Back, the browser knows the place.
+  if ((kind === "words" ? id : kind === "build" && !id) && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+    const look = () => {
+      const mark = document.querySelector("[data-arrive]");
+      if (mark) mark.scrollIntoView({ block: "center" });
+      else if (document.readyState === "loading") requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }
+
   // Only on a fast connection. On a slow one the font would hold up the styles, and the page would show later.
   const font = document.currentScript?.dataset.font;
   if (font && (navigator.connection?.downlink ?? 9) >= 5) document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "font", type: "font/woff2", crossOrigin: "", href: font }));

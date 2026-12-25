@@ -4,6 +4,7 @@ import { App } from "./app";
 import { ErrorBoundary } from "./components/error-boundary";
 import { watchLoads } from "./lib/reload";
 import { openOld, path } from "./lib/router";
+import { takeOver } from "./lib/take-over";
 import { open } from "./routes";
 import "./index.css";
 
@@ -11,12 +12,9 @@ watchLoads();
 openOld();
 
 const root = document.getElementById("root")!;
-/** Takes the marks of the written page away in the same frame in which the app replaces it. */
+/** Last in the tree, so its layout effect runs when the whole page is there and before the browser paints it. */
 function Arrived() {
-  useLayoutEffect(() => {
-    delete root.dataset.written;
-    delete document.documentElement.dataset.saved;
-  }, []);
+  useLayoutEffect(() => takeOver(root), []);
   return null;
 }
 const start = () => createRoot(root).render(

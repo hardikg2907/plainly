@@ -34,7 +34,7 @@ it("writes signs in a title as text", () => {
 });
 
 it("hides what depends on progress or on the day", () => {
-  expect(["/", "/chapter/basics", "/check", "/lesson/rag", "/follow/rag", "/progress", "/practice", "/drills/write-rrf", "/words", "/words/rag"].map(waits)).toEqual(["main", "main", "main", "all", "all", "date", "text", "text", "same", "same"]);
+  expect(["/", "/chapter/basics", "/check", "/lesson/rag", "/follow/rag", "/progress", "/practice", "/drills/write-rrf", "/words", "/words/rag"].map(waits)).toEqual(["main", "main", "main", "main", "main", "date", "text", "text", "same", "same"]);
 });
 
 it("puts the whole text into a lesson page, for a browser without scripts", () => {

@@ -146,7 +146,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const here = placeAt(index, within), far = saved > index ? placeAt(saved, 0) : here;
   const bar = (
     <LessonBar lesson={lesson} place={{ ...far, part: here.part }} onJump={jump}>
-      <IconButton label="Hint" keys="H" aria-keyshortcuts="H" disabled={!canHint} onClick={() => setHint(true)}><LightbulbIcon /></IconButton>
+      <IconButton data-yours="" label="Hint" keys="H" aria-keyshortcuts="H" disabled={!canHint} onClick={() => setHint(true)}><LightbulbIcon /></IconButton>
     </LessonBar>
   );
 

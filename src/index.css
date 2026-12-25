@@ -215,9 +215,13 @@ details[open]::details-content { opacity: 1; transform: none; transition: opacit
   :root[data-menu="small"] .on-large-menu { display: none; }
   :root[data-menu="small"] .on-small-menu { display: block; }
 }
+/* The written page stands at once. It moves for the first time when the reader does something. */
+[data-still] *, [data-still] ::before, [data-still] ::after { animation: none !important; }
 /* The page was written for a new reader, on another day. Whatever is different for this reader keeps its room and stays empty. */
-[data-written] [data-today], [data-written="date"] main, :root[data-saved] [data-written] [data-yours], :root[data-saved] [data-written="all"], :root[data-saved] [data-written="main"] main, :root[data-saved] [data-written="text"] main { visibility: hidden; }
+[data-written] [data-today], [data-written="date"] main, :root[data-saved] [data-written] [data-yours], :root[data-saved] [data-written="main"] :is(main, .lesson-count, .lesson-foot), :root[data-saved] [data-written="text"] main { visibility: hidden; }
 :root[data-saved] [data-written="text"] main h1, [data-written="date"] main h1 { visibility: visible; }
+/* On a phone, the bar of a round that has begun has a second row, so its title stands higher. */
+@media (max-width: 899px) { :root[data-saved] [data-written] .lesson-bar:not(:has(.lesson-count)) > * { visibility: hidden; } }
 @media (scripting: none) { [data-written] [data-today], [data-written="date"] main { visibility: visible; } }
 
 /* The whole text of a lesson or a drill, for a reader whose browser runs no scripts. */

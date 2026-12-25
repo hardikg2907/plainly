@@ -36,13 +36,12 @@ const watchImports = (): Plugin => ({
 
 /**
  * What waits for the app, because the page was written for a new reader on another day.
- * For a reader with saved progress, "text" keeps the heading, "main" keeps only the menu, and "all" keeps nothing.
+ * For a reader with saved progress, "text" keeps the heading, and "main" keeps only the menu, or the title of a lesson.
  * "date" keeps the heading for everyone, because its calendar can have another height today. "same" is the same page for everyone.
  */
 export function waits(path: string) {
-  if (/^\/(lesson|follow)\//.test(path)) return "all";
   if (/^\/(progress|readiness)$/.test(path)) return "date";
-  if (/^\/($|check$|chapter\/)/.test(path)) return "main";
+  if (/^\/($|check$|(chapter|lesson|follow)\/)/.test(path)) return "main";
   return path.startsWith("/words") ? "same" : "text";
 }
 
@@ -121,7 +120,7 @@ export const pages = (site: string): PluginOption => ({
       if (files[twin]) links.push(`<link rel="alternate" type="${path === "/" ? "text/plain" : "text/markdown"}" href="/${twin}">`);
       const page = withText(head(frame, site, path, agents.metaOf(path)), path, files[`${path.slice(1)}.md`])
         .replace("</head>", () => `  ${links.join("\n    ")}\n  </head>`)
-        .replace('<div id="root"></div>', () => `<div id="root" data-written="${waits(path)}">${html}</div>`);
+        .replace('<div id="root"></div>', () => `<div id="root" data-written="${waits(path)}" data-still>${html}</div>`);
       if (path === "/") index.source = page;
       else this.emitFile({ type: "asset", fileName: `${path.slice(1)}.html`, source: page });
       const code = [...main, ...own];

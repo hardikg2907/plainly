@@ -50,3 +50,18 @@ it.each(["", "#/", "#ask", "#//evil.example/x"])("stays for %s", (hash) => {
   visit("/", {}, hash);
   expect(replace).not.toHaveBeenCalled();
 });
+
+it.each([
+  ["/words/embedding", "navigate", 1], ["/build", "navigate", 1], ["/words/embedding", "reload", 0], ["/words/embedding", "back_forward", 0],
+  ["/words", "navigate", 0], ["/practice", "navigate", 0], ["/build/help-centre", "navigate", 0],
+])("%s after %s scrolls to its marked part %i times", (path, type, times) => {
+  vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type }] as unknown as PerformanceEntryList);
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((run) => { run(0); return 0; });
+  const mark = document.body.appendChild(document.createElement("h2"));
+  mark.dataset.arrive = "";
+  mark.scrollIntoView = vi.fn();
+  visit(path);
+  expect(mark.scrollIntoView).toHaveBeenCalledTimes(times);
+  mark.remove();
+  vi.restoreAllMocks();
+});
