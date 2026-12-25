@@ -34,7 +34,7 @@ export function build(seed = 9563) {
     big: (i % COLUMNS) % 4 === 1 && Math.floor(i / COLUMNS) % 2 === ((i % COLUMNS) % 8 === 1 ? 0 : 1),
   }));
   const all = dots.map((_, i) => i), few = all.filter((i) => dots[i]!.big);
-  const goal = { x: 548, y: 206 };
+  const goal = { x: 556, y: 202 };
   const long = linksOf(few, dots, 2);
   const start = nearest(few, dots, { x: 0, y: 0 })[0]!;
   const top = walk(start, long, dots, goal);

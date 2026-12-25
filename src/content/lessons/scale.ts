@@ -1,28 +1,35 @@
-import { afterOf, effortOf, reranker, scale as measured } from "../../lib/measured";
+import { afterOf, effortOf, scale as measured } from "../../lib/measured";
 import { data } from "../../lib/search";
-import type { Lesson } from "../types";
+import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
 
 const count = (n: number) => n.toLocaleString("en-US");
 const { small, large, filter } = measured;
-const usual = effortOf(100), low = large.index[0]!, high = large.index.at(-1)!;
-const exact = Math.round(large.exactMs);
-const base = ["question", "pages", "cut", "meaning", "keyword", "join", "prompt", "model", "answer"] as const;
+const usual = effortOf(100);
+const exact = Math.round(large.exactMs), fast = Math.round(usual.ms);
+const PLAN = 10_000_000, times = PLAN / large.pieces, seconds = ((large.exactMs * times) / 1000).toFixed(1);
+const pieces = data.sets.section.chunks.length;
+const full: NodeId[] = ["question", "pages", "cut", "meaning", "keyword", "join", "prompt", "model", "answer"];
+const ride: NodeId[] = ["question", "meaning", "keyword", "join", "prompt", "model", "answer"];
+/** The question has come to this box. */
+const stop = (at: NodeId): Pipe => ({ show: full, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const scale: Lesson = {
-  id: "scale", chapter: "search", title: "Big and private search", minutes: 10, question: "scale",
+  id: "scale", chapter: "search", title: "Big and private search", minutes: 13, question: "scale",
   see: "You will see how a search skips most of its pieces, what it can miss, and how each customer gets only their own pages.",
   steps: [
     {
       id: "skip", kind: "show", title: "Skip most of the pieces",
       keep: "An index links similar pieces, so the search compares the question with only a small part of them.",
-      pipe: { show: [...base], focus: "meaning" },
       beats: [
-        { say: `Deskly’s search has ${data.sets.section.chunks.length} pieces. Many other shops want this assistant too, and soon there will be 10 million pieces.`, pic: "A field of small boxes, one for each shop. One of them is Deskly.", panel: scene("skip", 0) },
-        { say: `Until now, the search compared the question with every piece. Ten times more pieces take about ten times longer: ${Math.round(small.exactMs)} ms, and then ${exact} ms.`, pic: `Two bars: ${Math.round(small.exactMs)} ms for ${count(small.pieces)} pieces, and ${exact} ms for ${count(large.pieces)}.`, panel: scene("skip", 1) },
-        { say: "An [[index]] helps. Before the first question comes, it links each piece to a few similar pieces.", pic: "A map with many points. Short lines link each point to its neighbours.", panel: scene("skip", 2) },
-        { say: "The search starts on a thin map with few points and long links. It goes to the neighbour closest to the question, again and again.", pic: "From the start, a line goes over large points with long links towards the question.", panel: scene("skip", 3) },
-        { say: "Then it takes small steps on the full map, until no neighbour is closer. This kind of index is called [[hnsw|HNSW]].", pic: "The line goes on in small steps and ends at the closest point. Most points were never compared.", panel: scene("skip", 4) },
+        { say: `The assistant works for Deskly, and its search has only ${pieces} pieces.\nNow many other shops want it too. Soon, there will be 10 million pieces.`, pic: "A box for each shop. One of them is Deskly.", panel: scene("skip", 0) },
+        { say: `Until now, the search compared the question with every piece. How long does this take?\n${count(small.pieces)} pieces take ${Math.round(small.exactMs)}\u00a0ms, and ten times more take about ten times longer.`, pic: `Two bars: ${Math.round(small.exactMs)} ms, and ${exact} ms.`, panel: scene("skip", 1) },
+        { say: `And 10 million? That is ${times} times more again, so we expect about ${seconds} seconds.\nThat is a long wait, because the model starts to write only after the search.`, pic: `A third bar, with ${seconds} seconds. The other two look tiny next to it.`, panel: scene("skip", 2) },
+        { say: "So the search has to skip most of the pieces. We prepare this before the first question comes.\nWe link each piece to a few similar pieces. These links are called an [[index]].", pic: "A map with many points. Short lines link the neighbours.", panel: scene("skip", 3) },
+        { say: "Now the search can go from piece to piece. But with short links, a long way takes many steps.\nSo there is a second map above this one, with only a few of the points and long links.", pic: "A map with few points and long links appears above the first one.", panel: scene("skip", 4) },
+        { say: "The search starts on the upper map. It compares the question with the points that are linked to its place, and goes to the closest one.\nThen it does the same from there.", pic: "On the upper map, a line goes over long links towards the question.", panel: scene("skip", 5) },
+        { say: "When no linked point is closer, the search goes down to the same point on the lower map.\nThere it goes on in short steps, until it has found the closest piece.", pic: "The line goes down, and then over short links to the closest piece.", panel: scene("skip", 6) },
+        { say: "The search compared the question only with the marked points. It skipped all the others.\nAn index with maps like these is called [[hnsw|HNSW]].", pic: "The points near the way are marked. Most points are small and pale.", panel: scene("skip", 7) },
       ],
     },
     {
@@ -30,18 +37,18 @@ export const scale: Lesson = {
       ask: "A music app has 50 million songs, each with its list of numbers. What does an index change when you search for a similar song?",
       options: ["Each song gets a shorter list, so it is faster to compare", "The search compares your song with only a small part of the others", "The results for every song are saved before, so nothing is compared"], ok: 1,
       miss: { 0: "The lists stay as they are. The search just compares fewer of them.", 2: "Only the links are ready before. The search still compares your song with the ones on its way." },
-      hint: "How many points turned teal on the map?",
+      hint: "Did the search look at every point on the two maps?",
       then: ["It follows the links from song to song. Nearly all of the 50 million are never compared."],
-      panel: scene("skip", 4),
     },
     {
       id: "miss", kind: "show", title: "Fast, but it can miss some",
       keep: "An index can miss close pieces. Compare it with the exact search to see how many.",
       beats: [
-        { say: `Comparing everything is called exact search. On ${count(large.pieces)} pieces it took ${exact} ms. With an index, it was about ${Math.round(usual.ms)} ms.`, pic: `Two bars. The one for the exact search is long, and the one for the index is very short.`, panel: scene("effort", 0) },
-        { say: "But the search sees only the points on its way. A close piece without a link to them is missed.", pic: "The same map. One close point has a dashed ring, because the walk never met it.", panel: scene("skip", 5) },
-        { say: `How often does this happen? Ask the same questions with both searches, and compare the results. Our index found ${usual.found.toFixed(1)} of the true top 10 on average.`, pic: "The true top ten in one row. Under it, nine ticks and one cross.", panel: scene("effort", 1) },
-        { say: `One setting says how far the search looks before it stops. If it looks further, it finds more and takes longer: ${low.found.toFixed(1)} of 10, or ${high.found.toFixed(1)}. So measure, and then choose.`, pic: "A table with four settings. From top to bottom, more is found and the time goes up.", panel: scene("effort", 2) },
+        { say: `How much time does this save? We searched ${count(large.pieces)} pieces in both ways.\nComparing all of them is called exact search, and it took ${exact}\u00a0ms. The index took about ${fast}\u00a0ms.`, pic: "A long bar for the exact search, and a very short one for the index.", panel: scene("effort", 0) },
+        { say: "But the search sees only the points that are linked to its way.\nThis point is close to the question too. No point on the way has a link to it, so the search missed it.", pic: "The two maps with the way. One close point has a dashed ring: missed.", panel: scene("skip", 8) },
+        { say: "How do you notice this? There is no error, and you still get ten results.\nSo we ask the same question with the exact search too. It is slow, but it finds the true top ten.", pic: "A row with the true top ten.", panel: scene("effort", 1) },
+        { say: `Now we compare the two lists. In this example, the index found nine of the ten.\nWith ${count(measured.questions)} real questions, it found ${usual.found.toFixed(1)} of the true ten on average.`, pic: `Under the top ten, nine ticks and one cross.`, panel: scene("effort", 2) },
+        { say: "Can the index find more? Yes, when it looks further before it stops. But then it takes longer.\nMove the slider and watch both bars. No setting is right for everybody, so test with your own questions.", pic: "Two bars, “Found” and “Time”, and a slider for how far the search looks.", panel: scene("effort", 3) },
       ],
     },
     {
@@ -49,36 +56,39 @@ export const scale: Lesson = {
       ask: "Since yesterday, your search takes 2 ms and not 8. The pages are the same. A teammate is happy. What do you check?",
       options: ["How many of the true top 10 it still finds", "Nothing, because the same pages give the same results", "The score of the first result, because a high score means that nothing was missed"], ok: 0,
       miss: { 1: "With an index, the setting matters too. Perhaps the search stops earlier now, and misses more.", 2: "This score is about the piece that was found. It says nothing about the pieces that were missed." },
-      hint: "Our table had two columns next to the setting.",
-      then: ["Speed alone tells you half of the story. Ask some real questions with the exact search too, and count what the fast one misses."],
-      panel: scene("effort", 2),
+      hint: "The slider changed two values, and the time was only one of them.",
+      then: ["Ask some real questions with the exact search too, and count what the fast one misses."],
     },
     {
       id: "rights", kind: "show", title: "Only your own pages",
       keep: "The filter for rights is part of the search, and it comes from the login.",
       beats: [
-        { say: "All shops share one index, and each shop is called a [[tenant]]. A Deskly customer asks a question, and the closest page belongs to another shop. They may not see it.", pic: "Three results. Two of them belong to other shops and are marked.", panel: scene("rights", 0) },
-        { say: "Can you write “use only pages of Deskly” into the prompt? No. The secret page is in the prompt too, and the model can repeat it.", pic: "A prompt with the rule and a secret page. The answer gives the secret code away.", panel: scene("rights", 1) },
-        { say: "So the app adds the shop to the search as a filter. It takes the shop from the login, never from what a user types.", pic: "The login says Deskly. The app sends the question and “only pages of Deskly” to the search.", panel: scene("rights", 2) },
-        { say: `If you filter after the search, nearly all of the best 10 belong to other shops. A shop with 1% of the pieces keeps ${afterOf(10).back.toFixed(1)} on average.`, pic: "Ten results, all crossed out, because they belong to other shops.", panel: scene("rights", 3) },
-        { say: `So the filter must be part of the search. Then it looks only at the pieces of this shop, and you get all ${filter.own.back}.`, pic: "A second row of ten results. All of them belong to this shop.", panel: scene("rights", 4) },
+        { say: "The search is fast now. But all shops share one index.\nA customer of Deskly asks for a discount, and two of the three closest pages belong to other shops.", pic: "A question, and three results from three shops.", panel: scene("rights", 0) },
+        { say: "This customer may not see them, and one is even a secret.\nIn a shared system, each shop is called a [[tenant]]. A tenant may see only its own pages.", pic: "Deskly’s page is marked “may see it”, and the other two “may not”.", panel: scene("rights", 1) },
+        { say: "Can we write “Use only pages of Deskly” into the prompt? You know that a rule helps, but is no guarantee.\nThe secret page is in the prompt too, so the model can still repeat it.", pic: "The rule and a secret page in the prompt. The answer gives the secret away.", panel: scene("rights", 2) },
+        { say: "So this page must never get into the prompt. The search needs a filter that leaves it out.\nBut who names the shop?", pic: "The filter crosses out two pages. Only “Gift cards” goes into the prompt.", panel: scene("rights", 3) },
+        { say: "Not the user. They can type anything, even another shop’s name.\nSo the app takes the shop from the login. The typed text only says what to look for.", pic: "Two separate ways: from the login to the filter, and from the typed text to “Look for”.", panel: scene("rights", 4) },
+        { say: "When does the filter work? We could take the best ten results of all shops, and then remove the wrong ones.\nBut none of these ten belongs to Deskly, so nothing is left.", pic: "Ten results, each with the letter of its shop. None has a D, and all get a cross.", panel: scene("rights", 5) },
+        { say: `Was this bad luck? No. Say that Deskly has 1% of all pieces. Then about 1 of 100 results is from Deskly.\nOf ten results, that is ${afterOf(10).back.toFixed(1)} on average. So mostly, nothing is left.`, pic: "A hundred results. Only one has a D, and it is not in the first ten.", panel: scene("rights", 6) },
+        { say: `So the filter must be a part of the search, which then looks only at the pieces of this shop.\nNow all ${filter.own.back} results belong to Deskly.`, pic: "Ten results, each with a D and a tick.", panel: scene("rights", 7) },
       ],
     },
     {
       id: "rights-ask", kind: "number", value: 1, tolerance: 0, unit: "of 50",
       ask: "A shop owns 2% of all pieces, and the pieces of all shops are well mixed. The search takes the best 50, and then the filter removes the other shops. About how many are left?",
       hint: "How much is 2% of 50?",
-      then: ["About one, and sometimes none. The shop may have ten good pieces, but the model gets only one of them.", `Taking more first is a weak repair. We took the best ${count(afterOf(1000).take)} and then filtered. It still found only ${afterOf(1000).found.toFixed(1)} of the 10 right pieces, and it took ${Math.round(afterOf(1000).ms / afterOf(100).ms)} times longer than with 100.`],
-      panel: scene("rights", 3),
+      then: ["About one, and sometimes none. The shop may have ten good pieces, but the model gets only one of them.", `To take more first is a weak repair. In our test, the best ${count(afterOf(1000).take)} still held only ${afterOf(1000).found.toFixed(1)} of the 10 right pieces, and took ${Math.round(afterOf(1000).ms / afterOf(100).ms)} times longer than the best 100.`],
     },
     {
       id: "copy", kind: "show", title: "The index is a copy",
       keep: "When a page changes or goes away, its pieces in the index must change too.",
       beats: [
-        { say: "The index has a copy of every page: the pieces and their numbers. The search looks only at this copy, never at the page.", pic: "A page about fast shipping, and next to it the copy in the index. Both say the same.", panel: scene("fresh", 0) },
-        { say: "Then Deskly changes a price. The page is new, but the copy is still old. So the assistant tells a customer the old price.", pic: "The page has the new price, the copy has the old one, and the answer is wrong.", panel: scene("fresh", 1) },
-        { say: "So every change must reach the index. A changed page gets new pieces and new numbers. A deleted page loses all of its pieces.", pic: "The copy gets the new price and new numbers. A deleted page loses its pieces.", panel: scene("fresh", 2) },
-        { say: "An update can get lost on the way. So compare the two lists every night: which pages exist, and which pages are in the index?", pic: "A table with three pages. One is only in the index, and one is missing there.", panel: scene("fresh", 3) },
+        { say: "The search is fast and private now. But where does its text come from?\nNot from the page itself. The index has a copy of each page: its pieces and their numbers.", pic: "A page and its copy in the index. Both say 9.90 euros.", panel: scene("fresh", 0) },
+        { say: "One day, Deskly raises the price for fast shipping, and somebody changes the page.\nBut the copy in the index still has the old price.", pic: "The page says 12.90 euros, and the copy still says 9.90.", panel: scene("fresh", 1) },
+        { say: "Then a customer asks for the price. The search finds the old copy.\nSo the assistant names the old price, although the page is right.", pic: "The customer’s question, and the wrong answer: 9.90 euros.", panel: scene("fresh", 2) },
+        { say: "So each change must reach the index too.\nWe cut the changed page again. The new pieces get new numbers, and they replace the old ones.", pic: "The copy has the new price and new numbers.", panel: scene("fresh", 3) },
+        { say: "And when somebody deletes a page? The index does not notice this by itself, so the search can still find the text.\nSo we delete its pieces too.", pic: "The page “Summer sale” is deleted, but its copy is still there.", panel: scene("fresh", 4) },
+        { say: "An update can also get lost, and nobody sees it.\nSo we compare two lists, for example every night: the pages that exist, and the pages in the index. Where they differ, we repair the index.", pic: "A table with three pages. One is only in the index, one is missing there, and it says what to do.", panel: scene("fresh", 5) },
       ],
     },
     {
@@ -87,26 +97,19 @@ export const scale: Lesson = {
       options: ["The pieces of these pages in the index", "A line in the prompt that forbids answers about this shop", "Nothing, because a search can’t find a deleted file"], ok: 0,
       miss: { 1: "The text would still be there, and a prompt can’t protect it.", 2: "The search does not look at the files. It looks at its copy." },
       hint: "Where does the search look?",
-      then: ["The index still has the text and its numbers, so the search can still find it. Delete the pieces too, and then search for them as a check. If the index has a copy of the rights, that copy must change in the same way."],
-      panel: scene("fresh", 0),
+      then: ["The search can still find the text in the index. Delete the pieces too, and then search for them as a check. A copy of the rights in the index must change in the same way."],
     },
     {
-      id: "whole", kind: "show", title: "The whole picture",
+      id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "The login sets the filter, the index makes it fast, and a reranker comes last, if it helps.",
       beats: [
-        { say: `Last comes the order. A [[reranker]] can sort the short list again. It took ${(reranker("minilm").ms / 1000).toFixed(1)} seconds or more, and neither of our two helped both groups. So measure first.`, pic: "A table. One reranker changes nothing, and the other one helps plain questions and hurts codes.", panel: scene("price", 4) },
-        {
-          say: "Now follow a question from Deskly through the large system. Both searches use the same filter.", pic: "A dot moves from the question through vector search, the join, the prompt and the model to the answer.",
-          pipe: { show: [...base], ride: ["question", "meaning", "join", "prompt", "model", "answer"] },
-          panel: { p: "walk", stops: [
-            { at: "question", text: "“How much is fast shipping?” The login says Deskly." },
-            { at: "meaning", text: "The search looks only at Deskly’s pieces. Keyword search does the same." },
-            { at: "join", text: "Two lists become one. A reranker can sort it again, if it helps." },
-            { at: "prompt", text: "The best three pieces go in. None belongs to another shop." },
-            { at: "model", text: "It reads the piece with today’s price." },
-            { at: "answer", text: "“Fast shipping costs 12.90 euros.”" },
-          ] },
-        },
+        { say: "Let us follow a question through the large system. The app knows the shop from the login.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: ["“How much is fast shipping?”", "Login: Deskly"] } },
+        { say: "The index keeps vector search fast, even with 10 million pieces. The filter lets only Deskly’s pieces through.", pic: "The box “Vector search” is marked.", pipe: stop("meaning"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
+        { say: "Keyword search needs the same filter. Without it, a page of another shop could come in here.", pic: "The box “Keyword search” is marked.", pipe: stop("keyword"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
+        { say: "The join makes one list. A [[reranker]] could sort it again, as with the error codes. That takes time, so add it only if your test shows that it helps.", pic: "The box “Join” is marked.", pipe: stop("join"), panel: { p: "stop", title: "First in the joined list", lines: ["Shipping costs › Fast shipping"] } },
+        { say: "The best three pieces go into the prompt. All of them belong to Deskly, so no secret of another shop can come out.", pic: "The box “Prompt” is marked.", pipe: stop("prompt"), panel: { p: "stop", lines: ["Three pieces of Deskly", "“How much is fast shipping?”"] } },
+        { say: "The model reads the new price, because the change has reached the index too.", pic: "The box “Model” is marked.", pipe: stop("model"), panel: { p: "stop", lines: ["Reads “12.90 euros”"] } },
+        { say: "The customer gets the right price, from a search that is fast, private and up to date.", pic: "The box “Answer” is marked.", pipe: stop("answer"), panel: { p: "stop", lines: ["“Fast shipping costs 12.90 euros.”"] } },
       ],
     },
   ],
