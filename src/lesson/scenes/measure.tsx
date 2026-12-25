@@ -1,145 +1,269 @@
+import { CheckIcon, UserIcon, XIcon } from "lucide-react";
+import { useState } from "react";
+import { Slider } from "@/components/ui/slider";
+import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { Bars, Dots, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
-import { ASKED, MODEL as model, MOVED as moved, MRR, PLACES, RECALL } from "./measure.data";
+import { ASKED, KINDS, MODEL as model, MOVED as moved, MRR, PLACES, RECALL } from "./measure.data";
 import { piles } from "./piles";
+import { Ask, Bars, Dots, Frame, Mark, Note, Paper, range, Reply, Say, Title, wait } from "./shapes";
+import { Sketch } from "./sketch";
 
 const text = (i: number) => ASKED[i]!.text;
 /** Real questions that make one of the two searches look good. */
 const LIKED = { old: [2, 3, 7], fresh: [17, 37, 22] };
-const SET = [0, 4, 8, 11, 37, 3];
+const SET = [0, 4, 37];
 export function Examples({ at }: { at: number }) {
-  if (at === 2) return (
+  if (at >= 2) return (
     <div>
-      <p className="grid grid-cols-[1.5fr_1fr] gap-[1em] border-b-[1.5px] border-muted-foreground pb-[0.5em] font-semibold"><span>Question from a customer</span><span>Right page</span></p>
+      <p className="grid grid-cols-[1.4fr_1fr] gap-[1em] border-b-[1.5px] border-muted-foreground pb-[0.5em] font-semibold"><span>Question</span><span>{at === 3 ? "Right page" : ""}</span></p>
       <ul>
-        {SET.map((q, i) => <li key={q} className="sc-in grid grid-cols-[1.5fr_1fr] gap-[1em] border-b py-[0.6em]" style={wait(i * 150)}><span>{text(q)}</span><span className="font-medium">{ASKED[q]!.right}</span></li>)}
+        {SET.map((q, i) => (
+          <li key={q} className={cn("grid min-h-[4.6em] max-[899px]:min-h-[3.6em] max-[899px]:py-[0.45em] grid-cols-[1.4fr_1fr] items-center gap-[1em] border-b py-[0.7em]", at === 2 && "sc-in")} style={wait(i * 180)}>
+            <span>{text(q)}</span>
+            {at === 3 ? <span className="sc-left font-semibold" style={wait(i * 350)}>{ASKED[q]!.right}</span> : <span aria-hidden="true" className="h-[2.2em] rounded-md border border-dashed border-control-border" />}
+          </li>
+        ))}
       </ul>
-      <Note className="mt-[1em]">Six of our {ASKED.length} test questions. We wrote them ourselves, because Deskly is a made-up shop.</Note>
+      <Note className="mt-[1em]">Three of our {ASKED.length} questions. We wrote them ourselves, because Deskly is a made-up shop.</Note>
     </div>
   );
   const side = (name: string, qs: number[], method: "meaning" | "position") => (
     <section className="sc-in">
       <h3 className={cn("border-b-2 pb-[0.4em] font-semibold", method === "meaning" ? "border-meaning text-meaning" : "border-foreground")}>{name}</h3>
-      <ul>{qs.map((q, i) => <li key={q} className="sc-in border-b py-[0.7em]" style={wait(200 + i * 200)}><p>{text(q)}</p><Say tone="ok" className="t-small mt-[0.15em]">place {PLACES[method][q]}</Say></li>)}</ul>
+      <ul>{qs.map((q, i) => <li key={q} className="sc-in min-h-[5.2em] border-b py-[0.6em]" style={wait(150 + i * 150)}><p>{text(q)}</p><Say tone="ok" className="t-small mt-[0.15em]">place {PLACES[method][q]}</Say></li>)}</ul>
     </section>
   );
   return (
-    <div className="flex flex-col gap-[1.2em]">
-      <div className="grid gap-[1.6em] @lg:grid-cols-2">
-        {side("New: both searches, joined", LIKED.fresh, "position")}
-        {at === 1 ? <div data-now>{side("Old: vector search", LIKED.old, "meaning")}</div> : null}
-      </div>
-      <Note>Real results from Deskly’s two searches. We picked these questions on purpose.</Note>
+    <div className="grid grid-cols-2 gap-[1.6em] max-[899px]:gap-[1em]">
+      {side("New search", LIKED.fresh, "position")}
+      {at === 1 ? side("Old search", LIKED.old, "meaning") : null}
     </div>
   );
 }
 
 const passes = (method: "meaning" | "position") => PLACES[method].map((p) => p > 0 && p <= 3);
 const old = passes("meaning"), fresh = passes("position");
-const Grid = ({ name, list, ms = 0 }: { name: string; list: boolean[]; ms?: number }) => (
-  <div className="sc-in" style={wait(ms)}>
-    <p className="mb-[0.6em] flex items-baseline justify-between"><span className="font-medium">{name}</span><b className="text-[1.4em] leading-none font-semibold">{list.filter(Boolean).length} of {list.length}</b></p>
-    <Ticks list={list} columns={Math.min(19, list.length)} ms={ms} />
+const Box = ({ ok, on = true, ms }: { ok: boolean; on?: boolean; ms: number }) => {
+  const Icon = ok ? CheckIcon : XIcon;
+  return (
+    <span className={cn("sc-soft block", !on && "opacity-20")}>
+      <i className={cn("sc-in grid h-[1.7em] place-items-center rounded-[0.25rem] border", ok ? "border-good bg-good-soft text-good" : "border-bad bg-bad-soft text-bad")} style={wait(ms)}><Icon strokeWidth={3} className="size-[0.85em] max-w-full" /></i>
+    </span>
+  );
+};
+/** The same question stands in the same column of both rows. A long list goes on in a second block. */
+const Pairs = ({ qs, columns, second, only }: { qs: number[]; columns: number; second: boolean; only: boolean }) => (
+  <div aria-hidden="true" className="flex flex-col gap-[1.3em]">
+    {range(Math.ceil(qs.length / columns)).map((b) => {
+      const part = qs.slice(b * columns, (b + 1) * columns);
+      const row = (name: string, list: boolean[], ms: number) => (
+        <div className="grid grid-cols-[2.6em_1fr] items-center gap-[0.3em]">
+          <span className="t-small font-medium">{name}</span>
+          <div className="grid gap-[0.2em]" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>{part.map((q, i) => <Box key={q} ok={list[q]!} on={!only || old[q] !== fresh[q]} ms={ms + i * 18} />)}</div>
+        </div>
+      );
+      return <div key={b} className="flex flex-col gap-[0.25em]">{row("Old", old, b * 300)}{second ? row("New", fresh, b * 300) : <div className="h-[1.7em]" />}</div>;
+    })}
   </div>
 );
-export function Run({ at }: { at: number }) {
-  if (at === 0) return (
-    <div>
-      <ul>
-        {[0, 5].map((q, i) => {
-          const p = PLACES.meaning[q]!, ok = p <= 3;
-          return (
-            <li key={q} className={cn("sc-in py-[1.1em]", i ? "border-t" : "pt-0")} style={wait(i * 900)}>
-              <p className="text-[1.15em] font-medium">{text(q)}</p>
-              <Note className="mt-[0.2em]">Right page: {ASKED[q]!.right}</Note>
-              <div className="mt-[0.7em] flex flex-wrap items-center gap-[0.4em]">
-                {range(5).map((k) => <span key={k} className={cn("grid size-[2.2em] place-items-center rounded-md border font-medium", k < 3 ? "border-muted-foreground bg-card" : "border-dashed border-control-border text-muted-foreground", k + 1 === p && (ok ? "border-good bg-good-soft font-bold text-good" : "border-solid border-bad bg-bad-soft font-bold text-bad"))}>{k + 1}</span>)}
-                <Say tone={ok ? "ok" : "bad"} className="ml-[0.6em]" ms={400 + i * 900}>{ok ? "Place 1. It counts." : `Place ${p}. It does not count.`}</Say>
-              </div>
-            </li>
-          );
+const Count = ({ name, n, of, ms }: { name: string; n: number; of: number; ms?: number }) => (
+  <p className={cn(ms !== undefined && "sc-in")} style={wait(ms ?? 0)}><span className="block font-medium">{name}</span><b className="text-[1.6em] leading-tight font-semibold">{n}</b> of {of}</p>
+);
+const hits = (list: boolean[]) => list.filter(Boolean).length;
+
+const Places = ({ q }: { q: number }) => {
+  const p = PLACES.meaning[q]!, ok = p <= 3;
+  return (
+    <section className="sc-in">
+      <Ask>{text(q)}</Ask>
+      <div className="mt-[0.8em] flex flex-wrap items-center gap-[0.4em]">
+        {range(5).map((k) => <span key={k} className={cn("grid size-[2.2em] place-items-center rounded-md border font-medium", k < 3 ? "border-muted-foreground bg-card" : "border-dashed border-control-border text-muted-foreground", k + 1 === p && (ok ? "border-good bg-good-soft font-bold text-good" : "border-solid border-bad bg-bad-soft font-bold text-bad"))}>{k + 1}</span>)}
+        <Say tone={ok ? "ok" : "bad"} className="ml-[0.6em]" ms={450}>{ok ? "counts" : "does not count"}</Say>
+      </div>
+    </section>
+  );
+};
+const Coins = () => {
+  const n = moved.better + moved.worse;
+  const row = (name: string, coin: boolean) => (
+    <section>
+      <p className="mb-[0.6em] font-semibold">{name}</p>
+      <div aria-hidden="true" className="grid grid-cols-11 gap-[0.35em]">
+        {range(n).map((i) => {
+          const one = i < moved.better, Icon = one ? CheckIcon : XIcon;
+          return <span key={i} className={cn("grid aspect-square max-w-[2.6em] place-items-center border-[1.5px]", coin ? cn("sc-drop rounded-full border-foreground", one ? "bg-foreground" : "bg-card") : cn("rounded-[0.25rem]", one ? "border-good bg-good-soft text-good" : "border-bad bg-bad-soft text-bad"))} style={wait(coin ? 200 + i * 50 : 0)}>{coin ? null : <Icon strokeWidth={3} className="size-[55%]" />}</span>;
         })}
-      </ul>
-      <Note>The first three boxes go to the model.</Note>
+      </div>
+    </section>
+  );
+  return <div className="mx-auto flex max-w-[34em] flex-col gap-[2em]">{row(`${n} questions that changed`, false)}{row(`One try with ${n} coins`, true)}</div>;
+};
+export function Run({ at }: { at: number }) {
+  if (at < 2) return (
+    <div className="mx-auto flex min-h-[15em] max-w-[34em] flex-col gap-[2em]">
+      <Places q={0} />
+      {at === 1 ? <Places q={5} /> : null}
     </div>
   );
-  if (at === 3) return (
+  if (at === 5) return <Coins />;
+  if (at === 6) return (
     <div>
       <Title>Points for the place of the right page</Title>
-      <Bars label="5em" room="2.8em" thick="1.7em" gap="0.7em" step={220} rows={([["First", "1", 1], ["Second", "1/2", 1 / 2], ["Third", "1/3", 1 / 3], ["Fourth", "1/4", 1 / 4], ["Not found", "0", 0]] as const).map(([label, p, value]) => ({ label, value, text: p }))} />
-      <div className="sc-in mt-[1.5em] grid grid-cols-2 gap-[1.2em] border-t pt-[1em]" style={wait(1100)}>
-        {([["MRR of the old search", MRR.meaning], ["MRR of the new search", MRR.position]] as const).map(([name, v]) => <p key={name}><b className="block text-[1.9em] leading-tight font-semibold">{v.toFixed(2)}</b>{name}</p>)}
-      </div>
-      <Note className="mt-[0.9em]">The average over all {ASKED.length} questions. We measured this.</Note>
+      <Bars label="5em" room="2.8em" thick="1.7em" gap="0.7em" step={120} rows={([["First", "1", 1], ["Second", "1/2", 1 / 2], ["Third", "1/3", 1 / 3], ["Fourth", "1/4", 1 / 4], ["Not found", "0", 0]] as const).map(([label, p, value]) => ({ label, value, text: p }))} />
+    </div>
+  );
+  if (at === 7) return (
+    <div key="average">
+      <Title>Average points of {ASKED.length} questions</Title>
+      <Bars label="6em" room="4em" thick="2.4em" gap="1.4em" step={350} rows={[{ label: "Old search", value: MRR.meaning, text: MRR.meaning.toFixed(2), tone: "meaning" }, { label: "New search", value: MRR.position, text: MRR.position.toFixed(2) }]} />
     </div>
   );
   return (
-    <div className="flex flex-col gap-[1.6em]">
-      <Title className="!mb-0">Right page in the first three</Title>
-      <Grid name={at === 1 ? "Vector search" : "Old: vector search"} list={old} />
-      {at === 2 ? <div data-now><Grid name="New: both searches, joined" list={fresh} /></div> : null}
-      <Note>{at === 2 ? "Each number is a recall@3 score. " : ""}Each box is one test question. A tick means that the right page was in the first three.</Note>
+    <div>
+      <Title>Right page in the first three</Title>
+      <div className="mb-[1.4em] grid grid-cols-2 gap-[1em]">
+        <Count name="Old search" n={hits(old)} of={old.length} />
+        {at >= 3 ? <Count name="New search" n={hits(fresh)} of={fresh.length} ms={0} /> : null}
+      </div>
+      <Pairs qs={range(old.length)} columns={19} second={at >= 3} only={at === 4} />
+      <Note className="mt-[1.2em]">Real results. Each column is one question.</Note>
     </div>
   );
 }
 
 const m = RECALL.meaning, j = RECALL.position;
+const TOTAL = m.code.n + m.plain.n, TEST = m.code.n / TOTAL;
 const mixed = (r: typeof m, codes: number) => (1 - codes) * (r.plain.hits / r.plain.n) + codes * (r.code.hits / r.code.n);
-export function Mix({ at }: { at: number }) {
-  if (at === 3) return (
-    <div className="flex flex-col gap-[1.6em]">
-      <Title className="!mb-0">Plain questions only</Title>
-      <Grid name="Old: vector search" list={range(m.plain.n).map((i) => i < m.plain.hits)} />
-      <Grid name="New: both searches, joined" list={range(j.plain.n).map((i) => i < j.plain.hits)} ms={400} />
-      <Note>Each box is one plain question. The two searches are only {m.plain.hits - j.plain.hits} boxes apart.</Note>
-    </div>
+const PLAIN = KINDS.flatMap((k, i) => (k === "plain" ? [i] : []));
+const Score = ({ codes }: { codes: number }) => {
+  const rows = [["Old search", mixed(m, codes), "old"], ["New search", mixed(j, codes), "new"]] as const, best = Math.max(...rows.map((r) => r[1]));
+  return (
+    <Bars glide label="6em" room="8em" gap="0.7em" thick="2.1em" rows={rows.map(([label, value, id]) => ({
+      id, label, value, strong: value === best, tone: id === "old" ? "meaning" as const : "ink" as const,
+      text: <>{Math.round(100 * value)}%{value === best ? <Say tone="ok" className="ml-[0.7em]">higher</Say> : null}</>,
+    }))} />
   );
-  const codes = at === 2 ? 0.1 : m.code.n / (m.code.n + m.plain.n);
-  const bars = [["Old: vector search", mixed(m, codes), "old"], ["New: both, joined", mixed(j, codes), "new"]] as const;
-  const best = Math.max(...bars.map((b) => b[1]));
-  const strip = (name: string, share: number, ms: number) => (
-    <div className="sc-in" style={wait(ms)}>
-      <p className="mb-[0.35em] font-medium">{name}</p>
-      <div className="flex h-[2.2em] gap-[2px] font-medium">
-        <span className="grid place-items-center overflow-hidden rounded-l-md bg-track whitespace-nowrap" style={{ width: `${100 * (1 - share)}%` }}>plain {Math.round(100 * (1 - share))}%</span>
-        <span className="grid place-items-center overflow-hidden rounded-r-md bg-foreground whitespace-nowrap text-background" style={{ width: `${100 * share}%` }}>{share > 0.2 ? "codes " : ""}{Math.round(100 * share)}%</span>
+};
+const Key = ({ dark, children }: { dark?: boolean; children: string }) => <span className="t-small inline-flex items-center gap-[0.4em]"><i aria-hidden="true" className={cn("size-[0.85em] rounded-[0.15em] border", dark ? "border-foreground bg-foreground" : "border-control-border bg-card")} />{children}</span>;
+/** The list is made of boxes, and the customers are people, so nobody takes one for the other. */
+const Listed = () => (
+  <section className="sc-in">
+    <p className="mb-[0.5em] flex flex-wrap items-baseline justify-between gap-x-[1em]"><b className="font-semibold">Our {TOTAL} test questions</b><span className="flex gap-[1em]"><Key dark>{`${m.code.n} codes`}</Key><Key>{`${m.plain.n} plain`}</Key></span></p>
+    <div aria-hidden="true" className="grid grid-cols-19 gap-[0.25em]">{range(TOTAL).map((i) => <i key={i} className={cn("h-[1.1em] rounded-[0.2rem] border", i < m.code.n ? "border-foreground bg-foreground" : "border-control-border bg-card")} />)}</div>
+  </section>
+);
+const People = ({ codes }: { codes: number }) => (
+  <section className="sc-in">
+    <p className="mb-[0.5em] flex flex-wrap items-baseline justify-between gap-x-[1em]"><b className="font-semibold">10 customers</b><span className="flex gap-[1em]"><Key dark>{`${codes} ${codes === 1 ? "asks" : "ask"} about a code`}</Key><Key>{`${10 - codes} plain`}</Key></span></p>
+    <div aria-hidden="true" className="grid grid-cols-10 gap-[0.4em]">{range(10).map((i) => <span key={i} className={cn("grid h-[2.3em] place-items-center rounded-full border", i < codes ? "border-foreground bg-foreground text-background" : "border-control-border bg-card text-muted-foreground")}><UserIcon strokeWidth={2} className="size-[1.2em]" /></span>)}</div>
+  </section>
+);
+function Weigh({ at }: { at: number }) {
+  const [chosen, setChosen] = useState(1);
+  const people = at === 6 ? chosen : 1, codes = at < 5 ? TEST : people / 10;
+  return (
+    <div>
+      <Title>{at < 5 ? "Recall@3 for our test set" : "Recall@3 for these customers"}</Title>
+      <Score codes={codes} />
+      <div className="mt-[2em] flex min-h-[13em] flex-col gap-[1.6em] max-[899px]:mt-[1em] max-[899px]:min-h-[9.5em] max-[899px]:gap-[0.8em]">
+        {at < 5 ? <Listed /> : null}
+        {at >= 4 ? <div data-flip="people"><People codes={people} /></div> : null}
+        {at === 4 || at === 5 ? <Note>We made up the mix of these customers.</Note> : null}
+        {at === 6 ? (
+          <div className="px-[0.6em] pt-[0.6em]">
+            <Slider min={0} max={10} step={1} value={[chosen]} onValueChange={([v]) => setChosen(v!)} thumbLabel="How many of 10 customers ask about a code" />
+            <p aria-live="polite" className="sr-only">Old search: {Math.round(100 * mixed(m, codes))}%, new search: {Math.round(100 * mixed(j, codes))}%</p>
+          </div>
+        ) : null}
       </div>
     </div>
   );
-  return (
-    <div>
-      <Title>{at === 2 ? "Right page in the first three, for the customers" : "Right page in the first three"}</Title>
-      <Bars glide label="8.8em" room="8em" gap="0.8em" thick="2.1em" rows={bars.map(([label, value, id]) => ({
-        id, label, value, strong: value === best, tone: id === "old" ? "meaning" as const : "ink" as const,
-        text: <>{Math.round(100 * value)}%{value === best ? <Say tone="ok" className="ml-[0.7em]">higher</Say> : null}</>,
-      }))} />
-      {at >= 1 ? <div {...now(at === 1)} className="mt-[1.6em] flex flex-col gap-[0.9em]">{strip("Our test set", m.code.n / (m.code.n + m.plain.n), 0)}{strip("If 1 of 10 customers asks about a code", 0.1, 450)}</div> : null}
-      <Note className="mt-[1.2em]">{at === 0 ? `For the whole test set. We measured this. ${moved.better} questions got better and ${moved.worse} got worse, and that can be luck.` : at === 1 ? "The test results are measured. The mix of the customers is made up." : "The same results, now with this mix."}</Note>
+}
+export function Mix({ at }: { at: number }) {
+  if (at === 0) return <div><Title>Recall@3</Title><Score codes={TEST} /></div>;
+  if (at === 1) return (
+    <div className="flex flex-col gap-[2em] max-[899px]:gap-[1.2em]">
+      {([["Codes", "code"], ["Plain questions", "plain"]] as const).map(([name, kind], i) => (
+        <section key={kind}>
+          <Title className="max-[899px]:mb-[0.5em]!">{name}</Title>
+          <Bars label="6em" room="5em" thick="1.9em" gap="0.6em" ms={i * 450} step={150} rows={[{ label: "Old search", value: m[kind].hits / m[kind].n, text: `${m[kind].hits} of ${m[kind].n}`, tone: "meaning" }, { label: "New search", value: j[kind].hits / j[kind].n, text: `${j[kind].hits} of ${j[kind].n}` }]} />
+        </section>
+      ))}
     </div>
   );
+  if (at === 2) return <div><Title>Our {PLAIN.length} plain questions</Title><Pairs qs={PLAIN} columns={PLAIN.length} second only /></div>;
+  if (at === 7) return (
+    <div>
+      <Title>Plain questions</Title>
+      <div aria-hidden="true" className="grid grid-cols-14 gap-[0.3em]">
+        {range(PLAIN.length * 4).map((i) => <i key={i} className={cn("h-[1.9em] rounded-[0.25rem] border", i < PLAIN.length ? "border-foreground bg-foreground" : "sc-in border-dashed border-control-border")} style={wait(200 + i * 10)} />)}
+      </div>
+    </div>
+  );
+  return <Weigh at={at} />;
 }
 
+const Rule = () => <Paper title="Refund policy">Opened headphones and earbuds: <Mark>14 days</Mark>. All other opened items: 30 days.</Paper>;
+const STOPS = ["Change", "Test", "Compare", "Add the mistake"];
+/** The circle is whole from the start, so the last stop only takes its place on it. */
+const Loop = ({ all }: { all: boolean }) => {
+  const narrow = useMedia(STACKED), width = narrow ? 360 : 600, height = narrow ? 270 : 340;
+  const cx = width / 2, cy = height / 2, rx = narrow ? 105 : 190, ry = height / 2 - 40, w = narrow ? 134 : 176;
+  const on = (turn: number) => [cx + rx * Math.cos(turn), cy + ry * Math.sin(turn)] as const;
+  const quarter = (i: number) => -Math.PI / 2 + (i * Math.PI) / 2;
+  return (
+    <Sketch view={{ width, height }} label={`A circle: ${STOPS.slice(0, all ? 4 : 3).join(", ")}, and then again from the start.`} className="border-0 bg-transparent">
+      {(size) => (
+        <>
+          {STOPS.map((name, i) => {
+            const [x1, y1] = on(quarter(i)), [x2, y2] = on(quarter(i + 1)), middle = quarter(i + 0.5), [x, y] = on(middle);
+            const lean = (Math.atan2(ry * Math.cos(middle), -rx * Math.sin(middle)) * 180) / Math.PI;
+            return (
+              <g key={name}>
+                <path d={`M${x1} ${y1}A${rx} ${ry} 0 0 1 ${x2} ${y2}`} pathLength={1} fill="none" strokeWidth="2" className="sc-line stroke-muted-foreground" style={wait(i * 180)} />
+                <path d="M-6 -7L6 0L-6 7" transform={`translate(${x} ${y}) rotate(${lean})`} fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="stroke-muted-foreground" />
+              </g>
+            );
+          })}
+          {STOPS.slice(0, all ? 4 : 3).map((name, i) => {
+            const [x, y] = on(quarter(i)), fresh = i === 3;
+            return (
+              <g key={name} className="sc-in" style={wait(fresh ? 150 : i * 180)}>
+                <rect x={x - w / 2} y={y - 26} width={w} height="52" rx="8" strokeWidth={fresh ? 2.5 : 1.5} className={cn("fill-card", fresh ? "stroke-foreground" : "stroke-muted-foreground")} />
+                <text x={x} y={y} dy="0.35em" textAnchor="middle" fontSize={narrow ? 16 : size(18)} className="fill-foreground font-semibold">{name}</text>
+              </g>
+            );
+          })}
+        </>
+      )}
+    </Sketch>
+  );
+};
 export function Answers({ at }: { at: number }) {
-  if (at === 2) return (
-    <div>
-      <ol className="flex flex-col gap-[0.7em]">
-        {["You change something: the pieces, the search, the model or the prompt", "You run the search test and the answer test", "You look at each group of questions, and then you decide", "A customer finds a mistake, and it becomes a new test question"].map((t, i) => (
-          <li key={t} className="sc-in flex items-center gap-[1em] rounded-lg border bg-card px-[1.1em] py-[0.8em]" style={wait(i * 300)}><b className="text-[1.4em] leading-none font-semibold text-muted-foreground">{i + 1}</b><span className="font-medium">{t}</span></li>
-        ))}
-      </ol>
-      <Note className="mt-[1em]">Then it starts again with the next change.</Note>
+  const stacked = useMedia(STACKED);
+  if (at >= 4) return <div className="mx-auto max-w-[34em]"><Loop all={at === 5} /></div>;
+  if (at === 3) return (
+    <div className="mx-auto flex max-w-[34em] flex-col gap-[2em]">
+      {([["A person", [3, 11, 17]], ["A second model", range(20)]] as const).map(([name, seen], k) => (
+        <section key={name}>
+          <p className="mb-[0.6em] font-semibold">{name}</p>
+          <div aria-hidden="true" className="grid grid-cols-10 gap-[0.4em]">{range(20).map((i) => <span key={i} className="grid h-[2.1em] place-items-center rounded-lg rounded-br-[0.1rem] border border-control-border bg-card">{(seen as readonly number[]).includes(i) ? <CheckIcon strokeWidth={2.6} className="sc-fade size-[1.1em]" style={wait(k * 500 + i * 20)} /> : null}</span>)}</div>
+        </section>
+      ))}
     </div>
   );
   return (
-    <div className="grid items-start gap-[1.4em] @lg:grid-cols-2">
-      <Frame id="prompt"><Paper title="Refund policy">Opened headphones and earbuds: <Mark>14 days</Mark>. All other opened items: 30 days.</Paper><p className="mt-[0.8em]"><Say tone="ok">Search did its job.</Say></p></Frame>
-      {at === 0 ? <div><Dots per={6} piles={[{ key: "14", label: "14 days", tone: "ok" }, { key: "30", label: "30 days", tone: "bad" }]} states={[{ "14": piles(model.page)["14"], "30": piles(model.page)["30"] }]} /><Note className="mt-[1em]">The {model.runs} answers from lesson 2, with the right page in the prompt.</Note></div> : (
-        <div data-now className="flex flex-col items-start gap-[1em]">
-          <div className="sc-in text-[1.1em]"><Reply>“You have <Mark>30 days</Mark> to return them.”</Reply></div>
-          <p className="sc-in" style={wait(400)}>Is “30 days for earbuds” on the page?</p>
-          <p className="sc-stamp rounded-md border-[1.5px] border-bad px-[0.7em] py-[0.2em]" style={wait(900)}><Say tone="bad">No. The answer fails.</Say></p>
-        </div>
-      )}
+    <div className="mx-auto flex max-w-[36em] flex-col gap-[1.4em] max-[899px]:gap-[0.9em]">
+      <Frame id="prompt" className="sc-in bg-card"><div className="flex flex-col gap-[0.7em]"><Rule />{at === 0 || (at === 1 && !stacked) ? <Ask>{model.question}</Ask> : null}</div></Frame>
+      <div className="min-h-[9em] max-[899px]:min-h-0">
+        {at === 1 ? <Dots per={10} piles={[{ key: "14", label: "14 days", tone: "ok" }, { key: "30", label: "30 days", tone: "bad" }]} states={[{ "14": piles(model.page)["14"], "30": piles(model.page)["30"] }]} /> : null}
+        {at === 2 ? (
+          <div className="flex flex-col items-start gap-[0.9em]">
+            <div className="sc-in text-[1.1em]"><Reply>“You have <Mark>30 days</Mark> to return the earbuds.”</Reply></div>
+            <p className="sc-stamp rounded-md border-[1.5px] border-bad px-[0.7em] py-[0.2em]" style={wait(600)}><Say tone="bad">The page says something else</Say></p>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
