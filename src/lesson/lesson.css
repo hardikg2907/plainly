@@ -29,7 +29,13 @@
 .lesson-ask { font-size: 1.875rem; line-height: 1.24; font-weight: 700; letter-spacing: -0.02em; text-wrap: pretty; }
 
 @media (max-width: 1223px) { .lesson { --side: 4rem; --edge: 2.75rem; } .lesson-picture { padding-right: 2.75rem; } }
-@media (max-height: 720px), (max-height: 799px) and (max-width: 899px) {
+/* A laptop window under 900 px high needs less space above the diagram and the closer look, or the picture side scrolls. */
+@media (min-width: 900px) and (min-height: 780px) and (max-height: 900px) {
+  .lesson-picture { padding-bottom: 0.75rem; }
+  .lesson-picture:not(.lesson-one-row) { padding-top: clamp(1.5rem, 22dvh - 10rem, 6.5rem); }
+  .look { margin-top: clamp(2.25rem, 14dvh - 5.75rem, 3.75rem); }
+}
+@media (max-height: 779px), (max-height: 799px) and (max-width: 899px) {
   .lesson-title { font-size: 2.25rem; }
   .lesson-ask { font-size: 1.4375rem; }
   .lesson-text .type-teach { font-size: 1.0625rem; line-height: 1.45; }

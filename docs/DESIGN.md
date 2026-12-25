@@ -39,7 +39,7 @@ One line at the top of `src/index.css` sets the size of the whole site: the root
 - Lines of 1 to 2 px, outlines and movements stay in px. A test fails when a font size in px is added.
 - A drawing that is laid out from numbers gets its room from `useRoom` in `src/lesson/use-room.ts`, in units of 1/16 rem.
 - Text never goes below 13 px on a laptop. A click target is at least 24 px, and a main button at least 40 px high.
-- The root font size does not change media queries, so they hold real px. The laptop starts at 900 px. A window up to 720 px high gets a lower diagram and smaller lesson text, so the closer look fits. `SHORT` in `src/lib/media.ts`, `short` in `src/index.css` and `lesson.css` hold the same line.
+- The root font size does not change media queries, so they hold real px. The laptop starts at 900 px. A window up to 779 px high gets a lower diagram and smaller lesson text, so the closer look fits. `SHORT` in `src/lib/media.ts`, `short` in `src/index.css` and `lesson.css` hold the same line.
 - The px values below are the sizes on a laptop.
 
 ## Type
@@ -168,7 +168,7 @@ A reader knows these from every good app, so they must never have to ask for the
 No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bottom bar 5.25 rem (76 px) that never moves.
 
 - **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then hint, so far and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
-- **Left, up to 37.5 rem (540 px):** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. The picture side fits 1280 × 720 and 1440 × 900 without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed. There, the part that a beat is about has `data-now`, and it scrolls into view when the beat starts.
+- **Left, up to 37.5 rem (540 px):** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. The picture side fits every window from 1280 × 720 up without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed. There, the part that a beat is about has `data-now`, and it scrolls into view when the beat starts.
 - **Bottom bar:** back, and one main button with the Enter sign. It is always in the same place, so the reader never searches for it.
 - **One step at a time.** After an answer, the options give way to the explanation, and the main button is "Continue". Mark a wrong choice kindly: "Not quite." and then the reason. A wrong answer never blocks the reader.
 - **A question** has options with a visible edge, a number key at the left and a hover state. The hint sits directly under them, as well as in the top bar.

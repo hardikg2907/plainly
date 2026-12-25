@@ -1,6 +1,6 @@
 @import "tailwindcss";
 /* A window with little height. The long form, because the short one breaks at a comma. */
-@custom-variant short { @media (max-height: 720px), (max-height: 799px) and (max-width: 899px) { @slot; } }
+@custom-variant short { @media (max-height: 779px), (max-height: 799px) and (max-width: 899px) { @slot; } }
 
 /* Only the Latin files. The second of each pair loads when an answer has a letter such as ő. */
 @font-face {
