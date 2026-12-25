@@ -233,6 +233,69 @@ export const embed: Lesson = {
         `\`vectors\` holds the real embeddings of our help pages, with ${size} numbers each. \`vectors["pages"]\` has a list of numbers for each page name, and \`vectors["questions"]\` has one for each question.`,
       ],
       data: ["vectors"],
+      parts: [
+        {
+          title: "Multiply and add",
+          say: "This function gives the dot product. It goes through both lists at the same time, and it adds one result for each place. What do we add each time?",
+          code: "def dot(a, b):\n    total = 0\n    for x, y in zip(a, b):\n        total = total + ___\n    return total\n",
+          fill: ["x * y"],
+          python: [
+            { code: "def dot(a, b):", means: "This starts a function with the name `dot`. It takes two lists, `a` and `b`." },
+            { code: "for x, y in zip(a, b):", means: "This repeats the line under it, once for each place in the lists. `x` is the number from `a`, and `y` is the number from `b`." },
+            { code: "return total", means: "This gives the result back." },
+          ],
+          tests: [
+            { why: "The example from this lesson", call: "dot([4, 3], [3, 4])", want: "24" },
+            { why: "The page that you calculated", call: "dot([4, 3], [0, 5])", want: "15" },
+          ],
+          hint: "In the first round, `x` is 4 and `y` is 3. You multiplied them by hand. In Python, `*` multiplies.",
+        },
+        {
+          title: "The length of an arrow",
+          say: "For the length, we multiply each number by itself, add the results, and take the square root. Our function `dot` can do the first two steps. Which list does it need as the second one?",
+          code: "from math import sqrt\n\ndef length(a):\n    return sqrt(dot(a, ___))\n",
+          fill: ["a"],
+          python: [
+            { code: "from math import sqrt", means: "This gets the function for the square root. It comes with Python." },
+          ],
+          tests: [
+            { why: "The arrow of the question", call: "length([4, 3])", want: "5" },
+            { why: "The long arrow", call: "length([6, 8])", want: "10" },
+          ],
+          hint: "“Each number by itself” means that both lists are the same list.",
+        },
+        {
+          title: "The score",
+          say: "Now you have both parts of cosine similarity. We divide the dot product by something. By what?",
+          code: "def cosine(a, b):\n    return dot(a, b) / (___)\n",
+          fill: ["length(a) * length(b)"],
+          tests: [
+            { why: "The example from this lesson", call: "cosine([4, 3], [3, 4])", want: "0.96" },
+            { why: "A longer arrow in the same direction gets the same score", call: "cosine([4, 3], [6, 8])", want: "0.96" },
+            { why: "Two arrows at a right angle", call: "cosine([4, 3], [-3, 4])", want: "0" },
+          ],
+          hint: "By hand, you divided 24 by 5\u00a0×\u00a05. Each 5 was the length of one arrow.",
+        },
+        {
+          title: "The search",
+          say: `Now we use the real embeddings, with ${size} numbers for each page. The search gives every page a score, and puts the best ones first. How do we get the score of one page?`,
+          code: "def search(question, k=3):\n    q = vectors[\"questions\"][question]\n    found = []\n    for name, numbers in vectors[\"pages\"].items():\n        found.append((___, name))\n    found.sort(reverse=True)\n    return [name for score, name in found[:k]]\n",
+          fill: ["cosine(q, numbers)"],
+          python: [
+            { code: "q = vectors[\"questions\"][question]", means: "`q` is now the saved list of numbers for this question." },
+            { code: "for name, numbers in vectors[\"pages\"].items():", means: "This goes through all pages. Each time, you have the name of one page and its list of numbers." },
+            { code: "found.append((…, name))", means: "This adds the score and the name of the page to the end of the list `found`." },
+            { code: "found.sort(reverse=True)", means: "This sorts the list, with the highest score first." },
+            { code: "return [name for score, name in found[:k]]", means: "This takes the first `k` results and gives back only their names." },
+          ],
+          tests: [
+            { why: "The lost parcel, without a common word", call: "search('My parcel never showed up', 1)", want: "['Lost deliveries']" },
+            { why: "The best three, in the right order", call: "search('The app keeps logging me out', 3)", want: "['Session problems', 'App release log', 'Error codes, app sync, list 1']" },
+          ],
+          hint: "You wrote a function that compares two lists of numbers. Here, the two lists are `q` and `numbers`.",
+        },
+      ],
+      play: "print(search(\"My lamp stopped working after a year\", 5))",
       starter: "from math import sqrt\n\ndef cosine(a, b):\n    # multiply, add, and divide by both lengths\n    pass\n\ndef search(question, k=3):\n    q = vectors[\"questions\"][question]\n    # compare q with every page, and return the k best names\n    pass\n",
       tests: [
         { why: "The example from this lesson", call: "cosine([4, 3], [3, 4])", want: "0.96" },
@@ -246,10 +309,10 @@ export const embed: Lesson = {
         "The length of `a` is the square root of its dot product with itself.",
         "`sorted(names, key=..., reverse=True)` puts the highest score first. The key of a name is its `cosine` with `q`. Then take the first `k`.",
       ],
-      solution: "from math import sqrt\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\ndef cosine(a, b):\n    return dot(a, b) / (sqrt(dot(a, a)) * sqrt(dot(b, b)))\n\ndef search(question, k=3):\n    q = vectors[\"questions\"][question]\n    pages = vectors[\"pages\"]\n    return sorted(pages, key=lambda name: cosine(q, pages[name]), reverse=True)[:k]\n",
+      solution: "from math import sqrt\n\ndef dot(a, b):\n    total = 0\n    for x, y in zip(a, b):\n        total = total + x * y\n    return total\n\ndef length(a):\n    return sqrt(dot(a, a))\n\ndef cosine(a, b):\n    return dot(a, b) / (length(a) * length(b))\n\ndef search(question, k=3):\n    q = vectors[\"questions\"][question]\n    found = []\n    for name, numbers in vectors[\"pages\"].items():\n        found.append((cosine(q, numbers), name))\n    found.sort(reverse=True)\n    return [name for score, name in found[:k]]\n",
       then: [
         "This is a real vector search. It compares the question with every page, which is fine for 40 pages. The last lesson of this chapter shows what to do with millions.",
-        "Now try `print(search(\"My lamp stopped working after a year\", 5))`. The customer needs “Two-year guarantee”. Where is it, and why?",
+        "Run it with the question about the lamp. The customer needs “Two-year guarantee”. Where is this page in the list, and why?",
       ],
     },
   ],

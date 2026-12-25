@@ -74,7 +74,23 @@ export interface RestStep extends Base {
   /** What the reader has now, and what comes next. */
   say: string;
 }
-/** The reader writes a small part of the system in Python. */
+/** `why` says in plain words what the test checks. With `near`, each number may differ from the wanted one by that much. */
+export interface BuildTest { call: string; want: string; why: string; near?: number }
+/** A few lines of the task, where only the idea is missing. A reader who has never used Python can fill it. */
+export interface BuildPart {
+  title: string;
+  /** What these lines do, and a question that leads to the gap. */
+  say: string;
+  /** Python with `___` at each gap. The filled parts before it run first. */
+  code: string;
+  /** What fits into each gap, in their order. Another answer that passes the tests is also right. */
+  fill: string[];
+  /** What the Python in these lines means, for each thing that is new in this task. */
+  python?: { code: string; means: string }[];
+  tests: BuildTest[];
+  hint: string;
+}
+/** The reader builds a small part of the system in Python: first by filling gaps, and all alone if they want. */
 export interface BuildStep extends Base {
   kind: "build";
   title: string;
@@ -85,9 +101,13 @@ export interface BuildStep extends Base {
   given?: string;
   /** Files from public/data. Each one is a variable with the name of the file, without its ending. */
   data?: string[];
+  /** The task in 3 to 5 small parts. Together, the filled parts are the whole solution. */
+  parts?: BuildPart[];
+  /** A line that the reader runs with the finished code. */
+  play?: string;
+  /** From here on: for a reader who writes everything without help. `task` says what. */
   starter: string;
-  /** `why` says in plain words what the test checks. With `near`, each number may differ from the wanted one by that much. */
-  tests: { call: string; want: string; why: string; near?: number }[];
+  tests: BuildTest[];
   /** From a small push to nearly the answer. */
   hints: string[];
   solution: string;
