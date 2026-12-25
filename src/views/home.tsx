@@ -16,10 +16,10 @@ import { SaveWarning } from "@/progress/parts";
 type Chapter = (typeof CHAPTERS)[number];
 
 function LessonRow({ p, lesson, here, due }: { p: Progress; lesson: LessonLine; here: boolean; due: boolean }) {
-  const done = isDone(p, lesson), half = isHalf(p, lesson), { step, of } = placeIn(lesson, p);
+  const done = isDone(p, lesson), half = isHalf(p, lesson), { share } = placeIn(lesson, p);
   const state: RowState = due ? "back" : done ? "finished" : here ? "next" : half ? "started" : "open";
   return (
-    <Row to={due ? "/check" : `/lesson/${lesson.id}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={questionOf(lesson.question).short} state={state} value={step / of} here={here} later={!done && !here && !half}
+    <Row to={due ? "/check" : `/lesson/${lesson.id}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={questionOf(lesson.question).short} state={state} value={share} here={here} later={!done && !here && !half}
       strong={due || here} note={due ? "Back today" : here ? "You are here" : <Minutes>{lesson.minutes} min</Minutes>} />
   );
 }

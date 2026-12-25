@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { IconButton } from "@/components/icon-button";
 import type { Lesson } from "@/content/types";
 import { plain } from "@/lib/markup";
-import { useMedia } from "@/lib/media";
+import { STACKED, useMedia } from "@/lib/media";
 import { get, saveStep, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { LessonBar } from "./bar";
@@ -37,7 +37,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const [film, setFilm] = useState<number | null>(null);
   const moved = useRef(false);
   const page = useRef<HTMLElement>(null);
-  const stacked = useMedia("(max-width: 899px)");
+  const stacked = useMedia(STACKED);
   useTitle(lesson.title);
   const first = useSelect((p) => (p.lessons[lesson.id]?.done ? 1 : 0));
 
@@ -131,7 +131,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
 
   if (index === last) return <End lesson={lesson} onLeave={index > first ? () => go(index - 1, true) : undefined} />;
 
-  const within = show ? (beat + 1) / (show.beats.length + 1) : answer === undefined ? 0 : 1;
+  const within = show ? beat / show.beats.length : answer === undefined ? 0 : 1;
   const kept = lesson.steps.slice(0, answer !== undefined ? index : Math.max(0, index - 1)).filter((s) => s.kind === "show").map((s) => s.keep);
   const canHint = question !== null && answer === undefined && !hint;
   const bar = (

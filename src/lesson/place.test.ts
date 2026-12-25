@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LESSONS } from "@/content/lessons";
 import { LESSON_LIST } from "@/content/outline";
 import type { Draft } from "@/lib/store";
-import { fillOf, partsOf, placeIn } from "./place";
+import { partsOf, placeAtEnd, placeIn } from "./place";
 
 const lesson = LESSONS[1]!, taught = lesson.steps.length;
 const at = (step: number, draft?: Partial<Draft>, within?: number) => placeIn(lesson, {
@@ -31,18 +31,17 @@ describe("the place in a lesson", () => {
       at(taught + 1), at(taught + 1, { stage: "compare" }), at(taught + 1, { stage: "cases" }), at(taught + 1, { stage: "cases", picks: [0] }), at(taught + 1, { stage: "cases", picks: [0, 0], at: 1 }),
     ];
     way.slice(1).forEach((p, i) => {
-      expect(p.finished).toBeGreaterThanOrEqual(way[i]!.finished);
+      expect(p.share).toBeGreaterThanOrEqual(way[i]!.share);
       expect(p.part).toBeGreaterThanOrEqual(way[i]!.part);
       expect(p.minutesLeft).toBeLessThanOrEqual(way[i]!.minutesLeft);
     });
-    for (const p of way) { expect(p.finished).toBeLessThan(p.of); expect(p.minutesLeft).toBeGreaterThan(0); }
+    for (const p of way) { expect(p.share).toBeLessThan(1); expect(p.minutesLeft).toBeGreaterThan(0); }
     const done = at(taught + 1, { stage: "done", picks: [0, 0, 0], at: 2 });
-    expect([done.finished, done.minutesLeft]).toEqual([done.of, 0]);
-    expect(fillOf(lesson, done.finished).every((share) => share === 1)).toBe(true);
+    expect(done).toEqual(placeAtEnd(lesson));
   });
-  it("names the answer and the cases as the last two steps", () => {
-    expect([at(taught).step, at(taught + 1).step, at(taught + 1, { stage: "compare" }).step, at(taught + 1, { stage: "cases" }).step]).toEqual([taught, taught + 1, taught + 1, taught + 2]);
-    expect(at(taught + 1, { stage: "cases" }).part).toBe(at(1).parts);
+  it("names the whole picture, the answer and the cases as the last three parts", () => {
+    const { parts } = at(1);
+    expect([at(taught).part, at(taught + 1).part, at(taught + 1, { stage: "compare" }).part, at(taught + 1, { stage: "cases" }).part]).toEqual([parts - 2, parts - 1, parts - 1, parts]);
   });
   it("stays in the part of a question after its answer", () => {
     expect([at(2, undefined, 1).part, at(3).part]).toEqual([1, 2]);

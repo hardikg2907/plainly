@@ -8,7 +8,7 @@ import { useTitle } from "@/lib/title";
 import { longDay } from "@/progress/logic";
 import { LessonBar } from "./bar";
 import { Boxes } from "./picture";
-import { partsOf } from "./place";
+import { placeAtEnd } from "./place";
 import { Screen } from "./screen";
 import { CasesResult, Closed, Deeper, isDue, MainPoints, nextAfter, ReturnDay, Saved, Top, useDue, YourAnswer } from "./what-you-have";
 
@@ -25,7 +25,6 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
   const text = marks?.at(-1)?.text ?? "";
   const result = marks?.findLast((m) => m.cases);
   const next = nextAfter(lesson, useProgress());
-  const parts = partsOf(lesson).length, of = lesson.steps.length + 2;
 
   const points = (
     <section aria-labelledby="points">
@@ -36,7 +35,7 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
   );
 
   return (
-    <Screen bar={<LessonBar lesson={lesson} place={{ step: of, of, part: parts, parts, finished: of, minutesLeft: 0 }} />}>
+    <Screen bar={<LessonBar lesson={lesson} place={placeAtEnd(lesson)} />}>
       <main className="lesson-page">
         <Top picture={due ? undefined : <Boxes lesson={lesson} />}>
           <p className="type-label flex items-center gap-2 font-medium text-muted-foreground"><CircleCheckIcon aria-hidden="true" className="size-[18px] text-good" />You finished this lesson on {longDay(done)}.</p>

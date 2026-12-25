@@ -20,9 +20,9 @@ export function Hero({ title, text, lesson, children }: Props) {
 
 export const Fact = ({ children }: { children: ReactNode }) => <span className="type-label inline-flex items-center gap-[7px] text-hero-muted">{children}</span>;
 export const HeroTime = ({ children }: { children: ReactNode }) => <Fact><ClockIcon aria-hidden="true" className="size-[17px]" />{children}</Fact>;
-export const Place = ({ at, of }: { at: number; of: number }) => (
+export const Place = ({ part, parts, share }: { part: number; parts: number; share: number }) => (
   <Fact>
-    <span aria-hidden="true" className="h-[5px] w-[110px] overflow-hidden rounded-full bg-hero-line/35"><span className="block h-full bg-hero-mark" style={{ width: `${(100 * at) / of}%` }} /></span>
-    <span className="sr-only">Step </span>{at} of {of}
+    <span aria-hidden="true" className="h-[5px] w-[110px] overflow-hidden rounded-full bg-hero-line/35"><span className="block h-full bg-hero-mark" style={{ width: `${100 * share}%` }} /></span>
+    <span className="sr-only">Part </span>{part} of {parts}
   </Fact>
 );
