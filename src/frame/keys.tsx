@@ -9,13 +9,14 @@ interface Group { name: string; keys: { keys: string[]; text: string }[] }
 const key = (text: string, ...keys: string[]) => ({ keys, text });
 
 /** Only the keys that work here. A finished lesson has no steps, so the page itself says what is open. */
-export function keysFor(path: string, open: { steps: boolean; wide: boolean }): Group[] {
+export function keysFor(path: string, open: { steps: boolean; wide: boolean; code?: boolean }): Group[] {
   const [, page, id] = path.split("/");
   const groups: Group[] = [];
   const below = page === "check" || ((page === "drills" || page === "build") && id);
   if (page === "lesson") {
     groups.push({ name: "In this lesson", keys: [
       ...(open.steps ? [key("Go on", "Enter"), key("Choose an answer", "1", "to", "4"), key("Go back", "←", "or", "Backspace"), key("Show the hint of a question", "H")] : []),
+      ...(open.code ? [key("Run the tests, from the code", keysOf("Enter")), key("Leave the code box", "Esc", "then", "Tab")] : []),
       key("Close the lesson", "Esc"),
     ] });
   } else if (page === "follow") {
@@ -43,7 +44,7 @@ export function keysFor(path: string, open: { steps: boolean; wide: boolean }): 
 }
 
 export default function Keys({ path, open, onOpenChange, onClosed }: PanelProps) {
-  const groups = keysFor(path, { steps: document.querySelector(".lesson-foot") !== null, wide: isWide() });
+  const groups = keysFor(path, { steps: document.querySelector(".lesson-foot") !== null, wide: isWide(), code: document.querySelector("[data-keeps-escape]") !== null });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onCloseAutoFocus={onClosed} className="max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto sm:max-w-[35rem]">

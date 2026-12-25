@@ -31,6 +31,8 @@ export interface SavedRound {
   /** Every day with a complete round, the newest one last, and how many strong replies the reader chose on it. */
   days: { day: string; got: number }[];
 }
+/** The tests passed, or the reader opened the solution. */
+export type Built = "passed" | "shown";
 export const ROUND_END = 6;
 export interface Progress {
   v: 1;
@@ -51,8 +53,10 @@ export interface Progress {
   drafts: Record<string, Draft>;
   /** The key is the id of the lesson. */
   rounds: Record<string, SavedRound>;
+  /** What the reader built in each lesson, by the name of its step. A step that they skipped is not here. */
+  builds: Record<string, Record<string, Built>>;
 }
-export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {}, rounds: {} });
+export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {}, rounds: {}, builds: {} });
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -104,6 +108,7 @@ export function clean(x: unknown): Progress | null {
       const furthest = picks.length === 3 ? ROUND_END : 2 * picks.length + 1;
       return { step: Math.min(int(v.step, 0, ROUND_END) ?? 0, furthest), picks, days: [...results].map(([day, got]) => ({ day, got })).sort((a, b) => a.day.localeCompare(b.day)) };
     }),
+    builds: entries(x.builds, (v) => (isObj(v) ? entries(v, (how) => (how === "passed" || how === "shown" ? how : null)) : null)),
   };
 }
 
@@ -175,6 +180,11 @@ export function finishRound(id: string, picks: number[], got: number) {
   const day = dayKey(), before = (state.rounds[id]?.days ?? []).filter((d) => d.day !== day);
   set(active(state));
   saveRound(id, { picks, days: [...before, { day, got }] });
+}
+/** Opening the solution later does not take away that the reader built it. */
+export function saveBuild(lesson: string, step: string, how: Built) {
+  const before = state.builds[lesson];
+  if (before?.[step] !== "passed") set({ ...state, builds: { ...state.builds, [lesson]: { ...before, [step]: how } } });
 }
 /** Practice counts as a study day and changes nothing else. */
 export const practised = () => set(active(state));

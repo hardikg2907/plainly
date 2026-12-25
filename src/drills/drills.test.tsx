@@ -20,10 +20,10 @@ class FakeWorker {
   static all: FakeWorker[] = [];
   onmessage: ((e: { data: Reply }) => void) | null = null;
   onerror: (() => void) | null = null;
-  asked: Ask[] = [];
+  asked: Extract<Ask, { t: "run" }>[] = [];
   dead = false;
   constructor() { FakeWorker.all.push(this); }
-  postMessage(a: Ask) { this.asked.push(a); }
+  postMessage(a: Ask) { if (a.t === "run") this.asked.push(a); }
   terminate() { this.dead = true; }
   say(data: Reply) { act(() => this.onmessage?.({ data })); }
 }
@@ -247,7 +247,7 @@ describe("code", () => {
   it("says when Python can't start, and tries again", async () => {
     render(<DrillView id="write-rrf" />);
     await screen.findByText(/Python is starting/);
-    worker().say({ t: "failed" });
+    worker().say({ t: "failed", fault: "python" });
     await userEvent.click(button("Try again"));
     expect(FakeWorker.all).toHaveLength(2);
     expect(screen.getByText(/Python is starting/)).toBeTruthy();

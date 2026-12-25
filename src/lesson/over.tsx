@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, LockIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CircleDashedIcon, LockIcon, XIcon } from "lucide-react";
 import { type RefObject, useRef, useState } from "react";
 import { IconButton } from "@/components/icon-button";
 import { Link } from "@/components/link";
@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { LESSON_LIST as LESSONS } from "@/content/outline";
+import { useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { partList } from "./parts";
+import { groupsOf, partList, type PartGroup } from "./parts";
 import { Picture, usedBoxes } from "./picture";
 import { PipeDiagram } from "./pipe";
 import { NAMES } from "./pipe-layout";
@@ -84,24 +85,21 @@ const row = "grid w-full grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] items-start g
 function Read({ lesson, here, seen, why, read, onJump, onRead, leave }: Of<"read"> & { leave: (go: () => void) => void }) {
   const at = LESSONS.findIndex((l) => l.id === lesson.id), before = LESSONS[at - 1], after = LESSONS[at + 1];
   const parts = partList(lesson), step = read ? lesson.steps[read.step - 1] : undefined;
-  return (
-    <>
-      <div className="flex items-center justify-between border-b py-3 pr-3 pl-6">
-        <SheetTitle>What you have read</SheetTitle>
-        <SheetClose asChild><IconButton label="Close"><XIcon /></IconButton></SheetClose>
-      </div>
-      <ol className="min-h-0 flex-1 overflow-y-auto py-2">
-        {parts.map((part, i) => {
+  const built = useSelect((p) => p.builds[lesson.id]);
+  const list = ({ name, from, parts: some }: PartGroup) => (
+      <ol key={name} aria-label={name || undefined} className="py-2">
+        {some.map((part, n) => {
+          const i = from + n, skipped = part.build !== undefined && !built?.[part.build];
           const shut = i >= seen, now = i + 1 === here, past = !shut && !now;
           const inside = (
             <>
               <span aria-hidden="true" className="font-semibold text-muted-foreground">{i + 1}</span>
               <span className="min-w-0">
                 <span className={cn("block", shut ? "text-muted-foreground" : "font-semibold")}>{part.title}</span>
-                {past && part.keep ? <span className="type-label block text-muted-foreground"><RichText text={part.keep} words={false} /></span> : null}
+                {past && skipped ? <span className="type-label block text-muted-foreground">Not built yet</span> : past && part.keep ? <span className="type-label block text-muted-foreground"><RichText text={part.keep} words={false} /></span> : null}
                 {now ? <span className="type-label block font-medium text-primary-ink">You are here</span> : null}
               </span>
-              {shut ? <LockIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.0625rem] text-muted-foreground" /> : past ? <CheckIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.125rem] text-good" strokeWidth={2.4} /> : null}
+              {shut ? <LockIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.0625rem] text-muted-foreground" /> : past && skipped ? <CircleDashedIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.125rem] text-muted-foreground" /> : past ? <CheckIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.125rem] text-good" strokeWidth={2.4} /> : null}
             </>
           );
           return (
@@ -119,6 +117,16 @@ function Read({ lesson, here, seen, why, read, onJump, onRead, leave }: Of<"read
           );
         })}
       </ol>
+  );
+  return (
+    <>
+      <div className="flex items-center justify-between border-b py-3 pr-3 pl-6">
+        <SheetTitle>What you have read</SheetTitle>
+        <SheetClose asChild><IconButton label="Close"><XIcon /></IconButton></SheetClose>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {groupsOf(lesson).map((g) => (g.name ? <section key={g.name}><h3 className="type-label border-b bg-panel px-6 py-2 font-semibold text-muted-foreground">{g.name}</h3>{list(g)}</section> : list(g)))}
+      </div>
       {seen < parts.length ? <p className="type-label flex gap-2.5 border-t px-6 py-3 text-muted-foreground"><LockIcon aria-hidden="true" className="mt-[0.1875rem] size-4 shrink-0" />{why}</p> : null}
       <nav aria-label="Other lessons" className="type-label grid grid-cols-2 border-t font-medium [&>a]:flex [&>a]:min-h-14 [&>a]:items-center [&>a]:gap-2 [&>a]:px-5 [&>a]:py-2.5 [&>a]:text-primary-ink [&>a:hover]:bg-muted [&>a:focus-visible]:-outline-offset-2">
         {before ? <Link to={`/lesson/${before.id}`}><ArrowLeftIcon aria-hidden="true" className="size-4 shrink-0" /><span><span className="type-small block font-normal text-muted-foreground">Previous lesson<span className="sr-only">: </span></span>{before.title}</span></Link> : <span />}

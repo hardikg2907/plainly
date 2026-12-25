@@ -8,6 +8,8 @@ import traceback
 FILE = "<your code>"
 MAX_PRINT = 4000
 MAX_VALUE = 300
+GIVEN = None
+DATA = {}
 
 
 class Printed(io.TextIOBase):
@@ -70,8 +72,24 @@ def quiet(out):
     return stack
 
 
-def load(code, out):
-    space = {"__name__": "__main__"}
+def fresh():
+    """The names that are there before the reader's code. Each run gets its own copy, so no test can change the data of the next one."""
+    space = {"__name__": "__main__", **{name: json.loads(text) for name, text in DATA.items()}}
+    if GIVEN:
+        with quiet(Printed()):
+            exec(GIVEN, space)
+    return space
+
+
+def prepare(given, data):
+    global GIVEN, DATA
+    DATA = json.loads(data)
+    # Another file name keeps its lines out of the reader's line numbers.
+    GIVEN = compile(given, "<given>", "exec") if given else None
+    fresh()
+
+
+def load(code, out, space):
     with quiet(out):
         exec(compile(code, FILE, "exec"), space)
     return space
@@ -80,9 +98,11 @@ def load(code, out):
 def check(code, test):
     out = Printed()
     row = {"call": test["call"], "want": test["want"], "got": None, "ok": False, "error": None}
+    # Outside of the try, because a failure here is never a mistake in the reader's code.
+    space = fresh()
     try:
         # Output from the code itself is already shown once, so only the call is recorded here.
-        space = load(code, Printed())
+        load(code, Printed(), space)
         with quiet(out):
             got = eval(test["call"], space)
             row["got"] = repr(got)[:MAX_VALUE]
@@ -96,8 +116,9 @@ def check(code, test):
 def run(code, tests):
     sys.stdin = io.StringIO("")
     out = Printed()
+    space = fresh()
     try:
-        load(code, out)
+        load(code, out, space)
     except BaseException as error:
         return json.dumps({"error": problem(error), "printed": out.text(), "tests": []})
     return json.dumps({"error": None, "printed": out.text(), "tests": [check(code, t) for t in json.loads(tests)]})

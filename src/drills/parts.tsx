@@ -1,4 +1,4 @@
-import { CircleCheckIcon, CircleXIcon } from "lucide-react";
+import { CircleCheckIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
@@ -13,9 +13,8 @@ import { useStudyMoment } from "@/streak/use-moment";
 import { preloadKind } from "./kinds";
 import { clock, nextDrill } from "./logic";
 
-export const Prose = ({ lines, className }: { lines: string[]; className?: string }) => (
-  <div className={cn("flex flex-col gap-3", className)}>{lines.map((t) => <p key={t} className="prose-teach"><RichText text={t} /></p>)}</div>
-);
+// They stand in their own file, because a lesson uses them too and must not load the texts of all drills.
+export { Prose, Verdict } from "./said";
 
 /** The idea to know first stands last, because most readers come from its lesson. */
 function KnowFirst({ drill }: { drill: Drill }) {
@@ -50,16 +49,6 @@ export function Ask({ text, id = "ask", arrive }: { text: string; id?: string; a
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (arrive) ref.current?.focus(); }, [arrive]);
   return <h2 ref={ref} tabIndex={-1} id={id} className="max-w-[30em] type-section"><RichText text={text} /></h2>;
-}
-
-/** Without `right`, the reader asked to see the answer, so it is not marked. */
-export function Verdict({ right, title, children }: { right?: boolean; title: string; children?: ReactNode }) {
-  return (
-    <div className={cn("animate-fade rounded-[0.625rem] border px-4 py-3.5", right === undefined ? "bg-background" : right ? "border-good/40 bg-good-soft" : "border-bad/40 bg-bad-soft")}>
-      <p className={cn("flex items-start gap-2 font-semibold", right === undefined ? null : right ? "text-good" : "text-bad")}>{right === undefined ? null : right ? <CircleCheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" /> : <CircleXIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />}{title}</p>
-      {children ? <div className="mt-1 text-[1rem] leading-normal">{children}</div> : null}
-    </div>
-  );
 }
 
 export const Hint = ({ text }: { text: string }) => (
