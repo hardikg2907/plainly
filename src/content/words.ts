@@ -16,7 +16,7 @@ export const WORDS: Word[] = [
   { id: "bm25", name: "BM25", text: "The usual formula for keyword search. A word counts more when few pieces contain it." },
   { id: "hybrid", name: "Hybrid search", text: "Vector search and keyword search together, joined into one list." },
   { id: "rrf", name: "Reciprocal rank fusion", text: "A way to join result lists by place. Each list gives a page 1 ÷ (60 + place) points, and the points are added. The 60 comes from the first paper about it. It keeps one first place from deciding alone. Short name: RRF." },
-  { id: "reranker", name: "Reranker", text: "A second model that reads the question together with each found page and sorts the pages again." },
+  { id: "reranker", name: "Reranker", text: "A second model that reads the question together with each piece that the search found, and sorts the pieces again." },
   { id: "test-set", name: "Test set", text: "Fixed questions with known right answers. You use the same set before and after a change. Also called a golden set." },
   { id: "recall", name: "Recall@k", text: "How often the right page is in the first k results. When each question has one right page, some people call it hit rate." },
   { id: "mrr", name: "MRR", text: "Mean reciprocal rank. 1 point for first place, 1/2 for second, 1/3 for third, then the average over all questions." },

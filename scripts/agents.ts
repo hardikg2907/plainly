@@ -262,7 +262,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
     round.forEach((f, i) => {
       out.push(h(3, `Follow-up ${i + 1}`), `**${md(f.ask)}**`);
       if (f.fact) {
-        out.push(md(f.fact.say), `> Picture: ${md(f.fact.pic)}`);
+        out.push(...f.fact.say.split("\n").map(md), `> Picture: ${md(f.fact.pic)}`);
         panel(f.fact.panel);
       }
       out.push(

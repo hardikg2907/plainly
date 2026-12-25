@@ -19,6 +19,9 @@ import { ROUNDS } from "./rounds";
 
 const NEW = { step: 0, picks: [], days: [] };
 
+/** Each line of the text is its own paragraph, as in a lesson. */
+const Lines = ({ text, className }: { text: string; className: string }) => <div className="flex flex-col gap-[0.6em]">{text.split("\n").map((line) => <p key={line} className={className}><RichText text={line} /></p>)}</div>;
+
 /** The interview goes on. The saved step says what is on screen, so a closed tab loses nothing. */
 export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
   const saved = useSelect((p) => p.rounds[lesson.id]) ?? NEW;
@@ -96,10 +99,10 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
               <h2 tabIndex={-1} id="ask" className="lesson-ask">{now.ask}</h2>
             </div>
             <div className="stack">
-              {m.stage === "fact" ? <p className="type-now text-pretty"><RichText text={now.fact!.say} /></p> : null}
+              {m.stage === "fact" ? <Lines text={now.fact!.say} className="type-now text-pretty" /> : null}
               {/* The replies and each explanation keep their room while they do not show, so the question above never moves. */}
               {pictured || m.stage === "reply" ? <Waiting waits={m.stage !== "reply"}>
-                {now.fact ? <p className="type-body mb-5 text-pretty text-muted-foreground max-[899px]:hidden short:mb-3"><RichText text={now.fact.say} /></p> : null}
+                {now.fact ? <div className="mb-5 max-[899px]:hidden short:mb-3"><Lines text={now.fact.say} className="type-body text-pretty text-muted-foreground" /></div> : null}
                 <ul id="replies" tabIndex={-1} aria-label="Three replies" className="flex flex-col gap-2.5 outline-none">
                   {now.options.map((o, i) => <li key={o.text}><Option n={i + 1} onClick={() => pick(i)}>{o.text}</Option></li>)}
                 </ul>

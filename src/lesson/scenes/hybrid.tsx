@@ -242,9 +242,9 @@ export function Price({ at }: { at: number }) {
   const box = "h-[2.1em] max-[899px]:h-[1.5em] rounded-[0.25rem] border";
   return (
     <div className="grid items-center gap-[1.1em] @lg:grid-cols-[1fr_auto_1fr_auto_1fr] max-[899px]:gap-[0.3em]">
-      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">Best 20 pages</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in", box, [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-control-border bg-card")} style={wait(i * 25)} />)}</ul></div>
+      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">Best 20 pieces</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in", box, [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-control-border bg-card")} style={wait(i * 25)} />)}</ul></div>
       <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
-      <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads the question and one page, 20 times</p></Frame></div>
+      <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads the question and one piece, 20 times</p></Frame></div>
       <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
       <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">The new best three</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
     </div>

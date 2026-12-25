@@ -10,7 +10,7 @@ export const round: Round = [
   {
     ask: `You have ${pieces.toLocaleString("en-US")} pieces. Your app runs on several servers and already uses Postgres. Where do you save the vectors?`,
     fact: {
-      say: "Postgres is a common database. Its free extension pgvector saves vectors next to the text, and finds the closest ones.",
+      say: "Postgres is a common database.\nIts free extension pgvector saves vectors next to the text, and finds the closest ones.",
       pic: "A small calculation: the vectors of all pieces need about 0.6 GB.",
       panel: { p: "table", title: "How much space do the vectors need?", head: ["What", "Size"], rows: [["One vector with 768 numbers", `${bytes.toLocaleString("en-US")} bytes`], [`${pieces.toLocaleString("en-US")} vectors`, `about ${((bytes * pieces) / 1e9).toFixed(1)} GB`]], strong: 1 },
     },
@@ -23,7 +23,7 @@ export const round: Round = [
     strong: "I start with Postgres and pgvector, because we already run it. 200,000 vectors need less than one gigabyte. The text, the vector and the rights stay in one place, so they change together. I move to a special vector database when a measurement shows that Postgres is too slow.",
   },
   {
-    ask: "You want to change to a newer embedding model. Users search day and night, so the search may never stop. What is your plan?",
+    ask: "You want to change to a newer embedding model, but the search may never stop. What is your plan?",
     options: [
       { text: "Switch the questions today, and renew the pages bit by bit", why: "Until the last page is done, questions and pages stand on two different maps. The search returns wrong pages." },
       { text: "Renew the pages bit by bit in the same list, and switch the questions at the end", why: "The questions still use the old model, so each renewed page gets lost until the switch." },

@@ -49,13 +49,13 @@ export const chunk: Lesson = {
     {
       id: "small-ask", kind: "choice",
       teach: ["Here is one of the small pieces, exactly as search sees it."],
-      ask: "A customer asks: “What happens if my monthly payment fails?” Why will search have a problem with this piece?",
+      ask: "A customer asks: “What if my monthly payment fails?” Why is this piece hard to find?",
       options: ["It uses other words than the question", "It does not say what it is about", "It is about something else"], ok: 1,
       miss: { 0: "Other words are fine, when the meaning is clear. Here it is not.", 2: "It is the right place. But you only know this if you read the piece before it." },
       hint: "Read the piece alone. Which plan? Which failures?",
       then: ["The words “payment” and “instalment” are in other pieces. Alone, this one could be about anything."],
       panel: { p: "piece", label: "One piece", text: lonely },
-      panelAfter: { p: "piece", label: "With the words before it", text: `If a payment fails: We try again after three days. After two ${lonely}`, note: "The page is “Instalment plans”." },
+      panelAfter: { p: "piece", label: "With the words before it", text: `If a payment fails: We try again after three days. After two ${lonely}` },
     },
     {
       id: "large", kind: "show", title: "Too large, and the topics mix",
