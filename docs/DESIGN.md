@@ -132,6 +132,29 @@ One page, `/progress`, answers one question: am I getting better?
 
 The old address `/readiness` still works.
 
+## The basics
+A reader knows these from every good app, so they must never have to ask for them. Try each one in a browser before a change is finished.
+
+**Finding the way**
+- Every page below a main page starts with a link back, such as "← Practice".
+- Back in the browser returns to the page and to the same place in it.
+- Each screen has one way out that is always visible, and Esc does the same: a lesson, a drill, a dialog, a popover.
+- A lesson has a list of its parts, and a click opens a part that the reader has seen. The segments of the bar do the same. The next and the previous lesson are in this list.
+- The menu, the theme and the last place stay as the reader left them.
+
+**Finding out what is possible**
+- `?` opens the list of all keys. The settings and the search lead to it too.
+- The search also finds actions: change the theme, open the settings, close the menu, export the progress, show the keys. It starts with the reader’s own next step, and an icon shows the kind of each result.
+- The settings have a gear and the name "Settings": theme (as the computer, light, dark), study days, saved progress, keys.
+- Each number or sign that is not clear by itself explains itself on hover and on focus, such as "remembered" and the days in a row.
+- A long list has filters: by kind, and "ready for you". What is ready stands first.
+
+**Knowing what happened**
+- Each action answers at once, at the place of the click or in a short message at the edge: copied, exported, imported, saved.
+- What deletes something asks first, or can be undone for a few seconds.
+- Something that takes longer than half a second shows that it works. A failure says what to do next.
+- Text is readable at once. A movement never hides it for longer than 200 ms.
+
 ## Lesson screen
 No side menu, so nothing distracts. Top bar 64 px, the lesson, then a bottom bar 84 px that never moves.
 
