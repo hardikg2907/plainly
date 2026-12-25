@@ -10,7 +10,7 @@ import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
-import { arrange, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
+import { arrange, isAsk, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
 import { usedBoxes } from "./picture";
 import { edges, layoutOf, line, missing, pointsOn } from "./pipe-layout";
 import { Player } from "./player";
@@ -104,6 +104,7 @@ describe("a lesson", () => {
         for (const _beat of step.beats) await user.click(button("Continue"));
         continue;
       }
+      if (!isAsk(step)) continue;
       if (step.kind === "choice") await user.keyboard(String(optionOrder(lesson, at).indexOf(step.ok) + 1));
       else if (step.kind === "order") { for (const item of step.items) await user.click(button(new RegExp(item))); await user.click(button("Check my order")); }
       else if (step.kind === "number") { await user.type(screen.getByRole("textbox"), String(step.value)); await user.click(button("Check")); }
@@ -168,7 +169,7 @@ describe("teach before asking", () => {
 
   it.each(LESSONS.map((l) => [l.id, l] as const))("%s starts with a show step, and each question follows one", (_, lesson) => {
     expect(lesson.steps[0]!.kind).toBe("show");
-    lesson.steps.forEach((s, i) => { if (s.kind !== "show") expect(lesson.steps[i - 1]!.kind, s.ask).toBe("show"); });
+    lesson.steps.forEach((s, i) => { if (isAsk(s)) expect(lesson.steps[i - 1]!.kind, s.ask).toBe("show"); });
     expect(new Set(lesson.steps.map((s) => s.id)).size).toBe(lesson.steps.length);
     const shows = lesson.steps.filter((s) => s.kind === "show");
     for (const s of shows.slice(0, -1)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(8); }
@@ -185,6 +186,7 @@ describe("teach before asking", () => {
           for (const b of s.beats) for (const m of b.say.matchAll(LINK)) known.add(m[1]!);
           continue;
         }
+        if (!isAsk(s)) continue;
         const all = JSON.stringify(s);
         for (const m of all.matchAll(LINK)) expect(known.has(m[1]!), `${lesson.id}: ${s.ask} links ${m[1]}`).toBe(true);
         for (const [id, name] of names) if (name.test(textOf(s))) expect(known.has(id), `${lesson.id}: ${s.ask} uses ${id}`).toBe(true);
@@ -201,7 +203,7 @@ describe("teach before asking", () => {
       const seen = new Set<string>();
       for (const s of l.steps) {
         if (s.kind === "show") { for (const b of s.beats) if (b.panel?.p === "scene") seen.add(`${b.panel.id} ${b.panel.at}`); }
-        else if (s.panel?.p === "scene") expect(seen, s.ask).toContain(`${s.panel.id} ${s.panel.at}`);
+        else if (isAsk(s) && s.panel?.p === "scene") expect(seen, s.ask).toContain(`${s.panel.id} ${s.panel.at}`);
       }
     }
   });
@@ -226,7 +228,7 @@ describe("teach before asking", () => {
 
 describe("the picture of a question", () => {
   const open = (lesson: Lesson, step: number) => { store.saveStep(lesson.id, lesson.steps[step]!.id); render(<Player lesson={lesson} />); };
-  const all = LESSONS.flatMap((l) => l.steps.flatMap((s, i) => (s.kind === "show" ? [] : [{ l, s, i }])));
+  const all = LESSONS.flatMap((l) => l.steps.flatMap((s, i) => (isAsk(s) ? [{ l, s, i }] : [])));
   const picture = () => document.querySelector(".lesson-picture");
 
   it("is not one that the idea before it has already shown", () => {

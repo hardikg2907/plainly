@@ -3,7 +3,7 @@ import type { Lesson, NodeId, Panel } from "@/content/types";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { showActive } from "./in-view";
-import { allPipes, panelAt, pipeAt, pipeChanges } from "./logic";
+import { allPipes, isAsk, panelAt, pipeAt, pipeChanges } from "./logic";
 import { PanelView } from "./panel-view";
 import { PipeDiagram } from "./pipe";
 import { now } from "./scenes/shapes";
@@ -31,7 +31,7 @@ export const hasNotes = (lesson: Lesson) => allPipes(lesson).some((p) => Object.
 
 /** Pictures that use the whole height, because their points need it. */
 const fills = (p: Panel | undefined) => p !== undefined && (p.p === "map" || p.p === "try" || (p.p === "scene" && ["space", "pairs", "models"].includes(p.id)));
-const questionIn = (lesson: Lesson, step: number) => { const s = lesson.steps[step]!; return s.kind !== "show" && s.panelAfter?.p === "map" ? s.panelAfter.q : undefined; };
+const questionIn = (lesson: Lesson, step: number) => { const s = lesson.steps[step]!; return isAsk(s) && s.panelAfter?.p === "map" ? s.panelAfter.q : undefined; };
 
 /** The panel of a moment. The same scene goes on between steps. Any other panel starts fresh, so a slider never keeps the last step's value. */
 export function Look({ lesson, moment: { step, at }, panel, answered, replay, still, onPick }: Omit<Props, "before" | "onReplay"> & { panel: Panel }) {

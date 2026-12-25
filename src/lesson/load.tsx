@@ -23,6 +23,7 @@ export const SCENE_FILES: Record<SceneId, File> = {
   grow: "model", pile: "model", facts: "model", memory: "model",
   days: "rag", stack: "rag", find: "rag",
   words: "embed", numbers: "embed", pairs: "embed", space: "embed", models: "embed",
+  together: "embed", once: "embed", arrows: "embed", learn: "embed", opposite: "embed",
   topics: "chunk", shatter: "chunk", large: "chunk", stamp: "chunk",
   lists: "hybrid", code: "hybrid", join: "hybrid", price: "hybrid",
   examples: "measure", run: "measure", mix: "measure", answers: "measure",

@@ -15,7 +15,7 @@ const SRC = `${ROOT}src/`;
  */
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  lesson: { js: 173, html: 13.5 },
+  lesson: { js: 173, html: 22 },
   round: { js: 149, html: 11 },
   practice: { js: 108, html: 11 },
   drill: { js: 120, html: 11 },

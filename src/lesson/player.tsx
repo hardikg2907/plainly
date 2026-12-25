@@ -7,7 +7,7 @@ import { answered, sound } from "@/sound/play";
 import { LessonBar } from "./bar";
 import { End } from "./end";
 import { loadChoose } from "./load";
-import { type Answer, isRight, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt } from "./logic";
+import { type Answer, isAsk, isRight, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt } from "./logic";
 import { useOver } from "./use-over";
 import { Look, Picture } from "./picture";
 import { endsPart, type LessonPart, openEnding } from "./parts";
@@ -42,7 +42,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const { index, beat, replay, still } = place;
   const step = lesson.steps[index - 1];
   const show = step?.kind === "show" ? step : null;
-  const question = step && step.kind !== "show" ? step : null;
+  const question = isAsk(step) ? step : null;
   const order = question ? optionOrder(lesson, index - 1) : [];
   const answer = question ? answers[index] : undefined;
   const taught = lastShow(lesson, index - 1);
