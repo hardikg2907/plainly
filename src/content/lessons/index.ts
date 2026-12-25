@@ -5,8 +5,9 @@ import { hybrid } from "./hybrid";
 import { measure } from "./measure";
 import { model } from "./model";
 import { rag } from "./rag";
+import { scale } from "./scale";
 
-export const LESSONS: Lesson[] = [model, rag, embed, chunk, hybrid, measure];
+export const LESSONS: Lesson[] = [model, rag, embed, chunk, hybrid, measure, scale];
 export const CHAPTERS: Chapter[] = [
   { id: "search", title: "Finding the right page", text: "See what a model does, build the search behind an assistant, and prove that it works.", ready: true, planned: [] },
   { id: "basics", title: "Talking to a model", text: "Messages, structured output, streaming, retries.", ready: false, planned: [{ title: "Answers that a program can read", question: "json" }] },

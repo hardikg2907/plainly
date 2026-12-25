@@ -6,6 +6,7 @@ import { Code, Join, Lists, Price } from "./hybrid";
 import { Answers, Examples, Mix, Run } from "./measure";
 import { Facts, Grow, Memory, Pile } from "./model";
 import { Days, Find, Stack } from "./rag";
+import { Effort, Fresh, Rights, Skip } from "./scale";
 
 /** Every scene draws one beat from its number. The Stage moves the parts between two beats. */
 export const SCENES: Record<SceneId, ComponentType<{ at: number }>> = {
@@ -15,4 +16,5 @@ export const SCENES: Record<SceneId, ComponentType<{ at: number }>> = {
   topics: Topics, shatter: Shatter, large: Large, stamp: Stamp,
   lists: Lists, code: Code, join: Join, price: Price,
   examples: Examples, run: Run, mix: Mix, answers: Answers,
+  skip: Skip, effort: Effort, rights: Rights, fresh: Fresh,
 };
