@@ -11,7 +11,7 @@ function render(parts: Part[], words: boolean): ReactNode {
   return parts.map((p, i) => {
     if (p.t === "text") return isTerm(parts[i - 1]) ? p.v.slice(signsAt(p).length) : p.v;
     if (p.t === "bold") return <strong key={i} className="font-semibold">{render(p.parts, words)}</strong>;
-    if (p.t === "code") return <code key={i} className="rounded bg-muted px-1 py-px font-mono text-[0.85em]">{p.v}</code>;
+    if (p.t === "code") return <code key={i} className="rounded bg-muted px-1 py-px font-mono text-[0.85em] min-[900px]:text-[max(0.85em,13px)]">{p.v}</code>;
     const word = words ? wordOf(p.id) : undefined;
     if (!word) return p.v;
     const term = <Term key={i} name={word.name} meaning={word.text}>{p.v}</Term>, signs = signsAt(parts[i + 1]);
@@ -31,9 +31,9 @@ function Term({ name, meaning, children }: { name: string; meaning: string; chil
   return (
     <Popover onOpenChange={(open) => { if (open) setPanel(panelFor(word.current!)); }}>
       {panel ? <PopoverAnchor virtualRef={{ current: panel }} /> : null}
-      <PopoverTrigger ref={word} className="cursor-help rounded-sm whitespace-normal text-foreground underline decoration-primary-ink decoration-dotted decoration-2 underline-offset-[5px] hover:bg-primary-soft data-[state=open]:bg-primary-soft">{children}</PopoverTrigger>
+      <PopoverTrigger ref={word} className="relative cursor-help rounded-sm before:absolute before:inset-x-0 before:-inset-y-0.5 whitespace-normal text-foreground underline decoration-primary-ink decoration-dotted decoration-2 underline-offset-[0.3125rem] hover:bg-primary-soft data-[state=open]:bg-primary-soft">{children}</PopoverTrigger>
       {/* It may cover the bottom bar, because it closes with one press. */}
-      <PopoverContent aria-label={name} side={panel ? "top" : "bottom"} align="start" alignOffset={panel ? 12 : 0} sideOffset={8} collisionPadding={{ top: 0, bottom: 8, left: 12, right: 12 }} className="w-80 max-w-[calc(100vw-24px)]">
+      <PopoverContent aria-label={name} side={panel ? "top" : "bottom"} align="start" alignOffset={panel ? 12 : 0} sideOffset={8} collisionPadding={{ top: 0, bottom: 8, left: 12, right: 12 }} className="w-80 max-w-[calc(100vw-1.5rem)]">
         <p className="type-row mb-1">{name}</p>
         <p className="type-body">{meaning}</p>
       </PopoverContent>

@@ -18,7 +18,7 @@ export function Right({ got, of }: { got: number; of: number }) {
 
 export function SaveWarning() {
   return useSelect(() => saveFailed) ? (
-    <p role="alert" className="rounded-[10px] border border-bad bg-bad-soft px-4 py-3">
+    <p role="alert" className="rounded-[0.625rem] border border-bad bg-bad-soft px-4 py-3">
       Your browser did not save your last change. The storage may be full or blocked. Export your progress on the Progress page before you close this tab.
     </p>
   ) : null;

@@ -11,10 +11,10 @@ const colour = (line: string) =>
 export default function Code({ text, mark = [], note }: Extract<Panel, { p: "code" }>) {
   return (
     <>
-      <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-lg border bg-card py-3 font-mono text-[14px] leading-7">
+      <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-lg border bg-card py-3 font-mono text-sm leading-7">
         <code>
           {text.split("\n").map((line, i) => (
-            <span key={i} className={cn("block border-l-[3px] px-4", mark.includes(i) ? "border-foreground bg-muted font-semibold" : "border-transparent")}>
+            <span key={i} className={cn("block border-l-[0.1875rem] px-4", mark.includes(i) ? "border-foreground bg-muted font-semibold" : "border-transparent")}>
               {line ? colour(line) : " "}
             </span>
           ))}

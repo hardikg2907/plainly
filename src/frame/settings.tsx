@@ -8,7 +8,7 @@ export interface SettingsProps { open: boolean; onOpenChange: (open: boolean) =>
 export default function Settings({ open, onOpenChange, onClosed }: SettingsProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onCloseAutoFocus={onClosed} className="max-h-[calc(100dvh-2rem)] gap-7 overflow-y-auto sm:max-w-[560px]">
+      <DialogContent onCloseAutoFocus={onClosed} className="max-h-[calc(100dvh-2rem)] gap-7 overflow-y-auto sm:max-w-[35rem]">
         <DialogTitle>Settings</DialogTitle>
         <DialogDescription className="sr-only">Choose your study days, and export, import or delete your progress.</DialogDescription>
         <StudyDays />

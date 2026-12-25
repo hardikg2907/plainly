@@ -38,15 +38,15 @@ function Outcome({ id, early, right, before, text }: { id: string; early: boolea
         <p className="type-teach">This was practice, so your counts stay the same.{due ? ` ${backOn(due)}` : ""}</p>
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="flex items-start gap-3 text-[18px] leading-normal">
-            <BrainIcon aria-hidden="true" className={cn("mt-[3px] size-[22px] shrink-0", counts ? "text-primary-ink" : "text-muted-foreground")} />
+          <p className="flex items-start gap-3 text-[1.125rem] leading-normal">
+            <BrainIcon aria-hidden="true" className={cn("mt-[0.1875rem] size-[1.375rem] shrink-0", counts ? "text-primary-ink" : "text-muted-foreground")} />
             <span>
               <b className="font-semibold">{counts ? "This question counts as remembered." : after < before ? "This question does not count as remembered any more." : "This question does not count as remembered yet."}</b>{" "}
               {counts ? null : "It counts when you get all three right on a day when it comes back. "}
               <span className="whitespace-nowrap">Remembered: {after === before ? after : <>{before} <span aria-hidden="true">→</span><span className="sr-only">to</span> {after}</>}.</span>
             </span>
           </p>
-          {due ? <p className="flex items-start gap-3 text-[18px] leading-normal"><RotateCcwIcon aria-hidden="true" className="mt-[3px] size-[22px] shrink-0 text-muted-foreground" /><span>{counts ? "It waits longer now. " : ""}{backOn(due)}</span></p> : null}
+          {due ? <p className="flex items-start gap-3 text-[1.125rem] leading-normal"><RotateCcwIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.375rem] shrink-0 text-muted-foreground" /><span>{counts ? "It waits longer now. " : ""}{backOn(due)}</span></p> : null}
         </div>
       )}
       <AnswerReview parts={q.parts} answer={text} prompt={interviewPrompt(q.text, text, q.parts.map((x) => `${x.name}: ${plain(x.text)}`))} />
@@ -107,7 +107,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
     );
   }
   return (
-    <Page title={TITLE} heading={<><Over>{over}</Over><span id="ask" className={stage === "cases" ? "block text-[17px] leading-snug font-medium tracking-normal text-muted-foreground" : "block text-pretty"}>{q.text}</span></>}>
+    <Page title={TITLE} heading={<><Over>{over}</Over><span id="ask" className={stage === "cases" ? "block text-[1.0625rem] leading-snug font-medium tracking-normal text-muted-foreground" : "block text-pretty"}>{q.text}</span></>}>
       {stage === "write" ? (
         <div className="flex flex-col gap-5">
           <div>
@@ -125,7 +125,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
           <div id="outline">
             {outline ? (
               <ol aria-label="The parts of a strong answer" className="animate-fade divide-y border-y">
-                {q.parts.map((part, i) => <li key={part.name} className="flex gap-4 py-3 text-[17px] font-medium"><span aria-hidden="true" className="w-4 text-muted-foreground">{i + 1}</span>{part.name}</li>)}
+                {q.parts.map((part, i) => <li key={part.name} className="flex gap-4 py-3 text-[1.0625rem] font-medium"><span aria-hidden="true" className="w-4 text-muted-foreground">{i + 1}</span>{part.name}</li>)}
               </ol>
             ) : null}
           </div>
@@ -154,7 +154,7 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
       <section aria-labelledby="early">
         <h2 id="early" className="type-section">Practise early</h2>
         <p className="mb-3 text-muted-foreground">It uses the cases from the lesson. It does not change your counts, or the day when a question comes back.</p>
-        <ul className="divide-y rounded-[10px] border px-4">
+        <ul className="divide-y rounded-[0.625rem] border px-4">
           {waiting.map((id) => (
             <li key={id} className="flex flex-col items-start gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
               <div>

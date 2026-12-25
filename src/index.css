@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@custom-variant short (@media (max-height: 799px));
+/* A window with little height. The long form, because the short one breaks at a comma. */
+@custom-variant short { @media (max-height: 779px), (max-height: 799px) and (max-width: 899px) { @slot; } }
 
 /* Only the Latin files. The second of each pair loads when an answer has a letter such as ő. */
 @font-face {
@@ -25,7 +26,12 @@
 /* A local font with the width and height of Geist, so the text does not move when Geist arrives. */
 @font-face { font-family: "Geist Fallback"; src: local("Arial"), local("Roboto"); size-adjust: 103.5%; ascent-override: 97.1%; descent-override: 28.5%; line-gap-override: 0%; }
 
+/* The size of the whole site on a laptop. Sizes are in rem, so this one line changes all of them. Phones stay at 100%. */
+@media (min-width: 900px) { :root { font-size: 90%; } }
+
 :root {
+  /* The smallest text. It stops at 13 px. */
+  --smallest: max(0.875rem, 13px);
   --background: light-dark(#ffffff, #0e1117);
   --foreground: light-dark(#0e1422, #eef1f7);
   --sidebar: light-dark(#f5f6f8, #0a0d12);
@@ -125,6 +131,8 @@
   --color-terminal-foreground: var(--terminal-foreground);
   --font-sans: "Geist Variable", "Geist Fallback", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --text-sm: var(--smallest);
+  --text-sm--line-height: initial;
   --animate-fade: fade 200ms ease-out both;
   --animate-fade-out: fade-out 120ms ease-in both;
   --animate-pop-in: pop-in 160ms cubic-bezier(0.2, 0, 0, 1) both;
@@ -145,7 +153,7 @@
 
 @layer base {
   * { border-color: var(--border); }
-  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
   /* Lucide draws at 2 unless a component asks for another width. */
   .lucide[stroke-width="2"] { stroke-width: 1.8; }
   button:not(:disabled), summary, select, label[for] { cursor: pointer; }
@@ -156,20 +164,20 @@
 }
 
 /* The text roles of the type table. A class for the weight or the colour next to one of these still wins. */
-@utility type-step { font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -0.028em; }
-@utility type-next { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; }
-@utility type-page { font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -0.022em; }
-@utility type-section { font-size: 22px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
-@utility type-row { font-size: 17px; line-height: 1.4; font-weight: 600; letter-spacing: -0.005em; }
-@utility type-body { font-size: 16px; line-height: 1.5; font-weight: 400; }
-@utility type-teach { font-size: 20px; line-height: 1.58; font-weight: 400; }
-@utility type-now { font-size: 24px; line-height: 1.5; font-weight: 500; }
-@utility type-label { font-size: 15px; line-height: 1.45; font-weight: 400; }
-@utility type-small { font-size: 14px; line-height: 1.45; font-weight: 400; }
+@utility type-step { font-size: 2.75rem; line-height: 1.12; font-weight: 700; letter-spacing: -0.028em; }
+@utility type-next { font-size: 2.125rem; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; }
+@utility type-page { font-size: 2rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.022em; }
+@utility type-section { font-size: 1.375rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+@utility type-row { font-size: 1.0625rem; line-height: 1.4; font-weight: 600; letter-spacing: -0.005em; }
+@utility type-body { font-size: 1rem; line-height: 1.5; font-weight: 400; }
+@utility type-teach { font-size: 1.25rem; line-height: 1.58; font-weight: 400; }
+@utility type-now { font-size: 1.5rem; line-height: 1.5; font-weight: 500; }
+@utility type-label { font-size: 0.9375rem; line-height: 1.45; font-weight: 400; }
+@utility type-small { font-size: var(--smallest); line-height: 1.45; font-weight: 400; }
 
 @layer components {
-  .prose-teach { font-size: 18px; line-height: 1.58; max-width: 65ch; }
-  .field { width: 100%; border: 1px solid var(--control-border); border-radius: 8px; background: var(--background); padding: 10px 14px; font-size: 17px; line-height: 1.55; }
+  .prose-teach { font-size: 1.125rem; line-height: 1.58; max-width: 65ch; }
+  .field { width: 100%; border: 1px solid var(--control-border); border-radius: 0.5rem; background: var(--background); padding: 0.625rem 0.875rem; font-size: 1.0625rem; line-height: 1.55; }
   textarea.field { resize: none; field-sizing: content; max-height: 50vh; }
   .field::placeholder { color: var(--muted-foreground); }
   .field:focus-visible { outline: 2px solid var(--ring); outline-offset: -1px; }

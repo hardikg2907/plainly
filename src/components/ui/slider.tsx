@@ -52,7 +52,7 @@ function Slider({
           data-slot="slider-thumb"
           key={index}
           aria-label={thumbLabel}
-          className="block size-5 shrink-0 cursor-grab rounded-full border-2 border-primary bg-background shadow-sm ring-ring/25 transition-[box-shadow,scale] duration-150 hover:ring-4 active:scale-110 active:cursor-grabbing active:ring-4 disabled:pointer-events-none disabled:opacity-50"
+          className="relative block size-5 before:absolute before:-inset-2 shrink-0 cursor-grab rounded-full border-2 border-primary bg-background shadow-sm ring-ring/25 transition-[box-shadow,scale] duration-150 hover:ring-4 active:scale-110 active:cursor-grabbing active:ring-4 disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

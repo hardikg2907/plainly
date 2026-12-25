@@ -12,7 +12,7 @@ function Answer({ said, now }: { said: Mark; now?: boolean }) {
       <h3 className="type-label text-muted-foreground">
         <b className="font-semibold text-foreground">{NAMES[said.kind]}</b>{`, ${longDay(said.day)}`}
       </h3>
-      <p className={cn("text-[17px] leading-relaxed break-words whitespace-pre-wrap", (!now || !text) && "text-muted-foreground")}>{text || "Nothing written this time."}</p>
+      <p className={cn("text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap", (!now || !text) && "text-muted-foreground")}>{text || "Nothing written this time."}</p>
       {said.cases ? <p className="type-label mt-1"><Right got={said.got} of={said.of} />{said.kind === "lesson" ? <span className="text-muted-foreground">, not counted</span> : null}</p> : null}
     </div>
   );

@@ -19,7 +19,7 @@ export function SoFar({ lines }: { lines: string[] }) {
   return (
     <Popover>
       <PopoverTrigger asChild><IconButton label="So far"><ListIcon /></IconButton></PopoverTrigger>
-      <PopoverContent aria-label="So far" side="bottom" align="end" sideOffset={10} collisionPadding={12} className="max-h-[70dvh] w-[400px] max-w-[calc(100vw-24px)] overflow-y-auto p-5">
+      <PopoverContent aria-label="So far" side="bottom" align="end" sideOffset={10} collisionPadding={12} className="max-h-[70dvh] w-[25rem] max-w-[calc(100vw-1.5rem)] overflow-y-auto p-5">
         <p className="type-row mb-3">So far</p>
         {lines.length ? <KeptLines lines={lines} /> : <p className="type-body text-muted-foreground">Finish a step, and its main point shows here.</p>}
       </PopoverContent>

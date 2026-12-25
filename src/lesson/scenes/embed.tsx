@@ -5,6 +5,7 @@ import { MapDrawing, mapLabel, shortTitle } from "../panels/map";
 import { marked, sections } from "../panels/parts";
 import { STACKED, useMedia } from "@/lib/media";
 import { Ask, bodyOf, nameOf, Note, now, Paper, Say, wait } from "./shapes";
+import { Sketch } from "./sketch";
 
 const PARCEL = 0, LAMP = 5;
 const asked = data.questions[PARCEL]!.question;
@@ -15,7 +16,7 @@ export function Words({ at }: { at: number }) {
   const look = (text: string, on: boolean) => (on ? marked(text, ["parcel", "parcels"]) : text);
   const card = (id: string, looked: boolean) => (
     <Paper title={look(nameOf(id), looked)} tag="Help page" className={cn("h-full transition-none", at >= 2 && id === LOST && "border-good")}>
-      <div className="mt-[0.4em] flex flex-col gap-[0.5em] text-[0.94em]">{sections(bodyOf(id)).map((s) => <p key={s.head}><b className="font-semibold">{look(s.head, looked)}.</b> {look(s.text, looked)}</p>)}</div>
+      <div className="mt-[0.4em] flex flex-col gap-[0.5em] text-[max(var(--smallest),0.94em)]">{sections(bodyOf(id)).map((s) => <p key={s.head}><b className="font-semibold">{look(s.head, looked)}.</b> {look(s.text, looked)}</p>)}</div>
       <p key={String(looked)} className={cn("mt-[0.4em] min-h-[1.5em] font-semibold", looked && "sc-in")} style={wait(400)}>
         {looked ? (timesIn(id, "parcel") ? `“parcel”: ${timesIn(id, "parcel")} times` : <Say tone="bad">“parcel”: not once</Say>) : null}
       </p>
@@ -104,16 +105,18 @@ export function Models({ at }: { at: number }) {
   const map = (name: string, points: typeof OLD, q?: [number, number], bad?: boolean, extra?: [string, number, number]) => (
     <figure>
       <figcaption className="mb-[0.5em] font-semibold">{name}</figcaption>
-      <svg viewBox={`0 8 300 ${flat ? 152 : 210}`} role="img" aria-label={`${name}, with six pages${q ? " and the question" : ""}.`} className="w-full rounded-lg border bg-card font-sans">
+      <Sketch view={{ width: 300, height: flat ? 152 : 210, top: 8 }} label={`${name}, with six pages${q ? " and the question" : ""}.`}>
+        {(text) => <>
         {points.map(([label, x, y], i) => (
           <g key={label} className="sc-fade" style={wait(i * 70)}>
             <circle cx={x} cy={down(y)} r="5.5" className="fill-muted-foreground" />
-            <text x={x > 200 ? x - 11 : x + 11} y={down(y) + 5} textAnchor={x > 200 ? "end" : "start"} fontSize="14.5" className="fill-muted-foreground">{label}</text>
+            <text x={x > 200 ? x - 11 : x + 11} y={down(y) + 5} textAnchor={x > 200 ? "end" : "start"} fontSize={text(14.5)} className="fill-muted-foreground">{label}</text>
           </g>
         ))}
-        {extra ? <g className="map-land"><circle cx={extra[1]} cy={down(extra[2])} r="7.5" className="fill-bad stroke-card" strokeWidth="2" /><text x={extra[1] + 7} y={down(extra[2]) - 14} textAnchor="end" fontSize="14.5" className="fill-bad font-semibold">✕ {extra[0]}</text></g> : null}
-        {q ? <g className="map-land"><circle cx={q[0]} cy={down(q[1])} r="8.5" className="fill-meaning stroke-card" strokeWidth="2" /><text x={q[0] > 200 ? q[0] + 8 : q[0] + 15} y={down(q[1]) + (q[0] > 200 ? -15 : 5)} textAnchor={q[0] > 200 ? "end" : "start"} fontSize="14.5" className="fill-meaning font-semibold">{bad ? "✕ " : ""}My parcel…</text></g> : null}
-      </svg>
+        {extra ? <g className="map-land"><circle cx={extra[1]} cy={down(extra[2])} r="7.5" className="fill-bad stroke-card" strokeWidth="2" /><text x={extra[1] + 7} y={down(extra[2]) - 14} textAnchor="end" fontSize={text(14.5)} className="fill-bad font-semibold">✕ {extra[0]}</text></g> : null}
+        {q ? <g className="map-land"><circle cx={q[0]} cy={down(q[1])} r="8.5" className="fill-meaning stroke-card" strokeWidth="2" /><text x={q[0] > 200 ? q[0] + 8 : q[0] + 15} y={down(q[1]) + (q[0] > 200 ? -15 : 5)} textAnchor={q[0] > 200 ? "end" : "start"} fontSize={text(14.5)} className="fill-meaning font-semibold">{bad ? "✕ " : ""}My parcel…</text></g> : null}
+        </>}
+      </Sketch>
     </figure>
   );
   if (at === 3) return (

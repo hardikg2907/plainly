@@ -54,7 +54,7 @@ export function Editor({ value, onChange, onRun, badLine }: Props) {
 
   return (
     <div>
-      <div className="flex rounded-[10px] border border-control-border bg-panel py-3 font-mono text-[14px] leading-6 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ring">
+      <div className="flex rounded-[0.625rem] border border-control-border bg-panel py-3 font-mono text-sm leading-6 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ring">
         <div aria-hidden="true" className="w-10 shrink-0 text-right text-muted-foreground select-none">
           {lines.map((_, i) => <div key={i} className={cn("pr-3", badLine === i + 1 && "bg-bad-soft font-semibold text-bad")}>{i + 1}</div>)}
         </div>

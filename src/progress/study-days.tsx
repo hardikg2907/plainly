@@ -16,7 +16,7 @@ export function StudyDays() {
           const on = days.includes(d);
           return (
             <button key={d} type="button" aria-pressed={on} aria-label={NAMES[d]} onClick={() => setPlanDays(on ? days.filter((x) => x !== d) : [...days, d])}
-              className={cn("flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border text-[15px] font-medium transition-colors", on ? "border-ring bg-primary-soft text-primary-ink inset-ring inset-ring-ring" : "border-control-border hover:bg-accent")}>
+              className={cn("flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border text-[0.9375rem] font-medium transition-colors", on ? "border-ring bg-primary-soft text-primary-ink inset-ring inset-ring-ring" : "border-control-border hover:bg-accent")}>
               {on ? <CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.6} /> : <span aria-hidden="true" className="size-4" />}
               {NAMES[d]!.slice(0, 3)}
             </button>

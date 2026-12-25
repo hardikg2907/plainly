@@ -14,19 +14,19 @@ export function LessonBar({ lesson, place, children }: Props) {
   return (
     <header className="lesson-bar">
       <div className="flex min-w-0 items-center gap-2">
-        <IconButton asChild label="Close the lesson"><Link to="/"><XIcon className="!size-[22px]" /></Link></IconButton>
+        <IconButton asChild label="Close the lesson"><Link to="/"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
         <h1 tabIndex={-1} className="type-row truncate">{lesson.title}</h1>
       </div>
       <div className="lesson-count flex items-center gap-4">
         <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 * place.share)} aria-valuetext={done ? "Lesson finished" : `Part ${place.part} of ${place.parts}`} className="flex flex-1 gap-1.5">
           {place.fill.map((share, i) => (
-            <span key={i} className="h-[5px] flex-1 overflow-hidden rounded-[3px] bg-track">
+            <span key={i} className="h-[0.3125rem] flex-1 overflow-hidden rounded-[0.1875rem] bg-track">
               <span className="block h-full w-full origin-left bg-ring transition-transform duration-300 ease-out" style={{ transform: `scaleX(${share})` }} />
             </span>
           ))}
         </div>
-        <p aria-hidden="true" className="type-label flex min-w-[3.2em] items-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground max-[899px]:text-[14px]">
-          {done ? <><CircleCheckIcon className="size-[18px] text-good" />Done</> : `${place.part} of ${place.parts}`}
+        <p aria-hidden="true" className="type-label flex min-w-[3.2em] items-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground max-[899px]:text-sm">
+          {done ? <><CircleCheckIcon className="size-[1.125rem] text-good" />Done</> : `${place.part} of ${place.parts}`}
         </p>
       </div>
       <div className="flex items-center justify-end gap-1">

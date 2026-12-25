@@ -50,22 +50,22 @@ function Checklist({ project }: { project: ProjectData }) {
   return (
     <Part title="Must have" intro="Tick each one when it works. Your ticks are saved in this browser.">
       <Meter done={done} of={of} />
-      <ul className="mt-4 overflow-hidden rounded-[10px] border">
+      <ul className="mt-4 overflow-hidden rounded-[0.625rem] border">
         {project.must.map((m, i) => (
           <li key={m} className="border-t first:border-0">
             <label htmlFor={`${id}-${i}`} className="flex gap-4 px-4 py-3.5 transition-colors hover:bg-muted">
               <Checkbox id={`${id}-${i}`} className="mt-0.5" checked={ticked[i]} onCheckedChange={() => toggleProject(project.id, i)} />
-              <span className="text-[17px] leading-relaxed"><RichText text={m} words={false} /></span>
+              <span className="text-[1.0625rem] leading-relaxed"><RichText text={m} words={false} /></span>
             </label>
           </li>
         ))}
       </ul>
-      {saveFailed ? <p role="alert" className="mt-3 text-[14px] text-bad">Your browser did not save this tick.</p> : null}
+      {saveFailed ? <p role="alert" className="mt-3 text-sm text-bad">Your browser did not save this tick.</p> : null}
       <div role="status">
         {all ? (
-          <div className="mt-5 animate-fade rounded-[10px] bg-good-soft px-5 py-5">
+          <div className="mt-5 animate-fade rounded-[0.625rem] bg-good-soft px-5 py-5">
             <p className="flex items-center gap-2.5 type-section"><CircleCheckIcon aria-hidden="true" className="size-5 text-good" />You built it.</p>
-            <p className="mt-1 mb-4 text-[17px] leading-relaxed">Every must-have is done, and this is real work that you can show. Now practise how you talk about it.</p>
+            <p className="mt-1 mb-4 text-[1.0625rem] leading-relaxed">Every must-have is done, and this is real work that you can show. Now practise how you talk about it.</p>
             <Button onClick={toQuestions}>Questions to be ready for</Button>
           </div>
         ) : null}
@@ -74,7 +74,7 @@ function Checklist({ project }: { project: ProjectData }) {
   );
 }
 
-const tab = "min-h-10 flex-1 rounded-[6px] px-4 text-[15px] font-semibold text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-primary-soft data-[state=active]:text-primary-ink data-[state=active]:inset-ring data-[state=active]:inset-ring-ring";
+const tab = "min-h-10 flex-1 rounded-[0.375rem] px-4 text-[0.9375rem] font-semibold text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-primary-soft data-[state=active]:text-primary-ink data-[state=active]:inset-ring data-[state=active]:inset-ring-ring";
 
 function Ways({ project }: { project: ProjectData }) {
   return (
@@ -98,7 +98,7 @@ function KnowFirst() {
   // The take-homes build on the first chapter, so that is what the reader needs.
   const next = useSelect((p) => CHAPTER.find((l) => !p.lessons[l.id]?.done));
   return (
-    <p className="max-w-[65ch] rounded-[10px] border bg-panel px-4 py-3.5">
+    <p className="max-w-[65ch] rounded-[0.625rem] border bg-panel px-4 py-3.5">
       {next
         ? <><b className="font-semibold">Know this first.</b> It uses the {CHAPTER.length} lessons of the first chapter. You can read it now, and build it after them. <Link to={`/lesson/${next.id}`} className="underline underline-offset-4">Next for you: {next.title}</Link></>
         : <><b className="font-semibold">You are ready for this.</b> You have done all the lessons that it uses.</>}
@@ -164,7 +164,7 @@ export default function Project({ id }: { id: string }) {
         </Part>
       ) : null}
       <nav aria-label="Projects" className="flex flex-wrap gap-3">
-        {next ? <Button asChild variant="outline"><Link to={`/build/${next.id}`}>Next: {next.title}</Link></Button> : null}
+        {next ? <Button asChild variant="outline" className="max-w-full shrink"><Link to={`/build/${next.id}`}>Next: {next.title}</Link></Button> : null}
         <Button asChild variant={next ? "ghost" : "outline"}><Link to="/practice">All projects</Link></Button>
       </nav>
     </Page>
