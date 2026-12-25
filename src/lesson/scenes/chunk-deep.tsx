@@ -191,6 +191,7 @@ export function Dilute({ at }: { at: number }) {
 
 const WORDS = 1000, SIZE = 200, OVERLAP = 50;
 const SPOTS = 7;
+const HATCH = { backgroundImage: "repeating-linear-gradient(45deg,transparent 0 3px,var(--control-border) 3px 5px)" };
 
 export function Repeat({ at }: { at: number }) {
   const step = at ? SIZE - OVERLAP : SIZE, shown = [5, 2, SPOTS][at]!;
@@ -207,7 +208,7 @@ export function Repeat({ at }: { at: number }) {
               <span className={cn("sc-soft relative flex h-full overflow-hidden rounded-[0.25rem]", !on && "opacity-0")} style={{ width: `${(100 * SIZE) / WORDS}%`, transform: `translateX(${(100 * Math.min(from, WORDS - 1)) / SIZE}%)`, ...wait(i * 60) }}>
                 <span className="flex h-full items-center border border-foreground bg-card" style={{ width: `${(100 * Math.max(0, to - from)) / SIZE}%` }}>
                   {/* The repeated words have a pattern too, so colour is not the only sign. */}
-                  {at && i ? <i aria-hidden="true" className="h-full border-r border-foreground bg-[repeating-linear-gradient(45deg,transparent_0_3px,var(--control-border)_3px_5px)]" style={{ width: `${(100 * OVERLAP) / Math.max(1, to - from)}%` }} /> : null}
+                  {at && i ? <i aria-hidden="true" className="h-full border-r border-foreground" style={{ ...HATCH, width: `${(100 * OVERLAP) / Math.max(1, to - from)}%` }} /> : null}
                   <b className="ml-[0.4em] text-[0.85em] font-semibold">{i + 1}</b>
                 </span>
                 <span className="sr-only">words {from + 1} to {to}</span>
@@ -218,7 +219,7 @@ export function Repeat({ at }: { at: number }) {
         })}
       </ol>
       <div aria-hidden="true" className="t-small mt-[0.4em] flex justify-between border-t-[1.5px] border-muted-foreground pt-[0.25em] text-muted-foreground"><span>word 1</span><span>word {count(WORDS)}</span></div>
-      <p className={cn("t-small mt-[0.6em] flex items-center gap-[0.5em]", !at && "invisible")}><i aria-hidden="true" className="block h-[1em] w-[1.6em] border border-foreground bg-[repeating-linear-gradient(45deg,transparent_0_3px,var(--control-border)_3px_5px)]" />Repeated from the piece before</p>
+      <p className={cn("t-small mt-[0.6em] flex items-center gap-[0.5em]", !at && "invisible")}><i aria-hidden="true" className="block h-[1em] w-[1.6em] border border-foreground" style={HATCH} />Repeated from the piece before</p>
       <p className={cn("mt-[0.4em] font-semibold", at === 2 ? "sc-fade" : "invisible")} style={wait(600)}>{count(range(SPOTS).reduce((s, i) => s + Math.min(WORDS, i * (SIZE - OVERLAP) + SIZE) - i * (SIZE - OVERLAP), 0))} words in all pieces</p>
     </div>
   );

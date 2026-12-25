@@ -17,7 +17,7 @@ const limit = long.tokens.toLocaleString("en-US");
 const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const chunk: Lesson = {
-  id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 36, question: "chunk",
+  id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 26, question: "chunk",
   see: "How to cut a page into pieces, why long pieces are hard to find, and what the model never reads.",
   builds: "A cutter in Python for headings and for long texts.",
   steps: [
@@ -259,10 +259,10 @@ export const chunk: Lesson = {
         {
           title: "Cut a long text",
           say: "A long section needs a second cut. This function takes a piece of `size` words, and then moves its start forward. The next piece repeats `overlap` words. How many words forward does the start move?",
-          code: "def cut_long(words, size, overlap):\n    pieces = []\n    start = 0\n    while start < len(words):\n        pieces.append(words[start:start + size])\n        if start + size >= len(words):\n            break\n        start = start + ___\n    return pieces\n",
+          code: "def cut_long(words, size, overlap):\n    pieces = []\n    for start in range(0, len(words), ___):\n        pieces.append(words[start:start + size])\n        if start + size >= len(words):\n            break\n    return pieces\n",
           fill: ["size - overlap"],
           python: [
-            { code: "while start < len(words):", means: "The lines under it run again and again, as long as `start` is smaller than the number of words." },
+            { code: "for start in range(0, len(words), …):", means: "`start` is first 0. Each time, it goes forward by the third number in the brackets, as long as there are words left." },
             { code: "words[start:start + size]", means: "This is the part of the list from place `start`, with `size` words or fewer at the end. The first word has the place 0." },
             { code: "break", means: "This leaves the loop, because the last piece has reached the end." },
           ],
@@ -289,10 +289,10 @@ export const chunk: Lesson = {
         "Write a small function that saves the piece that you have, and call it also after the last line.",
         "In `cut_long`, move the start by `size - overlap`. Stop when a piece reaches the end.",
       ],
-      solution: "def add_piece(pieces, name, lines):\n    text = \"\\n\".join(lines).strip()\n    if text != \"\":\n        pieces.append(name + \"\\n\" + text)\n    return pieces\n\ndef split_by_heading(title, body):\n    pieces = []\n    name = title\n    lines = []\n    for line in body.split(\"\\n\"):\n        if line.startswith(\"## \"):\n            add_piece(pieces, name, lines)\n            name = title + \" > \" + line[3:]\n            lines = []\n        else:\n            lines.append(line)\n    add_piece(pieces, name, lines)\n    return pieces\n\ndef cut_long(words, size, overlap):\n    pieces = []\n    start = 0\n    while start < len(words):\n        pieces.append(words[start:start + size])\n        if start + size >= len(words):\n            break\n        start = start + size - overlap\n    return pieces\n",
+      solution: "def add_piece(pieces, name, lines):\n    text = \"\\n\".join(lines).strip()\n    if text != \"\":\n        pieces.append(name + \"\\n\" + text)\n    return pieces\n\ndef split_by_heading(title, body):\n    pieces = []\n    name = title\n    lines = []\n    for line in body.split(\"\\n\"):\n        if line.startswith(\"## \"):\n            add_piece(pieces, name, lines)\n            name = title + \" > \" + line[3:]\n            lines = []\n        else:\n            lines.append(line)\n    add_piece(pieces, name, lines)\n    return pieces\n\ndef cut_long(words, size, overlap):\n    pieces = []\n    for start in range(0, len(words), size - overlap):\n        pieces.append(words[start:start + size])\n        if start + size >= len(words):\n            break\n    return pieces\n",
       then: [
         "3,000 words become 11 pieces of at most 380 words, which is about 500 tokens. So the model can read each piece to its end. Can you see why the last sentence of a long text is now safe?",
-        "Words are only a stand-in for tokens, and codes and numbers take more tokens. So count the tokens of your real pieces. And never let the overlap be as large as the size, or the loop never ends.",
+        "Words are only a stand-in for tokens, and codes and numbers take more tokens. So count the tokens of your real pieces. And never let the overlap be as large as the size, because then the start can’t move forward.",
       ],
     },
   ],
