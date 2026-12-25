@@ -1,6 +1,5 @@
 import type { Panel } from "@/content/types";
-import { PickMap, Scene, Traffic, Try } from "./load";
-import Board from "./panels/board";
+import { PickMap, Scene, Try } from "./load";
 import Code from "./panels/code";
 import Piece from "./panels/piece";
 import Places from "./panels/places";
@@ -31,10 +30,8 @@ export function PanelView({ panel, answered, replay, still, target, onPick }: Pr
     case "code": return <Code {...panel} />;
     case "piece": return <Piece {...panel} />;
     case "results": return <Results {...panel} />;
-    case "board": return <Board {...panel} />;
     case "points": return <Points answered={answered} />;
     case "places": return <Places {...panel} />;
-    case "traffic": return <Traffic at={panel.at} />;
     case "table": return <Table {...panel} />;
   }
 }

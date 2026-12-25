@@ -16,7 +16,6 @@ const FILES = {
   scale: () => import("./scenes/scale"),
   space: () => import("./space/space"),
   try: () => import("./panels/try"),
-  traffic: () => import("./panels/traffic"),
 };
 export type File = keyof typeof FILES;
 
@@ -33,7 +32,7 @@ export const SCENE_FILES: Record<SceneId, File> = {
 /** The id of a scene, with a capital, is the name of its component in the file. */
 export const sceneName = (id: SceneId) => id[0]!.toUpperCase() + id.slice(1);
 
-export const filesFor = (panels: Panel[]) => [...new Set(panels.flatMap((p): File[] => (p.p === "scene" ? [SCENE_FILES[p.id]] : p.p === "traffic" ? ["traffic"] : p.p === "try" ? ["try"] : p.p === "map" ? ["space"] : [])))];
+export const filesFor = (panels: Panel[]) => [...new Set(panels.flatMap((p): File[] => (p.p === "scene" ? [SCENE_FILES[p.id]] : p.p === "try" ? ["try"] : p.p === "map" ? ["space"] : [])))];
 export const loadFile = keep((file) => FILES[file as File]() as Promise<object>);
 
 const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promise<{ CASES: Check[] }>; files: File[] }> = {
@@ -42,7 +41,7 @@ const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promis
   embed: { text: () => import("@/content/lessons/embed").then((m) => m.embed), cases: () => import("./cases/embed.data"), files: ["embed", "space", "try"] },
   chunk: { text: () => import("@/content/lessons/chunk").then((m) => m.chunk), cases: () => import("./cases/chunk.data"), files: ["chunk"] },
   hybrid: { text: () => import("@/content/lessons/hybrid").then((m) => m.hybrid), cases: () => import("./cases/hybrid.data"), files: ["hybrid"] },
-  measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure", "traffic"] },
+  measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure"] },
   grounded: { text: () => import("@/content/lessons/grounded").then((m) => m.grounded), cases: () => import("./cases/grounded.data"), files: ["grounded"] },
   scale: { text: () => import("@/content/lessons/scale").then((m) => m.scale), cases: () => import("./cases/scale.data"), files: ["scale", "hybrid"] },
 };
@@ -76,8 +75,4 @@ export function PickMap(props: { q?: number; target: number; onPick?: (page: str
 export function Try(props: { p: "try"; q: number }) {
   const { default: Draw } = use(loadFile("try")) as { default: ComponentType<typeof props> };
   return <Draw {...props} />;
-}
-export function Traffic({ at }: { at?: number }) {
-  const { default: Draw } = use(loadFile("traffic")) as { default: ComponentType<{ at?: number }> };
-  return <Draw at={at} />;
 }

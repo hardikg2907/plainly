@@ -11,10 +11,9 @@ import { PROJECTS, projectOf } from "../src/content/projects.ts";
 import { QUESTIONS } from "../src/content/questions.ts";
 import type { Drill, Lesson, Link, Panel, Round } from "../src/content/types.ts";
 import { WORDS, wordOf } from "../src/content/words.ts";
-import { traffic } from "../src/content/lessons/measure.ts";
 import { correctText, mixed, optionOrder } from "../src/lesson/logic.ts";
 import { NAMES } from "../src/lesson/pipe-layout.ts";
-import { data, placeOf, rank, recall, titleOf } from "../src/lib/search.ts";
+import { data, placeOf, rank, titleOf } from "../src/lib/search.ts";
 import { parse, type Part, plain } from "../src/lib/markup.ts";
 
 // A new round file appears here by itself.
@@ -162,11 +161,6 @@ function panelMarkdown(panel: Panel, answered = false): string {
         }),
       ]).trim();
     }
-    case "board": return join([
-      "Right page in the first three:",
-      table(["Questions", ...panel.methods.map((m) => METHODS[m][0])], ([["Plain questions", "plain"], ["Code questions", "code"], ["All questions", undefined]] as const).map(([name, kind]) =>
-        [name, ...panel.methods.map((m) => { const r = recall(m, kind); return `${r.hits} of ${r.n}`; })])),
-    ]).trim();
     case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(5)}`).join(". ")}.` : join([
       "Two pages, two lists. We made these two pages up.",
       table(["Page", "Vector list", "Keyword list", "Points"], POINTS.map(([name, a, b, sum]) => [name, a, b, sum])),
@@ -175,14 +169,6 @@ function panelMarkdown(panel: Panel, answered = false): string {
       `${METHODS[panel.method][0]}: the place of the right page.`,
       table(["Question", "Right page", "Place"], panel.qs.map((q) => [data.questions[q]!.question, titleOf[data.questions[q]!.page]!, placeOf(panel.method, q) || "missing"])),
     ]).trim();
-    case "traffic": {
-      const share = panel.at ?? Math.round((100 * recall("meaning", "code").n) / recall("meaning").n);
-      const value = (m: "meaning" | "position") => `${Math.round(100 * traffic({ plain: recall(m, "plain"), code: recall(m, "code") }, share / 100))}%`;
-      return join([
-        `Right page in the first three, when ${share}% of customer questions contain a code:`,
-        table(["Search", "Right page found"], [["Old: vector search", value("meaning")], ["New: both, joined", value("position")]]),
-      ]).trim();
-    }
     case "table": return join([`**${md(panel.title)}**`, table(panel.head.map(md), panel.rows)]).trim();
     default: return panel satisfies never;
   }

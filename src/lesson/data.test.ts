@@ -3,11 +3,10 @@ import { describe, expect, it } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { LESSONS } from "@/content/lessons";
 import { ROUNDS } from "@/follow/rounds";
-import { data, type Method, rank, recall, titleOf } from "@/lib/search";
+import { data, type Method, rank, titleOf } from "@/lib/search";
 import { bakeSource } from "../../scripts/bake";
 import { panelsOf, panelsOfRound } from "./every-panel";
 import { RANKING } from "./panels/ranking.data";
-import { RECALL } from "./panels/recall.data";
 import { PAGES } from "./space/space.data";
 import { titleOf as titles } from "./titles.data";
 
@@ -33,11 +32,6 @@ describe("the tables that the build bakes", () => {
       expect(row, `${method} ${q}`).toMatchObject({ question, page, place: rank(method, q).findIndex((h) => h.page === page) + 1 });
       expect(row.top.slice(0, k)).toEqual(hits(method, q, k));
     }
-  });
-
-  it("holds the count of every method and kind", () => {
-    for (const method of ["meaning", "keyword", "sum", "position", "router"] as const)
-      expect(RECALL[method]).toEqual({ plain: recall(method, "plain"), code: recall(method, "code"), all: recall(method) });
   });
 
   it("holds the title of every page, and every page that has a place", () => {

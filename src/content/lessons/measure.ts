@@ -10,7 +10,7 @@ const inTop = four.filter((q) => { const p = placeOf("meaning", q); return p > 0
 const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code"), all: recall("meaning") };
 const j = { plain: recall("position", "plain"), code: recall("position", "code"), all: recall("position") };
 const moved = { plain: change("meaning", "position", "plain"), code: change("meaning", "position", "code"), all: change("meaning", "position") };
-export const traffic = (r: { plain: { hits: number; n: number }; code: { hits: number; n: number } }, codeShare: number) => (1 - codeShare) * (r.plain.hits / r.plain.n) + codeShare * (r.code.hits / r.code.n);
+const traffic = (r: { plain: { hits: number; n: number }; code: { hits: number; n: number } }, codeShare: number) => (1 - codeShare) * (r.plain.hits / r.plain.n) + codeShare * (r.code.hits / r.code.n);
 const pct = (x: number) => `${Math.round(100 * x)}%`;
 const share = (r: { hits: number; n: number }) => pct(r.hits / r.n);
 const choose = (n: number, k: number): number => (k === 0 ? 1 : (choose(n, k - 1) * (n - k + 1)) / k);

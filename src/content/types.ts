@@ -20,10 +20,8 @@ export type Panel =
   | { p: "code"; text: string; mark?: number[]; note?: string }
   | { p: "piece"; label: string; text: string; note?: string }
   | { p: "results"; q: number; methods: Method[]; k?: number; simple?: boolean }
-  | { p: "board"; methods: Method[] }
   | { p: "points" }
   | { p: "places"; method: Method; qs: number[] }
-  | { p: "traffic"; at?: number }
   | { p: "table"; title: string; head: string[]; rows: string[][]; strong?: number };
 
 /** One thought: at most one new idea, and one change in the picture. */
