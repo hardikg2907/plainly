@@ -124,7 +124,7 @@ export function Bars({ rows, label = "6.5em", room = "4em", ms = 0, step = 250, 
   );
 }
 
-export interface Pile { key: string; label: string; tone?: Good }
+export interface Pile { key: string; label: ReactNode; tone?: Good }
 /**
  * Fifty runs, one dot for each. `states` lists the counts of every beat up to now, so each dot moves from its real old pile.
  */
