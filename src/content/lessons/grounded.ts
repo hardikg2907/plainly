@@ -69,8 +69,8 @@ We send the money to the card or account you paid with. We do not pay refunds in
 
 export const grounded: Lesson = {
   id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 29, question: "grounded",
-  see: "Why a model can read the right page and still answer wrong, where to look first, and how code checks its quote.",
-  builds: "The check in Python that says if a quote really stands on a page.",
+  see: "Why the right page can still give a wrong answer, and how code checks a quote.",
+  builds: "A check in Python: is this quote on the page?",
   steps: [
     {
       id: "places", kind: "show", title: "Three places can break",
