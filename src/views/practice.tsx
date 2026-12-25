@@ -39,7 +39,7 @@ function DrillRow({ p, drill, here }: { p: Progress; drill: DrillLine; here: boo
   return (
     <Row to={`/drills/${drill.id}`} onPoint={() => preloadKind(drill.kind)} art={<Figure lesson={drill.lesson} />} title={drill.title} line={`${drill.name}${drill.kind === "code" ? " (optional)" : ""}. ${drill.line}`} here={here} later={!done && !ready}
       state={done ? "finished" : ready ? "next" : "open"} strong={!done && ready}
-      note={done ? `Done ${sayDay(done)}` : <><span>{ready ? "Ready" : `After: ${titleOf(drill.lesson)}`}</span><Minutes className="min-[700px]:w-[68px]">{drill.minutes} min</Minutes></>} />
+      note={done ? `Done ${sayDay(done)}` : <><span>{ready ? "Ready" : `After: ${titleOf(drill.lesson)}`}</span><Minutes className="whitespace-nowrap min-[700px]:w-[76px]">{drill.minutes} min</Minutes></>} />
   );
 }
 
