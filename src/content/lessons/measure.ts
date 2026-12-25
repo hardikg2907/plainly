@@ -1,4 +1,5 @@
 import model from "../../data/model.json";
+import { BAG, BAG_HIGH, BAG_LOW, CHANGED, CODES, DRAWS, FOUND, HUNDRED, MRR, NEW, OLD, PLACES, RECALL, TEN, TYPED } from "../../lesson/scenes/measure-deep.data";
 import { change, coins } from "../../lib/measured";
 import { data, mrr, placeOf, recall, titleOf } from "../../lib/search";
 import type { Lesson, NodeId, Pipe } from "../types";
@@ -24,12 +25,20 @@ const wins = Array.from({ length: 11 }, (_, i) => i).find((i) => traffic(j, i / 
 
 const tested: NodeId[] = ["question", "pages", "cut", "meaning", "keyword", "join", "prompt", "model", "answer", "test"];
 const ride: NodeId[] = ["test", "question", "meaning", "keyword", "join", "prompt", "model", "answer"];
+/** The chance that `n` coins all show one side, whichever side it is. */
+const oneSided = (n: number) => 2 * 0.5 ** n;
+const bag = BAG.length, bagRight = BAG.filter(Boolean).length;
+/** Draws in the small example, and the part of them that is cut at each end. */
+const TRIES = 1000, CUT = 0.025;
+const points = PLACES.map((p) => (p === 0 ? "0" : p === 1 ? "1" : `1/${p}`)).join(" + ");
+const marks = PLACES.map((p) => (p > 0 && p <= 3 ? 1 : 0)).join(" + ");
 /** The test question has come to this box. */
 const stop = (at: NodeId): Pipe => ({ show: tested, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const measure: Lesson = {
-  id: "measure", chapter: "search", title: "Measuring search quality", line: "Prove that a change made search better", minutes: 13, question: "measure",
-  see: "How a new search can win a small test, and then look worse with another mix of questions.",
+  id: "measure", chapter: "search", title: "Measuring search quality", line: "Prove that a change made search better", minutes: 30, question: "measure",
+  see: "Why a higher score is not yet a proof, how to calculate a score and its range by hand, and how to test what changed.",
+  builds: "A test runner in Python: recall, MRR and a range for each score.",
   steps: [
     {
       id: "ask", kind: "show", title: "“How do you know?”",
@@ -126,9 +135,233 @@ export const measure: Lesson = {
         { say: "Then we change something, and all the same questions go through again. So we see what got better, and what got worse.", pic: "The box “Test set” is marked again. All other boxes on the way are done.", pipe: { show: tested, focus: "test", past: ride.slice(1) }, panel: { p: "stop", lines: ["The same questions, before and after", "Each group by itself"] } },
       ],
     },
+    {
+      id: "rest", kind: "rest", title: "You have the idea",
+      say: "You know how to test a search fairly, before and after a change.\nNext, you calculate the scores by hand, see how far luck can move them, and build the test in Python.",
+    },
+    {
+      id: "again", kind: "show", title: "Would other questions say the same?",
+      keep: "Our questions are only some of all questions. With other ones, the scores would differ.",
+      beats: [
+        { say: `In our test, the old search found ${OLD.hits} of ${OLD.n} pages, and the new one ${NEW.hits}. ${NEW.hits} is more than ${OLD.hits}.\nSo is the matter settled? Not yet.`, pic: `Two scores side by side: ${OLD.hits} of ${OLD.n}, and ${NEW.hits} of ${NEW.n}.` },
+        { say: `Our ${OLD.n} questions are only a few of all the questions that customers can ask.\nWith ${OLD.n} other questions, both scores would be different, although the two searches stay the same.`, pic: `The ${OLD.n} questions are a small group inside a much larger cloud of questions.` },
+        { say: "So a gap between two scores can come from the searches, or from the questions that we happened to have.\nHow far can a score move by itself? To find out, we first calculate both scores by hand.", pic: "One score on a line, with a question mark on each side of it." },
+      ],
+    },
+    {
+      id: "by-hand", kind: "show", title: "Two scores by hand",
+      keep: "Recall@3 counts the right pages in the first three. MRR gives each place its points, and takes the average.",
+      beats: [
+        { say: "Take four made-up questions. The right page is at place 1 for the first one, and at place 3 for the second.\nFor the third, the search does not find it. For the fourth, it is at place 2.", pic: "Four questions, each with the place of the right page: 1, 3, not found, 2." },
+        { say: `Recall@3 only asks if the page is in the first three. That is true for ${FOUND} of the ${PLACES.length} questions.\nSo recall@3 is ${FOUND} ÷ ${PLACES.length} = ${RECALL}.`, pic: `A tick next to ${FOUND} questions, and none next to the one without a page.` },
+        { say: "MRR gives points for the place: 1 for place 1, then 1/2 for place 2, and 1/3 for place 3.\nA page that is not found gets 0. Then we take the average of the points over all questions.", pic: "A table of points: place 1 gets 1, place 2 gets 1/2, place 3 gets 1/3, not found gets 0." },
+      ],
+    },
+    {
+      id: "by-hand-ask", kind: "number",
+      ask: "The places are 1, 3, not found and 2. What is the MRR? Give two decimal places.",
+      value: MRR, tolerance: 0.006,
+      hint: "Add the points of the four questions. Then divide by the number of questions.",
+      then: [`(${points}) ÷ ${PLACES.length} = ${MRR.toFixed(2)}. We divide by all ${PLACES.length} questions, also by the one without a page.`],
+    },
+    {
+      id: "formula", kind: "show", title: "The same as formulas",
+      keep: "Both scores are an average over the questions.",
+      beats: [
+        { say: `You have just used the formula: MRR = the sum of 1 ÷ place, divided by the number of questions.\nWith your numbers, that is (${points}) ÷ ${PLACES.length}. A page that is not found adds 0.`, pic: `The formula for MRR, with (${points}) under the sum and ${PLACES.length} under the number of questions.` },
+        { say: `Recall@3 is an average too, where each question counts 1 or 0: (${marks}) ÷ ${PLACES.length}.\nSo with four questions, one question moves the score by 25 points.`, pic: `The formula for recall@3, with (${marks}) ÷ ${PLACES.length} under it.` },
+      ],
+    },
+    {
+      id: "bag", kind: "show", title: "New tests from the same questions",
+      keep: "Draw new tests from your own results, with repeats, and keep the middle 95% of their scores.",
+      beats: [
+        { say: "How far can a score move with other questions? We have no others, but we can use ours in a new way.\nTake five made-up results: four right, and one wrong.", pic: "A bag with five balls: four say right, and one says wrong." },
+        { say: "Draw one result from the bag, write it down, and put it back. Do this five times.\nThat is one new test, for example: right, wrong, right, right, right.", pic: "One ball comes out, its result is written down, and it goes back. Five results stand in a row." },
+        { say: "Because each result goes back, one can come twice, and another one not at all.\nSo a new test can have five right, or only three. It is like a different mix of customers.", pic: "Three new tests under each other, with 5, 4 and 3 right results." },
+        { say: `Now do this many times, say ${TRIES.toLocaleString("en-US")} times, and sort the scores from low to high.\nCut off the lowest 2.5% and the highest 2.5%. What stays is the middle 95%.`, pic: "Many scores in a sorted row. A small part at each end is cut off, and the middle stays." },
+      ],
+    },
+    {
+      id: "bag-ask", kind: "number",
+      ask: `You draw ${TRIES.toLocaleString("en-US")} new tests. How many scores do you cut off at each end?`,
+      value: TRIES * CUT, tolerance: 0,
+      hint: `First find 1% of ${TRIES.toLocaleString("en-US")}.`,
+      then: [`2.5% of ${TRIES.toLocaleString("en-US")} is ${TRIES * CUT}. So you drop the ${TRIES * CUT} lowest and the ${TRIES * CUT} highest scores, and ${TRIES * (1 - 2 * CUT)} stay.`],
+    },
+    {
+      id: "range", kind: "show", title: "A score has a range",
+      keep: "A score stands with its range. More questions make the range narrower.",
+      beats: [
+        { say: `For our five results, the middle 95% runs from ${BAG_LOW} of ${bag} to ${BAG_HIGH} of ${bag}.\nSo ${bagRight} of ${bag} has a range of ${(100 * BAG_LOW) / bag}% to ${(100 * BAG_HIGH) / bag}%. This method is called the [[bootstrap|bootstrap]].`, pic: `A line from 0% to 100%. A point stands at ${(100 * bagRight) / bag}%, and a band runs from ${(100 * BAG_LOW) / bag}% to ${(100 * BAG_HIGH) / bag}%.` },
+        { say: `Now our real results. We drew ${DRAWS.toLocaleString("en-US")} new tests for each search.\nThe old one has ${OLD.score}, with a range of ${OLD.from} to ${OLD.to}. The new one has ${NEW.score}, with ${NEW.from} to ${NEW.to}.`, pic: `Two points with their bands: ${OLD.score} from ${OLD.from} to ${OLD.to}, and ${NEW.score} from ${NEW.from} to ${NEW.to}.` },
+        { say: `The two ranges share a part, from ${NEW.from} to ${OLD.to}.\nSo the ranges alone don’t show that the new search is better. They don’t show that it isn’t, either.`, pic: "The part that both bands share is marked." },
+        { say: `More questions give a narrower range. Take two made-up tests with the same score: ${TEN.hits} of ${TEN.n}, and ${HUNDRED.hits} of ${HUNDRED.n}.\nThe first has a range of ${TEN.from} to ${TEN.to}, the second of ${HUNDRED.from} to ${HUNDRED.to}.`, pic: `Two bands around ${TEN.score}. The one for ${TEN.n} questions is wide, the one for ${HUNDRED.n} is narrow.` },
+      ],
+    },
+    {
+      id: "range-ask", kind: "choice",
+      ask: "A teammate says: “The new search found 9 of 10, so it finds 90% of all questions.” What do you say?",
+      options: ["Yes, because 9 of 10 is exactly 90%", "Run the same 10 questions again, to make sure of the score", "With 10 questions, the range is very wide, so collect more"], ok: 2,
+      miss: { 0: "That is true for these 10 questions. With other questions, the score can be much lower.", 1: "The same questions give the same score again, so you learn nothing new." },
+      hint: "How wide was the range with 10 questions?",
+      then: ["The score is true for these questions only. A test of 10 questions can show a very large change, and not much more."],
+    },
+    {
+      id: "coin", kind: "show", title: "Look at what changed",
+      keep: "Compare old and new question by question. If the change does nothing, each changed question is like a coin.",
+      beats: [
+        { say: "There is a sharper test than two ranges, because both searches got the same questions.\nA question that both got right, or both wrong, says nothing about the difference. So look only at the changed ones.", pic: "Pairs of results for each question. The pairs that are equal turn pale, and the changed ones stay." },
+        { say: `Take the plain questions: ${CHANGED.plain.better} got better, and ${CHANGED.plain.worse} got worse.\nIf the change did nothing, each of these would be a coin, which falls on “better” or on “worse” by luck.`, pic: `${CHANGED.plain.worse} coins, all with “worse” on top.` },
+        { say: `The chance that all ${CHANGED.plain.worse} coins fall on “worse” is 1/2 × 1/2 × 1/2 = 1/8.\nBut ${CHANGED.plain.worse} times “better” would surprise us just as much. So we count both sides: 2 × 1/8 = ${oneSided(CHANGED.plain.worse)}.`, pic: "Two rows of three coins, one all “worse” and one all “better”. Each row has 1/8, and together they have 0.25." },
+        { say: `So luck alone gives such a clear split in 1 of ${1 / oneSided(CHANGED.plain.worse)} tries.\nThat is often, so the loss may or may not be real. This count is called the [[sign-test|sign test]].`, pic: `Four tries as small groups of coins. In one of them, all ${CHANGED.plain.worse} show the same side.` },
+        { say: `With the codes, ${CHANGED.code.better} got better, and ${CHANGED.code.worse || "none"} got worse. The same steps give 2 × (1/2)⁸ = ${oneSided(CHANGED.code.better).toFixed(3)}.\nLuck does this in less than 1 of 100 tries, so we believe this gain.`, pic: `${CHANGED.code.better} coins, all with “better” on top, and the number ${oneSided(CHANGED.code.better).toFixed(3)}.` },
+      ],
+    },
+    {
+      id: "coin-ask", kind: "number",
+      ask: "After another change, 4 questions got better, and none got worse. What is the chance that luck alone gives such a clear split?",
+      value: oneSided(4), tolerance: 0.006,
+      hint: "Multiply 1/2 four times. Then count both sides.",
+      then: ["2 × 1/16 = 0.125, so luck does this in 1 of 8 tries. Four better questions look good, but they are not yet a proof.", "In short: 2 × (1/2)ⁿ, when all n changed questions go the same way. It works for results that are right or wrong, not for MRR."],
+    },
+    {
+      id: "full", kind: "show", title: "All codes found",
+      keep: "The new search found every code in our test.",
+      beats: [
+        { say: `There is one more result to check. For the ${CODES.n} questions with a code, the new search put the right page in the first three every time.\nThat is ${CODES.score}.`, pic: `${CODES.n} boxes, one for each code question, all with a tick.` },
+        { say: `So we put these ${CODES.n} results into the bag, as before. Every one of them says “right”.\nThen we draw ${DRAWS.toLocaleString("en-US")} new tests and take the middle 95%.`, pic: `A bag with ${CODES.n} balls, and all say right.` },
+      ],
+    },
+    {
+      id: "sure-ask", kind: "choice", guess: true,
+      ask: `What range comes out for these ${CODES.n} results of ${CODES.n}?`,
+      options: ["About 85% to 100%", "100% to 100%", "About 95% to 100%"], ok: 1, miss: {},
+      hint: "Which results are in the bag?",
+      then: [`Each of the ${DRAWS.toLocaleString("en-US")} new tests has ${CODES.n} of ${CODES.n} right. So the range is ${CODES.from} to ${CODES.to}.`],
+    },
+    {
+      id: "sure", kind: "show", title: "A range of 100% to 100%",
+      keep: "A range knows nothing about questions that are not in the test.",
+      beats: [
+        { say: "This range looks like certainty, as if the search can never fail on a code.\nBut the bag holds only “right”. However often we draw, no “wrong” can come out of it.", pic: `A bag with ${CODES.n} balls, and all say right. The band is only a point at 100%.` },
+        { say: `And we know that the search can fail on codes. In the last lesson, customers typed “E781”, without the hyphen.\nBefore our repair, the joined search then found ${TYPED.hits} of ${TYPED.n}.`, pic: `Two scores: ${CODES.hits} of ${CODES.n} for “E-781”, and ${TYPED.hits} of ${TYPED.n} for “E781”.` },
+        { say: "Those questions were not in the bag, so the range could not know about them.\nA range shows luck among questions like yours. It shows nothing about other kinds of questions.", pic: "The bag on one side. The questions without a hyphen lie outside of it." },
+        { say: "So be careful with a range at 0% or 100%. Add questions of other kinds, such as codes typed in other ways.\nAnd say what you tested: all codes found, when they are typed as on the page.", pic: "The score of 100% gets a label: codes typed as on the page." },
+      ],
+    },
+    {
+      id: "sure-use-ask", kind: "choice",
+      ask: "Your team wrote 30 test questions. The search finds all 30, and the range is 100% to 100%. Your manager wants to promise that it always finds the page. What do you say?",
+      options: ["Yes, because even the low end of the range is 100%", "Not yet. Let us add real questions from customers first", "Not yet. Let us draw 100,000 new tests, not 10,000"], ok: 1,
+      miss: { 0: "The range only mixes your 30 results. It never sees another question.", 2: "The bag still holds only “right”, so each new test still gives 100%." },
+      hint: "What can never come out of this bag?",
+      then: ["Customers ask and type in their own ways. Only new questions can show what the search misses."],
+    },
+    {
+      id: "build", kind: "build", title: "Build the test",
+      keep: "You wrote recall, MRR and a range by drawing again.",
+      task: [
+        "Now you write the test of this lesson. `scores(places, k)` gives recall@k and MRR. `score_range(marks)` gives the range of a score, where `marks` has a 1 for each right question and a 0 for each wrong one.",
+        "`places` has the place of the right page for each question, and 0 when the search did not find it. `measure_places` holds the real places from our tests.",
+      ],
+      data: ["measure_places"],
+      parts: [
+        {
+          title: "Right or not",
+          say: "`places` has one number for each question: the place of the right page, or 0 when it was not found. These lines give each question a 1 or a 0. A page counts when it was found, and is in the first `k`. What is the second condition?",
+          code: "def hits(places, k=3):\n    marks = []\n    for place in places:\n        if place > 0 and ___:\n            marks.append(1)\n        else:\n            marks.append(0)\n    return marks\n",
+          fill: ["place <= k"],
+          python: [
+            { code: "def hits(places, k=3):", means: "This starts a function with the name `hits`. It takes the list `places` and a number `k`. If you give no `k`, it is 3." },
+            { code: "marks = []", means: "This makes an empty list." },
+            { code: "for place in places:", means: "This repeats the lines under it, once for each number in the list. `place` is that number." },
+            { code: "if … and …:", means: "The next line runs only when both conditions are true. The line under `else:` runs in all other cases." },
+            { code: "marks.append(1)", means: "This adds 1 to the end of the list `marks`." },
+            { code: "return marks", means: "This gives the result back." },
+          ],
+          tests: [
+            { why: "The four questions from this lesson", call: "hits([1, 3, 0, 2])", want: "[1, 1, 0, 1]" },
+            { why: "With five places, place 5 counts too", call: "hits([1, 3, 0, 5], 5)", want: "[1, 1, 0, 1]" },
+            { why: "Place 4 is not in the first three", call: "hits([2, 4, 0, 3])", want: "[1, 0, 0, 1]" },
+          ],
+          hint: "For recall@3, place 3 counts, and place 4 does not. Here, the limit is `k`.",
+        },
+        {
+          title: "The two scores",
+          say: "Recall@k is the average of these marks. MRR is the average of the points for the places, and a page that was not found adds nothing. How many points does one `place` give?",
+          code: "def scores(places, k=3):\n    points = 0\n    for place in places:\n        if place > 0:\n            points = points + ___\n    total = len(places)\n    recall = sum(hits(places, k)) / total\n    return recall, points / total\n",
+          fill: ["1 / place"],
+          python: [
+            { code: "total = len(places)", means: "`len` counts how many numbers the list has." },
+            { code: "sum(hits(places, k))", means: "`sum` adds all numbers of a list. Here, it counts the right questions." },
+            { code: "return recall, points / total", means: "This gives back two results together: first recall, then MRR." },
+          ],
+          tests: [
+            { why: "The sum that you did by hand", call: "scores([1, 3, 0, 2])", want: "(0.75, 0.4583)", near: 0.001 },
+            { why: "Two pages at place 1, and one not found", call: "scores([1, 1, 0])", want: "(0.6667, 0.6667)", near: 0.001 },
+          ],
+          hint: "By hand, place 2 gave 1/2, and place 3 gave 1/3.",
+        },
+        {
+          title: "One new test",
+          say: "Now the bag. `rng` is a helper that draws by luck. These lines draw from `marks`, put each result back, and give the share of right ones. How many results do they draw?",
+          code: "from random import Random\n\ndef draw(marks, rng):\n    size = len(marks)\n    drawn = rng.choices(marks, k=___)\n    return sum(drawn) / size\n",
+          fill: ["size"],
+          python: [
+            { code: "from random import Random", means: "This gets the helper for drawing. It comes with Python." },
+            { code: "rng.choices(marks, k=…)", means: "This draws from the list `marks`, as many times as `k` says. Each result goes back before the next draw." },
+          ],
+          tests: [
+            { why: "A bag with only right results, five of them", call: "draw([1, 1, 1, 1, 1], Random(1))", want: "1.0" },
+            { why: "The same with eight of them", call: "draw([1, 1, 1, 1, 1, 1, 1, 1], Random(1))", want: "1.0" },
+          ],
+          hint: "With five results in the bag, you drew five times.",
+        },
+        {
+          title: "The range",
+          say: "We draw many new tests and sort their scores. Then we cut the same share off both ends, so that the middle 95% stays. Which share do we cut at each end? Write it as a number: 10% is 0.1.",
+          code: "def score_range(marks, rounds=10000, seed=1):\n    rng = Random(seed)\n    results = []\n    for i in range(rounds):\n        results.append(draw(marks, rng))\n    results.sort()\n    cut = int(rounds * ___)\n    return results[cut], results[-1 - cut]\n",
+          fill: ["0.025"],
+          python: [
+            { code: "rng = Random(seed)", means: "With the same `seed`, the helper draws the same results each time. So your test gives the same range on each run." },
+            { code: "for i in range(rounds):", means: "This repeats the line under it `rounds` times." },
+            { code: "results.sort()", means: "This puts the scores in order, from low to high." },
+            { code: "int(…)", means: "This drops everything after the point, so that we get a whole number." },
+            { code: "results[cut], results[-1 - cut]", means: "The first is the score after the `cut` lowest ones. The second is the same distance from the high end." },
+          ],
+          tests: [
+            { why: "The five results from this lesson", call: "score_range([1, 1, 1, 1, 0])", want: "(0.4, 1.0)" },
+            { why: "Our old search: 29 of 38", call: "score_range([1] * 29 + [0] * 9)", want: "(0.6316, 0.8947)", near: 0.001 },
+          ],
+          hint: "You cut 25 of 1,000 scores at each end.",
+        },
+      ],
+      play: "print(score_range(hits(measure_places[\"codes\"])), score_range(hits(measure_places[\"codes_typed\"])))",
+      starter: "from random import Random\n\ndef scores(places, k=3):\n    # recall at k, and MRR\n    pass\n\ndef score_range(marks, rounds=10000, seed=1):\n    # the low and the high end of the middle 95%\n    pass\n",
+      tests: [
+        { why: "The sum from this lesson", call: "scores([1, 3, 0, 2])", want: "(0.75, 0.4583)", near: 0.001 },
+        { why: "With five places, more questions count, and MRR keeps its rule", call: "scores([1, 3, 0, 5], 5)", want: "(0.75, 0.3833)", near: 0.001 },
+        { why: "The five results from this lesson", call: "score_range([1, 1, 1, 1, 0])", want: "(0.4, 1.0)" },
+        { why: "Our old search: 29 of 38", call: "score_range([1] * 29 + [0] * 9)", want: "(0.6316, 0.8947)", near: 0.03 },
+        { why: "Only right results give no doubt", call: "score_range([1] * 24)", want: "(1.0, 1.0)" },
+      ],
+      hints: [
+        "For recall, count the places from 1 to `k`. Place 0 means “not found”, so never divide by it.",
+        "One new test is `rng.choices(marks, k=len(marks))`, with `rng = Random(seed)`. Take its average.",
+        "Make `rounds` averages and sort them. Then take the two that are 2.5% from each end.",
+      ],
+      solution: "from random import Random\n\ndef hits(places, k=3):\n    marks = []\n    for place in places:\n        if place > 0 and place <= k:\n            marks.append(1)\n        else:\n            marks.append(0)\n    return marks\n\ndef scores(places, k=3):\n    points = 0\n    for place in places:\n        if place > 0:\n            points = points + 1 / place\n    total = len(places)\n    recall = sum(hits(places, k)) / total\n    return recall, points / total\n\ndef draw(marks, rng):\n    size = len(marks)\n    drawn = rng.choices(marks, k=size)\n    return sum(drawn) / size\n\ndef score_range(marks, rounds=10000, seed=1):\n    rng = Random(seed)\n    results = []\n    for i in range(rounds):\n        results.append(draw(marks, rng))\n    results.sort()\n    cut = int(rounds * 0.025)\n    return results[cut], results[-1 - cut]\n",
+      then: [
+        `The first range is for the codes typed as on the page: ${CODES.from} to ${CODES.to}. The second is for the same codes typed as “E781”: ${TYPED.from} to ${TYPED.to}.`,
+        "Both ranges are calculated correctly. Which one is true for Deskly depends on how its customers type.",
+      ],
+    },
   ],
   links: [
-    { title: "Stop using LGTM@Few as a metric", from: "Jason Liu", url: "https://jxnl.co/writing/2024/02/05/when-to-lgtm-at-k/", type: "Article", length: "10 min", why: "Recall, MRR and a simple loop: measure, change, measure." },
+    { title: "Stop using LGTM@Few as a metric", from: "Jason Liu", url: "https://jxnl.co/writing/2024/02/05/when-to-lgtm-at-k/", type: "Article", length: "10 min", level: "Easy", why: "Recall, MRR and other scores, and a simple loop: measure, change, measure.", part: "From “Simple Metrics” to the part on MRR", ask: "Why can a system with high recall still not be useful?" },
+    { title: "Creating Confidence Intervals for Machine Learning Classifiers", from: "Sebastian Raschka", url: "https://sebastianraschka.com/blog/2022/confidence-intervals-for-ml.html", type: "Article", length: "10 min", level: "Medium", why: "A range from a formula, and a range by drawing again from the test results.", part: "“Method 1” and “Method 3”. You can skip the code that trains the model", ask: "His first range ends above 1.0. What is wrong with that?" },
+    { title: "A Comparison of Statistical Significance Tests for Information Retrieval Evaluation", from: "Smucker and others", url: "https://ciir-publications.cs.umass.edu/pub/web/getpdf.php?id=744", type: "Paper", length: "20 min", level: "Hard", why: "Which test to use when the score of a question can have many values, and why not the sign test.", part: "Parts 2.1 and 2.3, and the conclusion", ask: "What does the sign test throw away?" },
   ],
   sources: [
     { title: "Demystifying evals for AI agents", from: "Anthropic", url: "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", year: 2026, backs: "20 to 50 tasks from real failures are a good start, and small tests show only large changes." },
@@ -137,5 +370,8 @@ export const measure: Lesson = {
     { title: "The TREC-8 Question Answering Track Report", from: "Ellen Voorhees, NIST", url: "https://trec.nist.gov/pubs/trec8/papers/qa_report.pdf", year: 1999, backs: "MRR: the average of 1, 1/2, 1/3 and so on, and 0 when nothing right is found." },
     { title: "Ragas: Automated Evaluation of Retrieval Augmented Generation", from: "Es and others", url: "https://arxiv.org/abs/2309.15217", year: 2023, backs: "Faithfulness asks if every claim in the answer follows from the text that the model was given." },
     { title: "Judging LLM-as-a-Judge", from: "Zheng and others", url: "https://arxiv.org/abs/2306.05685", year: 2023, backs: "A strong model can grade many answers. It mostly agrees with people, but it has weak spots." },
+    { title: "Creating Confidence Intervals for Machine Learning Classifiers", from: "Sebastian Raschka", url: "https://sebastianraschka.com/blog/2022/confidence-intervals-for-ml.html", year: 2022, backs: "Keep the system fixed, draw again from the test results, and take the middle 95% of the scores as the range." },
+    { title: "Binomial proportion confidence interval", from: "Wikipedia", url: "https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval", year: 2026, backs: "The simple formula for a range has no width at 0% and 100%, which wrongly looks certain." },
+    { title: "A Comparison of Statistical Significance Tests for Information Retrieval Evaluation", from: "Smucker and others", url: "https://ciir-publications.cs.umass.edu/pub/web/getpdf.php?id=744", year: 2007, backs: "A test must separate real gains from luck. The sign test keeps only the direction of each change." },
   ],
 };

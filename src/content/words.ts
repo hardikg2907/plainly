@@ -23,6 +23,8 @@ export const WORDS: Word[] = [
   { id: "recall", name: "Recall@k", text: "How often the right page is in the first k results. When each question has one right page, some people call it hit rate." },
   { id: "mrr", name: "MRR", text: "Mean reciprocal rank. 1 point for first place, 1/2 for second, 1/3 for third, then the average over all questions." },
   { id: "faithfulness", name: "Faithfulness", text: "Whether every claim in an answer is backed by the pages that the model was given." },
+  { id: "bootstrap", name: "Bootstrap", text: "A way to find how far a score can move. Draw new tests from your own results, with repeats, many times. The middle 95% of their scores is the range." },
+  { id: "sign-test", name: "Sign test", text: "A check for a change on the same questions. Count those that got better and worse, and ask how often coins would split that clearly. It is for results that are right or wrong." },
   { id: "distractor", name: "Distractor", text: "A text in the prompt that has the topic of the question, but not its answer. It can lead the model away from the right page." },
   { id: "wrong-refusal", name: "Wrong refusal", text: "The model says that it doesn’t know, although the pages in the prompt have the answer. Also called over-refusal." },
   { id: "citation", name: "Citation", text: "A pointer from a claim to its source, such as a quote or a link to the page. It shows where to check, but it does not prove that the claim is right." },
