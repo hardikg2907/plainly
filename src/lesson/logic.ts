@@ -102,8 +102,8 @@ export function looksBack(lesson: Lesson, step: number) {
   return from?.kind === "show" && from.beats.some((b) => JSON.stringify(b.panel ?? from.panel) === JSON.stringify(panel));
 }
 
-/** True when a question has a picture that the reader needs in order to answer. */
-export const needsPicture = (lesson: Lesson, step: number) => Boolean(lesson.steps[step]!.panel) && !looksBack(lesson, step);
+/** True when a question has a picture that the reader needs in order to answer. A piece of text stands above its question, and not at the side. */
+export const needsPicture = (lesson: Lesson, step: number) => Boolean(lesson.steps[step]!.panel) && lesson.steps[step]!.panel!.p !== "piece" && !looksBack(lesson, step);
 
 /**
  * Gives each dot a pile for every state in turn. A dot moves only when its old pile gets smaller,

@@ -20,7 +20,7 @@ export function PractiseLinks({ prompt, className }: { prompt: string; className
       ))}
       <Button variant="ghost" className="max-sm:px-0" onClick={copy}>Copy</Button>
       <span aria-live="polite" className="type-label text-muted-foreground">
-        {copied === "yes" ? "Copied." : copied === "no" ? "Your browser did not allow the copy. Use one of the links instead." : ""}
+        {copied === "yes" ? <span className="animate-quick">Copied.</span> : copied === "no" ? "Your browser did not allow the copy. Use one of the links instead." : ""}
       </span>
     </div>
   );

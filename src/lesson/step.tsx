@@ -36,6 +36,8 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
     <div className="flex animate-fade flex-col gap-5 short:gap-3.5">
       {/* The example leaves after the answer, so the explanation fits on the screen. */}
       {open ? step.teach?.map((t) => <p key={t} className="type-teach text-muted-foreground"><RichText text={t} /></p>) : null}
+      {/* The question is about this text, so it stands before the question. */}
+      {open && step.panel?.p === "piece" ? <p className="w-fit rounded-lg border bg-panel px-4 py-3 text-[1.125rem] leading-snug font-medium">{step.panel.text}</p> : null}
       <h2 tabIndex={-1} id="ask" className="lesson-ask"><RichText text={step.ask} /></h2>
       {open ? (
         <>

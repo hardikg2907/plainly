@@ -124,7 +124,7 @@ const join = (blocks: (string | false | undefined)[]) => `${blocks.filter(Boolea
 const links = (list: Link[]) => bullets(list.map((l) => `${outer(l.title, l.url)}. ${l.type}, ${l.length}, from ${md(l.from)}. ${md(l.why)}`));
 
 // The made-up example of the points panel, whose rows live in its component.
-const POINTS = [["Page A", "1st", "missing", "1/61", 1 / 61], ["Page B", "2nd", "2nd", "1/62 + 1/62", 2 / 62]] as const;
+const POINTS = [["Page A", "1st", "missing", (1 / 61).toFixed(5), 1 / 61], ["Page B", "2nd", "2nd", `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, 2 / 62]] as const;
 const METHODS = { meaning: ["Vector search", 2], keyword: ["Keyword search", 1], sum: ["Scores added", 2], position: ["Joined by place", 4], router: ["Keyword only for codes", 2] } as const;
 
 /** The text and data of a panel. A scene is only a drawing, and the picture description of its beat tells it. */
@@ -167,8 +167,8 @@ function panelMarkdown(panel: Panel, answered = false): string {
       table(["Questions", ...panel.methods.map((m) => METHODS[m][0])], ([["Plain questions", "plain"], ["Code questions", "code"], ["All questions", undefined]] as const).map(([name, kind]) =>
         [name, ...panel.methods.map((m) => { const r = recall(m, kind); return `${r.hits} of ${r.n}`; })])),
     ]).trim();
-    case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(4)}`).join(". ")}.` : join([
-      "Two pages, two lists (a made-up example). Each list gives a page 1 ÷ (60 + place) points.",
+    case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(5)}`).join(". ")}.` : join([
+      "Two pages, two lists. We made these two pages up.",
       table(["Page", "Vector list", "Keyword list", "Points"], POINTS.map(([name, a, b, sum]) => [name, a, b, sum])),
     ]).trim();
     case "places": return join([

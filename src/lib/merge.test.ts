@@ -3,7 +3,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 import { expect, it } from "vitest";
 import { merge } from "./merge";
 
-const full = extendTailwindMerge({ extend: { theme: { animate: ["fade", "fade-out", "pop-in", "pop-out", "drop-in", "rise-out", "slide-in", "slide-out", "words", "from-right"] } } });
+const full = extendTailwindMerge({ extend: { theme: { animate: ["fade", "fade-out", "pop-in", "pop-out", "drop-in", "rise-out", "slide-in", "slide-out", "quick", "under", "rise", "words", "from-right"] } } });
 const CLASS = /^(?:-?[a-z][a-z0-9]*(?:-|\[)|[a-z[&*].*:|flex$|grid$|block$|hidden$|border$|relative$|absolute$|truncate$)/;
 const src = new URL("../", import.meta.url).pathname;
 /** Every text in quotes that looks like a list of classes. */

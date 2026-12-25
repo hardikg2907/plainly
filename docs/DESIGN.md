@@ -246,14 +246,19 @@ Pages stand around a question at their real distance: the length of the line is 
 It is the memory of the course, so it must be exact and steady. It is on the screen when a box is new or changes and in the whole picture, and a button in the top bar opens it at any time. Boxes are 6.5 rem (94 px) high with an icon and a name: Question, Help pages, Search, Prompt, Model, Answer. Each box has a fixed place, and boxes never jump. The box in focus is filled with the accent. A part that is not there yet is a quiet dashed box. Charts have one title, direct labels and no legend when a label can stand at the bar.
 
 ## Motion explains or confirms
-- **Explains:** in a lesson, the picture moves first and the words come after it. Never two sides at once. One movement takes 300 to 900 ms, and a whole thought stays under 1.5 seconds. The words fade in 160 ms.
+- **Explains:** in a lesson, the picture moves first and the words come after it. Never two sides at once. One movement takes 300 to 900 ms, and a whole thought stays under 1.5 seconds. The words fade in with `--calm`.
 - **Confirms:** a press, a tick, a saved answer or a new count reacts within 100 ms and settles within 250 ms. When a lesson is done, the count goes up by one. The only celebration is the moment of a study day.
+- **One place moves at a time**, and that is the place to look at. When one press changes two places, the second waits until the first stands still. Give a message `late` when the same press closes a dialog or changes the page.
+- Outside the pictures there is one curve and three lengths, in `src/index.css`. `--quick` (120 ms) is for a press and for what leaves. `--calm` (180 ms) is for what arrives. `--full` (250 ms) is for a bar or a ring that fills. Only the short fade of the page that leaves and the theme change have their own.
+- The course page after a lesson shows three things in order: the check mark, the count, the ring of the chapter. Together they take 0.7 seconds, and they show once. `src/progress/seen.ts` remembers what the reader saw. After an import nothing moves except the count.
+- A row that is a link has the class `press`: it gets darker at once when the reader presses it. That is a colour, not a movement, so it stays with reduced motion.
+- The first tooltip waits 350 ms and fades in. While the reader goes along a row of icons, the next one is there at once.
 - Pages change with a short, quiet transition, never longer than 200 ms.
 - A click shows at once: the menu marks the new page. When the page needs more than 200 ms, a thin line at the top says so, and after a second a text for screen readers (`src/frame/waiting.tsx`). No spinner.
 - The page that the reader asked for loads first. Everything else waits in `src/lib/idle.ts`, one after the other, and stays away on a slow line.
 - The reader is never made to wait. Enter and the main button jump to the end of a movement.
 - Things ease out when they arrive. Nothing bounces, loops or blinks.
-- Animate only `transform`, `opacity` and line drawing. Reduced motion shows the end state of each thought.
+- Animate only `transform`, `opacity` and line drawing. The side menu is the one exception: it changes its width, because the page beside it needs the room. Reduced motion shows the end state of each thought.
 
 ## Every page
 - Works at 375 px width, but the laptop comes first.

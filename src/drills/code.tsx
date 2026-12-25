@@ -58,7 +58,7 @@ export default function CodeDrill({ drill }: { drill: OfKind<"code"> }) {
         <Prose lines={[...drill.intro, ...drill.task]} className="[&_p]:text-[1.0625rem]" />
         {hints ? (
           <ol aria-label="Hints" aria-live="polite" className="flex flex-col gap-3">
-            {drill.hints.slice(0, hints).map((h, i) => <li key={h} className="animate-fade rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
+            {drill.hints.slice(0, hints).map((h, i) => <li key={h} className="animate-under rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
           </ol>
         ) : null}
         <div className="flex flex-wrap gap-2.5">

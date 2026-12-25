@@ -73,7 +73,7 @@ const Score = ({ second }: { second: "section" | "page" | null }) => (
     {second === "page" ? <Marks name="Whole pages" {...score.page} ms={400} /> : null}
     {/* The room of the second row and of the note is there from the start. */}
     {second ? null : <div className="h-[4em]" />}
-    {second === "page" ? null : <div className="min-h-[2.8em]">{second ? <Note>The sections also have the title of their page. With the title on the small pieces too, the sections still won.</Note> : null}</div>}
+    {second === "page" ? null : <div className="min-h-[2.8em]">{second ? <Note>This is a small test. The sections also have the title of their page. With the title on the small pieces too, the sections still won.</Note> : null}</div>}
   </div>
 );
 export function Shatter({ at }: { at: number }) {

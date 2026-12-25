@@ -95,7 +95,6 @@ export const chunk: Lesson = {
       miss: { 0: "Many cuts would fall in the middle of a clause.", 2: "One contract has many topics, like the handbook with 50 pages." },
       hint: "Where did the writer already split the text?",
       then: ["People ask about a clause, so a clause is a good piece. The name and the number say where it comes from. Then test your cut on real questions, as we did."],
-      panelAfter: { p: "piece", label: "A made-up piece", text: "Paper supply, Norra Print › 7.2 Late delivery\n\nIf the goods arrive more than ten days late, the buyer may cancel the order without a fee." },
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
@@ -106,7 +105,7 @@ export const chunk: Lesson = {
         { say: "Then a customer asks something.", pic: "The box “Question” is marked, with the question about the earbuds.", pipe: stop("question"), panel: { p: "stop", lines: ["“I opened the earbuds. How many days do I have?”"] } },
         { say: "The search takes the closest pieces. The piece about opened items is there, without the rest of its page.", pic: "The box “Search” is marked, with the piece “Opened items”.", pipe: stop("search"), panel: { p: "stop", title: "A close piece", lines: ["Refund policy › Opened items"] } },
         { say: `The best three pieces go into the prompt. On average, that is only about ${wordsSent("section")} words.`, pic: "The box “Prompt” is marked. It holds three pieces and the question.", pipe: stop("prompt"), panel: { p: "stop", lines: ["Three pieces", "“I opened the earbuds …”"] } },
-        { say: "So the model reads little, and nearly all of it helps.", pic: "The box “Model” is marked.", pipe: stop("model"), panel: { p: "stop", lines: ["Reads three pieces and the question"] } },
+        { say: `The model reads these three pieces. With three whole pages, it would be about ${wordsSent("page")} words.`, pic: "The box “Model” is marked.", pipe: stop("model"), panel: { p: "stop", lines: ["Reads three pieces and the question"] } },
         { say: "The answer has the right number, and the piece still knows which product it is for.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days, because the earbuds are open.”"] } },
       ],
     },
