@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { SearchButton, SearchDialog } from "@/components/search-dialog";
+import { Panels } from "@/frame/panels";
 import Words from "@/views/words";
 
 beforeAll(() => {
@@ -10,7 +11,7 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = () => {};
 });
 beforeEach(() => { location.hash = "/"; });
-afterEach(cleanup);
+afterEach(() => { cleanup(); localStorage.clear(); delete document.documentElement.dataset.theme; });
 
 const open = async () => {
   const user = userEvent.setup();
@@ -23,7 +24,7 @@ it("opens with the keyboard, moves with the arrows and opens the result with Ent
   render(<SearchDialog />);
   const { user, box } = await open();
   expect(document.activeElement).toBe(box);
-  expect(within(screen.getByRole("listbox")).getByText("Good places to start")).toBeTruthy();
+  expect(within(screen.getByRole("listbox")).getByText("Your next step")).toBeTruthy();
   await user.type(box, "embeding");
   await waitFor(() => expect(chosen()?.textContent).toContain("A list of numbers that stands for the meaning"));
   const first = chosen();
@@ -69,4 +70,18 @@ it("the button on a page opens the same box", async () => {
   render(<><SearchButton /><SearchDialog /></>);
   await userEvent.setup().click(screen.getByRole("button", { name: "Search" }));
   expect(await screen.findByRole("combobox")).toBeTruthy();
+});
+
+it("runs an action from the list", async () => {
+  render(<><SearchDialog /><Panels path="/" /></>);
+  const { user, box } = await open();
+  await user.type(box, "dark mode");
+  await waitFor(() => expect(chosen()?.textContent).toContain("Use the dark theme"));
+  await user.keyboard("{Enter}");
+  await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
+  const again = await open();
+  await again.user.type(again.box, "shortcuts");
+  await waitFor(() => expect(chosen()?.textContent).toContain("Show all keys"));
+  await again.user.keyboard("{Enter}");
+  expect(await screen.findByRole("dialog", { name: "Keys" })).toBeTruthy();
 });

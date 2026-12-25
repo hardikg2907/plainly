@@ -3,16 +3,47 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
-import { DRILLS } from "@/content/drills";
+import { DRILLS, NEEDS } from "@/content/drills";
+import { lessonOf } from "@/content/lessons";
 import type { Drill } from "@/content/types";
-import { get } from "@/lib/store";
+import { STILL } from "@/lib/media";
+import { get, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { useStudyMoment } from "@/streak/use-moment";
 import { preloadKind } from "./kinds";
 import { clock, nextDrill } from "./logic";
 
 export const Prose = ({ lines, className }: { lines: string[]; className?: string }) => (
   <div className={cn("flex flex-col gap-3", className)}>{lines.map((t) => <p key={t} className="prose-teach"><RichText text={t} /></p>)}</div>
 );
+
+/** The idea to know first stands last, because most readers come from its lesson. */
+function KnowFirst({ drill }: { drill: Drill }) {
+  const learned = useSelect((p) => Boolean(p.lessons[drill.lesson]?.done));
+  const lesson = lessonOf(drill.lesson);
+  return (
+    <aside aria-label="Know this first" className="mt-auto border-t pt-4">
+      <p><b className="font-semibold">Know this first.</b> <RichText text={NEEDS[drill.id] ?? ""} /></p>
+      {lesson ? (
+        <p className="type-label mt-1.5 text-muted-foreground">
+          {learned ? "You saw it in " : "It comes from the lesson "}
+          <Link to={`/lesson/${lesson.id}`} className="font-medium text-primary-ink underline underline-offset-4">{lesson.title}</Link>
+          {learned ? "." : ". You have not done that lesson yet, and you can still try this drill."}
+        </p>
+      ) : null}
+    </aside>
+  );
+}
+
+/** Every kind of drill in one order: the task and its hint at the left, the reader's work and the answer at the right. */
+export function Sides({ drill, task, children }: { drill: Drill; task: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid rounded-xl border min-[900px]:min-h-[min(calc(100dvh-10.5rem),50rem)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <section aria-label="The task" className="flex min-w-0 flex-col gap-5 p-5 min-[900px]:p-7">{task}<KnowFirst drill={drill} /></section>
+      <section aria-label="Your work" className="flex min-w-0 flex-col gap-5 rounded-b-xl border-t bg-panel p-5 min-[900px]:rounded-r-xl min-[900px]:rounded-bl-none min-[900px]:border-t-0 min-[900px]:border-l min-[900px]:p-7">{children}</section>
+    </div>
+  );
+}
 
 /** The question of a drill. With `arrive`, it takes the focus when a new part of the drill opens. */
 export function Ask({ text, id = "ask", arrive }: { text: string; id?: string; arrive?: boolean }) {
@@ -24,7 +55,7 @@ export function Ask({ text, id = "ask", arrive }: { text: string; id?: string; a
 /** Without `right`, the reader asked to see the answer, so it is not marked. */
 export function Verdict({ right, title, children }: { right?: boolean; title: string; children?: ReactNode }) {
   return (
-    <div className={cn("animate-fade rounded-[0.625rem] border px-4 py-3.5", right === undefined ? "bg-panel" : right ? "border-good/40 bg-good-soft" : "border-bad/40 bg-bad-soft")}>
+    <div className={cn("animate-fade rounded-[0.625rem] border px-4 py-3.5", right === undefined ? "bg-background" : right ? "border-good/40 bg-good-soft" : "border-bad/40 bg-bad-soft")}>
       <p className={cn("flex items-start gap-2 font-semibold", right === undefined ? null : right ? "text-good" : "text-bad")}>{right === undefined ? null : right ? <CircleCheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" /> : <CircleXIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />}{title}</p>
       {children ? <div className="mt-1 text-[1rem] leading-normal">{children}</div> : null}
     </div>
@@ -46,17 +77,21 @@ export const Points = ({ points }: { points: string[] }) => (
 export function DrillEnd({ drill, children }: { drill: Drill; children?: ReactNode }) {
   const next = nextDrill(get(), drill.id);
   const done = DRILLS.filter((d) => get().drills[d.id]).length;
+  const moment = useStudyMoment(), top = useRef<HTMLElement>(null);
+  // The end of a drill opens under the reader's work, where the fire would burn unseen.
+  useEffect(() => { if (moment) top.current?.scrollIntoView({ block: "start", behavior: matchMedia(STILL).matches ? "auto" : "smooth" }); }, []);
   return (
-    <section aria-label="Drill finished" className="flex animate-fade flex-col gap-6 border-t pt-6">
+    <section ref={top} aria-label="Drill finished" className="flex scroll-mt-4 animate-fade flex-col gap-6 border-t pt-6">
       <div role="status">
         <h2 className="flex items-center gap-2.5 type-section"><CircleCheckIcon aria-hidden="true" className="size-6 text-good" />Drill done</h2>
         <p className="mt-1 text-muted-foreground">It is saved. You have done {done} of {DRILLS.length} drills.</p>
       </div>
-      {children}
+      {moment ? null : children}
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(next.kind)}>Next: {next.title}</Link></Button>
         <Button asChild variant="ghost"><Link to="/practice">All drills</Link></Button>
       </div>
+      {moment ? <><div className="moment-panel">{moment}</div>{children}</> : null}
     </section>
   );
 }

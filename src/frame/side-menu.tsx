@@ -9,16 +9,19 @@ import { ThemeButton } from "@/components/theme-button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { CHAPTER_LIST as CHAPTERS } from "@/content/outline";
 import { keysOf } from "@/lib/keys";
-import { streak, useProgress } from "@/lib/store";
+import { dayKey } from "@/lib/dates";
+import { type Progress, useProgress } from "@/lib/store";
+import { runs } from "@/lib/streak";
+import { cn } from "@/lib/utils";
 import { chapterCount, count, currentChapter, drillsReady } from "@/progress/logic";
 import { toggleMenu, useSmallMenu } from "./menu";
 import { SettingsButton } from "./settings-button";
 
 const PAGES: { to: string; name: string; icon: LucideIcon; also: string[] }[] = [
-  { to: "/", name: "Course", icon: MapIcon, also: ["/chapter"] },
+  { to: "/", name: "Course", icon: MapIcon, also: ["/chapter", "/check"] },
   { to: "/practice", name: "Practice", icon: TargetIcon, also: ["/drills", "/build"] },
   { to: "/words", name: "Words", icon: BookAIcon, also: [] },
-  { to: "/progress", name: "Progress", icon: ChartLineIcon, also: ["/readiness", "/check"] },
+  { to: "/progress", name: "Progress", icon: ChartLineIcon, also: ["/readiness"] },
 ];
 
 export const Name = () => (
@@ -42,10 +45,21 @@ function ChapterSign({ ready, done, of }: { ready: boolean; done: number; of: nu
   return done === of ? <CircleCheckIcon aria-hidden="true" className="text-good" /> : <Ring value={done / of} />;
 }
 
+/** The days in a row. The flame is lit when today counts, and it opens the calendar. */
+function StudyDays({ p, small }: { p: Progress; small?: boolean }) {
+  const today = dayKey(), days = count(runs(p, today).now, "day"), lit = p.activeDays.includes(today);
+  return (
+    <Link to="/progress" data-study-days="" data-tip={small ? `${days} of study in a row` : "Open your study days"} data-tip-side={small ? "right" : "top"} className={cn("type-label flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 hover:bg-accent", small ? "size-10 justify-center px-0" : "mr-auto -ml-2.5")}>
+      <FlameIcon aria-hidden="true" className={cn("size-[1.1875rem] shrink-0", lit ? "fill-flame text-flame" : "text-muted-foreground")} />
+      <b className={cn("font-semibold", small && "sr-only")}>{days}</b><span className="sr-only"> of study in a row{lit ? ", with today" : ""}. Open the calendar.</span>
+    </Link>
+  );
+}
+
 /** Everything in the side menu. It stands in the page on a wide screen and in the drawer on a narrow one. */
 export function SideMenu({ path }: { path: string }) {
   const p = useProgress();
-  const ready = drillsReady(p).length, days = streak(p);
+  const ready = drillsReady(p).length;
   const open = /^\/chapter\/([a-z0-9-]+)/.exec(path)?.[1] ?? currentChapter(p).id;
   return (
     <Sidebar>
@@ -91,10 +105,7 @@ export function SideMenu({ path }: { path: string }) {
         </nav>
       </SidebarContent>
       <SidebarFooter>
-        <p data-tip="Study days in a row" data-tip-side="top" className="type-label mr-auto flex items-center gap-2.5 text-muted-foreground">
-          <FlameIcon aria-hidden="true" className="size-[1.1875rem]" />
-          <span><b className="font-semibold text-foreground">{count(days, "day")}</b><span className="sr-only"> of study in a row</span></span>
-        </p>
+        <StudyDays p={p} />
         <ThemeButton />
         <SettingsButton />
       </SidebarFooter>
@@ -104,7 +115,7 @@ export function SideMenu({ path }: { path: string }) {
 
 /** Only the signs, for a reader who wants more room. */
 export function SmallMenu({ path }: { path: string }) {
-  const ready = drillsReady(useProgress()).length;
+  const p = useProgress(), ready = drillsReady(p).length;
   return (
     <Sidebar className="items-center px-0">
       <Link to="/" aria-label="Plainly" className="mb-3 rounded-lg p-1.5"><Logo className="size-6" /></Link>
@@ -123,6 +134,7 @@ export function SmallMenu({ path }: { path: string }) {
           );
         })}
       </nav>
+      <StudyDays p={p} small />
       <ThemeButton />
       <SettingsButton />
     </Sidebar>

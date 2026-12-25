@@ -3,7 +3,12 @@ import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { QUESTIONS } from "@/content/questions";
 import { WORDS } from "@/content/words";
+import { questionOf } from "@/content/outline";
+import { placeIn } from "@/lesson/place";
 import { plain } from "@/lib/markup";
+import type { Progress } from "@/lib/store";
+import { dueIds, nextStep } from "@/progress/logic";
+import { ACTION_ENTRIES } from "./actions";
 import { FIRST_LESSON } from "./first-lesson";
 import { type Entry, toDocs } from "./match";
 
@@ -26,15 +31,25 @@ export const ENTRIES: Entry[] = [
   ...PROJECTS.map((p) => ({ id: `project-${p.id}`, group: "Projects", title: p.title, detail: `${p.size}, ${p.time.toLowerCase()}`, to: `/build/${p.id}`, also: "take-home takehome project", more: plain(p.line) })),
   ...PAGES,
 ];
-export const DOCS = toDocs(ENTRIES);
+export const DOCS = toDocs([...ENTRIES, ...ACTION_ENTRIES]);
+const entry = (id: string) => ENTRIES.find((e) => e.id === id)!;
 
-/** What an empty box offers: the next lesson, one thing to practise, one thing to build, then the pages. */
-export function startingPoints(doneLessons: string[]) {
-  const next = LESSONS.find((l) => !doneLessons.includes(l.id)) ?? LESSONS[0]!;
-  const talk = DRILLS.find((d) => d.kind === "talk") ?? DRILLS[0]!;
-  const ids = [`lesson-${next.id}`, `drill-${talk.id}`, `project-${PROJECTS[0]!.id}`];
-  return [
-    { name: "Good places to start", entries: ids.map((id) => ENTRIES.find((e) => e.id === id)!) },
-    { name: "Pages", entries: PAGES },
-  ];
+/** The same next step as on the course page. A question that is back stands next to it. */
+function nextFor(p: Progress): Entry[] {
+  const next = nextStep(p), due = dueIds(p);
+  const back = due.map((q) => ({ id: `check-${q}`, group: "", title: questionOf(q).text, detail: "This question is back today", to: "/check" }));
+  switch (next.kind) {
+    case "welcome": return [{ ...entry(`lesson-${LESSONS[0]!.id}`), detail: `Start here, ${LESSONS[0]!.minutes} min` }];
+    case "lesson": return [{ ...entry(`lesson-${next.lesson.id}`), detail: next.half ? `Continue, ${placeIn(next.lesson, p).minutesLeft} min left` : `Start the next lesson, ${next.lesson.minutes} min` }, ...back.slice(0, 1)];
+    case "check": return back.slice(0, 2);
+    case "drill": return [entry(`drill-${next.drill.id}`)];
+    case "project": return [entry(`project-${next.project.id}`)];
+    case "wait": return [];
+  }
 }
+/** What an empty box offers: the reader's next step, the pages, and the actions that people look for. */
+export const startingPoints = (p: Progress) => [
+  { name: "Your next step", entries: nextFor(p) },
+  { name: "Pages", entries: PAGES },
+  { name: "Actions", entries: ACTION_ENTRIES.filter((a) => ["settings", "keys", "export"].includes(a.act!)) },
+].filter((g) => g.entries.length);

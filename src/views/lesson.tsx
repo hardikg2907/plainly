@@ -5,16 +5,19 @@ import { Button } from "@/components/ui/button";
 import { lessonOf } from "@/content/lessons";
 import type { Lesson } from "@/content/types";
 import { Finished } from "@/lesson/finished";
+import { type LessonPart, openEnding } from "@/lesson/parts";
 import { Player } from "@/lesson/player";
-import { dropDraft, get, saveStep } from "@/lib/store";
+import { dropDraft, get, saveDraft, saveStep } from "@/lib/store";
 
 function Opened({ lesson }: { lesson: Lesson }) {
   // Decided once, so that finishing the lesson does not take the done screen away.
   const [playing, setPlaying] = useState(() => !get().lessons[lesson.id]?.done);
-  const play = (step?: number) => {
+  const play = (step?: number, stage?: LessonPart["stage"]) => {
     // A finished ending from an earlier time is not part of this replay.
     const key = `l-${lesson.question}`;
     if (get().drafts[key]?.picks.length === 3) dropDraft(key);
+    // The words of the first time stay, so that a second look never empties the box.
+    if (stage) saveDraft(key, openEnding(get().drafts[key], stage, get().marks[lesson.question]?.at(-1)?.text));
     if (step !== undefined) saveStep(lesson.id, step);
     window.scrollTo(0, 0);
     setPlaying(true);

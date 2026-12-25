@@ -12,6 +12,7 @@ import { answersOf, ALL_IDS, count, finished, READY_IDS, remembered, rememberedL
 import { Right, SaveWarning } from "@/progress/parts";
 import { RememberedLine } from "@/progress/remembered-line";
 import { SavedData } from "@/progress/saved-data";
+import { StudyCalendar } from "@/streak/calendar";
 
 type Question = (typeof QUESTIONS)[number];
 
@@ -84,15 +85,18 @@ export default function Progress() {
   return (
     <Page wide title="Progress" className="[&>div:last-child]:gap-10">
       <SaveWarning />
-      <div className="grid gap-x-14 gap-y-8 rounded-xl border px-5 py-6 min-[900px]:px-8 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="flex flex-col justify-center gap-7">
-          <Big icon={CircleCheckIcon} n={n} of={of} name="finished" text="Lessons that you have done." />
-          <Big icon={BrainIcon} n={remembered(p)} of={READY_IDS.length} name="remembered" text="Questions with all three cases right on the last return day." />
+      <div className="grid gap-6 min-[900px]:grid-cols-[27rem_minmax(0,1fr)]">
+        <StudyCalendar p={p} />
+        <div className="flex flex-col gap-7 rounded-xl border px-5 py-6 min-[900px]:p-6">
+          <div className="grid gap-6 min-[600px]:grid-cols-2">
+            <Big icon={CircleCheckIcon} n={n} of={of} name="finished" text="Lessons that you have done." />
+            <Big icon={BrainIcon} n={remembered(p)} of={READY_IDS.length} name="remembered" text="Questions with all three cases right on the last return day." />
+          </div>
+          <section aria-labelledby="line" className="flex flex-1 flex-col">
+            <h2 id="line" className="type-row mb-4">Remembered questions, day by day</h2>
+            <div className="flex-1">{points.length ? <RememberedLine points={points} top={READY_IDS.length} /> : <When p={p} />}</div>
+          </section>
         </div>
-        <section aria-labelledby="line">
-          <h2 id="line" className="type-row mb-4">Remembered questions, day by day</h2>
-          <div className="min-[900px]:h-48">{points.length ? <RememberedLine points={points} top={READY_IDS.length} /> : <When p={p} />}</div>
-        </section>
       </div>
       <section aria-labelledby="answers">
         <h2 id="answers" className="type-section">Your questions</h2>

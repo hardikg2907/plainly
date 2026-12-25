@@ -18,6 +18,7 @@ import { interviewPrompt } from "@/lib/ask";
 import { plain } from "@/lib/markup";
 import { saveFailed, toggleProject, useSelect } from "@/lib/store";
 
+const BACK = { to: "/practice", name: "Practice" };
 const READY = "ready-for";
 const CHAPTER = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter);
 const toQuestions = () => {
@@ -115,13 +116,13 @@ export default function Project({ id }: { id: string }) {
   const project = projectOf(id);
   if (!project)
     return (
-      <Page title="Project not found" intro="There is no project at this address.">
+      <Page back={BACK} title="Project not found" intro="There is no project at this address.">
         <p><Link to="/practice" className="underline underline-offset-4">See all projects</Link></p>
       </Page>
     );
   const next = PROJECTS[PROJECTS.indexOf(project) + 1];
   return (
-    <Page wide title={project.title} intro={`${project.size}, ${project.time.toLowerCase()}`} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-11">
+    <Page wide back={BACK} title={project.title} intro={`${project.size}, ${project.time.toLowerCase()}`} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-11">
       <KnowFirst />
       <div className="grid items-start gap-x-14 gap-y-7 min-[900px]:grid-cols-[2fr_3fr]">
         <section>

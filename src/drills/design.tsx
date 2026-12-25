@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { AnswerReview } from "@/components/answer-review";
+import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { interviewPrompt } from "@/lib/ask";
 import { plain } from "@/lib/markup";
 import { finishDrill } from "@/lib/store";
 import { useDraft } from "./draft";
 import type { OfKind } from "./kinds";
-import { Ask, DrillEnd, Timer, useTimer } from "./parts";
+import { Ask, DrillEnd, Prose, Sides, Timer, useTimer } from "./parts";
 
 /** The notes are saved as one text, with a separator that nobody types. */
 const GAP = "\u001f";
@@ -25,14 +26,13 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
   };
 
   if (at === null) return (
-    <>
-      <Ask text={drill.ask} />
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-b bg-background py-3">
+    <Sides drill={drill} task={<div className="flex flex-col gap-5 min-[900px]:sticky min-[900px]:top-7"><Prose lines={drill.intro} /><Ask text={drill.ask} /></div>}>
+      <div className="sticky top-0 z-10 -mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 border-b bg-panel py-3 max-[899px]:top-14">
         <div className="min-w-40 flex-1"><Timer left={timer.left} seconds={drill.seconds} over="Time is up. Finish the box you are in." /></div>
         {timer.started ? null : <Button onClick={timer.start}>Start the timer</Button>}
         <Button variant={timer.started ? "default" : "ghost"} onClick={() => { setAt(0); window.scrollTo(0, 0); }}>Compare my design</Button>
       </div>
-      <div className="grid gap-x-12 gap-y-7 min-[900px]:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-6 min-[1100px]:grid-cols-2">
         {parts.map((p, i) => (
           <div key={p.name}>
             <label htmlFor={`note-${i}`}><span className="type-row">{p.name}</span><span className="block text-muted-foreground">{p.ask}</span></label>
@@ -40,7 +40,7 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
           </div>
         ))}
       </div>
-    </>
+    </Sides>
   );
 
   const part = parts[at]!;
@@ -49,12 +49,17 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
   const prompt = interviewPrompt(plain(drill.ask).replace(/^“|”$/g, ""), mine, parts.flatMap((p) => p.points.map((x) => `${p.name}: ${plain(x)}`)));
   const move = (to: number) => { setAt(to); window.scrollTo(0, 0); };
   return (
-    <>
-      <div>
-        <p className="mb-1 type-label text-muted-foreground">Part {at + 1} of {parts.length}: {part.ask}</p>
-        <Ask key={at} arrive text={part.name} />
-      </div>
-      <AnswerReview key={part.name} parts={part.points.map((text) => ({ text }))} answer={note(at)} prompt={last ? prompt : undefined} />
+    <Sides drill={drill} task={
+      <>
+        <div>
+          <p className="mb-1 type-label text-muted-foreground">Part {at + 1} of {parts.length}</p>
+          <Ask key={at} arrive text={part.name} />
+          <p className="mt-1">{part.ask}</p>
+        </div>
+        <p className="type-label text-muted-foreground">The task was: <RichText text={drill.ask} /></p>
+      </>
+    }>
+      <AnswerReview stacked key={part.name} parts={part.points.map((text) => ({ text }))} answer={note(at)} prompt={last ? prompt : undefined} />
       {finished ? (
         <DrillEnd drill={drill}>
           <p className="prose-teach">You don’t need every point in ten minutes. Pick one part that you left out, and explain it out loud.</p>
@@ -65,6 +70,6 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
           <Button variant="ghost" onClick={() => (at ? move(at - 1) : setAt(null))}>‹ {at ? "Back" : "Back to my notes"}</Button>
         </div>
       )}
-    </>
+    </Sides>
   );
 }

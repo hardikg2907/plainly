@@ -84,7 +84,7 @@ describe("the done screen", () => {
   const show = (picks: number[]) => {
     const text = "";
     store.replaceAll({ ...finished("2026-12-26"), drafts: { [`l-${question.id}`]: { day: "2026-12-24", stage: "done", text, set: 0, picks, at: 2 } } });
-    render(<End lesson={lesson} />);
+    render(<End lesson={lesson} onJump={() => {}} />);
   };
   const ok = CHECKS[question.id]!.slice(0, 3).map((c) => c.ok);
   const wrong = CHECKS[question.id]!.slice(0, 3).map((c) => (c.ok + 1) % c.options.length);

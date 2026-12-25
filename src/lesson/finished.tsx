@@ -8,12 +8,13 @@ import { useTitle } from "@/lib/title";
 import { longDay } from "@/progress/logic";
 import { LessonBar } from "./bar";
 import { Boxes } from "./picture";
+import type { LessonPart } from "./parts";
 import { placeAtEnd } from "./place";
 import { Screen } from "./screen";
 import { CasesResult, Closed, Deeper, isDue, MainPoints, nextAfter, ReturnDay, Saved, Top, useDue, YourAnswer } from "./what-you-have";
 
 /** What the reader has after a lesson. `play` opens the player at a step, or where a replay stopped. */
-export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: number) => void }) {
+export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: number, stage?: LessonPart["stage"]) => void }) {
   const question = questionOf(lesson.question);
   const done = useSelect((p) => p.lessons[lesson.id]!.done!);
   const stopped = useSelect((p) => p.lessons[lesson.id]!.step);
@@ -35,7 +36,7 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
   );
 
   return (
-    <Screen bar={<LessonBar lesson={lesson} place={placeAtEnd(lesson)} />}>
+    <Screen bar={<LessonBar lesson={lesson} place={placeAtEnd(lesson)} closed={due ? "The parts are closed until you have answered the question that is back today." : undefined} onJump={(part) => play(part.step, part.stage)} />}>
       <main className="lesson-page">
         <Top picture={due ? undefined : <Boxes lesson={lesson} />}>
           <p className="type-label flex items-center gap-2 font-medium text-muted-foreground"><CircleCheckIcon aria-hidden="true" className="size-[1.125rem] text-good" />You finished this lesson on {longDay(done)}.</p>
