@@ -1,5 +1,5 @@
 import type { Step } from "@/content/types";
-import { LAST } from "@/lib/old-steps";
+import { LAST } from "@/lib/steps";
 import type { Progress } from "@/lib/store";
 
 type Kind = Step["kind"];

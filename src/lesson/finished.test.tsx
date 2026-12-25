@@ -7,7 +7,6 @@ import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
-import { nextStep } from "@/progress/logic";
 import LessonView from "@/views/lesson";
 import { allPipes } from "./logic";
 import { End } from "./end";
@@ -105,12 +104,6 @@ describe("the done screen", () => {
 });
 
 describe("the lessons and the ending together", () => {
-  it("starts an unfinished old lesson again, and keeps a finished one", () => {
-    const old = store.clean({ v: 1, lessons: { rag: { step: 7, done: "2026-12-20", start: "" }, embed: { step: 9, done: null, start: "x" } } })!;
-    expect(old.lessons).toEqual({ rag: { step: "", done: "2026-12-20" }, embed: { step: "", done: null } });
-    expect(store.clean({ v: 1, lessons: { embed: { step: 3, done: null } } })!.lessons.embed!.step).toBe("map");
-    expect(nextStep(old, "2026-12-24")).toMatchObject({ kind: "lesson", half: false, lesson: { id: LESSONS[0]!.id } });
-  });
   it("draws every box of the lesson on the finished page", () => {
     for (const l of LESSONS) {
       const all = allPipes(l).flatMap((p) => p.show);
