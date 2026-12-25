@@ -20,7 +20,7 @@ const stop = (at: NodeId): Pipe => ({ show: joined, focus: at, past: ride.slice(
 
 export const hybrid: Lesson = {
   id: "hybrid", chapter: "search", title: "Hybrid search and reranking", line: "Find error codes and exact words too", minutes: 12, question: "hybrid",
-  see: "You will see vector search fail on an error code, an older kind of search find it, and the two work together.",
+  see: "Why vector search fails on an error code, how an older kind of search finds it, and how the two work together.",
   steps: [
     {
       id: "alike", kind: "show", title: "24 pages that look alike",

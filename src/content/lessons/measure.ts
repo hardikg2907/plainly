@@ -29,7 +29,7 @@ const stop = (at: NodeId): Pipe => ({ show: tested, focus: at, past: ride.slice(
 
 export const measure: Lesson = {
   id: "measure", chapter: "search", title: "Measuring search quality", line: "Prove that a change made search better", minutes: 13, question: "measure",
-  see: "You will see a new search win a small test, and then look worse with another mix of questions.",
+  see: "How a new search can win a small test, and then look worse with another mix of questions.",
   steps: [
     {
       id: "ask", kind: "show", title: "“How do you know?”",

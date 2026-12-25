@@ -13,7 +13,7 @@ const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, 
 
 export const chunk: Lesson = {
   id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 11, question: "chunk",
-  see: "You will see one help page cut in a bad way and in a good way, and what each cut does to the answers.",
+  see: "How to cut a help page into pieces, and what a good and a bad cut do to the answers.",
   steps: [
     {
       id: "topics", kind: "show", title: "One page, many topics",

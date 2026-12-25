@@ -20,7 +20,7 @@ const keyboard = data.questions.direct.find((q) => q.id === "keyboard")!;
 
 export const grounded: Lesson = {
   id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 13, question: "grounded",
-  see: "You will see a model read the right page and still answer wrong, and you will learn where to look first.",
+  see: "Why a model can read the right page and still answer wrong, and where to look first.",
   steps: [
     {
       id: "places", kind: "show", title: "Three places can break",

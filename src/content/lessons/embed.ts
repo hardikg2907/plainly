@@ -19,7 +19,7 @@ const ride: NodeId[] = ["question", "search", "prompt", "model", "answer"];
 const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const embed: Lesson = {
-  id: "embed", chapter: "search", title: "Embeddings and vector search", line: "Find text with a similar meaning", minutes: 12, question: "embed",
+  id: "embed", chapter: "search", title: "Embeddings and vector search", line: "Find text with a similar meaning", minutes: 28, question: "embed",
   see: "How a computer compares the meaning of two texts, where its score comes from, and when this score misleads you.",
   builds: "A small search in Python that finds the closest help page with real embeddings.",
   steps: [
