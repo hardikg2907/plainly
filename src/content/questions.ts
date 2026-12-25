@@ -91,7 +91,7 @@ export const QUESTIONS: Question[] = [
     short: "The right page was in the prompt. Why is the answer wrong?",
     parts: [
       { name: "Find the place", text: "I look at the steps of one wrong answer, from the front: the search, the prompt, the answer. Then I ask several times with only the right page. If the answers get much better, the other pages were in the way." },
-      { name: "Help the model", text: "I send a few good pieces. I ask for a source for each claim, and I allow “This is not in our pages”." },
+      { name: "Help the model", text: "I send a few good pieces. I ask for a source for each claim, and I allow “I don’t know”." },
       { name: "Check the answer", text: "Code checks that each quote is really on the page. Then a person or a second model checks that the quote backs up the claim." },
       { name: "The price", text: "A strict rule can also refuse good questions. So I count two errors: wrong answers, and refusals when the page has the answer." },
     ],

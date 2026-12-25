@@ -12,7 +12,7 @@ export function RoundBar({ title, at = 0, fill }: Props) {
     <header className="lesson-bar">
       <div className="flex min-w-0 items-center gap-2">
         <IconButton asChild label="Close the round"><Link to="/"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
-        <h1 tabIndex={-1} className="type-row truncate"><span className="font-normal text-muted-foreground">Follow-up: </span>{title}</h1>
+        <h1 tabIndex={-1} className="type-row truncate"><span className="font-normal text-muted-foreground max-[599px]:sr-only">Follow-up: </span>{title}</h1>
       </div>
       {fill ? (
         <div className="lesson-count flex items-center gap-4">
