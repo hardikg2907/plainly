@@ -24,9 +24,9 @@ export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
         <legend className="sr-only">Your choice</legend>
         <div className="grid gap-3 min-[900px]:grid-cols-2">
           {drill.options.map((o, i) => (
-            <label key={o.name} className="flex cursor-pointer gap-3 rounded-[24px] border-[1.5px] px-5 py-4 hover:bg-accent has-checked:border-foreground has-checked:bg-card has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring">
-              <input type="radio" name="option" className="mt-1.5 size-4 shrink-0 accent-foreground outline-none" checked={pick === i} onChange={() => setPick(i)} />
-              <span><span className="font-serif text-[19px] font-semibold">{o.name}</span><span className="block font-serif text-[17px] leading-normal">{o.text}</span></span>
+            <label key={o.name} className="flex cursor-pointer gap-3 rounded-lg border border-control-border px-4 py-4 transition-colors hover:bg-accent has-checked:border-ring has-checked:bg-primary-soft has-checked:inset-ring has-checked:inset-ring-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring">
+              <input type="radio" name="option" className="mt-1 size-[18px] shrink-0 accent-primary outline-none" checked={pick === i} onChange={() => setPick(i)} />
+              <span><span className="type-row">{o.name}</span><span className="block text-[16px] leading-normal">{o.text}</span></span>
             </label>
           ))}
         </div>

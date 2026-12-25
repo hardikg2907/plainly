@@ -37,14 +37,14 @@ function Part({ drill, index, onAnswer, onNext }: { drill: OfKind<"numbers">; in
   return (
     <section aria-labelledby="ask" className="flex flex-col gap-5">
       <div>
-        <p className="mb-1 text-[14px] text-muted-foreground">Calculation {index + 1} of {drill.parts.length}</p>
+        <p className="mb-1 type-label text-muted-foreground">Calculation {index + 1} of {drill.parts.length}</p>
         <Ask text={part.ask} arrive={index > 0} />
       </div>
       {state === "open" ? (
         <form noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); check(); }}>
           <div className="flex items-baseline gap-3">
             <input className="field max-w-40" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby="unit" aria-invalid={unread} value={text} onChange={(e) => { setText(e.target.value); setUnread(false); }} />
-            <span id="unit" className="font-serif text-[19px]">{part.unit}</span>
+            <span id="unit" className="text-[17px]">{part.unit}</span>
           </div>
           <div aria-live="polite" className="flex max-w-xl flex-col gap-4">
             {unread ? <p className="text-bad">Type a number, such as 1,650 or 3.1.</p> : null}

@@ -13,9 +13,9 @@ const FILES = [
 
 export function Pack() {
   return (
-    <div className="rounded-[10px] border bg-card px-5 py-5 sm:px-6">
+    <div className="rounded-[10px] border bg-panel px-5 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h2 className="font-serif text-[22px] font-medium">The data you need</h2>
+        <h2 className="type-section">The data you need</h2>
         <Button asChild variant="outline"><a href={PACK_URL} download><DownloadIcon aria-hidden="true" />Download the pack</a></Button>
       </div>
       <dl className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">

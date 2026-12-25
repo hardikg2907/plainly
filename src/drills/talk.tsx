@@ -23,11 +23,11 @@ export default function Talk({ drill }: { drill: OfKind<"talk"> }) {
           <Timer big left={timer.left} seconds={drill.seconds} over="Time is up. Finish your sentence." />
           <div className="flex flex-wrap items-center gap-3">
             {timer.started ? <Button autoFocus onClick={() => { finishDrill(drill.id); setDone(true); }}>I have finished</Button> : <Button onClick={timer.start}>Start talking</Button>}
-            {timer.started ? null : <span className="text-[14px] text-muted-foreground">Nothing is recorded.</span>}
+            {timer.started ? null : <span className="type-label text-muted-foreground">Nothing is recorded.</span>}
           </div>
         </div>
         <div>
-          <label htmlFor="notes" className="text-[14px] font-semibold text-muted-foreground">Notes, only if you want them</label>
+          <label htmlFor="notes" className="type-label mb-1.5 block font-medium">Notes, only if you want them</label>
           <textarea id="notes" className="field min-h-28 resize-y" maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
       </div>

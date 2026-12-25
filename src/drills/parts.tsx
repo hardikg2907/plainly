@@ -1,4 +1,4 @@
-import { CheckIcon } from "lucide-react";
+import { CircleCheckIcon, CircleXIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
@@ -18,26 +18,26 @@ export const Prose = ({ lines, className }: { lines: string[]; className?: strin
 export function Ask({ text, id = "ask", arrive }: { text: string; id?: string; arrive?: boolean }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (arrive) ref.current?.focus(); }, [arrive]);
-  return <h2 ref={ref} tabIndex={-1} id={id} className="max-w-[30em] font-serif text-[24px] leading-snug font-medium"><RichText text={text} /></h2>;
+  return <h2 ref={ref} tabIndex={-1} id={id} className="max-w-[30em] type-section"><RichText text={text} /></h2>;
 }
 
 /** Without `right`, the reader asked to see the answer, so it is not marked. */
 export function Verdict({ right, title, children }: { right?: boolean; title: string; children?: ReactNode }) {
   return (
-    <div className={cn("animate-fade rounded-[10px] px-4 py-3", right === undefined ? "bg-muted" : right ? "bg-good-soft" : "bg-bad-soft")}>
-      <p className={cn("font-semibold", right === undefined ? null : right ? "text-good" : "text-bad")}>{right === undefined ? "" : right ? "✓ " : "✕ "}{title}</p>
-      {children ? <div className="mt-0.5 font-serif text-[17px] leading-normal">{children}</div> : null}
+    <div className={cn("animate-fade rounded-[10px] border px-4 py-3.5", right === undefined ? "bg-panel" : right ? "border-good/40 bg-good-soft" : "border-bad/40 bg-bad-soft")}>
+      <p className={cn("flex items-start gap-2 font-semibold", right === undefined ? null : right ? "text-good" : "text-bad")}>{right === undefined ? null : right ? <CircleCheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" /> : <CircleXIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />}{title}</p>
+      {children ? <div className="mt-1 text-[16px] leading-normal">{children}</div> : null}
     </div>
   );
 }
 
 export const Hint = ({ text }: { text: string }) => (
-  <p className="animate-fade border-l-[3px] pl-3.5 text-[16px] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
+  <p className="animate-fade rounded-[10px] border bg-panel px-4 py-3 text-[16px] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
 );
 
 /** The points of a strong answer. */
 export const Points = ({ points }: { points: string[] }) => (
-  <ul className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 font-serif text-[17px] leading-normal marker:text-muted-foreground">
+  <ul className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 text-[16px] leading-normal marker:text-muted-foreground">
     {points.map((p) => <li key={p}><RichText text={p} /></li>)}
   </ul>
 );
@@ -49,13 +49,13 @@ export function DrillEnd({ drill, children }: { drill: Drill; children?: ReactNo
   return (
     <section aria-label="Drill finished" className="flex animate-fade flex-col gap-6 border-t pt-6">
       <div role="status">
-        <h2 className="flex items-center gap-2.5 font-serif text-[24px] leading-tight font-medium"><CheckIcon aria-hidden="true" className="size-6 text-good" />Drill done</h2>
+        <h2 className="flex items-center gap-2.5 type-section"><CircleCheckIcon aria-hidden="true" className="size-6 text-good" />Drill done</h2>
         <p className="mt-1 text-muted-foreground">It is saved. You have done {done} of {DRILLS.length} drills.</p>
       </div>
       {children}
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(next.kind)}>Next: {next.title}</Link></Button>
-        <Button asChild variant="ghost"><Link to="/drills">All drills</Link></Button>
+        <Button asChild variant="ghost"><Link to="/practice">All drills</Link></Button>
       </div>
     </section>
   );
@@ -78,11 +78,11 @@ export function Timer({ left, seconds, big, over }: { left: number; seconds: num
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline gap-4">
-        <span role="timer" aria-label="Time left" className={cn("font-serif tabular-nums", big ? "text-[64px] leading-none" : "text-[26px] leading-none")}>{clock(left)}</span>
+        <span role="timer" aria-label="Time left" className={cn("tabular-nums", big ? "text-[64px] leading-none font-bold tracking-[-0.03em]" : "text-[26px] leading-none font-bold")}>{clock(left)}</span>
         <span aria-live="polite" className="text-muted-foreground">{left === 0 ? over : ""}</span>
       </div>
-      <div aria-hidden="true" className="h-[3px] rounded-full bg-border">
-        <div className="h-full rounded-full bg-foreground transition-[width] duration-300 ease-linear" style={{ width: `${(100 * left) / seconds}%` }} />
+      <div aria-hidden="true" className="h-1 rounded-full bg-track">
+        <div className="h-full rounded-full bg-ring transition-[width] duration-300 ease-linear" style={{ width: `${(100 * left) / seconds}%` }} />
       </div>
     </div>
   );
