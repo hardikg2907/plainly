@@ -97,7 +97,8 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
                 </ul>
               </Waiting>
               {now.options.map((o, i) => <Waiting key={o.text} waits><Told now={now} chosen={i} /></Waiting>)}
-              <div aria-live="polite">{chosen === undefined ? null : <Told now={now} chosen={chosen} />}</div>
+              {/* It lies over the replies while it is empty, and must let a click through. */}
+              <div aria-live="polite" className="empty:pointer-events-none">{chosen === undefined ? null : <Told now={now} chosen={chosen} />}</div>
             </div>
           </div>
         </section>
