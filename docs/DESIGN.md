@@ -2,7 +2,7 @@
 
 The reader is a developer on a laptop, often tired, after work. The site must look like a professional tool that they trust: classic, calm and exact. It gets its character from good drawings and clear type, not from decoration.
 
-The pictures in `docs/reference/` are the approved look: `course-light.png`, `course-dark.png`, `lesson-light.png`, `lesson-dark.png`. The HTML files next to them hold the measurements. The text in them is an example.
+The pictures in `docs/reference/` are the approved look: `course-light.png`, `course-dark.png`, `lesson-light.png`, `lesson-dark.png`. The HTML files next to them hold the measurements at the full size, 100%. The text in them is an example.
 
 ## Three rules above all others
 1. **One thing stands out on each screen.** The accent colour marks the next step and the reader's place. Nothing else is filled with it.
@@ -33,33 +33,42 @@ The pictures in `docs/reference/` are the approved look: `course-light.png`, `co
 - The site follows the computer, and a button changes it. Every colour is a token with two values in `src/index.css`. Never write a fixed colour in a component.
 - Text contrast is at least 4.5 to 1. The edge of a control is at least 3 to 1. Colour is never the only sign.
 
+## Size of the site
+One line at the top of `src/index.css` sets the size of the whole site: the root font size is 90% from 900 px width, and 100% below it. All sizes are written in rem, never in px, so this line changes text, boxes, spaces, icons and drawings together, and the reader's own font size in the browser still works.
+
+- Lines of 1 to 2 px, outlines and movements stay in px. A test fails when a font size in px is added.
+- A drawing that is laid out from numbers gets its room from `useRoom` in `src/lesson/use-room.ts`, in units of 1/16 rem.
+- Text never goes below 13 px on a laptop. A click target is at least 24 px, and a main button at least 40 px high.
+- The root font size does not change media queries, so they hold real px. The laptop starts at 900 px. A window up to 720 px high gets a lower diagram and smaller lesson text, so the closer look fits. `SHORT` in `src/lib/media.ts`, `short` in `src/index.css` and `lesson.css` hold the same line.
+- The px values below are the sizes on a laptop.
+
 ## Type
 Geist for everything, JetBrains Mono for code only. Numbers use tabular figures.
 
-| Role | Size / weight |
-|---|---|
-| Lesson step title | 44 / 700, tracking -0.028em, line 1.12 |
-| Next step title | 34 / 700 |
-| Page title | 32 / 700 |
-| Section title | 22 / 600 |
-| Row title | 17 / 600 |
-| Body | 16 / 400 |
-| Teaching text | 20 / 400, line 1.58. The current sentence is 24 / 500 in full ink, and the earlier ones are muted |
-| Second line, label | 15 / 400 or 500 |
-| Smallest | 14, never smaller |
+| Role | rem | On a laptop | Weight |
+|---|---|---|---|
+| Lesson step title | 2.75 | 39.6 px | 700, tracking -0.028em, line 1.12 |
+| Next step title | 2.125 | 30.6 px | 700 |
+| Page title | 2 | 28.8 px | 700 |
+| Section title | 1.375 | 19.8 px | 600 |
+| Row title | 1.0625 | 15.3 px | 600 |
+| Body | 1 | 14.4 px | 400 |
+| Teaching text | 1.25 | 18 px | 400, line 1.58. The current sentence is 1.5 rem, 21.6 px / 500 in full ink, and the earlier ones are muted |
+| Second line, label | 0.9375 | 13.5 px | 400 or 500 |
+| Smallest | 0.875, never under 13 px | 13 px | 400 |
 
 - A heading is always larger or heavier than the text under it.
 - Two weights do the work: 400 to read, 600 or 700 to find. No all-caps labels, no serif, no italic for decoration.
 - No line is longer than 65 characters.
 
 ## Shape and space
-- Corners: 8 px for buttons, inputs and boxes, 10 to 12 px for panels. No pills, except a small count badge.
+- Corners: 0.5 rem (7 px) for buttons, inputs and boxes, 0.625 to 0.75 rem (9 to 11 px) for panels. No pills, except a small count badge.
 - Hairlines separate things. Shadows only under things that float: dialogs, popovers, the search box.
-- Space inside a group is smaller than space between groups. Steps of 4 px.
+- Space inside a group is smaller than space between groups. Steps of 0.25 rem.
 - The content fills the window well. No screen leaves its lower half empty at 1440 × 900 while the content sits at the top: centre it, or make the picture larger.
 
 ## Icons
-Lucide, 18 to 22 px, line width about 1.8. An icon replaces text when its meaning is common, and it always has the same meaning.
+Lucide, 1.125 to 1.375 rem (16 to 20 px), line width about 1.8. An icon replaces text when its meaning is common, and it always has the same meaning.
 
 | Icon | Meaning | Text next to it |
 |---|---|---|
@@ -74,14 +83,14 @@ Lucide, 18 to 22 px, line width about 1.8. An icon replaces text when its meanin
 | `corner-down-left` | the Enter key works here | on the main button |
 | `search`, `moon` / `sun`, `settings-2` | search, theme, study days and saved progress | no |
 
-- A button with only an icon is at least 40 × 40 px, has an `aria-label`, and shows its name and its key in a tooltip on hover and on focus.
+- A button with only an icon is at least 2.5 × 2.5 rem (36 × 36 px, and 40 × 40 px on a phone), has an `aria-label`, and shows its name and its key in a tooltip on hover and on focus.
 - Never use an icon alone for something that the reader meets only once.
 
 ## Drawings
-Each lesson has one small line drawing of its own idea, in `src/components/figures.tsx`: bars for the next word, a page that feeds an answer, points on a map, a page in pieces, two lists that join, a line that rises. One line width, one marked part in the accent colour. It is 44 px in lists. The next step shows a large and more detailed one, about 330 × 184 px. Drawings are technical and quiet: no faces, no mascots, no scenes.
+Each lesson has one small line drawing of its own idea, in `src/components/figures.tsx`: bars for the next word, a page that feeds an answer, points on a map, a page in pieces, two lists that join, a line that rises. One line width, one marked part in the accent colour. It is 2.75 rem (40 px) in lists. The next step shows a large and more detailed one, about 20.6 × 11.5 rem (297 × 166 px). Drawings are technical and quiet: no faces, no mascots, no scenes.
 
 ## The frame
-A side menu, 288 px wide, on every page outside a lesson:
+A side menu, 18 rem (259 px) wide, on every page outside a lesson:
 - The name.
 - **Course, Practice, Words, Progress**, with an icon and a word. Practice shows a badge with the number of drills that are ready.
 - **Chapters:** every chapter of the course, with a progress ring and "3/6". A chapter that is not written yet has the dashed circle, and its tooltip says "Planned".
@@ -129,10 +138,10 @@ One page, `/progress`, answers one question: am I getting better?
 The old address `/readiness` still works.
 
 ## Lesson screen
-No side menu, so nothing distracts. Top bar 64 px, the lesson, then a bottom bar 84 px that never moves.
+No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bottom bar 5.25 rem (76 px) that never moves.
 
 - **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then hint, so far and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
-- **Left, 600 px:** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. Most steps fit 1280 × 720 without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed. There, the part that a beat is about has `data-now`, and it scrolls into view when the beat starts.
+- **Left, up to 37.5 rem (540 px):** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. The picture side fits 1280 × 720 and 1440 × 900 without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed. There, the part that a beat is about has `data-now`, and it scrolls into view when the beat starts.
 - **Bottom bar:** back, and one main button with the Enter sign. It is always in the same place, so the reader never searches for it.
 - **One step at a time.** After an answer, the options give way to the explanation, and the main button is "Continue". Mark a wrong choice kindly: "Not quite." and then the reason. A wrong answer never blocks the reader.
 - **A question** has options with a visible edge, a number key at the left and a hover state. The hint sits directly under them, as well as in the top bar.
@@ -147,7 +156,7 @@ No side menu, so nothing distracts. Top bar 64 px, the lesson, then a bottom bar
 - **Nothing is lost.** Each step, the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
 
 ## The diagram
-It is the memory of the course, so it must be exact and steady. Boxes are 104 px high with an icon and a name: Question, Help pages, Search, Prompt, Model, Answer. Each box has a fixed place, and boxes never jump. The box in focus is filled with the accent. A part that is not there yet is a quiet dashed box. The panel below looks inside the box in focus. Charts have one title, direct labels and no legend when a label can stand at the bar.
+It is the memory of the course, so it must be exact and steady. Boxes are 6.5 rem (94 px) high with an icon and a name: Question, Help pages, Search, Prompt, Model, Answer. Each box has a fixed place, and boxes never jump. The box in focus is filled with the accent. A part that is not there yet is a quiet dashed box. The panel below looks inside the box in focus. Charts have one title, direct labels and no legend when a label can stand at the bar.
 
 ## Motion explains or confirms
 - **Explains:** in a lesson, the picture moves together with the words. One movement takes 300 to 700 ms, and a whole beat stays under 2.5 seconds.
