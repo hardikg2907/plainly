@@ -66,6 +66,8 @@ export default function Build({ lesson, step, active, bar, onBack, onNext }: Bui
       <main className="lesson-page lesson-build">
         <section aria-label="The task" className="lesson-build-task">
           <h2 tabIndex={-1} id="ask" className="lesson-ask">{step.title}</h2>
+          {/* On a phone the editor is below the visible part, and the reader must see why the button is closed. */}
+          <PythonFault status={status} fault={fault} onRetry={() => { retry(); focusNext(); }} />
           <Prose lines={step.task} className="[&_p]:text-[1.125rem]" />
           {step.given ? <Closed title="What you already have"><Code p="code" text={step.given.trimEnd()} note="This code runs before yours, so you can use its functions." /></Closed> : null}
           <Hints hints={step.hints} shown={hints} onMore={() => setHints(hints + 1)}>
@@ -82,7 +84,6 @@ export default function Build({ lesson, step, active, bar, onBack, onNext }: Bui
             {code === step.starter ? null : <Button variant="ghost" size="sm" onClick={() => { const mine = code; setCode(step.starter); notify("Your code is at the start again.", () => setCode(mine)); }}>Start again</Button>}
             <PythonStatus status={status} busy={busy} />
           </div>
-          <PythonFault status={status} fault={fault} onRetry={() => { retry(); focusNext(); }} />
           <OutcomeView outcome={outcome} status={status} busy={busy} stale={stale} why={step.tests.map((t) => t.why)} fold />
           {solution ? (
             <section className="flex animate-fade flex-col gap-3">

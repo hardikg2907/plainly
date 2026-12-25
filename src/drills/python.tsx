@@ -61,10 +61,10 @@ export const PythonFault = ({ status, fault, onRetry }: Pick<Running, "status" |
   </div>
 ) : null;
 
-/** The hints so far, and the button for the next one. `children` stand next to that button. */
 /** On a narrow screen, the key H also opens a hint that stands above the visible part. */
 const intoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "nearest" });
 
+/** The hints so far, and the button for the next one. `children` stand next to that button. */
 export function Hints({ hints, shown, onMore, children }: { hints: string[]; shown: number; onMore: () => void; children?: ReactNode }) {
   return (
     <>
