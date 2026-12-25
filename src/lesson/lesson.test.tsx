@@ -10,7 +10,7 @@ import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
-import { arrange, lastShow, looksBack, mixed, needsPicture, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
+import { arrange, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
 import { usedBoxes } from "./picture";
 import { edges, layoutOf, line, missing, pointsOn } from "./pipe-layout";
 import { Player } from "./player";
@@ -229,13 +229,18 @@ describe("the picture of a question", () => {
   const all = LESSONS.flatMap((l) => l.steps.flatMap((s, i) => (s.kind === "show" ? [] : [{ l, s, i }])));
   const picture = () => document.querySelector(".lesson-picture");
 
-  it("is there only when the reader needs it, so an old picture never stands next to a new question", () => {
+  it("is not one that the idea before it has already shown", () => {
+    for (const { l, s, i } of all) {
+      const from = l.steps[lastShow(l, i)]!;
+      if (s.panel && from.kind === "show") expect([from.panel, ...from.beats.map((b) => b.panel)], `${l.id} ${s.id}`).not.toContainEqual(s.panel);
+    }
+  });
+  it("is there only when the reader needs it", () => {
     for (const { l, s, i } of all) {
       open(l, i);
       expect(Boolean(picture()), `${l.id} ${s.id}`).toBe(needsPicture(l, i));
       cleanup();
     }
-    expect(all.some(({ l, i }) => looksBack(l, i))).toBe(true);
   });
   it("a map that takes the click is always there", () => {
     for (const { l, s, i } of all) if (s.kind === "pick-page") expect(needsPicture(l, i), l.id).toBe(true);

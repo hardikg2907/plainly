@@ -25,7 +25,7 @@ export const WORDS: Word[] = [
   { id: "wrong-refusal", name: "Wrong refusal", text: "The model says that it doesn’t know, although the pages in the prompt have the answer. Also called over-refusal." },
   { id: "citation", name: "Citation", text: "A pointer from a claim to its source, such as a quote or a link to the page. It shows where to check, but it does not prove that the claim is right." },
   { id: "index", name: "Vector index", text: "Links between similar pieces, made before the first question. A search follows them and skips most pieces, so it is fast, but it can miss some." },
-  { id: "hnsw", name: "HNSW", text: "A common kind of vector index. It has a thin map with long links for the first steps, and a full map with short links for the last ones." },
+  { id: "hnsw", name: "HNSW", text: "A common kind of vector index. Its upper layers have few pieces and long links, for the first steps. Its lowest layer has all pieces and short links, for the last ones. The short name is made from “hierarchical navigable small world”." },
   { id: "tenant", name: "Tenant", text: "One customer of a system that many customers share, such as one shop. Each tenant may see only its own data." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

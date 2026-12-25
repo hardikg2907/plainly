@@ -40,6 +40,6 @@ export function Foot({ onBack, children }: FootProps) {
 }
 
 /** True for a key press that belongs to a text field, a slider or a dialog. */
-export const isTyping = (e: KeyboardEvent) => e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || Boolean((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable], [role=dialog], [role=listbox], [role=slider]"));
+export const isTyping = (e: KeyboardEvent) => e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || Boolean((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable], [role=dialog], [role=listbox]") || (e.key !== "Enter" && (e.target as HTMLElement).closest?.("[role=slider]")));
 /** A focused button or link handles Enter by itself. */
 export const onControl = (e: KeyboardEvent) => Boolean((e.target as HTMLElement).closest?.("button, a, summary"));

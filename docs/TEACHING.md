@@ -9,7 +9,7 @@ The reader is a developer who has never worked with AI models. They want to lear
 ```
 Goal  →  [ show → one question ]  × 3 or 4  →  the whole picture  →  say it yourself  →  three new cases  →  done  →  follow-up round
 ```
-A lesson takes 10 to 13 minutes, and the follow-up round about 3 more.
+A lesson takes 10 to 13 minutes, and the follow-up round about 3 more. A hard mechanism may need more: the lesson about indexes takes 19. Depth comes before a short time, but still one thought at a time.
 
 1. **Goal.** One screen. "After this lesson, you can answer:" and the interview question. Then what the reader will see, in one line, and a Start button. Nothing to type.
 2. **Show.** One idea, told in 2 to 8 thoughts. Each thought has the screen for itself, see "One thought at a time". The reader moves on with Enter, when they are ready.
