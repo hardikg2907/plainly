@@ -6,19 +6,17 @@ import { Link } from "@/components/link";
 import { List, Minutes, Row } from "@/components/list";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { CHAPTER_LIST as CHAPTERS, type DrillLine, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, type ProjectLine } from "@/content/outline";
-import { countOf, type Filter, FILTERS, keepFilter, lastFilter, showDrills, showProjects, showRounds } from "@/drills/filter";
+import { CHAPTER_LIST as CHAPTERS, DRILL_LIST as DRILLS, type ProjectLine } from "@/content/outline";
+import { countOf, type Filter, FILTERS, keepFilter, lastFilter, showDrills, showProjects } from "@/drills/filter";
 import { preloadKind } from "@/drills/kinds";
-import { nextLesson, suggest } from "@/drills/logic";
-import { Rounds } from "@/follow/practice";
+import { drillsOf, nextLesson, suggest } from "@/drills/logic";
+import { DrillRow } from "@/drills/row";
 import { sayDay } from "@/lib/dates";
 import { cameBack, path } from "@/lib/router";
 import { type Progress, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { chapterCount, count, drillsIn, lessonsIn, projectsIn, ticksOf } from "@/progress/logic";
+import { chapterCount, count, drillsIn, projectsIn, ticksOf } from "@/progress/logic";
 import { arrive } from "@/search/arrive";
-
-const titleOf = (lesson: string) => LESSONS.find((l) => l.id === lesson)!.title;
 
 function Suggested({ p }: { p: Progress }) {
   const drill = suggest(p), again = drill ? p.drills[drill.id] : undefined;
@@ -30,19 +28,10 @@ function Suggested({ p }: { p: Progress }) {
   );
   const lesson = nextLesson(p)!;
   return (
-    <Hero lesson={lesson.id} title="Start with a lesson" text={`Each drill uses an idea from a lesson. After “${lesson.title}”, more of them are ready.`}>
+    <Hero lesson={lesson.id} title="Start with a lesson" text="Each drill uses an idea from a lesson. The drills get ready as you finish the lessons.">
       <Button asChild variant="hero" size="lg"><Link to={`/lesson/${lesson.id}`}><PlayIcon aria-hidden="true" strokeWidth={2.4} />Start the lesson</Link></Button>
       <HeroTime>{lesson.minutes} min</HeroTime>
     </Hero>
-  );
-}
-
-function DrillRow({ p, drill, here }: { p: Progress; drill: DrillLine; here: boolean }) {
-  const done = p.drills[drill.id], ready = Boolean(p.lessons[drill.lesson]?.done);
-  return (
-    <Row to={`/drills/${drill.id}`} onPoint={() => preloadKind(drill.kind)} art={<Figure lesson={drill.lesson} />} title={drill.title} line={`${drill.name}${drill.kind === "code" ? " (optional)" : ""}. ${drill.line}`} here={here} later={!done && !ready}
-      state={done ? "finished" : ready ? "next" : "open"} strong={!done && ready}
-      note={done ? `Done ${sayDay(done)}` : <><span>{ready ? "Ready" : `After: ${titleOf(drill.lesson)}`}</span><Minutes className="whitespace-nowrap min-[700px]:w-[4.75rem]">{drill.minutes} min</Minutes></>} />
   );
 }
 
@@ -103,9 +92,10 @@ export default function Practice() {
     const frame = requestAnimationFrame(arrive);
     return () => cancelAnimationFrame(frame);
   }, []);
-  const chapters = CHAPTERS.map((c) => ({ ...c, drills: showDrills(p, drillsIn(c.id), filter), rounds: showRounds(p, lessonsIn(c.id), filter), projects: showProjects(p, projectsIn(c.id), filter) })).filter((c) => c.drills.length || c.rounds.length || c.projects.length);
+  const chapters = CHAPTERS.map((c) => ({ ...c, drills: showDrills(p, drillsIn(c.id), filter), projects: showProjects(p, projectsIn(c.id), filter) })).filter((c) => c.drills.length || c.projects.length);
+  const drills = drillsOf("practice");
   return (
-    <Page wide title="Practice" stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{DRILLS.filter((d) => p.drills[d.id]).length}</b> of {count(DRILLS.length, "drill")} done</p>} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-6">
+    <Page wide title="Practice" intro="Build things and find their faults: broken code, logs, numbers, short functions and projects." stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{drills.filter((d) => p.drills[d.id]).length}</b> of {count(drills.length, "drill")} done</p>} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-6">
       <Suggested p={p} />
       <Filters p={p} now={filter} onPick={pick} />
       {/* A new list arrives as a whole, also when its first row is the same. The first one comes with the page. */}
@@ -114,12 +104,11 @@ export default function Practice() {
           <section key={c.id} aria-labelledby={`c-${c.id}`} className="flex flex-col gap-3">
             <h2 id={`c-${c.id}`} className="type-section">{c.title}</h2>
             {c.drills.length ? <><h3 className="sr-only">Drills</h3><List>{c.drills.map((d) => <DrillRow key={d.id} p={p} drill={d} here={d.id === now?.id && !p.drills[d.id]} />)}</List></> : null}
-            <Rounds p={p} chapter={c.id} filter={filter} className={c.drills.length ? "mt-4" : undefined} />
             {c.projects.length ? (
               <>
-                <div className={c.drills.length || c.rounds.length ? "mt-4" : undefined}>
+                <div className={c.drills.length ? "mt-4" : undefined}>
                   <h3 tabIndex={-1} data-arrive className="type-section">Projects to build</h3>
-                  <p className="text-muted-foreground">Companies often send a small project before an interview. These build on all the lessons of the chapter.</p>
+                  <p className="text-muted-foreground">A drill trains one step. A project makes you join all the steps, and you see what fails on real text. These use all the lessons of the chapter.</p>
                 </div>
                 <List>{c.projects.map((x) => <ProjectRow key={x.id} p={p} project={x} />)}</List>
               </>

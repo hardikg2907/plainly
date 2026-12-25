@@ -1,4 +1,4 @@
-import { BookAIcon, ChartLineIcon, CircleCheckIcon, CircleDashedIcon, FlameIcon, type LucideIcon, MapIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, TargetIcon } from "lucide-react";
+import { BookAIcon, ChartLineIcon, CircleCheckIcon, CircleDashedIcon, FlameIcon, type LucideIcon, MapIcon, MessagesSquareIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, TargetIcon } from "lucide-react";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { IconButton } from "@/components/icon-button";
@@ -10,6 +10,7 @@ import { ThemeButton } from "@/components/theme-button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { CHAPTER_LIST as CHAPTERS } from "@/content/outline";
 import { countOf } from "@/drills/filter";
+import { SECTIONS, sectionOfId } from "@/drills/logic";
 import { keysOf } from "@/lib/keys";
 import { dayKey } from "@/lib/dates";
 import { type Progress, useProgress } from "@/lib/store";
@@ -23,6 +24,7 @@ import { SettingsButton } from "./settings-button";
 const PAGES: { to: string; name: string; icon: LucideIcon; also: string[] }[] = [
   { to: "/", name: "Course", icon: MapIcon, also: ["/chapter", "/check"] },
   { to: "/practice", name: "Practice", icon: TargetIcon, also: ["/drills", "/build"] },
+  { to: "/interview", name: "Interview", icon: MessagesSquareIcon, also: [] },
   { to: "/words", name: "Words", icon: BookAIcon, also: [] },
   { to: "/progress", name: "Progress", icon: ChartLineIcon, also: ["/readiness"] },
 ];
@@ -34,7 +36,12 @@ export const Name = () => (
   </Link>
 );
 
-const isHere = (path: string, { to, also }: (typeof PAGES)[number]) => path === to || also.some((a) => path === a || path.startsWith(`${a}/`)) || (to !== "/" && path.startsWith(`${to}/`));
+/** A drill for talking or design has its address under /drills, and its place in the interview section. */
+const placeOf = (path: string) => { const id = /^\/drills\/([a-z0-9-]+)/.exec(path)?.[1]; return id ? SECTIONS[sectionOfId(id)].to : path; };
+function isHere(path: string, { to, also }: (typeof PAGES)[number]) {
+  const at = placeOf(path);
+  return at === to || also.some((a) => at === a || at.startsWith(`${a}/`)) || (to !== "/" && at.startsWith(`${to}/`));
+}
 
 /** Makes the menu small or large. The other menu has its own button, and that one takes the focus. */
 function SizeButton({ small }: { small: boolean }) {

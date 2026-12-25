@@ -36,7 +36,7 @@ draw("share.png", 1200, 630, `
   text{font:600 20px G;fill:#fff}
 </style>
 <div style="display:flex;align-items:center;gap:16px;font:700 34px G;letter-spacing:-.02em">${icon(44, 1, 11)}Plainly</div>
-<h1 style="font:700 60px/1.12 G;letter-spacing:-.028em;margin-top:34px;width:1056px">Learn how AI apps work from zero, and get ready for the interview.</h1>
+<h1 style="font:700 60px/1.12 G;letter-spacing:-.028em;margin-top:34px;width:1056px">Learn how AI apps work from zero, and how to build them.</h1>
 <svg width="1056" height="190" viewBox="0 0 1056 190" style="position:absolute;left:72px;top:338px">
   ${path("M138 95C174 95 174 41 210 41")}${path("M138 95C174 95 174 149 210 149")}
   ${path("M402 41C438 41 438 95 474 95")}${path("M402 149C438 149 438 95 474 95")}

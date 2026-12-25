@@ -1,7 +1,7 @@
 {
   "name": "Plainly",
   "short_name": "Plainly",
-  "description": "Learn how AI apps work, and get ready for the interview.",
+  "description": "Learn how AI apps work, and how to build them.",
   "id": "/",
   "start_url": "/",
   "display": "standalone",

@@ -78,7 +78,7 @@ Lucide, 1.125 to 1.375 rem (16 to 20 px), line width about 1.8. An icon replaces
 
 | Icon | Meaning | Text next to it |
 |---|---|---|
-| `map`, `target`, `book-a`, `chart-line` | Course, Practice, Words, Progress | yes, always |
+| `map`, `target`, `messages-square`, `book-a`, `chart-line` | Course, Practice, Interview, Words, Progress | yes, always |
 | `circle-check`, `circle-dashed`, progress ring | finished, not started, started | no |
 | `rotate-ccw` | a question is back | "Back today" in lists |
 | `brain` | remembered | the number |
@@ -98,7 +98,7 @@ Each lesson has one small line drawing of its own idea, in `src/components/figur
 ## The frame
 A side menu, 18 rem (259 px) wide, on every page outside a lesson:
 - The name.
-- **Course, Practice, Words, Progress**, with an icon and a word. Practice shows a badge with the number of drills that are ready.
+- **Course, Practice, Interview, Words, Progress**, with an icon and a word. Practice shows a badge with the number of drills that are ready.
 - **Chapters:** every chapter of the course, with a progress ring and "3/6". A chapter that is not written yet has the dashed circle, and its tooltip says "Planned".
 - At the bottom: study days in a row, theme, settings. The flame is grey until today counts, and then it is lit. A click opens the calendar on Progress.
 
@@ -133,7 +133,14 @@ There is no score from 0 to 100, and no goal that the reader can't reach today.
 - **Remembered:** questions where the reader got all three cases right on a return day. It can fall when a question comes back and goes wrong.
 
 ## Practice
-One page, `/practice`, with the drills, the follow-up rounds and the take-homes of each chapter. A round takes a row when its lesson is finished, and one line says how many more will open. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Embeddings and vector search". A take-home says "After all 6 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
+One page, `/practice`, holds the hands-on work: the drills that find a bug, read a log, work out numbers or write code, and the projects of each chapter. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Embeddings and vector search". A project says "After all 8 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
+
+## Interview
+Talking about the work is one section of its own, not the frame of the course.
+
+- **`/interview`** lists for each chapter one question for each lesson, with "Not tried", "Tried" or "Follow-up done", and then the drills for talking, choosing and design. The panel at the top offers one next step. These drills keep their address under `/drills`, and the menu and the way back lead to Interview.
+- **`/interview/` and the id of a question** has no side menu, like a lesson. First the question and the answer box, with "Cover these points" at the right. Then the reader's words next to the strong answer, with the chat links, and the main button to the follow-up round. It is open without a finished lesson, and then one line names the lesson that explains it. On the day when the question is back, the strong answer stays hidden. The words are saved in `drafts` under `i-` and the id.
+- A held or a second Enter never compares and goes on at once.
 
 ## Progress
 One page, `/progress`, answers one question: am I getting better?
@@ -159,7 +166,7 @@ A reader knows these from every good app, so they must never have to ask for the
 - The search also finds actions: change the theme, turn sounds on or off, open the settings, close the menu, export the progress, show the keys. A follow-up round is found by "follow-up" or by the title of its lesson, while it is open. The search starts with the reader’s own next step, and an icon shows the kind of each result.
 - The settings have a gear and the name "Settings": theme (as the computer, light, dark), sounds, study days, saved progress, keys.
 - Each number or sign that is not clear by itself explains itself on hover, on focus and on a tap, such as "remembered" and the days in a row. Use `Explain` in `src/components/explain.tsx`.
-- A long list has filters with their counts: by kind, and "Ready for you". The follow-up rounds stand under "All" and "Explain and design", and the ones that are open and not done under "Ready for you". The counts hold only what has a row, so a round that waits for its lesson is not in them. What is ready stands first, and what is done stands last. The choice stays while the site is open, and an empty list says what makes a drill ready.
+- A long list has filters with their counts: by kind, and "Ready for you". The counts hold only what has a row. What is ready stands first, and what is done stands last. The choice stays while the site is open, and an empty list says what makes a drill ready.
 
 **Knowing what happened**
 - Each action answers at once, at the place of the click or in a short message at the lower edge: copied, exported, imported, saved. On a laptop the message stands at the right, so it covers no button. Use `notify` in `src/lib/notice.ts`, with an undo when something was deleted.
@@ -197,12 +204,12 @@ The same screen as a lesson, because the same conversation goes on. Its address 
 - **A fact comes before the replies.** It stands under the question with its picture at the right. Then it turns quiet, and the three replies appear under it.
 - **Right:** the picture of the fact. A question without a fact stands alone, like a question in a lesson. After the choice, "How to say it" appears under it with the strong reply in full.
 - **Nothing jumps.** The replies, the explanation and "How to say it" keep their room before they show. On a phone they do not, because it has no room to give away.
-- **The end:** the three questions with their strong replies, to read out loud or copy, and then the next lesson. "More questions like these" holds the follow-up questions that the round did not ask.
+- **The end:** the three questions with their strong replies, to read out loud or copy, and then the next interview question. "More questions like these" holds the follow-up questions that the round did not ask.
 - **First study of the day:** the moment of the study day takes the place of the list at the right. The list stands directly under it, and the main button "Read the three replies" leads there. After a reload the list is at the right again. A round from an earlier day never shows the moment.
 - **Keyboard:** 1 to 3 choose, Enter continues, Backspace or the left arrow goes back, Esc closes the round.
 - **A code panel** in a round has text of at least 15 px on a wide screen. On a phone it goes from edge to edge, so a line of a log does not scroll.
 - **Closed:** before the lesson is finished, and on the day when its question is back. The page says why and leads to the lesson or to the question. No link leads to the round on that day.
-- The ways in are the done screen, the finished lesson, Practice and the search. The result changes neither "finished" nor "remembered". The browser keeps one result for each day, and the calendar lists it.
+- The ways in are the finished lesson, the question on the interview page and the search. The close button and Esc lead to `/interview`. The result changes neither "finished" nor "remembered". The browser keeps one result for each day, and the calendar lists it.
 
 ## The moment of a study day
 The first thing of a day that counts, a lesson, a return question, a drill or a follow-up round, lights the day. It plays on the end screen, next to the result, and never covers the result or the main button. On a phone it stands at the top, and the result comes right under it.

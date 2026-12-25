@@ -15,7 +15,9 @@ import { doneOn } from "@/streak/done-on";
 import { forgetShown, markShown } from "@/streak/shown";
 import FollowView from "@/views/follow";
 import LessonView from "@/views/lesson";
+import Interview from "@/views/interview";
 import Practice from "@/views/practice";
+import QuestionView from "@/views/question";
 import { asText } from "./end";
 import { momentOf, roundState } from "./logic";
 import { ROUNDS } from "./rounds";
@@ -154,7 +156,7 @@ describe("a follow-up round", () => {
     expect(location.pathname).toBe("/follow/rag");
     dialog.remove();
     await user.keyboard("{Escape}");
-    expect(location.pathname).toBe("/");
+    expect(location.pathname).toBe("/interview");
   });
 
   it("offers only the questions that it did not ask", async () => {
@@ -193,7 +195,15 @@ describe("the way in", () => {
     expect(screen.getByRole("link", { name: "Read them again" }).getAttribute("href")).toBe("/follow/rag");
   });
 
-  it("is on the finished lesson and in Practice for a reader from before the rounds", () => {
+  it("ends with the next interview question, and a way to all of them", async () => {
+    start({ rounds: { rag: { step: 6, picks: [0, 0, 0], days: [{ day: BEFORE, got: 1 }] } } });
+    await open();
+    expect(screen.getByRole("link", { name: /^Next question/ }).getAttribute("href")).toBe("/interview/embed");
+    expect(screen.getByRole("link", { name: "All interview questions" }).getAttribute("href")).toBe("/interview");
+    expect(screen.getByRole("link", { name: "Close the round" }).getAttribute("href")).toBe("/interview");
+  });
+
+  it("is on the finished lesson and on the question for a reader from before the rounds", () => {
     // Saved by a version that knew no rounds.
     const old = { v: 1, started: BEFORE, planDays: [1, 4], activeDays: [BEFORE], lessons: { rag: { step: 0, done: BEFORE } }, marks: {}, due: { rag: { day: addDays(TODAY, 1), gap: 0 } }, drills: {}, projects: {}, drafts: {} };
     const p = store.clean(old)!;
@@ -202,9 +212,9 @@ describe("the way in", () => {
     render(<LessonView id="rag" />);
     expect(screen.getByRole("link", { name: "Answer three follow-up questions" }).getAttribute("href")).toBe("/follow/rag");
     cleanup();
-    render(<Practice />);
-    const list = within(screen.getByRole("region", { name: "Follow-up rounds" })).getAllByRole("link");
-    expect(list.map((a) => a.getAttribute("href"))).toEqual(["/follow/rag"]);
+    act(() => store.saveDraft("i-rag", { day: TODAY, stage: "compare", text: "", set: 0, picks: [], at: 0 }));
+    render(<QuestionView id="rag" />);
+    expect(screen.getByRole("button", { name: "Answer three follow-up questions" })).toBeTruthy();
   });
 
   it("stays closed on the day when the question is back, also in the middle of a round", async () => {
@@ -212,7 +222,8 @@ describe("the way in", () => {
     await open();
     expect(screen.getByRole("link", { name: "Answer it now" }).getAttribute("href")).toBe("/check");
     for (const f of round) for (const text of [f.ask, f.strong, ...f.options.map((o) => o.text)]) expect(document.body.textContent).not.toContain(text);
-    for (const page of [<LessonView id="rag" />, <Practice />, <Done lesson={rag} right={3} of={3} text="" />]) {
+    store.saveDraft("i-rag", { day: TODAY, stage: "compare", text: "", set: 0, picks: [], at: 0 });
+    for (const page of [<LessonView id="rag" />, <Practice />, <Interview />, <QuestionView id="rag" />, <Done lesson={rag} right={3} of={3} text="" />]) {
       cleanup();
       render(page);
       expect(document.querySelector('a[href="/follow/rag"]')).toBeNull();

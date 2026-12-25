@@ -45,7 +45,7 @@ A real interviewer does not stop after the first answer. This round has three ha
 - The interviewer asks. If the question needs a fact that the lesson did not show, one short beat shows it first. Then the reader chooses what to reply, from three replies.
 - The wrong replies are what a candidate says who only knows the short answer. After the choice, the strong reply appears with its reason.
 - At the end, the three questions stand with their strong replies in one list, for reading out loud.
-- It has its own result and changes neither “finished” nor “remembered”. It stays open on the finished lesson and on the practice page.
+- It has its own result and changes neither “finished” nor “remembered”. It stays open on the finished lesson and on the interview page of its question.
 
 ## The cases
 They live in `src/content/checks.ts`, nine for each interview question:

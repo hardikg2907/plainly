@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { DRILLS } from "@/content/drills";
+import { drillsOf } from "@/drills/logic";
 import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { PLANNED } from "@/content/planned";
@@ -180,7 +181,8 @@ describe("the side menu", () => {
     render(<SideMenu path="/drills/two-models" />);
     for (const c of CHAPTERS) expect(screen.getByRole("link", { name: (name) => name.startsWith(c.title) }).getAttribute("href")).toBe(`/chapter/${c.id}`);
     const known = LESSONS.slice(0, 3).map((l) => l.id);
-    expect(screen.getByRole("link", { name: /^Practice/ }).textContent).toContain(`${DRILLS.filter((d) => known.includes(d.lesson)).length + known.length} ready for you`);
+    // The rounds and the drills for talking and design stand in the interview section, so they do not count here.
+    expect(screen.getByRole("link", { name: /^Practice/ }).textContent).toContain(`${drillsOf("practice").filter((d) => known.includes(d.lesson)).length} ready for you`);
     expect(screen.getByRole("link", { name: /^Practice/ }).getAttribute("aria-current")).toBe("page");
   });
   it("marks the course for the check, because the way back leads there", () => {
