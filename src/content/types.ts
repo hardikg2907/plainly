@@ -5,7 +5,7 @@ export type Tone = "ok" | "bad" | "soft";
 /** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. */
 export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
-export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers";
+export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof";
 export type Panel =
   /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. */
   | { p: "scene"; id: SceneId; at: number }
@@ -88,3 +88,8 @@ export interface Project {
   builds: string[]; example: string; must: string[]; more: string[];
   withAI: string[]; byHand: string[]; review: string[]; talk: string[]; links: Link[];
 }
+
+/** One harder question of the follow-up round. `fact` shows what the lesson did not show. `strong` is the full reply, to read out loud. */
+export interface FollowUp { ask: string; fact?: Beat; options: { text: string; why: string }[]; ok: number; strong: string }
+/** Three questions in a row. Each one digs into the answer before it. */
+export type Round = [FollowUp, FollowUp, FollowUp];

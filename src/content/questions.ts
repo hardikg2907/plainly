@@ -86,6 +86,20 @@ export const QUESTIONS: Question[] = [
       { q: "Can a model write the test questions?", a: "It can help to add more, but it often uses words from the page that a customer would not know. That can make search look too good, so I check them and keep real questions as the base." },
     ],
   },
+  {
+    id: "grounded", topic: "Search", text: "The right page was in the prompt, and the answer is still wrong. What do you do?",
+    short: "The right page was in the prompt. Why is the answer wrong?",
+    parts: [
+      { name: "Find the place", text: "I look at the steps of one wrong answer, from the front: the search, the prompt, the answer. Then I ask several times with only the right page. If the answers get much better, the other pages were in the way." },
+      { name: "Help the model", text: "I send a few good pieces. I ask for a source for each claim, and I allow “This is not in our pages”." },
+      { name: "Check the answer", text: "Code checks that each quote is really on the page. Then a person or a second model checks that the quote backs up the claim." },
+      { name: "The price", text: "A strict rule can also refuse good questions. So I count two errors: wrong answers, and refusals when the page has the answer." },
+    ],
+    more: [
+      { q: "Would a larger model fix it?", a: "Sometimes. If the answer is wrong with only the right page in the prompt, I try a stronger model. First I read the page myself, because the text may be unclear." },
+      { q: "Where in the prompt do you put the best page?", a: "In some tests, models used the start and the end of a long prompt best. Other tests saw no clear effect. So I keep the prompt short, and I test the order on our own questions." },
+    ],
+  },
   { id: "json", topic: "Model basics", text: "Your model must return JSON, but sometimes it breaks your app. What do you do?", parts: [], more: [] },
   { id: "agent", topic: "Agents", text: "Your agent calls the same tool again and again. How do you find out why, and how do you stop it?", parts: [], more: [] },
   { id: "judge", topic: "Evals", text: "You use one model to grade the answers of another. Why should anyone trust that grade?", parts: [], more: [] },
