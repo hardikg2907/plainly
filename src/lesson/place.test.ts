@@ -10,6 +10,7 @@ const lesson = LESSONS[1]!, taught = lesson.steps.length;
 const at = (step: number, draft?: Partial<Draft>, within?: number) => placeIn(lesson, {
   lessons: { [lesson.id]: { step: nameAt(lesson, step), done: null } },
   drafts: draft ? { [`l-${lesson.question}`]: { day: "2026-12-24", stage: "write", text: "", set: 0, picks: [], at: 0, ...draft } } : {},
+  gaps: {},
 }, within);
 
 describe("the place in a lesson", () => {
@@ -23,7 +24,7 @@ describe("the place in a lesson", () => {
   it("counts the same with a full lesson and with its line on the course page", () => {
     LESSONS.forEach((l) => {
       const line = LESSON_LIST.find((x) => x.id === l.id)!;
-      const p = { lessons: { [l.id]: { step: nameAt(l, 4), done: null } }, drafts: {} };
+      const p = { lessons: { [l.id]: { step: nameAt(l, 4), done: null } }, drafts: {}, gaps: {} };
       expect(placeIn(line, p)).toEqual(placeIn({ ...l, idea: ideaMinutes(l) }, p));
     });
   });
@@ -53,7 +54,7 @@ describe("the place in a lesson", () => {
 
 describe("a lesson with a place to stop", () => {
   const line = { ...deep, idea: 2 }, names = [...deep.steps.map((s) => s.id), "end"];
-  const place = (step: string, done: string | null = null) => placeIn(line, { lessons: { embed: { step, done } }, drafts: {} });
+  const place = (step: string, done: string | null = null) => placeIn(line, { lessons: { embed: { step, done } }, drafts: {}, gaps: {} });
 
   it("knows four states", () => {
     expect(["", ...names].map((s) => lessonState(deep, { step: s, done: null }))).toEqual(["new", "started", "started", "started", "idea", "idea", "idea", "idea"]);

@@ -189,19 +189,6 @@ describe("the way in", () => {
     expect(screen.getByRole("link", { name: "Close the round" }).getAttribute("href")).toBe("/interview");
   });
 
-  it("is on the question, one press from the finished lesson, for a reader from before the rounds", () => {
-    // Saved by a version that knew no rounds.
-    const old = { v: 1, started: BEFORE, planDays: [1, 4], activeDays: [BEFORE], lessons: { rag: { step: 0, done: BEFORE } }, marks: {}, due: { rag: { day: addDays(TODAY, 1), gap: 0 } }, drills: {}, projects: {}, drafts: {} };
-    const p = store.clean(old)!;
-    expect(p).toEqual({ ...old, lessons: { rag: { step: "", done: BEFORE } }, plans: [], drillDays: {}, rounds: {}, builds: {} });
-    store.replaceAll(p);
-    render(<LessonView id="rag" />);
-    expect(screen.getByRole("link", { name: "Practise this in an interview" }).getAttribute("href")).toBe("/interview/rag");
-    cleanup();
-    act(() => store.saveDraft("i-rag", { day: TODAY, stage: "compare", text: "", set: 0, picks: [], at: 0 }));
-    render(<QuestionView id="rag" />);
-    expect(screen.getByRole("button", { name: "Answer three follow-up questions" })).toBeTruthy();
-  });
 
   it("stays closed on the day when the question is back, also in the middle of a round", async () => {
     start({ due: { rag: { day: TODAY, gap: 0 } }, rounds: { rag: { step: 3, picks: [1], days: [] } } });

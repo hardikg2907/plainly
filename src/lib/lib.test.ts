@@ -84,3 +84,8 @@ describe("progress", () => {
     expect(store.clean(JSON.parse(JSON.stringify(store.get())))).toEqual(store.get());
   });
 });
+
+it("keeps what is finished in data from an old version, and starts a half-read lesson again", () => {
+  const p = store.clean({ v: 1, started: "2026-12-10", planDays: [1, 4, 6], day0: { rag: "guess" }, lessons: { rag: { step: 4, done: "2026-12-14" }, embed: { step: 5, done: null, start: "x" } }, due: { rag: { day: "2026-12-17", gap: 1 } }, drills: { "two-models": "2026-12-19" } })!;
+  expect(p).toEqual({ ...store.empty(), started: "2026-12-10", lessons: { rag: { step: "", done: "2026-12-14" }, embed: { step: "", done: null } }, due: { rag: { day: "2026-12-17", gap: 1 } }, drills: { "two-models": "2026-12-19" } });
+});

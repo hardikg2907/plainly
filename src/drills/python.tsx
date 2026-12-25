@@ -28,18 +28,21 @@ export function usePython(tests: Test[], setup?: Setup) {
     return p.stop;
   }, [attempt]);
 
-  /** Gives nothing when Python can't take the code now. */
-  const run = async (code: string) => {
+  /** Runs other code or other tests, and keeps nothing. Gives nothing when Python can't take the code now. */
+  const ask = async (code: string, tests: Test[]) => {
     if (busy || status === "failed" || !python.current) return null;
     setBusy(true);
     const result = await python.current.run(code, tests);
     setBusy(false);
-    setRan(code);
-    setOutcome(result);
+    return result;
+  };
+  const run = async (code: string) => {
+    const result = await ask(code, tests);
+    if (result) { setRan(code); setOutcome(result); }
     return result;
   };
   const retry = () => { setStatus("starting"); setOutcome(null); setAttempt(attempt + 1); };
-  return { status, fault, outcome, busy, ran, run, retry };
+  return { status, fault, outcome, busy, ran, ask, run, retry };
 }
 export type Running = ReturnType<typeof usePython>;
 
@@ -95,7 +98,7 @@ export const OutcomeView = ({ outcome, status, busy, stale, about, fold }: Pick<
   </div>
 );
 
-const say = (p: Problem) => `${p.line ? `Line ${p.line}: ` : ""}${p.text}`;
+export const say = (p: Problem) => `${p.line ? `Line ${p.line}: ` : ""}${p.text}`;
 const Printed = ({ text }: { text: string }) => (text ? <div className="mt-1"><span className="type-label text-muted-foreground">Printed</span><pre className="max-h-40 overflow-auto font-mono text-sm whitespace-pre-wrap">{text.trimEnd()}</pre></div> : null);
 
 /** `why` says what each test checks, and stands before its call. With `fold`, the rows of a run without a mistake open on a press. */

@@ -56,6 +56,11 @@
 .lesson-build-task, .lesson-build-work { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; padding: 2rem var(--edge) 2rem var(--side); }
 .lesson-build-task { position: sticky; top: 0; align-self: start; max-height: 100cqh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
 .lesson-build-work { gap: 1rem; padding: 2rem 3.75rem 2rem var(--edge); border-left: 1px solid var(--border); background: var(--panel); }
+/* The room of a result, so that nothing under the code moves when it comes. */
+.gaps-result { min-height: 9rem; }
+/* A smaller text would make a phone zoom in when a gap gets the focus. */
+@media (pointer: coarse) { .code-gaps { font-size: 1rem !important; } }
+@media (pointer: coarse) and (min-width: 900px) { .code-gaps { font-size: 1.125rem !important; } }
 /* The whole picture: the diagram over the full width, and the sentence under it. */
 .lesson-wide { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .lesson-wide .lesson-picture { order: 1; border-left: 0; border-bottom: 1px solid var(--border); padding-inline: 3.75rem; }
@@ -110,6 +115,11 @@
   .lesson-build-task, .lesson-build-work { flex: none; padding: 1.25rem 1rem; }
   .lesson-build-task { position: static; align-self: auto; max-height: none; overflow: visible; }
   .lesson-build-work { flex: 1 0 auto; border-left: 0; border-top: 1px solid var(--border); }
+  /* The question, the gap and the result stand together, and the meaning of the Python comes after them. */
+  .lesson-gaps > section { display: contents; }
+  .lesson-gaps { gap: 1rem; padding: 1.25rem 1rem; }
+  .lesson-gaps > section > * { flex: none; }
+  .lesson-gaps .gaps-more { order: 1; }
   .lesson-back:disabled { display: none; }
   .lesson-sides { display: flex; flex-direction: column; overflow-y: auto; }
   .lesson-text, .lesson-picture { overflow: visible; min-height: auto; flex: none; }
