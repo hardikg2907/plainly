@@ -26,7 +26,7 @@ const WINDOW = 1000, RULES = 60, QUESTION = 20, ANSWER = 200, ROOM = WINDOW - RU
 const [A, B, C] = [300, 350, 200];
 
 export const rag: Lesson = {
-  id: "rag", chapter: "search", title: "RAG basics", line: "Why assistants make things up, and how your pages help", minutes: 32, question: "rag",
+  id: "rag", chapter: "search", title: "RAG basics", line: "Why assistants make things up, and how your pages help", minutes: 24, question: "rag",
   see: "Why a model gets the same customer question wrong again and again, and how one page fixes it.",
   builds: "The code that puts the rules, the pages that fit and the question into one prompt.",
   steps: [
@@ -241,18 +241,19 @@ export const rag: Lesson = {
         },
         {
           title: "Take pages while they fit",
-          say: "`pages` is a list of page texts, the best one first, and `room` is the number of tokens that they may take. The function `count_tokens` is ready: it gives the tokens of a text by the rule of 1.35 for each word. `total` is the size of the pages taken so far. When must the code stop?",
+          say: "`pages` are page texts, the best first, and `room` is the tokens they may take. `count_tokens` is ready: it gives the tokens of a text. `total` counts the pages taken so far, and `size` the next one. When must the code stop?",
           code: "def pick_pages(pages, room):\n    used = []\n    total = 0\n    for page in pages:\n        size = count_tokens(page)\n        if ___:\n            break\n        used.append(page)\n        total = total + size\n    return used\n",
           fill: ["total + size > room"],
           python: [
-            { code: "used = []", means: "An empty list. The pages that fit go into it." },
+            { code: "used = []", means: "An empty list, for the pages that fit." },
+            { code: "total = 0", means: "`=` puts a value into a name. Here, `total` starts at 0." },
             { code: "for page in pages:", means: "This repeats the lines under it, once for each page, in the order of the list." },
             { code: "if …:", means: "The line under it runs only when the condition is true. `>` means “is more than”." },
             { code: "break", means: "This stops the repeating. No later page is looked at." },
             { code: "used.append(page)", means: "This adds the page to the end of the list `used`." },
           ],
           tests: [
-            { why: "Your three pages of 300, 350 and 200 tokens: two go in", call: `len(pick_pages(["word " * 222, "word " * 259, "word " * 148], ${ROOM}))`, want: "2" },
+            { why: "Your pages of 300, 350 and 200 tokens, made from one repeated word: two go in", call: `len(pick_pages(["word " * 222, "word " * 259, "word " * 148], ${ROOM}))`, want: "2" },
             { why: "A large second page ends the list, although the third one is small", call: `len(pick_pages(["word " * 222, "word " * 370, "word " * 74], ${ROOM}))`, want: "1" },
             { why: "Two pages that fill the room exactly both go in", call: "len(pick_pages([\"word \" * 222, \"word \" * 259], 650))", want: "2" },
           ],
@@ -260,17 +261,20 @@ export const rag: Lesson = {
         },
         {
           title: "Put the prompt together",
-          say: "A prompt has the rules first, then the pages that fit, then the question. The second line uses your `page_room`. If even the rules and the question do not fit, the code gives an error. What goes in the middle?",
+          say: "A prompt has the rules first, then the pages that fit, then the question. The second line uses your `page_room`. If even the rules and the question do not fit, the code gives an error. What goes in the middle? You wrote a function for it in the part before.",
           code: "def build_prompt(rules, pages, question, limit, answer_room):\n    room = page_room(limit, count_tokens(rules), count_tokens(question), answer_room)\n    if room < 0:\n        raise ValueError(\"The rules and the question are already too long.\")\n    parts = [rules] + ___ + [question]\n    return \"\\n\\n\".join(parts)\n",
           fill: ["pick_pages(pages, room)"],
           python: [
+            { code: "room = page_room(…)", means: "This calls your function from part 1. `room` is what it gives back." },
+            { code: "if room < 0:", means: "`<` means “is less than”." },
             { code: "raise ValueError(…)", means: "This stops the function with an error, so that nothing is cut without a word." },
             { code: "[rules] + … + [question]", means: "`+` joins lists into one longer list." },
             { code: "\"\\n\\n\".join(parts)", means: "This makes one text from the list, with an empty line between the items." },
           ],
           tests: [
             { why: "Short texts, and everything fits", call: "build_prompt(\"Rules.\", [\"Page A.\", \"Page B.\"], \"Question?\", 1000, 100)", want: "'Rules.\\n\\nPage A.\\n\\nPage B.\\n\\nQuestion?'" },
-            { why: "Rules and question that do not fit give an error. `says_too_long` checks for it", call: "says_too_long(\"word \" * 100, [], \"Why?\", 100, 50)", want: "True" },
+            { why: "A page that does not fit stays out", call: "build_prompt(\"Rules.\", [\"word \" * 100], \"Why?\", 300, 200)", want: "'Rules.\\n\\nWhy?'" },
+            { why: "Rules and question that do not fit give an error", call: "says_too_long(\"word \" * 100, [], \"Why?\", 100, 50)", want: "True" },
           ],
           hint: "Call your function `pick_pages`. It needs the list of pages and the room for them.",
         },
@@ -282,7 +286,7 @@ export const rag: Lesson = {
         { why: "The third page does not fit, so it stays out. The result counts the words of the prompt", call: "len(build_prompt(\"rule \" * 5, [\"alpha \" * 100, \"beta \" * 100, \"gamma \" * 100], \"ask \" * 6, 400, 100).split())", want: "211" },
         { why: "More room for the answer leaves room for one page less", call: "len(build_prompt(\"rule \" * 5, [\"alpha \" * 100, \"beta \" * 100, \"gamma \" * 100], \"ask \" * 6, 400, 200).split())", want: "111" },
         { why: "Stop at the first page that does not fit, also before a small one", call: "len(build_prompt(\"rule \" * 5, [\"alpha \" * 100, \"big \" * 500, \"small \" * 10], \"ask \" * 6, 400, 100).split())", want: "111" },
-        { why: "If even the rules and the question do not fit, raise a `ValueError`", call: "says_too_long(\"word \" * 100, [], \"Why?\", 100, 50)", want: "True" },
+        { why: "If even the rules and the question do not fit, raise a ValueError", call: "says_too_long(\"word \" * 100, [], \"Why?\", 100, 50)", want: "True" },
       ],
       hints: [
         "First count the rules, the question and the answer room. The pages get what is left of `limit`.",
