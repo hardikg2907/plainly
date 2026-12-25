@@ -185,7 +185,7 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 - **Nothing is lost.** Each step, the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
 
 ## Follow-up round
-The same screen as a lesson, because the same conversation goes on. Its address is `#/follow/` and the id of the lesson. The bar has one segment for each of the three questions.
+The same screen as a lesson, because the same conversation goes on. Its address is `/follow/` and the id of the lesson. The bar has one segment for each of the three questions.
 
 - **Left:** the reply that the question digs into, then "The interviewer asks" and the question, the largest text. The label over the reply says who spoke: "Your answer so far" at the first question, "You said" when the reader chose the strong reply, and "A strong reply" when not.
 - **A fact comes before the replies.** It stands under the question with its picture at the right. Then it turns quiet, and the three replies appear under it.

@@ -13,7 +13,7 @@ const parts = partList(rag), key = `l-${rag.question}`;
 const saved = (step: number, more: Partial<store.Progress> = {}) => store.replaceAll({ ...store.empty(), lessons: { rag: { step, done: null } }, ...more });
 const ask = () => document.getElementById("ask")!.textContent;
 const openList = async (user: ReturnType<typeof userEvent.setup>) => { await user.click(screen.getByRole("button", { name: "Parts of this lesson" })); return screen.findByRole("dialog", { name: "Parts of this lesson" }); };
-beforeEach(() => { store.replaceAll(store.empty()); location.hash = "/lesson/rag"; });
+beforeEach(() => { store.replaceAll(store.empty()); history.replaceState(null, "", "/lesson/rag"); });
 afterEach(cleanup);
 
 it("Escape closes the lesson, and with an open list it closes only the list", async () => {
@@ -23,9 +23,9 @@ it("Escape closes the lesson, and with an open list it closes only the list", as
   await openList(user);
   await user.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(location.hash).toBe("#/lesson/rag");
+  expect(location.pathname).toBe("/lesson/rag");
   await user.keyboard("{Escape}");
-  expect(location.hash).toBe("#/");
+  expect(location.pathname).toBe("/");
 });
 
 it("opens a part that the reader has seen, and keeps the furthest place", async () => {
@@ -81,8 +81,8 @@ it("opens every part of a finished lesson, with the old words, and leads to the 
   render(<LessonView id="rag" />);
   const list = within(await openList(user));
   expect(list.getAllByRole("button")).toHaveLength(parts.length);
-  expect(list.getByRole("link", { name: /^Previous lesson/ }).getAttribute("href")).toBe("#/lesson/model");
-  expect(list.getByRole("link", { name: /^Next lesson/ }).getAttribute("href")).toBe("#/lesson/embed");
+  expect(list.getByRole("link", { name: /^Previous lesson/ }).getAttribute("href")).toBe("/lesson/model");
+  expect(list.getByRole("link", { name: /^Next lesson/ }).getAttribute("href")).toBe("/lesson/embed");
   await user.click(list.getByRole("button", { name: /Your answer/ }));
   expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Old words");
   expect(store.get().lessons.rag!.done).toBe("2026-12-20");

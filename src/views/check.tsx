@@ -11,6 +11,7 @@ import { interviewPrompt } from "@/lib/ask";
 import { backOn, dayKey, sayDay } from "@/lib/dates";
 import { useAttempt } from "@/lib/draft";
 import { plain } from "@/lib/markup";
+import { path } from "@/lib/router";
 import { counted, dropDraft, finishCheck, get, type Progress, practised, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/progress/before-after";
@@ -197,7 +198,7 @@ export default function Check() {
   const [early, setEarly] = useState(() => (queue.length ? null : (READY_IDS.find((q) => open(get(), `e-${q}`)) ?? null)));
   const top = () => window.scrollTo(0, 0);
   // A closed tab keeps a result. Going to another page puts it away.
-  useEffect(() => () => { if (!location.hash.startsWith("#/check")) tidy(Object.keys(get().drafts).filter((k) => !k.startsWith("l-"))); }, []);
+  useEffect(() => () => { if (path() !== "/check") tidy(Object.keys(get().drafts).filter((k) => !k.startsWith("l-"))); }, []);
   if (early) return <Round key={early} id={early} early over="Practice, not counted" leave="Practise another" onLeave={() => { tidy([`e-${early}`]); setEarly(null); top(); }} />;
   const id = queue[at];
   if (!id) return <Nothing onPractise={(q) => { setEarly(q); top(); }} />;

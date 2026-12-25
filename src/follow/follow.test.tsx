@@ -141,15 +141,15 @@ describe("a follow-up round", () => {
   });
   it("closes with Escape, but an open dialog takes the key first", async () => {
     const user = userEvent.setup();
-    location.hash = "#/follow/rag";
+    history.replaceState(null, "", "/follow/rag");
     await open();
     const dialog = document.body.appendChild(document.createElement("div"));
     dialog.setAttribute("role", "dialog");
     await user.keyboard("{Escape}");
-    expect(location.hash).toBe("#/follow/rag");
+    expect(location.pathname).toBe("/follow/rag");
     dialog.remove();
     await user.keyboard("{Escape}");
-    expect(location.hash).toBe("#/");
+    expect(location.pathname).toBe("/");
   });
 
   it("offers only the questions that it did not ask", async () => {
@@ -166,7 +166,7 @@ describe("the way in", () => {
     start({ lessons: {}, due: {} });
     await open();
     expect(screen.getByText(/The round opens when you finish the lesson/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Start the lesson" }).getAttribute("href")).toBe("#/lesson/rag");
+    expect(screen.getByRole("link", { name: "Start the lesson" }).getAttribute("href")).toBe("/lesson/rag");
     expect(document.body.textContent).not.toContain(round[0].ask);
   });
   it("says when there is no such round", async () => {
@@ -177,15 +177,15 @@ describe("the way in", () => {
   it("is the main button after the lesson, and the next lesson is the second one", () => {
     render(<Done lesson={rag} right={3} of={3} text="" />);
     const links = within(screen.getByRole("main")).getAllByRole("link");
-    expect(links[0]!.getAttribute("href")).toBe("#/follow/rag");
-    expect(links[1]!.getAttribute("href")).toBe("#/lesson/model");
+    expect(links[0]!.getAttribute("href")).toBe("/follow/rag");
+    expect(links[1]!.getAttribute("href")).toBe("/lesson/model");
     for (const m of questionOf("rag").more) expect(screen.queryByText(m.q)).toBeNull();
   });
   it("gives the place to the next lesson when the round is done", () => {
     start({ rounds: { rag: { step: 6, picks: [1, 2, 0], days: [{ day: TODAY, got: 3 }] } } });
     render(<Done lesson={rag} right={3} of={3} text="" />);
-    expect(within(screen.getByRole("main")).getAllByRole("link")[0]!.getAttribute("href")).toBe("#/lesson/model");
-    expect(screen.getByRole("link", { name: "Read them again" }).getAttribute("href")).toBe("#/follow/rag");
+    expect(within(screen.getByRole("main")).getAllByRole("link")[0]!.getAttribute("href")).toBe("/lesson/model");
+    expect(screen.getByRole("link", { name: "Read them again" }).getAttribute("href")).toBe("/follow/rag");
   });
 
   it("is on the finished lesson and in Practice for a reader from before the rounds", () => {
@@ -195,22 +195,22 @@ describe("the way in", () => {
     expect(p).toEqual({ ...old, plans: [], drillDays: {}, rounds: {} });
     store.replaceAll(p);
     render(<LessonView id="rag" />);
-    expect(screen.getByRole("link", { name: "Answer three follow-up questions" }).getAttribute("href")).toBe("#/follow/rag");
+    expect(screen.getByRole("link", { name: "Answer three follow-up questions" }).getAttribute("href")).toBe("/follow/rag");
     cleanup();
     render(<Practice />);
     const list = within(screen.getByRole("region", { name: "Follow-up rounds" })).getAllByRole("link");
-    expect(list.map((a) => a.getAttribute("href"))).toEqual(["#/follow/rag"]);
+    expect(list.map((a) => a.getAttribute("href"))).toEqual(["/follow/rag"]);
   });
 
   it("stays closed on the day when the question is back, also in the middle of a round", async () => {
     start({ due: { rag: { day: TODAY, gap: 0 } }, rounds: { rag: { step: 3, picks: [1], days: [] } } });
     await open();
-    expect(screen.getByRole("link", { name: "Answer it now" }).getAttribute("href")).toBe("#/check");
+    expect(screen.getByRole("link", { name: "Answer it now" }).getAttribute("href")).toBe("/check");
     for (const f of round) for (const text of [f.ask, f.strong, ...f.options.map((o) => o.text)]) expect(document.body.textContent).not.toContain(text);
     for (const page of [<LessonView id="rag" />, <Practice />, <Done lesson={rag} right={3} of={3} text="" />]) {
       cleanup();
       render(page);
-      expect(document.querySelector('a[href="#/follow/rag"]')).toBeNull();
+      expect(document.querySelector('a[href="/follow/rag"]')).toBeNull();
       for (const m of questionOf("rag").more) expect(document.body.textContent).not.toContain(m.a);
     }
     // The answer opens the round again, at the same place.

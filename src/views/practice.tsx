@@ -12,7 +12,7 @@ import { preloadKind } from "@/drills/kinds";
 import { nextLesson, suggest } from "@/drills/logic";
 import { Rounds } from "@/follow/practice";
 import { sayDay } from "@/lib/dates";
-import { path } from "@/lib/router";
+import { cameBack, path } from "@/lib/router";
 import { type Progress, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { chapterCount, count, drillsIn, lessonsIn, projectsIn, ticksOf } from "@/progress/logic";
@@ -98,7 +98,7 @@ export default function Practice() {
   const pick = (f: Filter) => { keepFilter(f); setFilter(f); };
   // The old address of the take-homes opens at their part of the page, one frame after the app scrolled to the top.
   useEffect(() => {
-    if (!path().startsWith("/build")) return;
+    if (!path().startsWith("/build") || cameBack()) return;
     const frame = requestAnimationFrame(arrive);
     return () => cancelAnimationFrame(frame);
   }, []);

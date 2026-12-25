@@ -10,7 +10,7 @@ beforeAll(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   Element.prototype.scrollIntoView = () => {};
 });
-beforeEach(() => { location.hash = "/"; });
+beforeEach(() => { history.replaceState(null, "", "/"); });
 afterEach(() => { cleanup(); localStorage.clear(); delete document.documentElement.dataset.theme; });
 
 const open = async () => {
@@ -31,7 +31,7 @@ it("opens with the keyboard, moves with the arrows and opens the result with Ent
   await user.keyboard("{ArrowDown}");
   expect(chosen()).not.toBe(first);
   await user.keyboard("{ArrowUp}{Enter}");
-  expect(location.hash).toBe("#/words/embedding");
+  expect(location.pathname).toBe("/words/embedding");
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
@@ -63,7 +63,7 @@ it("the word list filters, links to the lesson and marks the word from the addre
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
   await userEvent.setup().type(screen.getByLabelText("Find a word"), "overlap");
   await waitFor(() => expect(screen.getAllByRole("heading", { level: 2 })[0]?.textContent).toBe("Overlap"));
-  expect(document.querySelector('a[href="#/lesson/chunk"]')).toBeTruthy();
+  expect(document.querySelector('a[href="/lesson/chunk"]')).toBeTruthy();
 });
 
 it("the button on a page opens the same box", async () => {

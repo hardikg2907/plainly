@@ -34,7 +34,7 @@ export const firstPageLimit = (): Plugin => ({
 });
 
 /**
- * The address after # never reaches the server, so the browser learns which page it needs only after the main script ran.
+ * Every address gets the same file, so the browser learns which page it needs only after the main script ran.
  * This small file knows the page's files from the build and asks for them at once.
  * It asks for the fonts early only on a fast connection. On a slow one they would hold up the script, and the page would show later.
  */
@@ -47,11 +47,11 @@ export const earlyRoute = (): Plugin => {
       const all = chunksOf(bundle);
       const main = new Set(needs(all.filter((c) => c.isEntry), all));
       const view = (...names: string[]) => needs(all.filter((c) => names.some((n) => holds(c, `/src/views/${n}.tsx`))), all).filter((c) => !main.has(c)).map((c) => c.fileName);
-      const pages = { "": view("home"), chapter: view("home"), lesson: view("lesson"), practice: view("practice"), drills: view("practice"), build: view("practice"), words: view("words"), progress: view("progress"), readiness: view("progress"), check: view("check") };
+      const pages = { "": view("home"), chapter: view("home"), lesson: view("lesson"), follow: view("follow"), practice: view("practice"), drills: view("practice"), build: view("practice"), words: view("words"), progress: view("progress"), readiness: view("progress"), check: view("check") };
       const fonts = Object.keys(bundle).filter((f) => /geist-latin-wght-normal/.test(f));
       const source = `(()=>{
 const add=(rel,file,more)=>document.head.append(Object.assign(document.createElement("link"),{rel,href:"/"+file},more));
-for(const f of ${JSON.stringify(pages)}[location.hash.split("/")[1]||""]||[])add("modulepreload",f);
+for(const f of ${JSON.stringify(pages)}[location.pathname.split("/")[1]||""]||[])add("modulepreload",f);
 if((navigator.connection?.downlink??9)>=5)for(const f of ${JSON.stringify(fonts)})add("preload",f,{as:"font",type:"font/woff2",crossOrigin:""});
 })();
 `;

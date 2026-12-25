@@ -9,8 +9,8 @@ import { earlyRoute, firstPageLimit } from "./scripts/first-page.ts";
 const rules = JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8")) as { headers: { headers: { key: string; value: string }[] }[] };
 const headers = Object.fromEntries(rules.headers[0]!.headers.map((h) => [h.key, h.value]));
 
-// The address of the site, such as "https://example.com". Set it here when it is final. Some apps show the share image only with a full address.
-const SITE = "";
+// The only place for the address of the site. Some apps show the share image only with a full address.
+const SITE = "https://learnplainly.vercel.app";
 
 const siteAddress = () => ({ name: "site-address", transformIndexHtml: (html: string) => html.replaceAll("%SITE%", SITE) });
 

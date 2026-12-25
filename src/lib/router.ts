@@ -1,7 +1,63 @@
 import { addTransitionType, startTransition, useEffect, useState } from "react";
 
-export const path = () => location.hash.replace(/^#/, "") || "/";
-export const go = (to: string) => { location.hash = to; };
+const tidy = (p: string) => p.replace(/\/+$/, "").replace(/^\/+/, "/") || "/";
+/** The page with the starting questions is gone. Old links and bookmarks lead to the course. */
+const now = (p: string) => (tidy(p) === "/start" ? "/" : tidy(p));
+export const path = () => tidy(location.pathname);
+
+/** Links from before the site had real addresses look like /#/lesson/rag. The address changes in place, so Back still works. */
+export function openOld() {
+  const old = /^#(\/[\w/-]*)$/.exec(location.hash)?.[1] ?? location.pathname, to = now(old);
+  if (location.hash.startsWith("#/") || to !== tidy(old)) history.replaceState(history.state, "", to);
+}
+
+const listeners = new Set<() => void>();
+/** Calls back after every change of page, also after Back and Forward. */
+export const onMove = (f: () => void) => { listeners.add(f); return () => void listeners.delete(f); };
+const moved = () => { for (const f of listeners) f(); };
+
+/** Each entry of the history has a key, and the place where the reader left it. `y` in the entry itself outlives a reload. */
+interface Entry { key: string; y?: number }
+const entry = () => history.state as Entry | null;
+const left = new Map<string, number>();
+let here = "";
+/** Set after Back and Forward only. */
+let arriveAt: number | null = null;
+export const cameBack = () => arriveAt !== null;
+/** Where the page on its way in starts: at the top, or after Back at the old place. */
+export const startAt = () => arriveAt ?? 0;
+
+export function go(to: string) {
+  if (now(to) === path()) return;
+  // From here on the app sets the scroll itself. The browser would move the old page before the new one is there.
+  history.scrollRestoration = "manual";
+  const from = entry()?.key ?? here;
+  left.set(from, scrollY);
+  history.replaceState({ key: from, y: scrollY } satisfies Entry, "");
+  here = crypto.randomUUID?.() ?? `${Date.now()}`;
+  history.pushState({ key: here } satisfies Entry, "", now(to));
+  arriveAt = null;
+  moved();
+}
+
+function back() {
+  left.set(here, scrollY);
+  openOld();
+  here = entry()?.key ?? "";
+  arriveAt = left.get(here) ?? entry()?.y ?? 0;
+  moved();
+}
+
+let started = false;
+function start() {
+  if (started) return;
+  started = true;
+  here = entry()?.key ?? "";
+  addEventListener("popstate", back);
+  // A reload is the browser's work, and only it knows the place in a page that never moved.
+  addEventListener("pagehide", () => { history.scrollRestoration = "auto"; });
+  addEventListener("pageshow", (e: PageTransitionEvent) => { if (e.persisted) history.scrollRestoration = "manual"; });
+}
 
 export const inLesson = (p: string) => /^\/(lesson|follow)\//.test(p);
 /** Names the movement for index.css: a step in, a step out, or a change between two equal pages. */
@@ -22,9 +78,9 @@ export function usePath() {
         setShown(to);
       });
     };
+    start();
     follow();
-    addEventListener("hashchange", follow);
-    return () => removeEventListener("hashchange", follow);
+    return onMove(follow);
     // The listener keeps its own last page, so it is set up once.
   }, []);
   return shown;

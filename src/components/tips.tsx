@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { onMove } from "@/lib/router";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface Tip { text: string; keys?: string; side: "top" | "right" | "bottom" | "left"; box: DOMRect }
@@ -41,12 +42,12 @@ export default function Tips() {
     const on = [["pointerover", over], ["pointerdown", hide], ["click", tap], ["focusin", focus], ["focusout", hide], ["keydown", key]] as const;
     for (const [name, f] of on) document.addEventListener(name, f as EventListener, true);
     addEventListener("scroll", hide, { capture: true, passive: true });
-    addEventListener("hashchange", hide);
+    const stop = onMove(hide);
     return () => {
       clearTimeout(timer);
       for (const [name, f] of on) document.removeEventListener(name, f as EventListener, true);
       removeEventListener("scroll", hide, { capture: true });
-      removeEventListener("hashchange", hide);
+      stop();
     };
   }, []);
 
