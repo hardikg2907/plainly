@@ -14,13 +14,13 @@ const SRC = `${ROOT}src/`;
  */
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  lesson: { js: 297, html: 11 },
-  round: { js: 275, html: 11 },
+  lesson: { js: 173, html: 11 },
+  round: { js: 149, html: 11 },
   practice: { js: 108, html: 11 },
-  drill: { js: 222, html: 11 },
-  project: { js: 221, html: 11 },
-  words: { js: 177, html: 11 },
-  other: { js: 206, html: 11 },
+  drill: { js: 120, html: 11 },
+  project: { js: 123, html: 11 },
+  words: { js: 103, html: 11 },
+  other: { js: 135, html: 11 },
 };
 export function kindOf(path: string) {
   if (path === "/" || path.startsWith("/chapter/")) return "course";
