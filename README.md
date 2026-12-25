@@ -20,7 +20,7 @@ Plainly is a free site for developers with 1 to 4 years of experience who are ne
 
 - **Lessons** with pictures and questions.
 - **Questions that come back.** A finished lesson returns some days later with new cases, so you see what you remember.
-- **Practice**: find a bug, read a log, work out a cost, or write Python in the browser.
+- **Practice**: find a bug, read a log, or work out a cost.
 - **Interview**: a question for each lesson with a strong answer, a follow-up round of three harder questions, and drills for talking, choosing and design.
 - **Projects** that you build on your own computer, with data to download.
 - **Words**: every term on the site, explained in plain words.

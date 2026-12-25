@@ -36,7 +36,6 @@ export function keysFor(path: string, open: { steps: boolean; wide: boolean; cod
     const drill = page === "drills" ? DRILLS.find((d) => d.id === id) : undefined;
     groups.push({ name: page === "check" ? "In this check" : page === "build" ? "In this project" : "In this drill", keys: [
       ...(page === "check" ? [key("Go to the cases, from the answer box", keysOf("Enter")), key("Choose an answer to a case", "1", "to", "4"), key("Go on after a case", "Enter")] : []),
-      ...(drill?.kind === "code" ? [key("Run the tests, from the code", keysOf("Enter")), key("Leave the code box", "Esc", "then", "Tab")] : []),
       ...(drill?.kind === "numbers" ? [key("Check your number", "Enter")] : []),
       key(page === "check" ? "Go to the course" : `Go to ${page === "drills" ? SECTIONS[sectionOfId(id!)].name : "Practice"}`, "Esc"),
     ] });

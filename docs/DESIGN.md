@@ -133,7 +133,7 @@ There is no score from 0 to 100, and no goal that the reader can't reach today.
 - **Remembered:** questions where the reader got all three cases right on a return day. It can fall when a question comes back and goes wrong.
 
 ## Practice
-One page, `/practice`, holds the hands-on work: the drills that find a bug, read a log, work out numbers or write code, and the projects of each chapter. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Embeddings and vector search". A project says "After all 8 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
+One page, `/practice`, holds the hands-on work: the drills that find a bug, read a log or work out numbers, and the projects of each chapter. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Embeddings and vector search". A project says "After all 8 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
 
 ## Interview
 Talking about the work is one section of its own, not the frame of the course.

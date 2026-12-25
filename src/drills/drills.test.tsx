@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRILLS, NEEDS } from "@/content/drills";
 import { LESSONS } from "@/content/lessons";
 import { wordOf } from "@/content/words";
-import { empty, get, replaceAll } from "@/lib/store";
+import { clean, empty, get, replaceAll } from "@/lib/store";
+import { doneOn } from "@/streak/done-on";
 import DrillView, { prepare } from "@/views/drill";
 import Drills from "@/views/practice";
-import type { Ask, Reply, RunResult } from "@/worker/types";
 import { countOf, FILTERS, keepFilter, showDrills, showProjects } from "./filter";
 import { DRILL_LIST, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
 import { close, drillsOf, nextDrill, readAmount, sectionOf, suggest } from "./logic";
@@ -16,18 +16,6 @@ import { close, drillsOf, nextDrill, readAmount, sectionOf, suggest } from "./lo
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
 
-class FakeWorker {
-  static all: FakeWorker[] = [];
-  onmessage: ((e: { data: Reply }) => void) | null = null;
-  onerror: (() => void) | null = null;
-  asked: Extract<Ask, { t: "run" }>[] = [];
-  dead = false;
-  constructor() { FakeWorker.all.push(this); }
-  postMessage(a: Ask) { if (a.t === "run") this.asked.push(a); }
-  terminate() { this.dead = true; }
-  say(data: Reply) { act(() => this.onmessage?.({ data })); }
-}
-const worker = () => FakeWorker.all.at(-1)!;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const done = (id: string) => get().drills[id] !== undefined;
 const open = async (id: string) => { render(<DrillView id={id} />); await screen.findAllByRole("heading", { level: 2 }); };
@@ -37,8 +25,6 @@ beforeAll(() => Promise.all(DRILLS.map((d) => prepare(d.id))));
 beforeEach(() => {
   localStorage.clear();
   replaceAll(empty());
-  FakeWorker.all = [];
-  vi.stubGlobal("Worker", FakeWorker);
   vi.stubGlobal("scrollTo", () => {});
   Element.prototype.scrollIntoView = () => {};
 });
@@ -51,7 +37,7 @@ describe("logic", () => {
     expect(close(3.22, { value: 3.07, tolerance: 0.15 })).toBe(true);
     expect(close(3.3, { value: 3.07, tolerance: 0.15 })).toBe(false);
   });
-  it("suggests drills of finished lessons from one section, and by-hand drills last", () => {
+  it("suggests drills of finished lessons from one section", () => {
     const lesson = { step: "", done: "2026-12-01" };
     expect(suggest({ lessons: {}, drills: {} })).toBeNull();
     // The only drill of this lesson is for talking, so Practice has nothing for it.
@@ -82,7 +68,6 @@ describe("pages", () => {
     expect(document.body.textContent).not.toMatch(/interview/i);
     expect(screen.getAllByText(/^Done /)).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/size-and-cost");
-    expect(screen.getAllByText(/\(optional\)/)).toHaveLength(DRILLS.filter((d) => d.kind === "code").length);
     // A drill that waits names its lesson, and a project says that it comes after all of them.
     expect(screen.getAllByText("After: Chunking")).toHaveLength(drillsOf("practice", DRILL_LIST).filter((d) => d.lesson === "chunk").length);
     expect(screen.getAllByText(`After all ${LESSONS.length} lessons`)).toHaveLength(3);
@@ -201,83 +186,6 @@ it("design: a box for each part, saved notes, then the points part by part", asy
   expect(done("contracts")).toBe(true);
 });
 
-describe("code", () => {
-  const editor = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Your Python code" });
-  const test = { call: "f()", want: "1", got: "1", ok: true, error: null, printed: "" };
-  const reply = (result: Partial<RunResult>) => worker().say({ t: "done", id: worker().asked.at(-1)!.id, result: { error: null, printed: "", tests: [], ...result } });
-  const start = async () => { await open("write-recall").catch(() => {}); await screen.findByRole("textbox", { name: "Your Python code" }); };
-
-  it("waits for Python, shows results, and finishes when all tests pass", async () => {
-    render(<DrillView id="write-recall" />);
-    await screen.findByText(/Python is starting/);
-    await userEvent.click(button("Run the tests"));
-    expect(worker().asked).toHaveLength(0);
-    worker().say({ t: "ready" });
-    expect(worker().asked[0]!.code).toContain("def recall_at_k(results, right, k):");
-    reply({ printed: "hello", tests: [test, { ...test, call: "f(2)", ok: false, got: "None" }] });
-    const failed = (await screen.findByText("f(2)")).closest("li")!;
-    expect(within(failed).getByText("None")).toBeTruthy();
-    expect(within(failed).getByText("Failed")).toBeTruthy();
-    expect(screen.getByText("hello")).toBeTruthy();
-    expect(done("write-recall")).toBe(false);
-    await userEvent.click(button("Run the tests"));
-    reply({ tests: [test] });
-    await screen.findByText(/empty list matters/);
-    expect(done("write-recall")).toBe(true);
-  });
-  it("shows an error with its line, and opens hints one by one and the solution after a try", async () => {
-    render(<DrillView id="write-recall" />);
-    await screen.findByText(/Python is starting/);
-    worker().say({ t: "ready" });
-    expect(screen.queryByRole("button", { name: "Show a solution" })).toBeNull();
-    await userEvent.click(button("Hint (1 of 3)"));
-    expect(screen.getAllByText(/^Hint \d\.$/)).toHaveLength(1);
-    await userEvent.click(button("Run the tests"));
-    reply({ error: { line: 2, text: "SyntaxError: invalid syntax" } });
-    expect(await screen.findByText("Line 2: SyntaxError: invalid syntax")).toBeTruthy();
-    await userEvent.click(button("Show a solution"));
-    await userEvent.click(button("Finish the drill"));
-    expect(done("write-recall")).toBe(true);
-  });
-  it("stops an endless loop after 5 seconds and starts a new worker", async () => {
-    render(<DrillView id="write-recall" />);
-    await screen.findByText(/Python is starting/);
-    const first = worker();
-    first.say({ t: "ready" });
-    vi.useFakeTimers();
-    fireEvent.click(button("Run the tests"));
-    await act(async () => { await vi.advanceTimersByTimeAsync(4900); });
-    expect(first.dead).toBe(false);
-    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
-    expect(first.dead).toBe(true);
-    expect(worker()).not.toBe(first);
-    expect(screen.getByText(/We stopped your code/)).toBeTruthy();
-  });
-  it("says when Python can't start, and tries again", async () => {
-    render(<DrillView id="write-recall" />);
-    await screen.findByText(/Python is starting/);
-    worker().say({ t: "failed", fault: "python" });
-    await userEvent.click(button("Try again"));
-    expect(FakeWorker.all).toHaveLength(2);
-    expect(screen.getByText(/Python is starting/)).toBeTruthy();
-  });
-  it("indents, keeps the indentation, lets the keyboard leave, and saves the code", async () => {
-    await start();
-    await userEvent.clear(editor());
-    await userEvent.type(editor(), "if x:{Enter}y{Enter}z{Tab}");
-    expect(editor().value).toBe("if x:\n    y\n    z    ");
-    await userEvent.tab({ shift: true });
-    expect(editor().value).toBe("if x:\n    y\nz    ");
-    expect(document.activeElement).toBe(editor());
-    await userEvent.keyboard("{Escape}");
-    await userEvent.tab();
-    expect(document.activeElement).not.toBe(editor());
-    cleanup();
-    await start();
-    expect(editor().value).toBe("if x:\n    y\nz    ");
-  });
-});
-
 describe("the filters of Practice", () => {
   const lesson = { step: "", done: "2026-12-01" };
   const having = (lessons: string[], drills: string[] = []) => ({ ...empty(), started: "2026-12-01", lessons: Object.fromEntries(lessons.map((id) => [id, lesson])), drills: Object.fromEntries(drills.map((id) => [id, "2026-12-02"])) });
@@ -310,15 +218,22 @@ describe("the filters of Practice", () => {
   });
 });
 
-it("Escape leaves a drill, but not from the code", async () => {
-  history.replaceState(null, "", "/drills/write-recall");
-  render(<DrillView id="write-recall" />);
-  (await screen.findByLabelText("Your Python code")).focus();
-  await userEvent.keyboard("{Escape}");
-  expect(location.pathname).toBe("/drills/write-recall");
-  act(() => (document.activeElement as HTMLElement).blur());
+it("Escape leaves a drill", async () => {
+  history.replaceState(null, "", "/drills/two-models");
+  await open("two-models");
   await userEvent.keyboard("{Escape}");
   expect(location.pathname).toBe("/practice");
+});
+
+it("loads saved data about drills that left the site", () => {
+  const old = { "write-recall": "2026-12-02", "write-rrf": "2026-12-02" };
+  replaceAll(clean({ ...empty(), drills: old, drillDays: { "write-recall": ["2026-12-02"] }, drafts: { "write-recall": "def f(): pass" }, activeDays: ["2026-12-02"] })!);
+  render(<Drills />);
+  expect(screen.getAllByRole("link").length).toBeGreaterThan(0);
+  expect(doneOn(get(), "2026-12-02").map((e) => e.title)).toEqual(["Practice"]);
+  cleanup();
+  render(<DrillView id="write-recall" />);
+  expect(screen.getByRole("link", { name: "See all drills" })).toBeTruthy();
 });
 
 it("a drill for talking or design leads back to the interview page", async () => {

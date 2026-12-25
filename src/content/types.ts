@@ -5,7 +5,7 @@ export type Tone = "ok" | "bad" | "soft";
 /** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. `past` are the boxes where it has been. */
 export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; past?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
-export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "together" | "once" | "arrows" | "learn" | "opposite" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh" | "bare" | "count" | "marks" | "parcel" | "places" | "room" | "cut" | "exam" | "rare" | "scores" | "sharpen" | "softmax" | "strip" | "sure" | "average" | "blur" | "dilute" | "repeat" | "unread" | "byhand" | "counted" | "typed" | "weigh" | "cost" | "graded" | "lay" | "named" | "sheets" | "tally" | "bytes" | "repair" | "road" | "walk";
+export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "together" | "once" | "arrows" | "learn" | "opposite" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh" | "bare" | "count" | "marks" | "parcel" | "places" | "room" | "cut" | "exam" | "rare" | "scores" | "sharpen" | "softmax" | "strip" | "sure" | "average" | "blur" | "dilute" | "repeat" | "unread" | "byhand" | "counted" | "typed" | "weigh" | "cost" | "graded" | "lay" | "named" | "sheets" | "tally" | "bytes" | "repair" | "road" | "walk" | "bounds" | "certain" | "doubt" | "draw" | "flips" | "sums";
 export type Panel =
   /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. With `enter`, it begins at the beat before it and moves. */
   | { p: "scene"; id: SceneId; at: number; enter?: boolean }
@@ -154,8 +154,7 @@ export type Drill =
   | (DrillBase & { kind: "numbers"; parts: { ask: string; unit: string; value: number; tolerance: number; hint: string; work: string; then: string }[] })
   | (DrillBase & { kind: "choose"; ask: string; options: { name: string; text: string; points: string[] }[]; closing: string[] })
   | (DrillBase & { kind: "talk"; seconds: number; ask: string; points: string[] })
-  | (DrillBase & { kind: "design"; seconds: number; ask: string; parts: { name: string; ask: string; points: string[] }[] })
-  | (DrillBase & { kind: "code"; task: string[]; starter: string; tests: { call: string; want: string }[]; hints: string[]; solution: string; then: string[] });
+  | (DrillBase & { kind: "design"; seconds: number; ask: string; parts: { name: string; ask: string; points: string[] }[] });
 
 export interface Project {
   id: string; title: string; size: "Small" | "Medium" | "Large"; time: string; line: string;

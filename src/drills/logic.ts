@@ -10,17 +10,14 @@ export const SECTIONS = { practice: { to: "/practice", name: "Practice" }, inter
 export const drillsOf = (section: Section, drills = DRILLS) => drills.filter((d) => sectionOf(d) === section);
 export const sectionOfId = (id: string) => sectionOf(DRILLS.find((d) => d.id === id) ?? { kind: "bug" });
 
-/** Writing by hand is optional, so it is never suggested before the rest. */
-const order = [...DRILLS.filter((d) => d.kind !== "code"), ...DRILLS.filter((d) => d.kind === "code")];
-
 /** The drill to do now: a new one from a finished lesson, or else the one that was done longest ago. */
 export function suggest(p: State, section: Section = "practice", not?: string): Drill | null {
-  const known = drillsOf(section, order).filter((d) => d.id !== not && p.lessons[d.lesson]?.done);
+  const known = drillsOf(section).filter((d) => d.id !== not && p.lessons[d.lesson]?.done);
   return known.find((d) => !p.drills[d.id]) ?? known.toSorted((a, b) => p.drills[a.id]!.localeCompare(p.drills[b.id]!))[0] ?? null;
 }
 /** After a drill there is always a next one in the same section, even when its lesson is not done. */
 export function nextDrill(p: State, id: string): Drill {
-  const section = sectionOfId(id), fresh = suggest(p, section, id), all = drillsOf(section, order);
+  const section = sectionOfId(id), fresh = suggest(p, section, id), all = drillsOf(section);
   if (fresh && !p.drills[fresh.id]) return fresh;
   return all.find((d) => d.id !== id && !p.drills[d.id]) ?? fresh ?? all.find((d) => d.id !== id)!;
 }

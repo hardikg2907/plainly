@@ -373,14 +373,6 @@ function drillBlocks(drill: Drill): { question: (string | false)[]; solution: (s
       question: [md(drill.ask), `Time: ${drill.seconds / 60} minutes. Answer these in order:`, numbered(drill.parts.map((p) => `**${md(p.name)}.** ${md(p.ask)}`))],
       solution: drill.parts.flatMap((p) => [`### ${md(p.name)}`, bullets(p.points.map(md))]),
     };
-    case "code": return {
-      question: [
-        ...drill.task.map(md), fence(drill.starter, "python"), "Your function must give these results:",
-        table(["Call", "Result"], drill.tests.map((t) => [`\`${t.call}\``, `\`${t.want}\``])),
-        "Hints:", numbered(drill.hints.map(md)),
-      ],
-      solution: [fence(drill.solution, "python"), ...drill.then.map(md)],
-    };
     default: return drill satisfies never;
   }
 }

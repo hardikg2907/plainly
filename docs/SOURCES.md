@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 198 | The source or the measurement says the same. |
+| supported | 205 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
-| our own advice | 11 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 243 | |
+| our own advice | 12 | We found no source. It is a choice, and an interview answer can differ. |
+| all | 251 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -23,6 +23,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
 - `src/data/grounded-deep.json`: the place of the right page among all 40, and 100 checked quotes, with `qwen3.5:2b`. Score them with `scripts/measure_grounded_deep.py`.
 - `src/data/scale-walk.json`: a greedy walk on one layer of our 58 pieces, and the size of an index file. Measure it with `scripts/measure_scale_walk.mjs`.
+- `src/data/measure-ranges.json`: how far each score moves in 10,000 new draws. Calculate it with `scripts/measure_measure.py`.
 - `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
@@ -247,6 +248,14 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, strong answer | Run the tests after every change, and add real mistakes to the set. | advice | supported | [Anthropic, evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents): “run continuously to catch any drift” |
 | follow-up, project | A model often writes questions with words from the page. Before: “it copies words from the page”. | fact | too strong, fixed | [Curse of Knowledge 2026](https://arxiv.org/abs/2608.25245): “yet they may contain concepts that presuppose answer-side” |
 | picture | We wrote the test questions ourselves. Before: not said. | example | too strong, fixed | The lesson asks for real questions, so it must say that ours are made up. |
+| beat, picture | The old search has a range of 63 to 89%, the new one 79 to 97%, and 24 of 24 gives 100 to 100%. | measured | supported | `measure-ranges.json`: 10,000 draws, seed 1. |
+| build | Typed as E781 the codes give 42 to 83%, and the plain questions 43 to 93%. | measured | supported | `measure-ranges.json`: the joined search, the same draws as the reader's code. |
+| beat | Typed as E781, the joined search finds 15 of 24 codes. | measured | supported | `hybrid-typed.json`. |
+| beat, word | Keep the system fixed, draw again from the test results, and take the middle 95%. | fact | supported | [Raschka 2022](https://sebastianraschka.com/blog/2022/confidence-intervals-for-ml.html), Method 3: “we keep the model fixed and just resample the test set” |
+| beat | A range at 0% or 100% wrongly looks certain. | fact | supported | [Wikipedia](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval): “the interval narrows to zero width (falsely implying certainty)”. It says this about the simple formula. Our draws do the same. |
+| beat | A range shows nothing about other kinds of questions. | advice | our own advice | Our E781 test backs it up. |
+| beat, picture | With the plain questions, 0 better and 3 worse gives 0.25. With the codes, 8 and 0 gives 0.008. | measured | supported | `search.json`: exact sign test, computed from the counts. |
+| link | The sign test keeps only the direction of each change. | fact | supported | [Smucker 2007](https://ciir-publications.cs.umass.edu/pub/web/getpdf.php?id=744): “the sign test, which only retains the direction of the difference” |
 
 ## 7. Grounded answers, and the four follow-up rounds
 We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json` has the counts. `qwen3.5:2b` answered 20 questions in 13 settings, 10 times each. A pattern marked the answers, and we read each answer that the pattern could not decide. The questions, the prompts and the marks are in the script.

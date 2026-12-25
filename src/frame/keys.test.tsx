@@ -21,11 +21,9 @@ it("lists only the keys that work on the page", () => {
   expect(texts("/check")).toContain("Go to the course");
   expect(texts("/build")).not.toContain("Go to Practice");
   expect(texts("/build/help-centre")).toContain("Go to Practice");
-  const code = DRILLS.find((d) => d.kind === "code")!, choose = DRILLS.find((d) => d.kind === "choose")!;
-  expect(texts(`/drills/${code.id}`)).toContain("Leave the code box");
+  const choose = DRILLS.find((d) => d.kind === "choose")!;
   expect(texts(`/drills/${choose.id}`)).not.toContain("Leave the code box");
   expect(texts(`/drills/${choose.id}`)).toContain("Go to Interview");
-  expect(texts(`/drills/${code.id}`)).toContain("Go to Practice");
   expect(texts("/interview/rag")).toEqual(expect.arrayContaining(["Compare, from the answer box", "Go on", "Close the question"]));
   expect(texts("/interview/rag")).not.toContain("Open or close the side menu");
   expect(texts("/interview")).toContain("Open or close the side menu");
