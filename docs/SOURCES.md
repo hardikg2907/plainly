@@ -6,17 +6,19 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 127 | The source or the measurement says the same. |
+| supported | 159 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
-| our own advice | 6 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 167 | |
+| our own advice | 10 | We found no source. It is a choice, and an interview answer can differ. |
+| all | 203 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
 ## What we measured
 - `src/data/model.json`: 50 answers from `qwen3.5:2b` for each question. Record them with `scripts/record_model.mjs`.
 - `src/data/search.json`: 40 made-up help pages and 38 questions with `embeddinggemma`. Build it with `scripts/build_search_data.mjs`.
+- `src/data/model-deep.json`: high temperatures, and the chance of right and wrong answers, with `qwen3.5:2b`. Record it with `scripts/measure_model.mjs`, which also writes `public/data/model_scores.json`.
+- `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
@@ -82,6 +84,19 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | then, follow-up | A chat app sends the old messages again. The model keeps nothing between two calls. | fact | supported | [Claude Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages): “you send the full conversation history with each request” |
 | beat, picture | The lamp: 0 of 50 without the old message, and 47 of 50 with it. | measured | supported | `model.json`: We read the three misses. None names the lamp. |
 | keep, beat | Question, prompt, model and answer are the core of an AI assistant. Before: “of every AI assistant”. | fact | too strong, fixed | No source can show this for every assistant. |
+| beat | The model gives scores, and they are not chances. | fact | supported | [3Blue1Brown](https://www.3blue1brown.com/lessons/gpt): “The values are often negative or sometimes greater than 1” |
+| beat, build | Softmax raises e to each score and divides by the total. | fact | supported | [3Blue1Brown](https://www.3blue1brown.com/lessons/gpt): “first raise e to the power of each number” |
+| beat | Temperature divides each score before softmax. | fact | supported | [SLP3 ch. 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf): “dividing the logit by a temperature parameter” |
+| beat | At temperature 0.5 the chances are squared, at 2 they get the square root. | number | supported | Algebra from e^(score ÷ T). |
+| beat, keep | Very many rare words together win too often. | fact | supported | [Holtzman 2019](https://arxiv.org/abs/1904.09751): “over-represented in the aggregate” |
+| beat, word | top-k and top-p remove unlikely words. | fact | supported | [SLP3 ch. 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf): “to truncate the distribution to remove the very unlikely words” |
+| beat, guess | 100 fact answers: 100, 96 and 7 right at temperature 0, 1 and 2; 71 at 2 with the list cut. | measured | supported | `model-deep.json`: 5 questions, 20 answers each. A small test. |
+| beat, build | After “Your lamp will” at temperature 2: “be” 9 of 200, 161 outside the top 20. | measured | supported | `model-deep.json` |
+| beat | A polar bear has black skin. | fact | supported | [Wikipedia](https://en.wikipedia.org/wiki/Polar_bear): “black skin” |
+| beat | Yamoussoukro is the capital of Ivory Coast. | fact | supported | [Wikipedia](https://en.wikipedia.org/wiki/Yamoussoukro): “became the legal capital of Ivory Coast in 1983” |
+| beat | In our test a wrong answer had 69%, and a right one 29%. | measured | supported | `model-deep.json`: 31 questions, some chosen to catch wrong beliefs. |
+| picture | The 50 answers ran with settings that leave out unlikely words. | measured | supported | `ollama show qwen3.5:2b`: top_k 20, top_p 0.95, presence_penalty 1.5. |
+| source list | Larger models' chances often match how often they are right. | fact | supported | [Kadavath 2022](https://arxiv.org/abs/2207.05221): “larger models are well-calibrated” |
 
 ## 2. RAG basics
 
@@ -96,9 +111,8 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | then | A changed page changes the next answer, without new training. | fact | supported | [Lewis 2020](https://arxiv.org/abs/2005.11401): “can be easily updated at test time” |
 | beat | “Word by word” really means token by token. | fact | supported | [OpenAI, tokens](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens): “The model generates output tokens” |
 | beat, word | A token is a short word or a piece of a longer one. | fact | supported | [OpenAI, tokens](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens): “a character, part of a word, a whole word, or punctuation” |
-| picture | English text has about 1.35 tokens for each word. | number | supported | [OpenAI, tokens](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens): “1 token is approximately three-quarters of a word”. That is 1.33. |
 | picture | “earbuds” is three tokens for our model. | measured | supported | `model.json`: “ear”, “b” and “uds”. |
-| beat | One page has about 90 tokens, 40 pages have 3,600, and 5,000 pages have 450,000. | measured | supported | `search.json`: Words × 1.35, computed again. |
+| beat, picture, follow-up | One page has about 110 tokens, 40 pages have about 4,400, and 5,000 pages have 550,000. | measured | supported | `rag-tokens.json`: qwen3.5:2b counts 4,428 for the 40 page bodies. |
 | beat | The limit is 200,000 tokens for some models, and a million or more for others. Before: “others take a million”. | number | too strong, fixed | [Claude, context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): “Most Claude models have a 1M-token context window”. The page also names models with 200k. |
 | word | The answer counts in the context window too. Before: not said. | fact | too strong, fixed | [Claude, context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): “including the response itself” |
 | beat, word | You usually pay for each token. Before: “with every model, you pay”. | fact | too strong, fixed | [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing): “MTok”. Prices are per million tokens. A model on your own computer sends no bill. |
@@ -111,6 +125,15 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | follow-up | When all the text is small enough, send it every time and skip RAG. | advice | supported | [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval): “you can just include the entire knowledge base in the prompt” |
 | follow-up | When the answer is one row in a database, use the database. | advice | our own advice | We found no source, and we need none. |
 | follow-up | Fine-tuning is better at changing how a model writes than at adding facts. | advice | supported | [Ovadia 2023](https://arxiv.org/abs/2312.05934): “LLMs struggle to learn new factual information” [Claude glossary](https://platform.claude.com/docs/en/about-claude/glossary): “specific domain, task, or writing style” |
+| beat | A rough rule is 1.35 tokens for each word. It gives 3,600 for our pages, and the model counts 4,428. | measured | supported | [OpenAI, tokens](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens): “1 token is approximately three-quarters of a word”. `rag-tokens.json`: plain pages 1.32 per word, code pages 1.79. |
+| beat | A model has facts from training, and it reads the prompt like an open page. Rare facts get lost. | fact | supported | [Karpathy, transcript](https://lapasserelle.com/documents/how_llms_work.pdf): “Knowledge in the parameters of the neural network is a vague recollection.” [Mallen 2022](https://arxiv.org/abs/2212.10511): “LMs struggle with less popular factual knowledge” |
+| beat | In a study, models learned new facts slowly by fine-tuning, and then made things up more often. | fact | supported | [Gekhman 2024](https://arxiv.org/abs/2405.05904): “learned significantly slower” and “linearly increase the model's tendency to hallucinate” |
+| beat | A fact inside the model has no source and is hard to correct. | fact | supported | [Lewis 2020](https://arxiv.org/abs/2005.11401): “They cannot easily expand or revise their memory, can’t straightforwardly provide insight into their predictions” |
+| beat | The answer counts in the context window. | fact | supported | [Claude, context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows): “including the response itself” |
+| beat | Stop at the first page that does not fit. | advice | our own advice | The text says that it is our choice. |
+| guess, beat | Without a page, 0 of 38 answers say that the model does not know. All 24 codes get an invented meaning, and with the page all 24 are right. | measured | supported | `rag-alone.json`, one answer each, read by hand. |
+| beat, ask | With the right page, 1 of 14 everyday answers mixed two rules, and a key-word check passed it. | measured | supported | `rag-alone.json`: the parcel answer. |
+| beat | Let your code say “I don’t know” when it has no page. Read answers next to their pages, and show the source. | advice | our own advice | [Claude, reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) backs up the source: “Make Claude’s response auditable by having it cite quotes and sources”. |
 
 ## 3. Embeddings and vector search
 

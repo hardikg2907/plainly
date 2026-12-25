@@ -69,14 +69,14 @@ const BALLS = [[30, 22], [68, 47], [22, 76], [52, 9], [40, 60], [74, 90], [18, 3
 /** The chances as one strip: a word with twice the chance has twice the room. */
 const Strip = ({ balls }: { balls: boolean }) => (
   <div className="grid w-full grid-cols-[minmax(0,1fr)_9em] gap-x-[1em]">
-    <div className="relative h-[19em] short:h-[17em] max-[899px]:h-[14em]">
+    <div className="relative h-[19em] short:h-[17em] max-[899px]:h-[16em]!">
       {SHARES.map((w, i) => {
         const top = SHARES.slice(0, i).reduce((a, x) => a + x.p, 0);
         return <span key={w.w} aria-hidden="true" className={cn("absolute inset-x-0 border-b-2 border-panel", i === 0 ? "rounded-t-lg bg-foreground/30" : i === SHARES.length - 1 ? "rounded-b-lg border-b-0 bg-foreground/10" : "bg-foreground/20")} style={{ top: `${top}%`, height: `${w.p}%` }} />;
       })}
       {balls ? BALLS.map(([x, y], i) => <i key={y} aria-hidden="true" className="absolute size-[0.85em] -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%` }}><i className="sc-drop block size-full rounded-full bg-foreground" style={wait(i * 130)} /></i>) : null}
     </div>
-    <ul className="relative h-[19em] short:h-[17em] max-[899px]:h-[14em]">
+    <ul className="relative h-[19em] short:h-[17em] max-[899px]:h-[16em]!">
       {SHARES.map((w, i) => {
         const top = SHARES.slice(0, i).reduce((a, x) => a + x.p, 0) + w.p / 2;
         return <li key={w.w} className="absolute -translate-y-1/2 leading-none whitespace-nowrap" style={{ top: `${top}%` }}><b className="font-semibold">{w.w}</b>{w.w === "other words" ? null : <span className="ml-[0.5em] text-muted-foreground">{w.p}%</span>}</li>;
@@ -98,7 +98,7 @@ export function Pile({ at }: { at: number }) {
     <div className="flex flex-col gap-[1.3em]">
       <p className="text-[1.25em] leading-snug font-medium">{START} be shipped within <Gap /></p>
       <div {...now(at !== 3)}><Dots big piles={SHIP} states={at < 4 ? [model.ship] : [model.ship, model.shipZero]} /></div>
-      <Note>Sorted by the longest time that an answer allows.</Note>
+      <Note>Sorted by the longest time that an answer allows.{at === 2 ? " The model ran with its usual settings, which leave out unlikely words." : ""}</Note>
       <div {...now(at === 3)} className="flex min-h-[2.6em] flex-wrap gap-[0.7em] max-[899px]:min-h-0 max-[899px]:gap-[0.5em]">
         {at === 3 ? (
           <>
@@ -157,12 +157,12 @@ export function Memory({ at }: { at: number }) {
   );
   const monday = <span data-flip="monday" className="block"><Ask className={SMALL}>{MONDAY}</Ask></span>;
   return (
-    <div className="mx-auto flex max-w-[36em] flex-col gap-[1.4em]">
+    <div className="mx-auto flex max-w-[36em] flex-col gap-[1.4em] max-[899px]:gap-[0.6em]">
       <div {...now(at === 2 || at === 4)} className="grid grid-cols-2 gap-[1em] max-[599px]:gap-[0.6em]">
         <div className={cn(at === 2 && "sc-in")}><Sheet day="Monday">{at < 4 ? monday : null}</Sheet></div>
         <div className={cn(at === 2 && "sc-in")} style={wait(300)}><Sheet day="Tuesday, a new chat">{at >= 4 ? monday : null}<span data-flip="ask" className="block"><Ask className={SMALL}>Which lamp did I order?</Ask></span></Sheet></div>
       </div>
-      <div {...now(at === 3 || at === 5)} className={cn("sc-soft min-h-[10em]", at === 4 && "opacity-40")}>
+      <div {...now(at === 3 || at === 5)} className={cn("sc-soft min-h-[10em] max-[899px]:min-h-[8em]", at === 4 && "opacity-40")}>
         {at >= 3 ? <Dots per={10} piles={LAMP} states={at < 5 ? [model.lampAlone] : [model.lampAlone, model.lampAgain]} /> : null}
       </div>
     </div>
