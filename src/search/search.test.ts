@@ -3,7 +3,7 @@ import { LESSONS } from "@/content/lessons";
 import { WORDS } from "@/content/words";
 import * as store from "@/lib/store";
 import { match } from "@/routes";
-import { DOCS, ENTRIES, startingPoints } from "./entries";
+import { DOCS, ENTRIES, search, startingPoints } from "./entries";
 import { FIRST_LESSON, firstLessons } from "./first-lesson";
 import { find, grouped, oneMistake, queryWords, toDocs } from "./match";
 
@@ -52,6 +52,23 @@ describe("find", () => {
 it("one mistake is one letter added, missing, changed or swapped", () => {
   for (const [a, b] of [["chunk", "chunks"], ["chnk", "chunk"], ["chank", "chunk"], ["chukn", "chunk"]]) expect(oneMistake(a!, b!), a).toBe(true);
   for (const [a, b] of [["chn", "chunk"], ["cihnk", "chunk"], ["abcd", "badc"]]) expect(oneMistake(a!, b!), a).toBe(false);
+});
+
+describe("follow-up rounds", () => {
+  const done = { step: 0, done: "2026-12-20" }, all = { ...store.empty(), lessons: Object.fromEntries(LESSONS.map((l) => [l.id, done])) };
+  const rounds = (q: string, p: store.Progress) => search(q, p).flatMap((g) => g.entries).filter((e) => e.round).map((e) => e.to);
+  it.each(["follow-up", "followup", "follow up"])("finds every open one by %s", (q) => {
+    expect(rounds(q, all)).toEqual(LESSONS.map((l) => `/follow/${l.id}`));
+  });
+  it("finds one by the title of its lesson, after the lesson", () => {
+    const l = LESSONS[2]!, groups = search(l.title, all);
+    expect(groups[0]!.entries[0]!.id).toBe(`lesson-${l.id}`);
+    expect(rounds(l.title, all)).toContain(`/follow/${l.id}`);
+  });
+  it("leaves out the ones that are closed", () => {
+    const [a, b] = LESSONS;
+    expect(rounds("follow-up", { ...all, lessons: { [a!.id]: done, [b!.id]: done }, due: { [b!.question]: { day: "2026-01-01", gap: 0 } } })).toEqual([`/follow/${a!.id}`]);
+  });
 });
 
 describe("entries", () => {

@@ -1,9 +1,9 @@
-import { BookAIcon, BookOpenIcon, ChartLineIcon, DownloadIcon, HammerIcon, KeyboardIcon, type LucideIcon, MapIcon, MessageCircleQuestionMarkIcon, MonitorIcon, MoonIcon, PanelLeftIcon, RotateCcwIcon, SettingsIcon, SunIcon, TargetIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { BookAIcon, BookOpenIcon, ChartLineIcon, DownloadIcon, HammerIcon, KeyboardIcon, type LucideIcon, MapIcon, MessageCircleQuestionMarkIcon, MessageSquareIcon, MonitorIcon, MoonIcon, PanelLeftIcon, RotateCcwIcon, SettingsIcon, SunIcon, TargetIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import type { Entry } from "./match";
 
 const KINDS: Record<string, [name: string, icon: LucideIcon]> = {
   lesson: ["Lesson", BookOpenIcon], word: ["Word", BookAIcon], question: ["Interview question", MessageCircleQuestionMarkIcon],
-  drill: ["Drill", TargetIcon], project: ["Project", HammerIcon], page: ["Page", MapIcon], action: ["Action", SettingsIcon], check: ["Question that is back", RotateCcwIcon],
+  round: ["Follow-up round", MessageSquareIcon], drill: ["Drill", TargetIcon], project: ["Project", HammerIcon], page: ["Page", MapIcon], action: ["Action", SettingsIcon], check: ["Question that is back", RotateCcwIcon],
 };
 /** A page has the icon that it has in the menu, and an action shows what it does. */
 const OWN: Record<string, LucideIcon> = {

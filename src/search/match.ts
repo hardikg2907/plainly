@@ -7,6 +7,8 @@ export interface Entry {
   to: string;
   /** An action in place of an address. Then `to` is empty. */
   act?: string;
+  /** The lesson of a follow-up round. */
+  round?: { id: string; question: string };
   /** Other names that count as much as the title. */
   also?: string;
   /** Text that can match, but is not shown. */
@@ -89,11 +91,11 @@ export function find<T extends Entry>(docs: Doc<T>[], q: string) {
   return strict.length ? strict : run(docs, words, () => true);
 }
 
-export function grouped<T extends Entry>(results: { entry: T; score: number }[], max = 5) {
+export function grouped<T extends Entry>(results: { entry: T; score: number }[], max = 5, whole?: string) {
   const groups = new Map<string, T[]>();
   for (const { entry } of results) {
     const list = groups.get(entry.group) ?? [];
-    if (list.length < max) list.push(entry);
+    if (list.length < max || entry.group === whole) list.push(entry);
     groups.set(entry.group, list);
   }
   return [...groups].map(([name, entries]) => ({ name, entries }));

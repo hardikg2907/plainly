@@ -2,7 +2,7 @@ import type { Entry } from "./match";
 import { openPanel } from "@/frame/panels";
 import { toggleMenu } from "@/frame/menu";
 import { isWide } from "@/lib/media";
-import { path } from "@/lib/router";
+import { inLesson, path } from "@/lib/router";
 import { setTheme } from "@/lib/theme";
 import { exportProgress } from "@/progress/backup";
 
@@ -15,7 +15,7 @@ const ACTIONS: Record<string, Action> = {
   computer: { title: "Use the theme of the computer", detail: "It changes together with your computer", also: "system auto automatic theme mode", run: () => setTheme(null) },
   settings: { title: "Open the settings", detail: "Theme, study days, saved progress and keys", also: "settings preferences options config study days plan schedule reminder", run: () => openPanel("settings") },
   keys: { title: "Show all keys", detail: "The keys that work on this page", also: "keyboard shortcuts hotkeys keys help", run: () => openPanel("keys") },
-  menu: { title: "Open or close the side menu", detail: "A small menu leaves more room for the page", also: "sidebar side bar collapse expand hide show menu", run: toggleMenu, works: () => isWide() && !path().startsWith("/lesson/") },
+  menu: { title: "Open or close the side menu", detail: "A small menu leaves more room for the page", also: "sidebar side bar collapse expand hide show menu", run: toggleMenu, works: () => isWide() && !inLesson(path()) },
   export: { title: "Export your progress", detail: "Saves a file with your answers and your study days", also: "export backup save download copy progress data", run: exportProgress },
   import: { title: "Import saved progress", detail: "Opens the settings, where you choose the file", also: "import restore load upload move backup progress data", run: () => openPanel("settings", "saved") },
   reset: { title: "Start over", detail: "Asks first, and then deletes your progress", also: "reset delete clear erase remove restart progress data", run: () => openPanel("settings", "start-over") },

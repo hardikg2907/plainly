@@ -1,10 +1,9 @@
 import { useDeferredValue, useRef, useState } from "react";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { get } from "@/lib/store";
-import { works } from "./actions";
-import { DOCS, startingPoints } from "./entries";
+import { search, startingPoints } from "./entries";
 import { KindIcon } from "./kind-icon";
-import { type Entry, find, grouped } from "./match";
+import type { Entry } from "./match";
 
 const Key = ({ children }: { children: string }) => <kbd className="rounded border border-control-border px-1.5 font-sans font-medium text-foreground">{children}</kbd>;
 
@@ -14,7 +13,7 @@ export default function SearchPanel({ onGo }: { onGo: (entry: Entry) => void }) 
   const [picked, setPicked] = useState({ query: "", id: "" });
   const list = useRef<HTMLDivElement>(null);
 
-  const groups = query ? grouped(find(DOCS, query).filter((r) => works(r.entry))) : startingPoints(get());
+  const groups = query ? search(query, get()) : startingPoints(get());
   const shown = groups.flatMap((g) => g.entries);
   // A new search always starts at its best result, never at a row left over from the last one.
   const selected = picked.query === query && shown.some((e) => e.id === picked.id) ? picked.id : (shown[0]?.id ?? "");
