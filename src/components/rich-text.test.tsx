@@ -30,6 +30,11 @@ describe("text marks", () => {
     await userEvent.click(screen.getByRole("button", { name: "RAG" }));
     expect(screen.getByText(/Retrieval-augmented generation/)).toBeTruthy();
   });
+  it("keeps the sign after a word on the line of the word", () => {
+    const { container } = render(<RichText text="Use [[rag|RAG]], and **[[rag|RAG]].**" />);
+    expect(container.textContent).toBe("Use RAG, and RAG.");
+    expect(screen.getAllByRole("button", { name: "RAG" }).map((b) => b.parentElement!.textContent)).toEqual(["RAG,", "RAG."]);
+  });
   it("shows a word as plain text where a second control is not allowed", () => {
     render(<RichText text="[[rag|RAG]]" words={false} />);
     expect(screen.queryByRole("button")).toBeNull();
