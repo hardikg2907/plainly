@@ -124,7 +124,7 @@ describe("the course page", () => {
     render(<Course id="" />);
     expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`#/lesson/${LESSONS[0]!.id}`);
     for (const l of LESSONS) expect(screen.getByText(l.title)).toBeTruthy();
-    expect(screen.getByText(`${LESSONS.length} lessons, about 55 minutes`)).toBeTruthy();
+    expect(screen.getByText(`${LESSONS.length} lessons, about ${5 * Math.round(LESSONS.reduce((sum, l) => sum + l.minutes, 0) / 5)} minutes`)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
   it("shows the same place as the lesson itself, for every saved step and every stage of the ending", () => {

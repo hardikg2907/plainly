@@ -1,4 +1,5 @@
 import model from "@/data/model.json";
+import { change } from "@/lib/measured";
 import { data, mrr, placeOf, recall, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { Bars, Dots, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
@@ -86,6 +87,7 @@ export function Run({ at }: { at: number }) {
 
 const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code") }, j = { plain: recall("position", "plain"), code: recall("position", "code") };
 const mixed = (r: typeof m, codes: number) => (1 - codes) * (r.plain.hits / r.plain.n) + codes * (r.code.hits / r.code.n);
+const moved = change("meaning", "position");
 export function Mix({ at }: { at: number }) {
   if (at === 3) return (
     <div className="flex flex-col gap-[1.6em]">
@@ -112,10 +114,10 @@ export function Mix({ at }: { at: number }) {
       <Title>{at === 2 ? "Right page in the first three, for the customers" : "Right page in the first three"}</Title>
       <Bars glide label="8.8em" room="8em" gap="0.8em" thick="2.1em" rows={bars.map(([label, value, id]) => ({
         id, label, value, strong: value === best, tone: id === "old" ? "meaning" as const : "ink" as const,
-        text: <>{Math.round(100 * value)}%{value === best ? <Say tone="ok" className="ml-[0.7em]">better</Say> : null}</>,
+        text: <>{Math.round(100 * value)}%{value === best ? <Say tone="ok" className="ml-[0.7em]">higher</Say> : null}</>,
       }))} />
       {at >= 1 ? <div {...now(at === 1)} className="mt-[1.6em] flex flex-col gap-[0.9em]">{strip("Our test set", m.code.n / (m.code.n + m.plain.n), 0)}{strip("If 1 of 10 customers asks about a code", 0.1, 450)}</div> : null}
-      <Note className="mt-[1.2em]">{at === 0 ? "For the whole test set. We measured this." : at === 1 ? "The test results are measured. The mix of the customers is made up." : "The same results, now with this mix."}</Note>
+      <Note className="mt-[1.2em]">{at === 0 ? `For the whole test set. We measured this. ${moved.better} questions got better and ${moved.worse} got worse, and that can be luck.` : at === 1 ? "The test results are measured. The mix of the customers is made up." : "The same results, now with this mix."}</Note>
     </div>
   );
 }
