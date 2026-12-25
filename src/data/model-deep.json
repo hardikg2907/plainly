@@ -496,6 +496,24 @@
    "trap": true
   }
  ],
+ "pieces": [
+  [
+   "K",
+   0.9659
+  ],
+  [
+   "ath",
+   0.9951
+  ],
+  [
+   "mand",
+   0.9998
+  ],
+  [
+   "u",
+   0.9923
+  ]
+ ],
  "first": {
   "start": "Thank you for your order. Your lamp will",
   "picks": 200,

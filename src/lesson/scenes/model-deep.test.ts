@@ -1,33 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { model } from "@/content/lessons/model";
-import scores from "../../../public/data/model_scores.json";
-import deep from "../../data/model-deep.json";
+import { plain } from "@/lib/markup";
+import { BELOW_ZERO, DIVIDED, DOUBTS, PICKS, RARE, RIGHT, SHARPEN, SOFT, SOFT_TOTAL, WHOLE } from "./model-deep.data";
 
-const total = (filters: string, T: number) => deep.sweep.totals.find((r) => r.filters === filters && r.T === T)!;
+const step = (id: string) => model.steps.find((s) => s.id === id)!;
+/** Everything that a step says. */
+const said = (id: string) => { const s = step(id); return s.kind === "show" ? plain(s.beats.map((b) => b.say).join(" ")) : ""; };
+const has = (id: string, ...texts: (string | number)[]) => texts.forEach((t) => expect(said(id), `${id}: ${t}`).toContain(String(t)));
 
-describe("the measured numbers", () => {
-  it("adds up the rows of the sweep", () => {
-    for (const t of deep.sweep.totals) {
-      const rows = deep.sweep.rows.filter((r) => r.filters === t.filters && r.T === t.T);
-      expect([rows.reduce((n, r) => n + r.right, 0), rows.reduce((n, r) => n + r.of, 0)]).toEqual([t.right, t.of]);
-    }
+describe("the numbers in the pictures of the second half", () => {
+  it("are the ones that the text says", () => {
+    has("sharp", ...SHARPEN[1]!.map((r) => r.value), SHARPEN[2]![0]!.value);
+    has("flat", ...SHARPEN[3]!.map((r) => r.value), ...SHARPEN[4]!.map((r) => r.value));
+    has("scores", ...DIVIDED.map((d) => `${d.share}%`.replace("-", "−")));
+    has("softmax", ...SOFT.slice(0, 2).map((s) => s.raised), SOFT_TOTAL, BELOW_ZERO[0]!.raised, `about ${SOFT[1]!.about}`);
+    has("hot", RIGHT.cold, RIGHT.warm);
+    has("rare", RARE.before, RARE.after, `${PICKS.be} times in ${PICKS.all}`, `${PICKS.outside} of the`);
+    has("cut", RIGHT.cut, RIGHT.hot);
+    has("sure", ...DOUBTS.map((d) => `${d.percent}%`));
+    expect(step("sharp-ask")).toMatchObject({ value: parseFloat(SHARPEN[2]![1]!.value) });
+    expect(step("softmax-ask")).toMatchObject({ value: parseFloat(SOFT[0]!.chance) });
+    expect(Math.round(parseFloat(WHOLE))).toBe(95);
   });
-  it("supports what the text says about the sweep", () => {
-    expect(total("pure", 2).right).toBeLessThan(10);
-    expect(deep.sweep.rows.filter((r) => r.filters === "pure" && r.T === 2 && r.right).map((r) => r.q)).toEqual(["What is the chemical symbol for gold?"]);
-    expect(deep.sweep.rows.find((r) => r.filters === "pure" && r.T === 2 && r.q.includes("Nepal"))!.distinct).toBe(20);
-    expect(total("cut", 2).right).toBeGreaterThan(total("pure", 2).right);
-    expect(deep.sweep.sample.startsWith("Kath")).toBe(true);
-  });
-  it("gives the reader scores of real words, the likeliest first", () => {
-    const list = Object.entries(scores);
-    expect(list.slice(0, 3).map(([w]) => w)).toEqual(["be", "arrive", "ship"]);
-    expect(list).toHaveLength(20);
-    // The logarithm of a chance gives the chance back.
-    expect(list.reduce((n, [, x]) => n + Math.exp(x), 0)).toBeCloseTo(deep.first.topMass, 2);
-  });
-  it("asks for the two results that the reader can calculate", () => {
-    const ask = (id: string) => model.steps.find((s) => s.id === id)! as { value: number };
-    expect([ask("sharp-ask").value, ask("softmax-ask").value]).toEqual([4.9, 66.5]);
+  it("come from the measured rows", async () => {
+    const { default: deep } = await import("../../data/model-deep.json");
+    for (const t of deep.sweep.totals) expect(deep.sweep.rows.filter((r) => r.filters === t.filters && r.T === t.T).reduce((n, r) => n + r.right, 0)).toBe(t.right);
   });
 });

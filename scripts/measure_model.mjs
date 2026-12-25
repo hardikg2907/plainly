@@ -40,7 +40,7 @@ const right = (text, keys) => keys.some((k) => new RegExp(`(?<![a-z0-9.])${k.rep
 async function sure([q, keys]) {
   const r = await ask(q, { temperature: 0, seed: 1, ...PURE }, { logprobs: true });
   const answer = r.message.content.trim();
-  return { q, answer, right: keys.length ? right(answer, keys) : null, chance: Math.exp(r.logprobs.reduce((n, t) => n + t.logprob, 0)) };
+  return { q, answer, right: keys.length ? right(answer, keys) : null, tokens: r.logprobs.map((t) => [t.token, Math.exp(t.logprob)]), chance: Math.exp(r.logprobs.reduce((n, t) => n + t.logprob, 0)) };
 }
 async function answers(i, filters, temperature) {
   const texts = [];
@@ -81,11 +81,14 @@ const mark = (list, set) => list.map(({ q, answer, chance }) => {
   const keys = set.find(([text]) => text === q)[1];
   return { q, answer, right: keys.length ? right(answer, keys) : null, chance: +chance.toFixed(3) };
 });
+// One long word, for a picture of its pieces.
+const pieces = a[0].tokens.map(([w, p]) => [w, +p.toFixed(4)]);
 const rare = b.find((r) => r.filters === "pure" && r.T === 2 && r.q === FACTS[0][0]);
 const out = {
   model: MODEL,
   sweep: { questions: SWEEP.map((i) => FACTS[i][0]), totals: [...TEMPS.map((T) => total("pure", T)), total("cut", 2), total("ollama-default", 2)], rows: counted, sample: rare.texts[0] },
   sure: [...mark(a, FACTS), ...mark(traps, TRAPS).map((r) => ({ ...r, trap: true }))],
+  pieces,
   first: { start: START, picks: 200, topMass: +c.top20.reduce((n, [, p]) => n + p, 0).toFixed(3), samples: Object.fromEntries(Object.entries(c.samples).map(([T, x]) => [T, { be: Math.round(2 * x.seen.find(([w]) => w === " be")[1]), outside: x.outside_top20 }])) },
 };
 // The words and their scores for the code that readers write. A logarithm of a chance works as a score: e to it gives the chance back.
