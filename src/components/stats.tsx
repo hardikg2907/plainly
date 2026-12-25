@@ -9,7 +9,7 @@ function Stat({ icon: Icon, n, text, fresh }: { icon: LucideIcon; n: number; tex
   return (
     <p className="type-label flex items-center gap-2 whitespace-nowrap text-muted-foreground">
       <Icon aria-hidden="true" className="size-5 text-primary-ink" strokeWidth={1.9} />
-      <span><b className={cn("inline-block text-[19px] leading-6 font-bold text-foreground", fresh && "animate-pop-in")}>{n}</b> {text}</span>
+      <span><b className={cn("inline-block text-[1.1875rem] leading-6 font-bold text-foreground", fresh && "animate-pop-in")}>{n}</b> {text}</span>
     </p>
   );
 }

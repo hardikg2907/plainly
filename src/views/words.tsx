@@ -32,15 +32,15 @@ export default function Words({ id }: { id: string }) {
         <p role="status" className="type-label mt-2 text-muted-foreground">{hits ? `${shown.length} of ${WORDS.length} words` : `${WORDS.length} words`}</p>
       </div>
       {shown.length ? (
-        <ul className="divide-y overflow-hidden rounded-[10px] border">
+        <ul className="divide-y overflow-hidden rounded-[0.625rem] border">
           {shown.map((w) => {
             const lesson = FIRST_LESSON.get(w.id);
             const here = w.id === id;
             return (
-              <li key={w.id} className={cn("grid gap-x-8 gap-y-1 px-4 py-4 min-[1000px]:grid-cols-[14rem_minmax(0,1fr)_15rem] min-[1000px]:px-5", here && "bg-primary-soft")}>
+              <li key={w.id} className={cn("grid gap-x-8 gap-y-1 px-4 py-4 min-[900px]:grid-cols-[14rem_minmax(0,1fr)_15rem] min-[900px]:px-5", here && "bg-primary-soft")}>
                 <h2 tabIndex={-1} data-arrive={here ? "" : undefined} className="type-row">{w.name}</h2>
-                <p className="max-w-[65ch] text-[17px] leading-normal">{w.text}</p>
-                {lesson ? <p className="type-label min-[1000px]:text-right"><span className="sr-only">First used in </span><Link to={`/lesson/${lesson.id}`} className="font-medium text-primary-ink underline-offset-4 hover:underline">{lesson.title}</Link></p> : null}
+                <p className="max-w-[65ch] text-[1.0625rem] leading-normal">{w.text}</p>
+                {lesson ? <p className="type-label min-[900px]:text-right"><span className="sr-only">First used in </span><Link to={`/lesson/${lesson.id}`} className="font-medium text-primary-ink underline-offset-4 hover:underline">{lesson.title}</Link></p> : null}
               </li>
             );
           })}

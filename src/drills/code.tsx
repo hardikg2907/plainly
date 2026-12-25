@@ -51,10 +51,10 @@ export default function CodeDrill({ drill }: { drill: OfKind<"code"> }) {
     <>
       <div className="grid items-start gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[900px]:gap-10">
         <div className="flex flex-col gap-5">
-          <Prose lines={drill.task} className="[&_p]:text-[17px]" />
+          <Prose lines={drill.task} className="[&_p]:text-[1.0625rem]" />
           {hints ? (
             <ol aria-label="Hints" aria-live="polite" className="flex flex-col gap-3">
-              {drill.hints.slice(0, hints).map((h, i) => <li key={h} className="animate-fade rounded-[10px] border bg-panel px-4 py-3 text-[16px] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
+              {drill.hints.slice(0, hints).map((h, i) => <li key={h} className="animate-fade rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
             </ol>
           ) : null}
           <div className="flex flex-wrap gap-2.5">
@@ -100,14 +100,14 @@ export default function CodeDrill({ drill }: { drill: OfKind<"code"> }) {
 }
 
 const say = (p: Problem) => `${p.line ? `Line ${p.line}: ` : ""}${p.text}`;
-const Printed = ({ text }: { text: string }) => (text ? <div className="mt-1"><span className="type-label text-muted-foreground">Printed</span><pre className="max-h-40 overflow-auto font-mono text-[14px] whitespace-pre-wrap">{text.trimEnd()}</pre></div> : null);
+const Printed = ({ text }: { text: string }) => (text ? <div className="mt-1"><span className="type-label text-muted-foreground">Printed</span><pre className="max-h-40 overflow-auto font-mono text-sm whitespace-pre-wrap">{text.trimEnd()}</pre></div> : null);
 
 function Results({ result, stale }: { result: RunResult; stale: boolean }) {
   const good = result.tests.filter((t) => t.ok).length;
   const all = good === result.tests.length;
   return (
     <div className={cn("flex animate-fade flex-col gap-3", stale && "opacity-70")}>
-      {result.error ? <Verdict right={false} title="Your code does not run yet."><span className="font-mono text-[14px]">{say(result.error)}</span></Verdict>
+      {result.error ? <Verdict right={false} title="Your code does not run yet."><span className="font-mono text-sm">{say(result.error)}</span></Verdict>
         : <p className={cn("font-semibold", all ? "text-good" : "text-bad")}>{all ? "✓ All" : `✕ ${good} of`} {result.tests.length} tests pass.{stale ? <span className="font-normal text-muted-foreground"> This is from your last run.</span> : null}</p>}
       <Printed text={result.printed} />
       {result.tests.length ? (
@@ -116,7 +116,7 @@ function Results({ result, stale }: { result: RunResult; stale: boolean }) {
             <li key={t.call} className="grid grid-cols-[1.5rem_1fr] py-2">
               <span className={cn("font-semibold", t.ok ? "text-good" : "text-bad")}><span aria-hidden="true">{t.ok ? "✓" : "✕"}</span><span className="sr-only">{t.ok ? "Passed" : "Failed"}</span></span>
               <div className="min-w-0">
-                <code className="font-mono text-[14px] break-words">{t.call}</code>
+                <code className="font-mono text-sm break-words">{t.call}</code>
                 <p className="flex flex-wrap gap-x-5 type-label text-muted-foreground">
                   <span>Expected <code className="font-mono text-foreground">{t.want}</code></span>
                   {t.error ? <span className="text-bad">{say(t.error)}</span> : <span>Got <code className={cn("font-mono break-all", t.ok ? "text-foreground" : "text-bad")}>{t.got}</code></span>}

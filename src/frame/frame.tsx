@@ -1,11 +1,13 @@
 import { MenuIcon } from "lucide-react";
-import { type ComponentType, useRef, useState } from "react";
+import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useLoadFailure } from "@/components/error-boundary";
 import { IconButton } from "@/components/icon-button";
 import { SearchButton } from "@/components/search-dialog";
 import { useMedia } from "@/lib/media";
+import { cn } from "@/lib/utils";
 import type { DrawerProps } from "./drawer";
-import { Name, SideMenu } from "./side-menu";
+import { toggleMenu, useSmallMenu } from "./menu";
+import { Name, SideMenu, SmallMenu } from "./side-menu";
 
 let Drawer: ComponentType<DrawerProps> | null = null;
 const load = () => import("./drawer").then((m) => { Drawer = m.default; });
@@ -31,13 +33,32 @@ function NarrowBar({ path }: { path: string }) {
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background px-2.5">
       <IconButton ref={button} label="Open the menu" aria-haspopup="dialog" onClick={show} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}><MenuIcon /></IconButton>
       <div className="mr-auto"><Name /></div>
-      <SearchButton />
+      <SearchButton className="text-primary-ink" />
       {Drawer ? <Drawer path={path} open={openOn === path} onOpenChange={(open) => setOpenOn(open ? path : null)} onClosed={closed} /> : null}
     </header>
   );
 }
 
+/** From 900 px: the menu next to the page. The reader can make it small, and it stays as they left it. */
+function WideMenu({ path }: { path: string }) {
+  const small = useSmallMenu();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "b" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (!e.repeat) toggleMenu();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <aside aria-label="Menu" className={cn("sticky top-0 h-dvh overflow-hidden border-r bg-sidebar transition-[width] duration-200 ease-out", small ? "w-[4.25rem]" : "w-72")}>
+      {small ? <SmallMenu path={path} /> : <SideMenu path={path} />}
+    </aside>
+  );
+}
+
 export function Frame({ path }: { path: string }) {
   const wide = useMedia("(min-width: 900px)");
-  return wide ? <aside aria-label="Menu" className="sticky top-0 h-dvh border-r"><SideMenu path={path} /></aside> : <NarrowBar path={path} />;
+  return wide ? <WideMenu path={path} /> : <NarrowBar path={path} />;
 }

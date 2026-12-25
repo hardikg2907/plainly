@@ -44,7 +44,7 @@ export function ReturnDay({ question }: { question: string }) {
   if (!due) return null;
   return (
     <p className="type-body flex items-start gap-2.5 text-muted-foreground">
-      <RotateCcwIcon aria-hidden="true" className="mt-[3px] size-[18px] shrink-0" />
+      <RotateCcwIcon aria-hidden="true" className="mt-[0.1875rem] size-[1.125rem] shrink-0" />
       <span>{isDue(due) ? <>The question is due now. <Link to="/check" className="font-medium text-primary-ink underline underline-offset-4">Answer it now</Link>.</> : `${backOn(due)} ${known ? "It counts as remembered now." : "It counts as remembered when you get all three right."}`}</span>
     </p>
   );
@@ -60,7 +60,7 @@ export function YourAnswer({ question: id, text }: { question: string; text: str
     return (
       <div className="max-w-2xl">
         <h3 className="type-label mb-2 font-semibold text-muted-foreground">Your words</h3>
-        <p className="text-[17px] leading-relaxed break-words whitespace-pre-wrap">{text.trim() || "You wrote nothing this time."}</p>
+        <p className="text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap">{text.trim() || "You wrote nothing this time."}</p>
         <p className="mt-3 text-muted-foreground">The strong answer is hidden today, because it would give away the cases that are due.</p>
       </div>
     );
@@ -71,7 +71,7 @@ export function YourAnswer({ question: id, text }: { question: string; text: str
 /** The main point of each part. With `play`, a point is a link that opens its part of the lesson. */
 export function MainPoints({ lesson, play }: { lesson: Lesson; play?: (step: number) => void }) {
   const points = lesson.steps.flatMap((s, i) => (s.kind === "show" ? [{ keep: s.keep, step: i + 1 }] : []));
-  const look = "flex w-full items-start gap-4 py-3.5 text-left text-[17px] leading-normal";
+  const look = "flex w-full items-start gap-4 py-3.5 text-left text-[1.0625rem] leading-normal";
   return (
     <ol className="flex flex-col divide-y border-y">
       {points.map((point, n) => {
@@ -83,7 +83,7 @@ export function MainPoints({ lesson, play }: { lesson: Lesson; play?: (step: num
               <button type="button" onClick={() => play(point.step)} className={cn(look, "group rounded-md transition-colors hover:bg-primary-soft")}>
                 {number}
                 <span className="flex-1 font-medium text-primary-ink underline decoration-primary-ink/40 underline-offset-4 group-hover:decoration-primary-ink">{words}</span>
-                <ChevronRightIcon aria-hidden="true" className="mt-[3px] mr-2 size-5 shrink-0 text-primary-ink" />
+                <ChevronRightIcon aria-hidden="true" className="mt-[0.1875rem] mr-2 size-5 shrink-0 text-primary-ink" />
               </button>
             ) : <div className={look}>{number}<span>{words}</span></div>}
           </li>
@@ -95,7 +95,7 @@ export function MainPoints({ lesson, play }: { lesson: Lesson; play?: (step: num
 
 const Outside = ({ url, children }: { url: string; children: ReactNode }) => (
   <a href={url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary-ink underline underline-offset-4 hover:text-foreground">
-    {children}<ExternalLinkIcon aria-hidden="true" className="ml-1.5 inline size-4 align-[-2px]" /><span className="sr-only"> (new tab)</span>
+    {children}<ExternalLinkIcon aria-hidden="true" className="ml-1.5 inline size-4 align-[-0.125rem]" /><span className="sr-only"> (new tab)</span>
   </a>
 );
 
@@ -105,7 +105,7 @@ export function Deeper({ lesson }: { lesson: Lesson }) {
       <h3 className="type-section mb-3">Go deeper</h3>
       <ul className="mb-3 flex flex-col gap-4">
         {lesson.links.map((l) => (
-          <li key={l.url} className="text-[17px]">
+          <li key={l.url} className="text-[1.0625rem]">
             <Outside url={l.url}>{l.title}</Outside>
             <p className="type-label text-muted-foreground">{l.type}, {l.length}, from {l.from}. {l.why}</p>
           </li>

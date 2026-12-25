@@ -13,7 +13,7 @@ const FILES = [
 
 export function Pack() {
   return (
-    <div className="rounded-[10px] border bg-panel px-5 py-5 sm:px-6">
+    <div className="rounded-[0.625rem] border bg-panel px-5 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h2 className="type-section">The data you need</h2>
         <Button asChild variant="outline"><a href={PACK_URL} download><DownloadIcon aria-hidden="true" />Download the pack</a></Button>
@@ -21,7 +21,7 @@ export function Pack() {
       <dl className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
         {FILES.map((f) => (
           <div key={f.name} className="contents">
-            <dt className="font-mono text-[14px] leading-6 max-sm:mt-2">{f.name}</dt>
+            <dt className="font-mono text-sm leading-6 max-sm:mt-2">{f.name}</dt>
             <dd className="text-muted-foreground">{f.text}</dd>
           </div>
         ))}

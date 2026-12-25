@@ -45,7 +45,7 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
           {step.kind === "pick-page" ? <PageList onAnswer={onAnswer} /> : null}
           <div role="status">
             {hint ? (
-              <p className="flex animate-fade gap-3 rounded-lg bg-secondary px-4 py-3 text-[17px] leading-normal"><LightbulbIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" /><span><span className="sr-only">Hint: </span><RichText text={step.hint} /></span></p>
+              <p className="flex animate-fade gap-3 rounded-lg bg-secondary px-4 py-3 text-[1.0625rem] leading-normal"><LightbulbIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" /><span><span className="sr-only">Hint: </span><RichText text={step.hint} /></span></p>
             ) : <Button variant="ghost" size="sm" className="-ml-3.5" onClick={onHint}><LightbulbIcon />Show a hint</Button>}
           </div>
         </>
@@ -54,7 +54,7 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
         {open ? null : (
           <>
             <Verdict step={step} answer={answer} right={right} />
-            {step.then.map((t) => <p key={t} className="text-[17px] leading-normal text-pretty"><RichText text={t} /></p>)}
+            {step.then.map((t) => <p key={t} className="text-[1.0625rem] leading-normal text-pretty"><RichText text={t} /></p>)}
           </>
         )}
       </div>
@@ -105,7 +105,7 @@ function NumberForm({ unit, onAnswer }: { unit?: string; onAnswer: (n: number) =
       else onAnswer(n);
     }}>
       <div className="flex items-center gap-3">
-        <input className="field !w-28 text-center !text-[22px] font-semibold" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby={unit ? "unit" : undefined} aria-invalid={bad} value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} />
+        <input className="field !w-28 text-center !text-[1.375rem] font-semibold" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby={unit ? "unit" : undefined} aria-invalid={bad} value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} />
         {unit ? <span id="unit" className="type-teach">{unit}</span> : null}
       </div>
       {bad ? <p role="alert" className="type-label text-bad">Type a number, such as 3 or 0.5.</p> : null}
@@ -117,7 +117,7 @@ function NumberForm({ unit, onAnswer }: { unit?: string; onAnswer: (n: number) =
 function PageList({ onAnswer }: { onAnswer: (page: string) => void }) {
   return (
     <details>
-      <summary className="type-label w-fit font-medium text-primary-ink underline underline-offset-4">Choose from a list instead</summary>
+      <summary className="type-label relative w-fit before:absolute before:inset-x-0 before:-inset-y-1.5 font-medium text-primary-ink underline underline-offset-4">Choose from a list instead</summary>
       <ul className="mt-3 flex flex-wrap gap-1.5">
         {data.pages.filter((p) => data.map.pages[p.id]).map((p) => (
           <li key={p.id}><Button variant="outline" size="sm" onClick={() => onAnswer(p.id)}>{shortTitle(p.id)}</Button></li>

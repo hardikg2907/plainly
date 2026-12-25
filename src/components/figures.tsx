@@ -18,7 +18,7 @@ const SMALL: Record<string, ReactNode> = {
 /** The small drawing of a lesson, for lists. The title stands next to it, so it needs no name of its own. */
 export function Figure({ lesson, className }: { lesson: string; className?: string }) {
   return (
-    <svg aria-hidden="true" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" className={cn("shrink-0", className)}>
+    <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" className={cn("size-11 shrink-0", className)}>
       {SMALL[lesson] ?? null}
     </svg>
   );
@@ -141,7 +141,7 @@ const LARGE: Record<string, ReactNode> = {
 /** The large drawing of a lesson, on the panel of the next step. */
 export function LargeFigure({ lesson, className }: { lesson: string; className?: string }) {
   return (
-    <svg aria-hidden="true" width="330" height="184" viewBox="0 0 330 184" fill="none" strokeWidth="1.4" className={cn("shrink-0 stroke-hero-line", className)}>
+    <svg aria-hidden="true" viewBox="0 0 330 184" fill="none" strokeWidth="1.4" className={cn("h-46 w-82.5 shrink-0 stroke-hero-line", className)}>
       {LARGE[lesson] ?? null}
     </svg>
   );

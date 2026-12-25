@@ -144,7 +144,8 @@ describe("the course page", () => {
         cleanup();
       }
     }
-  });
+    // It opens every step of every lesson, so it takes longer with each new lesson.
+  }, 60_000);
   it("marks the place of the reader, and sends a due row to its question", () => {
     store.replaceAll(at({ lessons: done("2026-12-22"), due: { [LESSONS[0]!.question]: { day: TODAY, gap: 0 } } }));
     render(<Course id="" />);

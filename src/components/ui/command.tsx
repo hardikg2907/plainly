@@ -9,11 +9,11 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 
 function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="flex h-[60px] shrink-0 items-center gap-3 border-b pr-14 pl-5">
+    <div data-slot="command-input-wrapper" className="flex h-[3.75rem] shrink-0 items-center gap-3 border-b pr-14 pl-5">
       <SearchIcon aria-hidden="true" className="size-5 shrink-0 text-primary-ink" />
       <CommandPrimitive.Input
         data-slot="command-input"
-        className={cn("h-full w-full min-w-0 bg-transparent text-[18px] outline-none placeholder:text-muted-foreground", className)}
+        className={cn("h-full w-full min-w-0 bg-transparent text-[1.125rem] outline-none placeholder:text-muted-foreground", className)}
         {...props}
       />
     </div>
@@ -28,7 +28,7 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
   return (
     <CommandPrimitive.Group
       data-slot="command-group"
-      className={cn("p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[14px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground", className)}
+      className={cn("p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground", className)}
       {...props}
     />
   )

@@ -44,7 +44,7 @@ function NotFound() {
   return (
     <main className="grid min-h-[calc(100dvh-3.5rem)] place-content-center px-5 py-10">
       <h1 tabIndex={-1} className="type-page">Page not found</h1>
-      <p className="mt-3 max-w-xl text-[17px] text-muted-foreground">There is no page at this address. The link may be old, or a letter may be wrong.</p>
+      <p className="mt-3 max-w-xl text-[1.0625rem] text-muted-foreground">There is no page at this address. The link may be old, or a letter may be wrong.</p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Button asChild><Link to="/">Go to the course</Link></Button>
         <Button asChild variant="outline"><Link to="/words">Look up a word</Link></Button>
@@ -70,7 +70,7 @@ export function App() {
           </button>
         </>
       )}
-      <div className={bare ? undefined : "min-[900px]:grid min-[900px]:grid-cols-[288px_minmax(0,1fr)]"}>
+      <div className={bare ? undefined : "min-[900px]:grid min-[900px]:grid-cols-[auto_minmax(0,1fr)]"}>
       {bare ? null : <Frame path={path} />}
       <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
         <ViewTransition key={path} default="none" enter={ARRIVE} exit={ARRIVE}>
