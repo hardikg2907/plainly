@@ -1,4 +1,5 @@
 import model from "../../data/model.json";
+import opposites from "../../data/opposites.json";
 import { data, placeOf, rank, titleOf, tokens } from "../../lib/search";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
@@ -9,6 +10,8 @@ const right = rank("meaning", parcel)[0]!;
 const second = rank("meaning", parcel)[1]!;
 const sizePage = data.pages.find((p) => p.id === "parcel-size")!;
 const count = tokens(`${sizePage.title} ${sizePage.body}`).filter((t) => t === "parcel").length;
+const lampSet = opposites.sets.find((s) => s.text.startsWith("The lamp"))!;
+const closer = opposites.sets.filter((s) => s.toOpposite > s.toSame).length, tried = opposites.sets.length;
 const PLACES = ["first", "second", "third", "fourth", "fifth"];
 const base: NodeId[] = ["question", "pages", "search", "prompt", "model", "answer"];
 const ride: NodeId[] = ["question", "search", "prompt", "model", "answer"];
@@ -17,7 +20,8 @@ const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: ride.slice(0,
 
 export const embed: Lesson = {
   id: "embed", chapter: "search", title: "Embeddings and vector search", line: "Find text with a similar meaning", minutes: 12, question: "embed",
-  see: "You will see how a computer finds the right page, even when it uses other words than the question.",
+  see: "How a computer compares the meaning of two texts, where its score comes from, and when this score misleads you.",
+  builds: "A small search in Python that finds the closest help page with real embeddings.",
   steps: [
     {
       id: "words", kind: "show", title: "The right page uses other words",
@@ -120,13 +124,146 @@ export const embed: Lesson = {
         { say: "The customer gets the right help, although the page never says “parcel”.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“Wait two working days, then tell us from the Orders page.”"] } },
       ],
     },
+    {
+      id: "rest", kind: "rest", title: "You have the idea",
+      say: "You know what an embedding is, and how search uses it.\nNext, you calculate the score by hand, see how the model learned its numbers, and build the search yourself.",
+    },
+    {
+      id: "together", kind: "show", title: "Why not read both texts together?",
+      keep: "A model that reads two texts together compares them well, but it must read every pair.",
+      beats: [
+        { say: "Why do we need these numbers at all? There is a way without them.\nWe could give a model two texts together, and ask how alike they are.", pic: "Two texts go into one model together. One score comes out.", panel: scene("together", 0) },
+        { say: "This even works better, because the model sees both texts at the same time.\nBut it keeps nothing for later. For each new question, it must read every page again.", pic: "A second question comes, and all pages go into the model again.", panel: scene("together", 1) },
+        { say: "Now think of a larger task. You have 10,000 sentences, and you want to find the two that are most alike.\nThe model must read every pair: the first with the second, the first with the third, and so on.", pic: "A few sentences as points. Lines join each one with all the others.", panel: scene("together", 2) },
+      ],
+    },
+    {
+      id: "together-ask", kind: "choice", guess: true,
+      ask: "How many pairs can you make from 10,000 sentences?",
+      options: ["About 20,000", "About 1 million", "About 50 million"], ok: 2, miss: {},
+      hint: "Each sentence can stand with 9,999 others.",
+      then: ["10,000 × 9,999 is about 100 million. But this counts each pair twice, so we take half: 49,995,000."],
+    },
+    {
+      id: "once", kind: "show", title: "Read each text only once",
+      keep: "With embeddings, the slow part happens once for each text. Comparing numbers is fast.",
+      beats: [
+        { say: "In 2019, two researchers described this problem. With the model of that time, all these pairs took about 65 hours.\nSo they built a model that reads each sentence alone, and only once.", pic: "A long bar: 65 hours for 50 million pairs.", panel: scene("once", 0) },
+        { say: "This model gives each sentence its own numbers. That took about 5 seconds for all 10,000.\nThen a computer compared the numbers of all pairs, in about a hundredth of a second.", pic: "Under the long bar stands a very short one: 5 seconds for 10,000 sentences.", panel: scene("once", 1) },
+        { say: "This is why we use embeddings. Reading is slow, so we do it once for each page and save the result.\nWhen a question comes, only the question is read. The rest is arithmetic.", pic: "The pages with their saved numbers. Only the question goes into the model.", panel: scene("once", 2) },
+      ],
+    },
+    {
+      id: "sum", kind: "show", title: "Compare two lists of numbers",
+      keep: "The dot product: multiply the numbers at the same place, and add the results.",
+      beats: [
+        { say: `So how does this arithmetic work? Our real lists have ${size} numbers, too many to look at.\nLet us make up two short ones, with only two numbers each.`, pic: "Two lists: the question is 4 and 3, and a page is 3 and 4.", panel: scene("arrows", 0) },
+        { say: "Two numbers are a place on a grid. We draw an arrow from the corner to each place.\nThese two arrows point nearly the same way, so the texts should be alike. But how alike?", pic: "A grid with two arrows: the question to 4, 3 and the page to 3, 4.", panel: scene("arrows", 1) },
+        { say: "First, we multiply the numbers that stand at the same place: 4 × 3 and 3 × 4.\nThen we add the two results.", pic: "The numbers of the two lists meet in pairs. 4 times 3 is 12, and 3 times 4 is 12. Together, they are 24.", panel: scene("arrows", 2) },
+        { say: "The result is 24. It is called the [[dot-product|dot product]].\nIt gets large when both lists have large numbers at the same places.", pic: "The same sum, with its name.", panel: scene("arrows", 3) },
+      ],
+    },
+    {
+      id: "sum-ask", kind: "number",
+      ask: "Here is another page: [0, 5]. What is its dot product with the question [4, 3]?",
+      value: 15, tolerance: 0,
+      hint: "Multiply 4 by 0, and 3 by 5. Then add.",
+      then: ["4 × 0 = 0, and 3 × 5 = 15. Together, that is 15. The first page had 24, so it fits the question better."],
+    },
+    {
+      id: "length", kind: "show", title: "Only the direction counts",
+      keep: "Cosine similarity is the dot product, divided by both lengths. So only the direction counts.",
+      beats: [
+        { say: "But the dot product alone can mislead us. Here is a page with the numbers [6, 8].\nIts arrow points the same way as the one of [3, 4], but it is twice as long.", pic: "A third arrow lies on the arrow of the first page and goes twice as far.", panel: scene("arrows", 4) },
+        { say: "Its dot product is 48, twice as much. So this page looks twice as good.\nBut the direction stands for the meaning, and the direction is the same.", pic: "The two dot products: 24 for the short arrow, and 48 for the long one.", panel: scene("arrows", 5) },
+        { say: "So we take the length out. How long is an arrow?\nMultiply each number by itself, add them, and take the square root. For [4, 3], this gives 5.", pic: "The arrow of the question with its length: the square root of 16 plus 9 is 5.", panel: scene("arrows", 6) },
+        { say: "Now we divide each dot product by the lengths of both arrows.\nFor the short page, that is 24 ÷ (5 × 5). For the long one, it is 48 ÷ (5 × 10). Both give 0.96.", pic: "Two lines of arithmetic. Both end with 0.96.", panel: scene("arrows", 7) },
+        { say: "This is the score that you know: cosine similarity. Here is the formula for what you just did.\nWith real embeddings, the steps are the same. There are only more numbers.", pic: "The formula. Each part has the numbers from the example under it.", panel: scene("arrows", 8) },
+        { say: "Now turn the arrow of the page yourself, and watch the score.\nIt is 1 when both arrows point the same way, and 0 when they stand at a right angle.", pic: "The arrow of the page can be turned with a slider, and the score changes with it.", panel: scene("arrows", 9) },
+      ],
+    },
+    {
+      id: "length-ask", kind: "number",
+      ask: "The page [0, 5] had a dot product of 15 with the question. Both arrows have the length 5. What is the cosine similarity?",
+      value: 0.6, tolerance: 0.001,
+      hint: "Divide 15 by both lengths.",
+      then: ["15 ÷ (5 × 5) = 0.6. The page [3, 4] had 0.96, so its arrow points more in the direction of the question."],
+    },
+    {
+      id: "learn", kind: "show", title: "How the model learned its numbers",
+      keep: "Training turns pairs that belong together towards each other, and other texts away. Many small steps do this.",
+      beats: [
+        { say: "Where do good numbers come from? From the training. Here is one step of it, with numbers that we made up.\nThese two texts belong together, but their score is only 0.60.", pic: "Two arrows, for “My order has not arrived” and “Where is my package?”. Between them stands 0.60.", panel: scene("learn", 0) },
+        { say: "So the training makes a small change, and one arrow turns a little towards the other.\nNow the score is 0.73.", pic: "The second arrow turns towards the first. The score goes up to 0.73.", panel: scene("learn", 1) },
+        { say: "The next text does not belong to them: “How do I change my password?”\nBut its score is 0.80. That is much too close.", pic: "A third arrow, for the password question, stands on the other side. Its score is 0.80.", panel: scene("learn", 2) },
+        { say: "So the training makes another small change, and this arrow turns away. Its score falls to 0.67.\nThe model needs a very large number of such steps, with many different texts.", pic: "The third arrow turns away from the first one. Its score falls to 0.67.", panel: scene("learn", 3) },
+        { say: "But the training never moves an arrow directly. It changes the model, and the model makes the arrows.\nSo it learns something general, and can also give good numbers to a text that it never saw.", pic: "The model stands in front of the arrows. A change in the model moves all three.", panel: scene("learn", 4) },
+      ],
+    },
+    {
+      id: "learn-ask", kind: "choice", guess: true,
+      teach: [`“${lampSet.text}.”`],
+      ask: "Which text gets the higher score with this sentence?",
+      options: [`“${lampSet.opposite}.”`, `“${lampSet.same}.”`], ok: 0, miss: {},
+      hint: "One text has the same meaning. The other one has nearly the same words.",
+      then: [`The opposite gets ${lampSet.toOpposite.toFixed(2)}. The text with the same meaning gets only ${lampSet.toSame.toFixed(2)}.`],
+    },
+    {
+      id: "opposite", kind: "show", title: "Close does not mean true",
+      keep: "A high score says that two texts are about the same thing. They can still say the opposite.",
+      beats: [
+        { say: "The two sentences about the guarantee have the same topic, and only one word is different.\nFor a customer, this “not” changes everything. For the score, it changes little.", pic: "The two sentences under each other. The word “not” is marked.", panel: scene("opposite", 0) },
+        { say: `Was this bad luck? We tried ${tried} sentences, each with its opposite and with the same meaning in other words.\nFor ${closer} of them, the opposite had the higher score.`, pic: `${tried} rows, each with two points on a line of scores. In ${closer} of them, the opposite is further to the right.`, panel: scene("opposite", 1) },
+        { say: `${tried} sentences are only a small test, and we wrote them ourselves. But researchers saw the same with other models.\nSo it can happen in your search too.`, pic: "The same rows.", panel: scene("opposite", 1) },
+        { say: "This is what a score can tell you: these two texts are about the same thing.\nIt can’t tell you if the page is right, or if it answers the question. Somebody still has to read it.", pic: "A page with a high score, and two open questions next to it: is it right, and does it answer?", panel: scene("opposite", 2) },
+      ],
+    },
+    {
+      id: "opposite-ask", kind: "choice",
+      ask: "“Can I return sale items?” The best result is an old page that says yes, with 0.71. The second one is the new page that says no, with 0.69. What do you change?",
+      options: ["Nothing, because the page with the highest score is the right one", "Take old pages out of the search, because the score can’t see which one is valid", "Show only pages with a score above 0.70"], ok: 1,
+      miss: { 0: "Both pages are about sale items, so both are close. The score does not know which rule is valid today.", 2: "Then only the old page is left, and it is wrong." },
+      hint: "What does the score know about the date of a page?",
+      then: ["The score compares meanings, and nothing else. Which page is valid must come from you, for example from its date. (We made up the two scores.)"],
+    },
+    {
+      id: "build", kind: "build", title: "Build a search by meaning",
+      keep: "You wrote cosine similarity and a search with it.",
+      task: [
+        "Now you write the two parts of this search. `cosine(a, b)` compares two lists of numbers. `search(question, k)` gives back the names of the `k` closest pages, the best one first.",
+        `\`vectors\` holds the real embeddings of our help pages, with ${size} numbers each. \`vectors["pages"]\` has a list of numbers for each page name, and \`vectors["questions"]\` has one for each question.`,
+      ],
+      data: ["vectors"],
+      starter: "from math import sqrt\n\ndef cosine(a, b):\n    # multiply, add, and divide by both lengths\n    pass\n\ndef search(question, k=3):\n    q = vectors[\"questions\"][question]\n    # compare q with every page, and return the k best names\n    pass\n",
+      tests: [
+        { why: "The example from this lesson", call: "round(cosine([4, 3], [3, 4]), 2)", want: "0.96" },
+        { why: "A longer arrow in the same direction gets the same score", call: "round(cosine([4, 3], [6, 8]), 2)", want: "0.96" },
+        { why: "Two arrows at a right angle", call: "round(cosine([4, 3], [-3, 4]), 2)", want: "0" },
+        { why: "The lost parcel, without a common word", call: "search('My parcel never showed up', 1)", want: "['Lost deliveries']" },
+        { why: "The best three, in the right order", call: "search('The app keeps logging me out', 3)", want: "['Session problems', 'App release log', 'Error codes, app sync, list 1']" },
+      ],
+      hints: [
+        "`zip(a, b)` gives you the numbers at the same place, one pair at a time. The dot product is `sum(x * y for x, y in zip(a, b))`.",
+        "The length of `a` is the square root of its dot product with itself.",
+        "`sorted(names, key=..., reverse=True)` puts the highest score first. The key of a name is its `cosine` with `q`. Then take the first `k`.",
+      ],
+      solution: "from math import sqrt\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\ndef cosine(a, b):\n    return dot(a, b) / (sqrt(dot(a, a)) * sqrt(dot(b, b)))\n\ndef search(question, k=3):\n    q = vectors[\"questions\"][question]\n    pages = vectors[\"pages\"]\n    return sorted(pages, key=lambda name: cosine(q, pages[name]), reverse=True)[:k]\n",
+      then: [
+        "This is a real vector search. It compares the question with every page, which is fine for 40 pages. The last lesson of this chapter shows what to do with millions.",
+        "Now try `print(search(\"My lamp stopped working after a year\", 5))`. The customer needs “Two-year guarantee”. Where is it, and why?",
+      ],
+    },
   ],
   links: [
-    { title: "Embeddings: What they are and why they matter", from: "Simon Willison", url: "https://simonwillison.net/2023/Oct/23/embeddings/", type: "Article", length: "22 min", why: "The best single read on this topic, with real projects." },
-    { title: "Cosine Similarity, Clearly Explained!!!", from: "StatQuest", url: "https://www.youtube.com/watch?v=e9U0QAFbfLI", type: "Video", length: "10 min", why: "The score, worked out step by step." },
+    { title: "Cosine Similarity, Clearly Explained!!!", from: "StatQuest", url: "https://www.youtube.com/watch?v=e9U0QAFbfLI", type: "Video", length: "10 min", level: "Easy", why: "The same calculation with other examples, drawn step by step.", ask: "Why can a short text and a long text get a score of 1?" },
+    { title: "Embeddings: What they are and why they matter", from: "Simon Willison", url: "https://simonwillison.net/2023/Oct/23/embeddings/", type: "Article", length: "22 min", level: "Easy", why: "What you can build with embeddings, with real projects.", ask: "What else can you do with them besides search?" },
+    { title: "The Illustrated Word2vec", from: "Jay Alammar", url: "https://jalammar.github.io/illustrated-word2vec/", type: "Article", length: "25 min", level: "Medium", why: "One step of a training in pictures, for the numbers of single words.", part: "From “Language Modeling” to the end", ask: "Why does the training also need pairs that do not belong together?" },
+    { title: "Sentence-BERT", from: "Reimers and Gurevych", url: "https://arxiv.org/abs/1908.10084", type: "Paper", length: "10 pages", level: "Hard", why: "The paper with the 65 hours and the 5 seconds.", part: "The introduction and part 3, “Model”", ask: "How does one model learn from two sentences at a time?" },
   ],
   sources: [
-    { title: "Sentence-BERT", from: "Reimers and Gurevych", url: "https://arxiv.org/abs/1908.10084", year: 2019, backs: "Texts with a similar meaning get numbers that are close, compared with cosine similarity." },
+    { title: "Sentence-BERT", from: "Reimers and Gurevych", url: "https://arxiv.org/abs/1908.10084", year: 2019, backs: "Texts with a similar meaning get numbers that are close, compared with cosine similarity. Comparing 10,000 sentences took 65 hours in pairs, and 5 seconds with embeddings." },
+    { title: "Cross-Encoders", from: "Sentence Transformers docs", url: "https://sbert.net/examples/cross_encoder/applications/README.html", year: 2026, backs: "A model that reads two texts together compares them better, but it gives no numbers to save." },
+    { title: "Semantic Adapter for Universal Text Embeddings", from: "Cao", url: "https://arxiv.org/abs/2504.00584", year: 2025, backs: "Other embedding models often see a sentence and its opposite as similar too." },
     { title: "Text Embeddings by Weakly-Supervised Contrastive Pre-training", from: "Wang and others, Microsoft", url: "https://arxiv.org/abs/2212.03533", year: 2022, backs: "An embedding model learns from many pairs of texts that belong together." },
     { title: "Embeddings", from: "Gemini API docs", url: "https://ai.google.dev/gemini-api/docs/embeddings", year: 2026, backs: "Cosine similarity ends at 1. Numbers from two models can’t be compared, so all pages need new ones." },
     { title: "Develop a RAG solution: information retrieval phase", from: "Azure Architecture Center", url: "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval", year: 2026, backs: "Questions must use the same embedding model as the pages." },
