@@ -21,7 +21,7 @@ export const WORDS: Word[] = [
   { id: "recall", name: "Recall@k", text: "How often the right page is in the first k results. When each question has one right page, some people call it hit rate." },
   { id: "mrr", name: "MRR", text: "Mean reciprocal rank. 1 point for first place, 1/2 for second, 1/3 for third, then the average over all questions." },
   { id: "faithfulness", name: "Faithfulness", text: "Whether every claim in an answer is backed by the pages that the model was given." },
-  { id: "distractor", name: "Distractor", text: "A page in the prompt that has the topic of the question, but not its answer. It can lead the model away from the right page." },
+  { id: "distractor", name: "Distractor", text: "A text in the prompt that has the topic of the question, but not its answer. It can lead the model away from the right page." },
   { id: "wrong-refusal", name: "Wrong refusal", text: "The model says that it doesn’t know, although the pages in the prompt have the answer. Also called over-refusal." },
   { id: "citation", name: "Citation", text: "A pointer from a claim to its source, such as a quote or a link to the page. It shows where to check, but it does not prove that the claim is right." },
   { id: "index", name: "Vector index", text: "Links between similar pieces, made before the first question. A search follows them and skips most pieces, so it is fast, but it can miss some." },
