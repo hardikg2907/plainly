@@ -46,6 +46,7 @@ If a part does not help the reader to understand or to build, leave it out. A ne
 - Try the wrong answers that a beginner gives. None may pass the tests.
 - `play` runs the finished code and leads back to where it breaks. `then` asks about its result.
 - **Never invite a change that then fails without a reason.** When any input works, say so. When only stored inputs work, offer them in `tries`, say why in one sentence, and give `miss` for all others.
+- **A large download must serve the whole course, not one lesson.** Python does. A model in the browser for one task does not. For the real tools, use `own`: a closed part after the build, "Run it on your own computer", with a program that we ran ourselves and that says in plain words what is missing. It is free, it sends nothing away, and nobody needs it to go on.
 
 ## A picture never gives the answer away
 Look at each question and at the picture and the words just before it. When they already say the result, show "?" there. The answer of a guess is nowhere before the guess, also not in the title.

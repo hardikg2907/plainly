@@ -21,11 +21,11 @@ export const Top = ({ children, side, moment }: { children: ReactNode; side?: Re
   </div>
 );
 
-/** A section that opens on a press. The arrow turns, so it looks like something to open. */
+/** A section that opens on a press. The arrow turns, so it looks like something to open. One can stand inside another, so the arrow looks only at its own. */
 export const Closed = ({ title, children, quiet }: { title: ReactNode; children: ReactNode; quiet?: boolean }) => (
-  <details className="group border-b">
+  <details className="border-b">
     <summary className={cn("flex list-none items-center gap-3 rounded-md py-4 hover:text-primary-ink [&::-webkit-details-marker]:hidden", quiet ? "type-label text-muted-foreground" : "type-row")}>
-      <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-90" />
+      <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground transition-transform duration-150 [[open]>summary>&]:rotate-90" />
       <span>{title}</span>
     </summary>
     <div className="pb-6 pl-8 max-[599px]:pl-0">{children}</div>
@@ -93,7 +93,7 @@ export function MainPoints({ lesson, play }: { lesson: Lesson; play?: (step: num
   );
 }
 
-const Outside = ({ url, children }: { url: string; children: ReactNode }) => (
+export const Outside = ({ url, children }: { url: string; children: ReactNode }) => (
   <a href={url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary-ink underline underline-offset-4 hover:text-foreground">
     {children}<ExternalLinkIcon aria-hidden="true" className="ml-1.5 inline size-4 align-[-0.125rem]" /><span className="sr-only"> (new tab)</span>
   </a>
