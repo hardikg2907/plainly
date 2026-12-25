@@ -8,6 +8,7 @@ import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { CHAPTER_LIST as CHAPTERS, type DrillLine, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, type ProjectLine } from "@/content/outline";
 import { preloadKind } from "@/drills/kinds";
+import { Rounds } from "@/follow/practice";
 import { nextLesson, suggest } from "@/drills/logic";
 import { sayDay } from "@/lib/dates";
 import { path } from "@/lib/router";
@@ -71,6 +72,7 @@ export default function Practice() {
           <h2 id={`c-${c.id}`} className="type-section">{c.title}</h2>
           <h3 className="sr-only">Drills</h3>
           <List>{drillsIn(c.id).map((d) => <DrillRow key={d.id} p={p} drill={d} here={d.id === now?.id && !p.drills[d.id]} />)}</List>
+          <Rounds p={p} chapter={c.id} />
           <div className="mt-4">
             <h3 tabIndex={-1} data-arrive className="type-section">Projects to build</h3>
             <p className="text-muted-foreground">Companies often send a small project before an interview. These build on all the lessons of the chapter.</p>
