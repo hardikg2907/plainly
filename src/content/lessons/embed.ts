@@ -19,7 +19,7 @@ const ride: NodeId[] = ["question", "search", "prompt", "model", "answer"];
 const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const embed: Lesson = {
-  id: "embed", chapter: "search", title: "Embeddings and vector search", line: "Find text with a similar meaning", minutes: 28, question: "embed",
+  id: "embed", chapter: "search", title: "Embeddings and vector search", line: "Find text with a similar meaning", minutes: 27, question: "embed",
   see: "How a computer compares the meaning of two texts, where its score comes from, and when this score misleads you.",
   builds: "A small search in Python that finds the closest help page with real embeddings.",
   steps: [
@@ -312,7 +312,7 @@ export const embed: Lesson = {
       solution: "from math import sqrt\n\ndef dot(a, b):\n    total = 0\n    for x, y in zip(a, b):\n        total = total + x * y\n    return total\n\ndef length(a):\n    return sqrt(dot(a, a))\n\ndef cosine(a, b):\n    return dot(a, b) / (length(a) * length(b))\n\ndef search(question, k=3):\n    q = vectors[\"questions\"][question]\n    found = []\n    for name, numbers in vectors[\"pages\"].items():\n        found.append((cosine(q, numbers), name))\n    found.sort(reverse=True)\n    return [name for score, name in found[:k]]\n",
       then: [
         "This is a real vector search. It compares the question with every page, which is fine for 40 pages. The last lesson of this chapter shows what to do with millions.",
-        "Run it with the question about the lamp. The customer needs “Two-year guarantee”. Where is this page in the list, and why?",
+        "The customer with the lamp needs the page “Two-year guarantee”. Where is it in this list, and why?",
       ],
     },
   ],

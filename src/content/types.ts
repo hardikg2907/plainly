@@ -35,7 +35,7 @@ export interface Beat {
   panel?: Panel;
 }
 interface Base {
-  /** Saved progress uses this name. Never change it for a step that readers have seen, see src/lib/old-steps.ts. */
+  /** Saved progress uses this name. With another name, a reader who is in the lesson starts it again. */
   id: string;
   pipe?: Pipe; panel?: Panel;
 }

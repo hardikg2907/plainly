@@ -108,7 +108,7 @@ describe("a lesson", () => {
         continue;
       }
       if (step.kind === "rest") { expect(ask()).toBe(step.title); await user.click(button("Continue: how it works")); continue; }
-      if (step.kind === "build") { expect(ask()).toBe(step.title); await user.click(button("Skip for now")); continue; }
+      if (step.kind === "build") { expect(ask()).toBe(step.parts?.[0]?.title ?? step.title); await user.click(button("Skip for now")); continue; }
       if (step.kind === "choice") await user.keyboard(String(optionOrder(lesson, at).indexOf(step.ok) + 1));
       else if (step.kind === "order") { for (const item of step.items) await user.click(button(new RegExp(item))); await user.click(button("Check my order")); }
       else if (step.kind === "number") { await user.type(screen.getByRole("textbox"), String(step.value)); await user.click(button("Check")); }
