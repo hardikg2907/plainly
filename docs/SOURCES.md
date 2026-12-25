@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 159 | The source or the measurement says the same. |
+| supported | 177 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
 | our own advice | 10 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 203 | |
+| all | 221 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -19,6 +19,8 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/search.json`: 40 made-up help pages and 38 questions with `embeddinggemma`. Build it with `scripts/build_search_data.mjs`.
 - `src/data/model-deep.json`: high temperatures, and the chance of right and wrong answers, with `qwen3.5:2b`. Record it with `scripts/measure_model.mjs`, which also writes `public/data/model_scores.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
+- `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
+- `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
 - `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
@@ -179,6 +181,13 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, strong answer | Compare sizes on your own questions. | advice | supported | [Azure, chunking phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase): “the results vary for different document types” |
 | miss | Many language models can read 80 pages. Before: “the model”, which could also mean the embedding model. | fact | too strong, fixed | [EmbeddingGemma card](https://ai.google.dev/gemma/docs/embeddinggemma/model_card): “Maximum input context length of 2K”. An embedding model reads much less. |
 | follow-up | Keep a table with its header row, and read scanned pages with text recognition first. | advice | supported | [Azure, preparation phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-preparation-phase): “Long tables might require repeating headers in chunks” |
+| beat | The model makes a list for each token, and the words around a token change it. | fact | supported | [EmbeddingGemma paper](https://arxiv.org/abs/2509.20354): “with bidirectional attention, and produce a sequence of token embeddings” |
+| beat, keep | The model averages these lists into one, and then changes it more. | fact | supported | [EmbeddingGemma paper](https://arxiv.org/abs/2509.20354): “mean pooling P, which averages the token embeddings along the sequence axis to generate a single embedding” |
+| beat, then | The made-up average page scores 0.71 with two topics and 0.5 with four, or 1 ÷ √n. | number | supported | Arithmetic, and `chunk-deep.test.ts`. The numbers are made up, and the lesson says so. |
+| beat | With 15 other sections, the right one scores 0.38 and not 0.49, and is in the best three for 9 of 14 and not 13. | measured | supported | `chunk-deep.json`. Small test, random sections from other pages. |
+| beat, then | Overlap gives more pieces and saves text twice. | number | supported | Arithmetic for our own cutter. |
+| beat | By default, the program cuts the end of a long text, and gives an error with `truncate` set to false. | fact | supported | [Ollama API](https://github.com/ollama/ollama/blob/main/docs/api.md): “truncates the end of each input to fit within context length. Returns error if `false` and context length is exceeded. Defaults to `true`” |
+| guess, beat | With 3,000 words, one more sentence at the end changes nothing. With 1,000 words, the score is 0.43 with it and 0.36 without. | measured | supported | `chunk-deep.json`. One sentence, one model. The same rule also stands further up in both texts. |
 
 ## 5. Hybrid search and reranking
 
@@ -194,7 +203,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, word | RRF gives each page 1 ÷ (60 + place) points from each list. | fact | supported | [Azure, RRF scoring](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking): “1/(rank + k)” |
 | word | The 60 comes from the first paper, and some tools use another number. Before: only the first half. | fact | too strong, fixed | [Cormack 2009](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf): “where k = 60 was fixed during a pilot investigation” [Supabase docs](https://supabase.com/docs/guides/ai/hybrid-search): “rrf_k int = 50” |
 | word | The 60 keeps one first place from deciding alone. | fact | supported | [Cormack 2009](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf): “the impact of high rankings by outlier systems”. The constant makes it smaller. |
-| drill | The exact number is not critical. | fact | supported | [Cormack 2009](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf): “but that the choice was not critical” |
+| beat | The first paper found 60 good, and the choice not critical. | fact | supported | [Cormack 2009](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf): “but that the choice was not critical” |
 | beat, picture | Codes go from 16 to 24 of 24: 8 got better and none got worse, so this is hardly luck. | measured | supported | `search.json`, `measure_reranker.py`: Exact sign test, two-sided: p = 0.008. |
 | beat, picture, strong answer, drill | Plain questions go from 13 to 10 of 14, and this can be luck. Before: “plain questions get worse”. | measured | too strong, fixed | `measure_reranker.py`: 0 got better and 3 got worse. Exact sign test, two-sided: p = 0.25. For all 38 questions, 8 got better and 3 got worse, p = 0.23. |
 | follow-up | 3 coins all show the same side in 1 of 4 tries, and 8 coins in 1 of 128. | number | supported | 2 × (1/2)³ and 2 × (1/2)⁸. This is the same sign test in plain words. |
@@ -202,6 +211,17 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, word | A reranker reads the question and one page together. | fact | supported | [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “possible document is passed simultaneously to transformer network” |
 | beat, picture | We tried two small rerankers. With one, 3 plain questions got better, 1 got worse, and 7 codes left the first three. The other helped neither group. Before: “may repair this”. | measured | wrong, fixed | `rerank.json`: See the table under “What we measured”. [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) says “Reranking is better than no reranking” for its own data. |
 | beat, follow-up, picture | It gets a short list. Ours has 20 pages, and the lesson says “here the best 20”. Real systems often use 50 to 150. Before: “the best 20 or so”. | number | too strong, fixed | [Azure, semantic ranker](https://learn.microsoft.com/en-us/azure/search/semantic-search-overview): “only the top 50 results progress to semantic ranking” [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval): “we used the top 150” [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “a set of e.g. 100 possible candidates” |
+| count, beat | Counting words fails on common words, repeated words and long pieces. BM25 repairs all three. | fact | supported | [Robertson 2009](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf): “any one term’s contribution to the document score cannot exceed a saturation point” and “Some authors are simply more verbose than others”. |
+| count, beat | On our pages, counting words finds 31 of 38, and BM25 32. | measured | supported | `hybrid-typed.json` (`counted`), `search.json`. Keyword search only. Equal counts keep the order of the pieces. |
+| rare, beat | Points = ln(1 + (pieces without + 0.5) ÷ (pieces with + 0.5)). | fact | supported | [Lucene BM25Similarity](https://lucene.apache.org/core/9_11_0/core/org/apache/lucene/search/similarities/BM25Similarity.html): “Implemented as log(1 + (docCount - docFreq + 0.5)/(docFreq + 0.5))” |
+| rare, long | k1 = 1.2 and b = 0.75. | number | supported | Same page: “BM25 with these default values: k1 = 1.2 b = 0.75” |
+| rare, beat | Each new copy adds less, and the factor never reaches 2.2. | fact | supported | [Elastic](https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables): “it limits how much a single query term can affect the score of a given document”. 2.2 is k1 + 1. |
+| places, beat | 60 was near the best in the first paper, and not critical. | fact | supported | [Cormack 2009](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf): “k = 60 was near-optimal, but that the choice was not critical” |
+| places, beat | On our 38 questions, 0 finds 37 and 60 finds 34. | measured | supported | `search.json`, computed in `hybrid-deep.data.ts`. One small set, five values tried after the results were seen. |
+| forms, typed | E781: keyword 0 of 24, vector 15, joined 15. “error 781”: keyword 2, vector 15, joined 10. | measured | supported | `hybrid-typed.json`, `measure_hybrid.mjs`. 24 code questions, embeddinggemma. |
+| typed, beat | After letter and number are cut apart, keyword finds 24 of 24 in all five forms, joined 23 to 24. | measured | supported | Same file. The repair was made after the problem was seen. A bare number was not tested. |
+| price-ask, then | With other words, the plain questions go from 13 (vector) to 12 (joined). | measured | supported | `hybrid-typed.json` (`other`). One new wording for each of 14 questions, written before the scores by an agent that knows the pages. |
+| link | In table 1, k = 0 is the worst. | number | supported | Cormack 2009, table 1: 0 gives .2072, and 60 gives .2145. |
 
 ## 6. Measuring search quality
 
@@ -299,7 +319,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | chunk 1 | A PDF has no real table inside. | fact | too strong, fixed | Some PDFs have marks for a table. Now: “Most PDFs have no real table inside”. |
 | chunk 2 | Start with 10 to 25 percent overlap. With half, there are about twice as many pieces. | number | supported | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “an initial overlap of 25%”, and 10 to 15% on the same page. |
 | chunk 3 | Search with small pieces, and send the larger section. | advice | supported | [Amazon Bedrock, chunking](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html): “replaces them with broader parent chunks” |
-| hybrid 1 | Added scores and RRF find the same number in our test, and still the scales don’t fit. | measured | supported | `search.json`. [Neon, hybrid search](https://neon.com/guides/hybrid-search-postgres-bm25-vector-rrf): “BM25 scores and vector distances are on different scales, so you can't add them” |
+| hybrid 1 | Added scores and RRF find the same number in our test, and still the scales don’t fit. | measured | supported | `search.json`. [Azure, RRF scoring](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking): “BM25 algorithm No upper limit. vector search @search.score HNSW algorithm” with the range “0.333 - 1.00 (Cosine)” |
 | hybrid 2 | A reranker can prepare nothing, because it reads question and page together. | fact | supported | [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “Scoring thousands or millions of (query, document)-pairs would be rather slow” |
 | hybrid 3 | 3 of 14 can be luck. | measured | supported | See chapter 5. |
 | scale 2 | For a small customer, comparing all pieces is exact and fast. | measured | supported | `scale.json`. [pgvector README](https://github.com/pgvector/pgvector): “Exact indexes work well for conditions that match a low percentage of rows” |

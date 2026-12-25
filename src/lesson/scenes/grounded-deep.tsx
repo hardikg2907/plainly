@@ -90,7 +90,7 @@ function Sum({ rule, travels }: { rule: typeof OURS; travels?: boolean }) {
 /** The price of a made-up answer, from 1 to 5 points. */
 const spot = (price: number) => `${(100 * (price - 1)) / (PRICE - 1)}%`;
 
-export function Weigh({ at }: { at: number }) {
+export function Cost({ at }: { at: number }) {
   if (at === 0) return (
     <div className={COLUMN}>
       <Card title="Our rule" ms={0}><p>“{RULE.ours}”</p></Card>

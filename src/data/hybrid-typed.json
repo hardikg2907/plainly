@@ -1,0 +1,1406 @@
+{
+ "model": "embeddinggemma",
+ "day": "2026-12-25",
+ "typed": [
+  {
+   "way": "written",
+   "question": "What does E-209 mean?",
+   "page": "errors-01",
+   "meaning": 3,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-169 mean?",
+   "page": "errors-02",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "written",
+   "question": "What does E-357 mean?",
+   "page": "errors-03",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-339 mean?",
+   "page": "errors-04",
+   "meaning": 13,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 3
+  },
+  {
+   "way": "written",
+   "question": "What does E-160 mean?",
+   "page": "errors-05",
+   "meaning": 3,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-664 mean?",
+   "page": "errors-06",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-706 mean?",
+   "page": "errors-07",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-174 mean?",
+   "page": "errors-08",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-548 mean?",
+   "page": "errors-09",
+   "meaning": 7,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-365 mean?",
+   "page": "errors-10",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-648 mean?",
+   "page": "errors-11",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-945 mean?",
+   "page": "errors-12",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-542 mean?",
+   "page": "errors-13",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-822 mean?",
+   "page": "errors-14",
+   "meaning": 3,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-387 mean?",
+   "page": "errors-15",
+   "meaning": 4,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-428 mean?",
+   "page": "errors-16",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-888 mean?",
+   "page": "errors-17",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-616 mean?",
+   "page": "errors-18",
+   "meaning": 5,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-879 mean?",
+   "page": "errors-19",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-551 mean?",
+   "page": "errors-20",
+   "meaning": 7,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "written",
+   "question": "What does E-988 mean?",
+   "page": "errors-21",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-607 mean?",
+   "page": "errors-22",
+   "meaning": 5,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-658 mean?",
+   "page": "errors-23",
+   "meaning": 7,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "written",
+   "question": "What does E-781 mean?",
+   "page": "errors-24",
+   "meaning": 11,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 4
+  },
+  {
+   "way": "joined",
+   "question": "What does E209 mean?",
+   "page": "errors-01",
+   "meaning": 6,
+   "keyword": 0,
+   "joined": 6,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E169 mean?",
+   "page": "errors-02",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E357 mean?",
+   "page": "errors-03",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E339 mean?",
+   "page": "errors-04",
+   "meaning": 12,
+   "keyword": 0,
+   "joined": 12,
+   "splitKeyword": 1,
+   "splitJoined": 3
+  },
+  {
+   "way": "joined",
+   "question": "What does E160 mean?",
+   "page": "errors-05",
+   "meaning": 3,
+   "keyword": 0,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E664 mean?",
+   "page": "errors-06",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E706 mean?",
+   "page": "errors-07",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E174 mean?",
+   "page": "errors-08",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E548 mean?",
+   "page": "errors-09",
+   "meaning": 6,
+   "keyword": 0,
+   "joined": 6,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E365 mean?",
+   "page": "errors-10",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E648 mean?",
+   "page": "errors-11",
+   "meaning": 3,
+   "keyword": 0,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E945 mean?",
+   "page": "errors-12",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E542 mean?",
+   "page": "errors-13",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E822 mean?",
+   "page": "errors-14",
+   "meaning": 3,
+   "keyword": 0,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E387 mean?",
+   "page": "errors-15",
+   "meaning": 4,
+   "keyword": 0,
+   "joined": 4,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E428 mean?",
+   "page": "errors-16",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E888 mean?",
+   "page": "errors-17",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E616 mean?",
+   "page": "errors-18",
+   "meaning": 4,
+   "keyword": 0,
+   "joined": 4,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "joined",
+   "question": "What does E879 mean?",
+   "page": "errors-19",
+   "meaning": 3,
+   "keyword": 0,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E551 mean?",
+   "page": "errors-20",
+   "meaning": 6,
+   "keyword": 0,
+   "joined": 6,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E988 mean?",
+   "page": "errors-21",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E607 mean?",
+   "page": "errors-22",
+   "meaning": 4,
+   "keyword": 0,
+   "joined": 4,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E658 mean?",
+   "page": "errors-23",
+   "meaning": 7,
+   "keyword": 0,
+   "joined": 7,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "joined",
+   "question": "What does E781 mean?",
+   "page": "errors-24",
+   "meaning": 10,
+   "keyword": 0,
+   "joined": 10,
+   "splitKeyword": 1,
+   "splitJoined": 4
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 209 mean?",
+   "page": "errors-01",
+   "meaning": 5,
+   "keyword": 0,
+   "joined": 5,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 169 mean?",
+   "page": "errors-02",
+   "meaning": 3,
+   "keyword": 0,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 357 mean?",
+   "page": "errors-03",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 339 mean?",
+   "page": "errors-04",
+   "meaning": 10,
+   "keyword": 0,
+   "joined": 10,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 160 mean?",
+   "page": "errors-05",
+   "meaning": 3,
+   "keyword": 0,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 664 mean?",
+   "page": "errors-06",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 706 mean?",
+   "page": "errors-07",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 174 mean?",
+   "page": "errors-08",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 548 mean?",
+   "page": "errors-09",
+   "meaning": 6,
+   "keyword": 0,
+   "joined": 6,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 365 mean?",
+   "page": "errors-10",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 648 mean?",
+   "page": "errors-11",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 945 mean?",
+   "page": "errors-12",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 542 mean?",
+   "page": "errors-13",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 822 mean?",
+   "page": "errors-14",
+   "meaning": 3,
+   "keyword": 0,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 387 mean?",
+   "page": "errors-15",
+   "meaning": 4,
+   "keyword": 0,
+   "joined": 4,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 428 mean?",
+   "page": "errors-16",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 888 mean?",
+   "page": "errors-17",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 616 mean?",
+   "page": "errors-18",
+   "meaning": 6,
+   "keyword": 0,
+   "joined": 6,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 879 mean?",
+   "page": "errors-19",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 551 mean?",
+   "page": "errors-20",
+   "meaning": 6,
+   "keyword": 0,
+   "joined": 6,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 988 mean?",
+   "page": "errors-21",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 607 mean?",
+   "page": "errors-22",
+   "meaning": 3,
+   "keyword": 0,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 658 mean?",
+   "page": "errors-23",
+   "meaning": 5,
+   "keyword": 0,
+   "joined": 5,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "spaced",
+   "question": "What does E 781 mean?",
+   "page": "errors-24",
+   "meaning": 10,
+   "keyword": 0,
+   "joined": 10,
+   "splitKeyword": 1,
+   "splitJoined": 4
+  },
+  {
+   "way": "word",
+   "question": "What does error 209 mean?",
+   "page": "errors-01",
+   "meaning": 5,
+   "keyword": 0,
+   "joined": 18,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 169 mean?",
+   "page": "errors-02",
+   "meaning": 4,
+   "keyword": 16,
+   "joined": 7,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 357 mean?",
+   "page": "errors-03",
+   "meaning": 3,
+   "keyword": 11,
+   "joined": 7,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 339 mean?",
+   "page": "errors-04",
+   "meaning": 6,
+   "keyword": 12,
+   "joined": 5,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 160 mean?",
+   "page": "errors-05",
+   "meaning": 3,
+   "keyword": 3,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 664 mean?",
+   "page": "errors-06",
+   "meaning": 1,
+   "keyword": 17,
+   "joined": 7,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 706 mean?",
+   "page": "errors-07",
+   "meaning": 1,
+   "keyword": 18,
+   "joined": 7,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 174 mean?",
+   "page": "errors-08",
+   "meaning": 1,
+   "keyword": 13,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 548 mean?",
+   "page": "errors-09",
+   "meaning": 4,
+   "keyword": 0,
+   "joined": 19,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 365 mean?",
+   "page": "errors-10",
+   "meaning": 1,
+   "keyword": 9,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 648 mean?",
+   "page": "errors-11",
+   "meaning": 2,
+   "keyword": 2,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 945 mean?",
+   "page": "errors-12",
+   "meaning": 1,
+   "keyword": 14,
+   "joined": 4,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 542 mean?",
+   "page": "errors-13",
+   "meaning": 2,
+   "keyword": 7,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 822 mean?",
+   "page": "errors-14",
+   "meaning": 3,
+   "keyword": 4,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 387 mean?",
+   "page": "errors-15",
+   "meaning": 3,
+   "keyword": 8,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 428 mean?",
+   "page": "errors-16",
+   "meaning": 2,
+   "keyword": 0,
+   "joined": 18,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 888 mean?",
+   "page": "errors-17",
+   "meaning": 1,
+   "keyword": 19,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 616 mean?",
+   "page": "errors-18",
+   "meaning": 7,
+   "keyword": 0,
+   "joined": 20,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "word",
+   "question": "What does error 879 mean?",
+   "page": "errors-19",
+   "meaning": 4,
+   "keyword": 20,
+   "joined": 10,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 551 mean?",
+   "page": "errors-20",
+   "meaning": 3,
+   "keyword": 5,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 988 mean?",
+   "page": "errors-21",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 17,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 607 mean?",
+   "page": "errors-22",
+   "meaning": 5,
+   "keyword": 10,
+   "joined": 5,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 658 mean?",
+   "page": "errors-23",
+   "meaning": 6,
+   "keyword": 6,
+   "joined": 3,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "word",
+   "question": "What does error 781 mean?",
+   "page": "errors-24",
+   "meaning": 10,
+   "keyword": 15,
+   "joined": 12,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "small",
+   "question": "What does e-209 mean?",
+   "page": "errors-01",
+   "meaning": 6,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-169 mean?",
+   "page": "errors-02",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "small",
+   "question": "What does e-357 mean?",
+   "page": "errors-03",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-339 mean?",
+   "page": "errors-04",
+   "meaning": 12,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 2
+  },
+  {
+   "way": "small",
+   "question": "What does e-160 mean?",
+   "page": "errors-05",
+   "meaning": 3,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-664 mean?",
+   "page": "errors-06",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-706 mean?",
+   "page": "errors-07",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-174 mean?",
+   "page": "errors-08",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-548 mean?",
+   "page": "errors-09",
+   "meaning": 7,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-365 mean?",
+   "page": "errors-10",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-648 mean?",
+   "page": "errors-11",
+   "meaning": 3,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-945 mean?",
+   "page": "errors-12",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-542 mean?",
+   "page": "errors-13",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-822 mean?",
+   "page": "errors-14",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-387 mean?",
+   "page": "errors-15",
+   "meaning": 5,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-428 mean?",
+   "page": "errors-16",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-888 mean?",
+   "page": "errors-17",
+   "meaning": 4,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-616 mean?",
+   "page": "errors-18",
+   "meaning": 4,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-879 mean?",
+   "page": "errors-19",
+   "meaning": 2,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-551 mean?",
+   "page": "errors-20",
+   "meaning": 6,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-988 mean?",
+   "page": "errors-21",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-607 mean?",
+   "page": "errors-22",
+   "meaning": 4,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-658 mean?",
+   "page": "errors-23",
+   "meaning": 6,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "small",
+   "question": "What does e-781 mean?",
+   "page": "errors-24",
+   "meaning": 11,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 4
+  },
+  {
+   "way": "product",
+   "question": "Can I change an RX-7?",
+   "page": "rx7-orders",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "productJoined",
+   "question": "Can I change an RX7?",
+   "page": "rx7-orders",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "product",
+   "question": "Is SKU-4471 in stock?",
+   "page": "sku-4471",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "productJoined",
+   "question": "Is SKU4471 in stock?",
+   "page": "sku-4471",
+   "meaning": 1,
+   "keyword": 3,
+   "joined": 2,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "product",
+   "question": "When do you get SKU-4417 again?",
+   "page": "sku-4417",
+   "meaning": 1,
+   "keyword": 1,
+   "joined": 1,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  },
+  {
+   "way": "productJoined",
+   "question": "When do you get SKU4417 again?",
+   "page": "sku-4417",
+   "meaning": 1,
+   "keyword": 0,
+   "joined": 11,
+   "splitKeyword": 1,
+   "splitJoined": 1
+  }
+ ],
+ "other": [
+  {
+   "question": "My package has not arrived yet",
+   "old": 3,
+   "joined": 2,
+   "meaning": 1,
+   "keyword": 0
+  },
+  {
+   "question": "I want a refund, is that possible?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 1
+  },
+  {
+   "question": "Why do I have to sign in again and again?",
+   "old": 16,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 1
+  },
+  {
+   "question": "Can I split the price into smaller amounts?",
+   "old": 6,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 1
+  },
+  {
+   "question": "What is the return window for opened earbuds?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 1
+  },
+  {
+   "question": "The light broke after twelve months",
+   "old": 4,
+   "joined": 10,
+   "meaning": 5,
+   "keyword": 0
+  },
+  {
+   "question": "I ordered by mistake, how do I stop it?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 2
+  },
+  {
+   "question": "What do you charge to send a cheap order?",
+   "old": 11,
+   "joined": 9,
+   "meaning": 1,
+   "keyword": 0
+  },
+  {
+   "question": "Is Nepal on your delivery list?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 1
+  },
+  {
+   "question": "What is the maximum weight of a package?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 0
+  },
+  {
+   "question": "Is it too late to edit my RX-7 purchase?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 1
+  },
+  {
+   "question": "Do you still have item SKU-4471?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 2
+  },
+  {
+   "question": "When is SKU-4417 back?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 1
+  },
+  {
+   "question": "Can I buy lamp 4741 right now?",
+   "old": 1,
+   "joined": 1,
+   "meaning": 1,
+   "keyword": 3
+  }
+ ],
+ "counted": [
+  0,
+  1,
+  0,
+  0,
+  1,
+  6,
+  0,
+  0,
+  2,
+  1,
+  1,
+  1,
+  16,
+  3,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ]
+}

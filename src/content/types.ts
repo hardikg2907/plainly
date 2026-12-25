@@ -5,7 +5,7 @@ export type Tone = "ok" | "bad" | "soft";
 /** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. `past` are the boxes where it has been. */
 export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; past?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
-export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "together" | "once" | "arrows" | "learn" | "opposite" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh" | "bare" | "count" | "marks" | "parcel" | "places" | "room" | "graded" | "lay" | "named" | "sheets" | "tally" | "weigh" | "cut" | "exam" | "rare" | "scores" | "sharpen" | "softmax" | "strip" | "sure";
+export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "together" | "once" | "arrows" | "learn" | "opposite" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh" | "bare" | "count" | "marks" | "parcel" | "places" | "room" | "cut" | "exam" | "rare" | "scores" | "sharpen" | "softmax" | "strip" | "sure" | "average" | "blur" | "dilute" | "repeat" | "unread" | "byhand" | "counted" | "typed" | "weigh" | "cost" | "graded" | "lay" | "named" | "sheets" | "tally";
 export type Panel =
   /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. With `enter`, it begins at the beat before it and moves. */
   | { p: "scene"; id: SceneId; at: number; enter?: boolean }
@@ -105,8 +105,8 @@ export interface BuildStep extends Base {
   parts?: BuildPart[];
   /** A line that the reader runs with the finished code. */
   play?: string;
-  /** Other lines for the place of `play`, when only stored inputs work. `miss` says why another input fails. */
-  tries?: { say: string; miss: string; lines: { name: string; code: string }[] };
+  /** Other lines for the place of `play`. When only stored inputs work, `miss` says why another one fails. */
+  tries?: { say: string; miss?: string; lines: { name: string; code: string }[] };
   /** From here on: for a reader who writes everything without help. `task` says what. */
   starter: string;
   tests: BuildTest[];

@@ -1,0 +1,56 @@
+import typedFile from "../../data/hybrid-typed.json";
+import { data, keywords, rank, recall } from "@/lib/search";
+
+// Only plain values: the build keeps them and leaves the large files that they come from.
+const inTop = (place: number) => place > 0 && place <= 3;
+
+const words = keywords("section");
+/** The points of a word, from the number of pieces that have it. The same form as in search.ts. */
+const pointsFor = (n: number) => Math.log(1 + (words.size - n + 0.5) / (n + 0.5));
+const word = (text: string) => ({ text, pieces: words.piecesWith(text), points: pointsFor(words.piecesWith(text)) });
+export const PIECES = words.size;
+export const CODE = word("E-781");
+export const ORDER = word("order");
+export const ERROR = word("error");
+
+/** How much `copies` of a word count. `long` is 1 for a piece of average length. */
+const factor = (copies: number, long = 1) => (copies * 2.2) / (copies + 1.2 * long);
+export const COPIES = [1, 2, 3, 10].map((n) => ({ n, factor: factor(n) }));
+const longOf = (times: number) => 0.25 + 0.75 * times;
+export const LENGTHS = [0.5, 1, 2].map((times) => ({ times, long: longOf(times), factor: factor(1, longOf(times)) }));
+/** E-781 once and “error” twice, in a piece of average length. */
+export const HAND = CODE.points * factor(1) + ERROR.points * factor(2);
+
+export const COUNTED = { hits: typedFile.counted.filter(inTop).length, n: typedFile.counted.length };
+export const BM25 = recall("keyword");
+
+const rrfPoints = (...places: number[]) => places.reduce((sum, p) => sum + 1 / (60 + p), 0);
+/** First in one list, second in both, third in both. */
+export const RRF = { first: rrfPoints(1), second: rrfPoints(2, 2), third: rrfPoints(3, 3) };
+const joinedWith = (k: number) => {
+  const hits = data.questions.filter((q, i) => {
+    const points = new Map<string, number>();
+    for (const list of [rank("meaning", i), rank("keyword", i)]) list.forEach((h, place) => points.set(h.page, (points.get(h.page) ?? 0) + 1 / (k + 1 + place)));
+    return inTop([...points].sort((a, b) => b[1] - a[1]).map(([page]) => page).indexOf(q.page) + 1);
+  });
+  return hits.length;
+};
+export const CONSTANT = { zero: joinedWith(0), sixty: joinedWith(60), n: data.questions.length };
+
+type Way = "written" | "joined" | "spaced" | "word" | "small";
+const way = (name: Way) => {
+  const rows = typedFile.typed.filter((r) => r.way === name);
+  const count = (key: "meaning" | "keyword" | "joined" | "splitKeyword" | "splitJoined") => rows.filter((r) => inTop(r[key])).length;
+  return { n: rows.length, meaning: count("meaning"), keyword: count("keyword"), joined: count("joined"), splitKeyword: count("splitKeyword"), splitJoined: count("splitJoined") };
+};
+export const TYPED = { written: way("written"), joined: way("joined"), spaced: way("spaced"), word: way("word"), small: way("small") };
+const repaired = Object.values(TYPED);
+export const REPAIRED = {
+  keyword: Math.min(...repaired.map((w) => w.splitKeyword)),
+  least: Math.min(...repaired.map((w) => w.splitJoined)),
+  most: Math.max(...repaired.map((w) => w.splitJoined)),
+  ways: repaired.length,
+};
+export const OTHER_WORDS = { n: typedFile.other.length, meaning: typedFile.other.filter((r) => inTop(r.meaning)).length, joined: typedFile.other.filter((r) => inTop(r.joined)).length };
+/** A few code questions, as typed on the page. */
+export const ASKED_CODES = typedFile.typed.filter((r) => r.way === "written").slice(0, 3).map((r) => r.question.match(/E-\d+/)![0]);

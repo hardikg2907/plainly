@@ -58,7 +58,7 @@ describe("logic", () => {
     expect(suggest({ lessons: { rag: lesson }, drills: {} })).toBeNull();
     expect(suggest({ lessons: { rag: lesson }, drills: {} }, "interview")!.id).toBe("explain-rag");
     const hybrid = { lessons: { hybrid: lesson }, drills: {} };
-    expect(suggest(hybrid)!.id).toBe("write-rrf");
+    expect(suggest(hybrid)).toBeNull();
     expect(suggest(hybrid, "interview")!.id).toBe("router-or-rrf");
     expect(suggest({ lessons: { hybrid: lesson, chunk: lesson }, drills: {} })!.id).toBe("earbuds-log");
     expect(suggest({ lessons: { embed: lesson }, drills: { "two-models": "2026-12-05", "size-and-cost": "2026-12-03" } })!.id).toBe("size-and-cost");
@@ -205,28 +205,28 @@ describe("code", () => {
   const editor = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Your Python code" });
   const test = { call: "f()", want: "1", got: "1", ok: true, error: null, printed: "" };
   const reply = (result: Partial<RunResult>) => worker().say({ t: "done", id: worker().asked.at(-1)!.id, result: { error: null, printed: "", tests: [], ...result } });
-  const start = async () => { await open("write-rrf").catch(() => {}); await screen.findByRole("textbox", { name: "Your Python code" }); };
+  const start = async () => { await open("write-recall").catch(() => {}); await screen.findByRole("textbox", { name: "Your Python code" }); };
 
   it("waits for Python, shows results, and finishes when all tests pass", async () => {
-    render(<DrillView id="write-rrf" />);
+    render(<DrillView id="write-recall" />);
     await screen.findByText(/Python is starting/);
     await userEvent.click(button("Run the tests"));
     expect(worker().asked).toHaveLength(0);
     worker().say({ t: "ready" });
-    expect(worker().asked[0]!.code).toContain("def rrf(lists):");
+    expect(worker().asked[0]!.code).toContain("def recall_at_k(results, right, k):");
     reply({ printed: "hello", tests: [test, { ...test, call: "f(2)", ok: false, got: "None" }] });
     const failed = (await screen.findByText("f(2)")).closest("li")!;
     expect(within(failed).getByText("None")).toBeTruthy();
     expect(within(failed).getByText("Failed")).toBeTruthy();
     expect(screen.getByText("hello")).toBeTruthy();
-    expect(done("write-rrf")).toBe(false);
+    expect(done("write-recall")).toBe(false);
     await userEvent.click(button("Run the tests"));
     reply({ tests: [test] });
-    await screen.findByText(/Why 60/);
-    expect(done("write-rrf")).toBe(true);
+    await screen.findByText(/empty list matters/);
+    expect(done("write-recall")).toBe(true);
   });
   it("shows an error with its line, and opens hints one by one and the solution after a try", async () => {
-    render(<DrillView id="write-rrf" />);
+    render(<DrillView id="write-recall" />);
     await screen.findByText(/Python is starting/);
     worker().say({ t: "ready" });
     expect(screen.queryByRole("button", { name: "Show a solution" })).toBeNull();
@@ -237,10 +237,10 @@ describe("code", () => {
     expect(await screen.findByText("Line 2: SyntaxError: invalid syntax")).toBeTruthy();
     await userEvent.click(button("Show a solution"));
     await userEvent.click(button("Finish the drill"));
-    expect(done("write-rrf")).toBe(true);
+    expect(done("write-recall")).toBe(true);
   });
   it("stops an endless loop after 5 seconds and starts a new worker", async () => {
-    render(<DrillView id="write-rrf" />);
+    render(<DrillView id="write-recall" />);
     await screen.findByText(/Python is starting/);
     const first = worker();
     first.say({ t: "ready" });
@@ -254,7 +254,7 @@ describe("code", () => {
     expect(screen.getByText(/We stopped your code/)).toBeTruthy();
   });
   it("says when Python can't start, and tries again", async () => {
-    render(<DrillView id="write-rrf" />);
+    render(<DrillView id="write-recall" />);
     await screen.findByText(/Python is starting/);
     worker().say({ t: "failed", fault: "python" });
     await userEvent.click(button("Try again"));
@@ -288,7 +288,7 @@ describe("the filters of Practice", () => {
     expect(ids[0]).toBe("size-and-cost");
     expect(ids.at(-1)).toBe("two-models");
     expect(ids).toHaveLength(drillsOf("practice", DRILL_LIST).length);
-    expect(showDrills(p, DRILL_LIST, "ready").map((d) => d.id)).toEqual(["size-and-cost", "write-rrf"]);
+    expect(showDrills(p, DRILL_LIST, "ready").map((d) => d.id)).toEqual(["size-and-cost"]);
   });
   it("shows each drill and project under one kind", () => {
     const kinds = FILTERS.map((f) => f.id).filter((id) => id !== "all" && id !== "ready");
@@ -311,11 +311,11 @@ describe("the filters of Practice", () => {
 });
 
 it("Escape leaves a drill, but not from the code", async () => {
-  history.replaceState(null, "", "/drills/write-rrf");
-  render(<DrillView id="write-rrf" />);
+  history.replaceState(null, "", "/drills/write-recall");
+  render(<DrillView id="write-recall" />);
   (await screen.findByLabelText("Your Python code")).focus();
   await userEvent.keyboard("{Escape}");
-  expect(location.pathname).toBe("/drills/write-rrf");
+  expect(location.pathname).toBe("/drills/write-recall");
   act(() => (document.activeElement as HTMLElement).blur());
   await userEvent.keyboard("{Escape}");
   expect(location.pathname).toBe("/practice");
