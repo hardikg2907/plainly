@@ -17,6 +17,7 @@ const FILES = {
   chunk: () => import("./scenes/chunk"),
   hybrid: () => import("./scenes/hybrid"),
   measure: () => import("./scenes/measure"),
+  "measure-deep": () => import("./scenes/measure-deep"),
   grounded: () => import("./scenes/grounded"),
   scale: () => import("./scenes/scale"),
   space: () => import("./space/space"),
@@ -34,6 +35,7 @@ export const SCENE_FILES: Record<SceneId, File> = {
   topics: "chunk", shatter: "chunk", large: "chunk", stamp: "chunk",
   lists: "hybrid", code: "hybrid", join: "hybrid", price: "hybrid",
   examples: "measure", run: "measure", mix: "measure", answers: "measure",
+  bounds: "measure-deep", certain: "measure-deep", doubt: "measure-deep", draw: "measure-deep", flips: "measure-deep", sums: "measure-deep",
   broken: "grounded", crowd: "grounded", refuse: "grounded", proof: "grounded",
   skip: "scale", effort: "scale", rights: "scale", fresh: "scale",
 };
@@ -49,7 +51,7 @@ const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promis
   embed: { text: () => import("@/content/lessons/embed").then((m) => m.embed), cases: () => import("./cases/embed.data"), files: ["embed", "space", "try"], later: ["embed-deep"] },
   chunk: { text: () => import("@/content/lessons/chunk").then((m) => m.chunk), cases: () => import("./cases/chunk.data"), files: ["chunk"] },
   hybrid: { text: () => import("@/content/lessons/hybrid").then((m) => m.hybrid), cases: () => import("./cases/hybrid.data"), files: ["hybrid"] },
-  measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure"] },
+  measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure"], later: ["measure-deep"] },
   grounded: { text: () => import("@/content/lessons/grounded").then((m) => m.grounded), cases: () => import("./cases/grounded.data"), files: ["grounded"] },
   scale: { text: () => import("@/content/lessons/scale").then((m) => m.scale), cases: () => import("./cases/scale.data"), files: ["scale"] },
 };
