@@ -37,7 +37,7 @@ const DOWN = "{'A': 0.4, 'B': 0.3, 'C': 0.2, 'D': 0.1}", STAR = "{'S': 0.1, 'x':
 const GIVEN = `def links_with(m):
     links = {piece: set() for piece in range(len(scale_walk["near"]))}
     for piece, near in enumerate(scale_walk["near"]):
-        for other in near[:m]:
+        for other in near[:max(m, 0)]:
             links[piece].add(other)
             links[other].add(piece)
     return links
@@ -57,8 +57,8 @@ const SHARE = "def found_share(scores, links, start):\n    found = 0\n    for sc
 
 export const scale: Lesson = {
   id: "scale", chapter: "search", title: "Vector indexes and access control", line: "Search millions of pages, and show only the allowed ones", minutes: 30, question: "scale",
-  see: "How an index finds pieces fast, what it can miss, what it costs in memory, and how each customer gets only their own pages.",
-  builds: "The walk of an index in Python, compared with the exact search on our real pieces.",
+  see: "How an index finds pieces fast, what it misses and costs, and how each customer gets only their own pages.",
+  builds: "The walk of an index in Python, on our real pieces.",
   steps: [
     {
       id: "skip", kind: "show", title: "Skip most of the pieces",
@@ -163,7 +163,7 @@ export const scale: Lesson = {
     },
     {
       id: "rest", kind: "rest", title: "You have the idea",
-      say: "You know what to do with millions of pages: an index skips most of them, and a filter keeps each shop to its own.\nNext come fresh pages, the memory of an index, and a walk that you build yourself.",
+      say: "You know what to do with millions of pages: an index skips most of them, and a filter keeps each shop to its own.\nNext come fresh pages and the whole picture, then the memory of an index, and a walk that you build.",
     },
     {
       id: "copy", kind: "show", title: "The index is a copy",
@@ -202,15 +202,16 @@ export const scale: Lesson = {
       id: "memory", kind: "show", title: "How much memory does an index need?",
       keep: "Count the bytes before you build: each number of each piece, and then the links.",
       beats: [
-        { say: "A fast index usually stays in [[ram|memory]], the part of a computer that is read very quickly.\nBut memory is limited, and it costs money. So before you build, you work out how much you need.", pic: "A computer with a small fast memory and a large slow disk. The index stands in the memory." },
-        { say: `Start with one piece. Our model gives it ${size} numbers, and each number usually takes ${BYTES} [[byte|bytes]].\nSo one piece needs ${size}\u00a0×\u00a0${BYTES}\u00a0=\u00a0${count(numbers)} bytes.`, pic: `One piece as a row of ${size} numbers. Under it: ${size} × ${BYTES} = ${count(numbers)} bytes.` },
-        { say: `Now take a million pieces. That is ${count(numbers)} bytes a million times, about ${gb(numbers * 1e6)} billion bytes.\nA billion bytes is 1\u00a0GB. So the numbers alone need ${gb(numbers * 1e6)}\u00a0GB.`, pic: `Many rows of numbers, and one bar for a million pieces: ${gb(numbers * 1e6)} GB.` },
-        { say: `The links need room too. A common setting is ${SETTING}, and the lowest layer then keeps up to ${SETTING * 2} links for each piece.\nA link takes ${BYTES} bytes, so that is ${links} bytes more.`, pic: `Next to the row of numbers, a short row of ${SETTING * 2} links: ${links} bytes.` },
+        { say: "A fast index usually stays in [[ram|memory]], the part of a computer that is read very quickly.\nBut memory is limited, and it costs money. So before you build, you work out how much you need.", pic: "A small box for the memory, which is fast, and a large box for the disk, which is slow. The index stands in the memory.", panel: scene("bytes", 0) },
+        { say: `Start with one piece. Our model gives it ${size} numbers, and each number usually takes ${BYTES} [[byte|bytes]].\nSo one piece needs ${size}\u00a0×\u00a0${BYTES}\u00a0=\u00a0${count(numbers)} bytes.`, pic: `One piece as a row of ${size} numbers. Under it: ${size} × ${BYTES} = ${count(numbers)} bytes.`, panel: scene("bytes", 1) },
+        { say: `Now take a million pieces. That is ${count(numbers)} bytes a million times, about ${gb(numbers * 1e6)} billion bytes.\nA billion bytes is 1\u00a0GB. So the numbers alone need ${gb(numbers * 1e6)}\u00a0GB.`, pic: `A block of a million rows, and under it: ${count(numbers)} bytes times a million is ${gb(numbers * 1e6)} GB.`, panel: scene("bytes", 2) },
+        { say: `The links need room too. A common setting is ${SETTING}, and the lowest layer then keeps up to ${SETTING * 2} links for each piece.\nA link takes ${BYTES} bytes, so that is ${links} bytes more.`, pic: `Next to the block of numbers, a thin part for the links: ${links} bytes for each piece.`, panel: scene("bytes", 3) },
+        { say: `Is that too much? A number can also take 2 bytes and not ${BYTES}, which halves the memory for the numbers.\nThe search can then get a little less exact, so you test it on your own questions.`, pic: `The block of numbers is half as wide now: ${count(size * 2)} bytes for each piece. The part for the links stays the same.`, panel: scene("bytes", 4) },
       ],
     },
     {
       id: "memory-ask", kind: "number", value: ((numbers + links) * 1e7) / 1e9, tolerance: 0.4, unit: "GB",
-      ask: `The shops will have 10 million pieces, with ${size} numbers each and the same links. About how much memory do the numbers and links need, in GB?`,
+      ask: `The shops will have 10 million pieces, with ${size} numbers each, ${BYTES} bytes for each number, and the same links. About how much memory do they need, in GB?`,
       hint: "First the bytes for one piece: numbers and links. Then 10 million times that.",
       then: [
         `${count(numbers)}\u00a0+\u00a0${links}\u00a0=\u00a0${count(numbers + links)} bytes for each piece, and 10 million times that is ${gb((numbers + links) * 1e7, 0)}\u00a0GB. As a formula: numbers\u00a0×\u00a0${BYTES}\u00a0+\u00a0M\u00a0×\u00a02\u00a0×\u00a0${BYTES}, where M is the setting of ${SETTING}. The text of the pieces is not in this sum.`,
@@ -221,14 +222,14 @@ export const scale: Lesson = {
       id: "road", kind: "show", title: "One walk, no list",
       keep: "The simplest walk holds one piece, and moves only to a neighbour with a higher score.",
       beats: [
-        { say: "The walk is the heart of an index, so let us look at its simplest form: one layer, and no list.\nIt is called [[greedy|greedy search]], because it always takes the step that looks best right now.", pic: "One layer of points with links, and one marker on the point where the walk is." },
-        { say: "Here is a made-up road of four pieces, A to D. Each one is linked only to the pieces next to it.\nEach has a score for the question: A has 0.1, B has 0.5, C has 0.3 and D has 0.9.", pic: "A road A, B, C, D with a score under each point." },
-        { say: "The walk compares the question with all neighbours of its piece. It moves to the best one, but only if that score is higher than its own.\nIf none is higher, it stops.", pic: "The same road. A marker stands on A." },
+        { say: "You have seen a walk stop before it reached the closest piece. Now we add the scores.\nTake the simplest walk, with one layer and no list. It is called [[greedy|greedy search]], as it always takes the step that looks best now.", pic: "A road of four points, A to D, each linked to the next. A marker stands on A.", panel: scene("road", 0) },
+        { say: "Here is a made-up road of four pieces, A to D. Each one is linked only to the pieces next to it.\nEach has a score for the question: A has 0.1, B has 0.5, C has 0.3 and D has 0.9.", pic: "A column for each piece, as high as its score. B is a small hill, and D is much higher, behind the lower C.", panel: scene("road", 1) },
+        { say: "The walk compares the question with all neighbours of its piece. It moves to the best one, but only if that score is higher than its own.\nIf none is higher, it stops.", pic: "The marker on A looks at its one neighbour, B.", panel: scene("road", 2) },
       ],
     },
     {
       id: "road-ask", kind: "choice",
-      ask: "The walk starts at A. Where does it stop?",
+      ask: "A has a score of 0.1, B has 0.5, C has 0.3 and D has 0.9. The walk starts at A. Where does it stop?",
       options: ["It stops at B", "It goes on and stops at C", "It goes on and stops at D"], ok: 0,
       miss: { 1: "C has a lower score than B, so the walk does not move from B to C.", 2: "D has the highest score, but the way to it leads over C, and C is lower than B." },
       hint: "At each piece, the walk looks only at the neighbours, not at the whole road.",
@@ -238,13 +239,14 @@ export const scale: Lesson = {
       id: "real", kind: "show", title: "The same walk on real pieces",
       keep: "We ran the simplest walk on the real pieces of our help pages.",
       beats: [
-        { say: `Our road was made up. So we built one layer for the ${walked.pieces} real pieces of our help pages.\nEach piece is linked to the ${four.links} pieces closest to it, and each link goes both ways.`, pic: `${walked.pieces} points. From one of them, links go to its closest ones.` },
-        { say: `Then we ran the walk for our ${walked.questions} questions, and we used every piece once as the start.\nAfter each walk, the exact search told us which piece was really the closest.`, pic: "A marker walks from one point. A ring marks the closest piece of all." },
+        { say: `Our road was made up. So we built one layer for the ${walked.pieces} real pieces of our help pages.\nEach piece is linked to the ${four.links} pieces closest to it, and each link goes both ways.`, pic: `A flat map of ${walked.pieces} points, where points near each other are alike. Links join each one with its closest ones.`, panel: scene("walk", 0) },
+        { say: `Then we ran the walk for our ${walked.questions} questions, and we used every piece once as the start.\nAfter each walk, the exact search told us which piece was really the closest.`, pic: "One point is marked as a start, and a ring marks the piece that is closest to one question.", panel: scene("walk", 1) },
       ],
     },
     {
       id: "real-guess", kind: "choice", guess: true,
       ask: "How often did the walk end at the closest piece?",
+      panelAfter: scene("walk", 2),
       options: ["About 90 times in 100", "About 60 times in 100", "About 25 times in 100"], ok: 2, miss: {},
       hint: "The walk has no list and no second try.",
       then: [`In ${per100(four.found)} of 100 walks. It compared only ${four.compared.toFixed(0)} of the ${walked.pieces} pieces on average, so it skipped a lot, and it mostly stopped too early.`],
@@ -253,12 +255,12 @@ export const scale: Lesson = {
       id: "stuck", kind: "show", title: "Longer lists and better links",
       keep: "A longer list finds more. Links that lead to different places find more too.",
       beats: [
-        { say: `Why so bad? ${lists.pieces} of our pieces are lists of error codes, and they look very much alike.\nAll ${lists.inside} links that these lists choose for themselves go to another of these lists. So they form a group.`, pic: `A tight group of ${lists.pieces} points with many links inside it, and few links to the other points.` },
-        { say: `A walk in this group does not easily get out. We looked at the walks that started there, with the closest piece outside.\n${per100(lists.end / lists.walks)} of 100 ended at another of these lists.`, pic: "A marker goes round inside the group. The closest piece is far outside." },
-        { say: `What helps? First, the list that you know. With room for ${listed.room} pieces and not one, the walk found the closest piece in ${per100(listed.found)} of 100 cases.\nThat is better, but not good.`, pic: `Two bars: ${per100(four.found)} with room for one piece, and ${per100(listed.found)} with room for ${listed.room}.` },
-        { say: "We can also choose better links. A piece first links to its closest one.\nThe next one gets a link only if it is closer to this piece than to each linked neighbour. So the links point to different places.", pic: "A new point with its closest neighbour linked. A second candidate next to that neighbour gets no link, and a third one on the other side gets one." },
-        { say: `With this rule and room for ${ruled.room}, the walk found the closest piece in ${per100(ruled.found)} of 100 cases, with even fewer links.\nThe rule comes from the paper about HNSW.`, pic: `A third bar: ${per100(ruled.found)}.` },
-        { say: `But take care with these numbers. This is one layer and ${walked.pieces} pieces, not HNSW, and the walk still compared ${ruled.compared.toFixed(0)} of the ${walked.pieces}.\nA large index needs its own test.`, pic: "The same three bars." },
+        { say: `Why so bad? ${lists.pieces} of our pieces are lists of error codes, and they look very much alike.\nAll ${lists.inside} links that these lists choose for themselves go to another of these lists. So they form a group.`, pic: `The map again. The ${lists.pieces} lists are squares, and they stand close together, with many links between them.`, panel: scene("repair", 0) },
+        { say: `A walk in this group does not easily get out. We looked at the walks that started there, with the closest piece outside.\n${per100(lists.end / lists.walks)} of 100 ended at another of these lists.`, pic: "A walk starts on a square, goes from square to square, and stops there. The ring of the closest piece is far away.", panel: scene("repair", 1) },
+        { say: `What helps? First, the list that you know. With room for ${listed.room} pieces and not one, the walk found the closest piece in ${per100(listed.found)} of 100 cases.\nThat is better, but not good.`, pic: `Two bars: ${per100(four.found)} with room for one piece, and ${per100(listed.found)} with room for ${listed.room}.`, panel: scene("repair", 2) },
+        { say: "We can also choose better links. A piece first links to its closest one.\nThe next one gets a link only if it is closer to this piece than to each linked neighbour. So the links point to different places.", pic: "A new piece and three others. The first is linked. The second is nearer to the first than to the new piece, and gets no link. The third is on the other side, and gets one.", panel: scene("repair", 3) },
+        { say: `With this rule and room for ${ruled.room}, the walk found the closest piece in ${per100(ruled.found)} of 100 cases, with even fewer links.\nThe rule comes from the paper about HNSW.`, pic: `A third bar: ${per100(ruled.found)}.`, panel: scene("repair", 4) },
+        { say: `But take care with these numbers. This is one layer and ${walked.pieces} pieces, not HNSW, and the walk still compared ${ruled.compared.toFixed(0)} of the ${walked.pieces}.\nA large index needs its own test.`, pic: "The same three bars.", panel: scene("repair", 5) },
       ],
     },
     {
@@ -329,6 +331,10 @@ export const scale: Lesson = {
         },
       ],
       play: "print(share(4))",
+      tries: {
+        say: `share(m) runs all the walks, with m links for each piece. Any whole number from 0 to ${walked.pieces - 1} works. Press one, or change the number yourself.`,
+        lines: [2, 4, 8, walked.pieces - 1].map((m) => ({ name: `share(${m})`, code: `print(share(${m}))` })),
+      },
       starter: "def greedy(score, links, start):\n    # go to the best linked piece, and stop when none is better\n    pass\n\ndef found_share(scores, links, start):\n    # the share of questions for which greedy() ends at the best piece of all\n    pass\n",
       tests: [
         { why: "Rising scores: the walk reaches the end of the road", call: `greedy(${UP}, ${ROAD}, 'A')`, want: "'D'" },
@@ -346,7 +352,7 @@ export const scale: Lesson = {
       solution: CLOSEST.replace("___", "best") + "\n" + GREEDY.replace("___", "here") + "\n" + SHARE.replace("___", "exact"),
       then: [
         `With ${four.links} links it prints ${four.found.toFixed(2)}: the walk found the closest piece in about one walk in four, as in our test.`,
-        `Change the ${four.links} and run it again. With ${walked.pieces - 1}, every piece is linked to all others. What must it print then, and why?`,
+        `Now press share(${walked.pieces - 1}). With so many links, it prints 1.0. Why can the walk never miss then? A larger number gives 1.0 too, and a number below 0 counts as 0.`,
       ],
     },
   ],

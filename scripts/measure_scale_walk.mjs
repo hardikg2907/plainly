@@ -67,14 +67,52 @@ for (const score of sims) {
   for (const start of lists) { trap.walks += 1; trap.end += lists.includes(search(four, score, start, 1).end) ? 1 : 0; }
 }
 const file = path.join(os.homedir(), ".cache/plainly-measure/hnsw-200000.faiss");
+/** A flat map: points move until their distances follow 1 minus the score, as well as two directions allow. */
+function flat() {
+  let seed = 7;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let points = all.map(() => [random(), random()]);
+  const want = alike.map((row) => row.map((x) => Math.max(0.08, 1 - x)));
+  for (let round = 0; round < 600; round++) {
+    points = points.map((p, i) => {
+      let x = 0, y = 0, sum = 0;
+      for (const j of all) {
+        if (i === j) continue;
+        const d = want[i][j], w = 1 / (d * d), far = Math.hypot(p[0] - points[j][0], p[1] - points[j][1]) || 1e-9;
+        x += w * (points[j][0] + (d * (p[0] - points[j][0])) / far);
+        y += w * (points[j][1] + (d * (p[1] - points[j][1])) / far);
+        sum += w;
+      }
+      return [x / sum, y / sum];
+    });
+  }
+  // Turn the map so that its longest side lies flat, then scale it into a box.
+  const mid = [0, 1].map((k) => points.reduce((a, p) => a + p[k], 0) / N);
+  const c = points.map((p) => [p[0] - mid[0], p[1] - mid[1]]);
+  const turn = 0.5 * Math.atan2(2 * c.reduce((a, p) => a + p[0] * p[1], 0), c.reduce((a, p) => a + p[0] * p[0] - p[1] * p[1], 0));
+  const t = c.map(([x, y]) => [x * Math.cos(turn) + y * Math.sin(turn), y * Math.cos(turn) - x * Math.sin(turn)]);
+  const lo = [0, 1].map((k) => Math.min(...t.map((p) => p[k]))), hi = [0, 1].map((k) => Math.max(...t.map((p) => p[k])));
+  const q = t.map((p) => [100 * ((p[0] - lo[0]) / (hi[0] - lo[0])), 70 * ((p[1] - lo[1]) / (hi[1] - lo[1]))]);
+  // Very alike pieces would lie on each other, so close points move apart a little.
+  for (let round = 0; round < 200; round++)
+    for (const i of all)
+      for (const j of all.slice(i + 1)) {
+        const dx = q[j][0] - q[i][0], dy = q[j][1] - q[i][1], far = Math.hypot(dx, dy) || 1e-9;
+        if (far >= 5) continue;
+        const push = (5 - far) / 2 / far;
+        q[i] = [q[i][0] - dx * push, q[i][1] - dy * push];
+        q[j] = [q[j][0] + dx * push, q[j][1] + dy * push];
+      }
+  return q.map((p) => p.map((v) => +v.toFixed(1)));
+}
 const out = {
-  pieces: N, questions: sims.length,
+  pieces: N, questions: sims.length, map: flat(),
   walk: [2, 3, 4, 6, 8].map((m) => measure(m, 1, false)),
   room: [false, true].flatMap((rule) => [1, 3, 6, 10].map((room) => measure(4, room, rule))),
   lists: { pieces: lists.length, links: inside.length, inside: inside.filter(Boolean).length, fromOutside: crossing.length, ...trap },
   // 1,024 numbers for each piece and 16 links, as measure_index.py built it.
   file: { pieces: 200_000, numbers: 1024, links: 16, bytes: fs.statSync(file).size },
 };
-fs.writeFileSync(path.join(root, "src/data/scale-walk.json"), `${JSON.stringify(out, null, 1)}\n`);
+fs.writeFileSync(path.join(root, "src/data/scale-walk.json"), `${JSON.stringify(out, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, "[$1, $2]")}\n`);
 fs.writeFileSync(path.join(root, "public/data/scale_walk.json"), `${JSON.stringify({ scores: sims, near })}\n`);
-console.log(out);
+console.log({ ...out, map: out.map.length });

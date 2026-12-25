@@ -21,6 +21,7 @@ const FILES = {
   measure: () => import("./scenes/measure"),
   grounded: () => import("./scenes/grounded"),
   scale: () => import("./scenes/scale"),
+  "scale-deep": () => import("./scenes/scale-deep"),
   space: () => import("./space/space"),
   try: () => import("./panels/try"),
 };
@@ -40,6 +41,7 @@ export const SCENE_FILES: Record<SceneId, File> = {
   examples: "measure", run: "measure", mix: "measure", answers: "measure",
   broken: "grounded", crowd: "grounded", refuse: "grounded", proof: "grounded",
   skip: "scale", effort: "scale", rights: "scale", fresh: "scale",
+  bytes: "scale-deep", repair: "scale-deep", road: "scale-deep", walk: "scale-deep",
 };
 /** The id of a scene, with a capital, is the name of its component in the file. */
 export const sceneName = (id: SceneId) => id[0]!.toUpperCase() + id.slice(1);
@@ -55,7 +57,7 @@ const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promis
   hybrid: { text: () => import("@/content/lessons/hybrid").then((m) => m.hybrid), cases: () => import("./cases/hybrid.data"), files: ["hybrid"], later: ["hybrid-deep"] },
   measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure"] },
   grounded: { text: () => import("@/content/lessons/grounded").then((m) => m.grounded), cases: () => import("./cases/grounded.data"), files: ["grounded"] },
-  scale: { text: () => import("@/content/lessons/scale").then((m) => m.scale), cases: () => import("./cases/scale.data"), files: ["scale"] },
+  scale: { text: () => import("@/content/lessons/scale").then((m) => m.scale), cases: () => import("./cases/scale.data"), files: ["scale"], later: ["scale-deep"] },
 };
 const lessonAt = (id: string) => (Object.hasOwn(LESSONS, id) ? LESSONS[id] : undefined);
 /** Pictures far down a long lesson. The page does not wait for them, or it would be too large. */
