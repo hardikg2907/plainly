@@ -3,7 +3,7 @@ import { type ReactNode, Suspense, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import type { AskStep } from "@/content/types";
-import { type Answer, correctText, isRight, mixed, readNumber } from "./logic";
+import { type Answer, correctText, isRight, mixed, readNumber, withUnit } from "./logic";
 import { cn } from "@/lib/utils";
 import { Choose } from "./load";
 import { Guessed, Marked, Option, placeName, Result } from "./option";
@@ -73,14 +73,15 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
 
 function Verdict({ step, answer, right }: { step: AskStep; answer: Answer; right: boolean }) {
   const miss = step.kind === "choice" && !right ? step.miss[answer as number] : undefined;
-  const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? nameOf(answer as string) : step.kind === "number" ? String(answer) : null;
+  const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? nameOf(answer as string) : step.kind === "number" ? withUnit(answer as number, step.unit) : null;
+  const yours = step.kind === "number" ? "Your answer" : "You chose";
   if (step.kind === "order") return <><Result right={right} /><InOrder items={step.items} given={answer as string[]} right={right} /></>;
   if (step.kind === "choice" && step.guess) return <Guessed same={right} guess={<RichText text={chosen!} words={false} />} why={miss ? <RichText text={miss} words={false} /> : undefined} came={<RichText text={correctText(step)} words={false} />} />;
   return (
     <>
       <Result right={right} />
-      {!right && chosen ? <Marked right={false} label="You chose" why={miss ? <RichText text={miss} words={false} /> : undefined}><RichText text={chosen} words={false} /></Marked> : null}
-      <Marked right label={right ? "You chose" : "The answer"}>
+      {!right && chosen ? <Marked right={false} label={yours} why={miss ? <RichText text={miss} words={false} /> : undefined}><RichText text={chosen} words={false} /></Marked> : null}
+      <Marked right label={right && step.kind !== "number" ? "You chose" : "The answer"}>
         <RichText text={correctText(step)} words={false} />
       </Marked>
     </>
