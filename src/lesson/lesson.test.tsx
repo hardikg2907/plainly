@@ -305,7 +305,7 @@ describe("drawing", () => {
     expect(missing(["question", "meaning", "model"], [...used])).toEqual(["keyword", "join"]);
     expect(missing([...used], [...used])).toEqual([]);
   });
-  it.each([[320, false], [343, false], [398, false], [600, false], [660, true], [660, false], [724, false], [880, false]])("keeps map labels apart at %i wide, in a low window: %s", (width, short) => {
+  it.each([[320, false], [335, false], [343, false], [361, false], [380, false], [398, false], [600, false], [640, false], [655, true], [658, true], [660, false], [724, false], [880, false]])("keeps map labels apart at %i wide, in a low window: %s", (width, short) => {
     const { W: w, H: h, size, narrow } = mapSize(width, short);
     data.questions.forEach((q, i) => {
       if (q.kind !== "plain") return;

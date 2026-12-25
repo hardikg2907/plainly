@@ -1,10 +1,13 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import type { Lesson, NodeId } from "@/content/types";
 import { plain } from "@/lib/markup";
+import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
+import { showActive } from "./in-view";
 import { allPipes, looksBack, panelAt, pipeAt } from "./logic";
 import { PanelView } from "./panel-view";
 import { PipeDiagram } from "./pipe";
+import { now } from "./scenes/shapes";
 import { Replay } from "./show";
 import { KeptLines } from "./so-far";
 
@@ -43,11 +46,19 @@ export function Picture({ lesson, moment, before, replay, still, film, answered,
   const panel = panelAt(lesson, index, at);
   const old = looksBack(lesson, index, at);
   const show = step.kind === "show" ? step : null;
+  const root = useRef<HTMLDivElement>(null);
+  const stacked = useMedia(STACKED);
+  // The scene places its parts first, so this waits for the next frame.
+  useEffect(() => {
+    if (!stacked || !show) return;
+    const frame = requestAnimationFrame(() => { if (root.current) showActive(root.current, still); });
+    return () => cancelAnimationFrame(frame);
+  }, [stacked, show, at, replay, still]);
   return (
-    <div data-moves className={cn("lesson-picture", panel && panel.p !== "walk" && "lesson-look-only", oneRow(lesson) && "lesson-one-row")}>
+    <div ref={root} data-moves className={cn("lesson-picture", panel && panel.p !== "walk" && "lesson-look-only", oneRow(lesson) && "lesson-one-row")}>
       {onReplay ? <Replay className="absolute top-3 right-3 z-1" onClick={onReplay} /> : null}
       <div className="lesson-inner">
-        {pipe ? <div className="lesson-pipe"><PipeDiagram key={replay} pipe={pipe} seen={still ? pipe.show : (earlier?.show ?? [])} used={usedBoxes(lesson)} notes={hasNotes(lesson)} /></div> : null}
+        {pipe ? <div {...now(!panel || panel.p === "walk")} className="lesson-pipe"><PipeDiagram key={replay} pipe={pipe} seen={still ? pipe.show : (earlier?.show ?? [])} used={usedBoxes(lesson)} notes={hasNotes(lesson)} /></div> : null}
         <aside aria-label={old ? LOOK_BACK : "A closer look"} className="look">
           {panel ? (
             <>
@@ -73,7 +84,7 @@ export function Picture({ lesson, moment, before, replay, still, film, answered,
 
 /** The words that belong to a picture that plays again. */
 const Caption = ({ at, of, children }: { at: number; of: number; children: ReactNode }) => (
-  <div className="mb-5 border-l-[3px] border-primary-ink pl-4">
+  <div className="lesson-caption mb-5 border-l-[3px] border-primary-ink pl-4">
     <p className="type-small text-muted-foreground">The picture again, {at + 1} of {of}</p>
     <p key={at} className="type-body animate-fade font-medium">{children}</p>
   </div>

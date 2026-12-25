@@ -16,10 +16,10 @@ export function partsOf(lesson: Line) {
   return [...out, 1, 1];
 }
 
-/** How far each step is, from 0 to 1, spread over the parts. `finished` counts steps, and a half finished step adds its share. */
-export function fillOf(lesson: Line, finished: number) {
+/** How full each part is, from 0 to 1. `finished` counts steps, and a half finished step adds its share. */
+function fillOf(parts: number[], finished: number) {
   let left = finished;
-  return partsOf(lesson).map((steps) => {
+  return parts.map((steps) => {
     const share = Math.min(1, Math.max(0, left / steps));
     left -= steps;
     return share;
@@ -27,28 +27,33 @@ export function fillOf(lesson: Line, finished: number) {
 }
 
 export interface Place {
-  /** The step on screen, from 1. */
-  step: number;
-  /** All steps, with the answer and the three cases. */
-  of: number;
+  /** The part on screen, from 1. */
   part: number;
   parts: number;
-  /** Finished steps, with the share of the last one. */
-  finished: number;
+  /** How full each part is. */
+  fill: number[];
+  /** How full the whole bar is, from 0 to 1. */
+  share: number;
   minutesLeft: number;
 }
 
-/** Where the reader is in a lesson, from what is saved. The lesson screen and the course page count in the same way. */
+/** Where the reader is in a lesson, from what is saved. The lesson screen and the course page both show this. `within` is the finished share of the step on screen. */
 export function placeIn(lesson: Line, p: Pick<Progress, "lessons" | "drafts">, within = 0): Place {
-  const taught = lesson.steps.length, of = taught + 2;
+  const taught = lesson.steps.length, parts = partsOf(lesson);
   const at = Math.min(p.lessons[lesson.id]?.step ?? 0, taught + 1);
   const draft = p.drafts[`l-${lesson.question}`];
   const ending = { write: 0, compare: 0.5, cases: 1 + (draft?.picks.length ?? 0) / 3, done: 2 }[draft?.stage ?? "write"];
   const finished = at <= taught ? Math.max(0, at - 1) + (at ? within : 0) : taught + ending;
   // An answered question is still the step on screen, so the number follows the page and not the finished share.
   const step = at <= taught ? Math.max(1, at) : taught + (ending >= 1 ? 2 : 1);
-  const parts = partsOf(lesson);
   let part = 0;
   for (let sum = 0; part < parts.length && sum < step; part++) sum += parts[part]!;
-  return { step, of, part, parts: parts.length, finished, minutesLeft: Math.ceil(lesson.minutes * (1 - finished / of)) };
+  const fill = fillOf(parts, finished);
+  return { part, parts: parts.length, fill, share: fill.reduce((a, b) => a + b) / fill.length, minutesLeft: Math.ceil(lesson.minutes * (1 - finished / (taught + 2))) };
+}
+
+/** The place in a finished lesson. */
+export function placeAtEnd(lesson: Line): Place {
+  const parts = partsOf(lesson).length;
+  return { part: parts, parts, fill: Array.from({ length: parts }, () => 1), share: 1, minutesLeft: 0 };
 }

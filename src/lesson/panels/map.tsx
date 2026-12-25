@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { Panel } from "@/content/types";
 import { data, rank, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
-import { Ask, Say } from "../scenes/shapes";
+import { Ask, now, Say } from "../scenes/shapes";
 import { useWidth } from "../use-width";
 import { useShort } from "../pipe";
 import { type Dot, placeLabels } from "./map-layout";
@@ -17,7 +17,7 @@ export const PAD = 16;
 /** One unit is one pixel, so the names are never smaller than they look here. A smaller map needs more height, or its names touch. */
 export function mapSize(width: number, short = false) {
   const narrow = width < 540;
-  return { W: width, H: narrow ? 480 : width < 640 ? 320 : short ? 250 : 280, size: !narrow ? 14 : width < 330 ? 12.5 : 13, narrow };
+  return { W: width, H: narrow ? (width < 335 ? 380 : 320) : width < 650 ? 320 : short ? 230 : 280, size: !narrow ? 14 : width < 330 ? 12.5 : 13, narrow };
 }
 
 /** All help pages as points. `pages` limits the points, and `question` puts a question on the same map. */
@@ -48,19 +48,19 @@ export function MapDrawing({ pages, question: q, lines, arrive, onPick }: Drawin
   const labels = placeLabels(asked ? [...all, { id: "", ...asked, text: "The question" }] : all, W, H, size);
   const spot = (id: string) => all.find((d) => d.id === id)!;
   return (
-    <div ref={holder}>
+    <div ref={holder} {...now(q === undefined && !pages)}>
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block rounded-lg border bg-card font-sans" role="img"
       aria-label={`A map of ${pages?.length ?? all.length} help pages. Pages with a similar meaning are close together.`}>
       {asked ? drawn.map((h, i) => <line key={h.page} pathLength={1} x1={asked.x} y1={asked.y} x2={spot(h.page).x} y2={spot(h.page).y} className="sc-line stroke-meaning" style={{ "--d": `${i * 250}ms` } as React.CSSProperties} strokeWidth={h === hits[0] ? 2.5 : 1.25} />) : null}
       {labels.filter((l) => l.id && (!pages || pages.includes(l.id))).map((l, i) => (
-        <g key={l.id} data-page={l.id} onClick={onPick ? () => onPick(l.id) : undefined} className={cn(arrive && "sc-fade", onPick && "group cursor-pointer")} style={{ "--d": `${i * 60}ms` } as React.CSSProperties}>
+        <g key={l.id} data-page={l.id} {...now(Boolean(pages) || scores.has(l.id))} onClick={onPick ? () => onPick(l.id) : undefined} className={cn(arrive && "sc-fade", onPick && "group cursor-pointer")} style={{ "--d": `${i * 60}ms` } as React.CSSProperties}>
           {onPick ? <circle cx={l.x} cy={l.y} r="14" fill="transparent" /> : null}
           <circle cx={l.x} cy={l.y} r="5" className={cn(scores.has(l.id) ? "fill-meaning" : "fill-muted-foreground", onPick && "group-hover:fill-primary-ink")} />
           <text x={l.lx} y={l.ly + size * 0.35} textAnchor={l.anchor} fontSize={size} className={cn(scores.has(l.id) ? "fill-foreground font-semibold" : "fill-muted-foreground", onPick && "group-hover:fill-primary-ink group-hover:underline")}>{l.text}</text>
         </g>
       ))}
       {asked ? (
-        <g key={q} className="map-land">
+        <g key={q} data-now className="map-land">
           <circle cx={asked.x} cy={asked.y} r="8" className="fill-meaning stroke-card" strokeWidth="2" />
           {labels.filter((l) => !l.id).map((l) => <text key="q" x={l.lx} y={l.ly + size * 0.35} textAnchor={l.anchor} fontSize={size} className="fill-meaning font-semibold">{l.text}</text>)}
         </g>

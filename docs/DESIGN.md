@@ -95,7 +95,7 @@ Search is an icon at the top right of each page, and ⌘K opens it from everywhe
 │ Plainly       │ Finding the right page        ✓ 3 of 6   ◎ 2      ⌕ │
 │ ▣ Course      │ ┌──────────────────────────────────────────────────┐ │
 │   Practice  2 │ │ Cutting pages into pieces            [ drawing ] │ │
-│   Words       │ │ [▷ Continue]  ━━━──  5 of 10   ◷ 4 min left      │ │
+│   Words       │ │ [▷ Continue]  ━━━──  3 of 7    ◷ 4 min left      │ │
 │   Progress    │ └──────────────────────────────────────────────────┘ │
 │ Chapters      │ ┌ lesson rows ──────────────────┐ ┌ Back today ────┐ │
 │ ◑ Finding 3/6 │ │ ▤ What a language model does ✓│ │ the question   │ │
@@ -131,8 +131,8 @@ The old address `/readiness` still works.
 ## Lesson screen
 No side menu, so nothing distracts. Top bar 64 px, the lesson, then a bottom bar 84 px that never moves.
 
-- **Top bar:** close, the lesson title, one segment for each part and "3 of 5", then hint, so far and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
-- **Left, 600 px:** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. Most steps fit 1280 × 720 without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed.
+- **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then hint, so far and theme. The parts are: each idea with its question, the whole picture, your answer, the three cases. The bar is full only when the lesson is done.
+- **Left, 600 px:** title and text, in the middle of the height. **Right:** the diagram and the closer look on the panel colour, large enough to use the height. Most steps fit 1280 × 720 without scrolling. Below 900 px the picture moves above the text, and the bottom bar stays fixed. There, the part that a beat is about has `data-now`, and it scrolls into view when the beat starts.
 - **Bottom bar:** back, and one main button with the Enter sign. It is always in the same place, so the reader never searches for it.
 - **One step at a time.** After an answer, the options give way to the explanation, and the main button is "Continue". Mark a wrong choice kindly: "Not quite." and then the reason. A wrong answer never blocks the reader.
 - **A question** has options with a visible edge, a number key at the left and a hover state. The hint sits directly under them, as well as in the top bar.

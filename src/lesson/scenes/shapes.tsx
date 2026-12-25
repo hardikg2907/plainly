@@ -10,6 +10,9 @@ import { NAMES } from "../pipe-layout";
 /** The shapes of the lesson world. The same thing looks the same in every lesson. Sizes are in em, so a picture grows with its room. */
 export const wait = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
+/** Marks what a beat is about. On a phone, this part scrolls into view. */
+export const now = (on: boolean) => ({ "data-now": on ? "" : undefined });
+
 /** The one title of a picture. */
 export const Title = ({ children, className, ms }: { children: ReactNode; className?: string; ms?: number }) => (
   <h3 className={cn("t-title", ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</h3>

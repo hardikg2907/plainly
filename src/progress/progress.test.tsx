@@ -13,6 +13,7 @@ import type { Progress } from "@/lib/store";
 import Check from "@/views/check";
 import OldStart from "@/views/old-start";
 import Course from "@/views/home";
+import LessonView from "@/views/lesson";
 import ProgressPage from "@/views/progress";
 import { MAX_BYTES, readBackup } from "./backup";
 import { SideMenu } from "@/frame/side-menu";
@@ -85,9 +86,16 @@ describe("the two counts", () => {
     expect(rememberedLine({ ...p, marks: { rag: [...p.marks.rag!, mark("2026-12-23", 1, "cold")] } }, TODAY).map((x) => x.n)).toEqual([0, 1, 0, 0]);
     expect(rememberedLine(at({ lessons: done(TODAY), marks: { rag: [mark(TODAY, 3, "lesson")] } }), TODAY)).toEqual([]);
   });
+  it("the Progress page says that a half-finished lesson is started", () => {
+    store.replaceAll(at({ lessons: { rag: { step: 3, done: null } } }));
+    render(<ProgressPage />);
+    expect(screen.getAllByText("Lesson started")).toHaveLength(1);
+    expect(screen.getAllByText("Not started")).toHaveLength(LESSONS.length - 1);
+  });
   it("lists the answer from the lesson first", () => expect(answersOf(p, "rag").map((s) => s.text)).toEqual(["first", "better"]));
-  it("moves a question from new to learned to remembered", () => {
+  it("moves a question from new to started to learned to remembered", () => {
     expect(stateOf(at({}), "rag")).toBe("new");
+    expect(stateOf(at({ lessons: { rag: { step: 3, done: null } } }), "rag")).toBe("started");
     expect(stateOf(at({ lessons: done(TODAY) }), LESSONS[0]!.question)).toBe("learned");
     expect(stateOf(at({ marks: { rag: [mark(TODAY, 2, "cold")] } }), "rag")).toBe("learned");
     expect(stateOf(p, "rag")).toBe("remembered");
@@ -116,20 +124,26 @@ describe("the course page", () => {
     expect(screen.getByText(`${LESSONS.length} lessons, about 55 minutes`)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
-  it("counts the steps of a started lesson as the lesson itself does, also in its ending", () => {
-    const l = LESSONS[0]!, of = l.steps.length + 2, facts = () => document.querySelector(".on-hero")!.textContent;
-    const open = (step: number, stage?: "compare" | "cases") => {
-      cleanup();
-      store.replaceAll(at({ lessons: { [l.id]: { step, done: null } }, drafts: stage ? { [`l-${l.question}`]: { day: TODAY, stage, text: "", set: 0, picks: stage === "cases" ? [0] : [], at: 0 } } : {} }));
-      render(<Course id="" />);
-    };
-    open(5);
-    expect(facts()).toContain(`Step 5 of ${of}`);
-    open(l.steps.length + 1, "compare");
-    expect(facts()).toContain(`Step ${of - 1} of ${of}`);
-    open(l.steps.length + 1, "cases");
-    expect(facts()).toContain(`Step ${of} of ${of}`);
-    expect(facts()).toContain("1 min left");
+  it("shows the same place as the lesson itself, for every saved step and every stage of the ending", () => {
+    for (const l of LESSONS) {
+      const taught = l.steps.length;
+      const states = [...l.steps.map((_, i) => ({ step: i + 1, draft: undefined })), ...([["write", []], ["compare", []], ["cases", []], ["cases", [0, 0]]] as const).map(([stage, picks]) => ({ step: taught + 1, draft: { day: TODAY, stage, text: "", set: 0, picks: [...picks], at: picks.length ? 1 : 0 } }))];
+      for (const { step, draft } of states) {
+        const saved = at({ lessons: { [l.id]: { step, done: null } }, drafts: draft ? { [`l-${l.question}`]: draft } : {} });
+        store.replaceAll(saved);
+        render(<Course id="" />);
+        const hero = screen.getByRole("link", { name: "Continue" }).parentElement!;
+        const said = /Part (\d of \d)/.exec(hero.textContent!)![1]!, width = parseFloat(hero.querySelector<HTMLElement>("[style]")!.style.width);
+        cleanup();
+        render(<LessonView id={l.id} />);
+        const bar = screen.getByRole("progressbar", { name: "Lesson progress" });
+        expect(bar.getAttribute("aria-valuetext"), `${l.id} ${step}`).toBe(`Part ${said}`);
+        expect(bar.parentElement!.querySelector("p")!.textContent).toBe(said);
+        const shares = [...bar.querySelectorAll<HTMLElement>("[style]")].map((x) => Number(/[\d.]+/.exec(x.style.transform)![0]));
+        expect(width).toBeCloseTo((100 * shares.reduce((a, b) => a + b)) / shares.length, 3);
+        cleanup();
+      }
+    }
   });
   it("marks the place of the reader, and sends a due row to its question", () => {
     store.replaceAll(at({ lessons: done("2026-12-22"), due: { [LESSONS[0]!.question]: { day: TODAY, gap: 0 } } }));

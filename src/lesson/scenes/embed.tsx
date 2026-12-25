@@ -3,7 +3,8 @@ import { data, placeOf, rank, tokens } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { MapDrawing, mapLabel, shortTitle } from "../panels/map";
 import { marked, sections } from "../panels/parts";
-import { Ask, bodyOf, nameOf, Note, Paper, Say, wait } from "./shapes";
+import { STACKED, useMedia } from "@/lib/media";
+import { Ask, bodyOf, nameOf, Note, now, Paper, Say, wait } from "./shapes";
 
 const PARCEL = 0, LAMP = 5;
 const asked = data.questions[PARCEL]!.question;
@@ -21,11 +22,11 @@ export function Words({ at }: { at: number }) {
     </Paper>
   );
   return (
-    <div className="flex flex-col gap-[0.8em]">
+    <div className="flex flex-col gap-[0.8em] short:gap-[0.55em]">
       <div className="flex flex-wrap items-center justify-between gap-x-[1em] gap-y-[0.5em]"><div className="text-[1.1em]"><Ask>{asked}</Ask></div>{at >= 2 ? <Say tone="ok" ms={700}>This is the page that helps the customer</Say> : null}</div>
       <div className="grid gap-[0.9em] @lg:grid-cols-2">
-        <div className="sc-in" style={wait(150)}>{card(SIZE, at >= 1)}</div>
-        <div className="sc-in" style={wait(300)}>{card(LOST, at >= 2)}</div>
+        <div {...now(at === 1)} className="sc-in" style={wait(150)}>{card(SIZE, at >= 1)}</div>
+        <div {...now(at === 2)} className="sc-in" style={wait(300)}>{card(LOST, at >= 2)}</div>
       </div>
     </div>
   );
@@ -36,7 +37,7 @@ const Row = ({ from, ms = 0 }: { from: string; ms?: number }) => (
     <span className="rounded-lg border bg-card px-[0.8em] py-[0.35em] font-semibold">{from}</span>
     <span aria-hidden="true" className="text-muted-foreground">→</span>
     <span className="flex flex-wrap items-center gap-[0.3em]">
-      {model.vector.first.slice(0, 5).map((n, i) => <span key={i} className="t-small sc-in rounded border bg-card px-[0.45em] py-[0.2em] font-mono" style={wait(ms + i * 110)}>{n.toFixed(3)}</span>)}
+      {model.vector.first.slice(0, 5).map((n, i) => <span key={i} className={cn("t-small sc-in rounded border bg-card px-[0.45em] py-[0.2em] font-mono", i > 2 && "hidden @lg:inline")} style={wait(ms + i * 110)}>{n.toFixed(3)}</span>)}
       <span className="t-small sc-in px-[0.2em]" style={wait(ms + 600)}>… {model.vector.size} numbers</span>
     </span>
   </div>
@@ -72,7 +73,7 @@ export function Numbers({ at }: { at: number }) {
       <div className="flex flex-col gap-[0.8em]">
         <Ask>{data.questions[LAMP]!.question}</Ask>
         <MapDrawing question={LAMP} lines />
-        <ol className="flex flex-wrap gap-x-[1.3em] gap-y-[0.3em]">
+        <ol data-now className="flex flex-wrap gap-x-[1.3em] gap-y-[0.3em]">
           {[0, 1, 2, place - 1].map((n) => <li key={n} className={cn("sc-in", n === place - 1 && "font-semibold")} style={wait(n * 200)}><b className="font-semibold">{n + 1}.</b> {mapLabel(list[n]!.page, true)} {n === place - 1 ? <Say tone="ok">the right page</Say> : null}</li>)}
         </ol>
       </div>
@@ -86,10 +87,10 @@ export function Numbers({ at }: { at: number }) {
       </div>
       <MapDrawing pages={at === 1 ? [LOST] : undefined} arrive={at === 2} question={at >= 3 ? PARCEL : undefined} lines={at >= 4} />
       {at === 5 ? (
-        <ol className="flex flex-wrap gap-x-[1.6em] gap-y-[0.3em]">
+        <ol data-now className="flex flex-wrap gap-x-[1.6em] gap-y-[0.3em]">
           {hits.map((h, i) => <li key={h.page} className="sc-in flex items-baseline gap-[0.5em]" style={wait(i * 200)}><b className="font-semibold">{i + 1}.</b> {shortTitle(h.page)} <b className="text-[1.25em] leading-none font-semibold text-meaning">{h.score.toFixed(2)}</b></li>)}
         </ol>
-      ) : <Note>{at === 1 ? "One page, one point." : at < 4 ? `A flat drawing of ${model.vector.size} numbers, so it is only roughly right.` : "The numbers next to the names are the real closeness scores."}</Note>}
+      ) : <div data-now><Note>{at === 1 ? "One page, one point." : at < 4 ? `A flat drawing of ${model.vector.size} numbers, so it is only roughly right.` : "The numbers next to the names are the real closeness scores."}</Note></div>}
     </div>
   );
 }
@@ -98,18 +99,20 @@ export function Numbers({ at }: { at: number }) {
 const OLD: [string, number, number][] = [["Lost deliveries", 40, 58], ["Parcel size", 60, 118], ["Shipping costs", 30, 178], ["Gift cards", 186, 84], ["Refund policy", 158, 28], ["Session problems", 262, 200]];
 const NEW: [string, number, number][] = [["Lost deliveries", 250, 158], ["Parcel size", 176, 202], ["Shipping costs", 26, 196], ["Gift cards", 58, 46], ["Refund policy", 28, 92], ["Session problems", 150, 28]];
 export function Models({ at }: { at: number }) {
+  // Two maps stand under each other on a phone. Flatter ones fit there together.
+  const flat = useMedia(STACKED), down = (y: number) => (flat ? 8 + (y - 8) * 0.72 : y);
   const map = (name: string, points: typeof OLD, q?: [number, number], bad?: boolean, extra?: [string, number, number]) => (
     <figure>
       <figcaption className="mb-[0.5em] font-semibold">{name}</figcaption>
-      <svg viewBox="0 0 300 226" role="img" aria-label={`${name}, with six pages${q ? " and the question" : ""}.`} className="w-full rounded-lg border bg-card font-sans">
+      <svg viewBox={`0 8 300 ${flat ? 152 : 210}`} role="img" aria-label={`${name}, with six pages${q ? " and the question" : ""}.`} className="w-full rounded-lg border bg-card font-sans">
         {points.map(([label, x, y], i) => (
           <g key={label} className="sc-fade" style={wait(i * 70)}>
-            <circle cx={x} cy={y} r="5.5" className="fill-muted-foreground" />
-            <text x={x > 200 ? x - 11 : x + 11} y={y + 5} textAnchor={x > 200 ? "end" : "start"} fontSize="14.5" className="fill-muted-foreground">{label}</text>
+            <circle cx={x} cy={down(y)} r="5.5" className="fill-muted-foreground" />
+            <text x={x > 200 ? x - 11 : x + 11} y={down(y) + 5} textAnchor={x > 200 ? "end" : "start"} fontSize="14.5" className="fill-muted-foreground">{label}</text>
           </g>
         ))}
-        {extra ? <g className="map-land"><circle cx={extra[1]} cy={extra[2]} r="7.5" className="fill-bad stroke-card" strokeWidth="2" /><text x={extra[1] + 7} y={extra[2] - 14} textAnchor="end" fontSize="14.5" className="fill-bad font-semibold">✕ {extra[0]}</text></g> : null}
-        {q ? <g className="map-land"><circle cx={q[0]} cy={q[1]} r="8.5" className="fill-meaning stroke-card" strokeWidth="2" /><text x={q[0] > 200 ? q[0] + 8 : q[0] + 15} y={q[0] > 200 ? q[1] - 15 : q[1] + 5} textAnchor={q[0] > 200 ? "end" : "start"} fontSize="14.5" className="fill-meaning font-semibold">{bad ? "✕ " : ""}My parcel…</text></g> : null}
+        {extra ? <g className="map-land"><circle cx={extra[1]} cy={down(extra[2])} r="7.5" className="fill-bad stroke-card" strokeWidth="2" /><text x={extra[1] + 7} y={down(extra[2]) - 14} textAnchor="end" fontSize="14.5" className="fill-bad font-semibold">✕ {extra[0]}</text></g> : null}
+        {q ? <g className="map-land"><circle cx={q[0]} cy={down(q[1])} r="8.5" className="fill-meaning stroke-card" strokeWidth="2" /><text x={q[0] > 200 ? q[0] + 8 : q[0] + 15} y={down(q[1]) + (q[0] > 200 ? -15 : 5)} textAnchor={q[0] > 200 ? "end" : "start"} fontSize="14.5" className="fill-meaning font-semibold">{bad ? "✕ " : ""}My parcel…</text></g> : null}
       </svg>
     </figure>
   );
@@ -122,14 +125,15 @@ export function Models({ at }: { at: number }) {
       </div>
     </div>
   );
+  const far = at === 1 ? <p className="sc-in" style={wait(700)}><Say tone="bad">Closest page: Session problems.</Say> The question has new numbers, and the pages have old ones.</p> : null;
   return (
-    <div className="flex flex-col gap-[0.9em]">
+    <div className="flex flex-col gap-[0.9em] short:gap-[0.5em]">
       <div className="grid gap-[1.2em] @lg:grid-cols-2">
-        <div className={cn("sc-soft", at === 2 && "opacity-45")}>{map("Old model: the pages", OLD, at === 1 ? [252, 158] : undefined, true)}</div>
-        <div className="sc-in" style={wait(500)}>{map(at < 2 ? "New model: the same pages" : "New model: pages and question", NEW, at === 2 ? [232, 116] : undefined)}</div>
+        <div {...now(at < 2)} className={cn("flex flex-col gap-[0.6em] sc-soft", at === 2 && "opacity-45")}>{map("Old model: the pages", OLD, at === 1 ? [252, 158] : undefined, true)}{flat ? far : null}</div>
+        <div {...now(at !== 1)} className="sc-in" style={wait(500)}>{map(at < 2 ? "New model: the same pages" : "New model: pages and question", NEW, at === 2 ? [232, 116] : undefined)}</div>
       </div>
-      {at === 1 ? <p className="sc-in" style={wait(700)}><Say tone="bad">Closest page: Session problems.</Say> The question has new numbers, and the pages have old ones.</p> : null}
-      {at === 2 ? <p className="sc-in" style={wait(700)}><Say tone="ok">Closest page: Lost deliveries.</Say> Both sides use the new model.</p> : null}
+      {flat ? null : far}
+      {at === 2 ? <p data-now className="sc-in" style={wait(700)}><Say tone="ok">Closest page: Lost deliveries.</Say> Both sides use the new model.</p> : null}
       <Note>We drew these two maps to show the idea. The places are made up.</Note>
     </div>
   );
