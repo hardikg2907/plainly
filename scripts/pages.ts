@@ -1,0 +1,148 @@
+import { existsSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { createServer, isRunnableDevEnvironment, type Plugin, type PluginOption, type Rollup } from "vite";
+import type * as Agents from "./agents.ts";
+import { toHtml } from "./html.ts";
+import type * as Written from "../src/written.tsx";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const SRC = `${ROOT}src/`;
+
+/** Gzipped kilobytes of JavaScript that the first page may need. It has about 10% of room, to catch an accident such as every lesson in the first load. */
+const LIMIT = 105;
+
+type Chunk = Rollup.OutputChunk;
+const chunksOf = (bundle: Rollup.OutputBundle) => Object.values(bundle).filter((f): f is Chunk => f.type === "chunk");
+/** The chunks and everything that they import before they can run. */
+function needs(start: Chunk[], all: Chunk[]) {
+  const out = new Set<Chunk>();
+  const add = (c: Chunk | undefined) => { if (c && !out.has(c)) { out.add(c); c.imports.forEach((f) => add(all.find((x) => x.fileName === f))); } };
+  start.forEach(add);
+  return [...out];
+}
+
+/** The files that import() asked for since the last page. They tell which files a page loads, so nobody keeps a list. */
+const asked = new Set<string>();
+const watchImports = (): Plugin => ({
+  name: "watch-imports",
+  transform(code, id) {
+    if (!id.startsWith(SRC) || !code.includes("import(")) return null;
+    return code.replace(/(?<![\w.])import\(("(@\/|\.{1,2}\/)([^"]+)")\)/g, (all, _quoted, start: string, rest: string) => {
+      const file = start === "@/" ? SRC + rest : new URL(start + rest, `file://${id}`).pathname;
+      return `(globalThis.askedFor?.(${JSON.stringify(file)}), ${all})`;
+    });
+  },
+});
+
+/**
+ * What waits for the app, because the page was written for a new reader on another day.
+ * For a reader with saved progress, "text" keeps the heading, and "main" keeps only the menu, or the title of a lesson.
+ * "date" keeps the heading for everyone, because its calendar can have another height today. "same" is the same page for everyone.
+ */
+export function waits(path: string) {
+  if (/^\/(progress|readiness)$/.test(path)) return "date";
+  if (/^\/($|check$|(chapter|lesson|follow)\/)/.test(path)) return "main";
+  return path.startsWith("/words") ? "same" : "text";
+}
+
+const attr = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+
+/** The title, the description and the share data of one page. `useTitle` sets the same title when the reader moves on inside the app. */
+export function head(frame: string, site: string, path: string, { title, description, robots, same }: Agents.Meta) {
+  const set = (html: string, tag: RegExp, value: string) => {
+    if (!tag.test(html)) throw new Error(`index.html has no ${tag.source}`);
+    return html.replace(tag, (_, before: string) => `${before}${attr(value)}`);
+  };
+  let html = frame;
+  // The first page keeps the words of index.html, which describe the whole site.
+  if (path !== "/") {
+    const full = `${title} · Plainly`;
+    html = set(html, /(<title>)[^<]*/, full);
+    html = set(html, /(<meta name="description" content=")[^"]*/, description);
+    html = set(html, /(<meta property="og:title" content=")[^"]*/, full);
+    html = set(html, /(<meta property="og:description" content=")[^"]*/, description);
+  }
+  html = set(html, /(<meta property="og:url" content=")[^"]*/, site + path);
+  const more = robots ? `<meta name="robots" content="${robots}" />` : `<link rel="canonical" href="${attr(site + (same ?? path))}" />`;
+  return html.replace("</head>", () => `  ${more}\n  </head>`);
+}
+
+const NO_SCRIPT = /<noscript>[^]*?<\/noscript>/;
+/** A lesson and a drill show one part at a time, so without the app the whole text stands under the first part. */
+export function withText(page: string, path: string, markdown: string | undefined) {
+  if (!markdown || !/^\/(lesson|drills)\//.test(path)) return page;
+  // The page has the title already, and its own address leads nowhere new.
+  const text = toHtml(markdown.replace(/^# .*\n/, "").replace(/ \[Open the interactive \w+\]\([^)]+\)\./, "")).replace(/href="(\/lesson\/[a-z0-9-]+)\.md"/g, 'href="$1"');
+  if (!NO_SCRIPT.test(page)) throw new Error("index.html has no <noscript>.");
+  return page.replace(NO_SCRIPT, () => `<noscript><article class="no-script"><p>The buttons on this page need JavaScript. Here is the whole text.</p>${text}</article></noscript>`);
+}
+
+/** Writes one HTML file for each address, so a page shows its text before any script runs, and also without one. */
+export const pages = (site: string): PluginOption => ({
+  name: "pages",
+  apply: "build",
+  enforce: "post",
+  async generateBundle(_, bundle) {
+    const index = bundle["index.html"];
+    if (index?.type !== "asset") return this.error("The pages need index.html, and it is not in the build.");
+    const server = await createServer({
+      configFile: false, root: ROOT, appType: "custom", logLevel: "error", mode: "production",
+      server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
+      plugins: [watchImports()], resolve: { alias: { "@": SRC.slice(0, -1) } },
+    });
+    const { ssr } = server.environments;
+    if (!isRunnableDevEnvironment(ssr)) return this.error("Vite can't run the pages in this process.");
+    const agents: typeof Agents = await ssr.runner.import(`${ROOT}scripts/agents.ts`);
+    const all = chunksOf(bundle), main = new Set(needs(all.filter((c) => c.isEntry), all));
+    const font = Object.keys(bundle).find((f) => /geist-latin-wght-normal/.test(f)) ?? this.error("The font of the first paint is not in the build.");
+    const source = readFileSync(`${ROOT}public/early.js`, "utf8").replace(/^\s*\/\/.*\n/gm, "");
+    // Under a name with a hash, the browser keeps it, and a second visit does not wait for it.
+    const early = this.getFileName(this.emitFile({ type: "asset", name: "early.js", source }));
+    const frame = String(index.source).replace('<script src="/early.js"></script>', `<script src="/${early}" data-font="/${font}"></script>`);
+    if (!frame.includes(early)) this.error("index.html does not load /early.js.");
+
+    const files = agents.files(site);
+    for (const [fileName, source] of Object.entries(files)) this.emitFile({ type: "asset", fileName, source });
+
+    (globalThis as { askedFor?: (file: string) => void }).askedFor = (file) => asked.add(file);
+    const sizes: { path: string; kb: number; files: string[] }[] = [];
+    for (const path of [...agents.PATHS, ...Object.keys(agents.SAME)]) {
+      // A fresh copy for each page, because a part that an earlier page loaded would not be asked for again.
+      asked.clear();
+      ssr.runner.clearCache();
+      const { write }: typeof Written = await ssr.runner.import(`${SRC}written.tsx`);
+      const html = await write(path);
+      if (/<script|<template|<!--\$[?!]-->/.test(html)) this.error(`${path} is not complete without a script.`);
+      const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?$/, ""))), all).filter((c) => !main.has(c));
+      const css = [...new Set(own.flatMap((c) => [...(c.viteMetadata?.importedCss ?? [])]))];
+      const links = [...css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`), ...own.map((c) => `<link rel="modulepreload" crossorigin href="/${c.fileName}">`)];
+      const twin = path === "/" ? "llms.txt" : `${path.slice(1)}.md`;
+      if (files[twin]) links.push(`<link rel="alternate" type="${path === "/" ? "text/plain" : "text/markdown"}" href="/${twin}">`);
+      const page = withText(head(frame, site, path, agents.metaOf(path)), path, files[`${path.slice(1)}.md`])
+        .replace("</head>", () => `  ${links.join("\n    ")}\n  </head>`)
+        .replace('<div id="root"></div>', () => `<div id="root" data-written="${waits(path)}" data-still>${html}</div>`);
+      if (path === "/") index.source = page;
+      else this.emitFile({ type: "asset", fileName: `${path.slice(1)}.html`, source: page });
+      const code = [...main, ...own];
+      sizes.push({ path, kb: code.reduce((sum, c) => sum + gzipSync(c.code).length / 1000, 0), files: code.map((c) => c.fileName) });
+    }
+    await server.close();
+    const first = sizes[0]!;
+    if (first.kb > LIMIT) this.error(`The first page needs ${first.kb.toFixed(1)} KB of JavaScript, and the limit is ${LIMIT} KB.\n${first.files.join("\n")}`);
+    this.info(`${sizes.length} pages for ${attr(site)}. The first page needs ${first.kb.toFixed(1)} KB of JavaScript, and the limit is ${LIMIT} KB.`);
+  },
+});
+
+/** `vite preview` shows the first page for an unknown address. This gives the answer of the real host: the page 404.html, and the redirects of vercel.json. */
+export const likeTheHost = (redirects: { source: string; destination: string }[]): Plugin => ({
+  name: "like-the-host",
+  configurePreviewServer(server) {
+    const dist = `${server.config.root}/`.replace(/\/+$/, "/"), out = server.config.build.outDir, dir = out.startsWith("/") ? out : dist + out;
+    server.middlewares.use((req, res, next) => {
+      const path = decodeURI(new URL(req.url ?? "/", "http://x").pathname), to = redirects.find((r) => r.source === path)?.destination ?? (/.\/$/.test(path) ? path.replace(/\/+$/, "") : undefined);
+      if (to) return void res.writeHead(307, { Location: to }).end();
+      if (path === "/" || path.includes("..") || existsSync(dir + path) && /\.\w+$/.test(path) || existsSync(`${dir}${path}.html`)) return next();
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(readFileSync(`${dir}/404.html`));
+    });
+  },
+});

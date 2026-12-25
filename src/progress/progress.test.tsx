@@ -15,7 +15,7 @@ import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
 import type { Progress } from "@/lib/store";
 import Check from "@/views/check";
-import Course from "@/views/home";
+import Course, { prepare } from "@/views/home";
 import LessonView from "@/views/lesson";
 import ProgressPage from "@/views/progress";
 import { MAX_BYTES, readBackup } from "./backup";
@@ -159,6 +159,7 @@ describe("the course page", () => {
     expect(rows[1]!.textContent).toContain("You are here");
   });
   it.each(CHAPTERS.filter((c) => !c.ready).map((c) => c.id))("says that the chapter %s is planned, and leads nowhere else", async (id) => {
+    await prepare(id);
     render(<Suspense><Course id={id} /></Suspense>);
     expect(await screen.findByText("This chapter is planned")).toBeTruthy();
     for (const l of PLANNED[id]!.lessons) { expect(screen.getByText(l.title)).toBeTruthy(); expect(screen.getByText(l.question)).toBeTruthy(); }

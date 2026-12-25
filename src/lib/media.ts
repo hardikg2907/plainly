@@ -18,5 +18,6 @@ export function useMedia(q: string) {
       return () => m?.removeEventListener("change", f);
     },
     () => query(q)?.matches ?? false,
+    () => false,
   );
 }

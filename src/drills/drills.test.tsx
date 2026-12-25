@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRILLS, NEEDS } from "@/content/drills";
 import { LESSONS } from "@/content/lessons";
 import { wordOf } from "@/content/words";
 import { empty, get, replaceAll } from "@/lib/store";
-import DrillView from "@/views/drill";
+import DrillView, { prepare } from "@/views/drill";
 import Drills from "@/views/practice";
 import type { Ask, Reply, RunResult } from "@/worker/types";
 import { countOf, type Filter, FILTERS, keepFilter, showDrills, showProjects, showRounds } from "./filter";
@@ -29,6 +29,8 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const done = (id: string) => get().drills[id] !== undefined;
 const open = async (id: string) => { render(<DrillView id={id} />); await screen.findAllByRole("heading", { level: 2 }); };
 
+// The router does this before it shows a drill.
+beforeAll(() => Promise.all(DRILLS.map((d) => prepare(d.id))));
 beforeEach(() => {
   localStorage.clear();
   replaceAll(empty());

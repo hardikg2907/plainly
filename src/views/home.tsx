@@ -1,5 +1,5 @@
 import { TargetIcon } from "lucide-react";
-import { lazy } from "react";
+import { use } from "react";
 import { Figure } from "@/components/figures";
 import { Link } from "@/components/link";
 import { List, Minutes, Row, type RowState } from "@/components/list";
@@ -10,13 +10,19 @@ import { CHAPTER_LIST as CHAPTERS, type LessonLine, questionOf } from "@/content
 import { NextPanel } from "@/course/next";
 import { Back, StudyWeek } from "@/course/side";
 import { placeIn } from "@/lesson/place";
+import { keep } from "@/lib/load";
 import { type Progress, useProgress } from "@/lib/store";
 import { count, currentChapter, drillsIn, drillsReady, dueIds, isDone, isHalf, lessonsIn, lessonsLeft, nextStep, projectsIn } from "@/progress/logic";
 import { SaveWarning } from "@/progress/parts";
 
 /** Few readers open a planned chapter, so its questions are not part of the first page. */
-const Planned = lazy(() => import("@/course/planned"));
+const planned = keep(() => import("@/course/planned"));
 type Chapter = (typeof CHAPTERS)[number];
+export const prepare = async (id: string) => { if (CHAPTERS.some((c) => c.id === id && !c.ready)) await planned(""); };
+function Planned({ chapter }: { chapter: string }) {
+  const View = use(planned("")).default;
+  return <View chapter={chapter} />;
+}
 
 function LessonRow({ p, lesson, here, due }: { p: Progress; lesson: LessonLine; here: boolean; due: boolean }) {
   const done = isDone(p, lesson), half = isHalf(p, lesson), { share } = placeIn(lesson, p);

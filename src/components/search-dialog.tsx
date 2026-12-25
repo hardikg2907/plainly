@@ -4,6 +4,7 @@ import { useLoadFailure } from "@/components/error-boundary";
 import { IconButton } from "@/components/icon-button";
 import { keysOf } from "@/lib/keys";
 import { go, path } from "@/lib/router";
+import { STATIC } from "@/lib/static";
 import { arrive } from "@/search/arrive";
 import { cn } from "@/lib/utils";
 import type { SearchBoxProps } from "@/search/search-box";
@@ -24,7 +25,7 @@ export const SearchButton = ({ side, className }: { side?: "right"; className?: 
 export const SearchField = ({ className }: { className?: string }) => (
   <button type="button" className={cn("type-label flex h-10 w-full items-center gap-2.5 rounded-lg border bg-background px-2.5 text-muted-foreground transition-colors hover:text-foreground", className)} {...OPENS}>
     <SearchIcon aria-hidden="true" className="size-[1.125rem]" />Search
-    <kbd aria-hidden="true" className="ml-auto rounded border bg-sidebar px-1.5 font-sans text-sm leading-5 font-medium">{KEYS}</kbd>
+    <kbd aria-hidden="true" className="ml-auto rounded border bg-sidebar px-1.5 font-sans text-sm leading-5 font-medium">{STATIC ? <><span className="on-mac">⌘K</span><span className="on-other">Ctrl K</span></> : KEYS}</kbd>
   </button>
 );
 

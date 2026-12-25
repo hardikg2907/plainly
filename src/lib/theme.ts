@@ -51,7 +51,7 @@ const subscribe = (f: () => void) => {
 };
 
 /** What the reader chose, or null for the computer's theme. */
-export const useThemeChoice = () => useSyncExternalStore(subscribe, chosen);
+export const useThemeChoice = () => useSyncExternalStore(subscribe, chosen, () => null);
 
 export function useTheme(): Theme {
   const system = useMedia(DARK) ? "dark" : "light";
