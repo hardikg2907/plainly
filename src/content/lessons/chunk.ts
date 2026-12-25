@@ -18,7 +18,7 @@ const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, 
 
 export const chunk: Lesson = {
   id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 26, question: "chunk",
-  see: "How to cut a page into pieces, why long pieces are hard to find, and what the model never reads.",
+  see: "How to cut pages into pieces, and what the model never reads.",
   builds: "A cutter in Python for headings and for long texts.",
   steps: [
     {
