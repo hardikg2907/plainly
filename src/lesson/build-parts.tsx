@@ -215,6 +215,9 @@ function Right({ part, texts, shown, ours }: { part: BuildPart; texts: string[];
 
 const wholeCode = (step: BuildStep, parts: BuildPart[], gaps: Gaps) => assemble(parts, gaps.right) + (step.play ? `\n${step.play}\n` : "");
 
+/** The last line calls the code, so another call takes its place. */
+const withLastLine = (code: string, line: string) => { const lines = code.trimEnd().split("\n"); return `${[...(lines.at(-1)!.startsWith("print(") ? lines.slice(0, -1) : lines), line].join("\n")}\n`; };
+
 /** The code from the answers of the reader. They can run it and change it. */
 function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props & { ran: boolean; onRan: () => void }) {
   const first = wholeCode(step, parts, gaps);
@@ -229,13 +232,14 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
     return () => { here.current = false; };
   }, []);
   useEffect(() => { if (out) { showResult(); if (!typing) focusNext(); } }, [out]);
-  const run = async () => {
+  const run = async (now = code) => {
     if (!seen()) return;
-    const result = await python.ask(code, []);
+    const result = await python.ask(now, []);
     if (!result || !here.current) return;
     onRan();
     setOut(result);
   };
+  const change = (line: string) => { const next = withLastLine(code, line); setCode(next); void run(next); };
   const helped = gaps.shown.length === parts.length;
   return (
     <main className="lesson-page lesson-build">
@@ -243,32 +247,40 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
         <p className="flex items-center gap-2 font-semibold text-good"><CircleCheckIcon aria-hidden="true" className="size-5 shrink-0" />{helped ? "All parts are in place." : "You built this."}</p>
         <h2 tabIndex={-1} id="ask" className="lesson-ask">{step.title}</h2>
         <PythonFault status={python.status} fault={python.fault} onRetry={python.retry} />
-        <Prose className="[&_p]:text-[1.125rem]" lines={[helped ? "This is the whole code." : "This is the whole code, with your answers in it.", ...(step.play ? ["The last line uses it. Press “Run it” to see what comes out. You can also change that line and run it again."] : [])]} />
+        <Prose className="[&_p]:text-[1.125rem]" lines={[helped ? "This is the whole code." : "This is the whole code, with your answers in it.", ...(step.play ? [`The last line uses it. Press “Run it” to see what comes out. ${step.tries ? "" : " You can also change that line and run it again."}`] : [])]} />
+        {step.tries ? (
+          <div>
+            <p className="text-[1.0625rem] leading-normal text-pretty">{step.tries.say}</p>
+            <ul className="mt-2 flex flex-col items-start gap-1.5">
+              {step.tries.lines.map((t) => <li key={t.name}><Button variant="outline" size="sm" aria-disabled={python.busy} className="h-auto min-h-9 py-1.5 text-left whitespace-normal" onClick={() => change(t.code)}>{t.name}</Button></li>)}
+            </ul>
+          </div>
+        ) : null}
         <Button variant="ghost" size="sm" className="-ml-3 w-fit" onClick={() => save({ ...gaps, alone: true })}>Write it all without help</Button>
       </section>
       <section aria-label="Your work" className="lesson-build-work">
         <form id={FORM} onSubmit={(e) => { e.preventDefault(); void run(); }} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
-          <Editor value={code} badLine={null} onRun={run} onChange={setCode} run={keysOf("Enter")} runs="runs the code" />
+          <Editor value={code} badLine={null} onRun={() => void run()} onChange={setCode} run={keysOf("Enter")} runs="runs the code" />
         </form>
         <div className="flex min-h-9 flex-wrap items-center gap-2.5">
-          {ran ? <Button variant="outline" size="sm" aria-disabled={python.busy} onClick={run}>Run it again</Button> : null}
+          {ran ? <Button variant="outline" size="sm" aria-disabled={python.busy} onClick={() => void run()}>Run it again</Button> : null}
           {code === first ? null : <Button variant="ghost" size="sm" onClick={() => setCode(first)}>Put the first code back</Button>}
           {python.busy && python.status === "starting" ? <p role="status" className="type-label text-muted-foreground">Python is still starting. Your code runs as soon as it is ready.</p> : null}
         </div>
-        <div aria-live="polite">{out ? <div data-result="" className="scroll-mt-4 scroll-mb-6"><Output out={out} /></div> : null}</div>
+        <div aria-live="polite">{out ? <div data-result="" className="scroll-mt-4 scroll-mb-6"><Output out={out} miss={step.tries?.miss} /></div> : null}</div>
         {ran ? <Prose lines={step.then} className="animate-fade [&_p]:text-[1.125rem]" /> : null}
       </section>
     </main>
   );
 }
 
-function Output({ out }: { out: Outcome }) {
+function Output({ out, miss }: { out: Outcome; miss?: string }) {
   if (out === "slow") return <Verdict right={false} title="We stopped your code after 5 seconds.">Look for a loop that never ends. Your code is still here.</Verdict>;
   if (out === "crashed") return <Verdict right={false} title="Python stopped working.">We started it again. Your code is still here.</Verdict>;
   return (
     <div className="flex flex-col gap-3">
       {out.printed ? <div><p className="type-label mb-1 font-semibold text-muted-foreground">What came out</p><pre className="max-h-60 overflow-auto rounded-[0.625rem] border bg-background px-4 py-3 font-mono text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{out.printed.trimEnd()}</pre></div> : null}
-      {out.error ? <Verdict right={false} title="Your code stopped with a mistake."><span className="font-mono text-sm">{say(out.error)}</span></Verdict> : out.printed ? null : <p>Your code ran, and it printed nothing. <code className="font-mono text-sm">print(…)</code> shows a value.</p>}
+      {out.error ? <Verdict right={false} title="Your code stopped with a mistake.">{miss && out.error.text.startsWith("KeyError") ? <span className="mb-1 block">{miss}</span> : null}<span className="font-mono text-sm">{say(out.error)}</span></Verdict> : out.printed ? null : <p>Your code ran, and it printed nothing. <code className="font-mono text-sm">print(…)</code> shows a value.</p>}
     </div>
   );
 }

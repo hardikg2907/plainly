@@ -105,6 +105,8 @@ export interface BuildStep extends Base {
   parts?: BuildPart[];
   /** A line that the reader runs with the finished code. */
   play?: string;
+  /** Other lines for the place of `play`, when only stored inputs work. `miss` says why another input fails. */
+  tries?: { say: string; miss: string; lines: { name: string; code: string }[] };
   /** From here on: for a reader who writes everything without help. `task` says what. */
   starter: string;
   tests: BuildTest[];

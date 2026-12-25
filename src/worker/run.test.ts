@@ -93,6 +93,7 @@ describe("what is there before the reader's code", () => {
     });
     expect(run(assemble(parts, fills), step.tests).tests.filter((t) => !t.ok)).toEqual([]);
     if (step.play) { const out = run(`${assemble(parts, fills)}\n${step.play}`); expect(out.error).toBeNull(); expect(out.printed).not.toBe(""); }
+    for (const t of step.tries?.lines ?? []) expect(run(`${assemble(parts, fills)}\n${t.code}`).error, t.name).toBeNull();
   });
   it("the line of an error is a line of the reader, also when the given code breaks", () => {
     prepare("\n\n\n\ndef half(x):\n    return x / 0\n", "{}");
