@@ -30,3 +30,7 @@ it("the outline follows the content", () => {
   expect(outline.LESSON_LIST.map((l) => [l.id, l.steps.length])).toEqual(lessons.LESSONS.map((l) => [l.id, l.steps.length]));
   expect(outline.DRILL_LIST).toHaveLength(drills.DRILLS.length);
 });
+
+it("reads the names in a pattern, so such a file is still plain data", () => {
+  expect(bakeSource(`const { a, b: c, ...d } = x;\nconst [e = 1] = y;\nexport const n = a + c + d + e;`, { n: 4 })).toBe("export const n = 4;");
+});
