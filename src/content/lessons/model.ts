@@ -212,7 +212,8 @@ export const model: Lesson = {
       id: "hot", kind: "show", title: "A test with facts",
       keep: "In our small test, temperature 0 and 1 gave nearly all facts right.",
       beats: [
-        { say: `Temperature changes how often other words win. What does that do to facts? We asked five fact questions, ${right("pure", 0).of / deep.sweep.questions.length} times each, with every word allowed.\nAt temperature 0, all ${right("pure", 0).of} answers were right, and at 1, ${right("pure", 1).right}.`, pic: `Two bars: ${right("pure", 0).right} right answers at temperature 0 and ${right("pure", 1).right} at temperature 1.`, panel: scene("exam", 0) },
+        { say: `Temperature changes how often other words win. What does that do to facts?\nWe asked our model five fact questions, ${right("pure", 0).of / deep.sweep.questions.length} times each, such as “What is the capital of Nepal?”`, pic: "Five fact questions, each with its answers as dots.", panel: scene("exam", 0) },
+        { say: `Here, every word that the model knows could be picked.\nAt temperature 0, all ${right("pure", 0).of} answers were right. At temperature 1, ${right("pure", 1).right} were right.`, pic: `Two bars: ${right("pure", 0).right} right answers at temperature 0 and ${right("pure", 1).right} at temperature 1.`, panel: scene("exam", 1) },
       ],
     },
     {
