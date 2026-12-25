@@ -48,7 +48,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "size-and-cost", kind: "numbers", title: "Will it fit, and what does it cost?", minutes: 6, lesson: "embed",
-    intro: ["Interviewers like small calculations. You don’t need to be exact. You need to know which number decides."],
+    intro: ["A small calculation before you build can save a lot of money. You don’t need to be exact. You need to know which number decides."],
     parts: [
       { ask: "You have 1 million pieces. Each has an embedding of 768 numbers, and each number takes 4 bytes. How many GB is that?", unit: "GB", value: 3.07, tolerance: 0.15, hint: "Multiply the three numbers. One GB is about 1,000,000,000 bytes.", work: "1,000,000 × 768 × 4 = 3,072,000,000 bytes, about 3.1 GB", then: "That fits in the memory of one normal server. So one million pieces is not a reason to buy a special database. The index and the text need extra space." },
       { ask: "10,000 users ask 5 questions a day. Each prompt has 1,100 tokens. How many million tokens is that in 30 days?", unit: "million tokens", value: 1650, tolerance: 20, hint: "First count the questions in 30 days.", work: "10,000 × 5 × 30 = 1,500,000 questions. 1,500,000 × 1,100 = 1,650 million tokens", then: "At an example price of $1 per million tokens, reading alone costs $1,650 a month. Real prices differ, so look them up." },
@@ -86,7 +86,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "write-recall", kind: "code", title: "Write recall@k", minutes: 8, lesson: "measure",
-    intro: ["Some interviews don’t allow AI tools. This is one of the few functions worth writing by hand."],
+    intro: ["This function tells you if a search got better. It is short, so write it by hand and know each line."],
     task: ["`results` is a list of result lists, one for each question. `right` holds the right page for each question.", "Return how often the right page is in the first `k` results, as a number from 0 to 1. Return 0 when there are no questions."],
     starter: "def recall_at_k(results, right, k):\n    # your code here\n    pass\n",
     tests: [
@@ -97,7 +97,7 @@ export const DRILLS: Drill[] = [
     ],
     hints: ["`zip(results, right)` gives you one result list and its right page at a time.", "`page in pages[:k]` is true when the page is in the first k.", "Handle the empty list before you divide."],
     solution: "def recall_at_k(results, right, k):\n    if not right:\n        return 0\n    hits = sum(page in pages[:k] for pages, page in zip(results, right))\n    return hits / len(right)\n",
-    then: ["Say the edge case out loud in an interview: “With no questions I return 0, because dividing by zero would crash.”"],
+    then: ["The empty list matters: with no questions, the division would crash. So the function returns 0."],
   },
   {
     id: "write-rrf", kind: "code", title: "Write RRF", minutes: 10, lesson: "hybrid",
