@@ -1,5 +1,5 @@
-import { type ReactNode, useRef, useState } from "react";
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { type ReactNode, useState } from "react";
+import { useLazyPopover } from "@/components/lazy-popover";
 import { wordOf } from "@/content/words";
 import { type Part, parse } from "@/lib/markup";
 
@@ -26,18 +26,17 @@ function panelFor(word: HTMLElement) {
 }
 
 function Term({ name, meaning, children }: { name: string; meaning: string; children: ReactNode }) {
-  const word = useRef<HTMLButtonElement>(null);
   const [panel, setPanel] = useState<Element | null>(null);
+  const popover = useLazyPopover((word) => setPanel(panelFor(word)));
   return (
-    <Popover onOpenChange={(open) => { if (open) setPanel(panelFor(word.current!)); }}>
-      {panel ? <PopoverAnchor virtualRef={{ current: panel }} /> : null}
-      <PopoverTrigger ref={word} className="relative cursor-help rounded-sm before:absolute before:inset-x-0 before:-inset-y-0.5 whitespace-normal text-foreground underline decoration-primary-ink decoration-dotted decoration-2 underline-offset-[0.3125rem] hover:bg-primary-soft data-[state=open]:bg-primary-soft">{children}</PopoverTrigger>
+    <>
+      <button {...popover.trigger} className="relative cursor-help rounded-sm before:absolute before:inset-x-0 before:-inset-y-0.5 whitespace-normal text-foreground underline decoration-primary-ink decoration-dotted decoration-2 underline-offset-[0.3125rem] hover:bg-primary-soft data-[state=open]:bg-primary-soft">{children}</button>
       {/* It may cover the bottom bar, because it closes with one press. */}
-      <PopoverContent aria-label={name} side={panel ? "top" : "bottom"} align="start" alignOffset={panel ? 12 : 0} sideOffset={8} collisionPadding={{ top: 0, bottom: 8, left: 12, right: 12 }} className="w-80 max-w-[calc(100vw-1.5rem)]">
-        <p className="type-row mb-1">{name}</p>
-        <p className="type-body">{meaning}</p>
-      </PopoverContent>
-    </Popover>
+      {popover.panel({
+        anchor: panel, "aria-label": name, side: panel ? "top" : "bottom", align: "start", alignOffset: panel ? 12 : 0, sideOffset: 8, collisionPadding: { top: 0, bottom: 8, left: 12, right: 12 }, className: "w-80 max-w-[calc(100vw-1.5rem)]",
+        children: <><p className="type-row mb-1">{name}</p><p className="type-body">{meaning}</p></>,
+      })}
+    </>
   );
 }
 
