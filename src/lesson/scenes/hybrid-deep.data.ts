@@ -52,3 +52,5 @@ export const REPAIRED = {
   ways: repaired.length,
 };
 export const OTHER_WORDS = { n: typedFile.other.length, meaning: typedFile.other.filter((r) => inTop(r.meaning)).length, joined: typedFile.other.filter((r) => inTop(r.joined)).length };
+/** A few code questions, as typed on the page. */
+export const ASKED_CODES = typedFile.typed.filter((r) => r.way === "written").slice(0, 3).map((r) => r.question.match(/E-\d+/)![0]);
