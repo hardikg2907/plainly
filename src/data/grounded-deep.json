@@ -1,0 +1,126 @@
+{
+ "model": "qwen3.5:2b",
+ "seeds": 5,
+ "pages": 40,
+ "middlePlace": 20,
+ "place": {
+  "questions": 15,
+  "of": 75,
+  "first": 66,
+  "middle": 57,
+  "last": 54,
+  "moved": {
+   "middle": {
+    "better": 1,
+    "worse": 5,
+    "same": 9
+   },
+   "last": {
+    "better": 4,
+    "worse": 5,
+    "same": 6
+   }
+  },
+  "window": 8192,
+  "tokens": 4859,
+  "byQuestion": [
+   {
+    "first": 4,
+    "middle": 5,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 3,
+    "last": 2
+   },
+   {
+    "first": 5,
+    "middle": 5,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 4,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 5,
+    "last": 4
+   },
+   {
+    "first": 2,
+    "middle": 2,
+    "last": 3
+   },
+   {
+    "first": 4,
+    "middle": 3,
+    "last": 0
+   },
+   {
+    "first": 4,
+    "middle": 4,
+    "last": 5
+   },
+   {
+    "first": 4,
+    "middle": 4,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 5,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 5,
+    "last": 5
+   },
+   {
+    "first": 4,
+    "middle": 4,
+    "last": 4
+   },
+   {
+    "first": 4,
+    "middle": 4,
+    "last": 1
+   },
+   {
+    "first": 5,
+    "middle": 4,
+    "last": 5
+   },
+   {
+    "first": 5,
+    "middle": 0,
+    "last": 0
+   }
+  ],
+  "hour": {
+   "ask": "I did not use the site for an hour. Am I still signed in?",
+   "first": 5,
+   "middle": 0,
+   "last": 0,
+   "sample": "Yes, you are still signed in because we keep your session open without activity for up to 30 minutes."
+  }
+ },
+ "quotes": {
+  "n": 100,
+  "passed": 85,
+  "passedWrong": 17,
+  "rejected": 15,
+  "glued": 5,
+  "gluedHeading": "If a payment fails",
+  "gluedExample": "If a payment fails We try again after three days.",
+  "exact": 23,
+  "unquoted": 87,
+  "example": {
+   "quote": "For safety we end a session after 30 minutes without activity.",
+   "answer": "Yes, because one hour is longer than the 30-minute limit before your session ends."
+  }
+ }
+}

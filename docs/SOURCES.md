@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 177 | The source or the measurement says the same. |
+| supported | 187 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 6 | The source or the measurement says something else. |
-| our own advice | 10 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 221 | |
+| our own advice | 11 | We found no source. It is a choice, and an interview answer can differ. |
+| all | 232 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -21,6 +21,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
+- `src/data/grounded-deep.json`: the place of the right page among all 40, and 100 checked quotes, with `qwen3.5:2b`. Score them with `scripts/measure_grounded_deep.py`.
 - `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
@@ -263,7 +264,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | beat | A source next to an answer does not always back it up. | fact | supported | [Gao 2023](https://arxiv.org/abs/2305.14627): “even the best models lack complete citation support 50% of the time”. On one data set, with models from 2023. |
 | beat | A second model can check if a source backs up a claim, but it can be wrong too. | fact | supported | [Thakur 2025](https://arxiv.org/abs/2504.15205): “LLM judges can be a reliable alternative for support assessment”. The model and a person agreed fully in 56% of the cases, on a scale with three levels. |
 | case | The check compares the answer with the page, and not with the world. | fact | supported | [Ragas 2023](https://arxiv.org/abs/2309.15217): “the answer should be grounded in the given context” |
-| follow-up | With 3 pages, the right one is there for 29 of 38 questions. With 20 pages, for all 38. | measured | supported | `search.json`: Vector search over sections. 20 pages have about 1,800 tokens, and 3 have about 270. |
+| follow-up | With 3 pages, the right one is there for 29 of 38 questions. With 20 pages, for all 38. | measured | supported | `search.json`: Vector search over sections. 20 pages have about 2,210 tokens, and 3 have about 330 (`rag-tokens.json`). |
 | follow-up | The app makes the link to the source, and not the model. | advice | supported | [Claude, citations](https://platform.claude.com/docs/en/build-with-claude/citations): “citations are guaranteed to contain valid pointers to the provided documents”. There the API makes the pointer. |
 | beat, picture | A small model answers 14 days for an opened keyboard, and the page says 30. | measured | supported | `grounded.json`: a real answer, with the right page and two others in the prompt and a strict rule. |
 | beat, picture | Right answers with only the right page, with 2 others and with 9 others: 91, 93 and 92 of 100. | measured | supported | `grounded.json`: ten questions, 10 answers each. The differences are small and can be luck. The lesson says that the others do no harm here. |
@@ -277,6 +278,17 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | follow-up | How far luck can move a score of 80%: about 11 points with 50 questions, and about 2 with 1,000. | number | supported | Computed: 1.96 × √(0.8 × 0.2 ÷ n). |
 | follow-up | A question from a model often uses the words of the page. | fact | supported | See chapter 6. The two questions in the picture are made up. |
 | follow-up | Fine-tuning is weaker at adding facts. Long prompts make answers less reliable. Some models take a million tokens. | fact | supported | See chapter 2. |
+| beat | A title that the model writes as its source can be wrong or weak. | fact | supported | [Gao 2023](https://arxiv.org/abs/2305.14627): “even the best models lack complete citation support 50% of the time”. On one data set. |
+| beat, question | With all 40 pages in the prompt, one question was right 5 of 5 times with its page first, and 0 of 5 in the middle and last. | measured | supported | `grounded-deep.json`, `qwen3.5:2b`. |
+| beat, picture | Over 15 questions: 66, 57 and 54 of 75 right. By question, first to middle: 5 worse, 1 better. First to last: 5 worse, 4 better. | measured | supported | `grounded-deep.json`. A small test, and the lesson says that it can be luck. |
+| beat, picture | All 40 pages make a prompt of about 4,900 tokens, under the window of 8,192 in this test. | measured | supported | `grounded-deep.json`: the model's own prompt count. |
+| beat | Coins split 5 to 1 or more in about 1 of 5 tries. | number | supported | Computed: 14 of 64 results of 6 throws. |
+| beat | In one study, models did worst with the middle of a long prompt. | fact | supported | [Liu 2023](https://arxiv.org/abs/2307.03172): “significantly degrades when models must access relevant information in the middle of long contexts” |
+| beat | Another study saw no clear effect of the place. | fact | supported | [Chroma 2025](https://www.trychroma.com/research/context-rot): 11 needle positions, on one simple task. |
+| beat | Of 100 quotes, 23 stand on a page as written, and 87 without the outer quote marks. 85 pass the check, and 17 of those answers are wrong. 5 rejected quotes have a heading in front. | measured | supported | `grounded-deep.json`. We read all 85 passed answers. |
+| beat, build | A quote passes only as whole sentences. | advice | our own advice | [Claude, citations](https://platform.claude.com/docs/en/build-with-claude/citations) cuts pages into sentences: “plain text and PDF documents are automatically chunked into sentences”. It does not say that a checker must do so. |
+| beat, question | The prices of the two errors and the share of questions without a page. | example | supported | Made up, and the lesson says so. |
+| link | A wrong answer can be scored worse than “I don’t know”. | advice | supported | [OpenAI 2025](https://openai.com/index/why-language-models-hallucinate/): “Penalize confident errors more than you penalize uncertainty” |
 
 ## 8. Vector indexes and access control
 

@@ -37,7 +37,7 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
       {/* The example leaves after the answer, so the explanation fits on the screen. */}
       {open ? step.teach?.map((t) => <p key={t} className="type-teach text-muted-foreground"><RichText text={t} /></p>) : null}
       {/* The question is about this text, so it stands before the question. */}
-      {open && step.panel?.p === "piece" ? <p className="w-fit rounded-lg border bg-panel px-4 py-3 text-[1.125rem] leading-snug font-medium">{step.panel.text}</p> : null}
+      {step.panel?.p === "piece" && (open || !step.panelAfter) ? <p className="w-fit rounded-lg border bg-panel px-4 py-3 text-[1.125rem] leading-snug font-medium">{step.panel.text}</p> : null}
       <h2 tabIndex={-1} id="ask" className="lesson-ask"><RichText text={step.ask} /></h2>
       {open && step.kind === "choice" && step.guess ? <p className="type-label -mt-2 text-muted-foreground">Make a guess. There is no wrong answer here.</p> : null}
       {open ? (
