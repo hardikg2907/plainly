@@ -1,15 +1,9 @@
-import model from "@/data/model.json";
-import { data, tokensPerPage } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { Ask, Bars, Dots, Frame, Mark, Mini, nameOf, Note, now, Paper, Say, Title, wait } from "./shapes";
+import { MODEL as model, PAGE_COUNT, tokensPerPage } from "./rag.data";
+import { piles } from "./piles";
 
 const SOURCE = `${model.runs} real answers from a small model, ${model.model}.`;
-/** Puts the counted answers into the four piles that the pictures use. */
-export function piles(counts: Record<string, number>) {
-  const out = { "14": 0, "30": 0, other: 0, none: 0 };
-  for (const [k, n] of Object.entries(counts)) out[k === "14 days" ? "14" : k === "30 days" ? "30" : k === "no number" ? "none" : "other"] += n;
-  return out;
-}
 const PILES = [{ key: "14", label: "14 days", tone: "ok" as const }, { key: "30", label: "30 days", tone: "bad" as const }, { key: "other", label: "other time", tone: "bad" as const }, { key: "none", label: "no time" }];
 const LUCK = [{ key: "14", label: "14 days, by luck", tone: "bad" as const }, ...PILES.slice(1)];
 
@@ -58,7 +52,7 @@ export function Stack({ at }: { at: number }) {
   return (
     <div>
       <Title>Tokens in one prompt</Title>
-      <Bars label="6em" room="4.6em" thick="2.2em" gap="2.2em" rows={[load(1), load(data.pages.length), ...(at >= 3 ? [load(5000, true)] : [])]}>
+      <Bars label="6em" room="4.6em" thick="2.2em" gap="2.2em" rows={[load(1), load(PAGE_COUNT), ...(at >= 3 ? [load(5000, true)] : [])]}>
         {at >= 2 ? (
           <div aria-hidden="true" className="sc-fade absolute -top-[0.6em] -bottom-[1em]" style={{ left: `calc(var(--label) + 1em + (100% - var(--label) - 1em - var(--room)) * ${LIMIT / SCALE})` }}>
             <span className="absolute inset-y-0 border-l-2 border-dashed border-foreground" />
@@ -87,7 +81,7 @@ export function Find({ at }: { at: number }) {
             </li>
           ))}
         </ul>
-        <div {...now(at === 1 || at === 2)}><Note>{at === 0 ? `Six of the ${data.pages.length} pages. Search picks one.` : at === 1 ? "The found page moves into the prompt." : "Now search picked the wrong page. It has no return time, so “no time” is the honest answer."}</Note></div>
+        <div {...now(at === 1 || at === 2)}><Note>{at === 0 ? `Six of the ${PAGE_COUNT} pages. Search picks one.` : at === 1 ? "The found page moves into the prompt." : "Now search picked the wrong page. It has no return time, so “no time” is the honest answer."}</Note></div>
       </div>
       {at === 0 ? null : (
         <div data-now className="flex flex-col gap-[0.8em] short:gap-[0.4em]">

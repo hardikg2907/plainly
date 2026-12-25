@@ -1,3 +1,5 @@
+/* Without scripts the buttons do nothing, and the whole text follows this screen. */
+@media (scripting: none) { .lesson { height: auto !important; } .lesson-foot, .lesson-count, .lesson-bar > :last-child { display: none !important; } }
 /* The frame of the lesson screen. Its two bars never move, and only the parts between them scroll. */
 .lesson { --side: 5.5rem; --edge: 3.5rem; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
 .lesson-bar { display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 32vw, 28.75rem) minmax(0, 1fr); align-items: center; gap: 0 1.25rem; height: 4rem; flex: none; padding: 0 1.5rem 0 0.875rem; border-bottom: 1px solid var(--border); }

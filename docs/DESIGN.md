@@ -242,3 +242,6 @@ The build writes one HTML file for each address (`scripts/pages.ts`), so the tex
 - What depends on progress gets `data-yours`, and what depends on the day gets `data-today`. Both keep their room and stay empty until the app is there. `waits()` in `scripts/pages.ts` says it for a whole page. Never let the state of a new reader show to someone else, not for one frame.
 - A view that loads a part later exports `prepare(id)`, which loads that part. Read it with `use()` and `keep()` from `src/lib/load.ts`. A page never shows half of itself.
 - A lesson and a drill also hold their whole text in `<noscript>`. `scripts/agents.ts` writes the same text as Markdown, with `llms.txt` and the sitemap. New content appears there by itself.
+- No page loads the search results. The build works out every file in `src/content` and every `.data.ts` file, and keeps only their values (`scripts/bake.ts`). A picture that needs a result reads it from such a file.
+- A lesson loads its own text, cases and pictures (`src/lesson/load.tsx`).
+- `LIMITS` in `scripts/pages.ts` says how much each kind of page may load. The build stops when a page is over its limit, and names the files.

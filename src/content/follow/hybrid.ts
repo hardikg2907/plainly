@@ -1,4 +1,5 @@
-import { change, coins } from "../../lib/measured";
+import { change, coins, reranker } from "../../lib/measured";
+import { seconds } from "../../lib/say";
 import { recall } from "../../lib/search";
 import type { Round } from "../types";
 
@@ -19,7 +20,7 @@ export const round: Round = [
   {
     ask: "A reranker often sorts better than vector search, but it is much slower. What is the reason?",
     options: [
-      { text: "It is a larger model, and with a smaller one it could read all pages", why: "The size plays a part. But ours was small, and 20 pages still took about half a second." },
+      { text: "It is a larger model, and with a smaller one it could read all pages", why: `The size plays a part. But ours was small, and 20 pages still took about ${seconds(reranker("minilm").ms)}.` },
       { text: "It compares more numbers for each page than vector search does", why: "It does not compare two saved lists. It reads the text itself." },
       { text: "It reads the question and the page together, so no work can be done before", why: "Vector search prepares each page once. A reranker must start again for each question and page." },
     ],

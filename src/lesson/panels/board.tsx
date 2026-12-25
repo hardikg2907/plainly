@@ -1,8 +1,9 @@
 import { StarIcon } from "lucide-react";
 import type { Panel } from "@/content/types";
-import { type Kind, recall } from "@/lib/search";
+import type { Kind } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { METHOD } from "./parts";
+import { RECALL } from "./recall.data";
 
 const ROWS: [string, Kind | undefined][] = [["Plain questions", "plain"], ["Code questions", "code"], ["All questions", undefined]];
 
@@ -19,7 +20,7 @@ export default function Board({ methods }: Extract<Panel, { p: "board" }>) {
         </thead>
         <tbody>
           {ROWS.map(([name, kind]) => {
-            const cells = methods.map((m) => recall(m, kind));
+            const cells = methods.map((m) => RECALL[m][kind ?? "all"]);
             const best = Math.max(...cells.map((c) => c.hits));
             return (
               <tr key={name} className={cn("border-b", !kind && "border-t-[1.5px] border-t-muted-foreground")}>

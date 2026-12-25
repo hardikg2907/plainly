@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { round as embedRound } from "@/content/follow/embed";
 import { round } from "@/content/follow/rag";
 import { CHAPTERS, LESSONS, lessonOf } from "@/content/lessons";
@@ -19,7 +19,9 @@ import Practice from "@/views/practice";
 import { asText } from "./end";
 import { momentOf, roundState } from "./logic";
 import { ROUNDS } from "./rounds";
+import { loadAll } from "@/lesson/load-all";
 
+beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 window.scrollTo = () => {};
 Element.prototype.scrollIntoView = () => {};

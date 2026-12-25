@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { DRILLS } from "@/content/drills";
 import { CHAPTERS, LESSONS } from "@/content/lessons";
@@ -22,7 +22,9 @@ import { MAX_BYTES, readBackup } from "./backup";
 import { Panels } from "@/frame/panels";
 import { SideMenu } from "@/frame/side-menu";
 import { answersOf, finished, nextStep, remembered, rememberedLine, stateOf, week } from "./logic";
+import { loadAll } from "@/lesson/load-all";
 
+beforeAll(loadAll);
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-21", ...over });
 const done = (...days: string[]) => Object.fromEntries(days.map((day, i) => [LESSONS[i]!.id, { step: 0, done: day }]));

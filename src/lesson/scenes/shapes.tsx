@@ -1,11 +1,11 @@
 import { CheckIcon, MessageSquareIcon, XIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { NodeId } from "@/content/types";
-import { data, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { arrange } from "../logic";
 import { ICONS } from "../pipe";
 import { NAMES } from "../pipe-layout";
+import { titleOf } from "../titles.data";
 
 /** The shapes of the lesson world. The same thing looks the same in every lesson. Sizes are in em, so a picture grows with its room. */
 export const wait = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -153,6 +153,5 @@ export function Dots({ piles, states, per = 5, big, className }: { piles: Pile[]
   );
 }
 
-export const bodyOf = (id: string) => data.pages.find((p) => p.id === id)!.body;
 export const nameOf = (id: string) => titleOf[id]!;
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);

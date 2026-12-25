@@ -1,5 +1,5 @@
 import type { AskStep, Lesson, Panel, Pipe, Step } from "@/content/types";
-import { titleOf } from "@/lib/search";
+import { titleOf } from "./titles.data";
 
 /** A chosen option, a typed number, the order clicked, or a page id. */
 export type Answer = number | string | string[];

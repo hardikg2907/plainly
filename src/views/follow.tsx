@@ -3,13 +3,15 @@ import { type ReactNode, use } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { lessonOf } from "@/content/lessons";
 import type { Lesson } from "@/content/types";
 import { RoundBar } from "@/follow/bar";
 import { loadRound, ROUNDS } from "@/follow/rounds";
 import { Talk } from "@/follow/talk";
 import { useRoundState } from "@/follow/way-in";
+import { panelsOfRound } from "@/lesson/every-panel";
+import { filesFor, loadFile, loadLesson } from "@/lesson/load";
 import { Screen } from "@/lesson/screen";
+import { keep } from "@/lib/load";
 import { useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 
@@ -41,9 +43,18 @@ function Gate({ lesson }: { lesson: Lesson }) {
   return <Open lesson={lesson} />;
 }
 
+const loadPage = keep(async (id) => {
+  if (!Object.hasOwn(ROUNDS, id)) return;
+  const [round] = await Promise.all([loadRound(id), loadLesson(id)]);
+  await Promise.all(filesFor(panelsOfRound(round)).map(loadFile));
+});
+/** Loads everything that the first render needs, so the router can wait for it. */
+export const prepare = (id: string): Promise<unknown> => loadPage(id);
+
 export default function FollowView({ id }: { id: string }) {
-  const lesson = lessonOf(id);
-  if (lesson && ROUNDS[id]) return <Gate key={id} lesson={lesson} />;
+  use(loadPage(id));
+  const lesson = use(loadLesson(id));
+  if (lesson && Object.hasOwn(ROUNDS, id)) return <Gate key={id} lesson={lesson} />;
   return (
     <Page title="Round not found" intro="There is no follow-up round at this address.">
       <div><Button asChild><Link to="/practice">Go to Practice</Link></Button></div>

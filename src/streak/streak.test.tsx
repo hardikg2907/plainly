@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { SideMenu } from "@/frame/side-menu";
 import * as store from "@/lib/store";
@@ -16,7 +16,9 @@ import { ignite } from "./fire";
 import { lookOf } from "./looks";
 import { Moment } from "./moment";
 import { forgetShown } from "./shown";
+import { loadAll } from "@/lesson/load-all";
 
+beforeAll(loadAll);
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-01", ...over });
 const run = (over: Partial<Progress>, day = TODAY) => runs(at(over), day);

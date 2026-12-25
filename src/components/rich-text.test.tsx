@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, describe, expect, it } from "vitest";
 import { parse, plain } from "@/lib/markup";
 import { RichText } from "./rich-text";
+import { loadPopover } from "@/components/lazy-popover";
 
+beforeAll(loadPopover);
 afterEach(cleanup);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 

@@ -1,24 +1,23 @@
-import model from "@/data/model.json";
-import { data, placeOf, rank, tokens } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { MapDrawing, mapLabel, shortTitle } from "../panels/map";
+import { PAGES, QUESTIONS } from "../panels/map.data";
 import { marked, sections } from "../panels/parts";
 import { STACKED, useMedia } from "@/lib/media";
-import { Ask, bodyOf, nameOf, Note, now, Paper, Say, wait } from "./shapes";
+import { BODY, LAMP_LIST, PARCEL_TIMES, VECTOR } from "./embed.data";
+import { Ask, nameOf, Note, now, Paper, Say, wait } from "./shapes";
 import { Sketch } from "./sketch";
 
 const PARCEL = 0, LAMP = 5;
-const asked = data.questions[PARCEL]!.question;
+const asked = QUESTIONS[PARCEL]!.question;
 const LOST = "lost-deliveries", SIZE = "parcel-size";
-const timesIn = (id: string, word: string) => tokens(`${nameOf(id)} ${bodyOf(id)}`).filter((t) => t === tokens(word)[0]).length;
 
 export function Words({ at }: { at: number }) {
   const look = (text: string, on: boolean) => (on ? marked(text, ["parcel", "parcels"]) : text);
-  const card = (id: string, looked: boolean) => (
+  const card = (id: keyof typeof BODY, looked: boolean) => (
     <Paper title={look(nameOf(id), looked)} tag="Help page" className={cn("h-full transition-none", at >= 2 && id === LOST && "border-good")}>
-      <div className="mt-[0.4em] flex flex-col gap-[0.5em] text-[max(var(--smallest),0.94em)]">{sections(bodyOf(id)).map((s) => <p key={s.head}><b className="font-semibold">{look(s.head, looked)}.</b> {look(s.text, looked)}</p>)}</div>
+      <div className="mt-[0.4em] flex flex-col gap-[0.5em] text-[max(var(--smallest),0.94em)]">{sections(BODY[id]).map((s) => <p key={s.head}><b className="font-semibold">{look(s.head, looked)}.</b> {look(s.text, looked)}</p>)}</div>
       <p key={String(looked)} className={cn("mt-[0.4em] min-h-[1.5em] font-semibold", looked && "sc-in")} style={wait(400)}>
-        {looked ? (timesIn(id, "parcel") ? `“parcel”: ${timesIn(id, "parcel")} times` : <Say tone="bad">“parcel”: not once</Say>) : null}
+        {looked ? (PARCEL_TIMES[id] ? `“parcel”: ${PARCEL_TIMES[id]} times` : <Say tone="bad">“parcel”: not once</Say>) : null}
       </p>
     </Paper>
   );
@@ -38,8 +37,8 @@ const Row = ({ from, ms = 0 }: { from: string; ms?: number }) => (
     <span className="rounded-lg border bg-card px-[0.8em] py-[0.35em] font-semibold">{from}</span>
     <span aria-hidden="true" className="text-muted-foreground">→</span>
     <span className="flex flex-wrap items-center gap-[0.3em]">
-      {model.vector.first.slice(0, 5).map((n, i) => <span key={i} className={cn("t-small sc-in rounded border bg-card px-[0.45em] py-[0.2em] font-mono", i > 2 && "hidden @lg:inline")} style={wait(ms + i * 110)}>{n.toFixed(3)}</span>)}
-      <span className="t-small sc-in px-[0.2em]" style={wait(ms + 600)}>… {model.vector.size} numbers</span>
+      {VECTOR.first.map((n, i) => <span key={i} className={cn("t-small sc-in rounded border bg-card px-[0.45em] py-[0.2em] font-mono", i > 2 && "hidden @lg:inline")} style={wait(ms + i * 110)}>{n.toFixed(3)}</span>)}
+      <span className="t-small sc-in px-[0.2em]" style={wait(ms + 600)}>… {VECTOR.size} numbers</span>
     </span>
   </div>
 );
@@ -47,7 +46,7 @@ const Row = ({ from, ms = 0 }: { from: string; ms?: number }) => (
 export function Numbers({ at }: { at: number }) {
   if (at === 0) return (
     <div className="flex flex-col gap-[1.4em]">
-      <Paper tag="Help page" title={nameOf(LOST)}><span className="text-[1.05em]">{sections(bodyOf(LOST))[0]!.text}</span></Paper>
+      <Paper tag="Help page" title={nameOf(LOST)}><span className="text-[1.05em]">{sections(BODY[LOST])[0]!.text}</span></Paper>
       <Row from="Embedding model" ms={500} />
       <Note>The real numbers from the model embeddinggemma. No single number has a meaning that we can read.</Note>
     </div>
@@ -69,29 +68,29 @@ export function Numbers({ at }: { at: number }) {
     </div>
   );
   if (at === 7) {
-    const place = placeOf("meaning", LAMP), list = rank("meaning", LAMP);
+    const { place, pages } = LAMP_LIST;
     return (
       <div className="flex flex-col gap-[0.8em]">
-        <Ask>{data.questions[LAMP]!.question}</Ask>
+        <Ask>{QUESTIONS[LAMP]!.question}</Ask>
         <MapDrawing question={LAMP} lines />
         <ol data-now className="flex flex-wrap gap-x-[1.3em] gap-y-[0.3em]">
-          {[0, 1, 2, place - 1].map((n) => <li key={n} className={cn("sc-in", n === place - 1 && "font-semibold")} style={wait(n * 200)}><b className="font-semibold">{n + 1}.</b> {mapLabel(list[n]!.page, true)} {n === place - 1 ? <Say tone="ok">the right page</Say> : null}</li>)}
+          {[0, 1, 2, place - 1].map((n) => <li key={n} className={cn("sc-in", n === place - 1 && "font-semibold")} style={wait(n * 200)}><b className="font-semibold">{n + 1}.</b> {mapLabel(pages[n]!, true)} {n === place - 1 ? <Say tone="ok">the right page</Say> : null}</li>)}
         </ol>
       </div>
     );
   }
-  const hits = rank("meaning", PARCEL).slice(0, 3).filter((h) => data.map.pages[h.page]);
+  const hits = QUESTIONS[PARCEL]!.top.filter((h) => PAGES.some((p) => p.id === h.page));
   return (
     <div className="flex flex-col gap-[0.8em]">
       <div key={at < 3 ? "page" : "question"} className="sc-fade">
-        {at < 3 ? <Row from={nameOf(LOST)} /> : <div className="flex flex-wrap items-center gap-x-[0.8em] gap-y-[0.4em]"><Ask>{asked}</Ask><span aria-hidden="true" className="text-muted-foreground">→</span><Note>{model.vector.size} numbers, from the same model</Note></div>}
+        {at < 3 ? <Row from={nameOf(LOST)} /> : <div className="flex flex-wrap items-center gap-x-[0.8em] gap-y-[0.4em]"><Ask>{asked}</Ask><span aria-hidden="true" className="text-muted-foreground">→</span><Note>{VECTOR.size} numbers, from the same model</Note></div>}
       </div>
       <MapDrawing pages={at === 1 ? [LOST] : undefined} arrive={at === 2} question={at >= 3 ? PARCEL : undefined} lines={at >= 4} />
       {at === 5 ? (
         <ol data-now className="flex flex-wrap gap-x-[1.6em] gap-y-[0.3em]">
           {hits.map((h, i) => <li key={h.page} className="sc-in flex items-baseline gap-[0.5em]" style={wait(i * 200)}><b className="font-semibold">{i + 1}.</b> {shortTitle(h.page)} <b className="text-[1.25em] leading-none font-semibold text-meaning">{h.score.toFixed(2)}</b></li>)}
         </ol>
-      ) : <div data-now><Note>{at === 1 ? "One page, one point." : at < 4 ? `A flat drawing of ${model.vector.size} numbers, so it is only roughly right.` : "The numbers next to the names are the real closeness scores."}</Note></div>}
+      ) : <div data-now><Note>{at === 1 ? "One page, one point." : at < 4 ? `A flat drawing of ${VECTOR.size} numbers, so it is only roughly right.` : "The numbers next to the names are the real closeness scores."}</Note></div>}
     </div>
   );
 }

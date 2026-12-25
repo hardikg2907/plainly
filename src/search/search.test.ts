@@ -3,8 +3,10 @@ import { LESSONS } from "@/content/lessons";
 import { WORDS } from "@/content/words";
 import * as store from "@/lib/store";
 import { match } from "@/routes";
-import { DOCS, ENTRIES, search, startingPoints } from "./entries";
-import { FIRST_LESSON, firstLessons } from "./first-lesson";
+import { DOCS, search, startingPoints } from "./entries";
+import { ENTRIES } from "./entries.data";
+import { firstLessons } from "./first-lesson";
+import { FIRST_LESSON } from "./first-lesson.data";
 import { find, grouped, oneMistake, queryWords, toDocs } from "./match";
 
 const ids = (q: string) => find(DOCS, q).map((r) => r.entry.id);
@@ -93,7 +95,7 @@ describe("entries", () => {
 });
 
 describe("first lesson of a word", () => {
-  it("every word has one", () => { for (const w of WORDS) expect(FIRST_LESSON.has(w.id), w.id).toBe(true); });
+  it("every word has one", () => { for (const w of WORDS) expect(FIRST_LESSON[w.id], w.id).toBeTruthy(); });
   it("takes the earliest lesson when two use the same word", () => {
     const step = (text: string) => ({ kind: "show" as const, title: "", beats: [{ say: text, pic: "" }], keep: "" });
     const a = { ...LESSONS[0]!, id: "a", steps: [step("no word")] };

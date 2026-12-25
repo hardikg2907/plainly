@@ -1,13 +1,13 @@
 import { DownloadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { data } from "@/lib/search";
+import { PAGE_COUNT, QUESTION_COUNT } from "./pack.data";
 
 export const PACK_FOR = new Set(["help-centre", "prove-it"]);
 export const PACK_URL = "/takehome/help-centre-pack.zip";
 
 const FILES = [
-  { name: "help-centre/", text: `${data.pages.length} short help pages in Markdown. The shop is invented.` },
-  { name: "questions.json", text: `${data.questions.length} questions, each with the page that answers it.` },
+  { name: "help-centre/", text: `${PAGE_COUNT} short help pages in Markdown. The shop is invented.` },
+  { name: "questions.json", text: `${QUESTION_COUNT} questions, each with the page that answers it.` },
   { name: "check.py", text: "Scores your search. It needs Python and no packages." },
 ];
 

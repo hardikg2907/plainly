@@ -1,12 +1,11 @@
-import { answered, data, rightScore, wordsSent } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { marked, sections } from "../panels/parts";
-import { Bars, bodyOf, Mark, Note, now, Paper, range, Say, Ticks, Title, wait } from "./shapes";
+import { BODY, NORMAL_PAGES, RIGHT_SCORE, SCORE as score, SENT, TINY } from "./chunk.data";
+import { Bars, Mark, Note, now, Paper, range, Say, Ticks, Title, wait } from "./shapes";
 import { Sketch } from "./sketch";
 
-const PAGE = "refund-policy";
-const parts = sections(bodyOf(PAGE));
-export const tiny = data.sets.tiny.chunks.filter((c) => c.page === PAGE).map((c) => c.text);
+const parts = sections(BODY);
+export const tiny = TINY;
 const near = [tiny.findIndex((t) => t.includes("earbuds")), tiny.findIndex((t) => t.includes("14 days"))];
 
 /** Where each topic would land. A drawing, not a measured map. */
@@ -47,7 +46,6 @@ export function Topics({ at }: { at: number }) {
   );
 }
 
-const score = { tiny: answered("tiny"), section: answered("section"), page: answered("page") };
 const Marks = ({ name, hits, n, ms }: { name: string; hits: number; n: number; ms: number }) => (
   <div>
     <p className="mb-[0.5em] flex items-baseline justify-between"><span className="font-medium">{name}</span><b className="text-[1.3em] leading-none font-semibold">{hits} of {n}</b></p>
@@ -80,10 +78,9 @@ export function Shatter({ at }: { at: number }) {
   );
 }
 
-const normal = data.pages.filter((p) => !p.id.startsWith("errors-")).length;
 const HANDBOOK = ["Holidays", "Sick days", "Laptops", "Travel costs", "Security", "Parental leave", "Training", "Salaries"];
 export function Large({ at }: { at: number }) {
-  const section = wordsSent("section"), page = wordsSent("page");
+  const { section, page } = SENT;
   if (at === 0) return (
     <div>
       <Title>Words sent for one question</Title>
@@ -94,7 +91,7 @@ export function Large({ at }: { at: number }) {
   if (at === 1) return (
     <div>
       <Title>How close the text is to the question</Title>
-      <Bars label="9.6em" room="3.6em" thick="2.4em" gap="1.8em" step={400} rows={[{ label: "The right section", value: rightScore("section"), text: rightScore("section").toFixed(2), tone: "meaning" }, { label: `All ${normal} normal pages in one piece`, value: rightScore("joined"), text: rightScore("joined").toFixed(2), tone: "meaning" }]} />
+      <Bars label="9.6em" room="3.6em" thick="2.4em" gap="1.8em" step={400} rows={[{ label: "The right section", value: RIGHT_SCORE.section, text: RIGHT_SCORE.section.toFixed(2), tone: "meaning" }, { label: `All ${NORMAL_PAGES} normal pages in one piece`, value: RIGHT_SCORE.joined, text: RIGHT_SCORE.joined.toFixed(2), tone: "meaning" }]} />
       <Note className="mt-[1.8em]">The average for our {score.page.n} questions. We measured this. 1 is the highest score.</Note>
     </div>
   );
