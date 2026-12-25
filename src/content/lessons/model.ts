@@ -188,7 +188,8 @@ export const model: Lesson = {
       beats: [
         { say: "And where is temperature in this? Before the first move, we divide each score by it.\nAt 0.5, the scores 2, 1 and 0 become 4, 2 and 0. So the distance between them grows.", pic: "Each score is divided by 0.5, and the gaps between the scores get larger.", panel: scene("softmax", 4) },
         { say: "Here is what you did for “be”, at temperature 1, as one formula.\ne to its score ÷ temperature, divided by the same thing for every word, added up.", pic: `The formula for the chance of one word, with ${one(raised[0]!)} ÷ (${one(raised[0]!)} + ${one(raised[1]!)} + 1) under it.`, panel: scene("softmax", 5) },
-        { say: "So your squares were this same calculation.\nDividing by 0.5 doubles each score, and that squares e to the score.", pic: "Each score doubles, and e to the new score is the old result times itself.", panel: scene("softmax", 6) },
+        { say: "What does 0.5 do to e to the score? The score doubles, and e to a doubled score is the old result times itself.\nSo each result is squared.", pic: "Each score doubles, and e to the new score is the old result times itself.", panel: scene("softmax", 6) },
+        { say: "Earlier, you squared the chances, and not these results. Both ways end at the same chances.\nA chance is one of these results divided by the total, the same total for every word. The last step divides by a new total anyway.", pic: "The same calculation.", panel: scene("softmax", 6) },
       ],
     },
     {
@@ -316,6 +317,7 @@ export const model: Lesson = {
             { code: "if temperature == 0:", means: "The lines under it run only when the temperature is 0. `==` asks whether two things are equal." },
             { code: "for word in scores:", means: "This goes through the words, and gives each one the chance 0." },
             { code: "best = max(scores, key=scores.get)", means: "This takes the word with the highest score." },
+            { code: "return shares(…)", means: "This runs your function `shares`, with what stands in the brackets. You can put another function in there, with its own brackets." },
           ],
           tests: [
             { why: "The made-up scores", call: "chances({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 0.665, 'arrive': 0.245, 'ship': 0.09}", near: 0.001 },

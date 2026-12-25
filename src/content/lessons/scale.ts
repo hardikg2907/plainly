@@ -64,7 +64,7 @@ export const scale: Lesson = {
       id: "skip", kind: "show", title: "Skip most of the pieces",
       keep: "An index links each piece to a few close ones, so the search can walk and skip most pieces.",
       beats: [
-        { say: `The assistant works for Deskly, and its search has only ${pieces} pieces.\nNow many other shops want it too. Soon, there will be 10 million pieces.`, pic: "A box for each shop. One of them is Deskly.", panel: scene("skip", 0) },
+        { say: `The assistant works for Deskly, and its ${data.pages.length} pages make only ${pieces} pieces.\nNow many other shops want it too. Soon, there will be 10 million pieces.`, pic: "A box for each shop. One of them is Deskly.", panel: scene("skip", 0) },
         { say: `Until now, the search compared the question with every piece. How long does this take?\n${count(small.pieces)} pieces take ${Math.round(small.exactMs)}\u00a0ms, and ten times more take about ten times longer.`, pic: `Two bars: ${Math.round(small.exactMs)} ms, and ${exact} ms.`, panel: scene("skip", 1) },
         { say: `And 10 million? That is ${times} times more again, so we expect about ${seconds} seconds.\nThat is a long wait, because the model starts to write only after the search.`, pic: `A third bar, with ${seconds} seconds. The other two look tiny next to it.`, panel: scene("skip", 2) },
         { say: "So the search has to skip most of the pieces. But how can it know which ones?\nThink of our map. Similar pieces stand close together. So when one piece is close to the question, it is worth looking at the pieces around it.", pic: "A map with many points, and a cross for the question.", panel: scene("skip", 3) },
@@ -126,7 +126,7 @@ export const scale: Lesson = {
       id: "miss", kind: "show", title: "Fast, but it can miss some",
       keep: "An index can miss close pieces. Compare it with the exact search to see how many.",
       beats: [
-        { say: `Our map was small. So we also tried an index with ${count(large.pieces)} real pieces.\nComparing all of them is called exact search, and it took ${exact}\u00a0ms. The index took about ${fast}\u00a0ms.`, pic: "A long bar for the exact search, and a very short one for the index.", panel: scene("effort", 0) },
+        { say: `Our map was small. So we also tried an index with ${count(large.pieces)} pieces of Wikipedia.\nComparing all of them is called exact search, and it took ${exact}\u00a0ms. The index took about ${fast}\u00a0ms.`, pic: "A long bar for the exact search, and a very short one for the index.", panel: scene("effort", 0) },
         { say: "But how many close pieces did the index miss? You get no error, and you still get ten results.\nSo we ask the same question with the exact search too. It is slow, but it finds the true top ten.", pic: "A row with the true top ten.", panel: scene("effort", 1) },
         { say: `Now we compare the two lists. In this example, the index found nine of the ten.\nWith ${count(measured.questions)} real questions, it found ${usual.found.toFixed(1)} of the true ten on average.`, pic: "Under the top ten, nine ticks and one cross.", panel: scene("effort", 2) },
         { say: `Can it find more? You already know how: with a longer list. The room in the list is a setting, and until now it was ${usual.effort}.\nMove the slider and watch both bars.`, pic: "Two bars, “Found” and “Time”, and a slider for the room in the list.", panel: scene("effort", 3) },
@@ -152,7 +152,7 @@ export const scale: Lesson = {
         { say: "Not the user. They can type anything, even another shop’s name.\nSo the app takes the shop from the login. The typed text only says what to look for.", pic: "Two separate ways: from the login to the filter, and from the typed text to “Look for”.", panel: scene("rights", 4) },
         { say: "When does the filter work? We could take the best ten results of all shops, and then remove the wrong ones.\nBut none of these ten belongs to Deskly, so nothing is left.", pic: "Ten results, each with the letter of its shop. None has a D, and all get a cross.", panel: scene("rights", 5) },
         { say: `Was this bad luck? No. Say that Deskly has 1% of all pieces. Then about 1 of 100 results is from Deskly.\nOf ten results, that is ${afterOf(10).back.toFixed(1)} on average. So mostly, nothing is left.`, pic: "A hundred results. Only one has a D, and it is not in the first ten.", panel: scene("rights", 6) },
-        { say: `So the filter must be a part of the search, which then looks only at the pieces of this shop.\nNow all ${filter.own.back} results belong to Deskly.`, pic: "Ten results, each with a D and a tick.", panel: scene("rights", 7) },
+        { say: `So the filter must be a part of the search. An index can still miss pieces here, because most links lead to other shops.\nBut Deskly has few pieces. Compare the question with all of them: all ${filter.own.back} results are Deskly’s, and nothing is missed.`, pic: "Ten results, each with a D and a tick.", panel: scene("rights", 7) },
       ],
     },
     {
@@ -215,7 +215,7 @@ export const scale: Lesson = {
       hint: "First the bytes for one piece: numbers and links. Then 10 million times that.",
       then: [
         `${count(numbers)}\u00a0+\u00a0${links}\u00a0=\u00a0${count(numbers + links)} bytes for each piece, and 10 million times that is ${gb((numbers + links) * 1e7, 0)}\u00a0GB. As a formula: numbers\u00a0×\u00a0${BYTES}\u00a0+\u00a0M\u00a0×\u00a02\u00a0×\u00a0${BYTES}, where M is the setting of ${SETTING}. The text of the pieces is not in this sum.`,
-        `We checked this with our index of ${count(file.pieces)} pieces, with ${count(file.numbers)} numbers each. The formula says ${gb(sum, 3)}\u00a0GB, and the file has ${gb(file.bytes, 3)}\u00a0GB.`,
+        `We checked this with the index of ${count(file.pieces)} pieces of Wikipedia. Another model made its vectors, with ${count(file.numbers)} numbers each. The formula says ${gb(sum, 3)}\u00a0GB, and the file has ${gb(file.bytes, 3)}\u00a0GB.`,
       ],
     },
     {

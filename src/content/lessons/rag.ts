@@ -174,14 +174,14 @@ export const rag: Lesson = {
       keep: "A question can reach the model with no page at all.",
       beats: [
         { say: "Now you can fill a prompt. But what happens when no page goes in?\nThe model has only the question.", pic: "A prompt with the question and an empty place where the pages belong.", panel: scene("bare", 0) },
-        { say: `We tried this with ${alone.rows.length} customer questions. ${codes.length} of them ask what an error code means, such as E-781.\nOnly Deskly’s pages explain these codes, so the model never read about them.`, pic: `${alone.rows.length} small questions. ${codes.length} of them are marked as questions about a code.`, panel: scene("marks", 0) },
+        { say: `We tried this with ${alone.rows.length} customer questions. ${codes.length} of them ask what an error code means, such as E-781.\nOnly Deskly’s pages explain these codes. And this prompt did not have the rule “say that you don’t know”.`, pic: `${alone.rows.length} small questions. ${codes.length} of them are marked as questions about a code.`, panel: scene("marks", 0) },
       ],
     },
     {
       id: "blank-guess", kind: "choice", guess: true,
       ask: `How many of the ${alone.rows.length} answers said that the model does not know?`,
       options: ["None", "About 10", "About 25"], ok: 0, miss: {},
-      hint: "Think of the years that the model gave for Deskly.",
+      hint: "Nothing in the prompt tells the model what to do when it has no page.",
       then: ["None of them. The model wrote an answer every time."],
       panelAfter: scene("marks", 1),
     },
@@ -265,7 +265,7 @@ export const rag: Lesson = {
           code: "def build_prompt(rules, pages, question, limit, answer_room):\n    room = page_room(limit, count_tokens(rules), count_tokens(question), answer_room)\n    if room < 0:\n        raise ValueError(\"The rules and the question are already too long.\")\n    parts = [rules] + ___ + [question]\n    return \"\\n\\n\".join(parts)\n",
           fill: ["pick_pages(pages, room)"],
           python: [
-            { code: "room = page_room(…)", means: "This calls your function from part 1. `room` is what it gives back." },
+            { code: "room = page_room(…)", means: "This runs your function from part 1, with the values in the brackets. `room` is what it gives back." },
             { code: "if room < 0:", means: "`<` means “is less than”." },
             { code: "raise ValueError(…)", means: "This stops the function with an error, so that nothing is cut without a word." },
             { code: "[rules] + … + [question]", means: "`+` joins lists into one longer list." },

@@ -191,7 +191,6 @@ export function Mix({ at }: { at: number }) {
       ))}
     </div>
   );
-  if (at === 2) return <div><Title>Our {PLAIN.length} plain questions</Title><Pairs qs={PLAIN} columns={PLAIN.length} second only /></div>;
   if (at === 7) return (
     <div>
       <Title>Plain questions</Title>

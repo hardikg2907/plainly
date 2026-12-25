@@ -146,8 +146,8 @@ function panelMarkdown(panel: Panel, answered = false): string {
       if (panel.q === undefined) return "";
       const { question, page } = data.questions[panel.q]!;
       return join([
-        `Vector search for “${md(question)}” gives these closest help pages:`,
-        numbered(rank("meaning", panel.q).slice(0, 3).map((h) => `${md(titleOf[h.page]!)}, score ${h.score.toFixed(2)}${h.page === page ? " (the right page)" : ""}`)),
+        `On the map, these help pages are closest to “${md(question)}”:`,
+        numbered(rank("meaning", panel.q).slice(0, 3).map((h) => `${md(titleOf[h.page]!)}${h.page === page ? " (the right page)" : ""}`)),
       ]).trim();
     }
     case "code": {
@@ -172,7 +172,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
     }
     case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(5)}`).join(". ")}.` : join([
       "Two pages, two lists. We made these two pages up.",
-      table(["Page", "Vector list", "Keyword list", "Points"], POINTS.map(([name, a, b, sum]) => [name, a, b, sum])),
+      table(["Page", "Vector list", "Keyword list"], POINTS.map(([name, a, b]) => [name, a, b])),
     ]).trim();
     case "places": return join([
       `${METHODS[panel.method][0]}: the place of the right page.`,

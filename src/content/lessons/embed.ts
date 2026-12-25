@@ -224,11 +224,11 @@ export const embed: Lesson = {
     },
     {
       id: "opposite-ask", kind: "choice",
-      ask: "“Can I return sale items?” The best result is an old page that says yes, with 0.71. The second one is the new page that says no, with 0.69. What do you change?",
+      ask: "“Can I return sale items?” The best result is an old page that says yes, with 0.71. The second one is the new page that says no, with 0.69. We made these scores up. What do you change?",
       options: ["Nothing, because the page with the highest score is the right one", "Take old pages out of the search, because the score can’t see which one is valid", "Show only pages with a score above 0.70"], ok: 1,
       miss: { 0: "Both pages are about sale items, so both are close. The score does not know which rule is valid today.", 2: "Then only the old page is left, and it is wrong." },
       hint: "What does the score know about the date of a page?",
-      then: ["The score compares meanings, and nothing else. Which page is valid must come from you, for example from its date. (We made up the two scores.)"],
+      then: ["The score compares meanings, and nothing else. Which page is valid must come from you, for example from its date."],
     },
     {
       id: "build", kind: "build", title: "Build a search by meaning",
@@ -274,6 +274,7 @@ export const embed: Lesson = {
           say: "Now you have both parts of cosine similarity. We divide the dot product by something. By what?",
           code: "def cosine(a, b):\n    return dot(a, b) / (___)\n",
           fill: ["length(a) * length(b)"],
+          python: [{ code: "dot(a, b)", means: "This runs your function `dot` with the lists `a` and `b`. You run your other function in the same way." }],
           tests: [
             { why: "The example from this lesson", call: "cosine([4, 3], [3, 4])", want: "0.96" },
             { why: "A longer arrow in the same direction gets the same score", call: "cosine([4, 3], [6, 8])", want: "0.96" },

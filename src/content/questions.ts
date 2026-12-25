@@ -12,7 +12,7 @@ export const QUESTIONS: Question[] = [
       { name: "What follows", text: "Likely is not the same as true. So I put the facts into the prompt, and I check the answers." },
     ],
     more: [
-      { q: "How does a chat app remember what I said before?", a: "The app sends the earlier messages again with each new question. The model itself keeps nothing between two answers." },
+      { q: "Why does a long chat cost more with each message?", a: "The model keeps nothing between two answers, so the app sends all earlier messages again. The tenth question carries nine old ones and their answers, and you pay to read them each time." },
       { q: "Are the answers correct at temperature 0?", a: "No. They are nearly always the same, but not more true. If the most likely word is wrong, you get the same wrong word each time." },
     ],
   },
@@ -27,7 +27,7 @@ export const QUESTIONS: Question[] = [
     ],
     more: [
       { q: "When would you not use RAG?", a: "When the answer is one row in a database, or when all the text is small enough to send every time." },
-      { q: "Why not fine-tune the model on the documents?", a: "Fine-tuning is better at changing how a model writes than at adding facts. You would repeat it when a page changes, and it can’t show a source." },
+      { q: "RAG is in place, and an answer is still wrong. Where do you look first?", a: "At the prompt that went to the model. If the right page is not in it, I repair the search. If the page is there, I look at the page and at the model." },
     ],
   },
   {

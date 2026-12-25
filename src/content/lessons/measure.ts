@@ -1,6 +1,6 @@
 import model from "../../data/model.json";
 import { BAG, BAG_HIGH, BAG_LOW, CHANGED, CODES, DRAWS, FOUND, HUNDRED, MRR, NEW, OLD, PLACES, PLAIN, RECALL, TEN, TYPED } from "../../lesson/scenes/measure-deep.data";
-import { change, coins } from "../../lib/measured";
+import { change } from "../../lib/measured";
 import { data, mrr, placeOf, recall, titleOf } from "../../lib/search";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
@@ -87,9 +87,8 @@ export const measure: Lesson = {
       id: "total", kind: "show", title: "A total can hide a group",
       keep: "Look at each group, and make the test set look like real use.",
       beats: [
-        { say: `Let us write recall@3 in percent. The old search gets ${share(m.all)}, and the new one ${share(j.all)}.\nThat looks like a clear win. But a total can hide something.`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
-        { say: `We know this from the last lesson. With codes, the new search went up, from ${m.code.hits} to ${j.code.hits}.\nWith plain questions, it went down, from ${m.plain.hits} to ${j.plain.hits}. The total shows only the sum.`, pic: `Two pairs of bars. Codes: ${m.code.hits} and ${j.code.hits} of ${m.code.n}. Plain questions: ${m.plain.hits} and ${j.plain.hits} of ${m.plain.n}.`, panel: scene("mix", 1) },
-        { say: `But we have only ${m.plain.n} plain questions, and ${moved.plain.better + moved.plain.worse} of them changed. ${moved.plain.worse} coins all show the same side in 1 of ${coins(moved.plain.worse)} tries.\nSo this fall is a warning, and not a proof.`, pic: `Two rows of ${m.plain.n} boxes. Three columns are marked, because the tick is gone there.`, panel: scene("mix", 2) },
+        { say: `Let us write recall@3 in percent. The old search gets ${share(m.all)}, and the new one ${share(j.all)}. (Its MRR is also ${mrr("position").toFixed(2)}, but that is chance.)\nThat looks like a clear win. But a total can hide something.`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
+        { say: `We know this from the last lesson. With codes, the new search went up, from ${m.code.hits} to ${j.code.hits}.\nWith plain questions, it went down, from ${m.plain.hits} to ${j.plain.hits}. So few can be luck, but the total does not even show it.`, pic: `Two pairs of bars. Codes: ${m.code.hits} and ${j.code.hits} of ${m.code.n}. Plain questions: ${m.plain.hits} and ${j.plain.hits} of ${m.plain.n}.`, panel: scene("mix", 1) },
         { say: `The total has one more problem. ${m.code.n} of our ${m.all.n} test questions are about codes, so codes decide most of it.\nBut this is only the mix of our list. We chose it ourselves.`, pic: `The two bars again. Under them are ${m.all.n} boxes, one for each test question: ${m.code.n} codes and ${m.plain.n} plain ones.`, panel: scene("mix", 3) },
         { say: "Real customers can have another mix. Let us say that only 1 of 10 asks about a code, and 9 ask something plain.\nSo here we count people, and not the questions on our list.", pic: "Ten people appear under the boxes. One of them is marked, because this one asks about a code.", panel: scene("mix", 4) },
         { say: `Now we count again for these ten people. The score of each group stays the same, but plain questions count much more.\nThe old search gets ${pct(traffic(m, 0.1))}, and the new one only ${pct(traffic(j, 0.1))}.`, pic: "The bars move. Now the old search has the longer one.", panel: scene("mix", 5) },

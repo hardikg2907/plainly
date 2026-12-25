@@ -18,7 +18,7 @@ const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, 
 
 export const chunk: Lesson = {
   id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 26, question: "chunk",
-  see: "How to cut pages into pieces, and what the model never reads.",
+  see: "How to cut pages into pieces that search can find, and what goes wrong with small and large pieces.",
   builds: "A cutter in Python for headings and for long texts.",
   steps: [
     {
@@ -204,7 +204,7 @@ export const chunk: Lesson = {
         { say: `Why does nothing change? Our model reads at most ${limit} tokens, and our long text has more.\nSo the end was cut off, and the model never saw our last sentence.`, pic: `The long text has a line at ${limit} tokens. All that comes after it is pale, with the last sentence.`, panel: scene("unread", 3) },
         { say: "And nothing told us. The program that runs the model cuts the end by default.\nYou get a list of numbers, as always, and no error message.", pic: "A list of numbers comes out, and it looks like any other.", panel: scene("unread", 4) },
         { say: `We tried the same with 1,000 words, which the model can read to the end. There the sentence counts.\nThe score is ${short.q_end.toFixed(2)} with it, and ${short.q_without.toFixed(2)} without it.`, pic: "A shorter text fits under the line. With and without its last sentence, the two scores differ.", panel: scene("unread", 5) },
-        { say: "So count the tokens of a text before you embed it. A long text must be split into pieces that fit.\nOur program has a setting “truncate”, to cut off the end. Set it to false, and you get an error.", pic: "The setting truncate is set to false, and an error message says that the text is too long.", panel: scene("unread", 6) },
+        { say: "So count the tokens of a text before you embed it. A long text must be split into pieces that fit.\nOur model runs in a program called Ollama. Its setting “truncate” cuts off the end. Set it to false, and you get an error.", pic: "The setting truncate is set to false, and an error message says that the text is too long.", panel: scene("unread", 6) },
       ],
     },
     {
