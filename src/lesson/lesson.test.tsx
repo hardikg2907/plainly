@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LESSONS } from "@/content/lessons";
 import { rag } from "@/content/lessons/rag";
 import type { AskStep, Lesson, Pipe } from "@/content/types";
@@ -18,6 +18,9 @@ import { Player } from "./player";
 import { loadFile, SCENE_FILES, sceneName } from "./load";
 import { loadAll } from "./load-all";
 import { piles } from "./scenes/piles";
+
+// These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
+vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
 
 beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };

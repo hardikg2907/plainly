@@ -12,7 +12,8 @@ import { type Answer, lastShow, mixed, optionOrder } from "./logic";
 import { Picture } from "./picture";
 import { type LessonPart, openEnding } from "./parts";
 import { placeIn } from "./place";
-import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "./screen";
+import { focusNext, Foot, isTyping, MainButton, onControl, pressNext, Screen } from "./screen";
+import { seen, showResult } from "./seen";
 import { ShowText } from "./show";
 import { settle } from "./stage";
 import { Start } from "./start";
@@ -32,6 +33,8 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const [place, setPlace] = useState<Place>(() => ({ index: Math.min(get().lessons[lesson.id]?.step ?? 0, last), beat: 0, replay: 0, still: false }));
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
   const [picks, setPicks] = useState<string[]>([]);
+  /** How often the reader sent an order that is not complete. */
+  const [early, setEarly] = useState(0);
   const [hint, setHint] = useState(false);
   /** The beat of the picture that plays again next to a question. */
   const [film, setFilm] = useState<number | null>(null);
@@ -60,12 +63,14 @@ export function Player({ lesson }: { lesson: Lesson }) {
     saveStep(lesson.id, Math.max(to, get().lessons[lesson.id]?.step ?? 0));
     setPlace({ index: to, beat: back && target?.kind === "show" ? target.beats.length - 1 : 0, replay: 0, still: back });
     setPicks([]);
+    setEarly(0);
     setHint(false);
     setFilm(null);
     // The columns stay, so each one goes back to its top. On a phone the part around them scrolls.
     if (page.current) for (const el of [page.current, ...page.current.children]) el.scrollTop = 0;
   };
   const next = () => {
+    if (answer !== undefined && !seen()) return;
     if (show && beat < show.beats.length - 1) setPlace({ ...place, beat: beat + 1, still: false });
     else go(index + 1);
   };
@@ -84,7 +89,9 @@ export function Player({ lesson }: { lesson: Lesson }) {
 
   const give = (a: Answer) => setAnswers((all) => ({ ...all, [index]: a }));
   const pick = (item: string) => setPicks((p) => (p.includes(item) ? p : [...p, item]));
-  const undo = () => setPicks((p) => p.slice(0, -1));
+  const undo = () => { setPicks((p) => p.slice(0, -1)); setEarly(0); };
+  const missing = question?.kind === "order" ? question.items.length - picks.length : 0;
+  const check = () => (missing ? setEarly(early + 1) : give(picks));
   const play = () => {
     if (film !== null) return setFilm(null);
     setFilm(0);
@@ -104,7 +111,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
     if (moved.current && answer === undefined) document.getElementById("ask")?.focus({ preventScroll: true });
   });
   useEffect(() => focusText(), [index]);
-  useEffect(() => { if (answer !== undefined) focusNext(); }, [answer]);
+  useEffect(() => { if (answer !== undefined) { showResult(); focusNext(); } }, [answer]);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     // The ending has its own keys.
@@ -117,19 +124,22 @@ export function Player({ lesson }: { lesson: Lesson }) {
       e.preventDefault();
       return;
     }
-    const free = !onControl(e);
-    if (index === 0 && e.key === "Enter" && free) return go(1);
-    if (show && e.key === "Enter" && free) return enter();
-    if (!question) return;
-    const n = Number(e.key);
-    if (answer === undefined && n >= 1) {
-      if (question.kind === "choice" && n <= order.length) give(order[n - 1]!);
-      else if (question.kind === "order" && n <= question.items.length) pick(mixed(question.items)[n - 1]!);
-    } else if (e.key.toLowerCase() === "h" && answer === undefined) setHint(true);
-    else if (e.key === "Enter" && free) {
-      if (answer !== undefined) next();
-      else if (question.kind === "order" && picks.length === question.items.length) give(picks);
-    }
+    const free = !onControl(e), n = Number(e.key);
+    if (e.key === "Enter") {
+      // An option that already has its place does nothing with Enter, so Enter sends the order from there too.
+      if (!free && !(e.target as HTMLElement).closest(".lesson-text [aria-pressed=true]")) return;
+      if (index === 0) go(1);
+      else if (show) enter();
+      else pressNext();
+    } else if (question && answer === undefined && e.key.toLowerCase() === "h") setHint(true);
+    else if (question?.kind === "choice" && answer === undefined && n >= 1 && n <= order.length) give(order[n - 1]!);
+    else if (question?.kind === "order" && answer === undefined && n >= 1 && n <= question.items.length) {
+      pick(mixed(question.items)[n - 1]!);
+      // Undo can still have the focus, and then Enter would take the last item away.
+      if (!free) focusNext();
+    } else return;
+    // Without this, the same press goes on to the button that gets the focus now, and leaves the result unseen.
+    e.preventDefault();
   });
   useEffect(() => {
     const listener = (e: KeyboardEvent) => onKey(e);
@@ -158,7 +168,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
 
   const main = show ? <MainButton onClick={(e) => (e.detail === 0 ? enter() : next())}>Continue</MainButton>
     : answer !== undefined ? <MainButton onClick={next}>Continue</MainButton>
-      : question!.kind === "order" ? <MainButton disabled={picks.length < question!.items.length} onClick={() => give(picks)}>Check my order</MainButton>
+      : question!.kind === "order" ? <MainButton aria-disabled={missing > 0} onClick={check}>Check my order</MainButton>
         : question!.kind === "number" ? <MainButton type="submit" form={NUMBER_FORM}>Check</MainButton>
           : <MainButton disabled enter={false}>{question!.kind === "choice" ? "Choose an answer" : "Choose a page"}</MainButton>;
 
@@ -167,7 +177,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
       <main ref={page} className={`lesson-sides ${show ? "lesson-story" : "lesson-ask-first"}`}>
         <section aria-label="Lesson step" className="lesson-text">
           {show ? <ShowText key={index} step={show} beat={beat} still={still} onReplay={stacked ? again : undefined} />
-            : <StepText key={index} step={question!} order={order} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} hint={hint} onHint={() => setHint(true)} onFilm={reel.length ? play : undefined} filming={film !== null} />}
+            : <StepText key={index} step={question!} order={order} answer={answer} onAnswer={give} picks={picks} onPick={pick} onUndo={undo} early={early} hint={hint} onHint={() => setHint(true)} onFilm={reel.length ? play : undefined} filming={film !== null} />}
         </section>
         <Picture lesson={lesson} moment={moment} before={before} replay={replay} still={still} film={film !== null} answered={answer !== undefined} kept={kept}
           onReplay={show && !stacked ? again : undefined} onPick={question?.kind === "pick-page" && answer === undefined ? give : undefined} />

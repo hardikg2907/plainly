@@ -13,6 +13,9 @@ import { countOf, type Filter, FILTERS, keepFilter, showDrills, showProjects, sh
 import { DRILL_LIST, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
 import { close, nextDrill, readAmount, suggest } from "./logic";
 
+// These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
+vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
+
 class FakeWorker {
   static all: FakeWorker[] = [];
   onmessage: ((e: { data: Reply }) => void) | null = null;

@@ -12,6 +12,7 @@ import { WholePicture } from "./picture";
 import type { LessonPart } from "./parts";
 import { placeIn } from "./place";
 import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "./screen";
+import { seen } from "./seen";
 import { YourAnswer } from "./what-you-have";
 
 /** Say or write, compare, three cases, done. Every part is saved as it happens. */
@@ -39,7 +40,7 @@ export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () 
     change({ picks: next });
     if (next.length === cases.length) finishLesson(lesson.id, question.id, { got: next.filter((o, i) => o === cases[i]!.ok).length, text }, cases.length);
   };
-  const nextCase = () => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" });
+  const nextCase = () => { if (seen()) change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" }); };
   const next = { write: () => change({ stage: "compare" }), compare: () => change({ stage: "cases" }), cases: nextCase, done: () => {} }[stage];
   const back = { write: onLeave, compare: () => change({ stage: "write" }), cases: () => change({ stage: "compare" }), done: undefined }[stage];
 
