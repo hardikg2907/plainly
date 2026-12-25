@@ -70,7 +70,8 @@ export type Step = ShowStep | AskStep;
 export interface Link { title: string; from: string; url: string; type: "Video" | "Article"; length: string; why: string }
 /** Where a claim comes from. For a page that changes, `year` is the year when we read it. `backs` names the idea. */
 export interface Source { title: string; from: string; url: string; year: number; backs: string }
-export interface Lesson { id: string; chapter: string; title: string; minutes: number; question: string;
+/** `title` is the name of the topic, as people in the field say it. `line` says in plain words what the reader learns, and stands with the title wherever they choose a lesson. */
+export interface Lesson { id: string; chapter: string; title: string; line: string; minutes: number; question: string;
   /** What the reader will see, in one line, for the first screen. */
   see: string;
   steps: Step[]; links: Link[]; sources: Source[];
@@ -78,11 +79,11 @@ export interface Lesson { id: string; chapter: string; title: string; minutes: n
 /** `short` is the same question in one line, for lists. */
 export interface Question { id: string; text: string; short?: string; topic: string; parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
 /** A lesson that is not written yet, with its interview question. The question keeps this id when the lesson is written. */
-export interface PlannedLesson { id: string; title: string; question: string }
+export interface PlannedLesson { id: string; title: string; line: string; question: string }
 /** `text` says what the reader will do in the chapter, and what they build at its end. */
 export interface PlannedChapter { text: string; lessons: PlannedLesson[] }
 /** `ready` is true when the lessons are written. */
-export interface Chapter { id: string; title: string; ready: boolean }
+export interface Chapter { id: string; title: string; line: string; ready: boolean }
 export interface Word { id: string; name: string; text: string }
 
 interface DrillBase { id: string; title: string; minutes: number; lesson: string; intro: string[] }

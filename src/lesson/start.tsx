@@ -12,9 +12,12 @@ export function Start({ lesson }: { lesson: Lesson }) {
     <main className="lesson-sides lesson-ask-first">
       <section aria-label="Lesson step" className="lesson-text">
         <div className="flex animate-fade flex-col gap-5">
-          <p className="type-teach text-muted-foreground">After this lesson, you can answer:</p>
-          <h2 tabIndex={-1} id="ask" className="type-next text-pretty max-[899px]:text-[1.625rem]">{questionOf(lesson.question).text}</h2>
+          <div>
+            <h2 tabIndex={-1} id="ask" className="type-next text-pretty max-[899px]:text-[1.625rem]">{lesson.title}</h2>
+            <p className="type-teach mt-1.5 text-muted-foreground">{lesson.line}</p>
+          </div>
           <p className="type-teach">{lesson.see}</p>
+          <p className="type-teach"><span className="block text-muted-foreground">After this lesson, you can answer:</span>{questionOf(lesson.question).text}</p>
           <p className="type-label flex items-center gap-2 text-muted-foreground"><ClockIcon aria-hidden="true" className="size-[1.125rem]" />{lesson.minutes} minutes. You need no AI knowledge.</p>
         </div>
       </section>

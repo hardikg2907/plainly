@@ -19,7 +19,7 @@ const ride: NodeId[] = ["question", "meaning", "keyword", "join", "prompt", "mod
 const stop = (at: NodeId): Pipe => ({ show: joined, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const hybrid: Lesson = {
-  id: "hybrid", chapter: "search", title: "When meaning is not enough", minutes: 12, question: "hybrid",
+  id: "hybrid", chapter: "search", title: "Hybrid search and reranking", line: "Find error codes and exact words too", minutes: 12, question: "hybrid",
   see: "You will see vector search fail on an error code, an older kind of search find it, and the two work together.",
   steps: [
     {

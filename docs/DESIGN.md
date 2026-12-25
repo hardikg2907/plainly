@@ -107,21 +107,21 @@ The search box stands under the name and shows its keys, and ⌘K opens it from 
 ## Course page (home)
 ```
 ┌───────────────┬──────────────────────────────────────────────────────┐
-│ Plainly    ◧  │ Finding the right page           ✓ 3 of 6   ◎ 2     │
+│ Plainly    ◧  │ Search and RAG                   ✓ 3 of 6   ◎ 2     │
 │ ⌕ Search  ⌘K  │                                                      │
 │ ▣ Course      │ ┌──────────────────────────────────────────────────┐ │
-│   Practice  2 │ │ Cutting pages into pieces            [ drawing ] │ │
+│   Practice  2 │ │ Chunking                             [ drawing ] │ │
 │   Words       │ │ [▷ Continue]  ━━━──  3 of 7    ◷ 4 min left      │ │
 │   Progress    │ └──────────────────────────────────────────────────┘ │
 │ Chapters      │ ┌ lesson rows ──────────────────┐ ┌ Back today ────┐ │
-│ ◑ Finding 3/6 │ │ ▤ What a language model does ✓│ │ the question   │ │
+│ ◑ Search  3/6 │ │ ▤ How LLMs work              ✓│ │ the question   │ │
 │ ◌ Talking …   │ │ ▤ …                           │ │ [Answer, 2 min]│ │
-│ ◌ …           │ │ ▤ Cutting pages   You are here│ └────────────────┘ │
+│ ◌ …           │ │ ▤ Chunking        You are here│ └────────────────┘ │
 │ ♨ 3 days  ☾ ⚙ │ │ ▤ Drills and a project        │ ┌ 3 study days ──┐ │
 └───────────────┴──────────────────────────────────────────────────────┘
 ```
-- **The next step** is the only filled panel: the next or half-finished lesson, its interview question, one button, the place in the lesson and the minutes left. When all lessons are finished, it is the question that is back, then a drill, then the project.
-- **Lesson rows:** drawing, title, the interview question in short, time or state, state icon. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
+- **The next step** is the only filled panel: the next or half-finished lesson, its plain line, one button, the place in the lesson and the minutes left. When all lessons are finished, it is the question that is back, then a drill, then the project.
+- **Lesson rows:** drawing, title, the plain line, time or state, state icon. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
 - **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
 - **Study days:** the seven days of this week, the finished ones ticked and today marked. The card is a link to the calendar on Progress. A due question always stands on its real day. The page never says "free day" when something is due.
 - **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
@@ -133,7 +133,7 @@ There is no score from 0 to 100, and no goal that the reader can't reach today.
 - **Remembered:** questions where the reader got all three cases right on a return day. It can fall when a question comes back and goes wrong.
 
 ## Practice
-One page, `/practice`, with the drills, the follow-up rounds and the take-homes of each chapter. A round takes a row when its lesson is finished, and one line says how many more will open. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Text as points". A take-home says "After all 6 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
+One page, `/practice`, with the drills, the follow-up rounds and the take-homes of each chapter. A round takes a row when its lesson is finished, and one line says how many more will open. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Embeddings and vector search". A take-home says "After all 6 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
 
 ## Progress
 One page, `/progress`, answers one question: am I getting better?

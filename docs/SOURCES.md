@@ -59,7 +59,7 @@ FAISS stops its walk after a number of steps. Other engines go on until they hav
 
 With whole pages and not pieces, the first model finds the same number. The other programs on the machine make these times uncertain. The lost 7 codes are the only change here that luck can hardly explain (p = 0.016).
 
-## 1. What a language model does
+## 1. How LLMs work
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
@@ -81,7 +81,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, picture | The lamp: 0 of 50 without the old message, and 47 of 50 with it. | measured | supported | `model.json`: We read the three misses. None names the lamp. |
 | keep, beat | Question, prompt, model and answer are the core of an AI assistant. Before: “of every AI assistant”. | fact | too strong, fixed | No source can show this for every assistant. |
 
-## 2. Why assistants make things up
+## 2. RAG basics
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | follow-up | When the answer is one row in a database, use the database. | advice | our own advice | We found no source, and we need none. |
 | follow-up | Fine-tuning is better at changing how a model writes than at adding facts. | advice | supported | [Ovadia 2023](https://arxiv.org/abs/2312.05934): “LLMs struggle to learn new factual information” [Claude glossary](https://platform.claude.com/docs/en/about-claude/glossary): “specific domain, task, or writing style” |
 
-## 3. Text as points
+## 3. Embeddings and vector search
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
@@ -129,7 +129,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | follow-up | A separate vector database makes sense when size or a feature needs it. | advice | our own advice | A choice for each team. |
 | follow-up | HNSW links neighbours, is much faster, and can miss a few right results. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “trades some recall for speed” [HNSW 2016](https://arxiv.org/abs/1603.09320): “logarithmic complexity scaling” |
 
-## 4. Cutting pages into pieces
+## 4. Chunking
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
@@ -147,7 +147,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | miss | Many language models can read 80 pages. Before: “the model”, which could also mean the embedding model. | fact | too strong, fixed | [EmbeddingGemma card](https://ai.google.dev/gemma/docs/embeddinggemma/model_card): “Maximum input context length of 2K”. An embedding model reads much less. |
 | follow-up | Keep a table with its header row, and read scanned pages with text recognition first. | advice | supported | [Azure, preparation phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-preparation-phase): “Long tables might require repeating headers in chunks” |
 
-## 5. When meaning is not enough
+## 5. Hybrid search and reranking
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
@@ -170,7 +170,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, picture | We tried two small rerankers. With one, 3 plain questions got better, 1 got worse, and 7 codes left the first three. The other helped neither group. Before: “may repair this”. | measured | wrong, fixed | `rerank.json`: See the table under “What we measured”. [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) says “Reranking is better than no reranking” for its own data. |
 | beat, follow-up, picture | It gets a short list. Ours has 20 pages, and the lesson says “here the best 20”. Real systems often use 50 to 150. Before: “the best 20 or so”. | number | too strong, fixed | [Azure, semantic ranker](https://learn.microsoft.com/en-us/azure/search/semantic-search-overview): “only the top 50 results progress to semantic ranking” [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval): “we used the top 150” [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “a set of e.g. 100 possible candidates” |
 
-## 6. Prove that it got better
+## 6. Measuring search quality
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
@@ -193,7 +193,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | follow-up, project | A model often writes questions with words from the page. Before: “it copies words from the page”. | fact | too strong, fixed | [Curse of Knowledge 2026](https://arxiv.org/abs/2608.25245): “yet they may contain concepts that presuppose answer-side” |
 | picture | We wrote the test questions ourselves. Before: not said. | example | too strong, fixed | The lesson asks for real questions, so it must say that ours are made up. |
 
-## 7. Right page, wrong answer, and the four follow-up rounds
+## 7. Grounded answers, and the four follow-up rounds
 We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json` has the counts. `qwen3.5:2b` answered 20 questions in 13 settings, 10 times each. A pattern marked the answers, and we read each answer that the pattern could not decide. The questions, the prompts and the marks are in the script.
 
 | Where | Claim | Kind | Verdict | Evidence |
@@ -225,7 +225,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | follow-up | A question from a model often uses the words of the page. | fact | supported | See chapter 6. The two questions in the picture are made up. |
 | follow-up | Fine-tuning is weaker at adding facts. Long prompts make answers less reliable. Some models take a million tokens. | fact | supported | See chapter 2. |
 
-## 8. Big and private search
+## 8. Vector indexes and access control
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|

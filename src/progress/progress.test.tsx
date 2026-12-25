@@ -178,7 +178,7 @@ describe("the side menu", () => {
   it("lists every chapter, counts what is ready in Practice and marks the page", () => {
     store.replaceAll(at({ lessons: done("2026-12-22", "2026-12-22", "2026-12-23") }));
     render(<SideMenu path="/drills/two-models" />);
-    for (const c of CHAPTERS) expect(screen.getByRole("link", { name: new RegExp(c.title) }).getAttribute("href")).toBe(`/chapter/${c.id}`);
+    for (const c of CHAPTERS) expect(screen.getByRole("link", { name: (name) => name.startsWith(c.title) }).getAttribute("href")).toBe(`/chapter/${c.id}`);
     const known = LESSONS.slice(0, 3).map((l) => l.id);
     expect(screen.getByRole("link", { name: /^Practice/ }).textContent).toContain(`${DRILLS.filter((d) => known.includes(d.lesson)).length + known.length} ready for you`);
     expect(screen.getByRole("link", { name: /^Practice/ }).getAttribute("aria-current")).toBe("page");

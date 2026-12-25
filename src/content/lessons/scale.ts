@@ -18,8 +18,8 @@ const ride: NodeId[] = ["question", "meaning", "keyword", "join", "prompt", "mod
 const stop = (at: NodeId): Pipe => ({ show: full, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const scale: Lesson = {
-  id: "scale", chapter: "search", title: "Big and private search", minutes: 19, question: "scale",
-  see: "You will walk through an index step by step, see what it can miss, and how each customer gets only their own pages.",
+  id: "scale", chapter: "search", title: "Vector indexes and access control", line: "Search millions of pages, and show only the allowed ones", minutes: 19, question: "scale",
+  see: "You will walk through an index step by step, and see what it can miss. Then you will see how each customer gets only their own pages.",
   steps: [
     {
       id: "skip", kind: "show", title: "Skip most of the pieces",

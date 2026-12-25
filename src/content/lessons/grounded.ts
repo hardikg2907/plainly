@@ -19,7 +19,7 @@ const refused = counts.threeRule.direct.refused + counts.threeRule.step.refused;
 const keyboard = data.questions.direct.find((q) => q.id === "keyboard")!;
 
 export const grounded: Lesson = {
-  id: "grounded", chapter: "search", title: "Right page, wrong answer", minutes: 13, question: "grounded",
+  id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 13, question: "grounded",
   see: "You will see a model read the right page and still answer wrong, and you will learn where to look first.",
   steps: [
     {

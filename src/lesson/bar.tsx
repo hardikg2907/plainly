@@ -37,7 +37,7 @@ export function LessonBar({ lesson, place, onJump, closed, pipe, read, onRead }:
     <header className="lesson-bar">
       <div className="flex min-w-0 items-center gap-2">
         <IconButton asChild label="Close the lesson" keys="Esc" aria-keyshortcuts="Escape"><Link to="/"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
-        <h1 tabIndex={-1} className="type-row truncate">{lesson.title}</h1>
+        <h1 tabIndex={-1} className="type-row min-[600px]:truncate max-[599px]:line-clamp-2 max-[599px]:text-[0.9375rem] max-[599px]:leading-[1.15] max-[599px]:text-balance">{lesson.title}</h1>
       </div>
       <div className="lesson-count flex items-center gap-4">
         <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 * place.share)} aria-valuetext={done ? "Lesson finished" : `Part ${place.part} of ${place.parts}`} className="sr-only" />

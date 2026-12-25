@@ -16,7 +16,7 @@ const ride: NodeId[] = ["question", "search", "prompt", "model", "answer"];
 const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const embed: Lesson = {
-  id: "embed", chapter: "search", title: "Text as points", minutes: 12, question: "embed",
+  id: "embed", chapter: "search", title: "Embeddings and vector search", line: "Find text with a similar meaning", minutes: 12, question: "embed",
   see: "You will see how a computer finds the right page, even when it uses other words than the question.",
   steps: [
     {

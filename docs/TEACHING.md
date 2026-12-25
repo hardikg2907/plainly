@@ -11,7 +11,7 @@ Goal  →  [ show → one question ]  × 3 or 4  →  the whole picture  →  sa
 ```
 A lesson takes 10 to 13 minutes, and the follow-up round about 3 more. A hard mechanism may need more: the lesson about indexes takes 19. Depth comes before a short time, but still one thought at a time.
 
-1. **Goal.** One screen. "After this lesson, you can answer:" and the interview question. Then what the reader will see, in one line, and a Start button. Nothing to type.
+1. **Goal.** One screen. The title with its plain line, what the reader will see, in one line, and the interview question that they can answer after the lesson. Then a Start button. Nothing to type.
 2. **Show.** One idea, told in 2 to 8 thoughts. Each thought has the screen for itself, see "One thought at a time". The reader moves on with Enter, when they are ready.
 3. **One question.** It checks the idea that was just shown, and nothing else. It uses a new example, so it is not a memory test. A wrong answer explains itself in one or two sentences and offers the picture again. An idea can also end with something to try, without a question.
 4. **The whole picture.** One question goes through the whole diagram, one box and one sentence at a time.
@@ -79,6 +79,7 @@ Collect the sources first, and write the lesson from them. Open each source, not
 ## Words
 - One idea per sentence, about 15 words. Talk to the reader as "you".
 - Use Deskly, the small shop, for every example, so the reader never has to learn a new story.
+- **Title and plain line.** The title of a lesson or a chapter names the topic, as people in the field say it: "Embeddings and vector search". It may use a term that nobody has explained yet, because `line` always stands with it and says in plain words what the reader learns: "Find text with a similar meaning". Inside a lesson, each term is still explained first.
 - No word that was not explained before. Read each step as someone who has only seen the steps before it.
 - Two short sentences that belong together are better than one long one. Three short ones without a link are a list.
 

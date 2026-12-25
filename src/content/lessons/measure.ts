@@ -28,7 +28,7 @@ const ride: NodeId[] = ["test", "question", "meaning", "keyword", "join", "promp
 const stop = (at: NodeId): Pipe => ({ show: tested, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const measure: Lesson = {
-  id: "measure", chapter: "search", title: "Prove that it got better", minutes: 13, question: "measure",
+  id: "measure", chapter: "search", title: "Measuring search quality", line: "Prove that a change made search better", minutes: 13, question: "measure",
   see: "You will see a new search win a small test, and then look worse with another mix of questions.",
   steps: [
     {

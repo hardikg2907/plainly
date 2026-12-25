@@ -19,8 +19,8 @@ export default function Planned({ chapter }: { chapter: string }) {
         <Button asChild variant="outline" className="max-w-full shrink"><Link to="/">Go to “{now.title}”</Link></Button>
       </section>
       <section aria-labelledby="will">
-        <h2 id="will" className="type-section mb-3">What you will be able to answer</h2>
-        <List>{plan.lessons.map((l, i) => <Row key={l.id} art={<span className="type-row text-muted-foreground">{i + 1}</span>} title={l.title} line={l.question} state="open" note="Planned" />)}</List>
+        <h2 id="will" className="type-section mb-3">What you will learn, and be able to answer</h2>
+        <List>{plan.lessons.map((l, i) => <Row key={l.id} art={<span className="type-row text-muted-foreground">{i + 1}</span>} title={l.title} line={l.line} more={l.question} state="open" note="Planned" />)}</List>
       </section>
     </>
   );

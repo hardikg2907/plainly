@@ -6,7 +6,7 @@ import { List, Minutes, Row, type RowState } from "@/components/list";
 import { Page } from "@/components/page";
 import { Stats } from "@/components/stats";
 import { Button } from "@/components/ui/button";
-import { CHAPTER_LIST as CHAPTERS, type LessonLine, questionOf } from "@/content/outline";
+import { CHAPTER_LIST as CHAPTERS, type LessonLine } from "@/content/outline";
 import { NextPanel } from "@/course/next";
 import { Back, StudyWeek } from "@/course/side";
 import { placeIn } from "@/lesson/place";
@@ -29,7 +29,7 @@ function LessonRow({ p, lesson, here, due, fresh }: { p: Progress; lesson: Lesso
   const done = isDone(p, lesson), half = isHalf(p, lesson), { share } = placeIn(lesson, p);
   const state: RowState = due ? "back" : done ? "finished" : here ? "next" : half ? "started" : "open";
   return (
-    <Row to={due ? "/check" : `/lesson/${lesson.id}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={questionOf(lesson.question).short} state={state} value={share} fresh={fresh} here={here} later={!done && !here && !half}
+    <Row to={due ? "/check" : `/lesson/${lesson.id}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={lesson.line} state={state} value={share} fresh={fresh} here={here} later={!done && !here && !half}
       strong={due || here} note={due ? "Back today" : here ? "You are here" : <Minutes>{lesson.minutes} min</Minutes>} />
   );
 }
@@ -73,7 +73,7 @@ export default function Course({ id }: { id: string }) {
   const chapter = id ? CHAPTERS.find((c) => c.id === id) : currentChapter(p);
   if (!chapter) return <Page title="Chapter not found" intro="There is no chapter at this address."><div><Button asChild><Link to="/">Go to the course</Link></Button></div></Page>;
   return (
-    <Page wide title={chapter.title} stats={<Stats p={p} />} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-[1.375rem]">
+    <Page wide title={chapter.title} intro={chapter.line} stats={<Stats p={p} />} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-[1.375rem]">
       <SaveWarning />
       {chapter.ready ? <Written p={p} chapter={chapter} /> : <Planned chapter={chapter.id} />}
     </Page>

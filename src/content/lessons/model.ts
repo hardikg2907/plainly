@@ -10,7 +10,7 @@ const ride: NodeId[] = ["question", "prompt", "model", "answer"];
 const stop = (at: NodeId): Pipe => ({ show: ride, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const model: Lesson = {
-  id: "model", chapter: "search", title: "What a language model does", minutes: 11, question: "model",
+  id: "model", chapter: "search", title: "How LLMs work", line: "It writes one likely word at a time", minutes: 11, question: "model",
   see: `You will see a real model choose its words, and answer the same question ${runs} times.`,
   steps: [
     {

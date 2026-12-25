@@ -12,7 +12,7 @@ const ride: NodeId[] = ["pages", "cut", "question", "search", "prompt", "model",
 const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const chunk: Lesson = {
-  id: "chunk", chapter: "search", title: "Cutting pages into pieces", minutes: 11, question: "chunk",
+  id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 11, question: "chunk",
   see: "You will see one help page cut in a bad way and in a good way, and what each cut does to the answers.",
   steps: [
     {

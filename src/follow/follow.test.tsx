@@ -43,7 +43,7 @@ describe("a follow-up round", () => {
   it("plays with the keyboard, explains a wrong reply and ends with all three strong replies", async () => {
     const user = userEvent.setup();
     await open();
-    expect(document.title).toBe("Follow-up: Why assistants make things up · Plainly");
+    expect(document.title).toBe("Follow-up: RAG basics · Plainly");
     expect(ask()).toBe(round[0].ask);
     expect(screen.getByText("Your answer so far").nextSibling!.textContent).toBe(questionOf("rag").parts[1]!.text);
     expect(screen.queryByRole("list", { name: "Three replies" })).toBeNull();

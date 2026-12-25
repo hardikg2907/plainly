@@ -75,7 +75,7 @@ describe("pages", () => {
     expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/explain-rag");
     expect(screen.getAllByText(/\(optional\)/)).toHaveLength(DRILLS.filter((d) => d.kind === "code").length);
     // A drill that waits names its lesson, and a project says that it comes after all of them.
-    expect(screen.getAllByText("After: Cutting pages into pieces")).toHaveLength(DRILLS.filter((d) => d.lesson === "chunk").length);
+    expect(screen.getAllByText("After: Chunking")).toHaveLength(DRILLS.filter((d) => d.lesson === "chunk").length);
     expect(screen.getAllByText(`After all ${LESSONS.length} lessons`)).toHaveLength(3);
   });
   it("sends a new reader to the first lesson", () => {
@@ -89,7 +89,7 @@ describe("pages", () => {
     }
     await open("two-models");
     expect(screen.getByText(/you can still try this drill/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Text as points" }).getAttribute("href")).toBe("/lesson/embed");
+    expect(screen.getByRole("link", { name: "Embeddings and vector search" }).getAttribute("href")).toBe("/lesson/embed");
     cleanup();
     replaceAll({ ...empty(), lessons: { embed: { step: "", done: "2026-01-01" } } });
     await open("two-models");

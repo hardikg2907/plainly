@@ -14,7 +14,8 @@ const entry = (id: string, title: string, detail = "") => ({ id, title, detail, 
 
 describe("find", () => {
   it("matches words in any order", () => {
-    expect(ids("search vector")[0]).toBe("word-vector");
+    expect(ids("search vector")[0]).toBe("lesson-embed");
+    expect(ids("vector search")[0]).toBe("word-vector");
     expect(new Set(ids("search vector"))).toEqual(new Set(ids("vector search")));
   });
   it.each([["embeding", "word-embedding"], ["halucination", "word-hallucination"], ["vectro", "word-vector"], ["rerankar", "word-reranker"], ["cosime", "word-cosine"]])("forgives the mistake in %s", (q, id) => expect(ids(q)).toContain(id));

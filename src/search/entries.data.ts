@@ -21,13 +21,13 @@ export const PAGES: Entry[] = [
 
 /** Everything that the search finds. The build writes the list, so the search does not load every lesson. */
 export const ENTRIES: Entry[] = [
-  ...LESSONS.map((l) => ({ id: `lesson-${l.id}`, group: "Lessons", title: l.title, detail: `Lesson, ${l.minutes} min`, to: `/lesson/${l.id}`, more: [...WORDS.filter((w) => FIRST_LESSON[w.id] === l.id).map((w) => `${w.name} ${w.id}`), ...l.steps.flatMap((s) => (s.kind === "show" ? [plain(s.keep)] : []))].join(" ") })),
+  ...LESSONS.map((l) => ({ id: `lesson-${l.id}`, group: "Lessons", title: l.title, detail: `${l.line}, ${l.minutes} min`, to: `/lesson/${l.id}`, more: [...WORDS.filter((w) => FIRST_LESSON[w.id] === l.id).map((w) => `${w.name} ${w.id}`), ...l.steps.flatMap((s) => (s.kind === "show" ? [plain(s.keep)] : []))].join(" ") })),
   ...WORDS.map((w) => ({ id: `word-${w.id}`, group: "Words", title: w.name, detail: w.text, to: `/words/${w.id}`, also: w.id })),
   ...QUESTIONS.map((q) => {
     const lesson = LESSONS.find((l) => l.question === q.id)!;
     return { id: `question-${q.id}`, group: "Interview questions", title: q.text, detail: `Answered in the lesson “${lesson.title}”`, to: `/lesson/${lesson.id}`, more: `${q.topic} ${q.parts.map((p) => p.text).join(" ")}` };
   }),
-  ...CHAPTERS.flatMap((c) => (PLANNED[c.id]?.lessons ?? []).map((l) => ({ id: `question-${l.id}`, group: "Interview questions", title: l.question, detail: `Planned for the chapter “${c.title}”`, to: `/chapter/${c.id}`, more: l.title }))),
+  ...CHAPTERS.flatMap((c) => (PLANNED[c.id]?.lessons ?? []).map((l) => ({ id: `question-${l.id}`, group: "Interview questions", title: l.question, detail: `Planned for the chapter “${c.title}”`, to: `/chapter/${c.id}`, more: `${l.title} ${l.line}` }))),
   ...LESSON_LIST.filter((l) => ROUNDS[l.id]).map((l) => ({ id: `round-${l.id}`, group: ROUND_GROUP, title: `Follow-up: ${l.title}`, detail: `Three harder questions, ${ROUND_MINUTES} min`, to: `/follow/${l.id}`, also: "followup round", round: { id: l.id, question: l.question } })),
   ...DRILLS.map((d) => ({ id: `drill-${d.id}`, group: "Drills", title: d.title, detail: `${KINDS[d.kind].name}, ${d.minutes} min`, to: `/drills/${d.id}`, more: d.intro.map(plain).join(" ") })),
   ...PROJECTS.map((p) => ({ id: `project-${p.id}`, group: "Projects", title: p.title, detail: `${p.size}, ${p.time.toLowerCase()}`, to: `/build/${p.id}`, also: "take-home takehome project", more: plain(p.line) })),

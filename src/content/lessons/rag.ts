@@ -14,7 +14,7 @@ const say = (n: number) => (Math.round(n / 100) * 100).toLocaleString("en-US");
 const NUMBERS = ["no", "one", "two", "three", "four", "five"];
 
 export const rag: Lesson = {
-  id: "rag", chapter: "search", title: "Why assistants make things up", minutes: 11, question: "rag",
+  id: "rag", chapter: "search", title: "RAG basics", line: "Why assistants make things up, and how your pages help", minutes: 11, question: "rag",
   see: `You will see a model get the same customer question wrong again and again, and then you will see one page fix it.`,
   steps: [
     {

@@ -30,7 +30,7 @@ export function NextPanel({ p, lesson }: { p: Progress; lesson?: LessonLine }) {
   if (lesson) {
     const half = isHalf(p, lesson), { part, parts, share, minutesLeft } = placeIn(lesson, p);
     return (
-      <Hero lesson={lesson.id} title={lesson.title} text={questionOf(lesson.question).text}>
+      <Hero lesson={lesson.id} title={lesson.title} text={lesson.line}>
         <Go to={`/lesson/${lesson.id}`}>{half ? "Continue" : "Start"}</Go>
         {half ? <><Place part={part} parts={parts} share={share} /><HeroTime>{minutesLeft} min left</HeroTime></> : <HeroTime>{lesson.minutes} min</HeroTime>}
       </Hero>

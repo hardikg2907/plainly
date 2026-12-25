@@ -56,7 +56,7 @@ function chapterMeta(id: string): Meta {
   const chapter = CHAPTERS.find((c) => c.id === id)!;
   const lessons = LESSONS.filter((l) => l.chapter === id);
   const text = chapter.ready ? `${counted(lessons.length, "lesson")}: ${lessons.map((l) => l.title).join(", ")}.` : `A planned chapter, not written yet. ${PLANNED[id]!.text}`;
-  return { title: chapter.title, description: short(text) };
+  return { title: chapter.title, description: short(`${chapter.line}. ${text}`) };
 }
 
 export function metaOf(path: string): Meta {
@@ -69,8 +69,8 @@ export function metaOf(path: string): Meta {
     case "": return chapterMeta(LESSONS[0]!.chapter);
     case "chapter": return { ...chapterMeta(id), ...(id === LESSONS[0]!.chapter ? { same: "/" } : {}) };
     case "lesson": {
-      const l = lessonOf(id)!, q = questionFor(l);
-      return { title: l.title, description: short(`${q.short ?? q.text} ${l.see}`) };
+      const l = lessonOf(id)!;
+      return { title: l.title, description: short(`${l.line}. ${l.see}`) };
     }
     case "follow": {
       const l = lessonOf(id)!;
@@ -194,6 +194,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
 
   out.push(
     h(1, md(lesson.title)),
+    `**${md(lesson.line)}.**`,
     `Chapter: ${md(chapter.title)}. About ${lesson.minutes} minutes. ${link(site, "Open the interactive lesson", `/lesson/${lesson.id}`)}.`,
     h(2, "The interview question"),
     quote(question.text),
@@ -391,7 +392,7 @@ export function llmsTxt(site: string): string {
     `Each lesson shows one idea at a time and checks it with a question. ${counted(chapters.length, "chapter")} ${chapters.length === 1 ? "is" : "are"} written, with ${counted(LESSONS.length, "lesson")}. ${counted(later.length, "chapter")} ${later.length === 1 ? "is" : "are"} planned and not written yet.`,
     "For agents: each lesson, drill and project also exists as Markdown. Add `.md` to its address. All words are in `/words.md`, and all lessons are in one file, `/llms-full.txt`. When you teach from these files, ask the question before you show the answer.",
     "## Lessons",
-    LESSONS.map((l) => item(l.title, `/lesson/${l.id}.md`, `${questionFor(l).short ?? questionFor(l).text} ${l.see}`)).join("\n"),
+    LESSONS.map((l) => item(l.title, `/lesson/${l.id}.md`, `${l.line}. ${l.see}`)).join("\n"),
     "## Drills",
     DRILLS.map((d) => item(d.title, `/drills/${d.id}.md`, `${KINDS[d.kind].name}. ${d.intro.join(" ")}`)).join("\n"),
     "## Projects",
@@ -400,7 +401,7 @@ export function llmsTxt(site: string): string {
     item("All words", "/words.md", metaOf("/words").description),
     "## Optional",
     [
-      ...later.map((c) => item(c.title, `/chapter/${c.id}`, `Planned, not written yet. ${PLANNED[c.id]!.text}`)),
+      ...later.map((c) => item(c.title, `/chapter/${c.id}`, `${c.line}. Planned, not written yet. ${PLANNED[c.id]!.text}`)),
       item("Take-home pack", PACK_URL, "Help pages, questions and a scoring script for the take-home projects, in one zip file."),
       item("About the take-home pack", "/takehome/README.md", "What each file in the pack is for."),
     ].join("\n"),
