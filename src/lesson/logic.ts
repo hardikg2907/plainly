@@ -16,7 +16,7 @@ export function isRight(step: AskStep, answer: Answer) {
   }
 }
 
-export const withUnit = (n: number, unit?: string) => `${n}${unit ? (unit === "%" ? "%" : ` ${unit}`) : ""}`;
+export const withUnit = (n: number, unit?: string) => `${n.toLocaleString("en-US", { maximumFractionDigits: 6 })}${unit ? (unit === "%" ? "%" : ` ${unit}`) : ""}`;
 
 export function correctText(step: AskStep) {
   switch (step.kind) {

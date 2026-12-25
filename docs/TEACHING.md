@@ -109,6 +109,14 @@ export const CHECKS: Record<string, Check[]>
 ## Facts
 Collect the sources first, and write the lesson from them. Open each source, note the claim in `docs/SOURCES.md` with a short exact quote, and put 3 to 6 of them in the lesson’s `sources`. A claim that nobody checked goes out. When a result does not fit the story, change the story. A result from a small local model is a result of that model: say so.
 
+A right number can still carry a wrong conclusion. Before you write "so", check these:
+- **Another cause.** Could the prompt, the form of the answer or a setting explain the result? Change that one thing and measure again.
+- **One right answer.** Each test question has exactly one answer that its page allows. Read the whole page, and not only the sentence with the answer.
+- **All errors.** A comparison counts every kind of error, also the ones that do not fit the point. When the counts are too small to show a difference, teach the calculation with made-up counts, and then show the real ones.
+- **Ours or everybody's.** "A program does this" needs a source. Without one, write "our program".
+- **Luck.** Several answers to one question are one test. A group of 100% shows no luck, and it is still no proof.
+- **The reason.** When a tool made a result worse, say why anybody still uses it. When nobody knows the cause, say that.
+
 ## Words
 - One idea per sentence, about 15 words. Talk to the reader as "you".
 - Use Deskly, the small shop, for every example, so the reader never has to learn a new story.
