@@ -36,7 +36,7 @@ function KnowFirst({ drill }: { drill: Drill }) {
 /** Every kind of drill in one order: the task and its hint at the left, the reader's work and the answer at the right. */
 export function Sides({ drill, task, children }: { drill: Drill; task: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid rounded-xl border min-[900px]:min-h-[min(calc(100dvh-10.5rem),42rem)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid rounded-xl border min-[900px]:min-h-[min(calc(100dvh-10.5rem),50rem)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <section aria-label="The task" className="flex min-w-0 flex-col gap-5 p-5 min-[900px]:p-7">{task}<KnowFirst drill={drill} /></section>
       <section aria-label="Your work" className="flex min-w-0 flex-col gap-5 rounded-b-xl border-t bg-panel p-5 min-[900px]:rounded-r-xl min-[900px]:rounded-bl-none min-[900px]:border-t-0 min-[900px]:border-l min-[900px]:p-7">{children}</section>
     </div>

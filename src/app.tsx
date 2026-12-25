@@ -2,7 +2,6 @@ import { type ComponentType, Suspense, useEffect, useLayoutEffect, useState, Vie
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Link } from "@/components/link";
 import { loadSearch, SearchDialog } from "@/components/search-dialog";
-import { Notices } from "@/components/notices";
 import { ThemeColor } from "@/components/theme-button";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/frame/frame";
@@ -34,11 +33,11 @@ function Arrive({ path }: { path: string }) {
   return null;
 }
 
-/** Tooltips need a layout library, so they arrive after the page. */
-function LateTips() {
-  const [Tips, setTips] = useState<ComponentType | null>(null);
-  useEffect(() => whenIdle(() => { import("@/components/tips").then((m) => setTips(() => m.default)).catch(() => {}); }), []);
-  return Tips ? <Tips /> : null;
+/** Tooltips and messages. No page needs them to start, so they arrive after it. */
+function Late({ bare }: { bare?: boolean }) {
+  const [Parts, setParts] = useState<ComponentType<{ bare?: boolean }> | null>(null);
+  useEffect(() => whenIdle(() => { import("@/components/late").then((m) => setParts(() => m.default)).catch(() => {}); }), []);
+  return Parts ? <Parts bare={bare} /> : null;
 }
 
 function NotFound() {
@@ -62,10 +61,9 @@ export function App() {
   return (
     <>
       <ThemeColor />
-      <LateTips />
+      <Late bare={bare} />
       <SearchDialog />
       <Panels path={path} />
-      <Notices high={bare} />
       {bare ? null : (
         <>
           {/* A button, because a link to #main would change the route. */}
