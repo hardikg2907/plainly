@@ -1,4 +1,3 @@
-import { LESSONS } from "@/content/lessons";
 import type { Lesson } from "@/content/types";
 
 /** The first lesson, in course order, that explains each word. */
@@ -9,4 +8,3 @@ export function firstLessons(lessons: Lesson[]): Map<string, Lesson> {
       if (!out.has(m[1]!)) out.set(m[1]!, l);
   return out;
 }
-export const FIRST_LESSON = firstLessons(LESSONS);

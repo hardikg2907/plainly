@@ -42,7 +42,7 @@ export function bakeSource(source: string, values: Record<string, unknown>): str
 }
 
 /**
- * Lesson and drill texts read their numbers from 163 KB of search results. So do the pictures, through their `.data.ts` files.
+ * Lesson and drill texts read their numbers from 163 KB of search results. So do the pictures and the search, through their `.data.ts` files.
  * The build does that reading, so no page loads the results.
  */
 export const bakeContent = (): Plugin => ({
@@ -50,7 +50,7 @@ export const bakeContent = (): Plugin => ({
   apply: "build",
   enforce: "pre",
   async load(id) {
-    const tables = /\/src\/(lesson|build)\/[\w/-]+\.data\.ts$/.test(id);
+    const tables = /\/src\/(lesson|build|search)\/[\w/-]+\.data\.ts$/.test(id);
     if (!tables && (!/\/src\/content\/[\w/-]+\.ts$/.test(id) || id.endsWith(".test.ts"))) return null;
     const source = readFileSync(id, "utf8");
     if (!tables && !/^import (?!type\b).*(lib\/(search|measured)|data\/[\w-]+\.json)"/m.test(source) && !id.endsWith("/outline.ts")) return null;

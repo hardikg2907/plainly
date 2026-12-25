@@ -11,8 +11,8 @@ import { RANKING } from "./panels/ranking.data";
 import { RECALL } from "./panels/recall.data";
 import { titleOf as titles } from "./titles.data";
 
-const files = import.meta.glob<Record<string, unknown>>(["./**/*.data.ts", "../build/*.data.ts"], { eager: true });
-const sources = import.meta.glob<string>(["./**/*.data.ts", "../build/*.data.ts"], { eager: true, query: "?raw", import: "default" });
+const files = import.meta.glob<Record<string, unknown>>(["./**/*.data.ts", "../build/*.data.ts", "../search/*.data.ts"], { eager: true });
+const sources = import.meta.glob<string>(["./**/*.data.ts", "../build/*.data.ts", "../search/*.data.ts"], { eager: true, query: "?raw", import: "default" });
 const hits = (method: Method, q: number, k: number) => rank(method, q).slice(0, k).map(({ page, score }) => ({ page, score }));
 
 describe("the tables that the build bakes", () => {

@@ -2,11 +2,12 @@ import { useDeferredValue, useEffect, useState } from "react";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
+import { LESSON_LIST } from "@/content/outline";
 import { WORDS } from "@/content/words";
 import { cameBack } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { arrive } from "@/search/arrive";
-import { FIRST_LESSON } from "@/search/first-lesson";
+import { FIRST_LESSON } from "@/search/first-lesson.data";
 import { find, toDocs } from "@/search/match";
 
 const SORTED = [...WORDS].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
@@ -35,7 +36,7 @@ export default function Words({ id }: { id: string }) {
       {shown.length ? (
         <ul className="divide-y overflow-hidden rounded-[0.625rem] border">
           {shown.map((w) => {
-            const lesson = FIRST_LESSON.get(w.id);
+            const lesson = LESSON_LIST.find((l) => l.id === FIRST_LESSON[w.id]);
             const here = w.id === id;
             return (
               <li key={w.id} className={cn("grid gap-x-8 gap-y-1 px-4 py-4 min-[900px]:grid-cols-[14rem_minmax(0,1fr)_15rem] min-[900px]:px-5", here && "bg-primary-soft")}>
