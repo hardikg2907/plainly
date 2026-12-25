@@ -4,8 +4,9 @@ import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import type { Lesson } from "@/content/types";
 import { loadBuild } from "@/lesson/build-place";
+import { panelsOf } from "@/lesson/every-panel";
 import { Finished } from "@/lesson/finished";
-import { loadLessonPage } from "@/lesson/load";
+import { filesFor, loadFile, loadLessonPage } from "@/lesson/load";
 import { openCases } from "@/lesson/parts";
 import { indexOf, nameAt } from "@/lesson/place";
 import { Player } from "@/lesson/player";
@@ -29,8 +30,11 @@ function Opened({ lesson }: { lesson: Lesson }) {
 /** Loads everything that the first render needs, so the router can wait for it. */
 export async function prepare(id: string) {
   const lesson = await loadLessonPage(id);
+  const step = lesson?.steps[indexOf(lesson, get().lessons[id]?.step) - 1];
+  // A reader who comes back deep in a lesson must not wait for the pictures of that step.
+  if (step) await Promise.all(filesFor(panelsOf([step])).map(loadFile));
   // The step says itself when its code does not come.
-  if (lesson?.steps[indexOf(lesson, get().lessons[id]?.step) - 1]?.kind === "build") await loadBuild().catch(() => {});
+  if (step?.kind === "build") await loadBuild().catch(() => {});
 }
 
 export default function LessonView({ id }: { id: string }) {
