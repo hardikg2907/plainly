@@ -5,6 +5,8 @@ import { isWide } from "@/lib/media";
 import { inLesson, path } from "@/lib/router";
 import { setTheme } from "@/lib/theme";
 import { exportProgress } from "@/progress/backup";
+import { isOn } from "@/sound/choice";
+import { turnSounds } from "@/sound/play";
 
 interface Action { title: string; detail: string; also: string; run: () => void; works?: () => boolean }
 
@@ -13,7 +15,9 @@ const ACTIONS: Record<string, Action> = {
   dark: { title: "Use the dark theme", detail: "Light text on a dark page", also: "dark mode night theme colour color", run: () => setTheme("dark") },
   light: { title: "Use the light theme", detail: "Dark text on a light page", also: "light mode day bright theme colour color", run: () => setTheme("light") },
   computer: { title: "Use the theme of the computer", detail: "It changes together with your computer", also: "system auto automatic theme mode", run: () => setTheme(null) },
-  settings: { title: "Open the settings", detail: "Theme, study days, saved progress and keys", also: "settings preferences options config study days plan schedule reminder", run: () => openPanel("settings") },
+  "sounds-on": { title: "Turn sounds on", detail: "A soft tap when you answer, go on and finish", also: "sound audio noise volume unmute enable play", run: () => turnSounds(true), works: () => !isOn() },
+  "sounds-off": { title: "Turn sounds off", detail: "The site is silent", also: "sound audio noise volume mute silent quiet disable stop", run: () => turnSounds(false), works: isOn },
+  settings: { title: "Open the settings", detail: "Theme, sounds, study days, saved progress and keys", also: "settings preferences options config study days plan schedule reminder", run: () => openPanel("settings") },
   keys: { title: "Show all keys", detail: "The keys that work on this page", also: "keyboard shortcuts hotkeys keys help", run: () => openPanel("keys") },
   menu: { title: "Open or close the side menu", detail: "A small menu leaves more room for the page", also: "sidebar side bar collapse expand hide show menu", run: toggleMenu, works: () => isWide() && !inLesson(path()) },
   export: { title: "Export your progress", detail: "Saves a file with your answers and your study days", also: "export backup save download copy progress data", run: exportProgress },

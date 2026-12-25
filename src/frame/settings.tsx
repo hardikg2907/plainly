@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SaveWarning } from "@/progress/parts";
+import { SoundChoice } from "@/sound/switch";
 import { SavedData } from "@/progress/saved-data";
 import { StudyDays } from "@/progress/study-days";
 import { openPanel, type PanelProps } from "./panels";
@@ -14,8 +15,9 @@ export default function Settings({ ask, open, onOpenChange, onClosed }: PanelPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onCloseAutoFocus={onClosed} className="max-h-[calc(100dvh-2rem)] gap-7 overflow-y-auto sm:max-w-[35rem]">
         <DialogTitle className="type-page">Settings</DialogTitle>
-        <DialogDescription className="sr-only">Theme, study days, saved progress and keys.</DialogDescription>
+        <DialogDescription className="sr-only">Theme, sounds, study days, saved progress and keys.</DialogDescription>
         <ThemeChoice />
+        <SoundChoice />
         <StudyDays />
         <SaveWarning />
         <SavedData clearing={ask === "start-over"} onCleared={() => onOpenChange(false)} />

@@ -5,6 +5,7 @@ import { interviewPrompt } from "@/lib/ask";
 import { plain } from "@/lib/markup";
 import { finishDrill } from "@/lib/store";
 import { useDraft } from "./draft";
+import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
 import { Ask, DrillEnd, Prose, Sides, Timer, useTimer } from "./parts";
 
@@ -21,7 +22,7 @@ export default function Talk({ drill }: { drill: OfKind<"talk"> }) {
         <div className="flex flex-col gap-5">
           <Timer big left={timer.left} seconds={drill.seconds} over="Time is up. Finish your sentence." />
           <div className="flex flex-wrap items-center gap-3">
-            {timer.started ? <Button autoFocus onClick={() => { finishDrill(drill.id); setDone(true); }}>I have finished</Button> : <Button onClick={timer.start}>Start talking</Button>}
+            {timer.started ? <Button autoFocus onClick={() => { sound("finished"); finishDrill(drill.id); setDone(true); }}>I have finished</Button> : <Button onClick={() => { sound("next"); timer.start(); }}>Start talking</Button>}
             {timer.started ? null : <span className="type-label text-muted-foreground">Nothing is recorded.</span>}
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { BookAIcon, BookOpenIcon, ChartLineIcon, DownloadIcon, HammerIcon, KeyboardIcon, type LucideIcon, MapIcon, MessageCircleQuestionMarkIcon, MessageSquareIcon, MonitorIcon, MoonIcon, PanelLeftIcon, RotateCcwIcon, SettingsIcon, SunIcon, TargetIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { BookAIcon, BookOpenIcon, ChartLineIcon, DownloadIcon, HammerIcon, KeyboardIcon, type LucideIcon, MapIcon, MessageCircleQuestionMarkIcon, MessageSquareIcon, MonitorIcon, MoonIcon, PanelLeftIcon, RotateCcwIcon, SettingsIcon, SunIcon, TargetIcon, Trash2Icon, UploadIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
 import type { Entry } from "./match";
 
 const KINDS: Record<string, [name: string, icon: LucideIcon]> = {
@@ -8,7 +8,7 @@ const KINDS: Record<string, [name: string, icon: LucideIcon]> = {
 /** A page has the icon that it has in the menu, and an action shows what it does. */
 const OWN: Record<string, LucideIcon> = {
   "page-practice": TargetIcon, "page-words": BookAIcon, "page-progress": ChartLineIcon,
-  "action-dark": MoonIcon, "action-light": SunIcon, "action-computer": MonitorIcon, "action-keys": KeyboardIcon, "action-menu": PanelLeftIcon, "action-export": DownloadIcon, "action-import": UploadIcon, "action-reset": Trash2Icon,
+  "action-dark": MoonIcon, "action-light": SunIcon, "action-computer": MonitorIcon, "action-sounds-on": Volume2Icon, "action-sounds-off": VolumeXIcon, "action-keys": KeyboardIcon, "action-menu": PanelLeftIcon, "action-export": DownloadIcon, "action-import": UploadIcon, "action-reset": Trash2Icon,
 };
 
 export function KindIcon({ entry }: { entry: Entry }) {

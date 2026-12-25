@@ -35,6 +35,7 @@ export function keysFor(path: string, open: { steps: boolean; wide: boolean }): 
   groups.push({ name: "Everywhere", keys: [
     key("Search lessons and actions", keysOf("K")),
     ...(open.wide && !inLesson(path) ? [key("Open or close the side menu", keysOf("B"))] : []),
+    key("Turn sounds on or off", "M"),
     key("Show this list", "?"),
     key("Close a dialog or a small window", "Esc"),
   ] });

@@ -6,10 +6,12 @@ import { watchLoads } from "./lib/reload";
 import { openOld, path } from "./lib/router";
 import { takeOver } from "./lib/take-over";
 import { open } from "./routes";
+import { watchSounds } from "./sound/play";
 import "./index.css";
 
 watchLoads();
 openOld();
+watchSounds();
 
 const root = document.getElementById("root")!;
 /** Last in the tree, so its layout effect runs when the whole page is there and before the browser paints it. */

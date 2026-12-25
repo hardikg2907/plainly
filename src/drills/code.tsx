@@ -9,6 +9,7 @@ import { type Outcome, type Python, startPython, type Status } from "@/worker/cl
 import type { Problem, RunResult } from "@/worker/types";
 import { useDraft } from "./draft";
 import { Editor } from "./editor";
+import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
 import { DrillEnd, Prose, Sides, Verdict } from "./parts";
 
@@ -34,7 +35,9 @@ export default function CodeDrill({ drill }: { drill: OfKind<"code"> }) {
     return p.stop;
   }, [attempt]);
 
-  const finish = () => {
+  const finish = (how: "passed" | "shown") => {
+    if (how === "passed") sound("right", "finished");
+    else sound("finished");
     finishDrill(drill.id);
     setFinished(true);
   };
@@ -45,7 +48,8 @@ export default function CodeDrill({ drill }: { drill: OfKind<"code"> }) {
     setBusy(false);
     setRan(code);
     setOutcome(result);
-    if (passed(result)) finish();
+    if (passed(result)) finish("passed");
+    else if (result !== "crashed") sound("notquite");
   };
 
   return (
@@ -87,7 +91,7 @@ export default function CodeDrill({ drill }: { drill: OfKind<"code"> }) {
         <section className="flex animate-fade flex-col gap-3">
           <h2 className="type-section">A solution</h2>
           <Code p="code" text={drill.solution.trimEnd()} />
-          {finished ? null : <div className="flex flex-wrap items-center gap-3"><Button variant="outline" onClick={finish}>Finish the drill</Button><span className="type-label text-muted-foreground">Or write it yourself first, and run the tests.</span></div>}
+          {finished ? null : <div className="flex flex-wrap items-center gap-3"><Button variant="outline" onClick={() => finish("shown")}>Finish the drill</Button><span className="type-label text-muted-foreground">Or write it yourself first, and run the tests.</span></div>}
         </section>
       ) : null}
       {finished ? <DrillEnd drill={drill}><Prose lines={drill.then} /></DrillEnd> : null}

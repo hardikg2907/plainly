@@ -6,11 +6,12 @@ import { plain } from "@/lib/markup";
 import { STACKED, useMedia } from "@/lib/media";
 import { get, saveDraft, saveStep, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
+import { answered, sound } from "@/sound/play";
 import { LessonBar } from "./bar";
 import { End } from "./end";
-import { type Answer, lastShow, mixed, optionOrder } from "./logic";
+import { type Answer, isRight, lastShow, mixed, optionOrder } from "./logic";
 import { Picture } from "./picture";
-import { type LessonPart, openEnding } from "./parts";
+import { endsPart, type LessonPart, openEnding } from "./parts";
 import { placeIn } from "./place";
 import { focusNext, Foot, isTyping, MainButton, onControl, pressNext, Screen } from "./screen";
 import { seen, showResult } from "./seen";
@@ -60,6 +61,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const go = (to: number, back = false) => {
     const target = lesson.steps[to - 1];
     moved.current = true;
+    if (!back) sound(index >= saved && endsPart(lesson, index) ? "part" : "next");
     saveStep(lesson.id, Math.max(to, get().lessons[lesson.id]?.step ?? 0));
     setPlace({ index: to, beat: back && target?.kind === "show" ? target.beats.length - 1 : 0, replay: 0, still: back });
     setPicks([]);
@@ -71,8 +73,9 @@ export function Player({ lesson }: { lesson: Lesson }) {
   };
   const next = () => {
     if (answer !== undefined && !seen()) return;
-    if (show && beat < show.beats.length - 1) setPlace({ ...place, beat: beat + 1, still: false });
-    else go(index + 1);
+    if (!show || beat >= show.beats.length - 1) return go(index + 1);
+    sound("next");
+    setPlace({ ...place, beat: beat + 1, still: false });
   };
   const back = (show && beat > 0) || index > first ? () => {
     if (show && beat > 0) setPlace({ ...place, beat: beat - 1, still: true });
@@ -87,8 +90,16 @@ export function Player({ lesson }: { lesson: Lesson }) {
   // Enter first jumps to the end of a movement, and then it moves on.
   const enter = () => { if (![...(page.current?.querySelectorAll("[data-moves]") ?? [])].map(settle).some(Boolean)) next(); };
 
-  const give = (a: Answer) => setAnswers((all) => ({ ...all, [index]: a }));
-  const pick = (item: string) => setPicks((p) => (p.includes(item) ? p : [...p, item]));
+  const give = (a: Answer) => {
+    // The order and the number were chosen before.
+    if (question?.kind === "choice" || question?.kind === "pick-page") answered(isRight(question, a));
+    else if (question) sound(isRight(question, a) ? "right" : "notquite");
+    setAnswers((all) => ({ ...all, [index]: a }));
+  };
+  const pick = (item: string) => {
+    if (!picks.includes(item)) sound("choose");
+    setPicks((p) => (p.includes(item) ? p : [...p, item]));
+  };
   const undo = () => { setPicks((p) => p.slice(0, -1)); setEarly(0); };
   const missing = question?.kind === "order" ? question.items.length - picks.length : 0;
   const check = () => (missing ? setEarly(early + 1) : give(picks));

@@ -7,6 +7,7 @@ import { WORDS } from "@/content/words";
 import { RoundButton, RoundLine, useRoundState } from "@/follow/way-in";
 import { useProgress } from "@/lib/store";
 import { FIRST_LESSON } from "@/search/first-lesson.data";
+import { SoundOffer } from "@/sound/offer";
 import { useStudyMoment } from "@/streak/use-moment";
 import { Boxes } from "./picture";
 import { Closed, Deeper, isDue, MainPoints, nextAfter, ReturnDay, Saved, Top, useDue, YourAnswer } from "./what-you-have";
@@ -36,6 +37,7 @@ export function Done({ lesson, right, of, text }: { lesson: Lesson; right: numbe
       </Top>
 
       <div className="lesson-more">
+        <SoundOffer />
         {right >= 2 || due ? null : (
           <section aria-labelledby="points">
             <h3 id="points" className="type-section mb-3">Read the main points again</h3>

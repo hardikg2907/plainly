@@ -10,13 +10,13 @@ afterEach(cleanup);
 const texts = (path: string, steps = false, wide = true) => keysFor(path, { steps, wide }).flatMap((g) => g.keys.map((k) => k.text));
 
 it("lists only the keys that work on the page", () => {
-  expect(texts("/")).toEqual(["Search lessons and actions", "Open or close the side menu", "Show this list", "Close a dialog or a small window"]);
+  expect(texts("/")).toEqual(["Search lessons and actions", "Open or close the side menu", "Turn sounds on or off", "Show this list", "Close a dialog or a small window"]);
   expect(texts("/", false, false)).not.toContain("Open or close the side menu");
   expect(texts("/lesson/rag", true)).toContain("Choose an answer");
   expect(texts("/lesson/rag")).not.toContain("Choose an answer");
   expect(texts("/lesson/rag")).toContain("Close the lesson");
   expect(texts("/lesson/rag")).not.toContain("Open or close the side menu");
-  expect(texts("/follow/rag", true)).toEqual(["Go on", "Choose a reply", "Go back", "Close the round", "Search lessons and actions", "Show this list", "Close a dialog or a small window"]);
+  expect(texts("/follow/rag", true)).toEqual(["Go on", "Choose a reply", "Go back", "Close the round", "Search lessons and actions", "Turn sounds on or off", "Show this list", "Close a dialog or a small window"]);
   expect(texts("/follow/rag")).not.toContain("Choose a reply");
   expect(texts("/check")).toContain("Go to the course");
   expect(texts("/build")).not.toContain("Go to Practice");

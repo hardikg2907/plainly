@@ -1,3 +1,4 @@
+import type { Beat } from "@/sound/wood";
 import { EMBER, EMBER_COLOUR, FIRE, FULL, SHOW } from "./shaders";
 import { FLAME, isBig, lookOf } from "./looks";
 
@@ -155,13 +156,15 @@ export interface Options {
   still: boolean;
   /** Something went wrong. The fire has already ended. */
   onFail: () => void;
+  /** Each part of the story as it happens, for the sound. */
+  onBeat?: (beat: Beat, n?: number) => void;
   /** No graphics chip: the same story on a plain canvas. */
   plain?: boolean;
 }
 
 /** Lights the fire in `stage`. The boxes in it give the places of the flame, the number, the words and the days. Call the result to end it. */
 export function ignite(stage: HTMLElement, options: Options): () => void {
-  const { n, still, onFail } = options, look = lookOf(n), big = isBig(n), from = n > 1 ? String(n - 1) : "", k = look.k;
+  const { n, still, onFail } = options, tell = (still ? null : options.onBeat) ?? (() => {}), look = lookOf(n), big = isBig(n), from = n > 1 ? String(n - 1) : "", k = look.k;
   const kit = options.plain ? null : ready ?? build();
   ready = null;
   const canvas = kit?.canvas ?? canvasOf(2, 2), gl = kit?.gl, flat = kit ? null : flatOf(canvas);
@@ -244,6 +247,7 @@ export function ignite(stage: HTMLElement, options: Options): () => void {
   let time = 0, did = 0, pull = 0, warmth = -1;
   const once = (nth: number, when: number, f: () => void) => { if (did < nth && time >= when) { did = nth; f(); } };
   function step(dt: number) {
+    if (!time) tell("draw", LIGHT);
     time += dt;
     // Sparks come in from the edges, faster and faster, and stop just before the fire.
     if (time < LIGHT - 0.22) {
@@ -254,6 +258,7 @@ export function ignite(stage: HTMLElement, options: Options): () => void {
       }
     }
     once(1, LIGHT, () => {
+      tell("light");
       for (const b of bits) if (b.pull) b.age = b.life;
       burst(look.embers * 0.6, heart.x, heart.y, 420 + 300 * k);
       burst(look.embers * 0.25, heart.x, heart.y, 980 * k, 0.3);
@@ -266,6 +271,7 @@ export function ignite(stage: HTMLElement, options: Options): () => void {
       }
     }
     once(2, HIT, () => {
+      tell("land");
       for (let i = 0; i < 46 * k + 14; i++) {
         const side = rnd() < 0.5 ? -1 : 1;
         add({ x: num.x + side * rnd(num.h * 0.32), y: num.y + num.h * 0.36, vx: side * rnd(780, 160), vy: rnd(40, -330), life: rnd(1, 0.3), size: rnd(2.6, 1), drag: 2.6, lift: -520 });
@@ -281,6 +287,7 @@ export function ignite(stage: HTMLElement, options: Options): () => void {
     studied.forEach((i, nth) => once(3 + nth, CHAIN + i * PACE, () => {
       const d = days[i]!, last = i === today;
       d.el.dataset.lit = "";
+      tell(last ? "today" : "day", nth);
       add({ x: d.x, y: d.y, size: last ? 64 : 34, z: 1, life: last ? 0.8 : 0.45, lift: 0 });
       burst(last ? 34 + 16 * k : 9, d.x, d.y, last ? 330 : 130, 0.8);
     }));
@@ -427,6 +434,7 @@ export function ignite(stage: HTMLElement, options: Options): () => void {
   const end = () => {
     if (ended) return;
     ended = true;
+    if (time) tell("out");
     cancelAnimationFrame(raf);
     seen.disconnect();
     resized.disconnect();
@@ -464,6 +472,7 @@ export function ignite(stage: HTMLElement, options: Options): () => void {
 
   try {
     if (still) while (time < END + 1.6) step(1 / 60);
+    if (still) options.onBeat?.("still");
     draw();
     if (gl && !still) {
       // A computer that draws this without a graphics chip gets the plain version.

@@ -4,6 +4,7 @@ import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
 import { useAttempt } from "@/lib/draft";
 import { finishLesson, useProgress } from "@/lib/store";
+import { answered as answerSound, sound } from "@/sound/play";
 import { useWarmMoment } from "@/streak/use-moment";
 import { LessonBar } from "./bar";
 import { Done } from "./done";
@@ -37,11 +38,17 @@ export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () 
 
   const pick = (option: number) => {
     const next = [...picks, option];
+    answerSound(option === cases[at]!.ok);
     change({ picks: next });
     if (next.length === cases.length) finishLesson(lesson.id, question.id, { got: next.filter((o, i) => o === cases[i]!.ok).length, text }, cases.length);
   };
-  const nextCase = () => { if (seen()) change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" }); };
-  const next = { write: () => change({ stage: "compare" }), compare: () => change({ stage: "cases" }), cases: nextCase, done: () => {} }[stage];
+  const nextCase = () => {
+    if (!seen()) return;
+    const last = at + 1 === cases.length;
+    sound(last ? "finished" : "next");
+    change(last ? { stage: "done" } : { at: at + 1 });
+  };
+  const next = { write: () => { sound("next"); change({ stage: "compare" }); }, compare: () => { sound("part"); change({ stage: "cases" }); }, cases: nextCase, done: () => {} }[stage];
   const back = { write: onLeave, compare: () => change({ stage: "write" }), cases: () => change({ stage: "compare" }), done: undefined }[stage];
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {

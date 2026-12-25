@@ -6,6 +6,7 @@ import { interviewPrompt } from "@/lib/ask";
 import { plain } from "@/lib/markup";
 import { finishDrill } from "@/lib/store";
 import { useDraft } from "./draft";
+import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
 import { Ask, DrillEnd, Prose, Sides, Timer, useTimer } from "./parts";
 
@@ -30,7 +31,7 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
       <div className="sticky top-0 z-10 -mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 border-b bg-panel py-3 max-[899px]:top-14">
         <div className="min-w-40 flex-1"><Timer left={timer.left} seconds={drill.seconds} over="Time is up. Finish the box you are in." /></div>
         {timer.started ? null : <Button onClick={timer.start}>Start the timer</Button>}
-        <Button variant={timer.started ? "default" : "ghost"} onClick={() => { setAt(0); window.scrollTo(0, 0); }}>Compare my design</Button>
+        <Button variant={timer.started ? "default" : "ghost"} onClick={() => { sound("next"); setAt(0); window.scrollTo(0, 0); }}>Compare my design</Button>
       </div>
       <div className="grid gap-x-6 gap-y-6 min-[1100px]:grid-cols-2">
         {parts.map((p, i) => (
@@ -47,7 +48,7 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
   const last = at === parts.length - 1;
   const mine = parts.map((p, i) => (note(i).trim() ? `${p.name}: ${note(i).trim()}` : "")).filter(Boolean).join("\n");
   const prompt = interviewPrompt(plain(drill.ask).replace(/^“|”$/g, ""), mine, parts.flatMap((p) => p.points.map((x) => `${p.name}: ${plain(x)}`)));
-  const move = (to: number) => { setAt(to); window.scrollTo(0, 0); };
+  const move = (to: number) => { if (to > at) sound("next"); setAt(to); window.scrollTo(0, 0); };
   return (
     <Sides drill={drill} task={
       <>
@@ -66,7 +67,7 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
         </DrillEnd>
       ) : (
         <div className="flex flex-wrap gap-3">
-          {last ? <Button onClick={() => { finishDrill(drill.id); setFinished(true); }}>Finish the drill</Button> : <Button onClick={() => move(at + 1)}>Next: {parts[at + 1]!.name}</Button>}
+          {last ? <Button onClick={() => { sound("finished"); finishDrill(drill.id); setFinished(true); }}>Finish the drill</Button> : <Button onClick={() => move(at + 1)}>Next: {parts[at + 1]!.name}</Button>}
           <Button variant="ghost" onClick={() => (at ? move(at - 1) : setAt(null))}>‹ {at ? "Back" : "Back to my notes"}</Button>
         </div>
       )}
