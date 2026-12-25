@@ -38,8 +38,8 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
     <Screen bar={<LessonBar lesson={lesson} place={placeAtEnd(lesson)} />}>
       <main className="lesson-page">
         <Top picture={due ? undefined : <Boxes lesson={lesson} />}>
-          <p className="type-label flex items-center gap-2 font-medium text-muted-foreground"><CircleCheckIcon aria-hidden="true" className="size-[18px] text-good" />You finished this lesson on {longDay(done)}.</p>
-          <h2 tabIndex={-1} className="type-next text-pretty max-[899px]:text-[26px]">{question.text}</h2>
+          <p className="type-label flex items-center gap-2 font-medium text-muted-foreground"><CircleCheckIcon aria-hidden="true" className="size-[1.125rem] text-good" />You finished this lesson on {longDay(done)}.</p>
+          <h2 tabIndex={-1} className="type-next text-pretty max-[899px]:text-[1.625rem]">{question.text}</h2>
           <div className="flex flex-wrap items-center gap-3">
             {due ? <Button asChild size="lg"><Link to="/check">Answer it now<ArrowRightIcon /></Link></Button>
               : next ? <Button asChild size="lg" className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}<ArrowRightIcon /></Link></Button>

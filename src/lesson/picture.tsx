@@ -84,7 +84,7 @@ export function Picture({ lesson, moment, before, replay, still, film, answered,
 
 /** The words that belong to a picture that plays again. */
 const Caption = ({ at, of, children }: { at: number; of: number; children: ReactNode }) => (
-  <div className="lesson-caption mb-5 border-l-[3px] border-primary-ink pl-4">
+  <div className="lesson-caption mb-5 border-l-[0.1875rem] border-primary-ink pl-4">
     <p className="type-small text-muted-foreground">The picture again, {at + 1} of {of}</p>
     <p key={at} className="type-body animate-fade font-medium">{children}</p>
   </div>

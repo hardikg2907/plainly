@@ -13,13 +13,13 @@ export function Start({ lesson }: { lesson: Lesson }) {
       <section aria-label="Lesson step" className="lesson-text">
         <div className="flex animate-fade flex-col gap-5">
           <p className="type-teach text-muted-foreground">After this lesson, you can answer:</p>
-          <h2 tabIndex={-1} id="ask" className="type-next text-pretty max-[899px]:text-[26px]">{questionOf(lesson.question).text}</h2>
+          <h2 tabIndex={-1} id="ask" className="type-next text-pretty max-[899px]:text-[1.625rem]">{questionOf(lesson.question).text}</h2>
           <p className="type-teach">{lesson.see}</p>
-          <p className="type-label flex items-center gap-2 text-muted-foreground"><ClockIcon aria-hidden="true" className="size-[18px]" />{lesson.minutes} minutes. You need no AI knowledge.</p>
+          <p className="type-label flex items-center gap-2 text-muted-foreground"><ClockIcon aria-hidden="true" className="size-[1.125rem]" />{lesson.minutes} minutes. You need no AI knowledge.</p>
         </div>
       </section>
       <div className="lesson-picture grid place-items-center !py-7" style={ON_PANEL}>
-        <LargeFigure lesson={lesson.id} className="h-auto w-full max-w-[600px] animate-fade" />
+        <LargeFigure lesson={lesson.id} className="h-auto w-full max-w-[37.5rem] animate-fade" />
       </div>
     </main>
   );

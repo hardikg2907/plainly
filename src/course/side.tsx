@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 import { CHECK_MINUTES, count, dueIds, waitingIds, week, type WeekDay } from "@/progress/logic";
 
 const Card = ({ icon, title, id, children }: { icon: ReactNode; title: string; id: string; children: ReactNode }) => (
-  <section aria-labelledby={id} className="rounded-[10px] border p-[18px]">
-    <h2 id={id} className="flex items-center gap-[9px] text-[16px] leading-[1.4] font-semibold [&_svg]:size-[19px] [&_svg]:text-primary-ink">{icon}{title}</h2>
+  <section aria-labelledby={id} className="rounded-[0.625rem] border p-[1.125rem]">
+    <h2 id={id} className="flex items-center gap-[0.5625rem] text-[1rem] leading-[1.4] font-semibold [&_svg]:size-[1.1875rem] [&_svg]:text-primary-ink">{icon}{title}</h2>
     {children}
   </section>
 );
@@ -47,7 +47,7 @@ export function StudyWeek({ p }: { p: Progress }) {
             <span className="sr-only">{say(d, today)}</span>
             <span aria-hidden="true" className={cn(d.day === today && "font-semibold text-foreground")}>{name(d.day, "narrow")}</span>
             <span aria-hidden="true" className={cn("mx-auto mt-1.5 grid size-7 place-items-center rounded-full border-[1.5px]", d.done ? "border-foreground bg-foreground text-background" : d.day === today && "border-2 border-primary")}>
-              {d.done ? <CheckIcon className="size-[15px]" strokeWidth={3} /> : null}
+              {d.done ? <CheckIcon className="size-[0.9375rem]" strokeWidth={3} /> : null}
             </span>
             {days.some((x) => x.due) ? <span aria-hidden="true" className="mt-1.5 grid h-4 place-items-center">{d.due ? <RotateCcwIcon className="size-4 text-primary-ink" strokeWidth={2.2} /> : null}</span> : null}
           </li>

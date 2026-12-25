@@ -21,7 +21,7 @@ function SheetContent({ className, ...props }: React.ComponentProps<typeof Sheet
       <SheetPrimitive.Overlay data-slot="sheet-overlay" className="fixed inset-0 z-50 bg-overlay data-[state=closed]:animate-fade-out data-[state=open]:animate-fade" />
       <SheetPrimitive.Content
         data-slot="sheet-content"
-        className={cn("fixed inset-y-0 left-0 z-50 flex w-[288px] max-w-[calc(100vw-3rem)] flex-col border-r bg-sidebar shadow-xl outline-none data-[state=closed]:animate-slide-out data-[state=open]:animate-slide-in", className)}
+        className={cn("fixed inset-y-0 left-0 z-50 flex w-[18rem] max-w-[calc(100vw-3rem)] flex-col border-r bg-sidebar shadow-xl outline-none data-[state=closed]:animate-slide-out data-[state=open]:animate-slide-in", className)}
         {...props}
       />
     </SheetPrimitive.Portal>

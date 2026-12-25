@@ -61,7 +61,7 @@ export function End({ lesson, onLeave }: { lesson: Lesson; onLeave?: () => void 
     return (
       <Screen bar={bar} foot={<Foot onBack={back}><MainButton onClick={next}>Go to the three cases</MainButton></Foot>}>
         <main ref={page} className="lesson-page">
-          <div className="mx-auto flex min-h-full w-full max-w-[1264px] animate-fade flex-col justify-center gap-7 px-(--side) py-8">
+          <div className="mx-auto flex min-h-full w-full max-w-[79rem] animate-fade flex-col justify-center gap-7 px-(--side) py-8">
             <h2 tabIndex={-1} id="ask" className="lesson-ask max-w-[34em]">{question.text}</h2>
             <YourAnswer question={question.id} text={text} />
           </div>

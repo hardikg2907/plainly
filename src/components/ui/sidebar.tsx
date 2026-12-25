@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils"
 
 /** The parts of the side menu. The frame puts them in the page on a wide screen and in a sheet on a narrow one. */
 function Sidebar({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sidebar" className={cn("flex h-full min-h-0 flex-col bg-sidebar px-3.5 pt-[22px] pb-3", className)} {...props} />
+  return <div data-slot="sidebar" className={cn("flex h-full min-h-0 flex-col bg-sidebar px-3.5 pt-[1.375rem] pb-3", className)} {...props} />
 }
 
 function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sidebar-header" className={cn("flex items-center px-2.5 pb-[18px]", className)} {...props} />
+  return <div data-slot="sidebar-header" className={cn("flex items-center px-2.5 pb-[1.125rem]", className)} {...props} />
 }
 
 function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
@@ -21,7 +21,7 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"h2">) {
-  return <h2 data-slot="sidebar-group-label" className={cn("type-small px-2.5 pt-[26px] pb-2 font-semibold text-muted-foreground", className)} {...props} />
+  return <h2 data-slot="sidebar-group-label" className={cn("type-small px-2.5 pt-[1.625rem] pb-2 font-semibold text-muted-foreground", className)} {...props} />
 }
 
 function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
@@ -37,8 +37,8 @@ const sidebarMenuButtonVariants = cva(
   {
     variants: {
       size: {
-        default: "min-h-[45px] py-2.5 text-[16px] font-medium [&_svg]:size-[19px]",
-        sm: "min-h-[37px] py-1.5 text-[15px] leading-snug [&_svg]:size-5",
+        default: "min-h-[2.8125rem] py-2.5 text-[1rem] font-medium [&_svg]:size-[1.1875rem]",
+        sm: "min-h-[2.3125rem] py-1.5 text-[0.9375rem] leading-snug [&_svg]:size-5",
       },
       isActive: { true: "text-foreground font-semibold", false: "" },
     },
@@ -54,7 +54,7 @@ function SidebarMenuButton({ asChild = false, isActive = false, size = "default"
 }
 
 function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"span">) {
-  return <span data-slot="sidebar-menu-badge" className={cn("ml-auto rounded-full bg-primary px-2 text-[14px] leading-5 font-semibold text-primary-foreground", className)} {...props} />
+  return <span data-slot="sidebar-menu-badge" className={cn("ml-auto rounded-full bg-primary px-2 text-sm leading-5 font-semibold text-primary-foreground", className)} {...props} />
 }
 
 export { Sidebar, SidebarContent, SidebarFooter, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem }
