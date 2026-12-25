@@ -1,18 +1,16 @@
 import { useState } from "react";
 
 const KEY = "plainly.seen";
-/** What Today showed last time, so that only a change moves. It has its own key, because it is not progress. */
-export interface Seen { lessons: string[]; score: number }
+/** The two counts that the reader saw last time, so that only a change moves. It has its own key, because it is not progress. */
+export interface Seen { finished: number; remembered: number }
 
+const number = (x: unknown) => (typeof x === "number" && x >= 0 ? x : 0);
 export function readSeen(): Seen {
   try {
     const x = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Seen> | null;
-    return {
-      lessons: Array.isArray(x?.lessons) ? x.lessons.filter((i) => typeof i === "string") : [],
-      score: typeof x?.score === "number" && x.score >= 0 && x.score <= 100 ? x.score : 0,
-    };
+    return { finished: number(x?.finished), remembered: number(x?.remembered) };
   } catch {
-    return { lessons: [], score: 0 };
+    return { finished: 0, remembered: 0 };
   }
 }
 export function writeSeen(seen: Seen) {

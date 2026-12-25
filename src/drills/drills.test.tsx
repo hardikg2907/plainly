@@ -7,7 +7,7 @@ import { LESSONS } from "@/content/lessons";
 import { wordOf } from "@/content/words";
 import { empty, get, replaceAll } from "@/lib/store";
 import DrillView from "@/views/drill";
-import Drills from "@/views/drills";
+import Drills from "@/views/practice";
 import type { Ask, Reply, RunResult } from "@/worker/types";
 import { close, nextDrill, readAmount, suggest } from "./logic";
 
@@ -65,7 +65,10 @@ describe("pages", () => {
     for (const d of DRILLS) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/^Done /)).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("#/drills/explain-rag");
-    expect(screen.getByText("(optional)")).toBeTruthy();
+    expect(screen.getAllByText(/\(optional\)/)).toHaveLength(DRILLS.filter((d) => d.kind === "code").length);
+    // A drill that waits names its lesson, and a project says that it comes after all of them.
+    expect(screen.getAllByText("After: Cutting pages into pieces")).toHaveLength(DRILLS.filter((d) => d.lesson === "chunk").length);
+    expect(screen.getAllByText(`After all ${LESSONS.length} lessons`)).toHaveLength(3);
   });
   it("sends a new reader to the first lesson", () => {
     render(<Drills />);

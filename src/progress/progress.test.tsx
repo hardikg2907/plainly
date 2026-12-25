@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { DRILLS } from "@/content/drills";
-import { LESSONS } from "@/content/lessons";
+import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { QUESTIONS } from "@/content/questions";
 import { plain } from "@/lib/markup";
@@ -12,11 +12,11 @@ import * as store from "@/lib/store";
 import type { Progress } from "@/lib/store";
 import Check from "@/views/check";
 import OldStart from "@/views/old-start";
-import Readiness from "@/views/readiness";
-import Today from "@/views/today";
-import { Welcome } from "@/views/welcome";
+import Course from "@/views/home";
+import ProgressPage from "@/views/progress";
 import { MAX_BYTES, readBackup } from "./backup";
-import { answersOf, gainThisWeek, HIGHEST, history, nextRaise, nextStep, reachWith, score, stateOf, weekPlan } from "./logic";
+import { SideMenu } from "@/frame/side-menu";
+import { answersOf, finished, nextStep, remembered, rememberedLine, stateOf, week } from "./logic";
 
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-21", ...over });
@@ -35,10 +35,10 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("the next step", () => {
   const next = (over: Partial<Progress>) => nextStep(at({ activeDays: ["2026-12-21"], ...over }), TODAY);
   it("welcomes a new visitor", () => expect(nextStep(store.empty(), TODAY)).toEqual({ kind: "welcome" }));
-  it("puts a due question before a half-finished lesson", () => {
-    const p = { lessons: { ...done("2026-12-22"), embed: { step: 3, done: null } }, due: { rag: { day: TODAY, gap: 0 } } };
-    expect(next(p)).toEqual({ kind: "check", ids: ["rag"] });
-    expect(next({ ...p, due: { rag: { day: "2026-12-25", gap: 0 } } })).toMatchObject({ kind: "lesson", half: true, lesson: { id: "embed" } });
+  it("is the half-finished lesson, and a due question only when all lessons are finished", () => {
+    const due = { rag: { day: TODAY, gap: 0 } };
+    expect(next({ lessons: { ...done("2026-12-22"), embed: { step: 3, done: null } }, due })).toMatchObject({ kind: "lesson", half: true, lesson: { id: "embed" } });
+    expect(next({ lessons: done(...LESSONS.map(() => "2026-12-22")), due })).toEqual({ kind: "check", ids: ["rag"] });
   });
   it("prefers a half-finished later lesson to an earlier untouched one", () => expect(next({ lessons: { hybrid: { step: 2, done: null } } })).toMatchObject({ half: true, lesson: { id: "hybrid" } }));
   it("welcomes someone who saved nothing but study days or old starting answers", () => {
@@ -55,26 +55,35 @@ describe("the next step", () => {
   it("ignores a due question that this site does not have", () => expect(next({ due: { ghost: { day: "2026-12-01", gap: 0 } } })).toMatchObject({ kind: "lesson" }));
 });
 
-describe("the week plan", () => {
-  it("shows past days as they were, and fills the planned days ahead", () => {
-    const p = at({ planDays: [1, 2, 4, 6], activeDays: ["2026-12-21"], lessons: done("2026-12-21"), due: { rag: { day: "2026-12-25", gap: 0 } } });
-    const week = weekPlan(p, TODAY);
-    expect(week.map((d) => d.state)).toEqual(["done", "missed", "free", "planned", "free", "planned", "free"]);
-    expect(week[0]).toMatchObject({ day: "2026-12-21", items: [LESSONS[0]!.title] });
-    expect(week[3]!.items).toEqual([LESSONS[1]!.title]);
-    expect(week[5]!.items).toEqual(["1 question comes back", LESSONS[2]!.title]);
+describe("the week", () => {
+  const p = at({ planDays: [1, 4], activeDays: ["2026-12-21"], due: { rag: { day: "2026-12-25", gap: 0 }, embed: { day: "2026-12-26", gap: 0 }, chunk: { day: "2026-12-20", gap: 0 } } });
+  it("puts each due question on its real day, also when that is not a study day", () => {
+    const days = week(p, TODAY);
+    expect(days.map((d) => d.due)).toEqual([0, 0, 0, 1, 1, 1, 0]);
+    expect(days[4]).toEqual({ day: "2026-12-25", done: false, planned: false, due: 1 });
+    expect(days.map((d) => d.done)).toEqual([true, false, false, false, false, false, false]);
   });
-  it("does not blame the reader for days before the start", () => expect(weekPlan(at({ started: TODAY, planDays: [1, 4] }), TODAY)[0]!.state).toBe("free"));
+  it("shows it on the page, and never calls such a day free", () => {
+    store.replaceAll({ ...p, lessons: done("2026-12-21") });
+    render(<Course id="" />);
+    expect(screen.getByText("Friday: 1 question comes back")).toBeTruthy();
+    expect(screen.getByText("Saturday: 1 question comes back")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/free day/i);
+  });
 });
 
-describe("the record", () => {
-  const p = at({ started: "2026-12-14", marks: { rag: [mark("2026-12-22", 3, "cold", "better"), mark("2026-12-15", 3, "lesson", "first")] } });
-  it("moves only with answers from a return day, and starts at 0", () => {
-    expect(score({ ...p, marks: { rag: [mark(TODAY, 3, "lesson")] } })).toBe(0);
-    const s = Math.round(100 / QUESTIONS.length);
-    expect(history(p, TODAY)).toEqual([{ day: "2026-12-14", score: 0 }, { day: "2026-12-22", score: s }, { day: TODAY, score: s }]);
-    expect(gainThisWeek(p, TODAY)).toBe(Math.round(100 / QUESTIONS.length));
-    expect(HIGHEST).toBe(Math.round((100 * QUESTIONS.filter((q) => q.parts.length).length) / QUESTIONS.length));
+describe("the two counts", () => {
+  const p = at({ started: "2026-12-14", lessons: done("2026-12-15", "2026-12-15"), marks: { rag: [mark("2026-12-22", 3, "cold", "better"), mark("2026-12-15", 3, "lesson", "first")] } });
+  it("count finished lessons, and questions that were all right on the newest return day", () => {
+    expect(finished(p)).toEqual({ n: 2, of: LESSONS.length });
+    expect(remembered(p)).toBe(1);
+    expect(remembered({ ...p, marks: { rag: [mark(TODAY, 3, "lesson")] } })).toBe(0);
+    expect(remembered({ ...p, marks: { rag: [...p.marks.rag!, mark(TODAY, 2, "cold")] } })).toBe(0);
+  });
+  it("the line holds only days that happened, and falls when a question goes wrong", () => {
+    expect(rememberedLine(p, TODAY)).toEqual([{ day: "2026-12-14", n: 0 }, { day: "2026-12-22", n: 1 }, { day: TODAY, n: 1 }]);
+    expect(rememberedLine({ ...p, marks: { rag: [...p.marks.rag!, mark("2026-12-23", 1, "cold")] } }, TODAY).map((x) => x.n)).toEqual([0, 1, 0, 0]);
+    expect(rememberedLine(at({ lessons: done(TODAY), marks: { rag: [mark(TODAY, 3, "lesson")] } }), TODAY)).toEqual([]);
   });
   it("lists the answer from the lesson first", () => expect(answersOf(p, "rag").map((s) => s.text)).toEqual(["first", "better"]));
   it("moves a question from new to learned to remembered", () => {
@@ -84,47 +93,70 @@ describe("the record", () => {
     expect(stateOf(p, "rag")).toBe("remembered");
     expect(stateOf(at({}), QUESTIONS.find((q) => !q.parts.length)!.id)).toBe("unwritten");
   });
-  it("names the next thing that raises the score", () => {
-    expect(nextRaise(at({}), TODAY)).toMatchObject({ kind: "lesson", lesson: { id: LESSONS[0]!.id } });
-    expect(nextRaise(at({ due: { rag: { day: "2026-12-26", gap: 0 } } }), TODAY)).toEqual({ kind: "wait", day: "2026-12-26", ids: ["rag"] });
-    expect(nextRaise(at({ due: { rag: { day: TODAY, gap: 0 } } }), TODAY)).toEqual({ kind: "due", ids: ["rag"] });
+  it("read progress that was saved before this look, and lose nothing", () => {
+    // Written by the version with the score from 0 to 100.
+    const saved = JSON.stringify({ v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-13", "2026-12-22"], lessons: { model: { step: 0, done: "2026-12-10" }, rag: { step: 0, done: "2026-12-13" }, embed: { step: 4, done: null } }, marks: { model: [{ day: "2026-12-10", got: 2, of: 3, kind: "lesson", text: "first", cases: true }, { day: "2026-12-12", got: 3, of: 3, kind: "cold", text: "again", cases: true }], rag: [{ day: "2026-12-13", got: 3, of: 3, kind: "lesson", text: "", cases: true }, { day: "2026-12-15", got: 4, of: 4, kind: "cold", text: "ticked" }] }, due: { model: { day: "2026-12-29", gap: 1 }, rag: { day: "2026-12-24", gap: 0 } }, drills: { "two-models": "2026-12-22" }, projects: { "help-centre": [0, 2] }, drafts: {} });
+    const p = store.clean(JSON.parse(saved))!;
+    expect(JSON.stringify(p)).toBe(saved);
+    expect([finished(p).n, remembered(p)]).toEqual([2, 1]);
+    localStorage.setItem("plainly.seen", JSON.stringify({ lessons: ["model"], score: 9 }));
+    store.replaceAll(p);
+    render(<Course id="" />);
+    expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toBe("#/lesson/embed");
+    expect(screen.getByRole("link", { name: "Answer, 2 min" })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("plainly.seen")!)).toEqual({ finished: 2, remembered: 1 });
   });
 });
 
-describe("the first visit", () => {
-  it("has one button that opens the first lesson, and asks for nothing", () => {
-    render(<Welcome />);
+describe("the course page", () => {
+  it("shows a first visitor every lesson, the total time and one way to start", () => {
+    render(<Course id="" />);
     expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`#/lesson/${LESSONS[0]!.id}`);
+    for (const l of LESSONS) expect(screen.getByText(l.title)).toBeTruthy();
+    expect(screen.getByText(`${LESSONS.length} lessons, about 55 minutes`)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
-  it("sends the old starting page to Today", () => {
+  it("marks the place of the reader, and sends a due row to its question", () => {
+    store.replaceAll(at({ lessons: done("2026-12-22"), due: { [LESSONS[0]!.question]: { day: TODAY, gap: 0 } } }));
+    render(<Course id="" />);
+    const rows = within(screen.getByRole("region", { name: "Lessons" })).getAllByRole("link");
+    expect(rows[0]!.getAttribute("href")).toBe("#/check");
+    expect(rows[1]!.getAttribute("aria-current")).toBe("step");
+    expect(rows[1]!.textContent).toContain("You are here");
+  });
+  it("opens a planned chapter with its lessons and questions", () => {
+    const planned = CHAPTERS.find((c) => !c.ready)!;
+    render(<Course id={planned.id} />);
+    expect(screen.getByText("This chapter is planned")).toBeTruthy();
+    for (const l of planned.planned) { expect(screen.getByText(l.title)).toBeTruthy(); expect(screen.getByText(QUESTIONS.find((q) => q.id === l.question)!.text)).toBeTruthy(); }
+  });
+  it("sends the old starting page to the course", () => {
     location.hash = "#/start";
     render(<OldStart />);
     expect(location.hash).toBe("#/");
   });
+  it("a planned lesson never names a question that is already written", () => {
+    for (const l of CHAPTERS.flatMap((c) => c.planned)) expect(QUESTIONS.find((q) => q.id === l.question)?.parts).toEqual([]);
+  });
 });
 
-describe("Today after a lesson", () => {
-  it("says what is new once, and keeps the count", () => {
-    localStorage.removeItem("plainly.seen");
-    store.replaceAll(at({ lessons: done(TODAY) }));
-    render(<Today />);
-    const total = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter).length;
-    expect(screen.getByText(`You have finished 1 of ${total} lessons in this chapter.`)).toBeTruthy();
-    expect(screen.getByText("New question:")).toBeTruthy();
-    cleanup();
-    render(<Today />);
-    expect(screen.queryByText("New question:")).toBeNull();
+describe("the side menu", () => {
+  it("lists every chapter, counts the ready drills and marks the page", () => {
+    store.replaceAll(at({ lessons: done("2026-12-22", "2026-12-22", "2026-12-23") }));
+    render(<SideMenu path="/drills/two-models" />);
+    for (const c of CHAPTERS) expect(screen.getByRole("link", { name: new RegExp(c.title) }).getAttribute("href")).toBe(`#/chapter/${c.id}`);
+    const known = LESSONS.slice(0, 3).map((l) => l.id);
+    expect(screen.getByRole("link", { name: /^Practice/ }).textContent).toContain(`${DRILLS.filter((d) => known.includes(d.lesson)).length} drills ready`);
+    expect(screen.getByRole("link", { name: /^Practice/ }).getAttribute("aria-current")).toBe("page");
   });
   it("changes study days in a dialog", async () => {
     const user = userEvent.setup();
-    store.replaceAll(at({ lessons: done(TODAY) }));
-    render(<Today />);
-    await user.click(screen.getByRole("button", { name: "Change study days" }));
+    render(<SideMenu path="/" />);
+    await user.click(screen.getByRole("button", { name: "Study days and saved progress" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Monday" }));
     expect(store.get().planDays).toEqual([4, 6]);
-    await user.click(screen.getByRole("button", { name: "Done" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });
 
@@ -211,7 +243,7 @@ describe("import", () => {
   it("asks before it replaces anything, and keeps the pages working with odd data", async () => {
     const user = userEvent.setup();
     store.replaceAll(at({ drills: { mine: TODAY } }));
-    render(<Readiness />);
+    render(<ProgressPage />);
     const input = screen.getByLabelText("Progress file");
     await user.upload(input, file("nope"));
     expect(await screen.findByText(/can’t be read/)).toBeTruthy();
@@ -223,47 +255,32 @@ describe("import", () => {
     await user.click(await screen.findByRole("button", { name: "Replace it" }));
     expect(store.get().drills).toEqual({});
     cleanup();
-    render(<><Today /><Check /></>);
-    expect(screen.getByRole("link", { name: "Start the lesson" })).toBeTruthy();
+    render(<><Course id="" /><Check /></>);
+    expect(screen.getByRole("link", { name: "Start" })).toBeTruthy();
   });
   it("loads a file from before the starting questions were removed", async () => {
     const old = { v: 1, started: TODAY, day0: { rag: "guess" }, lessons: done(TODAY), marks: { rag: [{ day: TODAY, got: 1, of: 4, kind: "start", text: "" }, { day: TODAY, got: 4, of: 4, kind: "cold", text: "" }] } };
     const read = await readBackup(file(JSON.stringify(old)));
     expect(read.ok && read.data.marks.rag).toEqual([{ day: TODAY, got: 4, of: 4, kind: "cold", text: "" }]);
-    // Marks that the reader gave with ticks stay as a record, and never count for the score.
-    expect(read.ok && score(read.data)).toBe(0);
+    // Marks that the reader gave with ticks stay as a record, and never count as remembered.
+    expect(read.ok && remembered(read.data)).toBe(0);
     expect(read.ok && stateOf(read.data, "rag")).toBe("learned");
     expect(read.ok && "day0" in read.data).toBe(false);
   });
   it("starts over only after a yes", async () => {
     const user = userEvent.setup();
     store.replaceAll(at({}));
-    render(<Readiness />);
+    render(<ProgressPage />);
     await user.click(screen.getByRole("button", { name: "Start over" }));
     expect(store.get().started).not.toBeNull();
     await user.click(await screen.findByRole("button", { name: "Delete and start over" }));
     expect(store.get()).toEqual(store.empty());
   });
   it("warns when the browser did not save", async () => {
-    render(<Readiness />);
+    render(<ProgressPage />);
     const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("full"); });
     act(() => store.setPlanDays([1]));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("did not save"));
     spy.mockRestore();
-  });
-});
-
-describe("the score within reach", () => {
-  it("counts the newest answer of the questions that come back, and no others", () => {
-    const p = at({ marks: { rag: [mark(TODAY, 3, "lesson")], embed: [mark(TODAY, 2, "lesson")] } });
-    expect(score(p)).toBe(0);
-    expect(reachWith(p, ["rag"])).toBe(Math.round(100 / QUESTIONS.length));
-    expect(reachWith(p, ["rag", "embed"])).toBe(Math.round(200 / QUESTIONS.length));
-    expect(reachWith(store.empty(), ["rag"])).toBe(Math.round(100 / QUESTIONS.length));
-  });
-  it("is said in one sentence on Today", () => {
-    store.replaceAll(at({ activeDays: ["2026-12-22"], lessons: done("2026-12-22"), marks: { rag: [mark("2026-12-22", 3, "lesson")] }, due: { rag: { day: "2026-12-26", gap: 0 } } }));
-    render(<Today />);
-    expect(screen.getByText(/1 question comes back on Saturday/).textContent).toBe(`1 question comes back on Saturday. Answer all its cases right, and you reach ${Math.round(100 / QUESTIONS.length)}.`);
   });
 });

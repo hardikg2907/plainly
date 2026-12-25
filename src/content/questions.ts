@@ -4,6 +4,7 @@ import type { Question } from "./types";
 export const QUESTIONS: Question[] = [
   {
     id: "model", topic: "Model basics", text: "What does a language model do when it writes an answer, and why can the same question get two different answers?",
+    short: "What does a language model do when it writes an answer?",
     parts: [
       { name: "One word at a time", text: "It reads the text so far and picks a likely next word. Then it does this again, until the answer is complete." },
       { name: "Why answers differ", text: "Several next words are likely, and the pick has some luck in it. A setting called temperature makes the luck larger or smaller." },
@@ -17,6 +18,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "rag", topic: "Search", text: "Our assistant gives wrong answers about our own documents. Why does this happen, and how would you fix it?",
+    short: "Our assistant gives wrong answers about our own documents. Why?",
     parts: [
       { name: "The cause", text: "The model never saw our documents, so it writes what sounds likely. That is a hallucination." },
       { name: "The fix", text: "For each question, I search our pages and put the best few into the prompt. That is RAG." },
@@ -30,6 +32,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "embed", topic: "Search", text: "How does vector search find a page that shares no words with the question?",
+    short: "How does vector search find a page that shares no words?",
     parts: [
       { name: "The idea", text: "An embedding model turns a text into a list of numbers. Similar meanings get similar numbers." },
       { name: "The steps", text: "I turn all pages into numbers once. When a question arrives, I do the same with it and take the closest pages." },
@@ -43,6 +46,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "chunk", topic: "Search", text: "How do you split documents for search, and how do you choose the size?",
+    short: "How do you split documents for search, and choose the size?",
     parts: [
       { name: "Why split", text: "One piece should hold one idea, so search can find it and the prompt stays short." },
       { name: "Too small", text: "Tiny pieces lose their meaning. A number gets cut away from the word that explains it." },
@@ -56,6 +60,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "hybrid", topic: "Search", text: "Users say the assistant can’t find error codes, but the pages exist. Why, and what do you do?",
+    short: "Users say the assistant can’t find error codes. Why?",
     parts: [
       { name: "The cause", text: "Vector search matches meaning. A code has very little, and pages full of codes look alike, so it often picks the wrong one." },
       { name: "The fix", text: "I add keyword search, such as BM25, and run both. That is hybrid search." },
@@ -69,6 +74,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "measure", topic: "Search", text: "How do you know that your new search is better than the old one?",
+    short: "How do you know that your new search is better?",
     parts: [
       { name: "The test set", text: "I collect real questions and mark the right page for each. I start with 30 to 50." },
       { name: "The score", text: "I run old and new on the same set, and compare recall@k and MRR." },

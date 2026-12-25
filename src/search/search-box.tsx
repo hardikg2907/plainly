@@ -8,7 +8,7 @@ export default function SearchBox({ open, onOpenChange, onGo, onClosed }: Search
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onCloseAutoFocus={onClosed} className="top-4 block translate-y-0 overflow-hidden p-0 data-[state=closed]:animate-rise-out data-[state=open]:animate-drop-in sm:top-[12vh] sm:max-w-2xl">
         <DialogTitle className="sr-only">Search</DialogTitle>
-        <DialogDescription className="sr-only">Search lessons, drills, take-homes, words, interview questions and pages.</DialogDescription>
+        <DialogDescription className="sr-only">Search lessons, drills, projects, words, interview questions and pages.</DialogDescription>
         <SearchPanel onGo={onGo} />
       </DialogContent>
     </Dialog>

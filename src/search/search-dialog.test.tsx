@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { SearchDialog } from "@/components/search-dialog";
+import { SearchButton, SearchDialog } from "@/components/search-dialog";
 import Words from "@/views/words";
 
 beforeAll(() => {
@@ -35,7 +35,7 @@ it("opens with the keyboard, moves with the arrows and opens the result with Ent
 });
 
 it("says so when nothing matches, and Escape gives the focus back", async () => {
-  render(<><button type="button">Before</button><SearchDialog button={false} /></>);
+  render(<><button type="button">Before</button><SearchDialog /></>);
   screen.getByText("Before").focus();
   const { user, box } = await open();
   await user.type(box, "zebra");
@@ -47,7 +47,7 @@ it("says so when nothing matches, and Escape gives the focus back", async () => 
 it("leaves other keys alone while it is closed", async () => {
   const seen: string[] = [];
   const listener = (e: KeyboardEvent) => { if (!e.defaultPrevented) seen.push(e.key); };
-  render(<SearchDialog button={false} />);
+  render(<SearchDialog />);
   window.addEventListener("keydown", listener);
   await userEvent.setup().keyboard("1hk{Enter}{Backspace}{ArrowLeft}");
   window.removeEventListener("keydown", listener);
@@ -63,4 +63,10 @@ it("the word list filters, links to the lesson and marks the word from the addre
   await userEvent.setup().type(screen.getByLabelText("Find a word"), "overlap");
   await waitFor(() => expect(screen.getAllByRole("heading", { level: 2 })[0]?.textContent).toBe("Overlap"));
   expect(document.querySelector('a[href="#/lesson/chunk"]')).toBeTruthy();
+});
+
+it("the button on a page opens the same box", async () => {
+  render(<><SearchButton /><SearchDialog /></>);
+  await userEvent.setup().click(screen.getByRole("button", { name: "Search" }));
+  expect(await screen.findByRole("combobox")).toBeTruthy();
 });
