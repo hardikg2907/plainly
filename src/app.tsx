@@ -6,10 +6,11 @@ import { ThemeColor } from "@/components/theme-button";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/frame/frame";
 import { Panels } from "@/frame/panels";
+import { Waiting } from "@/frame/waiting";
 import { startAt, usePath } from "@/lib/router";
 import { whenIdle } from "@/lib/idle";
 import { useTitle } from "@/lib/title";
-import { match, preload, type Route } from "@/routes";
+import { match, open, type Route } from "@/routes";
 
 let lastPath: string | null = null;
 /** Without a type it is the first page of the visit, and that one just appears. */
@@ -25,18 +26,19 @@ function Arrive({ path }: { path: string }) {
     }
     lastPath = path;
   }, [path]);
-  // The pages behind the main links of this page, then the search box, so the next click never waits.
-  useEffect(() => whenIdle(() => {
-    for (const a of [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/"]')].slice(0, 3)) preload(a.pathname);
-    loadSearch().catch(() => {});
-  }), [path]);
+  // The pages behind the main links of this page, then the search box, so the next click seldom waits.
+  useEffect(() => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/"]')].slice(0, 3);
+    const undo = [...links.map((a) => whenIdle(() => open(a.pathname))), whenIdle(loadSearch)];
+    return () => undo.forEach((f) => f());
+  }, [path]);
   return null;
 }
 
 /** Tooltips and messages. No page needs them to start, so they arrive after it. */
 function Late({ bare }: { bare?: boolean }) {
   const [Parts, setParts] = useState<ComponentType<{ bare?: boolean }> | null>(null);
-  useEffect(() => whenIdle(() => { import("@/components/late").then((m) => setParts(() => m.default)).catch(() => {}); }), []);
+  useEffect(() => whenIdle(() => import("@/components/late").then((m) => setParts(() => m.default)), true), []);
   return Parts ? <Parts bare={bare} /> : null;
 }
 
@@ -60,12 +62,15 @@ function Found({ route, id }: { route: Route; id: string }) {
 }
 
 export function App({ first }: { first?: string }) {
-  const path = usePath(first);
+  const { shown: path, wanted } = usePath(first);
   const found = match(path);
   const bare = found?.route.bare;
+  // The menu marks the new page at the click. A lesson has no place in the menu, so the old mark stays until it is there.
+  const marked = match(wanted)?.route.bare ? path : wanted;
   return (
     <>
       <ThemeColor />
+      <Waiting busy={wanted !== path} />
       <Late bare={bare} />
       <SearchDialog />
       <Panels path={path} />
@@ -78,7 +83,7 @@ export function App({ first }: { first?: string }) {
         </>
       )}
       <div className={bare ? undefined : "min-[900px]:grid min-[900px]:grid-cols-[auto_minmax(0,1fr)]"}>
-      {bare ? null : <Frame path={path} />}
+      {bare ? null : <Frame path={path} marked={marked} />}
       <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
         <ViewTransition key={path} default="none" enter={ARRIVE} exit={ARRIVE}>
           <div>

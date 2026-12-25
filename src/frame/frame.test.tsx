@@ -9,12 +9,12 @@ beforeEach(() => vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includ
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 it("shows the search with its keys", () => {
-  render(<Frame path="/" />);
+  render(<Frame path="/" marked="/" />);
   expect(screen.getByRole("button", { name: "Search" }).textContent).toMatch(/K$/);
 });
 
 it("closes the menu to its signs, remembers that, and opens it again with the keyboard", async () => {
-  render(<Frame path="/" />);
+  render(<Frame path="/" marked="/" />);
   await userEvent.click(screen.getByRole("button", { name: "Close the menu" }));
   expect(screen.queryByText("Chapters")).toBeNull();
   for (const name of ["Course", "Practice", "Words", "Progress"]) expect(screen.getByRole("link", { name })).toBeTruthy();

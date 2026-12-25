@@ -225,6 +225,8 @@ It is the memory of the course, so it must be exact and steady. Boxes are 6.5 re
 - **Explains:** in a lesson, the picture moves together with the words. One movement takes 300 to 700 ms, and a whole beat stays under 2.5 seconds.
 - **Confirms:** a press, a tick, a saved answer or a new count reacts within 100 ms and settles within 250 ms. When a lesson is done, the diagram draws itself once and the count goes up by one. The only celebration is the moment of a study day.
 - Pages change with a short, quiet transition, never longer than 200 ms.
+- A click shows at once: the menu marks the new page. When the page needs more than 200 ms, a thin line at the top says so, and after a second a text for screen readers (`src/frame/waiting.tsx`). No spinner.
+- The page that the reader asked for loads first. Everything else waits in `src/lib/idle.ts`, one after the other, and stays away on a slow line.
 - The reader is never made to wait. Enter jumps to the end of a movement, and the main button always works.
 - Things ease out when they arrive. Nothing bounces, loops or blinks.
 - Animate only `transform`, `opacity` and line drawing. Reduced motion shows the end state of each beat.
