@@ -3,7 +3,8 @@
 .lesson-bar { display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 32vw, 28.75rem) minmax(0, 1fr); align-items: center; gap: 0 1.25rem; height: 4rem; flex: none; padding: 0 1.5rem 0 0.875rem; border-bottom: 1px solid var(--border); }
 .lesson-foot { display: flex; align-items: center; gap: 0.875rem; height: 5.25rem; flex: none; padding: 0 1.5rem 0 var(--side); border-top: 1px solid var(--border); background: var(--background); }
 .lesson-sides { display: grid; flex: 1; min-height: 0; grid-template-columns: clamp(30rem, 41.67vw, 37.5rem) minmax(0, 1fr); }
-.lesson-text, .lesson-picture, .lesson-page { overflow-y: auto; min-width: 0; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
+/* Relative, so that hidden text for screen readers scrolls along. Without it, that text makes the window scroll too. */
+.lesson-text, .lesson-picture, .lesson-page { position: relative; overflow-y: auto; min-width: 0; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
 .lesson-text { display: flex; flex-direction: column; padding: 1.75rem var(--edge) 1.75rem var(--side); }
 .lesson-text > * { margin-block: auto; }
 .lesson-picture { position: relative; border-left: 1px solid var(--border); background: var(--panel); padding: clamp(1.5rem, 6dvh, 6.5rem) 3.75rem 1.25rem var(--edge); }
