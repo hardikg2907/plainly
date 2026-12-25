@@ -5,6 +5,7 @@ import { STACKED, useMedia } from "@/lib/media";
 import { data } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { Ask, Bars, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
+import { Sketch } from "./sketch";
 import { build, HEIGHT, type Link, WIDTH } from "./walk-map";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -22,7 +23,8 @@ function WalkMap({ at }: { at: number }) {
   const legs = (path: number[]) => path.slice(1).map((b, i) => [path[i]!, b] as Link);
   const end = low.path.at(-1)!;
   return (
-    <svg viewBox={small ? `0 -20 ${WIDTH} ${HEIGHT + 52}` : `0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`A map with ${dots.length} points and the links between them.`} className="w-full rounded-lg border bg-card font-sans" fill="none">
+    <Sketch view={small ? { width: WIDTH, height: HEIGHT + 52, top: -20 } : { width: WIDTH, height: HEIGHT - 24, top: 4 }} className="fill-none" label={`A map with ${dots.length} points and the links between them.`}>
+      {(text) => (<>
       <path d={short.map(line).join("")} className={cn("sc-soft stroke-control-border", at === 3 ? "opacity-15" : "opacity-70")} strokeWidth={k} />
       {at >= 3 ? <path d={long.map(line).join("")} className={cn("sc-fade stroke-foreground", at > 3 && "opacity-25")} strokeWidth={1.2 * k} strokeDasharray="5 5" /> : null}
       {at >= 3 ? legs(top.path).map((l, i) => <path key={line(l)} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3.5 * k} style={wait(at === 3 ? 400 + i * LEG : 0)} />) : null}
@@ -33,18 +35,19 @@ function WalkMap({ at }: { at: number }) {
       ))}
       {at >= 3 ? (
         <>
-          <text x={dots[map.start]!.x} y={dots[map.start]!.y - 11 * k} textAnchor="middle" fontSize={14.5 * k} strokeWidth="5" paintOrder="stroke" className="fill-foreground stroke-card font-semibold">Start</text>
+          <text x={dots[map.start]!.x} y={dots[map.start]!.y - 11 * k} textAnchor="middle" fontSize={text(14.5 * k)} strokeWidth="5" paintOrder="stroke" className="fill-foreground stroke-card font-semibold">Start</text>
           <g className={at === 3 ? "sc-in" : undefined}>
             <path d={`M${goal.x - 7 * k} ${goal.y}h${14 * k}M${goal.x} ${goal.y - 7 * k}v${14 * k}`} className="stroke-foreground" strokeWidth={3 * k} />
             {small ? <path d={`M${goal.x} ${goal.y + 16}V${HEIGHT - 2}`} className="stroke-foreground" strokeWidth="1.5" strokeDasharray="2 5" /> : null}
-            <text x={goal.x + (small ? 0 : 20)} y={small ? HEIGHT + 20 : goal.y + 60} textAnchor="middle" fontSize={14.5 * k} strokeWidth="5" paintOrder="stroke" className="fill-foreground stroke-card font-semibold">The question</text>
+            <text x={goal.x + (small ? 0 : 20)} y={small ? HEIGHT + 20 : goal.y + 58} textAnchor="middle" fontSize={text(14.5 * k)} strokeWidth="5" paintOrder="stroke" className="fill-foreground stroke-card font-semibold">The question</text>
           </g>
         </>
       ) : null}
       {at >= 4 ? <circle cx={dots[end]!.x} cy={dots[end]!.y} r={10 * k} className="sc-fade stroke-good" strokeWidth={2.5 * k} style={wait(at === 4 ? 1700 : 0)} /> : null}
       {at === 5 ? <circle cx={dots[missed]!.x} cy={dots[missed]!.y} r={10 * k} className="sc-stamp stroke-bad" strokeWidth={2.5 * k} strokeDasharray="5 3" style={{ transformBox: "fill-box", transformOrigin: "center", ...wait(300) }} /> : null}
       <title>{`The point at place ${close.indexOf(missed) + 1} is not on the way.`}</title>
-    </svg>
+      </>)}
+    </Sketch>
   );
 }
 
@@ -53,7 +56,7 @@ export function Skip({ at }: { at: number }) {
     <div className="flex flex-col gap-[1.2em]">
       <Title className="!mb-0">One search for all shops</Title>
       <ul aria-label="Many shops. One of them is Deskly." className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-[0.35em] @lg:grid-cols-[repeat(24,minmax(0,1fr))]">
-        {range(144).map((i) => <li key={i} className={cn("h-[1.25em] rounded-[4px] border", i ? "sc-fade border-track bg-foreground/20" : "border-foreground bg-foreground outline-2 outline-offset-2 outline-foreground")} style={i ? wait(300 + i * 7) : undefined} />)}
+        {range(144).map((i) => <li key={i} className={cn("h-[1.25em] rounded-[0.25rem] border", i ? "sc-fade border-track bg-foreground/20" : "border-foreground bg-foreground outline-2 outline-offset-2 outline-foreground")} style={i ? wait(300 + i * 7) : undefined} />)}
       </ul>
       <div className="grid gap-[1.2em] @lg:grid-cols-2">
         <p className="border-t-2 border-foreground pt-[0.5em]"><b className="text-[1.3em] font-semibold">{data.sets.section.chunks.length} pieces</b><br />Deskly today</p>
@@ -104,7 +107,7 @@ export function Effort({ at }: { at: number }) {
     return (
       <div className="flex flex-col gap-[1.3em]">
         <Title className="!mb-0">The ten closest pieces for one question</Title>
-        <div><p className="mb-[0.5em] font-medium">Exact search: the true top ten</p><span aria-hidden="true" className="grid grid-cols-10 gap-[0.28em]">{range(10).map((i) => <i key={i} className="sc-in grid h-[1.7em] place-items-center rounded-[4px] border border-foreground font-semibold not-italic" style={wait(i * 40)}>{i + 1}</i>)}</span></div>
+        <div><p className="mb-[0.5em] font-medium">Exact search: the true top ten</p><span aria-hidden="true" className="grid grid-cols-10 gap-[0.28em]">{range(10).map((i) => <i key={i} className="sc-in grid h-[1.7em] place-items-center rounded-[0.25rem] border border-foreground font-semibold not-italic" style={wait(i * 40)}>{i + 1}</i>)}</span></div>
         <div><p className="mb-[0.5em] font-medium">Did the index find it?</p><Ticks list={got} columns={10} ms={600} step={60} /><Note className="mt-[0.5em]">An example: 9 of 10. We made this one up.</Note></div>
         <p data-now className="sc-in border-t-2 border-meaning pt-[0.6em]" style={wait(1300)}><b className="text-[1.3em] font-semibold">{usual.found.toFixed(1)} of 10</b> on average, for our {questions} real questions</p>
       </div>
@@ -140,7 +143,7 @@ const Arrow = () => <ArrowRightIcon aria-hidden="true" className="mx-auto size-[
 /** Ten results, with a shop on each. A crossed one belongs to somebody else. */
 const Ten = ({ mine, ms = 0 }: { mine: boolean; ms?: number }) => (
   <span aria-hidden="true" className="grid grid-cols-10 gap-[0.28em]">
-    {range(10).map((i) => <i key={i} className={cn("sc-in grid h-[1.9em] place-items-center rounded-[4px] border", mine ? "border-foreground bg-foreground" : "border-bad bg-bad-soft text-bad")} style={wait(ms + i * 40)}>{mine ? null : <XIcon strokeWidth={3} className="size-[0.85em]" />}</i>)}
+    {range(10).map((i) => <i key={i} className={cn("sc-in grid h-[1.9em] place-items-center rounded-[0.25rem] border", mine ? "border-foreground bg-foreground" : "border-bad bg-bad-soft text-bad")} style={wait(ms + i * 40)}>{mine ? null : <XIcon strokeWidth={3} className="size-[0.85em]" />}</i>)}
   </span>
 );
 
