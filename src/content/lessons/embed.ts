@@ -1,3 +1,4 @@
+import { OWN_SEARCH } from "./embed-own";
 import model from "../../data/model.json";
 import opposites from "../../data/opposites.json";
 import { data, placeOf, rank, titleOf, tokens } from "../../lib/search";
@@ -323,6 +324,17 @@ export const embed: Lesson = {
         "This is a real vector search. It compares the question with every page, which is fine for 40 pages. The last lesson of this chapter shows what to do with millions.",
         "The customer with the lamp needs the page “Two-year guarantee”. Where is it in this list, and why?",
       ],
+      own: {
+        say: "Here, only stored questions work. On your own computer, you can ask this search anything, with the same model and the same 40 pages. It is free, and your questions stay on your computer.",
+        steps: [
+          { say: "Install Python and Ollama. Ollama is a free program that runs AI models.", links: [{ title: "Python", url: "https://www.python.org/downloads/" }, { title: "Ollama", url: "https://ollama.com/download" }] },
+          { say: "Open a terminal and get the embedding model. It is about 620 MB.", code: { name: "the command", text: "ollama pull embeddinggemma" } },
+          { say: "Download the help pages and open the zip file. You need its folder `help-centre-pack`.", links: [{ title: "The help pages", url: "/takehome/help-centre-pack.zip" }] },
+          { say: "Save this code in the folder `help-centre-pack`, as `search.py`. It has your three functions from this lesson, and two new things: it asks Ollama for the numbers, and it reads the pages.", code: { name: "the code", text: OWN_SEARCH, python: true } },
+          { say: "In the terminal, go into that folder and start it. On Windows, write `py` in place of `python3`.", code: { name: "the command", text: "python3 search.py" } },
+        ],
+        then: "Ask “Where is my box?”. No help page has the word “box”. Then put your own texts into the folder `help-centre`, and search them.",
+      },
     },
   ],
   links: [

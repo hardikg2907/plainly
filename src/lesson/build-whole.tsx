@@ -10,6 +10,7 @@ import { notify } from "@/lib/notice";
 import { type Built, saveBuild, useSelect } from "@/lib/store";
 import { sound } from "@/sound/play";
 import type { BuildProps } from "./build-place";
+import { OwnComputer } from "./own-computer";
 import Code from "./panels/code";
 import { focusNext, Foot, MainButton, Screen } from "./screen";
 import { seen, showResult } from "./seen";
@@ -96,6 +97,7 @@ export function Whole({ lesson, step, active, bar, onBack, onNext, python, onPar
             </section>
           ) : null}
           {how ? <After how={how} lines={step.then} said={outcome !== null || solution} /> : null}
+          {how && step.own ? <OwnComputer own={step.own} /> : null}
         </section>
       </main>
     </Screen>
