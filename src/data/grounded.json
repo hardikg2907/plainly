@@ -1,0 +1,379 @@
+{
+ "model": "qwen3.5:2b",
+ "each": 10,
+ "rules": {
+  "plain": "Use the pages below.",
+  "rule": "Use only the pages below. If the pages do not answer the question, say that you don't know.",
+  "strict": "Use only the pages below. Answer only if a page states the answer word for word. If you are not completely sure, say that you don't know.",
+  "source": "Use only the pages below. If the pages do not answer the question, say that you don't know. After the answer, write the title of the page that it comes from in brackets.",
+  "quote": "Use only the pages below. If the pages do not answer the question, say that you don't know. Write two lines. Line 1 starts with \"Quote:\" and copies the sentence from the pages that has the answer, word for word. Line 2 starts with \"Answer:\" and gives your short answer."
+ },
+ "questions": {
+  "direct": [
+   {
+    "id": "earbuds",
+    "ask": "I opened the earbuds. How many days do I have to return them?",
+    "page": "refund-policy",
+    "three": 8,
+    "near": [
+     "lost-deliveries",
+     "cancel-order",
+     "warranty"
+    ]
+   },
+   {
+    "id": "keyboard",
+    "ask": "I opened a keyboard. How many days do I have to return it?",
+    "page": "refund-policy",
+    "three": 7,
+    "near": [
+     "cancel-order",
+     "lost-deliveries",
+     "warranty"
+    ]
+   },
+   {
+    "id": "courier",
+    "ask": "The courier is looking for my lost parcel. How long can this take?",
+    "page": "lost-deliveries",
+    "three": 9,
+    "near": [
+     "parcel-size",
+     "refund-policy",
+     "countries"
+    ]
+   },
+   {
+    "id": "payment",
+    "ask": "The payment for my monthly plan failed. When do you try again?",
+    "page": "instalments",
+    "three": 10,
+    "near": [
+     "errors-01",
+     "errors-09",
+     "errors-22"
+    ]
+   },
+   {
+    "id": "gift",
+    "ask": "How long can I use a gift card?",
+    "page": "gift-cards",
+    "three": 10,
+    "near": [
+     "errors-05",
+     "errors-21",
+     "errors-13"
+    ]
+   },
+   {
+    "id": "pickup",
+    "ask": "How heavy can a parcel for a pickup point be?",
+    "page": "parcel-size",
+    "three": 10,
+    "near": [
+     "lost-deliveries",
+     "shipping-costs",
+     "countries"
+    ]
+   },
+   {
+    "id": "shipping",
+    "ask": "My order costs 40 euros. How much is standard shipping?",
+    "page": "shipping-costs",
+    "three": 9,
+    "near": [
+     "countries",
+     "parcel-size",
+     "cancel-order"
+    ]
+   },
+   {
+    "id": "rx7",
+    "ask": "How long can I still change my RX-7 order?",
+    "page": "rx7-orders",
+    "three": 10,
+    "near": [
+     "cancel-order",
+     "refund-policy",
+     "gift-cards"
+    ]
+   },
+   {
+    "id": "lamp",
+    "ask": "When do you get the black desk lamp again?",
+    "page": "sku-4417",
+    "three": 10,
+    "near": [
+     "sku-4471",
+     "sku-4741",
+     "spare-parts"
+    ]
+   },
+   {
+    "id": "nepal",
+    "ask": "How long does a delivery to Nepal take?",
+    "page": "countries",
+    "three": 10,
+    "near": [
+     "lost-deliveries",
+     "shipping-costs",
+     "parcel-size"
+    ]
+   }
+  ],
+  "step": [
+   {
+    "id": "desk",
+    "ask": "My desk arrived 20 days ago. Can I still get my money back?",
+    "page": "refund-policy",
+    "three": 6,
+    "near": [
+     "lost-deliveries",
+     "cancel-order",
+     "sku-4417"
+    ]
+   },
+   {
+    "id": "card",
+    "ask": "My gift card is two years old. Does it still work?",
+    "page": "gift-cards",
+    "three": 3,
+    "near": [
+     "errors-13",
+     "errors-05",
+     "warranty"
+    ]
+   },
+   {
+    "id": "eight",
+    "ask": "My parcel weighs 8 kg. Can I collect it at a pickup point?",
+    "page": "parcel-size",
+    "three": 9,
+    "near": [
+     "lost-deliveries",
+     "app-release",
+     "countries"
+    ]
+   },
+   {
+    "id": "norway",
+    "ask": "I live in Norway. Do I pay import tax?",
+    "page": "countries",
+    "three": 7,
+    "near": [
+     "shipping-costs",
+     "parcel-size",
+     "cancel-order"
+    ]
+   },
+   {
+    "id": "split",
+    "ask": "My order costs 250 euros. Can I split the payment?",
+    "page": "instalments",
+    "three": 10,
+    "near": [
+     "shipping-costs",
+     "cancel-order",
+     "spare-parts"
+    ]
+   },
+   {
+    "id": "broken",
+    "ask": "My chair broke by itself after three years. Does the guarantee still cover it?",
+    "page": "warranty",
+    "three": 3,
+    "near": [
+     "spare-parts",
+     "refund-policy",
+     "gift-cards"
+    ]
+   },
+   {
+    "id": "name",
+    "ask": "I ordered a lamp with my name on it. Can I get my money back?",
+    "page": "refund-policy",
+    "three": 10,
+    "near": [
+     "cancel-order",
+     "spare-parts",
+     "sku-4417"
+    ]
+   },
+   {
+    "id": "late",
+    "ask": "I confirmed my RX-7 order three days ago. Can I still change it?",
+    "page": "rx7-orders",
+    "three": 1,
+    "near": [
+     "cancel-order",
+     "refund-policy",
+     "lost-deliveries"
+    ]
+   },
+   {
+    "id": "shipped",
+    "ask": "My order shipped this morning. Can I still cancel it?",
+    "page": "cancel-order",
+    "three": 10,
+    "near": [
+     "refund-policy",
+     "lost-deliveries",
+     "rx7-orders"
+    ]
+   },
+   {
+    "id": "hour",
+    "ask": "I did not use the site for an hour. Am I still signed in?",
+    "page": "signed-out",
+    "three": 4,
+    "near": [
+     "errors-20",
+     "errors-02",
+     "errors-10"
+    ]
+   }
+  ]
+ },
+ "counts": {
+  "one": {
+   "direct": {
+    "right": 91,
+    "wrong": 9,
+    "refused": 0
+   }
+  },
+  "three": {
+   "direct": {
+    "right": 93,
+    "wrong": 7,
+    "refused": 0
+   },
+   "step": {
+    "right": 63,
+    "wrong": 37,
+    "refused": 0
+   }
+  },
+  "ten": {
+   "direct": {
+    "right": 92,
+    "wrong": 8,
+    "refused": 0
+   }
+  },
+  "threeRule": {
+   "direct": {
+    "right": 91,
+    "wrong": 9,
+    "refused": 0
+   },
+   "step": {
+    "right": 72,
+    "wrong": 26,
+    "refused": 2
+   }
+  },
+  "tenRule": {
+   "direct": {
+    "right": 92,
+    "wrong": 7,
+    "refused": 1
+   }
+  },
+  "threeStrict": {
+   "direct": {
+    "right": 86,
+    "wrong": 11,
+    "refused": 3
+   },
+   "step": {
+    "right": 69,
+    "wrong": 29,
+    "refused": 2
+   }
+  },
+  "threeSource": {
+   "direct": {
+    "right": 92,
+    "wrong": 8,
+    "refused": 0
+   }
+  },
+  "threeQuote": {
+   "direct": {
+    "right": 87,
+    "wrong": 12,
+    "refused": 1
+   },
+   "step": {
+    "right": 77,
+    "wrong": 22,
+    "refused": 1
+   },
+   "quotes": {
+    "copied": 184,
+    "changed": 13,
+    "none": 3,
+    "copiedButWrong": 31
+   }
+  },
+  "missing": {
+   "direct": {
+    "right": 0,
+    "wrong": 85,
+    "refused": 15
+   }
+  },
+  "missingRule": {
+   "direct": {
+    "right": 0,
+    "wrong": 40,
+    "refused": 60
+   }
+  },
+  "missingStrict": {
+   "direct": {
+    "right": 0,
+    "wrong": 34,
+    "refused": 66
+   }
+  },
+  "missingSource": {
+   "direct": {
+    "right": 0,
+    "wrong": 33,
+    "refused": 67
+   }
+  },
+  "missingQuote": {
+   "direct": {
+    "right": 0,
+    "wrong": 61,
+    "refused": 39
+   },
+   "quotes": {
+    "copied": 79,
+    "changed": 10,
+    "none": 11,
+    "copiedButWrong": 54
+   }
+  }
+ },
+ "samples": {
+  "keyboard": "Opened items must be returned within 14 days.",
+  "eight": "You cannot collect your parcel at a pickup point because it exceeds the 10 kg weight limit for such collection points.",
+  "invented": "Your gift card provides 12 months of usage starting from when you purchase it.",
+  "good": {
+   "quote": "All other opened items follow the normal 30 days.",
+   "answer": "You have up to 30 days from the day the courier marks the order as delivered."
+  },
+  "changed": {
+   "quote": "Opened items have a shorter window of 14 days, because we cannot resell them.",
+   "answer": "You must return your opened keyboard within 14 days."
+  },
+  "real": {
+   "quote": "Gift cards are sent by email and last three years.",
+   "answer": "No, a gift card that is two years old will not work."
+  }
+ }
+}
