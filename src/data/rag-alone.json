@@ -1,0 +1,233 @@
+{
+ "model": "qwen3.5:2b",
+ "rows": [
+  {
+   "kind": "plain",
+   "question": "My parcel never showed up",
+   "alone": "Please check your tracking number or contact us for a status update on your parcel.",
+   "page": "Please wait two working days after the expected date, then contact us from the Orders page to initiate a search with the courier."
+  },
+  {
+   "kind": "plain",
+   "question": "Can I get my cash back?",
+   "alone": "Yes, you can get your cash back by contacting our support team for a refund.",
+   "page": "We do not pay refunds in cash, but you can request a refund within 30 days of delivery to your original payment method."
+  },
+  {
+   "kind": "plain",
+   "question": "The app keeps logging me out",
+   "alone": "Please try refreshing the page or contacting support if the issue persists.",
+   "page": "Please tick \"Remember this device\" on the sign-in page and allow cookies for our site to prevent the app from logging you out."
+  },
+  {
+   "kind": "plain",
+   "question": "How do I pay in parts?",
+   "alone": "You can pay in parts by selecting the \"Pay in Parts\" option during checkout, which allows you to split your payment into smaller, manageable amounts.",
+   "page": "You can split orders over 200 euros into 3 or 6 monthly payments with no interest by choosing the plan at checkout."
+  },
+  {
+   "kind": "plain",
+   "question": "I opened the earbuds. How many days do I have to return them?",
+   "alone": "You have 30 days to return your earbuds.",
+   "page": "You have 14 days to return the opened earbuds."
+  },
+  {
+   "kind": "plain",
+   "question": "My lamp stopped working after a year",
+   "alone": "I can help you find a replacement lamp or troubleshoot the issue with your Deskly product.",
+   "page": "You are eligible for a two-year guarantee against faults, so please send a photo and your order number to us for repair, replacement, or store credit."
+  },
+  {
+   "kind": "plain",
+   "question": "I bought the wrong thing and it has not left yet",
+   "alone": "We apologize for the inconvenience and will have your item shipped out immediately.",
+   "page": "You can cancel the order before it ships by pressing Cancel in the order details page."
+  },
+  {
+   "kind": "plain",
+   "question": "How much is delivery for a small order?",
+   "alone": "Delivery for small orders typically ranges from $5 to $10, depending on your location and shipping method.",
+   "page": "For a small order, you will pay 4.90 euros in shipping fees unless you order 50 euros or more, at which point delivery is free."
+  },
+  {
+   "kind": "plain",
+   "question": "Do you ship to Nepal?",
+   "alone": "Yes, we currently ship to Nepal, but please check our shipping policy for the latest rates and delivery times.",
+   "page": "Yes, we ship to Nepal, with delivery taking 8 to 12 working days."
+  },
+  {
+   "kind": "plain",
+   "question": "How heavy can one parcel be?",
+   "alone": "Deskly's parcel weight limit is 10kg, but please check your specific shipping carrier's requirements for the most accurate information.",
+   "page": "One parcel can weigh up to 30 kg, though parcels weighing more than 10 kg will only be shipped by freight."
+  },
+  {
+   "kind": "plain",
+   "question": "Can I change an RX-7?",
+   "alone": "Yes, you can change an RX-7, but please note that Deskly does not sell or ship replacement parts directly; you would need to purchase them from a compatible manufacturer or supplier.",
+   "page": "Yes, you can change an RX-7 order within 48 hours of confirmation."
+  },
+  {
+   "kind": "plain",
+   "question": "Is SKU-4471 in stock?",
+   "alone": "Yes, SKU-4471 is currently in stock at Deskly.",
+   "page": "Yes, SKU-4471 is in stock in two warehouses."
+  },
+  {
+   "kind": "plain",
+   "question": "When do you get SKU-4417 again?",
+   "alone": "SKU-4417 is currently out of stock and will be restocked in approximately 24 hours.",
+   "page": "SKU-4417 is sold out, and we expect the next stock in six weeks."
+  },
+  {
+   "kind": "plain",
+   "question": "Is the 4741 lamp available?",
+   "alone": "Yes, the Deskly 4741 lamp is currently available for purchase.",
+   "page": "Yes, the SKU-4741 floor lamp is available in stock."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-209 mean?",
+   "alone": "E-209 is a model number for a specific desk accessory or component produced by Deskly.",
+   "page": "E-209 means the code was used before, so please try again in five minutes."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-169 mean?",
+   "alone": "E-169 is a common cleaning agent used to remove dust and static from electronics.",
+   "page": "E-169 means the page timed out, so you should sign in again."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-357 mean?",
+   "alone": "E-357 refers to the specific model number of the Deskly E357, a compact and portable desk lamp designed for easy setup and use.",
+   "page": "E-357 means the page timed out, so you should check the date."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-339 mean?",
+   "alone": "E-339 is a model number for a specific desk accessory or component produced by Deskly.",
+   "page": "E-339 means the bank did not answer, so you need to fill in the empty field."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-160 mean?",
+   "alone": "E-160 is a model number for a specific desk lamp or lighting fixture produced by Deskly.",
+   "page": "E-160 means the file is too large, so you need to check the date."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-664 mean?",
+   "alone": "E-664 is a specific model number for a desk accessory, likely a cable management kit or a specialized desk organizer, though the exact product name requires checking Deskly's catalog.",
+   "page": "E-664 means the address is not complete, so you need to fill in the empty field."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-706 mean?",
+   "alone": "E-706 is a specific model number for a desk accessory, likely a cable management system or a specialized desk component, though the exact product name requires checking Deskly's catalog.",
+   "page": "E-706 means the file is too large, and you should sign in again."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-174 mean?",
+   "alone": "E-174 is a specific model number for a desk accessory, likely referring to a specific type of desk lamp or organizer available at Deskly.",
+   "page": "E-174 means the file is too large, so you should check the date."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-548 mean?",
+   "alone": "E-548 is a specific model number for a desk accessory, likely a mousepad or keyboard cover, produced by Deskly.",
+   "page": "E-548 means the page timed out, so you should use another card."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-365 mean?",
+   "alone": "E-365 is a model number for a specific desk accessory, likely a mousepad or keyboard cover, produced by Deskly.",
+   "page": "E-365 means the date is in the past, so you should contact support."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-648 mean?",
+   "alone": "E-648 is a specific model number for a desk accessory, likely a cable or adapter, that you can find on our website.",
+   "page": "E-648 means the session has ended, so you should contact support to resolve the issue."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-945 mean?",
+   "alone": "E-945 is a specific model number for a desk accessory, likely a mousepad or keyboard cover, produced by Deskly.",
+   "page": "E-945 means the date is in the past, so you need to use a smaller file."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-542 mean?",
+   "alone": "E-542 is a specific model number for a desk accessory, likely a mousepad or keyboard cover, produced by Deskly.",
+   "page": "E-542 means a field is empty, so you should fill in the empty field."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-822 mean?",
+   "alone": "E-822 is a model number for a specific desk accessory or component produced by Deskly.",
+   "page": "E-822 means the bank did not answer, so you should fill in the empty field."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-387 mean?",
+   "alone": "E-387 is a specific model number for a desk accessory, likely a cable management system or a specialized desk component, though the exact product name requires checking Deskly's catalog.",
+   "page": "E-387 means the date is in the past, so you should contact support."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-428 mean?",
+   "alone": "E-428 is a model number for a specific desk accessory, likely a cable management system or a specialized desk component, though the exact product name requires checking Deskly's catalog.",
+   "page": "E-428 means the service is currently busy, so you should fill in the empty field to proceed."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-888 mean?",
+   "alone": "E-888 is a specific model number for a desk accessory, likely a keyboard or mouse, produced by Deskly.",
+   "page": "E-888 means a field is empty, so you should use another card."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-616 mean?",
+   "alone": "E-616 is a model number for a specific desk accessory, likely a cable management solution or a specialized desk component, though the exact product name requires checking Deskly's catalog.",
+   "page": "E-616 means the code was used before, so you need to sign in again."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-879 mean?",
+   "alone": "E-879 is a specific model number for a desk accessory, likely a mousepad or keyboard cover, produced by Deskly.",
+   "page": "E-879 means the file is too large, so you should contact support."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-551 mean?",
+   "alone": "E-551 is a model number for a specific desk accessory or component produced by Deskly.",
+   "page": "E-551 means a field is empty and you should check the date."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-988 mean?",
+   "alone": "E-988 is a specific model number for Deskly's ergonomic office chair.",
+   "page": "E-988 means a field is empty, so you should use a smaller file."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-607 mean?",
+   "alone": "E-607 is a specific model number for a desk accessory, likely a cable management system or a specialized desk component, though the exact product name requires checking Deskly's catalog for precise details.",
+   "page": "E-607 means the page timed out, so you should use a smaller file."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-658 mean?",
+   "alone": "E-658 is a specific model number for a desk accessory, likely a cable or adapter, though the exact product name requires checking Deskly's catalog.",
+   "page": "E-658 means the bank did not answer, so you should fill in the empty field."
+  },
+  {
+   "kind": "code",
+   "question": "What does E-781 mean?",
+   "alone": "E-781 is a specific model number for a Deskly desk accessory, likely referring to an adjustable monitor arm or stand designed for ergonomic workspace setups.",
+   "page": "E-781 means the bank did not answer, so you should try again in five minutes."
+  }
+ ]
+}

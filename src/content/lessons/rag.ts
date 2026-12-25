@@ -1,5 +1,7 @@
+import alone from "../../data/rag-alone.json";
+import counted from "../../data/rag-tokens.json";
 import model from "../../data/model.json";
-import { data, tokensPerPage } from "../../lib/search";
+import { data } from "../../lib/search";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
 
@@ -10,12 +12,23 @@ const ride: NodeId[] = ["question", "search", "prompt", "model", "answer"];
 const stop = (at: NodeId): Pipe => ({ show: full, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 const runs = model.runs;
 const invented = (c: Record<string, number>) => runs - (c["no number"] ?? 0);
-const say = (n: number) => (Math.round(n / 100) * 100).toLocaleString("en-US");
 const NUMBERS = ["no", "one", "two", "three", "four", "five"];
+const perPage = Math.round(counted.all.tokens / counted.all.pages / 10) * 10;
+const num = (n: number) => n.toLocaleString("en-US");
+const byRule = (words: number) => num(say100(words * 1.35));
+const say100 = (n: number) => Math.round(n / 100) * 100;
+const codes = alone.rows.filter((r) => r.kind === "code"), everyday = alone.rows.filter((r) => r.kind === "plain");
+const asModel = codes.filter((r) => r.alone.includes("model number")).length;
+const e781 = codes.find((r) => r.question.includes("E-781"))!;
+const parcel = everyday.find((r) => r.question.startsWith("How heavy"))!;
+/** The window that the reader fills by hand. All of it is made up. */
+const WINDOW = 1000, RULES = 60, QUESTION = 20, ANSWER = 200, ROOM = WINDOW - RULES - QUESTION - ANSWER;
+const [A, B, C] = [300, 350, 200];
 
 export const rag: Lesson = {
-  id: "rag", chapter: "search", title: "RAG basics", line: "Why assistants make things up, and how your pages help", minutes: 11, question: "rag",
+  id: "rag", chapter: "search", title: "RAG basics", line: "Why assistants make things up, and how your pages help", minutes: 32, question: "rag",
   see: "Why a model gets the same customer question wrong again and again, and how one page fixes it.",
+  builds: "The code that puts the rules, the pages that fit and the question into one prompt.",
   steps: [
     {
       id: "wrong", kind: "show", title: "A wrong answer that sounds right",
@@ -61,9 +74,9 @@ export const rag: Lesson = {
       beats: [
         { say: `One page helped. But Deskly has ${data.pages.length} help pages, and the next customer asks something else.\nSo why don’t we just send all of them, every time?`, pic: `${data.pages.length} small pages, side by side.`, panel: scene("stack", 0) },
         { say: `For this, we need to measure text. A model cuts it into [[token|tokens]]: short words, or pieces of longer ones.\nOur model cuts “earbuds” into ${NUMBERS[model.tokens.length]}. So “word by word” really means token by token.`, pic: `The word “earbuds” falls into its tokens: ${model.tokens.map((t) => `“${t.trim()}”`).join(", ")}.`, panel: scene("stack", 1) },
-        { say: `Now we can count. One Deskly page has about ${tokensPerPage} tokens.\nAll ${data.pages.length} pages together have about ${say(data.pages.length * tokensPerPage)}. Is that a lot?`, pic: "Two bars. Both are very short.", panel: scene("stack", 2) },
+        { say: `Now we can count. One Deskly page has about ${perPage} tokens.\nAll ${data.pages.length} pages together have about ${num(say100(counted.all.tokens))}. Is that a lot?`, pic: "Two bars. Both are very short.", panel: scene("stack", 2) },
         { say: "No. Each model has a limit for one prompt, called the [[context-window|context window]].\nFor some models it is 200,000 tokens, and for others a million or more. Our pages fit easily.", pic: "A line marks a limit of 200,000 tokens. Deskly’s bar is far below it.", panel: scene("stack", 3) },
-        { say: `But think of a company with 5,000 pages. That makes about ${say(5000 * tokensPerPage)} tokens.\nThis is more than twice the smaller limit, so the pages don’t fit.`, pic: "A third bar for 5,000 pages crosses the line.", panel: scene("stack", 4) },
+        { say: `But think of a company with 5,000 pages. That makes about ${num(5000 * perPage)} tokens.\nThis is more than twice the smaller limit, so the pages don’t fit.`, pic: "A third bar for 5,000 pages crosses the line.", panel: scene("stack", 4) },
         { say: "With a larger limit, they would fit. But you usually pay for each token.\nAnd you pay for all the pages again with every question, even a small one.", pic: "Three questions, one under the other. Each one has the same full bar.", panel: scene("stack", 5) },
         { say: "There is one more problem. In tests, models got less reliable as the prompt got longer.\nSo even when the right page is there, the model can miss it among so many others.", pic: "A large field of small pages. One of them is marked, and it is hard to find.", panel: scene("stack", 6) },
       ],
@@ -107,16 +120,208 @@ export const rag: Lesson = {
         { say: "The customer gets the right answer, with its source. It is only as good as the page that the search finds, so the next lessons are about the search.", pic: "The box “Answer” is marked, with the finished answer and its source page.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days to return them.”", "Source: Refund policy"] } },
       ],
     },
+    {
+      id: "rest", kind: "rest", title: "You have the idea",
+      say: "You know why a model makes things up, and how a found page helps.\nNext, you see how much fits into a prompt and where RAG still fails, and you build the prompt yourself.",
+    },
+    {
+      id: "places", kind: "show", title: "Two places for a fact",
+      keep: "A fact in the prompt can be read, shown and edited. A fact inside the model can’t.",
+      beats: [
+        { say: "So why did one page help so much? A model has two places for facts. One is inside it, from its training.\nThat is like a text that you read a month ago. Rare details get lost.", pic: "A box for the model. Inside it are faint lines of text, some of them with gaps." },
+        { say: "The other place is the prompt. The model reads these words while it writes.\nThat is like a page that lies open in front of you. It does not have to remember it.", pic: "Next to the box for the model, the prompt holds the page “Refund policy”, sharp and complete." },
+        { say: "So why not train our pages into the model? Training it further on your own texts is called [[fine-tuning]].\nIn a study, models learned new facts slowly this way, and then made things up more often.", pic: "The help pages go into the box for the model and turn faint." },
+        { say: "And a fact inside the model has no source. You can’t open it and correct it.\nA page has a title, and anybody can edit it. So Deskly keeps its facts in pages.", pic: "The faint fact in the model has a question mark as its source. The page in the prompt has the title “Refund policy”." },
+      ],
+    },
+    {
+      id: "budget", kind: "show", title: "Share the window",
+      keep: "Rules, question, answer and pages share one context window.",
+      beats: [
+        { say: "The app puts pages into the prompt. But how many fit? The [[context-window|context window]] is for the whole call.\nThe rules and the question take room, and the answer counts too.", pic: "One long bar for the window. Parts of it are named: rules, question, answer." },
+        { say: `Let us calculate with a small window of ${num(WINDOW)} tokens. All these numbers are made up.\nThe rules take ${RULES} tokens, and the question takes ${QUESTION}.`, pic: `A bar of ${num(WINDOW)} tokens. ${RULES} are filled by the rules and ${QUESTION} by the question.` },
+        { say: `The answer is not written yet, but it needs room. So we keep ${ANSWER} tokens free for it.\nThe pages get what is left.`, pic: `${ANSWER} tokens at the end of the bar are kept for the answer. The rest has a question mark.` },
+      ],
+    },
+    {
+      id: "budget-ask", kind: "number",
+      ask: `A window has ${num(WINDOW)} tokens. The rules take ${RULES}, the question takes ${QUESTION}, and you keep ${ANSWER} for the answer. How many tokens are left for pages?`,
+      value: ROOM, tolerance: 0, unit: "tokens",
+      hint: "Take the three other parts away from the window.",
+      then: [`${num(WINDOW)} − ${RULES} − ${QUESTION} − ${ANSWER} = ${ROOM}. The pages get what the other three parts leave.`],
+    },
+    {
+      id: "fill", kind: "show", title: "Fill the room with pages",
+      keep: "Add the best pages first, and stop at the first one that does not fit. Count with the model’s own counter.",
+      beats: [
+        { say: `You have just used this formula: pages = window − rules − question − answer.\nWith our numbers, that is ${num(WINDOW)} − ${RULES} − ${QUESTION} − ${ANSWER} = ${ROOM}.`, pic: `The formula. Under each part stands its number: ${num(WINDOW)}, ${RULES}, ${QUESTION}, ${ANSWER} and ${ROOM}.` },
+        { say: "Now we fill this room. A search can list more than one page, the best one first.\nWe add the pages in this order, and add up their tokens.", pic: "A list of pages, the best one on top, next to an empty room for pages." },
+        { say: "We stop at the first page that does not fit. A smaller page further down matched the question less.\nThis is our choice. Another app could skip the large page and go on.", pic: "A page is too large for the room that is left. It and all pages under it stay outside." },
+        { say: `But how large is a page? A rough rule for English is 1.35 tokens for each word.\nBy this rule, our ${counted.all.pages} pages have ${byRule(counted.all.words)} tokens. Our model counts ${num(counted.all.tokens)}.`, pic: `Two bars for all pages: ${byRule(counted.all.words)} tokens by the rule, and ${num(counted.all.tokens)} counted by the model.` },
+        { say: `Why? ${counted.codes.pages} of the pages are lists of error codes, and codes take more tokens than words.\nSo count with the model’s own counter, or keep some room free.`, pic: `Two rows. Plain pages: ${(counted.plain.tokens / counted.plain.words).toFixed(1)} tokens for each word. Pages with codes: ${(counted.codes.tokens / counted.codes.words).toFixed(1)}.` },
+      ],
+    },
+    {
+      id: "fill-ask", kind: "choice",
+      ask: `The room for pages has ${ROOM} tokens. The search lists three pages, best first, with ${A}, ${B} and ${C} tokens. Which pages go into the prompt?`,
+      options: [`All three, because each one is smaller than ${ROOM}`, "The first two", "Only the first one, so that more room stays free"], ok: 1,
+      miss: { 0: `The pages share the room, so their total counts. All three have ${A + B + C} tokens.`, 2: `The second page still fits: ${A} + ${B} = ${A + B}.` },
+      hint: "Add the pages one after the other, and compare each total with the room.",
+      then: [`${A} + ${B} = ${A + B}, which fits. With the third page it would be ${A + B + C}, and that is more than ${ROOM}.`],
+    },
+    {
+      id: "nopage", kind: "show", title: "When no page goes in",
+      keep: "A question can reach the model with no page at all.",
+      beats: [
+        { say: "Now you can fill a prompt. But sometimes no page goes in: none fits, or the search found none.\nThen the model has only the question.", pic: "A prompt with the question and an empty place where the pages belong." },
+        { say: `We tried this with ${alone.rows.length} customer questions. ${codes.length} of them ask what an error code means, such as E-781.\nOnly Deskly’s pages explain these codes, so the model never read about them.`, pic: `${alone.rows.length} small questions. ${codes.length} of them are marked as questions about a code.` },
+      ],
+    },
+    {
+      id: "blank-guess", kind: "choice", guess: true,
+      ask: `How many of the ${alone.rows.length} answers said that the model does not know?`,
+      options: ["None", "About 10", "About 25"], ok: 0, miss: {},
+      hint: "Think of the years that the model gave for Deskly.",
+      then: ["None of them. The model wrote an answer every time."],
+    },
+    {
+      id: "blank", kind: "show", title: "An answer for every code",
+      keep: "Without the page, the model can invent a meaning. Do not let it answer without one.",
+      beats: [
+        { say: "Here is one answer. The model called E-781 a model number for a desk accessory, such as a monitor arm.\nOn our page, E-781 means that the bank did not answer.", pic: `The answer of the model: “${e781.alone}” Under it, the line of the help page: “E-781: the bank did not answer. Try again in five minutes.”` },
+        { say: `All ${codes.length} codes got an invented meaning: ${asModel} times a model number, and once a cleaning agent.\nWith the right page in the prompt, all ${codes.length} answers were right.`, pic: `Two rows of ${codes.length} dots. Without the page, all are invented. With the page, all are right.` },
+        { say: "Why not “I don’t know”? The model writes likely words, also about a code that it never read.\nA sure sentence about a product sounds likely, and nothing in the prompt speaks against it.", pic: "The empty prompt holds only the question “What does E-781 mean?”. The sure answer stands next to it." },
+        { say: "So do not let the model answer about your shop without a page.\nIf your app has no page to send, its own code can say “I don’t know” and offer a person.", pic: "The question goes to a box for your code, not to the model. The code replies “I don’t know”." },
+      ],
+    },
+    {
+      id: "mixed", kind: "show", title: "The right page, and a wrong half",
+      keep: "With the right page, an answer can still mix two rules. A check for key words can miss that.",
+      beats: [
+        { say: "So the page is needed. But is it enough? A customer asks how heavy one parcel can be.\nThis time the model has the right page, “Parcel size limits”.", pic: "The page “Parcel size limits” in the prompt. It has two rules: up to 30 kg for one parcel, with freight for a larger one, and up to 10 kg for a pickup point." },
+        { say: "It answers that a parcel can weigh up to 30 kg, but above 10 kg it goes only by freight.\nThe first half is right. The second half is false.", pic: `The answer of the model: “${parcel.page}” The second half is marked as false.` },
+        { say: "On the page, 10 kg is the limit for a pickup point. Freight is for parcels over the large limit.\nThe model mixed two rules, as it did with the 30 days for the earbuds.", pic: "The page again. Lines join “10 kg” to the pickup points and “freight” to the larger parcel." },
+        { say: `We first let a script check the answers. It looked for “30 kg”, found it, and said: right.\nOne of ${everyday.length} everyday questions went wrong like this, so it is a small test.`, pic: "The answer with “30 kg” marked, and a green check from the script. The false half has no mark." },
+        { say: "So read a sample of answers next to their pages, sentence by sentence.\nAnd show the source page with each answer, so that people can check it.", pic: "An answer next to its page. Under the answer stands “Source: Parcel size limits”." },
+      ],
+    },
+    {
+      id: "mixed-ask", kind: "choice",
+      ask: "Your script checks that each answer names the right delivery price. All answers pass. A teammate says: “Then all answers are right.” What do you say?",
+      options: ["Yes, because the price is what the customer asked for", "No. The script sees only the price, and another part of the answer can be false", "No, we should run the script ten times to be sure"], ok: 1,
+      miss: { 0: "The parcel answer had the right 30 kg, and a false rule right after it.", 2: "The script gives the same result each time. It still reads only the price." },
+      hint: "What did the script look for in the parcel answer?",
+      then: ["A check for key words is a fast first filter. Somebody still has to read answers next to their pages."],
+    },
+    {
+      id: "build", kind: "build", title: "Build the prompt",
+      keep: "You wrote the code that fills a prompt within a limit.",
+      task: [
+        "Now you write the part of the app that builds the prompt. `build_prompt(rules, pages, question, limit, answer_room)` gives back one text: the rules, then the pages that fit, then the question.",
+        "`pages` is a list of page texts, the best one first. `limit` is the context window, and `answer_room` is what you keep free for the answer.",
+      ],
+      given: "def says_too_long(*call):\n    try:\n        build_prompt(*call)\n    except ValueError:\n        return True\n    return False\n",
+      data: ["rag_pages"],
+      parts: [
+        {
+          title: "Count the tokens",
+          say: "First we need the size of a text. We use the rough rule for English, not the model’s counter. How many tokens does one word have?",
+          code: "def count_tokens(text):\n    words = text.split()\n    return round(len(words) * ___)\n",
+          fill: ["1.35"],
+          python: [
+            { code: "def count_tokens(text):", means: "This starts a function with the name `count_tokens`. It takes one text." },
+            { code: "words = text.split()", means: "This cuts the text at its spaces. `words` is the list of its words." },
+            { code: "len(words)", means: "This is how many words the list has." },
+            { code: "return round(…)", means: "This gives the result back, rounded to a whole number." },
+          ],
+          tests: [
+            { why: "A page of 100 words. `\"word \" * 100` writes the word 100 times", call: "count_tokens(\"word \" * 100)", want: "135" },
+            { why: "A short question of six words", call: "count_tokens(\"How many days do I have?\")", want: "8" },
+          ],
+          hint: "It is the number from the rough rule. 100 words are 135 tokens.",
+        },
+        {
+          title: "The room for pages",
+          say: "This is the formula that you used by hand. `limit` is the window. What is left for the pages?",
+          code: "def page_room(limit, rules_size, question_size, answer_room):\n    return ___\n",
+          fill: ["limit - rules_size - question_size - answer_room"],
+          tests: [
+            { why: "The window that you calculated", call: `page_room(${WINDOW}, ${RULES}, ${QUESTION}, ${ANSWER})`, want: `${ROOM}` },
+            { why: "More room for the answer leaves less for pages", call: `page_room(${WINDOW}, ${RULES}, ${QUESTION}, 400)`, want: `${ROOM - 200}` },
+          ],
+          hint: `By hand: ${num(WINDOW)} − ${RULES} − ${QUESTION} − ${ANSWER}.`,
+        },
+        {
+          title: "Take pages while they fit",
+          say: "This function goes through the pages, the best one first. `total` is the size of the pages taken so far. When must it stop?",
+          code: "def pick_pages(pages, room):\n    used = []\n    total = 0\n    for page in pages:\n        size = count_tokens(page)\n        if ___:\n            break\n        used.append(page)\n        total = total + size\n    return used\n",
+          fill: ["total + size > room"],
+          python: [
+            { code: "used = []", means: "An empty list. The pages that fit go into it." },
+            { code: "for page in pages:", means: "This repeats the lines under it, once for each page, in the order of the list." },
+            { code: "if …:", means: "The line under it runs only when the condition is true. `>` means “is more than”." },
+            { code: "break", means: "This stops the repeating. No later page is looked at." },
+            { code: "used.append(page)", means: "This adds the page to the end of the list `used`." },
+          ],
+          tests: [
+            { why: "Your three pages of 300, 350 and 200 tokens: two go in", call: `len(pick_pages(["word " * 222, "word " * 259, "word " * 148], ${ROOM}))`, want: "2" },
+            { why: "A large second page ends the list, although the third one is small", call: `len(pick_pages(["word " * 222, "word " * 370, "word " * 74], ${ROOM}))`, want: "1" },
+            { why: "Two pages that fill the room exactly both go in", call: "len(pick_pages([\"word \" * 222, \"word \" * 259], 650))", want: "2" },
+          ],
+          hint: "A page does not fit when the pages so far and this one are more than the room.",
+        },
+        {
+          title: "Put the prompt together",
+          say: "Now the parts come together: the rules first, then the pages, then the question. If even the rules and the question do not fit, the code says so. What goes in the middle?",
+          code: "def build_prompt(rules, pages, question, limit, answer_room):\n    room = page_room(limit, count_tokens(rules), count_tokens(question), answer_room)\n    if room < 0:\n        raise ValueError(\"The rules and the question are already too long.\")\n    parts = [rules] + ___ + [question]\n    return \"\\n\\n\".join(parts)\n",
+          fill: ["pick_pages(pages, room)"],
+          python: [
+            { code: "raise ValueError(…)", means: "This stops the function with an error, so that nothing is cut without a word." },
+            { code: "[rules] + … + [question]", means: "`+` joins lists into one longer list." },
+            { code: "\"\\n\\n\".join(parts)", means: "This makes one text from the list, with an empty line between the items." },
+          ],
+          tests: [
+            { why: "Short texts, and everything fits", call: "build_prompt(\"Rules.\", [\"Page A.\", \"Page B.\"], \"Question?\", 1000, 100)", want: "'Rules.\\n\\nPage A.\\n\\nPage B.\\n\\nQuestion?'" },
+            { why: "Rules and question that do not fit give an error. `says_too_long` checks for it", call: "says_too_long(\"word \" * 100, [], \"Why?\", 100, 50)", want: "True" },
+          ],
+          hint: "You wrote a function that gives back the pages that fit into the room.",
+        },
+      ],
+      play: "print(build_prompt(\"Use only the pages below.\", [rag_pages[\"Error codes, address book, list 3\"]], \"What does E-781 mean?\", 300, 200))",
+      starter: "def count_tokens(text):\n    # a rough rule for English\n    return round(len(text.split()) * 1.35)\n\ndef build_prompt(rules, pages, question, limit, answer_room):\n    # rules, then the pages that fit, then the question, with an empty line between them\n    return \"\"\n",
+      tests: [
+        { why: "Rules first, then the pages in their order, then the question", call: "build_prompt(\"Rules.\", [\"Page A.\", \"Page B.\"], \"Question?\", 1000, 100)", want: "'Rules.\\n\\nPage A.\\n\\nPage B.\\n\\nQuestion?'" },
+        { why: "The third page does not fit, so it stays out. The result counts the words of the prompt", call: "len(build_prompt(\"rule \" * 5, [\"alpha \" * 100, \"beta \" * 100, \"gamma \" * 100], \"ask \" * 6, 400, 100).split())", want: "211" },
+        { why: "More room for the answer leaves room for one page less", call: "len(build_prompt(\"rule \" * 5, [\"alpha \" * 100, \"beta \" * 100, \"gamma \" * 100], \"ask \" * 6, 400, 200).split())", want: "111" },
+        { why: "Stop at the first page that does not fit, also before a small one", call: "len(build_prompt(\"rule \" * 5, [\"alpha \" * 100, \"big \" * 500, \"small \" * 10], \"ask \" * 6, 400, 100).split())", want: "111" },
+        { why: "If even the rules and the question do not fit, raise a `ValueError`", call: "says_too_long(\"word \" * 100, [], \"Why?\", 100, 50)", want: "True" },
+      ],
+      hints: [
+        "First count the rules, the question and the answer room. The pages get what is left of `limit`.",
+        "Go through `pages` in order and add up their tokens. `break` at the first page that makes the total larger than the room.",
+        "`raise ValueError(\"…\")` when the room is below 0. `\"\\n\\n\".join([rules, *used, question])` makes the text.",
+      ],
+      solution: "def count_tokens(text):\n    words = text.split()\n    return round(len(words) * 1.35)\n\ndef page_room(limit, rules_size, question_size, answer_room):\n    return limit - rules_size - question_size - answer_room\n\ndef pick_pages(pages, room):\n    used = []\n    total = 0\n    for page in pages:\n        size = count_tokens(page)\n        if total + size > room:\n            break\n        used.append(page)\n        total = total + size\n    return used\n\ndef build_prompt(rules, pages, question, limit, answer_room):\n    room = page_room(limit, count_tokens(rules), count_tokens(question), answer_room)\n    if room < 0:\n        raise ValueError(\"The rules and the question are already too long.\")\n    parts = [rules] + pick_pages(pages, room) + [question]\n    return \"\\n\\n\".join(parts)\n",
+      then: [
+        "This is the core of the prompt step in a RAG app. A real app counts with the model’s own counter, and not with the rough rule.",
+        "Run the line below. It asks about E-781 with a limit of 300. Is the page with this code in the printed prompt, and what should your app do with such a prompt?",
+      ],
+    },
   ],
   links: [
     { title: "What is Retrieval-Augmented Generation (RAG)?", from: "IBM Technology", url: "https://www.youtube.com/watch?v=T-D1OfcDW1M", type: "Video", length: "7 min", why: "The same idea, drawn on a board." },
+    { title: "Deep Dive into LLMs like ChatGPT", from: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=7xTGNNLPyMI", type: "Video", length: "21 min", level: "Medium", why: "Why a model makes up a person who does not exist, and two ways to repair it.", part: "From 1:20:32 to 1:41:46, about hallucinations and working memory", ask: "Why does the model answer with a sure voice about a person that it does not know?" },
+    { title: "Effective context engineering for AI agents", from: "Anthropic", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", type: "Article", length: "3 min", level: "Medium", why: "Why a longer prompt has a cost, also when it fits. The rest of the article is about agents.", part: "The section “Why context engineering is important to building capable agents”", ask: "What do the authors mean by an “attention budget”?" },
+    { title: "When Not to Trust Language Models", from: "Mallen and others", url: "https://arxiv.org/abs/2212.10511", type: "Paper", length: "10 min", level: "Hard", why: "A measured answer to the question when a model needs pages.", part: "The summary at the start, section 1 and section 7", ask: "For which questions can a found text make the answer worse?" },
   ],
   sources: [
-    { title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", from: "Lewis and others", url: "https://arxiv.org/abs/2005.11401", year: 2020, backs: "The first paper about RAG: search first, then write. New facts need new pages, not new training." },
+    { title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", from: "Lewis and others", url: "https://arxiv.org/abs/2005.11401", year: 2020, backs: "The first paper about RAG: search first, then write. New facts need new pages, not new training. Knowledge inside a model is hard to change and to check." },
     { title: "Reduce hallucinations", from: "Claude docs", url: "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations", year: 2026, backs: "Let the model say “I don’t know”. This helps, but it does not stop every wrong answer." },
     { title: "Fine-Tuning or Retrieval?", from: "Ovadia and others", url: "https://arxiv.org/abs/2312.05934", year: 2023, backs: "In their tests, search added facts better than more training did." },
     { title: "Understanding and counting tokens", from: "OpenAI Help Center", url: "https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens", year: 2026, backs: "A token is a short word or a part of one. 100 tokens are about 75 English words." },
-    { title: "Context windows", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/context-windows", year: 2026, backs: "Each model has a limit for one call, such as 200,000 or a million tokens." },
+    { title: "Context windows", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/context-windows", year: 2026, backs: "Each model has a limit for one call, such as 200,000 or a million tokens. The answer counts in it too." },
+    { title: "Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?", from: "Gekhman and others", url: "https://arxiv.org/abs/2405.05904", year: 2024, backs: "In their study, models learned new facts slowly in more training, and then made more up." },
+    { title: "When Not to Trust Language Models", from: "Mallen and others", url: "https://arxiv.org/abs/2212.10511", year: 2022, backs: "Models struggle with less popular facts, and found text can help with them." },
     { title: "Context Rot: How Increasing Input Tokens Impacts LLM Performance", from: "Chroma", url: "https://www.trychroma.com/research/context-rot", year: 2025, backs: "In tests with 18 models, answers got less reliable as the prompt got longer." },
   ],
 };

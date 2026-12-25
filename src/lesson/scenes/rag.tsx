@@ -75,7 +75,7 @@ export function Stack({ at }: { at: number }) {
             </div>
           ) : null}
         </Bars>
-        {at === 2 ? <Note className="mt-[1.8em]" ms={700}>We count about 1.35 tokens for each English word.</Note> : null}
+        {at === 2 ? <Note className="mt-[1.8em]" ms={700}>Our model counted the tokens of all the pages.</Note> : null}
       </div>
     </div>
   );

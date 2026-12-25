@@ -61,7 +61,7 @@ describe("a lesson with a place to stop", () => {
     expect([lessonState(deep, undefined), lessonState(deep, { step: "gone", done: null })]).toEqual(["new", "new"]);
     expect(place("two").state).toBe("idea");
     // Without a place to stop there is no half.
-    expect(lessonState(lesson, { step: "end", done: null })).toBe("started");
+    expect(lessonState({ ...lesson, steps: lesson.steps.filter((s) => s.kind !== "rest") }, { step: "end", done: null })).toBe("started");
   });
   it("has the idea full at the place to stop, and exactly the time of the second half left", () => {
     for (const step of ["rest", "two"]) { expect(place(step).fill).toEqual([1, 0, 0, 0]); expect(place(step).minutesLeft).toBe(line.minutes - line.idea); }

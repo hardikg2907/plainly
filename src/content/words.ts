@@ -8,6 +8,7 @@ export const WORDS: Word[] = [
   { id: "token", name: "Token", text: "A small piece of text, often a short word or a part of a longer one. Models read and write tokens, and you usually pay for each one." },
   { id: "context-window", name: "Context window", text: "The most text, in tokens, that a model can handle in one call. Its answer counts too." },
   { id: "rag", name: "RAG", text: "Retrieval-augmented generation. You search your own text first, then the model answers from what you found." },
+  { id: "fine-tuning", name: "Fine-tuning", text: "More training of a finished model on your own texts. It changes the model itself, so you can’t open a fact and edit it." },
   { id: "embedding", name: "Embedding", text: "A list of numbers that stands for the meaning of a text. An embedding model makes it." },
   { id: "vector", name: "Vector search", text: "Search that compares embeddings, so it finds text with a similar meaning. A vector is a list of numbers." },
   { id: "cosine", name: "Cosine similarity", text: "A score for how close two embeddings are. It looks at the direction of the two lists of numbers. 1 is the highest score and means the same direction. A lower score means that the texts are less alike." },
