@@ -10,6 +10,7 @@ import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "@/less
 import { finishRound, get, saveRound, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
+import { answered, sound } from "@/sound/play";
 import { useWarmMoment } from "@/streak/use-moment";
 import { RoundBar } from "./bar";
 import { End } from "./end";
@@ -29,7 +30,7 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
   useWarmMoment(m.at === round.length - 1);
 
   const go = (to: number) => { moved.current = true; saveRound(lesson.id, { step: to }); };
-  const next = () => go(stepAfter(m));
+  const next = () => { sound(m.stage === "fact" ? "next" : m.at + 1 < round.length ? "part" : "finished"); go(stepAfter(m)); };
   const before = stepBefore(round, m);
   const back = before === null ? undefined : () => go(before);
   const pick = (option: number) => {
@@ -37,6 +38,7 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
     const now = get().rounds[lesson.id]?.picks ?? [];
     if (now.length > m.at) return;
     const all = [...now, option];
+    answered(option === round[m.at]!.ok);
     if (all.length === round.length) finishRound(lesson.id, all, strongOnes(round, all));
     else saveRound(lesson.id, { picks: all });
     moved.current = true;

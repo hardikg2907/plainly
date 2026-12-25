@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { finishDrill } from "@/lib/store";
+import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
 import { close, readAmount } from "./logic";
 import { Ask, DrillEnd, Hint, Prose, Sides, Verdict } from "./parts";
@@ -14,7 +15,7 @@ export default function Numbers({ drill }: { drill: NumbersDrill }) {
   const [finished, setFinished] = useState(false);
   const last = index === drill.parts.length - 1;
   return (
-    <Part key={index} drill={drill} index={index} onAnswer={() => { if (last) { finishDrill(drill.id); setFinished(true); } }} onNext={last ? undefined : () => setIndex(index + 1)}>
+    <Part key={index} drill={drill} index={index} onAnswer={() => { if (last) { finishDrill(drill.id); setFinished(true); } }} onNext={last ? undefined : () => { sound("part"); setIndex(index + 1); }}>
       {finished ? <DrillEnd drill={drill} /> : null}
     </Part>
   );
@@ -39,13 +40,21 @@ function Part({ drill, index, onAnswer, onNext, children }: { drill: NumbersDril
   const [unread, setUnread] = useState(false);
   const [hint, setHint] = useState(false);
   const [state, setState] = useState<"open" | "right" | "shown">("open");
-  const answer = (how: "right" | "shown") => { setState(how); onAnswer(); };
+  const answer = (how: "right" | "shown") => {
+    // The last calculation finishes the drill.
+    sound(...(how === "right" ? ["right" as const] : []), ...(onNext ? (how === "shown" ? ["next" as const] : []) : ["finished" as const]));
+    setState(how);
+    onAnswer();
+  };
   const check = () => {
     const n = readAmount(text, part.unit);
     setUnread(n === null);
     if (n === null) return;
     if (close(n, part)) answer("right");
-    else setWrong({ n, count: (wrong?.count ?? 0) + 1 });
+    else {
+      sound("notquite");
+      setWrong({ n, count: (wrong?.count ?? 0) + 1 });
+    }
   };
 
   const open = state === "open";
