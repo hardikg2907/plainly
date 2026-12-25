@@ -21,7 +21,7 @@ export default function SearchPanel({ onGo }: { onGo: (entry: Entry) => void }) 
 
   return (
     <Command label="Search" shouldFilter={false} loop value={selected} onValueChange={(id) => setPicked({ query, id })} className="max-h-[min(35rem,calc(100dvh-2rem))]">
-      <CommandInput autoFocus placeholder="Search lessons, words and actions" maxLength={100} value={text} onValueChange={(v) => { setText(v); if (list.current) list.current.scrollTop = 0; }} />
+      <CommandInput autoFocus placeholder="Search lessons and actions" maxLength={100} value={text} onValueChange={(v) => { setText(v); if (list.current) list.current.scrollTop = 0; }} />
       <CommandList ref={list} label="Results">
         {groups.map((g) => (
           <CommandGroup key={g.name} heading={g.name}>

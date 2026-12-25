@@ -7,7 +7,7 @@ export function Notices({ high }: { high?: boolean }) {
   const now = useNotice();
   const undo = () => { now?.undo?.(); dismiss(); notify("Everything is back as it was."); };
   return (
-    <div role="status" aria-live="polite" className={cn("pointer-events-none fixed inset-x-4 z-60 flex justify-center", high ? "bottom-24" : "bottom-6")}>
+    <div role="status" aria-live="polite" className={cn("pointer-events-none fixed inset-x-4 z-60 flex justify-center min-[900px]:inset-x-6 min-[900px]:justify-end", high ? "bottom-24" : "bottom-6")}>
       {now ? (
         <div key={now.id} onPointerEnter={hold} onPointerLeave={release} onFocus={hold} onBlur={release} className="pointer-events-auto flex max-w-xl animate-fade items-center gap-4 rounded-lg bg-foreground px-4 py-3 font-medium text-background shadow-lg">
           {now.text}

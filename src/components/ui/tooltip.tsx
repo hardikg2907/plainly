@@ -22,7 +22,7 @@ function TooltipContent({ className, sideOffset = 6, ...props }: React.Component
         sideOffset={sideOffset}
         collisionPadding={8}
         className={cn(
-          "type-small z-60 flex w-fit max-w-72 animate-fade items-center gap-2.5 rounded-lg bg-foreground px-3 py-1.5 font-medium text-background shadow-lg",
+          "type-small z-60 flex w-fit max-w-72 animate-fade items-center gap-2.5 rounded-lg bg-foreground px-3 py-1.5 font-medium text-background shadow-lg border border-background/25",
           className
         )}
         {...props}

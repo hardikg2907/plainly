@@ -18,10 +18,10 @@ import { toggleMenu, useSmallMenu } from "./menu";
 import { SettingsButton } from "./settings-button";
 
 const PAGES: { to: string; name: string; icon: LucideIcon; also: string[] }[] = [
-  { to: "/", name: "Course", icon: MapIcon, also: ["/chapter"] },
+  { to: "/", name: "Course", icon: MapIcon, also: ["/chapter", "/check"] },
   { to: "/practice", name: "Practice", icon: TargetIcon, also: ["/drills", "/build"] },
   { to: "/words", name: "Words", icon: BookAIcon, also: [] },
-  { to: "/progress", name: "Progress", icon: ChartLineIcon, also: ["/readiness", "/check"] },
+  { to: "/progress", name: "Progress", icon: ChartLineIcon, also: ["/readiness"] },
 ];
 
 export const Name = () => (

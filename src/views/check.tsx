@@ -151,7 +151,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
       ) : (
         <Cases cases={cases} picks={picks} at={at} onPick={pick} onNext={() => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" })} button={at + 1 < cases.length ? "Next case" : "See the result"} />
       )}
-      {stage === "cases" && picks.length === at ? <div><Later /></div> : null}
+      {stage === "cases" && picks.length === at ? <div className="-ml-5"><Later /></div> : null}
       <SaveWarning />
     </Page>
   );

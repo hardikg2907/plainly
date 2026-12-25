@@ -81,7 +81,7 @@ export function StudyCalendar({ p }: { p: Progress }) {
               return <li key={i} className="flex gap-3"><Icon aria-hidden="true" className="mt-0.5 size-[1.1875rem] shrink-0 text-muted-foreground" /><span>{title}<span className="type-label block text-muted-foreground">{note}</span></span></li>;
             })}
           </ul>
-        ) : <p className="text-muted-foreground">{day >= today && isPlanned(day) ? "A planned study day." : p.started ? "Nothing on this day." : "Your study days show here after your first lesson."}</p>}
+        ) : <p className="text-muted-foreground">{day === today ? (p.started ? "Nothing yet today." : "Your study days show here after your first lesson.") : day > today && isPlanned(day) ? "A planned study day." : "Nothing on this day."}</p>}
       </div>
       <p className="sr-only">{count(p.activeDays.length, "study day")} in total.</p>
     </section>

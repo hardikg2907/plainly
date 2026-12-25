@@ -192,10 +192,11 @@
 .pipe-split { animation: pipe-split 550ms cubic-bezier(0.3, 0.1, 0.3, 1) both; }
 .pipe-draw { stroke-dasharray: 1; animation: pipe-draw 550ms ease-out both; }
 .map-land { animation: map-land 700ms cubic-bezier(0.3, 0.1, 0.3, 1) both; }
-@keyframes pipe-grow { from { opacity: 0; transform: scale(0.9); } }
+/* The words in a box are readable within 200 ms, also while the box still moves. */
+@keyframes pipe-grow { from { opacity: 0; transform: scale(0.9); } 40% { opacity: 1; } }
 @keyframes pipe-split { from { opacity: 0.3; transform: translateY(var(--from)); } }
 @keyframes pipe-draw { from { stroke-dashoffset: 1; } }
-@keyframes map-land { from { opacity: 0; transform: translateY(-40px); } }
+@keyframes map-land { from { opacity: 0; transform: translateY(-40px); } 25% { opacity: 1; } }
 
 /* An opened section arrives from under its title. Closing is instant. */
 details::details-content { opacity: 0; transform: translateY(-6px); }
