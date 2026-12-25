@@ -35,9 +35,9 @@ const sureOf = (answer: string) => Math.round(100 * judged.find((r) => r.answer 
 const RARE = 0.01, ratio = be / RARE;
 
 export const model: Lesson = {
-  id: "model", chapter: "search", title: "How LLMs work", line: "It writes one likely word at a time", minutes: 38, question: "model",
-  see: `How a real model chooses its words, and why it gives different answers when you ask the same question ${runs} times. Then you calculate its chances yourself.`,
-  builds: "A small Python program that turns scores into chances and picks the next word.",
+  id: "model", chapter: "search", title: "How LLMs work", line: "It writes one likely word at a time", minutes: 28, question: "model",
+  see: `How a real model chooses its words, and why it gives different answers when you ask the same question ${runs} times.`,
+  builds: "A next-word picker in Python.",
   steps: [
     {
       id: "next", kind: "show", title: "One word at a time",
@@ -282,12 +282,12 @@ export const model: Lesson = {
           code: "from math import exp\n\ndef weights(scores, temperature):\n    result = {}\n    for word, score in scores.items():\n        result[word] = exp(___)\n    return result\n",
           fill: ["score / temperature"],
           python: [
-            { code: "from math import exp", means: "This gets `exp`, which comes with Python. `exp(x)` is e to the x." },
-            { code: "def weights(scores, temperature):", means: "This starts a function with the name `weights`. A function is a few lines with a name. You give it values, here the scores and the temperature, and it gives a result." },
-            { code: "result = {}", means: "`result` is a new, empty dictionary. A dictionary is a list of pairs, such as `{'be': 2, 'arrive': 1}`: each word has its number. `scores` is one too." },
-            { code: "for word, score in scores.items():", means: "This repeats the lines under it, once for each pair. `word` is the word, and `score` is its number." },
-            { code: "result[word] = exp(…)", means: "This saves the new number in `result`, under the word." },
-            { code: "return result", means: "`return` ends the function, and gives `result` to whoever asked for it." },
+            { code: "from math import exp", means: "Gets `exp`: `exp(x)` is e to the x." },
+            { code: "def weights(scores, temperature):", means: "Starts a function: code with a name. It takes values, and gives back a result." },
+            { code: "result = {}", means: "An empty dictionary. It holds pairs, such as `{'be': 2}`: a word and its number." },
+            { code: "for word, score in scores.items():", means: "Repeats what is under it for each pair: a `word` and its `score`." },
+            { code: "result[word] = exp(…)", means: "Saves the new number under the word." },
+            { code: "return result", means: "Ends the function, and gives `result` back." },
           ],
           tests: [
             { why: "The made-up scores at temperature 1", call: "weights({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 7.389, 'arrive': 2.718, 'ship': 1}", near: 0.001 },
