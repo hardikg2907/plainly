@@ -20,7 +20,7 @@ export default function Planned({ chapter }: { chapter: string }) {
       </section>
       <section aria-labelledby="will">
         <h2 id="will" className="type-section mb-3">What you will be able to answer</h2>
-        <List>{plan.lessons.map((l) => <Row key={l.id} art={<CircleDashedIcon className="size-6 text-muted-foreground" strokeWidth={1.6} />} title={l.title} line={l.question} state="open" note="Planned" />)}</List>
+        <List>{plan.lessons.map((l, i) => <Row key={l.id} art={<span className="type-row text-muted-foreground">{i + 1}</span>} title={l.title} line={l.question} state="open" note="Planned" />)}</List>
       </section>
     </>
   );

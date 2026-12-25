@@ -121,7 +121,7 @@ The search box stands under the name and shows its keys, and ⌘K opens it from 
 - **Lesson rows:** drawing, title, the interview question in short, time or state, state icon. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
 - **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
 - **Study days:** the seven days of this week, the finished ones ticked and today marked. A due question always stands on its real day. The page never says "free day" when something is due.
-- **Another chapter** in the side menu opens the same page for that chapter. A planned chapter shows its lessons and their questions, and says that it is planned.
+- **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
 - **The first visit** shows the same frame, so the whole course is visible at once. The panel says what the site is and for whom, in one sentence, with "Start the first lesson", "6 lessons, about 55 minutes" and "Free, no account". It is never a page without a syllabus.
 
 ## The two counts
@@ -130,7 +130,7 @@ There is no score from 0 to 100, and no goal that the reader can't reach today.
 - **Remembered:** questions where the reader got all three cases right on a return day. It can fall when a question comes back and goes wrong.
 
 ## Practice
-One page, `/practice`, with the drills and the take-homes of each chapter. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Text as points". A take-home says "After all 6 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
+One page, `/practice`, with the drills, the follow-up rounds and the take-homes of each chapter. A round takes a row when its lesson is finished, and one line says how many more will open. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Text as points". A take-home says "After all 6 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
 
 ## Progress
 One page, `/progress`, answers one question: am I getting better?
@@ -178,9 +178,20 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 - **So far** opens a short list of the `keep` lines of finished steps.
 - **Keyboard:** 1 to 4 choose, Enter continues, Backspace or the left arrow goes back, H shows the hint. Do not catch keys while the reader types.
 - **Your answer:** a box with an edge and a line of help inside. Next to it, "Cover these points" with the names of the parts. The instruction appears once. Saying it out loud is as good as writing it, and the button says what comes next.
-- **Done:** the result is the largest thing on the screen, with a short drawing of the finished diagram. The button for the next lesson is directly under it, visible without scrolling. Then come the day when the question returns, the words, the two follow-up questions, the links and the closed sources.
+- **Done:** the result is the largest thing on the screen, with a short drawing of the finished diagram. The button for the next lesson is directly under it, visible without scrolling. While the follow-up round is open, its button is the main one, and the next lesson is the second one. Then come the day when the question returns, the words, the links and the closed sources.
 - **A finished lesson opens on what the reader has:** the full diagram, the main points, the reader's own answer next to the strong one, and the return day. Each main point looks like a link and opens its part. On the day when the question is due, the diagram, the main points and the strong answer stay closed until the reader has answered.
 - **Nothing is lost.** Each step, the words in the answer box and each marked case are saved as they happen. The lesson is done when the third case is answered.
+
+## Follow-up round
+The same screen as a lesson, because the same conversation goes on. Its address is `#/follow/` and the id of the lesson. The bar has one segment for each of the three questions.
+
+- **Left:** the reply that the question digs into, then "The interviewer asks" and the question, the largest text. The label over the reply says who spoke: "Your answer so far" at the first question, "You said" when the reader chose the strong reply, and "A strong reply" when not.
+- **A fact comes before the replies.** It stands under the question with its picture at the right. Then it turns quiet, and the three replies appear under it.
+- **Right:** the picture of the fact, or the diagram of the lesson. After the choice, "How to say it" appears under it with the strong reply in full.
+- **Nothing jumps.** The replies, the explanation and "How to say it" keep their room before they show. On a phone they do not, because it has no room to give away.
+- **The end:** the three questions with their strong replies, to read out loud or copy, and then the next lesson. "More questions like these" holds the follow-up questions that the round did not ask.
+- **Closed:** before the lesson is finished, and on the day when its question is back. The page says why and leads to the lesson or to the question. No link leads to the round on that day.
+- The ways in are the done screen, the finished lesson and Practice. The result changes neither "finished" nor "remembered".
 
 ## The diagram
 It is the memory of the course, so it must be exact and steady. Boxes are 6.5 rem (94 px) high with an icon and a name: Question, Help pages, Search, Prompt, Model, Answer. Each box has a fixed place, and boxes never jump. The box in focus is filled with the accent. A part that is not there yet is a quiet dashed box. The panel below looks inside the box in focus. Charts have one title, direct labels and no legend when a label can stand at the bar.
