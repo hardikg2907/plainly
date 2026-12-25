@@ -8,10 +8,41 @@ import type * as Written from "../src/written.tsx";
 const ROOT = new URL("..", import.meta.url).pathname;
 const SRC = `${ROOT}src/`;
 
-/** Gzipped kilobytes of JavaScript that the first page may need. It has about 10% of room, to catch an accident such as every lesson in the first load. */
-const LIMIT = 105;
+/**
+ * The most that a page of each kind may load before it works, in gzipped kilobytes: its JavaScript, and its HTML.
+ * Each has about 10% of room, to catch an accident such as every lesson in the first load.
+ */
+const LIMITS: Record<string, { js: number; html: number }> = {
+  course: { js: 112, html: 11 },
+  lesson: { js: 297, html: 11 },
+  round: { js: 275, html: 11 },
+  practice: { js: 108, html: 11 },
+  drill: { js: 222, html: 11 },
+  project: { js: 221, html: 11 },
+  words: { js: 177, html: 11 },
+  other: { js: 206, html: 11 },
+};
+export function kindOf(path: string) {
+  if (path === "/" || path.startsWith("/chapter/")) return "course";
+  if (/^\/(practice|drills|build)$/.test(path)) return "practice";
+  return Object.entries({ lesson: "lesson", follow: "round", drills: "drill", build: "project", words: "words" }).find(([start]) => path.split("/")[1] === start)?.[1] ?? "other";
+}
+export interface Size { path: string; js: number; html: number; files: string[] }
+/** The largest page of each kind, and what is wrong with the ones that are over their limit. */
+export function weigh(sizes: Size[], limits = LIMITS) {
+  const faults: string[] = [], lines: string[] = [];
+  for (const [kind, limit] of Object.entries(limits)) for (const part of ["js", "html"] as const) {
+    const top = sizes.filter((s) => kindOf(s.path) === kind).sort((a, b) => b[part] - a[part])[0];
+    if (!top) continue;
+    const name = part === "js" ? "JavaScript" : "HTML", text = `${kind}: ${top[part].toFixed(1)} of ${limit[part]} KB ${name} (${top.path})`;
+    lines.push(text);
+    if (top[part] > limit[part]) faults.push(part === "js" ? `${text}\n    ${top.files.join("\n    ")}` : text);
+  }
+  return { faults, lines };
+}
 
 type Chunk = Rollup.OutputChunk;
+const zipped = (text: string) => gzipSync(text).length / 1000;
 const chunksOf = (bundle: Rollup.OutputBundle) => Object.values(bundle).filter((f): f is Chunk => f.type === "chunk");
 /** The chunks and everything that they import before they can run. */
 function needs(start: Chunk[], all: Chunk[]) {
@@ -105,7 +136,7 @@ export const pages = (site: string): PluginOption => ({
     for (const [fileName, source] of Object.entries(files)) this.emitFile({ type: "asset", fileName, source });
 
     (globalThis as { askedFor?: (file: string) => void }).askedFor = (file) => asked.add(file);
-    const sizes: { path: string; kb: number; files: string[] }[] = [];
+    const sizes: Size[] = [];
     for (const path of [...agents.PATHS, ...Object.keys(agents.SAME)]) {
       // A fresh copy for each page, because a part that an earlier page loaded would not be asked for again.
       asked.clear();
@@ -124,12 +155,13 @@ export const pages = (site: string): PluginOption => ({
       if (path === "/") index.source = page;
       else this.emitFile({ type: "asset", fileName: `${path.slice(1)}.html`, source: page });
       const code = [...main, ...own];
-      sizes.push({ path, kb: code.reduce((sum, c) => sum + gzipSync(c.code).length / 1000, 0), files: code.map((c) => c.fileName) });
+      const weighed = code.map((c) => ({ name: c.fileName, kb: zipped(c.code) })).sort((a, b) => b.kb - a.kb);
+      sizes.push({ path, js: weighed.reduce((sum, c) => sum + c.kb, 0), html: zipped(page), files: weighed.map((c) => `${c.kb.toFixed(1).padStart(6)} KB  ${c.name}`) });
     }
     await server.close();
-    const first = sizes[0]!;
-    if (first.kb > LIMIT) this.error(`The first page needs ${first.kb.toFixed(1)} KB of JavaScript, and the limit is ${LIMIT} KB.\n${first.files.join("\n")}`);
-    this.info(`${sizes.length} pages for ${attr(site)}. The first page needs ${first.kb.toFixed(1)} KB of JavaScript, and the limit is ${LIMIT} KB.`);
+    const { faults, lines } = weigh(sizes);
+    if (faults.length) this.error(`These pages are too large. Load less, or raise the limit in scripts/pages.ts with a reason.\n  ${faults.join("\n  ")}`);
+    this.info(`${sizes.length} pages for ${attr(site)}. The largest of each kind, gzipped:\n  ${lines.join("\n  ")}`);
   },
 });
 

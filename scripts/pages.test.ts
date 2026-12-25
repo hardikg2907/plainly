@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { write } from "../src/written";
 import { lessonMarkdown, metaOf } from "./agents";
-import { head, waits, withText } from "./pages";
+import { head, kindOf, waits, weigh, withText } from "./pages";
 
 const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const SITE = "https://example.com";
@@ -44,4 +44,17 @@ it("puts the whole text into a lesson page, for a browser without scripts", () =
   expect(page).toMatch(/<a href="\/lesson\/model">/);
   expect(page.match(/<noscript>/g)).toHaveLength(1);
   expect(withText(index, "/words", "# Words")).toBe(index);
+});
+
+it("knows the kind of each page", () => {
+  expect(["/", "/chapter/basics", "/lesson/rag", "/follow/rag", "/practice", "/drills", "/drills/write-rrf", "/build/help-centre", "/words/rag", "/404"].map(kindOf)).toEqual(["course", "course", "lesson", "round", "practice", "practice", "drill", "project", "words", "other"]);
+});
+
+it("stops the build for the largest page of a kind, and names its files", () => {
+  const size = (path: string, js: number, html = 1) => ({ path, js, html, files: ["rag.js"] });
+  const sizes = [size("/", 90), size("/lesson/rag", 120), size("/lesson/embed", 90, 9)];
+  const limits = { course: { js: 100, html: 5 }, lesson: { js: 100, html: 5 } };
+  const { faults, lines } = weigh(sizes, limits);
+  expect(lines).toHaveLength(4);
+  expect(faults).toEqual(["lesson: 120.0 of 100 KB JavaScript (/lesson/rag)\n    rag.js", "lesson: 9.0 of 5 KB HTML (/lesson/embed)"]);
 });
