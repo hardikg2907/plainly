@@ -2,6 +2,8 @@
 
 Learn how AI apps work, in plain words, and get ready for the interview.
 
+**Open the site: [learnplainly.vercel.app](https://learnplainly.vercel.app)**
+
 Plainly is a free site for developers with 1 to 4 years of experience who are new to AI. Each lesson starts with a real interview question. It shows one idea at a time with pictures, checks it with a question, and ends with an answer that you can say out loud.
 
 <picture>
@@ -41,6 +43,19 @@ npm run dev        # http://localhost:4801
 | `npm run typecheck` | Checks the types |
 | `npm run build` | Checks the types and writes the site to `dist` |
 | `npm run preview` | Shows the built site on http://localhost:4802, with the same headers as the real host |
+
+### Publish it
+
+The site is on Vercel, in the project `learnplainly`. A push to GitHub does not publish anything. These commands upload only the finished files:
+
+```sh
+vercel link --project learnplainly   # only the first time
+vercel pull --yes --environment=production
+vercel build --prod
+vercel deploy --prebuilt --prod
+```
+
+`npm run build` and `vercel build` empty the folder `dist` first.
 
 ## Where things are
 
