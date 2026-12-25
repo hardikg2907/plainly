@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Suspense, use } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Link } from "@/components/link";
 import { cameBack, go, movement, openOld, startAt, usePath } from "./router";
 
 beforeEach(() => { history.replaceState(null, "", "/"); vi.stubGlobal("scrollY", 0); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-const Show = () => <p>{usePath()}</p>;
+const Show = () => <p>{usePath().shown}</p>;
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 30)); });
 
 it("follows the address", async () => {
@@ -85,4 +86,17 @@ it("steps into a lesson, steps out of it, and turns between other pages", () => 
   expect(movement("/lesson/rag", "/")).toBe("step-out");
   expect(movement("/", "/drills")).toBe("page");
   expect(movement("/lesson/rag", "/lesson/embed")).toBe("page");
+});
+
+it("names the page that the reader asked for at once, and shows it when it is ready", async () => {
+  let ready = () => {};
+  const words = new Promise<void>((r) => { ready = r; });
+  const Page = ({ path }: { path: string }) => { if (path === "/words") use(words); return <p>{path} is here</p>; };
+  const Both = () => { const { shown, wanted } = usePath(); return <><i>{wanted}</i><Suspense><Page path={shown} /></Suspense></>; };
+  render(<Both />);
+  await act(async () => go("/words"));
+  expect(screen.getByText("/words")).toBeTruthy();
+  expect(screen.getByText("/ is here")).toBeTruthy();
+  await act(async () => ready());
+  expect(screen.getByText("/words is here")).toBeTruthy();
 });

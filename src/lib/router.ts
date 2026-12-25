@@ -63,9 +63,13 @@ export const inLesson = (p: string) => /^\/(lesson|follow)\//.test(p);
 /** Names the movement for index.css: a step in, a step out, or a change between two equal pages. */
 export const movement = (from: string, to: string) => (inLesson(from) === inLesson(to) ? "page" : inLesson(to) ? "step-in" : "step-out");
 
-/** The page on screen. The old page stays until the code of the new one is ready, so the reader never sees a blank page. The build passes the `first` page, because it has no address. */
+/**
+ * The page on screen, and the page that the reader asked for. The old page stays until the code of the new one is ready, so the reader never sees a blank page.
+ * The build passes the `first` page, because it has no address.
+ */
 export function usePath(first?: string) {
   const [shown, setShown] = useState(() => first ?? path());
+  const [wanted, setWanted] = useState(shown);
   useEffect(() => {
     let from = shown;
     const follow = () => {
@@ -73,6 +77,7 @@ export function usePath(first?: string) {
       if (to === from) return;
       const kind = movement(from, to);
       from = to;
+      setWanted(to);
       startTransition(() => {
         addTransitionType(kind);
         setShown(to);
@@ -83,5 +88,5 @@ export function usePath(first?: string) {
     return onMove(follow);
     // The listener keeps its own last page, so it is set up once.
   }, []);
-  return shown;
+  return { shown, wanted };
 }

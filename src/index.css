@@ -215,6 +215,9 @@ details[open]::details-content { opacity: 1; transform: none; transition: opacit
   :root[data-menu="small"] .on-large-menu { display: none; }
   :root[data-menu="small"] .on-small-menu { display: block; }
 }
+/* The new page is on its way. A border, because forced colours take a background away. With reduced motion the whole line just stands there. */
+.wait-line { position: fixed; inset: 0 0 auto; z-index: 70; border-top: 2px solid var(--ring); pointer-events: none; transform-origin: left; animation: wait 10s cubic-bezier(0.1, 0.7, 0.2, 1) both; }
+@keyframes wait { from { transform: scaleX(0); } to { transform: scaleX(0.9); } }
 /* The written page stands at once. It moves for the first time when the reader does something. */
 [data-still] *, [data-still] ::before, [data-still] ::after { animation: none !important; }
 /* The page was written for a new reader, on another day. Whatever is different for this reader keeps its room and stays empty. */

@@ -14,8 +14,10 @@ let Drawer: ComponentType<DrawerProps> | null = null;
 const load = () => import("./drawer").then((m) => { Drawer = m.default; });
 const preload = () => void load().catch(() => {});
 
+interface FrameProps { path: string; /** The page that the menu marks. It changes at the click, before `path` does. */ marked: string }
+
 /** Below 900 px: the name in a top bar, and the menu behind a button. */
-function NarrowBar({ path }: { path: string }) {
+function NarrowBar({ path, marked }: FrameProps) {
   // The page on which the drawer was opened. A link in it changes the page, and that closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -35,7 +37,7 @@ function NarrowBar({ path }: { path: string }) {
       <IconButton ref={button} label="Open the menu" aria-haspopup="dialog" onClick={show} onMouseEnter={preload} onFocus={preload} onTouchStart={preload}><MenuIcon /></IconButton>
       <div className="mr-auto"><Name /></div>
       <SearchButton className="text-primary-ink" />
-      {Drawer ? <Drawer path={path} open={openOn === path} onOpenChange={(open) => setOpenOn(open ? path : null)} onClosed={closed} /> : null}
+      {Drawer ? <Drawer path={path} marked={marked} open={openOn === path} onOpenChange={(open) => setOpenOn(open ? path : null)} onClosed={closed} /> : null}
     </header>
   );
 }
@@ -64,14 +66,14 @@ const MenuBox = ({ path, small, className }: { path: string; small: boolean; cla
 /** The written page does not know the screen or the reader's choice, so it holds each form, and index.css shows the right one. */
 const EveryMenu = ({ path }: { path: string }) => (
   <>
-    <div className="contents min-[900px]:hidden"><NarrowBar path={path} /></div>
+    <div className="contents min-[900px]:hidden"><NarrowBar path={path} marked={path} /></div>
     <MenuBox path={path} small={false} className="on-large-menu max-[899px]:hidden" />
     <MenuBox path={path} small className="on-small-menu max-[899px]:hidden" />
   </>
 );
 
-export function Frame({ path }: { path: string }) {
+export function Frame({ path, marked }: FrameProps) {
   const wide = useMedia(WIDE);
   if (STATIC) return <EveryMenu path={path} />;
-  return wide ? <WideMenu path={path} /> : <NarrowBar path={path} />;
+  return wide ? <WideMenu path={marked} /> : <NarrowBar path={path} marked={marked} />;
 }

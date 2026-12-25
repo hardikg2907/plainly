@@ -21,7 +21,7 @@ export function useLazyPopover(onOpen?: (button: HTMLButtonElement) => void) {
   const [, setArrived] = useState(false);
   const fail = useLoadFailure();
   const id = useId();
-  useEffect(() => whenIdle(preload), []);
+  useEffect(() => whenIdle(loadPopover), []);
 
   const change = (next: boolean) => {
     setOpen(next);
