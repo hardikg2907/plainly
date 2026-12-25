@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { write } from "../src/written";
-import { metaOf } from "./agents";
-import { head, waits } from "./pages";
+import { lessonMarkdown, metaOf } from "./agents";
+import { head, waits, withText } from "./pages";
 
 const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const SITE = "https://example.com";
@@ -35,4 +35,13 @@ it("writes signs in a title as text", () => {
 
 it("hides what depends on progress or on the day", () => {
   expect(["/", "/chapter/basics", "/check", "/lesson/rag", "/follow/rag", "/progress", "/practice", "/drills/write-rrf", "/words", "/words/rag"].map(waits)).toEqual(["main", "main", "main", "all", "all", "date", "text", "text", "same", "same"]);
+});
+
+it("puts the whole text into a lesson page, for a browser without scripts", () => {
+  const page = withText(index, "/lesson/rag", lessonMarkdown("rag", ""));
+  expect(page).toContain("Why the other options are wrong:");
+  expect(page).not.toContain("Open the interactive");
+  expect(page).toMatch(/<a href="\/lesson\/model">/);
+  expect(page.match(/<noscript>/g)).toHaveLength(1);
+  expect(withText(index, "/words", "# Words")).toBe(index);
 });

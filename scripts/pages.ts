@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createServer, isRunnableDevEnvironment, type Plugin, type PluginOption, type Rollup } from "vite";
 import type * as Agents from "./agents.ts";
+import { toHtml } from "./html.ts";
 import type * as Written from "../src/written.tsx";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -67,6 +68,16 @@ export function head(frame: string, site: string, path: string, { title, descrip
   return html.replace("</head>", () => `  ${more}\n  </head>`);
 }
 
+const NO_SCRIPT = /<noscript>[^]*?<\/noscript>/;
+/** A lesson and a drill show one part at a time, so without the app the whole text stands under the first part. */
+export function withText(page: string, path: string, markdown: string | undefined) {
+  if (!markdown || !/^\/(lesson|drills)\//.test(path)) return page;
+  // The page has the title already, and its own address leads nowhere new.
+  const text = toHtml(markdown.replace(/^# .*\n/, "").replace(/ \[Open the interactive \w+\]\([^)]+\)\./, "")).replace(/href="(\/lesson\/[a-z0-9-]+)\.md"/g, 'href="$1"');
+  if (!NO_SCRIPT.test(page)) throw new Error("index.html has no <noscript>.");
+  return page.replace(NO_SCRIPT, () => `<noscript><article class="no-script"><p>The buttons on this page need JavaScript. Here is the whole text.</p>${text}</article></noscript>`);
+}
+
 /** Writes one HTML file for each address, so a page shows its text before any script runs, and also without one. */
 export const pages = (site: string): PluginOption => ({
   name: "pages",
@@ -91,6 +102,9 @@ export const pages = (site: string): PluginOption => ({
     const frame = String(index.source).replace('<script src="/early.js"></script>', `<script src="/${early}" data-font="/${font}"></script>`);
     if (!frame.includes(early)) this.error("index.html does not load /early.js.");
 
+    const files = agents.files(site);
+    for (const [fileName, source] of Object.entries(files)) this.emitFile({ type: "asset", fileName, source });
+
     (globalThis as { askedFor?: (file: string) => void }).askedFor = (file) => asked.add(file);
     const sizes: { path: string; kb: number; files: string[] }[] = [];
     for (const path of [...agents.PATHS, ...Object.keys(agents.SAME)]) {
@@ -103,13 +117,15 @@ export const pages = (site: string): PluginOption => ({
       const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?$/, ""))), all).filter((c) => !main.has(c));
       const css = [...new Set(own.flatMap((c) => [...(c.viteMetadata?.importedCss ?? [])]))];
       const links = [...css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`), ...own.map((c) => `<link rel="modulepreload" crossorigin href="/${c.fileName}">`)];
-      const page = head(frame, site, path, agents.metaOf(path))
+      const twin = path === "/" ? "llms.txt" : `${path.slice(1)}.md`;
+      if (files[twin]) links.push(`<link rel="alternate" type="${path === "/" ? "text/plain" : "text/markdown"}" href="/${twin}">`);
+      const page = withText(head(frame, site, path, agents.metaOf(path)), path, files[`${path.slice(1)}.md`])
         .replace("</head>", () => `  ${links.join("\n    ")}\n  </head>`)
         .replace('<div id="root"></div>', () => `<div id="root" data-written="${waits(path)}">${html}</div>`);
       if (path === "/") index.source = page;
       else this.emitFile({ type: "asset", fileName: `${path.slice(1)}.html`, source: page });
-      const files = [...main, ...own];
-      sizes.push({ path, kb: files.reduce((sum, c) => sum + gzipSync(c.code).length / 1000, 0), files: files.map((c) => c.fileName) });
+      const code = [...main, ...own];
+      sizes.push({ path, kb: code.reduce((sum, c) => sum + gzipSync(c.code).length / 1000, 0), files: code.map((c) => c.fileName) });
     }
     await server.close();
     const first = sizes[0]!;
