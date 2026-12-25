@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { LESSONS } from "@/content/lessons";
 import { rag } from "@/content/lessons/rag";
 import type { AskStep, Lesson, Pipe } from "@/content/types";
@@ -15,9 +15,11 @@ import { mapLabel, mapSize, PAD } from "./panels/map";
 import { usedBoxes } from "./picture";
 import { edges, layoutOf, line, missing, pointsOn } from "./pipe-layout";
 import { Player } from "./player";
-import { SCENES } from "./scenes";
-import { piles } from "./scenes/rag";
+import { loadFile, SCENE_FILES, sceneName } from "./load";
+import { loadAll } from "./load-all";
+import { piles } from "./scenes/piles";
 
+beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 window.scrollTo = () => {};
 beforeEach(() => store.replaceAll(store.empty()));
@@ -192,11 +194,11 @@ describe("teach before asking", () => {
     }
   });
 
-  it("every beat of a show step has a picture that exists, in order", () => {
+  it("every beat of a show step has a picture that exists, in order", async () => {
     for (const l of LESSONS) for (const s of l.steps) if (s.kind === "show") for (const b of s.beats) {
       expect(b.pic.length, b.say).toBeGreaterThan(10);
       expect(b.panel, b.say).toBeTruthy();
-      if (b.panel?.p === "scene") expect(SCENES[b.panel.id], b.panel.id).toBeTruthy();
+      if (b.panel?.p === "scene") expect((await loadFile(SCENE_FILES[b.panel.id])) as Record<string, unknown>, b.panel.id).toHaveProperty(sceneName(b.panel.id));
     }
   });
 

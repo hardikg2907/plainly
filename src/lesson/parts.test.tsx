@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { beforeAll, afterEach, beforeEach, expect, it } from "vitest";
 import { rag } from "@/content/lessons/rag";
 import * as store from "@/lib/store";
 import LessonView from "@/views/lesson";
 import { partList } from "./parts";
+import { loadAll } from "./load-all";
 
+beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 window.scrollTo = () => {};
 const parts = partList(rag), key = `l-${rag.question}`;

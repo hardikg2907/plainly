@@ -1,6 +1,5 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Cases } from "@/components/cases";
-import { CHECKS } from "@/content/checks";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
 import { useAttempt } from "@/lib/draft";
@@ -8,6 +7,7 @@ import { finishLesson, useProgress } from "@/lib/store";
 import { useWarmMoment } from "@/streak/use-moment";
 import { LessonBar } from "./bar";
 import { Done } from "./done";
+import { loadCases } from "./load";
 import { WholePicture } from "./picture";
 import type { LessonPart } from "./parts";
 import { placeIn } from "./place";
@@ -17,7 +17,7 @@ import { YourAnswer } from "./what-you-have";
 /** Say or write, compare, three cases, done. Every part is saved as it happens. */
 export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () => void; onJump: (part: LessonPart) => void }) {
   const question = questionOf(lesson.question);
-  const cases = CHECKS[question.id]!.slice(0, 3);
+  const cases = use(loadCases(lesson.id));
   const [draft, change] = useAttempt(`l-${question.id}`, 0);
   const { stage, text, picks, at } = draft;
   const [typing, setTyping] = useState(false);

@@ -1,11 +1,9 @@
-import model from "@/data/model.json";
-import { change } from "@/lib/measured";
-import { data, mrr, placeOf, recall, titleOf } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { Bars, Dots, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
-import { piles } from "./rag";
+import { ASKED, MODEL as model, MOVED as moved, MRR, PLACES, RECALL } from "./measure.data";
+import { piles } from "./piles";
 
-const text = (i: number) => data.questions[i]!.question;
+const text = (i: number) => ASKED[i]!.text;
 /** Real questions that make one of the two searches look good. */
 const LIKED = { old: [2, 3, 7], fresh: [17, 37, 22] };
 const SET = [0, 4, 8, 11, 37, 3];
@@ -14,15 +12,15 @@ export function Examples({ at }: { at: number }) {
     <div>
       <p className="grid grid-cols-[1.5fr_1fr] gap-[1em] border-b-[1.5px] border-muted-foreground pb-[0.5em] font-semibold"><span>Question from a customer</span><span>Right page</span></p>
       <ul>
-        {SET.map((q, i) => <li key={q} className="sc-in grid grid-cols-[1.5fr_1fr] gap-[1em] border-b py-[0.6em]" style={wait(i * 150)}><span>{text(q)}</span><span className="font-medium">{titleOf[data.questions[q]!.page]}</span></li>)}
+        {SET.map((q, i) => <li key={q} className="sc-in grid grid-cols-[1.5fr_1fr] gap-[1em] border-b py-[0.6em]" style={wait(i * 150)}><span>{text(q)}</span><span className="font-medium">{ASKED[q]!.right}</span></li>)}
       </ul>
-      <Note className="mt-[1em]">Six of our {data.questions.length} test questions. We wrote them ourselves, because Deskly is a made-up shop.</Note>
+      <Note className="mt-[1em]">Six of our {ASKED.length} test questions. We wrote them ourselves, because Deskly is a made-up shop.</Note>
     </div>
   );
   const side = (name: string, qs: number[], method: "meaning" | "position") => (
     <section className="sc-in">
       <h3 className={cn("border-b-2 pb-[0.4em] font-semibold", method === "meaning" ? "border-meaning text-meaning" : "border-foreground")}>{name}</h3>
-      <ul>{qs.map((q, i) => <li key={q} className="sc-in border-b py-[0.7em]" style={wait(200 + i * 200)}><p>{text(q)}</p><Say tone="ok" className="t-small mt-[0.15em]">place {placeOf(method, q)}</Say></li>)}</ul>
+      <ul>{qs.map((q, i) => <li key={q} className="sc-in border-b py-[0.7em]" style={wait(200 + i * 200)}><p>{text(q)}</p><Say tone="ok" className="t-small mt-[0.15em]">place {PLACES[method][q]}</Say></li>)}</ul>
     </section>
   );
   return (
@@ -36,7 +34,7 @@ export function Examples({ at }: { at: number }) {
   );
 }
 
-const passes = (method: "meaning" | "position") => data.questions.map((_, i) => { const p = placeOf(method, i); return p > 0 && p <= 3; });
+const passes = (method: "meaning" | "position") => PLACES[method].map((p) => p > 0 && p <= 3);
 const old = passes("meaning"), fresh = passes("position");
 const Grid = ({ name, list, ms = 0 }: { name: string; list: boolean[]; ms?: number }) => (
   <div className="sc-in" style={wait(ms)}>
@@ -49,11 +47,11 @@ export function Run({ at }: { at: number }) {
     <div>
       <ul>
         {[0, 5].map((q, i) => {
-          const p = placeOf("meaning", q), ok = p <= 3;
+          const p = PLACES.meaning[q]!, ok = p <= 3;
           return (
             <li key={q} className={cn("sc-in py-[1.1em]", i ? "border-t" : "pt-0")} style={wait(i * 900)}>
               <p className="text-[1.15em] font-medium">{text(q)}</p>
-              <Note className="mt-[0.2em]">Right page: {titleOf[data.questions[q]!.page]}</Note>
+              <Note className="mt-[0.2em]">Right page: {ASKED[q]!.right}</Note>
               <div className="mt-[0.7em] flex flex-wrap items-center gap-[0.4em]">
                 {range(5).map((k) => <span key={k} className={cn("grid size-[2.2em] place-items-center rounded-md border font-medium", k < 3 ? "border-muted-foreground bg-card" : "border-dashed border-control-border text-muted-foreground", k + 1 === p && (ok ? "border-good bg-good-soft font-bold text-good" : "border-solid border-bad bg-bad-soft font-bold text-bad"))}>{k + 1}</span>)}
                 <Say tone={ok ? "ok" : "bad"} className="ml-[0.6em]" ms={400 + i * 900}>{ok ? "Place 1. It counts." : `Place ${p}. It does not count.`}</Say>
@@ -70,9 +68,9 @@ export function Run({ at }: { at: number }) {
       <Title>Points for the place of the right page</Title>
       <Bars label="5em" room="2.8em" thick="1.7em" gap="0.7em" step={220} rows={([["First", "1", 1], ["Second", "1/2", 1 / 2], ["Third", "1/3", 1 / 3], ["Fourth", "1/4", 1 / 4], ["Not found", "0", 0]] as const).map(([label, p, value]) => ({ label, value, text: p }))} />
       <div className="sc-in mt-[1.5em] grid grid-cols-2 gap-[1.2em] border-t pt-[1em]" style={wait(1100)}>
-        {([["MRR of the old search", mrr("meaning")], ["MRR of the new search", mrr("position")]] as const).map(([name, v]) => <p key={name}><b className="block text-[1.9em] leading-tight font-semibold">{v.toFixed(2)}</b>{name}</p>)}
+        {([["MRR of the old search", MRR.meaning], ["MRR of the new search", MRR.position]] as const).map(([name, v]) => <p key={name}><b className="block text-[1.9em] leading-tight font-semibold">{v.toFixed(2)}</b>{name}</p>)}
       </div>
-      <Note className="mt-[0.9em]">The average over all {data.questions.length} questions. We measured this.</Note>
+      <Note className="mt-[0.9em]">The average over all {ASKED.length} questions. We measured this.</Note>
     </div>
   );
   return (
@@ -85,9 +83,8 @@ export function Run({ at }: { at: number }) {
   );
 }
 
-const m = { plain: recall("meaning", "plain"), code: recall("meaning", "code") }, j = { plain: recall("position", "plain"), code: recall("position", "code") };
+const m = RECALL.meaning, j = RECALL.position;
 const mixed = (r: typeof m, codes: number) => (1 - codes) * (r.plain.hits / r.plain.n) + codes * (r.code.hits / r.code.n);
-const moved = change("meaning", "position");
 export function Mix({ at }: { at: number }) {
   if (at === 3) return (
     <div className="flex flex-col gap-[1.6em]">

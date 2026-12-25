@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
@@ -12,7 +12,9 @@ import LessonView from "@/views/lesson";
 import { allPipes } from "./logic";
 import { End } from "./end";
 import { Player } from "./player";
+import { loadAll } from "./load-all";
 
+beforeAll(loadAll);
 const lesson = LESSONS[0]!;
 const question = questionOf(lesson.question);
 const points = lesson.steps.flatMap((s, i) => (s.kind === "show" ? [{ keep: plain(s.keep), step: i + 1 }] : []));

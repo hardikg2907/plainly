@@ -1,4 +1,5 @@
 import type { Round } from "@/content/types";
+import { keep } from "@/lib/load";
 
 type Load = () => Promise<{ round: Round }>;
 interface Entry {
@@ -20,13 +21,5 @@ export const ROUNDS: Record<string, Entry> = {
   scale: { load: () => import("@/content/follow/scale"), from: 0, more: [0, 1] },
 };
 
-const loaded = new Map<string, Promise<Round>>();
-/** One promise for each round, so that React can wait for it. A failed one is dropped, and the next visit tries again. */
-export function loadRound(id: string) {
-  const old = loaded.get(id);
-  if (old) return old;
-  const next = ROUNDS[id]!.load().then((m) => m.round);
-  next.catch(() => loaded.delete(id));
-  loaded.set(id, next);
-  return next;
-}
+/** One promise for each round, so that React can wait for it. */
+export const loadRound = keep((id) => ROUNDS[id]!.load().then((m) => m.round));

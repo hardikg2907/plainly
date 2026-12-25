@@ -1,16 +1,14 @@
 import { ArrowRightIcon, LogInIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { afterOf, effortOf, scale } from "@/lib/measured";
 import { STACKED, useMedia } from "@/lib/media";
-import { data } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { Ask, Bars, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
+import { AFTER, PIECES, scale, USUAL } from "./scale.data";
 import { Sketch } from "./sketch";
 import { build, HEIGHT, type Link, WIDTH } from "./walk-map";
 
 const count = (n: number) => n.toLocaleString("en-US");
 const { small, large, filter, questions } = scale;
-export const EFFORT = 100;
 
 const map = build();
 const LEG = 320;
@@ -59,7 +57,7 @@ export function Skip({ at }: { at: number }) {
         {range(144).map((i) => <li key={i} className={cn("h-[1.25em] rounded-[0.25rem] border", i ? "sc-fade border-track bg-foreground/20" : "border-foreground bg-foreground outline-2 outline-offset-2 outline-foreground")} style={i ? wait(300 + i * 7) : undefined} />)}
       </ul>
       <div className="grid gap-[1.2em] @lg:grid-cols-2">
-        <p className="border-t-2 border-foreground pt-[0.5em]"><b className="text-[1.3em] font-semibold">{data.sets.section.chunks.length} pieces</b><br />Deskly today</p>
+        <p className="border-t-2 border-foreground pt-[0.5em]"><b className="text-[1.3em] font-semibold">{PIECES} pieces</b><br />Deskly today</p>
         <p className="sc-in border-t-2 border-muted-foreground pt-[0.5em]" style={wait(1300)}><b className="text-[1.3em] font-semibold">10,000,000 pieces</b><br />all shops together</p>
       </div>
       <Note>A made-up plan. Each box is a shop, and there would be many more of them.</Note>
@@ -87,7 +85,7 @@ export function Skip({ at }: { at: number }) {
 }
 
 export function Effort({ at }: { at: number }) {
-  const usual = effortOf(EFFORT);
+  const usual = USUAL;
   if (at === 0) return (
     <div>
       <Title>One question, {count(large.pieces)} pieces</Title>
@@ -191,7 +189,7 @@ export function Rights({ at }: { at: number }) {
       <Note>The user can type anything. It changes what the search looks for, and never where it may look.</Note>
     </div>
   );
-  const ten = afterOf(10), hundred = afterOf(100);
+  const { ten, hundred } = AFTER;
   const way = (title: string, mine: boolean, left: ReactNode, ms: number) => (
     <section {...now(mine === (at === 4))}>
       <Title className="!mb-[0.6em]">{title}</Title>
