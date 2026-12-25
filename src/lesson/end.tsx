@@ -3,6 +3,7 @@ import { Cases } from "@/components/cases";
 import { questionOf } from "@/content/questions";
 import type { Lesson } from "@/content/types";
 import { useAttempt } from "@/lib/draft";
+import { LAST } from "@/lib/old-steps";
 import { finishLesson, useProgress } from "@/lib/store";
 import { useWarmMoment } from "@/streak/use-moment";
 import { LessonBar } from "./bar";
@@ -58,7 +59,7 @@ export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () 
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  const place = placeIn(lesson, { lessons: { [lesson.id]: { step: lesson.steps.length + 1, done: null } }, drafts: p.drafts });
+  const place = placeIn(lesson, { lessons: { [lesson.id]: { step: LAST, done: null } }, drafts: p.drafts });
   const bar = <LessonBar lesson={lesson} place={place} onJump={onJump} />;
 
   if (stage === "done") return <Screen bar={bar}><Done lesson={lesson} right={picks.filter((o, i) => o === cases[i]?.ok).length} of={cases.length} text={text} /></Screen>;

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { addDays, dayKey } from "./dates";
+import { stepName } from "./old-steps";
 
 const KEY = "plainly.v1";
 const GAPS = [2, 5, 12, 30];
@@ -38,7 +39,8 @@ export interface Progress {
   /** The plans before this one. Each was in use on the days before `until`, so a new plan never changes an old run. */
   plans: { until: string; days: number[] }[];
   activeDays: string[];
-  lessons: Record<string, { step: number; done: string | null }>;
+  /** `step` is the name of the furthest step, empty for the first screen. The place of a step can change, and its name does not. */
+  lessons: Record<string, { step: string; done: string | null }>;
   marks: Record<string, Mark[]>;
   due: Record<string, { day: string; gap: number }>;
   drills: Record<string, string>;
@@ -56,11 +58,11 @@ const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
 const text = (x: unknown) => (typeof x === "string" ? x.slice(0, MAX_TEXT) : "");
 const int = (x: unknown, lo: number, hi: number) => (typeof x === "number" && Number.isInteger(x) && x >= lo && x <= hi ? x : null);
-function entries<T>(x: unknown, read: (v: unknown) => T | null): Record<string, T> {
+function entries<T>(x: unknown, read: (v: unknown, key: string) => T | null): Record<string, T> {
   const out: Record<string, T> = {};
   if (isObj(x)) for (const [k, v] of Object.entries(x).slice(0, 500)) {
     if (!/^[a-z0-9-]{1,40}$/.test(k)) continue;
-    const r = read(v);
+    const r = read(v, k);
     if (r !== null) out[k] = r;
   }
   return out;
@@ -79,7 +81,7 @@ export function clean(x: unknown): Progress | null {
     plans: list(x.plans, (v) => (isObj(v) && isDay(v.until) ? { until: v.until, days: weekdays(v.days) } : null), 500).sort((a, b) => a.until.localeCompare(b.until)),
     activeDays: days(x.activeDays, 4000),
     // Old lessons saved a start answer. Their step numbers do not fit the new ones.
-    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: "start" in v ? 0 : int(v.step, 0, 99) ?? 0, done: isDay(v.done) ? v.done : null } : null)),
+    lessons: entries(x.lessons, (v, id) => (isObj(v) ? { step: "start" in v ? "" : stepName(id, v.step), done: isDay(v.done) ? v.done : null } : null)),
     marks: entries(x.marks, (v) => list(v, (m) => {
       if (!isObj(m) || !isDay(m.day) || !["lesson", "cold"].includes(m.kind as string)) return null;
       const of = int(m.of, 1, 10), got = int(m.got, 0, 10);
@@ -141,7 +143,7 @@ export function setPlanDays(next: number[]) {
   const plans = !state.started || last?.until === today ? state.plans : [...state.plans, { until: today, days: state.planDays }];
   set({ ...state, planDays, plans });
 }
-export const saveStep = (id: string, step: number) => set({ ...state, lessons: { ...state.lessons, [id]: { ...(state.lessons[id] ?? { done: null }), step } } });
+export const saveStep = (id: string, step: string) => set({ ...state, lessons: { ...state.lessons, [id]: { ...(state.lessons[id] ?? { done: null }), step } } });
 export const saveDraft = (key: string, draft: Draft) => set({ ...state, drafts: { ...state.drafts, [key]: { ...draft, text: draft.text.slice(0, MAX_TEXT) } } });
 export function dropDraft(key: string) {
   if (!state.drafts[key]) return;
@@ -153,8 +155,8 @@ export function finishLesson(id: string, question: string, now: { got: number; t
   let p = active(state);
   const first = !p.lessons[id]?.done;
   p = addMark(p, question, { kind: "lesson", of, ...now, cases: true });
-  const old = p.lessons[id] ?? { step: 0, done: null };
-  p = { ...p, lessons: { ...p.lessons, [id]: { ...old, step: 0, done: old.done ?? dayKey() } } };
+  const old = p.lessons[id] ?? { step: "", done: null };
+  p = { ...p, lessons: { ...p.lessons, [id]: { ...old, step: "", done: old.done ?? dayKey() } } };
   if (first) p = { ...p, due: { ...p.due, [question]: { day: addDays(dayKey(), GAPS[0]!), gap: 0 } } };
   set(p);
 }

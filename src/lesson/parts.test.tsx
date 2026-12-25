@@ -7,14 +7,15 @@ import * as store from "@/lib/store";
 import LessonView from "@/views/lesson";
 import { partList } from "./parts";
 import { loadAll } from "./load-all";
+import { nameAt } from "./place";
 
 beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 window.scrollTo = () => {};
 const parts = partList(rag), key = `l-${rag.question}`;
-const saved = (step: number, more: Partial<store.Progress> = {}) => store.replaceAll({ ...store.empty(), lessons: { rag: { step, done: null } }, ...more });
+const saved = (step: number, more: Partial<store.Progress> = {}) => store.replaceAll({ ...store.empty(), lessons: { rag: { step: nameAt(rag, step), done: null } }, ...more });
 const ask = () => document.getElementById("ask")!.textContent;
-const openList = async (user: ReturnType<typeof userEvent.setup>) => { await user.click(screen.getByRole("button", { name: "Parts of this lesson" })); return screen.findByRole("dialog", { name: "Parts of this lesson" }); };
+const openList = async (user: ReturnType<typeof userEvent.setup>) => { await user.click(screen.getByRole("button", { name: "What you have read" })); return screen.findByRole("dialog", { name: "What you have read" }); };
 beforeEach(() => { store.replaceAll(store.empty()); history.replaceState(null, "", "/lesson/rag"); });
 afterEach(cleanup);
 
@@ -40,7 +41,7 @@ it("opens a part that the reader has seen, and keeps the furthest place", async 
   await user.click(list.getByRole("button", { name: new RegExp(parts[0]!.title) }));
   expect(ask()).toBe(parts[0]!.title);
   expect(document.activeElement).toBe(document.getElementById("ask"));
-  expect(store.get().lessons.rag!.step).toBe(far);
+  expect(store.get().lessons.rag!.step).toBe(nameAt(rag, far));
   expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toMatch(/^Part 1 of/);
   // The way forward again is one press.
   await user.click(within(await openList(user)).getByRole("button", { name: new RegExp(parts[2]!.title) }));
@@ -57,10 +58,10 @@ it("does not open a part that the reader has not seen, and says why", async () =
   expect(list.getByText(/opens when you have done the parts before it/)).toBeTruthy();
   const segments = [...document.querySelectorAll<HTMLElement>(".lesson-count button")];
   expect(segments).toHaveLength(parts.length);
-  await user.click(segments[3]!);
-  expect(ask()).toBe(parts[1]!.title);
   await user.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await user.click(segments[3]!);
+  expect(ask()).toBe(parts[1]!.title);
   await user.click(segments[0]!);
   expect(ask()).toBe(parts[0]!.title);
 });
@@ -79,10 +80,10 @@ it("keeps the words and the answered cases on a jump", async () => {
 
 it("opens every part of a finished lesson, with the old words, and leads to the lessons next to it", async () => {
   const user = userEvent.setup();
-  store.replaceAll({ ...store.empty(), lessons: { rag: { step: 0, done: "2026-12-20" } }, marks: { [rag.question]: [{ day: "2026-12-20", got: 3, of: 3, kind: "lesson", text: "Old words", cases: true }] } });
+  store.replaceAll({ ...store.empty(), lessons: { rag: { step: "", done: "2026-12-20" } }, marks: { [rag.question]: [{ day: "2026-12-20", got: 3, of: 3, kind: "lesson", text: "Old words", cases: true }] } });
   render(<LessonView id="rag" />);
   const list = within(await openList(user));
-  expect(list.getAllByRole("button")).toHaveLength(parts.length);
+  expect(list.getAllByRole("button").filter((b) => b.closest("ol"))).toHaveLength(parts.length);
   expect(list.getByRole("link", { name: /^Previous lesson/ }).getAttribute("href")).toBe("/lesson/model");
   expect(list.getByRole("link", { name: /^Next lesson/ }).getAttribute("href")).toBe("/lesson/embed");
   await user.click(list.getByRole("button", { name: /Your answer/ }));
@@ -92,9 +93,39 @@ it("opens every part of a finished lesson, with the old words, and leads to the 
 
 it("keeps the parts closed on the day when the question is back", async () => {
   const user = userEvent.setup();
-  store.replaceAll({ ...store.empty(), lessons: { rag: { step: 0, done: "2026-12-20" } }, due: { [rag.question]: { day: "2026-12-22", gap: 0 } } });
+  store.replaceAll({ ...store.empty(), lessons: { rag: { step: "", done: "2026-12-20" } }, due: { [rag.question]: { day: "2026-12-22", gap: 0 } } });
   render(<LessonView id="rag" />);
   const list = within(await openList(user));
-  expect(list.queryAllByRole("button")).toHaveLength(0);
+  expect(list.queryAllByRole("button").filter((b) => b.closest("ol"))).toHaveLength(0);
   expect(list.getByText(/closed until you have answered/)).toBeTruthy();
+});
+
+it("shows the thoughts of this part that the reader has read, and opens one of them", async () => {
+  const user = userEvent.setup();
+  saved(1);
+  render(<LessonView id="rag" />);
+  await user.keyboard("{Enter}");
+  const thoughts = async () => within(within(await openList(user)).getByRole("list", { name: "The thoughts of this part" })).getAllByRole("button");
+  expect(await thoughts()).toHaveLength(2);
+  await user.click((await screen.findByRole("list", { name: "The thoughts of this part" })).querySelector("button")!);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(document.querySelector("[data-say]")!.textContent!.length).toBeGreaterThan(10);
+  expect(await thoughts()).toHaveLength(1);
+});
+
+it("shows the whole system over the lesson, and gives the focus back", async () => {
+  const user = userEvent.setup();
+  saved(parts[1]!.step);
+  render(<LessonView id="rag" />);
+  const open = screen.getByRole("button", { name: "The whole system" });
+  await user.click(open);
+  await screen.findByRole("dialog", { name: "The whole system" });
+  // A key for the lesson does nothing while the panel is open.
+  const title = ask();
+  await user.keyboard("{ArrowLeft}");
+  expect(ask()).toBe(title);
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(document.activeElement).toBe(open);
+  expect(location.pathname).toBe("/lesson/rag");
 });

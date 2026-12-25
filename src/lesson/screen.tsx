@@ -25,14 +25,14 @@ export const focusNext = () => document.getElementById("next")?.focus({ preventS
 export const pressNext = () => document.getElementById("next")?.click();
 
 interface FootProps {
-  /** Left out where there is nothing to go back to. The button keeps its place, so the main button never moves. */
+  /** Left out where there is nothing to go back to. The button stands in the margin, so the main button never moves. */
   onBack?: () => void;
   children: ReactNode;
 }
 export function Foot({ onBack, children }: FootProps) {
   return (
     <footer className="lesson-foot">
-      <IconButton variant="outline" label="Back" keys="←" data-tip-side="top" aria-keyshortcuts="Backspace ArrowLeft" className="size-12" disabled={!onBack} onClick={onBack}><ArrowLeftIcon /></IconButton>
+      <IconButton variant="outline" label="Back" keys="←" data-tip-side="top" aria-keyshortcuts="Backspace ArrowLeft" className="lesson-back size-12" disabled={!onBack} onClick={onBack}><ArrowLeftIcon /></IconButton>
       {children}
       {saveFailed ? <p role="alert" className="type-small ml-auto text-bad">Your browser did not save this step.</p> : null}
     </footer>
@@ -40,6 +40,6 @@ export function Foot({ onBack, children }: FootProps) {
 }
 
 /** True for a key press that belongs to a text field, a slider or a dialog. */
-export const isTyping = (e: KeyboardEvent) => e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || Boolean((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable], [role=dialog], [role=slider]"));
+export const isTyping = (e: KeyboardEvent) => e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || Boolean((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable], [role=dialog], [role=listbox], [role=slider]"));
 /** A focused button or link handles Enter by itself. */
 export const onControl = (e: KeyboardEvent) => Boolean((e.target as HTMLElement).closest?.("button, a, summary"));

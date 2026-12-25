@@ -14,7 +14,7 @@ export const scale: Lesson = {
   see: "You will see how a search skips most of its pieces, what it can miss, and how each customer gets only their own pages.",
   steps: [
     {
-      kind: "show", title: "Skip most of the pieces",
+      id: "skip", kind: "show", title: "Skip most of the pieces",
       keep: "An index links similar pieces, so the search compares the question with only a small part of them.",
       pipe: { show: [...base], focus: "meaning" },
       beats: [
@@ -26,7 +26,7 @@ export const scale: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "skip-ask", kind: "choice",
       ask: "A music app has 50 million songs, each with its list of numbers. What does an index change when you search for a similar song?",
       options: ["Each song gets a shorter list, so it is faster to compare", "The search compares your song with only a small part of the others", "The results for every song are saved before, so nothing is compared"], ok: 1,
       miss: { 0: "The lists stay as they are. The search just compares fewer of them.", 2: "Only the links are ready before. The search still compares your song with the ones on its way." },
@@ -35,7 +35,7 @@ export const scale: Lesson = {
       panel: scene("skip", 4),
     },
     {
-      kind: "show", title: "Fast, but it can miss some",
+      id: "miss", kind: "show", title: "Fast, but it can miss some",
       keep: "An index can miss close pieces. Compare it with the exact search to see how many.",
       beats: [
         { say: `Comparing everything is called exact search. On ${count(large.pieces)} pieces it took ${exact} ms. With an index, it was about ${Math.round(usual.ms)} ms.`, pic: `Two bars. The one for the exact search is long, and the one for the index is very short.`, panel: scene("effort", 0) },
@@ -45,7 +45,7 @@ export const scale: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "miss-ask", kind: "choice",
       ask: "Since yesterday, your search takes 2 ms and not 8. The pages are the same. A teammate is happy. What do you check?",
       options: ["How many of the true top 10 it still finds", "Nothing, because the same pages give the same results", "The score of the first result, because a high score means that nothing was missed"], ok: 0,
       miss: { 1: "With an index, the setting matters too. Perhaps the search stops earlier now, and misses more.", 2: "This score is about the piece that was found. It says nothing about the pieces that were missed." },
@@ -54,7 +54,7 @@ export const scale: Lesson = {
       panel: scene("effort", 2),
     },
     {
-      kind: "show", title: "Only your own pages",
+      id: "rights", kind: "show", title: "Only your own pages",
       keep: "The filter for rights is part of the search, and it comes from the login.",
       beats: [
         { say: "All shops share one index, and each shop is called a [[tenant]]. A Deskly customer asks a question, and the closest page belongs to another shop. They may not see it.", pic: "Three results. Two of them belong to other shops and are marked.", panel: scene("rights", 0) },
@@ -65,14 +65,14 @@ export const scale: Lesson = {
       ],
     },
     {
-      kind: "number", value: 1, tolerance: 0, unit: "of 50",
+      id: "rights-ask", kind: "number", value: 1, tolerance: 0, unit: "of 50",
       ask: "A shop owns 2% of all pieces, and the pieces of all shops are well mixed. The search takes the best 50, and then the filter removes the other shops. About how many are left?",
       hint: "How much is 2% of 50?",
       then: ["About one, and sometimes none. The shop may have ten good pieces, but the model gets only one of them.", `Taking more first is a weak repair. We took the best ${count(afterOf(1000).take)} and then filtered. It still found only ${afterOf(1000).found.toFixed(1)} of the 10 right pieces, and it took ${Math.round(afterOf(1000).ms / afterOf(100).ms)} times longer than with 100.`],
       panel: scene("rights", 3),
     },
     {
-      kind: "show", title: "The index is a copy",
+      id: "copy", kind: "show", title: "The index is a copy",
       keep: "When a page changes or goes away, its pieces in the index must change too.",
       beats: [
         { say: "The index has a copy of every page: the pieces and their numbers. The search looks only at this copy, never at the page.", pic: "A page about fast shipping, and next to it the copy in the index. Both say the same.", panel: scene("fresh", 0) },
@@ -82,7 +82,7 @@ export const scale: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "copy-ask", kind: "choice",
       ask: "A shop leaves and wants all of its pages deleted. A teammate deletes the files and says: “Done.” What is missing?",
       options: ["The pieces of these pages in the index", "A line in the prompt that forbids answers about this shop", "Nothing, because a search can’t find a deleted file"], ok: 0,
       miss: { 1: "The text would still be there, and a prompt can’t protect it.", 2: "The search does not look at the files. It looks at its copy." },
@@ -91,7 +91,7 @@ export const scale: Lesson = {
       panel: scene("fresh", 0),
     },
     {
-      kind: "show", title: "The whole picture",
+      id: "whole", kind: "show", title: "The whole picture",
       keep: "The login sets the filter, the index makes it fast, and a reranker comes last, if it helps.",
       beats: [
         { say: `Last comes the order. A [[reranker]] can sort the short list again. It took ${(reranker("minilm").ms / 1000).toFixed(1)} seconds or more, and neither of our two helped both groups. So measure first.`, pic: "A table. One reranker changes nothing, and the other one helps plain questions and hurts codes.", panel: scene("price", 4) },

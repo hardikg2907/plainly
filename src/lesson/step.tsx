@@ -1,12 +1,13 @@
-import { LightbulbIcon, RepeatIcon, SquareIcon, Undo2Icon } from "lucide-react";
-import { useState } from "react";
+import { CheckIcon, LightbulbIcon, RepeatIcon, Undo2Icon } from "lucide-react";
+import { type ReactNode, Suspense, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import type { AskStep } from "@/content/types";
 import { type Answer, correctText, isRight, mixed, readNumber } from "./logic";
-import { Marked, Option, Result } from "./option";
-import { shortTitle } from "./panels/map";
-import { PAGES } from "./panels/map.data";
+import { cn } from "@/lib/utils";
+import { Choose } from "./load";
+import { Marked, Option, placeName, Result } from "./option";
+import { PAGES } from "./space/space.data";
 
 interface Props {
   step: AskStep;
@@ -22,12 +23,13 @@ interface Props {
   early: number;
   hint: boolean;
   onHint: () => void;
-  /** Plays the picture that answers this question, next to the text. */
-  onFilm?: () => void;
-  filming: boolean;
+  /** Opens the thoughts that answer this question. */
+  onLook?: () => void;
+  /** The picture of the answer, where the question has none. */
+  after?: ReactNode;
 }
 
-export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo, early, hint, onHint, onFilm, filming }: Props) {
+export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo, early, hint, onHint, onLook, after }: Props) {
   const open = answer === undefined;
   const right = !open && isRight(step, answer);
   return (
@@ -56,43 +58,59 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
         {open ? null : (
           <>
             <Verdict step={step} answer={answer} right={right} />
-            {step.then.map((t) => <p key={t} className="text-[1.0625rem] leading-normal text-pretty"><RichText text={t} /></p>)}
+            {step.then.map((t) => <p key={t} className="text-[1.125rem] leading-normal text-pretty"><RichText text={t} /></p>)}
+            {after}
           </>
         )}
       </div>
-      {open || right || !onFilm ? null : (
-        <div><Button variant="outline" size="sm" onClick={onFilm}>{filming ? <><SquareIcon />Stop the picture</> : <><RepeatIcon />Show the picture again</>}</Button></div>
-      )}
+      {open || right || !onLook ? null : <div><Button variant="outline" size="sm" onClick={onLook}><RepeatIcon />Look at the picture again</Button></div>}
     </div>
   );
 }
 
 function Verdict({ step, answer, right }: { step: AskStep; answer: Answer; right: boolean }) {
   const miss = step.kind === "choice" && !right ? step.miss[answer as number] : undefined;
-  const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? shortTitle(answer as string) : step.kind === "number" ? String(answer) : null;
+  const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? nameOf(answer as string) : step.kind === "number" ? String(answer) : null;
+  if (step.kind === "order") return <><Result right={right} /><InOrder items={step.items} given={answer as string[]} right={right} /></>;
   return (
     <>
       <Result right={right} />
-      {!right && step.kind === "order" ? <Marked right={false} label="Your order"><Items items={answer as string[]} /></Marked> : null}
       {!right && chosen ? <Marked right={false} label="You chose" why={miss ? <RichText text={miss} words={false} /> : undefined}><RichText text={chosen} words={false} /></Marked> : null}
-      <Marked right label={right ? "You chose" : step.kind === "order" ? "The right order" : "The answer"}>
-        {step.kind === "order" ? <Items items={step.items} /> : <RichText text={correctText(step)} words={false} />}
+      <Marked right label={right ? "You chose" : "The answer"}>
+        <RichText text={correctText(step)} words={false} />
       </Marked>
     </>
   );
 }
 
-const Items = ({ items }: { items: string[] }) => <ol className="flex list-decimal flex-col gap-1 pl-5">{items.map((item) => <li key={item}>{item}</li>)}</ol>;
+const nameOf = (id: string) => PAGES.find((p) => p.id === id)!.name;
+
+/** One list in the right order. Each line says where the reader had it, so nobody has to compare two lists. */
+const InOrder = ({ items, given, right }: { items: string[]; given: string[]; right: boolean }) => (
+  <ol aria-label="The right order" className="flex flex-col divide-y rounded-lg border bg-card">
+    {items.map((item, i) => {
+      const had = given.indexOf(item) === i;
+      return (
+        <li key={item} className="flex items-baseline gap-3.5 px-4 py-2.5 text-[1.0625rem] leading-snug max-[599px]:flex-wrap max-[599px]:gap-y-1">
+          <span className="w-9 shrink-0 font-semibold text-muted-foreground">{placeName(i + 1)}</span>
+          <span className="flex-1 font-medium max-[599px]:basis-[70%]">{item}</span>
+          {right ? null : <span className={cn("type-label flex items-center gap-1.5 font-semibold whitespace-nowrap max-[599px]:ml-[3.125rem]", had ? "text-good" : "text-bad")}>{had ? <><CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.6} />you had this</> : `you had it ${placeName(given.indexOf(item) + 1)}`}</span>}
+        </li>
+      );
+    })}
+  </ol>
+);
 
 const intoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "nearest" });
-/** Every step keeps its place, so nothing moves under the pointer. A chosen one shows its number in the order. */
+export const LETTERS = ["A", "B", "C", "D", "E", "F"];
+/** Every step keeps its place, so nothing moves under the pointer. An open one shows a letter, and a chosen one its place, so nobody can mix them up. */
 function Order({ items, picks, onPick, onUndo, early }: { items: string[]; picks: string[]; onPick: (item: string) => void; onUndo: () => void; early: number }) {
   const missing = items.length - picks.length;
   return (
     <div className="flex flex-col gap-3">
-      <p className="type-label text-muted-foreground">Click them from first to last, or press their numbers.</p>
+      <p className="type-label text-muted-foreground">Click them from first to last, or press their letters.</p>
       <ul className="flex flex-col gap-2.5">
-        {mixed(items).map((item, i) => <li key={item}><Option n={i + 1} chosen={picks.indexOf(item) + 1} onClick={() => onPick(item)}>{item}</Option></li>)}
+        {mixed(items).map((item, i) => <li key={item}><Option n={LETTERS[i]!} chosen={picks.indexOf(item) + 1} onClick={() => onPick(item)}>{item}</Option></li>)}
       </ul>
       <div className="flex items-center gap-3">
         <Button variant="outline" size="sm" className={picks.length ? undefined : "invisible"} onClick={onUndo}><Undo2Icon />Undo</Button>
@@ -126,13 +144,7 @@ function NumberForm({ unit, onAnswer }: { unit?: string; onAnswer: (n: number) =
 /** The same choice as a click on the map, for keyboard and screen reader use. */
 function PageList({ onAnswer }: { onAnswer: (page: string) => void }) {
   return (
-    <details>
-      <summary className="type-label relative w-fit before:absolute before:inset-x-0 before:-inset-y-1.5 font-medium text-primary-ink underline underline-offset-4">Choose from a list instead</summary>
-      <ul className="mt-3 flex flex-wrap gap-1.5">
-        {PAGES.map((p) => (
-          <li key={p.id}><Button variant="outline" size="sm" onClick={() => onAnswer(p.id)}>{shortTitle(p.id)}</Button></li>
-        ))}
-      </ul>
-    </details>
+    // It keeps its room while the control loads.
+    <div className="min-h-11 max-w-[24rem]"><Suspense><Choose label="Choose the page from a list" empty="Or choose from a list" options={PAGES.map((p) => ({ value: p.id, text: p.name }))} onChoose={onAnswer} /></Suspense></div>
   );
 }

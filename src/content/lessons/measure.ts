@@ -19,7 +19,7 @@ export const measure: Lesson = {
   see: "You will see a new search win a small test, and then look worse with another mix of questions.",
   steps: [
     {
-      kind: "show", title: "“How do you know?”",
+      id: "ask", kind: "show", title: "“How do you know?”",
       keep: "Use a fixed test set: real questions, each with its right page.",
       pipe: { show: [...base], focus: "join" },
       beats: [
@@ -29,7 +29,7 @@ export const measure: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "ask-ask", kind: "choice",
       ask: "You want to test the search of a library. Which list do you use?",
       options: ["20 questions that the new search answers well", "40 questions from readers, each with the right book", "40 questions from readers, without the right books"], ok: 1,
       miss: { 0: "Then the new search wins before the test begins.", 2: "Without the right book, you can’t say if a result is right." },
@@ -38,7 +38,7 @@ export const measure: Lesson = {
       panel: scene("examples", 2),
     },
     {
-      kind: "show", title: "Count how often it works",
+      id: "count", kind: "show", title: "Count how often it works",
       keep: "Recall@3 counts how often the right page is in the first three. MRR also likes an early place.",
       beats: [
         { say: "Take one question and look for the right page in the results. We send three pages to the model, so places 1 to 3 count.", pic: "One question has its page at place 1 and counts. Another has it at place 4 and does not.", panel: scene("run", 0) },
@@ -48,14 +48,14 @@ export const measure: Lesson = {
       ],
     },
     {
-      kind: "number", value: inTop, tolerance: 0, unit: `of ${five.length}`,
+      id: "count-ask", kind: "number", value: inTop, tolerance: 0, unit: `of ${five.length}`,
       ask: "Your turn. In how many of these five questions is the right page in the first three?",
       hint: "Count the rows with place 1, 2 or 3.",
       then: [`${inTop} of ${five.length}, so recall@3 is ${pct(inTop / five.length)} for these rows. If you send ten pages to the model, you measure recall@10.`, "Each of our questions has one right page. Then some people call the same score hit rate."],
       panel: { p: "places", method: "meaning", qs: five },
     },
     {
-      kind: "show", title: "A total can lie",
+      id: "total", kind: "show", title: "A total can lie",
       keep: "Look at each group, and make the test set look like real use.",
       beats: [
         { say: `The new search wins our small test, ${pct(j.all.hits / j.all.n)} against ${pct(m.all.hits / m.all.n)}. Is it ready to ship?`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
@@ -65,7 +65,7 @@ export const measure: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "total-ask", kind: "choice",
       ask: "Deskly opens a second chat for repair shops. It uses the same help pages, but there 8 of 10 questions have a code. Which search is better for this chat?",
       options: ["The old one, because it looked better for the customers", "The new one, because it is better at codes", "Nobody can say, before the whole test runs again"], ok: 1,
       miss: { 0: "It looked better there because few customers ask about codes. Repair shops often do.", 2: "The pages are the same, and each group is measured. Only the mix is new." },
@@ -74,7 +74,7 @@ export const measure: Lesson = {
       panel: scene("mix", 2), panelAfter: { p: "traffic", at: 80 },
     },
     {
-      kind: "show", title: "Test the answers too",
+      id: "answers", kind: "show", title: "Test the answers too",
       keep: "Search and answers can fail alone, so test both after every change.",
       pipe: { show: [...tested], focus: "answer" },
       beats: [
@@ -84,7 +84,7 @@ export const measure: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "answers-ask", kind: "choice",
       ask: "The right page is at place 1, but the answer names a wrong price. Which test finds this mistake?",
       options: ["Recall@3, which looks at the first three pages", "MRR, which looks at the place of the right page", "A test that compares the answer with the page"], ok: 2,
       miss: { 0: "The page is in the first three, so recall@3 says that all is well.", 1: "The page is first, so it gets the full point." },
@@ -93,7 +93,7 @@ export const measure: Lesson = {
       panel: scene("answers", 1),
     },
     {
-      kind: "show", title: "The whole picture",
+      id: "whole", kind: "show", title: "The whole picture",
       keep: "Same questions, before and after, group by group.",
       beats: [
         {

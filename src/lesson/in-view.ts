@@ -19,11 +19,11 @@ export function activePart(picture: Element) {
   return all.length ? { top: Math.min(...all.map((r) => r.top)), bottom: Math.max(...all.map((r) => r.bottom)) } : null;
 }
 
-/** What the reader can see of a picture on a phone: the space between the words that stay above it and the ones that stay below it. */
+/** What the reader can see of a picture on a phone: the space above the words that stay below it. */
 export function roomOf(scroller: Element) {
   const box = scroller.getBoundingClientRect();
-  const above = scroller.querySelector(".lesson-caption"), below = scroller.matches(".lesson-story") ? scroller.querySelector(".lesson-text") : null;
-  return { top: box.top + (above?.getBoundingClientRect().height ?? 0), bottom: box.bottom - (below?.getBoundingClientRect().height ?? 0) };
+  const below = scroller.matches(".lesson-story") ? scroller.querySelector(".lesson-text") : null;
+  return { top: box.top, bottom: box.bottom - (below?.getBoundingClientRect().height ?? 0) };
 }
 
 /** On a phone the words stay in place and the picture scrolls under them. This brings the active part into view. */

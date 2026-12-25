@@ -52,7 +52,7 @@ describe("logic", () => {
     expect(close(3.3, { value: 3.07, tolerance: 0.15 })).toBe(false);
   });
   it("suggests drills of finished lessons, and by-hand drills last", () => {
-    const lesson = { step: 0, done: "2026-12-01" };
+    const lesson = { step: "", done: "2026-12-01" };
     expect(suggest({ lessons: {}, drills: {} })).toBeNull();
     expect(suggest({ lessons: { rag: lesson }, drills: {} })!.id).toBe("explain-rag");
     const hybrid = { lessons: { hybrid: lesson }, drills: {} };
@@ -68,7 +68,7 @@ describe("logic", () => {
 
 describe("pages", () => {
   it("lists every drill, marks the done ones and suggests one", () => {
-    replaceAll({ ...empty(), drills: { "two-models": "2026-01-02" }, lessons: { rag: { step: 0, done: "2026-01-01" } } });
+    replaceAll({ ...empty(), drills: { "two-models": "2026-01-02" }, lessons: { rag: { step: "", done: "2026-01-01" } } });
     render(<Drills />);
     for (const d of DRILLS) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/^Done /)).toHaveLength(1);
@@ -91,7 +91,7 @@ describe("pages", () => {
     expect(screen.getByText(/you can still try this drill/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Text as points" }).getAttribute("href")).toBe("/lesson/embed");
     cleanup();
-    replaceAll({ ...empty(), lessons: { embed: { step: 0, done: "2026-01-01" } } });
+    replaceAll({ ...empty(), lessons: { embed: { step: "", done: "2026-01-01" } } });
     await open("two-models");
     expect(screen.queryByText(/you can still try/)).toBeNull();
   });
@@ -270,7 +270,7 @@ describe("code", () => {
 });
 
 describe("the filters of Practice", () => {
-  const lesson = { step: 0, done: "2026-12-01" };
+  const lesson = { step: "", done: "2026-12-01" };
   const having = (lessons: string[], drills: string[] = []) => ({ ...empty(), started: "2026-12-01", lessons: Object.fromEntries(lessons.map((id) => [id, lesson])), drills: Object.fromEntries(drills.map((id) => [id, "2026-12-02"])) });
   afterEach(() => keepFilter("all"));
 
@@ -286,7 +286,7 @@ describe("the filters of Practice", () => {
     expect(kinds.reduce((n, id) => n + countOf(empty(), id), 0)).toBe(countOf(empty(), "all"));
   });
   it("counts an open round under All and Explain and design, and under Ready for you until it is done", () => {
-    const lesson = { step: 0, done: "2026-12-20" }, p = { ...empty(), lessons: { rag: lesson, model: lesson }, due: { model: { day: "2026-01-01", gap: 0 } } };
+    const lesson = { step: "", done: "2026-12-20" }, p = { ...empty(), lessons: { rag: lesson, model: lesson }, due: { model: { day: "2026-01-01", gap: 0 } } };
     const rounds = (q: typeof p, f: Filter) => showRounds(q, LESSON_LIST, f).map((l) => l.id);
     expect(FILTERS.map((f) => rounds(p, f.id).length)).toEqual([2, 1, 0, 0, 2, 0, 0]);
     expect(rounds(p, "ready")).toEqual(["rag"]);

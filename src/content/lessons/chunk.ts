@@ -14,7 +14,7 @@ export const chunk: Lesson = {
   see: "You will see one help page cut in a bad way and in a good way, and what each cut does to the answers.",
   steps: [
     {
-      kind: "show", title: "One page, many topics",
+      id: "topics", kind: "show", title: "One page, many topics",
       keep: "Cut pages into pieces, so that each piece has one topic and its own place on the map.",
       pipe: { show: [...before], focus: "pages" },
       beats: [
@@ -24,7 +24,7 @@ export const chunk: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "topics-ask", kind: "choice",
       ask: "A customer asks: “How fast do I get my money back?” What should search bring from the refund page?",
       options: ["The whole page", "The section “How the money comes back”", "Only the words “3 to 7 working days”"], ok: 1,
       miss: { 0: "Three of its four parts are about something else.", 2: "Three days until what? These words alone don’t say." },
@@ -33,7 +33,7 @@ export const chunk: Lesson = {
       panel: scene("topics", 2),
     },
     {
-      kind: "show", title: "Too small, and the meaning is gone",
+      id: "small", kind: "show", title: "Too small, and the meaning is gone",
       keep: "Very small pieces lose answers, because a cut takes a fact away from its subject.",
       pipe: { show: [...cut], focus: "cut" },
       beats: [
@@ -44,7 +44,7 @@ export const chunk: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "small-ask", kind: "choice",
       teach: ["Here is one of the small pieces, exactly as search sees it."],
       ask: "A customer asks: “What happens if my monthly payment fails?” Why will search have a problem with this piece?",
       options: ["It uses other words than the question", "It does not say what it is about", "It is about something else"], ok: 1,
@@ -55,7 +55,7 @@ export const chunk: Lesson = {
       panelAfter: { p: "piece", label: "With the words before it", text: `If a payment fails: We try again after three days. After two ${lonely}`, note: "The page is “Instalment plans”." },
     },
     {
-      kind: "show", title: "Too large, and the topics mix",
+      id: "large", kind: "show", title: "Too large, and the topics mix",
       keep: "Large pieces send extra text, and one point can’t stand for many topics.",
       pipe: { show: [...cut], focus: "cut" },
       beats: [
@@ -65,7 +65,7 @@ export const chunk: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "large-ask", kind: "choice",
       ask: "A bank has one file of 80 pages with all its rules. Each search returns this whole file. What is wrong?",
       options: ["The file is too long for any language model to read", "Its one point stands for all topics", "Nothing, because the answer is always inside the file"], ok: 1,
       miss: { 0: "Many language models can read 80 pages. But you pay for all of them with every question.", 2: "It is inside, but between 79 other pages. And with more files, search could not tell which one fits." },
@@ -74,7 +74,7 @@ export const chunk: Lesson = {
       panel: scene("large", 2),
     },
     {
-      kind: "show", title: "Cut at the headings, and add the title",
+      id: "headings", kind: "show", title: "Cut at the headings, and add the title",
       keep: "Cut at headings, put the title on every piece, and test the size on real questions.",
       pipe: { show: [...cut], focus: "cut" },
       beats: [
@@ -86,7 +86,7 @@ export const chunk: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "headings-ask", kind: "choice",
       ask: "You get 2,000 contracts. Each one has numbered clauses, such as “7.2 Late delivery”. How do you cut them?",
       options: ["After every 500 words, the same for all files", "At each clause, with its name and number on it", "Not at all, so that each contract stays complete"], ok: 1,
       miss: { 0: "Many cuts would fall in the middle of a clause.", 2: "One contract has many topics, like the handbook with 50 pages." },
@@ -96,7 +96,7 @@ export const chunk: Lesson = {
       panelAfter: { p: "piece", label: "A made-up piece", text: "Paper supply, Norra Print › 7.2 Late delivery\n\nIf the goods arrive more than ten days late, the buyer may cancel the order without a fee." },
     },
     {
-      kind: "show", title: "The whole picture",
+      id: "whole", kind: "show", title: "The whole picture",
       keep: "Good pieces are cut once, before the first question comes.",
       beats: [
         {

@@ -2,6 +2,7 @@ import { type ComponentType, use } from "react";
 import type { Check } from "@/content/checks";
 import type { Lesson, Panel, SceneId } from "@/content/types";
 import { keep } from "@/lib/load";
+import type { ChooseProps } from "./choose";
 
 /** The files that draw pictures. A lesson loads only the ones that its panels use. */
 const FILES = {
@@ -13,6 +14,8 @@ const FILES = {
   measure: () => import("./scenes/measure"),
   grounded: () => import("./scenes/grounded"),
   scale: () => import("./scenes/scale"),
+  space: () => import("./space/space"),
+  try: () => import("./panels/try"),
   traffic: () => import("./panels/traffic"),
 };
 export type File = keyof typeof FILES;
@@ -20,7 +23,7 @@ export type File = keyof typeof FILES;
 export const SCENE_FILES: Record<SceneId, File> = {
   grow: "model", pile: "model", facts: "model", memory: "model",
   days: "rag", stack: "rag", find: "rag",
-  words: "embed", numbers: "embed", models: "embed",
+  words: "embed", numbers: "embed", pairs: "embed", space: "embed", models: "embed",
   topics: "chunk", shatter: "chunk", large: "chunk", stamp: "chunk",
   lists: "hybrid", code: "hybrid", join: "hybrid", price: "hybrid",
   examples: "measure", run: "measure", mix: "measure", answers: "measure",
@@ -30,13 +33,13 @@ export const SCENE_FILES: Record<SceneId, File> = {
 /** The id of a scene, with a capital, is the name of its component in the file. */
 export const sceneName = (id: SceneId) => id[0]!.toUpperCase() + id.slice(1);
 
-export const filesFor = (panels: Panel[]) => [...new Set(panels.flatMap((p): File[] => (p.p === "scene" ? [SCENE_FILES[p.id]] : p.p === "traffic" ? ["traffic"] : [])))];
+export const filesFor = (panels: Panel[]) => [...new Set(panels.flatMap((p): File[] => (p.p === "scene" ? [SCENE_FILES[p.id]] : p.p === "traffic" ? ["traffic"] : p.p === "try" ? ["try"] : p.p === "map" ? ["space"] : [])))];
 export const loadFile = keep((file) => FILES[file as File]() as Promise<object>);
 
 const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promise<{ CASES: Check[] }>; files: File[] }> = {
   model: { text: () => import("@/content/lessons/model").then((m) => m.model), cases: () => import("./cases/model.data"), files: ["model"] },
   rag: { text: () => import("@/content/lessons/rag").then((m) => m.rag), cases: () => import("./cases/rag.data"), files: ["rag"] },
-  embed: { text: () => import("@/content/lessons/embed").then((m) => m.embed), cases: () => import("./cases/embed.data"), files: ["embed"] },
+  embed: { text: () => import("@/content/lessons/embed").then((m) => m.embed), cases: () => import("./cases/embed.data"), files: ["embed", "space", "try"] },
   chunk: { text: () => import("@/content/lessons/chunk").then((m) => m.chunk), cases: () => import("./cases/chunk.data"), files: ["chunk"] },
   hybrid: { text: () => import("@/content/lessons/hybrid").then((m) => m.hybrid), cases: () => import("./cases/hybrid.data"), files: ["hybrid"] },
   measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure", "traffic"] },
@@ -57,6 +60,22 @@ export const loadLessonPage = keep(async (id) => {
 export function Scene({ id, at }: { id: SceneId; at: number }) {
   const Draw = (use(loadFile(SCENE_FILES[id])) as Record<string, ComponentType<{ at: number }>>)[sceneName(id)]!;
   return <Draw at={at} />;
+}
+/** The list to choose from. Only a few screens need it, so it comes with them. */
+const choose = keep(() => import("./choose"));
+export const loadChoose = () => choose("");
+export function Choose(props: ChooseProps) {
+  const { default: Draw } = use(loadChoose());
+  return <Draw {...props} />;
+}
+
+export function PickMap(props: { q?: number; target: number; onPick?: (page: string) => void }) {
+  const { Pick } = use(loadFile("space")) as { Pick: ComponentType<typeof props> };
+  return <Pick {...props} />;
+}
+export function Try(props: { p: "try"; q: number }) {
+  const { default: Draw } = use(loadFile("try")) as { default: ComponentType<typeof props> };
+  return <Draw {...props} />;
 }
 export function Traffic({ at }: { at?: number }) {
   const { default: Draw } = use(loadFile("traffic")) as { default: ComponentType<{ at?: number }> };

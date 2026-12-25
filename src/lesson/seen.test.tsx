@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Cases } from "@/components/cases";
@@ -14,8 +14,10 @@ import { Talk } from "@/follow/talk";
 import * as store from "@/lib/store";
 import { loadAll } from "./load-all";
 import { mixed } from "./logic";
+import { placeName } from "./option";
 import { Player } from "./player";
 import { MOMENT } from "./seen";
+import { LETTERS } from "./step";
 
 beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
@@ -34,13 +36,23 @@ const result = () => screen.queryByText(/^(Not quite|Yes, that is right)\.$/)?.t
 function open<K extends AskStep["kind"]>(kind: K) {
   const lesson = LESSONS.find((l) => l.steps.some((s) => s.kind === kind)) as Lesson;
   const at = lesson.steps.findIndex((s) => s.kind === kind);
-  store.saveStep(lesson.id, at + 1);
+  store.saveStep(lesson.id, lesson.steps[at]!.id);
   render(<Player lesson={lesson} />);
   return lesson.steps[at] as Extract<AskStep, { kind: K }>;
 }
 
 describe("the order question", () => {
-  const keys = (items: string[], want: string[]) => want.map((i) => String(mixed(items).indexOf(i) + 1)).join("");
+  const keys = (items: string[], want: string[]) => want.map((i) => LETTERS[mixed(items).indexOf(i)]!.toLowerCase()).join("");
+
+  it("shows letters for the keys and places for the order, so that nobody mixes them up", async () => {
+    const user = userEvent.setup();
+    const step = open("order"), all = mixed(step.items);
+    const signs = () => all.map((i) => button(new RegExp(i)).textContent!.replace(i, ""));
+    expect(signs()).toEqual(LETTERS.slice(0, all.length));
+    // A number key still works, for a reader who knows it.
+    await user.keyboard("b1");
+    expect(signs()).toEqual(["2nd", "1st", ...LETTERS.slice(2, all.length)]);
+  });
 
   it("shows the result after Enter on the page, and Enter goes on only when the reader had time to see it", async () => {
     const user = userEvent.setup();
@@ -87,9 +99,10 @@ describe("the order question", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     await user.dblClick(button("Check my order"));
     expect(result()).toBe("Not quite.");
-    const [mine, right] = screen.getAllByRole("list").filter((l) => l.tagName === "OL" && l.children.length === step.items.length).map((l) => [...l.children].map((li) => li.textContent));
-    expect([mine, right]).toEqual([wrong, step.items]);
-    expect(screen.getByText("Your order")).toBeTruthy();
+    // One list in the right order, and each line says where the reader had it.
+    const lines = within(screen.getByRole("list", { name: "The right order" })).getAllByRole("listitem").map((li) => li.textContent);
+    expect(lines).toEqual(step.items.map((item, i) => `${placeName(i + 1)}${item}${wrong[i] === item ? "you had this" : `you had it ${placeName(wrong.indexOf(item) + 1)}`}`));
+    expect(new Set(lines).size).toBe(step.items.length);
   });
 });
 

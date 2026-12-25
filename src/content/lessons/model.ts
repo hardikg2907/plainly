@@ -12,7 +12,7 @@ export const model: Lesson = {
   see: `You will see a real model choose its words, and answer the same question ${runs} times.`,
   steps: [
     {
-      kind: "show", title: "One word at a time",
+      id: "next", kind: "show", title: "One word at a time",
       keep: "A language model writes one likely word after another.",
       pipe: { show: [...base], focus: "model" },
       beats: [
@@ -23,7 +23,7 @@ export const model: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "next-ask", kind: "choice",
       ask: "A model has written “You can pay by credit”. What does it do next?",
       options: ["It looks up how this shop takes payments", "It picks a likely next word, such as “card”", "It plans the whole answer, and then writes it down"], ok: 1,
       miss: { 0: "It has nothing to look things up in. It only reads the text so far.", 2: "A model may plan a little ahead, but no finished answer is waiting. Each word is picked when the model gets there." },
@@ -32,7 +32,7 @@ export const model: Lesson = {
       panel: scene("grow", 3), panelAfter: scene("grow", 4),
     },
     {
-      kind: "show", title: "Same question, different answers",
+      id: "luck", kind: "show", title: "Same question, different answers",
       keep: "The pick has some luck in it, so the same question can get different answers.",
       beats: [
         { say: "Often many next words are possible. The model does not always take the first one. It picks by luck, and likely words win more often.", pic: "After “shipped within”, five times are possible, and each has a small chance.", panel: scene("pile", 0) },
@@ -42,7 +42,7 @@ export const model: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "luck-ask", kind: "choice",
       ask: "A customer asks your assistant for a gift idea and gets “a lamp”. A friend asks the same and gets “a chair”. Why?",
       options: ["The model learned something from the first customer", "Both words were likely, and the model picked by luck", "One of the two answers comes from an error"], ok: 1,
       miss: { 0: "A model does not learn while it answers. Both questions met the same model.", 2: "Two different answers are normal. Nothing went wrong." },
@@ -51,7 +51,7 @@ export const model: Lesson = {
       panel: scene("pile", 2),
     },
     {
-      kind: "show", title: "Likely is not the same as true",
+      id: "true", kind: "show", title: "Likely is not the same as true",
       keep: "A model says likely things. They are not always true.",
       beats: [
         { say: `We asked ${runs} times for the capital of Nepal. All ${data.capital.Kathmandu} answers are right.`, pic: `${data.capital.Kathmandu} dots in one group, “Kathmandu”.`, panel: scene("facts", 0) },
@@ -61,7 +61,7 @@ export const model: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "true-ask", kind: "choice",
       ask: "A model wrote these three sentences for your team. Which one do you check first?",
       options: ["“Water boils at 100 °C at sea level.”", "“Our support team answers the phone until 18:00.”", "“Paris is the capital of France.”"], ok: 1,
       miss: { 0: "The model read this in many texts, so the likely words are also true.", 2: "The model read this in many texts, so the likely words are also true." },
@@ -70,7 +70,7 @@ export const model: Lesson = {
       panel: scene("facts", 3),
     },
     {
-      kind: "show", title: "Everything that the model can see",
+      id: "sees", kind: "show", title: "Everything that the model can see",
       keep: "The model knows its training and the prompt, and nothing else.",
       beats: [
         { say: "Your app sends one text to the model for each answer. This text is called the [[prompt]].", pic: "A box with the name Prompt holds the question. Next to it is the model.", pipe: { show: [...full], focus: "prompt" }, panel: scene("memory", 0) },
@@ -80,7 +80,7 @@ export const model: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "sees-ask", kind: "choice",
       ask: "A chat app greets you by the name that you typed last week. How does it know your name?",
       options: ["The model learned your name last week", "The app saved it and puts it into the prompt", "The model looked it up in the app’s database"], ok: 1,
       miss: { 0: "The model keeps nothing between two answers.", 2: "The model can’t open a database. It only reads the prompt." },
@@ -89,7 +89,7 @@ export const model: Lesson = {
       panel: scene("memory", 3),
     },
     {
-      kind: "show", title: "The whole picture",
+      id: "whole", kind: "show", title: "The whole picture",
       keep: "Question, prompt, model, answer: this is the core of an AI assistant.",
       beats: [
         {

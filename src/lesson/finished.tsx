@@ -49,7 +49,7 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
               : next ? <Button asChild size="lg" className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}<ArrowRightIcon /></Link></Button>
                 : <Button asChild size="lg"><Link to="/">Back to the course</Link></Button>}
             {round && next ? <Button asChild variant="outline" size="lg" className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}</Link></Button> : null}
-            {stopped > 0 ? <Button variant="outline" size="lg" onClick={() => play()}>Continue where you stopped</Button> : null}
+            {stopped ? <Button variant="outline" size="lg" onClick={() => play()}>Continue where you stopped</Button> : null}
             <Button variant="ghost" size="lg" onClick={() => play(1)}>Play the lesson again</Button>
           </div>
           <RoundLine lesson={lesson} />

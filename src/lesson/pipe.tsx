@@ -48,7 +48,7 @@ function fit(name: string, spot: Spot, size: number, icon: number) {
   return { lines, icon: Math.max(...lines.map(wide)) + icon + 7 <= room };
 }
 
-function Box({ id, spot, away, focus, stop, scale }: { id: NodeId; spot: Spot; away?: boolean; focus?: boolean; stop?: number; scale: number }) {
+function Box({ id, spot, away, focus, past, stop, scale }: { id: NodeId; spot: Spot; away?: boolean; focus?: boolean; past?: boolean; stop?: number; scale: number }) {
   const Icon = ICONS[id];
   const { x, y, w, h } = spot;
   const tall = spot.look === "tall", big = h > 90;
@@ -66,6 +66,7 @@ function Box({ id, spot, away, focus, stop, scale }: { id: NodeId; spot: Spot; a
   return (
     <>
       <rect {...rect} className={away ? "fill-panel stroke-control-border/55" : (FILL[id] ?? "fill-panel stroke-muted-foreground")} strokeDasharray={away ? "4 4" : undefined} />
+      {past ? <rect {...rect} className="fill-primary-soft stroke-primary-ink" /> : null}
       {stop === undefined ? null : <rect {...rect} className="sc-fade fill-primary-soft stroke-primary-ink" style={delay(stop)} />}
       {away ? null : <rect {...rect} className={cn("sc-soft fill-primary stroke-primary", focus ? "opacity-100" : "opacity-0")} />}
       <g className={ink}>
@@ -122,7 +123,7 @@ export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = 
           const stop = pipe.ride?.indexOf(n) ?? -1;
           return (
             <g key={n} data-node={n} className={cn(split ? "pipe-split" : isNew(n) ? "pipe-grow" : draw && "sc-fade")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : draw ? delay(turn(n)) : undefined}>
-              <Box id={n} spot={s} scale={scale} focus={pipe.focus === n} stop={stop < 0 ? undefined : 200 + stop * LEG} />
+              <Box id={n} spot={s} scale={scale} focus={pipe.focus === n} past={pipe.past?.includes(n)} stop={stop < 0 ? undefined : 200 + stop * LEG} />
               {note ? (
                 <text x={beside ? s.x + s.w / 2 + 10 : s.x} y={beside ? s.y + 5 : s.y + s.h / 2 + (narrow ? 17 : 20)} textAnchor={beside ? "start" : "middle"}
                   // The outline in the colour of the panel keeps the note readable where a line passes under it.

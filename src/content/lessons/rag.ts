@@ -16,7 +16,7 @@ export const rag: Lesson = {
   see: `You will see a model get the same customer question wrong again and again, and then you will see one page fix it.`,
   steps: [
     {
-      kind: "show", title: "A wrong answer that sounds right",
+      id: "wrong", kind: "show", title: "A wrong answer that sounds right",
       keep: "The model never saw your pages, so it writes what sounds likely.",
       pipe: { show: [...start], focus: "prompt" },
       beats: [
@@ -27,7 +27,7 @@ export const rag: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "wrong-ask", kind: "choice",
       ask: "The assistant also promises free gift wrapping. Deskly has never offered that. Where does the promise come from?",
       options: ["Someone wrote it on a help page", "Many shops offer it, so it sounds likely", "The app sent it the page of another shop"], ok: 1,
       miss: { 0: "The model has not seen any help page yet.", 2: "The app sent no page at all. The prompt had only the question." },
@@ -36,7 +36,7 @@ export const rag: Lesson = {
       panel: scene("days", 3),
     },
     {
-      kind: "show", title: "Put the page into the prompt",
+      id: "page", kind: "show", title: "Put the page into the prompt",
       keep: "Put the right page into the prompt, next to the question.",
       beats: [
         { say: "Remember what the model can see: its training and the prompt. Training it again is slow and expensive. But we write the prompt ourselves.", pic: "The prompt has only the question. The help page stands outside.", panel: scene("days", 4) },
@@ -46,7 +46,7 @@ export const rag: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "page-ask", kind: "choice",
       ask: "Tomorrow Deskly changes the rule to 21 days. How does the assistant learn about it?",
       options: ["You train the model again", "You change the help page that goes into the prompt", "It finds out by itself after a few customers"], ok: 1,
       miss: { 0: "Training is slow and expensive, and you would repeat it after each change.", 2: "A model does not learn from its answers. It reads only the prompt." },
@@ -55,7 +55,7 @@ export const rag: Lesson = {
       panel: scene("days", 7),
     },
     {
-      kind: "show", title: "Why not send every page?",
+      id: "all", kind: "show", title: "Why not send every page?",
       keep: "All pages may not fit into one prompt, you pay for each token, and a model can miss facts in a very long prompt.",
       beats: [
         { say: `We said that a model writes word by word. In fact it uses [[token|tokens]]: short words, or pieces of longer ones. Our model cuts “earbuds” into ${tokens.length}: ${tokens.slice(0, -1).join(", ")} and ${tokens.at(-1)}.`, pic: "The word “earbuds” falls into its tokens.", panel: scene("stack", 0) },
@@ -66,7 +66,7 @@ export const rag: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "all-ask", kind: "choice",
       ask: "You have 3,000 pages. A customer asks how long a gift card lasts. What do you send to the model?",
       options: ["All 3,000 pages, so that nothing is missing", "The question, and the page about gift cards", "Only the question, because it is short"], ok: 1,
       miss: { 0: "They may not fit, and you would pay for 3,000 pages to answer one small question.", 2: "Then the model has no facts and writes what sounds likely." },
@@ -75,7 +75,7 @@ export const rag: Lesson = {
       panel: scene("stack", 3),
     },
     {
-      kind: "show", title: "Find the page first",
+      id: "find", kind: "show", title: "Find the page first",
       keep: "RAG: search finds the page, the prompt carries it, and the model writes. A wrong page gives a wrong answer.",
       pipe: { show: [...full], focus: "search" },
       beats: [
@@ -86,7 +86,7 @@ export const rag: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "find-ask", kind: "choice",
       ask: "Your assistant uses RAG. It tells a customer a wrong price, and it sounds sure. What do you check first?",
       options: ["Which page search put into the prompt", "Whether a larger model gives the right price", "Whether the temperature is too high"], ok: 0,
       miss: { 1: "A larger model can’t know your price either. It must be in the prompt.", 2: "Less luck makes the answers more alike, but not more true." },
@@ -95,7 +95,7 @@ export const rag: Lesson = {
       panel: scene("find", 3),
     },
     {
-      kind: "show", title: "The whole picture",
+      id: "whole", kind: "show", title: "The whole picture",
       keep: "An answer is only as good as the page that search finds.",
       beats: [
         {

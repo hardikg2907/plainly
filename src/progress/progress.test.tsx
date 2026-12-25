@@ -23,6 +23,7 @@ import { Panels } from "@/frame/panels";
 import { SideMenu } from "@/frame/side-menu";
 import { answersOf, finished, nextStep, remembered, rememberedLine, stateOf, week } from "./logic";
 import { loadAll } from "@/lesson/load-all";
+import { nameAt } from "@/lesson/place";
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
@@ -30,7 +31,7 @@ vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/less
 beforeAll(loadAll);
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-21", ...over });
-const done = (...days: string[]) => Object.fromEntries(days.map((day, i) => [LESSONS[i]!.id, { step: 0, done: day }]));
+const done = (...days: string[]) => Object.fromEntries(days.map((day, i) => [LESSONS[i]!.id, { step: "", done: day }]));
 const mark = (day: string, got: number, kind: store.MarkKind, text = "") => ({ day, got, of: 3, kind, text, cases: true as const });
 
 beforeEach(() => {
@@ -47,10 +48,10 @@ describe("the next step", () => {
   it("welcomes a new visitor", () => expect(nextStep(store.empty(), TODAY)).toEqual({ kind: "welcome" }));
   it("is the half-finished lesson, and a due question only when all lessons are finished", () => {
     const due = { rag: { day: TODAY, gap: 0 } };
-    expect(next({ lessons: { ...done("2026-12-22"), embed: { step: 3, done: null } }, due })).toMatchObject({ kind: "lesson", half: true, lesson: { id: "embed" } });
+    expect(next({ lessons: { ...done("2026-12-22"), embed: { step: "map", done: null } }, due })).toMatchObject({ kind: "lesson", half: true, lesson: { id: "embed" } });
     expect(next({ lessons: done(...LESSONS.map(() => "2026-12-22")), due })).toEqual({ kind: "check", ids: ["rag"] });
   });
-  it("prefers a half-finished later lesson to an earlier untouched one", () => expect(next({ lessons: { hybrid: { step: 2, done: null } } })).toMatchObject({ half: true, lesson: { id: "hybrid" } }));
+  it("prefers a half-finished later lesson to an earlier untouched one", () => expect(next({ lessons: { hybrid: { step: "alike-ask", done: null } } })).toMatchObject({ half: true, lesson: { id: "hybrid" } }));
   it("welcomes someone who saved nothing but study days or old starting answers", () => {
     expect(nextStep(store.clean({ v: 1, started: "2026-12-01", day0: { rag: "guess" }, planDays: [2] })!, TODAY)).toEqual({ kind: "welcome" });
   });
@@ -96,7 +97,7 @@ describe("the two counts", () => {
     expect(rememberedLine(at({ lessons: done(TODAY), marks: { rag: [mark(TODAY, 3, "lesson")] } }), TODAY)).toEqual([]);
   });
   it("the Progress page says that a half-finished lesson is started", () => {
-    store.replaceAll(at({ lessons: { rag: { step: 3, done: null } } }));
+    store.replaceAll(at({ lessons: { rag: { step: "page", done: null } } }));
     render(<ProgressPage />);
     expect(screen.getAllByText("Lesson started")).toHaveLength(1);
     expect(screen.getAllByText("Not started")).toHaveLength(LESSONS.length - 1);
@@ -104,7 +105,7 @@ describe("the two counts", () => {
   it("lists the answer from the lesson first", () => expect(answersOf(p, "rag").map((s) => s.text)).toEqual(["first", "better"]));
   it("moves a question from new to started to learned to remembered", () => {
     expect(stateOf(at({}), "rag")).toBe("new");
-    expect(stateOf(at({ lessons: { rag: { step: 3, done: null } } }), "rag")).toBe("started");
+    expect(stateOf(at({ lessons: { rag: { step: "page", done: null } } }), "rag")).toBe("started");
     expect(stateOf(at({ lessons: done(TODAY) }), LESSONS[0]!.question)).toBe("learned");
     expect(stateOf(at({ marks: { rag: [mark(TODAY, 2, "cold")] } }), "rag")).toBe("learned");
     expect(stateOf(p, "rag")).toBe("remembered");
@@ -114,7 +115,8 @@ describe("the two counts", () => {
     // Written by the version with the score from 0 to 100.
     const saved = JSON.stringify({ v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-13", "2026-12-22"], lessons: { model: { step: 0, done: "2026-12-10" }, rag: { step: 0, done: "2026-12-13" }, embed: { step: 4, done: null } }, marks: { model: [{ day: "2026-12-10", got: 2, of: 3, kind: "lesson", text: "first", cases: true }, { day: "2026-12-12", got: 3, of: 3, kind: "cold", text: "again", cases: true }], rag: [{ day: "2026-12-13", got: 3, of: 3, kind: "lesson", text: "", cases: true }, { day: "2026-12-15", got: 4, of: 4, kind: "cold", text: "ticked" }] }, due: { model: { day: "2026-12-29", gap: 1 }, rag: { day: "2026-12-24", gap: 0 } }, drills: { "two-models": "2026-12-22" }, projects: { "help-centre": [0, 2] }, drafts: {} });
     const p = store.clean(JSON.parse(saved))!;
-    expect(p).toEqual({ ...JSON.parse(saved), plans: [], drillDays: {}, rounds: {} });
+    // An old number of a step becomes the name of the part where the reader was.
+    expect(p).toEqual({ ...JSON.parse(saved), lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "", done: "2026-12-13" }, embed: { step: "map", done: null } }, plans: [], drillDays: {}, rounds: {} });
     expect([finished(p).n, remembered(p)]).toEqual([2, 1]);
     localStorage.setItem("plainly.seen", JSON.stringify({ lessons: ["model"], score: 9 }));
     store.replaceAll(p);
@@ -136,7 +138,7 @@ describe("the course page", () => {
   it("shows the same place as the lesson itself, for every saved step and every stage of the ending", () => {
     for (const l of LESSONS) {
       const taught = l.steps.length;
-      const states = [...l.steps.map((_, i) => ({ step: i + 1, draft: undefined })), ...([["write", []], ["compare", []], ["cases", []], ["cases", [0, 0]]] as const).map(([stage, picks]) => ({ step: taught + 1, draft: { day: TODAY, stage, text: "", set: 0, picks: [...picks], at: picks.length ? 1 : 0 } }))];
+      const states = [...l.steps.map((_, i) => ({ step: nameAt(l, i + 1), draft: undefined })), ...([["write", []], ["compare", []], ["cases", []], ["cases", [0, 0]]] as const).map(([stage, picks]) => ({ step: nameAt(l, taught + 1), draft: { day: TODAY, stage, text: "", set: 0, picks: [...picks], at: picks.length ? 1 : 0 } }))];
       for (const { step, draft } of states) {
         const saved = at({ lessons: { [l.id]: { step, done: null } }, drafts: draft ? { [`l-${l.question}`]: draft } : {} });
         store.replaceAll(saved);

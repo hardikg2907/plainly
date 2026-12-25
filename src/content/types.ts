@@ -2,16 +2,21 @@ import type { Method } from "../lib/search";
 
 export type NodeId = "question" | "pages" | "cut" | "search" | "meaning" | "keyword" | "join" | "prompt" | "model" | "answer" | "test";
 export type Tone = "ok" | "bad" | "soft";
-/** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. */
-export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
+/** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. `past` are the boxes where it has been. */
+export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; past?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
-export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh";
+export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh";
 export type Panel =
-  /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. */
-  | { p: "scene"; id: SceneId; at: number }
+  /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. With `enter`, it begins at the beat before it and moves. */
+  | { p: "scene"; id: SceneId; at: number; enter?: boolean }
   /** The stops of the ride through the diagram, one line each. */
   | { p: "walk"; stops: { at: NodeId; text: string }[] }
-  | { p: "map"; q?: number; free?: boolean }
+  /** What stands in one box while a question goes through the diagram. */
+  | { p: "stop"; title?: string; lines: string[] }
+  /** All pages on the map, to pick one. With `q`, the question has landed. */
+  | { p: "map"; q?: number }
+  /** The reader chooses a question and sees how far the pages are. */
+  | { p: "try"; q: number }
   | { p: "code"; text: string; mark?: number[]; note?: string }
   | { p: "piece"; label: string; text: string; note?: string }
   | { p: "results"; q: number; methods: Method[]; k?: number; simple?: boolean }
@@ -21,19 +26,26 @@ export type Panel =
   | { p: "traffic"; at?: number }
   | { p: "table"; title: string; head: string[]; rows: string[][]; strong?: number };
 
-/** One or two short sentences, and one change in the picture. */
+/** One thought: at most one new idea, and one change in the picture. */
 export interface Beat {
+  /** A line break stands between its two parts. */
   say: string;
   /** The same change in words, for a reader who can't see the picture. */
   pic: string;
   pipe?: Pipe;
   panel?: Panel;
 }
-interface Base { pipe?: Pipe; panel?: Panel }
+interface Base {
+  /** Saved progress uses this name. Never change it for a step that readers have seen, see src/lib/old-steps.ts. */
+  id: string;
+  pipe?: Pipe; panel?: Panel;
+}
 /** Teaches one idea. There is nothing to answer. */
 export interface ShowStep extends Base {
   kind: "show";
   title: string;
+  /** The picture takes the full width, and the words stand under it. */
+  wide?: boolean;
   beats: Beat[];
   /** One line for the "So far" list. */
   keep: string;

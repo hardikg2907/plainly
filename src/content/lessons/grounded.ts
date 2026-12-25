@@ -13,7 +13,7 @@ export const grounded: Lesson = {
   see: "You will see a model read the right page and still answer wrong, and you will learn where to look first.",
   steps: [
     {
-      kind: "show", title: "Three places can break",
+      id: "places", kind: "show", title: "Three places can break",
       keep: "Look at the search, then at the prompt, then at the answer. Repair the first place that broke.",
       pipe: { show: [...full] },
       beats: [
@@ -25,7 +25,7 @@ export const grounded: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "places-ask", kind: "choice",
       ask: "A library assistant names a wrong closing time. The right page was in the prompt. A teammate wants to improve the search. What do you say?",
       options: ["Good idea, because each wrong answer starts with the search", "The search did its job, so I look at the prompt next", "The page is the problem, so we write it again first"], ok: 1,
       miss: { 0: "Here the right page was found, so a better search changes nothing.", 2: "The page has the right time. First find out if the model could use it." },
@@ -34,7 +34,7 @@ export const grounded: Lesson = {
       pipe: { show: [...full] }, panel: scene("broken", 4),
     },
     {
-      kind: "show", title: "Can the model use the page?",
+      id: "use", kind: "show", title: "Can the model use the page?",
       keep: "Ask again with only the right page. Then you see if the other pages are in the way, or if the model can’t use the page.",
       pipe: { show: [...full], focus: "prompt" },
       beats: [
@@ -46,7 +46,7 @@ export const grounded: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "use-ask", kind: "choice",
       ask: "With the right page and 8 others in the prompt, most of 20 answers are wrong. With only the right page, most are still wrong. What do you do next?",
       options: ["Send fewer pages, because the other 8 were in the way", "Repair the search, because it brought the wrong pages", "Read the page yourself, and try a stronger model"], ok: 2,
       miss: { 0: "In your test the 8 pages were gone, and the answers were still wrong.", 1: "The right page was there both times, so the search did its job." },
@@ -55,7 +55,7 @@ export const grounded: Lesson = {
       panel: scene("crowd", 4),
     },
     {
-      kind: "show", title: "Let it say “I don’t know”",
+      id: "refuse", kind: "show", title: "Let it say “I don’t know”",
       keep: "A rule for “I don’t know” stops some made-up answers. Count two errors: made-up answers and wrong refusals.",
       pipe: { show: [...full], focus: "prompt" },
       beats: [
@@ -67,7 +67,7 @@ export const grounded: Lesson = {
       ],
     },
     {
-      kind: "number", value: 2, tolerance: 0, unit: "of 6",
+      id: "refuse-ask", kind: "number", value: 2, tolerance: 0, unit: "of 6",
       ask: "Your turn. You test six questions. How many of them get a wrong refusal?",
       hint: "Look for “I don’t know”, and then look if a page has the answer.",
       then: ["The questions about cash and about Japan: a page has the answer, and the assistant refused.", "“I don’t know” about old desks is honest, because no page has the answer. The shop in Paris is the other error: a made-up answer."],
@@ -81,7 +81,7 @@ export const grounded: Lesson = {
       ] },
     },
     {
-      kind: "show", title: "Check the answer against the page",
+      id: "proof", kind: "show", title: "Check the answer against the page",
       keep: "Ask for a quote. Code checks that it is real, and a reader checks that it backs up the answer.",
       pipe: { show: [...full], focus: "answer" },
       beats: [
@@ -93,7 +93,7 @@ export const grounded: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "proof-ask", kind: "choice",
       ask: "A bike shop assistant writes: “Yes, the repair is free.” Its quote: “A bike light is free with each repair.” Your code finds this sentence on the page. What do you do?",
       options: ["Send it, because the quote is real and stands on the page", "Stop it, because the quote does not say this", "Stop it, because the model invented the quote"], ok: 1,
       miss: { 0: "The sentence is real, but only the light is free in it.", 2: "The code found the sentence on the page, so it is not invented." },
@@ -102,7 +102,7 @@ export const grounded: Lesson = {
       panel: scene("proof", 3),
     },
     {
-      kind: "show", title: "The whole picture",
+      id: "whole", kind: "show", title: "The whole picture",
       keep: "Three places, one order: the search, the prompt, the answer.",
       beats: [
         {

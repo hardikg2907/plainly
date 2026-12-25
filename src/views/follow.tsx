@@ -37,7 +37,7 @@ function Shut({ lesson, title, children, to, button }: { lesson: Lesson; title: 
 const Open = ({ lesson }: { lesson: Lesson }) => <Talk lesson={lesson} round={use(loadRound(lesson.id))} />;
 
 function Gate({ lesson }: { lesson: Lesson }) {
-  const state = useRoundState(lesson), started = useSelect((p) => (p.lessons[lesson.id]?.step ?? 0) > 0);
+  const state = useRoundState(lesson), started = useSelect((p) => Boolean(p.lessons[lesson.id]?.step));
   if (state === "locked") return <Shut lesson={lesson} title="First the lesson, then the follow-up round" to={`/lesson/${lesson.id}`} button={started ? "Continue the lesson" : "Start the lesson"}>In this round, the interviewer goes on from your answer in the lesson “{lesson.title}”. The round opens when you finish the lesson.</Shut>;
   if (state === "due") return <Shut lesson={lesson} title="The question of this lesson is back today" to="/check" button="Answer it now">This round would give its answer away. It opens again when you have answered the question. Your place in the round is saved.</Shut>;
   return <Open lesson={lesson} />;

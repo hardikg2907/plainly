@@ -1,8 +1,7 @@
 import type { Panel } from "@/content/types";
-import { Scene, Traffic } from "./load";
+import { PickMap, Scene, Traffic, Try } from "./load";
 import Board from "./panels/board";
 import Code from "./panels/code";
-import HelpMap from "./panels/map";
 import Piece from "./panels/piece";
 import Places from "./panels/places";
 import Points from "./panels/points";
@@ -16,14 +15,19 @@ interface Props {
   answered: boolean;
   replay: number;
   still: boolean;
+  /** The question that will land on the map. */
+  target?: number;
   onPick?: (page: string) => void;
 }
 
-export function PanelView({ panel, answered, replay, still, onPick }: Props) {
+export function PanelView({ panel, answered, replay, still, target, onPick }: Props) {
   switch (panel.p) {
-    case "scene": return <Stage at={panel.at} replay={replay} still={still}>{(at) => <Scene id={panel.id} at={at} />}</Stage>;
+    case "scene": return <Stage key={panel.id} at={panel.at} enter={panel.enter} replay={replay} still={still}>{(at) => <Scene id={panel.id} at={at} />}</Stage>;
     case "walk": return <Walk key={replay} {...panel} />;
-    case "map": return <HelpMap q={panel.q} free={panel.free} onPick={onPick} />;
+    case "map": return <PickMap q={panel.q} target={panel.q ?? target!} onPick={onPick} />;
+    case "try": return <Try {...panel} />;
+    // It stands under its box, so the diagram draws it.
+    case "stop": return null;
     case "code": return <Code {...panel} />;
     case "piece": return <Piece {...panel} />;
     case "results": return <Results {...panel} />;

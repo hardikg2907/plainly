@@ -132,6 +132,8 @@ function panelMarkdown(panel: Panel, answered = false): string {
   switch (panel.p) {
     case "scene": return "";
     case "walk": return numbered(panel.stops.map((s) => `**${NAMES[s.at]}:** ${md(s.text)}`));
+    case "stop": return panel.title ? `${md(panel.title)}: ${panel.lines.map(md).join("; ")}` : "";
+    case "try":
     case "map": {
       if (panel.q === undefined) return "";
       const { question, page } = data.questions[panel.q]!;
@@ -219,7 +221,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
       case "show":
         out.push(h(3, md(step.title)));
         for (const beat of step.beats) {
-          out.push(md(beat.say), `> Picture: ${md(beat.pic)}`);
+          out.push(...beat.say.split("\n").map(md), `> Picture: ${md(beat.pic)}`);
           panel(beat.panel ?? step.panel);
         }
         out.push(`**Main point:** ${md(step.keep)}`);

@@ -22,7 +22,7 @@ export const hybrid: Lesson = {
   see: "You will see vector search fail on an error code, an older kind of search find it, and the two work together.",
   steps: [
     {
-      kind: "show", title: "24 pages that look alike",
+      id: "alike", kind: "show", title: "24 pages that look alike",
       keep: "An exact code has very little meaning, so vector search often mixes codes up.",
       pipe: { show: [...one], focus: "search" },
       beats: [
@@ -33,7 +33,7 @@ export const hybrid: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "alike-ask", kind: "choice",
       ask: "Your company searches its own documents with vector search. Which question will it find hardest?",
       options: ["“How do I ask for time off?”", "“Where is invoice INV-20418?”", "“My laptop is too slow, what can I do?”"], ok: 1,
       miss: { 0: "This has a clear meaning, so it lands close to the page about holidays.", 2: "This has a clear meaning, so it lands close to the page about computers." },
@@ -42,7 +42,7 @@ export const hybrid: Lesson = {
       panel: scene("lists", 3),
     },
     {
-      kind: "show", title: "Look for the exact word",
+      id: "exact", kind: "show", title: "Look for the exact word",
       keep: "Keyword search finds exact words, and a rare word counts most. The usual formula is BM25.",
       beats: [
         { say: `Remember the simple search that compares words. It is usually called keyword search, and it looks through the same pieces. “E-781” is in only ${kw.piecesWith("E-781")} of ${kw.size} pieces.`, pic: `A field of ${kw.size} small pieces. One lights up.`, pipe: { show: [...two], focus: "keyword" }, panel: scene("code", 0) },
@@ -51,7 +51,7 @@ export const hybrid: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "exact-ask", kind: "choice",
       ask: "“Is SKU-4471 in stock?” Which word gets the most points in keyword search?",
       options: ["“stock”", "“SKU-4471”", "Neither gets more"], ok: 1,
       miss: { 2: "A rare word gets more points than a common one.", 0: `“stock” is in ${kw.piecesWith("stock")} pieces. The other word is in fewer.` },
@@ -60,7 +60,7 @@ export const hybrid: Lesson = {
       panel: scene("code", 1),
     },
     {
-      kind: "show", title: "Two lists, one prompt",
+      id: "join", kind: "show", title: "Two lists, one prompt",
       keep: "Hybrid search runs both searches and joins the lists by place, with reciprocal rank fusion.",
       beats: [
         { say: "Vector search understands meaning, and keyword search finds codes. So run both. This is [[hybrid|hybrid search]]. But now you have two lists for one prompt.", pic: "Two lists for E-781. The right page is far down in one, and first in the other.", pipe: { show: [...joined], focus: "join" }, panel: scene("join", 0) },
@@ -70,7 +70,7 @@ export const hybrid: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "join-ask", kind: "choice",
       ask: "Page A is first in one list and missing in the other. Page B is second in both lists. Which one wins with RRF?",
       options: ["Page A", "Page B"], ok: 1,
       miss: { 0: "It gets the points for one first place, and nothing from the other list." },
@@ -79,7 +79,7 @@ export const hybrid: Lesson = {
       panel: { p: "points" },
     },
     {
-      kind: "show", title: "What it costs",
+      id: "price", kind: "show", title: "What it costs",
       keep: "Joining found every code. Plain questions may have got worse, and a reranker did not simply repair them.",
       pipe: { show: [...joined], focus: "join", notes: { join: { t: "by place" } } },
       beats: [
@@ -91,7 +91,7 @@ export const hybrid: Lesson = {
       ],
     },
     {
-      kind: "choice",
+      id: "price-ask", kind: "choice",
       ask: "You add keyword search to your company’s assistant. The total score goes up. What do you look at before you ship it?",
       options: ["Each kind of question by itself", "The total, which shows that it got better", "The questions with codes, which you built it for"], ok: 0,
       miss: { 1: `Our total went up too, and ${normal.worse} plain questions still got worse.`, 2: `The codes got better for us too. But ${normal.worse} plain questions got worse, and you would not see that.` },
@@ -100,7 +100,7 @@ export const hybrid: Lesson = {
       panel: { p: "board", methods: ["meaning", "position"] },
     },
     {
-      kind: "show", title: "The whole picture",
+      id: "whole", kind: "show", title: "The whole picture",
       keep: "Two searches, one joined list, and the best three go to the model.",
       beats: [
         {

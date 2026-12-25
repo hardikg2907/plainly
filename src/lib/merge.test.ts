@@ -3,11 +3,11 @@ import { extendTailwindMerge } from "tailwind-merge";
 import { expect, it } from "vitest";
 import { merge } from "./merge";
 
-const full = extendTailwindMerge({ extend: { theme: { animate: ["fade", "fade-out", "pop-in", "pop-out", "drop-in", "rise-out", "slide-in", "slide-out"] } } });
+const full = extendTailwindMerge({ extend: { theme: { animate: ["fade", "fade-out", "pop-in", "pop-out", "drop-in", "rise-out", "slide-in", "slide-out", "words", "from-right"] } } });
 const CLASS = /^(?:-?[a-z][a-z0-9]*(?:-|\[)|[a-z[&*].*:|flex$|grid$|block$|hidden$|border$|relative$|absolute$|truncate$)/;
 const src = new URL("../", import.meta.url).pathname;
 /** Every text in quotes that looks like a list of classes. */
-const lists = (file: string) => [...readFileSync(src + file, "utf8").matchAll(/"([\w[\]&(){}:;,.\-/%*>=!#+$~^'@ ]+)"/g)].map((m) => m[1]!).filter((s) => s.split(" ").every((w) => CLASS.test(w) || /^[a-z]+$/.test(w)) && CLASS.test(s) && !s.includes("sr-only"));
+const lists = (file: string) => [...readFileSync(src + file, "utf8").replace(/data-slot="[^"]*"/g, "").matchAll(/"([\w[\]&(){}:;,.\-/%*>=!#+$~^'@ ]+)"/g)].map((m) => m[1]!).filter((s) => s.split(" ").every((w) => CLASS.test(w) || /^[a-z]+$/.test(w)) && CLASS.test(s) && !s.includes("sr-only"));
 const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx") && !f.includes(".test."));
 
 it("merges the classes of this site as the full tailwind-merge does", () => {

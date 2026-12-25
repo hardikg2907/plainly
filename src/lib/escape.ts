@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent } from "react";
 
-const OPEN = "[role=dialog]:not([data-state=closed])";
+const OPEN = "[role=dialog]:not([data-state=closed]), [role=listbox][data-state=open]";
 
-/** Escape leaves the screen. An open dialog or popover takes the key first, and the code editor keeps it for itself. */
+/** Escape leaves the screen. An open dialog, popover or list takes the key first, and the code editor keeps it for itself. */
 export function useEscape(leave: () => void) {
   const run = useEffectEvent(leave);
   useEffect(() => {

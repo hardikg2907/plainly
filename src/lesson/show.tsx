@@ -1,56 +1,41 @@
 import { RepeatIcon } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/icon-button";
 import { RichText } from "@/components/rich-text";
 import type { ShowStep } from "@/content/types";
 import { plain } from "@/lib/markup";
 import { cn } from "@/lib/utils";
-
-/** The text stands in the middle, so a new sentence moves the earlier ones up. They glide there, and the reader does not lose the line. */
-function useGlide(beat: number, still: boolean) {
-  const root = useRef<HTMLDivElement>(null);
-  const tops = useRef(new Map<Element, number>());
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const quick = still || typeof el.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const now = new Map<Element, number>();
-    for (const part of el.querySelectorAll<HTMLElement>("[data-line]")) {
-      now.set(part, part.offsetTop);
-      const from = tops.current.get(part);
-      if (quick || from === undefined || Math.abs(from - part.offsetTop) < 1) continue;
-      part.animate([{ transform: `translateY(${from - part.offsetTop}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
-    }
-    tops.current = now;
-    // On a low screen the newest sentence can be under the edge.
-    el.querySelector("[aria-current]")?.scrollIntoView?.({ block: "nearest" });
-  }, [beat, still]);
-  return root;
-}
+import { whenStill } from "./stage";
 
 export const Replay = (props: { className?: string; onClick: () => void }) => <IconButton label="Play again" {...props}><RepeatIcon /></IconButton>;
+/** The two parts of a thought. */
+export const partsOf = (say: string) => say.split("\n");
 
 interface Props {
   step: ShowStep;
   beat: number;
   still: boolean;
-  /** On a phone the button stands next to the title, where it does not cover the picture. */
-  onReplay?: () => void;
+  /** The title takes focus when a step begins. */
+  id?: string;
 }
-export function ShowText({ step, beat, still, onReplay }: Props) {
-  const now = step.beats[beat]!;
-  const root = useGlide(beat, still);
+/** One thought. The old words leave, the picture moves, and when it stands still, the new words come. */
+export function ShowText({ step, beat, still, id }: Props) {
+  const now = step.beats[beat]!, before = still ? undefined : step.beats[beat - 1];
+  const root = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(-1);
+  const waits = !still && ready !== beat;
+  useEffect(() => {
+    if (!waits) return;
+    return whenStill(root.current?.closest(".lesson-sides")?.querySelector("[data-moves]") ?? null, () => setReady(beat));
+  }, [waits, beat]);
   return (
-    <div ref={root} className="relative animate-fade">
-      {onReplay ? <Replay className="absolute -top-2 -right-2" onClick={onReplay} /> : null}
-      <h2 data-line tabIndex={-1} id="ask" className="type-step lesson-title mb-7 text-balance max-[899px]:pr-10">{step.title}</h2>
-      <ol className="flex flex-col gap-4">
-        {step.beats.slice(0, beat + 1).map((b, i) => (
-          <li key={b.say} data-line aria-current={i === beat ? "step" : undefined} className={cn("text-pretty", i < beat ? "type-teach text-muted-foreground max-[899px]:hidden" : "type-now", i === beat && !still && "sc-in")}>
-            <RichText text={b.say} />
-          </li>
-        ))}
-      </ol>
+    <div ref={root} className="lesson-thought">
+      <h2 tabIndex={-1} id={id} className="lesson-over">{step.title}</h2>
+      <div className="relative">
+        {waits && before ? <div key={`old ${beat}`} aria-hidden="true" className="lesson-say absolute inset-x-0 top-0 animate-fade-out">{partsOf(before.say).map((t) => <p key={t}><RichText text={t} words={false} /></p>)}</div> : null}
+        {/* A screen reader gets the words at once. */}
+        <div key={beat} data-say="" data-waits={waits ? "" : undefined} className={cn("lesson-say", waits ? "opacity-0" : !still && "animate-words")}>{partsOf(now.say).map((t) => <p key={t}><RichText text={t} /></p>)}</div>
+      </div>
       <p aria-live="polite" className="sr-only">{beat > 0 ? `${plain(now.say)} The picture: ${now.pic}` : ""}</p>
     </div>
   );
