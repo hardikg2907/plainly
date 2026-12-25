@@ -1,0 +1,139 @@
+{
+ "pieces": 58,
+ "questions": 38,
+ "walk": [
+  {
+   "links": 2,
+   "room": 1,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.1007,
+   "compared": 4.7,
+   "meanLinks": 2.6
+  },
+  {
+   "links": 3,
+   "room": 1,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.1883,
+   "compared": 8.1,
+   "meanLinks": 4
+  },
+  {
+   "links": 4,
+   "room": 1,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.2396,
+   "compared": 10.4,
+   "meanLinks": 5.4
+  },
+  {
+   "links": 6,
+   "room": 1,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.3212,
+   "compared": 15.2,
+   "meanLinks": 8.1
+  },
+  {
+   "links": 8,
+   "room": 1,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.4242,
+   "compared": 19,
+   "meanLinks": 10.8
+  }
+ ],
+ "room": [
+  {
+   "links": 4,
+   "room": 1,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.2396,
+   "compared": 10.4,
+   "meanLinks": 5.4
+  },
+  {
+   "links": 4,
+   "room": 3,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.4052,
+   "compared": 16.5,
+   "meanLinks": 5.4
+  },
+  {
+   "links": 4,
+   "room": 6,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.5422,
+   "compared": 21.9,
+   "meanLinks": 5.4
+  },
+  {
+   "links": 4,
+   "room": 10,
+   "rule": false,
+   "walks": 2204,
+   "found": 0.6751,
+   "compared": 28.1,
+   "meanLinks": 5.4
+  },
+  {
+   "links": 4,
+   "room": 1,
+   "rule": true,
+   "walks": 2204,
+   "found": 0.4047,
+   "compared": 13.7,
+   "meanLinks": 5
+  },
+  {
+   "links": 4,
+   "room": 3,
+   "rule": true,
+   "walks": 2204,
+   "found": 0.6715,
+   "compared": 22.2,
+   "meanLinks": 5
+  },
+  {
+   "links": 4,
+   "room": 6,
+   "rule": true,
+   "walks": 2204,
+   "found": 0.8126,
+   "compared": 28.8,
+   "meanLinks": 5
+  },
+  {
+   "links": 4,
+   "room": 10,
+   "rule": true,
+   "walks": 2204,
+   "found": 0.9465,
+   "compared": 35,
+   "meanLinks": 5
+  }
+ ],
+ "lists": {
+  "pieces": 24,
+  "links": 96,
+  "inside": 96,
+  "fromOutside": 13,
+  "walks": 336,
+  "end": 279
+ },
+ "file": {
+  "pieces": 200000,
+  "numbers": 1024,
+  "links": 16,
+  "bytes": 848059322
+ }
+}

@@ -32,5 +32,8 @@ export const WORDS: Word[] = [
   { id: "index", name: "Vector index", text: "Links between similar pieces, made before the first question. A search follows them and skips most pieces, so it is fast, but it can miss some." },
   { id: "hnsw", name: "HNSW", text: "A common kind of vector index. Its upper layers have few pieces and long links, for the first steps. Its lowest layer has all pieces and short links, for the last ones. The short name is made from “hierarchical navigable small world”." },
   { id: "tenant", name: "Tenant", text: "One customer of a system that many customers share, such as one shop. Each tenant may see only its own data." },
+  { id: "ram", name: "Memory (RAM)", text: "The fast store that a running program works in. It is much smaller than the disk, and it is empty again when the computer is off." },
+  { id: "byte", name: "Byte", text: "A small unit of computer storage, enough for one letter of English. A number of an embedding usually takes 4 bytes. A billion bytes are 1 GB." },
+  { id: "greedy", name: "Greedy search", text: "A search that always takes the step that looks best right now, and never goes back. It is quick, but it can stop too early." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
