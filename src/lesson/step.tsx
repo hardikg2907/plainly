@@ -18,6 +18,8 @@ interface Props {
   picks: string[];
   onPick: (item: string) => void;
   onUndo: () => void;
+  /** How often the reader sent an order that is not complete. */
+  early: number;
   hint: boolean;
   onHint: () => void;
   /** Plays the picture that answers this question, next to the text. */
@@ -25,7 +27,7 @@ interface Props {
   filming: boolean;
 }
 
-export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo, hint, onHint, onFilm, filming }: Props) {
+export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo, early, hint, onHint, onFilm, filming }: Props) {
   const open = answer === undefined;
   const right = !open && isRight(step, answer);
   return (
@@ -40,7 +42,7 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
               {order.map((o, i) => <li key={o}><Option n={i + 1} onClick={() => onAnswer(o)}><RichText text={step.options[o]!} words={false} /></Option></li>)}
             </ul>
           ) : null}
-          {step.kind === "order" ? <Order items={step.items} picks={picks} onPick={onPick} onUndo={onUndo} /> : null}
+          {step.kind === "order" ? <Order items={step.items} picks={picks} onPick={onPick} onUndo={onUndo} early={early} /> : null}
           {step.kind === "number" ? <NumberForm unit={step.unit} onAnswer={onAnswer} /> : null}
           {step.kind === "pick-page" ? <PageList onAnswer={onAnswer} /> : null}
           <div role="status">
@@ -71,23 +73,31 @@ function Verdict({ step, answer, right }: { step: AskStep; answer: Answer; right
   return (
     <>
       <Result right={right} />
+      {!right && step.kind === "order" ? <Marked right={false} label="Your order"><Items items={answer as string[]} /></Marked> : null}
       {!right && chosen ? <Marked right={false} label="You chose" why={miss ? <RichText text={miss} words={false} /> : undefined}><RichText text={chosen} words={false} /></Marked> : null}
       <Marked right label={right ? "You chose" : step.kind === "order" ? "The right order" : "The answer"}>
-        {step.kind === "order" ? <ol className="flex list-decimal flex-col gap-1 pl-5">{step.items.map((item) => <li key={item}>{item}</li>)}</ol> : <RichText text={correctText(step)} words={false} />}
+        {step.kind === "order" ? <Items items={step.items} /> : <RichText text={correctText(step)} words={false} />}
       </Marked>
     </>
   );
 }
 
+const Items = ({ items }: { items: string[] }) => <ol className="flex list-decimal flex-col gap-1 pl-5">{items.map((item) => <li key={item}>{item}</li>)}</ol>;
+
+const intoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "nearest" });
 /** Every step keeps its place, so nothing moves under the pointer. A chosen one shows its number in the order. */
-function Order({ items, picks, onPick, onUndo }: { items: string[]; picks: string[]; onPick: (item: string) => void; onUndo: () => void }) {
+function Order({ items, picks, onPick, onUndo, early }: { items: string[]; picks: string[]; onPick: (item: string) => void; onUndo: () => void; early: number }) {
+  const missing = items.length - picks.length;
   return (
     <div className="flex flex-col gap-3">
       <p className="type-label text-muted-foreground">Click them from first to last, or press their numbers.</p>
       <ul className="flex flex-col gap-2.5">
         {mixed(items).map((item, i) => <li key={item}><Option n={i + 1} chosen={picks.indexOf(item) + 1} onClick={() => onPick(item)}>{item}</Option></li>)}
       </ul>
-      <div className={picks.length ? undefined : "invisible"}><Button variant="outline" size="sm" onClick={onUndo}><Undo2Icon />Undo</Button></div>
+      <div className="flex items-center gap-3">
+        <Button variant="outline" size="sm" className={picks.length ? undefined : "invisible"} onClick={onUndo}><Undo2Icon />Undo</Button>
+        {early && missing ? <p key={early} ref={intoView} role="alert" className="type-label text-bad">Choose {missing} more, then check your order.</p> : null}
+      </div>
     </div>
   );
 }

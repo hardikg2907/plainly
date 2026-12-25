@@ -89,13 +89,14 @@ export function instrument(ctx: BaseAudioContext, rnd: () => number = Math.rando
   const bus = (level: number, at: number) => { const g = ctx.createGain(); g.gain.setValueAtTime(level, at); g.connect(main); g.connect(room); return g; };
   const hush = (g: GainNode, at: number, speed: number) => { g.gain.cancelScheduledValues(at); g.gain.setTargetAtTime(0, at, speed); };
 
-  let last: { g: GainNode; at: number } | null = null, flames: GainNode | null = null;
+  let last: { g: GainNode; at: number; name: Small } | null = null, flames: GainNode | null = null;
   /** One small sound at a time: a new one takes the place of the one before it. */
   function small(name: Small, at: number) {
-    if (last && at - last.at < 0.045) return;
+    // A result that is on its way goes first, and a repeat within 45 ms would only be louder.
+    if (last && (at < last.at || (name === last.name && at - last.at < 0.045))) return;
     if (last) hush(last.g, at, 0.014);
     const g = bus(LEVEL[name], at);
-    last = { g, at };
+    last = { g, at, name };
     for (const { at: after, ...s } of STROKES[name]) stroke(g, at + after, s);
     setTimeout(() => g.disconnect(), (at - ctx.currentTime + 1.5) * 1000);
   }

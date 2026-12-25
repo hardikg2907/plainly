@@ -7,6 +7,7 @@ import { Marked, Option, Result } from "@/lesson/option";
 import { PanelView } from "@/lesson/panel-view";
 import { Boxes } from "@/lesson/picture";
 import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "@/lesson/screen";
+import { seen, showResult } from "@/lesson/seen";
 import { finishRound, get, saveRound, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
@@ -30,7 +31,11 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
   useWarmMoment(m.at === round.length - 1);
 
   const go = (to: number) => { moved.current = true; saveRound(lesson.id, { step: to }); };
-  const next = () => { sound(m.stage === "fact" ? "next" : m.at + 1 < round.length ? "part" : "finished"); go(stepAfter(m)); };
+  const next = () => {
+    if (m.stage === "told" && !seen()) return;
+    sound(m.stage === "fact" ? "next" : m.at + 1 < round.length ? "part" : "finished");
+    go(stepAfter(m));
+  };
   const before = stepBefore(round, m);
   const back = before === null ? undefined : () => go(before);
   const pick = (option: number) => {
@@ -47,7 +52,7 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
   // A new screen starts at its top. The option that had focus is gone after a reply, so the main button takes it.
   const settle = useEffectEvent(() => {
     if (!moved.current) return;
-    if (m.stage === "told") focusNext();
+    if (m.stage === "told") { showResult(); focusNext(); }
     else document.getElementById(m.stage === "reply" && round[m.at]!.fact ? "replies" : "ask")?.focus({ preventScroll: true });
   });
   useEffect(() => {
@@ -99,7 +104,7 @@ export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
                 </ul>
               </Waiting>
               {now.options.map((o, i) => <Waiting key={o.text} waits><Told now={now} chosen={i} /></Waiting>)}
-              {/* It lies over the replies while it is empty, and must let a click through. */}
+              {/* It lies over the replies, so while it is empty it must let clicks through. */}
               <div aria-live="polite" className="empty:pointer-events-none">{chosen === undefined ? null : <Told now={now} chosen={chosen} />}</div>
             </div>
           </div>

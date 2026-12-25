@@ -42,4 +42,4 @@ export function Marked({ right, label, children, why }: { right: boolean; label:
 }
 
 /** "Not quite" is kind, and it is as large as "Yes". */
-export const Result = ({ right }: { right: boolean }) => <p className={cn("type-section", right ? "text-good" : "text-bad")}>{right ? "Yes, that is right." : "Not quite."}</p>;
+export const Result = ({ right }: { right: boolean }) => <p data-result="" className={cn("type-section scroll-mt-4 scroll-mb-24", right ? "text-good" : "text-bad")}>{right ? "Yes, that is right." : "Not quite."}</p>;

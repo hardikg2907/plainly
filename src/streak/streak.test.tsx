@@ -18,6 +18,9 @@ import { Moment } from "./moment";
 import { forgetShown } from "./shown";
 import { loadAll } from "@/lesson/load-all";
 
+// These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
+vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
+
 beforeAll(loadAll);
 const TODAY = "2026-12-24"; // A Thursday.
 const at = (over: Partial<Progress>): Progress => ({ ...store.empty(), started: "2026-12-01", ...over });

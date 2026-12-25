@@ -13,6 +13,7 @@ import { WholePicture } from "./picture";
 import type { LessonPart } from "./parts";
 import { placeIn } from "./place";
 import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "./screen";
+import { seen } from "./seen";
 import { YourAnswer } from "./what-you-have";
 
 /** Say or write, compare, three cases, done. Every part is saved as it happens. */
@@ -41,9 +42,13 @@ export function End({ lesson, onLeave, onJump }: { lesson: Lesson; onLeave?: () 
     change({ picks: next });
     if (next.length === cases.length) finishLesson(lesson.id, question.id, { got: next.filter((o, i) => o === cases[i]!.ok).length, text }, cases.length);
   };
-  const nextCase = () => change(at + 1 < cases.length ? { at: at + 1 } : { stage: "done" });
-  const goOn = { write: () => change({ stage: "compare" }), compare: () => change({ stage: "cases" }), cases: nextCase, done: () => {} }[stage];
-  const next = () => { sound(stage === "compare" ? "part" : stage === "cases" && at + 1 === cases.length ? "finished" : "next"); goOn(); };
+  const nextCase = () => {
+    if (!seen()) return;
+    const last = at + 1 === cases.length;
+    sound(last ? "finished" : "next");
+    change(last ? { stage: "done" } : { at: at + 1 });
+  };
+  const next = { write: () => { sound("next"); change({ stage: "compare" }); }, compare: () => { sound("part"); change({ stage: "cases" }); }, cases: nextCase, done: () => {} }[stage];
   const back = { write: onLeave, compare: () => change({ stage: "write" }), cases: () => change({ stage: "compare" }), done: undefined }[stage];
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
