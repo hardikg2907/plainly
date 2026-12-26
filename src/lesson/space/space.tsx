@@ -54,15 +54,16 @@ function Points({ layout: l, names = [], lines = [], only, scores, good, away, a
       {l.q ? (
         <g data-question="" className={cn("sp-move", away && "opacity-0")} style={move(l.q)}>
           <circle r="8.5" className="fill-meaning stroke-panel" strokeWidth="2" />
-          <Label layout={l} />
+          <Label layout={l} text="The query" />
         </g>
       ) : null}
     </>
   );
 }
-function Label({ layout: l }: { layout: Layout }) {
+/** `text` replaces the name that the layout made room for. It must not be longer. */
+function Label({ layout: l, text }: { layout: Layout; text?: string }) {
   const name = l.names.get(Q);
-  return name ? <text x={name.x - l.q!.x} y={name.y - l.q!.y} dy="0.35em" textAnchor={name.anchor} fontSize={l.size} className="sp-halo fill-meaning font-semibold">{name.text}</text> : null;
+  return name ? <text x={name.x - l.q!.x} y={name.y - l.q!.y} dy="0.35em" textAnchor={name.anchor} fontSize={l.size} className="sp-halo fill-meaning font-semibold">{text ?? name.text}</text> : null;
 }
 
 /** The pages as points: on the flat map, or at their measured distance from a question. */
@@ -93,7 +94,7 @@ export function Space({ at }: { at: number }) {
   return (
     <div ref={holder} data-early={box ? undefined : ""} className="relative h-full overflow-hidden text-base">
       {box && layout ? (
-        <svg ref={svg} viewBox={`0 0 ${box.width} ${box.height}`} role="img" className="absolute inset-0 size-full font-sans" aria-label={t.mode === "map" ? "A map of the help pages. Pages with a similar meaning are close together." : "The question and the help pages at their measured distance from it."}>
+        <svg ref={svg} viewBox={`0 0 ${box.width} ${box.height}`} role="img" className="absolute inset-0 size-full font-sans" aria-label={t.mode === "map" ? "A map of the help pages. Pages with a similar meaning are close together." : "The query and the help pages at their measured distance from it."}>
           <Points layout={layout} names={t.names} lines={t.lines} only={t.only} scores={t.scores} good={t.good} away={t.asked === "model"} after={t.after} />
         </svg>
       ) : null}
@@ -154,7 +155,7 @@ export function Measured({ q, names }: { q: number; names: string[] }) {
   return (
     <div ref={holder} data-early={box ? undefined : ""} className="relative min-h-0 flex-1 overflow-hidden text-base">
       {box && l ? (
-        <svg viewBox={`0 0 ${box.width} ${box.height}`} role="img" className="absolute inset-0 size-full font-sans" aria-label="The question and the help pages at their measured distance from it.">
+        <svg viewBox={`0 0 ${box.width} ${box.height}`} role="img" className="absolute inset-0 size-full font-sans" aria-label="The query and the help pages at their measured distance from it.">
           <Points key={q} layout={l} names={names} lines={names} scores good={right === firstId ? undefined : right} />
         </svg>
       ) : null}

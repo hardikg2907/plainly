@@ -32,7 +32,7 @@ export function Reach({ items, note, label }: { items: [Item, Item]; note: strin
           );
         })}
         <circle cx={q.x} cy={q.y} r="8.5" className="fill-meaning" />
-        <text x={q.x - 10} y={q.y - 24} fontSize={narrow ? 15 : 17} className="sp-halo fill-meaning font-semibold">The question</text>
+        <text x={q.x - 10} y={q.y - 24} fontSize={narrow ? 15 : 17} className="sp-halo fill-meaning font-semibold">The query</text>
       </svg>
       <div className="absolute inset-x-0 bottom-0"><Note>{note}</Note></div>
     </div>

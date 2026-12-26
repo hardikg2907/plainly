@@ -14,9 +14,9 @@ export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
 
 /** The one idea that each drill builds on, so a reader can tell whether to open the lesson first. */
 export const NEEDS: Record<string, string> = {
-  "two-models": "An [[embedding|embedding model]] turns text into a list of numbers. Search compares the numbers of the question with the numbers of each piece.",
+  "two-models": "An [[embedding|embedding model]] turns text into a vector. Search compares the vector of the query with the vector of each page.",
   "earbuds-log": "Search works with the text that it receives. Only its first few [[chunk|pieces]] go into the [[prompt]].",
-  "size-and-cost": "An [[embedding]] is a list of numbers that stands for the meaning of a text. A [[token]] is a small piece of text, and you pay for each one.",
+  "size-and-cost": "An [[embedding]] is a vector that stands for the meaning of a text. A [[token]] is a small piece of text, and you pay for each one.",
   "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] joins two result lists by place.",
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|pieces]], finds the pieces that fit a question, and sends them to a model.",
@@ -27,11 +27,11 @@ export const DRILLS: Drill[] = [
     id: "two-models", kind: "bug", title: "Search broke overnight", minutes: 4, lesson: "embed",
     intro: ["Yesterday someone shipped a small change. Today search returns random pages. There is no error in the logs."],
     ask: "Click a line that causes the problem.",
-    lines: ["# index.py: ran once, in March", "for piece in pieces:", "    vector = embed(piece.text, model=\"small-v1\")", "    db.save(piece.id, piece.text, vector)", "", "# search.py: changed yesterday", "def search(question):", "    vector = embed(question, model=\"small-v2\")", "    return db.nearest(vector, limit=3)"],
+    lines: ["# index.py: ran once, in March", "for page in pages:", "    vector = embed(page.text, model=\"small-v1\")", "    db.save(page.id, page.text, vector)", "", "# search.py: changed yesterday", "def search(query):", "    vector = embed(query, model=\"small-v2\")", "    return db.nearest(vector, limit=3)"],
     bad: [2, 7],
-    notes: { 1: "The loop is fine. It visits every piece.", 3: "Saving is fine. Look at how the vector was made.", 6: "The function itself is fine. Look inside it.", 8: "Three results is a normal choice. Look at what goes into this call." },
+    notes: { 1: "The loop is fine. It visits every page.", 3: "Saving is fine. Look at how the vector was made.", 6: "The function itself is fine. Look inside it.", 8: "Three results is a normal choice. Look at what goes into this call." },
     hint: "Compare the two calls to `embed`.",
-    then: ["The pages use `small-v1` and the question uses `small-v2`. Each model draws its own map, so the distances mean nothing.", "To fix it, go back to v1 now. Then embed all pages with v2 next to the old ones, test, and switch both sides together.", "To stop it from coming back, save the model name with each vector and refuse to compare two different ones."],
+    then: ["The pages use `small-v1` and the query uses `small-v2`. Each model draws its own map, so the distances mean nothing.", "To fix it, go back to v1 now. Then embed all pages with v2 next to the old ones, test, and switch both sides together.", "To stop it from coming back, save the model name with each vector and refuse to compare two different ones."],
   },
   {
     id: "earbuds-log", kind: "log", title: "The 30-day answer is back", minutes: 5, lesson: "chunk",
@@ -47,9 +47,9 @@ export const DRILLS: Drill[] = [
     id: "size-and-cost", kind: "numbers", title: "Will it fit, and what does it cost?", minutes: 6, lesson: "embed",
     intro: ["A small calculation before you build can save a lot of money. You don’t need to be exact. You need to know which number decides."],
     parts: [
-      { ask: "You have 1 million pieces. Each has an embedding of 768 numbers, and each number takes 4 bytes. How many GB is that?", unit: "GB", value: 3.07, tolerance: 0.15, hint: "Multiply the three numbers. One GB is about 1,000,000,000 bytes.", work: "1,000,000 × 768 × 4 = 3,072,000,000 bytes, about 3.1 GB", then: "That fits in the memory of one normal server. So one million pieces is not a reason to buy a special database. The index and the text need extra space." },
+      { ask: "You have 1 million texts. Each has an embedding with 768 dimensions, and each dimension takes 4 bytes. How many GB is that?", unit: "GB", value: 3.07, tolerance: 0.15, hint: "Multiply the three numbers. One GB is about 1,000,000,000 bytes.", work: "1,000,000 × 768 × 4 = 3,072,000,000 bytes, about 3.1 GB", then: "That fits in the memory of one normal server. So one million vectors are not a reason to buy a special vector database. The index and the text need extra space." },
       { ask: "10,000 users ask 5 questions a day. Each prompt has 1,100 tokens. How many million tokens is that in 30 days?", unit: "million tokens", value: 1650, tolerance: 20, hint: "First count the questions in 30 days.", work: "10,000 × 5 × 30 = 1,500,000 questions. 1,500,000 × 1,100 = 1,650 million tokens", then: "At an example price of $1 per million tokens, reading alone costs $1,650 a month. Real prices differ, so look them up." },
-      { ask: "You send 3 pieces of 300 tokens and 200 tokens of rules. If you send only 2 pieces, by how many percent does the prompt get smaller?", unit: "%", value: 27, tolerance: 2, hint: "The prompt goes from 1,100 tokens to 800.", work: "300 ÷ 1,100 = 27%", then: "Fewer pieces are cheaper and faster, but recall@2 is lower than recall@3. So check the test set before you save the money." },
+      { ask: "You send 3 pages of 300 tokens and a system prompt of 200 tokens. If you send only 2 pages, by how many percent does the prompt get smaller?", unit: "%", value: 27, tolerance: 2, hint: "The prompt goes from 1,100 tokens to 800.", work: "300 ÷ 1,100 = 27%", then: "Fewer pages are cheaper and faster, but recall@2 is lower than recall@3. So check the test set before you save the money." },
     ],
   },
   {

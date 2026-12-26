@@ -103,7 +103,7 @@ describe("bug and log", () => {
     await userEvent.click(button(/# search.py/));
     expect(screen.getByText(/This is a comment/)).toBeTruthy();
     expect(done("two-models")).toBe(false);
-    await userEvent.click(button(/vector = embed\(question/));
+    await userEvent.click(button(/vector = embed\(query/));
     expect(screen.getByText(/Lines 3 and 8/)).toBeTruthy();
     expect(done("two-models")).toBe(true);
     expect(screen.getByRole("link", { name: /^Next:/ })).toBeTruthy();

@@ -65,7 +65,7 @@ export function arrowsPlot(at: number, turn: number): Plot {
   const angle = turning ? angleOf(Q) + turn : angleOf(PAGE);
   const tip = turning ? turned(turn) : PAGE;
   const arrows = [arrowTo("q", Q, "question")];
-  const labels: Label[] = [{ id: "q", x: 4.97, y: 2, side: "right", lines: ["Question", list(Q)], tone: "question", named: true }];
+  const labels: Label[] = [{ id: "q", x: 4.97, y: 2, side: "right", lines: ["Query", list(Q)], tone: "question", named: true }];
   if (at >= 4 && !turning) arrows.push(arrowTo("long", LONG, "page", { dashed: true, faded: at === 6 }));
   arrows.push({ id: "page", angle, far: length(PAGE), tone: "page", faded: at === 6 });
   if (turning) labels.push({ id: "p", x: Math.max(-4.9, tip[0]), y: tip[1] + (tip[1] >= -0.01 ? 0.55 : -0.2), side: tip[1] >= -0.01 ? "above" : "below", lines: ["Page"], tone: "page", named: true });
