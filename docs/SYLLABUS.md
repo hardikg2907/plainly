@@ -1,6 +1,8 @@
 # The syllabus
 
-Six chapters, 30 main lessons and 4 optional ones. At the end, the reader can take the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
+Seven chapters, 39 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
+
+The Interview section trains the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
 
 Each main lesson has one interview question, a strong answer with four parts, nine cases and a follow-up round. `docs/TEACHING.md` says how they work. The follow-up column names the three questions that an interviewer asks next.
 
@@ -22,7 +24,19 @@ Proof: improve a search, add a reranker, and report the numbers.
 | `grounded` | **Grounded answers**<br>Right page, wrong answer: find what broke | The right page was in the prompt, and the answer is still wrong. What do you do? | Three places can break: the search, the prompt, the answer. Check them in this order. | You send 20 pieces and not 3, so what gets better and what gets worse? It says “I don’t know” too often: how do you see it? How do you show a source that a user can trust? |
 | `scale` | **Vector indexes and access control**<br>Search millions of pages, and show only the allowed ones | We go from 40 pages to 10 million, and each customer may see only their own. What changes in the search? | An index skips most pages, and the filter for rights is part of the search. | The index is fast but misses pages: how do you notice? Filter before or after the search? A page was deleted an hour ago and is still quoted: why? |
 
-## 2. LLM APIs and prompting (`basics`)
+## 2. LLM internals (`internals`)
+What happens inside a model when it reads, learns and writes.
+
+Proof: a tiny language model, trained on the help pages. This chapter comes after search, because attention compares lists of numbers in the same way as `embed`.
+
+| Id | Title and plain line | Interview question | The idea that the pictures carry | Follow-up round |
+|---|---|---|---|---|
+| `tokens` | **Tokens and tokenization**<br>How text is cut into the units that a model reads | Why do models read tokens and not words, and where do you notice it in an app? | Join the most common pair of signs, again and again. Common words stay whole, and rare ones fall into parts. | Why can a model count letters badly? The same text costs more in another language: why? You count words to plan the cost: what goes wrong? |
+| `inside` | **Attention and transformers**<br>How each word gets its meaning from the words around it | What is attention, and why did it change what language models can do? | The same word looks at its neighbours, and its numbers change. | Why several heads? How does the model know the order of the words? Why does a longer prompt take more work? |
+| `training` | **How LLMs are trained**<br>From guessing the next word to a helpful assistant | How does a program that guesses the next word become a helpful assistant? | Guess, compare, change a little, and repeat. Then the same with good answers. | What does the model know about last week? Why does it agree with a wrong user? When do you train a model yourself? |
+| `running` | **Inference and the KV cache**<br>What a model computes and stores while it answers | Why does the first word of an answer take longer than the next one, and what fills the memory? | Read the prompt once, keep the results, and add one word at a time. | How much memory does a model with 7 billion numbers need? What do you lose with smaller numbers? Twenty users ask at once: what happens? |
+
+## 3. LLM APIs and prompting (`basics`)
 Write good prompts, and handle a call that fails.
 
 Proof: repair a broken function that calls a model.
@@ -32,9 +46,12 @@ Proof: repair a broken function that calls a model.
 | `prompts` | **Prompt engineering**<br>Write prompts that work for thousands of inputs | How do you write a prompt that still works for 1,000 different inputs? | Task, rules, examples and data have their own places. Each change runs against the same inputs. | Rule or example, which first? The prompt has 60 rules now, so what do you do? Write a prompt for this messy case. |
 | `json` | **Structured output**<br>Get JSON that your code can trust | Your model must return JSON, but sometimes it breaks your app. What do you do? | The form can be guaranteed. The values can’t. | The JSON is valid and the price is wrong: what now? The answer stopped in the middle: why? A new field is needed: what breaks? |
 | `fail` | **Errors, retries and fallbacks**<br>What your app does when a call fails | The model API times out in the middle of a request. What does your app do? | Some errors get better when you wait, and some never do. | How do you retry without doing the action twice? Everyone retries at the same second: what happens? When do you change to another model? |
-| `choose` | **Model choice and fine-tuning**<br>Pick a model with your own test | How do you choose a model, and when would you fine-tune one? | Start with your test set, not with a leaderboard. | A small model is right 92% of the time and costs a tenth: do you take it? How do you send easy and hard questions to different models? The provider retires your model: what do you do? |
+| `think` | **Reasoning models**<br>When it helps to let a model think first | When do you use a model that thinks before it answers, and when not? | More steps before the answer help with hard questions, and cost time and money. | Can you trust the thoughts that it shows? It thinks for a minute about an easy question: what do you do? How do you test if it is worth the price? |
+| `choose` | **Model choice**<br>Pick a model with your own test | How do you choose a model for a task? | Start with your test set, not with a leaderboard. | A small model is right 92% of the time and costs a tenth: do you take it? How do you send easy and hard questions to different models? The provider retires your model: what do you do? |
+| `fields` | **Document extraction**<br>Turn files into rows, and find the doubtful ones | How do you turn 10,000 invoices into rows, and know which ones are wrong? | Read, extract, check, and send the doubtful ones to a person. | The scan is bad: what now? A field is missing on the page: what does the model write? How many do people have to check? |
+| `tune` | **Fine-tuning and LoRA**<br>Teach a model with your own examples | You decided to fine-tune. What do you prepare, and how do you check the result? | Small tables next to the large ones learn, and the large ones stay. | How many examples do you need? The tuned model got worse at other things: why? A better base model comes out: what now? |
 
-## 3. Evaluation (evals) (`evals`)
+## 4. Evaluation (evals) (`evals`)
 Find out if the answers are good, and if they stay good.
 
 Proof: label 50 answers, and measure how often the judge disagrees with you.
@@ -46,7 +63,7 @@ Proof: label 50 answers, and measure how often the judge disagrees with you.
 | `release` | **Regression tests before release**<br>See what a change made worse, before your users do | You change the prompt, and the score falls from 90% to 86%. Do you ship it? | A small fall can be luck. Look at the cases that changed. | How many cases show a fall of 4 points? Which cases may never fail? The same prompt gives another score on each run: why? |
 | `live` | **Monitoring quality in production**<br>Notice when real answers get worse | The feature is live. How do you notice that the answers get worse? | Take a sample every day, listen to users, and turn each failure into a test. | Only 1% of users click thumbs down: what is that worth? The tests pass and complaints go up: what changed? How do you try a new prompt on some users first? |
 
-## 4. Agents (`agents`)
+## 5. Agents (`agents`)
 Let a model use tools, inside safe limits.
 
 Proof: build a support agent with limits.
@@ -62,7 +79,7 @@ Proof: build a support agent with limits.
 | `mcp` | **MCP**<br>One standard way to connect tools | What is MCP, and when would you use it instead of your own tool code? | One plug for many apps. | What does it not solve? Do you trust a server that someone else wrote? How does a user log in? |
 | `agenttest` | **Testing agents**<br>Test something that takes a different path each time | How do you test an agent that takes a different path each time? | Grade the result first, then the path. | It is right 80% of the time in one try, so how often is it right in five tries in a row? How do you test a tool that sends email? It got the right answer in the wrong way: does it pass? |
 
-## 5. LLMs in production (`run`)
+## 6. LLMs in production (`run`)
 Find mistakes, costs and delays in a real app.
 
 Proof: read a real trace and cut its cost.
@@ -73,9 +90,11 @@ Proof: read a real trace and cut its cost.
 | `cost` | **Cost and prompt caching**<br>Find out what you pay for, and pay less | Your AI feature costs three times the plan. Where do you look first? | Count the tokens of one question, and find the largest part. | What does a prompt cache save, and when does it not? One user causes half the cost: what do you do? The cheap model needs two tries: is it cheap? |
 | `speed` | **Latency and streaming**<br>Make users wait less | Users wait ten seconds for an answer. How do you make it faster? | The time to the first word, and the time to the last one. | Why SSE and not WebSocket? What breaks when you stream JSON? Which steps can run at the same time? |
 | `private` | **Data privacy**<br>Keep personal data away from an outside model | How do you keep personal data away from an outside model? | Remove it, replace it, or keep it in the house. | The replaced name must come back in the answer: how? Your logs have it too: what now? A user asks you to delete their data: where is it? |
+| `ship` | **Deploying AI apps**<br>Put your app online, and go back when it breaks | How do you bring a change of a prompt or a model to your users without a surprise? | A change goes through a gate with tests, reaches a few users, and can go back. | Where do the keys live? The new version is bad after an hour: what do you do? What is different from a normal release? |
+| `serve` | **Serving open models**<br>Run your own model, and know what it costs | When do you run your own model and not call an API? | The machine costs the same when nobody asks, so use decides. | Which size fits your machine? How do many users share one model? What do you have to do yourself now? |
 
-## 6. Interview practice (`interview`)
-Design a system, and talk about your own.
+## 7. Building a complete AI system (`interview`)
+Design one system, build it, and explain your choices.
 
 Proof: a design in 45 minutes, and a build with AI in two hours.
 
@@ -88,12 +107,9 @@ Proof: a design in 45 minutes, and a build with AI in two hours.
 | Id | Lesson | Question |
 |---|---|---|
 | `memory` | Memory across chats | How does an assistant remember a user from last month? |
-| `fields` | Files into fields | How do you turn 10,000 invoices into rows, and know which ones are wrong? |
-| `tune` | Fine-tuning basics | You decided to fine-tune. What do you prepare, and how do you check the result? |
-| `inside` | Inside the model | What is attention, and why does a longer prompt take more work? |
 
 ## Not on this site
 Training a model from zero, step-by-step courses for one framework, and live coding.
 
 ## Order of work
-Chapter 1 first, then chapters 2 and 3 at the same time, then 4, 5 and 6. A chapter opens when all of its lessons, cases and sources are checked.
+Chapter 1 first, then 2, then 3 and 4 at the same time, then 5, 6 and 7. A chapter opens when all of its lessons, cases and sources are checked.

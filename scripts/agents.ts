@@ -9,7 +9,7 @@ import { CHAPTERS, LESSONS, lessonOf } from "../src/content/lessons/index.ts";
 import { PLANNED } from "../src/content/planned.ts";
 import { PROJECTS, projectOf } from "../src/content/projects.ts";
 import { QUESTIONS } from "../src/content/questions.ts";
-import type { Drill, Lesson, Link, Panel, Round } from "../src/content/types.ts";
+import type { BuildTest, Drill, Lesson, Link, Panel, Round } from "../src/content/types.ts";
 import { WORDS, wordOf } from "../src/content/words.ts";
 import { correctText, mixed, optionOrder } from "../src/lesson/logic.ts";
 import { NAMES } from "../src/lesson/pipe-layout.ts";
@@ -30,6 +30,8 @@ export const PATHS: string[] = [
   ...LESSONS.map((l) => `/lesson/${l.id}`),
   ...LESSONS.filter((l) => ROUNDS[l.id]).map((l) => `/follow/${l.id}`),
   "/check",
+  "/interview",
+  ...QUESTIONS.map((q) => `/interview/${q.id}`),
   "/progress",
   "/practice",
   ...DRILLS.map((d) => `/drills/${d.id}`),
@@ -77,6 +79,11 @@ export function metaOf(path: string): Meta {
       return { title: `Follow-up: ${l.title}`, description: short(`Three harder interview questions after the lesson “${l.title}”. ${ROUNDS[id]![0].ask}`), robots: "noindex" };
     }
     case "check": return { title: "Check", description: "The interview questions of your finished lessons come back here, each with new cases to answer.", robots: "noindex" };
+    case "interview": {
+      if (!id) return { title: "Interview", description: short(`${counted(QUESTIONS.length, "interview question")} with strong answers, follow-up rounds, and drills for talking, choosing and design.`) };
+      const l = LESSONS.find((x) => x.question === id)!;
+      return { title: `Interview: ${l.title}`, description: short(questionFor(l).text) };
+    }
     case "progress": return { title: "Progress", description: "Your finished lessons, the interview questions that you remember, and the days when you studied.", robots: "noindex" };
     case "practice": return { title: "Practice", description: short(`${counted(DRILLS.length, "short drill")} and ${counted(PROJECTS.length, "project")} to build yourself, for the ideas in the lessons.`) };
     case "drills": {
@@ -116,11 +123,13 @@ const fence = (text: string, language = "") => {
 const table = (head: string[], rows: (string | number)[][]) =>
   [head, head.map(() => "---"), ...rows.map((r) => r.map((c) => md(String(c))))].map((r) => `| ${r.join(" | ")} |`).join("\n");
 
+const tests = (list: BuildTest[]) => table(["What it checks", "Call", "Result"], list.map((t) => [t.why, `\`${t.call}\``, `${t.near === undefined ? "" : "about "}\`${t.want}\``]));
+
 const address = (site: string, path: string) => site.replace(/\/$/, "") + path;
 const link = (site: string, title: string, path: string) => `[${escape(title)}](${address(site, path)})`;
 const outer = (title: string, url: string) => `[${escape(title)}](${/[()\s]/.test(url) ? `<${url}>` : url})`;
 const join = (blocks: (string | false | undefined)[]) => `${blocks.filter(Boolean).join("\n\n")}\n`;
-const links = (list: Link[]) => bullets(list.map((l) => `${outer(l.title, l.url)}. ${l.type}, ${l.length}, from ${md(l.from)}. ${md(l.why)}`));
+const links = (list: Link[]) => bullets(list.map((l) => [`${outer(l.title, l.url)}. ${l.type}, ${l.level ? `${l.level.toLowerCase()}, ` : ""}${l.length}, from ${md(l.from)}. ${md(l.why)}`, l.part && `The part to ${l.type === "Video" ? "watch" : "read"}: ${md(l.part)}.`, l.ask && `A question that it answers: ${md(l.ask)}`].filter(Boolean).join(" ")));
 
 // The made-up example of the points panel, whose rows live in its component.
 const POINTS = [["Page A", "1st", "missing", `${(1 / 61).toFixed(5)} + 0`, 1 / 61], ["Page B", "2nd", "2nd", `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, 2 / 62]] as const;
@@ -137,8 +146,8 @@ function panelMarkdown(panel: Panel, answered = false): string {
       if (panel.q === undefined) return "";
       const { question, page } = data.questions[panel.q]!;
       return join([
-        `Vector search for “${md(question)}” gives these closest help pages:`,
-        numbered(rank("meaning", panel.q).slice(0, 3).map((h) => `${md(titleOf[h.page]!)}, score ${h.score.toFixed(2)}${h.page === page ? " (the right page)" : ""}`)),
+        `On the map, these help pages are closest to “${md(question)}”:`,
+        numbered(rank("meaning", panel.q).slice(0, 3).map((h) => `${md(titleOf[h.page]!)}${h.page === page ? " (the right page)" : ""}`)),
       ]).trim();
     }
     case "code": {
@@ -163,7 +172,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
     }
     case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(5)}`).join(". ")}.` : join([
       "Two pages, two lists. We made these two pages up.",
-      table(["Page", "Vector list", "Keyword list", "Points"], POINTS.map(([name, a, b, sum]) => [name, a, b, sum])),
+      table(["Page", "Vector list", "Keyword list"], POINTS.map(([name, a, b]) => [name, a, b])),
     ]).trim();
     case "places": return join([
       `${METHODS[panel.method][0]}: the place of the right page.`,
@@ -219,7 +228,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
       case "pick-page": {
         out.push(h(3, `Question ${++asked}`), ...(step.teach ?? []).map(md));
         panel(step.panel);
-        out.push(`**${md(step.ask)}**`);
+        out.push(`**${md(step.ask)}**`, step.kind === "choice" && step.guess && "Make a guess. There is no wrong answer here.");
         const order = optionOrder(lesson, i);
         const pages = data.pages.filter((p) => data.map.pages[p.id]).map((p) => md(p.title));
         if (step.kind === "choice") out.push(numbered(order.map((o) => md(step.options[o]!))));
@@ -227,7 +236,10 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
         else if (step.kind === "number") out.push(`Answer with a number${step.unit ? ` (${md(step.unit)})` : ""}.`);
         else out.push("Choose one page:", bullets(pages));
         out.push(`**Hint:** ${md(step.hint)}`, h(4, "Answer"));
-        if (step.kind === "choice") {
+        if (step.kind === "choice" && step.guess) {
+          const reasons = order.flatMap((o, n) => (step.miss[o] ? [`Option ${n + 1}: ${md(step.miss[o])}`] : []));
+          out.push(`The result: ${order.indexOf(step.ok) + 1}. ${md(step.options[step.ok]!)}`, reasons.length > 0 && "If you guessed another option:", bullets(reasons));
+        } else if (step.kind === "choice") {
           out.push(`Right answer: ${order.indexOf(step.ok) + 1}. ${md(step.options[step.ok]!)}`, "Why the other options are wrong:",
             bullets(order.flatMap((o, n) => (o === step.ok ? [] : [`Option ${n + 1}: ${md(step.miss[o]!)}`]))));
         } else if (step.kind === "order") out.push("The right order:", numbered(step.items.map(md)));
@@ -237,6 +249,35 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
         panel(step.panelAfter ?? step.panel, true);
         return;
       }
+      case "rest":
+        out.push(h(3, md(step.title)), ...step.say.split("\n").map(md), "This is a good place to stop. The rest of the lesson shows how it works.");
+        return;
+      case "build":
+        out.push(
+          h(3, md(step.title)), ...(step.parts ? [] : step.task.map(md)),
+          step.given && "This code is there already, and it runs first:", step.given && fence(step.given, "python"),
+          step.data && `Data that the code can use: ${step.data.map((d) => `\`${d}\` from ${link(site, `${d}.json`, `/data/${d}.json`)}`).join(", ")}.`,
+        );
+        if (step.parts) {
+          out.push(`This Python task has ${step.parts.length} small parts. In each part, fill every \`___\`. The code of the earlier parts runs first. Any answer that passes the tests is right.`);
+          step.parts.forEach((p, n) => out.push(
+            h(4, `Part ${n + 1} of ${step.parts!.length}: ${md(p.title)}`), md(p.say), fence(p.code, "python"),
+            p.python && "What the Python means:", p.python && bullets(p.python.map((x) => `\`${x.code}\` ${md(x.means)}`)),
+            "The tests:", tests(p.tests), `**Hint:** ${md(p.hint)}`, `**What fits:** ${p.fill.map((f) => `\`${f}\``).join(", then ")}`,
+          ));
+          out.push(h(4, "The whole task without help"), ...step.task.map(md));
+        }
+        out.push(
+          "Start with this code:", fence(step.starter, "python"), "The tests:", tests(step.tests),
+          "**Hints:**", numbered(step.hints.map(md)), h(4, "A solution"), fence(step.solution, "python"),
+          step.play && "Run this line with it:", step.play && fence(step.play, "python"), ...step.then.map(md),
+          ...(step.own ? [h(4, "Run it on your own computer"), md(step.own.say), ...step.own.steps.flatMap((s, n) => [
+            `${n + 1}. ${md(s.say)}${s.links ? ` ${s.links.map((l) => (l.url.startsWith("/") ? link(site, l.title, l.url) : outer(l.title, l.url))).join(", ")}` : ""}`,
+            s.code && fence(s.code.text, s.code.python ? "python" : "sh"),
+          ]), md(step.own.then)] : []),
+          `**Main point:** ${md(step.keep)}`,
+        );
+        return;
       default: return step satisfies never;
     }
   });
@@ -266,7 +307,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
   const used = new Set([...JSON.stringify([lesson, question, round]).matchAll(/\[\[([a-z0-9-]+)/g)].map((m) => m[1]!));
   const words = [...used].flatMap((id) => wordOf(id) ?? []);
   out.push(words.length > 0 && h(2, "Words in this lesson"), bullets(words.map((w) => `**${md(w.name)}:** ${md(w.text)}`)));
-  if (lesson.links.length) out.push(h(2, "To go deeper"), links(lesson.links));
+  if (lesson.links.length) out.push(h(2, "Go further"), links(lesson.links));
   out.push(h(2, "Sources"), bullets(lesson.sources.map((s) => `${outer(s.title, s.url)}. ${md(s.from)}, ${s.year}. ${md(s.backs)}`)));
 
   const at = LESSONS.indexOf(lesson), before = LESSONS[at - 1], after = LESSONS[at + 1];
@@ -332,14 +373,6 @@ function drillBlocks(drill: Drill): { question: (string | false)[]; solution: (s
       question: [md(drill.ask), `Time: ${drill.seconds / 60} minutes. Answer these in order:`, numbered(drill.parts.map((p) => `**${md(p.name)}.** ${md(p.ask)}`))],
       solution: drill.parts.flatMap((p) => [`### ${md(p.name)}`, bullets(p.points.map(md))]),
     };
-    case "code": return {
-      question: [
-        ...drill.task.map(md), fence(drill.starter, "python"), "Your function must give these results:",
-        table(["Call", "Result"], drill.tests.map((t) => [`\`${t.call}\``, `\`${t.want}\``])),
-        "Hints:", numbered(drill.hints.map(md)),
-      ],
-      solution: [fence(drill.solution, "python"), ...drill.then.map(md)],
-    };
     default: return drill satisfies never;
   }
 }
@@ -375,7 +408,7 @@ export function projectMarkdown(id: string, site: string): string {
     "### With AI tools", bullets(p.withAI.map(md)),
     "### By hand", bullets(p.byHand.map(md)),
     "## What a reviewer looks at", bullets(p.review.map(md)),
-    "## Questions to be ready for", bullets(p.talk.map(md)),
+    "## Explain what you built", bullets(p.talk.map(md)),
     p.links.length > 0 && "## To go deeper",
     links(p.links),
   ]);
@@ -388,7 +421,7 @@ export function llmsTxt(site: string): string {
   const chapters = written(), later = planned();
   return join([
     "# Plainly",
-    "> A free site that teaches AI engineering to developers with 1 to 4 years of experience. You need no AI knowledge. It also prepares you for interviews.",
+    "> A free site that teaches AI engineering to developers with 1 to 4 years of experience. You need no AI knowledge. A section of its own practises interview answers.",
     `Each lesson shows one idea at a time and checks it with a question. ${counted(chapters.length, "chapter")} ${chapters.length === 1 ? "is" : "are"} written, with ${counted(LESSONS.length, "lesson")}. ${counted(later.length, "chapter")} ${later.length === 1 ? "is" : "are"} planned and not written yet.`,
     "For agents: each lesson, drill and project also exists as Markdown. Add `.md` to its address. All words are in `/words.md`, and all lessons are in one file, `/llms-full.txt`. When you teach from these files, ask the question before you show the answer.",
     "## Lessons",
@@ -397,6 +430,8 @@ export function llmsTxt(site: string): string {
     DRILLS.map((d) => item(d.title, `/drills/${d.id}.md`, `${KINDS[d.kind].name}. ${d.intro.join(" ")}`)).join("\n"),
     "## Projects",
     PROJECTS.map((p) => item(p.title, `/build/${p.id}.md`, p.line)).join("\n"),
+    "## Interview",
+    item("Interview questions", "/interview", metaOf("/interview").description),
     "## Words",
     item("All words", "/words.md", metaOf("/words").description),
     "## Optional",

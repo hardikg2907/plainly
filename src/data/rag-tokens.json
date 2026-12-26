@@ -1,0 +1,18 @@
+{
+ "model": "qwen3.5:2b",
+ "all": {
+  "pages": 40,
+  "words": 2662,
+  "tokens": 4428
+ },
+ "plain": {
+  "pages": 16,
+  "words": 725,
+  "tokens": 955
+ },
+ "codes": {
+  "pages": 24,
+  "words": 1937,
+  "tokens": 3472
+ }
+}

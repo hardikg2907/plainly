@@ -10,7 +10,7 @@ import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
-import { arrange, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
+import { arrange, isAsk, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
 import { usedBoxes } from "./picture";
 import { edges, layoutOf, line, missing, pointsOn } from "./pipe-layout";
 import { Player } from "./player";
@@ -21,6 +21,9 @@ import { piles } from "./scenes/piles";
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
+
+// A lesson can name a scene that is not drawn yet. It still plays to its end, and the test of the scenes below names what is missing.
+vi.mock("./scenes/embed", async (real) => { const drawn = await real<Record<string, unknown>>(), none = () => null; return { Together: none, Once: none, Arrows: none, Learn: none, Opposite: none, ...drawn }; });
 
 beforeAll(loadAll);
 // jsdom has no layout and no pointer capture, and the list to choose from asks for both.
@@ -104,11 +107,13 @@ describe("a lesson", () => {
         for (const _beat of step.beats) await user.click(button("Continue"));
         continue;
       }
+      if (step.kind === "rest") { expect(ask()).toBe(step.title); await user.click(button("Continue: how it works")); continue; }
+      if (step.kind === "build") { expect(ask()).toBe(step.parts?.[0]?.title ?? step.title); await user.click(button("Skip for now")); continue; }
       if (step.kind === "choice") await user.keyboard(String(optionOrder(lesson, at).indexOf(step.ok) + 1));
       else if (step.kind === "order") { for (const item of step.items) await user.click(button(new RegExp(item))); await user.click(button("Check my order")); }
       else if (step.kind === "number") { await user.type(screen.getByRole("textbox"), String(step.value)); await user.click(button("Check")); }
       else { (await screen.findByRole("combobox", { name: "Choose the page from a list" })).focus(); await user.keyboard("{Enter}"); await user.click(await screen.findByRole("option", { name: "Session problems" })); }
-      expect(screen.getByText("Yes, that is right."), step.ask).toBeTruthy();
+      expect(screen.getByText(step.kind === "choice" && step.guess ? "The result, and also your guess:" : "Yes, that is right."), step.ask).toBeTruthy();
       await user.click(button("Continue"));
     }
     expect(store.get().lessons[lesson.id]?.step).toBe("end");
@@ -116,7 +121,7 @@ describe("a lesson", () => {
 });
 
 describe("the order of the options", () => {
-  const choices = LESSONS.flatMap((l) => l.steps.flatMap((s, i) => (s.kind === "choice" ? [{ l, s, i, order: optionOrder(l, i) }] : [])));
+  const choices = LESSONS.flatMap((l) => l.steps.flatMap((s, i) => (s.kind === "choice" && !s.guess ? [{ l, s, i, order: optionOrder(l, i) }] : [])));
 
   it("keeps every option, and new words do not move them", () => {
     for (const { l, s, i, order } of choices) {
@@ -168,12 +173,16 @@ describe("teach before asking", () => {
 
   it.each(LESSONS.map((l) => [l.id, l] as const))("%s starts with a show step, and each question follows one", (_, lesson) => {
     expect(lesson.steps[0]!.kind).toBe("show");
-    lesson.steps.forEach((s, i) => { if (s.kind !== "show") expect(lesson.steps[i - 1]!.kind, s.ask).toBe("show"); });
+    lesson.steps.forEach((s, i) => { if (isAsk(s)) expect(lesson.steps[i - 1]!.kind, s.ask).toBe("show"); });
     expect(new Set(lesson.steps.map((s) => s.id)).size).toBe(lesson.steps.length);
     const shows = lesson.steps.filter((s) => s.kind === "show");
-    for (const s of shows.slice(0, -1)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(8); }
+    for (const s of shows.filter((s) => !s.wide)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(8); }
     expect(lesson.steps.length - shows.length).toBeGreaterThanOrEqual(3);
-    expect(lesson.steps.at(-1)!.kind).toBe("show");
+    expect(["show", "build"]).toContain(lesson.steps.at(-1)!.kind);
+    // The second half begins a part of the bar, or its first steps would belong to the idea.
+    const rest = lesson.steps.findIndex((s) => s.kind === "rest");
+    expect(lesson.steps.filter((s) => s.kind === "rest").length).toBeLessThanOrEqual(1);
+    if (rest >= 0) expect(["show", "build"]).toContain(lesson.steps[rest + 1]!.kind);
   });
 
   it("each word link is in a show step, and no question uses a word before that", () => {
@@ -185,6 +194,7 @@ describe("teach before asking", () => {
           for (const b of s.beats) for (const m of b.say.matchAll(LINK)) known.add(m[1]!);
           continue;
         }
+        if (!isAsk(s)) continue;
         const all = JSON.stringify(s);
         for (const m of all.matchAll(LINK)) expect(known.has(m[1]!), `${lesson.id}: ${s.ask} links ${m[1]}`).toBe(true);
         for (const [id, name] of names) if (name.test(textOf(s))) expect(known.has(id), `${lesson.id}: ${s.ask} uses ${id}`).toBe(true);
@@ -193,7 +203,7 @@ describe("teach before asking", () => {
   });
 
   it("every wrong option says why it is wrong", () => {
-    for (const l of LESSONS) for (const s of l.steps) if (s.kind === "choice") expect(Object.keys(s.miss).map(Number), s.ask).toEqual(s.options.map((_, i) => i).filter((i) => i !== s.ok));
+    for (const l of LESSONS) for (const s of l.steps) if (s.kind === "choice" && !s.guess) expect(Object.keys(s.miss).map(Number), s.ask).toEqual(s.options.map((_, i) => i).filter((i) => i !== s.ok));
   });
 
   it("the picture of a question was shown before it", () => {
@@ -201,7 +211,7 @@ describe("teach before asking", () => {
       const seen = new Set<string>();
       for (const s of l.steps) {
         if (s.kind === "show") { for (const b of s.beats) if (b.panel?.p === "scene") seen.add(`${b.panel.id} ${b.panel.at}`); }
-        else if (s.panel?.p === "scene") expect(seen, s.ask).toContain(`${s.panel.id} ${s.panel.at}`);
+        else if (isAsk(s) && s.panel?.p === "scene") expect(seen, s.ask).toContain(`${s.panel.id} ${s.panel.at}`);
       }
     }
   });
@@ -210,7 +220,7 @@ describe("teach before asking", () => {
     for (const l of LESSONS) for (const s of l.steps) if (s.kind === "show") for (const b of s.beats) {
       expect(b.pic.length, b.say).toBeGreaterThan(10);
       expect(b.panel ?? b.pipe, b.say).toBeTruthy();
-      if (b.panel?.p === "scene") expect((await loadFile(SCENE_FILES[b.panel.id])) as Record<string, unknown>, b.panel.id).toHaveProperty(sceneName(b.panel.id));
+      if (b.panel?.p === "scene") expect(SCENE_FILES[b.panel.id] === "embed" ? await vi.importActual<Record<string, unknown>>("./scenes/embed") : await loadFile(SCENE_FILES[b.panel.id]), b.panel.id).toHaveProperty(sceneName(b.panel.id));
     }
   });
 
@@ -226,7 +236,7 @@ describe("teach before asking", () => {
 
 describe("the picture of a question", () => {
   const open = (lesson: Lesson, step: number) => { store.saveStep(lesson.id, lesson.steps[step]!.id); render(<Player lesson={lesson} />); };
-  const all = LESSONS.flatMap((l) => l.steps.flatMap((s, i) => (s.kind === "show" ? [] : [{ l, s, i }])));
+  const all = LESSONS.flatMap((l) => l.steps.flatMap((s, i) => (isAsk(s) ? [{ l, s, i }] : [])));
   const picture = () => document.querySelector(".lesson-picture");
 
   it("is not one that the idea before it has already shown", () => {
@@ -247,17 +257,11 @@ describe("the picture of a question", () => {
   });
 });
 
-describe("the parts after the last step", () => {
+describe("the cases after the last step", () => {
   const diagram = () => document.querySelector("svg [data-node]");
-  it("never repeat the diagram, and a case stands alone", async () => {
-    const user = userEvent.setup();
+  it("never repeat the diagram, and a case stands alone", () => {
     store.saveStep("rag", "end");
     render(<Player lesson={rag} />);
-    expect(screen.getByRole("heading", { name: "Cover these points" })).toBeTruthy();
-    expect(diagram()).toBeNull();
-    await user.click(button("Compare with a strong answer"));
-    expect(diagram()).toBeNull();
-    await user.click(button("Go to the three cases"));
     expect(screen.getByText("Case 1 of 3")).toBeTruthy();
     expect(document.querySelector(".lesson-picture")).toBeNull();
     expect(diagram()).toBeNull();

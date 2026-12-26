@@ -17,7 +17,7 @@ const minutes = LESSONS.reduce((sum, l) => sum + l.minutes, 0);
 const ABOUT = 5 * Math.round(minutes / 5);
 
 const Welcome = (
-  <Hero lesson={LESSONS[0]!.id} title="Learn how AI apps work, from zero" text="Short lessons with pictures and plain words, for developers who have never worked with AI and want to be ready for the interview.">
+  <Hero lesson={LESSONS[0]!.id} title="Learn how AI apps work, from zero" text="Short lessons with pictures and plain words, for developers who have never worked with AI and want to build with it.">
     <Go to={`/lesson/${LESSONS[0]!.id}`}>Start the first lesson</Go>
     <HeroTime>{count(LESSONS.length, "lesson")}, about {ABOUT} minutes</HeroTime>
     <Fact>Free, no account</Fact>
@@ -28,11 +28,11 @@ const Welcome = (
 export function NextPanel({ p, lesson }: { p: Progress; lesson?: LessonLine }) {
   if (isNew(p)) return Welcome;
   if (lesson) {
-    const half = isHalf(p, lesson), { part, parts, share, minutesLeft } = placeIn(lesson, p);
+    const half = isHalf(p, lesson), { state, part, parts, share, minutesLeft } = placeIn(lesson, p);
     return (
       <Hero lesson={lesson.id} title={lesson.title} text={lesson.line}>
         <Go to={`/lesson/${lesson.id}`}>{half ? "Continue" : "Start"}</Go>
-        {half ? <><Place part={part} parts={parts} share={share} /><HeroTime>{minutesLeft} min left</HeroTime></> : <HeroTime>{lesson.minutes} min</HeroTime>}
+        {half ? <><Place part={part} parts={parts} share={share} /><HeroTime>{minutesLeft} min left</HeroTime>{state === "idea" ? <Fact>Idea done</Fact> : null}</> : <HeroTime>{lesson.minutes} min</HeroTime>}
       </Hero>
     );
   }

@@ -10,7 +10,6 @@ export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   choose: { name: "Pick and defend", text: "Choose between two good options and say why." },
   talk: { name: "60-second answer", text: "Explain one idea out loud, against a timer." },
   design: { name: "Mini design", text: "Sketch a whole system in ten minutes." },
-  code: { name: "Write by hand", text: "Write one short function in Python, without AI." },
 };
 
 /** The one idea that each drill builds on, so a reader can tell whether to open the lesson first. */
@@ -21,8 +20,6 @@ export const NEEDS: Record<string, string> = {
   "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] joins two result lists by place.",
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|pieces]], finds the pieces that fit a question, and sends them to a model.",
-  "write-recall": "[[recall|Recall@k]] says how often the right page is in the first k results.",
-  "write-rrf": "[[rrf|Reciprocal rank fusion]] joins result lists by the place of each page, not by its score.",
 };
 
 export const DRILLS: Drill[] = [
@@ -48,7 +45,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "size-and-cost", kind: "numbers", title: "Will it fit, and what does it cost?", minutes: 6, lesson: "embed",
-    intro: ["Interviewers like small calculations. You don’t need to be exact. You need to know which number decides."],
+    intro: ["A small calculation before you build can save a lot of money. You don’t need to be exact. You need to know which number decides."],
     parts: [
       { ask: "You have 1 million pieces. Each has an embedding of 768 numbers, and each number takes 4 bytes. How many GB is that?", unit: "GB", value: 3.07, tolerance: 0.15, hint: "Multiply the three numbers. One GB is about 1,000,000,000 bytes.", work: "1,000,000 × 768 × 4 = 3,072,000,000 bytes, about 3.1 GB", then: "That fits in the memory of one normal server. So one million pieces is not a reason to buy a special database. The index and the text need extra space." },
       { ask: "10,000 users ask 5 questions a day. Each prompt has 1,100 tokens. How many million tokens is that in 30 days?", unit: "million tokens", value: 1650, tolerance: 20, hint: "First count the questions in 30 days.", work: "10,000 × 5 × 30 = 1,500,000 questions. 1,500,000 × 1,100 = 1,650 million tokens", then: "At an example price of $1 per million tokens, reading alone costs $1,650 a month. Real prices differ, so look them up." },
@@ -61,7 +58,7 @@ export const DRILLS: Drill[] = [
     ask: "Which one do you ship, and why? Start with “because”.",
     options: [
       { name: "A rule", text: "If the question contains something like E-339, use keyword search. If not, use vector search.", points: ["It scores best on our test set, and it leaves plain questions as they were.", "It is simple, fast and easy to explain.", "The cost: it can fail on mixed questions, such as “E-339 and my money is gone”, and on codes written another way, such as “error 339”.", "We wrote the rule after we saw the test questions, so its score is too kind. I would test it on new questions."] },
-      { name: "RRF", text: "Always run both searches and join the lists by place.", points: ["It works for mixed questions, names and codes in any form, with no rule to maintain.", "It does not depend on what a code looks like.", "The cost: plain questions may get worse, because weak keyword results get points too. Our test is too small to be sure.", "I would test more plain questions first. A reranker is an option, but the two that we tried did not help both groups."] },
+      { name: "RRF", text: "Always run both searches and join the lists by place.", points: ["It works for mixed questions and names, and for codes that are typed as on the page. There is no rule to maintain.", "It does not depend on what a code looks like.", "The cost: plain questions may get worse, because weak keyword results get points too. Our test is too small to be sure.", "I would test more plain questions first. A reranker is an option, but the two that we tried did not help both groups."] },
     ],
     closing: ["Both choices can be right. A strong answer names the cost of your own choice, and says what you would measure next."],
   },
@@ -83,36 +80,6 @@ export const DRILLS: Drill[] = [
       { name: "Prove it", ask: "How do you know it works?", points: ["Take 30 to 50 real questions from the legal team, with the right clause marked.", "Measure search and answers separately, and also test that a user can’t reach a private contract."] },
       { name: "What breaks", ask: "What fails first?", points: ["Bad text from scanned PDFs, and tables that lose their rows.", "Two versions of the same contract. Search should prefer the valid one."] },
     ],
-  },
-  {
-    id: "write-recall", kind: "code", title: "Write recall@k", minutes: 8, lesson: "measure",
-    intro: ["Some interviews don’t allow AI tools. This is one of the few functions worth writing by hand."],
-    task: ["`results` is a list of result lists, one for each question. `right` holds the right page for each question.", "Return how often the right page is in the first `k` results, as a number from 0 to 1. Return 0 when there are no questions."],
-    starter: "def recall_at_k(results, right, k):\n    # your code here\n    pass\n",
-    tests: [
-      { call: "recall_at_k([['a','b','c'], ['x','y','z']], ['b','q'], 3)", want: "0.5" },
-      { call: "recall_at_k([['a','b','c']], ['c'], 2)", want: "0" },
-      { call: "recall_at_k([['a'], ['b'], ['c']], ['a','b','c'], 5)", want: "1" },
-      { call: "recall_at_k([], [], 3)", want: "0" },
-    ],
-    hints: ["`zip(results, right)` gives you one result list and its right page at a time.", "`page in pages[:k]` is true when the page is in the first k.", "Handle the empty list before you divide."],
-    solution: "def recall_at_k(results, right, k):\n    if not right:\n        return 0\n    hits = sum(page in pages[:k] for pages, page in zip(results, right))\n    return hits / len(right)\n",
-    then: ["Say the edge case out loud in an interview: “With no questions I return 0, because dividing by zero would crash.”"],
-  },
-  {
-    id: "write-rrf", kind: "code", title: "Write RRF", minutes: 10, lesson: "hybrid",
-    intro: ["You know what reciprocal rank fusion does. Now write it from memory."],
-    task: ["`lists` holds several result lists, best page first. A page gets 1 / (60 + place) points from each list, and the first place is 1.", "Return all pages, with the highest total first."],
-    starter: "def rrf(lists):\n    # your code here\n    pass\n",
-    tests: [
-      { call: "rrf([['a','b'], ['c','b']])", want: "['b', 'a', 'c']" },
-      { call: "rrf([['a','b','c']])", want: "['a', 'b', 'c']" },
-      { call: "rrf([['a'], ['b','a'], ['b','a']])", want: "['a', 'b']" },
-      { call: "rrf([])", want: "[]" },
-    ],
-    hints: ["Keep the points in a dictionary, with the page as the key.", "`enumerate(pages, 1)` counts places from 1.", "`sorted(points, key=points.get, reverse=True)` puts the highest total first. Equal pages keep the order in which you added them."],
-    solution: "def rrf(lists):\n    points = {}\n    for pages in lists:\n        for place, page in enumerate(pages, 1):\n            points[page] = points.get(page, 0) + 1 / (60 + place)\n    return sorted(points, key=points.get, reverse=True)\n",
-    then: ["The usual follow-up is “Why 60?”. It keeps the first place from winning by too much. It comes from the first paper about RRF, which found that the exact number is not critical."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);

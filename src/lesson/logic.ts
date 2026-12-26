@@ -4,6 +4,9 @@ import { titleOf } from "./titles.data";
 /** A chosen option, a typed number, the order clicked, or a page id. */
 export type Answer = number | string | string[];
 
+/** A step with a question that has an answer. */
+export const isAsk = (step: Step | undefined): step is AskStep => step !== undefined && ["choice", "order", "number", "pick-page"].includes(step.kind);
+
 export function isRight(step: AskStep, answer: Answer) {
   switch (step.kind) {
     case "choice": return answer === step.ok;
@@ -13,11 +16,13 @@ export function isRight(step: AskStep, answer: Answer) {
   }
 }
 
+export const withUnit = (n: number, unit?: string) => `${n.toLocaleString("en-US", { maximumFractionDigits: 6 })}${unit ? (unit === "%" ? "%" : ` ${unit}`) : ""}`;
+
 export function correctText(step: AskStep) {
   switch (step.kind) {
     case "choice": return step.options[step.ok]!;
     case "order": return step.items.join("\n");
-    case "number": return `${step.value}${step.unit ? ` ${step.unit}` : ""}`;
+    case "number": return withUnit(step.value, step.unit);
     case "pick-page": return titleOf[step.page]!;
   }
 }
@@ -66,7 +71,7 @@ export function optionOrder(lesson: Lesson, step: number): number[] {
   return out;
 }
 
-const pipesOf = (s: Step): (Pipe | undefined)[] => (s.kind === "show" ? s.beats.map((b) => b.pipe ?? s.pipe) : [s.pipe, s.pipeAfter]);
+const pipesOf = (s: Step): (Pipe | undefined)[] => (s.kind === "show" ? s.beats.map((b) => b.pipe ?? s.pipe) : isAsk(s) ? [s.pipe, s.pipeAfter] : [s.pipe]);
 /** The diagram at one moment. A moment without its own diagram keeps the last one. `at` is a beat, or 1 after an answer. */
 export function pipeAt(lesson: Lesson, step: number, at: number): Pipe | undefined {
   for (let i = step; i >= 0; i--) {
@@ -85,7 +90,7 @@ export function pipeChanges(lesson: Lesson, step: number, at: number) {
 }
 export function panelAt(lesson: Lesson, step: number, at: number): Panel | undefined {
   const s = lesson.steps[step]!;
-  return s.kind === "show" ? (s.beats[at]?.panel ?? s.panel) : (at > 0 && s.panelAfter) || s.panel;
+  return s.kind === "show" ? (s.beats[at]?.panel ?? s.panel) : (at > 0 && isAsk(s) && s.panelAfter) || s.panel;
 }
 export const allPipes = (lesson: Lesson) => lesson.steps.flatMap(pipesOf).filter((p) => p !== undefined);
 /** The show step that taught the idea of a question. */

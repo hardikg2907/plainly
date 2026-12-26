@@ -3,22 +3,23 @@ import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import type { Lesson } from "@/content/types";
+import { loadBuild } from "@/lesson/build-place";
+import { panelsOf } from "@/lesson/every-panel";
 import { Finished } from "@/lesson/finished";
-import { loadLessonPage } from "@/lesson/load";
-import { type LessonPart, openEnding } from "@/lesson/parts";
-import { nameAt } from "@/lesson/place";
+import { filesFor, loadFile, loadLessonPage } from "@/lesson/load";
+import { openCases } from "@/lesson/parts";
+import { indexOf, nameAt } from "@/lesson/place";
 import { Player } from "@/lesson/player";
 import { dropDraft, get, saveDraft, saveStep } from "@/lib/store";
 
 function Opened({ lesson }: { lesson: Lesson }) {
   // Decided once, so that finishing the lesson does not take the done screen away.
   const [playing, setPlaying] = useState(() => !get().lessons[lesson.id]?.done);
-  const play = (step?: number, stage?: LessonPart["stage"]) => {
+  const play = (step?: number) => {
     // A finished ending from an earlier time is not part of this replay.
     const key = `l-${lesson.question}`;
     if (get().drafts[key]?.picks.length === 3) dropDraft(key);
-    // The words of the first time stay, so that a second look never empties the box.
-    if (stage) saveDraft(key, openEnding(get().drafts[key], stage, get().marks[lesson.question]?.at(-1)?.text));
+    if (step !== undefined && step > lesson.steps.length) saveDraft(key, openCases(get().drafts[key]));
     if (step !== undefined) saveStep(lesson.id, nameAt(lesson, step));
     window.scrollTo(0, 0);
     setPlaying(true);
@@ -27,7 +28,14 @@ function Opened({ lesson }: { lesson: Lesson }) {
 }
 
 /** Loads everything that the first render needs, so the router can wait for it. */
-export const prepare = (id: string): Promise<unknown> => loadLessonPage(id);
+export async function prepare(id: string) {
+  const lesson = await loadLessonPage(id);
+  const step = lesson?.steps[indexOf(lesson, get().lessons[id]?.step) - 1];
+  // A reader who comes back deep in a lesson must not wait for the pictures of that step.
+  if (step) await Promise.all(filesFor(panelsOf([step])).map(loadFile));
+  // The step says itself when its code does not come.
+  if (step?.kind === "build") await loadBuild().catch(() => {});
+}
 
 export default function LessonView({ id }: { id: string }) {
   const lesson = use(loadLessonPage(id));

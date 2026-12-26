@@ -1,9 +1,9 @@
-import { CircleCheckIcon, CircleXIcon } from "lucide-react";
+import { CircleCheckIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
-import { DRILLS, NEEDS } from "@/content/drills";
+import { NEEDS } from "@/content/drills";
 import { LESSON_LIST } from "@/content/outline";
 import type { Drill } from "@/content/types";
 import { STILL } from "@/lib/media";
@@ -11,11 +11,10 @@ import { get, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { useStudyMoment } from "@/streak/use-moment";
 import { preloadKind } from "./kinds";
-import { clock, nextDrill } from "./logic";
+import { clock, drillsOf, nextDrill, SECTIONS, sectionOf } from "./logic";
 
-export const Prose = ({ lines, className }: { lines: string[]; className?: string }) => (
-  <div className={cn("flex flex-col gap-3", className)}>{lines.map((t) => <p key={t} className="prose-teach"><RichText text={t} /></p>)}</div>
-);
+// They stand in their own file, because a lesson uses them too and must not load the texts of all drills.
+export { Hint, Prose, Verdict } from "./said";
 
 /** The idea to know first stands last, because most readers come from its lesson. */
 function KnowFirst({ drill }: { drill: Drill }) {
@@ -52,20 +51,6 @@ export function Ask({ text, id = "ask", arrive }: { text: string; id?: string; a
   return <h2 ref={ref} tabIndex={-1} id={id} className="max-w-[30em] type-section"><RichText text={text} /></h2>;
 }
 
-/** Without `right`, the reader asked to see the answer, so it is not marked. */
-export function Verdict({ right, title, children }: { right?: boolean; title: string; children?: ReactNode }) {
-  return (
-    <div className={cn("animate-fade rounded-[0.625rem] border px-4 py-3.5", right === undefined ? "bg-background" : right ? "border-good/40 bg-good-soft" : "border-bad/40 bg-bad-soft")}>
-      <p className={cn("flex items-start gap-2 font-semibold", right === undefined ? null : right ? "text-good" : "text-bad")}>{right === undefined ? null : right ? <CircleCheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" /> : <CircleXIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />}{title}</p>
-      {children ? <div className="mt-1 text-[1rem] leading-normal">{children}</div> : null}
-    </div>
-  );
-}
-
-export const Hint = ({ text }: { text: string }) => (
-  <p className="animate-under rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
-);
-
 /** The points of a strong answer. */
 export const Points = ({ points }: { points: string[] }) => (
   <ul className="flex max-w-[65ch] list-disc flex-col gap-2 pl-5 text-[1rem] leading-normal marker:text-muted-foreground">
@@ -76,7 +61,7 @@ export const Points = ({ points }: { points: string[] }) => (
 /** The last part of every drill. The caller has already saved the drill as done. */
 export function DrillEnd({ drill, children }: { drill: Drill; children?: ReactNode }) {
   const next = nextDrill(get(), drill.id);
-  const done = DRILLS.filter((d) => get().drills[d.id]).length;
+  const section = sectionOf(drill), here = drillsOf(section), done = here.filter((d) => get().drills[d.id]).length;
   const moment = useStudyMoment(), top = useRef<HTMLElement>(null);
   // The end of a drill opens under the reader's work, where the fire would burn unseen.
   useEffect(() => { if (moment) top.current?.scrollIntoView({ block: "start", behavior: matchMedia(STILL).matches ? "auto" : "smooth" }); }, []);
@@ -84,12 +69,12 @@ export function DrillEnd({ drill, children }: { drill: Drill; children?: ReactNo
     <section ref={top} aria-label="Drill finished" className="flex scroll-mt-4 animate-fade flex-col gap-6 border-t pt-6">
       <div role="status">
         <h2 className="flex items-center gap-2.5 type-section"><CircleCheckIcon aria-hidden="true" className="size-6 text-good" />Drill done</h2>
-        <p className="mt-1 text-muted-foreground">It is saved. You have done {done} of {DRILLS.length} drills.</p>
+        <p className="mt-1 text-muted-foreground">It is saved. You have done {done} of {here.length} {section === "interview" ? "interview drills" : "drills"}.</p>
       </div>
       {moment ? null : children}
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(next.kind)}>Next: {next.title}</Link></Button>
-        <Button asChild variant="ghost"><Link to="/practice">All drills</Link></Button>
+        <Button asChild variant="ghost"><Link to={SECTIONS[section].to}>{section === "interview" ? "Back to Interview" : "All drills"}</Link></Button>
       </div>
       {moment ? <><div className="moment-panel">{moment}</div>{children}</> : null}
     </section>

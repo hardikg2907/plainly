@@ -3,10 +3,10 @@ import { type ReactNode, Suspense, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import type { AskStep } from "@/content/types";
-import { type Answer, correctText, isRight, mixed, readNumber } from "./logic";
+import { type Answer, correctText, isRight, mixed, readNumber, withUnit } from "./logic";
 import { cn } from "@/lib/utils";
 import { Choose } from "./load";
-import { Marked, Option, placeName, Result } from "./option";
+import { Guessed, Marked, Option, placeName, Result } from "./option";
 import { PAGES } from "./space/space.data";
 
 interface Props {
@@ -37,8 +37,9 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
       {/* The example leaves after the answer, so the explanation fits on the screen. */}
       {open ? step.teach?.map((t) => <p key={t} className="type-teach text-muted-foreground"><RichText text={t} /></p>) : null}
       {/* The question is about this text, so it stands before the question. */}
-      {open && step.panel?.p === "piece" ? <p className="w-fit rounded-lg border bg-panel px-4 py-3 text-[1.125rem] leading-snug font-medium">{step.panel.text}</p> : null}
+      {step.panel?.p === "piece" && (open || !step.panelAfter) ? <p className="w-fit rounded-lg border bg-panel px-4 py-3 text-[1.125rem] leading-snug font-medium">{step.panel.text}</p> : null}
       <h2 tabIndex={-1} id="ask" className="lesson-ask"><RichText text={step.ask} /></h2>
+      {open && step.kind === "choice" && step.guess ? <p className="type-label -mt-2 text-muted-foreground">Make a guess. There is no wrong answer here.</p> : null}
       {open ? (
         <>
           {step.kind === "choice" ? (
@@ -72,13 +73,15 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
 
 function Verdict({ step, answer, right }: { step: AskStep; answer: Answer; right: boolean }) {
   const miss = step.kind === "choice" && !right ? step.miss[answer as number] : undefined;
-  const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? nameOf(answer as string) : step.kind === "number" ? String(answer) : null;
+  const chosen = step.kind === "choice" ? step.options[answer as number] : step.kind === "pick-page" ? nameOf(answer as string) : step.kind === "number" ? withUnit(answer as number, step.unit) : null;
+  const yours = step.kind === "number" ? "Your answer" : "You chose";
   if (step.kind === "order") return <><Result right={right} /><InOrder items={step.items} given={answer as string[]} right={right} /></>;
+  if (step.kind === "choice" && step.guess) return <Guessed same={right} guess={<RichText text={chosen!} words={false} />} why={miss ? <RichText text={miss} words={false} /> : undefined} came={<RichText text={correctText(step)} words={false} />} />;
   return (
     <>
       <Result right={right} />
-      {!right && chosen ? <Marked right={false} label="You chose" why={miss ? <RichText text={miss} words={false} /> : undefined}><RichText text={chosen} words={false} /></Marked> : null}
-      <Marked right label={right ? "You chose" : "The answer"}>
+      {!right && chosen ? <Marked right={false} label={yours} why={miss ? <RichText text={miss} words={false} /> : undefined}><RichText text={chosen} words={false} /></Marked> : null}
+      <Marked right label={right && step.kind !== "number" ? "You chose" : "The answer"}>
         <RichText text={correctText(step)} words={false} />
       </Marked>
     </>
@@ -93,10 +96,13 @@ const InOrder = ({ items, given, right }: { items: string[]; given: string[]; ri
     {items.map((item, i) => {
       const had = given.indexOf(item) === i;
       return (
-        <li key={item} className="flex items-baseline gap-3.5 px-4 py-2.5 text-[1.0625rem] leading-snug max-[599px]:flex-wrap max-[599px]:gap-y-1">
+        <li key={item} className="flex items-baseline gap-3.5 px-4 py-2.5 text-[1.0625rem] leading-snug">
           <span className="w-9 shrink-0 font-semibold text-muted-foreground">{placeName(i + 1)}</span>
-          <span className="flex-1 font-medium max-[599px]:basis-[70%]">{item}</span>
-          {right ? null : <span className={cn("type-label flex items-center gap-1.5 font-semibold whitespace-nowrap max-[599px]:ml-[3.125rem]", had ? "text-good" : "text-bad")}>{had ? <><CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.6} /><span className="self-baseline">you had this</span></> : `you had it ${placeName(given.indexOf(item) + 1)}`}</span>}
+          {/* On a phone, the note follows the words, so it takes no line of its own. */}
+          <span className="flex-1 min-[600px]:flex min-[600px]:items-baseline min-[600px]:gap-3.5">
+            <span className="mr-2 flex-1 font-medium">{item}</span>
+            {right ? null : <span className={cn("type-label inline-flex items-center gap-1.5 font-semibold whitespace-nowrap", had ? "text-good" : "text-bad")}>{had ? <><CheckIcon aria-hidden="true" className="size-4" strokeWidth={2.6} /><span className="self-baseline">you had this</span></> : `you had it ${placeName(given.indexOf(item) + 1)}`}</span>}
+          </span>
         </li>
       );
     })}
@@ -123,22 +129,25 @@ function Order({ items, picks, onPick, onUndo, early }: { items: string[]; picks
 }
 
 /** The main button in the bottom bar sends this form. */
-export const NUMBER_FORM = "number-form";
+export const NUMBER_FORM = "number-form", NUMBER_FIELD = "number-field";
+/** "of 4" also says what the highest answer can be. */
+const highest = (unit?: string) => Number(/^of (\d+)$/.exec(unit ?? "")?.[1] ?? Infinity);
 function NumberForm({ unit, onAnswer }: { unit?: string; onAnswer: (n: number) => void }) {
   const [text, setText] = useState("");
-  const [bad, setBad] = useState(false);
+  const [bad, setBad] = useState("");
   return (
     <form id={NUMBER_FORM} noValidate className="flex flex-col gap-3" onSubmit={(e) => {
       e.preventDefault();
       const n = readNumber(text);
-      if (n === null) setBad(true);
+      if (n === null) setBad("Type a number, such as 3 or 0.5.");
+      else if (n > highest(unit)) setBad(`There are only ${highest(unit)}. Type a number up to ${highest(unit)}.`);
       else onAnswer(n);
     }}>
       <div className="flex items-center gap-3">
-        <input className="field !w-28 text-center !text-[1.375rem] font-semibold" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby={unit ? "unit" : undefined} aria-invalid={bad} value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} />
+        <input id={NUMBER_FIELD} className="field !w-28 text-center !text-[1.375rem] font-semibold" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby={unit ? "unit" : undefined} aria-invalid={bad !== ""} value={text} onChange={(e) => { setText(e.target.value); setBad(""); }} />
         {unit ? <span id="unit" className="type-teach">{unit}</span> : null}
       </div>
-      {bad ? <p role="alert" className="type-label text-bad">Type a number, such as 3 or 0.5.</p> : null}
+      {bad ? <p role="alert" className="type-label text-bad">{bad}</p> : null}
     </form>
   );
 }

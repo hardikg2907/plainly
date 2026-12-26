@@ -59,7 +59,8 @@ function start() {
   addEventListener("pageshow", (e: PageTransitionEvent) => { if (e.persisted) history.scrollRestoration = "manual"; });
 }
 
-export const inLesson = (p: string) => /^\/(lesson|follow)\//.test(p);
+/** The screens without the side menu. */
+export const inLesson = (p: string) => /^\/(lesson|follow|interview)\//.test(p);
 /** Names the movement for index.css: a step in, a step out, or a change between two equal pages. */
 export const movement = (from: string, to: string) => (inLesson(from) === inLesson(to) ? "page" : inLesson(to) ? "step-in" : "step-out");
 

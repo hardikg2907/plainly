@@ -51,6 +51,16 @@
 .lesson-alone { display: flex; overflow-y: auto; }
 .lesson-alone .lesson-text { width: min(46rem, 100%); margin: auto; padding-inline: 1.5rem; overflow: visible; }
 .lesson-after { margin-top: 0.5rem; }
+/* The task stays in view while the code and its results scroll. Only a task that is higher than the page scrolls by itself. */
+.lesson-build { container-type: size; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.lesson-build-task, .lesson-build-work { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; padding: 2rem var(--edge) 2rem var(--side); }
+.lesson-build-task { position: sticky; top: 0; align-self: start; max-height: 100cqh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
+.lesson-build-work { gap: 1rem; padding: 2rem 3.75rem 2rem var(--edge); border-left: 1px solid var(--border); background: var(--panel); }
+/* The room of a result, so that nothing under the code moves when it comes. */
+.gaps-result { min-height: 9rem; }
+/* A smaller text would make a phone zoom in when a gap gets the focus. */
+@media (pointer: coarse) { .code-gaps { font-size: 1rem !important; } }
+@media (pointer: coarse) and (min-width: 900px) { .code-gaps { font-size: 1.125rem !important; } }
 /* The whole picture: the diagram over the full width, and the sentence under it. */
 .lesson-wide { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .lesson-wide .lesson-picture { order: 1; border-left: 0; border-bottom: 1px solid var(--border); padding-inline: 3.75rem; }
@@ -68,7 +78,7 @@
 
 .lesson-ask { font-size: 1.875rem; line-height: 1.24; font-weight: 700; letter-spacing: -0.02em; text-wrap: pretty; }
 
-@media (max-width: 1223px) { .lesson { --side: 4rem; --edge: 2.75rem; } .lesson-foot { --gap: 0.5rem; } .lesson-picture { padding-right: 2.75rem; } }
+@media (max-width: 1223px) { .lesson { --side: 4rem; --edge: 2.75rem; } .lesson-build-work { padding-right: 2.75rem; } .lesson-foot { --gap: 0.5rem; } .lesson-picture { padding-right: 2.75rem; } }
 /* A follow-up question has the reply before it above, and two explained replies below. */
 @media (min-width: 900px) and (min-height: 780px) and (max-height: 889px), (min-width: 900px) and (max-width: 1223px) and (min-height: 780px) {
   .lesson-round .lesson-ask { font-size: 1.5625rem; }
@@ -82,6 +92,7 @@
 }
 @media (max-height: 779px), (max-height: 799px) and (max-width: 899px) {
   .lesson-title { font-size: 2.25rem; }
+  .lesson-build-task, .lesson-build-work { padding-block: 1.25rem; }
   .lesson-ask { font-size: 1.4375rem; }
   .lesson-text .type-teach { font-size: 1.0625rem; line-height: 1.45; }
   .lesson-text { padding-block: 0.875rem; }
@@ -98,6 +109,17 @@
   .lesson-bar > .lesson-count { grid-row: 2; grid-column: 1 / -1; padding: 0 0.5rem; }
   .lesson-foot { height: 4.5rem; padding-inline: 1rem; }
   .lesson-foot > #next { flex: 1; }
+  .lesson-foot-two { flex-wrap: wrap; align-content: center; row-gap: 0.25rem; height: 7.25rem; }
+  .lesson-foot-two > :nth-child(3) { flex: 1 0 100%; }
+  .lesson-build { display: flex; flex-direction: column; }
+  .lesson-build-task, .lesson-build-work { flex: none; padding: 1.25rem 1rem; }
+  .lesson-build-task { position: static; align-self: auto; max-height: none; overflow: visible; }
+  .lesson-build-work { flex: 1 0 auto; border-left: 0; border-top: 1px solid var(--border); }
+  /* The question, the gap and the result stand together, and the meaning of the Python comes after them. */
+  .lesson-gaps > section { display: contents; }
+  .lesson-gaps { gap: 1rem; padding: 1.25rem 1rem; }
+  .lesson-gaps > section > * { flex: none; }
+  .lesson-gaps .gaps-more { order: 1; }
   .lesson-back:disabled { display: none; }
   .lesson-sides { display: flex; flex-direction: column; overflow-y: auto; }
   .lesson-text, .lesson-picture { overflow: visible; min-height: auto; flex: none; }
@@ -136,6 +158,14 @@
   /* A log line of 40 letters needs the whole width of a phone. */
   .lesson-talk pre { margin-inline: -1rem; border-inline: 0; border-radius: 0; font-size: var(--smallest); }
   .lesson-ask-first .lesson-picture:not(.lesson-fill) { border-top: 1px solid var(--border); flex: 1 0 auto; }
+}
+/* On a phone, the explanation takes the place of the picture that the question was about. A picture with the answer stays. */
+@media (max-width: 599px) {
+  .lesson-answered:not(.lesson-shows-answer) > .lesson-picture { display: none; }
+  .lesson-sides.lesson-answered > .lesson-picture.lesson-fill { flex-basis: 12rem; }
+  .lesson-after, .lesson-after .look { margin-top: 0; }
+  .gaps-result { min-height: 0; }
+  .lesson-gaps .gaps-result:empty { display: none; }
 }
 /* The smallest phones: the picture and its words fit together without scrolling. */
 @media (min-width: 360px) and (max-width: 599px) and (max-height: 700px) {

@@ -1,4 +1,4 @@
-import { CircleCheckIcon, CircleXIcon } from "lucide-react";
+import { ArrowRightIcon, CircleCheckIcon, CircleDotIcon, CircleXIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +39,23 @@ export function Marked({ right, label, children, why }: { right: boolean; label:
         </div>
       </div>
       {why ? <p className="mt-2.5 text-[1.0625rem] short:mt-1.5 short:text-base short:leading-normal leading-normal text-pretty">{why}</p> : null}
+    </div>
+  );
+}
+
+/** A guess and what came of it. Neither is right or wrong, so both look the same and have quiet signs. */
+export function Guessed({ guess, why, came, same }: { guess: ReactNode; why?: ReactNode; came: ReactNode; same: boolean }) {
+  const line = (Icon: typeof CircleDotIcon, label: string, text: ReactNode) => (
+    <div className={cn(BOX, "items-start border-control-border bg-panel")}>
+      <Icon aria-hidden="true" className="mt-px size-[1.375rem] shrink-0 text-muted-foreground" />
+      <div><p className="type-small font-semibold text-muted-foreground">{label}</p><div>{text}</div></div>
+    </div>
+  );
+  return (
+    <div data-result="" className="flex scroll-mt-4 scroll-mb-24 flex-col gap-2.5">
+      {same ? null : line(CircleDotIcon, "You guessed:", guess)}
+      {why ? <p className="text-[1.0625rem] leading-normal text-pretty short:text-base short:leading-normal">{why}</p> : null}
+      {line(ArrowRightIcon, same ? "The result, and also your guess:" : "The result:", came)}
     </div>
   );
 }

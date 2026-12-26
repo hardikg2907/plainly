@@ -66,8 +66,8 @@ function Checklist({ project }: { project: ProjectData }) {
         {all ? (
           <div className="mt-5 animate-fade rounded-[0.625rem] bg-good-soft px-5 py-5">
             <p className="flex items-center gap-2.5 type-section"><CircleCheckIcon aria-hidden="true" className="size-5 text-good" />You built it.</p>
-            <p className="mt-1 mb-4 text-[1.0625rem] leading-relaxed">Every must-have is done, and this is real work that you can show. Now practise how you talk about it.</p>
-            <Button onClick={toQuestions}>Questions to be ready for</Button>
+            <p className="mt-1 mb-4 text-[1.0625rem] leading-relaxed">Every must-have is done, and this is real work that you can show. Now explain the choices that you made.</p>
+            <Button onClick={toQuestions}>Explain what you built</Button>
           </div>
         ) : null}
       </div>
@@ -140,7 +140,7 @@ export default function Project({ id }: { id: string }) {
         <Ways project={project} />
         <Part title="What a reviewer looks at" intro="Check these before you share it."><Lines items={project.review} /></Part>
       </div>
-      <Part title="Questions to be ready for" id={READY} intro="Answer out loud first. Then practise in a chat that plays the interviewer.">
+      <Part title="Explain what you built" id={READY} intro="Answer out loud first. Then let a chat check your answer and ask one more question.">
         <ul>
           {project.talk.map((q) => (
             <li key={q} className="border-b py-5 first:border-t">

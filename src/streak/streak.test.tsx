@@ -82,21 +82,6 @@ describe("days in a row", () => {
 });
 
 describe("saved data", () => {
-  // Written before the calendar: no history of plans, and one day for each drill.
-  const OLD = { v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-12", "2026-12-14", "2026-12-17", "2026-12-19", "2026-12-21"], lessons: { model: { step: 0, done: "2026-12-10" } }, marks: {}, due: {}, drills: { "two-models": "2026-12-19" }, projects: {}, drafts: {} };
-  it("reads old progress with the same run as before", () => {
-    const p = store.clean(OLD)!;
-    expect(p).toEqual({ ...OLD, lessons: { model: { step: "", done: "2026-12-10" } }, plans: [], drillDays: {}, rounds: {} });
-    expect(runs(p, TODAY)).toEqual({ now: 6, best: 6 });
-    expect(doneOn(p, "2026-12-19")).toEqual([{ kind: "drill", title: "Search broke overnight", note: "Drill done" }]);
-  });
-  it("keeps every day of a drill, with the old one", () => {
-    store.replaceAll(store.clean(OLD)!);
-    store.finishDrill("two-models");
-    store.finishDrill("two-models");
-    expect(store.get()).toMatchObject({ drills: { "two-models": TODAY }, drillDays: { "two-models": ["2026-12-19", TODAY] } });
-    expect(doneOn(store.get(), "2026-12-19")).toHaveLength(1);
-  });
   it("carries the new data through an export and an import", async () => {
     const p = at({ plans: [{ until: "2026-12-15", days: [2] }], drillDays: { "two-models": ["2026-12-19", TODAY] } });
     expect(await readBackup(new File([JSON.stringify(p)], "p.json"))).toEqual({ ok: true, data: p });

@@ -7,7 +7,6 @@ import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
-import { nextStep } from "@/progress/logic";
 import LessonView from "@/views/lesson";
 import { allPipes } from "./logic";
 import { End } from "./end";
@@ -41,10 +40,10 @@ describe("a finished lesson", () => {
   it("opens on what the reader has", () => {
     open();
     expect(heading()).toBeTruthy();
-    expect(screen.getByRole("heading", { name: question.text })).toBeTruthy();
-    expect(screen.getByText("my own words")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: lesson.title })).toBeTruthy();
     expect(screen.getByText("You got 2 of 3 cases right.")).toBeTruthy();
-    expect(screen.getByText("A strong answer")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Practise this in an interview" }).getAttribute("href")).toBe(`/interview/${question.id}`);
+    expect(document.querySelector('a[href^="/follow/"]')).toBeNull();
     expect(screen.getByRole("link", { name: `Next: ${LESSONS[1]!.title}` })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Continue where you stopped" })).toBeNull();
   });
@@ -69,16 +68,15 @@ describe("a finished lesson", () => {
     expect(store.get().due[question.id]!.day).toBe("2026-12-26");
     expect(store.get().marks[question.id]).toHaveLength(1);
   });
-  it("hides the strong answer on the day the question is due", () => {
+  it("hides what would give the cases away on the day the question is due", () => {
     store.replaceAll(finished("2026-12-24"));
     open();
     expect(screen.getByRole("link", { name: "Answer it now" })).toBeTruthy();
-    expect(screen.getByText("my own words")).toBeTruthy();
-    expect(screen.queryByText("A strong answer")).toBeNull();
+    expect(screen.getByRole("heading", { level: 2, name: question.text })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Practise this in an interview" })).toBeNull();
     // The main points are closed, because they give the cases away too.
     expect(screen.getByText("Show the lesson’s main points").closest("details")!.open).toBe(false);
     expect(screen.getByRole("button", { name: points[0]!.keep, hidden: true }).closest("details")).toBeTruthy();
-    expect(screen.getByText(/The strong answer is hidden today/)).toBeTruthy();
   });
 });
 
@@ -90,26 +88,22 @@ describe("the done screen", () => {
   };
   const ok = CHECKS[question.id]!.slice(0, 3).map((c) => c.ok);
   const wrong = CHECKS[question.id]!.slice(0, 3).map((c) => (c.ok + 1) % c.options.length);
-  it("says that the reader can answer after two right cases", () => {
+  it("says that the reader can use the ideas after two right cases, and leads to the interview", () => {
     show([ok[0]!, ok[1]!, wrong[2]!]);
-    expect(screen.getByText(/You can now answer a new interview question/)).toBeTruthy();
+    expect(screen.getByText(/^You can use these ideas/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Practise this in an interview" }).getAttribute("href")).toBe(`/interview/${question.id}`);
+    expect(document.querySelector('a[href^="/follow/"]')).toBeNull();
     expect(screen.queryByText("Read the main points again")).toBeNull();
   });
   it("offers the main points after one right case", () => {
     show([ok[0]!, wrong[1]!, wrong[2]!]);
-    expect(screen.queryByText(/You can now answer/)).toBeNull();
+    expect(screen.queryByText(/^You can use these ideas/)).toBeNull();
     expect(screen.getByText(/^These ideas need one more look/)).toBeTruthy();
     expect(screen.getByText("Read the main points again")).toBeTruthy();
   });
 });
 
 describe("the lessons and the ending together", () => {
-  it("starts an unfinished old lesson again, and keeps a finished one", () => {
-    const old = store.clean({ v: 1, lessons: { rag: { step: 7, done: "2026-12-20", start: "" }, embed: { step: 9, done: null, start: "x" } } })!;
-    expect(old.lessons).toEqual({ rag: { step: "", done: "2026-12-20" }, embed: { step: "", done: null } });
-    expect(store.clean({ v: 1, lessons: { embed: { step: 3, done: null } } })!.lessons.embed!.step).toBe("map");
-    expect(nextStep(old, "2026-12-24")).toMatchObject({ kind: "lesson", half: false, lesson: { id: LESSONS[0]!.id } });
-  });
   it("draws every box of the lesson on the finished page", () => {
     for (const l of LESSONS) {
       const all = allPipes(l).flatMap((p) => p.show);

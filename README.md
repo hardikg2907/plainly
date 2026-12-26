@@ -1,10 +1,10 @@
 # Plainly
 
-Learn how AI apps work, in plain words, and get ready for the interview.
+Learn how AI apps work, in plain words, and how to build them.
 
 **Open the site: [learnplainly.vercel.app](https://learnplainly.vercel.app)**
 
-Plainly is a free site for developers with 1 to 4 years of experience who are new to AI. Each lesson starts with a real interview question. It shows one idea at a time with pictures, checks it with a question, and ends with an answer that you can say out loud.
+Plainly is a free site for developers with 1 to 4 years of experience who are new to AI. Each lesson shows one idea at a time with pictures and checks it with a question. A section of its own practises the answers for a job interview.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/lesson-dark.png">
@@ -18,13 +18,14 @@ Plainly is a free site for developers with 1 to 4 years of experience who are ne
 
 ## What is in it
 
-- **Lessons** with pictures and questions. After a lesson, a follow-up round asks three harder questions, as an interviewer does.
+- **Lessons** with pictures and questions.
 - **Questions that come back.** A finished lesson returns some days later with new cases, so you see what you remember.
-- **Drills**: find a bug, read a log, work out a cost, defend a choice, explain an idea, or write Python in the browser.
+- **Practice**: find a bug, read a log, or work out a cost.
+- **Interview**: a question for each lesson with a strong answer, a follow-up round of three harder questions, and drills for talking, choosing and design.
 - **Projects** that you build on your own computer, with data to download.
 - **Words**: every term on the site, explained in plain words.
 
-Six chapters are planned. The first one, "Search and RAG", is ready with 8 lessons. [`docs/SYLLABUS.md`](docs/SYLLABUS.md) has the full plan.
+Seven chapters are planned. The first one, "Search and RAG", is ready with 8 lessons. [`docs/SYLLABUS.md`](docs/SYLLABUS.md) has the full plan.
 
 There are no accounts, no server and no AI calls. Your progress stays in your browser, and you can export it as a file.
 

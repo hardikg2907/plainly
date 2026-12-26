@@ -8,6 +8,8 @@ import traceback
 FILE = "<your code>"
 MAX_PRINT = 4000
 MAX_VALUE = 300
+GIVEN = None
+DATA = {}
 
 
 class Printed(io.TextIOBase):
@@ -50,6 +52,29 @@ def same(got, want):
     return False
 
 
+def is_number(value):
+    # Python counts True as 1.
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def about(got, want, near):
+    """Like same, but a number may be off by `near`, also inside a list, a tuple or a dict."""
+    if is_number(got) and is_number(want):
+        try:
+            # The tiny extra part is for a limit such as 0.4 - 0.3, which a computer makes a little more than 0.1.
+            return got == want or abs(got - want) <= near + 1e-12
+        except OverflowError:
+            return False
+    if isinstance(got, bool) or isinstance(want, bool):
+        return got is want
+    for kind in (list, tuple):
+        if isinstance(got, kind) and isinstance(want, kind):
+            return len(got) == len(want) and all(about(g, w, near) for g, w in zip(got, want))
+    if isinstance(got, dict) and isinstance(want, dict):
+        return got.keys() == want.keys() and all(about(got[k], want[k], near) for k in want)
+    return same(got, want)
+
+
 def problem(error):
     line = None
     if isinstance(error, SyntaxError) and error.filename == FILE:
@@ -70,8 +95,24 @@ def quiet(out):
     return stack
 
 
-def load(code, out):
-    space = {"__name__": "__main__"}
+def fresh():
+    """The names that are there before the reader's code. Each run gets its own copy, so no test can change the data of the next one."""
+    space = {"__name__": "__main__", **{name: json.loads(text) for name, text in DATA.items()}}
+    if GIVEN:
+        with quiet(Printed()):
+            exec(GIVEN, space)
+    return space
+
+
+def prepare(given, data):
+    global GIVEN, DATA
+    DATA = json.loads(data)
+    # Another file name keeps its lines out of the reader's line numbers.
+    GIVEN = compile(given, "<given>", "exec") if given else None
+    fresh()
+
+
+def load(code, out, space):
     with quiet(out):
         exec(compile(code, FILE, "exec"), space)
     return space
@@ -80,13 +121,16 @@ def load(code, out):
 def check(code, test):
     out = Printed()
     row = {"call": test["call"], "want": test["want"], "got": None, "ok": False, "error": None}
+    # Outside of the try, because a failure here is never a mistake in the reader's code.
+    space = fresh()
     try:
         # Output from the code itself is already shown once, so only the call is recorded here.
-        space = load(code, Printed())
+        load(code, Printed(), space)
         with quiet(out):
             got = eval(test["call"], space)
             row["got"] = repr(got)[:MAX_VALUE]
-            row["ok"] = same(got, eval(test["want"], {}))
+            want, near = eval(test["want"], {}), test.get("near")
+            row["ok"] = same(got, want) if near is None else about(got, want, near)
     except BaseException as error:
         row["error"] = problem(error)
     row["printed"] = out.text()
@@ -96,8 +140,9 @@ def check(code, test):
 def run(code, tests):
     sys.stdin = io.StringIO("")
     out = Printed()
+    space = fresh()
     try:
-        load(code, out)
+        load(code, out, space)
     except BaseException as error:
         return json.dumps({"error": problem(error), "printed": out.text(), "tests": []})
     return json.dumps({"error": None, "printed": out.text(), "tests": [check(code, t) for t in json.loads(tests)]})

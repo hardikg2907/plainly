@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-interface Props { value: string; onChange: (code: string) => void; onRun: () => void; badLine: number | null }
+interface Props { value: string; onChange: (code: string) => void; onRun: () => void; badLine: number | null; /** The keys that run the code, where the page does not say it elsewhere. */ run?: string; /** What these keys do. */ runs?: string }
 
 /** Types like the reader does, so undo in the browser keeps working. */
 function type(el: HTMLTextAreaElement, text: string) {
@@ -26,7 +26,7 @@ function shift(el: HTMLTextAreaElement, out: boolean) {
   else el.setSelectionRange(from, from + next.length);
 }
 
-export function Editor({ value, onChange, onRun, badLine }: Props) {
+export function Editor({ value, onChange, onRun, badLine, run, runs = "runs the tests" }: Props) {
   const leaving = useRef(false);
   const [free, setFree] = useState(false);
   const setLeaving = (on: boolean) => { leaving.current = on; setFree(on); };
@@ -62,7 +62,7 @@ export function Editor({ value, onChange, onRun, badLine }: Props) {
           className="min-w-0 flex-1 resize-none overflow-x-auto overflow-y-hidden bg-transparent pr-3 whitespace-pre outline-none"
           value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown} onBlur={() => setLeaving(false)} />
       </div>
-      <p id="keys" className="mt-1.5 type-label text-muted-foreground"><span aria-live="polite">{free ? "Now press Tab to leave the code." : "Tab indents. Escape and then Tab leaves the code."}</span></p>
+      <p id="keys" className="mt-1.5 type-label text-muted-foreground">{run ? `${run} ${runs}. ` : null}<span aria-live="polite">{free ? "Now press Tab to leave the code." : "Tab indents. Escape and then Tab leaves the code."}</span></p>
     </div>
   );
 }

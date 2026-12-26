@@ -1,0 +1,90 @@
+{
+ "model": "embeddinggemma",
+ "day": "2026-12-25",
+ "sets": [
+  {
+   "text": "My order has not arrived",
+   "opposite": "My order has arrived",
+   "same": "My parcel never showed up",
+   "toOpposite": 0.8285,
+   "toSame": 0.7429
+  },
+  {
+   "text": "You can return opened earbuds",
+   "opposite": "You can not return opened earbuds",
+   "same": "Earbuds may be sent back after the box was unsealed",
+   "toOpposite": 0.767,
+   "toSame": 0.8967
+  },
+  {
+   "text": "The lamp is covered by the guarantee",
+   "opposite": "The lamp is not covered by the guarantee",
+   "same": "We repair or replace this light for free if it breaks",
+   "toOpposite": 0.8472,
+   "toSame": 0.6164
+  },
+  {
+   "text": "Shipping is free",
+   "opposite": "Shipping is not free",
+   "same": "You pay nothing for delivery",
+   "toOpposite": 0.8106,
+   "toSame": 0.7402
+  },
+  {
+   "text": "I can log in",
+   "opposite": "I can not log in",
+   "same": "Signing in to my account works",
+   "toOpposite": 0.7881,
+   "toSame": 0.8056
+  },
+  {
+   "text": "The payment failed",
+   "opposite": "The payment succeeded",
+   "same": "Your card was declined",
+   "toOpposite": 0.755,
+   "toSame": 0.7269
+  },
+  {
+   "text": "The shop is open on Sunday",
+   "opposite": "The shop is closed on Sunday",
+   "same": "You can visit us at the weekend, on the last day too",
+   "toOpposite": 0.9292,
+   "toSame": 0.5388
+  },
+  {
+   "text": "Cancel my subscription",
+   "opposite": "Do not cancel my subscription",
+   "same": "I want to stop paying every month",
+   "toOpposite": 0.7338,
+   "toSame": 0.7146
+  },
+  {
+   "text": "The price went up",
+   "opposite": "The price went down",
+   "same": "It costs more than before",
+   "toOpposite": 0.7834,
+   "toSame": 0.8466
+  },
+  {
+   "text": "The item is in stock",
+   "opposite": "The item is out of stock",
+   "same": "We have this product available now",
+   "toOpposite": 0.8698,
+   "toSame": 0.7343
+  },
+  {
+   "text": "The desk is easy to assemble",
+   "opposite": "The desk is hard to assemble",
+   "same": "Putting this table together takes little effort",
+   "toOpposite": 0.8574,
+   "toSame": 0.8242
+  },
+  {
+   "text": "Refunds are fast",
+   "opposite": "Refunds are slow",
+   "same": "You get your money back quickly",
+   "toOpposite": 0.7633,
+   "toSame": 0.8338
+  }
+ ]
+}

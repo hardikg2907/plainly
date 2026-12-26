@@ -7,7 +7,7 @@ import { useEscape } from "@/lib/escape";
 import { useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { go } from "@/lib/router";
-import { type LessonPart, partList, reached } from "./parts";
+import { groupsOf, type LessonPart, reached } from "./parts";
 import type { Place } from "./place";
 import { useOver } from "./use-over";
 
@@ -31,7 +31,9 @@ const LATER = "A part opens when you have done the parts before it.";
 export function LessonBar({ lesson, place, onJump, closed, pipe, read, onRead }: Props) {
   const done = place.share >= 1;
   const seen = useSelect((p) => (closed ? 0 : reached(lesson, p)));
-  const over = useOver();
+  const built = useSelect((p) => p.builds[lesson.id]);
+  const over = useOver(), groups = groupsOf(lesson), named = groups.length > 1;
+  const group = named ? groups.findLast((g) => place.part > g.from)!.name : "";
   useEscape(() => go("/"));
   return (
     <header className="lesson-bar">
@@ -40,19 +42,27 @@ export function LessonBar({ lesson, place, onJump, closed, pipe, read, onRead }:
         <h1 tabIndex={-1} className="type-row min-[600px]:truncate max-[599px]:line-clamp-2 max-[599px]:text-[0.9375rem] max-[599px]:leading-[1.15] max-[599px]:text-balance">{lesson.title}</h1>
       </div>
       <div className="lesson-count flex items-center gap-4">
-        <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 * place.share)} aria-valuetext={done ? "Lesson finished" : `Part ${place.part} of ${place.parts}`} className="sr-only" />
+        <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 * place.share)} aria-valuetext={done ? "Lesson finished" : `Part ${place.part} of ${place.parts}${group && `, ${group}`}`} className="sr-only" />
         {/* For the pointer. The list of parts does the same for the keyboard and for a screen reader. */}
-        <div aria-hidden="true" className="flex flex-1">
-          {partList(lesson).map((part, i) => {
-            const open = i < seen, here = !done && i + 1 === place.part;
-            return (
-              <button key={part.title} type="button" tabIndex={-1} data-tip={open ? part.title : `${part.title}. ${closed ?? LATER}`} className={cn("group flex h-8 flex-1 items-center px-[0.1875rem]", open ? null : "cursor-default!")} onClick={open ? () => onJump(part) : undefined}>
-                <span className={cn("w-full overflow-hidden rounded-[0.1875rem] bg-track transition-[height] duration-150", here ? "h-[0.5rem]" : "h-[0.3125rem]", open && "group-hover:h-[0.5rem]")}>
-                  <span className="block h-full w-full origin-left bg-ring transition-transform duration-300 ease-out" style={{ transform: `scaleX(${place.fill[i] ?? 0})` }} />
-                </span>
-              </button>
-            );
-          })}
+        <div aria-hidden="true" className={cn("flex flex-1", named && "gap-2.5")}>
+          {groups.map((g) => (
+            <div key={g.name} className="min-w-0" style={{ flex: g.parts.length }}>
+              {named ? <p className={cn("type-small -mb-1.5 truncate max-[899px]:hidden px-[0.1875rem] leading-tight", !done && g.name === group ? "font-semibold" : "text-muted-foreground")}>{g.name}</p> : null}
+              <div className="flex">
+                {g.parts.map((part, n) => {
+                  const i = g.from + n, open = i < seen, here = !done && i + 1 === place.part;
+                  const skipped = part.build !== undefined && !built?.[part.build] && (done || i + 1 < seen);
+                  return (
+                    <button key={part.title} type="button" tabIndex={-1} data-tip={open ? `${part.title}${skipped ? ". Not built yet" : ""}` : `${part.title}. ${closed ?? LATER}`} className={cn("group flex h-8 flex-1 items-center px-[0.1875rem]", open ? null : "cursor-default!")} onClick={open ? () => onJump(part) : undefined}>
+                      <span className={cn("w-full overflow-hidden rounded-[0.1875rem] bg-track transition-[height] duration-150", here ? "h-[0.5rem]" : "h-[0.3125rem]", open && "group-hover:h-[0.5rem]")}>
+                        <span className={cn("block h-full w-full origin-left bg-ring transition-transform duration-300 ease-out", skipped && "opacity-35")} style={{ transform: `scaleX(${place.fill[i] ?? 0})` }} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
         <p aria-hidden="true" className="type-label flex min-w-[3.2em] items-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground max-[899px]:text-sm">
           {done ? <><CircleCheckIcon className="size-[1.125rem] text-good" />Done</> : `${place.part} of ${place.parts}`}

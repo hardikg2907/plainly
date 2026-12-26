@@ -5,10 +5,11 @@ import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { questionOf } from "@/content/questions";
 import type { Lesson, Round } from "@/content/types";
-import { Closed, nextAfter, Saved } from "@/lesson/what-you-have";
+import { questionAfter } from "@/interview/logic";
+import { Closed, Saved } from "@/lesson/what-you-have";
 import { dayKey } from "@/lib/dates";
 import { STILL } from "@/lib/media";
-import { get, saveRound, useProgress } from "@/lib/store";
+import { get, saveRound } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { useStudyMoment } from "@/streak/use-moment";
 import { strongOnes } from "./logic";
@@ -68,7 +69,7 @@ const WithMoment = (props: Props) => <Result {...props} moment={useStudyMoment()
 
 /** What the reader takes along: the three questions with their strong replies, and the way on. */
 function Result({ lesson, round, picks, moment }: Props & { moment?: ReactNode }) {
-  const n = strongOnes(round, picks), next = nextAfter(lesson, useProgress());
+  const n = strongOnes(round, picks), next = questionAfter(lesson.question);
   const question = questionOf(lesson.question), more = question.more.filter((_, i) => ROUNDS[lesson.id]!.more.includes(i));
   return (
     <main className="lesson-page">
@@ -80,8 +81,8 @@ function Result({ lesson, round, picks, moment }: Props & { moment?: ReactNode }
             <p className="type-teach text-pretty">{n >= 2 ? "You can go on after your first answer." : "These questions are harder than the lesson."} Read the three replies out loud now, as you would say them in an interview.</p>
             <div className="flex flex-wrap items-center gap-3">
               {moment ? <Button size="lg" onClick={toReplies}>Read the three replies<ArrowDownIcon /></Button> : null}
-              {next ? <Button asChild size="lg" variant={moment ? "outline" : "default"} className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}<ArrowRightIcon /></Link></Button> : null}
-              <Button asChild size="lg" variant={next || moment ? "ghost" : "default"}><Link to="/">Back to the course</Link></Button>
+              {next ? <Button asChild size="lg" variant={moment ? "outline" : "default"} className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/interview/${next.question}`}>Next question: {next.title}<ArrowRightIcon /></Link></Button> : null}
+              <Button asChild size="lg" variant={next || moment ? "ghost" : "default"}><Link to="/interview">All interview questions</Link></Button>
             </div>
             <p className="type-body text-muted-foreground">This result does not change what counts as finished or remembered.</p>
           </div>

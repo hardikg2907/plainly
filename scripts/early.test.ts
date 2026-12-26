@@ -28,7 +28,7 @@ it.each([
   ["a lesson that is new to them", "/lesson/embed", { "plainly.v1": progress }, false],
   ["a broken value", "/", { "plainly.v1": "{" }, true],
   ["a drill with saved text", "/drills/explain-rag", { "plainly.draft.explain-rag": "x" }, true],
-  ["another drill", "/drills/write-rrf", { "plainly.draft.explain-rag": "x" }, false],
+  ["another drill", "/drills/two-models", { "plainly.draft.explain-rag": "x" }, false],
 ])("hides the reader's own parts for %s: %s", (_, path, saved, hidden) => {
   visit(path, saved);
   expect(html.dataset.saved !== undefined).toBe(hidden);

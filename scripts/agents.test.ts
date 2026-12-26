@@ -30,7 +30,7 @@ describe("lessons as Markdown", () => {
   it.each(LESSONS.map((l) => [l.id, l] as const))("%s keeps every sentence", (id, lesson) => {
     const text = bare(lessonMarkdown(id, ""));
     const want = lesson.steps.flatMap((s) =>
-      s.kind === "show" ? s.beats.flatMap((b) => [...b.say.split("\n"), b.pic]) : [s.ask, s.hint, ...s.then, ...(s.kind === "choice" ? [...s.options, ...Object.values(s.miss)] : s.kind === "order" ? s.items : [])],
+      s.kind === "show" ? s.beats.flatMap((b) => [...b.say.split("\n"), b.pic]) : s.kind === "rest" ? [s.title, ...s.say.split("\n")] : s.kind === "build" ? [s.title, s.keep, ...s.task, ...s.hints, ...s.then, ...s.tests.map((t) => t.why)] : [s.ask, s.hint, ...s.then, ...(s.kind === "choice" ? [...s.options, ...Object.values(s.miss)] : s.kind === "order" ? s.items : [])],
     );
     for (const line of want) expect(text).toContain(bare(plain(line)));
   });

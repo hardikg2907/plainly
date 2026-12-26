@@ -8,19 +8,19 @@ const shown = [first[0]!, first[Math.floor(first.length / 2)]!, first.at(-1)!];
 
 export const round: Round = [
   {
-    ask: `You have ${pieces.toLocaleString("en-US")} pieces. Your app runs on several servers and already uses Postgres. Where do you save the vectors?`,
+    ask: `You have ${pieces.toLocaleString("en-US")} texts to search. Your app runs on several servers and already uses Postgres. Where do you save the vectors?`,
     fact: {
       say: "Postgres is a common database.\nIts free extension pgvector saves vectors next to the text, and finds the closest ones.",
-      pic: "A small calculation: the vectors of all pieces need about 0.6 GB.",
-      panel: { p: "table", title: "How much space do the vectors need?", head: ["What", "Size"], rows: [["One vector with 768 numbers", `${bytes.toLocaleString("en-US")} bytes`], [`${pieces.toLocaleString("en-US")} vectors`, `about ${((bytes * pieces) / 1e9).toFixed(1)} GB`]], strong: 1 },
+      pic: "A small calculation: the vectors of all texts need about 0.6 GB.",
+      panel: { p: "table", title: "How much space do the vectors need?", head: ["What", "Size"], rows: [["One vector: 768 numbers with 4 bytes each, and 8 bytes more in Postgres", `${bytes.toLocaleString("en-US")} bytes`], [`${pieces.toLocaleString("en-US")} vectors`, `about ${((bytes * pieces) / 1e9).toFixed(1)} GB`]], strong: 1 },
     },
     options: [
       { text: "In a special vector database, because a normal one can’t compare vectors", why: "Postgres can do it with pgvector. A second database is one more system to run and to keep up to date." },
-      { text: "In Postgres, next to the text of each piece", why: "The size is small, the team knows the database, and a piece and its vector change together." },
+      { text: "In Postgres, next to each text", why: "The size is small, the team knows the database, and a text and its vector change together." },
       { text: "In the memory of the app, because nothing is faster than that", why: "Each server would need its own copy, and every change must reach all of them. After a restart, the vectors are gone." },
     ],
     ok: 1,
-    strong: "I start with Postgres and pgvector, because we already run it. 200,000 vectors need less than one gigabyte. The text, the vector and the rights stay in one place, so they change together. I move to a special vector database when a measurement shows that Postgres is too slow.",
+    strong: "I start with Postgres and pgvector, because we already run it. 200,000 vectors need less than one gigabyte, and an index needs at least as much again. The text, the vector and the rights stay in one place, so they change together. I move to a special vector database when a measurement shows that Postgres is too slow.",
   },
   {
     ask: "You want to change to a newer embedding model, but the search may never stop. What is your plan?",

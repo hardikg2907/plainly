@@ -6,7 +6,7 @@ const PAGES = [
   { name: "Page B", list1: "2nd", list2: "2nd", sum: `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, total: 2 / 62 },
 ];
 
-/** The totals stay hidden until the reader has answered, because they are the answer. */
+/** The points stay hidden until the reader has answered, because they give the answer away. */
 export default function Points({ answered }: { answered: boolean }) {
   return (
     <>
@@ -27,8 +27,8 @@ export default function Points({ answered }: { answered: boolean }) {
               <td className="px-[0.6em]">{p.list1}</td>
               <td className={cn("px-[0.6em]", p.list2 === "missing" && "text-muted-foreground")}>{p.list2}</td>
               <td className="px-[0.6em]">
-                {p.sum}
-                {answered ? <b className="block animate-fade text-[1.3em] font-semibold">= {p.total.toFixed(5)}</b> : <span className="block text-[1.3em] text-muted-foreground">= ?</span>}
+                {answered ? p.sum : null}
+                {answered ? <b className="block animate-fade text-[1.3em] font-semibold">= {p.total.toFixed(5)}</b> : <span className="block text-[1.3em] text-muted-foreground">?</span>}
               </td>
             </tr>
           ))}

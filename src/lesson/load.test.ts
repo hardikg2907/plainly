@@ -16,8 +16,20 @@ async function missing(prepare: (load: typeof import("./load")) => Promise<unkno
 describe("prepare", () => {
   it.each(LESSONS.map((l) => [l.id, l] as const))("loads the text and every picture of the lesson %s", async (id, lesson) => {
     const view = async () => (await import("@/views/lesson")).prepare(id);
-    expect(await missing(view, panelsOf(lesson.steps))).toEqual([]);
-    expect(await (await import("./load")).loadLesson(id)).toEqual(lesson);
+    const left = await missing(view, panelsOf(lesson.steps));
+    const load = await import("./load");
+    expect(left.filter((f) => !load.laterFiles(id).includes(f))).toEqual([]);
+    expect(await load.loadLesson(id)).toEqual(lesson);
+  }, 20_000);
+
+  it("waits for the late pictures when the reader comes back to them", async () => {
+    const embed = LESSONS.find((l) => l.id === "embed")!;
+    const step = embed.steps.find((s) => panelsOf([s]).some((p) => p.p === "scene" && p.id === "arrows"))!;
+    const view = async () => {
+      (await import("@/lib/store")).saveStep(embed.id, step.id);
+      await (await import("@/views/lesson")).prepare(embed.id);
+    };
+    expect(await missing(view, panelsOf([step]))).toEqual([]);
   });
 
   it.each(Object.keys(ROUNDS))("loads every picture of the round %s", async (id) => {

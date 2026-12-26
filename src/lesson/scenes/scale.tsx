@@ -166,7 +166,7 @@ export function Skip({ at }: { at: number }) {
         <div className="min-h-[11em]">
           <Bars key={at} label="5.6em" room="7em" thick="2.2em" gap="1.4em" step={at === 1 ? 450 : 150} rows={[...[small, large].map((s) => row(s.pieces, s.exactMs, `${Math.round(s.exactMs)} ms`)), ...(at === 2 ? [row(ALL_PIECES, ALL_SECONDS * 1000, `${ALL_SECONDS.toFixed(1)} seconds`)] : [])]} />
         </div>
-        <Note className="mt-[1em]">{at === 1 ? `Measured on one laptop, with texts from Wikipedia and ${questions} real questions.` : `We did not measure the last one. It is ${Math.round(large.exactMs)} ms × ${ALL_PIECES / large.pieces}.`}</Note>
+        <Note className="mt-[1em]">{at === 1 ? `Measured on one core of a laptop, with texts from Wikipedia and ${questions} real questions.` : `We did not measure the last one. It is ${Math.round(large.exactMs)} ms × ${ALL_PIECES / large.pieces}.`}</Note>
       </div>
     );
   }
@@ -207,7 +207,7 @@ export function Effort({ at }: { at: number }) {
         { label: "Exact search", value: 1, text: `${Math.round(large.exactMs)} ms`, tone: "meaning" },
         { label: "With the index", value: USUAL.ms / large.exactMs, text: `${Math.round(USUAL.ms)} ms`, tone: "meaning" },
       ]} />
-      <Note className="mt-[1.6em]">The middle time of {questions} questions, on one laptop.</Note>
+      <Note className="mt-[1.6em]">The middle time of {questions} questions, on one core of a laptop.</Note>
     </div>
   );
   if (at >= 3) return <Setting />;

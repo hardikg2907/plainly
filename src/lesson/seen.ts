@@ -2,12 +2,12 @@
 export const MOMENT = 600;
 let since = -MOMENT;
 
-/** Call this when a result appears. It brings the result into view, together with its question where both fit. */
+/** Call this when a result appears. It brings the result into view, together with its question where both fit. A long result can name its `data-head`, and then no more than that comes into view. */
 export function showResult() {
   since = performance.now();
   const result = document.querySelector("[aria-live] [data-result]");
   // jsdom has no scrollIntoView.
-  for (const el of [result?.closest("section")?.querySelector("h2"), result]) el?.scrollIntoView?.({ block: "nearest" });
+  for (const el of [result?.closest("section")?.querySelector("h2"), result?.querySelector("[data-head]") ?? result]) el?.scrollIntoView?.({ block: "nearest" });
 }
 
 /**

@@ -1,33 +1,21 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRILLS, NEEDS } from "@/content/drills";
 import { LESSONS } from "@/content/lessons";
 import { wordOf } from "@/content/words";
-import { empty, get, replaceAll } from "@/lib/store";
+import { clean, empty, get, replaceAll } from "@/lib/store";
+import { doneOn } from "@/streak/done-on";
 import DrillView, { prepare } from "@/views/drill";
 import Drills from "@/views/practice";
-import type { Ask, Reply, RunResult } from "@/worker/types";
-import { countOf, type Filter, FILTERS, keepFilter, showDrills, showProjects, showRounds } from "./filter";
+import { countOf, FILTERS, keepFilter, showDrills, showProjects } from "./filter";
 import { DRILL_LIST, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
-import { close, nextDrill, readAmount, suggest } from "./logic";
+import { close, drillsOf, nextDrill, readAmount, sectionOf, suggest } from "./logic";
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
 
-class FakeWorker {
-  static all: FakeWorker[] = [];
-  onmessage: ((e: { data: Reply }) => void) | null = null;
-  onerror: (() => void) | null = null;
-  asked: Ask[] = [];
-  dead = false;
-  constructor() { FakeWorker.all.push(this); }
-  postMessage(a: Ask) { this.asked.push(a); }
-  terminate() { this.dead = true; }
-  say(data: Reply) { act(() => this.onmessage?.({ data })); }
-}
-const worker = () => FakeWorker.all.at(-1)!;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const done = (id: string) => get().drills[id] !== undefined;
 const open = async (id: string) => { render(<DrillView id={id} />); await screen.findAllByRole("heading", { level: 2 }); };
@@ -37,8 +25,6 @@ beforeAll(() => Promise.all(DRILLS.map((d) => prepare(d.id))));
 beforeEach(() => {
   localStorage.clear();
   replaceAll(empty());
-  FakeWorker.all = [];
-  vi.stubGlobal("Worker", FakeWorker);
   vi.stubGlobal("scrollTo", () => {});
   Element.prototype.scrollIntoView = () => {};
 });
@@ -51,31 +37,39 @@ describe("logic", () => {
     expect(close(3.22, { value: 3.07, tolerance: 0.15 })).toBe(true);
     expect(close(3.3, { value: 3.07, tolerance: 0.15 })).toBe(false);
   });
-  it("suggests drills of finished lessons, and by-hand drills last", () => {
+  it("suggests drills of finished lessons from one section", () => {
     const lesson = { step: "", done: "2026-12-01" };
     expect(suggest({ lessons: {}, drills: {} })).toBeNull();
-    expect(suggest({ lessons: { rag: lesson }, drills: {} })!.id).toBe("explain-rag");
+    // The only drill of this lesson is for talking, so Practice has nothing for it.
+    expect(suggest({ lessons: { rag: lesson }, drills: {} })).toBeNull();
+    expect(suggest({ lessons: { rag: lesson }, drills: {} }, "interview")!.id).toBe("explain-rag");
     const hybrid = { lessons: { hybrid: lesson }, drills: {} };
-    expect(suggest(hybrid)!.id).toBe("router-or-rrf");
-    expect(nextDrill(hybrid, "router-or-rrf").id).toBe("write-rrf");
-    expect(suggest({ lessons: { hybrid: lesson }, drills: { "router-or-rrf": "2026-12-05", "write-rrf": "2026-12-03" } })!.id).toBe("write-rrf");
+    expect(suggest(hybrid)).toBeNull();
+    expect(suggest(hybrid, "interview")!.id).toBe("router-or-rrf");
+    expect(suggest({ lessons: { hybrid: lesson, chunk: lesson }, drills: {} })!.id).toBe("earbuds-log");
+    expect(suggest({ lessons: { embed: lesson }, drills: { "two-models": "2026-12-05", "size-and-cost": "2026-12-03" } })!.id).toBe("size-and-cost");
   });
-  it("always has a next drill", () => {
+  it("always has a next drill in the same section", () => {
     const all = Object.fromEntries(DRILLS.map((d) => [d.id, "2026-12-01"]));
-    for (const d of DRILLS) for (const drills of [{}, all]) expect(nextDrill({ lessons: {}, drills }, d.id).id).not.toBe(d.id);
+    for (const d of DRILLS) for (const drills of [{}, all]) {
+      const next = nextDrill({ lessons: {}, drills }, d.id);
+      expect([next.id === d.id, sectionOf(next)]).toEqual([false, sectionOf(d)]);
+    }
   });
 });
 
 describe("pages", () => {
-  it("lists every drill, marks the done ones and suggests one", () => {
-    replaceAll({ ...empty(), drills: { "two-models": "2026-01-02" }, lessons: { rag: { step: "", done: "2026-01-01" } } });
+  it("lists every hands-on drill, marks the done ones and suggests one", () => {
+    replaceAll({ ...empty(), drills: { "two-models": "2026-01-02" }, lessons: { embed: { step: "", done: "2026-01-01" } } });
     render(<Drills />);
-    for (const d of DRILLS) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
+    for (const d of drillsOf("practice", DRILL_LIST)) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
+    for (const d of drillsOf("interview", DRILL_LIST)) expect(screen.queryByText(d.title)).toBeNull();
+    expect(screen.queryByRole("region", { name: "Follow-up rounds" })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/interview/i);
     expect(screen.getAllByText(/^Done /)).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/explain-rag");
-    expect(screen.getAllByText(/\(optional\)/)).toHaveLength(DRILLS.filter((d) => d.kind === "code").length);
+    expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/size-and-cost");
     // A drill that waits names its lesson, and a project says that it comes after all of them.
-    expect(screen.getAllByText("After: Chunking")).toHaveLength(DRILLS.filter((d) => d.lesson === "chunk").length);
+    expect(screen.getAllByText("After: Chunking")).toHaveLength(drillsOf("practice", DRILL_LIST).filter((d) => d.lesson === "chunk").length);
     expect(screen.getAllByText(`After all ${LESSONS.length} lessons`)).toHaveLength(3);
   });
   it("sends a new reader to the first lesson", () => {
@@ -192,107 +186,21 @@ it("design: a box for each part, saved notes, then the points part by part", asy
   expect(done("contracts")).toBe(true);
 });
 
-describe("code", () => {
-  const editor = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Your Python code" });
-  const test = { call: "f()", want: "1", got: "1", ok: true, error: null, printed: "" };
-  const reply = (result: Partial<RunResult>) => worker().say({ t: "done", id: worker().asked.at(-1)!.id, result: { error: null, printed: "", tests: [], ...result } });
-  const start = async () => { await open("write-rrf").catch(() => {}); await screen.findByRole("textbox", { name: "Your Python code" }); };
-
-  it("waits for Python, shows results, and finishes when all tests pass", async () => {
-    render(<DrillView id="write-rrf" />);
-    await screen.findByText(/Python is starting/);
-    await userEvent.click(button("Run the tests"));
-    expect(worker().asked).toHaveLength(0);
-    worker().say({ t: "ready" });
-    expect(worker().asked[0]!.code).toContain("def rrf(lists):");
-    reply({ printed: "hello", tests: [test, { ...test, call: "f(2)", ok: false, got: "None" }] });
-    const failed = (await screen.findByText("f(2)")).closest("li")!;
-    expect(within(failed).getByText("None")).toBeTruthy();
-    expect(within(failed).getByText("Failed")).toBeTruthy();
-    expect(screen.getByText("hello")).toBeTruthy();
-    expect(done("write-rrf")).toBe(false);
-    await userEvent.click(button("Run the tests"));
-    reply({ tests: [test] });
-    await screen.findByText(/Why 60/);
-    expect(done("write-rrf")).toBe(true);
-  });
-  it("shows an error with its line, and opens hints one by one and the solution after a try", async () => {
-    render(<DrillView id="write-rrf" />);
-    await screen.findByText(/Python is starting/);
-    worker().say({ t: "ready" });
-    expect(screen.queryByRole("button", { name: "Show a solution" })).toBeNull();
-    await userEvent.click(button("Hint (1 of 3)"));
-    expect(screen.getAllByText(/^Hint \d\.$/)).toHaveLength(1);
-    await userEvent.click(button("Run the tests"));
-    reply({ error: { line: 2, text: "SyntaxError: invalid syntax" } });
-    expect(await screen.findByText("Line 2: SyntaxError: invalid syntax")).toBeTruthy();
-    await userEvent.click(button("Show a solution"));
-    await userEvent.click(button("Finish the drill"));
-    expect(done("write-rrf")).toBe(true);
-  });
-  it("stops an endless loop after 5 seconds and starts a new worker", async () => {
-    render(<DrillView id="write-rrf" />);
-    await screen.findByText(/Python is starting/);
-    const first = worker();
-    first.say({ t: "ready" });
-    vi.useFakeTimers();
-    fireEvent.click(button("Run the tests"));
-    await act(async () => { await vi.advanceTimersByTimeAsync(4900); });
-    expect(first.dead).toBe(false);
-    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
-    expect(first.dead).toBe(true);
-    expect(worker()).not.toBe(first);
-    expect(screen.getByText(/We stopped your code/)).toBeTruthy();
-  });
-  it("says when Python can't start, and tries again", async () => {
-    render(<DrillView id="write-rrf" />);
-    await screen.findByText(/Python is starting/);
-    worker().say({ t: "failed" });
-    await userEvent.click(button("Try again"));
-    expect(FakeWorker.all).toHaveLength(2);
-    expect(screen.getByText(/Python is starting/)).toBeTruthy();
-  });
-  it("indents, keeps the indentation, lets the keyboard leave, and saves the code", async () => {
-    await start();
-    await userEvent.clear(editor());
-    await userEvent.type(editor(), "if x:{Enter}y{Enter}z{Tab}");
-    expect(editor().value).toBe("if x:\n    y\n    z    ");
-    await userEvent.tab({ shift: true });
-    expect(editor().value).toBe("if x:\n    y\nz    ");
-    expect(document.activeElement).toBe(editor());
-    await userEvent.keyboard("{Escape}");
-    await userEvent.tab();
-    expect(document.activeElement).not.toBe(editor());
-    cleanup();
-    await start();
-    expect(editor().value).toBe("if x:\n    y\nz    ");
-  });
-});
-
 describe("the filters of Practice", () => {
   const lesson = { step: "", done: "2026-12-01" };
   const having = (lessons: string[], drills: string[] = []) => ({ ...empty(), started: "2026-12-01", lessons: Object.fromEntries(lessons.map((id) => [id, lesson])), drills: Object.fromEntries(drills.map((id) => [id, "2026-12-02"])) });
   afterEach(() => keepFilter("all"));
 
   it("puts what is ready first and what is done last", () => {
-    const p = having(["hybrid"], ["router-or-rrf"]), ids = showDrills(p, DRILL_LIST, "all").map((d) => d.id);
-    expect(ids[0]).toBe("write-rrf");
-    expect(ids.at(-1)).toBe("router-or-rrf");
-    expect(ids).toHaveLength(DRILL_LIST.length);
-    expect(showDrills(p, DRILL_LIST, "ready").map((d) => d.id)).toEqual(["write-rrf"]);
+    const p = having(["embed", "hybrid"], ["two-models"]), ids = showDrills(p, DRILL_LIST, "all").map((d) => d.id);
+    expect(ids[0]).toBe("size-and-cost");
+    expect(ids.at(-1)).toBe("two-models");
+    expect(ids).toHaveLength(drillsOf("practice", DRILL_LIST).length);
+    expect(showDrills(p, DRILL_LIST, "ready").map((d) => d.id)).toEqual(["size-and-cost"]);
   });
   it("shows each drill and project under one kind", () => {
     const kinds = FILTERS.map((f) => f.id).filter((id) => id !== "all" && id !== "ready");
     expect(kinds.reduce((n, id) => n + countOf(empty(), id), 0)).toBe(countOf(empty(), "all"));
-  });
-  it("counts an open round under All and Explain and design, and under Ready for you until it is done", () => {
-    const lesson = { step: "", done: "2026-12-20" }, p = { ...empty(), lessons: { rag: lesson, model: lesson }, due: { model: { day: "2026-01-01", gap: 0 } } };
-    const rounds = (q: typeof p, f: Filter) => showRounds(q, LESSON_LIST, f).map((l) => l.id);
-    expect(FILTERS.map((f) => rounds(p, f.id).length)).toEqual([2, 1, 0, 0, 2, 0, 0]);
-    expect(rounds(p, "ready")).toEqual(["rag"]);
-    expect(countOf(p, "explain") - countOf(empty(), "explain")).toBe(2);
-    const done = { ...p, rounds: { rag: { step: 6, picks: [0, 0, 0], days: [{ day: "2026-12-21", got: 1 }] } } };
-    expect([rounds(done, "ready"), rounds(done, "all")]).toEqual([[], ["model", "rag"]]);
   });
   it("a project is ready after all the lessons of its chapter", () => {
     expect(showProjects(empty(), PROJECT_LIST, "ready")).toEqual([]);
@@ -310,13 +218,28 @@ describe("the filters of Practice", () => {
   });
 });
 
-it("Escape leaves a drill, but not from the code", async () => {
-  history.replaceState(null, "", "/drills/write-rrf");
-  render(<DrillView id="write-rrf" />);
-  (await screen.findByLabelText("Your Python code")).focus();
-  await userEvent.keyboard("{Escape}");
-  expect(location.pathname).toBe("/drills/write-rrf");
-  act(() => (document.activeElement as HTMLElement).blur());
+it("Escape leaves a drill", async () => {
+  history.replaceState(null, "", "/drills/two-models");
+  await open("two-models");
   await userEvent.keyboard("{Escape}");
   expect(location.pathname).toBe("/practice");
+});
+
+it("loads saved data about drills that left the site", () => {
+  const old = { "write-recall": "2026-12-02", "write-rrf": "2026-12-02" };
+  replaceAll(clean({ ...empty(), drills: old, drillDays: { "write-recall": ["2026-12-02"] }, drafts: { "write-recall": "def f(): pass" }, activeDays: ["2026-12-02"] })!);
+  render(<Drills />);
+  expect(screen.getAllByRole("link").length).toBeGreaterThan(0);
+  expect(doneOn(get(), "2026-12-02").map((e) => e.title)).toEqual(["Practice"]);
+  cleanup();
+  render(<DrillView id="write-recall" />);
+  expect(screen.getByRole("link", { name: "See all drills" })).toBeTruthy();
+});
+
+it("a drill for talking or design leads back to the interview page", async () => {
+  history.replaceState(null, "", "/drills/explain-rag");
+  await open("explain-rag");
+  expect(screen.getByRole("link", { name: "Interview" }).getAttribute("href")).toBe("/interview");
+  await userEvent.keyboard("{Escape}");
+  expect(location.pathname).toBe("/interview");
 });

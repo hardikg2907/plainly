@@ -67,19 +67,18 @@ it("does not open a part that the reader has not seen, and says why", async () =
   expect(ask()).toBe(parts[0]!.title);
 });
 
-it("keeps the words and the answered cases on a jump", async () => {
+it("keeps the answered cases on a jump", async () => {
   const user = userEvent.setup();
   saved(rag.steps.length + 1, { drafts: { [key]: { day: "2026-12-24", stage: "cases", text: "My words", set: 0, picks: [0, 1], at: 1 } } });
   render(<LessonView id="rag" />);
-  await user.click(within(await openList(user)).getByRole("button", { name: /Your answer/ }));
-  expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("My words");
+  expect(screen.getByText("Case 2 of 3")).toBeTruthy();
   await user.click(within(await openList(user)).getByRole("button", { name: new RegExp(parts[0]!.title) }));
   await user.click(within(await openList(user)).getByRole("button", { name: /The three cases/ }));
   expect(screen.getByText("Case 1 of 3")).toBeTruthy();
   expect(store.get().drafts[key]).toMatchObject({ text: "My words", picks: [0, 1] });
 });
 
-it("opens every part of a finished lesson, with the old words, and leads to the lessons next to it", async () => {
+it("opens every part of a finished lesson, and leads to the lessons next to it", async () => {
   const user = userEvent.setup();
   store.replaceAll({ ...store.empty(), lessons: { rag: { step: "", done: "2026-12-20" } }, marks: { [rag.question]: [{ day: "2026-12-20", got: 3, of: 3, kind: "lesson", text: "Old words", cases: true }] } });
   render(<LessonView id="rag" />);
@@ -87,8 +86,8 @@ it("opens every part of a finished lesson, with the old words, and leads to the 
   expect(list.getAllByRole("button").filter((b) => b.closest("ol"))).toHaveLength(parts.length);
   expect(list.getByRole("link", { name: /^Previous lesson/ }).getAttribute("href")).toBe("/lesson/model");
   expect(list.getByRole("link", { name: /^Next lesson/ }).getAttribute("href")).toBe("/lesson/embed");
-  await user.click(list.getByRole("button", { name: /Your answer/ }));
-  expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Old words");
+  await user.click(list.getByRole("button", { name: /The three cases/ }));
+  expect(screen.getByText("Case 1 of 3")).toBeTruthy();
   expect(store.get().lessons.rag!.done).toBe("2026-12-20");
 });
 
@@ -134,7 +133,7 @@ it("shows the whole system over the lesson, and gives the focus back", async () 
 it("knows which step ends a part", () => {
   for (const lesson of LESSONS) {
     const ends = [0, ...lesson.steps.map((_, i) => i + 1)].filter((step) => endsPart(lesson, step));
-    // The ending has two more parts, and its own screens say when they end.
-    expect(ends, lesson.id).toHaveLength(partList(lesson).length - 2);
+    // The cases are one more part, and their own screen says when it ends.
+    expect(ends, lesson.id).toHaveLength(partList(lesson).length - 1);
   }
 });

@@ -1,4 +1,6 @@
+import deep from "../../data/model-deep.json";
 import data from "../../data/model.json";
+import scores from "../../../public/data/model_scores.json";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
 
@@ -9,9 +11,33 @@ const ride: NodeId[] = ["question", "prompt", "model", "answer"];
 /** The question has come to this box. */
 const stop = (at: NodeId): Pipe => ({ show: ride, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
+/** Each number as its share of the total, in percent. */
+const shares = (list: number[]) => list.map((x) => (100 * x) / list.reduce((a, b) => a + b, 0));
+const one = (x: number) => x.toFixed(1);
+const num = (x: number) => x.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+// The three likeliest words of the first gap, without the other words.
+const [be, arrive, ship] = first!.words.slice(0, 3).map((w) => w.p) as [number, number, number];
+const squares = [be * be, arrive * arrive, ship * ship], roots = [be, arrive, ship].map(Math.sqrt);
+const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+// Made-up scores, small enough to work out by hand.
+const MADE = [2, 1, 0], raised = MADE.map(Math.exp);
+const [soft, softArrive, softShip] = shares(raised) as [number, number, number];
+
+const right = (filters: string, T: number) => deep.sweep.totals.find((r) => r.filters === filters && r.T === T)!;
+const hot = right("pure", 2), cut = right("cut", 2);
+const picks = deep.first.picks, double = deep.first.samples["2"];
+const listed = Object.values(scores);
+const listedBe = shares(listed.map((x) => Math.exp(x / 2)))[0]!;
+const judged = deep.sure.filter((r) => r.right !== null);
+const sureOf = (answer: string) => Math.round(100 * judged.find((r) => r.answer === answer)!.chance);
+/** How many times likelier a word with 70% is than a made-up one with 0.01%, after the square root. */
+const RARE = 0.01, ratio = be / RARE;
+
 export const model: Lesson = {
-  id: "model", chapter: "search", title: "How LLMs work", line: "It writes one likely word at a time", minutes: 11, question: "model",
-  see: `You will see a real model choose its words, and answer the same question ${runs} times.`,
+  id: "model", chapter: "search", title: "How LLMs work", line: "It writes one likely word at a time", minutes: 28, question: "model",
+  see: `How a real model chooses its words, and why it gives different answers when you ask the same question ${runs} times.`,
+  builds: "A next-word picker in Python.",
   steps: [
     {
       id: "next", kind: "show", title: "One word at a time",
@@ -89,7 +115,7 @@ export const model: Lesson = {
       id: "sees-ask", kind: "choice",
       ask: "A chat app greets you by the name that you typed last week. How does it know your name?",
       options: ["The model learned your name last week", "The app saved it and puts it into the prompt", "The model looked it up in the app’s database"], ok: 1,
-      miss: { 0: "The model keeps nothing between two answers.", 2: "The model can’t open a database. It only reads the prompt." },
+      miss: { 0: "The model keeps nothing between two answers.", 2: "The model by itself can’t open a database. It only reads the prompt." },
       hint: "What had to happen before the model could say “brass”?",
       then: ["A model has no memory. When an app seems to remember, it sends the old text again in the prompt."],
     },
@@ -103,14 +129,252 @@ export const model: Lesson = {
         { say: "The answer sounds good, and here it is right. But likely is not the same as true, so we still check what matters.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You ordered the brass lamp.”"] } },
       ],
     },
+    {
+      id: "rest", kind: "rest", title: "You have the idea",
+      say: "You know that a model writes one likely word at a time, with some luck.\nNext, you calculate these chances yourself, see where a high temperature breaks, and build the pick in Python.",
+    },
+    {
+      id: "sharp", kind: "show", title: "A low temperature, by hand",
+      keep: "Temperature 0.5: square each chance, then divide by the new total.",
+      beats: [
+        { say: `So [[temperature]] sets the luck. But what does it do to the chances?\nTake the first gap again, with only three words: “be” ${be}%, “arrive” ${arrive}% and “ship” ${ship}%. We leave all others out.`, pic: `Three bars: be ${be}, arrive ${arrive}, ship ${ship}.`, panel: scene("sharpen", 0) },
+        { say: `Temperature 0.5 has a simple rule. First, square each chance, which means multiply it by itself.\nThat gives ${num(squares[0]!)}, ${num(squares[1]!)} and ${num(squares[2]!)}.`, pic: `Each number becomes its square: ${num(squares[0]!)}, ${num(squares[1]!)} and ${num(squares[2]!)}.`, panel: scene("sharpen", 1) },
+        { say: `These are not chances yet, so we divide each one by their total, ${num(sum(squares))}.\n“Be” gets ${num(squares[0]!)} ÷ ${num(sum(squares))}, which is ${one(shares(squares)[0]!)}%.`, pic: `The bar of “be” grows to ${one(shares(squares)[0]!)}%.`, panel: scene("sharpen", 2) },
+      ],
+    },
+    {
+      id: "sharp-ask", kind: "number",
+      ask: `At temperature 0.5, the squares are ${num(squares[0]!)} for “be”, ${num(squares[1]!)} for “arrive” and ${num(squares[2]!)} for “ship”. What chance does “arrive” get, in percent?`,
+      value: +one(shares(squares)[1]!), tolerance: 0.15, unit: "%",
+      hint: "Add the three squares. Then divide the square of “arrive” by this total.",
+      then: [`${num(squares[1]!)} ÷ ${num(sum(squares))} = ${one(shares(squares)[1]!)}%. It was ${arrive}% before. A low temperature gives the top word more, and takes it from the others.`],
+    },
+    {
+      id: "flat", kind: "show", title: "A high temperature, by hand",
+      keep: "Temperature 2: take the square root of each chance, then divide by the new total.",
+      beats: [
+        { say: `Temperature 2 goes the other way: we take the square root of each chance. The square root of ${arrive} is ${num(roots[1]!)}, because ${num(roots[1]!)} × ${num(roots[1]!)} is ${arrive}.\nOur three become ${num(roots[0]!)}, ${num(roots[1]!)} and ${num(roots[2]!)}.`, pic: `Each number becomes its square root: ${num(roots[0]!)}, ${num(roots[1]!)} and ${num(roots[2]!)}.`, panel: scene("sharpen", 3) },
+        { say: `Again we divide by the total. Now “be” has ${one(shares(roots)[0]!)}%, “arrive” ${one(shares(roots)[1]!)}% and “ship” ${one(shares(roots)[2]!)}%.\nThe three are closer together, so the luck takes the others more often.`, pic: "The three bars come closer to each other.", panel: scene("sharpen", 4) },
+      ],
+    },
+    {
+      id: "scores", kind: "show", title: "The model gives scores first",
+      keep: "A model gives each word a score. A score is not a chance yet.",
+      beats: [
+        { say: "So far, we had chances. But where do they come from?\nThe model does not give them directly. First it gives each word a score, just a number. A higher score fits better.", pic: "Three words after “Your lamp will”, each with a score that has no percent sign. The scores are made up.", panel: scene("scores", 0) },
+        { say: "Can’t we just divide each score by the total? For the made-up scores 3, 1 and −2, that gives 150%, 50% and −100%.\nNo chance can be like that. So we need a better step.", pic: "The scores 3, 1 and −2, each divided by their total 2. The results 150% and −100% are crossed out.", panel: scene("scores", 1) },
+      ],
+    },
+    {
+      id: "softmax", kind: "show", title: "Softmax: from scores to chances",
+      keep: "Softmax: raise e to each score, then divide by the total.",
+      beats: [
+        { say: "That better step is called [[softmax]], and it has two moves.\nTry it with three new made-up scores: 2 for “be”, 1 for “arrive” and 0 for “ship”.", pic: "The three words with the scores 2, 1 and 0.", panel: scene("softmax", 0) },
+        { say: `The first move uses a fixed number, e, which is about 2.718. We raise it to each score: “e to the 2” is e × e.\nThat gives ${one(raised[0]!)}, ${one(raised[1]!)} and 1.`, pic: `Each score becomes e to the score: ${one(raised[0]!)}, ${one(raised[1]!)} and 1.`, panel: scene("softmax", 1) },
+        { say: `Why this move? The result is always above zero, even for a score below zero: e to the −2 is about ${Math.exp(-2).toFixed(2)}.\nAnd a higher score still gives a larger result.`, pic: `A small line of results for the scores −2, 0 and 2. All are above zero.`, panel: scene("softmax", 2) },
+        { say: `You know the second move: divide each result by the total, here ${one(sum(raised))}.\n“Arrive” gets ${one(raised[1]!)} ÷ ${one(sum(raised))}, which is about ${Math.round(softArrive)}%.`, pic: `The three results stand over their total ${one(sum(raised))}. The share of “arrive” appears.`, panel: scene("softmax", 3) },
+      ],
+    },
+    {
+      id: "softmax-ask", kind: "number",
+      ask: `Softmax gave ${one(raised[0]!)} for “be”, ${one(raised[1]!)} for “arrive” and 1 for “ship”. What chance does “be” get, in percent?`,
+      value: +one(soft), tolerance: 0.5, unit: "%",
+      hint: "Add the three results. Then divide the result of “be” by this total.",
+      then: [`${one(raised[0]!)} ÷ ${one(sum(raised))} is about ${Math.round(soft)}%. With more digits it is ${one(soft)}%. Together with ${one(softArrive)}% and ${one(softShip)}%, that makes 100%.`],
+    },
+    {
+      id: "formula", kind: "show", title: "Where temperature goes",
+      keep: "Temperature divides each score before softmax.",
+      beats: [
+        { say: "And where is temperature in this? Before the first move, we divide each score by it.\nAt 0.5, the scores 2, 1 and 0 become 4, 2 and 0. So the distance between them grows.", pic: "Each score is divided by 0.5, and the gaps between the scores get larger.", panel: scene("softmax", 4) },
+        { say: "Here is what you did for “be”, at temperature 1, as one formula.\ne to its score ÷ temperature, divided by the same thing for every word, added up.", pic: `The formula for the chance of one word, with ${one(raised[0]!)} ÷ (${one(raised[0]!)} + ${one(raised[1]!)} + 1) under it.`, panel: scene("softmax", 5) },
+        { say: "What does 0.5 do to e to the score? The score doubles, and e to a doubled score is the old result times itself.\nSo each result is squared.", pic: "Each score doubles, and e to the new score is the old result times itself.", panel: scene("softmax", 6) },
+        { say: "Earlier, you squared the chances, and not these results. Both ways end at the same chances.\nA chance is one of these results divided by the total, the same total for every word. The last step divides by a new total anyway.", pic: "The same calculation.", panel: scene("softmax", 6) },
+      ],
+    },
+    {
+      id: "strip", kind: "show", title: "One random number picks the word",
+      keep: "The chances lie on a strip from 0 to 1. A random number picks the word at its place.",
+      beats: [
+        { say: "Now we have chances, so how does the program pick? It lays them side by side on a strip from 0 to 1.\nTake rounded, made-up chances: 0.7, 0.2 and 0.1. “Be” reaches from 0 to 0.7, “arrive” from 0.7 to 0.9.", pic: "A strip from 0 to 1: be up to 0.7, arrive up to 0.9, ship up to 1.", panel: scene("strip", 0) },
+        { say: "Then the computer draws a random number from 0 up to 1. This number is the ball that you saw.\nThe word whose part holds the number wins.", pic: "A ball lands at 0.4 on the strip, inside “be”.", panel: scene("strip", 1) },
+      ],
+    },
+    {
+      id: "strip-ask", kind: "choice",
+      ask: "On a strip, “be” has 0.7, “arrive” 0.2 and “ship” 0.1, in this order. The random number is 0.85. Which word wins?",
+      options: ["“be”", "“arrive”", "“ship”"], ok: 1,
+      miss: { 0: "“be” ends at 0.7, and 0.85 is behind that.", 2: "“ship” starts at 0.9, and 0.85 is before that." },
+      hint: "Add the chances one by one, until the total is larger than 0.85.",
+      then: ["“be” ends at 0.7 and “arrive” ends at 0.9. So 0.85 lies in the part of “arrive”."],
+    },
+    {
+      id: "hot", kind: "show", title: "A test with facts",
+      keep: "In our small test, temperature 0 and 1 gave nearly all facts right.",
+      beats: [
+        { say: `Temperature changes how often other words win. What does that do to facts?\nWe asked our model five fact questions, ${right("pure", 0).of / deep.sweep.questions.length} times each, such as “What is the capital of Nepal?”`, pic: "Five fact questions, each with its answers as dots.", panel: scene("exam", 0) },
+        { say: `Here, every word that the model knows could be picked.\nAt temperature 0, all ${right("pure", 0).of} answers were right. At temperature 1, ${right("pure", 1).right} were right.`, pic: `Two bars: ${right("pure", 0).right} right answers at temperature 0 and ${right("pure", 1).right} at temperature 1.`, panel: scene("exam", 1) },
+      ],
+    },
+    {
+      id: "hot-guess", kind: "choice", guess: true,
+      ask: "We run the same questions at temperature 2, and every word can still be picked. How many of the 100 answers are right?",
+      options: ["About 90", "About 50", "Fewer than 10"], ok: 2, miss: {},
+      hint: "Temperature 2 brings the chances closer together.",
+      then: [`Only ${hot.right} of ${hot.of} were right, all for one question, the chemical symbol for gold. For the capital of Nepal, we got 20 different answers in 20 tries.`],
+    },
+    {
+      id: "rare", kind: "show", title: "Many rare words win together",
+      keep: "At a high temperature, very many rare words together win more often than the good words.",
+      beats: [
+        { say: "Here is how one of those answers for the capital of Nepal begins.\n“Kath” is a good start, and then the text falls apart.", pic: "The first line of the answer: “Kath”, followed by words from many languages and bits of code.", panel: scene("rare", 0) },
+        { say: `Why? Say a strange word has ${RARE}%. Then “be”, with ${be}%, is ${num(ratio)} times as likely.\nThe square root changes that: at temperature 2, “be” is only about ${Math.round(Math.sqrt(ratio))} times as likely.`, pic: `Two bars, “be” and a made-up strange word. The ratio falls from ${num(ratio)} to ${Math.round(Math.sqrt(ratio))}.`, panel: scene("rare", 1) },
+        { say: "One strange word still wins very seldom. But a model knows very many words, and nearly all of them are strange here.\nTogether they get a large part of the strip.", pic: "The strip: the good words shrink, and very many thin slices fill most of it.", panel: scene("rare", 2) },
+        { say: `We can see this after “Your lamp will”. With only the ${listed.length} likeliest words, temperature 2 gives “be” ${Math.round(listedBe)}%.\nThat looks fine. But this calculation forgets all the other words.`, pic: `A strip with ${listed.length} words. “be” fills ${Math.round(listedBe)}% of it.`, panel: scene("rare", 3) },
+        { say: `With every word allowed, our model picked “be” only ${double.be} times in ${picks}.\nAnd ${double.outside} of the ${picks} picks were words that are not among those ${listed.length}.`, pic: `${picks} picks: ${double.be} are “be”, and ${double.outside} fall outside the ${listed.length} words.`, panel: scene("rare", 4) },
+      ],
+    },
+    {
+      id: "cut", kind: "show", title: "Cut the list before the pick",
+      keep: "top-k and top-p remove the unlikely words before the pick.",
+      beats: [
+        { say: "So we remove the strange words before the pick, and share the chances among the rest.\nThe setting [[top-k|top-k]] keeps only a fixed number of words, the likeliest ones.", pic: "The thin slices leave the strip, and the other words fill it again.", panel: scene("cut", 1, true) },
+        { say: "A second setting, [[top-p|top-p]], keeps the likeliest words until their chances add up to a limit, such as 95%.\nSo the number of words changes from one place to the next.", pic: "Words are added from the top until their sum reaches 95%. The rest is greyed out.", panel: scene("cut", 2) },
+        { say: `We ran the same questions at temperature 2 again, with top-k 20 and top-p 0.95. Now ${cut.right} answers were right, not ${hot.right}.\nThat is much better, but temperature 0 gave ${right("pure", 0).right}. So for facts, keep the temperature low.`, pic: `Three bars: ${hot.right} right without the cut, ${cut.right} with it, and ${right("pure", 0).right} at temperature 0.`, panel: scene("cut", 3) },
+      ],
+    },
+    {
+      id: "cut-ask", kind: "choice",
+      ask: "An assistant for orders runs at temperature 1.8, and every word can be picked. Some answers turn into strange text. What do you change?",
+      options: ["Raise the temperature to 2, so that the good words stand out", "Lower the temperature, and keep only the likeliest words", "Use a model that knows more words, so the right one is among them"], ok: 1,
+      miss: { 0: "A higher temperature brings the chances closer together, so strange words win even more often.", 2: "The right words are there already. More rare words only make the problem larger." },
+      hint: "Which words should not be on the strip at all?",
+      then: ["For facts, a low temperature helps the likeliest words, and the cut removes the strange ones."],
+    },
+    {
+      id: "sure", kind: "show", title: "A high chance is not a proof",
+      keep: "A high chance is a hint that an answer is right. It is not a proof.",
+      beats: [
+        { say: `What else can a chance tell us? A model writes many words in pieces, each with its own chance.\nWe multiply them into one chance for the whole answer. Is a high one right?`, pic: "“Kathmandu” in four pieces, each with a chance. Their product is the chance of the answer.", panel: scene("sure", 0) },
+        { say: `We asked ${judged.length} questions at temperature 0. We chose some of them to catch common wrong beliefs.\n“White”, for the skin of a polar bear, had ${sureOf("White")}%. It is wrong: the skin is black.`, pic: `The answer “White” with a bar at ${sureOf("White")}% and a cross.`, panel: scene("sure", 1) },
+        { say: `And “Yamoussoukro”, the capital of Ivory Coast, was right with only ${sureOf("Yamoussoukro")}%.\nSo in our small test, the chance was a hint, and never a check.`, pic: `Under it, “Yamoussoukro” with a shorter bar at ${sureOf("Yamoussoukro")}% and a tick.`, panel: scene("sure", 2) },
+      ],
+    },
+    {
+      id: "sure-ask", kind: "choice",
+      ask: "A model tells a customer a return time, and gives the answer a chance of 90%. A teammate wants to send it without a check. What do you say?",
+      options: ["Send it, because 90% is higher than the wrong answers that we saw", "Check it, because a likely answer can still be wrong", "Send it, as long as the temperature was 0"], ok: 1,
+      miss: { 0: "Our test was small. It does not show that 90% is always right.", 2: "Temperature 0 takes the likeliest words. It does not make them true." },
+      hint: "What does the chance measure?",
+      then: ["The chance says how likely these words are for this model. It can’t say what your shop’s rule is."],
+    },
+    {
+      id: "build", kind: "build", title: "Build the pick",
+      keep: "You wrote softmax with temperature, and the pick from the strip.",
+      task: [
+        "Now you write the two steps of the pick. `chances(scores, temperature)` turns scores into chances. `pick(chances, r)` gives the word at the place `r` of the strip.",
+        `\`scores\` holds words, each with its score. \`model_scores\` holds real ones: the ${listed.length} likeliest words after “Your lamp will”. We worked the scores back from the chances that our model reports.`,
+      ],
+      data: ["model_scores"],
+      parts: [
+        {
+          title: "Raise e to each score",
+          say: "We write softmax with temperature. `scores` holds words, each with its score, such as 2 for “be”. The first move raises e to a number for each word. Which number?",
+          code: "from math import exp\n\ndef weights(scores, temperature):\n    result = {}\n    for word, score in scores.items():\n        result[word] = exp(___)\n    return result\n",
+          fill: ["score / temperature"],
+          python: [
+            { code: "from math import exp", means: "Gets `exp`: `exp(x)` is e to the x." },
+            { code: "def weights(scores, temperature):", means: "Starts a function: code with a name. It takes values, and gives back a result." },
+            { code: "result = {}", means: "An empty dictionary. It holds pairs, such as `{'be': 2}`: a word and its number." },
+            { code: "for word, score in scores.items():", means: "Repeats what is under it for each pair: a `word` and its `score`." },
+            { code: "result[word] = exp(…)", means: "Saves the new number under the word." },
+            { code: "return result", means: "Ends the function, and gives `result` back." },
+          ],
+          tests: [
+            { why: "The made-up scores at temperature 1", call: "weights({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 7.389, 'arrive': 2.718, 'ship': 1}", near: 0.001 },
+            { why: "Temperature 0.5 makes the gaps larger", call: "weights({'be': 2, 'arrive': 1, 'ship': 0}, 0.5)", want: "{'be': 54.598, 'arrive': 7.389, 'ship': 1}", near: 0.001 },
+          ],
+          hint: "Temperature divides each score, before e is raised to it. In Python, `/` divides.",
+        },
+        {
+          title: "Divide by the total",
+          say: "The second move of softmax turns any numbers into chances. Each word gets its share of the total of all numbers. What is the share of one word?",
+          code: "def shares(numbers):\n    total = sum(numbers.values())\n    result = {}\n    for word, number in numbers.items():\n        result[word] = ___\n    return result\n",
+          fill: ["number / total"],
+          python: [{ code: "total = sum(numbers.values())", means: "This adds up all the numbers in the dictionary `numbers`." }],
+          tests: [
+            { why: "The squares of 70, 16 and 8", call: `shares({'be': ${squares[0]}, 'arrive': ${squares[1]}, 'ship': ${squares[2]}})`, want: "{'be': 0.939, 'arrive': 0.049, 'ship': 0.012}", near: 0.001 },
+            { why: "The results of the first move", call: "shares({'be': 7.389, 'arrive': 2.718, 'ship': 1})", want: "{'be': 0.665, 'arrive': 0.245, 'ship': 0.09}", near: 0.001 },
+          ],
+          hint: "By hand, you divided the number of one word by the total. The two names for them stand in the lines above.",
+        },
+        {
+          title: "Both moves together",
+          say: "Now `chances` does all of softmax. At temperature 0 we can’t divide, so it gives the top word everything. For other temperatures, `shares` needs the numbers of the first move. How do we get them?",
+          code: "def chances(scores, temperature):\n    if temperature == 0:\n        result = {}\n        for word in scores:\n            result[word] = 0.0\n        best = max(scores, key=scores.get)\n        result[best] = 1.0\n        return result\n    return shares(___)\n",
+          fill: ["weights(scores, temperature)"],
+          python: [
+            { code: "if temperature == 0:", means: "The lines under it run only when the temperature is 0. `==` asks whether two things are equal." },
+            { code: "for word in scores:", means: "This goes through the words, and gives each one the chance 0." },
+            { code: "best = max(scores, key=scores.get)", means: "This takes the word with the highest score." },
+            { code: "return shares(…)", means: "This runs your function `shares`, with what stands in the brackets. You can put another function in there, with its own brackets." },
+          ],
+          tests: [
+            { why: "The made-up scores", call: "chances({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 0.665, 'arrive': 0.245, 'ship': 0.09}", near: 0.001 },
+            { why: "A score below zero still gets a chance above zero", call: "chances({'a': -1, 'b': -3}, 1)", want: "{'a': 0.881, 'b': 0.119}", near: 0.001 },
+            { why: "Temperature 0 takes the top word", call: "chances({'be': 2, 'arrive': 1, 'ship': 0}, 0)", want: "{'be': 1, 'arrive': 0, 'ship': 0}" },
+          ],
+          hint: "You wrote a function for the first move: `weights`. It needs the scores and the temperature, in brackets, with a comma between them.",
+        },
+        {
+          title: "Pick a word",
+          say: "Now the strip. `chances` holds each word with its chance, and `r` is the random number from 0 to 1. We add the chances one by one, so `end` is where this word ends. When does it win?",
+          code: "def pick(chances, r):\n    end = 0.0\n    for word, chance in chances.items():\n        end = end + chance\n        if ___:\n            return word\n    return word\n",
+          fill: ["r < end"],
+          python: [
+            { code: "end = 0.0", means: "`end` starts at 0, the left side of the strip." },
+            { code: "if …:", means: "The line under it runs only when this is true." },
+            { code: "return word", means: "This gives the word back, and the function stops there. The last line is for a total that ends a tiny bit below 1." },
+          ],
+          tests: [
+            { why: "The random number 0.85", call: "pick({'be': 0.7, 'arrive': 0.2, 'ship': 0.1}, 0.85)", want: "'arrive'" },
+            { why: "A small number, a middle one and a large one", call: "[pick({'be': 0.7, 'arrive': 0.2, 'ship': 0.1}, r) for r in (0, 0.7, 0.95)]", want: "['be', 'arrive', 'ship']" },
+          ],
+          hint: "The word wins when the random number is left of the place where the word ends. In Python, `<` means “smaller than”.",
+        },
+      ],
+      play: "print(chances(model_scores, 2)[\"be\"])",
+      starter: "from math import exp\n\ndef chances(scores, temperature):\n    # word -> score goes in, word -> chance comes out, and all chances add up to 1\n    return {}\n\ndef pick(chances, r):\n    # r is a random number from 0 up to 1: return the word whose part of the strip holds r\n    return None\n",
+      tests: [
+        { why: "Scores become chances: e to the score, divided by the total", call: "chances({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 0.665, 'arrive': 0.245, 'ship': 0.09}", near: 0.001 },
+        { why: "A score below zero still gets a chance above zero", call: "chances({'a': -1, 'b': -3}, 1)", want: "{'a': 0.881, 'b': 0.119}", near: 0.001 },
+        { why: "A low temperature gives the top word more", call: "chances({'be': 2, 'arrive': 1, 'ship': 0}, 0.5)", want: "{'be': 0.867, 'arrive': 0.117, 'ship': 0.016}", near: 0.001 },
+        { why: "A high temperature gives it less", call: "chances({'be': 2, 'arrive': 1, 'ship': 0}, 2)", want: "{'be': 0.506, 'arrive': 0.307, 'ship': 0.186}", near: 0.001 },
+        { why: "Temperature 0 can’t divide by zero: it takes the top word", call: "chances({'be': 2, 'arrive': 1, 'ship': 0}, 0)", want: "{'be': 1, 'arrive': 0, 'ship': 0}" },
+        { why: "The random number picks the word at its place on the strip", call: "[pick({'be': 0.7, 'arrive': 0.2, 'ship': 0.1}, r) for r in (0, 0.69, 0.7, 0.95)]", want: "['be', 'be', 'arrive', 'ship']" },
+      ],
+      hints: [
+        "Make one number for each word: `exp(score / temperature)`. Then divide each number by the total of them.",
+        "Temperature 0 needs its own lines: give the word with the highest score all of the chance.",
+        "In `pick`, add the chances one by one. Return the first word where the running total is larger than `r`.",
+      ],
+      solution: "from math import exp\n\ndef weights(scores, temperature):\n    result = {}\n    for word, score in scores.items():\n        result[word] = exp(score / temperature)\n    return result\n\ndef shares(numbers):\n    total = sum(numbers.values())\n    result = {}\n    for word, number in numbers.items():\n        result[word] = number / total\n    return result\n\ndef chances(scores, temperature):\n    if temperature == 0:\n        result = {}\n        for word in scores:\n            result[word] = 0.0\n        best = max(scores, key=scores.get)\n        result[best] = 1.0\n        return result\n    return shares(weights(scores, temperature))\n\ndef pick(chances, r):\n    end = 0.0\n    for word, chance in chances.items():\n        end = end + chance\n        if r < end:\n            return word\n    return word\n",
+      then: [
+        `\`model_scores\` holds the ${listed.length} likeliest words after “Your lamp will”. This line prints about ${(listedBe / 100).toFixed(2)}, so ${Math.round(listedBe)}% for “be” at temperature 2. Our model picked “be” in only ${double.be} of ${picks} tries.`,
+        "With large scores and a very low temperature, `exp` gets too large for Python. Real code first takes the top score away from every score. The chances stay the same.",
+        "Your function is right. So which words does `model_scores` not have, and what does that do to the strip?",
+      ],
+    },
   ],
   links: [
-    { title: "Large Language Models explained briefly", from: "3Blue1Brown", url: "https://www.youtube.com/watch?v=LPZh9BOjkQs", type: "Video", length: "8 min", why: "The same idea with beautiful pictures, and a look inside the model." },
+    { title: "Large Language Models explained briefly", from: "3Blue1Brown", url: "https://www.youtube.com/watch?v=LPZh9BOjkQs", type: "Video", length: "8 min", level: "Easy", why: "The same idea with beautiful pictures, and a look inside the model." },
+    { title: "Speech and Language Processing, chapter 7", from: "Jurafsky and Martin", url: "https://web.stanford.edu/~jurafsky/slp3/7.pdf", type: "Article", length: "4 pages", level: "Medium", why: "The ways to pick: top word, pure chance, temperature, top-k and top-p.", part: "Section 7.6, “Decoding”", ask: "Each strange word is very unlikely. Why do strange words still come often?" },
+    { title: "The Curious Case of Neural Text Degeneration", from: "Holtzman and others", url: "https://arxiv.org/abs/1904.09751", type: "Paper", length: "2 pages", level: "Hard", why: "Both ways in which a pick goes wrong, and the idea of top-p.", part: "Section 1, “Introduction”", ask: "What do the authors call the “unreliable tail”?" },
   ],
   sources: [
     { title: "Glossary", from: "Claude docs", url: "https://platform.claude.com/docs/en/about-claude/glossary", year: 2026, backs: "A model predicts the next word, and temperature changes how random the choice is." },
     { title: "Tracing the thoughts of a large language model", from: "Anthropic", url: "https://www.anthropic.com/research/tracing-thoughts-language-model", year: 2025, backs: "Claude writes one word at a time, and it can plan some words ahead." },
-    { title: "Prompt design strategies", from: "Gemini API docs", url: "https://ai.google.dev/gemini-api/docs/prompting-strategies", year: 2026, backs: "Temperature 0 takes the most likely choice, and newer Gemini models ignore the setting." },
+    { title: "Prompt design strategies", from: "Gemini API docs", url: "https://aistudio.google.com/docs/prompting-strategies", year: 2026, backs: "Temperature 0 takes the most likely choice, and newer Gemini models ignore the setting." },
     { title: "When Not to Trust Language Models", from: "Mallen and others", url: "https://arxiv.org/abs/2212.10511", year: 2022, backs: "Models remember well-known facts well, and rare facts badly." },
     { title: "Why Language Models Hallucinate", from: "OpenAI and Georgia Tech", url: "https://arxiv.org/abs/2509.04664", year: 2025, backs: "A model often guesses when it does not know, and the guess sounds sure." },
     { title: "Using the Messages API", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/working-with-messages", year: 2026, backs: "The model keeps nothing between two calls, so the app sends the old messages again." },

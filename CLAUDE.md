@@ -1,6 +1,6 @@
 # Plainly
 
-A free site that teaches AI engineering to developers with 1 to 4 years of experience and no AI knowledge. It shows one idea at a time, checks it with a question, and gets people ready for interviews. It is a static site: no server, no accounts, no AI calls. Progress lives in local storage.
+A free site that teaches AI engineering to developers with 1 to 4 years of experience and no AI knowledge. It explains how things work and why we do them: one idea at a time, a question to check it, a calculation by hand, and a small part to build. Interview practice is a section of its own. It is a static site: no server, no accounts, no AI calls. Progress lives in local storage.
 
 Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` before you touch a lesson. `docs/SYLLABUS.md` is the plan for all chapters.
 
@@ -8,7 +8,7 @@ Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` bef
 - **Plain words.** Short sentences, everyday words. Explain a term where it first appears, with `[[word-id|text]]`, and never use it before that. Only the title of a lesson or a chapter may use a term early, because its plain `line` stands with it. No idioms, no hype, no emoji, no all-caps labels.
 - **Only true claims.** Numbers in lessons come from `src/lib/search.ts`, which reads real search results. Never type a measured number into text. Say so when an example is made up.
 - **Content is data.** Lessons, drills and projects live in `src/content`. Do not put teaching text in components. Do not change content unless your task says so; report mistakes instead.
-- **Typed and tested.** `npm run typecheck`, `npm test` and `npm run build` must pass. Tests live next to the code.
+- **Typed and tested.** `npm run typecheck`, `npm test` and `npm run build` must pass. Tests live next to the code. Test the content, the Python tasks, that each lesson plays to its end, and saved progress. For a new screen, test only its main path and what could lose the reader's work. Check looks and movement in the browser. When a test of a small detail stands in the way of a change, delete it.
 - **Accessible.** Everything works with the keyboard. Colour is never the only sign. Respect reduced motion. Text contrast is at least 4.5 to 1.
 - **Safe.** Never use `dangerouslySetInnerHTML`. Clean imported data with `clean()` in `src/lib/store.ts`. External links use `rel="noopener noreferrer"`. The headers in `vercel.json` stay strict, so no scripts, fonts or styles from other sites.
 - **Comments** explain why, in one line, only when the reason is not obvious.

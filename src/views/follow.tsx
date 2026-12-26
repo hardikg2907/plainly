@@ -26,7 +26,7 @@ function Shut({ lesson, title, children, to, button }: { lesson: Lesson; title: 
           <p className="type-teach text-pretty">{children}</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg"><Link to={to}>{button}<ArrowRightIcon /></Link></Button>
-            <Button asChild size="lg" variant="ghost"><Link to="/">Back to the course</Link></Button>
+            <Button asChild size="lg" variant="ghost"><Link to="/interview">All interview questions</Link></Button>
           </div>
         </div>
       </main>
@@ -38,7 +38,7 @@ const Open = ({ lesson }: { lesson: Lesson }) => <Talk lesson={lesson} round={us
 
 function Gate({ lesson }: { lesson: Lesson }) {
   const state = useRoundState(lesson), started = useSelect((p) => Boolean(p.lessons[lesson.id]?.step));
-  if (state === "locked") return <Shut lesson={lesson} title="First the lesson, then the follow-up round" to={`/lesson/${lesson.id}`} button={started ? "Continue the lesson" : "Start the lesson"}>In this round, the interviewer goes on from your answer in the lesson “{lesson.title}”. The round opens when you finish the lesson.</Shut>;
+  if (state === "locked") return <Shut lesson={lesson} title="First the lesson, then the follow-up round" to={`/lesson/${lesson.id}`} button={started ? "Continue the lesson" : "Start the lesson"}>In this round, the interviewer goes on from your answer to the question of the lesson “{lesson.title}”. The round opens when you finish the lesson.</Shut>;
   if (state === "due") return <Shut lesson={lesson} title="The question of this lesson is back today" to="/check" button="Answer it now">This round would give its answer away. It opens again when you have answered the question. Your place in the round is saved.</Shut>;
   return <Open lesson={lesson} />;
 }
@@ -57,7 +57,7 @@ export default function FollowView({ id }: { id: string }) {
   if (lesson && Object.hasOwn(ROUNDS, id)) return <Gate key={id} lesson={lesson} />;
   return (
     <Page title="Round not found" intro="There is no follow-up round at this address.">
-      <div><Button asChild><Link to="/practice">Go to Practice</Link></Button></div>
+      <div><Button asChild><Link to="/interview">Go to Interview</Link></Button></div>
     </Page>
   );
 }

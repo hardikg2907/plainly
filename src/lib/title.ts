@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITE = "Learn how AI apps work, and get ready for the interview.";
+const SITE = "Learn how AI apps work, and how to build them.";
 
 export function useTitle(title: string, description = SITE) {
   useEffect(() => {

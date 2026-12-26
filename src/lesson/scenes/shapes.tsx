@@ -22,6 +22,14 @@ export const Note = ({ children, className, ms }: { children: ReactNode; classNa
   <p className={cn("t-small text-pretty text-muted-foreground", ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</p>
 );
 
+/** A formula as MathML, such as `<mfrac>` with two `<mi>`. A screen reader gets `say`, because few of them read MathML well. */
+export const Formula = ({ say, children, className, ms }: { say: string; children: ReactNode; className?: string; ms?: number }) => (
+  <div className={cn("overflow-x-auto text-[1.5em] leading-normal", ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)}>
+    <span className="sr-only">{say}</span>
+    <math aria-hidden="true" display="block">{children}</math>
+  </div>
+);
+
 export type Good = "ok" | "bad";
 /** Right or wrong, as a sign and a word. The words, and not the sign, stand on the line of the text around it. */
 export const Say = ({ tone, children, className, ms }: { tone: Good; children: ReactNode; className?: string; ms?: number }) => {

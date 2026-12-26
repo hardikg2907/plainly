@@ -1,0 +1,4 @@
+{
+ "Parcel size limits": "## The largest parcel we ship\nOne parcel can weigh up to 30 kg and measure up to 150 cm on its longest side. A larger parcel goes by freight.\n\n## Parcel pickup points\nA parcel for a pickup point can weigh up to 10 kg. If your parcel is too large, we show only home delivery.",
+ "Error codes, address book, list 3": "- E-239: a field is empty. Sign in again.\n- E-638: the file is too large. Check the date.\n- E-743: the bank did not answer. Sign in again.\n- E-781: the bank did not answer. Try again in five minutes.\n- E-165: the bank did not answer. Use another card.\n- E-877: the date is in the past. Contact support.\n- E-683: the address is not complete. Contact support.\n- E-512: the service is busy. Fill in the empty field."
+}

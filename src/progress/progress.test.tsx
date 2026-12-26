@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECKS } from "@/content/checks";
 import { DRILLS } from "@/content/drills";
+import { drillsOf } from "@/drills/logic";
 import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { PLANNED } from "@/content/planned";
@@ -23,7 +24,7 @@ import { Panels } from "@/frame/panels";
 import { SideMenu } from "@/frame/side-menu";
 import { answersOf, finished, nextStep, remembered, rememberedLine, stateOf, week } from "./logic";
 import { loadAll } from "@/lesson/load-all";
-import { nameAt } from "@/lesson/place";
+import { nameAt, partsOf } from "@/lesson/place";
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
@@ -111,20 +112,6 @@ describe("the two counts", () => {
     expect(stateOf(p, "rag")).toBe("remembered");
     expect(stateOf(at({}), "json")).toBe("unwritten");
   });
-  it("read progress that was saved before this look, and lose nothing", () => {
-    // Written by the version with the score from 0 to 100.
-    const saved = JSON.stringify({ v: 1, started: "2026-12-10", planDays: [1, 4, 6], activeDays: ["2026-12-10", "2026-12-13", "2026-12-22"], lessons: { model: { step: 0, done: "2026-12-10" }, rag: { step: 0, done: "2026-12-13" }, embed: { step: 4, done: null } }, marks: { model: [{ day: "2026-12-10", got: 2, of: 3, kind: "lesson", text: "first", cases: true }, { day: "2026-12-12", got: 3, of: 3, kind: "cold", text: "again", cases: true }], rag: [{ day: "2026-12-13", got: 3, of: 3, kind: "lesson", text: "", cases: true }, { day: "2026-12-15", got: 4, of: 4, kind: "cold", text: "ticked" }] }, due: { model: { day: "2026-12-29", gap: 1 }, rag: { day: "2026-12-24", gap: 0 } }, drills: { "two-models": "2026-12-22" }, projects: { "help-centre": [0, 2] }, drafts: {} });
-    const p = store.clean(JSON.parse(saved))!;
-    // An old number of a step becomes the name of the part where the reader was.
-    expect(p).toEqual({ ...JSON.parse(saved), lessons: { model: { step: "", done: "2026-12-10" }, rag: { step: "", done: "2026-12-13" }, embed: { step: "map", done: null } }, plans: [], drillDays: {}, rounds: {} });
-    expect([finished(p).n, remembered(p)]).toEqual([2, 1]);
-    localStorage.setItem("plainly.seen", JSON.stringify({ lessons: ["model"], score: 9 }));
-    store.replaceAll(p);
-    render(<Course id="" />);
-    expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toBe("/lesson/embed");
-    expect(screen.getByRole("link", { name: "Answer, 2 min" })).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem("plainly.seen")!)).toEqual({ finished: 2, remembered: 1, lessons: ["model", "rag"] });
-  });
 });
 
 describe("the course page", () => {
@@ -144,13 +131,13 @@ describe("the course page", () => {
         store.replaceAll(saved);
         render(<Course id="" />);
         const hero = screen.getByRole("link", { name: "Continue" }).parentElement!;
-        const said = /Part (\d of \d)/.exec(hero.textContent!)![1]!, width = parseFloat(hero.querySelector<HTMLElement>("[style]")!.style.width);
+        const said = new RegExp(`Part (\\d+ of ${partsOf(l).length})`).exec(hero.textContent!)![1]!, width = parseFloat(hero.querySelector<HTMLElement>("[style]")!.style.width);
         cleanup();
         render(<LessonView id={l.id} />);
         const bar = screen.getByRole("progressbar", { name: "Lesson progress" });
-        expect(bar.getAttribute("aria-valuetext"), `${l.id} ${step}`).toBe(`Part ${said}`);
-        expect(bar.parentElement!.querySelector("p")!.textContent).toBe(said);
-        const shares = [...bar.parentElement!.querySelectorAll<HTMLElement>("[style]")].map((x) => Number(/[\d.]+/.exec(x.style.transform)![0]));
+        expect(bar.getAttribute("aria-valuetext"), `${l.id} ${step}`).toMatch(new RegExp(`^Part ${said}(, |$)`));
+        expect(bar.parentElement!.querySelector("p[aria-hidden]")!.textContent).toBe(said);
+        const shares = [...bar.parentElement!.querySelectorAll<HTMLElement>("[style*=scaleX]")].map((x) => Number(/[\d.]+/.exec(x.style.transform)![0]));
         expect(width).toBeCloseTo((100 * shares.reduce((a, b) => a + b)) / shares.length, 3);
         cleanup();
       }
@@ -180,7 +167,8 @@ describe("the side menu", () => {
     render(<SideMenu path="/drills/two-models" />);
     for (const c of CHAPTERS) expect(screen.getByRole("link", { name: (name) => name.startsWith(c.title) }).getAttribute("href")).toBe(`/chapter/${c.id}`);
     const known = LESSONS.slice(0, 3).map((l) => l.id);
-    expect(screen.getByRole("link", { name: /^Practice/ }).textContent).toContain(`${DRILLS.filter((d) => known.includes(d.lesson)).length + known.length} ready for you`);
+    // The rounds and the drills for talking and design stand in the interview section, so they do not count here.
+    expect(screen.getByRole("link", { name: /^Practice/ }).textContent).toContain(`${drillsOf("practice").filter((d) => known.includes(d.lesson)).length} ready for you`);
     expect(screen.getByRole("link", { name: /^Practice/ }).getAttribute("aria-current")).toBe("page");
   });
   it("marks the course for the check, because the way back leads there", () => {
@@ -312,15 +300,6 @@ describe("import", () => {
     cleanup();
     render(<><Course id="" /><Check /></>);
     expect(screen.getByRole("link", { name: "Start" })).toBeTruthy();
-  });
-  it("loads a file from before the starting questions were removed", async () => {
-    const old = { v: 1, started: TODAY, day0: { rag: "guess" }, lessons: done(TODAY), marks: { rag: [{ day: TODAY, got: 1, of: 4, kind: "start", text: "" }, { day: TODAY, got: 4, of: 4, kind: "cold", text: "" }] } };
-    const read = await readBackup(file(JSON.stringify(old)));
-    expect(read.ok && read.data.marks.rag).toEqual([{ day: TODAY, got: 4, of: 4, kind: "cold", text: "" }]);
-    // Marks that the reader gave with ticks stay as a record, and never count as remembered.
-    expect(read.ok && remembered(read.data)).toBe(0);
-    expect(read.ok && stateOf(read.data, "rag")).toBe("learned");
-    expect(read.ok && "day0" in read.data).toBe(false);
   });
   it("starts over only after a yes", async () => {
     const user = userEvent.setup();

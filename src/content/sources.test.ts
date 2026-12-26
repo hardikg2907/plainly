@@ -10,8 +10,8 @@ describe("the sources", () => {
     }
   });
 
-  it.each(LESSONS.map((l) => [l.id, l] as const))("%s names no address twice", (_, lesson) => {
-    const urls = [...lesson.sources, ...lesson.links].map((s) => s.url);
-    expect(new Set(urls).size).toBe(urls.length);
+  it.each(LESSONS.map((l) => [l.id, l] as const))("%s names no address twice in one list", (_, lesson) => {
+    // A page can back a claim and also be worth reading, so the two lists can share one.
+    for (const list of [lesson.sources, lesson.links]) expect(new Set(list.map((s) => s.url)).size).toBe(list.length);
   });
 });

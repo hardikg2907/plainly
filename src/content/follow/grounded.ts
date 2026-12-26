@@ -1,8 +1,9 @@
 import measured from "../../data/grounded.json";
-import { data, recall, tokensPerPage } from "../../lib/search";
+import counted from "../../data/rag-tokens.json";
+import { data, recall } from "../../lib/search";
 import type { Round } from "../types";
 
-const sizes = [3, 10, 20].map((k) => ({ k, found: recall("meaning", undefined, "section", k).hits, tokens: (k * tokensPerPage).toLocaleString("en-US") }));
+const sizes = [3, 10, 20].map((k) => ({ k, found: recall("meaning", undefined, "section", k).hits, tokens: (Math.round((k * counted.all.tokens) / counted.all.pages / 10) * 10).toLocaleString("en-US") }));
 const [few, , many] = sizes as [(typeof sizes)[0], (typeof sizes)[0], (typeof sizes)[0]];
 const all = data.questions.length;
 const { copied, copiedButWrong } = measured.counts.threeQuote.quotes;
@@ -35,7 +36,7 @@ export const round: Round = [
   {
     ask: "Good. Now it does answer, and users should be able to trust it. How do you show them the source?", ok: 1,
     fact: {
-      say: `We asked our model ${asked} times for an answer and a quote, with the right page in the prompt. ${copied} quotes stand on a page word for word. In ${copiedButWrong} of these ${copied}, the answer is still wrong.`,
+      say: `In a second test, we asked our model ${asked} times for an answer and a quote, with the right page in the prompt. ${copied} quotes stand on a page, word for word. In ${copiedButWrong} of these ${copied}, the answer is still wrong.`,
       pic: `A table: ${asked} answers with a quote, ${copied} with a real quote, and ${copiedButWrong} with a real quote and a wrong answer.`,
       panel: { p: "table", title: "Quotes from our small model", head: ["What we counted", "Answers"], rows: [["All answers", String(asked)], ["The quote is on a page, word for word", String(copied)], ["The quote is real, and the answer is wrong", String(copiedButWrong)]], strong: 2 },
     },
