@@ -71,11 +71,11 @@ export const lesson: Lesson = {
     },
     {
       id: "between-ask", kind: "choice",
-      ask: "Two texts have the same number of characters. One is plain English from a help page, and one is a list of medicine names. Which needs more tokens?",
+      ask: "A page of plain English and a list of medicine names have the same number of characters. Which needs more tokens?",
       options: ["The medicine names, because they are rare in most texts", "Both the same, because they have the same number of characters", "The help page, because its sentences have more words"], ok: 0,
       miss: { 1: "A token is not a fixed number of characters. A common word is one token, also when it is long.", 2: "A common word is one token, so many common words are cheap. A rare name falls into several parts." },
       hint: "Which of the two texts is made of common words?",
-      then: [`In our test, a list of ${medicines.names.length} medicine names had ${medicines.characters} characters and ${medicines.tokens} tokens, about ${times(medicines.characters, medicines.tokens)} characters for each token.`, `Our plain help pages have about ${perToken("prose")}. ${medicines.whole || "None"} of the names is one token.`],
+      then: [`In our test, ${medicines.names.length} medicine names had about ${times(medicines.characters, medicines.tokens)} characters for each token. Our plain help pages have ${perToken("prose")}.`],
     },
     {
       id: "merge", kind: "show", title: "A program finds the tokens by counting",
