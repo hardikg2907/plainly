@@ -29,7 +29,7 @@ export const round: Round = [
     options: [
       { text: "With the index, and I post-filter the results, because the index is fastest", why: "Most of the best results belong to others, so nearly nothing is left for this tenant." },
       { text: "I compare the query with all of their chunks, without the index", why: `${count(filter.ownPieces)} chunks are few. It takes ${filter.own.ms.toFixed(1)} ms here, and it misses nothing.` },
-      { text: "I follow the index and filter on the way, with the usual setting", why: `Nobody else’s text comes back, but in our test it found only ${usual.found.toFixed(1)} of 10. Most links lead to chunks of others.` },
+      { text: "I follow the index and filter on the way, with the usual setting", why: `Nobody else’s text comes back, but in our test it found only ${usual.found.toFixed(1)} of 10. Most chunks on the way belong to others, and the walk stops before it has ten of this tenant.` },
     ],
     ok: 1,
     strong: "The filter belongs inside the search, but how depends on the size of the tenant. For a small one, I compare all of their chunks, which is exact and still fast. For a large one, I use the index with the filter, and give it a longer list. Some databases choose the way by themselves, so I measure what mine does.",

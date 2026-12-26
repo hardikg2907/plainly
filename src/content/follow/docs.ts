@@ -37,6 +37,6 @@ export const round: Round = [
       { text: "Compare the text with the paper, and check codes against a list", why: "You find which characters are mixed, and the list shows codes that do not exist." },
     ],
     ok: 2,
-    strong: "I compare a sample of codes with the paper, character by character. Then I check each code against the list of real codes, if we have one. A code that fits no list goes to a person, and I scan at a better quality.",
+    strong: "I compare a sample of codes with the paper, character by character. Then I check each code against the list of real codes, if we have one. A code that fits no list goes to a person. A better scan can bring back codes that are missing, but O and 0 still look alike.",
   },
 ];

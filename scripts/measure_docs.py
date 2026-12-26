@@ -59,15 +59,18 @@ FORMS = {"bare": ("rows without names", lambda g: "\n".join(map(bare, g))),
          "top": ("names on top of each piece", lambda g: "\n".join([bare(COLUMNS), *map(bare, g)])),
          "named": ("names in each row", lambda g: "\n".join(map(named, g)))}
 SHOWN = 28  # the foot ring of the Aro stool
+# One row makes one chunk, as in the code of the lesson. Only the header row stands above a block of five rows.
+SIZE = {"bare": 1, "top": 5, "named": 1}
+group = lambda form, i: ROWS[i - i % SIZE[form]:i - i % SIZE[form] + SIZE[form]]
 
 
 def generate():
     out = []
     for rule in ["rule", "noRule"]:
-        for label, make in FORMS.values():
+        for form, (label, make) in FORMS.items():
             for q, i in QUESTIONS:
                 body = {"model": MODEL, "stream": False, "think": False, "options": OPTIONS,
-                        "prompt": f"{RULES[rule]}\n\n{make(ROWS[i - i % 5:i - i % 5 + 5])}\n\nQuestion: {q}"}
+                        "prompt": f"{RULES[rule]}\n\n{make(group(form, i))}\n\nQuestion: {q}"}
                 request = urllib.request.Request("http://127.0.0.1:11434/api/generate", json.dumps(body).encode(), {"content-type": "application/json"})
                 with urllib.request.urlopen(request, timeout=900) as reply:
                     answer = json.load(reply)["response"].strip()
@@ -98,7 +101,7 @@ def main(folder):
     grades = json.loads((DATA / "docs-grades.json").read_text())
     counts = {rule: {form: {"right": g.count("R"), "wrong": g.count("W"), "none": g.count("N")} for form, g in grades[rule].items()} for rule in ["noRule", "rule"]}
     runs = {r["variant"]: r for r in load("docs-search.json")["runs"] if r["doc"] == "parts"}
-    found = {form: runs[f"{FORMS[form][0]}, 5 row per piece"] for form in FORMS}
+    found = {form: runs[f"{FORMS[form][0]}, {SIZE[form]} row per piece"] for form in FORMS}
     at = [i for _, i in QUESTIONS].index(SHOWN)
     header = {r["variant"]: r for r in load("docs-header.json") if r["size"] == 60}
     tool = load("docs-table-parse.json")
@@ -109,9 +112,9 @@ def main(folder):
         **counts,
         "shown": {"question": QUESTIONS[at][0], "row": ROWS[SHOWN], "found": found["bare"]["questions"][at]["rank"],
                   "bare": said("without it", "bare")[at], "named": said("without it", "named")[at]},
-        "block": ROWS[SHOWN - SHOWN % 5:SHOWN - SHOWN % 5 + 5],
+        "block": group("top", SHOWN),
         "grades": grades["noRule"],
-        "examples": [{"answer": said("without it", "bare")[i], "right": grades["noRule"]["bare"][i] == "R"} for i in (0, 1, 8, 6)],
+        "examples": [{"answer": said("without it", "bare")[i], "right": grades["noRule"]["bare"][i] == "R"} for i in (0, 6, 1, 12)],
         "tool": {"default": tool["default_settings"], "helped": tool["with_top_line"], "rows": tool["n"]},
         "header": {"kept": header["raw / pypdf"]["right_page_top3"], "dropped": header["repaired (repeated lines out)"]["right_page_top3"], "n": header["raw / pypdf"]["n"]},
     })

@@ -1,7 +1,7 @@
 import { ArrowRightIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ASKED_CODES, BM25, CODE, CONSTANT, COPIES, COUNTED, ERROR, LENGTHS, LIST, ORDER, PIECES, REPAIRED, RRF, TYPED } from "./hybrid-deep.data";
+import { ASKED_CODES, BM25, CODE, CONSTANT, COPIES, COUNTED, ERROR, LENGTHS, LIST, ORDER, PIECES, REPAIRED, RRF, TYPED, WEIGHTED } from "./hybrid-deep.data";
 import { Ask, Bars, Mark, Note, Paper, range, Title, wait } from "./shapes";
 
 /** These pictures have few parts, so they are drawn larger beside the words. */
@@ -298,6 +298,12 @@ export function Typed({ at }: { at: number }) {
           <p className="text-[1.3em] font-semibold tabular-nums"><Mark>{weight}</Mark> × 1 ÷ (60 + rank)</p>
         </section>
       ))}
+    </div>
+  );
+  if (at === 11) return (
+    <div className={WIDE}>
+      <Title>Plain questions: right page in the top 3</Title>
+      <Bars label="9em" room="4.5em" thick="1.8em" gap="0.9em" step={250} rows={([["Vector search", WEIGHTED.vector], ["Hybrid, weight 1", WEIGHTED.same], ["Hybrid, weight 0.5", WEIGHTED.half]] as const).map(([label, n]) => ({ label, value: n / WEIGHTED.n, text: `${n} of ${WEIGHTED.n}` }))} />
     </div>
   );
   if (at === 8) return (

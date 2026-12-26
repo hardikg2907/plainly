@@ -88,7 +88,7 @@ export const lesson: Lesson = {
       id: "count-ask", kind: "number", value: inTop, tolerance: 0, unit: `of ${four.length}`,
       ask: "Your turn. In how many of these four questions is the right page in the top 3?",
       hint: "Count the rows with rank 1, 2 or 3.",
-      then: [`${inTop} of ${four.length}, so recall@3 is ${pct(inTop / four.length)} for these rows. With one right page for each question, some people call this score hit rate.`],
+      then: [`${inTop} of ${four.length}, so recall@3 is ${pct(inTop / four.length)} for these rows. With one right page for each question, some people call this score hit rate. When a question needs two pages and one is found, its recall is 1 of 2, and its hit rate is still 1.`],
       panel: { p: "places", method: "meaning", qs: four },
     },
     {

@@ -11,6 +11,8 @@ const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: ride.slice(0,
 const { n, noRule, rule, shown, found, header, tool } = table;
 const names = table.columns;
 const [product, part, price, , , months] = shown.row;
+/** The time that the model made out of three numbers. */
+const time = shown.bare.slice(shown.bare.indexOf(price!), -1);
 const row = shown.row.join(" | ");
 const [code, misread] = scan.read[0]!;
 const rightCodes = scan.codes - scan.wrong, rightSigns = scan.signs - scan.wrongSigns;
@@ -41,13 +43,13 @@ export const lesson: Lesson = {
       beats: [
         { say: "Let us open the guide. This page has two columns, so you read the left one first: “A company can pay within 21 days.”\nThen the right one: “Our team builds desks for 18 euros.”", pic: "A page with two columns of two lines each.", panel: scene("signs", 0) },
         { say: "But the file only has to look right on paper. So it does not store columns, or even sentences.\nIt stores four short texts, and two numbers for each one: x and y.", pic: "A box appears around each of the four lines. Under each line stand its x and its y.", panel: scene("signs", 1) },
-        { say: "The two numbers say where a text starts on the page. x is its distance from the left, and y from the top.\nSo “within 21 days.” is at x\u00a050 and y\u00a024.", pic: "An arrow for x goes to the right, and one for y goes down. The two numbers of “within 21 days.” are lit.", panel: scene("signs", 2) },
+        { say: "The two numbers say where a text starts on the page. Here, x is its distance from the left, and y from the top. Some tools count y from the bottom.\nSo “within 21 days.” is at x\u00a050 and y\u00a024.", pic: "An arrow for x goes to the right, and one for y goes down. The two numbers of “within 21 days.” are lit.", panel: scene("signs", 2) },
         { say: "Now write a program that reads this page. What would you try first?\nProbably this: start at the top and go down. So it takes the two texts with y\u00a010 first.", pic: "Both y\u00a010 are lit. A line goes from “A company can pay” across to “Our team builds”.", panel: scene("signs", 3) },
         { say: "Then it takes the two texts with y\u00a024.\nRead what comes out. The two sentences are mixed, and the program gives no error.", pic: "The line goes on to the two lower texts. Below stands the text: “A company can pay Our team builds within 21 days. desks for 18 euros.”", panel: scene("signs", 4) },
         { say: "Does that matter? Our real guide came out mixed like this too. We gave the text to a small model and asked about returns.\nIt made a rule out of two halves that do not belong together: a [[hallucination]].", pic: `Two mixed lines of the real guide, with the words from the right column marked, the question, and the wrong answer: “${text.mixed.answer}”`, panel: scene("signs", 5) },
         { say: "Back to our page. You see two columns at once. How could a program see them?\nLook only at x this time. On the left, both texts have x\u00a050. On the right, both have x\u00a0300.", pic: "The page again, without the line. Now the four x values are lit: 50, 300, 50 and 300.", panel: scene("signs", 6) },
         { say: "So x tells us the column. The middle of the page is at x\u00a0200.\nA text with a smaller x is in the left column, and one with a larger x is in the right column.", pic: "A dashed line runs down the middle of the page, at x\u00a0200.", panel: scene("signs", 7) },
-        { say: "How does a program find the middle by itself? It can look for an empty strip that runs down the whole page.\nA page with only one column has no such strip.", pic: "The space between the two columns is filled with colour, from the top of the page to the bottom.", panel: scene("signs", 8) },
+        { say: "How does a program find the middle by itself? It can look for an empty strip that runs down the page. With one column, there is none.\nA title across both columns closes the strip, so take it out first.", pic: "The space between the two columns is filled with colour, from the top of the page to the bottom.", panel: scene("signs", 8) },
         { say: "Now the program can read as you do. It takes the left column first, from the top.\nThen it goes to the right column, and starts at the top again.", pic: "The line goes down the left column, and then down the right one.", panel: scene("signs", 9) },
         { say: "And the text that comes out? Both sentences are whole again.\nThe file did not change. We only read its four texts in another order.", pic: "Below the page stand two sentences: “A company can pay within 21 days.” and “Our team builds desks for 18 euros.”", panel: scene("signs", 10) },
       ],
@@ -69,7 +71,7 @@ export const lesson: Lesson = {
         { say: `The second file is a price list. Its first line, the header row, has the column names.\nBelow it are ${table.rows} rows, and none of them repeats the names.`, pic: "A table with the names of six columns on top, and many rows under them.", panel: scene("tablerow", 0) },
         { say: "Now take out one of these rows, as a program gives it to the search.\nWhich of the four numbers is the guarantee? Without the names, you can’t tell.", pic: `One row alone, with four numbers and no column names: ${row}.`, panel: scene("tablerow", 1) },
         { say: "A customer asks how long the foot ring of this stool is covered.\n[[vector|Vector search]] finds the row, because it says “Aro stool” and “Foot ring”. So far, everything works.", pic: "The question “For how long is an Aro stool foot ring covered?” finds the rows. The two names are marked.", panel: scene("tablerow", 2) },
-        { say: `The row goes to the model, and our small model answers: “${price} days”.\nBut ${price} is the price. The guarantee is the last number, ${months} months.`, pic: `The question, the row and the wrong answer “${shown.bare}” Under the ${price} of the row stands “price”, and under the ${months} stands “guarantee”.`, panel: scene("tablerow", 3) },
+        { say: `The row goes to the model, and our small model answers: “${time}”.\nIt read three numbers as one time. But ${price} is the price, and the guarantee is the last number: ${months} months.`, pic: `The question, the row and the wrong answer “${shown.bare}” Under the ${price} of the row stands “price”, and under the ${months} stands “guarantee”.`, panel: scene("tablerow", 3) },
         { say: "The model saw the same as you: four numbers without a name. So it had to guess.\nHow can we take this guess away?", pic: "The row again, with a question mark under each of the four numbers.", panel: scene("tablerow", 4) },
         { say: `We write the column name in front of each value: “${names[2]}: ${price}”, and at the end “${names[5]}: ${months}”.\nThe question and the model stay the same, and now it answers ${months} months.`, pic: "The column names move into the row. The answer of the model changes to 12 months.", panel: scene("tablerow", 5) },
       ],
@@ -179,25 +181,25 @@ export const lesson: Lesson = {
       keep: "A search can find the right rows although the model can’t read them.",
       beats: [
         { say: "Back to the price list. With the names in the row, the answer was right. Do the names also help the search?\nLook at the row without them. It says “Aro stool” and “Foot ring”, as the question does. That may be enough.", pic: "A question and a row. The words for product and part light up in both.", panel: scene("found", 0) },
-        { say: `We asked ${n} questions about the price list. Without the names, the right rows were in the [[top-results|top 3]] for ${found.bare} of them.\nWith the names, it was ${found.named} again.`, pic: `Two counts side by side: ${found.bare} of ${n} without names, and ${found.named} of ${n} with names.`, panel: scene("found", 1) },
-        { say: "So here, the search did not need the names. What about the answer?\nTo test only the model, we put the right rows into the prompt ourselves. Then the search can’t be at fault.", pic: "The right rows go straight into the prompt.", panel: scene("found", 2) },
+        { say: `We asked ${n} questions about the price list. Each row has its own [[embedding|embedding]]. Without the names, the right row was in the [[top-results|top 3]] for ${found.bare} of them.\nWith the names, it was ${found.named} again.`, pic: `Two counts side by side: ${found.bare} of ${n} without names, and ${found.named} of ${n} with names.`, panel: scene("found", 1) },
+        { say: "So here, the search did not need the names. What about the answer?\nTo test only the model, we put the right row into the prompt ourselves. Then the search can’t be at fault.", pic: "The right row goes straight into the prompt.", panel: scene("found", 2) },
       ],
     },
     {
       id: "found-guess", kind: "choice", guess: true,
-      ask: `Our small model gets the right rows, without column names. For how many of our ${n} questions is its answer right?`,
+      ask: `Each time, our small model gets the right row, without column names. For how many of our ${n} questions is its answer right?`,
       options: [`All ${n}`, `${n - 3}`, `${noRule.bare.right}`], ok: 2, miss: {},
       hint: "Each row has four numbers, and nothing says what they mean.",
-      then: [`Only ${noRule.bare.right} of ${n} answers were right. ${noRule.bare.wrong} gave a wrong value, and ${noRule.bare.none} gave none.`],
+      then: [`Only ${noRule.bare.right} of ${n} answers were right. ${noRule.bare.wrong} were wrong, and ${noRule.bare.none} gave no value.`],
     },
     {
       id: "answers", kind: "show", title: "The row is there, the name is not",
       keep: "Without column names, the model guesses what a number means. With them, it can read it.",
       beats: [
-        { say: `${noRule.bare.wrong} answers gave a wrong value, and they sounded as sure as the right ones.\nA customer can’t see which ones to believe.`, pic: "A list of answers in the same style. Some of them have a cross.", panel: scene("rownames", 0) },
+        { say: `${noRule.bare.wrong} answers were wrong, and most of them sounded as sure as the right ones.\nA customer can’t see which ones to believe.`, pic: "A list of answers in the same style. Some of them have a cross.", panel: scene("rownames", 0) },
         { say: `Then we wrote the column names into each row, and changed nothing else.\n${noRule.named.right} of ${n} answers were right.`, pic: `The names move into each row. The count goes from ${noRule.bare.right} to ${noRule.named.right} of ${n}.`, panel: scene("rownames", 1) },
-        { say: `A header row above these few rows also gave ${noRule.top.right} of ${n}.\nBut in a long table, a row can lose its header. With names in each row, that can’t happen.`, pic: "A small block with the names on top, next to one row that carries its own names.", panel: scene("rownames", 2) },
-        { say: `Is an instruction enough? We added “say that you don’t know” to the [[system-prompt|system prompt]].\nIt stopped most wrong answers, but also right ones: ${noRule.bare.right} became ${rule.bare.right} without names, and ${noRule.named.right} became ${rule.named.right} with them.`, pic: `A table of ${n} answers, without names and with names, each without and with the instruction: right, wrong and no value.`, panel: scene("rownames", 3) },
+        { say: `A header row above a block of ${table.block.length} rows also gave ${noRule.top.right} of ${n}.\nBut in a long table, a row can lose its header. With names in each row, that can’t happen.`, pic: "A small block with the names on top, next to one row that carries its own names.", panel: scene("rownames", 2) },
+        { say: `Is an instruction enough? We added “say that you don’t know” to the [[system-prompt|system prompt]].\nIt stopped the wrong answers, but also right ones: ${noRule.bare.right} became ${rule.bare.right} without names, and ${noRule.named.right} became ${rule.named.right} with them.`, pic: `A table of ${n} answers, without names and with names, each without and with the instruction: right, wrong and no value.`, panel: scene("rownames", 3) },
         { say: "An instruction can stop a guess. But it can’t say what a number means.\nA larger model may guess better than our small one. Without the names, it still has to guess.", pic: "The row without names, with a question mark over each number.", panel: scene("rownames", 4) },
       ],
     },
@@ -214,7 +216,8 @@ export const lesson: Lesson = {
       keep: "Headers and footers use tokens in the prompt. In our test, they did not harm the search.",
       beats: [
         { say: "Not every ugly text gives wrong answers. A handbook often has a header and a footer on every page, and a program copies them each time.\nThey use [[token|tokens]] in the prompt, and you pay for each one.", pic: "Three pages with the same first and last line.", panel: scene("repeats", 0) },
-        { say: `Do they also harm the search? We put such a handbook next to our help pages.\nWith these lines and without them, the search found the right page for ${header.kept} of ${header.n} questions. To save tokens, remove lines that come back on every page.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
+        { say: `Do they also harm the search? We put such a handbook next to our help pages.\nWith these lines and without them, the search found the right page for ${header.kept} of ${header.n} questions.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
+        { say: "Ten questions about the handbook itself gave no clear difference either.\nSo remove lines that come back on every page, to save tokens. But do not expect better results from it.", pic: "The same two counts.", panel: scene("repeats", 1) },
       ],
     },
     {

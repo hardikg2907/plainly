@@ -21,7 +21,9 @@ export interface Layout {
 export const TALL = 560;
 /** The id of the question among the names. */
 export const Q = "";
-const DOT = 7, EDGE = 6, SMALLEST = 12, SHORT = 6;
+const DOT = 7, EDGE = 6, SMALLEST = 11, SHORT = 6;
+/** The smallest size that reads well. It gets a long try, and only the narrowest phones go below it. */
+const GOOD = 12;
 const hits = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 const dotBox = ({ x, y }: Spot, r = DOT): Box => [x - r, y - r, x + r, y + r];
 /** A line as a row of small boxes, so that one check works for points, names and lines. */
@@ -143,7 +145,7 @@ export function fanLayout(room: Room, q: number, names: string[], withScores: bo
   // Two or three names spread out. A single one goes straight ahead.
   const lead = (k: number) => (order.length === 1 ? 0 : (k % 2 ? 1 : -1) * 9);
   // Without a limit, five long names in a small picture take seconds. Smaller names fit sooner.
-  let tries = size > SMALLEST ? 3000 : 300000;
+  let tries = size > GOOD ? 3000 : 300000;
   const place = (k: number): boolean => {
     const i = order[k];
     if (i === undefined) return true;

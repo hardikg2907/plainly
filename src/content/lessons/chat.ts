@@ -35,8 +35,9 @@ INSTRUCTIONS = "Rewrite the last message of the customer as one question that ca
 CHAT = ["Customer: Is SKU-4417 in stock?", "Assistant: It is sold out.", "Customer: When is it back?"]
 
 def codes(text):
-    """The codes of the shop in a text, such as E-357 or SKU-4471."""
-    return re.findall(r"\b(?:E|SKU|RX)-\d+\b", text)
+    """The codes of the shop in a text, in one form: e357 and E 357 become E-357."""
+    found = re.findall(r"\b(E|SKU|RX)[- ]?(\d+)\b", text, re.I)
+    return [name.upper() + "-" + number for name, number in found]
 
 def rewrite_prompt(messages, n):
     """The instructions and the last n messages."""
@@ -59,6 +60,7 @@ const TESTS = {
   swapped: { why: "The code that the model swapped", call: "lost_codes('What does E-357 mean?', 'What does SKU-4471 mean?')", want: "['E-357']" },
   one: { why: "Only the missing one of two codes", call: "lost_codes('E-209 or E-781?', 'What does E-209 mean?')", want: "['E-781']" },
   bad: { why: "A rewrite that lost a code is not used", call: "search_text('What does E-357 mean?', 'What does SKU-4471 mean?')", want: "'What does E-357 mean?'" },
+  typed: { why: "A code that is typed as e357", call: "search_text('What does e357 mean?', 'What does SKU-4471 mean?')", want: "'What does e357 mean?'" },
   good: { why: "A good rewrite is used", call: "search_text('And E-781?', 'What does E-781 mean?')", want: "'What does E-781 mean?'" },
 };
 
@@ -115,7 +117,8 @@ export const lesson: Lesson = {
         { say: `We tried a small model. For the earbuds chat, it wrote: “${examples["P1a A 0 1"].rewrite}”\nThe question about Nepal was already standalone, and it stayed as it was.`, pic: `The earbuds chat goes into the model, and “${examples["P1a A 0 1"].rewrite}” comes out.`, panel: scene("standalone", 3) },
         { say: `Now compare all three. In the paired chats, the rewrite got ${pairs.meaning.rewrite.first} of ${pairs.n}, and the whole chat ${pairs.meaning.whole.first}.\nWith a change of topic, the rewrite got ${topic.meaning.rewrite.first}, and the whole chat only ${topic.meaning.whole.first}.`, pic: `A table. Paired chats: last message ${pairs.meaning.last.first}, whole chat ${pairs.meaning.whole.first}, rewrite ${pairs.meaning.rewrite.first}. Change of topic: ${topic.meaning.last.first}, ${topic.meaning.whole.first} and ${topic.meaning.rewrite.first}.`, panel: scene("standalone", 4) },
         { say: `So why not send the whole chat, which got ${pairs.meaning.whole.first}? Because it fails after a change of topic.\nThe rewrite does well in both kinds. It missed ${pairs.n - pairs.meaning.rewrite.first} follow-up questions, and we look at why further on.`, pic: "The same table.", panel: scene("standalone", 4) },
-        { say: `These results are for vector search alone. With hybrid search, the story is the same.\nThe whole chat and the rewrite stay as they were. The last message gets ${pairs.joined.last.first} of ${pairs.n}, and not ${pairs.meaning.last.first}.`, pic: `The same table for hybrid search. Only the last message in the paired chats is different: ${pairs.joined.last.first}.`, panel: scene("standalone", 6) },
+        { say: `These are the results of vector search alone. With hybrid search, rank 1 stays the same for the whole chat and for the rewrite.\nOnly the last message does better: it gets ${pairs.joined.last.first} of ${pairs.n}, and not ${pairs.meaning.last.first}.`, pic: `The same table for hybrid search. Only the last message in the paired chats is different: ${pairs.joined.last.first}.`, panel: scene("standalone", 6) },
+        { say: `But the model gets the top 3. There, the whole chat finds ${pairs.joined.whole.three} of ${pairs.n} and ${topic.joined.whole.three} of ${topic.n}, and the rewrite ${pairs.joined.rewrite.three} and ${topic.joined.rewrite.three}.\nSo the gain of a rewrite depends on your search, and on how many chunks you send.`, pic: `The table for the top 3 of hybrid search. Paired chats: last message ${pairs.joined.last.three}, whole chat ${pairs.joined.whole.three}, rewrite ${pairs.joined.rewrite.three}. Change of topic: ${topic.joined.last.three}, ${topic.joined.whole.three} and ${topic.joined.rewrite.three}.`, panel: scene("standalone", 7) },
         { say: "Can you add the two columns and take the winner? No, because we chose how many chats of each kind to write.\nThe mix of your real chats decides. So test on them.", pic: "The same table. Under it: the share of follow-ups and topic changes in real chats is not known here.", panel: scene("standalone", 5) },
       ],
     },
@@ -167,7 +170,7 @@ export const lesson: Lesson = {
       keep: "A rewrite can copy a follow-up question, or change one that was complete. Use temperature 0, and check the codes.",
       beats: [
         { say: "Why was the message copied? Our guess: the model took it for a complete one.\nSo we took out the instruction to copy, and asked again about the RX-7 chat.", pic: "The prompt with the RX-7 chat. The instruction to copy is struck out.", panel: scene("prompts", 6) },
-        { say: `Now it wrote: “${examples["P1b B 0 1"].rewrite}”\nThe paired chats got ${pairs.meaning.noCopyRule.first} of ${pairs.n}, not ${pairs.meaning.rewrite.first}. With a change of topic, both prompts got ${topic.meaning.noCopyRule.first} of ${topic.n}.`, pic: `The RX-7 chat, and the two results. Under them, rank 1 with and without the instruction.`, panel: scene("swap", 0) },
+        { say: `Now it wrote: “${examples["P1b B 0 1"].rewrite}”\nWith vector search, the paired chats now got ${pairs.meaning.noCopyRule.first} of ${pairs.n}, and not ${pairs.meaning.rewrite.first}. With hybrid search, they got only ${pairs.joined.noCopyRule.first}.`, pic: `The RX-7 chat, and the two results. Under them, rank 1 with and without the instruction.`, panel: scene("swap", 0) },
         { say: "So should the instruction go? Without it, other messages were still copied. And once, the model added words that the customer never said.\nThese tests are too small to decide. Test both prompts.", pic: `“${examples["P4a B 0 1"].message}” comes out unchanged. A question about import tax comes out with added words.`, panel: scene("swap", 1) },
         { say: `A setting matters too. At [[temperature]] 0.7, “${examples["K10 A 0.7 1"].message}” once became “${examples["K10 A 0.7 1"].rewrite}”\nThat code came from earlier in the chat.`, pic: "The message with E-357, and under it the rewrite with SKU-4471. Both codes are marked.", panel: scene("swap", 2) },
         { say: `A rewrite should keep the meaning, so there is nothing to vary. Use temperature 0.\nWe read ${first.rewrites} rewrites from mixed chats. The ${topic.n} changes of topic are among them.`, pic: "A short bar at temperature 0, and three longer bars for three runs at 0.7.", panel: scene("swap", 3) },
@@ -188,8 +191,8 @@ export const lesson: Lesson = {
       id: "when", kind: "show", title: "Always, or only when needed?",
       keep: "A word rule misses follow-up questions that have no pointing word. Rewriting every later message is the simple choice.",
       beats: [
-        { say: "A rewrite is one more call, so it adds [[latency]] and cost. Why not call only when a message needs it?\nFor example, when it has four words or fewer, or says “it” or “that”.", pic: "A message goes to a sieve of words. Some go to the model, and others go straight to the search.", panel: scene("calls", 0) },
-        { say: `We tried such a rule. But “${short}” has five words, and no “it” or “that”.\nIn the paired chats, the rule missed ${second.rule.missed} of ${second.followUps} follow-up questions.`, pic: `“${short}” passes the sieve and goes to the search unchanged.`, panel: scene("calls", 1) },
+        { say: "A rewrite is one more call, so it adds [[latency]] and cost. Why not call only when a message needs it?\nFor example: it has four words or fewer, starts with “and”, or has a pointing word such as “it” or “one”.", pic: "A message goes to a sieve of words. Some go to the model, and others go straight to the search.", panel: scene("calls", 0) },
+        { say: `We tried such a rule. But “${short}” has five words, and no pointing word.\nIn the paired chats, the rule missed ${second.rule.missed} of ${second.followUps} follow-up questions.`, pic: `“${short}” passes the sieve and goes to the search unchanged.`, panel: scene("calls", 1) },
         { say: `One rewrite here read about ${Math.round(written.tokens.in / 10) * 10} [[token|tokens]] and wrote about ${Math.round(written.tokens.out)}, so it costs little. The wait is still one more call, so measure it in your app.\nIf your customers can wait that long, rewrite every later message.`, pic: "A small bar for the tokens that go in, and a much smaller one for the tokens that come out.", panel: scene("calls", 2) },
       ],
     },
@@ -225,7 +228,7 @@ export const lesson: Lesson = {
         },
         {
           title: "The lost codes",
-          say: "`codes` is ready: it gives the codes in a text. `after` holds the codes of the rewrite. We look at each code of the message. When do we add it to `lost`?",
+          say: "`codes` is ready: it gives the codes in a text, also when somebody types e357. `after` holds the codes of the rewrite. We look at each code of the message. When do we add it to `lost`?",
           code: "def lost_codes(message, rewrite):\n    after = codes(rewrite)\n    lost = []\n    for code in codes(message):\n        if ___:\n            lost.append(code)\n    return lost\n",
           fill: ["code not in after"],
           python: [
@@ -240,7 +243,7 @@ export const lesson: Lesson = {
           say: "This function chooses. `lost` holds the codes that the rewrite lost. A list with something in it counts as true. What is the query then?",
           code: "def search_text(message, rewrite):\n    lost = lost_codes(message, rewrite)\n    if lost:\n        return ___\n    return rewrite\n",
           fill: ["message"],
-          tests: [TESTS.bad, TESTS.good],
+          tests: [TESTS.bad, TESTS.typed, TESTS.good],
           hint: "A rewrite that lost a code is not safe as a query. Which other text do you have?",
         },
       ],
@@ -250,7 +253,7 @@ export const lesson: Lesson = {
         lines: LINES,
       },
       starter: "def recent(messages, n):\n    # the last n messages, or all of a shorter chat\n    pass\n\ndef lost_codes(message, rewrite):\n    # the codes of the message that the rewrite does not have\n    pass\n\ndef search_text(message, rewrite):\n    # the rewrite, or the message when a code got lost\n    pass\n",
-      tests: [TESTS.recent, TESTS.short, TESTS.swapped, TESTS.one, TESTS.bad, TESTS.good],
+      tests: [TESTS.recent, TESTS.short, TESTS.swapped, TESTS.one, TESTS.bad, TESTS.typed, TESTS.good],
       hints: [
         "For `recent`, find the position of the first message that you keep. It can’t be below 0.",
         "`codes(text)` gives a list. A code is lost when it is in the list of the message and not in the list of the rewrite.",

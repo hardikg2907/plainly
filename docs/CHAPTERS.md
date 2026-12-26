@@ -104,6 +104,9 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] Each measured number has a file and a script. No other cause explains the result.
 - [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them.
 - [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
+- [ ] The words, the pictures and the code of the reader use the same data in the same form: whole pages or chunks, one row or five. Run the build, and compare its first results with the pictures.
+- [ ] Read the files of the measurements again when the text is ready. A result that weakens the story, or a control test, stands in the lesson and not only in the file.
+- [ ] A repair that the lesson recommends was tried on our own data. When it does not help there, the lesson says so.
 - [ ] Each question that a thought asks gets its answer, and each decision that a number prepares is made. “Is that enough to ship it?” needs a yes or a no.
 - [ ] A calculation belongs to the method that it explains. After a count of shared words, a reader believes that vector search counts words.
 - [ ] No wrong option repeats a mistake that a reader could learn from it, and each “once”, “never” and “the whole” is exactly true.

@@ -3,7 +3,7 @@ import type { Round } from "../types";
 
 const bytes = 4 * 768 + 8, pieces = 200_000;
 // Questions that found the right page first, from the lowest score to the highest.
-const first = data.questions.map((q, i) => ({ q, top: rank("meaning", i)[0]! })).filter(({ q, top }) => q.kind === "plain" && top.page === q.page).sort((a, b) => a.top.score - b.top.score);
+const first = data.questions.map((q, i) => ({ q, top: rank("meaning", i, "page")[0]! })).filter(({ q, top }) => q.kind === "plain" && top.page === q.page).sort((a, b) => a.top.score - b.top.score);
 const shown = [first[0]!, first[Math.floor(first.length / 2)]!, first.at(-1)!];
 
 export const round: Round = [

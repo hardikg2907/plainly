@@ -33,16 +33,19 @@ export const BM25 = recall("keyword");
 const rrfPoints = (...places: number[]) => places.reduce((sum, p) => sum + 1 / (60 + p), 0);
 /** First in one list, second in both, third in both. */
 export const RRF = { first: rrfPoints(1), second: rrfPoints(2, 2), third: rrfPoints(3, 3) };
-const joinedWith = (k: number, kind?: "plain") => {
+const joinedWith = (k: number, kind?: "plain", weight = 1) => {
   const hits = data.questions.filter((q, i) => {
     if (kind && q.kind !== kind) return false;
     const points = new Map<string, number>();
-    for (const list of [rank("meaning", i), rank("keyword", i)]) list.forEach((h, place) => points.set(h.page, (points.get(h.page) ?? 0) + 1 / (k + 1 + place)));
+    for (const [list, w] of [[rank("meaning", i), 1], [rank("keyword", i), weight]] as const) list.forEach((h, place) => points.set(h.page, (points.get(h.page) ?? 0) + w / (k + 1 + place)));
     return inTop([...points].sort((a, b) => b[1] - a[1]).map(([page]) => page).indexOf(q.page) + 1);
   });
   return hits.length;
 };
 export const CONSTANT = { zero: joinedWith(0), sixty: joinedWith(60), n: data.questions.length, plain: { zero: joinedWith(0, "plain"), sixty: joinedWith(60, "plain") } };
+
+/** The plain questions, with less trust in the keyword list. */
+export const WEIGHTED = { n: recall("meaning", "plain").n, vector: recall("meaning", "plain").hits, same: joinedWith(60, "plain"), half: joinedWith(60, "plain", 0.5) };
 
 type Way = "written" | "joined" | "spaced" | "word" | "small";
 const way = (name: Way) => {

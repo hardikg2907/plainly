@@ -8,7 +8,7 @@ export const TOPICS = data.sets.section.chunks.filter((c) => c.page === page.id)
 export const SECTIONS = deep.sections.map(({ sections, cos, top3 }) => ({ sections, cos, top3 }));
 export const QUESTIONS = deep.questions;
 /** The right section with its page title, as search saves it. */
-export const TITLED = rightScore("section");
+export const TITLED = rightScore("section"), WHOLE_PAGE = rightScore("page");
 export const FACT = deep.fact;
 export const ASKED = deep.question;
 export const ERROR = deep.error;

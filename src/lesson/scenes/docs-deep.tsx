@@ -184,7 +184,7 @@ export function Found({ at }: { at: number }) {
   }
   return (
     <div className={cn("mx-auto max-w-[28em]", WIDE)}>
-      <p className="sc-in mx-auto w-fit rounded-lg border bg-card px-[0.9em] py-[0.4em] font-semibold">The right rows</p>
+      <p className="sc-in mx-auto w-fit rounded-lg border bg-card px-[0.9em] py-[0.4em] font-semibold">The right row</p>
       <Down ms={250} />
       <div className="sc-in" style={wait(400)}>
         <Frame id="prompt">

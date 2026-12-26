@@ -24,7 +24,7 @@ const limit = long.tokens.toLocaleString("en-US");
 const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
 export const lesson: Lesson = {
-  id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 30, question: "chunk",
+  id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 31, question: "chunk",
   see: "How to cut pages into chunks, the parts that search works on, and what goes wrong with small and large ones.",
   builds: "A chunker in Python: a program that cuts texts into chunks, at headings or by length.",
   steps: [
@@ -121,7 +121,7 @@ export const lesson: Lesson = {
     {
       id: "sizes-ask", kind: "choice",
       ask: "You cut a long report by a count of tokens, and each chunk repeats the last few sentences of the one before. Which problem can still happen?",
-      options: ["One sentence is cut in two at a border", "A table row loses its column names", "“It” points to the sentence just before the chunk"], ok: 1,
+      options: ["A short sentence at a border is whole in no chunk", "A table row loses its column names", "“It” points to the sentence just before the chunk"], ok: 1,
       miss: { 0: "The next chunk repeats the last few sentences, so it has the whole one.", 2: "That sentence is one of the repeated ones, at the start of this chunk." },
       hint: "Overlap repeats only what came just before.",
       then: ["The column names can stand far above a row, and overlap does not reach them. Write them into each row, or repeat the header row in each chunk."],
@@ -209,13 +209,14 @@ export const lesson: Lesson = {
     },
     {
       id: "dilute", kind: "show", title: "More topics, lower score",
-      keep: "The more sections one chunk holds, the lower its score for a query about one of them, on average.",
+      keep: "The more other topics one chunk holds, the lower its score for a query about one of them, on average.",
       beats: [
         { say: "In these small numbers, there is a rule. With two topics, the page is [2,\u00a02,\u00a00,\u00a00], and the score is 0.71. With four, it is 0.5.\nFor n topics, it is 1 ÷ √n.", pic: "The formula 1 ÷ √n. Under it, for four topics: 1\u00a0÷\u00a02\u00a0=\u00a00.5.", panel: scene("dilute", 0) },
         { say: "A real model is not so tidy. Its topics have no dimensions of their own, and the average is not its last step.\nSo does the score really fall? We measured it.", pic: "The small vectors leave. Sections of the real help pages stand ready.", panel: scene("dilute", 1) },
         { say: `We asked our ${deep.questions} questions again. For each one, we put the right section into one chunk with other sections, picked at random.\nAlone it scores ${alone.cos.toFixed(2)} on average, with ${mixed.sections - 1} others ${mixed.cos.toFixed(2)}.`, pic: `The average score falls step by step, from ${alone.cos.toFixed(2)} for one section to ${mixed.cos.toFixed(2)} for ${mixed.sections}.`, panel: scene("dilute", 2) },
         { say: `These chunks have one general title, and not their page title.\nSo the section alone scores ${alone.cos.toFixed(2)}. With its page title, it scores ${rightScore("section").toFixed(2)}. The ${rightScore("joined").toFixed(2)} from before was for 16 whole pages, and that is much more text.`, pic: `One more bar: the section with its page title, at ${rightScore("section").toFixed(2)}.`, panel: scene("dilute", 3) },
         { say: `So the fall is real, but smaller than in our rule. And the chunk gets harder to find.\nAlone, it was in the top 3 for ${alone.top3} of ${deep.questions} questions, and with the others for ${mixed.top3}.`, pic: `Two rows of marks: ${alone.top3} of ${deep.questions} questions find the section alone, and ${mixed.top3} find the long chunk.`, panel: scene("dilute", 4) },
+        { say: `And a whole Deskly page? It has two to four sections, but all of them are about one subject.\nIt scores ${rightScore("page").toFixed(2)}, the same as its right section. So it is the other topics that lower the score, and not each further section.`, pic: `Two bars of the same length: the right section with ${rightScore("section").toFixed(2)}, and the whole page with ${rightScore("page").toFixed(2)}.`, panel: scene("dilute", 5) },
       ],
     },
     {

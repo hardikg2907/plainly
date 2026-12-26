@@ -101,6 +101,17 @@ export function Crowd({ at }: { at: number }) {
       ))}
     </div>
   );
+  if (at === 13) return (
+    <div className={COLUMN}>
+      {([["The strict instruction", kb.right.threeStrict, kb.right.oneStrict], [`“${rules.plain}”`, kb.right.three, kb.right.one]] as const).map(([name, three, one], i) => (
+        <div key={name} className="sc-in" style={wait(i * 500)}>
+          <Title>{name}</Title>
+          <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="1.6em" gap="0.7em" step={200} rows={([["three", "With the other pages", three], ["one", "Only the right page", one]] as const).map(([id, label, n]) => ({ id: `${id}-${i}`, label, value: n / kb.seeds, text: `${n} of ${kb.seeds}` }))} />
+        </div>
+      ))}
+      <Note>Right answers to the keyboard question.</Note>
+    </div>
+  );
   if (at >= 4 && at <= 6) return (
     <div>
       <System rule={rules.plain} className="mb-[1em]" />

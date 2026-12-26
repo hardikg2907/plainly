@@ -191,7 +191,7 @@ export function Tablerow({ at }: { at: number }) {
       </ul>
       {at === 3 ? (
         <div key="wrong" className="sc-in mt-[1.4em]" style={wait(300)}>
-          <Reply tone="bad" className="mx-auto">“{WRONG.replace(/13 days\./, "")}<Mark>{ROW[PRICE]} days</Mark>.”</Reply>
+          <Reply tone="bad" className="mx-auto">“{WRONG.slice(0, WRONG.indexOf(ROW[PRICE]!))}<Mark>{WRONG.slice(WRONG.indexOf(ROW[PRICE]!), -1)}</Mark>.”</Reply>
           <p className="mt-[0.5em] text-center"><Say tone="bad">Wrong</Say></p>
         </div>
       ) : named ? (

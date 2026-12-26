@@ -13,15 +13,15 @@
   "Guarantee in months"
  ],
  "found": {
-  "bare": 12,
+  "bare": 14,
   "top": 12,
-  "named": 12
+  "named": 14
  },
  "noRule": {
   "bare": {
-   "right": 5,
-   "wrong": 7,
-   "none": 2
+   "right": 2,
+   "wrong": 9,
+   "none": 3
   },
   "top": {
    "right": 14,
@@ -36,9 +36,9 @@
  },
  "rule": {
   "bare": {
-   "right": 2,
-   "wrong": 1,
-   "none": 11
+   "right": 0,
+   "wrong": 0,
+   "none": 14
   },
   "top": {
    "right": 10,
@@ -46,9 +46,9 @@
    "none": 4
   },
   "named": {
-   "right": 10,
+   "right": 8,
    "wrong": 0,
-   "none": 4
+   "none": 6
   }
  },
  "shown": {
@@ -62,7 +62,7 @@
    "12"
   ],
   "found": 1,
-  "bare": "The Aro stool foot ring is covered for 13 days.",
+  "bare": "The Aro stool foot ring is covered for a duration of 13 days, 19 hours, and 8 minutes.",
   "named": "The Aro stool foot ring is covered for a guarantee of 12 months."
  },
  "block": [
@@ -108,13 +108,17 @@
   ]
  ],
  "grades": {
-  "bare": "RWNRNRRWWWWRWW",
+  "bare": "WWWRNWRNNWWWWW",
   "top": "RRRRRRRRRRRRRR",
   "named": "RRRRRRRRRRRRRR"
  },
  "examples": [
   {
-   "answer": "The price of a new set of legs for the Oslo desk is 42.",
+   "answer": "The price of the new set of legs for the Oslo desk is $24.",
+   "right": false
+  },
+  {
+   "answer": "The Tova chair back frame takes 15 days to come.",
    "right": true
   },
   {
@@ -122,12 +126,8 @@
    "right": false
   },
   {
-   "answer": "The SKU-4417 lamp switch has a 2-month guarantee.",
+   "answer": "There are 2 wall brackets for the Fjord shelf.",
    "right": false
-  },
-  {
-   "answer": "The Tova chair back frame takes 15 days to come.",
-   "right": true
   }
  ],
  "tool": {

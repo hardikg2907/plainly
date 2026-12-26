@@ -19,7 +19,7 @@ export const round: Round = [
   {
     ask: "You use overlap. A teammate wants each chunk to repeat half of the one before, “to be safe”. What do you say?",
     options: [
-      { text: "Good. The more overlap, the more answers the search finds", why: "Overlap keeps a short sentence whole at a cut. More of it mostly gives you the same text twice in the results." },
+      { text: "Good. The more overlap, the more answers the search finds", why: "Overlap keeps a short sentence whole at a cut. More of it helped the search with one model in a study, and not with another. It always stores more text twice, so test it." },
       { text: "A little is enough. With half, nearly all text is saved twice", why: "You pay for twice the vectors, and two of your three results can say the same." },
       { text: "Take it out. A good cut never needs any overlap", why: "At clear headings, you may not need it. But a long text without headings has no safe place to cut." },
     ],

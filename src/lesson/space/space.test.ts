@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import vectors from "../../../public/data/vectors.json";
 import { data, placeOf, rank, titleOf } from "@/lib/search";
 import { SIDE, placeIn } from "./drawn";
 import { nearest } from "./space";
@@ -84,9 +85,19 @@ describe("the map", () => {
 
 it("holds the real scores and places", () => {
   for (const { q, i } of plain) {
-    const best = rank("meaning", i);
-    expect(q).toMatchObject({ text: data.questions[i]!.question, right: data.questions[i]!.page, firstId: best[0]!.page, first: titleOf[best[0]!.page], place: placeOf("meaning", i) });
+    const best = rank("meaning", i, "page");
+    expect(q).toMatchObject({ text: data.questions[i]!.question, right: data.questions[i]!.page, firstId: best[0]!.page, first: titleOf[best[0]!.page], place: placeOf("meaning", i, "page") });
     for (const h of best) { const n = PAGES.findIndex((p) => p.id === h.page); if (n >= 0) expect(q.scores[n]).toBeCloseTo(h.score, 3); }
+  }
+});
+
+it("shows the same results as the search that the reader builds", () => {
+  const dot = (a: number[], b: number[]) => a.reduce((sum, x, i) => sum + x * b[i]!, 0), cosine = (a: number[], b: number[]) => dot(a, b) / Math.sqrt(dot(a, a) * dot(b, b));
+  for (const { q } of plain) {
+    const asked = (vectors.questions as Record<string, number[]>)[q.text];
+    if (!asked) continue;
+    const built = Object.entries(vectors.pages as Record<string, number[]>).map(([title, v]) => ({ title, score: cosine(asked, v) })).sort((a, b) => b.score - a.score).slice(0, 5);
+    expect(q.five.map((id) => titleOf[id]), q.text).toEqual(built.map((b) => b.title));
   }
 });
 

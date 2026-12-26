@@ -8,9 +8,9 @@ import { scene } from "./scene";
 const parcel = 0, app = 2, parts = 3, lamp = 5;
 const size = model.vector.size;
 // The earbuds question, whose score the last picture of a step shows.
-const earbuds = rank("meaning", data.questions.findIndex((q) => q.question.startsWith("I opened the earbuds")))[0]!.score;
-const right = rank("meaning", parcel)[0]!;
-const second = rank("meaning", parcel)[1]!;
+const earbuds = rank("meaning", data.questions.findIndex((q) => q.question.startsWith("I opened the earbuds")), "page")[0]!.score;
+const right = rank("meaning", parcel, "page")[0]!;
+const second = rank("meaning", parcel, "page")[1]!;
 const sizePage = data.pages.find((p) => p.id === "parcel-size")!;
 const count = tokens(`${sizePage.title} ${sizePage.body}`).filter((t) => t === "parcel").length;
 const lampSet = opposites.sets.find((s) => s.text.startsWith("The lamp"))!;
@@ -82,7 +82,7 @@ export const lesson: Lesson = {
       ],
     },
     {
-      id: "map-ask", kind: "pick-page", page: rank("meaning", app)[0]!.page,
+      id: "map-ask", kind: "pick-page", page: rank("meaning", app, "page")[0]!.page,
       ask: "A customer writes: “The app keeps logging me out.” Click the page where this question will land.",
       hint: "Forget the words. What went wrong for this customer?",
       then: ["To be logged out means that the session ended. The question says it with other words."],
@@ -116,7 +116,7 @@ export const lesson: Lesson = {
       keep: "The top result has the same topic. It does not always have the answer.",
       beats: [
         { say: "Another customer has a lamp that stopped working after a year. A search can return several pages.\nThe k best ones are its [[top-results|top-k results]]. Here, the top 3 are all lamp pages.", pic: "Lines run from the query to three lamp pages.", panel: scene("space", 9, true) },
-        { say: `But this customer needs “${titleOf[data.questions[lamp]!.page]}”, and it is only in ${PLACES[placeOf("meaning", lamp) - 1]} place.\nSo the nearest page has the same topic. It does not always have the answer.`, pic: "Lines run to four points with the numbers 1 to 4: three lamps, and then the guarantee page, which is marked.", panel: scene("space", 10) },
+        { say: `The lamp pages say that there is a guarantee, but not how to use it. That stands on “${titleOf[data.questions[lamp]!.page]}”, and it is only in ${PLACES[placeOf("meaning", lamp, "page") - 1]} place.\nSo the nearest page has the same topic. It does not always have the answer.`, pic: "Lines run to four points with the numbers 1 to 4: three lamps, and then the guarantee page, which is marked.", panel: scene("space", 10) },
         { say: "So what do you do? Do not give the model only the first result.\nGive it the top 5. Then the guarantee page is in the prompt, and the model can use it.", pic: "Lines run from the query to five points with the numbers 1 to 5: three lamps, the guarantee and the spare parts.", panel: scene("space", 11) },
         { say: "Say a customer asks about the weather. Search still returns as many pages as you ask for, because it only sorts.\nSo a result does not prove that an answer exists.", pic: "The question about the weather, and three help pages as its top 3. None of them is about the weather.", panel: scene("noanswer", 0) },
         { say: "Now try it yourself. Choose a query, and look at its top result.\nFind one where it is not the right page.", pic: "A list with queries, and the pages at their distance from the chosen one.", panel: { p: "try", q: 4 } },
@@ -206,7 +206,7 @@ export const lesson: Lesson = {
       keep: "Cosine similarity is the dot product, divided by both lengths. So only the direction counts.",
       beats: [
         { say: "But the dot product alone can mislead you. Take a page with [6,\u00a08].\nIts arrow points the same way as [3,\u00a04], but it is twice as long.", pic: "A third arrow lies on the arrow of the first page and goes twice as far.", panel: scene("arrows", 4) },
-        { say: "Its dot product is 48, so this page looks twice as good.\nBut the direction stands for the meaning, and the direction is the same.", pic: "The two dot products: 24 for the short arrow, and 48 for the long one.", panel: scene("arrows", 5) },
+        { say: "Its dot product is 48, so this page looks twice as good.\nBut the model was trained to put the meaning into the direction, and the direction is the same.", pic: "The two dot products: 24 for the short arrow, and 48 for the long one.", panel: scene("arrows", 5) },
         { say: "So take the length out. How long is an arrow?\nMultiply each number by itself, add, and take the square root. For [4,\u00a03], this gives 5.", pic: "The arrow of the query with its length: the square root of 16 plus 9 is 5.", panel: scene("arrows", 6) },
         { say: "Now divide each dot product by the lengths of both arrows.\nFor the short page, that is 24\u00a0÷\u00a0(5\u00a0×\u00a05). For the long one, 48\u00a0÷\u00a0(5\u00a0×\u00a010). Both give 0.96.", pic: "Two lines of arithmetic. Both end with 0.96.", panel: scene("arrows", 7) },
         { say: "This is cosine similarity, the score that you saw on the map.\nHere it is as a formula, with the numbers of your two arrows.", pic: "The formula. Each part has the numbers from the example under it.", panel: scene("arrows", 8) },

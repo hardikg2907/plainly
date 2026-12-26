@@ -2,7 +2,7 @@ import { ArrowDownIcon, CpuIcon, FilesIcon, MessageSquareIcon } from "lucide-rea
 import type { ReactNode } from "react";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { ASKED, ERROR, FACT, LIMIT, QUESTIONS, READ, RULE, SECTIONS, SHORT, TITLED, TOPICS } from "./chunk-deep.data";
+import { ASKED, ERROR, FACT, LIMIT, QUESTIONS, READ, RULE, SECTIONS, SHORT, TITLED, TOPICS, WHOLE_PAGE } from "./chunk-deep.data";
 import { Ask, Bars, Formula, Mark, Note, now, range, Ticks, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -171,6 +171,12 @@ export function Dilute({ at }: { at: number }) {
     <div className={LARGE}>
       <Bars label="6.8em" room="3.2em" step={150} thick="1.7em" gap="0.7em" rows={[...(at === 3 ? [{ label: "With page title", value: TITLED, text: TITLED.toFixed(2), tone: "quiet" as const }] : []), ...SECTIONS.map((s) => ({ label: sections(s.sections), value: s.cos, text: s.cos.toFixed(2), tone: "meaning" as const }))]} />
       <Note className="mt-[1.2em]" ms={700}>Average score of {QUESTIONS} questions, with the model embeddinggemma.</Note>
+    </div>
+  );
+  if (at === 5) return (
+    <div className={LARGE}>
+      <Bars label="7.5em" room="3.2em" step={400} thick="1.7em" gap="0.7em" rows={[["The right section", TITLED], ["The whole page", WHOLE_PAGE]].map(([label, value]) => ({ label: String(label), value: Number(value), text: Number(value).toFixed(2), tone: "meaning" as const }))} />
+      <Note className="mt-[1.2em]" ms={900}>Average score of {QUESTIONS} questions, each chunk with its page title.</Note>
     </div>
   );
   return (

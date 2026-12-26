@@ -151,7 +151,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
       const { question, page } = data.questions[panel.q]!;
       return join([
         `On the map, these help pages are closest to “${md(question)}”:`,
-        numbered(rank("meaning", panel.q).slice(0, 3).map((h) => `${md(titleOf[h.page]!)}${h.page === page ? " (the right page)" : ""}`)),
+        numbered(rank("meaning", panel.q, "page").slice(0, 3).map((h) => `${md(titleOf[h.page]!)}${h.page === page ? " (the right page)" : ""}`)),
       ]).trim();
     }
     case "code": {

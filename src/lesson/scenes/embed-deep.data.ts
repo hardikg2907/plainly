@@ -19,7 +19,7 @@ export const ROWS = opposites.sets
 export const FOUND = (() => {
   const at = data.questions.findIndex((q) => q.question.startsWith("I opened the earbuds"));
   // The same score as in the picture where the reader chooses a question.
-  return { question: data.questions[at]!.question, name: "Refund policy", score: rank("meaning", at)[0]!.score };
+  return { question: data.questions[at]!.question, name: "Refund policy", score: rank("meaning", at, "page")[0]!.score };
 })();
 /** How long two real vectors of the model are. */
 export const LENGTHS = {

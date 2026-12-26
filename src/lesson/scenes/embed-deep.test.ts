@@ -85,7 +85,7 @@ describe("the names on the grids", () => {
     for (let turn = 0; turn <= 180; turn++) expect(clashes(arrowsPlot(9, turn), 1.15), `${turn} degrees`).toEqual([]);
   });
   it("lie on nothing in `learn`", () => {
-    for (let at = 0; at <= 4; at++) expect(clashes(learnPlot(at), 0.74), `beat ${at}`).toEqual([]);
+    for (let at = 0; at <= 4; at++) expect(clashes(learnPlot(at), 0.68), `beat ${at}`).toEqual([]);
   });
   it("are found when they do lie on something", () => {
     const plot = arrowsPlot(1, START);

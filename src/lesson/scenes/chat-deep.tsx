@@ -8,7 +8,7 @@ import { Ask, Bars, Frame, Mark, Note, Reply, Say, Title, wait } from "./shapes"
 const { examples } = written;
 const { first, second } = written.sets;
 const { P1a, P1b } = found.examples;
-const { pairs, topic } = found.groups;
+const { pairs } = found.groups;
 const SHORT = P1a.messages[2]!;
 /** The chat in the form that the model got it. */
 const linesWith = (messages: string[]) => written.prompt.replace("{chat}", messages.map((m, i) => `${i % 2 ? "Assistant" : "Customer"}: ${m}`).join("\n")).split("\n");
@@ -88,10 +88,10 @@ export function Swap({ at }: { at: number }) {
         <Sheet label="Without it" ms={800}><Reply className="border-2 border-foreground">{examples["P1b B 0 1"].rewrite}</Reply></Sheet>
       </div>
       <table className="sc-in w-full text-left" style={wait(1200)}>
-        <thead><tr className="border-b"><th className="font-semibold">Rank 1</th><th className="font-semibold">Paired chats</th><th className="font-semibold">Change of topic</th></tr></thead>
+        <thead><tr className="border-b"><th className="font-semibold">Paired chats, rank 1</th><th className="font-semibold">Vector search</th><th className="font-semibold">Hybrid search</th></tr></thead>
         <tbody>
           {([["With it", "rewrite"], ["Without it", "noCopyRule"]] as const).map(([name, way]) => (
-            <tr key={way}><th scope="row" className="font-medium">{name}</th><td>{pairs.meaning[way].first} of {pairs.n}</td><td>{topic.meaning[way].first} of {topic.n}</td></tr>
+            <tr key={way}><th scope="row" className="font-medium">{name}</th><td>{pairs.meaning[way].first} of {pairs.n}</td><td>{pairs.joined[way].first} of {pairs.n}</td></tr>
           ))}
         </tbody>
       </table>
@@ -168,7 +168,7 @@ export function Calls({ at }: { at: number }) {
   return (
     <div className="mx-auto max-w-[30em]">
       <Frame name="A word rule" className="bg-card">
-        <p>4 words or fewer, “And” at the start, or “it” or “that”? Call the model.</p>
+        <p>4 words or fewer, “and” or “what about” at the start, or a pointing word such as “it”, “that” or “one”? Call the model.</p>
       </Frame>
       <ul className="mt-[0.4em]">
         <Route text="And E-781?" to="model" note="It is very short" ms={300} />
