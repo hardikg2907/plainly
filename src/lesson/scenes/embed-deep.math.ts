@@ -21,6 +21,7 @@ export const START = Math.round(angleOf(PAGE) - angleOf(Q));
 export const SENTENCES = 10_000;
 export const HOURS = 65;
 export const SECONDS = 5;
+export const COMPARE = 0.01;
 
 /** A name or a number in a plot. `x` and `y` are the place that the text stands next to, in units of the grid. */
 export interface Label {
@@ -107,7 +108,7 @@ export function learnPlot(at: number): Plot {
     arcs.push({ from: a, to: b, radius });
     labels.push({ id, x, y, side: "on", lines: [score(cosine(Q, to))], chip: true });
   };
-  if (at < 4) between("s1", pair, 2.1, 3.75);
+  if (at < 2) between("s1", pair, 2.1, 3.75);
   if (at >= 2) {
     arrows.push(arrowTo("other", other, "quiet"));
     labels.push({ id: "o", x: other[0] + 0.5, y: other[1], side: "right", lines: TEXTS.other, tone: "quiet" });

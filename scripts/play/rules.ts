@@ -28,7 +28,7 @@ export function readArgs(argv: string[], lessons: string[]): Args {
   return { names: names.length || paths.length ? names : lessons, paths, sizes: sizes.split(",").map(readSize), timing };
 }
 
-/** The sheets and the timing check use this size. */
+/** The timing check uses this size. */
 export const desktopOf = (sizes: Size[]) => sizes.find((s) => s.width >= 900) ?? sizes[0]!;
 
 export type ScreenKind = "start" | "thought" | "question" | "answer" | "rest" | "build" | "done" | "page";
