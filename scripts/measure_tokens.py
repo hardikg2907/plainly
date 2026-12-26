@@ -186,7 +186,7 @@ def main():
     qwen.encode_special_tokens = False
     chat = {"system": SYSTEM, "question": QUESTION, "prompt": prompt, "tokens": count["qwen"](prompt),
             "texts": count["qwen"](SYSTEM + "\n\n" + QUESTION), "typed": TYPED, "as_special": as_special,
-            "as_text": count["qwen"](before) + plain + count["qwen"](after), "added": len(added), "passing": passing,
+            "as_text": count["qwen"](before) + plain + count["qwen"](after), "added": len(added), "passing": passing, "added_tokens": [[mark, mark in passing] for mark in added],
             "marks": marks, "typed_special": typed_special, "typed_plain": typed_plain, "question_tokens": cut(QUESTION)}
 
     start = lambda path: path.read_text().split("\n\n")[1].strip().split("\n", 1)
