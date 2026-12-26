@@ -15,7 +15,6 @@ const near = [tiny.findIndex((t) => t.includes("earbuds")), tiny.findIndex((t) =
 /** Where each topic would land. A drawing, not a measured map. */
 const SPOTS: [number, number][] = [[105, 62], [295, 68], [105, 208], [295, 204]];
 const TopicMap = ({ cut }: { cut: boolean }) => (
-  <figure>
     <Sketch view={{ width: 400, height: 260 }} label={cut ? "Four points, each at its own topic. The query stands next to “Opened items”." : "One point in the middle, between four topics."}>
       {(text) => (
         <>
@@ -34,8 +33,6 @@ const TopicMap = ({ cut }: { cut: boolean }) => (
         </>
       )}
     </Sketch>
-    <figcaption className={cn("t-small mt-[0.5em] text-center text-muted-foreground", cut && "invisible")}>A longer line: the page is less close to the topic.</figcaption>
-  </figure>
 );
 const One = ({ name, children, ms }: { name: string; children: ReactNode; ms: number }) => (
   <div className="sc-in flex flex-col gap-[0.6em] max-[899px]:gap-[0.3em]" style={wait(ms)}>
@@ -81,18 +78,18 @@ export function Topics({ at }: { at: number }) {
   );
 }
 
-const Marks = ({ name, hits, n, ms }: { name: string; hits: number; n: number; ms: number }) => (
-  <div>
+const Marks = ({ name, hits, n, ms, picked }: { name: string; hits: number; n: number; ms: number; picked?: boolean }) => (
+  <div {...now(!!picked)} className={cn(picked && "-m-[0.5em] rounded-lg border-[1.5px] border-foreground p-[0.5em]")}>
     <p className="mb-[0.5em] flex items-baseline justify-between"><span className="font-medium">{name}</span><b className="text-[1.3em] leading-none font-semibold">{hits} of {n}</b></p>
     <Ticks list={range(n).map((i) => i < hits)} columns={n} ms={ms} step={50} />
   </div>
 );
-const Score = ({ second }: { second: "section" | "page" | null }) => (
+const Score = ({ second, picked }: { second: "section" | "page" | null; picked?: boolean }) => (
   <div className="flex flex-col gap-[1.6em] max-[899px]:gap-[1.1em]">
     <Title className="!mb-0">Answer in the top 3 chunks</Title>
     {second === "page" ? null : <Marks name="Chunks of 12 words" {...score.tiny} ms={0} />}
     {second === "section" ? <Marks name="Chunks of 48 words" {...score.longer} ms={0} /> : null}
-    {second === "section" ? <Marks name="Sections, with the page title" {...score.section} ms={500} /> : null}
+    {second === "section" ? <Marks name="One chunk for each section" {...score.section} ms={500} picked={picked} /> : null}
     {second === "page" ? <><Marks name="One chunk for each section" {...score.section} ms={0} /><Marks name="Whole pages" {...score.page} ms={400} /></> : null}
     {/* The room of the other rows is there from the start. */}
     {second ? null : <div className="h-[8.6em]" />}
@@ -100,7 +97,7 @@ const Score = ({ second }: { second: "section" | "page" | null }) => (
 );
 const WANTED = ["earbuds", "14 days"];
 export function Shatter({ at }: { at: number }) {
-  if (at >= 4) return <Score second={at === 4 ? null : "section"} />;
+  if (at >= 4) return <Score second={at === 4 ? null : "section"} picked={at === 6} />;
   if (at === 0) return <Paper title="Refund policy" className="sc-in mx-auto max-w-[34em] max-[899px]:py-[0.4em]"><div className="mt-[0.5em] flex flex-col gap-[0.6em] max-[899px]:mt-0 max-[899px]:gap-[0.25em] max-[899px]:text-[0.93em] max-[899px]:leading-[1.35]">{parts.map((s) => <p key={s.head}><b className="font-semibold">{s.head}.</b> {s.text}</p>)}</div></Paper>;
   if (at === 3) return (
     <div className="mx-auto flex max-w-[30em] flex-col gap-[1.2em]">
@@ -120,7 +117,7 @@ export function Shatter({ at }: { at: number }) {
           return <li key={t} {...now(at === 1 || on)} className={cn("t-small sc-in sc-soft rounded-md border bg-card px-[0.5em] py-[0.1em] max-[899px]:py-0 max-[899px]:text-[0.8125rem] max-[899px]:leading-[1.15]! @lg:px-[0.7em] @lg:py-[0.5em]", at === 2 && (on ? "border-foreground font-medium" : "opacity-35"))} style={wait(at === 1 ? i * 60 : 0)}>{at === 2 && on ? marked(t, WANTED, "plain") : t}{at === 1 && mid ? <b className="ml-[0.2em] rounded-[0.2rem] bg-bad-soft px-[0.25em] font-semibold text-bad">…</b> : null}</li>;
         })}
       </ol>
-      <p className={cn("t-small mt-[0.6em] text-muted-foreground max-[899px]:mt-[0.2em]", at !== 1 && "invisible")}><b className="rounded-[0.2rem] bg-bad-soft px-[0.25em] font-semibold text-bad">…</b> Cut inside a sentence</p>
+      <p className={cn("t-small mt-[0.6em] text-muted-foreground max-[899px]:mt-[0.2em]", at !== 1 && "invisible")}><b className="rounded-[0.2rem] bg-bad-soft px-[0.25em] font-semibold text-bad">…</b> Not the end of a sentence</p>
     </div>
   );
 }
@@ -184,16 +181,36 @@ const Lengths = ({ asked }: { asked: boolean }) => (
 );
 const FIRST = "Switch the lamp off and let it cool down. ", SHARED = "The new bulb must have 5 watts.", REST = "A stronger one damages the lamp.";
 export function Sizes({ at }: { at: number }) {
-  if (at >= 3) return <Lengths asked={at === 4} />;
+  if (at >= 4) return <Lengths asked={at === 5} />;
   if (at === 2) return (
+    <div className="mx-auto flex max-w-[30em] flex-col gap-[0.6em]">
+      <p className="font-semibold">A long price table</p>
+      <div className="sc-in rounded-lg border bg-card p-[0.8em]">
+        <p className="t-small text-muted-foreground">The top, with the column names</p>
+        <p className="mt-[0.2em] font-semibold">{ROW.map(([name]) => name).join(" · ")}</p>
+        <div className="mt-[0.5em]"><Lines n={3} /></div>
+      </div>
+      <p className="sc-fade text-center text-muted-foreground" style={wait(250)}>many rows</p>
+      <div className="sc-in rounded-lg border-[1.5px] border-foreground bg-card p-[0.8em]" style={wait(450)}>
+        <p className="t-small text-muted-foreground">A row far below</p>
+        <p className="mt-[0.2em] font-semibold">{ROW.map(([, value]) => value).join(" · ")}</p>
+      </div>
+    </div>
+  );
+  if (at === 3) return (
     <div className="mx-auto flex max-w-[26em] flex-col gap-[0.6em]">
       <p className="font-semibold">One long section</p>
       {[0, 2].map((first, i) => (
         <Fragment key={first}>
           {i ? <p className="sc-fade flex items-center gap-[0.6em] font-semibold" style={wait(500)}><ScissorsIcon aria-hidden="true" strokeWidth={1.8} className="size-[1.2em]" />The cut<i aria-hidden="true" className="flex-1 border-t-2 border-dashed border-foreground" /></p> : null}
-          <div className="sc-in flex flex-col gap-[0.6em] rounded-lg border bg-card p-[0.8em]" style={wait(i * 250)}>
-            <p className="t-small font-semibold">Chunk {i + 1}</p>
-            {[first, first + 1].map((k) => <Lines key={k} n={3 + (k % 2)} on />)}
+          <div className="sc-in grid gap-[0.6em] rounded-lg border bg-card p-[0.8em] max-[899px]:grid-cols-2 max-[899px]:gap-[0.4em] max-[899px]:p-[0.6em]" style={wait(i * 250)}>
+            <p className="t-small font-semibold max-[899px]:col-span-2">Chunk {i + 1}</p>
+            {[first, first + 1].map((k) => (
+              <div key={k} className="rounded-md border border-dashed border-control-border px-[0.6em] py-[0.4em]">
+                <p className="t-small mb-[0.3em] text-muted-foreground">Paragraph {k + 1}</p>
+                <Lines n={2 + (k % 2)} on />
+              </div>
+            ))}
           </div>
         </Fragment>
       ))}

@@ -3,7 +3,7 @@ import type { Check } from "../types";
 
 export const cases: Check[] = [
   { id: "chunk-1", ask: "A handbook has one long page with 30 topics. It is saved as one chunk, and search nearly never finds it. Why?", ok: 0, options: [
-    o("Its one point stands for 30 topics, so it is close to no query", "A chunk for each topic gets its own place on the map."),
+    o("Its one point stands for 30 topics, so it can’t be close to every query", "A chunk for each topic gets its own place on the map."),
     o("Its text is too long, and search leaves out pages with many words", "No page is left out for its length. A model may truncate a very long text, but the page still gets a point."),
     o("Its title is too short, and search looks at the title of a page first", "The title helps, but one title can’t repair 30 mixed topics."),
   ] },
