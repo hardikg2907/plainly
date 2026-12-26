@@ -1,5 +1,5 @@
 import { TALL } from "./layout";
-import { PAGES, QUESTIONS } from "./space.data";
+import { ALL_PAGES, PAGES, QUESTIONS } from "./space.data";
 
 const LOST = "lost-deliveries", SIZE = "parcel-size", GUARANTEE = "warranty";
 export const PARCEL = 0, LAMP = 5;
@@ -22,17 +22,21 @@ export interface Thought {
   scores?: boolean;
   /** The right page, when it is not the closest one. */
   good?: string;
+  /** Each named point carries the place of its page in the result list. */
+  ranked?: boolean;
   note?: string;
   /** The points move first, and names and lines come after this time. */
   after?: number;
 }
 
 const REAL = "Scores from the model embeddinggemma.";
+export const SHARE = `These are ${PAGES.length} of the ${ALL_PAGES} help pages.`;
+/** A few pages with their names, so that the reader sees what stands close together. */
+const FEW = ["shipping-costs", "countries", "gift-cards"];
 /** The lesson goes through these pictures in this order. */
 export const THOUGHTS: Thought[] = [
-  { mode: "map", only: [LOST], names: [LOST] },
-  { mode: "map" },
-  { mode: "map", names: LAMPS },
+  { mode: "map", names: FEW, note: SHARE },
+  { mode: "map", names: LAMPS, note: SHARE },
   { mode: "map", head: true },
   { mode: "map", q: PARCEL, asked: "model" },
   { mode: "map", q: PARCEL, asked: "lands" },
@@ -40,8 +44,9 @@ export const THOUGHTS: Thought[] = [
   { mode: "fan", q: PARCEL, names: [LOST], lines: [LOST] },
   { mode: "fan", q: PARCEL, names: [LOST], lines: [LOST], scores: true, note: REAL },
   { mode: "fan", q: PARCEL, names: [LOST, SIZE], lines: [LOST, SIZE], scores: true },
-  { mode: "fan", q: LAMP, names: LAMPS, lines: LAMPS, after: 850 },
-  { mode: "fan", q: LAMP, names: [GUARANTEE], lines: [GUARANTEE], good: GUARANTEE },
+  { mode: "fan", q: LAMP, names: LAMPS, lines: LAMPS, after: 850, ranked: true },
+  { mode: "fan", q: LAMP, names: [...LAMPS, GUARANTEE], lines: [...LAMPS, GUARANTEE], good: GUARANTEE, ranked: true },
+  { mode: "fan", q: LAMP, names: QUESTIONS[LAMP]!.five, lines: QUESTIONS[LAMP]!.five, good: GUARANTEE, ranked: true },
 ];
 
 const drawn = (ids: string[]) => [...new Set(ids)].filter((id) => PAGES.some((p) => p.id === id));
