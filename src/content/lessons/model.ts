@@ -66,7 +66,7 @@ export const lesson: Lesson = {
       keep: "The model samples each token by its probability, so the same question can get different answers.",
       beats: [
         { say: `Let us go back to the first gap. There, “be” had a probability of ${first!.words[0]!.p}%, and the other tokens had less.\nSo does the model always take “be”?`, pic: `One tall strip for the first gap. “be” fills ${first!.words[0]!.p}% of it, and “${first!.words[1]!.w}”, “${first!.words[2]!.w}” and the other words share the rest.`, panel: scene("pile", 0) },
-        { say: "No. It picks at random by the probabilities, like a ball that lands on this strip. This is called [[sampling]].\n“Be” has the widest part, so it wins often. But not always.", pic: "Ten balls land on the strip: seven on “be”, two on “arrive” and one on “ship”.", panel: scene("pile", 1) },
+        { say: "No. It picks at random by the probabilities, like a ball that lands on this strip. This is called [[sampling]].\n“Be” has the largest part, so it wins often. But not always.", pic: "Ten balls land on the strip: seven on “be”, two on “arrive” and one on “ship”.", panel: scene("pile", 1) },
         { say: `This happens at every token. So how different can the answers get?\nWe let the model finish the message after “within” ${runs} times. Each dot is one answer.`, pic: `${runs} dots fall into five groups, from one day to more than a week.`, panel: scene("pile", 2) },
         { say: "The dots are grouped by delivery time. The same text went in, and very different promises came out.\nThis is not an error. It comes from sampling.", pic: "Two of the answers: “within 24 hours” and “within 3 to 10 business days”.", panel: scene("pile", 3) },
         { say: "Is it good that the model samples? For ideas and stories it is, because you want something new each time.\nBut a shop wants to promise the same delivery time to everybody.", pic: "The same two answers, and the five groups of dots.", panel: scene("pile", 3) },
@@ -109,7 +109,7 @@ export const lesson: Lesson = {
         { say: "Think of it as one sheet of paper. The model knows its training and this sheet, and nothing else.\nBy itself, it can’t see your files, your database or yesterday’s chat.", pic: "Files, database and yesterday’s chat stand outside the sheet, each with a cross.", panel: scene("memory", 1) },
         { say: "Here is what this means. On Monday, you tell an assistant that you ordered the brass lamp.\nOn Tuesday, you open a new chat and ask which lamp it was.", pic: "Two sheets. Monday has the message “I ordered the brass lamp.” Tuesday has the question “Which lamp did I order?”", panel: scene("memory", 2) },
         { say: `We tried this ${runs} times. ${data.lampAlone.other === runs ? "Not one answer names the lamp" : `Only ${runs - data.lampAlone.other} answers name the lamp`}.\nMonday’s message is not on the new sheet, so the model does not know about it.`, pic: `All ${data.lampAlone.other} dots are under “something else”.`, panel: scene("memory", 3) },
-        { say: "But your app can help. It saves Monday’s message, and now it puts it on the new sheet too, above the question.", pic: "The message moves from Monday’s sheet to Tuesday’s sheet.", panel: scene("memory", 4) },
+        { say: "But your app can help. It saves Monday’s message, and now it puts it on the new sheet too, above the question.", pic: "A copy of the message moves from Monday’s sheet to Tuesday’s sheet.", panel: scene("memory", 4) },
         { say: `Now ${data.lampAgain.brass} of ${runs} answers say “brass”.\nThe other ${data.lampAgain.other} still miss it, although it is right there. So the prompt helps a lot, but it is not a guarantee.`, pic: `${data.lampAgain.brass} dots move to “brass”.`, panel: scene("memory", 5) },
         { say: "So the model keeps nothing from one call to the next. It is [[stateless]].\nWhen a chat app seems to remember, it saved the old text and sends it again.", pic: "Monday’s message on Tuesday’s sheet has a label: saved by your app, and sent again.", panel: scene("memory", 6) },
       ],
@@ -170,7 +170,7 @@ export const lesson: Lesson = {
       ],
     },
     {
-      id: "scores", kind: "show", title: "The model gives scores first",
+      id: "scores", kind: "show", title: "The model gives logits first",
       keep: "A model gives each token a logit. A logit is not a probability yet.",
       beats: [
         { say: "So far, we had probabilities. But where do they come from?\nThe model does not give them directly. First it gives each token a raw score, called a [[logit]]. A higher logit fits better.", pic: "Three tokens after “Your lamp will”, each with a logit that has no percent sign.", panel: scene("scores", 0) },
@@ -254,7 +254,7 @@ export const lesson: Lesson = {
         { say: "So remove the strange tokens before you sample.\nThen divide each probability that is left by their new total.", pic: "The thin slices leave the strip, and three tokens fill it again.", panel: scene("cut", 1, true) },
         { say: "The setting [[top-k|top-k]] does this. It keeps only a fixed number of tokens, the likeliest ones.\nWith top-k 3, only “be”, “arrive” and “ship” stay.", pic: "The strip with three tokens: be, arrive and ship.", panel: scene("cut", 1) },
         { say: "A second setting, [[top-p|top-p]], keeps the likeliest tokens until their probabilities add up to a limit, such as 95%.\nSo the number of tokens changes from one place to the next.", pic: "Tokens are added from the top until their sum reaches 95%. The rest is greyed out.", panel: scene("cut", 2) },
-        { say: `We ran the same questions at temperature 2 again, with top-k 20 and top-p 0.95. Now ${cut.right} answers were right with the list cut, not ${hot.right}.\nThat is much better, but temperature 0 gave ${right("pure", 0).right}. So for facts, keep the temperature low.`, pic: `Three bars: ${hot.right} right without the cut, ${cut.right} with it, and ${right("pure", 0).right} at temperature 0.`, panel: scene("cut", 3) },
+        { say: `We ran the same questions at temperature 2 again, with top-k 20 and top-p 0.95. Now ${cut.right} answers were right with the list cut, not ${hot.right}.\nThat is much better, but temperature 0 gave ${right("pure", 0).right}. So for facts, start with a low temperature.`, pic: `Three bars: ${hot.right} right without the cut, ${cut.right} with it, and ${right("pure", 0).right} at temperature 0.`, panel: scene("cut", 3) },
       ],
     },
     {

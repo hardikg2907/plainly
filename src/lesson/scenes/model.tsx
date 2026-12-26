@@ -184,12 +184,12 @@ export function Memory({ at }: { at: number }) {
   return (
     <div className="mx-auto flex max-w-[36em] flex-col gap-[1.4em] max-[899px]:gap-[0.6em]">
       <div {...now(at === 2 || at === 4 || at === 6)} className="grid grid-cols-2 gap-[1em] max-[599px]:gap-[0.6em]">
-        <div className={cn(at === 2 && "sc-in")}><Sheet day="Monday">{at < 4 ? monday : null}</Sheet></div>
+        <div className={cn(at === 2 && "sc-in")}><Sheet day="Monday">{at < 4 ? monday : <Ask className={SMALL}>{MONDAY}</Ask>}</Sheet></div>
         <div className={cn(at === 2 && "sc-in")} style={wait(300)}><Sheet day="Tuesday, a new chat">{at >= 4 ? monday : null}{at === 6 ? <p className="sc-in -mt-[0.3em] text-[0.9em] font-semibold text-primary-ink">↑ saved by your app, and sent again</p> : null}<span data-flip="ask" className="block"><Ask className={SMALL}>Which lamp did I order?</Ask></span></Sheet></div>
       </div>
       {/* The last thought is about the sheets, and a phone has no room for both. */}
       <div {...now(at === 3 || at === 5)} className={cn("sc-soft min-h-[10em] max-[899px]:min-h-[8em]", at === 4 && "opacity-40", at === 6 && "max-[899px]:hidden")}>
-        {at >= 3 ? <Dots per={10} piles={LAMP} states={at < 5 ? [model.lampAlone] : [model.lampAlone, model.lampAgain]} /> : null}
+        {at >= 3 ? <><Note className="mb-[0.6em] text-center">50 answers to Tuesday’s question</Note><Dots per={10} piles={LAMP} states={at < 5 ? [model.lampAlone] : [model.lampAlone, model.lampAgain]} /></> : null}
       </div>
     </div>
   );
