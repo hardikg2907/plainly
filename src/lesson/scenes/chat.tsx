@@ -1,8 +1,8 @@
-import { ArrowDownIcon, CheckIcon } from "lucide-react";
+import { ArrowDownIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { BRASS, BUILD, EARBUDS, GROUPS, NEPAL, PAGES, REWRITE, SHORT } from "./chat.data";
+import { BRASS, BUILD, EARBUDS, GROUPS, NEPAL, PAGES, PULLED, REWRITE, SHORT } from "./chat.data";
 import { Ask, Frame, Mark, nameOf, Note, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
 
 const { pairs, topic } = GROUPS;
@@ -63,7 +63,7 @@ export function Twins({ at }: { at: number }) {
   );
   if (at < 5) return (
     <div className="mx-auto flex max-w-[30em] flex-col gap-[1.4em] max-[899px]:gap-[0.9em]">
-      <Title>Right page, last message as the query</Title>
+      <Title>Vector search, last message as the query</Title>
       <Count label="At rank 1" n={pairs.meaning.last.first} of={pairs.n} ms={at === 3 ? 100 : -2000} />
       {/* Its room is there from the start, so the first row stands still. */}
       <div className="min-h-[6em]">{at === 4 ? <div data-now><Count label="In the top 3" n={pairs.meaning.last.three} of={pairs.n} ms={200} /></div> : null}</div>
@@ -115,9 +115,9 @@ const Model = ({ children }: { children: ReactNode }) => (
 
 const WAYS = [["Last message", "last"], ["Whole chat", "whole"], ["Rewrite", "rewrite"]] as const;
 const SETS = [["Paired chats", pairs], ["Change of topic", topic]] as const;
-const Table = () => (
+const Table = ({ hybrid }: { hybrid?: boolean }) => (
   <div className="mx-auto max-w-[36em]">
-    <Title>Right page at rank 1</Title>
+    <Title>{hybrid ? "Hybrid" : "Vector"} search: right page at rank 1</Title>
     <table className="w-full text-left">
       <thead>
         <tr className="border-b-[1.5px] border-muted-foreground">
@@ -130,11 +130,12 @@ const Table = () => (
           <tr key={way} className="sc-in border-b" style={wait(i * 250)}>
             <th scope="row" className="py-[0.6em] pr-[0.6em] font-medium">{name}</th>
             {SETS.map(([set, g]) => {
-              const n = g.meaning[way].first, best = n === Math.max(...WAYS.map(([, w]) => g.meaning[w].first));
+              const n = g[hybrid ? "joined" : "meaning"][way].first, bad = n < g.n / 2;
               return (
                 <td key={set} className="py-[0.4em] pr-[0.6em]">
-                  <span className={cn("inline-flex items-center gap-[0.35em] rounded-md border px-[0.6em] py-[0.15em] text-[1.25em] tabular-nums", best ? "border-good bg-good-soft font-semibold text-good" : "border-transparent")}>
-                    {n}{best ? <><CheckIcon aria-hidden="true" strokeWidth={2.8} className="size-[0.85em]" /><span className="text-[0.7em]">best</span></> : null}
+                  <span className={cn("inline-flex items-center gap-[0.35em] rounded-md border px-[0.6em] py-[0.15em] max-[899px]:flex-col max-[899px]:gap-0 max-[899px]:px-[0.3em]", bad ? "border-bad bg-bad-soft font-semibold text-bad" : "border-transparent")}>
+                    {bad ? <span className="flex items-center gap-[0.25em] text-[0.85em]"><XIcon aria-hidden="true" strokeWidth={2.8} className="size-[1em]" />under half</span> : null}
+                    <span className="text-[1.25em] tabular-nums">{n}</span>
                   </span>
                 </td>
               );
@@ -148,14 +149,37 @@ const Table = () => (
 
 export function Standalone({ at }: { at: number }) {
   if (at === 0) return (
+    <div className="mx-auto max-w-[28em]">
+      <Title>Vector search, with the whole chat</Title>
+      <ol className="flex flex-col gap-[0.5em]">
+        {PULLED.top.map((id, i) => (
+          <li key={id} className="sc-in flex items-baseline gap-[0.8em] rounded-lg border bg-card px-[0.9em] py-[0.55em]" style={wait(i * 200)}>
+            <span className="text-muted-foreground tabular-nums">{i + 1}</span><span>{nameOf(id)}</span>
+          </li>
+        ))}
+        <li aria-hidden="true" className="px-[0.9em] text-muted-foreground">…</li>
+        <li className="sc-in flex flex-wrap items-baseline gap-x-[0.8em] rounded-lg border-2 border-foreground bg-card px-[0.9em] py-[0.55em]" style={wait(800)}>
+          <span className="text-muted-foreground tabular-nums">{PULLED.rank}</span><b className="font-semibold">{nameOf(PULLED.page)}</b><Say tone="bad">Right page, only at rank {PULLED.rank}</Say>
+        </li>
+      </ol>
+    </div>
+  );
+  if (at === 1) return (
     <div className="mx-auto flex max-w-[30em] flex-col gap-[1.4em] max-[899px]:gap-[0.9em]">
-      <Title>Change of topic: right page at rank 1</Title>
+      <Title>Vector search, change of topic: rank 1</Title>
       <Count label="Whole chat" n={topic.meaning.whole.first} of={topic.n} />
       <Count label="Last message" n={topic.meaning.last.first} of={topic.n} ms={500} />
     </div>
   );
-  if (at === 5) return <Table />;
-  const real = at === 4;
+  if (at === 4) return <Table />;
+  if (at === 6) return <Table hybrid />;
+  if (at === 5) return (
+    <div className="mx-auto max-w-[36em]">
+      <Table />
+      <p data-now className="sc-in mt-[1em] rounded-lg border-2 border-dashed border-foreground px-[0.9em] py-[0.55em] font-medium" style={wait(900)}>Mix of these two kinds in your real chats: ?</p>
+    </div>
+  );
+  const real = at === 3;
   return (
     <div className="mx-auto flex max-w-[30em] flex-col gap-[0.5em] max-[899px]:gap-[0.3em]">
       <Chat messages={EARBUDS.messages} />
