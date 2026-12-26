@@ -29,7 +29,7 @@ describe("the walk on the real pieces", () => {
 });
 
 describe("the memory of an index", () => {
-  it("is 32 GB for ten million pieces, and close to the size of a real file", () => {
+  it("is 32 GB for ten million chunks, and close to the size of a real file", () => {
     expect(step("memory-ask")).toMatchObject({ value: (10_000_000 * (768 * 4 + 16 * 2 * 4)) / 1e9 });
     const { file } = walked;
     expect(file.bytes / (file.pieces * (file.numbers * 4 + file.links * 2 * 4))).toBeCloseTo(1, 2);
@@ -46,6 +46,6 @@ describe("the pictures", () => {
   it("show the numbers of the text", () => {
     const text = JSON.stringify(scale.steps);
     expect(text).toContain(`${ONE.toLocaleString("en-US")} bytes`);
-    for (const n of [FOUND.listed, FOUND.ruled]) expect(text).toContain(`closest piece in ${n} of 100`);
+    for (const n of [FOUND.listed, FOUND.ruled]) expect(text).toContain(`closest chunk in ${n} of 100`);
   });
 });
