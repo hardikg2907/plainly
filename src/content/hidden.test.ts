@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { files, metaOf, PATHS } from "../../scripts/agents";
-import { HIDDEN_LESSONS, HIDDEN_QUESTIONS, LESSON_LIST, lessonLine, QUESTION_LIST, questionOf } from "./outline";
+import { HIDDEN_QUESTIONS, LESSON_LINES, QUESTION_LINES, questionOf } from "./lines";
+import { HIDDEN_LESSONS, LESSON_LIST, lessonLine } from "./outline";
 
 // One written lesson stands in a chapter that is not ready, as while a writer works on that chapter.
 vi.mock("./lessons", async (real) => {
@@ -13,7 +14,7 @@ describe("a written lesson of a chapter that is not ready", () => {
   it("is in no list, and is still found by its address", () => {
     expect(HIDDEN_LESSONS.map((l) => l.id)).toContain("rag");
     expect(HIDDEN_QUESTIONS.map((q) => q.id)).toContain("rag");
-    expect([...LESSON_LIST, ...QUESTION_LIST].map((x) => x.id)).not.toContain("rag");
+    expect([...LESSON_LIST, ...LESSON_LINES, ...QUESTION_LINES].map((x) => x.id)).not.toContain("rag");
     expect([lessonLine("rag")?.id, questionOf("rag").id]).toEqual(["rag", "rag"]);
   });
 

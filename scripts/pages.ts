@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createServer, isRunnableDevEnvironment, type Plugin, type PluginOption, type Rollup } from "vite";
+import { LESSON_IDS } from "../src/content/order.ts";
 import type * as Agents from "./agents.ts";
 import { toHtml } from "./html.ts";
 import type * as Written from "../src/written.tsx";
@@ -10,20 +11,22 @@ const SRC = `${ROOT}src/`;
 
 /**
  * The most that a page of each kind may load before it works, in gzipped kilobytes: its JavaScript, and its HTML.
- * Each has about 10% of room, to catch an accident such as every lesson in the first load.
+ * Each has a little room, to catch an accident such as a list of texts on a page that does not show it.
+ * They are for ten lessons. Every page has a short entry for each lesson, so each further one adds PER_LESSON.
  * The HTML of a lesson holds its whole text, for a reader without scripts, so a deep lesson needs more than the other pages.
  */
+const PER_LESSON = 0.35;
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  lesson: { js: 185, html: 22 },
-  round: { js: 133, html: 11 },
+  lesson: { js: 180, html: 22 },
+  round: { js: 132, html: 11 },
   practice: { js: 108, html: 11 },
-  interview: { js: 108, html: 11 },
-  question: { js: 118, html: 11 },
-  drill: { js: 120, html: 11 },
-  project: { js: 123, html: 11 },
+  interview: { js: 107, html: 11 },
+  question: { js: 106, html: 11 },
+  drill: { js: 111, html: 11 },
+  project: { js: 117, html: 11 },
   words: { js: 103, html: 11 },
-  other: { js: 135, html: 11 },
+  other: { js: 127, html: 11 },
 };
 export function kindOf(path: string) {
   if (path === "/" || path.startsWith("/chapter/")) return "course";
@@ -33,9 +36,10 @@ export function kindOf(path: string) {
 }
 export interface Size { path: string; js: number; html: number; files: string[] }
 /** The largest page of each kind, and what is wrong with the ones that are over their limit. */
-export function weigh(sizes: Size[], limits = LIMITS) {
+export function weigh(sizes: Size[], limits = LIMITS, lessons = 10) {
   const faults: string[] = [], lines: string[] = [];
-  for (const [kind, limit] of Object.entries(limits)) for (const part of ["js", "html"] as const) {
+  for (const [kind, { js, html }] of Object.entries(limits)) for (const part of ["js", "html"] as const) {
+    const limit = { js: Math.round(js + PER_LESSON * (lessons - 10)), html };
     const top = sizes.filter((s) => kindOf(s.path) === kind).sort((a, b) => b[part] - a[part])[0];
     if (!top) continue;
     const name = part === "js" ? "JavaScript" : "HTML", text = `${kind}: ${top[part].toFixed(1)} of ${limit[part]} KB ${name} (${top.path})`;
@@ -165,7 +169,7 @@ export const pages = (site: string): PluginOption => ({
       sizes.push({ path, js: weighed.reduce((sum, c) => sum + c.kb, 0), html: zipped(page), files: weighed.map((c) => `${c.kb.toFixed(1).padStart(6)} KB  ${c.name}`) });
     }
     await server.close();
-    const { faults, lines } = weigh(sizes);
+    const { faults, lines } = weigh(sizes, LIMITS, LESSON_IDS.length);
     if (faults.length) this.error(`These pages are too large. Load less, or raise the limit in scripts/pages.ts with a reason.\n  ${faults.join("\n  ")}`);
     this.info(`${sizes.length} pages for ${attr(site)}. The largest of each kind, gzipped:\n  ${lines.join("\n  ")}`);
   },

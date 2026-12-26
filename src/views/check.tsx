@@ -7,7 +7,7 @@ import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { loadChecks } from "@/content/load-checks";
 import { loadQuestion } from "@/content/load-question";
-import { questionOf } from "@/content/outline";
+import { questionOf } from "@/content/lines";
 import { interviewPrompt } from "@/lib/ask";
 import { backOn, dayKey, sayDay } from "@/lib/dates";
 import { useAttempt } from "@/lib/draft";

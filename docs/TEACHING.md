@@ -52,8 +52,8 @@ On each screen, the words and the picture say the same thing at the same moment.
 1. **The words lead the eye to one thing**, and this thing has the same name in the picture.
 2. **The new fact is what stands out most.** Mark it, and leave everything else quiet. When the text is about x, the x values are lit.
 3. **Everything in the picture has a meaning that the reader can name**: each number, line, colour, frame and dark square. A column of numbers has a header. When you can’t say what a mark means, take it out. **Mark every result that is wrong, missing or empty**, also when the text is about another one. What has no mark looks right.
-4. **When the picture changes, the words say what changed**, and nothing else moves. One movement for each press. The new words come after the picture stands still.
-5. **The words do not talk about something that is not there.** A question to a model, an answer or a number from the text is also in the picture.
+4. **When the picture changes, the words say what changed**, and nothing else moves. One movement for each press. Something that is copied or sent stays where it was. Results stand under a title that says which question they answer. The new words come after the picture stands still.
+5. **The words do not talk about something that is not there.** A question to a model, an answer or a number from the text is also in the picture. An example text that we wrote starts with “Say …” in the thought or in the picture, so that nobody takes it for a real answer.
 6. **Say when the example or the data changes**: “Our real guide came out mixed like this too.” When you come back: “Back to our page.”
 7. **Choose the kind of picture by the idea.** When the idea grows step by step, keep one picture on the screen and change a little at a time. When the subject changes, draw a new one. Neither is a rule for a whole lesson.
 8. **Show how it works, not a mood.** Cover the text: the picture still tells what happens. Cover the picture: the text still makes sense.
@@ -89,6 +89,10 @@ The end       three new cases → done → go further
 
 10. **Three new cases** that the site can mark.
 11. **Go further:** 2 to 4 links. Each says the part to read, how hard and how long it is, what it adds, and a question that it answers.
+
+**Which half?** A term that later lessons use from the start, such as *token*, belongs in the idea. A term that only explains the inside, such as *logit*, belongs in “How it works”.
+
+**A question in “How it works”** stands after each calculation by hand and after each case that breaks. A step that only leads to the next one, such as “why”, needs none. Three steps in a row without a question are too many.
 
 At each thought, ask what a beginner would ask now. If the next thought does not answer it, a thought is missing. If a part does not help the reader to understand or to build, leave it out. An exact number, an exception or the reason for a constant goes into the popover of a word.
 
@@ -145,7 +149,7 @@ Each measured number comes from a file that a script in `scripts/` made, and nev
 - **Another cause.** Could the prompt, the form of the answer or a setting explain the result? Change that one thing and measure again.
 - **One right answer.** Each test question has exactly one answer that its page allows. Read the whole page.
 - **All errors.** Count every kind of error, also the ones that do not fit the point. Read the raw answers behind the main number.
-- **Ours or everybody’s.** “A program does this” needs a source. Without one, write “our program”, and name a small model as a small model.
+- **Ours or everybody’s.** “A program does this” needs a source. Without one, write “our program” or “our model”. Say once that it is a small model, where it first answers. Its exact name and version stand in `docs/SOURCES.md`, not in the lesson.
 - **Luck.** Several answers to one question are one test. When fewer than about 30 cases stand behind a difference, do not write that one way is better. Say what to do next, or teach the calculation with example numbers.
 - **The reason.** When a tool made a result worse, say why anybody still uses it. When nobody knows the cause, say that.
 

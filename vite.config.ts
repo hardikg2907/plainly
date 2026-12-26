@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import { bakeContent } from "./scripts/bake.ts";
 import { likeTheHost, pages } from "./scripts/pages.ts";
 
@@ -31,6 +31,7 @@ export default defineConfig({
   plugins: [siteAddress(), bakeContent(), react(), tailwindcss(), python(), pages(SITE), likeTheHost(rules.redirects)],
   resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
   worker: { format: "es" },
+  test: { setupFiles: "./scripts/test-setup.ts" },
   server: { port: 4801 },
   preview: { port: 4802, headers },
   // Every browser that runs this code knows modulepreload.

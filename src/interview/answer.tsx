@@ -2,7 +2,7 @@ import { type ReactNode, use, useEffect, useEffectEvent, useRef, useState } from
 import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
-import { isHidden, type LessonLine } from "@/content/outline";
+import { isHidden, type LessonBase } from "@/content/outline";
 import { loadQuestion } from "@/content/load-question";
 import { roundState } from "@/follow/logic";
 import { RoundLine } from "@/follow/way-in";
@@ -21,7 +21,7 @@ import { draftKey, questionAfter } from "./logic";
 const lessonLink = "font-medium text-primary-ink underline underline-offset-4";
 
 /** One interview question: say or write, and then compare with a strong answer. Nothing is marked. */
-export function Answer({ lesson }: { lesson: LessonLine }) {
+export function Answer({ lesson }: { lesson: LessonBase }) {
   const question = use(loadQuestion(lesson.question))!;
   const [draft, change] = useAttempt(draftKey(question.id), 0);
   const { stage, text } = draft, comparing = stage === "compare";
