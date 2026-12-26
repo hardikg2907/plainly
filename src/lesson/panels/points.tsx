@@ -17,13 +17,13 @@ export default function Points({ answered }: { answered: boolean }) {
             <td />
             <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold text-meaning">Vector list</th>
             <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold text-keyword">Keyword list</th>
-            <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold">RRF score</th>
+            <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold">RRF</th>
           </tr>
         </thead>
         <tbody>
           {PAGES.map((p) => (
             <tr key={p.name} className="border-b text-[1.1em]">
-              <th scope="row" className="py-[1em] pr-2 font-semibold">{p.name}</th>
+              <th scope="row" className="py-[1em] pr-2 font-semibold whitespace-nowrap">{p.name}</th>
               <td className="px-[0.6em]">{p.list1}</td>
               <td className={cn("px-[0.6em]", p.list2 === "missing" && "text-muted-foreground")}>{p.list2}</td>
               <td className="px-[0.6em]">

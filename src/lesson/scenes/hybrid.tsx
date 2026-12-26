@@ -246,7 +246,7 @@ export function Price({ at }: { at: number }) {
       <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
       <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads the query and one chunk, 20 times</p></Frame></div>
       <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
-      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">The new best three</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
+      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">The new top 3</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
     </div>
   );
 }
