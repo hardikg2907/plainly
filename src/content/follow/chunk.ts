@@ -10,7 +10,7 @@ export const round: Round = [
     },
     options: [
       { text: "After every 500 tokens, like any other long text", why: "A cut can fall inside a table. The lower rows then have numbers, and nobody knows what they mean." },
-      { text: "Leave the tables out, because search works on sentences", why: "Then the prices are gone, and people will ask for them. The rows only need their names." },
+      { text: "Leave the tables out, because search works on sentences", why: "Then the prices are gone, and people will ask for them. The rows only need their column names." },
       { text: "Read the text out, check it, and keep the header with every table part", why: "The check shows what was lost, and with the header each number keeps its meaning." },
     ],
     ok: 2,
@@ -19,19 +19,19 @@ export const round: Round = [
   {
     ask: "You use overlap. A teammate wants each chunk to repeat half of the one before, “to be safe”. What do you say?",
     options: [
-      { text: "Good. The more overlap, the more answers the search finds", why: "Overlap saves a sentence at a cut. More of it mostly gives you the same text twice in the results." },
+      { text: "Good. The more overlap, the more answers the search finds", why: "Overlap keeps a short sentence whole at a cut. More of it mostly gives you the same text twice in the results." },
       { text: "A little is enough. With half, nearly all text is saved twice", why: "You pay for twice the vectors, and two of your three results can say the same." },
       { text: "Take it out. A good cut never needs any overlap", why: "At clear headings, you may not need it. But a long text without headings has no safe place to cut." },
     ],
     ok: 1,
-    strong: "Overlap saves a sentence that falls on a cut. I use it where a text has no clear headings, and I start with 10 to 25 percent. With half, I have about twice as many chunks, and the best results repeat each other. I compare the sizes on real questions.",
+    strong: "Overlap keeps a sentence at a cut whole, if the sentence is shorter than the overlap. I use it where a text has no clear headings, and I start with 10 to 25 percent. With half, I have about twice as many chunks, and the best results repeat each other. I compare the sizes on real questions.",
   },
   {
     ask: "Small chunks give you a more exact search. But now the model often gets one sentence without the text around it. What do you send?",
     fact: {
       say: "The chunk that you search does not have to be the text that you send.\nEach small chunk can know which section it comes from.",
       pic: "A table. The small chunk is used to search, and it has the name of its section.",
-      panel: { p: "table", title: "One small chunk, as it is saved", head: ["Field", "Value"], rows: [["Text for the search", "“For earbuds, it is 14 days when they are open.”"], ["Comes from", "Refund policy › Opened items"]] },
+      panel: { p: "table", title: "One small chunk, as it is saved", head: ["Field", "Value"], rows: [["Text for the search", "“Opened headphones and earbuds have a shorter window of 14 days, because we cannot resell them.”"], ["Comes from", "Refund policy › Opened items"]] },
     },
     options: [
       { text: "The whole section that the small chunk comes from", why: "The small chunk finds the place, and the section gives the model enough to understand it." },

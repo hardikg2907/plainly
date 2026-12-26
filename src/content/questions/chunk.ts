@@ -11,7 +11,7 @@ export const question: Question = {
     { name: "How I choose", text: "I cut at headings and add the page title to each chunk. For long sections I start with a chunk size near 500 tokens, and I compare sizes on real questions." },
   ],
   more: [
-    { q: "What is overlap for?", a: "Each chunk repeats the end of the one before, so a sentence at the cut is not lost. It costs extra storage and gives some repeated results." },
+    { q: "What is overlap for?", a: "Each chunk repeats the end of the one before. So a sentence at the cut stays whole in one chunk, if it is shorter than the overlap. It costs extra storage and gives some repeated results." },
     { q: "What about tables and PDFs?", a: "I read the extracted text first. I keep a table together with its header row, and scanned pages need OCR before anything else." },
   ],
 };

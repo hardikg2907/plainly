@@ -38,7 +38,9 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | document parsing, text extraction | `docs`: parsing turns a file into text with its order and tables kept. Extraction only gets the characters out | reading (for the step) |
 | OCR | `docs`: a program guesses each character from its shape | text recognition |
 | hash | `docs`: a short text that a program computes from content, like a fingerprint | fingerprint (after that) |
-| chunk, chunk size, overlap | `chunk` | piece, part |
+| chunk, chunking, fixed-size chunking, chunk size, overlap | `chunk` | piece, part |
+| splitter | `chunk`: a ready function that cuts text | |
+| mean pooling | `chunk`: the average of the vectors of all tokens | |
 | metadata | `chunk`: facts about a chunk that are stored with it, such as its page title | |
 | truncate | `chunk` | cut off (for text over the limit) |
 | keyword search | `embed`, as the obvious way. `hybrid` shows how it scores | |

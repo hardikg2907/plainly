@@ -3,14 +3,14 @@ import type { Check } from "../types";
 
 export const cases: Check[] = [
   { id: "chunk-1", ask: "A handbook has one long page with 30 topics. It is saved as one chunk, and search nearly never finds it. Why?", ok: 0, options: [
-    o("Its one point stands for 30 topics, so it is close to no query", "A chunk for each topic gets its own place on the map."),
+    o("Its one point stands for 30 topics, so it can’t be close to every query", "A chunk for each topic gets its own place on the map."),
     o("Its text is too long, and search leaves out pages with many words", "No page is left out for its length. A model may truncate a very long text, but the page still gets a point."),
     o("Its title is too short, and search looks at the title of a page first", "The title helps, but one title can’t repair 30 mixed topics."),
   ] },
   { id: "chunk-2", ask: "Search finds this chunk: “This takes up to five days.” The customer asked about repairs. What went wrong when the page was cut?", ok: 2, options: [
     o("The chunk is too large, so the time stands between other topics", "It is only one sentence. The problem is that it is too small."),
     o("The chunk should be repeated in the prompt, so that the model believes it", "The model can read it once. But nobody can tell what “this” means."),
-    o("The cut took the time away from the thing that it belongs to", "Without its heading and the sentence before, the piece could be about anything."),
+    o("The cut took the time away from the thing that it belongs to", "Without its heading and the sentence before, the chunk could be about anything."),
   ] },
   { id: "chunk-3", ask: "A teammate asks you for the best chunk size, as one number for all projects. What do you answer?", ok: 1, options: [
     o("200 words, because small chunks always have the clearest meaning", "Small chunks can lose their subject. In our test, 12 words lost many answers."),
