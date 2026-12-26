@@ -21,7 +21,7 @@ const rightShare = SHEET.right ** SHEET.signs, wrongCodes = Math.round(SHEET.cod
 const count = (x: number) => x.toLocaleString("en-US");
 
 export const docs: Lesson = {
-  id: "docs", chapter: "search", title: "Document parsing", line: "Turn PDFs, tables and scans into text that search can use", minutes: 26, question: "docs",
+  id: "docs", chapter: "search", title: "Document parsing", line: "Turn PDFs, tables and scans into text that search can use", minutes: 28, question: "docs",
   see: "How PDFs, tables and scans turn into broken text without any error, and how you find and repair it.",
   builds: "Code in Python that puts two columns in order, gives table rows their names, and finds changed files.",
   steps: [
@@ -40,15 +40,16 @@ export const docs: Lesson = {
       keep: "A PDF stores short texts and their positions. A program can use x to find the columns, and then y for the order.",
       beats: [
         { say: "Let us open the guide. This page has two columns, so you read the left one first: “A company can pay within 21 days.”\nThen the right one: “Our team builds desks for 18 euros.”", pic: "A page with two columns of two lines each.", panel: scene("signs", 0) },
-        { say: "But the file does not store two columns. It does not even store two sentences.\nIt stores four short texts, and two numbers for each one: x and y.", pic: "A box appears around each of the four lines. Under each line stand its x and its y.", panel: scene("signs", 1) },
+        { say: "But the file only has to look right on paper. So it does not store columns, or even sentences.\nIt stores four short texts, and two numbers for each one: x and y.", pic: "A box appears around each of the four lines. Under each line stand its x and its y.", panel: scene("signs", 1) },
         { say: "The two numbers say where a text starts on the page. x is its distance from the left, and y from the top.\nSo “within 21 days.” is at x\u00a050 and y\u00a024.", pic: "An arrow for x goes to the right, and one for y goes down. The two numbers of “within 21 days.” are lit.", panel: scene("signs", 2) },
         { say: "Now write a program that reads this page. What would you try first?\nProbably this: start at the top and go down. So it takes the two texts with y\u00a010 first.", pic: "Both y\u00a010 are lit. A line goes from “A company can pay” across to “Our team builds”.", panel: scene("signs", 3) },
         { say: "Then it takes the two texts with y\u00a024.\nRead what comes out. The two sentences are mixed, and the program gives no error.", pic: "The line goes on to the two lower texts. Below stands the text: “A company can pay Our team builds within 21 days. desks for 18 euros.”", panel: scene("signs", 4) },
-        { say: "Does that matter? Our real guide came out mixed like this too. We gave the text to a small model and asked about returns.\nIt made a rule out of two halves that do not belong together: a [[hallucination]].", pic: `Two mixed lines of the real guide, the question, and the wrong answer: “${text.mixed.answer}”`, panel: scene("signs", 5) },
+        { say: "Does that matter? Our real guide came out mixed like this too. We gave the text to a small model and asked about returns.\nIt made a rule out of two halves that do not belong together: a [[hallucination]].", pic: `Two mixed lines of the real guide, with the words from the right column marked, the question, and the wrong answer: “${text.mixed.answer}”`, panel: scene("signs", 5) },
         { say: "Back to our page. You see two columns at once. How could a program see them?\nLook only at x this time. On the left, both texts have x\u00a050. On the right, both have x\u00a0300.", pic: "The page again, without the line. Now the four x values are lit: 50, 300, 50 and 300.", panel: scene("signs", 6) },
         { say: "So x tells us the column. The middle of the page is at x\u00a0200.\nA text with a smaller x is in the left column, and one with a larger x is in the right column.", pic: "A dashed line runs down the middle of the page, at x\u00a0200.", panel: scene("signs", 7) },
-        { say: "Now the program can read as you do. It takes the left column first, from the top.\nThen it goes to the right column, and starts at the top again.", pic: "The line goes down the left column, and then down the right one.", panel: scene("signs", 8) },
-        { say: "And the text that comes out? Both sentences are whole again.\nThe file did not change. We only read its four texts in another order.", pic: "Below the page stand two sentences: “A company can pay within 21 days.” and “Our team builds desks for 18 euros.”", panel: scene("signs", 9) },
+        { say: "How does a program find the middle by itself? It can look for an empty strip that runs down the whole page.\nA page with only one column has no such strip.", pic: "The space between the two columns is filled with colour, from the top of the page to the bottom.", panel: scene("signs", 8) },
+        { say: "Now the program can read as you do. It takes the left column first, from the top.\nThen it goes to the right column, and starts at the top again.", pic: "The line goes down the left column, and then down the right one.", panel: scene("signs", 9) },
+        { say: "And the text that comes out? Both sentences are whole again.\nThe file did not change. We only read its four texts in another order.", pic: "Below the page stand two sentences: “A company can pay within 21 days.” and “Our team builds desks for 18 euros.”", panel: scene("signs", 10) },
       ],
     },
     {
@@ -88,8 +89,8 @@ export const docs: Lesson = {
       beats: [
         { say: "The third file is a scan of a sheet with codes. A scan is a photo of paper.\nSo look closely at one character, the 8 in E-018. There is no text in this file, only dark and light dots.", pic: "A photo of a sheet with codes. The 8 of E-018 is marked, and next to it the same 8 stands large, made of dots.", panel: scene("scanned", 0) },
         { say: "How does a program get a character out of dots? It looks at the shape and guesses: this is probably an 8.\nThis is called [[ocr|OCR]], short for optical character recognition.", pic: "The dots go into a box, OCR. Out comes the character 8.", panel: scene("scanned", 1) },
-        { say: "Now look at these pairs. How would you tell the letter O from the digit 0, or the letter I from the digit 1?\nOnly by the shape, OCR can easily take one for the other.", pic: "The pairs O and 0, I and 1, B and 8, each pair large.", panel: scene("scanned", 2) },
-        { say: `And it did. Our paper says ${code}, and OCR read ${misread}.\nTwo characters are wrong, and there was no warning.`, pic: "The code on the paper, and under it the code that OCR read. The two wrong characters have a cross.", panel: scene("scanned", 3) },
+        { say: "Now look at these pairs. How would you tell the letter O from the digit 0, or the letter I from the digit 1?\nOCR sees only the shape, so it can easily take one for the other.", pic: "The pairs O and 0, I and 1, B and 8, each pair large.", panel: scene("scanned", 2) },
+        { say: `And it did. Our sheet says ${code}, and OCR read ${misread}.\nTwo characters are wrong, and there was no warning.`, pic: "The code on the paper, and under it the code that OCR read. The two wrong characters have a cross.", panel: scene("scanned", 3) },
       ],
     },
     {
@@ -106,23 +107,23 @@ export const docs: Lesson = {
       beats: [
         { say: "Here are our three broken texts: mixed columns, a row without names, and a code with wrong characters.\nWhat do they have in common? Each program said that it was done, without an error.", pic: "Three broken texts. Under each stands “Done, no error”.", panel: scene("look", 0) },
         { say: "So no program tells you, and you have to look. Before you build a search, print the text of a few files of each kind.\nRead it next to the file. Here you see at once that the columns are mixed.", pic: "The page with its two columns, and next to it the printed text, where the lines of both columns are mixed.", panel: scene("look", 1) },
-        { say: "Wrong characters are harder to see. After OCR, take a few codes and compare them with the paper, one character after another.\nThat is slow, so do it for a sample.", pic: "One code on the paper and one in the text. Their characters are compared one after another.", panel: scene("look", 2) },
+        { say: "Wrong characters are harder to see. After OCR, take a few codes and compare them with the sheet, one character after another.\nThat is slow, so do it for a sample.", pic: "One code on the paper and one in the text. Their characters are compared one after another.", panel: scene("look", 2) },
       ],
     },
     {
       id: "look-ask", kind: "choice",
-      ask: "A colleague says: “The program read all 500 files without an error. So we can build the search.” What do you answer?",
-      options: ["Yes, because a file that it can’t read well would stop it with an error", "First print the text of a few files, and read it next to the files", "Run the program a second time, and check that both runs give the same text"], ok: 1,
-      miss: { 0: "Our three broken texts came out without any error.", 2: "The same program makes the same mistake again." },
-      hint: "Did any of our three mistakes give an error?",
-      then: ["No error only says that the program came to the end. It does not say that the text is right."],
+      ask: "A program read 480 PDFs and 20 scans without an error. You have one hour to check the text. What do you do?",
+      options: ["Read the text of 30 PDFs, because nearly all of the files are PDFs", "Read a few PDFs next to their text, and compare a few codes on the scans", "Count the characters of each text, because a bad text is a short one"], ok: 1,
+      miss: { 0: "Scans go wrong in another way, so you would not notice their wrong codes.", 2: "Our three broken texts were not short. They had all their characters, in the wrong order, without names, or read wrong." },
+      hint: "Do PDFs and scans go wrong in the same way?",
+      then: ["Each kind of file goes wrong in its own way, so look at a few of each kind."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "Files become text, the text is checked, and only then the search uses it.",
       beats: [
         { say: "First, Deskly reads its files.\nColumns are put in order, rows get their names, and OCR reads the scan.", pic: "The box “Read the files” is marked.", pipe: stop("read"), panel: { p: "stop", lines: ["The guide, the price list, the scan"] } },
-        { say: "We read a sample of this text.\nThen it joins the help pages, and gets [[embedding|embeddings]] like them.", pic: "The box for the pages is marked.", pipe: stop("pages"), panel: { p: "stop", lines: [`${names[0]}: ${product}. ${names[1]}: ${part}. …`] } },
+        { say: "We read a sample of this text.\nThen each row gets its own [[embedding]], like a help page.", pic: "The box for the pages is marked.", pipe: stop("pages"), panel: { p: "stop", lines: [`${names[0]}: ${product}. ${names[1]}: ${part}. …`] } },
         { say: "Now a customer asks how long the foot ring of an Aro stool is covered.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: [`“${shown.question}”`] } },
         { say: "Vector search finds the rows of the price list that are nearest to the question.", pic: "The box “Search” is marked.", pipe: stop("search"), panel: { p: "stop", title: "The found rows", lines: [`… ${names[1]}: ${part}. ${names[5]}: ${months}. …`] } },
         { say: "The rows go into the [[prompt]], with the column names in them.", pic: "The box “Prompt” is marked. It holds the rows and the question.", pipe: stop("prompt"), panel: { p: "stop", lines: [`… ${names[2]}: ${price}. ${names[5]}: ${months}. …`, `“${shown.question}”`] } },
@@ -141,7 +142,8 @@ export const docs: Lesson = {
         { say: "The shortest way is text extraction: a library takes the characters out of the PDF, and you give them to the search.\nYou have seen that this can go wrong. But why is it so hard?", pic: "A PDF goes into a box, “Text extraction”, and its text goes straight into the search.", panel: scene("silent", 0) },
         { say: "A PDF is made to look right on paper. You see a header, a table and a paragraph.\nBut the file has none of these names. It holds short texts and their positions, so a program has to guess the rest.", pic: "A page as we see it, with its parts named, next to what the file holds: short texts and their coordinates.", panel: scene("silent", 1) },
         { say: "And each program guesses in its own way. One took our price list apart and put each value on its own line.\nAnother kept each row whole, but the column names were only in the first line.", pic: "The same table as two texts. In one, each value has its own line. In the other, the rows are whole.", panel: scene("silent", 2) },
-        { say: `Some libraries can also look for tables. With its normal settings, ours found ${tool.default} of our ${tool.rows} rows.\nIt found all ${tool.helped} only after we told it where the columns are, and drew a line on each page.`, pic: `Two bars: ${tool.default} of ${tool.rows} rows with normal settings, and ${tool.helped} after the columns and one line are given.`, panel: scene("silent", 3) },
+        { say: `Some libraries can also find tables. Ours looks for drawn lines, but our table has none between its columns: ${tool.default} of ${tool.rows} rows found.\nWe gave it the columns, and a line above the first row. Then it found all ${tool.helped}.`, pic: `Two bars: ${tool.default} of ${tool.rows} rows with normal settings, and ${tool.helped} after the columns and one line are given.`, panel: scene("silent", 3) },
+        { say: "In a real project, you start with such tools. pdfplumber gives each text with its x and y. Tesseract does OCR.\nDocling looks for the order, the tables and the text in scans. All three are free, and all three can guess wrong.", pic: "Three tools, and next to each one what it gives you.", panel: scene("silent", 4) },
       ],
     },
     {
@@ -158,7 +160,7 @@ export const docs: Lesson = {
       ask: `About how many of the ${count(SHEET.codes)} codes are wrong?`,
       value: wrongSigns, tolerance: wrongSigns - wrongCodes,
       hint: "Count the wrong characters first. Each one can spoil one code.",
-      then: [`${count(allSigns)} characters, and 1 of each 100 wrong, gives ${wrongSigns} wrong characters. Each one spoils a code, so about ${wrongSigns} codes are wrong.`],
+      then: [`${count(allSigns)} characters, and 1 of each 100 wrong, gives ${wrongSigns} wrong characters. Each one spoils a code, so about ${wrongSigns} codes are wrong. That is a first estimate.`],
     },
     {
       id: "formula", kind: "show", title: "The share of right codes",
@@ -168,7 +170,7 @@ export const docs: Lesson = {
         { say: `One character is right with a probability of ${SHEET.right}. For all ${SHEET.signs}, we multiply ${SHEET.right} by itself ${SHEET.signs} times.\nThat gives ${rightShare.toFixed(3)}.`, pic: `${SHEET.signs} boxes, each with ${SHEET.right}, multiplied together to ${rightShare.toFixed(3)}.`, panel: scene("spoil", 4) },
         { say: `So about ${count(SHEET.codes - wrongCodes)} of ${count(SHEET.codes)} codes are right, and ${wrongCodes} are wrong.\nThat is 1 code in ${Math.round(SHEET.codes / wrongCodes)}, although the program reads ${count(SHEET.right * 100)} of 100 characters right.`, pic: `The formula: ${SHEET.right} to the power of ${SHEET.signs} is ${rightShare.toFixed(3)}. So ${wrongCodes} codes are wrong.`, panel: scene("spoil", 5) },
         { say: `Our own scan, at good quality, got ${rightSigns} of ${scan.signs} characters right.\nBut only ${rightCodes} of its ${scan.codes} codes were right.`, pic: `Two bars: ${rightSigns} of ${scan.signs} characters, and the shorter one with ${rightCodes} of ${scan.codes} codes.`, panel: scene("spoil", 6) },
-        { say: `All ${scan.wrongBuilt} wrong codes were serial numbers that we built from look-alike characters. All prices were right.\nSo real mistakes are not always spread evenly, but the formula assumes that they are.`, pic: "The sheet. All crosses stand on the serial numbers at the bottom.", panel: scene("spoil", 7) },
+        { say: `All ${scan.wrongBuilt} wrong codes were serial numbers that we built from look-alike characters. All prices were right.\nThe formula assumes that mistakes are spread evenly. So use it as a first estimate, and count on your own scan.`, pic: "The sheet. All crosses stand on the serial numbers at the bottom.", panel: scene("spoil", 7) },
         { say: `A poor picture is worse. At a low quality, whole codes such as ${scan.low.gone[0]} were missing from the text, with no message.\nSo scan well, and check codes against a list.`, pic: "A sheet with coarse dots. Some codes are not in the text at all.", panel: scene("spoil", 8) },
       ],
     },
@@ -201,18 +203,18 @@ export const docs: Lesson = {
     },
     {
       id: "answers-ask", kind: "choice",
-      ask: "A colleague says: “With an instruction to say ‘I don’t know’, we need no column names.” What do you answer?",
-      options: ["Agree, because the model then stops guessing", "It may help, but rows still need column names", "Disagree, because it helps only when no row is found"], ok: 1,
-      miss: { 0: "In our test, it still gave a wrong value, and mostly none.", 2: "It can’t add a name to a row that was found." },
-      hint: "Can an instruction tell what a number means?",
-      then: ["An instruction can’t put the missing names into the row."],
+      ask: "You add the instruction “say that you don’t know”. Now your assistant says it for most prices, although it gets the right rows. What next?",
+      options: ["Take the instruction out again, so that customers get their answers", "Write the column names into the rows", "Put more rows of the price list into the prompt"], ok: 1,
+      miss: { 0: "Then it guesses again, and customers get wrong prices.", 2: "More rows bring more numbers without a name." },
+      hint: "The row is in the prompt. Why does the model still not know the price?",
+      then: ["The model is right to say it: nothing in the row says which number is the price. With the names, it can answer."],
     },
     {
       id: "repeats", kind: "show", title: "Lines that repeat on every page",
       keep: "Headers and footers use tokens in the prompt. In our test, they did not harm the search.",
       beats: [
-        { say: "A PDF handbook often has a header and a footer on every page. A program copies them each time.\nThey use [[token|tokens]] in the prompt, and you pay for each one.", pic: "Three pages with the same first and last line.", panel: scene("repeats", 0) },
-        { say: `Do they also harm the search? In our test, they did not.\nThe right help page was in the top 3 for ${header.kept} of ${header.n} questions, with these lines and without them.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
+        { say: "Not every ugly text gives wrong answers. A handbook often has a header and a footer on every page, and a program copies them each time.\nThey use [[token|tokens]] in the prompt, and you pay for each one.", pic: "Three pages with the same first and last line.", panel: scene("repeats", 0) },
+        { say: `Do they also harm the search? In our test, they did not: it found the right page for ${header.kept} of ${header.n} questions, both times.\nSo remove them to save tokens: look for a line that comes back on every page.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
       ],
     },
     {
@@ -240,9 +242,9 @@ export const docs: Lesson = {
       task: [
         "`reading_order(lines, middle)` gets lines of a page with two columns, each as `(x, y, text)`. It gives back the texts, the left column first, and each column from the top.",
         "`table_texts(table)` gets a table as a list of rows, and the first row holds the column names. It gives one text for each other row, such as `'Part: Gas lift. Delivery in days: 7.'`.",
-        "`to_do(saved, folder)` gets the saved hash of each file, and the text of each file in the folder now. It gives two lists: the names to read again, and the names to remove.",
+        "`to_do(saved, folder)` gets the saved hash of each file, and the content of each file in the folder now. It gives two lists: the names to read again, and the names to remove.",
       ],
-      given: "import hashlib\n\ndef hash_of(text):\n    return hashlib.sha256(text.encode()).hexdigest()[:12]\n\nsaved = {\"a.pdf\": hash_of(\"old a\"), \"b.pdf\": hash_of(\"same b\"), \"c.pdf\": hash_of(\"old c\")}\n",
+      given: "import hashlib\n\ndef hash_of(content):\n    return hashlib.sha256(content.encode()).hexdigest()[:12]\n\nsaved = {\"a.pdf\": hash_of(\"old a\"), \"b.pdf\": hash_of(\"same b\"), \"c.pdf\": hash_of(\"old c\")}\n",
       parts: [
         {
           title: "Put the lines in reading order",
@@ -285,13 +287,14 @@ export const docs: Lesson = {
         },
         {
           title: "Find the changed files",
-          say: "`saved` has the hash of each file from last time, and `folder` has the text of each file now. `hash_of` is ready. For a new file, `before` is empty. When must a file be read again?",
+          say: "`saved` has the hash of each file from last time, and `folder` has the content of each file now, before a program reads it. `hash_of` is ready. For a new file, `before` is empty. When must a file be read again?",
           code: "def to_do(saved, folder):\n    again = []\n    for name in folder:\n        before = saved.get(name)\n        now = hash_of(folder[name])\n        if ___:\n            again.append(name)\n    remove = []\n    for name in saved:\n        if name not in folder:\n            remove.append(name)\n    return again, remove\n",
           fill: ["before != now"],
           python: [
-            { code: "for name in folder:", means: "`folder` holds pairs of a name and a text. This goes through the names." },
+            { code: "for name in folder:", means: "`folder` holds pairs of a name and a content. This goes through the names." },
             { code: "before = saved.get(name)", means: "The saved hash of this name. For a new name, it is `None`, which means nothing." },
-            { code: "folder[name]", means: "The text of the file with this name." },
+            { code: "folder[name]", means: "The content of the file with this name." },
+            { code: "!=", means: "This asks whether two things are different." },
             { code: "if name not in folder:", means: "This is true for a saved name that the folder does not have any more." },
             { code: "return again, remove", means: "This gives back both lists." },
           ],
@@ -313,14 +316,14 @@ export const docs: Lesson = {
         { why: "Deleted files are removed", call: "to_do(saved, {'b.pdf': 'same b'})[1]", want: "['a.pdf', 'c.pdf']" },
       ],
       hints: [
-        "Sort the lines by two things: is `x` larger than `middle`, and then `y`.",
-        "`table[0]` holds the names. `zip(names, row)` gives each value with its name.",
+        "Sort the lines by two things: is `x` larger than `middle`, and then `y`. `sorted(lines, key=place)` sorts by what a function `place` gives for each line.",
+        "`table[0]` holds the names. `zip(names, row)` gives each value with its name, and `f\"{name}: {value}.\"` writes them as one text.",
         "A file is read again when its hash differs from the saved one. A saved name that is not in `folder` is removed.",
       ],
       solution: "def reading_order(lines, middle):\n    def place(line):\n        x, y, text = line\n        right = x > middle\n        return right, y\n    return [text for x, y, text in sorted(lines, key=place)]\n\ndef row_text(names, row):\n    parts = []\n    for name, value in zip(names, row):\n        parts.append(f\"{name}: {value}.\")\n    return \" \".join(parts)\n\ndef table_texts(table):\n    names = table[0]\n    texts = []\n    for row in table[1:]:\n        texts.append(row_text(names, row))\n    return texts\n\ndef to_do(saved, folder):\n    again = []\n    for name in folder:\n        before = saved.get(name)\n        now = hash_of(folder[name])\n        if before != now:\n            again.append(name)\n    remove = []\n    for name in saved:\n        if name not in folder:\n            remove.append(name)\n    return again, remove\n",
       then: [
         "This row now says what each number means, wherever it goes. Real files bring more cases, such as a table with two rows of names.",
-        "Take the line above without the names, as three values. Which of them could you still explain?",
+        `Now take the names away again: “${part}, ${price}, ${months}”. Can you still say what ${price} is?`,
       ],
     },
   ],

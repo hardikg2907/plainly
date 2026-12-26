@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 233 | The source or the measurement says the same. |
+| supported | 235 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 9 | The source or the measurement says something else. |
-| our own advice | 13 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 283 | |
+| our own advice | 14 | We found no source. It is a choice, and an interview answer can differ. |
+| all | 286 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -181,7 +181,10 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat | Table tools work best on PDFs that a program made. | fact | supported | [pdfplumber](https://github.com/jsvine/pdfplumber): “Works best on machine-generated, rather than scanned, PDFs.” |
 | beat | How a table is written changes what a model answers. | fact | supported | [Sui 2023](https://arxiv.org/abs/2305.13062): “performance varied with different input choices, including table input format” |
 | beat | An app saves a hash of each file, and skips a file with the same hash. | fact | supported | [LlamaIndex, document management](https://docs.llamaindex.ai/en/stable/module_guides/indexing/document_management/): “If the hash has not changed, the document will be skipped” |
-| beat | The table tool of pdfplumber found 0 of 30 rows with normal settings, and 30 with the columns given and a line drawn. | measured | supported | `docs-table.json`, one made-up price list. |
+| beat | The table tool of pdfplumber found 0 of 30 rows with normal settings, and 30 with the columns given and a line drawn. | measured | supported | `docs-table.json`, one made-up price list. With normal settings, it needs drawn lines on both sides of a column. With the columns given it found 29, and the line above the first row gave the last one. |
+| beat | pdfplumber gives each text with its x and y, and finds tables. Tesseract does OCR. | fact | supported | [pdfplumber](https://github.com/jsvine/pdfplumber): “detailed information about each text character, rectangle, and line. Plus: Table extraction”. [Tesseract](https://github.com/tesseract-ocr/tesseract): “This package contains an OCR engine”. Free licences: MIT and Apache 2.0. |
+| beat | Docling looks for the reading order, tables and the text in scans. | fact | supported | [Docling](https://github.com/docling-project/docling): “page layout, reading order, table structure”, “Extensive OCR support for scanned PDFs and images”. Free licence: MIT. |
+| beat | A program can find two columns by the empty strip between them. | advice | our own advice | It works on our page. A title across both columns, or a table, needs more. |
 | beat | The right rows were in the top 3 for 12 of 14 questions, without and with column names. | measured | supported | `docs-table.json`, `embeddinggemma`. |
 | guess, beat | With the right rows, 5 of 14 answers were right without names, and 14 with names in each row or once on top. | measured | supported | `docs-table.json` and `docs-grades.json`, read by hand. |
 | beat | With an instruction to say “I don’t know”, 2 answers were right without names, and 10 with names. | measured | supported | `docs-table.json` and `docs-grades.json`, read by hand. |

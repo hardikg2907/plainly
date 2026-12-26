@@ -60,7 +60,7 @@ On each screen, the words and the picture say the same thing at the same moment.
 9. **Never give the answer away.** Look at the question, and at the picture and the words before it. When they already say the result, show “?” there. The answer of a guess is nowhere before the guess, also not in a title.
 10. The same thing has the same look in every lesson: a question, a page, a chunk, a model. Use the shapes in `src/lesson/scenes/shapes.tsx`. A formula stays on one line. The diagram of the system is there only when it is the subject.
 
-A good example is the step `places` of the lesson `docs`. One page stays for nine thoughts. The boxes appear, then x and y, then the way of the program, then only the x values are lit, then the line in the middle. The wrong answer of the model is another example, so it has its own picture.
+A good example is the step `places` of the lesson `docs`. One page stays for ten thoughts. The boxes appear, then x and y, then the way of the program, then only the x values are lit, then the line in the middle and the empty strip around it. The wrong answer of the model is another example, so it has its own picture.
 
 ## 5. The way of teaching
 **Show it, then ask it.** Every question can be answered from what the reader has just seen. There is no test before the teaching. The one exception is a guess, which is marked as a guess and has no wrong answer.
@@ -80,7 +80,7 @@ The end       three new cases → done → go further
 
 **How it works**
 
-6. **Why.** The older or simpler way, and where exactly it fails.
+6. **Why.** The older or simpler way, and where exactly it fails. Name the tools that people use for this in real work, and say what each one does.
 7. **Inside, by hand.** The mechanism with two to four small numbers. The reader calculates one result. The formula comes after the calculation, with the same numbers in it.
 8. **Where it breaks.** One measured case that surprises. The reader guesses, sees the result, then the reason, then what to do. This is what somebody with experience knows.
 9. **Build it.** See part 6.
@@ -96,7 +96,7 @@ At each thought, ask what a beginner would ask now. If the next thought does not
 **The reader may know no Python.** Somebody who understood the lesson finishes every part with its idea alone.
 
 - 3 to 5 small parts, each a function or a few lines. All the Python is there, except the gap. **The gap is the idea, never the syntax**: `x * y`, `total + size > room`. No gap needs a quote, a square bracket, a dot or the name of a method. When a gap would hold a long call, the call gets its own line before it, so that the gap is `points * times`.
-- `say` tells what the lines do, in the words of the lesson, and ends with the question that the gap answers. `say` and `hint` stand alone.
+- `say` tells what the lines do, in the words of the lesson. The same word means the same thing in both: when “text” is what comes out of a file, the code does not call the file a text. `say` ends with the question that the gap answers. `say` and `hint` stand alone.
 - `python` explains each line that a developer from another language can't read, once, where it first comes. At most six.
 - The first test of a part is the example that the reader calculated by hand, and `hint` points back to it.
 - Try the wrong answers that a beginner gives. None may pass the tests.
@@ -107,7 +107,7 @@ At each thought, ask what a beginner would ask now. If the next thought does not
 ## 7. Questions, cases and the interview
 The site marks, and the reader does not: a beginner can’t judge their own answer. Every score comes from questions with one right answer, and the site says what it means: you understand the ideas.
 
-- Ask for a decision in a real situation, and never for a definition.
+- Ask for a decision in a real situation, and never for a definition. The situation is new: a question that repeats the main point, or the example that the reader has just seen, only tests the memory.
 - Every wrong option is a mistake that a real beginner makes, and it says why it fails. No joke options. The right one is not the longest. An expert can’t defend a wrong one.
 
 ### The interview question

@@ -73,7 +73,7 @@ export const WORDS: Word[] = [
   { id: "greedy", name: "Greedy search", text: "A search that always takes the step that looks best right now, and never goes back. It is quick, but it can stop too early." },
   { id: "parsing", name: "Document parsing", text: "Turning a file, such as a PDF or a scan, into text that a program can use, with its order and tables kept. Text extraction, getting the characters out, is its first part." },
   { id: "ocr", name: "OCR", text: "Optical character recognition, also called text recognition. A program reads a picture of a text, and guesses each character from its shape." },
-  { id: "hash", name: "Hash", text: "A short text that a program computes from the content of a file, like a fingerprint of it. The same content gives the same hash." },
+  { id: "hash", name: "Hash", text: "A short text that a program computes from the content of a file, like a fingerprint of it. The same content gives the same hash. The date of a file is less safe, because a copy can get a new date." },
   { id: "follow-up", name: "Follow-up question", text: "A message in a chat that leans on the messages before it, such as “How long do I have?”. Read alone, it can be unclear." },
   { id: "standalone", name: "Standalone question", text: "A question that makes sense without the chat around it, because it names its topic." },
   { id: "rewrite", name: "Query rewriting", text: "A step before the search, where a model writes the last message of a chat as a standalone question. That question is then the query." },

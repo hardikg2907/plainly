@@ -15,6 +15,8 @@ const Stroke = ({ className }: { className?: string }) => <span aria-hidden="tru
 const PART = "rounded-md border-[1.5px] border-dashed border-muted-foreground px-[0.5em] py-[0.3em]";
 const PLACES = [[50, 10, "Price list"], [50, 60, "Part"], [200, 60, "Price"], [50, 75, "Foot ring"], [200, 75, "13"]] as const;
 
+const TOOLS = [["pdfplumber", "Each text with its x and y, and tables with drawn lines"], ["Tesseract", "The characters in a scan"], ["Docling", "Reading order, tables and scans in one tool"]] as const;
+
 export function Silent({ at }: { at: number }) {
   if (at === 0) {
     return (
@@ -54,6 +56,15 @@ export function Silent({ at }: { at: number }) {
           </div>
         ))}
       </div>
+    );
+  }
+  if (at === 4) {
+    return (
+      <ul className={cn("mx-auto flex max-w-[28em] flex-col gap-[0.7em]", WIDE)}>
+        {TOOLS.map(([name, gives], i) => (
+          <li key={name} className="sc-in grid grid-cols-[6.5em_1fr] items-center gap-[0.8em] rounded-lg border bg-card px-[0.9em] py-[0.7em]" style={wait(i * 250)}><b>{name}</b><span>{gives}</span></li>
+        ))}
+      </ul>
     );
   }
   return (

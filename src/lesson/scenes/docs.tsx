@@ -72,10 +72,10 @@ const Coordinate = ({ name, value, lit }: { name: string; value: number; lit: bo
 
 /** One page that stays while the lesson goes on, so each thought changes only what it is about. */
 function Guide({ at }: { at: number }) {
-  const stored = at >= 1, down = at >= 8;
+  const stored = at >= 1, down = at >= 9;
   const order = down ? DOWN : ACROSS, steps = down ? 4 : at === 3 ? 2 : at === 4 ? 4 : 0, draws = down ? DRAWS.down : DRAWS.across;
   const lit = (axis: "x" | "y", line: (typeof LINES)[number]) => (at === 2 ? line === LINES[2] : axis === "y" ? (at === 3 && line.y === 10) || (at === 4 && line.y === 24) : at === 6);
-  const sentences = at === 4 ? [ACROSS] : at === 9 ? [DOWN.slice(0, 2), DOWN.slice(2)] : [];
+  const sentences = at === 4 ? [ACROSS] : at === 10 ? [DOWN.slice(0, 2), DOWN.slice(2)] : [];
   return (
     <div className={cn("sc-in mx-auto max-w-[29em]", WIDE)}>
       <div className="grid grid-cols-[1.4em_minmax(0,1fr)] grid-rows-[1.6em_auto]">
@@ -86,6 +86,7 @@ function Guide({ at }: { at: number }) {
             <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
               {order.slice(1, steps).map((to, i) => <line key={`${down}-${to}`} x1={AT[order[i]!]![0]} y1={AT[order[i]!]![1]} x2={AT[to]![0]} y2={AT[to]![1]} vectorEffect="non-scaling-stroke" strokeWidth={2.5} className="sc-fade stroke-primary-ink" style={wait(draws[i]!)} />)}
             </svg>
+            {at === 8 ? <div aria-hidden="true" className="sc-fade absolute -top-[1.3em] -bottom-[1em] left-1/2 w-[1.6em] -translate-x-1/2 bg-primary-ink/35" /> : null}
             {at >= 7 ? (
               <div className="sc-fade absolute -top-[1.3em] -bottom-[1em] left-1/2 border-l-2 border-dashed border-foreground" style={wait(100)}>
                 <span className="t-small absolute bottom-full left-0 mb-[0.1em] -translate-x-1/2 rounded-[0.25rem] bg-foreground px-[0.35em] font-mono font-semibold whitespace-nowrap text-background">x 200</span>
@@ -108,6 +109,7 @@ function Guide({ at }: { at: number }) {
       </div>
       {/* Its room is there from the start, so the page stands still. */}
       <div className="mt-[1em] min-h-[5.6em] pl-[1.4em] max-[899px]:mt-[0.6em] max-[899px]:min-h-[5.2em]" {...now(sentences.length > 0)}>
+        {at === 8 ? <p className="sc-in text-center font-semibold" style={wait(400)}>Empty from top to bottom</p> : null}
         {sentences.length ? (
           <div key={at} className="sc-in" style={wait(at === 4 ? 1500 : 200)}>
             <p className="t-small mb-[0.3em] text-muted-foreground">The text that comes out</p>
@@ -123,12 +125,12 @@ export function Signs({ at }: { at: number }) {
   if (at !== 5) return <Guide at={at} />;
   return (
     <div className={cn("mx-auto max-w-[30em]", WIDE)}>
-      <p className="t-small mb-[0.5em] text-muted-foreground">Two lines of our real guide, as they came out</p>
+      <p className="t-small mb-[0.5em] text-muted-foreground">Our real guide, with the right column marked</p>
       <ul className="flex flex-col gap-[0.5em]">
-        {MIXED.map(([left, right], i) => <li key={left} className="sc-in rounded border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.35em]" style={wait(i * 200)}>{left} {right}</li>)}
+        {MIXED.map(([left, right], i) => <li key={left} className="sc-in rounded border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.35em]" style={wait(i * 200)}>{left} <Mark>{right}</Mark></li>)}
       </ul>
-      <div className="sc-in mt-[1.2em]" style={wait(500)}><Ask>{GUIDE_QUESTION}</Ask></div>
-      <div className="sc-in mt-[0.8em]" style={wait(900)}>
+      <div className="sc-in mt-[1.2em] max-[599px]:mt-[0.7em]" style={wait(500)}><Ask>{GUIDE_QUESTION}</Ask></div>
+      <div className="sc-in mt-[0.8em] max-[599px]:mt-[0.5em]" style={wait(900)}>
         <Reply tone="bad" className="ml-auto">“{MIXED_ANSWER}”</Reply>
         <p className="mt-[0.5em] text-right"><Say tone="bad">Deskly has no such rule</Say></p>
       </div>

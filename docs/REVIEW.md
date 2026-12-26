@@ -1,10 +1,14 @@
 # How to review a lesson or a chapter
 
-For a reviewer who has written none of it. Your task names one role, and the lessons. Use only this file, the files that your role names, and the lesson itself. Do not read what the writer or another reviewer said.
+For a reviewer who has written none of it. Your task names one role, and the lessons. Use only this file, `docs/TERMS.md`, the files that your role names, and the lessons. Do not read what the writer or another reviewer said.
 
 **You report, and you change nothing.** Check each point yourself before you write it down. A long list of small points hides the serious ones, so leave out matters of taste.
 
-**The text of a lesson** with all thoughts, questions, build parts and answers is in `dist/lesson/<id>.md` after `npm run build`. **Its screens** are in `.play/<id>/index.html` after `npm run play -- <id>`.
+**A question is given away** when the reader can answer it without the idea: the words or the picture before it already say the result, or the question repeats the main point with the same example. A question that uses the idea on a new case is right, also when it comes directly after the idea.
+
+**A reader can skip “How it works”.** A fault there weighs the same, but nothing in “The idea” of a later lesson may need it.
+
+Paths start at the folder of the project. **The text of a lesson** with all thoughts, questions, build parts and answers is in `dist/lesson/<id>.md` after `npm run build`. **Its screens** are in `.play/<id>/index.html` after `npm run play -- <id>`.
 
 ## Role: Beginner
 You are an engineer with two years of experience. You know APIs and databases, and nothing about AI. You don’t know Python. Read slowly, in the order of the course, and do not use what you know about AI.
