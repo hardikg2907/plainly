@@ -197,7 +197,7 @@ export function Repeat({ at }: { at: number }) {
     <div className={BOX}>
       <p className="mb-[0.5em] flex flex-wrap items-baseline justify-between gap-x-[1em] font-semibold"><span>A text of {count(WORDS)} words</span><span key={at} className="sc-fade">{[`${shown} chunks`, "", `${shown} chunks`][at]}</span></p>
       <div aria-hidden="true" className="h-[0.6em] rounded-full bg-foreground/35" />
-      <ol aria-label="The chunks, each with its first and last word" className="relative mt-[0.6em] flex flex-col gap-[0.25em]">
+      <ol aria-label="The chunks, each with its first and last word" className="relative mt-[0.6em] flex flex-col gap-[0.25em] overflow-x-clip">
         {range(SPOTS).map((i) => {
           const on = i < shown, from = i * step, to = end(i);
           return (

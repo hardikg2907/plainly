@@ -174,10 +174,11 @@ export function Player({ lesson }: { lesson: Lesson }) {
   const before = at > 0 ? { step: index - 1, at: at - 1 } : index > 1 ? { step: index - 2, at: 99 } : undefined;
   const late = !pictured && answer !== undefined && question?.panelAfter ? panelAt(lesson, index - 1, 1) : undefined;
 
+  // The key makes "Check" a new button. Otherwise the click on "Continue" that brings it would also send the empty form.
   const main = !show && !question ? null : show ? <MainButton onClick={enter}>Continue</MainButton>
     : answer !== undefined ? <MainButton onClick={next}>Continue</MainButton>
       : question!.kind === "order" ? <MainButton aria-disabled={missing > 0} onClick={check}>Check my order</MainButton>
-        : question!.kind === "number" ? <MainButton type="submit" form={NUMBER_FORM}>Check</MainButton>
+        : question!.kind === "number" ? <MainButton key="check" type="submit" form={NUMBER_FORM}>Check</MainButton>
           : <MainButton disabled enter={false}>{question!.kind === "choice" ? (question!.guess ? "Make a guess" : "Choose an answer") : "Choose a page"}</MainButton>;
 
   const screen = step.kind === "build" ? null : step.kind === "rest" ? (

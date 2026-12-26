@@ -4,3 +4,4 @@ public/pyodide
 .vercel
 .env*
 .DS_Store
+.play
