@@ -5,7 +5,8 @@ import { LESSONS } from "./lessons";
 const ROOT = new URL("../..", import.meta.url).pathname;
 const FILES = globSync(["src/content/**/*.ts", "src/lesson/{scenes,space,panels}/*.{ts,tsx}"], { cwd: ROOT }).filter((f) => !/\.test\.|-own\.ts/.test(f));
 const lines = FILES.flatMap((file) => readFileSync(ROOT + file, "utf8").split("\n").map((text, i) => ({ at: `${file}:${i + 1}`, text: text.replace(/\/\*.*?\*\/|^\s*(\/\/|\/?\*).*/g, "") })));
-const found = (pattern: RegExp) => lines.filter((l) => pattern.test(l.text)).map((l) => `${l.at}  ${pattern.exec(l.text)![0]}`);
+/** The title of a source keeps its own words. */
+const found = (pattern: RegExp) => lines.filter((l) => !/\burl: "/.test(l.text) && pattern.test(l.text)).map((l) => `${l.at}  ${pattern.exec(l.text)![0]}`);
 
 /** Lessons that still have a screen with two new terms. Take a name out when its lesson is corrected, and never add one. */
 const TWO_TERMS = ["model", "embed", "hybrid", "measure", "scale"];

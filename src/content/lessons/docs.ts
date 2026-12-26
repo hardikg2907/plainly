@@ -21,7 +21,7 @@ const rightShare = SHEET.right ** SHEET.signs, wrongCodes = Math.round(SHEET.cod
 const count = (x: number) => x.toLocaleString("en-US");
 
 export const docs: Lesson = {
-  id: "docs", chapter: "search", title: "Document parsing", line: "Turn PDFs, tables and scans into text that search can use", minutes: 25, question: "docs",
+  id: "docs", chapter: "search", title: "Document parsing", line: "Turn PDFs, tables and scans into text that search can use", minutes: 26, question: "docs",
   see: "How PDFs, tables and scans turn into broken text without any error, and how you find and repair it.",
   builds: "Code in Python that puts two columns in order, gives table rows their names, and finds changed files.",
   steps: [
@@ -29,9 +29,10 @@ export const docs: Lesson = {
       id: "real", kind: "show", title: "Real files are not clean pages",
       keep: "Before the search can use a file, a program must turn it into plain text.",
       beats: [
-        { say: "So far, our search read 40 help pages that were already clean text.\nA real shop also has a PDF guide, a price list and a scanned sheet of codes.", pic: "One clean help page, and next to it a two-column PDF, a price list and a photo of a sheet.", panel: scene("folder", 0) },
-        { say: "A search needs plain text, so a program must get it from these files. This is text extraction.\nWhen it also keeps order and tables, it is [[parsing|document parsing]].", pic: "The diagram of the assistant has a new box, “Read the files”, before the help pages.", pipe: { show: base, focus: "read" } },
-        { say: "We made such files for Deskly.\nThen common programs read them, and we looked at what came out. Three things went wrong.", pic: "The three files, each with a question mark.", panel: scene("folder", 1) },
+        { say: "So far, our search read 40 help pages. They were clean text already, so there was nothing to do.\nBut a real shop has other files too: a guide as a PDF, a price list, and a scan of a sheet.", pic: "One clean help page, and next to it a two-column PDF, a price list and a photo of a sheet.", panel: scene("folder", 0) },
+        { say: "A search can only use text. So before everything else, a program must open each file and get its text.\nIn our diagram, this is a new box: “Read the files”.", pic: "The diagram of the assistant has a new box, “Read the files”, before the help pages.", pipe: { show: base, focus: "read" } },
+        { say: "It is not enough to get all the words. They must also stay in the right order, and a table must stay a table.\nThis whole step is called [[parsing|document parsing]].", pic: "The guide and the price list go into a box, “Document parsing”. Out come lines in the right order, and a table that is still a table.", panel: scene("folder", 1) },
+        { say: "Many programs can do this for you. We gave them the three files, and not one of them reported an error.\nWould you trust the text that came out?", pic: "The three files, each with a question mark.", panel: scene("folder", 2) },
       ],
     },
     {
@@ -64,11 +65,12 @@ export const docs: Lesson = {
       id: "table", kind: "show", title: "A number needs its column name",
       keep: "Write the column names into each table row, so that every number says what it means.",
       beats: [
-        { say: `The second file is a price list, a table. The column names stand once, on top, in the header row.\nBelow them come ${table.rows} rows, on two pages.`, pic: "A table with the names of six columns on top, and many rows under them.", panel: scene("tablerow", 0) },
-        { say: `Here is one row, as a program gives it: “${row}”.\nWhich of these numbers is the guarantee? Without the names, you can’t tell.`, pic: "One row alone, with four numbers and no column names.", panel: scene("tablerow", 1) },
-        { say: "[[vector|Vector search]] can still find this row, because it names the product and the part.\nSo these rows were the first result of the search. Then they went to the model.", pic: "The question “For how long is an Aro stool foot ring covered?” finds the rows.", panel: scene("tablerow", 2) },
-        { say: `We asked our small model how long the foot ring is covered. It said “${price} days”.\nBut ${price} is the price. The right answer is ${months} months.`, pic: `The answer “${shown.bare}” under the row. The ${price} of the answer and the ${price} of the row are marked, and the row names it as the price.`, panel: scene("tablerow", 3) },
-        { say: `So we wrote the column names into each row: “${names[2]}: ${price}. ${names[5]}: ${months}.”\nThis time the model answered ${months} months.`, pic: "The column names move down into the row. The answer of the model changes to 12 months.", panel: scene("tablerow", 4) },
+        { say: `The second file is a price list. Its first line, the header row, has the column names.\nBelow it are ${table.rows} rows, and none of them repeats the names.`, pic: "A table with the names of six columns on top, and many rows under them.", panel: scene("tablerow", 0) },
+        { say: "Now take out one of these rows, as a program gives it to the search.\nWhich of the four numbers is the guarantee? Without the names, you can’t tell.", pic: `One row alone, with four numbers and no column names: ${row}.`, panel: scene("tablerow", 1) },
+        { say: "A customer asks how long the foot ring of this stool is covered.\n[[vector|Vector search]] finds the row, because it says “Aro stool” and “Foot ring”. So far, everything works.", pic: "The question “For how long is an Aro stool foot ring covered?” finds the rows. The two names are marked.", panel: scene("tablerow", 2) },
+        { say: `The row goes to the model, and our small model answers: “${price} days”.\nBut ${price} is the price. The guarantee is the last number, ${months} months.`, pic: `The question, the row and the wrong answer “${shown.bare}” Under the ${price} of the row stands “price”, and under the ${months} stands “guarantee”.`, panel: scene("tablerow", 3) },
+        { say: "The model saw the same as you: four numbers without a name. So it had to guess.\nHow can we take this guess away?", pic: "The row again, with a question mark under each of the four numbers.", panel: scene("tablerow", 4) },
+        { say: `We write the column name in front of each value: “${names[2]}: ${price}”, and at the end “${names[5]}: ${months}”.\nThe question and the model stay the same, and now it answers ${months} months.`, pic: "The column names move into the row. The answer of the model changes to 12 months.", panel: scene("tablerow", 5) },
       ],
     },
     {
@@ -84,10 +86,10 @@ export const docs: Lesson = {
       id: "scanned", kind: "show", title: "A scan is a picture",
       keep: "A scan holds no text. OCR guesses each character from its shape, and can take one character for another.",
       beats: [
-        { say: "The third file is a sheet of codes that somebody scanned. A scan is a photo of paper.\nIt holds no text at all, only dark and light dots.", pic: "A photo of a sheet with codes and prices. A part of it grows until the dots show.", panel: scene("scanned", 0) },
-        { say: "So a program has to guess each character from its shape.\nThis is called [[ocr|OCR]], short for optical character recognition.", pic: "A box for OCR reads the shapes of the dots and writes a character.", panel: scene("scanned", 1) },
-        { say: "Some characters look nearly the same: the letter O and the digit 0, the letter I and the digit 1.\nOCR can take one for the other.", pic: "The pairs O and 0, I and 1, B and 8, each pair large.", panel: scene("scanned", 2) },
-        { say: `We made ${scan.built} serial numbers only from such characters, to make it hard. One was ${code}.\nOCR read ${misread}, and gave no warning.`, pic: "The code on the paper, and under it the code that OCR read. The wrong characters have a cross.", panel: scene("scanned", 3) },
+        { say: "The third file is a scan of a sheet with codes. A scan is a photo of paper.\nSo look closely at one character, the 8 in E-018. There is no text in this file, only dark and light dots.", pic: "A photo of a sheet with codes. The 8 of E-018 is marked, and next to it the same 8 stands large, made of dots.", panel: scene("scanned", 0) },
+        { say: "How does a program get a character out of dots? It looks at the shape and guesses: this is probably an 8.\nThis is called [[ocr|OCR]], short for optical character recognition.", pic: "The dots go into a box, OCR. Out comes the character 8.", panel: scene("scanned", 1) },
+        { say: "Now look at these pairs. How would you tell the letter O from the digit 0, or the letter I from the digit 1?\nOnly by the shape, OCR can easily take one for the other.", pic: "The pairs O and 0, I and 1, B and 8, each pair large.", panel: scene("scanned", 2) },
+        { say: `And it did. Our paper says ${code}, and OCR read ${misread}.\nTwo characters are wrong, and there was no warning.`, pic: "The code on the paper, and under it the code that OCR read. The two wrong characters have a cross.", panel: scene("scanned", 3) },
       ],
     },
     {
@@ -102,9 +104,9 @@ export const docs: Lesson = {
       id: "look", kind: "show", title: "Look at the text first",
       keep: "A bad read gives no error. Print the text of a few files and read it, before you build the search.",
       beats: [
-        { say: "Mixed columns, rows without names and wrong characters have one thing in common.\nNo program gave an error. Each one said that it was done.", pic: "Three broken texts. Next to each stands “Done, no error”.", panel: scene("look", 0) },
-        { say: "So before you build a search, print the text of a few files of each kind.\nRead it next to the file. Mixed columns and lost names are easy to see.", pic: "A file and its printed text, side by side.", panel: scene("look", 1) },
-        { say: "Wrong characters are harder to see. After OCR, compare a few codes with the scan, character by character.\nThat is slow, so take a sample.", pic: "One code on the paper and one in the text. Their characters are compared one after another.", panel: scene("look", 2) },
+        { say: "Here are our three broken texts: mixed columns, a row without names, and a code with wrong characters.\nWhat do they have in common? Each program said that it was done, without an error.", pic: "Three broken texts. Under each stands “Done, no error”.", panel: scene("look", 0) },
+        { say: "So no program tells you, and you have to look. Before you build a search, print the text of a few files of each kind.\nRead it next to the file. Here you see at once that the columns are mixed.", pic: "The page with its two columns, and next to it the printed text, where the lines of both columns are mixed.", panel: scene("look", 1) },
+        { say: "Wrong characters are harder to see. After OCR, take a few codes and compare them with the paper, one character after another.\nThat is slow, so do it for a sample.", pic: "One code on the paper and one in the text. Their characters are compared one after another.", panel: scene("look", 2) },
       ],
     },
     {
@@ -136,10 +138,10 @@ export const docs: Lesson = {
       id: "why", kind: "show", title: "Why a PDF is hard to read",
       keep: "A PDF does not say what is a table or a paragraph, so each program guesses.",
       beats: [
-        { say: "The simple way is short: give the PDF to a program library, and put its text into the search.\nWhy can this go wrong?", pic: "A PDF goes into a box, and its text goes straight into the search.", panel: scene("silent", 0) },
-        { say: "A PDF is made to look right on paper. It does not say what is a header, a table or a paragraph.\nSo each program has to guess from the positions.", pic: "A page as we see it, with its parts named, next to what the file holds: short texts and their coordinates.", panel: scene("silent", 1) },
-        { say: "Different programs guess differently. One took our price list apart, one value on each line.\nAnother kept each row whole, but the column names still stood only once.", pic: "The same table as two texts. In one, each value has its own line. In the other, the rows are whole.", panel: scene("silent", 2) },
-        { say: `Some libraries can also extract tables. With its normal settings, ours found ${tool.default} of our ${tool.rows} rows.\nIt found all ${tool.helped} only after we gave it the columns and drew a line on each page.`, pic: `A count of found rows goes from ${tool.default} to ${tool.helped} of ${tool.rows}, after the columns and one more line are added.`, panel: scene("silent", 3) },
+        { say: "The shortest way is text extraction: a library takes the characters out of the PDF, and you give them to the search.\nYou have seen that this can go wrong. But why is it so hard?", pic: "A PDF goes into a box, “Text extraction”, and its text goes straight into the search.", panel: scene("silent", 0) },
+        { say: "A PDF is made to look right on paper. You see a header, a table and a paragraph.\nBut the file has none of these names. It holds short texts and their positions, so a program has to guess the rest.", pic: "A page as we see it, with its parts named, next to what the file holds: short texts and their coordinates.", panel: scene("silent", 1) },
+        { say: "And each program guesses in its own way. One took our price list apart and put each value on its own line.\nAnother kept each row whole, but the column names were only in the first line.", pic: "The same table as two texts. In one, each value has its own line. In the other, the rows are whole.", panel: scene("silent", 2) },
+        { say: `Some libraries can also look for tables. With its normal settings, ours found ${tool.default} of our ${tool.rows} rows.\nIt found all ${tool.helped} only after we told it where the columns are, and drew a line on each page.`, pic: `Two bars: ${tool.default} of ${tool.rows} rows with normal settings, and ${tool.helped} after the columns and one line are given.`, panel: scene("silent", 3) },
       ],
     },
     {
@@ -162,9 +164,9 @@ export const docs: Lesson = {
       id: "formula", kind: "show", title: "The share of right codes",
       keep: "Share of right codes = share of right characters, multiplied by itself once for each character of a code.",
       beats: [
-        { say: `${wrongSigns} is a little too high, because two wrong characters can fall into the same code.\nTo count better, we ask when a code is right: when all ${SHEET.signs} characters are right.`, pic: "Two crosses fall into one code, so only one code is spoiled.", panel: scene("spoil", 3) },
+        { say: `${wrongSigns} is a little too high. Two wrong characters can fall into the same code, and they spoil it only once.\nSo let us count the right codes. A code is right when all ${SHEET.signs} characters are right.`, pic: "Two crosses fall into one code, so only one code is spoiled.", panel: scene("spoil", 3) },
         { say: `One character is right with a probability of ${SHEET.right}. For all ${SHEET.signs}, we multiply ${SHEET.right} by itself ${SHEET.signs} times.\nThat gives ${rightShare.toFixed(3)}.`, pic: `${SHEET.signs} boxes, each with ${SHEET.right}, multiplied together to ${rightShare.toFixed(3)}.`, panel: scene("spoil", 4) },
-        { say: `So about ${count(SHEET.codes - wrongCodes)} of ${count(SHEET.codes)} codes are right, and ${wrongCodes} are wrong.\nThat is about 1 code in ${Math.round(SHEET.codes / wrongCodes)}, from a program that sounds nearly perfect.`, pic: `The formula: ${SHEET.right} to the power of ${SHEET.signs} is ${rightShare.toFixed(3)}. So ${wrongCodes} codes are wrong.`, panel: scene("spoil", 5) },
+        { say: `So about ${count(SHEET.codes - wrongCodes)} of ${count(SHEET.codes)} codes are right, and ${wrongCodes} are wrong.\nThat is 1 code in ${Math.round(SHEET.codes / wrongCodes)}, although the program reads ${count(SHEET.right * 100)} of 100 characters right.`, pic: `The formula: ${SHEET.right} to the power of ${SHEET.signs} is ${rightShare.toFixed(3)}. So ${wrongCodes} codes are wrong.`, panel: scene("spoil", 5) },
         { say: `Our own scan, at good quality, got ${rightSigns} of ${scan.signs} characters right.\nBut only ${rightCodes} of its ${scan.codes} codes were right.`, pic: `Two bars: ${rightSigns} of ${scan.signs} characters, and the shorter one with ${rightCodes} of ${scan.codes} codes.`, panel: scene("spoil", 6) },
         { say: `All ${scan.wrongBuilt} wrong codes were serial numbers that we built from look-alike characters. All prices were right.\nSo real mistakes are not always spread evenly, but the formula assumes that they are.`, pic: "The sheet. All crosses stand on the serial numbers at the bottom.", panel: scene("spoil", 7) },
         { say: `A poor picture is worse. At a low quality, whole codes such as ${scan.low.gone[0]} were missing from the text, with no message.\nSo scan well, and check codes against a list.`, pic: "A sheet with coarse dots. Some codes are not in the text at all.", panel: scene("spoil", 8) },
@@ -174,9 +176,9 @@ export const docs: Lesson = {
       id: "found", kind: "show", title: "Found is not answered",
       keep: "A search can find the right rows although the model can’t read them.",
       beats: [
-        { say: "Back to the price list. A row without column names still holds its product and part.\nVector search compares embeddings, so these words may be enough to find it.", pic: "A question and a row. The words for product and part light up in both.", panel: scene("found", 0) },
-        { say: `We tried ${n} price questions. The right rows were in the [[top-results|top 3]] results ${found.bare} times.\nWith column names in each row, it was also ${found.named} times.`, pic: `Two counts side by side: ${found.bare} of ${n} without names, and ${found.named} of ${n} with names.`, panel: scene("found", 1) },
-        { say: "So the names did not change what the search found. What about the answer?\nNow we give the model the right rows ourselves, so the search can’t be at fault.", pic: "The right rows go straight into the prompt.", panel: scene("found", 2) },
+        { say: "Back to the price list. With the names in the row, the answer was right. Do the names also help the search?\nLook at the row without them. It says “Aro stool” and “Foot ring”, as the question does. That may be enough.", pic: "A question and a row. The words for product and part light up in both.", panel: scene("found", 0) },
+        { say: `We asked ${n} questions about the price list. Without the names, the right rows were in the [[top-results|top 3]] for ${found.bare} of them.\nWith the names, it was ${found.named} again.`, pic: `Two counts side by side: ${found.bare} of ${n} without names, and ${found.named} of ${n} with names.`, panel: scene("found", 1) },
+        { say: "So here, the search did not need the names. What about the answer?\nTo test only the model, we put the right rows into the prompt ourselves. Then the search can’t be at fault.", pic: "The right rows go straight into the prompt.", panel: scene("found", 2) },
       ],
     },
     {
@@ -192,9 +194,9 @@ export const docs: Lesson = {
       beats: [
         { say: `${noRule.bare.wrong} answers gave a wrong value, and they sounded as sure as the right ones.\nA customer can’t see which ones to believe.`, pic: "A list of answers in the same style. Some of them have a cross.", panel: scene("rownames", 0) },
         { say: `Then we wrote the column names into each row, and changed nothing else.\n${noRule.named.right} of ${n} answers were right.`, pic: `The names move into each row. The count goes from ${noRule.bare.right} to ${noRule.named.right} of ${n}.`, panel: scene("rownames", 1) },
-        { say: `Names once, on top of these few rows, also gave ${noRule.top.right} of ${n}.\nBut with names in each row, a row still makes sense when it stands far from the top.`, pic: "A small block with the names on top, next to one row that carries its own names.", panel: scene("rownames", 2) },
-        { say: `Our [[system-prompt|system prompt]] had no instruction to say “I don’t know”. With it, rows without names gave ${rule.bare.right} right answers, and rows with names ${rule.named.right}.\nSo the names are still needed.`, pic: `A table of ${n} answers with the instruction, without names and with names: right, wrong and no value.`, panel: scene("rownames", 3) },
-        { say: "We used one small model, and a larger one may guess better.\nBut without the names, every model has to guess what a number means.", pic: "The row without names, with a question mark over each number.", panel: scene("rownames", 4) },
+        { say: `A header row above these few rows also gave ${noRule.top.right} of ${n}.\nBut in a long table, a row can lose its header. With names in each row, that can’t happen.`, pic: "A small block with the names on top, next to one row that carries its own names.", panel: scene("rownames", 2) },
+        { say: `Is an instruction enough? We added “say that you don’t know” to the [[system-prompt|system prompt]].\nWithout names, most answers now had no value, and only ${rule.bare.right} were right. With names, ${rule.named.right} were right.`, pic: `A table of ${n} answers with the instruction, without names and with names: right, wrong and no value.`, panel: scene("rownames", 3) },
+        { say: "The instruction can stop a guess, and it also stopped a few right answers. But it can’t say what a number means.\nA larger model may guess better than our small one. Without the names, it still has to guess.", pic: "The row without names, with a question mark over each number.", panel: scene("rownames", 4) },
       ],
     },
     {
@@ -206,11 +208,11 @@ export const docs: Lesson = {
       then: ["An instruction can’t put the missing names into the row."],
     },
     {
-      id: "repeats", kind: "show", title: "Lines that stand on every page",
+      id: "repeats", kind: "show", title: "Lines that repeat on every page",
       keep: "Headers and footers use tokens in the prompt. In our test, they did not harm the search.",
       beats: [
         { say: "A PDF handbook often has a header and a footer on every page. A program copies them each time.\nThey use [[token|tokens]] in the prompt, and you pay for each one.", pic: "Three pages with the same first and last line.", panel: scene("repeats", 0) },
-        { say: `Do they also harm the search? We saw no harm in our test.\nThe right help page was in the top 3 for ${header.kept} of ${header.n} questions, with these lines and without them.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
+        { say: `Do they also harm the search? In our test, they did not.\nThe right help page was in the top 3 for ${header.kept} of ${header.n} questions, with these lines and without them.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
       ],
     },
     {

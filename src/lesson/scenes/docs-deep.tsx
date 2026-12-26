@@ -19,7 +19,7 @@ export function Silent({ at }: { at: number }) {
   if (at === 0) {
     return (
       <div className={cn("mx-auto max-w-[24em] text-center", WIDE)}>
-        <Box icon={FileTextIcon}>PDF</Box><Down ms={200} /><Box icon={LibraryIcon} ms={300}>Program library</Box><Down ms={500} />
+        <Box icon={FileTextIcon}>PDF</Box><Down ms={200} /><Box icon={LibraryIcon} ms={300}>Text extraction</Box><Down ms={500} />
         <p className="sc-in mx-auto w-fit rounded-lg border bg-card px-[1em] py-[0.45em] font-semibold" style={wait(600)}>Text</p><Down ms={800} /><Box icon={SearchIcon} ms={900}>Search</Box>
       </div>
     );
@@ -220,7 +220,7 @@ export function Rownames({ at }: { at: number }) {
     return (
       <div className={cn("mx-auto max-w-[30em]", WIDE)}>
         <div className="sc-in rounded-lg border bg-card px-[0.8em] py-[0.6em]">
-          <p className="t-small font-semibold">Names on top: {TOP} of {N}</p>
+          <p className="t-small font-semibold">With a header row: {TOP} of {N}</p>
           <p className="t-small mt-[0.4em] border-b-[1.5px] border-muted-foreground pb-[0.3em] font-mono font-semibold">{NAMES.join(" | ")}</p>
           <ul className="t-small mt-[0.3em] font-mono">{BLOCK.slice(2).map((r) => <li key={r.join()}>{r.join(" | ")}</li>)}</ul>
         </div>
