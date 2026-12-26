@@ -97,7 +97,7 @@ export function Crowd({ at }: { at: number }) {
 }
 
 const invented = (n: number, id: string, label: string) => ({ id, label, value: n / N, text: `${n} of ${N}`, tone: "bad" as const });
-const Rule = () => <p className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em] max-[899px]:py-[0.3em]"><b className="font-semibold">Rule: </b>If the pages do not answer the question, say that you don’t know.</p>;
+const Rule = () => <p className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em] max-[899px]:py-[0.3em]"><b className="font-semibold">Instruction: </b>If the pages do not answer the question, say that you don’t know.</p>;
 
 const CELLS = [
   { row: "A page has the answer", answers: { tone: "ok", text: "right, if it fits the page" }, refuses: { tone: "bad", text: "wrong refusal" } },
@@ -136,7 +136,7 @@ export function Refuse({ at }: { at: number }) {
         })}
       </ul>
       <p className="mt-[0.9em]"><Say tone="bad" ms={700}>{REFUSED} wrong refusals</Say></p>
-      <Note className="mt-[0.7em]">All twenty questions, {data.each} answers each, with the right page and the rule.</Note>
+      <Note className="mt-[0.7em]">All twenty questions, {data.each} answers each, with the right page and the instruction.</Note>
     </div>
   );
   const pages = at === 3 ? <div className="sc-left"><CardPage /></div>
@@ -155,7 +155,7 @@ export function Refuse({ at }: { at: number }) {
         {at === 1 || at === 2 ? (
           <div className="mt-[1.2em] max-[899px]:mt-[0.7em]">
             <Title className="max-[899px]:!mb-[0.4em]" ms={at === 1 ? 400 : undefined}>Made-up answers</Title>
-            <Bars label={stacked ? "6em" : "7.6em"} room="5.4em" gap="0.8em" ms={at === 1 ? 500 : 0} step={at === 1 ? 0 : 300} rows={[invented(counts.missing.direct.wrong, "none", "Without the rule"), ...(at === 2 ? [invented(counts.missingRule.direct.wrong, "rule", "With the rule")] : [])]} />
+            <Bars label={stacked ? "6em" : "7.6em"} room="5.4em" gap="0.8em" ms={at === 1 ? 500 : 0} step={at === 1 ? 0 : 300} rows={[invented(counts.missing.direct.wrong, "none", "No instruction"), ...(at === 2 ? [invented(counts.missingRule.direct.wrong, "rule", "With instruction")] : [])]} />
           </div>
         ) : null}
         {at === 3 ? <div className="flex flex-col gap-[0.9em]"><div className="sc-in self-end" style={wait(500)}><Reply tone="bad">“I don’t know.”</Reply></div><Note ms={800}>We made this answer up, to show the error.</Note></div> : null}
@@ -178,7 +178,7 @@ export function Proof({ at }: { at: number }) {
   if (at >= 6) return (
     <div>
       <Title>Made-up answers without the right page</Title>
-      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With the rule"), invented(counts.missingQuote.direct.wrong, "quote", "With the rule and a quote"), ...(at === 7 ? [invented(FORMAT.fair, "fair", "And a place for “I don’t know”")] : [])]} />
+      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With instruction"), invented(counts.missingQuote.direct.wrong, "quote", "Instruction and quote"), ...(at === 7 ? [invented(FORMAT.fair, "fair", "And a place for “I don’t know”")] : [])]} />
       <Note className="mt-[1.6em]">Ten questions, {data.each} answers each. Another model can do better or worse, so test yours.</Note>
     </div>
   );
