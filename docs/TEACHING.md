@@ -51,10 +51,10 @@ On each screen, the words and the picture say the same thing at the same moment.
 
 1. **The words lead the eye to one thing**, and this thing has the same name in the picture.
 2. **The new fact is what stands out most.** Mark it, and leave everything else quiet. When the text is about x, the x values are lit.
-3. **Everything in the picture has a meaning that the reader can name**: each number, line, colour, frame and dark square. A column of numbers has a header. When you can’t say what a mark means, take it out.
+3. **Everything in the picture has a meaning that the reader can name**: each number, line, colour, frame and dark square. A column of numbers has a header. When you can’t say what a mark means, take it out. **Mark every result that is wrong, missing or empty**, also when the text is about another one. What has no mark looks right.
 4. **When the picture changes, the words say what changed**, and nothing else moves. One movement for each press. The new words come after the picture stands still.
 5. **The words do not talk about something that is not there.** A question to a model, an answer or a number from the text is also in the picture.
-6. **Say when the example changes**: “Our real guide came out mixed like this too.” When you come back: “Back to our page.”
+6. **Say when the example or the data changes**: “Our real guide came out mixed like this too.” When you come back: “Back to our page.”
 7. **Choose the kind of picture by the idea.** When the idea grows step by step, keep one picture on the screen and change a little at a time. When the subject changes, draw a new one. Neither is a rule for a whole lesson.
 8. **Show how it works, not a mood.** Cover the text: the picture still tells what happens. Cover the picture: the text still makes sense.
 9. **Never give the answer away.** Look at the question, and at the picture and the words before it. When they already say the result, show “?” there. The answer of a guess is nowhere before the guess, also not in a title.

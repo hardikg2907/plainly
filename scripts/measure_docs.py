@@ -111,7 +111,7 @@ def main(folder):
                   "bare": said("without it", "bare")[at], "named": said("without it", "named")[at]},
         "block": ROWS[SHOWN - SHOWN % 5:SHOWN - SHOWN % 5 + 5],
         "grades": grades["noRule"],
-        "examples": [{"answer": said("without it", "bare")[i], "right": grades["noRule"]["bare"][i] == "R"} for i in (0, 1, 8, 11)],
+        "examples": [{"answer": said("without it", "bare")[i], "right": grades["noRule"]["bare"][i] == "R"} for i in (0, 1, 8, 6)],
         "tool": {"default": tool["default_settings"], "helped": tool["with_top_line"], "rows": tool["n"]},
         "header": {"kept": header["raw / pypdf"]["right_page_top3"], "dropped": header["repaired (repeated lines out)"]["right_page_top3"], "n": header["raw / pypdf"]["n"]},
     })
@@ -125,7 +125,7 @@ def main(folder):
         "built": 12, "wrongBuilt": sum(w[0].startswith("SN-") for w in wrong),
         "read": [[w[0], w[1]] for w in wrong],
         "sheet": sheet(),
-        "low": {"dpi": 60, "gone": [w[0] for w in low["codes"]["which"] if w[1] is None]},
+        "low": {"dpi": 60, "gone": [w[0] for w in low["codes"]["which"] if w[1] is None], "misread": [w[0] for w in low["codes"]["which"] if w[1]]},
     })
 
     texts = load("docs-extracted.json")

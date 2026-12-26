@@ -1,4 +1,4 @@
-import { CheckIcon, MessageSquareIcon, XIcon } from "lucide-react";
+import { CheckIcon, MessageSquareIcon, MinusIcon, XIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { NodeId } from "@/content/types";
 import { cn } from "@/lib/utils";
@@ -85,12 +85,12 @@ export const Frame = ({ id, name, children, className }: { id?: NodeId; name?: s
 /** Marks words that matter. The line under them shows it without colour. */
 export const Mark = ({ children }: { children: ReactNode }) => <mark className="rounded-[0.1875rem] bg-accent px-[0.15em] font-semibold text-foreground underline decoration-2 underline-offset-[0.2em]">{children}</mark>;
 
-/** Right or wrong in a row of small boxes, one for each question. */
-export const Ticks = ({ list, columns, ms = 0, step = 35 }: { list: boolean[]; columns: number; ms?: number; step?: number }) => (
+/** Right, wrong or neither (null) in a row of small boxes, one for each question. */
+export const Ticks = ({ list, columns, ms = 0, step = 35 }: { list: (boolean | null)[]; columns: number; ms?: number; step?: number }) => (
   <span aria-hidden="true" className="grid gap-[0.28em]" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
     {list.map((ok, i) => {
-      const Icon = ok ? CheckIcon : XIcon;
-      return <i key={i} className={cn("sc-in grid h-[1.7em] place-items-center rounded-[0.25rem] border", ok ? "border-good bg-good-soft text-good" : "border-bad bg-bad-soft text-bad")} style={wait(ms + i * step)}><Icon strokeWidth={3} className="size-[0.85em] max-w-full" /></i>;
+      const Icon = ok === null ? MinusIcon : ok ? CheckIcon : XIcon;
+      return <i key={i} className={cn("sc-in grid h-[1.7em] place-items-center rounded-[0.25rem] border", ok === null ? "bg-card text-muted-foreground" : ok ? "border-good bg-good-soft text-good" : "border-bad bg-bad-soft text-bad")} style={wait(ms + i * step)}><Icon strokeWidth={3} className="size-[0.85em] max-w-full" /></i>;
     })}
   </span>
 );

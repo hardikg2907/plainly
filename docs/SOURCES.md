@@ -189,8 +189,8 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | guess, beat | With the right rows, 5 of 14 answers were right without names, and 14 with names in each row or once on top. | measured | supported | `docs-table.json` and `docs-grades.json`, read by hand. |
 | beat | With an instruction to say “I don’t know”, 2 answers were right without names, and 10 with names. | measured | supported | `docs-table.json` and `docs-grades.json`, read by hand. |
 | beat | The scan gave 213 of 222 characters right, and 23 of 30 codes. All 7 wrong codes were built from look-alike characters. | measured | supported | `docs-scan.json`, the OCR of macOS, one sheet. |
-| beat | At 60 dpi, whole codes were missing from the text. | measured | supported | `docs-scan.json`. |
-| beat | Headers and footers did not change the top 3 result: 29 of 38 both times. | measured | supported | `docs-table.json`. |
+| beat | At a low quality (60 dpi), 9 of 30 codes were wrong and 6 more were missing from the text. | measured | supported | `docs-scan.json`. |
+| beat | A handbook with and without its headers and footers did not change the top 3 result for our help pages: 29 of 38 both times. | measured | supported | `docs-table.json`. The handbook of 5 pages stood next to the 40 help pages. |
 
 ## 4. Chunking
 

@@ -39,11 +39,12 @@ For the plan of a chapter, answer 1, 7 and 8, and say whether the order of the l
 Also read parts 2 to 4 of `docs/TEACHING.md`. Look at each screen alone, large enough to read every label.
 
 1. Read each sentence, and point at its thing in the picture. Write down each sentence that has nothing to point at.
-2. Point at each number, colour, line and frame in the picture. Write down each one that neither the words nor a label explains.
-3. Cover the words. What does the picture say? Does it say the same as the words?
-4. Go from one screen to the next. What changed in the picture, and do the words speak about this change?
-5. Does the picture before a question show the answer?
-6. Read all thoughts out loud, one after the other. Where does it stop sounding like one person who explains one thing? Compare with the table in part 2.
+2. Point at each number, colour, line and frame in the picture. Write down each one that neither the words nor a label explains. Grey lines that stand for text need no label.
+3. Is there a number, a code or an answer that is wrong or missing, and has no mark? Do two screens show different results for the same test, and nothing says why?
+4. Cover the words. What does the picture say? Does it say the same as the words?
+5. Go from one screen to the next. What changed in the picture, and do the words speak about this change?
+6. Does the picture before a question show the answer? Look at the screens of the questions and their results too.
+7. Read all thoughts out loud, one after the other. Where does it stop sounding like one person who explains one thing? Compare with the table in part 2.
 
 ## Role: Reader on a phone and a keyboard
 Play each lesson yourself, on a phone size and on a desktop, in the dark and the light theme.

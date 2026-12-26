@@ -19,9 +19,11 @@ const File = ({ name, ask, ms, children, className }: { name: string; ask: boole
   </li>
 );
 
+const Dots = ({ rows, wide }: { rows: number; wide: number }) => <>{range(rows).map((i) => <span key={i} className="flex gap-[0.25em]">{range(i % 2 ? wide - 3 : wide).map((k) => <i key={k} className="size-[0.3em] rounded-full bg-muted-foreground" />)}</span>)}</>;
+
 /** What must still be true of the text after a file was read. */
 const Kept = ({ name, ms, children }: { name: string; ms: number; children: ReactNode }) => (
-  <li className="sc-in flex flex-col gap-[0.5em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.8em] py-[0.7em]" style={wait(ms)}>
+  <li className="sc-in flex flex-col gap-[0.5em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.7em]" style={wait(ms)}>
     <div aria-hidden="true" className="flex h-[6.2em] flex-col justify-center gap-[0.5em]">{children}</div>
     <span className="t-small text-center font-semibold">{name}</span>
   </li>
@@ -30,17 +32,19 @@ const Kept = ({ name, ms, children }: { name: string; ms: number; children: Reac
 export function Folder({ at }: { at: number }) {
   const ask = at === 2;
   if (at === 1) return (
-    <div className={cn("mx-auto max-w-[28em]", WIDE)}>
-      <ul className="grid grid-cols-2 gap-x-[1.4em]">
-        <File name="Guide, a PDF" ask={false} ms={0} className="h-[6em]"><span className="grid grid-cols-2 gap-x-[0.7em] gap-y-[0.55em]">{range(8).map((i) => <Stroke key={i} />)}</span></File>
-        <File name="Price list, a table" ask={false} ms={0} className="h-[6em] gap-[0.4em]">{range(4).map((i) => <span key={i} className="grid grid-cols-4 gap-[0.3em] border-b pb-[0.35em]">{range(4).map((k) => <Stroke key={k} />)}</span>)}</File>
+    <div className={cn("mx-auto max-w-[30em]", WIDE)}>
+      <ul className="grid grid-cols-3 gap-x-[1em]">
+        <File name="Guide" ask={false} ms={0} className="h-[6em]"><span className="grid grid-cols-2 gap-x-[0.7em] gap-y-[0.55em]">{range(8).map((i) => <Stroke key={i} />)}</span></File>
+        <File name="Price list" ask={false} ms={0} className="h-[6em] gap-[0.4em]">{range(4).map((i) => <span key={i} className="grid grid-cols-4 gap-[0.3em] border-b pb-[0.35em]">{range(4).map((k) => <Stroke key={k} />)}</span>)}</File>
+        <File name="Scan" ask={false} ms={0} className="h-[6em] bg-muted"><Dots rows={4} wide={9} /></File>
       </ul>
       <Down ms={300} />
       <p className="sc-in mx-auto flex w-fit items-center gap-[0.5em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[1em] py-[0.55em] font-semibold" style={wait(400)}><ScanTextIcon aria-hidden="true" strokeWidth={1.8} className="size-[1.3em]" />Document parsing</p>
       <Down ms={700} />
-      <ul className="grid grid-cols-2 gap-x-[1.4em]">
+      <ul className="grid grid-cols-3 gap-x-[1em]">
         <Kept name="Right order" ms={800}>{range(4).map((i) => <span key={i} className="flex items-center gap-[0.5em] font-mono text-[0.85em] leading-none">{i + 1}<Stroke className={i % 2 ? "w-3/5" : "w-4/5"} /></span>)}</Kept>
         <Kept name="Still a table" ms={1050}><span className="grid grid-cols-3 gap-[0.3em]">{range(9).map((i) => <span key={i} className={cn("h-[1.5em] rounded-[0.1875rem] border", i < 3 && "bg-track")} />)}</span></Kept>
+        <Kept name="Characters" ms={1300}><span className="text-center font-mono text-[1.3em] font-semibold">E-018</span></Kept>
       </ul>
     </div>
   );
@@ -54,7 +58,7 @@ export function Folder({ at }: { at: number }) {
         {range(5).map((i) => <span key={i} className="grid grid-cols-4 gap-[0.3em] border-b pb-[0.35em]">{range(4).map((k) => <Stroke key={k} />)}</span>)}
       </File>
       <File name="Scan of a sheet" ask={ask} ms={450} className="rotate-[2deg] bg-muted">
-        {range(5).map((i) => <span key={i} className="flex gap-[0.25em]">{range(i % 2 ? 9 : 12).map((k) => <i key={k} className="size-[0.3em] rounded-full bg-muted-foreground" />)}</span>)}
+        <Dots rows={5} wide={12} />
       </File>
     </ul>
   );
@@ -131,7 +135,7 @@ export function Signs({ at }: { at: number }) {
       </ul>
       <div className="sc-in mt-[1.2em] max-[599px]:mt-[0.7em]" style={wait(500)}><Ask>{GUIDE_QUESTION}</Ask></div>
       <div className="sc-in mt-[0.8em] max-[599px]:mt-[0.5em]" style={wait(900)}>
-        <Reply tone="bad" className="ml-auto">“{MIXED_ANSWER}”</Reply>
+        <Reply tone="bad" className="ml-auto">“{MIXED_ANSWER.replace(/return within.*/, "")}<Mark>{/return within.*/.exec(MIXED_ANSWER)![0]}</Mark>”</Reply>
         <p className="mt-[0.5em] text-right"><Say tone="bad">Deskly has no such rule</Say></p>
       </div>
     </div>
@@ -145,12 +149,10 @@ export function Tablerow({ at }: { at: number }) {
   if (at === 0) {
     return (
       <div className={cn("mx-auto max-w-[30em]", WIDE)}>
-        <p className="flex flex-wrap gap-[0.35em] border-b-[1.5px] border-muted-foreground pb-[0.6em]">
-          {NAMES.map((n, i) => <b key={n} className="sc-in rounded border bg-card px-[0.5em] py-[0.15em] font-semibold" style={wait(i * 80)}>{n}</b>)}
-        </p>
-        <ul className="t-small mt-[0.6em] flex flex-col gap-[0.35em] font-mono">
-          {BLOCK.map((r, i) => <li key={r.join()} className="sc-fade border-b pb-[0.35em]" style={wait(500 + i * 90)}>{bare(r)}</li>)}
-        </ul>
+        <table className="t-small w-full border-collapse text-left max-[599px]:text-[0.75rem]">
+          <thead><tr className="border-b-[1.5px] border-muted-foreground bg-card align-bottom">{NAMES.map((n, i) => <th key={n} scope="col" className="sc-in p-[0.35em] leading-tight font-semibold max-[599px]:px-[0.12em]" style={wait(i * 80)}>{n}</th>)}</tr></thead>
+          <tbody>{BLOCK.map((r, i) => <tr key={r.join()} className={cn("sc-fade border-b", i === 0 && "max-[599px]:hidden")} style={wait(500 + i * 90)}>{r.map((v, k) => <td key={k} className="p-[0.35em] py-[0.5em] max-[599px]:px-[0.12em] max-[599px]:py-[0.35em]">{v}</td>)}</tr>)}</tbody>
+        </table>
         <Note className="mt-[0.8em]" ms={900}>{PRICE_LIST} rows in all.</Note>
       </div>
     );
@@ -302,11 +304,11 @@ export function Look({ at }: { at: number }) {
     return (
       <div className={cn("mx-auto grid max-w-[36em] grid-cols-[5fr_4fr] items-center gap-[1em] max-[599px]:grid-cols-1", WIDE)}>
         <Paper title="The file" className="sc-in">
-          <span className="t-small mt-[0.4em] grid grid-cols-[auto_auto] justify-between gap-x-[0.8em] gap-y-[0.55em]">{LINES.map((l) => <span key={l.text}>{l.text}</span>)}</span>
+          <span className="t-small mt-[0.4em] grid grid-cols-[auto_auto] justify-between gap-x-[0.8em] gap-y-[0.55em]">{LINES.map((l) => <span key={l.text}>{l.x > 200 ? <Mark>{l.text}</Mark> : l.text}</span>)}</span>
         </Paper>
         <div {...now(true)} className="sc-in rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.8em] py-[0.7em]" style={wait(300)}>
           <p className="font-semibold">Its text</p>
-          <ol className="t-small mt-[0.3em] font-mono">{ACROSS.map((i, k) => <li key={i} className="sc-fade" style={wait(500 + k * 150)}>{LINES[i]!.text}</li>)}</ol>
+          <ol className="t-small mt-[0.3em] font-mono">{ACROSS.map((i, k) => <li key={i} className="sc-fade" style={wait(500 + k * 150)}>{LINES[i]!.x > 200 ? <Mark>{LINES[i]!.text}</Mark> : LINES[i]!.text}</li>)}</ol>
         </div>
       </div>
     );

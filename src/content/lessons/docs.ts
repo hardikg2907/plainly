@@ -31,7 +31,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "So far, our search read 40 help pages. They were clean text already, so there was nothing to do.\nBut a real shop has other files too: a guide as a PDF, a price list, and a scan of a sheet.", pic: "One clean help page, and next to it a two-column PDF, a price list and a photo of a sheet.", panel: scene("folder", 0) },
         { say: "A search can only use text. So before everything else, a program must open each file and get its text.\nIn our diagram, this is a new box: “Read the files”.", pic: "The diagram of the assistant has a new box, “Read the files”, before the help pages.", pipe: { show: base, focus: "read" } },
-        { say: "It is not enough to get all the words. They must also stay in the right order, and a table must stay a table.\nThis whole step is called [[parsing|document parsing]].", pic: "The guide and the price list go into a box, “Document parsing”. Out come lines in the right order, and a table that is still a table.", panel: scene("folder", 1) },
+        { say: "It is not enough to get all the words. They must also stay in the right order, a table must stay a table, and a scan must become characters.\nThis whole step is called [[parsing|document parsing]].", pic: "The guide, the price list and the scan go into a box, “Document parsing”. Out come lines in the right order, a table that is still a table, and characters.", panel: scene("folder", 1) },
         { say: "Many programs can do this for you. We gave them the three files, and not one of them reported an error.\nWould you trust the text that came out?", pic: "The three files, each with a question mark.", panel: scene("folder", 2) },
       ],
     },
@@ -140,7 +140,7 @@ export const lesson: Lesson = {
       keep: "A PDF does not say what is a table or a paragraph, so each program guesses.",
       beats: [
         { say: "The shortest way is text extraction: a library takes the characters out of the PDF, and you give them to the search.\nYou have seen that this can go wrong. But why is it so hard?", pic: "A PDF goes into a box, “Text extraction”, and its text goes straight into the search.", panel: scene("silent", 0) },
-        { say: "A PDF is made to look right on paper. You see a header, a table and a paragraph.\nBut the file has none of these names. It holds short texts and their positions, so a program has to guess the rest.", pic: "A page as we see it, with its parts named, next to what the file holds: short texts and their coordinates.", panel: scene("silent", 1) },
+        { say: "A PDF is made to look right on paper. You see a title, a table and a paragraph.\nBut the file has none of these names. It holds short texts and their positions, so a program has to guess the rest.", pic: "A page as we see it, with its parts named, next to what the file holds: short texts and their coordinates.", panel: scene("silent", 1) },
         { say: "And each program guesses in its own way. One took our price list apart and put each value on its own line.\nAnother kept each row whole, but the column names were only in the first line.", pic: "The same table as two texts. In one, each value has its own line. In the other, the rows are whole.", panel: scene("silent", 2) },
         { say: `Some libraries can also find tables. Ours looks for drawn lines, but our table has none between its columns: ${tool.default} of ${tool.rows} rows found.\nWe gave it the columns, and a line above the first row. Then it found all ${tool.helped}.`, pic: `Two bars: ${tool.default} of ${tool.rows} rows with normal settings, and ${tool.helped} after the columns and one line are given.`, panel: scene("silent", 3) },
         { say: "In a real project, you start with such tools. pdfplumber gives each text with its x and y. Tesseract does OCR.\nDocling looks for the order, the tables and the text in scans. All three are free, and all three can guess wrong.", pic: "Three tools, and next to each one what it gives you.", panel: scene("silent", 4) },
@@ -151,12 +151,13 @@ export const lesson: Lesson = {
       keep: "A code with one wrong character is a wrong code.",
       beats: [
         { say: `Now the scan. Say that OCR reads ${count(SHEET.right * 100)} of 100 characters right, and 1 wrong.\nThat sounds good. But a customer asks for a code.`, pic: "A row of 100 characters. One of them has a cross.", panel: scene("spoil", 0) },
-        { say: "A code with one wrong character is a wrong code, because a search for it does not find it.\nSo what counts is how many codes are whole.", pic: `A code of ${SHEET.signs} characters. One character changes, and the whole code gets a cross.`, panel: scene("spoil", 1) },
+        { say: "A code with one wrong character is a wrong code, because a search for it does not find it.\nSo what counts is how many codes are right.", pic: `A code of ${SHEET.signs} characters. One character changes, and the whole code gets a cross.`, panel: scene("spoil", 1) },
         { say: `Take a sheet with ${count(SHEET.codes)} codes, and give each code ${SHEET.signs} characters.\nThat makes ${count(allSigns)} characters, and 1 of each 100 is wrong.`, pic: `${count(SHEET.codes)} small codes, and under them the total of ${count(allSigns)} characters.`, panel: scene("spoil", 2) },
       ],
     },
     {
       id: "spoil-ask", kind: "number",
+      teach: [`${count(SHEET.codes)} codes have ${SHEET.signs} characters each. 1 of each 100 characters is wrong.`],
       ask: `About how many of the ${count(SHEET.codes)} codes are wrong?`,
       value: wrongSigns, tolerance: wrongSigns - wrongCodes,
       hint: "Count the wrong characters first. Each one can spoil one code.",
@@ -170,8 +171,8 @@ export const lesson: Lesson = {
         { say: `One character is right with a probability of ${SHEET.right}. For all ${SHEET.signs}, we multiply ${SHEET.right} by itself ${SHEET.signs} times.\nThat gives ${rightShare.toFixed(3)}.`, pic: `${SHEET.signs} boxes, each with ${SHEET.right}, multiplied together to ${rightShare.toFixed(3)}.`, panel: scene("spoil", 4) },
         { say: `So about ${count(SHEET.codes - wrongCodes)} of ${count(SHEET.codes)} codes are right, and ${wrongCodes} are wrong.\nThat is 1 code in ${Math.round(SHEET.codes / wrongCodes)}, although the program reads ${count(SHEET.right * 100)} of 100 characters right.`, pic: `The formula: ${SHEET.right} to the power of ${SHEET.signs} is ${rightShare.toFixed(3)}. So ${wrongCodes} codes are wrong.`, panel: scene("spoil", 5) },
         { say: `Our own scan, at good quality, got ${rightSigns} of ${scan.signs} characters right.\nBut only ${rightCodes} of its ${scan.codes} codes were right.`, pic: `Two bars: ${rightSigns} of ${scan.signs} characters, and the shorter one with ${rightCodes} of ${scan.codes} codes.`, panel: scene("spoil", 6) },
-        { say: `All ${scan.wrongBuilt} wrong codes were serial numbers that we built from look-alike characters. All prices were right.\nThe formula assumes that mistakes are spread evenly. So use it as a first estimate, and count on your own scan.`, pic: "The sheet. All crosses stand on the serial numbers at the bottom.", panel: scene("spoil", 7) },
-        { say: `A poor picture is worse. At a low quality, whole codes such as ${scan.low.gone[0]} were missing from the text, with no message.\nSo scan well, and check codes against a list.`, pic: "A sheet with coarse dots. Some codes are not in the text at all.", panel: scene("spoil", 8) },
+        { say: `All ${scan.wrongBuilt} wrong codes were serial numbers that we built from look-alike characters.\nThe formula assumes that mistakes are spread evenly. So use it as a first estimate, and count on your own scan.`, pic: "The sheet. All crosses stand on the serial numbers at the bottom.", panel: scene("spoil", 7) },
+        { say: `A poor picture is worse. Now ${scan.low.misread.length} codes were wrong, and ${scan.low.gone.length} more, such as ${scan.low.gone[0]}, were missing from the text, with no message.\nSo scan well, and check codes against a list.`, pic: "The same sheet at a low quality. More codes have a cross, and some are struck out, because they are not in the text at all.", panel: scene("spoil", 8) },
       ],
     },
     {
@@ -185,7 +186,7 @@ export const lesson: Lesson = {
     },
     {
       id: "found-guess", kind: "choice", guess: true,
-      ask: `Our small model gets the right rows, without column names. For how many of ${n} price questions is its answer right?`,
+      ask: `Our small model gets the right rows, without column names. For how many of our ${n} questions is its answer right?`,
       options: [`All ${n}`, `${n - 3}`, `${noRule.bare.right}`], ok: 2, miss: {},
       hint: "Each row has four numbers, and nothing says what they mean.",
       then: [`Only ${noRule.bare.right} of ${n} answers were right. ${noRule.bare.wrong} gave a wrong value, and ${noRule.bare.none} gave none.`],
@@ -197,8 +198,8 @@ export const lesson: Lesson = {
         { say: `${noRule.bare.wrong} answers gave a wrong value, and they sounded as sure as the right ones.\nA customer can’t see which ones to believe.`, pic: "A list of answers in the same style. Some of them have a cross.", panel: scene("rownames", 0) },
         { say: `Then we wrote the column names into each row, and changed nothing else.\n${noRule.named.right} of ${n} answers were right.`, pic: `The names move into each row. The count goes from ${noRule.bare.right} to ${noRule.named.right} of ${n}.`, panel: scene("rownames", 1) },
         { say: `A header row above these few rows also gave ${noRule.top.right} of ${n}.\nBut in a long table, a row can lose its header. With names in each row, that can’t happen.`, pic: "A small block with the names on top, next to one row that carries its own names.", panel: scene("rownames", 2) },
-        { say: `Is an instruction enough? We added “say that you don’t know” to the [[system-prompt|system prompt]].\nWithout names, most answers now had no value, and only ${rule.bare.right} were right. With names, ${rule.named.right} were right.`, pic: `A table of ${n} answers with the instruction, without names and with names: right, wrong and no value.`, panel: scene("rownames", 3) },
-        { say: "The instruction can stop a guess, and it also stopped a few right answers. But it can’t say what a number means.\nA larger model may guess better than our small one. Without the names, it still has to guess.", pic: "The row without names, with a question mark over each number.", panel: scene("rownames", 4) },
+        { say: `Is an instruction enough? We added “say that you don’t know” to the [[system-prompt|system prompt]].\nIt stopped most wrong answers, but also right ones: ${noRule.bare.right} became ${rule.bare.right} without names, and ${noRule.named.right} became ${rule.named.right} with them.`, pic: `A table of ${n} answers, without names and with names, each without and with the instruction: right, wrong and no value.`, panel: scene("rownames", 3) },
+        { say: "An instruction can stop a guess. But it can’t say what a number means.\nA larger model may guess better than our small one. Without the names, it still has to guess.", pic: "The row without names, with a question mark over each number.", panel: scene("rownames", 4) },
       ],
     },
     {
@@ -214,7 +215,7 @@ export const lesson: Lesson = {
       keep: "Headers and footers use tokens in the prompt. In our test, they did not harm the search.",
       beats: [
         { say: "Not every ugly text gives wrong answers. A handbook often has a header and a footer on every page, and a program copies them each time.\nThey use [[token|tokens]] in the prompt, and you pay for each one.", pic: "Three pages with the same first and last line.", panel: scene("repeats", 0) },
-        { say: `Do they also harm the search? In our test, they did not: it found the right page for ${header.kept} of ${header.n} questions, both times.\nSo remove them to save tokens: look for a line that comes back on every page.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
+        { say: `Do they also harm the search? We put such a handbook next to our help pages.\nWith these lines and without them, the search found the right page for ${header.kept} of ${header.n} questions. To save tokens, remove lines that come back on every page.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
       ],
     },
     {
@@ -225,12 +226,12 @@ export const lesson: Lesson = {
         { say: "It saves a [[hash]] of each file, like a fingerprint of the content.\nIt is a short text that a program computes, and changed content gives another hash.", pic: "Each content gets a short row of letters and digits. One digit of the content changes, and its hash changes completely.", panel: scene("changes", 1) },
         { say: "Next time, compare. Same hash: skip the file. Another one, or a new file: read it.\nA saved file that is gone: remove its text from the search.", pic: "Two lists side by side, saved and now. One file is skipped, one is read again, one is new, and one is removed.", panel: scene("changes", 2) },
         { say: "One case hides from this check. You change your parsing program, so the text changes, but the files do not.\nThen read all files again.", pic: "The hashes stay the same, and the text that comes out is different.", panel: scene("changes", 3) },
-        { say: "Which files to read is one half. The last lesson of this chapter shows the other half.\nThere, a search over millions of texts stays up to date.", pic: "The changed file points to a large search.", panel: scene("changes", 4) },
+        { say: "Now you know which file to read again. Then the search must replace only the text of this file.\nThe last lesson of this chapter shows how, with millions of texts.", pic: "The changed file points to one marked text among many in the search.", panel: scene("changes", 4) },
       ],
     },
     {
       id: "changes-ask", kind: "choice",
-      ask: "Last week, somebody deleted the old returns PDF from the folder. The assistant still quotes it. What is missing?",
+      ask: "Last week, somebody deleted the old warranty PDF from the folder. The assistant still quotes it. What is missing?",
       options: ["An instruction to prefer the newest of all files", "A new hash for every file that is still in the folder", "A step that removes the text of files that are gone"], ok: 2,
       miss: { 0: "The old text is still in the search. It can still be found, with or without an instruction.", 1: "The other files did not change. Their text is not the problem." },
       hint: "The check goes through the files in the folder. What about a file that is not there?",

@@ -1,7 +1,7 @@
 import { ArrowRightIcon, FileTextIcon, type LucideIcon, LibraryIcon, MinusIcon, PlusIcon, RefreshCwIcon, SearchIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { AFTER, APART, BEFORE, BLOCK, CODE_LIST, CODES, DPI, EXAMPLES, FOUND, GONE, HEADER, MISREAD, N, NAMES, PRINTS, QUESTION, RIGHT_CODES, RIGHT_SIGNS, ROW, ROWS, RULE, SHEET, SIGNS, TOOL, TOP } from "./docs-deep.data";
+import { AFTER, APART, BEFORE, BLOCK, CODE_LIST, CODES, EXAMPLES, FOUND, GONE, HEADER, LOW_MISREAD, MISREAD, N, NAMES, NO_RULE, PRINTS, QUESTION, RIGHT_CODES, RIGHT_SIGNS, ROW, ROWS, RULE, SHEET, SIGNS, TOOL, TOP } from "./docs-deep.data";
 import { Ask, Bars, Formula, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, wait } from "./shapes";
 
 const WIDE = "min-[900px]:text-[1.2em]";
@@ -32,7 +32,7 @@ export function Silent({ at }: { at: number }) {
         <div className="sc-in flex flex-col">
           <p className="t-small mb-[0.4em] text-muted-foreground">What we see</p>
           <div className="flex flex-1 flex-col gap-[0.6em] rounded-lg border bg-card p-[0.6em]">
-            <p className={PART}><span className="t-small block text-muted-foreground">Header</span><b>Price list</b></p>
+            <p className={PART}><span className="t-small block text-muted-foreground">Title</span><b>Price list</b></p>
             <p className={PART}><span className="t-small block text-muted-foreground">Table</span><span className="grid grid-cols-2"><b>Part</b><b>Price</b><span>Foot ring</span><span>13</span></span></p>
             <p className={PART}><span className="t-small block text-muted-foreground">Paragraph</span><span className="mt-[0.3em] flex flex-col gap-[0.4em]"><Stroke /><Stroke className="w-3/4" /></span></p>
           </div>
@@ -48,11 +48,11 @@ export function Silent({ at }: { at: number }) {
   }
   if (at === 2) {
     return (
-      <div className={cn("mx-auto grid max-w-[34em] grid-cols-[2fr_3fr] items-start gap-[0.8em]", WIDE)}>
+      <div className={cn("mx-auto grid max-w-[34em] grid-cols-[2fr_3fr] items-start gap-[0.8em] max-[599px]:grid-cols-2", WIDE)}>
         {[["One program", APART], ["Another program", ROWS]].map(([name, lines], i) => (
           <div key={name as string} className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.6em]" style={wait(i * 500)}>
             <p className="font-semibold">{name}</p>
-            <ul className="t-small mt-[0.4em] font-mono">{(lines as string[]).map((l, k) => <li key={k} className="sc-fade border-b py-[0.15em]" style={wait(200 + i * 500 + k * 80)}>{l}</li>)}</ul>
+            <ul className="t-small mt-[0.4em] font-mono">{(lines as string[]).map((l, k) => <li key={k} className="sc-fade border-b py-[0.15em]" style={wait(200 + i * 500 + k * 80)}>{l}</li>)}<li>…</li></ul>
           </div>
         ))}
       </div>
@@ -92,13 +92,13 @@ const Code = ({ signs, bad, ms = 0 }: { signs: string; bad: number[]; ms?: numbe
 function Sheet({ poor }: { poor?: boolean }) {
   return (
     <div className={cn("mx-auto max-w-[28em]", WIDE)}>
-      <p className="t-small mb-[0.5em] text-muted-foreground">{poor ? `Our sheet, scanned at ${DPI} dpi` : "Our sheet, scanned at good quality"}</p>
+      <p className="t-small mb-[0.5em] text-muted-foreground">{poor ? "Our sheet, scanned at a low quality. Struck out: missing in the text" : "Our sheet, scanned at a good quality"}</p>
       <ul className="t-small grid grid-cols-3 gap-[0.25em] font-mono">
         {CODE_LIST.map((c, i) => {
-          const gone = poor && GONE.includes(c), wrong = !poor && MISREAD.includes(c);
+          const gone = poor && GONE.includes(c), wrong = (poor ? LOW_MISREAD : MISREAD).includes(c);
           return (
             <li key={c} className={cn("sc-fade flex items-center justify-between gap-[0.2em] rounded border px-[0.35em] py-[0.1em]", gone ? "border-dashed border-bad" : "bg-card", wrong && "border-[1.5px] border-bad font-semibold")} style={wait(i * 20)}>
-              <span className={gone ? "font-sans text-bad" : undefined}>{gone ? "missing" : c}</span>{wrong ? <Cross ms={700} /> : null}
+              <span className={gone ? "text-bad line-through decoration-2" : undefined}>{c}{gone ? <span className="sr-only">, missing</span> : null}</span>{wrong ? <Cross ms={700} /> : null}
             </li>
           );
         })}
@@ -196,7 +196,7 @@ export function Found({ at }: { at: number }) {
   );
 }
 
-const Group = ({ name, list, ms }: { name: string; list: boolean[]; ms: number }) => (
+const Group = ({ name, list, ms }: { name: string; list: (boolean | null)[]; ms: number }) => (
   <div>
     <p className="sc-fade mb-[0.4em] flex justify-between gap-[1em] font-semibold" style={wait(ms)}><span>{name}</span><span>{list.filter(Boolean).length} of {list.length} right</span></p>
     <Ticks list={list} columns={7} ms={ms} />
@@ -224,6 +224,7 @@ export function Rownames({ at }: { at: number }) {
         <Group name="Without names" list={BEFORE} ms={0} />
         <p className="sc-in rounded-lg border bg-card px-[0.8em] py-[0.45em]" style={wait(600)}>{named(ROW, 2)}{named(ROW, 5)}…</p>
         <Group name="With names" list={AFTER} ms={900} />
+        <p className="t-small flex items-center gap-[0.4em] text-muted-foreground"><MinusIcon aria-hidden="true" strokeWidth={3} className="size-[1em]" />The answer has no value</p>
       </div>
     );
   }
@@ -245,14 +246,14 @@ export function Rownames({ at }: { at: number }) {
   if (at === 3) {
     return (
       <div className={cn("mx-auto max-w-[28em]", WIDE)}>
-        <p className="t-small mb-[0.6em] text-muted-foreground">With “say that you don’t know”, {N} questions</p>
+        <p className="t-small mb-[0.6em] text-muted-foreground">Answers to {N} questions</p>
         <table className="w-full border-collapse text-center">
           <thead><tr className="border-b-[1.5px] border-muted-foreground"><td /><th scope="col" className="pb-[0.3em] font-semibold"><Say tone="ok">Right</Say></th><th scope="col" className="pb-[0.3em] font-semibold"><Say tone="bad">Wrong</Say></th><th scope="col" className="pb-[0.3em] font-semibold">No value</th></tr></thead>
           <tbody>
-            {([["Without names", RULE.bare], ["With names", RULE.named]] as const).map(([name, r], i) => (
-              <tr key={name} className="sc-in border-b" style={wait(200 + i * 500)}>
-                <th scope="row" className="py-[0.6em] text-left font-medium">{name}</th>
-                {COUNTS.map((k) => <td key={k} className="text-[1.6em] font-semibold">{r[k]}</td>)}
+            {([["Without names", false, NO_RULE.bare], ["Without names", true, RULE.bare], ["With names", false, NO_RULE.named], ["With names", true, RULE.named]] as const).map(([name, told, r], i) => (
+              <tr key={i} className={cn("sc-in border-b", told && "bg-card")} style={wait(200 + i * 300)}>
+                <th scope="row" className="py-[0.4em] pl-[0.4em] text-left leading-tight font-medium">{name}{told ? <span className="t-small block font-normal text-muted-foreground">and the instruction</span> : null}</th>
+                {COUNTS.map((k) => <td key={k} className="text-[1.4em] font-semibold">{r[k]}</td>)}
               </tr>
             ))}
           </tbody>
@@ -319,7 +320,6 @@ export function Changes({ at }: { at: number }) {
       <div className={cn("mx-auto max-w-[26em]", WIDE)}>
         <p className="t-small mb-[0.5em] text-muted-foreground">Content and its hash</p>
         <div className="flex flex-col gap-[0.7em]"><Change name={PRINTS.oldPrice} ms={0} /><Change name={PRINTS.newPrice} ms={700} /></div>
-        <Note className="mt-[0.8em]">The first 6 characters of SHA-256.</Note>
       </div>
     );
   }
@@ -358,6 +358,7 @@ export function Changes({ at }: { at: number }) {
       <Down ms={300} />
       <Frame id="search" className="sc-in">
         <ul aria-label="A search over millions of texts" className="grid grid-cols-12 gap-[0.25em]">{range(96).map((i) => <li key={i} className={cn("sc-fade h-[0.9em] rounded-[2px] border border-control-border bg-card", i === 40 && "border-[2px] border-foreground")} style={wait(500 + i * 6)} />)}</ul>
+        <p className="sc-in mt-[0.6em] text-center font-semibold" style={wait(1100)}>Replace only the marked text</p>
       </Frame>
     </div>
   );
