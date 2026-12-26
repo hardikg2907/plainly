@@ -151,7 +151,7 @@ export const pages = (site: string): PluginOption => ({
       const { write }: typeof Written = await ssr.runner.import(`${SRC}written.tsx`);
       const html = await write(path);
       if (/<script|<template|<!--\$[?!]-->/.test(html)) this.error(`${path} is not complete without a script.`);
-      const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?$/, ""))), all).filter((c) => !main.has(c));
+      const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?(\?.*)?$/, ""))), all).filter((c) => !main.has(c));
       const css = [...new Set(own.flatMap((c) => [...(c.viteMetadata?.importedCss ?? [])]))];
       const links = [...css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`), ...own.map((c) => `<link rel="modulepreload" crossorigin href="/${c.fileName}">`)];
       const twin = path === "/" ? "llms.txt" : `${path.slice(1)}.md`;
