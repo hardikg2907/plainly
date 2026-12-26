@@ -19,7 +19,8 @@ const shared = (id: string) => {
 };
 const lamp = shared("sku-4417"), countries = shared("countries");
 const hot = ["A 0.7 1", "A 0.7 2", "A 0.7 3"] as const;
-const range = (set: typeof second) => `${Math.min(...hot.map((r) => set.runs[r].bad))} to ${Math.max(...hot.map((r) => set.runs[r].bad))}`;
+const { first } = written.sets;
+const hotBad = hot.map((r) => first.runs[r].bad);
 
 const full: NodeId[] = ["question", "rewrite", "pages", "search", "prompt", "model", "answer"];
 const ride: NodeId[] = ["question", "rewrite", "search", "prompt", "model", "answer"];
@@ -62,7 +63,7 @@ const TESTS = {
 };
 
 export const lesson: Lesson = {
-  id: "chat", chapter: "search", title: "Query rewriting", line: "Turn a chat message into a full search question", minutes: 18, question: "chat",
+  id: "chat", chapter: "search", title: "Query rewriting", line: "Turn a chat message into a full search question", minutes: 20, question: "chat",
   see: "Why a follow-up message can get the wrong page, and how a model turns it into a standalone question.",
   builds: "The code around a rewrite in Python: which messages go in, and when to use the result.",
   steps: [
@@ -70,29 +71,29 @@ export const lesson: Lesson = {
       id: "alone", kind: "show", title: "The same words, two meanings",
       keep: "A search that gets only the last message can’t know what the chat was about.",
       beats: [
-        { say: `A customer tells our assistant: “${earbuds}”\nThen they ask: “${short}” This is a [[follow-up|follow-up question]], because it needs the messages before it.`, pic: `A chat with three messages. The last one, “${short}”, is marked.`, panel: scene("twins", 0) },
-        { say: `Another customer writes: “${build}” An RX-7 order is one that we build for a business.\nThen they ask the very same words: “${short}”`, pic: "A second chat next to the first one. Its last message is the same.", panel: scene("twins", 1) },
-        { say: `The [[query]] is what the search gets. Here it is only the last message, so both searches give the same list.\nBut one needs “${titleOf[P1a.page]}”, and the other “${titleOf[P1b.page]}”. Only one can be at [[rank|rank 1]].`, pic: `Both messages go into the search. One list comes out, and next to it stand the two right pages.`, panel: scene("twins", 2) },
-        { say: `To test this case, we wrote ${pairs.n / 2} such pairs, so ${pairs.n} chats.\nWith the last message as the query, [[vector|vector search]] put the right page at rank 1 for only ${pairs.meaning.last.first}.`, pic: `${pairs.n} boxes, one for each chat. ${pairs.meaning.last.first} have a tick for rank 1.`, panel: scene("twins", 3) },
+        { say: `Say a customer writes to your assistant: “${earbuds}” It answers.\nThen they ask: “${short}” This is a [[follow-up|follow-up question]], because it needs the messages before it.`, pic: `A chat with three messages. The last one, “${short}”, is marked.`, panel: scene("twins", 0) },
+        { say: `Another customer writes: “${build}” Deskly builds such an order for a business.\nThen they ask the very same words: “${short}”`, pic: "A second chat next to the first one. Its last message is the same.", panel: scene("twins", 1) },
+        { say: `Say your app sends only the last message as the [[query]]. Then both searches get the same words, and give the same list.\nBut one customer needs “${titleOf[P1a.page]}”, the other “${titleOf[P1b.page]}”. Only one can be at [[rank|rank 1]].`, pic: `Both messages go into the search. One list comes out, and next to it stand the two right pages.`, panel: scene("twins", 2) },
+        { say: `How often does this go wrong? We wrote ${pairs.n / 2} such pairs, so ${pairs.n} chats.\nWith the last message as the query, [[vector|vector search]] put the right page at rank 1 for only ${pairs.meaning.last.first}.`, pic: `${pairs.n} boxes, one for each chat. ${pairs.meaning.last.first} have a tick for rank 1.`, panel: scene("twins", 3) },
         { say: `The model gets the [[top-results|top 3]] [[chunk|chunks]], so we also look at [[recall|recall@3]].\nIt was ${pairs.meaning.last.three} of ${pairs.n} with the last message alone. That is better, but far from all.`, pic: `${pairs.n} boxes. ${pairs.meaning.last.three} have a tick for the top 3.`, panel: scene("twins", 4) },
         { say: `Is the last message always bad? No. “${F01.messages[2]}” after a chat about lamps puts the right page at rank 1.\nOnly one page says “brass”. The trouble starts when the words name no topic.`, pic: `The message “${F01.messages[2]}” and the page “${titleOf[F01.page]}”. The word “brass” is marked in both.`, panel: scene("twins", 5) },
       ],
     },
     {
       id: "alone-ask", kind: "choice",
-      ask: "A customer chatted about their gift card. Which next message will the search find hardest?",
-      options: ["“Do you ship to Norway?”", "“And when does it end?”", "“Can I pay in instalments?”"], ok: 1,
-      miss: { 0: "This message names its topic, so the search does not need the earlier ones.", 2: "“Instalments” says what the message is about, without the chat." },
-      hint: "Read each message as if there was no chat before it.",
-      then: ["“It” does not say that this is about a gift card. The customer knows, but the search does not."],
+      ask: "A customer chatted about returning a jacket. Which next message most needs the chat?",
+      options: ["“E-781?”", "“Does that also go for a present?”", "“Can I pay for a standing desk in three monthly parts?”"], ok: 1,
+      miss: { 0: "It is very short, but it names a code, and the search can look for that.", 2: "This is a new topic, and the message names it, so the chat adds nothing." },
+      hint: "Read each message as if there was no chat before it. Which one has no topic left?",
+      then: ["“That” points to the return rules in the chat. A short message can stand alone, and a longer one can need the chat."],
     },
     {
       id: "all", kind: "show", title: "Send the whole chat",
       keep: "The whole chat brings the missing words back, and also the words of old topics.",
       beats: [
-        { say: `The simple repair is to make the whole chat the query, with “earbuds” or “RX-7” in it.\nThe right page was then at rank 1 in ${pairs.meaning.whole.first} of the ${pairs.n} chats, with no extra call to a model.`, pic: `All messages of a chat go into the search. ${pairs.meaning.whole.first} of ${pairs.n} boxes have a tick.`, panel: scene("history", 0) },
-        { say: `But customers change the topic. A chat is about a black desk lamp that is sold out.\nThen the customer asks: “${nepal}” This message needs no help, but the query gets the lamp words too.`, pic: "A chat about a lamp, and then a question about Nepal. All of it goes into the search.", panel: scene("history", 1) },
-        { say: `To see what these words do, we count which of them stand on each page, each word once.\nThe page “${titleOf.countries}” shares ${countries.length === 1 ? "one word" : `${countries.length} words`} with the chat: “${countries[0]!.replace(/^./, (c) => c.toUpperCase())}”.`, pic: `The pages “${titleOf.countries}” and “${titleOf["sku-4417"]}”. On the first one, one word is marked. The count for the second one is “?”.`, panel: scene("history", 2) },
+        { say: `The obvious repair is to make the whole chat the query. Then “earbuds” or “RX-7” is in it.\nThe right page was then at rank 1 in ${pairs.meaning.whole.first} of the ${pairs.n} chats, with no extra call to a model.`, pic: `All messages of a chat go into the search. ${pairs.meaning.whole.first} of ${pairs.n} boxes have a tick.`, panel: scene("history", 0) },
+        { say: `So why not stop here? Because customers change the topic. Say a chat is about a black desk lamp that is sold out.\nThen the customer asks: “${nepal}” This message needs no help, but the query gets the lamp words too.`, pic: "A chat about a lamp, and then a question about Nepal. All of it goes into the search.", panel: scene("history", 1) },
+        { say: `What can the lamp words do? Count which words of the chat stand on each page, each word once.\nThe page “${titleOf.countries}” shares ${countries.length === 1 ? "one word" : `${countries.length} words`} with the chat: “${countries[0]!.replace(/^./, (c) => c.toUpperCase())}”.`, pic: `The pages “${titleOf.countries}” and “${titleOf["sku-4417"]}”. On the first one, one word is marked. The count for the second one is “?”.`, panel: scene("history", 2) },
       ],
     },
     {
@@ -106,20 +107,23 @@ export const lesson: Lesson = {
       id: "rewrite", kind: "show", title: "Write a standalone question first",
       keep: "Query rewriting: before the search, a model writes a standalone question from the chat.",
       beats: [
-        { say: `So the old topic has more words than the new question, and it pulls the search.\nIn ${topic.n} chats like this, the whole chat put the right page at rank 1 in ${topic.meaning.whole.first}. The last message alone did so in all ${topic.meaning.last.first}.`, pic: `Two rows of ${topic.n} boxes. The whole chat has ${topic.meaning.whole.first} ticks, and the last message has ${topic.meaning.last.first}.`, panel: scene("standalone", 0) },
-        { say: "So we want words from earlier messages only when the last one needs them.\nA model can read the chat and write a [[standalone|standalone question]]: one that makes sense alone.", pic: "A chat goes into a model, and one question comes out.", panel: scene("standalone", 1) },
+        { say: `Most of this query speaks about the lamp. What did vector search do with it?\nThe first three pages were all lamps. “${titleOf.countries}” came only at rank ${T01.whole.meaning}.`, pic: `The list for the whole chat: three lamp pages first, and “${titleOf.countries}” at rank ${T01.whole.meaning}.`, panel: scene("standalone", 0) },
+        { say: `We wrote ${topic.n} chats like this, with a change of topic.\nThe whole chat put the right page at rank 1 in ${topic.meaning.whole.first}. The last message alone did so in all ${topic.meaning.last.first}.`, pic: `Two rows of ${topic.n} boxes. The whole chat has ${topic.meaning.whole.first} ticks, and the last message has ${topic.meaning.last.first}.`, panel: scene("standalone", 1) },
+        { say: "So we want words from earlier messages only when the last one needs them.\nA model can read the chat and write a [[standalone|standalone question]]: one that makes sense alone.", pic: "A chat goes into a model, and one question comes out.", panel: scene("standalone", 2) },
         { say: "This step is called [[rewrite|query rewriting]]. It is a second call to a [[model|language model]], before the search.\nThe standalone question is now the query.", pic: "The diagram has a new box, “Rewrite”, between the question and the search.", pipe: { show: full, focus: "rewrite" } },
-        { say: "Here the one box “Search” stands for the whole search. With [[hybrid|hybrid search]], vector search and [[keyword|keyword search]] get the same query.\n[[rrf|Fusion]] then makes one list of their two lists.", pic: "The diagram. The box “Search” is marked.", pipe: { show: full, focus: "search" } },
-        { say: `We tried a small model. For the earbuds chat, it wrote: “${examples["P1a A 0 1"].rewrite}”\nThe question about Nepal was already standalone, and it stayed as it was.`, pic: `The earbuds chat goes into the model, and “${examples["P1a A 0 1"].rewrite}” comes out.`, panel: scene("standalone", 4) },
-        { say: `In the paired chats, the right page was now at rank 1 in ${pairs.meaning.rewrite.first} of ${pairs.n}. With a change of topic, it was ${topic.meaning.rewrite.first} of ${topic.n}.\nSo it was good in both cases, but the whole chat was still better in the first one.`, pic: `A table. Paired chats: last message ${pairs.meaning.last.first}, whole chat ${pairs.meaning.whole.first}, rewrite ${pairs.meaning.rewrite.first}. Change of topic: ${topic.meaning.last.first}, ${topic.meaning.whole.first} and ${topic.meaning.rewrite.first}.`, panel: scene("standalone", 5) },
+        { say: "With [[hybrid|hybrid search]], vector search and [[keyword|keyword search]] both get this query.\n[[rrf|Fusion]] then makes one list, as before. In the diagram, the box “Search” stands for all of it.", pic: "The diagram. The box “Search” is marked.", pipe: { show: full, focus: "search" } },
+        { say: `We tried a small model. For the earbuds chat, it wrote: “${examples["P1a A 0 1"].rewrite}”\nThe question about Nepal was already standalone, and it stayed as it was.`, pic: `The earbuds chat goes into the model, and “${examples["P1a A 0 1"].rewrite}” comes out.`, panel: scene("standalone", 3) },
+        { say: `Now compare all three. In the paired chats, the rewrite got ${pairs.meaning.rewrite.first} of ${pairs.n}, and the whole chat ${pairs.meaning.whole.first}.\nWith a change of topic, the rewrite got ${topic.meaning.rewrite.first}, and the whole chat only ${topic.meaning.whole.first}.`, pic: `A table. Paired chats: last message ${pairs.meaning.last.first}, whole chat ${pairs.meaning.whole.first}, rewrite ${pairs.meaning.rewrite.first}. Change of topic: ${topic.meaning.last.first}, ${topic.meaning.whole.first} and ${topic.meaning.rewrite.first}.`, panel: scene("standalone", 4) },
+        { say: "Can you add the two columns and take the winner? No, because we chose how many chats of each kind to write.\nThe mix of your real chats decides. So test on them.", pic: "The same table. Under it: the share of follow-ups and topic changes in real chats is not known here.", panel: scene("standalone", 5) },
       ],
     },
     {
-      id: "rewrite-ask", kind: "order",
-      ask: "A customer writes a follow-up question. Put the steps of the assistant in order.",
-      items: ["The customer sends a follow-up question", "A model turns it into a standalone question", "The search takes the top chunks for that query", "A model writes the answer with these chunks"],
-      hint: "The search needs its query before it can start.",
-      then: ["A model is called two times: once before the search, and once after it."],
+      id: "rewrite-ask", kind: "choice",
+      ask: "In your library app, people almost never change the topic in a chat. A teammate wants the whole chat as the query. What do you say?",
+      options: ["No, a rewrite is always the better of the two", "Fair idea. Compare both on real chats of the app", "Yes, and no test is needed if the topic stays"], ok: 1,
+      miss: { 0: "In the paired chats, the whole chat found more right pages than the rewrite did.", 2: "“Almost never” is a guess until you count it. Long chats may also behave in other ways." },
+      hint: "The answer depends on the mix of chats. Do you know it?",
+      then: ["With one topic, the whole chat can be enough, and it needs no extra call. Real chats show if it is."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
@@ -129,21 +133,23 @@ export const lesson: Lesson = {
         { say: "A model reads the last few messages and writes a standalone question.", pic: "The box “Rewrite” is marked, with the standalone question.", pipe: stop("rewrite"), panel: { p: "stop", title: "The standalone question", lines: [`“${examples["P1a A 0 1"].rewrite}”`] } },
         { say: "This question is the query. The search finds chunks of the page about refunds.", pic: `The box “Search” is marked, with the page “${titleOf[P1a.page]}”.`, pipe: stop("search"), panel: { p: "stop", title: "Rank 1", lines: [titleOf[P1a.page]!] } },
         { say: "The best chunks go into the prompt. The chat can go in too, so that the answer fits what was said.", pic: "The box “Prompt” is marked. It holds the chat and the chunks.", pipe: stop("prompt"), panel: { p: "stop", lines: ["The chat", `Chunks of ${titleOf[P1a.page]}`] } },
-        { say: "The second model call writes the answer. The customer learns the time for opened earbuds, which their last message never named.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days to return opened earbuds.”"] } },
+        { say: "The second model call writes the answer. Say it tells them the time for opened earbuds, which their last message never named.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days to return opened earbuds.”"] } },
       ],
     },
     {
       id: "rest", kind: "rest", title: "You have the idea",
-      say: "You know why a follow-up question can get the wrong page, and how a rewrite repairs it.\nNext, you see the prompt for the rewrite, find where it fails, and build the code around it.",
+      say: "You know why a follow-up question can get the wrong page, and how a rewrite repairs it.\nNext, you read the whole prompt for the rewrite, find where it fails, and build the code around it.",
     },
     {
       id: "rules", kind: "show", title: "What we tell the model",
       keep: "Send the first message as it is. For later ones, give the model the last few messages and clear instructions.",
       beats: [
-        { say: "The first message of a chat goes to the search as it is. For a later one, the app puts the last few messages into a [[prompt]].\nOlder ones can bring old topics back.", pic: "A long chat. A frame holds only its last messages, and they go into a prompt.", panel: scene("prompts", 0) },
-        { say: "The prompt also has instructions. The first: use only facts from the chat, and add nothing.\nA made-up detail is a [[hallucination]], and it would go into the query.", pic: "The prompt, with its first instruction marked.", panel: scene("prompts", 1) },
-        { say: "Second: keep every code, number and product name exactly. Keyword search needs the exact code.\nOne changed code leads to another page.", pic: "The instruction about codes, numbers and names is marked.", panel: scene("prompts", 2) },
-        { say: "Third: a message that is already complete is copied. Last: answer with the question only.\nAny other words of the model would go into the query too.", pic: "The last two instructions are marked.", panel: scene("prompts", 3) },
+        { say: "The first message of a chat has nothing before it, so it goes to the search as it is.\nFor a later one, your app puts the last few messages into a [[prompt]]. Older ones can bring old topics back.", pic: "A long chat. A frame holds only its last messages, and they go into a prompt.", panel: scene("prompts", 0) },
+        { say: "This is the whole prompt that we sent, with the earbuds chat in it.\nFirst it names the job: one question that can be understood without the chat.", pic: "The whole prompt. The sentence about the job is marked.", panel: scene("prompts", 1) },
+        { say: "Then come four instructions. The first: use only facts from the chat, and add nothing.\nA made-up detail is a [[hallucination]], and it would go into the query.", pic: "The first instruction is marked.", panel: scene("prompts", 2) },
+        { say: "Second: keep every code, number and product name exactly, because keyword search needs the exact code.\nOne changed code leads to another page.", pic: "The instruction about codes, numbers and names is marked.", panel: scene("prompts", 3) },
+        { say: "Third: copy a message that is already complete.\nThe question about Nepal needs no new words, and a model that writes it again could change it.", pic: "The instruction to copy is marked.", panel: scene("prompts", 4) },
+        { say: "Last: answer with the question only.\nYour code takes the whole reply as the query, so any other words would be searched too.", pic: "The last instruction is marked.", panel: scene("prompts", 5) },
       ],
     },
     {
@@ -157,21 +163,22 @@ export const lesson: Lesson = {
       id: "breaks", kind: "show", title: "Where a rewrite breaks",
       keep: "A rewrite can copy a follow-up question, or change one that was complete. Use temperature 0, and check the codes.",
       beats: [
-        { say: `We took out the instruction “copy a complete message” and asked again. It wrote: “${examples["P1b B 0 1"].rewrite}”\nOther messages were still copied, so this instruction was only one cause.`, pic: "The same chat, two times. With the instruction, the message comes out unchanged. Without it, a standalone question comes out.", panel: scene("swap", 0) },
-        { say: `But without that instruction, the model once added words to a complete question:\n“${examples["C03 B 0 1"].rewrite}” The customer never said where they buy.`, pic: `The question “${examples["C03 B 0 1"].message}”, and under it the longer rewrite. The added words are marked.`, panel: scene("swap", 1) },
-        { say: `A setting matters too. At [[temperature]] 0.7, “${examples["K10 A 0.7 1"].message}” once became “${examples["K10 A 0.7 1"].rewrite}”\nThe code came from earlier in the chat.`, pic: "The message with E-357, and under it the rewrite with SKU-4471. Both codes are marked.", panel: scene("swap", 2) },
-        { say: `We read every rewrite. In the paired chats, ${second.runs["A 0 1"].bad} of ${second.rewrites} were bad by our reading at temperature 0, and ${range(second)} at 0.7.\nOur first [[test-set|test set]] showed the same direction, so use 0.`, pic: "A short bar at temperature 0, and three longer bars for three runs at 0.7.", panel: scene("swap", 3) },
+        { say: "Why was the message copied? Perhaps the third instruction was too easy to follow.\nSo we took it out, and asked again with the rest of the prompt unchanged.", pic: "The same prompt. The instruction to copy is struck out.", panel: scene("prompts", 6) },
+        { say: `Now it wrote: “${examples["P1b B 0 1"].rewrite}”\nIn the paired chats, the right page was at rank 1 in ${pairs.meaning.noCopyRule.first} of ${pairs.n}, and not ${pairs.meaning.rewrite.first}.`, pic: `The same message, with and without the instruction. Under it: rank 1 in ${pairs.meaning.rewrite.first} and in ${pairs.meaning.noCopyRule.first} of ${pairs.n}.`, panel: scene("swap", 0) },
+        { say: "So should the instruction go? Without it, other messages were still copied. And once, the model added words that the customer never said.\nSo few chats can’t settle it. Test both.", pic: `The question “${examples["C03 B 0 1"].message}”, and under it the longer rewrite. The added words are marked.`, panel: scene("swap", 1) },
+        { say: `A setting matters too. At [[temperature]] 0.7, “${examples["K10 A 0.7 1"].message}” once became “${examples["K10 A 0.7 1"].rewrite}”\nThat code came from earlier in the chat.`, pic: "The message with E-357, and under it the rewrite with SKU-4471. Both codes are marked.", panel: scene("swap", 2) },
+        { say: `A rewrite should keep the meaning, so there is nothing to vary. Use temperature 0.\nWe read ${first.rewrites} rewrites of mixed chats: ${first.runs["A 0 1"].bad} were bad at 0, and ${Math.min(...hotBad)} to ${Math.max(...hotBad)} at 0.7.`, pic: "A short bar at temperature 0, and three longer bars for three runs at 0.7.", panel: scene("swap", 3) },
         { say: "Code can check one thing after the call: is each code of the message still in the rewrite?\nIf one is gone, use the message itself as the query. This catches the E-357 case.", pic: "The rewrite goes through a check. The code E-357 is missing, so the message goes to the search.", panel: scene("swap", 4) },
         { say: `It catches only that. “${examples["K08 A 0 1"].message}” came back unchanged, after a chat about E-160.\nThe message has no code, so the check sees nothing wrong.`, pic: "The chat with E-160 early on. The rewrite has no code, and the check lets it pass.", panel: scene("swap", 5) },
       ],
     },
     {
       id: "breaks-ask", kind: "choice",
-      ask: "The customer writes “And the SKU-4741?”. The rewrite says “Do you have the SKU-4471 lamp?”. What does your check of the codes do?",
-      options: ["It searches with the rewrite", "It searches with the message", "It repairs the code in the rewrite"], ok: 1,
-      miss: { 0: "The rewrite asks about another lamp, with another code.", 2: "The check only says that a code is missing. It does not know how to write the question." },
-      hint: "Is SKU-4741 in the rewrite?",
-      then: ["The query is “And the SKU-4741?”. It is short, but it has the right code."],
+      ask: "A customer writes “How do I return the SKU-4741?”. The rewrite says “Is the SKU-4741 in stock?”. What does your check of the codes do?",
+      options: ["It uses the message, as the question changed", "It uses the rewrite, as the code is still there", "It uses the message, as the rewrite is shorter"], ok: 1,
+      miss: { 0: "The check compares codes only. It can’t see that the question is now another one.", 2: "The length plays no part. The check looks for the codes of the message, and nothing else." },
+      hint: "Which codes does the message have, and which does the rewrite have?",
+      then: ["The rewrite goes to the search, although it asks about stock and not about a return. Only somebody who reads rewrites sees this."],
     },
     {
       id: "when", kind: "show", title: "Always, or only when needed?",
@@ -179,16 +186,17 @@ export const lesson: Lesson = {
       beats: [
         { say: "A rewrite is one more call, so it adds [[latency]] and cost. Why not call only when a message needs it?\nFor example, when it is very short, or says “it” or “that”.", pic: "A message goes to a sieve of words. Some go to the model, and others go straight to the search.", panel: scene("calls", 0) },
         { say: `We wrote such a rule before the test. But “${short}” has five words, and no “it” or “that”.\nIn the paired chats, the rule missed ${second.rule.missed} of ${second.followUps} follow-up questions.`, pic: `“${short}” passes the sieve and goes to the search unchanged.`, panel: scene("calls", 1) },
-        { say: `One rewrite here read about ${Math.round(written.tokens.in / 10) * 10} [[token|tokens]] and wrote about ${Math.round(written.tokens.out)}. That is a small call.\nSo we rewrite every message that has an earlier one. Test this on your own chats.`, pic: "A small bar for the tokens that go in, and a much smaller one for the tokens that come out.", panel: scene("calls", 2) },
+        { say: `One rewrite here read about ${Math.round(written.tokens.in / 10) * 10} [[token|tokens]] and wrote about ${Math.round(written.tokens.out)}. That is a small call.\nSo rewrite every message that has an earlier one, and test this on your own chats.`, pic: "A small bar for the tokens that go in, and a much smaller one for the tokens that come out.", panel: scene("calls", 2) },
+        { say: "You may also meet apps where the model gets the search as a tool: something that it can ask your code to run.\nThen the model writes the query itself. Tool calling has its own lesson later.", pic: "A model sends a request to the search. The request holds a query that the model wrote.", panel: scene("calls", 3) },
       ],
     },
     {
       id: "when-ask", kind: "choice",
-      ask: "After a chat about a chair, the customer writes “Is water damage also covered?”. A rule calls the model only for up to four words, or for “it” or “that”. What happens?",
-      options: ["The rule calls the model, and it adds “chair”", "The search gets the whole chat, as a fallback", "The search gets the message without “chair”"], ok: 2,
-      miss: { 0: "The message has five words, and no “it” or “that”.", 1: "The rule never sends the whole chat." },
-      hint: "Count the words, and look for “it” or “that”.",
-      then: ["The message needs the chat, but no word shows it."],
+      ask: "A team wants to call the model only for messages of up to four words. What do you check before you agree?",
+      options: ["That the rule calls the model for each short message", "Which follow-up questions in real chats it would skip", "How many calls to the model the rule saves in a day"], ok: 1,
+      miss: { 0: "This only shows that the rule does what it says, and not that it is a good rule.", 2: "This is the gain. It does not show the pages that are lost." },
+      hint: "What can go wrong for a customer when the model is not called?",
+      then: ["A follow-up question can be long, so the rule can skip it. Count these before you trade them for fewer calls."],
     },
     {
       id: "build", kind: "build", title: "Build the code around the rewrite",
@@ -262,6 +270,7 @@ export const lesson: Lesson = {
     { title: "Learning to Relate to Previous Turns in Conversational Search", from: "Mo and others", url: "https://arxiv.org/abs/2306.02553", year: 2023, backs: "Using all earlier questions brings text that does not belong into the search." },
     { title: "Multi-turn conversations", from: "NVIDIA RAG Blueprint docs", url: "https://docs.nvidia.com/rag/2.6.0/multiturn.html", year: 2026, backs: "Joining earlier messages is a simple option. A rewrite is a second call to a model and adds latency." },
     { title: "Query rewriting", from: "Cloudflare AI Search docs", url: "https://developers.cloudflare.com/ai-search/configuration/retrieval/query-rewriting/", year: 2026, backs: "The first message is used as it is, and later ones are rewritten with the history of the chat." },
+    { title: "How tool use works", from: "Claude docs", url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works", year: 2026, backs: "A model can ask your code to run a tool, such as a search, and it writes the input itself." },
     { title: "Condense question chat engine", from: "LlamaIndex docs", url: "https://developers.llamaindex.ai/python/examples/chat_engine/chat_engine_condense_question/", year: 2026, backs: "A common library writes a question that stands alone first, and then searches with it." },
   ],
 };

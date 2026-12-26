@@ -6,12 +6,17 @@ import found from "../../data/chat-search.json";
 import { Ask, Bars, Frame, Mark, Note, Reply, Say, Title, wait } from "./shapes";
 
 const { examples } = written;
-const { second } = written.sets;
+const { first } = written.sets;
 const { P1a, P1b } = found.examples;
+const { pairs } = found.groups;
 const SHORT = P1a.messages[2]!;
-const LINES = written.prompt.split("\n");
+/** The chat in the form that the model got it. */
+const SENT = P1a.messages.map((m, i) => `${i % 2 ? "Assistant" : "Customer"}: ${m}`).join("\n");
+const LINES = written.prompt.replace("{chat}", SENT).split("\n");
 /** The lines of the prompt that each thought is about. */
-const MARKED = [[], [3], [4], [5, 6]];
+const MARKED = [[], [1], [3], [4], [5], [6], [5]];
+/** The thought that takes the instruction to copy out of the prompt. */
+const WITHOUT = 6;
 
 export function Prompts({ at }: { at: number }) {
   if (at === 0) return (
@@ -30,12 +35,15 @@ export function Prompts({ at }: { at: number }) {
   );
   // Wrapping lines, because a marked line that runs out of a phone screen can't be read.
   return (
-    <div className="mx-auto max-w-[36em] rounded-lg border bg-card py-[0.6em] font-mono text-[max(var(--smallest),0.85em)] leading-relaxed">
-      {/* A phone leaves out the opening lines, so that all instructions fit. */}
-      <p className="hidden px-[1em] text-muted-foreground max-[899px]:block">…</p>
-      {LINES.map((line, i) => (
-        <p key={i} {...(MARKED[at]!.includes(i) ? { "data-now": "" } : {})} className={cn("border-l-[0.1875rem] px-[1em] whitespace-pre-wrap", i < LINES.indexOf("Rules:") && "max-[899px]:hidden", MARKED[at]!.includes(i) ? "border-foreground bg-muted font-semibold" : "border-transparent text-muted-foreground")}>{line || " "}</p>
-      ))}
+    <div className="mx-auto max-w-[36em] rounded-lg border bg-card py-[0.6em] font-mono text-[max(var(--smallest),0.85em)] leading-relaxed max-[899px]:py-[0.2em] max-[899px]:font-sans max-[899px]:text-[length:var(--smallest)] max-[899px]:leading-tight">
+      {LINES.map((line, i) => {
+        const on = MARKED[at]!.includes(i), out = at === WITHOUT && on;
+        return (
+          <p key={i} {...(on ? { "data-now": "" } : {})} className={cn("border-l-[0.1875rem] px-[1em] whitespace-pre-wrap", !line && "max-[899px]:h-[0.4em] max-[899px]:overflow-hidden", on ? "border-foreground bg-muted font-semibold" : "border-transparent text-muted-foreground")}>
+            {out ? <><del className="decoration-2">{line}</del><span className="ml-[0.6em] inline-block font-sans">Taken out</span></> : line || " "}
+          </p>
+        );
+      })}
     </div>
   );
 }
@@ -76,6 +84,10 @@ export function Swap({ at }: { at: number }) {
         <Sheet label="With the instruction" ms={300}><Reply>{examples["P1b A 0 1"].rewrite}</Reply><Note className="mt-[0.3em]">Unchanged</Note></Sheet>
         <Sheet label="Without it" ms={800}><Reply className="border-2 border-foreground">{examples["P1b B 0 1"].rewrite}</Reply><Note className="mt-[0.3em]">A standalone question</Note></Sheet>
       </div>
+      <div className="sc-in" style={wait(1200)}>
+        <p className="mb-[0.3em] font-semibold">Paired chats, right page at rank 1</p>
+        <p>With it: {pairs.meaning.rewrite.first} of {pairs.n}. Without it: {pairs.meaning.noCopyRule.first} of {pairs.n}.</p>
+      </div>
     </div>
   );
   if (at === 1) {
@@ -99,8 +111,8 @@ export function Swap({ at }: { at: number }) {
     const runs = [["At 0", "A 0 1"], ["At 0.7, run 1", "A 0.7 1"], ["At 0.7, run 2", "A 0.7 2"], ["At 0.7, run 3", "A 0.7 3"]] as const;
     return (
       <div className="mx-auto max-w-[34em]">
-        <Title>Bad rewrites of {second.rewrites}, by our reading</Title>
-        <Bars label="7.6em" room="2.4em" thick="1.8em" gap="0.9em" step={350} rows={runs.map(([label, run]) => ({ label, value: second.runs[run].bad / second.rewrites, text: second.runs[run].bad, tone: run === "A 0 1" ? "ink" as const : "quiet" as const }))} />
+        <Title>Bad rewrites of {first.rewrites}, by our reading</Title>
+        <Bars label="7.6em" room="2.4em" thick="1.8em" gap="0.9em" step={350} rows={runs.map(([label, run]) => ({ label, value: first.runs[run].bad / first.rewrites, text: first.runs[run].bad, tone: run === "A 0 1" ? "ink" as const : "quiet" as const }))} />
       </div>
     );
   }
@@ -135,6 +147,19 @@ const Route = ({ text, to, note, ms, bad, now }: { text: string; to: "model" | "
 );
 
 export function Calls({ at }: { at: number }) {
+  if (at === 3) return (
+    <div className="mx-auto flex max-w-[28em] flex-col gap-[0.6em]">
+      <Frame id="model" className="sc-in bg-card"><Ask>{SHORT}</Ask></Frame>
+      <Down />
+      <div className="sc-in" style={wait(500)}>
+        <Frame name="The request of the model" className="bg-card">
+          <p className="font-mono">search(“{written.examples["P1a A 0 1"].rewrite}”)</p>
+        </Frame>
+      </div>
+      <Down />
+      <p className="sc-in mx-auto w-fit rounded-lg border-[1.5px] border-muted-foreground bg-card px-[1.4em] py-[0.45em] font-semibold" style={wait(900)}>Your code runs the search</p>
+    </div>
+  );
   if (at === 2) return (
     <div className="mx-auto max-w-[30em]">
       <Title>Tokens of one rewrite</Title>
