@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { data, placeOf, rank, titleOf } from "@/lib/search";
 import { SIDE, placeIn } from "./drawn";
+import { nearest } from "./space";
 import { MODELS, PAIRS } from "./drawings";
-import { clashes, fanLayout, type Layout, lineBoxes, mapLayout, Q, type Room, TALL, widthOf } from "./layout";
+import { clashes, fanLayout, type Layout, lineBoxes, mapLayout, owns, Q, type Room, TALL, widthOf } from "./layout";
 import { PAGES, QUESTIONS } from "./space.data";
 import { firstAndRight, headRoom, LAMP, LAMPS, namedIn, PARCEL, THOUGHTS } from "./thoughts";
 
@@ -13,6 +14,9 @@ const SHOWN = [...plain.map(({ i }) => ({ i, names: firstAndRight(i), scores: tr
 const SIZES: [number, number][] = [[620, 560], [680, 640], [760, 600], [840, 700], [992, 860], [992, 1100], [1120, 780], [320, 304], [320, 330], [343, 340], [343, 420], [375, 304], [375, 330], [375, 400], [398, 470], [430, 520], [540, 420]];
 const room = ([width, height]: [number, number], fan: boolean): Room => ({ width, height, top: headRoom(width, fan) });
 const inPicture = (l: Layout, { width, height }: Room) => [...l.dots, l.q!].every((d) => d.x >= 5 && d.y >= 5 && d.x <= width - 5 && d.y <= height - 5);
+
+/** The page names that stand clearly nearer to another point than to their own. The question has its own colour. */
+const astray = (l: Layout) => [...l.names.values()].filter((n) => n.id !== Q && !owns(n.box, l.dots[PAGES.findIndex((p) => p.id === n.id)]!, [...l.dots, l.q ?? []].flat(), -6)).map((n) => n.text);
 
 describe("the measured picture", () => {
   it("draws every page at its real distance from the question", () => {
@@ -27,6 +31,7 @@ describe("the measured picture", () => {
       expect(clashes(l, names), `${size} ${q.text}`).toEqual([]);
       expect([...l.names.keys()].sort(), `${size} ${q.text}`).toEqual([Q, ...names].sort());
       expect(inPicture(l, r), `${size} ${q.text}`).toBe(true);
+      if (size[0] >= 375 && size[1] >= 330) expect(astray(l), `${size} ${q.text}`).toEqual([]);
     }
   });
 });
@@ -44,17 +49,28 @@ describe("the map", () => {
     for (const size of SIZES) for (const t of THOUGHTS) if (t.mode === "map") {
       const r = { width: size[0], height: size[1], top: t.q === undefined && !t.head ? 24 : headRoom(size[0], false) }, l = mapLayout(r, t.names ?? [], t.q);
       expect(clashes(l), `${size} ${t.names}`).toEqual([]);
-      expect(l.names.size).toBe((t.names?.length ?? 0) + (t.q === undefined ? 0 : 1));
+      if (size[0] >= 375 && size[1] >= 330) expect(astray(l), `${size} ${t.names}`).toEqual([]);
+      expect(l.names.size, `${size} ${t.names} ${t.q}`).toBe((t.names?.length ?? 0) + (t.q === undefined ? 0 : 1));
     }
   });
-  it("has room for all names when the reader picks a page, and the right page is the closest point", () => {
+  it("has room for the names when the reader picks a page, and the right page is the closest point", () => {
     const app = plain.find(({ q }) => q.text.startsWith("The app"))!;
     for (const size of SIZES) {
       const r = { width: size[0], height: size[1], top: 24 }, l = mapLayout(r, PAGES.map((p) => p.id), app.i, [app.q.right], size[0] < 560 ? 12.5 : 15);
       expect(clashes(l, [app.q.right]), String(size)).toEqual([]);
-      expect(l.names.size, String(size)).toBe(PAGES.length + 1);
+      // A phone may leave two names out. The list under the picture still has them.
+      expect(l.names.size, String(size)).toBeGreaterThanOrEqual(PAGES.length - (size[0] < TALL ? 1 : -1));
+      expect(l.names.has(app.q.right), String(size)).toBe(true);
+      expect(astray(l), String(size)).toEqual([]);
       const way = l.dots.map((d) => Math.hypot(d.x - l.q!.x, d.y - l.q!.y));
       expect(PAGES[way.indexOf(Math.min(...way))]!.id, String(size)).toBe(app.q.right);
+    }
+  });
+  it("moves closer on a phone after the answer, so that the right page has its name", () => {
+    for (const { q, i } of plain) for (const [width, height] of [[343, 240], [375, 260], [430, 300]] as const) {
+      const l = mapLayout({ width, height, top: 24 }, [q.right], i, [q.right], 15, nearest(i));
+      expect(clashes(l, [q.right]), `${width} ${q.text}`).toEqual([]);
+      expect(l.names.has(q.right), `${width} ${q.text}`).toBe(true);
     }
   });
   it("shows the lamp pages as neighbours", () => {
@@ -76,8 +92,10 @@ it("holds the real scores and places", () => {
 
 describe("the drawings with places that we made up", () => {
   const box = (d: (typeof PAIRS)[number]["dots"][number], size: { width: number; height: number }) => {
-    const p = placeIn(size, d.x, d.y), [dx, dy, anchor] = SIDE[d.side], text = size.width < TALL ? 15 : 17, w = widthOf(d.name, text), x = p.x + dx, left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
-    return { id: d.id, p, name: [left, p.y + dy - text * 0.6, left + w, p.y + dy + text * 0.6] as const };
+    const p = placeIn(size, d.x, d.y), [dx, dy, anchor] = SIDE[d.side], text = size.width < TALL ? 15 : 17, lines = d.name.split("\n"), w = Math.max(...lines.map((t) => widthOf(t, text))), h = text * 0.6 * lines.length, x = p.x + dx, left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+    // A name above its point grows upwards.
+    const up = d.side === "above" ? h - text * 0.6 : 0;
+    return { id: d.id, p, name: [left, p.y + dy - h - up, left + w, p.y + dy + h - up] as const };
   };
   const over = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!;
   it("keep their names apart, in the picture and off the points and lines", () => {

@@ -27,7 +27,7 @@ export function Drawn({ drawing: { dots, lines }, label, head }: { drawing: Draw
             return (
               <g key={d.id} className="sp-move" style={{ transform: `translate(${left}px, ${top}px)` }}>
                 <circle r={d.asks ? 8.5 : 6.5} strokeWidth="2" strokeDasharray={d.ghost ? "3 3" : undefined} className={cn(d.ghost ? "sc-fade fill-none stroke-foreground" : cn("stroke-panel", d.asks ? "fill-meaning" : "fill-muted-foreground"))} />
-                <text x={x} y={y} dy="0.35em" textAnchor={anchor} fontSize={box.width < TALL ? 15 : 17} className={cn("sp-halo font-semibold", d.asks ? "fill-meaning" : "fill-foreground")}>{d.name}</text>
+                <text x={x} y={y} textAnchor={anchor} fontSize={box.width < TALL ? 15 : 17} className={cn("sp-halo font-semibold", d.asks ? "fill-meaning" : "fill-foreground")}>{d.name.split("\n").map((t, i, all) => <tspan key={t} x={x} dy={i ? "1.2em" : `${0.35 - (d.side === "above" ? 1.2 : 0.6) * (all.length - 1)}em`}>{t}</tspan>)}</text>
               </g>
             );
           })}

@@ -5,7 +5,7 @@ import { Ask, Note, wait } from "../scenes/shapes";
 import { useBox, useCalm } from "../use-room";
 import { fanLayout, type Layout, mapLayout, Q, type Spot, TALL } from "./layout";
 import { PAGES, QUESTIONS } from "./space.data";
-import { headRoom, namedIn, type Thought, THOUGHTS } from "./thoughts";
+import { headRoom, namedIn, SHARE, type Thought, THOUGHTS } from "./thoughts";
 
 /** Tests and a hidden page have no size. */
 const FIRST = { width: 760, height: 620 };
@@ -20,13 +20,15 @@ interface Marks {
   names?: string[]; lines?: string[]; only?: string[];
   scores?: boolean;
   good?: string;
+  /** The result list, when each named point shows its place in it. */
+  places?: string[];
   /** The question is not at its place yet. */
   away?: boolean;
   /** Names and lines wait until the points stand still. */
   after?: number;
 }
 /** The points, the lines and the names. A point glides when its place changes, and a name comes in at its place. */
-function Points({ layout: l, names = [], lines = [], only, scores, good, away, after = 0 }: Marks & { layout: Layout }) {
+function Points({ layout: l, names = [], lines = [], only, scores, good, places, away, after = 0 }: Marks & { layout: Layout }) {
   const color = (id: string) => (good === id ? "fill-good" : lines.includes(id) ? "fill-meaning" : names.includes(id) ? "fill-foreground" : "fill-muted-foreground/75");
   return (
     <>
@@ -40,9 +42,11 @@ function Points({ layout: l, names = [], lines = [], only, scores, good, away, a
       }) : null}
       {PAGES.map((p, i) => {
         const name = names.includes(p.id) ? l.names.get(p.id) : undefined, dot = l.dots[i]!, there = !only || only.includes(p.id);
+        const place = name && places ? places.indexOf(p.id) + 1 : 0;
         return (
           <g key={p.id} data-page={p.id} className={cn("sp-move", !there && "opacity-0")} style={move(dot)}>
-            <circle r={name ? 6.5 : 5} className={cn("sp-dot", color(p.id))} />
+            <circle r={place ? 9 : name ? 6.5 : 5} className={cn("sp-dot", color(p.id))} />
+            {place ? <text dy="0.35em" textAnchor="middle" fontSize="12" className="fill-panel font-bold">{place}</text> : null}
             {name ? (
               <text x={name.x - dot.x} y={name.y - dot.y} dy="0.35em" textAnchor={name.anchor} fontSize={l.size} className="sc-fade sp-halo fill-foreground font-semibold" style={wait(after + (lines.length ? 350 : 0))}>
                 {name.text.replace(/ \d\.\d+$/, "")}{scores && / \d\.\d+$/.test(name.text) ? <tspan className={good === p.id ? "fill-good" : "fill-meaning"}>{/ \d\.\d+$/.exec(name.text)![0]}</tspan> : null}
@@ -95,7 +99,7 @@ export function Space({ at }: { at: number }) {
     <div ref={holder} data-early={box ? undefined : ""} className="relative h-full overflow-hidden text-base">
       {box && layout ? (
         <svg ref={svg} viewBox={`0 0 ${box.width} ${box.height}`} role="img" className="absolute inset-0 size-full font-sans" aria-label={t.mode === "map" ? "A map of the help pages. Pages with a similar meaning are close together." : "The query and the help pages at their measured distance from it."}>
-          <Points layout={layout} names={t.names} lines={t.lines} only={t.only} scores={t.scores} good={t.good} away={t.asked === "model"} after={t.after} />
+          <Points layout={layout} names={t.names} lines={t.lines} only={t.only} scores={t.scores} good={t.good} places={t.ranked ? q!.five : undefined} away={t.asked === "model"} after={t.after} />
         </svg>
       ) : null}
       {q ? (
@@ -114,6 +118,12 @@ export function Space({ at }: { at: number }) {
   );
 }
 
+/** The pages that stand closest to a question on the map, the right one among them. */
+export const nearest = (q: number) => {
+  const { at, right } = QUESTIONS[q]!, far = (p: (typeof PAGES)[number]) => Math.hypot(p.at[0] - at[0], p.at[1] - at[1]);
+  return [...new Set([right, ...[...PAGES].sort((a, b) => far(a) - far(b)).map((p) => p.id)])].slice(0, 4);
+};
+
 /** All pages with their names, to pick the one where a question will land. */
 export function Pick({ q, onPick, target }: { q?: number; target: number; onPick?: (page: string) => void }) {
   const holder = useRef<HTMLDivElement>(null);
@@ -121,7 +131,13 @@ export function Pick({ q, onPick, target }: { q?: number; target: number; onPick
   useCalm(holder, box);
   const right = QUESTIONS[target]!.right;
   // The place of the question is kept free before the answer too, so that no name moves.
-  const l = useMemo(() => box && mapLayout({ width: box.width, height: box.height - FOOT, top: 24 }, PAGES.map((p) => p.id), target, [right], box.width < TALL ? 12.5 : 15), [box, target, right]);
+  // A low phone picture can't hold names next to their points. After the answer, it moves closer and names only the right page.
+  const answered = q !== undefined;
+  const l = useMemo(() => {
+    if (!box) return null;
+    const narrow = box.width < TALL, few = narrow && answered;
+    return mapLayout({ width: box.width, height: box.height - FOOT, top: 24 }, few ? [right] : PAGES.map((p) => p.id), target, [right], narrow && !few ? 12.5 : 15, few ? nearest(target) : undefined);
+  }, [box, target, right, answered]);
   return (
     <div ref={holder} data-early={box ? undefined : ""} className="relative h-full overflow-hidden text-base">
       {box && l ? (
@@ -140,7 +156,7 @@ export function Pick({ q, onPick, target }: { q?: number; target: number; onPick
           {q === undefined ? null : <g style={move(l.q!)}><g className="map-land"><circle r="8.5" className="fill-meaning stroke-panel" strokeWidth="2" /><Label layout={l} /></g></g>}
         </svg>
       ) : null}
-      <div className="absolute inset-x-4 bottom-2"><Note>Each point is one help page.</Note></div>
+      <div className="absolute inset-x-4 bottom-2"><Note>Each point is one help page. {SHARE}</Note></div>
     </div>
   );
 }

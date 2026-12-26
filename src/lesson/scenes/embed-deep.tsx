@@ -3,7 +3,7 @@ import { createElement, type CSSProperties, type ReactNode, useState } from "rea
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { ASKED, ASKED_NEXT, ASKED_NUMBERS, FOUND, LAMP, LENGTHS, PAGE_COUNT, ROWS, SAVED } from "./embed-deep.data";
-import { arrowsPlot, type Arrow, cosine, dot, HOURS, type Label, learnPlot, length, list, LONG, PAGE, pairs, type Plot, type Point, pointAt, Q, score, SECONDS, SENTENCES, START, turned } from "./embed-deep.math";
+import { arrowsPlot, type Arrow, cosine, dot, HOURS, type Label, learnPlot, length, list, LONG, PAGE, pairs, type Plot, type Point, pointAt, Q, score, COMPARE, SECONDS, SENTENCES, START, turned } from "./embed-deep.math";
 import { Ask, Formula, Mark, Note, now, Paper, range, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -105,10 +105,15 @@ export function Once({ at }: { at: number }) {
   if (at === 3) return <Tools />;
   if (at < 2) return (
     <div className={cn("mx-auto max-w-[34em]", WIDE)}>
-      <Time name={`All ${count(pairs(SENTENCES))} pairs, read together`} value={1} time={`${HOURS} hours`} ms={0} />
+      <Time name={`All ${count(pairs(SENTENCES))} pairs, read together by BERT`} value={1} time={`${HOURS} hours`} ms={0} />
       {/* Its room is there from the start, so the long bar stands still. */}
-      <div className="mt-[1.8em] min-h-[4.2em]">
-        {at ? <Time name={`${count(SENTENCES)} sentences, each read once`} value={SECONDS / (HOURS * 3600)} time={`${SECONDS} seconds`} ms={0} /> : null}
+      <div className="mt-[1.4em] flex min-h-[9.6em] flex-col gap-[1.2em] max-[899px]:mt-[1em] max-[899px]:gap-[0.8em]">
+        {at ? (
+          <>
+            <Time name={`${count(SENTENCES)} sentences, each read once by Sentence-BERT`} value={SECONDS / (HOURS * 3600)} time={`${SECONDS} seconds`} ms={0} />
+            <Time name="All pairs of vectors, compared" value={COMPARE / (HOURS * 3600)} time={`${COMPARE} seconds`} ms={400} />
+          </>
+        ) : null}
       </div>
       <Note className="mt-[1.4em]">Sentence-BERT, 2019</Note>
     </div>
@@ -335,21 +340,13 @@ export function Arrows({ at }: { at: number }) {
   );
 }
 
-/** A dial on the model. The needle moves when training changes the model. */
-const Dial = ({ turned: on }: { turned: boolean }) => (
-  <svg viewBox="-12 -12 24 24" aria-hidden="true" className="size-[1.7em]">
-    <circle r={10.5} fill="none" strokeWidth={1.8} className="stroke-muted-foreground" />
-    <line x1={0} y1={0} x2={0} y2={-7.5} strokeWidth={2.4} strokeLinecap="round" className="sc-soft stroke-primary-ink" style={{ transform: `rotate(${on ? 55 : -55}deg)`, ...wait(150) }} />
-  </svg>
-);
-
 export function Learn({ at }: { at: number }) {
   const model = at === 4;
   return (
     <div className="mx-auto max-w-[36em]">
       {/* Its room is there from the start, so the grid stands still when the model comes. */}
       <div className={model ? "sc-fade" : "invisible"}>
-        <ModelBox name="Model" className="max-[899px]:[@media(max-height:700px)]:py-[0.25em]"><Dial turned={model} /></ModelBox>
+        <ModelBox name="Model" className="max-[899px]:[@media(max-height:700px)]:py-[0.25em]"><span className="t-small font-medium text-primary-ink">changed by training</span></ModelBox>
         <div aria-hidden="true" className={cn(DOWN, "h-[0.9em] max-[899px]:[@media(max-height:700px)]:h-0")} />
       </div>
       <Grid plot={learnPlot(at)} ms={model ? 400 : 0} width="w-[min(100%,36em,calc((100dvh-19rem)*var(--shape)))] min-w-[min(100%,21rem)] max-[899px]:min-w-[min(100%,20rem)] max-[899px]:w-[min(100%,20rem)] max-[899px]:[@media(max-height:700px)]:min-w-0 max-[899px]:[@media(max-height:700px)]:w-[16.75rem]" say="A grid with one arrow for each text. Texts that belong together point in nearly the same direction." />

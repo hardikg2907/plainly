@@ -1,6 +1,7 @@
 import { data, placeOf, rank, titleOf } from "@/lib/search";
 
 const { chunks, sims } = data.sets.section;
+export const ALL_PAGES = data.pages.length;
 /** The help pages that can stand in the picture. The lists of error codes would only fill it. */
 export const PAGES = data.pages.filter((p) => data.map.pages[p.id]).map((p) => ({ id: p.id, name: titleOf[p.id]!.replace(/,.*$/, ""), at: data.map.pages[p.id]! }));
 /** `scores` has the place of PAGES. `first` is the closest page of all, and `place` is where the right page stands. */
