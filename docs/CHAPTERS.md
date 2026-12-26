@@ -62,7 +62,7 @@ Draw one picture for each `pic` line, with the shapes in `src/lesson/scenes/shap
 **Gate:** `npm run play -- <id>` without a fault, then the role *Words and pictures*, then list B.
 
 ### Step 5: the first lesson alone, then the others
-Take one lesson of the chapter through steps 2 to 4 before the others start. What its gates find goes into the tasks of the other writers. In the first chapter, a build had to change its form after seven lessons were written.
+Take one lesson of the chapter through steps 2 to 4 before another lesson is written. What its gates find goes into the tasks of the other writers. The source packs of the others can start earlier: when the first pack has passed its gate, its findings go into the tasks of the other researchers. In the first chapter, a build had to change its form after seven lessons were written.
 
 ### Step 6: questions, cases, rounds and drills
 After the lessons, because they use them. A drill that a build replaces goes away, and nothing links to it.
