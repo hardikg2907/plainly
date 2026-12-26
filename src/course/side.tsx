@@ -2,7 +2,7 @@ import { CheckIcon, ChevronRightIcon, FlameIcon, RotateCcwIcon } from "lucide-re
 import type { ReactNode } from "react";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
-import { questionOf } from "@/content/outline";
+import { questionOf } from "@/content/lines";
 import { dayKey, parseDay, sayDay } from "@/lib/dates";
 import type { Progress } from "@/lib/store";
 import { runs } from "@/lib/streak";

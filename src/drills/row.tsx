@@ -1,6 +1,7 @@
 import { Figure } from "@/components/figures";
 import { Minutes, Row } from "@/components/list";
-import { type DrillLine, LESSON_LIST as LESSONS } from "@/content/outline";
+import type { DrillLine } from "@/content/lines";
+import { LESSON_LIST as LESSONS } from "@/content/outline";
 import { sayDay } from "@/lib/dates";
 import type { Progress } from "@/lib/store";
 import { preloadKind } from "./kinds";

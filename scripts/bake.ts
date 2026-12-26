@@ -53,7 +53,7 @@ export const bakeContent = (): Plugin => ({
     const tables = /\/src\/(lesson|build|search)\/[\w/-]+\.data\.ts$/.test(id);
     if (!tables && (!/\/src\/content\/[\w/-]+\.ts$/.test(id) || id.endsWith(".test.ts"))) return null;
     const source = readFileSync(id, "utf8");
-    if (!tables && !/^import (?!type\b).*(lib\/(search|measured)|data\/[\w-]+\.json)"/m.test(source) && !id.endsWith("/outline.ts")) return null;
+    if (!tables && !/^import (?!type\b).*(lib\/(search|measured)|data\/[\w-]+\.json)"/m.test(source) && !/\/content\/(outline|lines)\.ts$/.test(id)) return null;
     const { module } = await runnerImport<Record<string, unknown>>(id, { configFile: false, logLevel: "error", resolve: { alias: { "@": new URL("../src", import.meta.url).pathname } } });
     const code = bakeSource(source, module);
     if (code === null) this.warn(`${id} is not plain data, so every page that uses it loads the search results.`);
