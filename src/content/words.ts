@@ -83,7 +83,7 @@ export const WORDS: Word[] = [
   { id: "metadata-filter", name: "Metadata filter", text: "A condition on the metadata of a chunk, such as “tenant is Deskly”. Pre-filtering applies it before the search. A search can also apply it during the walk of an index. Post-filtering removes results after the search, so too few can be left." },
   { id: "reindex", name: "Re-index", text: "To cut and embed a changed text again, and replace its old chunks in the index. Without it, the index is stale: it still has the old text." },
   { id: "ram", name: "Memory (RAM)", text: "The fast store that a running program works in. It is much smaller than the disk, and it is empty again when the computer is off." },
-  { id: "byte", name: "Byte", text: "A small unit of computer storage, enough for one letter of English. A number of an embedding usually takes 4 bytes. A billion bytes are 1 GB." },
+  { id: "byte", name: "Byte", text: "A small unit of computer storage, enough for one letter of English. Text is usually stored as UTF-8, where one character takes 1 to 4 bytes. A number of an embedding usually takes 4 bytes. A billion bytes are 1 GB." },
   { id: "quantization", name: "Quantization", text: "Storing each number with fewer bits, such as 1 byte and not 4. It saves memory and makes the search a little less exact." },
   { id: "greedy", name: "Greedy search", text: "A search that always takes the step that looks best right now, and never goes back. It is quick, but it can stop too early." },
   { id: "parsing", name: "Document parsing", text: "Turning a file, such as a PDF or a scan, into text that a program can use, with its order and tables kept. Text extraction, getting the characters out, is its first part." },
@@ -92,5 +92,11 @@ export const WORDS: Word[] = [
   { id: "follow-up", name: "Follow-up question", text: "A message in a chat that needs the messages before it, such as “How long do I have?”. Read alone, it can be unclear." },
   { id: "standalone", name: "Standalone question", text: "A question that makes sense without the chat around it, because it names its topic." },
   { id: "rewrite", name: "Query rewriting", text: "A step before the search, where a model writes the last message of a chat as a standalone question. That question is then the query." },
+  { id: "vocabulary", name: "Vocabulary", text: "The fixed list of all tokens that a model knows. Each one has a number." },
+  { id: "token-id", name: "Token ID", text: "The number of a token in the vocabulary. A model reads and writes only these numbers." },
+  { id: "merge", name: "Merge", text: "One step of byte-pair encoding: two neighbouring parts become one new token." },
+  { id: "bpe", name: "Byte-pair encoding (BPE)", text: "A way to build a vocabulary: join the most frequent pair of neighbours, again and again. The name comes from a way to shrink files, which joined pairs of bytes." },
+  { id: "special-token", name: "Special token", text: "A token that marks a place in the text, such as the end of a message. Text that a user types must never turn into one." },
+  { id: "chat-template", name: "Chat template", text: "The form in which the messages of a chat become one text, with special tokens between them. Each model family has its own." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
