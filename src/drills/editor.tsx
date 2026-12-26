@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-interface Props { value: string; onChange: (code: string) => void; onRun: () => void; badLine: number | null; /** The keys that run the code, where the page does not say it elsewhere. */ run?: string; /** What these keys do. */ runs?: string }
+interface Props { value: string; onChange: (code: string) => void; onRun: () => void; badLine: number | null; /** The keys that run the code, where the page does not say it elsewhere. */ run?: string; /** What these keys do. */ runs?: string; /** Names the box when other code stands on it. */ label?: string }
 
 /** Types like the reader does, so undo in the browser keeps working. */
 function type(el: HTMLTextAreaElement, text: string) {
@@ -26,7 +26,7 @@ function shift(el: HTMLTextAreaElement, out: boolean) {
   else el.setSelectionRange(from, from + next.length);
 }
 
-export function Editor({ value, onChange, onRun, badLine, run, runs = "runs the tests" }: Props) {
+export function Editor({ value, onChange, onRun, badLine, run, runs = "runs the tests", label }: Props) {
   const leaving = useRef(false);
   const [free, setFree] = useState(false);
   const setLeaving = (on: boolean) => { leaving.current = on; setFree(on); };
@@ -54,13 +54,16 @@ export function Editor({ value, onChange, onRun, badLine, run, runs = "runs the 
 
   return (
     <div>
-      <div className="flex rounded-[0.625rem] border border-control-border bg-background py-3 font-mono text-sm leading-6 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ring">
+      <div className={cn("border border-control-border bg-background focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ring", label ? "rounded-b-[0.625rem] max-[899px]:rounded-[0.625rem]" : "rounded-[0.625rem]")}>
+        {label ? <p className="type-small px-4 pt-2.5 font-semibold max-[599px]:px-3">{label}</p> : null}
+        <div className="flex py-3 font-mono text-sm leading-6">
         <div aria-hidden="true" className="w-10 shrink-0 text-right text-muted-foreground select-none">
           {lines.map((_, i) => <div key={i} className={cn("pr-3", badLine === i + 1 && "bg-bad-soft font-semibold text-bad")}>{i + 1}</div>)}
         </div>
         <textarea data-keeps-escape="" aria-label="Your Python code" aria-describedby="keys" spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" wrap="off" rows={Math.max(12, lines.length)} maxLength={20_000}
           className="min-w-0 flex-1 resize-none overflow-x-auto overflow-y-hidden bg-transparent pr-3 whitespace-pre outline-none"
           value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown} onBlur={() => setLeaving(false)} />
+        </div>
       </div>
       <p id="keys" className="mt-1.5 type-label text-muted-foreground">{run ? `${run} ${runs}. ` : null}<span aria-live="polite">{free ? "Now press Tab to leave the code." : "Tab indents. Escape and then Tab leaves the code."}</span></p>
     </div>

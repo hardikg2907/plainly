@@ -2,11 +2,12 @@
 
 A free site that teaches AI engineering to developers with 1 to 4 years of experience and no AI knowledge. It explains how things work and why we do them: one idea at a time, a question to check it, a calculation by hand, and a small part to build. Interview practice is a section of its own. It is a static site: no server, no accounts, no AI calls. Progress lives in local storage.
 
-Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` before you touch a lesson. `docs/SYLLABUS.md` is the plan for all chapters.
+Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` before you touch a lesson: it is the only place for the tone, the language, the pictures and the way of teaching. `docs/CHAPTERS.md` says how a chapter is built and checked, and `docs/SYLLABUS.md` is the plan for all chapters. `docs/TERMS.md` lists the technical terms that the lessons must use.
 
 ## Rules
-- **Plain words.** Short sentences, everyday words. Explain a term where it first appears, with `[[word-id|text]]`, and never use it before that. Only the title of a lesson or a chapter may use a term early, because its plain `line` stands with it. No idioms, no hype, no emoji, no all-caps labels.
-- **Only true claims.** Numbers in lessons come from `src/lib/search.ts`, which reads real search results. Never type a measured number into text. Say so when an example is made up.
+- **Plain words, real terms.** Short sentences and everyday words explain a term, and never replace it. No idioms, no hype, no emoji, no all-caps labels.
+- **Real terms.** Plain words explain a technical term. They never replace it. After a term is explained, use it everywhere: "chunk", not "piece". `docs/TERMS.md` has the list.
+- **Only true claims.** Numbers in lessons come from `src/lib/search.ts`, which reads real search results. Never type a measured number into text. Do not add notes that an example is made up: “say” or “take” starts an example, and “in our test” marks a measurement.
 - **Content is data.** Lessons, drills and projects live in `src/content`. Do not put teaching text in components. Do not change content unless your task says so; report mistakes instead.
 - **Typed and tested.** `npm run typecheck`, `npm test` and `npm run build` must pass. Tests live next to the code. Test the content, the Python tasks, that each lesson plays to its end, and saved progress. For a new screen, test only its main path and what could lose the reader's work. Check looks and movement in the browser. When a test of a small detail stands in the way of a change, delete it.
 - **Accessible.** Everything works with the keyboard. Colour is never the only sign. Respect reduced motion. Text contrast is at least 4.5 to 1.

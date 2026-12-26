@@ -55,7 +55,7 @@ export interface Progress {
   plans: { until: string; days: number[] }[];
   activeDays: string[];
   /** `step` is the name of the furthest step, empty for the first screen. The place of a step can change, and its name does not. */
-  lessons: Record<string, { step: string; done: string | null }>;
+  lessons: Record<string, { step: string; done: string | null; /** The furthest thought of this step, from 0. It is missing for the first one. */ beat?: number }>;
   marks: Record<string, Mark[]>;
   due: Record<string, { day: string; gap: number }>;
   drills: Record<string, string>;
@@ -99,7 +99,7 @@ export function clean(x: unknown): Progress | null {
     planDays: weekdays(x.planDays),
     plans: list(x.plans, (v) => (isObj(v) && isDay(v.until) ? { until: v.until, days: weekdays(v.days) } : null), 500).sort((a, b) => a.until.localeCompare(b.until)),
     activeDays: days(x.activeDays, 4000),
-    lessons: entries(x.lessons, (v) => (isObj(v) ? { step: stepName(v.step), done: isDay(v.done) ? v.done : null } : null)),
+    lessons: entries(x.lessons, (v) => { const beat = isObj(v) ? int(v.beat, 1, 40) : null; return isObj(v) ? { step: stepName(v.step), done: isDay(v.done) ? v.done : null, ...(beat ? { beat } : {}) } : null; }),
     marks: entries(x.marks, (v) => list(v, (m) => {
       if (!isObj(m) || !isDay(m.day) || !["lesson", "cold"].includes(m.kind as string)) return null;
       const of = int(m.of, 1, 10), got = int(m.got, 0, 10);
@@ -169,7 +169,7 @@ export function setPlanDays(next: number[]) {
   const plans = !state.started || last?.until === today ? state.plans : [...state.plans, { until: today, days: state.planDays }];
   set({ ...state, planDays, plans });
 }
-export const saveStep = (id: string, step: string) => set({ ...state, lessons: { ...state.lessons, [id]: { ...(state.lessons[id] ?? { done: null }), step } } });
+export const saveStep = (id: string, step: string, beat = 0) => set({ ...state, lessons: { ...state.lessons, [id]: { step, done: state.lessons[id]?.done ?? null, ...(beat ? { beat } : {}) } } });
 export const saveDraft = (key: string, draft: Draft) => set({ ...state, drafts: { ...state.drafts, [key]: { ...draft, text: draft.text.slice(0, MAX_TEXT) } } });
 export function dropDraft(key: string) {
   if (!state.drafts[key]) return;
@@ -181,8 +181,7 @@ export function finishLesson(id: string, question: string, now: { got: number; t
   let p = active(state);
   const first = !p.lessons[id]?.done;
   p = addMark(p, question, { kind: "lesson", of, ...now, cases: true });
-  const old = p.lessons[id] ?? { step: "", done: null };
-  p = { ...p, lessons: { ...p.lessons, [id]: { ...old, step: "", done: old.done ?? dayKey() } } };
+  p = { ...p, lessons: { ...p.lessons, [id]: { step: "", done: p.lessons[id]?.done ?? dayKey() } } };
   if (first) p = { ...p, due: { ...p.due, [question]: { day: addDays(dayKey(), GAPS[0]!), gap: 0 } } };
   set(p);
 }

@@ -1,0 +1,149 @@
+# From a plan to a finished chapter
+
+How one lead and a few writers build a chapter that is as good as the first one, without help from the owner on the way. `docs/TEACHING.md` says what a good lesson is, `docs/TERMS.md` which words we use, `docs/DESIGN.md` how a screen looks, `docs/REVIEW.md` how others check it. This file says who does what, in which order, and when a step is done.
+
+**The aim, for every decision:** a reader who finishes the course is ready to work as an AI engineer. Every fundamental is on the site, with what it is, how it works and why it exists.
+
+## 1. The rule that keeps the quality
+**A step is done when its gate is passed, and not when somebody says that it is done.** There are three kinds of gate, and every lesson passes all three:
+
+1. **The machine.** `npm run check` for the content, the code and the build. `npm run play -- <lesson>` for every screen.
+2. **Fresh eyes.** Reviewers who have written none of it, with the roles in `docs/REVIEW.md`.
+3. **The lead.** Reads each sentence and looks at each screen at a readable size. A report never replaces this.
+
+**A fault is found once.** When the owner or a reviewer finds a kind of fault that no gate has caught, do three things in the same change: repair every place that has it, write the rule where a writer will look for it, and add a test when a machine can see the fault. When a rule is wrong, change the rule.
+
+## 2. Who does what
+| Role | Does | Never |
+|---|---|---|
+| Lead, one for a chapter | The plan, the tasks, the third gate, merges, the whole chapter at the end | Writes a lesson and also passes it |
+| Researcher | One source pack for each lesson: sources, measurements, a tested build | Changes the lessons |
+| Writer, one for a lesson | The lesson, its pictures, build, cases and round | Merges, or changes shared files without asking |
+| Reviewer, fresh each time | One role of `docs/REVIEW.md` | Changes anything, or sees what the writer or another reviewer said |
+
+Each writer has an own branch and an own worktree, and runs `npm ci` there first. At most four heavy jobs run on one machine at a time, and a language model takes one call at a time.
+
+**When to ask the owner.** Before anything goes online, for a new package or service that costs money or sends data away, and when a chapter needs other lessons than `docs/SYLLABUS.md` plans. For everything else, take the option that teaches better, and tell the owner in the last report.
+
+## 3. The order
+### Step 1: the plan of the chapter
+Start from `docs/SYLLABUS.md`. For each lesson, write one row:
+
+- the problem that it starts with, and what the reader has from the lesson before
+- its three or four ideas, each as one sentence that is true or false, and the picture that carries each one
+- why the thing exists: the simpler way, and where it fails
+- the calculation by hand, the case that surprises, and the function that the reader builds
+- the terms that it explains, with the names that the field uses
+
+Then read the rows as one story. Does each lesson need the one before? Does an idea come twice? What would an engineer still not be able to do after it?
+**Gate:** the role *Expert* reads the plan and names what is missing or wrong.
+
+### Step 2: a source pack for each lesson
+Collect first, and write later. The pack has:
+
+1. What earlier lessons already explain.
+2. The older way and where it fails, with a source.
+3. The mechanism in small steps, with an example of two to four small numbers. Calculate each number with a program.
+4. Two or three failures, and a measurement for the best one. Write the test cases before you see a result. Save the raw answers.
+5. The build: small Python functions, their tests, and the wrong answers of a beginner. Run all of it.
+6. Two to four links to go further. Open the exact part that you recommend.
+7. A table with each claim, the exact words of the source, the link and the year. A claim without an opened source is “not backed”, and it stays out of the lesson.
+
+**Gate:** the lead reads the raw answers behind each main number, and goes through the six checks under “Facts” in `docs/TEACHING.md`.
+
+### Step 3: the lesson as text
+Run `npm run new-lesson -- <id> <chapter> "<Title>"`. It makes all files and names the next steps. Then write all thoughts with their `pic` lines, the questions, the build, words, links and sources. Draw nothing yet. A text costs little to change now, and much after the pictures.
+
+The writer reads the thoughts out loud, one after the other, without the questions. It must sound like one person who explains one thing.
+**Gate:** `npm run check`, then the roles *Beginner* and *Expert*, then list A.
+
+### Step 4: the pictures and the build in the page
+Draw one picture for each `pic` line, with the shapes in `src/lesson/scenes/shapes.tsx`. When the words and a picture do not fit, change the one that explains worse. Then run `npm run play -- <id>` and look at every screen on its report page.
+**Gate:** `npm run play -- <id>` without a fault, then the role *Words and pictures*, then list B.
+
+### Step 5: the first lesson alone, then the others
+Take one lesson of the chapter through steps 2 to 4 before the others start. What its gates find goes into the tasks of the other writers. In the first chapter, a build had to change its form after seven lessons were written.
+
+### Step 6: questions, cases, rounds and drills
+After the lessons, because they use them. A drill that a build replaces goes away, and nothing links to it.
+
+### Step 7: the whole chapter
+Merge every lesson with `--no-ff` into the branch of the chapter, and run both commands there. All four roles read or play the whole chapter in order. Then the lead goes through list C.
+
+### Step 8: the owner, then online
+Show the owner the chapter on a local server, with a report of one page: what the reader can do now, what you decided and why, and what nobody has checked. After a yes, it goes online. A push to `main` publishes the site.
+
+## 4. A task for a writer
+Everything that a writer needs is in the repo. So a task is short:
+
+> Write the lesson `<id>` of the chapter `<chapter>`. Branch `feat/lesson-<id>`, own worktree, from `<base>`. Read `CLAUDE.md`, `docs/TEACHING.md`, `docs/TERMS.md`, `docs/DESIGN.md`, `docs/CHAPTERS.md` and your source pack `<path>`. Read the text of the lesson `docs` and play it, because it is the model. Then read the lessons before yours: your reader has seen exactly those. Do step 3, commit, report the full text and wait. After the answer, do step 4. Your ports: `<ports>`. Start no other agents.
+
+**The report** has the commit, the result of each command, each number with its source, the corrections in older text, and what you did not check. Name failures openly.
+
+When a writer needs more than this, the guide has a gap. Close the gap in the guide, not in the task.
+
+### A lesson that exists already
+Its facts, its numbers and its build are checked, so the work is the story and the pictures.
+
+1. Run `npm run build` and `npm run play -- <id>`. Open the report page and look at every screen. Go through the roles *Beginner* and *Words and pictures* of `docs/REVIEW.md` yourself, and write down each fault with its place.
+2. Read only the thoughts, one after the other, as a voice would. Where it is a list, tell it again as a story: a problem, the obvious way, where it fails, the better way. Where it is good, leave it.
+3. Repair words and picture together. A thought that holds two ideas becomes two thoughts. When a reader asks “why?” or “how?” and nothing answers, add the thought. A whole step may be new too, when the story needs it: give it its own `id`, and put `why` first in “How it works” when it is missing.
+4. Keep the `id` of each step, the measured numbers and the names in the build. A reader who is in the middle of the lesson goes on at that `id`. Answers to questions are not saved, so a question may change its words, its options and its kind. A name in the code that must change has its old name in `was`. A claim that is new needs an opened source.
+5. Look at what stands around the lesson, because it repeats its words: `minutes` (a test compares it), the question, the cases, the follow-up round, the meanings in `src/content/words.ts`, and `docs/TERMS.md`. Change the parts that no longer fit.
+6. Then the gates of step 3 and step 4 count, as for a new lesson.
+
+The report shows, for each step that changed, the fault, and the old and the new text.
+
+## 5. List A: the text
+- [ ] The first thought is a problem or a question. Swap two thoughts: does the text break? If not, it is a list.
+- [ ] Read only the first sentence of each thought. Does the story hold?
+- [ ] Each idea has its name from the field, and uses it after the explanation. Compare with `docs/TERMS.md`.
+- [ ] Why, a calculation by hand, a case that breaks, a build: all four are there. The formula comes after the calculation.
+- [ ] Each question can be answered from the thoughts before it, and nothing before it gives the answer away. The right option is not the longest. This was the most frequent fault: put the right option next to the last three thoughts and their pictures. When they share a number or half a sentence, the question needs a new case.
+- [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
+- [ ] Each measured number has a file and a script. No other cause explains the result.
+- [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them.
+- [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
+- [ ] The words, the pictures and the code of the reader use the same data in the same form: whole pages or chunks, one row or five. Run the build, and compare its first results with the pictures.
+- [ ] Read the files of the measurements again when the text is ready. A result that weakens the story, or a control test, stands in the lesson and not only in the file.
+- [ ] A repair that the lesson recommends was tried on our own data. When it does not help there, the lesson says so.
+- [ ] Each question that a thought asks gets its answer, and each decision that a number prepares is made. “Is that enough to ship it?” needs a yes or a no.
+- [ ] A calculation belongs to the method that it explains. After a count of shared words, a reader believes that vector search counts words.
+- [ ] No wrong option repeats a mistake that a reader could learn from it, and each “once”, “never” and “the whole” is exactly true.
+- [ ] Each gap of the build is an idea and not Python. The wrong answers of a beginner fail with a reason.
+- [ ] Nothing from an earlier lesson is explained again, except a term from its part “How it works”.
+- [ ] The lessons next to a new one still say the right thing about “the last lesson” and “the next lesson”.
+
+## 6. List B: the pictures
+Open the report of `npm run play` and look at one screen at a time. Small pictures hide faults.
+
+- [ ] Read a sentence and point at its thing in the picture. If you must search, repair it.
+- [ ] Each number, colour, line and frame in the picture is named in the words or on a label.
+- [ ] Words and picture use the same term, the same number and the same example. When the words speak about one chat, the picture does not show another.
+- [ ] When the words change, the picture changes or marks another part. A cross next to a thing says what is wrong with it.
+- [ ] A question, an answer or a value from the text is also in the picture.
+- [ ] The picture before a question does not show its answer.
+- [ ] The picture fills its panel. No empty room, no label on top of a line, no text that is cut.
+- [ ] Dark, light, desktop and phone all work (play the two other themes with `--sizes`, see part 8), and colour is never the only sign.
+- [ ] No thought scrolls on a phone, and no picture jumps between two thoughts.
+- [ ] A wrong answer, a hint and an unknown input all say something useful.
+
+## 7. List C: the whole chapter
+- [ ] Play all lessons in order, in one sitting. What comes twice, and what is missing between two lessons?
+- [ ] The same thing has the same word, the same number and the same shape in every lesson.
+- [ ] Cases, rounds, drills and the words page fit the lessons.
+- [ ] Saved progress still works: a step that readers know keeps its `id`, and a name in a build that changed has its old name in `was`.
+- [ ] `docs/SYLLABUS.md`, `docs/TERMS.md` and `docs/SOURCES.md` are true.
+- [ ] The course list, the chapter page and the interview page show the new lessons.
+- [ ] `npm run check` and `npm run play` pass on the merged branch.
+
+## 8. Tools
+| Command | For |
+|---|---|
+| `npm run new-lesson -- <id> <chapter> "<Title>"` | All files of a new lesson, with the right form |
+| `npm run check` | Types, all tests, the build and the size of each page |
+| `npm run play -- <lesson> …` | Plays lessons from start to end on desktop and phone, with wrong and right answers. Build first. It fails when something scrolls, is cut or throws an error, and shows each screen next to its words in `.play/<lesson>/index.html`. The images `sheet-<size>-NN.png` next to it show many screens at once. For the other themes, add `--sizes=1440x790-dark,375x760-light`. `--timing` also checks that the words wait for the picture. The follow-up round is a page of its own, so play it too: `npm run play -- <lesson> /follow/<lesson>`. A path such as `/words` works in the same way. Without a name, it plays all lessons |
+
+A check that you did by hand twice belongs into one of these commands.
+
+**Measurements** use a small model on the own machine, in Ollama: `qwen3.5:2b` for answers and `embeddinggemma` for embeddings. Start Ollama for the measurement, and stop it after it. Nobody measures with a paid service. Each script in `scripts/` writes a file in `src/data/`, and says in its first lines how to run it.

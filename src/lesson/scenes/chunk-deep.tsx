@@ -2,7 +2,7 @@ import { ArrowDownIcon, CpuIcon, FilesIcon, MessageSquareIcon } from "lucide-rea
 import type { ReactNode } from "react";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { ASKED, ERROR, FACT, LIMIT, QUESTIONS, READ, RULE, SECTIONS, SHORT, TOPICS } from "./chunk-deep.data";
+import { ASKED, ERROR, FACT, LIMIT, QUESTIONS, READ, RULE, SECTIONS, SHORT, TITLED, TOPICS, WHOLE_PAGE } from "./chunk-deep.data";
 import { Ask, Bars, Formula, Mark, Note, now, range, Ticks, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -59,8 +59,8 @@ export function Blur({ at }: { at: number }) {
         {TOPICS.map((t, i) => <li key={t} className="sc-in rounded-md border bg-card px-[0.6em] py-[0.2em] font-medium" style={wait(i * 100)}>{t}</li>)}
       </ul>
       <Down ms={500} />
-      <p className="sc-fade mb-[0.5em] text-center font-semibold" style={wait(550)}>One list for the whole page</p>
-      <div className="flex justify-center text-[1.3em]"><Cells values={AVERAGE} ms={600} drop strong more /></div>
+      <p className="sc-fade mb-[0.5em] text-center font-semibold" style={wait(550)}>One vector for the whole page</p>
+      <div className="flex justify-center text-[1.3em]"><Cells values={["", "", "", "", "", ""]} ms={600} drop strong more /></div>
     </div>
   );
   return (
@@ -79,9 +79,8 @@ export function Blur({ at }: { at: number }) {
         </li>
       </ul>
       <p {...now(at === 2)} className={cn("mt-[0.6em] min-h-[1.6em] text-center font-medium", at === 2 ? "sc-fade" : "invisible")} style={wait(700)}>
-        First place: {TOKENS.map(([, v]) => v[0]).join(" + ")} = {total(0)}, and {total(0)} ÷ {TOKENS.length} = {AVERAGE[0]}
+        First dimension: {TOKENS.map(([, v]) => v[0]).join(" + ")} = {total(0)}, and {total(0)} ÷ {TOKENS.length} = {AVERAGE[0]}
       </p>
-      <Note className="mt-[0.6em] text-center">We made up this cut and these numbers.</Note>
     </div>
   );
 }
@@ -93,7 +92,7 @@ const QUESTION = LISTS[0]!.values;
 /** The two lists that are compared, one under the other. */
 const Pair = ({ name, values, ms = 0 }: { name: string; values: number[]; ms?: number }) => (
   <ul className="mx-auto flex w-[min(100%,19em)] flex-col gap-[0.6em]">
-    <Row name="Question" question><Cells values={QUESTION} /></Row>
+    <Row name="Query" question><Cells values={QUESTION} /></Row>
     <Row name={name}><Cells values={values} ms={ms} /></Row>
   </ul>
 );
@@ -106,16 +105,15 @@ export function Average({ at }: { at: number }) {
   if (at === 4) return (
     <div className="mx-auto flex max-w-[24em] flex-col gap-[0.25em] [@media(min-width:900px)_and_(min-height:780px)]:text-[1.2em]">
       <Calc name="Dot product" ms={150}>{QUESTION[0]} × {PAGE[0]} + 0 + 0 + 0 = 4</Calc>
-      <Calc name="Length of the question" ms={400}>√16 = 4</Calc>
+      <Calc name="Length of the query" ms={400}>√16 = 4</Calc>
       <Calc name="Length of the page" ms={650}>√(1 + 1 + 1 + 1) = 2</Calc>
       <Calc name="Score" ms={900}>4 ÷ (4 × 2) = 0.5</Calc>
     </div>
   );
   if (at >= 2) return (
     <div className={LARGE}>
-      <Pair key={at} name={at === 2 ? "Refund piece" : "Whole page"} values={at === 2 ? QUESTION : PAGE} ms={150} />
+      <Pair key={at} name={at === 2 ? "Refund chunk" : "Whole page"} values={at === 2 ? QUESTION : PAGE} ms={150} />
       <p key={`s${at}`} className="sc-in mt-[1.1em] text-center text-[1.4em] font-semibold" style={wait(450)}>Score {at === 2 ? "1" : "?"}</p>
-      <Note className="mt-[0.8em] text-center">We made up these numbers.</Note>
     </div>
   );
   return (
@@ -128,8 +126,7 @@ export function Average({ at }: { at: number }) {
           {at ? <ul><Row name="Whole page"><Cells values={PAGE} ms={700} drop strong /></Row></ul> : <span className="block h-[1.9em]" />}
         </li>
       </ul>
-      <p {...now(at === 1)} className={cn("mt-[0.7em] text-center font-medium", at ? "sc-fade" : "invisible")} style={wait(900)}>First place: ({LISTS.map((l) => l.values[0]).join(" + ")}) ÷ {LISTS.length} = {PAGE[0]}</p>
-      <Note className="mt-[0.6em] text-center">We made up these numbers.</Note>
+      <p {...now(at === 1)} className={cn("mt-[0.7em] text-center font-medium", at ? "sc-fade" : "invisible")} style={wait(900)}>First dimension: ({LISTS.map((l) => l.values[0]).join(" + ")}) ÷ {LISTS.length} = {PAGE[0]}</p>
     </div>
   );
 }
@@ -165,20 +162,26 @@ export function Dilute({ at }: { at: number }) {
   );
   if (at === 1) return (
     <div className={LARGE}>
-      <p className="sc-fade mb-[0.8em] text-center font-semibold">Sections of the help pages in one piece</p>
+      <p className="sc-fade mb-[0.8em] text-center font-semibold">Sections of the help pages in one chunk</p>
       <ul className="grid grid-cols-5 items-end gap-[0.8em]">{SECTIONS.map((s, i) => <Piece key={s.sections} n={s.sections} ms={150 + i * 120} />)}</ul>
       <p className="sc-fade t-small mt-[1em] flex items-center justify-center gap-[0.5em] text-muted-foreground" style={wait(800)}><i aria-hidden="true" className="block h-[0.3em] w-[2em] rounded-full bg-meaning" />The first line is the right section</p>
     </div>
   );
-  if (at === 2) return (
+  if (at === 2 || at === 3) return (
     <div className={LARGE}>
-      <Bars label="6.8em" room="3.2em" step={150} thick="1.7em" gap="0.7em" rows={SECTIONS.map((s) => ({ label: sections(s.sections), value: s.cos, text: s === first || s === last ? s.cos.toFixed(2) : "", tone: "meaning" }))} />
+      <Bars label="6.8em" room="3.2em" step={150} thick="1.7em" gap="0.7em" rows={[...(at === 3 ? [{ label: "With page title", value: TITLED, text: TITLED.toFixed(2), tone: "quiet" as const }] : []), ...SECTIONS.map((s) => ({ label: sections(s.sections), value: s.cos, text: s.cos.toFixed(2), tone: "meaning" as const }))]} />
       <Note className="mt-[1.2em]" ms={700}>Average score of {QUESTIONS} questions, with the model embeddinggemma.</Note>
+    </div>
+  );
+  if (at === 5) return (
+    <div className={LARGE}>
+      <Bars label="7.5em" room="3.2em" step={400} thick="1.7em" gap="0.7em" rows={[["The right section", TITLED], ["The whole page", WHOLE_PAGE]].map(([label, value]) => ({ label: String(label), value: Number(value), text: Number(value).toFixed(2), tone: "meaning" as const }))} />
+      <Note className="mt-[1.2em]" ms={900}>Average score of {QUESTIONS} questions, each chunk with its page title.</Note>
     </div>
   );
   return (
     <div className={cn(LARGE, "flex flex-col gap-[1.4em]")}>
-      <p className="font-semibold">Right piece in the best three</p>
+      <p className="font-semibold">Right chunk in the top 3</p>
       {[first, last].map((s, i) => (
         <div key={s.sections}>
           <p className="mb-[0.5em] flex items-baseline justify-between"><span className="font-medium">{i ? sections(s.sections) : "The section alone"}</span><b className="text-[1.3em] leading-none font-semibold">{s.top3} of {QUESTIONS}</b></p>
@@ -198,9 +201,9 @@ export function Repeat({ at }: { at: number }) {
   const end = (i: number) => Math.min(WORDS, i * step + SIZE);
   return (
     <div className={BOX}>
-      <p className="mb-[0.5em] flex flex-wrap items-baseline justify-between gap-x-[1em] font-semibold"><span>A text of {count(WORDS)} words</span><span key={at} className="sc-fade">{[`${shown} pieces`, "", `${shown} pieces`][at]}</span></p>
+      <p className="mb-[0.5em] flex flex-wrap items-baseline justify-between gap-x-[1em] font-semibold"><span>A text of {count(WORDS)} words</span><span key={at} className="sc-fade">{[`${shown} chunks`, "", `${shown} chunks`][at]}</span></p>
       <div aria-hidden="true" className="h-[0.6em] rounded-full bg-foreground/35" />
-      <ol aria-label="The pieces, each with its first and last word" className="relative mt-[0.6em] flex flex-col gap-[0.25em]">
+      <ol aria-label="The chunks, each with its first and last word" className="relative mt-[0.6em] flex flex-col gap-[0.25em] overflow-x-clip">
         {range(SPOTS).map((i) => {
           const on = i < shown, from = i * step, to = end(i);
           return (
@@ -219,8 +222,8 @@ export function Repeat({ at }: { at: number }) {
         })}
       </ol>
       <div aria-hidden="true" className="t-small mt-[0.4em] flex justify-between border-t-[1.5px] border-muted-foreground pt-[0.25em] text-muted-foreground"><span>word 1</span><span>word {count(WORDS)}</span></div>
-      <p className={cn("t-small mt-[0.6em] flex items-center gap-[0.5em]", !at && "invisible")}><i aria-hidden="true" className="block h-[1em] w-[1.6em] border border-foreground" style={HATCH} />Repeated from the piece before</p>
-      <p className={cn("mt-[0.4em] font-semibold", at === 2 ? "sc-fade" : "invisible")} style={wait(600)}>{count(range(SPOTS).reduce((s, i) => s + Math.min(WORDS, i * (SIZE - OVERLAP) + SIZE) - i * (SIZE - OVERLAP), 0))} words in all pieces</p>
+      <p className={cn("t-small mt-[0.6em] flex items-center gap-[0.5em]", !at && "invisible")}><i aria-hidden="true" className="block h-[1em] w-[1.6em] border border-foreground" style={HATCH} />Repeated from the chunk before</p>
+      <p className={cn("mt-[0.4em] font-semibold", at === 2 ? "sc-fade" : "invisible")} style={wait(600)}>{count(range(SPOTS).reduce((s, i) => s + Math.min(WORDS, i * (SIZE - OVERLAP) + SIZE) - i * (SIZE - OVERLAP), 0))} words in all chunks</p>
     </div>
   );
 }
@@ -233,7 +236,7 @@ function Long({ at }: { at: number }) {
   const read = at >= 3;
   return (
     <div className={BOX}>
-      <p className="mb-[0.5em] font-semibold">A long text of 3,000 words</p>
+      <p className="mb-[0.5em] font-semibold">3,000 words: help pages, repeated</p>
       <div className="rounded-lg border bg-card px-[0.9em] py-[0.6em]">
         <ol aria-hidden="true" className={cn("flex flex-col gap-[0.32em] min-[900px]:gap-[0.36em]", `${LOW}gap-[0.2em]`)}>
           {range(lines).map((i) => (
@@ -246,10 +249,37 @@ function Long({ at }: { at: number }) {
           ))}
         </ol>
         {/* On a phone the whole sentence has room only while the words are about it. */}
-        <p className={cn("t-small mt-[0.6em]", read && "opacity-50")}>{stacked && at === 2 ? "The last sentence" : <Mark>{FACT}</Mark>}</p>
+        <p className={cn("t-small mt-[0.6em]", read && "opacity-50", at === 0 && "invisible")}>{stacked && at === 2 ? "The last sentence" : <Mark>{FACT}</Mark>}</p>
       </div>
       {read ? <p className="sc-fade t-small mt-[0.4em] text-right text-muted-foreground" style={wait(500)}>Pale: not read</p> : null}
     </div>
+  );
+}
+
+/** The ways to cut, with what each one does and the point that the thought is about. */
+const SPLITTERS = [
+  { name: "Your own code", from: "", does: "Cuts every 1,000 characters." },
+  { name: "RecursiveCharacterTextSplitter", from: "LangChain", does: "Cuts at paragraphs, lines, words, then inside a word." },
+  { name: "MarkdownHeaderTextSplitter", from: "LangChain", does: "Cuts at headings." },
+  { name: "SentenceSplitter", from: "LlamaIndex", does: "Tries to keep sentences whole." },
+];
+const MARKED = [0, 1, 1, 2, 3];
+const POINTS = ["", "", "chunk_size = 512 counts characters", "strip_headers = False", "chunk_size = 1,024 counts tokens"];
+
+export function Splitters({ at }: { at: number }) {
+  return (
+    <ul className="mx-auto flex max-w-[32em] flex-col gap-[0.7em] max-[899px]:gap-[0.4em]">
+      {SPLITTERS.map((s, i) => {
+        const on = MARKED[at] === i;
+        return (
+          <li key={s.name} {...now(on)} className={cn("rounded-lg border bg-card px-[0.9em] py-[0.6em] max-[899px]:py-[0.3em]", on && "border-[1.5px] border-foreground")}>
+            <p className="flex flex-wrap items-baseline justify-between gap-x-[0.8em]"><b className="font-semibold break-all">{s.name}</b>{s.from ? <span className="t-small text-muted-foreground">{s.from}</span> : null}</p>
+            <p className="t-small">{s.does}</p>
+            {on && POINTS[at] ? <p key={at} className="sc-in t-small mt-[0.2em] font-mono"><Mark>{POINTS[at]}</Mark></p> : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -272,7 +302,7 @@ export function Unread({ at }: { at: number }) {
     <div className={LARGE}>
       <p className="sc-fade mb-[1em] font-semibold">A text of {count(SHORT.words)} words, read to the end</p>
       <Bars label="8.2em" room="3.2em" rows={[{ label: "With the last sentence", value: SHORT.with, text: SHORT.with.toFixed(2), tone: "meaning" }, { label: "Without it", value: SHORT.without, text: SHORT.without.toFixed(2), tone: "quiet" }]} />
-      <Note className="mt-[1.2em]" ms={500}>Score for the question about the earbuds, with the model embeddinggemma.</Note>
+      <Note className="mt-[1.2em]" ms={500}>Score for the query about the earbuds, with the model embeddinggemma.</Note>
     </div>
   );
   if (at === 6) return (

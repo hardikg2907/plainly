@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Cases } from "@/components/cases";
-import { CHECKS } from "@/content/checks";
+import { CHECKS } from "@/content/all-checks";
 import { LESSONS } from "@/content/lessons";
 import type { AskStep, Lesson } from "@/content/types";
 import { drillOf } from "@/content/drills";
@@ -18,6 +18,7 @@ import { placeName } from "./option";
 import { Player } from "./player";
 import { MOMENT } from "./seen";
 import { LETTERS } from "./step";
+import { ORDERED } from "./ordered.fixture";
 
 beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
@@ -34,7 +35,7 @@ const part = () => document.getElementById("ask")!.textContent;
 const result = () => screen.queryByText(/^(Not quite|Yes, that is right)\.$/)?.textContent;
 /** Opens the first question of this kind. */
 function open<K extends AskStep["kind"]>(kind: K) {
-  const lesson = LESSONS.find((l) => l.steps.some((s) => s.kind === kind)) as Lesson;
+  const lesson = kind === "order" ? ORDERED : LESSONS.find((l) => l.steps.some((s) => s.kind === kind)) as Lesson;
   const at = lesson.steps.findIndex((s) => s.kind === kind);
   store.saveStep(lesson.id, lesson.steps[at]!.id);
   render(<Player lesson={lesson} />);
@@ -154,7 +155,7 @@ describe("a result stays until the reader had time to see it", () => {
     const user = userEvent.setup();
     const lesson = LESSONS.find((l) => ROUNDS[l.id])!;
     store.saveRound(lesson.id, { step: 1 });
-    render(<Talk lesson={lesson} round={(await ROUNDS[lesson.id]!.load()).round} />);
+    render(<Talk lesson={lesson} round={await ROUNDS[lesson.id]!()} />);
     const title = part();
     await user.keyboard("1{Enter}");
     hold();

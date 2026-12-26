@@ -1,12 +1,12 @@
-import { CHAPTER_LIST as CHAPTERS, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, PROJECT_LIST as PROJECTS, QUESTION_LIST as QUESTIONS } from "@/content/outline";
-import type { DrillLine as Drill, LessonLine as Lesson, ProjectLine as Project } from "@/content/outline";
+import { CHAPTER_LIST as CHAPTERS, DRILL_LIST as DRILLS, LESSON_LIST as LESSONS, PROJECT_LIST as PROJECTS } from "@/content/outline";
+import type { DrillBase as Drill, LessonBase as Lesson, ProjectBase as Project } from "@/content/outline";
 import { addDays, dayKey, parseDay, weekday } from "@/lib/dates";
 import { drillsOf } from "@/drills/logic";
 import { indexOf } from "@/lesson/place";
 import { counted, dueNow, lastCold, type Mark, type Progress } from "@/lib/store";
 
 /** Questions with a written lesson. Only these can come back. */
-export const READY_IDS = QUESTIONS.map((q) => q.id);
+export const READY_IDS = LESSONS.map((l) => l.question);
 /** Monday first. */
 export const WEEK = [1, 2, 3, 4, 5, 6, 0];
 /** Minutes for one question that came back: an answer and three cases. */
@@ -39,7 +39,7 @@ export const projectsIn = (chapter: string) => PROJECTS.filter((x) => x.chapter 
 
 const drillOpen = (p: Progress, d: Drill) => Boolean(p.lessons[d.lesson]?.done) && !p.drills[d.id];
 /** Drills that wait for the reader, because their lesson is finished. */
-export const drillsReady = (p: Progress, drills = DRILLS) => drills.filter((d) => drillOpen(p, d));
+export const drillsReady = <D extends Drill>(p: Progress, drills = DRILLS as D[]) => drills.filter((d) => drillOpen(p, d));
 /** Imported data can hold ticks that no longer exist, so only real items count. */
 export const ticksOf = (p: Progress, x: Project) => x.must.filter((i) => p.projects[x.id]?.includes(i)).length;
 

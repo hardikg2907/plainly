@@ -1,12 +1,14 @@
 import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import data from "@/data/grounded.json";
+import kb from "@/data/grounded-keyboard.json";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { FORMAT } from "./grounded-deep.data";
-import { Ask, Bars, Frame, type Good, Mark, Mini, nameOf, Note, now, Paper, range, Reply, Say, Title, wait } from "./shapes";
+import { BASE } from "./rag-base";
+import { Ask, Bars, Frame, type Good, Mark, Mini, nameOf, Note, now, Paper, range, Reply, Say, Ticks, Title, wait } from "./shapes";
 
-const { counts, samples } = data;
+const { counts, samples, rules } = data;
 const questionOf = (id: string) => [...data.questions.direct, ...data.questions.step].find((q) => q.id === id)!;
 const N = data.questions.direct.length * data.each;
 const REFUSED = counts.threeRule.direct.refused + counts.threeRule.step.refused;
@@ -14,6 +16,8 @@ const said = (text: string) => `“${text.replaceAll("'", "’")}”`;
 const COLUMN = "mx-auto flex max-w-[36em] flex-col gap-[1.2em] max-[899px]:gap-[0.7em]";
 /** Three names stand side by side, so a long one needs a second line. */
 const WHOLE = "h-full [&>p]:whitespace-normal";
+/** A prompt with all its parts needs less air on a phone. */
+const PROMPT = "bg-card max-[899px]:pt-[0.35em] max-[899px]:pb-[0.45em] max-[899px]:[&>p]:mb-[0.25em]";
 
 /** `only` leaves out the rule that the words are not about, where the room is small. */
 const RefundPage = ({ first, last, only }: { first?: boolean; last?: boolean; only?: "first" | "last" }) => {
@@ -25,13 +29,33 @@ const CardPage = ({ whole }: { whole?: boolean }) => {
   return <Paper title="Gift cards" className="max-[899px]:py-[0.5em]">{whole ? <Mark>{line}</Mark> : <>{line.replace(end, "")}<Mark>last three years</Mark>.</>}<span className="max-[899px]:hidden"> Enter the code at checkout.</span></Paper>;
 };
 
+/** What the app sends before the pages: the sentence about the shop, and the instructions of the test. */
+const System = ({ rule, fresh, className }: { rule: string; fresh?: boolean; className?: string }) => (
+  <p className={cn("t-small rounded-lg border bg-card px-[0.7em] py-[0.35em] max-[899px]:py-[0.15em]", fresh && "sc-in border-foreground", className)}>{BASE} {rule}</p>
+);
+
 export function Broken({ at }: { at: number }) {
-  return (
+  const stacked = useMedia(STACKED), ask = questionOf("keyboard").ask, [first, second] = questionOf("keyboard").near;
+  if (at === 0) return (
     <div className={COLUMN}>
-      <Ask>{questionOf("keyboard").ask}</Ask>
-      <div className={cn(at === 0 && "sc-in")} style={wait(300)}><RefundPage last /></div>
-      <div className="flex min-h-[5.4em] flex-col gap-[0.9em] max-[899px]:min-h-0">
-        {at === 1 ? <><div className="sc-in self-end"><Reply tone="bad">{said(samples.keyboard)}</Reply></div><Note ms={400}>A real answer from a small model, {data.model}.</Note></> : null}
+      <Ask>{ask}</Ask>
+      <div className="sc-in" style={wait(300)}><RefundPage last /></div>
+    </div>
+  );
+  return (
+    <div className={cn(COLUMN, "max-[899px]:gap-[0.3em]")}>
+      <Frame id="prompt" className={PROMPT}>
+        <div className="flex flex-col gap-[0.6em] max-[899px]:gap-[0.3em]">
+          <System rule={rules.strict} />
+          {stacked ? <p className="t-small rounded-lg border bg-card px-[0.7em] py-[0.35em]">Three whole pages: <b>{nameOf("refund-policy")}</b>, {nameOf(first!)}, {nameOf(second!)}</p> : <>
+            <RefundPage last />
+            <p className="t-small text-muted-foreground">Two more whole pages: {nameOf(first!)}, {nameOf(second!)}</p>
+          </>}
+          <Ask>{ask}</Ask>
+        </div>
+      </Frame>
+      <div className="min-h-[4.6em] max-[899px]:min-h-0">
+        {at === 2 ? <div {...now(true)} className="sc-in flex flex-col items-end gap-[0.4em]"><Reply tone="bad">{said(samples.keyboard)}</Reply>{stacked ? null : <Note ms={400}>From a small model, {data.model}.</Note>}</div> : null}
       </div>
     </div>
   );
@@ -56,13 +80,49 @@ export function Crowd({ at }: { at: number }) {
     );
   }
   if (at === 2) return (
-    <div>
-      <Title>Right answers</Title>
-      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.2em" gap="1.4em" rows={[right(counts.one.direct.right, "one", "Only the right page"), right(counts.three.direct.right, "three", "With 2 other pages"), right(counts.ten.direct.right, "ten", "With 9 other pages")]} />
-      <Note className="mt-[1.6em]">Ten questions, {data.each} answers each, from {data.model}. This is a small test, so a small gap can be luck.</Note>
+    <div className={COLUMN}>
+      <Ask>{keyboard.ask}</Ask>
+      {["With the other pages", "Without the other pages"].map((name, i) => (
+        <div key={name} className="sc-in" style={wait(i * 400)}>
+          <p className="mb-[0.3em] font-semibold">{name}</p>
+          <ul aria-label={`${name}: no answers yet`} className="flex gap-[0.4em]">{range(5).map((k) => <li key={k} className="grid size-[2.2em] place-items-center rounded-[0.25rem] border border-control-border bg-card">?</li>)}</ul>
+        </div>
+      ))}
     </div>
   );
   if (at === 3) return (
+    <div className={COLUMN}>
+      <Ask>{keyboard.ask}</Ask>
+      {([["With the two other pages", kb.right.threeStrict], ["With only the refund page", kb.right.oneStrict]] as const).map(([name, count], i) => (
+        <div key={name} className="sc-in" style={wait(i * 500)}>
+          <p className="mb-[0.3em] font-semibold">{name}: {count} of {kb.seeds} right</p>
+          <Ticks columns={10} list={range(kb.seeds).map((k) => k < count)} />
+        </div>
+      ))}
+    </div>
+  );
+  if (at === 13) return (
+    <div className={COLUMN}>
+      {([["The strict instruction", kb.right.threeStrict, kb.right.oneStrict], [`“${rules.plain}”`, kb.right.three, kb.right.one]] as const).map(([name, three, one], i) => (
+        <div key={name} className="sc-in" style={wait(i * 500)}>
+          <Title>{name}</Title>
+          <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="1.6em" gap="0.7em" step={200} rows={([["three", "With the other pages", three], ["one", "Only the right page", one]] as const).map(([id, label, n]) => ({ id: `${id}-${i}`, label, value: n / kb.seeds, text: `${n} of ${kb.seeds}` }))} />
+        </div>
+      ))}
+      <Note>Right answers to the keyboard question.</Note>
+    </div>
+  );
+  if (at >= 4 && at <= 6) return (
+    <div>
+      <System rule={rules.plain} className="mb-[1em]" />
+      <Title>Right answers</Title>
+      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick={stacked ? "1.6em" : "2.2em"} gap={stacked ? "0.8em" : "1.4em"} rows={[right(counts.one.direct.right, "one", "Only the right page"), right(counts.three.direct.right, "three", "With 2 other pages"), right(counts.ten.direct.right, "ten", "With 9 other pages")]} />
+      <Note className="mt-[1.2em]">Ten questions, {data.each} answers each, from {data.model}.</Note>
+      {at === 5 ? <p className="sc-in mt-[0.7em] font-semibold">Gaps of 1 or 2 answers can be luck.</p> : null}
+      {at === 6 ? <p className="sc-in mt-[0.7em] font-semibold">A total of {N} can hide one question that broke.</p> : null}
+    </div>
+  );
+  if (at === 7) return (
     <div className={COLUMN}>
       <Ask>{keyboard.ask}</Ask>
       <ul className="grid gap-[1em] @lg:grid-cols-2 max-[899px]:gap-[0.7em]">
@@ -71,52 +131,50 @@ export function Crowd({ at }: { at: number }) {
       </ul>
     </div>
   );
-  if (at === 6) return (
+  if (at === 8 || at === 9) return (
+    <div className={COLUMN}>
+      <Ask>{questionOf("late").ask}</Ask>
+      <div className={cn(at === 8 && "sc-in")} style={wait(300)}><Paper title={nameOf("rx7-orders")}>You can change an RX-7 order <Mark>within 48 hours</Mark>.</Paper></div>
+      <div className="min-h-[5em] max-[899px]:min-h-0">
+        {at === 9 ? <div className="sc-in"><p className="mb-[0.4em] font-semibold">{questionOf("late").three} of {data.each} right</p><Ticks columns={data.each} list={range(data.each).map((i) => i < questionOf("late").three)} /></div> : null}
+      </div>
+    </div>
+  );
+  if (at === 10) return (
     <div>
       <Title>Right answers</Title>
       <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[right(counts.three.direct.right, "direct", "Only read"), right(counts.three.step.right, "step", "Read, and think one step")]} />
       <Note className="mt-[1.6em]">Two groups of ten questions, {data.each} answers each, with three pages in the prompt.</Note>
     </div>
   );
-  if (at === 7) return (
-    <div className={COLUMN}>
-      <div className="grid grid-cols-2 gap-[1.4em] max-[899px]:gap-[0.8em]">
-        <section className="sc-in"><p className="mb-[0.6em] font-semibold">Plainer words</p><Paper title="Parcel size limits">Parcels for a pickup point:<br /><Mark>Up to 10 kg: yes.</Mark><br /><Mark>Above 10 kg: no.</Mark></Paper></section>
-        <section className="sc-in" style={wait(400)}><p className="mb-[0.6em] font-semibold">A stronger model</p><Frame id="model" className="bg-card"><Mini title="Parcel size limits" on className={WHOLE} /></Frame></section>
-      </div>
-      <Note>We did not test these two. Ask the same questions before and after.</Note>
-    </div>
-  );
   return (
     <div className={COLUMN}>
-      <Ask>{questionOf("eight").ask}</Ask>
-      <div className={cn(at === 4 && "sc-in")} style={wait(300)}><Paper title="Parcel size limits">A parcel for a pickup point can weigh <Mark>up to 10 kg</Mark>.</Paper></div>
-      <div className={cn("flex min-h-[4em] flex-col", stacked && "min-h-0")}>{at === 5 ? <div className="sc-in self-end"><Reply tone="bad">{said(samples.eight)}</Reply></div> : null}</div>
+      <section><p className="mb-[0.6em] font-semibold">Plainer words</p><Paper title={nameOf("rx7-orders")}>Changes:<br /><Mark>In the first 48 hours after you confirm: yes.</Mark><br /><Mark>Later: no.</Mark></Paper></section>
+      {at === 12 ? <section className="sc-in"><p className="mb-[0.6em] font-semibold">A stronger model</p><Frame id="model" className="bg-card"><Mini title={nameOf("rx7-orders")} on className={WHOLE} /></Frame></section> : null}
+      {at === 12 ? <Note ms={400}>Ask the same questions before and after.</Note> : null}
     </div>
   );
 }
 
 const invented = (n: number, id: string, label: string) => ({ id, label, value: n / N, text: `${n} of ${N}`, tone: "bad" as const });
-const Rule = () => <p className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em] max-[899px]:py-[0.3em]"><b className="font-semibold">Rule: </b>If the pages do not answer the question, say that you don’t know.</p>;
-
 const CELLS = [
   { row: "A page has the answer", answers: { tone: "ok", text: "right, if it fits the page" }, refuses: { tone: "bad", text: "wrong refusal" } },
   { row: "No page has the answer", answers: { tone: "bad", text: "made up" }, refuses: { tone: "ok", text: "honest" } },
 ] as const;
 export function Refuse({ at }: { at: number }) {
   const stacked = useMedia(STACKED), gift = questionOf("gift");
-  if (at >= 5) return (
+  if (at >= 9) return (
     <table className="w-full table-fixed border-collapse text-left">
       <thead><tr className="border-b-[1.5px] border-muted-foreground align-bottom"><td /><th scope="col" className="pr-[0.8em] pb-[0.5em] font-semibold">It answers</th><th scope="col" className="pb-[0.5em] font-semibold">It says “I don’t know”</th></tr></thead>
       <tbody>
         {CELLS.map((c, i) => {
-          const there = at >= 5 + i, fresh = at === 5 + i;
+          const there = at >= 9 + i, fresh = at === 9 + i;
           return (
             <tr key={c.row} className={cn("h-[5em] border-b align-middle", !there && "border-transparent")}>
               {there ? <>
                 <th scope="row" className={cn("pr-[0.8em] font-medium", fresh && "sc-in")}>{c.row}</th>
                 {[c.answers, c.refuses].map((x, k) => (
-                  <td key={x.text} className="pr-[0.8em]"><span className={cn("sc-soft inline-block", at === 7 && x.tone === "bad" && "rounded-md border-[1.5px] border-bad px-[0.6em] py-[0.25em]")}><Say tone={x.tone} ms={fresh ? 250 + k * 250 : undefined}>{x.text}</Say></span></td>
+                  <td key={x.text} className="pr-[0.8em]"><span className={cn("sc-soft inline-block", at === 11 && x.tone === "bad" && "rounded-md border-[1.5px] border-bad px-[0.6em] py-[0.25em]")}><Say tone={x.tone} ms={fresh ? 250 + k * 250 : undefined}>{x.text}</Say></span></td>
                 ))}
               </> : <td colSpan={3} />}
             </tr>
@@ -125,7 +183,13 @@ export function Refuse({ at }: { at: number }) {
       </tbody>
     </table>
   );
-  if (at === 4) return (
+  if (at === 8) return (
+    <div className="mx-auto flex max-w-[30em] flex-col gap-[1em]">
+      <div className="sc-in rounded-lg border bg-card px-[0.95em] py-[0.75em]"><p className="t-small text-muted-foreground">RefusalBench, 2025</p><p className="mt-[0.3em] font-semibold">One model refused over 60% of the questions that it could answer.</p></div>
+      <Note ms={500}>Other models and other questions than ours.</Note>
+    </div>
+  );
+  if (at === 7) return (
     <div className="mx-auto max-w-[36em]">
       <Title>{2 * N} answers</Title>
       <ul aria-hidden="true" className="sc-in grid grid-cols-25 gap-[0.3em]">
@@ -136,29 +200,30 @@ export function Refuse({ at }: { at: number }) {
         })}
       </ul>
       <p className="mt-[0.9em]"><Say tone="bad" ms={700}>{REFUSED} wrong refusals</Say></p>
-      <Note className="mt-[0.7em]">All twenty questions, {data.each} answers each, with the right page and the rule.</Note>
+      <Note className="mt-[0.7em]">All twenty questions, {data.each} answers each, with the right page and this instruction.</Note>
     </div>
   );
-  const pages = at === 3 ? <div className="sc-left"><CardPage /></div>
-    : stacked && at > 0 ? <p className="t-small rounded-lg border bg-card px-[0.7em] py-[0.25em] text-muted-foreground">Three lists of error codes</p> : <div className="grid grid-cols-3 gap-[0.6em]">{gift.near.map((id) => <Mini key={id} title={nameOf(id)} className={WHOLE} />)}</div>;
+  const pages = at === 6 ? <div className="sc-left"><CardPage /></div>
+    : stacked && at > 0 ? <p className="t-small rounded-lg border bg-card px-[0.7em] py-[0.25em] text-muted-foreground">Three whole lists of error codes</p> : <div className="grid grid-cols-3 gap-[0.6em]">{gift.near.map((id) => <Mini key={id} title={nameOf(id)} className={WHOLE} />)}</div>;
   return (
     <div className={COLUMN}>
-      <Frame id="prompt" className="min-h-[14em] bg-card max-[899px]:min-h-0">
-        <div className="flex flex-col gap-[0.7em]">
-          {at >= 2 ? <Rule /> : null}
+      <Frame id="prompt" className={PROMPT}>
+        <div className="flex flex-col gap-[0.7em] max-[899px]:gap-[0.4em]">
+          <System key={at >= 4 ? "rule" : "plain"} rule={at >= 4 ? rules.rule : rules.plain} fresh={at === 4} />
           {pages}
           <div data-flip="ask"><Ask>{gift.ask}</Ask></div>
         </div>
       </Frame>
-      <div className="min-h-[12.5em] max-[899px]:min-h-0">
-        {at === 1 ? <div className="sc-in ml-auto w-fit"><Reply tone="bad">{said(samples.invented)}</Reply></div> : null}
-        {at === 1 || at === 2 ? (
-          <div className="mt-[1.2em] max-[899px]:mt-[0.7em]">
-            <Title className="max-[899px]:!mb-[0.4em]" ms={at === 1 ? 400 : undefined}>Made-up answers</Title>
-            <Bars label={stacked ? "6em" : "7.6em"} room="5.4em" gap="0.8em" ms={at === 1 ? 500 : 0} step={at === 1 ? 0 : 300} rows={[invented(counts.missing.direct.wrong, "none", "Without the rule"), ...(at === 2 ? [invented(counts.missingRule.direct.wrong, "rule", "With the rule")] : [])]} />
+      <div className="min-h-[10em] max-[899px]:min-h-0">
+        {at === 1 ? <div className="sc-in ml-auto w-fit"><Reply tone="ok">The honest answer: “I don’t know.”</Reply></div> : null}
+        {at === 2 || at === 3 ? <div className="sc-in ml-auto w-fit"><Reply tone="bad">{said(samples.invented)}</Reply></div> : null}
+        {at === 3 || at === 5 ? (
+          <div className="mt-[1.2em] max-[899px]:mt-[0.4em]">
+            <Title className="max-[899px]:!mb-[0.2em]" ms={400}>Made-up answers</Title>
+            <Bars label={stacked ? "6em" : "7.6em"} room="5.4em" thick={stacked ? "1.4em" : undefined} gap={stacked ? "0.4em" : "0.8em"} ms={at === 3 ? 500 : 0} step={at === 3 ? 0 : 300} rows={[invented(counts.missing.direct.wrong, "none", "Before"), ...(at === 5 ? [invented(counts.missingRule.direct.wrong, "rule", "Now")] : [])]} />
           </div>
         ) : null}
-        {at === 3 ? <div className="flex flex-col gap-[0.9em]"><div className="sc-in self-end" style={wait(500)}><Reply tone="bad">“I don’t know.”</Reply></div><Note ms={800}>We made this answer up, to show the error.</Note></div> : null}
+        {at === 6 ? <div className="sc-in ml-auto w-fit" style={wait(500)}><Reply tone="bad">“I don’t know.”</Reply></div> : null}
       </div>
     </div>
   );
@@ -173,30 +238,63 @@ const Link = ({ tone, who, children, ms = 0 }: { tone?: Good; who?: string; chil
     </> : null}
   </div>
 );
-export function Proof({ at }: { at: number }) {
-  const stacked = useMedia(STACKED);
-  if (at >= 6) return (
-    <div>
-      <Title>Made-up answers without the right page</Title>
-      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With the rule"), invented(counts.missingQuote.direct.wrong, "quote", "With the rule and a quote"), ...(at === 7 ? [invented(FORMAT.fair, "fair", "And a place for “I don’t know”")] : [])]} />
-      <Note className="mt-[1.6em]">Ten questions, {data.each} answers each. Another model can do better or worse, so test yours.</Note>
+const FIELD = "t-small rounded-lg border bg-card px-[0.7em] py-[0.35em] font-mono";
+/** What the format of the answer has words for. `short` is the sentence at the start of the prompt. */
+function Format({ way, short }: { way: boolean; short: boolean }) {
+  return (
+    <div className={COLUMN}>
+      {short ? <p className={cn(FIELD, "sc-in border-[1.5px] border-bad")}>Answer in one short sentence.</p> : null}
+      <p className="font-semibold">The lines that we asked for</p>
+      <p className={FIELD}>Quote: the sentence from the pages</p>
+      <p className={FIELD}>Answer: your short answer</p>
+      {way ? <p className={cn(FIELD, "sc-in border-[1.5px] border-good bg-good-soft")}>If the pages do not answer the question, do not write these two lines. Write only: I don't know.</p>
+        : short ? null : <p className="sc-in rounded-lg border border-dashed border-bad px-[0.7em] py-[0.35em]"><Say tone="bad">without an answer: ?</Say></p>}
     </div>
   );
-  const card = at >= 3, s = card ? samples.real : at === 2 ? samples.changed : samples.good;
-  const start = at === 0 || at === 2 || at === 3, box = "rounded-lg border bg-card px-[0.95em] py-[0.55em]";
+}
+export function Proof({ at }: { at: number }) {
+  const stacked = useMedia(STACKED);
+  if (at === 10 || at >= 14) return (
+    <div>
+      <Title>Made-up answers without the right page</Title>
+      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With instruction"), invented(counts.missingQuote.direct.wrong, "quote", "Instruction and quote"), ...(at >= 14 ? [invented(FORMAT.fair, "fair", "And words for “I don’t know”")] : [])]} />
+      {at === 15 ? <p className="sc-in mt-[1.2em] font-semibold">Each bar: only ten questions.</p> : <Note className="mt-[1.6em]">Ten questions, {data.each} answers each.</Note>}
+    </div>
+  );
+  if (at >= 11 && at <= 13) return <Format way={at === 13} short={at === 12} />;
+  if (at === 5) return (
+    <div className={COLUMN}>
+      <p className="font-semibold">What the customer sees</p>
+      <div className="sc-in flex flex-col items-start gap-[0.7em] rounded-lg border bg-card px-[0.95em] py-[0.75em]">
+        <p>I could not confirm an answer.</p>
+        <p>Read the page: <span className="font-semibold underline">Refund policy</span></p>
+        <p className="rounded-md border-[1.5px] border-foreground px-[0.8em] py-[0.25em] font-semibold">Ask a person</p>
+      </div>
+    </div>
+  );
+  if (at === 1) return (
+    <div className={COLUMN}>
+      <p className="font-semibold">The system prompt, before the pages</p>
+      <p className="rounded-lg border bg-card px-[0.95em] py-[0.55em]">{BASE} {rules.rule} <span className="sc-fade rounded-[0.1875rem] bg-accent font-semibold" style={wait(300)}>{rules.quote.slice(rules.rule.length).trim()}</span></p>
+    </div>
+  );
+  /** Which part of the story of the two checks this is, from 0 to 6. */
+  const step = [0, 0, 1, 1, 2, 2, 3, 4, 4, 4][at]!;
+  const card = step >= 3, s = card ? samples.real : step === 2 ? samples.changed : kb.sample;
+  const start = step === 0 || step === 2 || step === 3, box = "rounded-lg border bg-card px-[0.95em] py-[0.55em]";
   const quote = said(s.quote), answer = said(s.answer);
   const mark = (text: string, part: string, on: boolean) => { const [a, b] = text.split(part); return on && b !== undefined ? <>{a}<Mark>{part}</Mark>{b}</> : text; };
   return (
     <div className="mx-auto max-w-[36em]">
       {stacked ? null : <div className="mb-[1em] max-[899px]:mb-[0.6em]"><Ask>{questionOf(card ? "card" : "keyboard").ask}</Ask></div>}
-      <div key={card ? "card" : "refund"} className={cn(start && at !== 2 && "sc-in")}>{card ? <CardPage whole={at === 3} /> : <RefundPage first={at === 2} last={at === 1} only={!stacked ? undefined : at === 2 ? "first" : "last"} />}</div>
-      {at === 0 ? <Link /> : at === 2 ? <Link tone="bad" ms={500}>not on the page</Link> : <Link key={card ? "card-link" : "good-link"} tone="ok" ms={at === 1 ? 0 : at === 3 ? 500 : -2000} who={at === 5 ? "Code:" : undefined}>on the page, word for word</Link>}
+      <div key={card ? "card" : "refund"} className={cn(start && step !== 2 && "sc-in")}>{card ? <CardPage whole={step === 3} /> : <RefundPage first={step === 2} last={step === 1} only={!stacked ? undefined : step === 2 ? "first" : "last"} />}</div>
+      {step === 0 && at === 0 ? <Link /> : step === 2 ? <Link tone="bad" ms={500}>not on the page</Link> : <Link key={card ? "card-link" : "good-link"} tone="ok" ms={at === 2 ? 0 : at === 6 ? 500 : -2000} who={at >= 8 ? "Code:" : at === 3 ? "Citation:" : undefined}>on the page, word for word</Link>}
       <div key={s.quote} {...now(true)}>
-        <div className={cn(box, start && "sc-in")} style={wait(250)}><p className="t-small text-muted-foreground">Quote</p><p>{mark(quote, card ? "three years" : "Opened items", at === 2 || at >= 4)}</p></div>
-        {at >= 4 ? <Link tone="bad" ms={at === 4 ? 0 : -2000} who={at === 5 ? "A reader:" : undefined}>does not back up the answer</Link> : <Link />}
-        <div className={cn(box, start && "sc-in", at === 2 || at >= 4 ? "border-bad bg-bad-soft" : undefined)} style={wait(250)}><p className="t-small text-muted-foreground">Answer</p><p>{mark(answer, "two years old", at >= 4)}</p></div>
+        <div className={cn(box, start && "sc-in")} style={wait(250)}><p className="t-small text-muted-foreground">Quote</p><p>{mark(quote, card ? "three years" : "Opened items", step === 2 || step >= 4)}</p></div>
+        {step >= 4 ? <Link tone="bad" ms={at === 7 ? 0 : -2000} who={at === 9 ? (stacked ? "Reader:" : "A person or an LLM judge:") : at === 8 ? (stacked ? "Who?" : "Who reads?") : undefined}>does not back up the answer</Link> : <Link />}
+        <div className={cn(box, start && "sc-in", step === 2 || step >= 4 ? "border-bad bg-bad-soft" : undefined)} style={wait(250)}><p className="t-small text-muted-foreground">Answer</p><p>{mark(answer, "two years old", step >= 4)}</p></div>
       </div>
-      {at === 0 ? <Note className="mt-[0.9em] max-[899px]:mt-[0.5em]" ms={500}>All quotes and answers in this part are real.</Note> : <div className="h-[2.2em] max-[899px]:hidden" />}
+      <div className="h-[2.2em] max-[899px]:hidden" />
     </div>
   );
 }

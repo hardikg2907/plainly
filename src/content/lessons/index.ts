@@ -1,14 +1,12 @@
+import { LESSON_IDS } from "../order";
 import type { Chapter, Lesson } from "../types";
-import { chunk } from "./chunk";
-import { embed } from "./embed";
-import { grounded } from "./grounded";
-import { hybrid } from "./hybrid";
-import { measure } from "./measure";
-import { model } from "./model";
-import { rag } from "./rag";
-import { scale } from "./scale";
 
-export const LESSONS: Lesson[] = [model, rag, embed, chunk, hybrid, measure, grounded, scale];
+const files = import.meta.glob<{ lesson?: Lesson }>("./*.ts", { eager: true });
+export const LESSONS: Lesson[] = LESSON_IDS.map((id) => {
+  const lesson = files[`./${id}.ts`]?.lesson;
+  if (!lesson) throw new Error(`Write src/content/lessons/${id}.ts, or take "${id}" out of src/content/order.ts.`);
+  return lesson;
+});
 /** The lessons of a chapter that is not ready stand in planned.ts. */
 export const CHAPTERS: Chapter[] = [
   { id: "search", title: "Search and RAG", line: "Find the right page and give it to the model", ready: true },
@@ -19,4 +17,6 @@ export const CHAPTERS: Chapter[] = [
   { id: "run", title: "LLMs in production", line: "Find mistakes, costs and delays in a real app", ready: false },
   { id: "interview", title: "Building a complete AI system", line: "Design one system, build it, and explain your choices", ready: false },
 ];
+/** A written lesson of a chapter that is not ready opens by its address only, so no list or count has it. */
+export const isListed = (lesson: Lesson) => CHAPTERS.some((c) => c.id === lesson.chapter && c.ready);
 export const lessonOf = (id: string) => LESSONS.find((l) => l.id === id);

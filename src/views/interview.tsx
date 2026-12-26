@@ -2,16 +2,18 @@ import { PlayIcon } from "lucide-react";
 import { Figure } from "@/components/figures";
 import { Hero, HeroTime } from "@/components/hero";
 import { Link } from "@/components/link";
+import { LessonGo } from "@/components/lesson-go";
 import { List, Row } from "@/components/list";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { CHAPTER_LIST as CHAPTERS, LESSON_LIST as LESSONS, type LessonLine, questionOf } from "@/content/outline";
-import { nextLesson, drillsOf } from "@/drills/logic";
+import { drillLine, questionOf } from "@/content/lines";
+import { CHAPTER_LIST as CHAPTERS, type LessonBase, LESSON_LIST as LESSONS } from "@/content/outline";
+import { drillsOf } from "@/drills/logic";
 import { DrillRow } from "@/drills/row";
 import { ROUND_MINUTES, roundState } from "@/follow/logic";
 import { type Tried, triedOf } from "@/interview/logic";
 import { type Progress, useProgress } from "@/lib/store";
-import { count, drillsIn, lessonsIn } from "@/progress/logic";
+import { count, drillsIn, isHalf, lessonsIn, lessonsLeft } from "@/progress/logic";
 
 const Go = ({ to, children }: { to: string; children: string }) => (
   <Button asChild variant="hero" size="lg"><Link to={to}><PlayIcon aria-hidden="true" strokeWidth={2.4} />{children}</Link></Button>
@@ -33,11 +35,10 @@ function Next({ p }: { p: Progress }) {
       <HeroTime>{ROUND_MINUTES} min</HeroTime>
     </Hero>
   );
-  const lesson = nextLesson(p);
+  const lesson = lessonsLeft(p)[0];
   if (lesson) return (
-    <Hero lesson={lesson.id} title="Start with a lesson" text={`Each question comes from a lesson. Do “${lesson.title}” first, or open any question below.`}>
-      <Go to={`/lesson/${lesson.id}`}>Start the lesson</Go>
-      <HeroTime>{lesson.minutes} min</HeroTime>
+    <Hero lesson={lesson.id} title={isHalf(p, lesson) ? "Go on with your lesson" : "Start with a lesson"} text={`Each question comes from a lesson. Do “${lesson.title}” first, or open any question below.`}>
+      <LessonGo p={p} id={lesson.id} />
     </Hero>
   );
   const first = LESSONS[0]!;
@@ -54,7 +55,7 @@ const LOOK: Record<Tried, { state: "open" | "started" | "finished"; note: string
   followed: { state: "finished", note: "Follow-up done" },
 };
 
-function QuestionRow({ p, lesson }: { p: Progress; lesson: LessonLine }) {
+function QuestionRow({ p, lesson }: { p: Progress; lesson: LessonBase }) {
   const look = LOOK[triedOf(p, lesson)];
   return <Row to={`/interview/${lesson.question}`} art={<Figure lesson={lesson.id} />} title={lesson.title} line={questionOf(lesson.question).short} state={look.state} value={0.5} note={look.note} />;
 }
@@ -77,7 +78,7 @@ export default function Interview() {
           {c.drills.length ? (
             <>
               <h3 className={`${label} mt-3`}>Talk, choose and design</h3>
-              <List aria-label={`Talk, choose and design, ${c.title}`}>{c.drills.map((d) => <DrillRow key={d.id} p={p} drill={d} />)}</List>
+              <List aria-label={`Talk, choose and design, ${c.title}`}>{c.drills.map((d) => <DrillRow key={d.id} p={p} drill={drillLine(d.id)} />)}</List>
             </>
           ) : null}
         </section>

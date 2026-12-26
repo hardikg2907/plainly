@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LESSONS } from "@/content/lessons";
 import { ideaMinutes } from "@/content/minutes";
-import { LESSON_LIST } from "@/content/outline";
+import { lineOf } from "@/content/lines";
 import type { Draft } from "@/lib/store";
 import { deep } from "./deep.fixture";
 import { lessonState, nameAt, partsOf, placeAtEnd, placeIn } from "./place";
@@ -23,7 +23,7 @@ describe("the place in a lesson", () => {
   });
   it("counts the same with a full lesson and with its line on the course page", () => {
     LESSONS.forEach((l) => {
-      const line = LESSON_LIST.find((x) => x.id === l.id)!;
+      const line = lineOf(l.id);
       const p = { lessons: { [l.id]: { step: nameAt(l, 4), done: null } }, drafts: {}, gaps: {} };
       expect(placeIn(line, p)).toEqual(placeIn({ ...l, idea: ideaMinutes(l) }, p));
     });

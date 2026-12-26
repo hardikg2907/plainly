@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { measure } from "@/content/lessons/measure";
+import { lesson as measure } from "@/content/lessons/measure";
 import { plain } from "@/lib/markup";
 import { BAG, BAG_HIGH, BAG_LOW, END, MRR, PAIRS, SORTED, STROKES } from "./measure-deep.data";
 

@@ -1,7 +1,8 @@
 import { ArrowRightIcon, CircleCheckIcon } from "lucide-react";
+import { use } from "react";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
-import { questionOf } from "@/content/questions";
+import { loadQuestion } from "@/content/load-question";
 import type { Lesson } from "@/content/types";
 import { useProgress, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
@@ -37,7 +38,7 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
         <Top side={due ? undefined : points}>
           <p className="type-label flex items-center gap-2 font-medium text-muted-foreground"><CircleCheckIcon aria-hidden="true" className="size-[1.125rem] text-good" />You finished this lesson on {longDay(done)}.</p>
           <div>
-            <h2 tabIndex={-1} className="type-next text-pretty max-[899px]:text-[1.625rem]">{due ? questionOf(lesson.question).text : lesson.title}</h2>
+            <h2 tabIndex={-1} className="type-next text-pretty max-[899px]:text-[1.625rem]">{due ? use(loadQuestion(lesson.question))!.text : lesson.title}</h2>
             {due ? null : <p className="type-teach mt-1.5 text-muted-foreground">{lesson.line}</p>}
           </div>
           {due ? null : <Builds lesson={lesson} onOpen={play} />}

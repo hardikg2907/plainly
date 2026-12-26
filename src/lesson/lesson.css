@@ -56,6 +56,10 @@
 .lesson-build-task, .lesson-build-work { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; padding: 2rem var(--edge) 2rem var(--side); }
 .lesson-build-task { position: sticky; top: 0; align-self: start; max-height: 100cqh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
 .lesson-build-work { gap: 1rem; padding: 2rem 3.75rem 2rem var(--edge); border-left: 1px solid var(--border); background: var(--panel); }
+/* The code of a build is one box: what is there already, and under it the part of the reader. */
+.code-above { border: 1px solid var(--border); border-bottom: 0; border-radius: 0.625rem 0.625rem 0 0; }
+.code-now { border: 1px solid var(--control-border); border-radius: 0.625rem; background: var(--background); }
+.code-above + .code-now { border-radius: 0 0 0.625rem 0.625rem; }
 /* The room of a result, so that nothing under the code moves when it comes. */
 .gaps-result { min-height: 9rem; }
 /* A smaller text would make a phone zoom in when a gap gets the focus. */
@@ -111,14 +115,12 @@
   .lesson-foot > #next { flex: 1; }
   .lesson-foot-two { flex-wrap: wrap; align-content: center; row-gap: 0.25rem; height: 7.25rem; }
   .lesson-foot-two > :nth-child(3) { flex: 1 0 100%; }
-  .lesson-build { display: flex; flex-direction: column; }
-  .lesson-build-task, .lesson-build-work { flex: none; padding: 1.25rem 1rem; }
-  .lesson-build-task { position: static; align-self: auto; max-height: none; overflow: visible; }
-  .lesson-build-work { flex: 1 0 auto; border-left: 0; border-top: 1px solid var(--border); }
-  /* The question, the gap and the result stand together, and the meaning of the Python comes after them. */
-  .lesson-gaps > section { display: contents; }
-  .lesson-gaps { gap: 1rem; padding: 1.25rem 1rem; }
-  .lesson-gaps > section > * { flex: none; }
+  /* The question, the gap and the result stand together, and the meaning of the Python comes after them. The earlier code is one scroll up. */
+  .lesson-build { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem 1rem; }
+  .lesson-build > section, .lesson-build form:has(> .code-stack), .code-stack { display: contents; }
+  .lesson-build > section > *, .code-stack > * { flex: none; }
+  .code-above { order: -1; border: 1px solid var(--border); border-radius: 0.625rem; background: var(--panel); }
+  .code-above + .code-now { border-radius: 0.625rem; }
   .lesson-gaps .gaps-more { order: 1; }
   .lesson-back:disabled { display: none; }
   .lesson-sides { display: flex; flex-direction: column; overflow-y: auto; }
@@ -169,8 +171,9 @@
 }
 /* The smallest phones: the picture and its words fit together without scrolling. */
 @media (min-width: 360px) and (max-width: 599px) and (max-height: 700px) {
-  .lesson-story .lesson-text { min-height: 13.4375rem; padding-block: 0.75rem 0.625rem; }
+  .lesson-story .lesson-text { min-height: 12.5rem; padding-block: 0.75rem 0.625rem; }
   .lesson-story .lesson-say { font-size: 1.125rem; }
+  .lesson-ask-first > .lesson-picture:not(.lesson-fill) { padding-block: 0.75rem 0.25rem; }
   .lesson-wide .lesson-picture { padding-block: 0.75rem 0.5rem; }
   .lesson-wide .lesson-text { min-height: 9.25rem; }
   .lesson-stop { min-height: 7.25rem; padding-top: 0.75rem; font-size: 1rem; }
@@ -180,6 +183,25 @@
 @media (max-height: 467px), (max-height: 520px) and (max-width: 899px) {
   .lesson-bar { height: 3.25rem; }
   .lesson-foot { height: 4rem; }
-  .lesson-story .lesson-text { position: static; }
+  /* The map needs some height for its names, so here it scrolls. */
+  .lesson-sides > .lesson-picture.lesson-fill { overflow-y: auto; }
+  .lesson-fill > .lesson-inner { position: relative; height: max(100%, 19rem); }
+  .lesson-fill:has(.lesson-try) > .lesson-inner { height: max(100%, 22.25rem); }
 }
-@media (max-height: 520px) and (max-width: 899px) { .lesson-bar { height: 4.5rem; } }
+/* A narrow window shows the words first here, because under the picture they are off the screen. */
+@media (max-height: 520px) and (max-width: 899px) {
+  .lesson-bar { height: 4.5rem; }
+  .lesson-foot-two { height: 7.25rem; }
+  .lesson-story .lesson-text { order: 0; position: relative; border-top: 0; border-bottom: 1px solid var(--border); min-height: 0; }
+}
+/* A phone on its side has room for the words next to the picture, and for both buttons on one line. */
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 899px) {
+  .lesson-foot-two { flex-wrap: nowrap; height: 4rem; }
+  .lesson-foot-two > :nth-child(3) { flex: none; }
+  .lesson-sides { flex-direction: row; overflow: hidden; }
+  .lesson-sides > .lesson-text { order: 0; flex: 0 0 43%; min-height: 0; overflow-y: auto; border: 0; padding-block: 0.625rem; }
+  .lesson-story .lesson-say { font-size: 1.0625rem; line-height: 1.4; }
+  .lesson-story .lesson-over { padding-right: 2rem; font-size: 0.9375rem; line-height: 1.25; }
+  .lesson-sides > .lesson-picture:not(.lesson-fill) { padding-inline: 0.75rem; }
+  .lesson-sides > .lesson-picture, .lesson-sides > .lesson-picture.lesson-fill { order: 1; flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; border-top: 0; border-left: 1px solid var(--border); }
+}

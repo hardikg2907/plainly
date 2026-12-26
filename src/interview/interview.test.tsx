@@ -1,19 +1,23 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRILLS } from "@/content/drills";
-import { LESSONS } from "@/content/lessons";
+import { isListed, LESSONS as WRITTEN } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import { drillsOf } from "@/drills/logic";
 import { SideMenu } from "@/frame/side-menu";
 import { SidebarMenu } from "@/components/ui/sidebar";
 import { addDays, dayKey } from "@/lib/dates";
 import * as store from "@/lib/store";
+import { loadAll } from "@/lesson/load-all";
 import { nextStep } from "@/progress/logic";
 import Interview from "@/views/interview";
 import Question from "@/views/question";
 import { draftKey, triedOf } from "./logic";
+
+// The reader's lists have the lessons of ready chapters only.
+const LESSONS = WRITTEN.filter(isListed);
 
 // These tests press on faster than a person can read. One of them turns the wait back on.
 const reader = vi.hoisted(() => ({ hasRead: true }));
@@ -36,10 +40,12 @@ const reload = (id = "rag") => {
 };
 
 beforeEach(() => { localStorage.clear(); start(); reader.hasRead = true; history.replaceState(null, "", "/interview/rag"); });
+beforeAll(loadAll);
 afterEach(cleanup);
 
 describe("the interview page", () => {
-  const rows = () => within(screen.getByRole("list", { name: /^Interview questions/ })).getAllByRole("link");
+  // One list for each chapter that has lessons.
+  const rows = () => screen.getAllByRole("list", { name: /^Interview questions/ }).flatMap((list) => within(list).getAllByRole("link"));
 
   it("lists one question for each lesson, and only the drills for talking, choosing and design", () => {
     render(<Interview />);
@@ -58,7 +64,8 @@ describe("the interview page", () => {
     });
     render(<Interview />);
     const notes = rows().map((a) => /Not tried|Tried|Follow-up done/.exec(a.textContent!)![0]);
-    expect(notes.slice(0, 5)).toEqual(["Tried", "Tried", "Not tried", "Follow-up done", "Tried"]);
+    const marked: Record<string, string> = { model: "Tried", rag: "Tried", chunk: "Follow-up done", hybrid: "Tried" };
+    expect(notes).toEqual(LESSONS.map((l) => marked[l.id] ?? "Not tried"));
     expect(screen.getByText("4").parentElement!.textContent).toBe(`4 of ${LESSONS.length} questions tried`);
   });
 

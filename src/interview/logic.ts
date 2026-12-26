@@ -12,4 +12,4 @@ export function triedOf(p: Progress, lesson: { id: string; question: string }): 
 }
 
 /** In the order of the lessons. */
-export const questionAfter = (question: string) => LESSONS[LESSONS.findIndex((l) => l.question === question) + 1];
+export const questionAfter = (question: string) => { const at = LESSONS.findIndex((l) => l.question === question); return at < 0 ? undefined : LESSONS[at + 1]; };

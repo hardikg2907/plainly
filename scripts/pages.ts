@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createServer, isRunnableDevEnvironment, type Plugin, type PluginOption, type Rollup } from "vite";
+import { LESSON_IDS } from "../src/content/order.ts";
 import type * as Agents from "./agents.ts";
 import { toHtml } from "./html.ts";
 import type * as Written from "../src/written.tsx";
@@ -10,20 +11,24 @@ const SRC = `${ROOT}src/`;
 
 /**
  * The most that a page of each kind may load before it works, in gzipped kilobytes: its JavaScript, and its HTML.
- * Each has about 10% of room, to catch an accident such as every lesson in the first load.
+ * Each has a little room, to catch an accident such as a list of texts on a page that does not show it.
+ * They are for ten lessons. Every page has a short entry for each lesson, so each further one adds PER_LESSON.
  * The HTML of a lesson holds its whole text, for a reader without scripts, so a deep lesson needs more than the other pages.
+ * The words page lists every word, and each word has an address of its own. So each one adds PER_WORD to its HTML.
  */
+const PER_LESSON = 0.35, PER_WORD = 0.1;
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  lesson: { js: 185, html: 22 },
-  round: { js: 149, html: 11 },
+  // 24, because a lesson page repeats all its words for a reader without scripts, and the longest takes 23 KB.
+  lesson: { js: 180, html: 24 },
+  round: { js: 132, html: 11 },
   practice: { js: 108, html: 11 },
-  interview: { js: 108, html: 11 },
-  question: { js: 118, html: 11 },
-  drill: { js: 120, html: 11 },
-  project: { js: 123, html: 11 },
-  words: { js: 103, html: 11 },
-  other: { js: 135, html: 11 },
+  interview: { js: 107, html: 11 },
+  question: { js: 106, html: 11 },
+  drill: { js: 111, html: 11 },
+  project: { js: 117, html: 11 },
+  words: { js: 103, html: 3 },
+  other: { js: 127, html: 11 },
 };
 export function kindOf(path: string) {
   if (path === "/" || path.startsWith("/chapter/")) return "course";
@@ -33,12 +38,14 @@ export function kindOf(path: string) {
 }
 export interface Size { path: string; js: number; html: number; files: string[] }
 /** The largest page of each kind, and what is wrong with the ones that are over their limit. */
-export function weigh(sizes: Size[], limits = LIMITS) {
+export function weigh(sizes: Size[], limits = LIMITS, lessons = 10) {
   const faults: string[] = [], lines: string[] = [];
-  for (const [kind, limit] of Object.entries(limits)) for (const part of ["js", "html"] as const) {
+  const words = sizes.filter((s) => s.path.startsWith("/words/")).length;
+  for (const [kind, { js, html }] of Object.entries(limits)) for (const part of ["js", "html"] as const) {
+    const limit = { js: Math.round(js + PER_LESSON * (lessons - 10)), html: html + (kind === "words" ? PER_WORD * words : 0) };
     const top = sizes.filter((s) => kindOf(s.path) === kind).sort((a, b) => b[part] - a[part])[0];
     if (!top) continue;
-    const name = part === "js" ? "JavaScript" : "HTML", text = `${kind}: ${top[part].toFixed(1)} of ${limit[part]} KB ${name} (${top.path})`;
+    const name = part === "js" ? "JavaScript" : "HTML", text = `${kind}: ${top[part].toFixed(1)} of ${Number(limit[part].toFixed(1))} KB ${name} (${top.path})`;
     lines.push(text);
     if (top[part] > limit[part]) faults.push(part === "js" ? `${text}\n    ${top.files.join("\n    ")}` : text);
   }
@@ -60,10 +67,12 @@ function needs(start: Chunk[], all: Chunk[]) {
 const asked = new Set<string>();
 const watchImports = (): Plugin => ({
   name: "watch-imports",
+  // After import.meta.glob has become import().
+  enforce: "post",
   transform(code, id) {
     if (!id.startsWith(SRC) || !code.includes("import(")) return null;
     return code.replace(/(?<![\w.])import\(("(@\/|\.{1,2}\/)([^"]+)")\)/g, (all, _quoted, start: string, rest: string) => {
-      const file = start === "@/" ? SRC + rest : new URL(start + rest, `file://${id}`).pathname;
+      const file = (start === "@/" ? SRC + rest : new URL(start + rest, `file://${id}`).pathname).replace(/\.tsx?$/, "");
       return `(globalThis.askedFor?.(${JSON.stringify(file)}), ${all})`;
     });
   },
@@ -148,7 +157,7 @@ export const pages = (site: string): PluginOption => ({
       const { write }: typeof Written = await ssr.runner.import(`${SRC}written.tsx`);
       const html = await write(path);
       if (/<script|<template|<!--\$[?!]-->/.test(html)) this.error(`${path} is not complete without a script.`);
-      const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?$/, ""))), all).filter((c) => !main.has(c));
+      const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?(\?.*)?$/, ""))), all).filter((c) => !main.has(c));
       const css = [...new Set(own.flatMap((c) => [...(c.viteMetadata?.importedCss ?? [])]))];
       const links = [...css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`), ...own.map((c) => `<link rel="modulepreload" crossorigin href="/${c.fileName}">`)];
       const twin = path === "/" ? "llms.txt" : `${path.slice(1)}.md`;
@@ -163,7 +172,7 @@ export const pages = (site: string): PluginOption => ({
       sizes.push({ path, js: weighed.reduce((sum, c) => sum + c.kb, 0), html: zipped(page), files: weighed.map((c) => `${c.kb.toFixed(1).padStart(6)} KB  ${c.name}`) });
     }
     await server.close();
-    const { faults, lines } = weigh(sizes);
+    const { faults, lines } = weigh(sizes, LIMITS, LESSON_IDS.length);
     if (faults.length) this.error(`These pages are too large. Load less, or raise the limit in scripts/pages.ts with a reason.\n  ${faults.join("\n  ")}`);
     this.info(`${sizes.length} pages for ${attr(site)}. The largest of each kind, gzipped:\n  ${lines.join("\n  ")}`);
   },

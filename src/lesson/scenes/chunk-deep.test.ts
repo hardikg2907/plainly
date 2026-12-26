@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chunk } from "@/content/lessons/chunk";
+import { lesson as chunk } from "@/content/lessons/chunk";
+import { data, hasAnswer } from "@/lib/search";
 
 const step = (id: string) => chunk.steps.find((s) => s.id === id)!;
 /** The average of the lists, place by place. */
@@ -20,4 +21,10 @@ describe("the made-up numbers of the lesson", () => {
     expect([pieces(1000, 200, 0), pieces(1000, 200, 50), pieces(3000, 380, 95)]).toEqual([5, 7, 11]);
     expect(step("repeat-ask")).toMatchObject({ value: pieces(1000, 200, 100) });
   });
+});
+
+it("the top 5 answer the same questions as the top 3", () => {
+  const missed = (k: number) => data.questions.flatMap((q, i) => (q.kind === "plain" && !hasAnswer(i, "section", k) ? [q.question] : []));
+  expect(missed(5)).toEqual(missed(3));
+  expect(missed(3)).toEqual(["My lamp stopped working after a year"]);
 });

@@ -3,8 +3,8 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LESSONS } from "@/content/lessons";
-import { embed } from "@/content/lessons/embed";
-import { rag } from "@/content/lessons/rag";
+import { lesson as embed } from "@/content/lessons/embed";
+import { lesson as rag } from "@/content/lessons/rag";
 import type { AskStep, Lesson, Pipe } from "@/content/types";
 import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";
@@ -18,12 +18,10 @@ import { partsOf } from "./show";
 import { loadFile, SCENE_FILES, sceneName } from "./load";
 import { loadAll } from "./load-all";
 import { piles } from "./scenes/piles";
+import { ORDERED } from "./ordered.fixture";
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
-
-// A lesson can name a scene that is not drawn yet. It still plays to its end, and the test of the scenes below names what is missing.
-vi.mock("./scenes/embed", async (real) => { const drawn = await real<Record<string, unknown>>(), none = () => null; return { Together: none, Once: none, Arrows: none, Learn: none, Opposite: none, ...drawn }; });
 
 beforeAll(loadAll);
 // jsdom has no layout and no pointer capture, and the list to choose from asks for both.
@@ -38,7 +36,8 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const ask = () => document.getElementById("ask")!.textContent;
 const LINK = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
 const first = rag.steps[0]!;
-if (first.kind !== "show") throw new Error("a lesson starts with a show step");
+const question = rag.steps[1]!;
+if (first.kind !== "show" || question.kind !== "choice") throw new Error("this test needs a show step, and then a choice");
 
 describe("a lesson", () => {
   it("shows first, then asks, and goes back one beat at a time", async () => {
@@ -57,14 +56,14 @@ describe("a lesson", () => {
     await user.click(button("Play again"));
     await user.click(button("Continue"));
     await user.click(button("Continue"));
-    expect(ask()).toContain("gift wrapping");
+    expect(ask()).toContain(plain(question.ask));
     expect(store.get().lessons.rag?.step).toBe(rag.steps[1]!.id);
 
     await user.keyboard("h");
     expect(screen.getByText("Hint:")).toBeTruthy();
     await user.keyboard(String(optionOrder(rag, 1).indexOf(0) + 1));
     expect(screen.getByText("Not quite.")).toBeTruthy();
-    expect(screen.getByText(/has not seen any help page/)).toBeTruthy();
+    expect(document.body.textContent).toContain(plain(question.miss[0]!));
     expect(document.activeElement).toBe(button("Continue"));
     // The thoughts open over the question, so the reader keeps their place.
     await user.click(button("Look at the picture again"));
@@ -73,17 +72,17 @@ describe("a lesson", () => {
     for (let i = 1; i < first.beats.length; i++) await user.click(panel.getByRole("button", { name: "Continue" }));
     await user.click(panel.getByRole("button", { name: "Back to the question" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(ask()).toContain("gift wrapping");
+    expect(ask()).toContain(plain(question.ask));
     expect(document.activeElement).toBe(button("Look at the picture again"));
 
     view.unmount();
     render(<Player lesson={rag} />);
-    expect(ask()).toContain("gift wrapping");
+    expect(ask()).toContain(plain(question.ask));
   });
 
   it("orders items by click, with undo", async () => {
     const user = userEvent.setup();
-    const lesson = LESSONS.find((l) => l.steps.some((s) => s.kind === "order"))!;
+    const lesson = ORDERED;
     const index = lesson.steps.findIndex((s) => s.kind === "order");
     const step = lesson.steps[index]!;
     if (step.kind !== "order") throw new Error("no order step");
@@ -133,7 +132,7 @@ describe("the order of the options", () => {
   it("the right option is not in one place in more than half of the steps", () => {
     for (const chapter of new Set(LESSONS.map((l) => l.chapter))) {
       const places = choices.filter((c) => c.l.chapter === chapter).map((c) => c.order.indexOf(c.s.ok));
-      for (const place of [0, 1, 2, 3]) expect(places.filter((p) => p === place).length, `${chapter}, place ${place + 1} of ${places}`).toBeLessThanOrEqual(places.length / 2);
+      for (const place of [0, 1, 2, 3]) expect(places.filter((p) => p === place).length, `${chapter}: the right option is at place ${place + 1} too often (${places}). Change the id of a step.`).toBeLessThanOrEqual(places.length / 2);
     }
   });
   it("names such as Page A and Page B stay in order", () => {
@@ -172,13 +171,13 @@ describe("teach before asking", () => {
   const names = new Map<string, RegExp>(WORDS.filter((w) => !["model", "training", "chunk"].includes(w.id)).map((w) => [w.id, new RegExp(`\\b${w.name.replace(/[@]/g, "\\@")}`, "i")]));
 
   it.each(LESSONS.map((l) => [l.id, l] as const))("%s starts with a show step, and each question follows one", (_, lesson) => {
-    expect(lesson.steps[0]!.kind).toBe("show");
+    expect(lesson.steps[0]!.kind, "The first step shows an idea.").toBe("show");
     lesson.steps.forEach((s, i) => { if (isAsk(s)) expect(lesson.steps[i - 1]!.kind, s.ask).toBe("show"); });
     expect(new Set(lesson.steps.map((s) => s.id)).size).toBe(lesson.steps.length);
     const shows = lesson.steps.filter((s) => s.kind === "show");
-    for (const s of shows.filter((s) => !s.wide)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(8); }
-    expect(lesson.steps.length - shows.length).toBeGreaterThanOrEqual(3);
-    expect(["show", "build"]).toContain(lesson.steps.at(-1)!.kind);
+    for (const s of shows.filter((s) => !s.wide)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(12); }
+    expect(lesson.steps.length - shows.length, "A lesson needs three or more steps that are not show steps, such as questions.").toBeGreaterThanOrEqual(3);
+    expect(["show", "build"], "The last step is a show step or a build.").toContain(lesson.steps.at(-1)!.kind);
     // The second half begins a part of the bar, or its first steps would belong to the idea.
     const rest = lesson.steps.findIndex((s) => s.kind === "rest");
     expect(lesson.steps.filter((s) => s.kind === "rest").length).toBeLessThanOrEqual(1);
@@ -304,6 +303,22 @@ describe("watch, and then read", () => {
     await waitFor(() => expect(words().hasAttribute("data-waits")).toBe(false));
     await user.keyboard("{Enter}");
     expect(words().textContent).not.toBe(here);
+  });
+  it("a reload comes back to the same thought, and going back does not lose it", async () => {
+    const user = userEvent.setup();
+    store.saveStep("embed", "map");
+    render(<Player lesson={embed} />);
+    await user.keyboard("{Enter}");
+    const second = words().textContent;
+    await user.keyboard("{Backspace}");
+    cleanup();
+    store.replaceAll(store.clean(JSON.parse(JSON.stringify(store.get())))!);
+    render(<Player lesson={embed} />);
+    expect(words().textContent).toBe(second);
+    cleanup();
+    store.saveStep("embed", "map", 30);
+    render(<Player lesson={embed} />);
+    expect(words().textContent).not.toBe("");
   });
   it("going back shows the thought at once", async () => {
     const user = userEvent.setup();

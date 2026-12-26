@@ -21,7 +21,9 @@ export interface Layout {
 export const TALL = 560;
 /** The id of the question among the names. */
 export const Q = "";
-const DOT = 7, EDGE = 6, SMALLEST = 12;
+const DOT = 7, EDGE = 6, SMALLEST = 11, SHORT = 6;
+/** The smallest size that reads well. It gets a long try, and only the narrowest phones go below it. */
+const GOOD = 12;
 const hits = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 const dotBox = ({ x, y }: Spot, r = DOT): Box => [x - r, y - r, x + r, y + r];
 /** A line as a row of small boxes, so that one check works for points, names and lines. */
@@ -32,6 +34,11 @@ export function lineBoxes(a: Spot, b: Spot): Box[] {
 /** On the generous side. Capitals and digits are wider than small letters. */
 export const widthOf = (text: string, size: number) => [...text].reduce((a, ch) => a + (/[A-Z0-9]/.test(ch) ? 0.68 : 0.56), 0) * size;
 const inside = (b: Box, w: number, h: number) => b[0] >= EDGE && b[2] <= w - EDGE && b[1] >= EDGE && b[3] <= h - EDGE;
+
+/** How far a point is from a box. */
+const gapOf = (b: Box, { x, y }: Spot) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
+/** A name belongs to the nearest point, so its own point must be clearly nearer than any other. */
+export const owns = (b: Box, own: Spot, others: Spot[], by = 1) => others.every((o) => o === own || gapOf(b, o) > gapOf(b, own) + by);
 
 /** Every place where a name can stand around its point, the best ones first. */
 function places(id: string, at: Spot, text: string, size: number, below = false): Name[] {
@@ -53,28 +60,43 @@ function places(id: string, at: Spot, text: string, size: number, below = false)
 const sizeOf = (width: number) => (width < TALL ? 15 : 17);
 const pageAt = (id: string) => PAGES.findIndex((p) => p.id === id);
 /** A narrow picture has no room for the kind of a product. */
-export const nameOn = (id: string, width: number) => { const { name } = PAGES[pageAt(id)]!; return width < TALL ? name.replace(/ (desk|floor) lamp$/, "") : name; };
+export const nameOn = (id: string, width: number) => { const { name } = PAGES[pageAt(id)]!; return width < TALL ? name.replace(/^SKU-(\d+) (desk|floor) lamp$/, "lamp $1") : name; };
 
 /** Pages and texts at their places on a flat map. It is only roughly right, so it shows neighbours and never compares. */
-export function mapLayout({ width, height, top }: Room, names: string[], q?: number, lines: string[] = [], size = sizeOf(width)): Layout {
+export function mapLayout({ width, height, top }: Room, names: string[], q?: number, lines: string[] = [], size = sizeOf(width), near?: string[]): Layout {
   const side = width < TALL ? 18 : 36, bottom = 34;
   const on = ([x, y]: readonly [number, number]): Spot => ({ x: side + x * (width - 2 * side), y: top + 14 + y * (height - top - bottom - 14) });
-  const dots = PAGES.map((p) => on(p.at)), point = q === undefined ? undefined : on(QUESTIONS[q]!.at);
+  let dots = PAGES.map((p) => on(p.at)), point = q === undefined ? undefined : on(QUESTIONS[q]!.at);
+  if (near && point) {
+    // Close points get room: the pages that matter fill the picture, and the rest may fall outside it.
+    const shown = [point, ...near.map((id) => dots[pageAt(id)]!)], xs = shown.map((s) => s.x), ys = shown.map((s) => s.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const zoom = Math.min((width * 0.4) / Math.max(1, x1 - x0), (height - top - bottom - 20) / Math.max(1, y1 - y0));
+    const move = (s: Spot): Spot => {
+      const x = width / 2 + (s.x - (x0 + x1) / 2) * zoom, y = (top + height - bottom) / 2 + (s.y - (y0 + y1) / 2) * zoom;
+      return x > EDGE && x < width - EDGE && y > EDGE && y < height - EDGE ? { x, y } : { x: -99, y: -99 };
+    };
+    dots = dots.map(move);
+    point = move(point);
+  }
   const taken = [...dots.map((d) => dotBox(d)), ...(point ? [dotBox(point, 10), ...lines.flatMap((id) => lineBoxes(point, dots[pageAt(id)]!))] : [])];
   const wanted = [...(point ? [{ id: Q, at: point, text: "The question" }] : []), ...names.map((id) => ({ id, at: dots[pageAt(id)]!, text: nameOn(id, width) }))];
-  let placed = placeNames(wanted, taken, width, height, size);
+  const all = point ? [...dots, point] : dots;
+  let placed = placeNames(wanted, taken, width, height, size, all);
   // A small phone gets slightly smaller names before one of them is left out.
-  while (placed.size < wanted.length && size > SMALLEST) placed = placeNames(wanted, taken, width, height, --size);
+  while (placed.size < wanted.length && size > SMALLEST) placed = placeNames(wanted, taken, width, height, --size, all);
   return { dots, q: point, names: placed, scale: 0, arcs: [], size, tall: width < TALL };
 }
 
 /** Puts each name at the first free place around its point. A name without a free place goes first in the next try. */
-function placeNames(wanted: { id: string; at: Spot; text: string }[], taken: Box[], width: number, height: number, size: number) {
+function placeNames(wanted: { id: string; at: Spot; text: string }[], taken: Box[], width: number, height: number, size: number, points: Spot[]) {
   let order = [...wanted].sort((a, b) => Number(b.id === Q) - Number(a.id === Q) || b.text.length - a.text.length), best = new Map<string, Name>();
   for (let i = 0; i < 40; i++) {
     const now = new Map<string, Name>(), failed: typeof wanted = [];
     for (const w of order) {
-      const name = places(w.id, w.at, w.text, size).find((n) => inside(n.box, width, height) && ![...taken, ...[...now.values()].map((x) => x.box)].some((b) => hits(n.box, b)));
+      const free = places(w.id, w.at, w.text, size).filter((n) => inside(n.box, width, height) && ![...taken, ...[...now.values()].map((x) => x.box)].some((b) => hits(n.box, b)));
+      // A long list leaves a name out before it puts one next to the wrong point. A short one keeps them all.
+      const name = w.id === Q ? free[0] : free.find((n) => owns(n.box, w.at, points)) ?? (wanted.length > SHORT ? undefined : free[0]);
       if (name) now.set(w.id, name);
       else failed.push(w);
     }
@@ -116,12 +138,14 @@ export function fanLayout(room: Room, q: number, names: string[], withScores: bo
   const order = names.map(pageAt).sort((a, b) => scores[b]! - scores[a]!);
   const spots = new Map<number, { dot: Spot; name: Name; line: Box[] }>();
   const free = (dot: Spot, name: Name, line: Box[]) => {
-    if (!inside(name.box, width, height - 24) || [question.box, ...ticks, ...line].some((b) => hits(name.box, b)) || ticks.some((b) => hits(b, dotBox(dot)))) return false;
+    if (!inside(name.box, width, height - 24) || [question.box, ...ticks, ...line].some((b) => hits(name.box, b)) || ticks.some((b) => hits(b, dotBox(dot))) || line.some((b) => hits(b, question.box))) return false;
     return [...spots.values()].every((s) => !hits(name.box, s.name.box) && !hits(name.box, dotBox(s.dot)) && !hits(s.name.box, dotBox(dot)) && !hits(dotBox(dot, 9), dotBox(s.dot, 9))
       && !line.some((b) => hits(b, s.name.box)) && !s.line.some((b) => hits(b, name.box)) && !line.some((b) => hits(b, dotBox(s.dot))) && !s.line.some((b) => hits(b, dotBox(dot))));
   };
   // Two or three names spread out. A single one goes straight ahead.
   const lead = (k: number) => (order.length === 1 ? 0 : (k % 2 ? 1 : -1) * 9);
+  // Without a limit, five long names in a small picture take seconds. Smaller names fit sooner.
+  let tries = size > GOOD ? 3000 : 300000;
   const place = (k: number): boolean => {
     const i = order[k];
     if (i === undefined) return true;
@@ -130,7 +154,10 @@ export function fanLayout(room: Room, q: number, names: string[], withScores: bo
       const angle = rad(lead(k) + turn);
       if (Math.abs(angle) > limit(l)) continue;
       const dot = at(l, angle), line = lineBoxes(point, dot);
-      for (const name of places(PAGES[i]!.id, dot, text, size, tall).slice(0, 16)) {
+      const near = places(PAGES[i]!.id, dot, text, size, tall).slice(0, 16), others = [point, ...[...spots.values()].map((s) => s.dot)];
+      // The smallest size drops the preference: it only has to fit.
+      for (const name of size > SMALLEST ? [...near.filter((n) => owns(n.box, dot, others)), ...near.filter((n) => !owns(n.box, dot, others))] : near) {
+        if (--tries < 0) return false;
         if (!free(dot, name, line)) continue;
         spots.set(i, { dot, name, line });
         if (place(k + 1)) return true;
@@ -150,7 +177,8 @@ export function fanLayout(room: Room, q: number, names: string[], withScores: bo
     const gapTo = (s: Spot, boxes: Box[]) => Math.min(...boxes.map((b) => Math.max(b[0] - s.x, s.x - b[2], b[1] - s.y, s.y - b[3])));
     // Without a free place, two points may touch before a point touches a name.
     const room = (s: Spot) => Math.min(gapTo(s, taken), gapTo(s, others.slice(0, k).map((n) => dotBox(dots[n]!, 1))));
-    const dot = tries.find((s) => room(s) >= 12) ?? tries.reduce((a, b) => (room(b) > room(a) ? b : a));
+    const clear = (s: Spot) => [...spots.values()].every((n) => owns(n.name.box, n.dot, [s]));
+    const dot = tries.find((s) => room(s) >= 12 && clear(s)) ?? tries.reduce((a, b) => (room(b) > room(a) ? b : a));
     dots[i] = dot;
   });
   const out: Layout = { dots, q: point, names: new Map([[Q, question], ...[...spots].map(([, s]) => [s.name.id, s.name] as const)]), scale, arcs, size, tall };

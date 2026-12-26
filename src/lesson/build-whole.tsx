@@ -10,11 +10,11 @@ import { notify } from "@/lib/notice";
 import { type Built, saveBuild, useSelect } from "@/lib/store";
 import { sound } from "@/sound/play";
 import type { BuildProps } from "./build-place";
+import { CodeAbove } from "./code-above";
 import { OwnComputer } from "./own-computer";
 import Code from "./panels/code";
 import { focusNext, Foot, MainButton, Screen } from "./screen";
 import { seen, showResult } from "./seen";
-import { Closed } from "./what-you-have";
 
 /** The reader writes everything alone. `onParts` leads to the same task in small parts. */
 export function Whole({ lesson, step, active, bar, onBack, onNext, python, onParts }: BuildProps & { python: Running; onParts?: () => void }) {
@@ -73,7 +73,6 @@ export function Whole({ lesson, step, active, bar, onBack, onNext, python, onPar
           {/* On a phone the editor is below the visible part, and the reader must see why the button is closed. */}
           <PythonFault status={status} fault={fault} onRetry={() => { retry(); focusNext(); }} />
           <Prose lines={step.task} className="[&_p]:text-[1.125rem]" />
-          {step.given ? <Closed title="What you already have"><Code p="code" text={step.given.trimEnd()} note="This code runs before yours, so you can use its functions." /></Closed> : null}
           <Hints hints={step.hints} shown={hints} onMore={() => setHints(hints + 1)}>
             {outcome && !solution ? <Button variant="ghost" size="sm" onClick={open}>Show a solution</Button> : null}
           </Hints>
@@ -81,12 +80,13 @@ export function Whole({ lesson, step, active, bar, onBack, onNext, python, onPar
           {onParts ? <Button variant="ghost" size="sm" className="-ml-3 w-fit" onClick={onParts}><ArrowLeftIcon />Back to the small parts</Button> : null}
         </section>
         <section aria-label="Your work" className="lesson-build-work">
-          <div onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
-            <Editor value={code} badLine={stale ? null : badLine(outcome)} onRun={run} onChange={setCode} run={keysOf("Enter")} />
+          <div className="code-stack" onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
+            <CodeAbove given={step.given} />
+            <Editor value={code} badLine={stale ? null : badLine(outcome)} onRun={run} onChange={setCode} run={keysOf("Enter")} label={step.given ? "Your code: you can change it" : undefined} />
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {how ? <Button variant="outline" size="sm" aria-disabled={busy || status === "failed"} className="aria-disabled:opacity-45" onClick={run}>{busy ? "Running" : "Run the tests again"}</Button> : null}
-            {code === step.starter ? null : <Button variant="ghost" size="sm" onClick={() => { const mine = code; setCode(step.starter); notify("Your code is at the start again.", () => setCode(mine)); }}>Start again</Button>}
+            {code === step.starter ? null : <Button variant="ghost" size="sm" onClick={() => { const mine = code; setCode(step.starter); focusNext(); notify("Your code is at the start again.", () => setCode(mine)); }}>Start again</Button>}
             <PythonStatus status={status} busy={busy} />
           </div>
           <OutcomeView outcome={outcome} status={status} busy={busy} stale={stale} about={step.tests} fold />

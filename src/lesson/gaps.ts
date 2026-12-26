@@ -14,8 +14,15 @@ export const isEmpty = (text: string | undefined) => !text?.trim();
 export const sameTexts = (a: string[] | undefined, b: string[] | undefined) => Boolean(a && b && a.length === b.length && a.every((t, i) => t === b[i]));
 
 const NEW: Gaps = { at: 0, typed: [], right: [], shown: [] };
+/** An answer that was right gets the new names of its code. What the reader types now stays as it is. */
+function renamed(parts: BuildPart[], saved: Gaps): Gaps {
+  if (!parts.some((p) => p.was)) return saved;
+  const now = (texts: string[], i: number) => Object.entries(parts[i]?.was ?? {}).reduce((all, [from, to]) => all.map((t) => t.replace(new RegExp(`\\b${from}\\b`, "g"), to)), texts);
+  return { ...saved, right: saved.right.map(now), typed: saved.typed.map((t, i) => (sameTexts(t, saved.right[i]) ? now(t, i) : t)) };
+}
 /** The saved answers that still fit the lesson. The gaps of a part can change after the reader filled them. */
-export function fitting(parts: BuildPart[], saved: Gaps = NEW): Gaps {
+export function fitting(parts: BuildPart[], old: Gaps = NEW): Gaps {
+  const saved = renamed(parts, old);
   const bad = parts.findIndex((p, i) => { const r = saved.right[i]; return !r || r.length !== gapsIn(p.code) || r.some(isEmpty); });
   const right = saved.right.slice(0, bad < 0 ? parts.length : bad);
   return { ...saved, right, at: Math.min(saved.at, right.length), shown: saved.shown.filter((i) => i < right.length) };
@@ -68,28 +75,31 @@ function unknown(name: string, known: string[], allFunctions: string[]) {
   ].filter(Boolean).join(" ");
 }
 
+/** A message of Python in plain words. `names` and `functions` are what the reader can use, where the page knows them. */
+export function plainError(python: string, names: string[] = [], functions: string[] = []): string {
+  const name = /^NameError: name '(\w+)'/.exec(python)?.[1], key = /^KeyError: (.+)$/.exec(python)?.[1];
+  if (name) return unknown(name, names, functions);
+  if (key) return `Here Python looks for ${value(key)} in a dictionary, and the dictionary has no such key.`;
+  const sign = /^SyntaxError: invalid (?:non-printable )?character '(.)'/u.exec(python)?.[1];
+  if (sign) return SIGNS[sign] ?? `Python does not know the sign ${sign}.`;
+  if (/invalid decimal literal/.test(python)) return `Python can't read this line. ${TIMES}`;
+  if (/^IndentationError|^TabError/.test(python)) return "Python can't read this line. Look at the spaces at its start: lines that belong together need the same number.";
+  if (/^SyntaxError/.test(python)) return "Python can't read this line. Look at the signs: each bracket and each quote needs a second one that closes it.";
+  if (/^RecursionError/.test(python)) return "This function calls itself again and again, without an end.";
+  if (/^ZeroDivisionError/.test(python)) return "Here Python must divide by 0, and nobody can do that.";
+  if (/^IndexError/.test(python)) return "This list has no item at that place. The first item has the place 0.";
+  const missing = /^TypeError: .* missing \d+ required positional arguments?: (.+)$/.exec(python)?.[1]!.match(/\w+(?=')/g);
+  if (missing) return `This function needs ${missing.length > 1 ? `${missing.length} more values` : "one more value"}: ${listOf(missing)}.`;
+  if (/^TypeError/.test(python)) return "Python can't do this with these values. Look at what each name stands for: one number, a list or a text.";
+  return "Python can run this line, but it stops with a mistake.";
+}
+
 /** The first thing that went wrong, in plain words. `names` and `functions` are what the gap can use. */
 export function troubleOf(outcome: Outcome, part: Pick<BuildPart, "tests">, names: string[], functions: string[]): Trouble {
   if (outcome === "slow") return { say: "Your code did not come to an end, so we stopped it after 5 seconds." };
   if (outcome === "crashed") return { say: "Python stopped working. This is not your mistake. Check your answer again." };
   const i = outcome.tests.findIndex((t) => !t.ok), test = outcome.tests[i], error = outcome.error ?? test?.error;
-  if (error) {
-    const python = error.text, name = /^NameError: name '(\w+)'/.exec(python)?.[1];
-    const sign = /^SyntaxError: invalid (?:non-printable )?character '(.)'/u.exec(python)?.[1];
-    const missing = /^TypeError: .* missing \d+ required positional arguments?: (.+)$/.exec(python)?.[1]!.match(/\w+(?=')/g);
-    return {
-      python,
-      say: name ? unknown(name, names, functions)
-        : sign ? (SIGNS[sign] ?? `Python does not know the sign ${sign}.`)
-          : /invalid decimal literal/.test(python) ? `Python can't read this line. ${TIMES}`
-            : /^(Syntax|Indentation)Error/.test(python) ? "Python can't read this line. Look at the signs: each bracket and each quote needs a second one that closes it."
-              : /^RecursionError/.test(python) ? "This function calls itself again and again, without an end."
-                : /^ZeroDivisionError/.test(python) ? "Here Python must divide by 0, and nobody can do that."
-                  : missing ? `This function needs ${missing.length > 1 ? `${missing.length} more values` : "one more value"}: ${listOf(missing)}.`
-                  : /^TypeError/.test(python) ? "Python can't do this with these values. Look at what each name stands for: one number, a list or a text."
-                    : "Python can run this line, but it stops with a mistake.",
-    };
-  }
+  if (error) return { python: error.text, say: plainError(error.text, names, functions) };
   if (!test) return { say: "This is not the result that we want." };
   const near = part.tests[i]?.near !== undefined ? "about " : "";
   return { say: `${value(test.call)} gives ${test.got === "None" ? "`None`, which means nothing" : value(test.got ?? "")}. It should give ${near}${value(test.want)}.` };

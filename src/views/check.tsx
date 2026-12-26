@@ -1,12 +1,13 @@
 import { BrainIcon, ListIcon, RotateCcwIcon } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, use, useEffect, useRef, useState } from "react";
 import { AnswerReview } from "@/components/answer-review";
 import { Cases } from "@/components/cases";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { CHECKS } from "@/content/checks";
-import { questionOf } from "@/content/questions";
+import { loadChecks } from "@/content/load-checks";
+import { loadQuestion } from "@/content/load-question";
+import { questionOf } from "@/content/lines";
 import { interviewPrompt } from "@/lib/ask";
 import { backOn, dayKey, sayDay } from "@/lib/dates";
 import { useAttempt } from "@/lib/draft";
@@ -31,11 +32,25 @@ const setFor = (p: Progress, id: string, early: boolean) => (early ? 0 : 1 + (co
 /** Drops finished attempts, once the reader has seen them and moved on. */
 const tidy = (keys: string[]) => keys.forEach((k) => { if (get().drafts[k]?.picks.length === 3) dropDraft(k); });
 
+/** Results not seen yet come first, then what is due. */
+const queueOf = (p: Progress) => [...new Set([...READY_IDS.filter((q) => open(p, `c-${q}`)), ...dueIds(p)])];
+const earlyOf = (p: Progress) => READY_IDS.find((q) => open(p, `e-${q}`)) ?? null;
+/** The questions whose cases this visit shows first. */
+const wanted = (queue: string[], early: string | null) => (queue.length ? queue : early ? [early] : []);
+
+const loadCard = (id: string) => [loadChecks(id), loadQuestion(id)] as const;
+
+/** Loads everything that the first render needs, so the router can wait for it. */
+export async function prepare() {
+  const p = get(), queue = queueOf(p);
+  await Promise.all(wanted(queue, earlyOf(p)).flatMap(loadCard));
+}
+
 /** What the result means, the ways on, and then the words. The moment of the study day stands next to the first two. */
 function Outcome({ id, early, right, before, text, buttons }: { id: string; early: boolean; right: number; before: number; text: string; buttons: ReactNode }) {
   const p = useProgress();
   const moment = useStudyMoment();
-  const q = questionOf(id);
+  const q = use(loadQuestion(id))!;
   const due = p.due[id]?.day;
   const after = remembered(p), counts = right === 3;
   const result = early ? (
@@ -86,8 +101,8 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
   const { stage, text, picks, at, set } = draft;
   const [outline, setOutline] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
-  const q = questionOf(id);
-  const cases = CHECKS[id]!.slice(3 * set, 3 * set + 3);
+  const q = use(loadQuestion(id))!;
+  const cases = use(loadChecks(id)).slice(3 * set, 3 * set + 3);
   const right = picks.filter((o, i) => o === cases[i]?.ok).length;
 
   useEffect(() => {
@@ -189,7 +204,7 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
                 <p className="type-row">{questionOf(id).text}</p>
                 <p className="type-label mt-1 text-muted-foreground">{upper(`comes back ${sayDay(p.due[id]!.day)}`)}</p>
               </div>
-              <Button variant="outline" size="sm" aria-label={`Practise: ${questionOf(id).text}`} onClick={() => onPractise(id)}>Practise</Button>
+              <Button variant="outline" size="sm" aria-label={`Practise: ${questionOf(id).text}`} onPointerEnter={() => loadCard(id)} onFocus={() => loadCard(id)} onClick={() => onPractise(id)}>Practise</Button>
             </li>
           ))}
         </ul>
@@ -200,16 +215,21 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
 }
 
 export default function Check() {
-  // Fixed for this visit, because a finished question leaves the due list at once. Unseen results come first.
-  const [queue] = useState(() => [...new Set([...READY_IDS.filter((q) => open(get(), `c-${q}`)), ...dueIds(get())])]);
+  // Fixed for this visit, because a finished question leaves the due list at once.
+  const [queue] = useState(() => queueOf(get()));
   const [at, setAt] = useState(0);
-  const [early, setEarly] = useState(() => (queue.length ? null : (READY_IDS.find((q) => open(get(), `e-${q}`)) ?? null)));
+  const [early, setEarly] = useState(() => (queue.length ? null : earlyOf(get())));
+  // Also here, because the router prepares a page only once in a visit, and more can be due since then.
+  const sets = wanted(queue, early).flatMap<Promise<unknown>>(loadCard);
+  for (const set of sets) use(set);
   const top = () => window.scrollTo(0, 0);
+  // The list stays until the cases are here, so nothing jumps. After a failed load, the next page shows the error.
+  const practise = (q: string) => { const start = () => { setEarly(q); top(); }; void Promise.all(loadCard(q)).then(start, start); };
   // A closed tab keeps a result. Going to another page puts it away.
   useEffect(() => () => { if (path() !== "/check") tidy(Object.keys(get().drafts).filter((k) => !k.startsWith("l-"))); }, []);
   if (early) return <Round key={early} id={early} early over="Practice, not counted" leave="Practise another" onLeave={() => { sound("next"); tidy([`e-${early}`]); setEarly(null); top(); }} />;
   const id = queue[at];
-  if (!id) return <Nothing onPractise={(q) => { setEarly(q); top(); }} />;
+  if (!id) return <Nothing onPractise={practise} />;
   const left = queue.length - at - 1;
   return <Round key={id} id={id} early={false} over={queue.length === 1 ? "Due today" : `Due today, ${at + 1} of ${queue.length}`} leave={left ? `Next question (${left} left)` : null} onLeave={() => { sound("next"); tidy([`c-${id}`]); setAt(at + 1); top(); }} />;
 }

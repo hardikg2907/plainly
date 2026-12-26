@@ -1,6 +1,7 @@
 import { ClockIcon } from "lucide-react";
-import type { CSSProperties } from "react";
-import { LargeFigure } from "@/components/figures";
+import { type CSSProperties, use } from "react";
+import { LargeFrame } from "@/components/figure-frames";
+import { loadFigure } from "@/components/own-figure";
 import { ideaMinutes } from "@/content/minutes";
 import type { Lesson } from "@/content/types";
 
@@ -17,6 +18,7 @@ function time(lesson: Lesson) {
 }
 
 export function Start({ lesson }: { lesson: Lesson }) {
+  const figure = use(loadFigure(lesson.id));
   return (
     <main className="lesson-sides lesson-ask-first">
       <section aria-label="Lesson step" className="lesson-text">
@@ -31,7 +33,7 @@ export function Start({ lesson }: { lesson: Lesson }) {
         </div>
       </section>
       <div className="lesson-picture grid place-items-center !py-7 max-[599px]:!py-4" style={ON_PANEL}>
-        <LargeFigure lesson={lesson.id} className="h-auto w-full max-w-[37.5rem] animate-fade max-[599px]:max-w-[17rem]" />
+        <LargeFrame className="h-auto w-full max-w-[37.5rem] animate-fade max-[599px]:max-w-[17rem]">{figure}</LargeFrame>
       </div>
     </main>
   );

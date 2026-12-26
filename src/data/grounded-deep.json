@@ -113,6 +113,8 @@
   "passed": 84,
   "passedWrong": 15,
   "rejected": 16,
+  "empty": 2,
+  "piece": 2,
   "glued": 5,
   "gluedHeading": "If a payment fails",
   "gluedExample": "If a payment fails We try again after three days.",

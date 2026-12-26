@@ -90,6 +90,26 @@ it("a build goes part by part: a wrong answer, “Show me”, a right answer, an
   expect(screen.getByText(inParts.then[0]!)).toBeTruthy();
 });
 
+it("changes to the finished code stay after a reload, until an answer in a gap changes", async () => {
+  const done = { at: 2, typed: inParts.parts!.map((p) => p.fill), right: inParts.parts!.map((p) => p.fill), shown: [] };
+  const code = () => document.querySelector("textarea")!.value;
+  store.saveGaps("embed", "build", done);
+  const user = await open(), first = code();
+  await user.type(document.querySelector("textarea")!, "print(1)");
+  await user.click(button("Run it"));
+  await reply(true, { error: { text: "NameError: name 'x' is not defined", line: 1 } });
+  expect(screen.getByText(/does not know the name/)).toBeTruthy();
+  expect(screen.queryByText(inParts.then[0]!)).toBeNull();
+  cleanup();
+  await open();
+  expect(code()).toBe(`${first}print(1)`);
+  cleanup();
+  store.saveGaps("embed", "build", { ...done, right: [["number", "question"], done.right[1]!] });
+  await open();
+  expect(code()).toContain("number");
+  expect(code()).not.toContain("print(1)");
+});
+
 it("saved answers come back after a reload, and answers that do not fit the lesson break nothing", async () => {
   const reload = (x: unknown) => { cleanup(); store.replaceAll(store.clean(JSON.parse(JSON.stringify(x)))!); };
   store.saveGaps("embed", "build", { at: 1, typed: [["question", "number"], ["best"]], right: [["question", "number"]], shown: [0] });

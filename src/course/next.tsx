@@ -2,7 +2,7 @@ import { PlayIcon } from "lucide-react";
 import { Fact, Hero, HeroTime, Place } from "@/components/hero";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
-import { LESSON_LIST as LESSONS, type LessonLine, questionOf } from "@/content/outline";
+import { drillLine, type LessonLine, LESSON_LINES as LESSONS, PROJECT_LINES, questionOf } from "@/content/lines";
 import { sayDay } from "@/lib/dates";
 import { placeIn } from "@/lesson/place";
 import type { Progress } from "@/lib/store";
@@ -46,8 +46,14 @@ export function NextPanel({ p, lesson }: { p: Progress; lesson?: LessonLine }) {
         </Hero>
       );
     }
-    case "drill": return <Hero lesson={next.drill.lesson} title={next.drill.title} text={next.drill.line}><Go to={`/drills/${next.drill.id}`}>Start the drill</Go><HeroTime>{next.drill.minutes} min</HeroTime></Hero>;
-    case "project": return <Hero lesson="rag" title={next.project.title} text={next.project.line}><Go to={`/build/${next.project.id}`}>Open the project</Go><HeroTime>{next.project.time}</HeroTime></Hero>;
+    case "drill": {
+      const drill = drillLine(next.drill.id);
+      return <Hero lesson={drill.lesson} title={drill.title} text={drill.line}><Go to={`/drills/${drill.id}`}>Start the drill</Go><HeroTime>{drill.minutes} min</HeroTime></Hero>;
+    }
+    case "project": {
+      const project = PROJECT_LINES.find((x) => x.id === next.project.id)!;
+      return <Hero lesson="rag" title={project.title} text={project.line}><Go to={`/build/${project.id}`}>Open the project</Go><HeroTime>{project.time}</HeroTime></Hero>;
+    }
     default: {
       const day = next.kind === "wait" ? next.day : null;
       return (

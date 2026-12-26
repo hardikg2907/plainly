@@ -5,12 +5,13 @@ import { cn } from "@/lib/utils";
 import { METHOD } from "./parts";
 
 export type Column = Method;
-interface Row { page: string; name: ReactNode; place: number; end?: ReactNode }
+interface Row { page: string; name: ReactNode; place: number | string; end?: ReactNode }
 /** A list of results. The right page has a tick and a soft ground, so it is found at a look. */
-export function ResultList({ of, title, rows, right, ms = 0 }: { of?: Method; title?: string; rows: Row[]; right?: string; ms?: number }) {
+export function ResultList({ of, title, head, rows, right, ms = 0 }: { of?: Method; title?: string; head?: string; rows: Row[]; right?: string; ms?: number }) {
   return (
     <>
       {of ? <h3 className={cn("border-b-2 pb-[0.4em] font-semibold", METHOD[of].head, METHOD[of].text)}>{title ?? METHOD[of].name}</h3> : null}
+      {head ? <p className="t-small flex justify-between gap-[0.6em] px-[0.5em] pt-[0.3em] text-muted-foreground"><span>Rank and page</span><span>{head}</span></p> : null}
       <ol>
         {rows.map((r, i) => {
           const ok = r.page === right;

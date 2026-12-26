@@ -1,0 +1,76 @@
+# Terms
+
+Plain language **explains** a term. It never **replaces** it. A reader who finishes a lesson knows the idea and the name that tools, documentation, colleagues and interviewers use.
+
+1. Explain a term once, in plain words, in the first lesson that needs it. Link it there with `[[id|text]]`.
+2. From then on, use the term: in later thoughts and lessons, questions, cases, rounds, drills, pictures and interview answers. Link it once more in each later lesson that uses it, so the reader can look it up.
+3. When a lesson teaches an idea that has a name in the field, the lesson says the name. An idea without its name is only half taught.
+4. Short sentences and everyday words stay for everything that is not a term. Do not add a term that the reader does not need.
+5. A plain `line` under a title, and a thought before the term is explained, still use plain words.
+
+## The list
+"Not" is what a text must not say after the term has been explained.
+
+| Term | First explained in | Not |
+|---|---|---|
+| large language model, LLM | `model`, first part: a program that has read a huge amount of text | the AI |
+| probability | `model`: "how likely a word is, from 0% to 100%" | chance, share |
+| logit | `model`, where the scores before softmax come in | score (for this) |
+| token | `model`, first part: a part of a word, or a short whole word. `rag` measures with it | piece of a word |
+| greedy decoding | `model`: always taking the likeliest token | greedy search (that is the walk in `scale`) |
+| stateless | `model`: it keeps nothing from one call to the next | has no memory (as the only name) |
+| sampling | `model`, where the program picks a word by its probability | the pick, the luck |
+| temperature, top-k, top-p, softmax | `model` | |
+| hallucination | `rag` | made-up answer (once it is explained, both may stand) |
+| retrieval | `rag` | |
+| system prompt | `rag`, with the first rule: the standing instructions of the app. Many APIs have a separate place for them | the rules |
+| instruction | `rag` | rule (for a sentence in a prompt) |
+| context window, max output tokens | `rag` | room, the room for the answer |
+| tokenizer | `rag`, with the count of a page | |
+| prompt caching | `rag`, one thought. A later lesson has the details | |
+| embedding, vector | `embed` | its numbers, a list of numbers |
+| dimension | `embed`: a vector with 768 numbers has 768 dimensions | |
+| query | `embed`: the text that a search looks for | the question (for what goes into the search) |
+| cosine similarity, dot product | `embed` | |
+| nearest neighbour, top-k results, top 3 | `embed` | the closest ones, the first three |
+| vector database | `embed`: it stores vectors with their text and finds the nearest ones | |
+| normalized vector | `embed`: a vector with the length 1 | |
+| document parsing, text extraction | `docs`: parsing turns a file into text with its order and tables kept. Extraction only gets the characters out | reading (for the step) |
+| OCR | `docs`: a program guesses each character from its shape | text recognition |
+| hash | `docs`: a short text that a program computes from content, like a fingerprint | fingerprint (after that) |
+| chunk, chunking, fixed-size chunking, chunk size, overlap | `chunk` | piece, part |
+| splitter | `chunk`: a ready function that cuts text | |
+| mean pooling | `chunk`: the average of the vectors of all tokens | |
+| metadata | `chunk`: facts about a chunk that are stored with it, such as its page title | |
+| truncate | `chunk` | cut off (for text over the limit) |
+| keyword search | `embed`, as the obvious way. `hybrid` shows how it scores | |
+| BM25 | `hybrid` | |
+| stemming | `hybrid`: cutting the ending off a word | |
+| inverted index | `hybrid`: for each word, the list of the chunks that have it | |
+| tokenization | `hybrid`: a search program cuts a text into words. A model cuts it into tokens | |
+| term frequency (TF), inverse document frequency (IDF) | `hybrid`, after each calculation | copies, points of a word |
+| rank | `hybrid`: the place of a result in its list | place |
+| hybrid search, fusion, reciprocal rank fusion (RRF) | `hybrid` | the join, joined search, points (for an RRF score) |
+| reranker, cross-encoder, bi-encoder | `hybrid` (`embed` prepares the two ways) | a second model |
+| latency | `hybrid`, with the reranker | how slow it is |
+| test set, eval, recall@k, MRR | `measure` | |
+| precision@k | `measure`, one thought or a popover next to recall@k | |
+| regression | `measure`: it worked before the change, and it fails after it | |
+| confidence interval, bootstrap | `measure` | the range |
+| p-value, statistically significant, sign test | `measure`, after the calculation with coins | luck (for the result of the test) |
+| LLM judge | `measure`, with faithfulness | second model (once it is explained) |
+| rule of three | `measure`, after an interval of 100% to 100% | |
+| grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
+| trace | `grounded`: a saved record of each step of one question | log (for this record) |
+| prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
+| follow-up question | `chat`: a message that needs the messages before it | second question |
+| standalone question | `chat`: one that makes sense alone | full question, complete query |
+| query rewriting | `chat`: a second call to a language model before the search | cleaning the question |
+| exact search, then approximate nearest neighbour search (ANN) | `scale`. Exact search is also called brute force or flat search | the fast search |
+| recall of an index | `scale`: the share of the true nearest chunks that the index finds | recall@k (that one counts test questions) |
+| graph, node | `scale`: chunks with links between them | |
+| HNSW, M, efConstruction, efSearch | `scale`: M is the number of links, efSearch is the length of the candidate list, efConstruction is that length while the index is built | the setting, the room in the list |
+| metadata filter, pre-filtering, post-filtering | `scale` | filter before, filter after |
+| tenant | `scale` | shop (for the general idea) |
+| stale, re-index | `scale` | old copy |
+| quantization | `scale`, with the memory calculation | smaller numbers |

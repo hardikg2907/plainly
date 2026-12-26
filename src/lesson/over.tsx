@@ -89,7 +89,7 @@ const showPlace = (el: HTMLElement | null) => {
 
 const row = "grid w-full grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] items-start gap-x-3 px-6 py-3 text-left";
 function Read({ lesson, here, seen, why, read, onJump, onRead, leave }: Of<"read"> & { leave: (go: () => void) => void }) {
-  const at = LESSONS.findIndex((l) => l.id === lesson.id), before = LESSONS[at - 1], after = LESSONS[at + 1];
+  const at = LESSONS.findIndex((l) => l.id === lesson.id), before = LESSONS[at - 1], after = at < 0 ? undefined : LESSONS[at + 1];
   const parts = partList(lesson), step = read ? lesson.steps[read.step - 1] : undefined;
   const built = useSelect((p) => p.builds[lesson.id]);
   const list = ({ name, from, parts: some }: PartGroup) => (

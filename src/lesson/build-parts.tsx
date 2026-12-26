@@ -3,6 +3,7 @@ import { type FormEvent, type RefObject, useEffect, useRef, useState } from "rea
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import type { BuildPart, BuildStep } from "@/content/types";
+import { useDraft } from "@/drills/draft";
 import { Editor } from "@/drills/editor";
 import { passed, PythonFault, type Running, say } from "@/drills/python";
 import { Hint, Prose, Verdict } from "@/drills/said";
@@ -13,12 +14,11 @@ import { sound } from "@/sound/play";
 import type { Outcome } from "@/worker/client";
 import { OwnComputer } from "./own-computer";
 import type { BuildProps } from "./build-place";
+import { CodeAbove, CodeLabel } from "./code-above";
 import { GapCode, gapId } from "./gap-code";
-import { assemble, fitting, functionsIn, gapsIn, isEmpty, namesAt, sameTexts, type Trouble, troubleOf } from "./gaps";
-import Code, { python as paint } from "./panels/code";
+import { assemble, fitting, functionsIn, gapsIn, isEmpty, namesAt, sameTexts, plainError, type Trouble, troubleOf } from "./gaps";
 import { focusNext, Foot, MainButton, Screen } from "./screen";
 import { seen, showResult } from "./seen";
-import { Closed } from "./what-you-have";
 
 interface Props extends BuildProps {
   parts: BuildPart[];
@@ -71,6 +71,8 @@ function Part({ lesson, step, parts, part, right, gaps, save, python, moved }: P
   const [tried, setTried] = useState(false);
   const here = useRef(true), wrote = useRef(false);
   const field = (i: number) => document.getElementById(gapId(i));
+  /** The button that had the focus is gone. On a phone a focused gap would open the keyboard over the hint. */
+  const toTask = () => (isTouch() ? toTitle() : field(0)?.focus({ preventScroll: true }));
 
   useEffect(() => {
     here.current = true;
@@ -163,19 +165,21 @@ function Part({ lesson, step, parts, part, right, gaps, save, python, moved }: P
               </dl>
             </section>
           ) : null}
-          {step.given ? <Closed title="What you already have" quiet><Code p="code" paint={paint} text={step.given.trimEnd()} note="This code runs before yours, so you can use its functions." /></Closed> : null}
           {at ? null : <Button variant="ghost" size="sm" className="-ml-3 w-fit whitespace-normal" onClick={() => save({ ...gaps, alone: true })}>I know Python: write it all myself</Button>}
         </div>
       </section>
       <section aria-label="Your work" className="lesson-build-work">
-        {at ? <Closed title="Your code so far" quiet><Code p="code" text={assemble(parts.slice(0, at), gaps.right.slice(0, at)).trimEnd()} paint={paint} /></Closed> : null}
-        <form id={FORM} noValidate onSubmit={check}>
-          <GapCode code={part.code} texts={texts} onType={type} locked={python.busy} wrong={wrong} about="say said" />
-        </form>
+        <div className="code-stack">
+          <CodeAbove given={step.given} parts={parts.slice(0, at)} fills={gaps.right} />
+          <form id={FORM} noValidate onSubmit={check} className="code-now">
+            {at || step.given ? <CodeLabel now>Part {at + 1}: {count > 1 ? "fill the gaps" : "fill the gap"}</CodeLabel> : null}
+            <GapCode code={part.code} texts={texts} onType={type} locked={python.busy} wrong={wrong} about="say said" />
+          </form>
+        </div>
         <div className={right ? "hidden" : "flex flex-col gap-2.5"}>
           {hint ? <Hint text={part.hint} /> : null}
           <div className="flex min-h-9 flex-wrap gap-2.5">
-            {hint ? null : <Button id="hint" variant="outline" size="sm" onClick={() => setHint(true)}>Show a hint</Button>}
+            {hint ? null : <Button id="hint" variant="outline" size="sm" onClick={() => { setHint(true); toTask(); }}>Show a hint</Button>}
             {tried ? <Button variant="ghost" size="sm" onClick={show}>Show me</Button> : null}
           </div>
         </div>
@@ -220,9 +224,9 @@ const wholeCode = (step: BuildStep, parts: BuildPart[], gaps: Gaps) => assemble(
 const withLastLine = (code: string, line: string) => { const lines = code.trimEnd().split("\n"); return `${[...(lines.at(-1)!.startsWith("print(") ? lines.slice(0, -1) : lines), line].join("\n")}\n`; };
 
 /** The code from the answers of the reader. They can run it and change it. */
-function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props & { ran: boolean; onRan: () => void }) {
+function Finished({ lesson, step, parts, gaps, save, python, moved, ran, onRan }: Props & { ran: boolean; onRan: () => void }) {
   const first = wholeCode(step, parts, gaps);
-  const [code, setCode] = useState(first);
+  const [code, setCode] = useDraft(`${lesson}.${step.id}.done`, first, true);
   const [typing, setTyping] = useState(false);
   const [out, setOut] = useState<Outcome | null>(null);
   const here = useRef(true);
@@ -237,7 +241,8 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
     if (!seen()) return;
     const result = await python.ask(now, []);
     if (!result || !here.current) return;
-    onRan();
+    // The closing words speak about what came out, so they wait for a run without a mistake.
+    if (typeof result === "object" && !result.error) onRan();
     setOut(result);
   };
   const change = (line: string) => { const next = withLastLine(code, line); setCode(next); void run(next); };
@@ -248,7 +253,7 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
         <p className="flex items-center gap-2 font-semibold text-good"><CircleCheckIcon aria-hidden="true" className="size-5 shrink-0" />{helped ? "All parts are in place." : "You built this."}</p>
         <h2 tabIndex={-1} id="ask" className="lesson-ask">{step.title}</h2>
         <PythonFault status={python.status} fault={python.fault} onRetry={python.retry} />
-        <Prose className="[&_p]:text-[1.125rem]" lines={[helped ? "This is the whole code." : "This is the whole code, with your answers in it.", ...(step.play ? [`The last line uses it. Press “Run it” to see what comes out. ${step.tries ? "" : " You can also change that line and run it again."}`] : [])]} />
+        <Prose className="[&_p]:text-[1.125rem]" lines={[helped ? "This is the whole code." : "This is the whole code, with your answers in it.", ...(step.play ? [`${step.play.includes("\n") ? "The last lines use" : "The last line uses"} it. Press “Run it” to see what comes out.${step.tries ? "" : " You can also change the code and run it again."}`] : [])]} />
         {step.tries ? (
           <div>
             <p className="text-[1.0625rem] leading-normal text-pretty"><RichText text={step.tries.say} /></p>
@@ -261,11 +266,14 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
       </section>
       <section aria-label="Your work" className="lesson-build-work">
         <form id={FORM} onSubmit={(e) => { e.preventDefault(); void run(); }} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
-          <Editor value={code} badLine={null} onRun={() => void run()} onChange={setCode} run={keysOf("Enter")} runs="runs the code" />
+          <div className="code-stack">
+            <CodeAbove given={step.given} />
+            <Editor value={code} badLine={null} onRun={() => void run()} onChange={setCode} run={keysOf("Enter")} runs="runs the code" label={step.given ? "Your code: you can change it" : undefined} />
+          </div>
         </form>
         <div className="flex min-h-9 flex-wrap items-center gap-2.5">
           {ran ? <Button variant="outline" size="sm" aria-disabled={python.busy} onClick={() => void run()}>Run it again</Button> : null}
-          {code === first ? null : <Button variant="ghost" size="sm" onClick={() => setCode(first)}>Put the first code back</Button>}
+          {code === first ? null : <Button variant="ghost" size="sm" onClick={() => { setCode(first); focusNext(); }}>Put the first code back</Button>}
           {python.busy && python.status === "starting" ? <p role="status" className="type-label text-muted-foreground">Python is still starting. Your code runs as soon as it is ready.</p> : null}
         </div>
         <div aria-live="polite">{out ? <div data-result="" className="scroll-mt-4 scroll-mb-6"><Output out={out} miss={step.tries?.miss} /></div> : null}</div>
@@ -282,7 +290,7 @@ function Output({ out, miss }: { out: Outcome; miss?: string }) {
   return (
     <div className="flex flex-col gap-3">
       {out.printed ? <div><p className="type-label mb-1 font-semibold text-muted-foreground">What came out</p><pre className="max-h-60 overflow-auto rounded-[0.625rem] border bg-background px-4 py-3 font-mono text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{out.printed.trimEnd()}</pre></div> : null}
-      {out.error ? <Verdict right={false} title="Your code stopped with a mistake.">{miss && out.error.text.startsWith("KeyError") ? <span className="mb-1 block">{miss}</span> : null}<span className="font-mono text-sm">{say(out.error)}</span></Verdict> : out.printed ? null : <p>Your code ran, and it printed nothing. <code className="font-mono text-sm">print(…)</code> shows a value.</p>}
+      {out.error ? <Verdict right={false} title="Your code stopped with a mistake."><RichText text={miss && out.error.text.startsWith("KeyError") ? miss : plainError(out.error.text)} /><span className="type-label mt-1.5 block wrap-anywhere text-muted-foreground">Python says: <span className="font-mono">{say(out.error)}</span></span></Verdict> : out.printed ? null : <p>Your code ran, and it printed nothing. <code className="font-mono text-sm">print(…)</code> shows a value.</p>}
     </div>
   );
 }

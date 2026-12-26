@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
+import { plainError } from "@/lesson/gaps";
 import { cn } from "@/lib/utils";
 import { type Outcome, type Python, startPython, type Status } from "@/worker/client";
 import type { Fault, Problem, RunResult, Setup, Test } from "@/worker/types";
@@ -65,7 +66,11 @@ export const PythonFault = ({ status, fault, onRetry }: Pick<Running, "status" |
 ) : null;
 
 /** On a narrow screen, the key H also opens a hint that stands above the visible part. */
-const intoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "nearest" });
+const intoView = (el: HTMLElement | null) => {
+  el?.scrollIntoView?.({ block: "nearest" });
+  // The button of the last hint is gone, so that hint takes its focus.
+  if (el && !document.getElementById("hint")) el.focus({ preventScroll: true });
+};
 
 /** The hints so far, and the button for the next one. `children` stand next to that button. */
 export function Hints({ hints, shown, onMore, children }: { hints: string[]; shown: number; onMore: () => void; children?: ReactNode }) {
@@ -73,7 +78,7 @@ export function Hints({ hints, shown, onMore, children }: { hints: string[]; sho
     <>
       {shown ? (
         <ol aria-label="Hints" aria-live="polite" className="flex flex-col gap-3">
-          {hints.slice(0, shown).map((h, i) => <li key={h} ref={intoView} className="animate-under scroll-mt-6 scroll-mb-20 rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
+          {hints.slice(0, shown).map((h, i) => <li key={h} ref={intoView} tabIndex={-1} className="animate-under scroll-mt-6 scroll-mb-20 rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint {i + 1}.</b> <RichText text={h} /></li>)}
         </ol>
       ) : null}
       <div className="flex flex-wrap gap-2.5">
@@ -125,7 +130,7 @@ function Results({ result, stale, about, fold }: { result: RunResult; stale: boo
   );
   return (
     <div className={cn("flex animate-fade flex-col gap-3", stale && "opacity-70")}>
-      {result.error ? <Verdict right={false} title="Your code does not run yet."><span className="font-mono text-sm">{say(result.error)}</span></Verdict>
+      {result.error ? <Verdict right={false} title="Your code does not run yet."><RichText text={plainError(result.error.text)} /><span className="type-label mt-1.5 block wrap-anywhere text-muted-foreground">Python says: <span className="font-mono">{say(result.error)}</span></span></Verdict>
         : <p data-head={about && !all ? "" : undefined} className={cn("scroll-mb-36 font-semibold", all ? "text-good" : "text-bad")}>{all ? "✓ All" : `✕ ${good} of`} {result.tests.length} tests pass.{stale ? <span className="font-normal text-muted-foreground"> This is from your last run.</span> : null}</p>}
       {!result.error && result.tests.length && result.tests.every((t) => t.got === "None") ? <p className="text-muted-foreground">Your function gives back None. Did you forget <code className="font-mono">return</code>?</p> : null}
       <Printed text={result.printed} />

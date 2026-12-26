@@ -6,8 +6,8 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
-# Asks Ollama for the numbers of each text.
-def numbers_of(texts):
+# Asks Ollama for the embedding of each text.
+def embed(texts):
     body = json.dumps({"model": "embeddinggemma", "input": texts}).encode()
     request = Request("http://localhost:11434/api/embed", body, {"Content-Type": "application/json"})
     try:
@@ -38,16 +38,16 @@ for file in sorted(Path("help-centre").glob("*.md")):
 if not pages:
     raise SystemExit("There are no pages here. Put search.py next to the folder help-centre.")
 
-# Each page gets its numbers once, before the first question.
+# Each page is embedded once, before the first query.
 texts = [f"title: {title} | text: {text}" for title, text in pages.items()]
-vectors = dict(zip(pages, numbers_of(texts)))
+vectors = dict(zip(pages, embed(texts)))
 
 while True:
-    question = input("\\nYour question (press Enter alone to stop): ")
-    if question == "":
+    query = input("\\nYour question (press Enter alone to stop): ")
+    if query == "":
         break
-    q = numbers_of([f"task: search result | query: {question}"])[0]
-    found = [(cosine(q, numbers), name) for name, numbers in vectors.items()]
+    q = embed([f"task: search result | query: {query}"])[0]
+    found = [(cosine(q, vector), name) for name, vector in vectors.items()]
     found.sort(reverse=True)
     for score, name in found[:5]:
         print(f"{score:.2f}  {name}")

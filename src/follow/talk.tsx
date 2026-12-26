@@ -1,8 +1,8 @@
 import { MessageSquareIcon } from "lucide-react";
-import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
+import { type ReactNode, use, useEffect, useEffectEvent, useRef } from "react";
 import { RichText } from "@/components/rich-text";
-import { questionOf } from "@/content/questions";
-import type { FollowUp, Lesson, Round } from "@/content/types";
+import { loadQuestion } from "@/content/load-question";
+import type { FollowUp, Round } from "@/content/types";
 import { Marked, Option, Result } from "@/lesson/option";
 import { PanelView } from "@/lesson/panel-view";
 import { focusNext, Foot, isTyping, MainButton, onControl, Screen } from "@/lesson/screen";
@@ -13,9 +13,8 @@ import { cn } from "@/lib/utils";
 import { answered, sound } from "@/sound/play";
 import { useWarmMoment } from "@/streak/use-moment";
 import { RoundBar } from "./bar";
-import { End } from "./end";
+import { End, type RoundLesson } from "./end";
 import { fillOf, momentOf, stepAfter, stepBefore, strongOnes } from "./logic";
-import { ROUNDS } from "./rounds";
 
 const NEW = { step: 0, picks: [], days: [] };
 
@@ -23,7 +22,7 @@ const NEW = { step: 0, picks: [], days: [] };
 const Lines = ({ text, className }: { text: string; className: string }) => <div className="flex flex-col gap-[0.6em]">{text.split("\n").map((line) => <p key={line} className={className}><RichText text={line} /></p>)}</div>;
 
 /** The interview goes on. The saved step says what is on screen, so a closed tab loses nothing. */
-export function Talk({ lesson, round }: { lesson: Lesson; round: Round }) {
+export function Talk({ lesson, round }: { lesson: RoundLesson; round: Round }) {
   const saved = useSelect((p) => p.rounds[lesson.id]) ?? NEW;
   const { step, picks } = saved;
   const m = momentOf(round, saved);
@@ -125,9 +124,10 @@ const Waiting = ({ waits, className, children }: { waits: boolean; className?: s
 );
 
 /** What the interviewer goes on from. It says who spoke, and "You said" stands only over a reply that the reader chose. */
-function Before({ lesson, round, at, picks }: { lesson: Lesson; round: Round; at: number; picks: number[] }) {
+function Before({ lesson, round, at, picks }: { lesson: RoundLesson; round: Round; at: number; picks: number[] }) {
   const earlier = round[at - 1];
-  const said = earlier ? earlier.options[earlier.ok]!.text : questionOf(lesson.question).parts[ROUNDS[lesson.id]!.from]!.text;
+  const question = use(loadQuestion(lesson.question))!;
+  const said = earlier ? earlier.options[earlier.ok]!.text : question.parts[question.followUp.from]!.text;
   return (
     <div className="border-l-[0.1875rem] border-control-border pl-4">
       <p className="type-label text-muted-foreground">{!earlier ? "Your answer so far" : picks[at - 1] === earlier.ok ? "You said" : "A strong reply"}</p>

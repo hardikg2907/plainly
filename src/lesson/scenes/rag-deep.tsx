@@ -1,8 +1,8 @@
 import { CodeIcon, CpuIcon, FilesIcon, PenLineIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { ANSWER, ASKED, BY_RULE, CODES, COUNTED, E781, MODEL, PARCEL, PER_WORD, QUESTION, ROOM, RULE, RULES, WINDOW } from "./rag-deep.data";
+import { BASE, USE } from "./rag-base";
 import { Ask, Bars, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -37,7 +37,7 @@ export function Places({ at }: { at: number }) {
           ) : null}
           {at === 3 ? (
             <div key="source" className="sc-fade">
-              <p className="text-muted-foreground">Earbuds … 14 days? … 30 days?</p>
+              <p className="text-muted-foreground">… shops give 30 days … some give 14 … or 60 days …</p>
               <p className="mt-[0.4em] font-semibold">Source: ?</p>
             </div>
           ) : null}
@@ -45,6 +45,7 @@ export function Places({ at }: { at: number }) {
       </div>
       <div {...now(at === 1)} className={cn((at === 0 || at === 2) && "invisible", at === 2 && "max-[899px]:hidden")}>
         <Frame id="prompt" className="bg-card">
+          <p className={cn("t-small mb-[0.6em] text-muted-foreground", at === 3 && "max-[899px]:hidden")}>{BASE} {USE}</p>
           <Paper tag={at === 3 ? "Source: help page" : undefined} title="Refund policy" className={at === 1 ? "sc-in" : undefined}>{POLICY}</Paper>
         </Frame>
       </div>
@@ -59,11 +60,11 @@ const PART = {
   answer: "border-l-2 border-dashed border-foreground bg-track",
   page: "border border-meaning bg-meaning-soft",
 };
-/** Made up, and without numbers, so that the question after it still has to be worked out. */
-const PAGES = [{ size: 260, name: "best" }, { size: 330, name: "second" }, { size: 240, name: "third" }, { size: 90, name: "fourth" }];
+/** An example to add up. The question after it has other sizes. */
+const PAGES = [{ size: 300, name: "best" }, { size: 350, name: "second" }, { size: 200, name: "third" }, { size: 60, name: "fourth" }];
 
 const Piece = ({ n, size, className }: { n: number; size: number; className?: string }) => (
-  <span data-flip={`page-${n}`} data-wait={n * 250} className={cn("sc-fade flex h-full items-center justify-center overflow-hidden rounded-[2px] font-semibold", PART.page, className)} style={{ width: share(size), ...wait(n * 120) }}>{n + 1}</span>
+  <span data-flip={`page-${n}`} data-wait={n * 250} className={cn("sc-fade flex h-full items-center justify-center overflow-hidden rounded-[2px] font-semibold", PART.page, className)} style={{ width: share(size), ...wait(n * 120) }}>{PAGES[n]!.size}</span>
 );
 
 const Key = ({ part, name, value }: { part: keyof typeof PART; name: string; value?: number }) => (
@@ -72,11 +73,11 @@ const Key = ({ part, name, value }: { part: keyof typeof PART; name: string; val
   </li>
 );
 
-const TERMS: [string, number][] = [["pages", ROOM], ["window", WINDOW], ["rules", RULES], ["question", QUESTION], ["answer", ANSWER]];
+const TERMS: [string, number][] = [["pages", ROOM], ["window", WINDOW], ["system prompt", RULES], ["question", QUESTION], ["answer", ANSWER]];
 /** Each number stands under its name, so the formula is the calculation that the reader did. */
 function Calculation() {
   return (
-    <p aria-label={`pages = window − rules − question − answer. ${ROOM} = ${count(WINDOW)} − ${RULES} − ${QUESTION} − ${ANSWER}.`} className="sc-in flex items-start justify-center gap-[0.45em] text-center text-[1.35em] max-[899px]:text-[1em]" style={wait(150)}>
+    <p aria-label={`pages = window − system prompt − question − answer. ${ROOM} = ${count(WINDOW)} − ${RULES} − ${QUESTION} − ${ANSWER}.`} className="sc-in flex items-start justify-center gap-[0.45em] text-center text-[1.35em] max-[899px]:text-[1em]" style={wait(150)}>
       {TERMS.map(([name, value], i) => (
         <span aria-hidden="true" key={name} className="contents">
           {i ? <span className="mt-[1.5em] text-muted-foreground">{i === 1 ? "=" : "−"}</span> : null}
@@ -99,19 +100,18 @@ export function Room({ at }: { at: number }) {
           {PAGES.slice(0, inside).map((p, i) => <span key={p.name} className="contents"><Piece n={i} size={(p.size * WINDOW) / ROOM} /></span>)}
           {at === 2 || at === 3 ? <b key={at} className="sc-fade absolute inset-0 flex items-center justify-center text-[1.5em] font-semibold">{at === 2 ? "?" : `${ROOM} for pages`}</b> : null}
         </span>
-        <span className={cn("flex h-full shrink-0 items-center justify-center font-semibold", at >= 2 ? PART.answer : "invisible")} style={{ width: share(ANSWER) }}>
+        <span className={cn("flex h-full shrink-0 items-center justify-center font-semibold", PART.answer)} style={{ width: share(ANSWER) }}>
           {at === 2 ? <span className="sc-fade t-small">kept free</span> : null}
         </span>
       </div>
       <ul className="mt-[0.7em] flex flex-wrap gap-x-[1.2em] gap-y-[0.2em]">
-        <Key part="rules" name="rules" value={at ? RULES : undefined} />
+        <Key part="rules" name="system prompt" value={at ? RULES : undefined} />
         <Key part="question" name="question" value={at ? QUESTION : undefined} />
         <Key part="answer" name="answer" value={at >= 2 ? ANSWER : undefined} />
         {at >= 4 ? <Key part="page" name="pages" /> : null}
       </ul>
       {/* One height for all beats, so the strip stands still. */}
       <div {...now(at >= 3)} className="mt-[1.4em] min-h-[11em] max-[899px]:mt-[0.8em] max-[899px]:min-h-[9.5em]">
-        {at === 1 ? <Note ms={300}>All these numbers are made up.</Note> : null}
         {at === 3 ? <Calculation /> : null}
         {at >= 4 ? (
           <ul aria-label="Pages, the best one first" className="flex flex-col gap-[0.4em]">
@@ -131,7 +131,16 @@ export function Room({ at }: { at: number }) {
   );
 }
 
+const COUNTERS = [["OpenAI models", "tiktoken"], ["Claude models", "Token counting API"]] as const;
 export function Count({ at }: { at: number }) {
+  if (at === 2) return (
+    <div key="tools" className={COLUMN}>
+      <p className="t-title">Count the tokens with</p>
+      {COUNTERS.map(([models, tool], i) => (
+        <p key={tool} className="sc-in flex justify-between gap-[1em] rounded-lg border bg-card px-[1em] py-[0.6em]" style={wait(i * 250)}><span>{models}</span><b className="font-semibold">{tool}</b></p>
+      ))}
+    </div>
+  );
   const most = at ? PER_WORD.codes : COUNTED;
   const rows = at
     ? [{ id: "plain", label: "Plain pages", value: PER_WORD.plain / most, text: PER_WORD.plain.toFixed(1), tone: "quiet" as const }, { id: "codes", label: "Pages with codes", value: 1, text: PER_WORD.codes.toFixed(1) }]
@@ -149,7 +158,7 @@ const CODE_FROM = ASKED - CODES;
 /** One mark for each question. A code question is filled and has an E, so colour is not the only sign. */
 function Asked({ answered }: { answered?: boolean }) {
   return (
-    <ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em]">
+    <ul aria-hidden="true" className={cn("grid grid-cols-10 gap-[0.35em]", answered && "min-[900px]:grid-cols-[repeat(19,minmax(0,1fr))]")}>
       {range(ASKED).map((i) => (
         <li key={i} className={cn("sc-in grid h-[2em] place-items-center rounded-[0.3em] border font-semibold", i < CODE_FROM ? "border-control-border bg-card" : "border-foreground bg-foreground text-background")} style={wait(i * 20)}>
           {answered ? <PenLineIcon className="size-[1em]" strokeWidth={2} /> : <span className="t-small">{i < CODE_FROM ? "?" : "E"}</span>}
@@ -186,7 +195,7 @@ export function Marks({ at }: { at: number }) {
         {at ? (
           <>
             <Legend sign={<PenLineIcon className="size-[1em]" strokeWidth={2} />}>In {ASKED} of {ASKED}, the model wrote an answer</Legend>
-            <li>Dark: the {CODES} questions about an error code</li>
+            <Legend sign={<PenLineIcon className="size-[1em]" strokeWidth={2} />} filled>{CODES} of them answer a question about an error code</Legend>
             <li className="font-semibold">0 said that the model does not know</li>
           </>
         ) : (
@@ -200,7 +209,7 @@ export function Marks({ at }: { at: number }) {
   );
 }
 
-const Prompt = ({ children }: { children: ReactNode }) => <Frame id="prompt" className="bg-card"><div className="flex flex-col gap-[0.6em]">{children}</div></Frame>;
+const Prompt = ({ children, use }: { children: ReactNode; use?: boolean }) => <Frame id="prompt" className="bg-card"><div className="flex flex-col gap-[0.6em]"><p className="t-small text-muted-foreground">{BASE}{use ? ` ${USE}` : null}</p>{children}</div></Frame>;
 const Box = ({ code, name }: { code?: boolean; name: string }) => {
   const Icon = code ? CodeIcon : CpuIcon;
   return <p className="sc-fade mx-auto flex w-fit items-center gap-[0.5em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[1em] py-[0.45em] font-semibold"><Icon aria-hidden="true" strokeWidth={1.8} className="size-[1.2em]" />{name}</p>;
@@ -218,7 +227,16 @@ export function Bare({ at }: { at: number }) {
   if (at === 1) return (
     <div key="wrong" className={COLUMN}>
       <div><Say tone="bad">The answer without a page</Say><Reply tone="bad" className="sc-in mt-[0.4em]">{E781.answer}</Reply></div>
-      <div className="sc-in" style={wait(500)}><Paper tag="Our help page"><Mark>{E781.line}</Mark></Paper></div>
+      <div className="sc-in" style={wait(500)}><Paper tag="Your help page"><Mark>{E781.line}</Mark></Paper></div>
+    </div>
+  );
+  if (at === 4) return (
+    <div key="score" className={COLUMN}>
+      <Paper tag="Best page of the search"><Say tone="bad" ms={300}>score under your limit</Say></Paper>
+      <Down />
+      <Box code name="Your code" />
+      <Down />
+      <Reply className="sc-in mx-auto">I don’t know. A person will help you.</Reply>
     </div>
   );
   const code = at === 3;
@@ -240,7 +258,6 @@ function marked(text: string, words: string[]) {
 }
 
 export function Parcel({ at }: { at: number }) {
-  const phone = useMedia(STACKED);
   const [one, larger, pickup] = RULE as [string, string, string];
   const answer = (
     <Reply className="sc-in">
@@ -249,14 +266,13 @@ export function Parcel({ at }: { at: number }) {
   );
   const page = <Paper title={PARCEL.title} className="sc-in"><p>{one} {larger}</p><p className="mt-[0.4em]">{pickup}</p></Paper>;
   if (at === 0) return (
-    <div key="page" className={COLUMN}><Prompt>{page}<Ask>{PARCEL.question}</Ask></Prompt></div>
+    <div key="page" className={COLUMN}><Prompt use>{page}<Ask>{PARCEL.question}</Ask></Prompt></div>
   );
   if (at === 1 || at === 2) return (
     <div key="halves" className={COLUMN}>
       <div {...now(at === 1)} className="flex flex-col gap-[0.5em]">
         <Say tone="ok" ms={200}>Right half</Say>
-        <Reply tone="ok" className="sc-in">{at === 2 ? marked(PARCEL.right, ["30 kg"]) : PARCEL.right},</Reply>
-        {at === 2 ? <div className="sc-fade"><Line>{marked(one, ["30 kg"])}</Line></div> : null}
+        <Reply tone="ok" className="sc-in">{PARCEL.right},</Reply>
       </div>
       <div {...now(at === 2)} className="flex flex-col gap-[0.5em]">
         <Say tone="bad" ms={600}>False half</Say>
@@ -283,7 +299,7 @@ export function Parcel({ at }: { at: number }) {
     <div key="source" className={COLUMN}>
       {answer}
       <p className="sc-fade flex items-center gap-[0.45em] font-semibold" style={wait(250)}><FilesIcon aria-hidden="true" strokeWidth={1.8} className="size-[1.1em]" />Source: {PARCEL.title}</p>
-      {phone ? null : page}
+      {page}
     </div>
   );
 }

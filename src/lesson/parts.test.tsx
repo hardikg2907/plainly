@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, beforeEach, expect, it } from "vitest";
 import { LESSONS } from "@/content/lessons";
-import { rag } from "@/content/lessons/rag";
+import { lesson as rag } from "@/content/lessons/rag";
 import * as store from "@/lib/store";
 import LessonView from "@/views/lesson";
 import { endsPart, partList } from "./parts";

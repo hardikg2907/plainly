@@ -3,10 +3,10 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHECKS } from "@/content/checks";
+import { CHECKS } from "@/content/all-checks";
 import { DRILLS } from "@/content/drills";
 import { drillsOf } from "@/drills/logic";
-import { CHAPTERS, LESSONS } from "@/content/lessons";
+import { CHAPTERS, isListed, LESSONS as WRITTEN } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { PLANNED } from "@/content/planned";
 import { QUESTIONS } from "@/content/questions";
@@ -25,6 +25,9 @@ import { SideMenu } from "@/frame/side-menu";
 import { answersOf, finished, nextStep, remembered, rememberedLine, stateOf, week } from "./logic";
 import { loadAll } from "@/lesson/load-all";
 import { nameAt, partsOf } from "@/lesson/place";
+
+// The reader's lists have the lessons of ready chapters only.
+const LESSONS = WRITTEN.filter(isListed);
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
@@ -118,18 +121,20 @@ describe("the course page", () => {
   it("shows a first visitor every lesson, the total time and one way to start", () => {
     render(<Course id="" />);
     expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
-    for (const l of LESSONS) expect(screen.getByText(l.title)).toBeTruthy();
+    const first = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter);
+    for (const l of first) expect(screen.getByText(l.title)).toBeTruthy();
     expect(screen.getByText(`${LESSONS.length} lessons, about ${5 * Math.round(LESSONS.reduce((sum, l) => sum + l.minutes, 0) / 5)} minutes`)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
   it("shows the same place as the lesson itself, for every saved step and every stage of the ending", () => {
-    for (const l of LESSONS) {
+    // A chapter that is not ready shows its plan, and no saved place.
+    for (const l of LESSONS.filter((l) => CHAPTERS.find((c) => c.id === l.chapter)!.ready)) {
       const taught = l.steps.length;
       const states = [...l.steps.map((_, i) => ({ step: nameAt(l, i + 1), draft: undefined })), ...([["write", []], ["compare", []], ["cases", []], ["cases", [0, 0]]] as const).map(([stage, picks]) => ({ step: nameAt(l, taught + 1), draft: { day: TODAY, stage, text: "", set: 0, picks: [...picks], at: picks.length ? 1 : 0 } }))];
       for (const { step, draft } of states) {
         const saved = at({ lessons: { [l.id]: { step, done: null } }, drafts: draft ? { [`l-${l.question}`]: draft } : {} });
         store.replaceAll(saved);
-        render(<Course id="" />);
+        render(<Course id={l.chapter} />);
         const hero = screen.getByRole("link", { name: "Continue" }).parentElement!;
         const said = new RegExp(`Part (\\d+ of ${partsOf(l).length})`).exec(hero.textContent!)![1]!, width = parseFloat(hero.querySelector<HTMLElement>("[style]")!.style.width);
         cleanup();

@@ -10,6 +10,7 @@ import { doneOn } from "@/streak/done-on";
 import DrillView, { prepare } from "@/views/drill";
 import Drills from "@/views/practice";
 import { countOf, FILTERS, keepFilter, showDrills, showProjects } from "./filter";
+import { DRILL_LINES } from "@/content/lines";
 import { DRILL_LIST, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
 import { close, drillsOf, nextDrill, readAmount, sectionOf, suggest } from "./logic";
 
@@ -62,15 +63,15 @@ describe("pages", () => {
   it("lists every hands-on drill, marks the done ones and suggests one", () => {
     replaceAll({ ...empty(), drills: { "two-models": "2026-01-02" }, lessons: { embed: { step: "", done: "2026-01-01" } } });
     render(<Drills />);
-    for (const d of drillsOf("practice", DRILL_LIST)) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
-    for (const d of drillsOf("interview", DRILL_LIST)) expect(screen.queryByText(d.title)).toBeNull();
+    for (const d of drillsOf("practice", DRILL_LINES)) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
+    for (const d of drillsOf("interview", DRILL_LINES)) expect(screen.queryByText(d.title)).toBeNull();
     expect(screen.queryByRole("region", { name: "Follow-up rounds" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/interview/i);
     expect(screen.getAllByText(/^Done /)).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/size-and-cost");
     // A drill that waits names its lesson, and a project says that it comes after all of them.
     expect(screen.getAllByText("After: Chunking")).toHaveLength(drillsOf("practice", DRILL_LIST).filter((d) => d.lesson === "chunk").length);
-    expect(screen.getAllByText(`After all ${LESSONS.length} lessons`)).toHaveLength(3);
+    expect(screen.getAllByText(`After all ${LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter).length} lessons`)).toHaveLength(3);
   });
   it("sends a new reader to the first lesson", () => {
     render(<Drills />);
@@ -103,7 +104,7 @@ describe("bug and log", () => {
     await userEvent.click(button(/# search.py/));
     expect(screen.getByText(/This is a comment/)).toBeTruthy();
     expect(done("two-models")).toBe(false);
-    await userEvent.click(button(/vector = embed\(question/));
+    await userEvent.click(button(/vector = embed\(query/));
     expect(screen.getByText(/Lines 3 and 8/)).toBeTruthy();
     expect(done("two-models")).toBe(true);
     expect(screen.getByRole("link", { name: /^Next:/ })).toBeTruthy();
@@ -114,7 +115,7 @@ describe("bug and log", () => {
     await userEvent.click(button("Hint"));
     expect(screen.getByText(/Which important words disappear/)).toBeTruthy();
     await userEvent.click(button(/The model|You have 30 days/));
-    await userEvent.click(button(/uses results 1 to 3/));
+    await userEvent.click(button(/uses the top 3 results/));
     await userEvent.click(button("Show me"));
     expect(screen.getByText(/The problem is in line 2/)).toBeTruthy();
     expect(done("earbuds-log")).toBe(true);

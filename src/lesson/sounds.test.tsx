@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { embed } from "@/content/lessons/embed";
+import { lesson as embed } from "@/content/lessons/embed";
 import * as store from "@/lib/store";
 import { loadAll } from "./load-all";
 import { Player } from "./player";

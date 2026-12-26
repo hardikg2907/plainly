@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import pieces from "../public/data/hybrid_pieces.json";
+import pieces from "../public/data/hybrid_chunks.json";
 import saved from "../src/data/hybrid-typed.json";
 import { data, placeOf, titleOf, tokens } from "../src/lib/search";
 

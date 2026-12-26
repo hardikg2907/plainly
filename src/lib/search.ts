@@ -85,15 +85,20 @@ export function topPieces(q: number, cut: Cut, k = 3) {
 }
 /** Mean reciprocal rank: 1 point for first place, 1/2 for second, and so on, then the average. */
 export const mrr = (method: Method) => data.questions.reduce((sum, _, i) => { const p = placeOf(method, i); return sum + (p ? 1 / p : 0); }, 0) / data.questions.length;
-export const hasAnswer = (q: number, cut: Cut) => {
-  const text = topPieces(q, cut).map((p) => p.text).join(" ");
+export const hasAnswer = (q: number, cut: Cut, k = 3) => {
+  const text = topPieces(q, cut, k).map((p) => p.text).join(" ");
   return data.questions[q]!.must.some((m) => text.includes(m));
 };
 const plain = data.questions.map((_, i) => i).filter((i) => data.questions[i]!.kind === "plain");
-export const answered = (cut: Cut) => ({ hits: plain.filter((i) => hasAnswer(i, cut)).length, n: plain.length });
-/** The average score of the right text for the plain questions, by the size of the piece. */
+export const answered = (cut: Cut, k = 3) => ({ hits: plain.filter((i) => hasAnswer(i, cut, k)).length, n: plain.length });
+/** The average score of the right text for the plain questions, by the size of the piece. A right section is the one that has the answer. */
 export const rightScore = (cut: "section" | "page" | "joined") =>
-  plain.reduce((sum, i) => sum + (cut === "joined" ? data.joined[i]! : Math.max(...data.sets[cut].chunks.map((c, n) => (c.page === data.questions[i]!.page ? data.sets[cut].sims[i]![n]! : -1)))), 0) / plain.length;
+  plain.reduce((sum, i) => {
+    if (cut === "joined") return sum + data.joined[i]!;
+    const { page, must } = data.questions[i]!;
+    const right = data.sets[cut].chunks.findIndex((c) => c.page === page && (cut === "page" || must.some((m) => c.text.includes(m))));
+    return sum + data.sets[cut].sims[i]![right]!;
+  }, 0) / plain.length;
 const countWords = (s: string) => s.split(/\s+/).filter(Boolean).length;
 export const wordsSent = (cut: Cut) => Math.round(plain.reduce((a, i) => a + topPieces(i, cut).reduce((s, p) => s + countWords(p.text), 0), 0) / plain.length);
 // English text is about 1.35 tokens per word.

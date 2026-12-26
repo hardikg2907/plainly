@@ -32,6 +32,7 @@ export const TRAP = walk(asked("My parcel never showed up"), 19);
 export const OWN = own[WALK.path[0]!]!.map((j): [number, number] => [WALK.path[0]!, j]);
 
 const found = (room: number, rule: boolean) => Math.round(100 * walked.room.find((r) => r.room === room && r.rule === rule)!.found);
+export const COMPARED = Math.round(walked.room.find((r) => r.room === 10 && r.rule)!.compared);
 export const FOUND = { one: found(1, false), listed: found(10, false), ruled: found(10, true) };
 
 export const SIZE = model.vector.size;

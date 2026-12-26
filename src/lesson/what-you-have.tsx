@@ -2,6 +2,7 @@ import { ChevronRightIcon, CircleCheckIcon, CircleDashedIcon, ExternalLinkIcon, 
 import type { ReactNode } from "react";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
+import { isHidden } from "@/content/outline";
 import type { Lesson, Link as LinkType } from "@/content/types";
 import { backOn, dayKey } from "@/lib/dates";
 import { type Progress, useSelect } from "@/lib/store";
@@ -11,7 +12,8 @@ import { lessonsLeft, stateOf } from "@/progress/logic";
 /* The parts that the done screen and the finished page share, so that they look the same. */
 
 export const isDue = (day: string | undefined) => day !== undefined && day <= dayKey();
-export const useDue = (question: string) => useSelect((p) => p.due[question]?.day);
+/** The question of a hidden lesson is not on the check page, so no page says that it comes back. */
+export const useDue = (question: string) => useSelect((p) => (isHidden(question) ? undefined : p.due[question]?.day));
 
 /** The first part of the page: words at the left, and what the reader keeps at the right. It is high enough to stand alone. A `moment` takes the right side. */
 export const Top = ({ children, side, moment }: { children: ReactNode; side?: ReactNode; moment?: ReactNode }) => (
@@ -117,7 +119,7 @@ export function Further({ lesson }: { lesson: Lesson }) {
         ))}
       </ul>
       <Closed title="Sources" quiet>
-        <p className="type-label text-muted-foreground">The facts in this lesson come from these pages. We measured the numbers about Deskly ourselves.</p>
+        <p className="type-label text-muted-foreground">The facts in this lesson come from these pages. Deskly is our example shop. Where a lesson says “in our test”, we measured the numbers ourselves.</p>
         <ul className="mt-4 flex flex-col gap-4">
           {lesson.sources.map((s) => (
             <li key={s.url} className="type-body">

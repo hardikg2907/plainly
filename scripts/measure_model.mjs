@@ -94,5 +94,5 @@ const out = {
 // The words and their scores for the code that readers write. A logarithm of a chance works as a score: e to it gives the chance back.
 const scores = Object.fromEntries(c.top20.map(([w, p]) => [w === "\n" ? "(new line)" : w.trim(), +Math.log(p).toFixed(3)]));
 fs.writeFileSync(path.join(root, "src/data/model-deep.json"), `${JSON.stringify(out, null, 1)}\n`);
-fs.writeFileSync(path.join(root, "public/data/model_scores.json"), `${JSON.stringify(scores)}\n`);
+fs.writeFileSync(path.join(root, "public/data/model_logits.json"), `${JSON.stringify(scores)}\n`);
 console.log(out.sweep.totals, out.sure.filter((r) => r.right !== null).length, out.sure.filter((r) => r.right).length, out.first.samples);

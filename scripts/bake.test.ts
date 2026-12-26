@@ -3,6 +3,7 @@ import { stripTypeScriptTypes } from "node:module";
 import { describe, expect, it } from "vitest";
 import * as drills from "@/content/drills";
 import * as lessons from "@/content/lessons";
+import * as lines from "@/content/lines";
 import * as outline from "@/content/outline";
 import * as projects from "@/content/projects";
 import { bakeSource } from "./bake";
@@ -10,7 +11,7 @@ import { bakeSource } from "./bake";
 const run = (code: string) => import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(code)}`);
 
 describe("bakeSource", () => {
-  it.each([["drills", drills], ["projects", projects], ["outline", outline]])("keeps every value and function of %s", async (name, real) => {
+  it.each([["drills", drills], ["projects", projects], ["outline", outline], ["lines", lines]])("keeps every value and function of %s", async (name, real) => {
     const code = bakeSource(readFileSync(`src/content/${name}.ts`, "utf8"), real)!;
     expect(code).not.toMatch(/^import/m);
     const baked = await run(stripTypeScriptTypes(code));
@@ -27,7 +28,8 @@ describe("bakeSource", () => {
 });
 
 it("the outline follows the content", () => {
-  expect(outline.LESSON_LIST.map((l) => [l.id, l.steps.length])).toEqual(lessons.LESSONS.map((l) => [l.id, l.steps.length]));
+  const listed = [...outline.LESSON_LIST, ...outline.HIDDEN_LESSONS].map((l) => [l.id, l.steps.length]);
+  expect(listed.sort()).toEqual(lessons.LESSONS.map((l) => [l.id, l.steps.length]).sort());
   expect(outline.DRILL_LIST).toHaveLength(drills.DRILLS.length);
 });
 
