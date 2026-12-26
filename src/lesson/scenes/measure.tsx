@@ -1,10 +1,11 @@
-import { CheckIcon, UserIcon, XIcon } from "lucide-react";
+import { CheckIcon, EyeIcon, UserIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { ASKED, GROUP_MRR, KINDS, MODEL as model, MOVED as moved, MRR, PLACES, RECALL, TOP3 } from "./measure.data";
+import { ASKED, GROUP_MRR, KINDS, MODEL as model, MOVED as moved, MRR, PAGE, PLACES, RECALL, TOP3 } from "./measure.data";
 import { piles } from "./piles";
+import { BASE, USE } from "./rag-base";
 import { Ask, Bars, Dots, Frame, Mark, Note, Paper, range, Reply, Say, Title, wait } from "./shapes";
 import { Sketch } from "./sketch";
 
@@ -301,7 +302,23 @@ export function Mix({ at }: { at: number }) {
   return <Weigh at={at} />;
 }
 
-const Rule = () => <Paper title="Refund policy">Opened headphones and earbuds: <Mark>14 days</Mark>. All other opened items: 30 days.</Paper>;
+/** The page as the test sent it: its whole text, with the headings on their own lines. */
+/** Every sentence of the prompt, as the model got it. */
+const Prompt = () => (
+  <div className="flex flex-col gap-[0.6em] max-[899px]:gap-[0.3em] max-[899px]:text-[0.875em] max-[899px]:[&_*]:leading-snug max-[899px]:[&_.t-small]:text-[0.875em]">
+    <p className="t-small text-muted-foreground">{BASE} {USE}</p>
+    <Paper title={PAGE.title} className="t-small max-[899px]:py-[0.25em]">
+      {PAGE.body.split("\n\n").map((part) => {
+        const [head, ...rest] = part.split("\n"), [before, after] = rest.join(" ").split("14 days");
+        // A phone has room only for the sections that say how long a customer has.
+        return <span key={head} className={cn("mt-[0.35em] block first:mt-0", !part.includes("days of delivery") && !part.includes("14 days") && "max-[899px]:hidden")}><b className="font-semibold">{head!.replace("## ", "")}.</b> {before}{after === undefined ? null : <><Mark>14 days</Mark>{after}</>}</span>;
+      })}
+    </Paper>
+    <Ask>{model.question}</Ask>
+  </div>
+);
+/** The one sentence of the page that the answer is checked against. */
+const Rule = () => <Paper title={PAGE.title}>Opened headphones and earbuds have a shorter window of <Mark>14 days</Mark>, because we cannot resell them.</Paper>;
 const STOPS = ["Change", "Test", "Compare", "Add the mistake"];
 /** The circle is whole from the start, so the last stop only takes its place on it. */
 const Loop = ({ all }: { all: boolean }) => {
@@ -345,7 +362,7 @@ const Checks = ({ name, seen, wrong, ms = 0 }: { name: string; seen: readonly nu
     <div aria-hidden="true" className="grid grid-cols-10 gap-[0.4em]">
       {range(20).map((i) => (
         <span key={i} className={cn("grid h-[2.1em] place-items-center rounded-lg rounded-br-[0.1rem] border bg-card", wrong && i === MISSED ? "border-2 border-bad bg-bad-soft text-bad" : "border-control-border")}>
-          {seen.includes(i) ? (wrong && i === MISSED ? <XIcon strokeWidth={3} className="size-[1.1em]" /> : <CheckIcon strokeWidth={2.6} className="sc-fade size-[1.1em]" style={wait(ms + i * 20)} />) : null}
+          {seen.includes(i) ? (wrong && i === MISSED ? <XIcon strokeWidth={3} className="size-[1.1em]" /> : <EyeIcon strokeWidth={2.2} className="sc-fade size-[1.1em]" style={wait(ms + i * 20)} />) : null}
         </span>
       ))}
     </div>
@@ -360,25 +377,38 @@ const Readers = ({ at }: { at: number }) => (
         <Checks name="The LLM judge checks all" seen={range(20)} wrong={at === 5} ms={300} />
       </>
     ) : null}
-    {at === 5 ? <Say tone="bad" className="justify-center" ms={500}>Here you disagree with the judge</Say> : null}
+    <p className="t-small flex flex-wrap justify-center gap-x-[1.4em] font-medium">
+      <span className="flex items-center gap-[0.4em]"><EyeIcon aria-hidden="true" className="size-[1.2em]" />checked</span>
+      {at === 5 ? <span className="flex items-center gap-[0.4em] text-bad"><XIcon aria-hidden="true" strokeWidth={3} className="size-[1.2em]" />you disagree with the judge</span> : null}
+    </p>
   </div>
 );
 export function Answers({ at }: { at: number }) {
-  const stacked = useMedia(STACKED);
-  if (at >= 6) return <div className="mx-auto max-w-[34em]"><Loop all={at === 7} /></div>;
+  if (at >= 6) return (
+    <div className="mx-auto flex max-w-[34em] flex-col items-center gap-[1em]">
+      <div className="w-full"><Loop all={at >= 7} /></div>
+      {at === 8 ? <p className="sc-in rounded-lg border-[1.5px] border-dashed border-muted-foreground bg-card px-[1em] py-[0.6em] text-center font-semibold">Questions that you keep aside: check them last</p> : null}
+    </div>
+  );
   if (at >= 3) return <Readers at={at} />;
   return (
     <div className="mx-auto flex max-w-[36em] flex-col gap-[1.4em] max-[899px]:gap-[0.9em]">
-      <Frame id="prompt" className="sc-in bg-card"><div className="flex flex-col gap-[0.7em]"><Rule />{at === 0 || (at === 1 && !stacked) ? <Ask>{model.question}</Ask> : null}</div></Frame>
-      <div className="min-h-[9em] max-[899px]:min-h-0">
-        {at === 1 ? <Dots per={10} piles={[{ key: "14", label: "14 days", tone: "ok" }, { key: "30", label: "30 days", tone: "bad" }]} states={[{ "14": piles(model.page)["14"], "30": piles(model.page)["30"] }]} /> : null}
-        {at === 2 ? (
+      {at === 0 ? <Frame id="prompt" className="sc-in bg-card max-[899px]:pt-[0.35em] max-[899px]:pb-[0.35em] max-[899px]:[&>p]:mb-[0.25em]"><Prompt /></Frame> : null}
+      {at === 1 ? (
+        <>
+          <Ask>{model.question}</Ask>
+          <Dots per={10} piles={[{ key: "14", label: "14 days", tone: "ok" }, { key: "30", label: "30 days", tone: "bad" }]} states={[{ "14": piles(model.page)["14"], "30": piles(model.page)["30"] }]} />
+        </>
+      ) : null}
+      {at === 2 ? (
+        <>
+          <Rule />
           <div className="flex flex-col items-start gap-[0.9em]">
             <div className="sc-in text-[1.1em]"><Reply>“You have <Mark>30 days</Mark> to return the earbuds.”</Reply></div>
             <p className="sc-stamp rounded-md border-[1.5px] border-bad px-[0.7em] py-[0.2em]" style={wait(600)}><Say tone="bad">The page says something else</Say></p>
           </div>
-        ) : null}
-      </div>
+        </>
+      ) : null}
     </div>
   );
 }

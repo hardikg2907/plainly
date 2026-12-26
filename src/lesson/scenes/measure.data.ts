@@ -16,3 +16,5 @@ const mean = (method: "meaning" | "position", kind: "plain" | "code") => {
   return points.reduce((a, b) => a + b, 0) / points.length;
 };
 export const GROUP_MRR = { code: { meaning: mean("meaning", "code"), position: mean("position", "code") }, plain: { meaning: mean("meaning", "plain"), position: mean("position", "plain") } };
+/** The page that the question about the earbuds sent to the model. */
+export const PAGE = data.pages.find((p) => p.id === data.questions[4]!.page)!;

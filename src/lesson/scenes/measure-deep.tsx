@@ -1,7 +1,7 @@
 import { ArrowDownIcon, CheckIcon, type LucideIcon, Undo2Icon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BAG, BAG_HIGH, BAG_LOW, CHANGED, CODES, END, FOUND, HUNDRED, MRR, NEW, OLD, PAIRS, PLACES, QUESTIONS, RECALL, SORTED, STROKES, TEN, TYPED, UNTYPED } from "./measure-deep.data";
+import { AFTER_REPAIR, AS_TYPED, AS_WRITTEN, BAG, BAG_HIGH, BAG_LOW, CHANGED, CODES, END, FOUND, HUNDRED, NEW, OLD, PAIRS, PLACES, QUESTIONS, RECALL, SORTED, STROKES, TEN, UNTYPED } from "./measure-deep.data";
 import { Ask, Note, range, wait } from "./shapes";
 
 /** These pictures have few parts, so they are drawn larger beside the words. */
@@ -80,19 +80,6 @@ export function Doubt({ at }: { at: number }) {
 const points = (p: number) => (p === 0 ? "0" : p === 1 ? "1" : `1/${p}`);
 const RULE = [1, 2, 3, 0];
 const counted = (p: number) => p > 0 && p <= 3;
-const DIVIDE = "mx-auto w-full border-t-[1.5px] border-foreground pt-[0.15em] text-center";
-/** A sum over a line and the number of questions under it. Each term comes from its own place in the rows. */
-const Fraction = ({ name, terms, id, value }: { name: string; terms: string[]; id: string; value: string }) => (
-  <p className="flex items-center justify-center gap-[0.6em] text-[1.3em]">
-    <span className="font-semibold">{name} =</span>
-    <span className="inline-flex flex-col items-stretch">
-      <span className="flex justify-center gap-[0.35em] pb-[0.1em]">{terms.map((t, i) => <span key={i} className="flex gap-[0.35em]">{i ? <span>+</span> : null}<b data-flip={`${id}${i}`} data-wait={i * 120} className="inline-block font-semibold">{t}</b></span>)}</span>
-      <span className={DIVIDE}>{terms.length}</span>
-    </span>
-    <span className="sc-fade whitespace-nowrap" style={wait(900)}>= {value}</span>
-  </p>
-);
-
 /** Four questions with the place of the right page, and then what each score counts. */
 export function Sums({ at }: { at: number }) {
   return (
@@ -103,7 +90,6 @@ export function Sums({ at }: { at: number }) {
             <span className="font-medium">Question {i + 1}</span>
             <span className="ml-auto font-semibold whitespace-nowrap">{p ? `rank ${p}` : "not found"}</span>
             {at === 1 ? <Ball ok={counted(p)} ms={250 + i * 150} className="size-[1.4em]" /> : null}
-            {at >= 3 ? <b data-flip={`row${i}`} className="w-[2em] text-right font-semibold">{at === 3 ? points(p) : counted(p) ? "1" : "0"}</b> : null}
           </li>
         ))}
       </ul>
@@ -118,8 +104,6 @@ export function Sums({ at }: { at: number }) {
             </tbody>
           </table>
         ) : null}
-        {at === 3 ? <Fraction name="MRR" terms={PLACES.map(points)} id="term" value={MRR.toFixed(2)} /> : null}
-        {at === 4 ? <Fraction name="recall@3" terms={PLACES.map((p) => (counted(p) ? "1" : "0"))} id="mark" value={String(RECALL)} /> : null}
       </div>
     </div>
   );
@@ -324,6 +308,10 @@ function Limit({ codes, plain }: { codes: number; plain: number }) {
   );
 }
 
+const choose = (n: number, k: number): number => (k === 0 ? 1 : (choose(n, k - 1) * (n - k + 1)) / k);
+/** Both sides of the sign test, so a gain and a loss count the same. */
+const signTest = (better: number, worse: number) => Math.min(1, (2 * range(Math.min(better, worse) + 1).reduce((sum, k) => sum + choose(better + worse, k), 0)) / 2 ** (better + worse));
+
 export function Flips({ at }: { at: number }) {
   const plain = CHANGED.plain.worse, code = CHANGED.code.better;
   if (at < 2) return <div className={BOX}><Pairs sorted={at === 1} /></div>;
@@ -369,6 +357,20 @@ export function Flips({ at }: { at: number }) {
     </div>
   );
   if (at === 7) return <div className={BOX}><Flow steps={["Count: better and worse", "Ask what coins would do", "That probability is the p-value"]} /></div>;
+  if (at === 10) return (
+    <div className={cn(BOX, "flex flex-col gap-[0.6em]")}>
+      {([["Codes", CHANGED.code], ["Plain questions", CHANGED.plain], ["All questions", CHANGED.all]] as const).map(([name, c], i) => {
+        const p = signTest(c.better, c.worse), below = p < LIMIT;
+        return (
+          <p key={name} className="sc-in rounded-lg border bg-card px-[1em] py-[0.6em]" style={wait(i * 250)}>
+            <span className="block font-semibold">{name}: {c.better} better, {c.worse} worse</span>
+            <span className="flex flex-wrap justify-between gap-x-[0.8em]"><span>p = {p.toFixed(below ? 3 : 2)}</span><b className={cn("font-semibold", below ? "text-good" : QUIET)}>{below ? "below 0.05: shown" : "above 0.05: not shown"}</b></span>
+          </p>
+        );
+      })}
+    </div>
+  );
+  if (at === 11) return <div className={BOX}><Flow steps={["Look at each group", "Use your customers’ mix", "Add plain questions", "Test again"]} /></div>;
   if (at === 9) return <div className={BOX}><Limit codes={2 * 0.5 ** code} plain={2 * 0.5 ** plain} /></div>;
   return (
     <div className={BOX}>
@@ -384,11 +386,21 @@ const Boxes = ({ n }: { n: number }) => (
     {range(n).map((i) => <li key={i} className="sc-in grid h-[2em] place-items-center rounded-[0.25rem] border border-good bg-good-soft text-good" style={wait(i * 30)}><CheckIcon aria-hidden="true" strokeWidth={3} className="size-[1em]" /></li>)}
   </ul>
 );
-const Typed = ({ label, hits, of, ms }: { label: string; hits: number; of: number; ms: number }) => (
-  <p className="sc-in flex items-center justify-between gap-[0.8em] rounded-lg border bg-card px-[1em] py-[0.6em]" style={wait(ms)}>
-    <span className="font-medium">{label}</span><span className="whitespace-nowrap"><b className="text-[1.6em] font-semibold">{hits}</b> of {of}</span>
-  </p>
-);
+/** One box for each code question, with a tick or a cross. */
+const Typed = ({ label, list, ms }: { label: string; list: boolean[]; ms: number }) => {
+  const hits = list.filter(Boolean).length;
+  return (
+    <section className="sc-in" style={wait(ms)}>
+      <p className="flex flex-wrap items-baseline justify-between gap-x-[0.8em]"><span className="font-medium">{label}</span><span className="whitespace-nowrap"><b className="font-semibold">{hits}</b> of {list.length}</span></p>
+      <ul aria-label={`${hits} right and ${list.length - hits} wrong`} className="mt-[0.25em] grid grid-cols-12 gap-[0.2em]">
+        {list.map((ok, i) => {
+          const Icon = ok ? CheckIcon : XIcon;
+          return <li key={i} className={cn("grid h-[1.3em] place-items-center rounded-[0.2rem] border", ok ? "border-good bg-good-soft text-good" : "border-dashed border-bad bg-bad-soft text-bad")}><Icon aria-hidden="true" strokeWidth={3} className="size-[0.75em] max-w-full" /></li>;
+        })}
+      </ul>
+    </section>
+  );
+};
 const codeBalls = () => all(CODES.n, true);
 
 const SAFE = 100 - Math.round(300 / CODES.n);
@@ -397,7 +409,7 @@ export function Certain({ at }: { at: number }) {
   if (at === 6) return (
     <div className={cn(BOX, "text-center")}>
       <Bag balls={codeBalls()} small><p className="mt-[0.7em] font-semibold">n = {CODES.n} results, all right</p></Bag>
-      <p className="sc-in mt-[1em] text-[1.6em] font-semibold" style={wait(300)}>Can still fail: up to 3 ÷ n</p>
+      <p className="sc-in mt-[1em] text-[1.6em] font-semibold" style={wait(300)}>Share that can still fail: up to 3 ÷ n</p>
     </div>
   );
   if (at === 7) return (
@@ -429,10 +441,11 @@ export function Certain({ at }: { at: number }) {
       <Axis />
     </div>
   );
-  if (at === 3) return (
+  if (at === 3 || at === 9) return (
     <div className={cn(BOX, "flex flex-col gap-[0.8em]")}>
-      <Typed label="Typed as “E-781”" hits={CODES.hits} of={CODES.n} ms={0} />
-      <Typed label="Typed as “E781”" hits={TYPED.hits} of={TYPED.n} ms={300} />
+      <Typed label="Typed as “E-781”" list={AS_WRITTEN} ms={0} />
+      <Typed label="Typed as “E781”, before the repair" list={AS_TYPED} ms={at === 3 ? 300 : 0} />
+      {at === 9 ? <Typed label="Typed as “E781”, after the repair" list={AFTER_REPAIR} ms={300} /> : null}
     </div>
   );
   if (at === 4) return (
