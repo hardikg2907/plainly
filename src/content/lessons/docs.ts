@@ -32,8 +32,8 @@ export const lesson: Lesson = {
       keep: "Before the search can use a file, a program must turn it into plain text.",
       beats: [
         { say: "So far, our search read 40 help pages. They were clean text already, so there was nothing to do.\nBut a real shop has other files too: a guide as a PDF, a price list, and a scan of a sheet.", pic: "One clean help page, and next to it a two-column PDF, a price list and a photo of a sheet.", panel: scene("folder", 0) },
-        { say: "A search can only use text. So before everything else, a program must open each file and get its text.\nIn our diagram, this is a new box: “Read the files”.", pic: "The diagram of the assistant has a new box, “Read the files”, before the help pages.", pipe: { show: base, focus: "read" } },
-        { say: "It is not enough to get all the words. They must also stay in the right order, a table must stay a table, and a scan must become characters.\nThis whole step is called [[parsing|document parsing]].", pic: "The guide, the price list and the scan go into a box, “Document parsing”. Out come lines in the right order, a table that is still a table, and characters.", panel: scene("folder", 1) },
+        { say: "A search can only use text. So before everything else, a program must open each file and get its text.\nThis step is called [[parsing|document parsing]]. In our diagram, it is a new box.", pic: "The diagram of the assistant has a new box, “Parsing”, before the help pages.", pipe: { show: base, focus: "read" } },
+        { say: "It is not enough to get all the words. They must also stay in the right order, a table must stay a table, and a scan must become characters.\nAll of this belongs to document parsing.", pic: "The guide, the price list and the scan go into a box, “Document parsing”. Out come lines in the right order, a table that is still a table, and characters.", panel: scene("folder", 1) },
         { say: "Many programs can do this for you. We gave them the three files, and not one of them reported an error.\nWould you trust the text that came out?", pic: "The three files, each with a question mark.", panel: scene("folder", 2) },
       ],
     },
@@ -123,7 +123,7 @@ export const lesson: Lesson = {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "Files become text, the text is checked, and only then the search uses it.",
       beats: [
-        { say: "First, Deskly reads its files.\nColumns are put in order, rows get their names, and OCR reads the scan.", pic: "The box “Read the files” is marked.", pipe: stop("read"), panel: { p: "stop", lines: ["The guide, the price list, the scan"] } },
+        { say: "First, Deskly parses its files.\nColumns are put in order, rows get their names, and OCR reads the scan.", pic: "The box “Parsing” is marked.", pipe: stop("read"), panel: { p: "stop", lines: ["The guide, the price list, the scan"] } },
         { say: "We read a sample of this text.\nThen each row gets its own [[embedding]], like a help page.", pic: "The box for the pages is marked.", pipe: stop("pages"), panel: { p: "stop", lines: [`${names[0]}: ${product}. ${names[1]}: ${part}. …`] } },
         { say: "Now a customer asks how long the foot ring of an Aro stool is covered.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: [`“${shown.question}”`] } },
         { say: "Vector search finds the rows of the price list that are nearest to the question.", pic: "The box “Search” is marked.", pipe: stop("search"), panel: { p: "stop", title: "The found rows", lines: [`… ${names[1]}: ${part}. ${names[5]}: ${months}. …`] } },
@@ -240,7 +240,7 @@ export const lesson: Lesson = {
       then: ["Go through the saved names too. A name that is not in the folder any more must leave the search."],
     },
     {
-      id: "build", kind: "build", title: "Build the reading of files",
+      id: "build", kind: "build", title: "Build the parsing of files",
       keep: "You wrote the reading order, the names in each row, and the check for changed files.",
       task: [
         "`reading_order(lines, middle)` gets lines of a page with two columns, each as `(x, y, text)`. It gives back the texts, the left column first, and each column from the top.",
