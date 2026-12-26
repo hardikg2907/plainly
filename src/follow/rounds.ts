@@ -19,6 +19,7 @@ export const ROUNDS: Record<string, Entry> = {
   hybrid: { load: () => import("@/content/follow/hybrid"), from: 2, more: [] },
   measure: { load: () => import("@/content/follow/measure"), from: 1, more: [] },
   grounded: { load: () => import("@/content/follow/grounded"), from: 1, more: [0, 1] },
+  chat: { load: () => import("@/content/follow/chat"), from: 1, more: [2] },
   scale: { load: () => import("@/content/follow/scale"), from: 0, more: [0, 1] },
 };
 

@@ -1,0 +1,493 @@
+{
+ "model": "embeddinggemma",
+ "groups": {
+  "pairs": {
+   "n": 16,
+   "meaning": {
+    "last": {
+     "first": 2,
+     "three": 10
+    },
+    "whole": {
+     "first": 15,
+     "three": 16
+    },
+    "rewrite": {
+     "first": 12,
+     "three": 14
+    },
+    "noCopyRule": {
+     "first": 15,
+     "three": 16
+    },
+    "gate": {
+     "first": 11,
+     "three": 14
+    }
+   },
+   "joined": {
+    "last": {
+     "first": 4,
+     "three": 10
+    },
+    "whole": {
+     "first": 15,
+     "three": 16
+    },
+    "rewrite": {
+     "first": 12,
+     "three": 14
+    },
+    "noCopyRule": {
+     "first": 13,
+     "three": 15
+    },
+    "gate": {
+     "first": 12,
+     "three": 14
+    }
+   }
+  },
+  "topic": {
+   "n": 8,
+   "meaning": {
+    "last": {
+     "first": 8,
+     "three": 8
+    },
+    "whole": {
+     "first": 2,
+     "three": 5
+    },
+    "rewrite": {
+     "first": 8,
+     "three": 8
+    },
+    "noCopyRule": {
+     "first": 8,
+     "three": 8
+    },
+    "gate": {
+     "first": 8,
+     "three": 8
+    }
+   },
+   "joined": {
+    "last": {
+     "first": 8,
+     "three": 8
+    },
+    "whole": {
+     "first": 2,
+     "three": 7
+    },
+    "rewrite": {
+     "first": 8,
+     "three": 8
+    },
+    "noCopyRule": {
+     "first": 8,
+     "three": 8
+    },
+    "gate": {
+     "first": 8,
+     "three": 8
+    }
+   }
+  }
+ },
+ "examples": {
+  "F01": {
+   "page": "sku-4471",
+   "messages": [
+    "Is the black desk lamp in stock?",
+    "The black one is sold out. We expect new stock in six weeks.",
+    "And for the brass one?"
+   ],
+   "last": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "sku-4471",
+      0.3521
+     ],
+     [
+      "spare-parts",
+      0.2165
+     ],
+     [
+      "gift-cards",
+      0.184
+     ]
+    ]
+   },
+   "whole": {
+    "meaning": 2,
+    "joined": 2,
+    "meaning_top3": [
+     [
+      "sku-4417",
+      0.6835
+     ],
+     [
+      "sku-4471",
+      0.6009
+     ],
+     [
+      "sku-4741",
+      0.4454
+     ]
+    ]
+   },
+   "rewrite": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "sku-4471",
+      0.6713
+     ],
+     [
+      "sku-4417",
+      0.58
+     ],
+     [
+      "sku-4741",
+      0.4518
+     ]
+    ]
+   },
+   "noCopyRule": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "sku-4471",
+      0.6713
+     ],
+     [
+      "sku-4417",
+      0.58
+     ],
+     [
+      "sku-4741",
+      0.4518
+     ]
+    ]
+   },
+   "gate": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "sku-4471",
+      0.6713
+     ],
+     [
+      "sku-4417",
+      0.58
+     ],
+     [
+      "sku-4741",
+      0.4518
+     ]
+    ]
+   }
+  },
+  "T01": {
+   "page": "countries",
+   "messages": [
+    "Is the black desk lamp in stock?",
+    "The black one is sold out for now.",
+    "Do you ship to Nepal?"
+   ],
+   "last": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "countries",
+      0.5239
+     ],
+     [
+      "spare-parts",
+      0.3493
+     ],
+     [
+      "shipping-costs",
+      0.342
+     ]
+    ]
+   },
+   "whole": {
+    "meaning": 5,
+    "joined": 5,
+    "meaning_top3": [
+     [
+      "sku-4417",
+      0.6139
+     ],
+     [
+      "sku-4471",
+      0.5027
+     ],
+     [
+      "sku-4741",
+      0.4676
+     ]
+    ]
+   },
+   "rewrite": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "countries",
+      0.5239
+     ],
+     [
+      "spare-parts",
+      0.3493
+     ],
+     [
+      "shipping-costs",
+      0.342
+     ]
+    ]
+   },
+   "noCopyRule": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "countries",
+      0.5239
+     ],
+     [
+      "spare-parts",
+      0.3493
+     ],
+     [
+      "shipping-costs",
+      0.342
+     ]
+    ]
+   },
+   "gate": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "countries",
+      0.5239
+     ],
+     [
+      "spare-parts",
+      0.3493
+     ],
+     [
+      "shipping-costs",
+      0.342
+     ]
+    ]
+   }
+  },
+  "P1a": {
+   "page": "refund-policy",
+   "messages": [
+    "I opened my earbuds and want to return them.",
+    "You can return opened earbuds.",
+    "How long do I have?"
+   ],
+   "last": {
+    "meaning": 3,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "gift-cards",
+      0.3258
+     ],
+     [
+      "signed-out",
+      0.2979
+     ],
+     [
+      "refund-policy",
+      0.2656
+     ]
+    ]
+   },
+   "whole": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "refund-policy",
+      0.7296
+     ],
+     [
+      "cancel-order",
+      0.3441
+     ],
+     [
+      "rx7-orders",
+      0.33
+     ]
+    ]
+   },
+   "rewrite": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "refund-policy",
+      0.7288
+     ],
+     [
+      "cancel-order",
+      0.3215
+     ],
+     [
+      "rx7-orders",
+      0.3134
+     ]
+    ]
+   },
+   "noCopyRule": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "refund-policy",
+      0.7288
+     ],
+     [
+      "cancel-order",
+      0.3215
+     ],
+     [
+      "rx7-orders",
+      0.3134
+     ]
+    ]
+   },
+   "gate": {
+    "meaning": 3,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "gift-cards",
+      0.3258
+     ],
+     [
+      "signed-out",
+      0.2979
+     ],
+     [
+      "refund-policy",
+      0.2656
+     ]
+    ]
+   }
+  },
+  "P1b": {
+   "page": "rx7-orders",
+   "messages": [
+    "I need to change our RX-7 order.",
+    "You can change it for a short time after you confirm it.",
+    "How long do I have?"
+   ],
+   "last": {
+    "meaning": 0,
+    "joined": 0,
+    "meaning_top3": [
+     [
+      "gift-cards",
+      0.3258
+     ],
+     [
+      "signed-out",
+      0.2979
+     ],
+     [
+      "refund-policy",
+      0.2656
+     ]
+    ]
+   },
+   "whole": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "rx7-orders",
+      0.7401
+     ],
+     [
+      "cancel-order",
+      0.3868
+     ],
+     [
+      "refund-policy",
+      0.3697
+     ]
+    ]
+   },
+   "rewrite": {
+    "meaning": 0,
+    "joined": 0,
+    "meaning_top3": [
+     [
+      "gift-cards",
+      0.3258
+     ],
+     [
+      "signed-out",
+      0.2979
+     ],
+     [
+      "refund-policy",
+      0.2656
+     ]
+    ]
+   },
+   "noCopyRule": {
+    "meaning": 1,
+    "joined": 1,
+    "meaning_top3": [
+     [
+      "rx7-orders",
+      0.7516
+     ],
+     [
+      "cancel-order",
+      0.3691
+     ],
+     [
+      "refund-policy",
+      0.3462
+     ]
+    ]
+   },
+   "gate": {
+    "meaning": 0,
+    "joined": 0,
+    "meaning_top3": [
+     [
+      "gift-cards",
+      0.3258
+     ],
+     [
+      "signed-out",
+      0.2979
+     ],
+     [
+      "refund-policy",
+      0.2656
+     ]
+    ]
+   }
+  }
+ }
+}

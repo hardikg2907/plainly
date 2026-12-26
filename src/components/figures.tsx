@@ -14,6 +14,7 @@ const SMALL: Record<string, ReactNode> = {
   hybrid: <><path d="M7 12h12c8 0 6 12 14 12h8M7 36h12c8 0 6-12 14-12" /><circle cx="36" cy="24" r="3" className={mark} /></>,
   measure: <><path d="M8 6v34h34" /><path d="M12 33l8-7 7 3 12-15" /><circle cx="39" cy="14" r="2.8" className={mark} /></>,
   grounded: <><rect x="6" y="7" width="17" height="25" rx="2" /><path d="M10 14h9M10 25h6" /><path d="M10 19.5h9" className="stroke-primary-ink" /><path d="M19 19.5h9" strokeDasharray="2 3" /><rect x="28" y="12" width="14" height="15" rx="2" className={mark} /><path d="M31.5 19.5l2.5 2.5 4.5-5" className="stroke-primary-ink" /><path d="M6 41h36" /></>,
+  chat: <><path d="M6 8h22v9H11l-5 4z" /><path d="M42 18H22v9h15l5 4z" /><path d="M6 32h36v10H11l-5 4z" className={mark} /><path d="M11 37h24" className="stroke-primary-ink" /></>,
   scale: <><path d="M10 12l12 8 14 6M10 12l2 17 13 11 11-14M22 20L12 29M22 20l3 20M22 20L38 9l-2 17" /><g className="fill-background"><circle cx="12" cy="29" r="2.4" /><circle cx="25" cy="40" r="2.4" /><circle cx="38" cy="9" r="2.4" /></g><path d="M10 12l12 8 14 6" className="stroke-primary-ink" strokeWidth="2.6" /><circle cx="10" cy="12" r="2.6" className={mark} /><circle cx="22" cy="20" r="2.6" className={mark} /><circle cx="36" cy="26" r="3.4" className={mark} /></>,
 };
 
@@ -155,6 +156,16 @@ const LARGE: Record<string, ReactNode> = {
     </>
   ),
   // A map with links. The way to the closest point touches only a few of them, and a wall keeps the other part out.
+  // A chat at the left, and one question on the right that needs none of it.
+  chat: (
+    <>
+      <path d="M12 18h112v30H26l-14 12z" /><path d="M140 70H48v30h78l14 12z" /><path d="M12 122h90v30H26l-14 12z" />
+      <path d="M24 33h78M60 85h66M24 137h58" {...soft} />
+      <path d="M128 33C176 33 156 92 190 92M144 85C164 85 168 92 190 92M106 137C160 137 154 92 190 92" {...dots} />
+      <path d="M196 62h122v60h-108l-14 14z" strokeWidth="2" className={box} />
+      <path d="M210 82h92M210 102h70" strokeWidth="3" className={line} />
+    </>
+  ),
   scale: (
     <>
       <path d="M24 30L70 52 58 104 24 136M70 52L112 26 160 40M58 104L104 88 112 26M58 104L96 146 24 136M96 146L148 126 104 88 160 40M148 126L196 146M160 40L204 78 148 126M196 146L204 78" {...soft} />

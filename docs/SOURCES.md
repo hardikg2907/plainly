@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 222 | The source or the measurement says the same. |
+| supported | 233 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 9 | The source or the measurement says something else. |
-| our own advice | 12 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 271 | |
+| our own advice | 13 | We found no source. It is a choice, and an interview answer can differ. |
+| all | 283 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -24,6 +24,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/grounded-deep.json`: the place of the right page among all 40, and 100 checked quotes, with `qwen3.5:2b`. Score them with `scripts/measure_grounded_deep.py`.
 - `src/data/scale-walk.json`: a greedy walk on one layer of our 58 pieces, and the size of an index file. Measure it with `scripts/measure_scale_walk.mjs`.
 - `src/data/measure-ranges.json`: how far each score moves in 10,000 new draws. Calculate it with `scripts/measure_measure.py`.
+- `src/data/chat-search.json` and `src/data/chat-rewrite.json`: two sets of made-up chats, the rank of the right page for each kind of query, and the rewrites of `qwen3.5:2b`, which we read and marked. Build them with `scripts/measure_chat.py`.
 - `src/data/docs-table.json`, `docs-grades.json`, `docs-scan.json` and `docs-text.json`: a made-up guide in two columns, a price list and a scanned sheet of codes, with `qwen3.5:2b`, `embeddinggemma` and the OCR of macOS. `scripts/measure_docs.py` can repeat the answers of the table test. The search, the scan and the PDF files were measured once, and the script only collects their results.
 - `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
@@ -324,6 +325,23 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | beat, build | A quote passes only as whole sentences. | advice | our own advice | [Claude, citations](https://platform.claude.com/docs/en/build-with-claude/citations) cuts pages into sentences: “plain text and PDF documents are automatically chunked into sentences”. It does not say that a checker must do so. |
 | beat, question | The results of the two rules, and the prices of the two errors. Before: measured results that left out wrong answers with the right page. | example | wrong, fixed | Made up, and the lesson says so. The real counts of both rules stand in a table: 40 and 34 made up of 100, 35 and 40 wrong of 200, 2 and 5 refused of 200 (`grounded.json`). These gaps can be luck. |
 | link | A wrong answer can be scored worse than “I don’t know”. | advice | supported | [OpenAI 2025](https://openai.com/index/why-language-models-hallucinate/): “Penalize confident errors more than you penalize uncertainty” |
+
+## Query rewriting
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | A follow-up question can need the earlier messages. | fact | supported | [Elgohary and others](https://aclanthology.org/D19-1605.pdf): “the question “What was he like in that episode?” cannot be understood without knowing what “he” and “that episode” refer to” |
+| beat, picture | With the last message as the query, the right page is at rank 1 for 2 of 16 paired chats, and in the top 3 for 10. | measured | supported | `chat-search.json`. We wrote these chats after a first test, for this case. |
+| beat, picture | With the whole chat, rank 1 for 15 of 16. With a change of topic, 2 of 8, against 8 of 8 for the last message. | measured | supported | `chat-search.json`. [Mo and others](https://arxiv.org/abs/2306.02553): “Simply leveraging all the historical queries will inevitably inject irrelevant information into the expanded query” |
+| beat | Query rewriting is a second call to a model, and it adds latency. | fact | supported | [NVIDIA RAG Blueprint](https://docs.nvidia.com/rag/2.6.0/multiturn.html): “Query rewriting makes an additional LLM call to decontextualize the incoming question”, “Adds latency” |
+| beat | The first message goes to the search as it is. Later ones are rewritten with the chat. | fact | supported | [Cloudflare AI Search](https://developers.cloudflare.com/ai-search/configuration/retrieval/query-rewriting/): “The first message is always used as-is.” |
+| beat | A model writes a standalone question first, and the search uses it. | fact | supported | [LlamaIndex](https://developers.llamaindex.ai/python/examples/chat_engine/chat_engine_condense_question/): “first generate a standalone question from conversation context and last message, then query the query engine with the condensed question” |
+| beat, picture | The rewrite puts the right page at rank 1 for 12 of 16 paired chats, and 8 of 8 with a change of topic. | measured | supported | `chat-search.json` |
+| beat, picture | 4 of 16 rewrites were bad at temperature 0, and 5 to 8 at 0.7. | measured | supported | `chat-rewrite.json`. One reader marked them. The first set shows the same direction. |
+| beat, picture | Without the instruction to copy, the model once added words to a complete question. At 0.7 it once swapped E-357 for SKU-4471. | measured | supported | `chat-rewrite.json` |
+| beat, picture | A check of the codes catches the swapped code, and misses a follow-up question with no code. | measured | supported | `chat-rewrite.json`, and the tests of the build step |
+| beat, picture | A word rule missed 4 of 16 follow-up questions. One rewrite read about 140 tokens and wrote about 10. | measured | supported | `chat-rewrite.json` |
+| beat | Send the last few messages, and rewrite every later message. | advice | our own advice | A choice. Test it on your own chats. |
 
 ## 8. Vector indexes and access control
 

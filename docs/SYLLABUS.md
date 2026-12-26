@@ -1,6 +1,6 @@
 # The syllabus
 
-Seven chapters, 39 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
+Seven chapters, 41 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
 
 The Interview section trains the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
 
@@ -23,6 +23,7 @@ Proof: improve a search, add a reranker, and report the numbers.
 | `hybrid` | **Hybrid search and reranking**<br>Find error codes and exact words too | Users say the assistant can’t find error codes, but the pages exist. Why, and what do you do? | Two searches, joined by place. | Why not add the scores? What does a reranker do, and what does it cost? Your test has 14 plain questions and 3 got worse: is that real? |
 | `measure` | **Measuring search quality**<br>Prove that a change made search better | How do you know that your new search is better than the old one? | Same questions, before and after, group by group. | Recall is high and users are unhappy, why? Can a model write the test questions? How many questions are enough? |
 | `grounded` | **Grounded answers**<br>Right page, wrong answer: find what broke | The right page was in the prompt, and the answer is still wrong. What do you do? | Three places can break: the search, the prompt, the answer. Check them in this order. | You send 20 pieces and not 3, so what gets better and what gets worse? It says “I don’t know” too often: how do you see it? How do you show a source that a user can trust? |
+| `chat` | **Query rewriting**<br>Turn a chat message into a full search question | Our assistant answers a first question well, but follow-up questions get wrong pages. Why, and what do you do? | A model writes a standalone question before the search. | Why not send the whole chat? Which log do you read when a follow-up fails? Do you rewrite every message? |
 | `scale` | **Vector indexes and access control**<br>Search millions of pages, and show only the allowed ones | We go from 40 pages to 10 million, and each customer may see only their own. What changes in the search? | An index skips most pages, and the filter for rights is part of the search. | The index is fast but misses pages: how do you notice? Filter before or after the search? A page was deleted an hour ago and is still quoted: why? |
 
 ## 2. LLM internals (`internals`)

@@ -6,7 +6,8 @@ export type Tone = "ok" | "bad" | "soft";
 export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; past?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
 export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "together" | "once" | "arrows" | "learn" | "opposite" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh" | "bare" | "count" | "marks" | "parcel" | "places" | "room" | "cut" | "exam" | "rare" | "scores" | "sharpen" | "softmax" | "strip" | "sure" | "average" | "blur" | "dilute" | "repeat" | "unread" | "byhand" | "counted" | "typed" | "weigh" | "cost" | "graded" | "lay" | "named" | "sheets" | "tally" | "bytes" | "repair" | "road" | "walk" | "bounds" | "certain" | "doubt" | "draw" | "flips" | "sums"
-  | "changes" | "folder" | "found" | "look" | "repeats" | "rownames" | "scanned" | "signs" | "silent" | "spoil" | "tablerow";
+  | "changes" | "folder" | "found" | "look" | "repeats" | "rownames" | "scanned" | "signs" | "silent" | "spoil" | "tablerow"
+  | "twins" | "history" | "standalone" | "prompts" | "swap" | "calls";
 export type Panel =
   /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. With `enter`, it begins at the beat before it and moves. */
   | { p: "scene"; id: SceneId; at: number; enter?: boolean }

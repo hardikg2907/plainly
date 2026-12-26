@@ -48,6 +48,9 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | p-value, statistically significant, sign test | `measure`, after the calculation with coins | luck (for the result of the test) |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
 | prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
+| follow-up question | `chat`: a message that needs the messages before it | second question |
+| standalone question | `chat`: one that makes sense alone | full question, complete query |
+| query rewriting | `chat`: a second call to a language model before the search | cleaning the question |
 | approximate nearest neighbour search (ANN), exact search | `scale`. Exact search is also called brute force or flat search | the fast search |
 | graph, node | `scale`: chunks with links between them | |
 | HNSW, M, efSearch | `scale`: M is the number of links, efSearch is the length of the candidate list | the setting, the room in the list |
