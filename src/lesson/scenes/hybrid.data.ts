@@ -1,5 +1,5 @@
 import { change, reranker } from "@/lib/measured";
-import { data, keywords, type Method, placeOf, qIndex, rank, titleOf, tokens } from "@/lib/search";
+import { data, keywords, type Method, placeOf, qIndex, rank, recall, titleOf, tokens } from "@/lib/search";
 
 const CODE = 37; // E-781
 const PARTS = 3; // How do I pay in parts?
@@ -36,6 +36,10 @@ export const LOOKALIKE = {
 };
 
 export const RERANK_MS = [reranker("minilm").ms, reranker("mxbai").ms];
+const chunkWords = data.sets.section.chunks.map((c) => tokens(`${titleOf[c.page]} ${c.head ?? ""} ${c.text}`));
+/** A few lines of the inverted index: a word, and the numbers of the chunks that have it. */
+export const INDEX = ["E-781", "order", "error"].map((w) => ({ w: tokens(w)[0]!, chunks: chunkWords.flatMap((words, i) => (words.includes(tokens(w)[0]!) ? [i + 1] : [])) }));
+export const TOTALS = { vector: recall("meaning"), hybrid: recall("position"), reranked: change("position", "mxbai").after };
 export const KEYWORDS = {
   size: kw.size,
   code: kw.piecesWith("E-781"),
@@ -45,6 +49,9 @@ export const KEYWORDS = {
 };
 
 const asked = data.questions[PARTS]!;
+const lists = (["meaning", "keyword"] as Method[]).map((method) => rank(method, PARTS).map((h) => h.page));
+/** The fused list down to the right page, with the score that each list gave. */
+export const FUSED = rank("position", PARTS).slice(0, placeOf("position", PARTS)).map((h) => ({ page: h.page, scores: lists.flatMap((l) => (l.includes(h.page) ? [(1 / (61 + l.indexOf(h.page))).toFixed(4)] : [])) }));
 export const PARTS_ASKED = {
   question: asked.question,
   right: asked.page,

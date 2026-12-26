@@ -97,16 +97,19 @@ export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = 
   const spot = (n: NodeId) => at[n]!;
   const isNew = (n: NodeId) => !seen.includes(n) && !away.includes(n);
   const legs = pipe.ride?.slice(1).map((b, i) => line(spot(pipe.ride![i]!), spot(b)));
+  // Both searches read the same chunks. One frame says so, because a second line would have to cross the others.
+  const pair = pipe.show.includes("meaning") && pipe.show.includes("keyword") && (at.cut || at.pages) ? [at.meaning!, at.keyword!] as const : undefined;
 
   return (
     <div ref={holder}>
       <svg style={{ width: rem(width), height: rem(height) }} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={describe(pipe, away)} className="block overflow-visible font-sans">
         <g fill="none" strokeWidth="1.5">
+          {pair ? <rect x={pair[0].x - pair[0].w / 2 - 4} y={pair[0].y - pair[0].h / 2 - 4} width={pair[0].w + 8} height={pair[1].y + pair[1].h / 2 - (pair[0].y - pair[0].h / 2) + 8} rx="11" className="stroke-muted-foreground/70" /> : null}
           {edges([...pipe.show, ...away]).map(([a, b]) => {
             const check = a === "test", quiet = away.includes(a) || away.includes(b);
             return (
               <path key={`${a}-${b}`} d={line(spot(a), spot(b))} pathLength={check ? undefined : 1} strokeDasharray={check ? "4 4" : undefined}
-                className={cn(quiet ? "stroke-control-border/55" : (LINE[a] ?? LINE[b] ?? "stroke-muted-foreground/70"), (isNew(a) || isNew(b)) && (check ? "sc-fade" : "sc-line"))} />
+                className={cn(quiet ? "stroke-control-border/55" : (pair && (a === "cut" || a === "pages") && b === "meaning" ? "stroke-muted-foreground/70" : LINE[a] ?? LINE[b] ?? "stroke-muted-foreground/70"), (isNew(a) || isNew(b)) && (check ? "sc-fade" : "sc-line"))} />
             );
           })}
         </g>

@@ -274,7 +274,13 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | exact, beats | For “Is SKU-4471 in stock?”, vector search scores the lamp pages 0.67 (the right one), 0.63 and 0.58. Only the chunks of the SKU-4471 page have the word “SKU-4471”. | measured | supported | `search.json`, ranked by `src/lib/search.ts`. One question, so it says nothing about other codes. |
 | typed, beat, word | Cutting a text into words before a search is called tokenization. | fact | supported | [Elastic, anatomy of an analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/anatomy-of-an-analyzer): a tokenizer “breaks it up into individual tokens (usually individual words)” |
 | rerank, beats | A bi-encoder reads each text alone. A cross-encoder reads the query and a chunk together and gives the pair one score. | fact | supported | [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “they perform attention across the query and the document” |
-| rerank, beat, picture | For 20 chunks, our two rerankers took about half a second and one and a half seconds. | measured | supported | `rerank.json`: 531 ms and 1318 ms, on the processor of a laptop with four threads. |
+| rerank, beat, picture | For 20 chunks, our two rerankers took about 0.5 and 1.3 seconds. | measured | supported | `rerank.json`: 531 ms and 1318 ms, on the processor of a laptop with four threads. |
+| exact, beat, word | Keyword search looks a word up in a list of the chunks that have it, an inverted index. | fact | supported | [Lucene, index file formats](https://lucene.apache.org/core/9_11_0/core/org/apache/lucene/codecs/lucene99/package-summary.html): “it can list, for a term, the documents that contain it” |
+| count, beat, word | Our search skips common words and cuts endings (stemming). A code such as E-781 stays. | fact | supported | `src/lib/search.ts`, the function `tokens`. A crude rule of our own, not a standard stemmer. |
+| long, beat | E-781 is in a chunk of 54 counted words, the average is 31.6, and so it scores 2.85. | measured | supported | `search.json` with `src/lib/search.ts`: the page title counts, and common words do not. |
+| rerank, beat, picture | With the slower reranker, 29 of 38, against 34 for hybrid search and 29 for vector search. | measured | supported | `rerank.json`, `search.json`. Small models only. |
+| typed, beat, picture | A fused score can give one list a smaller weight. Elasticsearch has the setting. | fact | supported | [Elastic, RRF retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever): “The weight that each score of this retriever's top docs will be multiplied in the RRF formula.” We did not measure a weight. |
+| typed, beat | A code with a clear pattern can also be looked up directly. | advice | our own advice | The drill “router-or-rrf” tests such a rule. |
 
 ## 6. Measuring search quality
 

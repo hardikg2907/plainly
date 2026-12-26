@@ -43,6 +43,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | truncate | `chunk` | cut off (for text over the limit) |
 | keyword search | `embed`, as the obvious way. `hybrid` shows how it scores | |
 | BM25 | `hybrid` | |
+| stemming | `hybrid`: cutting the ending off a word | |
+| inverted index | `hybrid`: for each word, the list of the chunks that have it | |
 | tokenization | `hybrid`: a search program cuts a text into words. A model cuts it into tokens | |
 | term frequency (TF), inverse document frequency (IDF) | `hybrid`, after each calculation | copies, points of a word |
 | rank | `hybrid`: the place of a result in its list | place |

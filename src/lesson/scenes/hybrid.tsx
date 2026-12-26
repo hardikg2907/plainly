@@ -3,8 +3,7 @@ import { ArrowRightIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ResultList } from "../panels/result-list";
 import { titleOf } from "../titles.data";
-import { seconds } from "@/lib/say";
-import { BOTH, CARDS, CHANGE, CODE_ASKED, KEYWORDS, LOOKALIKE, MOVED, PARTS_ASKED, RERANK_MS, SCORES, TOP as BEST } from "./hybrid.data";
+import { BOTH, CARDS, CHANGE, CODE_ASKED, FUSED, INDEX, KEYWORDS, LOOKALIKE, MOVED, PARTS_ASKED, RERANK_MS, SCORES, TOP as BEST, TOTALS } from "./hybrid.data";
 import { Ask, Bars, Frame, Mark, Note, Paper, range, Say, Ticks, Title, wait } from "./shapes";
 
 const { question, right: RIGHT, place, keywordPlace } = CODE_ASKED;
@@ -128,7 +127,19 @@ export function Code({ at }: { at: number }) {
   return (
     <div className="mx-auto flex max-w-[36em] flex-col gap-[1.3em]">
       <div className="text-[1.1em]"><Ask>{question}</Ask></div>
-      {at === 0 ? <><Field lit={KEYWORDS.lit} ms={500} /></> : (
+      {at === 0 ? (
+        <table className="w-full border-collapse text-left">
+          <thead><tr className="t-small border-b-[1.5px] border-muted-foreground text-muted-foreground"><th scope="col" className="pb-[0.4em] font-medium">Word</th><th scope="col" className="pb-[0.4em] font-medium">Chunks that have it, by number</th></tr></thead>
+          <tbody>
+            {INDEX.map((row, i) => (
+              <tr key={row.w} className={cn("sc-in border-b", i === 0 && "bg-keyword-soft font-semibold")} style={wait(i * 300)}>
+                <th scope="row" className="py-[0.7em] pr-[1em] pl-[0.4em] font-mono font-semibold">{row.w}</th>
+                <td className="tabular-nums">{row.chunks.length > 6 ? `${row.chunks.slice(0, 5).join(", ")}, … (${row.chunks.length} in all)` : row.chunks.join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
         <div className="grid grid-cols-2 gap-[1.4em]">
           {([["Vector search", place, "border-meaning", "text-meaning"], ["Keyword search", keywordPlace, "border-keyword", "text-keyword"]] as const).map(([name, at, edge, ink], i) => (
             <div key={name} className={cn("sc-in border-t-2 pt-[0.6em]", edge)} style={wait(i * 350)}>
@@ -255,8 +266,8 @@ export function Price({ at }: { at: number }) {
             ))}
           </div>
         )}
-        <div className="min-h-[9.5em] max-[899px]:min-h-0">
-          {at === 3 ? <div data-now><ResultList of="position" title="Fused list, by RRF" right={right} rows={[...last.pages.map((page, i) => ({ page, name: page === wins ? <b className="font-semibold">{titleOf[page]}</b> : titleOf[page]!, place: i + 1 })), { page: right, name: titleOf[right]!, place: last.place, end: <span className="t-small text-bad">left out</span> }]} /></div> : null}
+        <div className="min-h-[17em] max-[899px]:min-h-0">
+          {at === 3 ? <div data-now><ResultList of="position" title="Fused list, by RRF" head="Score of each list" right={right} rows={FUSED.map(({ page, scores }, i) => ({ page, name: page === wins ? <b className="font-semibold">{titleOf[page]}</b> : titleOf[page]!, place: i + 1, end: <span className="tabular-nums">{scores.join(" + ")}</span> }))} /></div> : null}
         </div>
       </div>
     );
@@ -302,7 +313,7 @@ export function Rerank({ at }: { at: number }) {
       <ul className="flex flex-col gap-[1.2em]">
         {RERANK_MS.map((ms, i) => (
           <li key={ms} className="sc-in" style={wait(i * 350)}>
-            <p className="mb-[0.3em] flex flex-wrap justify-between gap-x-[1em] font-medium"><span>{i ? "The slower reranker" : "The faster reranker"}</span><b className="font-semibold">about {seconds(ms)}</b></p>
+            <p className="mb-[0.3em] flex flex-wrap justify-between gap-x-[1em] font-medium"><span>{i ? "The slower reranker" : "The faster reranker"}</span><b className="font-semibold">about {(ms / 1000).toFixed(1)} seconds</b></p>
             <i aria-hidden="true" className="block h-[1.6em] rounded-[0.25rem] bg-foreground" style={{ width: `${(100 * ms) / Math.max(...RERANK_MS)}%` }} />
           </li>
         ))}
@@ -311,6 +322,12 @@ export function Rerank({ at }: { at: number }) {
   );
   if (at === 4) return <Moves key="plain" rows={MOVED.plain}>Before and after the slower reranker, a small free cross-encoder.</Moves>;
   if (at === 5) return <Moves key="code" rows={MOVED.code}>{`3 of the ${CHANGE.code.n} code questions. The other reranker helped neither group.`}</Moves>;
+  if (at === 6) return (
+    <div className="mx-auto max-w-[36em]">
+      <Title>Right page in the top 3, of {TOTALS.vector.n} questions</Title>
+      <Bars label="7.4em" room="4.8em" thick="2.4em" gap="1.2em" step={350} rows={([["Vector search", TOTALS.vector.hits, "meaning"], ["Hybrid search", TOTALS.hybrid.hits, undefined], ["With reranker", TOTALS.reranked, undefined]] as const).map(([label, hits, tone]) => ({ label, value: hits / TOTALS.vector.n, text: `${hits} of ${TOTALS.vector.n}`, tone, strong: label === "With reranker" }))} />
+    </div>
+  );
   const squares = "grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5";
   return (
     <div className="grid items-center gap-[1.1em] @lg:grid-cols-[1fr_auto_1fr_auto_1fr] max-[899px]:gap-[0.3em]">
