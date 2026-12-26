@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "new-lesson": "node --experimental-strip-types scripts/new-lesson.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

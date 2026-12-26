@@ -4,7 +4,8 @@ import { LESSONS } from "./lessons";
 import { ideaMinutes, minutesFor } from "./minutes";
 
 test.each(LESSONS.map((l) => [l.id, l] as const))("%s takes about as long as it says", (_, l) => {
-  expect(Math.abs(minutesFor(l, CHECKS[l.question]!.slice(0, 3)) - l.minutes)).toBeLessThan(1);
+  const real = minutesFor(l, CHECKS[l.question]!.slice(0, 3));
+  expect(Math.abs(real - l.minutes), `Set minutes of the lesson ${l.id} to about ${Math.round(real)}.`).toBeLessThan(1);
 });
 test("only a lesson with a place to stop has a time for the idea, and it is a part of the whole", () => {
   for (const l of LESSONS) {

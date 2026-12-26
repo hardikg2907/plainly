@@ -70,7 +70,7 @@ describe("pages", () => {
     expect(screen.getByRole("link", { name: "Start the drill" }).getAttribute("href")).toBe("/drills/size-and-cost");
     // A drill that waits names its lesson, and a project says that it comes after all of them.
     expect(screen.getAllByText("After: Chunking")).toHaveLength(drillsOf("practice", DRILL_LIST).filter((d) => d.lesson === "chunk").length);
-    expect(screen.getAllByText(`After all ${LESSONS.length} lessons`)).toHaveLength(3);
+    expect(screen.getAllByText(`After all ${LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter).length} lessons`)).toHaveLength(3);
   });
   it("sends a new reader to the first lesson", () => {
     render(<Drills />);

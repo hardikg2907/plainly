@@ -80,11 +80,11 @@ A real interviewer does not stop after the first answer. This round has three ha
 - It has its own result and changes neither “finished” nor “remembered”. It opens from the interview page of its question.
 
 ## The cases
-They live in `src/content/checks.ts`, nine for each interview question:
+Each lesson has nine, in `src/content/checks/<id>.ts`, for its interview question:
 ```ts
 export interface Check { id: string; ask: string; options: { text: string; why: string }[]; ok: number }
-/** The key is the id of the interview question. Three for the lesson, then two sets of three for return days. */
-export const CHECKS: Record<string, Check[]>
+/** Three for the lesson, then two sets of three for return days. Saved progress uses each id. */
+export const cases: Check[]
 ```
 - Each set of three covers three different parts of the strong answer.
 - Ask for a decision in a real situation: "A teammate wants a bigger model to fix the wrong refund days. What do you say?" Or show a candidate's answer and ask which part is missing or wrong. Never ask for a definition.
@@ -126,4 +126,18 @@ A right number can still carry a wrong conclusion. Before you write "so", check 
 - Two short sentences that belong together are better than one long one. Three short ones without a link are a list.
 
 ## In code
-A lesson is a file in `src/content/lessons`. Each step has an `id`, and saved progress uses it. With another `id`, a reader who is in the middle of the lesson starts it again. A `say` holds one thought, with a line break between its two parts.
+`npm run new-lesson -- <id> <chapter> "<Title>"` makes the files of a lesson and prints what is still to do. The id names each file:
+
+| File | What it holds |
+|---|---|
+| `src/content/order.ts` | The ids of all lessons, in the order of the course |
+| `src/content/lessons/<id>.ts` | The lesson |
+| `src/content/questions/<id>.ts` | The interview question |
+| `src/content/checks/<id>.ts` | The cases |
+| `src/content/follow/<id>.ts` | The follow-up round |
+| `src/lesson/scenes/<id>.names.ts` | The names of the scenes |
+| `src/lesson/scenes/<id>.tsx` and `<id>-deep.tsx` | The pictures. The `-deep` file loads after the page is there |
+
+A picture file with another name goes in `ALSO` in `src/lesson/load.tsx`.
+
+Each step has an `id`, and saved progress uses it. With another `id`, a reader who is in the middle of the lesson starts it again. A `say` holds one thought, with a line break between its two parts.

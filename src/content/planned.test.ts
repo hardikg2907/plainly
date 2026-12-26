@@ -21,12 +21,12 @@ describe("the chapters", () => {
     expect(lessons.length).toBeGreaterThan(0);
     if (CHAPTERS.find((c) => c.id === id)!.ready) {
       const written = LESSONS.filter((l) => l.chapter === id).map((l) => ({ id: l.id, title: l.title, line: l.line, question: QUESTIONS.find((q) => q.id === l.question)!.text }));
-      expect(written).toEqual(lessons);
-      expect(PLANNED[id]).toBeUndefined();
-    } else expect(PLANNED[id]!.lessons).toEqual(lessons);
+      expect(written, `The lessons of "${id}", in order.ts and in their files, must be the rows of docs/SYLLABUS.md.`).toEqual(lessons);
+      expect(PLANNED[id], `"${id}" is ready, so take it out of src/content/planned.ts.`).toBeUndefined();
+    } else expect(PLANNED[id]!.lessons, `"${id}" is not ready, so src/content/planned.ts holds all its lessons until every one is written.`).toEqual(lessons);
   });
   it("a planned question never has the id of a written one", () => {
     const written = QUESTIONS.map((q) => q.id);
-    for (const l of Object.values(PLANNED).flatMap((c) => c.lessons)) expect(written).not.toContain(l.id);
+    for (const l of Object.values(PLANNED).flatMap((c) => c.lessons)) expect(written, `"${l.id}" is written now, so take it out of src/content/planned.ts.`).not.toContain(l.id);
   });
 });
