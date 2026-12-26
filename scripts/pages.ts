@@ -14,8 +14,9 @@ const SRC = `${ROOT}src/`;
  * Each has a little room, to catch an accident such as a list of texts on a page that does not show it.
  * They are for ten lessons. Every page has a short entry for each lesson, so each further one adds PER_LESSON.
  * The HTML of a lesson holds its whole text, for a reader without scripts, so a deep lesson needs more than the other pages.
+ * The words page lists every word, and each word has an address of its own. So each one adds PER_WORD to its HTML.
  */
-const PER_LESSON = 0.35;
+const PER_LESSON = 0.35, PER_WORD = 0.1;
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
   lesson: { js: 180, html: 22 },
@@ -25,7 +26,7 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   question: { js: 106, html: 11 },
   drill: { js: 111, html: 11 },
   project: { js: 117, html: 11 },
-  words: { js: 103, html: 11 },
+  words: { js: 103, html: 3 },
   other: { js: 127, html: 11 },
 };
 export function kindOf(path: string) {
@@ -38,11 +39,12 @@ export interface Size { path: string; js: number; html: number; files: string[] 
 /** The largest page of each kind, and what is wrong with the ones that are over their limit. */
 export function weigh(sizes: Size[], limits = LIMITS, lessons = 10) {
   const faults: string[] = [], lines: string[] = [];
+  const words = sizes.filter((s) => s.path.startsWith("/words/")).length;
   for (const [kind, { js, html }] of Object.entries(limits)) for (const part of ["js", "html"] as const) {
-    const limit = { js: Math.round(js + PER_LESSON * (lessons - 10)), html };
+    const limit = { js: Math.round(js + PER_LESSON * (lessons - 10)), html: html + (kind === "words" ? PER_WORD * words : 0) };
     const top = sizes.filter((s) => kindOf(s.path) === kind).sort((a, b) => b[part] - a[part])[0];
     if (!top) continue;
-    const name = part === "js" ? "JavaScript" : "HTML", text = `${kind}: ${top[part].toFixed(1)} of ${limit[part]} KB ${name} (${top.path})`;
+    const name = part === "js" ? "JavaScript" : "HTML", text = `${kind}: ${top[part].toFixed(1)} of ${Number(limit[part].toFixed(1))} KB ${name} (${top.path})`;
     lines.push(text);
     if (top[part] > limit[part]) faults.push(part === "js" ? `${text}\n    ${top.files.join("\n    ")}` : text);
   }
