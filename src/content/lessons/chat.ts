@@ -29,7 +29,7 @@ const stop = (at: NodeId): Pipe => ({ show: full, focus: at, past: ride.slice(0,
 /** Code that runs before the reader's code. */
 const GIVEN = String.raw`import re
 
-RULES = "Rewrite the last message of the customer as one question that can be understood without the chat."
+INSTRUCTIONS = "Rewrite the last message of the customer as one question that can be understood without the chat."
 
 CHAT = ["Customer: Is SKU-4417 in stock?", "Assistant: It is sold out.", "Customer: When is it back?"]
 
@@ -38,9 +38,9 @@ def codes(text):
     return re.findall(r"\b(?:E|SKU|RX)-\d+\b", text)
 
 def rewrite_prompt(messages, n):
-    """The rules and the last n messages."""
+    """The instructions and the last n messages."""
     chat = "\n".join(recent(messages, n))
-    return RULES + "\n\nChat:\n" + chat + "\n\nQuestion:"
+    return INSTRUCTIONS + "\n\nChat:\n" + chat + "\n\nQuestion:"
 `;
 const RECENT = "def recent(messages, n):\n    count = len(messages)\n    start = count - n\n    if start < 0:\n        start = 0\n    return messages[start:]\n";
 const LOST = "def lost_codes(message, rewrite):\n    after = codes(rewrite)\n    lost = []\n    for code in codes(message):\n        if code not in after:\n            lost.append(code)\n    return lost\n";
@@ -72,10 +72,10 @@ const lesson: Lesson = {
       beats: [
         { say: `A customer tells our assistant: “${earbuds}”\nThen they ask: “${short}” This is a [[follow-up|follow-up question]], because it leans on the message before.`, pic: `A chat with three messages. The last one, “${short}”, is marked.` },
         { say: `Another customer writes: “${build}” An RX-7 order is one that we build for a business.\nThen they ask the very same words: “${short}”`, pic: "A second chat next to the first one. Its last message is the same." },
-        { say: `The text that goes into a search is its [[query]]. Here it is only the last message, so both searches give the same list.\nBut one needs “${titleOf[P1a.page]}”, and the other “${titleOf[P1b.page]}”. Only one of them can be first.`, pic: `Both messages go into the search. One list comes out, and next to it stand the two right pages.` },
-        { say: `We made up ${pairs.n / 2} such pairs, ${pairs.n} chats, to test this one case. We wrote them after a first test.\nWith the last message as the query, [[vector|vector search]] put the right page first in only ${pairs.meaning.last.first}.`, pic: `${pairs.n} boxes, one for each chat. ${pairs.meaning.last.first} have a tick for first place.` },
-        { say: `The model gets the first three [[chunk|chunks]], so we also look at [[recall|recall@3]].\nIt was ${pairs.meaning.last.three} of ${pairs.n} with the last message alone. That is better, but far from all.`, pic: `${pairs.n} boxes. ${pairs.meaning.last.three} have a tick for a place in the first three.` },
-        { say: `Is the last message always bad? No. “${F01.messages[2]}” after a chat about lamps finds the right page first.\nOnly one page says “brass”. The trouble starts when the words name no topic.`, pic: `The message “${F01.messages[2]}” and the page “${titleOf[F01.page]}”. The word “brass” is marked in both.` },
+        { say: `The [[query]] is what the search gets. Here it is only the last message, so both searches give the same list.\nBut one needs “${titleOf[P1a.page]}”, and the other “${titleOf[P1b.page]}”. Only one can be at [[rank|rank 1]].`, pic: `Both messages go into the search. One list comes out, and next to it stand the two right pages.` },
+        { say: `We made up ${pairs.n / 2} such pairs, ${pairs.n} chats, as a [[test-set|test set]] for this one case, after a first one.\nWith the last message as the query, [[vector|vector search]] put the right page at rank 1 for only ${pairs.meaning.last.first}.`, pic: `${pairs.n} boxes, one for each chat. ${pairs.meaning.last.first} have a tick for rank 1.` },
+        { say: `The model gets the [[top-results|top 3]] [[chunk|chunks]], so we also look at [[recall|recall@3]].\nIt was ${pairs.meaning.last.three} of ${pairs.n} with the last message alone. That is better, but far from all.`, pic: `${pairs.n} boxes. ${pairs.meaning.last.three} have a tick for the top 3.` },
+        { say: `Is the last message always bad? No. “${F01.messages[2]}” after a chat about lamps puts the right page at rank 1.\nOnly one page says “brass”. The trouble starts when the words name no topic.`, pic: `The message “${F01.messages[2]}” and the page “${titleOf[F01.page]}”. The word “brass” is marked in both.` },
       ],
     },
     {
@@ -90,7 +90,7 @@ const lesson: Lesson = {
       id: "all", kind: "show", title: "Send the whole chat",
       keep: "The whole chat brings the missing words back, and also the words of old topics.",
       beats: [
-        { say: `The simple repair is to make the whole chat the query, with “earbuds” or “RX-7” in it.\nThe right page was then first in ${pairs.meaning.whole.first} of the ${pairs.n} chats, with no extra call to a model.`, pic: `All messages of a chat go into the search. ${pairs.meaning.whole.first} of ${pairs.n} boxes have a tick.` },
+        { say: `The simple repair is to make the whole chat the query, with “earbuds” or “RX-7” in it.\nThe right page was then at rank 1 in ${pairs.meaning.whole.first} of the ${pairs.n} chats, with no extra call to a model.`, pic: `All messages of a chat go into the search. ${pairs.meaning.whole.first} of ${pairs.n} boxes have a tick.` },
         { say: `But customers change the topic. A chat is about a black desk lamp that is sold out.\nThen the customer asks: “${nepal}” This message needs no help, but the query gets the lamp words too.`, pic: "A chat about a lamp, and then a question about Nepal. All of it goes into the search." },
         { say: `To see what these words do, we count which of them stand on each page, each word once.\nThe page “${titleOf.countries}” shares ${countries.length === 1 ? "one word" : `${countries.length} words`} with the chat: “${countries[0]!.replace(/^./, (c) => c.toUpperCase())}”.`, pic: `The pages “${titleOf.countries}” and “${titleOf["sku-4417"]}”. On the first one, one word is marked. The count for the second one is “?”.` },
       ],
@@ -106,12 +106,12 @@ const lesson: Lesson = {
       id: "rewrite", kind: "show", title: "Write a standalone question first",
       keep: "Query rewriting: before the search, a model writes a standalone question from the chat.",
       beats: [
-        { say: `So the old topic has more words than the new question, and it pulls the search.\nIn ${topic.n} chats like this, the right page was first in ${topic.meaning.whole.first} with the whole chat, and in ${topic.meaning.last.first} with the last message alone.`, pic: `Two rows of ${topic.n} boxes. The whole chat has ${topic.meaning.whole.first} ticks, and the last message has ${topic.meaning.last.first}.` },
+        { say: `So the old topic has more words than the new question, and it pulls the search.\nIn ${topic.n} chats like this, the whole chat put the right page at rank 1 in ${topic.meaning.whole.first}. The last message alone did so in all ${topic.meaning.last.first}.`, pic: `Two rows of ${topic.n} boxes. The whole chat has ${topic.meaning.whole.first} ticks, and the last message has ${topic.meaning.last.first}.` },
         { say: "So we want words from earlier messages only when the last one needs them.\nA model can read the chat and write a [[standalone|standalone question]]: one that makes sense alone.", pic: "A chat goes into a model, and one question comes out." },
         { say: "This step is called [[rewrite|query rewriting]]. It is a second call to a [[model|language model]], before the search.\nThe standalone question is now the query.", pic: "The diagram has a new box, “Rewrite”, between the question and the search.", pipe: { show: full, focus: "rewrite" } },
-        { say: "Here the one box “Search” stands for the whole search. With [[hybrid|hybrid search]], vector search and keyword search get the same query.\nTheir two lists are then joined.", pic: "The diagram. The box “Search” is marked.", pipe: { show: full, focus: "search" } },
+        { say: "Here the one box “Search” stands for the whole search. With [[hybrid|hybrid search]], vector search and keyword search get the same query.\n[[rrf|Fusion]] then makes one list of their two lists.", pic: "The diagram. The box “Search” is marked.", pipe: { show: full, focus: "search" } },
         { say: `We tried a small model. For the earbuds chat, it wrote: “${examples["P1a A 0 1"].rewrite}”\nThe question about Nepal was already standalone, and it stayed as it was.`, pic: `The earbuds chat goes into the model, and “${examples["P1a A 0 1"].rewrite}” comes out.` },
-        { say: `In the paired chats, the right page was now first in ${pairs.meaning.rewrite.first} of ${pairs.n}, and with a change of topic in ${topic.meaning.rewrite.first} of ${topic.n}.\nSo it was good in both cases, but the whole chat was still better in the first one.`, pic: `A table. Paired chats: last message ${pairs.meaning.last.first}, whole chat ${pairs.meaning.whole.first}, rewrite ${pairs.meaning.rewrite.first}. Change of topic: ${topic.meaning.last.first}, ${topic.meaning.whole.first} and ${topic.meaning.rewrite.first}.` },
+        { say: `In the paired chats, the right page was now at rank 1 in ${pairs.meaning.rewrite.first} of ${pairs.n}. With a change of topic, it was ${topic.meaning.rewrite.first} of ${topic.n}.\nSo it was good in both cases, but the whole chat was still better in the first one.`, pic: `A table. Paired chats: last message ${pairs.meaning.last.first}, whole chat ${pairs.meaning.whole.first}, rewrite ${pairs.meaning.rewrite.first}. Change of topic: ${topic.meaning.last.first}, ${topic.meaning.whole.first} and ${topic.meaning.rewrite.first}.` },
       ],
     },
     {
@@ -127,9 +127,9 @@ const lesson: Lesson = {
       beats: [
         { say: `Let us follow the first customer. After the chat about earbuds, they ask: “${short}”`, pic: "The box “Question” is marked, with the message.", pipe: stop("question"), panel: { p: "stop", lines: [`“${short}”`] } },
         { say: "A model reads the last few messages and writes a standalone question.", pic: "The box “Rewrite” is marked, with the standalone question.", pipe: stop("rewrite"), panel: { p: "stop", title: "The standalone question", lines: [`“${examples["P1a A 0 1"].rewrite}”`] } },
-        { say: "This question is the query. The search finds chunks of the page about refunds.", pic: `The box “Search” is marked, with the page “${titleOf[P1a.page]}”.`, pipe: stop("search"), panel: { p: "stop", title: "First page", lines: [titleOf[P1a.page]!] } },
+        { say: "This question is the query. The search finds chunks of the page about refunds.", pic: `The box “Search” is marked, with the page “${titleOf[P1a.page]}”.`, pipe: stop("search"), panel: { p: "stop", title: "Rank 1", lines: [titleOf[P1a.page]!] } },
         { say: "The best chunks go into the prompt. The chat can go in too, so that the answer fits the talk. We did not test this part.", pic: "The box “Prompt” is marked. It holds the chat and the chunks.", pipe: stop("prompt"), panel: { p: "stop", lines: ["The chat", `Chunks of ${titleOf[P1a.page]}`] } },
-        { say: "The second model call writes the answer. The customer gets the rule for opened earbuds, which their last message never named.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days to return opened earbuds.”"] } },
+        { say: "The second model call writes the answer. The customer learns the time for opened earbuds, which their last message never named.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days to return opened earbuds.”"] } },
       ],
     },
     {
@@ -138,17 +138,17 @@ const lesson: Lesson = {
     },
     {
       id: "rules", kind: "show", title: "What we tell the model",
-      keep: "Send the first message as it is. For later ones, give the model the last few messages and clear rules.",
+      keep: "Send the first message as it is. For later ones, give the model the last few messages and clear instructions.",
       beats: [
         { say: "The first message of a chat goes to the search as it is. For a later one, the app puts the last few messages into a [[prompt]].\nOlder ones can bring old topics back.", pic: "A long chat. A frame holds only its last messages, and they go into a prompt." },
-        { say: "The prompt also has rules. First: use only facts from the chat, and add nothing.\nA made-up detail is a [[hallucination]], and it would go into the query.", pic: "The prompt, with its first rule marked.", panel: { p: "code", text: written.prompt, mark: [3] } },
-        { say: "Second: keep every code, number and product name exactly. Keyword search needs the exact code.\nOne changed code leads to another page.", pic: "The rule about codes, numbers and names is marked.", panel: { p: "code", text: written.prompt, mark: [4] } },
-        { say: "Third: a message that is already complete is copied. Last: answer with the question only.\nAny other words of the model would go into the query too.", pic: "The last two rules are marked.", panel: { p: "code", text: written.prompt, mark: [5, 6] } },
+        { say: "The prompt also has instructions. The first: use only facts from the chat, and add nothing.\nA made-up detail is a [[hallucination]], and it would go into the query.", pic: "The prompt, with its first instruction marked.", panel: { p: "code", text: written.prompt, mark: [3] } },
+        { say: "Second: keep every code, number and product name exactly. Keyword search needs the exact code.\nOne changed code leads to another page.", pic: "The instruction about codes, numbers and names is marked.", panel: { p: "code", text: written.prompt, mark: [4] } },
+        { say: "Third: a message that is already complete is copied. Last: answer with the question only.\nAny other words of the model would go into the query too.", pic: "The last two instructions are marked.", panel: { p: "code", text: written.prompt, mark: [5, 6] } },
       ],
     },
     {
       id: "copy", kind: "choice", guess: true,
-      ask: `Back to the chat about the RX-7 order, where the customer asks “${short}”. With these rules, what did our small model write?`,
+      ask: `Back to the chat about the RX-7 order, where the customer asks “${short}”. With these instructions, what did our small model write?`,
       options: ["“How long do I have to change my RX-7 order?”", "“How long do I have to pay for my RX-7 order?”", `“${short}”`], ok: 2, miss: {},
       hint: "Think of what a small model can make of these five words.",
       then: [`It wrote “${examples["P1b A 0 1"].rewrite}”: the message, unchanged. So the query had no topic again.`],
@@ -158,10 +158,10 @@ const lesson: Lesson = {
       id: "breaks", kind: "show", title: "Where a rewrite breaks",
       keep: "A rewrite can copy a follow-up question, or change one that was complete. Use temperature 0, and check the codes.",
       beats: [
-        { say: `We took out the rule “copy a complete message” and asked again. It wrote: “${examples["P1b B 0 1"].rewrite}”\nOther messages were still copied, so the rule was only one cause.`, pic: "The same chat, two times. With the rule, the message comes out unchanged. Without it, a standalone question comes out." },
-        { say: `But without the rule, the model once added words to a complete question:\n“${examples["C03 B 0 1"].rewrite}” The customer never said where they buy.`, pic: `The question “${examples["C03 B 0 1"].message}”, and under it the longer rewrite. The added words are marked.` },
+        { say: `We took out the instruction “copy a complete message” and asked again. It wrote: “${examples["P1b B 0 1"].rewrite}”\nOther messages were still copied, so this instruction was only one cause.`, pic: "The same chat, two times. With the instruction, the message comes out unchanged. Without it, a standalone question comes out." },
+        { say: `But without that instruction, the model once added words to a complete question:\n“${examples["C03 B 0 1"].rewrite}” The customer never said where they buy.`, pic: `The question “${examples["C03 B 0 1"].message}”, and under it the longer rewrite. The added words are marked.` },
         { say: `A setting matters too. At [[temperature]] 0.7, “${examples["K10 A 0.7 1"].message}” once became “${examples["K10 A 0.7 1"].rewrite}”\nThe code came from earlier in the chat.`, pic: "The message with E-357, and under it the rewrite with SKU-4471. Both codes are marked." },
-        { say: `We read every rewrite. In the paired chats, ${second.runs["A 0 1"].bad} of ${second.rewrites} were bad by our reading at temperature 0, and ${range(second)} at 0.7.\nOur first test showed the same direction, so use 0.`, pic: "A short bar at temperature 0, and three longer bars for three runs at 0.7." },
+        { say: `We read every rewrite. In the paired chats, ${second.runs["A 0 1"].bad} of ${second.rewrites} were bad by our reading at temperature 0, and ${range(second)} at 0.7.\nOur first test set showed the same direction, so use 0.`, pic: "A short bar at temperature 0, and three longer bars for three runs at 0.7." },
         { say: "Code can check one thing after the call: is each code of the message still in the rewrite?\nIf one is gone, use the message itself as the query. This catches the E-357 case.", pic: "The rewrite goes through a check. The code E-357 is missing, so the message goes to the search." },
         { say: `It catches only that. “${examples["K08 A 0 1"].message}” came back unchanged, after a chat about E-160.\nThe message has no code, so the check sees nothing wrong.`, pic: "The chat with E-160 early on. The rewrite has no code, and the check lets it pass." },
       ],
@@ -178,14 +178,14 @@ const lesson: Lesson = {
       id: "when", kind: "show", title: "Always, or only when needed?",
       keep: "A word rule misses follow-up questions that have no pointing word. Rewriting every later message is the simple choice.",
       beats: [
-        { say: "A rewrite is one more call, with its time and price. So why not call only when a message needs it?\nFor example, when it is very short, or says “it” or “that”.", pic: "A message goes to a sieve of words. Some go to the model, and others go straight to the search." },
+        { say: "A rewrite is one more call, so it adds [[latency]] and cost. Why not call only when a message needs it?\nFor example, when it is very short, or says “it” or “that”.", pic: "A message goes to a sieve of words. Some go to the model, and others go straight to the search." },
         { say: `We wrote such a rule before the test. But “${short}” has five words, and no “it” or “that”.\nIn the paired chats, the rule missed ${second.rule.missed} of ${second.followUps} follow-up questions.`, pic: `“${short}” passes the sieve and goes to the search unchanged.` },
         { say: `One rewrite here read about ${Math.round(written.tokens.in / 10) * 10} [[token|tokens]] and wrote about ${Math.round(written.tokens.out)}. That is a small call.\nSo we rewrite every message that has an earlier one. Test this on your own chats.`, pic: "A small bar for the tokens that go in, and a much smaller one for the tokens that come out." },
       ],
     },
     {
       id: "when-ask", kind: "choice",
-      ask: "A chat is about the guarantee of a chair. Then the customer writes “Is water damage also covered?”. A rule calls the model only for messages of up to four words, or with “it” or “that”. What happens?",
+      ask: "A chat is about the guarantee of a chair. Then the customer writes “Is water damage also covered?”. A word rule calls the model only for messages of up to four words, or with “it” or “that”. What happens?",
       options: ["The rule calls the model, and it adds “chair”", "The search gets the whole chat, as a fall back", "The search gets the message without “chair”"], ok: 2,
       miss: { 0: "The message has five words, and no “it” or “that”. So the rule does not fire.", 1: "The rule only chooses between a rewrite and the message itself." },
       hint: "Count the words, and look for “it” or “that”.",
@@ -202,16 +202,16 @@ const lesson: Lesson = {
       parts: [
         {
           title: "The last few messages",
-          say: "`messages` is the chat, one text for each message. `count` is how many there are, and we keep the last `n`. Places start at 0, and `start` is the place of the first one that we keep. Which place is it?",
+          say: "`messages` is the chat, one text for each message. `count` is how many there are, and we keep the last `n`. Positions start at 0, and `start` is the position of the first one that we keep. Which position is it?",
           code: "def recent(messages, n):\n    count = len(messages)\n    start = ___\n    if start < 0:\n        start = 0\n    return messages[start:]\n",
           fill: ["count - n"],
           python: [
             { code: "def recent(messages, n):", means: "This starts a function with the name `recent`. It takes a list and a number." },
             { code: "count = len(messages)", means: "`len` gives the number of items in a list." },
-            { code: "return messages[start:]", means: "This gives back the list from the place `start` to its end." },
+            { code: "return messages[start:]", means: "This gives back the list from the position `start` to its end." },
           ],
           tests: [TESTS.recent, { why: "Only the last message", call: "recent(CHAT, 1)", want: "['Customer: When is it back?']" }, TESTS.short],
-          hint: "With 3 messages, the places are 0, 1 and 2. To keep the last 2, you start at place 1.",
+          hint: "With 3 messages, the positions are 0, 1 and 2. To keep the last 2, you start at position 1.",
         },
         {
           title: "The lost codes",
@@ -242,7 +242,7 @@ const lesson: Lesson = {
       starter: "def recent(messages, n):\n    # the last n messages, or all of a shorter chat\n    pass\n\ndef lost_codes(message, rewrite):\n    # the codes of the message that the rewrite does not have\n    pass\n\ndef search_text(message, rewrite):\n    # the rewrite, or the message when a code got lost\n    pass\n",
       tests: [TESTS.recent, TESTS.short, TESTS.swapped, TESTS.one, TESTS.bad, TESTS.good],
       hints: [
-        "For `recent`, find the place of the first message that you keep. It can't be below 0.",
+        "For `recent`, find the position of the first message that you keep. It can't be below 0.",
         "`codes(text)` gives a list. A code is lost when it is in the list of the message and not in the list of the rewrite.",
         "`search_text` uses `lost_codes`. With a lost code, give back the message.",
       ],
@@ -261,7 +261,7 @@ const lesson: Lesson = {
   sources: [
     { title: "Can You Unpack That? Learning to Rewrite Questions-in-Context", from: "Elgohary and others", url: "https://aclanthology.org/D19-1605.pdf", year: 2019, backs: "A question in a chat can need the earlier messages. The task is to write it as one that stands alone, with the same answer." },
     { title: "Learning to Relate to Previous Turns in Conversational Search", from: "Mo and others", url: "https://arxiv.org/abs/2306.02553", year: 2023, backs: "Using all earlier questions brings text that does not belong into the search." },
-    { title: "Multi-turn conversations", from: "NVIDIA RAG Blueprint docs", url: "https://docs.nvidia.com/rag/2.6.0/multiturn.html", year: 2026, backs: "Joining earlier messages is a simple option. A rewrite is a second call to a model and adds time." },
+    { title: "Multi-turn conversations", from: "NVIDIA RAG Blueprint docs", url: "https://docs.nvidia.com/rag/2.6.0/multiturn.html", year: 2026, backs: "Joining earlier messages is a simple option. A rewrite is a second call to a model and adds latency." },
     { title: "Query rewriting", from: "Cloudflare AI Search docs", url: "https://developers.cloudflare.com/ai-search/configuration/retrieval/query-rewriting/", year: 2026, backs: "The first message is used as it is, and later ones are rewritten with the history of the chat." },
     { title: "Condense question chat engine", from: "LlamaIndex docs", url: "https://developers.llamaindex.ai/python/examples/chat_engine/chat_engine_condense_question/", year: 2026, backs: "A common library writes a question that stands alone first, and then searches with it." },
   ],

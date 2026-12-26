@@ -352,13 +352,13 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
     { id: "chat-4", ask: "A customer's first message is “How do I cancel an order?”. Your app has a rewrite step. What should it do?", ok: 1, options: [
       o("Rewrite it anyway, so that all messages take the same path", "There is nothing to add from a chat, and the model could still change it."),
-      o("Send it to the search as it is, with no rewrite call", "No earlier message exists. So the call costs time and can only do harm."),
+      o("Send it to the search as it is, with no rewrite call", "No earlier message exists. So the call adds latency and can only do harm."),
       o("Ask the customer for more words before the first search", "The message is clear. The customer should get an answer."),
     ] },
     { id: "chat-5", ask: "A rewrite of “Is it in stock?” reads “Is the oak desk with the drawer in stock?”. The chat never said anything about a drawer. What happened?", ok: 2, options: [
       o("The model copied the message, so the query has no topic", "The message was changed, and it now names a product."),
       o("The search added words from the pages that it found", "The search only reads the text. It does not write it."),
-      o("The model added a detail that the chat does not have", "This is a hallucination, and the search now looks for a drawer. The rule is to use only facts from the chat."),
+      o("The model added a detail that the chat does not have", "This is a hallucination, and the search now looks for a drawer. The instruction is to use only facts from the chat."),
     ] },
     { id: "chat-6", ask: "The customer writes “And for invoice INV-88?”. The rewrite says “What is the status of my invoice?”. Which guard helps here?", ok: 0, options: [
       o("Code sees that INV-88 is gone, and uses the message", "A lost code is something that code can find for sure."),
