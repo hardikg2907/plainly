@@ -1,0 +1,143 @@
+{
+ "model": "qwen3.5:2b",
+ "temperature": 0,
+ "embedding": "embeddinggemma",
+ "n": 14,
+ "rows": 30,
+ "columns": [
+  "Product",
+  "Part",
+  "Price in euros",
+  "Pieces in stock",
+  "Delivery in days",
+  "Guarantee in months"
+ ],
+ "found": {
+  "bare": 12,
+  "top": 12,
+  "named": 12
+ },
+ "noRule": {
+  "bare": {
+   "right": 5,
+   "wrong": 7,
+   "none": 2
+  },
+  "top": {
+   "right": 14,
+   "wrong": 0,
+   "none": 0
+  },
+  "named": {
+   "right": 14,
+   "wrong": 0,
+   "none": 0
+  }
+ },
+ "rule": {
+  "bare": {
+   "right": 2,
+   "wrong": 1,
+   "none": 11
+  },
+  "top": {
+   "right": 10,
+   "wrong": 0,
+   "none": 4
+  },
+  "named": {
+   "right": 10,
+   "wrong": 0,
+   "none": 4
+  }
+ },
+ "shown": {
+  "question": "For how long is an Aro stool foot ring covered?",
+  "row": [
+   "Aro stool",
+   "Foot ring",
+   "13",
+   "19",
+   "8",
+   "12"
+  ],
+  "found": 1,
+  "bare": "The Aro stool foot ring is covered for 13 days.",
+  "named": "The Aro stool foot ring is covered for a guarantee of 12 months."
+ },
+ "block": [
+  [
+   "Fjord shelf",
+   "Wall bracket",
+   "5",
+   "60",
+   "2",
+   "12"
+  ],
+  [
+   "Fjord shelf",
+   "Side panel",
+   "37",
+   "4",
+   "13",
+   "24"
+  ],
+  [
+   "Aro stool",
+   "Seat",
+   "24",
+   "9",
+   "5",
+   "12"
+  ],
+  [
+   "Aro stool",
+   "Foot ring",
+   "13",
+   "19",
+   "8",
+   "12"
+  ],
+  [
+   "Aro stool",
+   "Leg",
+   "10",
+   "28",
+   "4",
+   "6"
+  ]
+ ],
+ "grades": {
+  "bare": "RWNRNRRWWWWRWW",
+  "top": "RRRRRRRRRRRRRR",
+  "named": "RRRRRRRRRRRRRR"
+ },
+ "examples": [
+  {
+   "answer": "The price of a new set of legs for the Oslo desk is 42.",
+   "right": true
+  },
+  {
+   "answer": "There are 12 cable trays for the Oslo desk.",
+   "right": false
+  },
+  {
+   "answer": "The SKU-4417 lamp switch has a 2-month guarantee.",
+   "right": false
+  },
+  {
+   "answer": "You pay $34 for a pole for the SKU-4741 lamp.",
+   "right": true
+  }
+ ],
+ "tool": {
+  "default": 0,
+  "helped": 30,
+  "rows": 30
+ },
+ "header": {
+  "kept": 29,
+  "dropped": 29,
+  "n": 38
+ }
+}

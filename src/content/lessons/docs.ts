@@ -1,0 +1,332 @@
+import scan from "../../data/docs-scan.json";
+import table from "../../data/docs-table.json";
+import text from "../../data/docs-text.json";
+import type { Lesson, NodeId, Pipe } from "../types";
+import { scene } from "./scene";
+
+const base: NodeId[] = ["question", "read", "pages", "search", "prompt", "model", "answer"];
+const ride: NodeId[] = ["read", "pages", "question", "search", "prompt", "model", "answer"];
+const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: ride.slice(0, ride.indexOf(at)) });
+
+const { n, noRule, rule, shown, found, header, tool } = table;
+const names = table.columns;
+const [product, part, price, , , months] = shown.row;
+const row = shown.row.join(" | ");
+const [code, misread] = scan.read[0]!;
+const rightCodes = scan.codes - scan.wrong, rightSigns = scan.signs - scan.wrongSigns;
+// A made-up sheet for the calculation by hand.
+const SHEET = { codes: 1000, signs: 8, right: 0.99 };
+const allSigns = SHEET.codes * SHEET.signs, wrongSigns = Math.round(allSigns * (1 - SHEET.right));
+const rightShare = SHEET.right ** SHEET.signs, wrongCodes = Math.round(SHEET.codes * (1 - rightShare));
+const count = (x: number) => x.toLocaleString("en-US");
+
+export const docs: Lesson = {
+  id: "docs", chapter: "search", title: "Document parsing", line: "Turn PDFs, tables and scans into text that search can use", minutes: 25, question: "docs",
+  see: "How PDFs, tables and scans turn into broken text without any error, and how you find and repair it.",
+  builds: "Code in Python that puts two columns in order, gives table rows their names, and finds changed files.",
+  steps: [
+    {
+      id: "real", kind: "show", title: "Real files are not clean pages",
+      keep: "Before the search can use a file, a program must turn it into plain text.",
+      beats: [
+        { say: "So far, our search read 40 help pages that were already clean text.\nA real shop also has a PDF guide, a price list and a scanned sheet of codes.", pic: "One clean help page, and next to it a two-column PDF, a price list and a photo of a sheet.", panel: scene("folder", 0) },
+        { say: "A search needs plain text, so a program must get it from these files. This is text extraction.\nWhen it also keeps order and tables, it is [[parsing|document parsing]].", pic: "The diagram of the assistant has a new box, “Read the files”, before the help pages.", pipe: { show: base, focus: "read" } },
+        { say: "We made such files for Deskly, all of them made up.\nThen common programs read them, and we looked at what came out. Three things went wrong.", pic: "The three files, each with a question mark.", panel: scene("folder", 1) },
+      ],
+    },
+    {
+      id: "places", kind: "show", title: "A PDF stores positions, not sentences",
+      keep: "A PDF stores short texts and their positions. A program must work out which lines belong together.",
+      beats: [
+        { say: "A PDF page looks like text to us. But the file stores short texts, each with a position.\nIts coordinates are x, the distance from the left, and y, from the top.", pic: "A made-up page with two columns. Each of its four lines has its x and y.", panel: scene("signs", 0) },
+        { say: "Nothing in the file says which lines belong together.\nWe see two columns, and read the left one first. A program only has the positions.", pic: "The same page. Our eyes go down the left column, and then down the right one.", panel: scene("signs", 1) },
+        { say: "A simple program reads line by line, from the top. So it takes a line from the left, then one from the right.\nNow two subjects are mixed.", pic: "The order jumps from left to right. The text reads: “A company can pay. Our team builds. within 21 days. desks for 18 euros.”", panel: scene("signs", 2) },
+        { say: `We asked our small model how long a company can send back furniture. From such mixed text, it said:\n“${text.mixed.answer}” Deskly has no such rule: it is a [[hallucination]].`, pic: "Two lines from two columns of our guide stand on one line. Under them is the wrong answer of the model.", panel: scene("signs", 3) },
+        { say: "The positions also give the repair. First take all lines of the left column, from the top.\nThen take all lines of the right column. Now each sentence is whole.", pic: "The order goes down the left column and then down the right one. Both sentences are whole.", panel: scene("signs", 4) },
+      ],
+    },
+    {
+      id: "places-ask", kind: "choice",
+      teach: ["The middle is at x = 200."],
+      panel: { p: "table", title: "", head: ["Text", "x", "y"], rows: [["We ship", "50", "10"], ["Returns are", "300", "10"], ["in two days.", "50", "30"], ["free.", "300", "30"]] },
+      ask: "What comes after “We ship”?",
+      options: ["“Returns are”", "“in two days.”", "“free.”"], ok: 1,
+      miss: { 0: "This line has the same height, but it is in the right column. The whole left column comes first.", 2: "This is the last line of the right column." },
+      hint: "Which lines have an x smaller than 200?",
+      then: ["“We ship” and “in two days.” are on the left, so they come first. Then come the two lines on the right."],
+    },
+    {
+      id: "table", kind: "show", title: "A number needs its column name",
+      keep: "Write the column names into each table row, so that every number says what it means.",
+      beats: [
+        { say: `The second file is a price list, a table. The column names stand once, on top, in the header row.\nBelow them come ${table.rows} rows, on two pages.`, pic: "A table with the names of six columns on top, and many rows under them.", panel: scene("tablerow", 0) },
+        { say: `Here is one row, as a program gives it: “${row}”.\nWhich of these numbers is the guarantee? Without the names, you can’t tell.`, pic: "One row alone, with four numbers and no column names.", panel: scene("tablerow", 1) },
+        { say: "[[vector|Vector search]] can still find this row, because it names the product and the part.\nSo these rows were the first result of the search. Then they went to the model.", pic: "The question “For how long is an Aro stool foot ring covered?” finds the rows.", panel: scene("tablerow", 2) },
+        { say: `We asked our small model how long the foot ring is covered. It said “${price} days”.\nBut ${price} is the price. The right answer is ${months} months.`, pic: `The answer “${shown.bare}” under the row. The ${price} of the answer and the ${price} of the row are marked, and the row names it as the price.`, panel: scene("tablerow", 3) },
+        { say: `So we wrote the column names into each row: “${names[2]}: ${price}. ${names[5]}: ${months}.”\nThis time the model answered ${months} months.`, pic: "The column names move down into the row. The answer of the model changes to 12 months.", panel: scene("tablerow", 4) },
+      ],
+    },
+    {
+      id: "table-ask", kind: "choice",
+      teach: ["The search finds the right row: “Tova chair | Back frame | 44 | 3 | 15 | 24”. A customer asks for its price, and the model answers “15 euros”."],
+      ask: "Which change helps most?",
+      options: ["Use another embedding model, so that the search finds the row more surely", "Write the column name in front of each value in every row", "Add an instruction to the system prompt: read each number with great care"], ok: 1,
+      miss: { 0: "The search already finds the right row. The problem is what the row says.", 2: "Careful reading can’t help. The row does not say which number is the price." },
+      hint: "Is the right row missing, or is something missing in the row?",
+      then: ["The row holds the price, but nothing says which number it is. With the names, the model does not have to guess."],
+    },
+    {
+      id: "scanned", kind: "show", title: "A scan is a picture",
+      keep: "A scan holds no text. OCR guesses each character from its shape, and can take one character for another.",
+      beats: [
+        { say: "The third file is a sheet of codes that somebody scanned. A scan is a photo of paper.\nIt holds no text at all, only dark and light dots.", pic: "A photo of a sheet with codes and prices. A part of it grows until the dots show.", panel: scene("scanned", 0) },
+        { say: "So a program has to guess each character from its shape.\nThis is called [[ocr|OCR]], short for optical character recognition.", pic: "A box for OCR reads the shapes of the dots and writes a character.", panel: scene("scanned", 1) },
+        { say: "Some characters look nearly the same: the letter O and the digit 0, the letter I and the digit 1.\nOCR can take one for the other.", pic: "The pairs O and 0, I and 1, B and 8, each pair large.", panel: scene("scanned", 2) },
+        { say: `We made ${scan.built} serial numbers only from such characters, to make it hard. One was ${code}.\nOCR read ${misread}, and gave no warning.`, pic: "The code on the paper, and under it the code that OCR read. The wrong characters have a cross.", panel: scene("scanned", 3) },
+      ],
+    },
+    {
+      id: "scanned-ask", kind: "choice",
+      ask: "Which of these made-up codes is read wrong most easily?",
+      options: ["KTX-3479", "SN-O0I1B8", "TEK-7394"], ok: 1,
+      miss: { 0: "K, T, X and these digits have shapes that are easy to tell apart.", 2: "T, E, K and these digits have shapes that are easy to tell apart." },
+      hint: "Look for characters that look like another character.",
+      then: ["O and 0, I and 1, B and 8 look nearly the same. A code with many of them is easy to read wrong."],
+    },
+    {
+      id: "look", kind: "show", title: "Look at the text first",
+      keep: "A bad read gives no error. Print the text of a few files and read it, before you build the search.",
+      beats: [
+        { say: "Mixed columns, rows without names and wrong characters have one thing in common.\nNo program gave an error. Each one said that it was done.", pic: "Three broken texts. Next to each stands “Done, no error”.", panel: scene("look", 0) },
+        { say: "So before you build a search, print the text of a few files of each kind.\nRead it next to the file. Mixed columns and lost names are easy to see.", pic: "A file and its printed text, side by side.", panel: scene("look", 1) },
+        { say: "Wrong characters are harder to see. After OCR, compare a few codes with the scan, character by character.\nThat is slow, so take a sample.", pic: "One code on the paper and one in the text. Their characters are compared one after another.", panel: scene("look", 2) },
+      ],
+    },
+    {
+      id: "look-ask", kind: "choice",
+      ask: "A colleague says: “The program read all 500 files without an error. So we can build the search.” What do you answer?",
+      options: ["Yes, because a file that it can’t read well would stop it with an error", "First print the text of a few files, and read it next to the files", "Run the program a second time, and check that both runs give the same text"], ok: 1,
+      miss: { 0: "Our three broken texts came out without any error.", 2: "The same program makes the same mistake again." },
+      hint: "Did any of our three mistakes give an error?",
+      then: ["No error only says that the program came to the end. It does not say that the text is right."],
+    },
+    {
+      id: "whole", kind: "show", title: "The whole picture", wide: true,
+      keep: "Files become text, the text is checked, and only then the search uses it.",
+      beats: [
+        { say: "First, Deskly reads its files.\nColumns are put in order, rows get their names, and OCR reads the scan.", pic: "The box “Read the files” is marked.", pipe: stop("read"), panel: { p: "stop", lines: ["The guide, the price list, the scan"] } },
+        { say: "We read a sample of this text.\nThen it joins the help pages, and gets [[embedding|embeddings]] like them.", pic: "The box for the pages is marked.", pipe: stop("pages"), panel: { p: "stop", lines: [`${names[0]}: ${product}. ${names[1]}: ${part}. …`] } },
+        { say: "Now a customer asks how long the foot ring of an Aro stool is covered.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: [`“${shown.question}”`] } },
+        { say: "Vector search finds the rows of the price list that are nearest to the question.", pic: "The box “Search” is marked.", pipe: stop("search"), panel: { p: "stop", title: "The found rows", lines: [`… ${names[1]}: ${part}. ${names[5]}: ${months}. …`] } },
+        { say: "The rows go into the [[prompt]], with the column names in them.", pic: "The box “Prompt” is marked. It holds the rows and the question.", pipe: stop("prompt"), panel: { p: "stop", lines: [`… ${names[2]}: ${price}. ${names[5]}: ${months}. …`, `“${shown.question}”`] } },
+        { say: "The model reads the name next to the number, and writes its answer.", pic: "The box “Model” is marked.", pipe: stop("model"), panel: { p: "stop", lines: [`Reads “${names[5]}: ${months}”`] } },
+        { say: "The customer hears the right time. The search did not become better. The text did.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: [`“${shown.named}”`] } },
+      ],
+    },
+    {
+      id: "rest", kind: "rest", title: "You have the idea",
+      say: "You know three ways in which a file turns into broken text, and why you look at the text first.\nNext, you count wrong codes by hand, see how many answers fail, and write the repairs yourself.",
+    },
+    {
+      id: "why", kind: "show", title: "Why a PDF is hard to read",
+      keep: "A PDF does not say what is a table or a paragraph, so each program guesses.",
+      beats: [
+        { say: "The simple way is short: give the PDF to a program library, and put its text into the search.\nWhy can this go wrong?", pic: "A PDF goes into a box, and its text goes straight into the search.", panel: scene("silent", 0) },
+        { say: "A PDF is made to look right on paper. It does not say what is a header, a table or a paragraph.\nSo each program has to guess from the positions.", pic: "A page as we see it, with its parts named, next to what the file holds: short texts and their coordinates.", panel: scene("silent", 1) },
+        { say: "Different programs guess differently. One took our price list apart, one value on each line.\nAnother kept each row whole, but the column names still stood only once.", pic: "The same table as two texts. In one, each value has its own line. In the other, the rows are whole.", panel: scene("silent", 2) },
+        { say: `Some libraries can also extract tables. With its normal settings, ours found ${tool.default} of our ${tool.rows} rows.\nIt found all ${tool.helped} only after we gave it the columns and drew a line on each page.`, pic: `A count of found rows goes from ${tool.default} to ${tool.helped} of ${tool.rows}, after the columns and one more line are added.`, panel: scene("silent", 3) },
+      ],
+    },
+    {
+      id: "spoil", kind: "show", title: "One wrong character spoils a code",
+      keep: "A code with one wrong character is a wrong code.",
+      beats: [
+        { say: `Now the scan, with made-up numbers. OCR reads ${count(SHEET.right * 100)} of 100 characters right, and 1 wrong.\nThat sounds good. But a customer asks for a code.`, pic: "A row of 100 characters. One of them has a cross.", panel: scene("spoil", 0) },
+        { say: "A code with one wrong character is a wrong code, because a search for it does not find it.\nSo what counts is how many codes are whole.", pic: `A code of ${SHEET.signs} characters. One character changes, and the whole code gets a cross.`, panel: scene("spoil", 1) },
+        { say: `Take a sheet with ${count(SHEET.codes)} codes, and give each code ${SHEET.signs} characters.\nThat makes ${count(allSigns)} characters, and 1 of each 100 is wrong.`, pic: `${count(SHEET.codes)} small codes, and under them the total of ${count(allSigns)} characters.`, panel: scene("spoil", 2) },
+      ],
+    },
+    {
+      id: "spoil-ask", kind: "number",
+      ask: `About how many of the ${count(SHEET.codes)} codes are wrong?`,
+      value: wrongSigns, tolerance: wrongSigns - wrongCodes,
+      hint: "Count the wrong characters first. Each one can spoil one code.",
+      then: [`${count(allSigns)} characters, and 1 of each 100 wrong, gives ${wrongSigns} wrong characters. Each one spoils a code, so about ${wrongSigns} codes are wrong.`],
+    },
+    {
+      id: "formula", kind: "show", title: "The share of right codes",
+      keep: "Share of right codes = share of right characters, multiplied by itself once for each character of a code.",
+      beats: [
+        { say: `${wrongSigns} is a little too high, because two wrong characters can fall into the same code.\nTo count better, we ask when a code is right: when all ${SHEET.signs} characters are right.`, pic: "Two crosses fall into one code, so only one code is spoiled.", panel: scene("spoil", 3) },
+        { say: `One character is right with a probability of ${SHEET.right}. For all ${SHEET.signs}, we multiply ${SHEET.right} by itself ${SHEET.signs} times.\nThat gives ${rightShare.toFixed(3)}.`, pic: `${SHEET.signs} boxes, each with ${SHEET.right}, multiplied together to ${rightShare.toFixed(3)}.`, panel: scene("spoil", 4) },
+        { say: `So about ${count(SHEET.codes - wrongCodes)} of ${count(SHEET.codes)} codes are right, and ${wrongCodes} are wrong.\nThat is about 1 code in ${Math.round(SHEET.codes / wrongCodes)}, from a program that sounds nearly perfect.`, pic: `The formula: ${SHEET.right} to the power of ${SHEET.signs} is ${rightShare.toFixed(3)}. So ${wrongCodes} codes are wrong.`, panel: scene("spoil", 5) },
+        { say: `Our own scan, at good quality, got ${rightSigns} of ${scan.signs} characters right.\nBut only ${rightCodes} of its ${scan.codes} codes were right, in our small test.`, pic: `Two bars: ${rightSigns} of ${scan.signs} characters, and the shorter one with ${rightCodes} of ${scan.codes} codes.`, panel: scene("spoil", 6) },
+        { say: `All ${scan.wrongBuilt} wrong codes were serial numbers that we built from look-alike characters. All prices were right.\nSo real mistakes are not always spread evenly, but the formula assumes that they are.`, pic: "The sheet. All crosses stand on the serial numbers at the bottom.", panel: scene("spoil", 7) },
+        { say: `A poor picture is worse. At a low quality, whole codes such as ${scan.low.gone[0]} were missing from the text, with no message.\nSo scan well, and check codes against a list.`, pic: "A sheet with coarse dots. Some codes are not in the text at all.", panel: scene("spoil", 8) },
+      ],
+    },
+    {
+      id: "found", kind: "show", title: "Found is not answered",
+      keep: "A search can find the right rows although the model can’t read them.",
+      beats: [
+        { say: "Back to the price list. A row without column names still holds its product and part.\nVector search compares embeddings, so these words may be enough to find it.", pic: "A question and a row. The words for product and part light up in both.", panel: scene("found", 0) },
+        { say: `We tried ${n} price questions. The right rows were in the [[top-results|top 3]] results ${found.bare} times.\nWith column names in each row, it was also ${found.named} times.`, pic: `Two counts side by side: ${found.bare} of ${n} without names, and ${found.named} of ${n} with names.`, panel: scene("found", 1) },
+        { say: "So the names did not change what the search found. What about the answer?\nNow we give the model the right rows ourselves, so the search can’t be at fault.", pic: "The right rows go straight into the prompt.", panel: scene("found", 2) },
+      ],
+    },
+    {
+      id: "found-guess", kind: "choice", guess: true,
+      ask: `Our small model gets the right rows, without column names. For how many of ${n} price questions is its answer right?`,
+      options: [`All ${n}`, `${n - 3}`, `${noRule.bare.right}`], ok: 2, miss: {},
+      hint: "Each row has four numbers, and nothing says what they mean.",
+      then: [`Only ${noRule.bare.right} of ${n} answers were right. ${noRule.bare.wrong} gave a wrong value, and ${noRule.bare.none} gave none.`],
+    },
+    {
+      id: "answers", kind: "show", title: "The row is there, the name is not",
+      keep: "Without column names, the model guesses what a number means. With them, it can read it.",
+      beats: [
+        { say: `${noRule.bare.wrong} answers gave a wrong value, and they sounded as sure as the right ones.\nA customer can’t see which ones to believe.`, pic: "A list of answers in the same style. Some of them have a cross.", panel: scene("rownames", 0) },
+        { say: `Then we wrote the column names into each row, and changed nothing else.\n${noRule.named.right} of ${n} answers were right.`, pic: `The names move into each row. The count goes from ${noRule.bare.right} to ${noRule.named.right} of ${n}.`, panel: scene("rownames", 1) },
+        { say: `Names once, on top of these few rows, also gave ${noRule.top.right} of ${n}.\nBut with names in each row, a row still makes sense when it stands far from the top.`, pic: "A small block with the names on top, next to one row that carries its own names.", panel: scene("rownames", 2) },
+        { say: `Our [[system-prompt|system prompt]] had no instruction to say “I don’t know”. With it, rows without names gave ${rule.bare.right} right answers, and rows with names ${rule.named.right}.\nSo the names are still needed.`, pic: `A table of ${n} answers with the instruction, without names and with names: right, wrong and no value.`, panel: scene("rownames", 3) },
+        { say: "This is a small test with one small model, and a larger one may guess better.\nBut without the names, every model has to guess what a number means.", pic: "The row without names, with a question mark over each number.", panel: scene("rownames", 4) },
+      ],
+    },
+    {
+      id: "answers-ask", kind: "choice",
+      ask: "A colleague says: “With an instruction to say ‘I don’t know’, we need no column names.” What do you answer?",
+      options: ["Agree, because the model then stops guessing", "It may help, but rows still need column names", "Disagree, because it helps only when no row is found"], ok: 1,
+      miss: { 0: "In our test, it still gave a wrong value, and mostly none.", 2: "It can’t add a name to a row that was found." },
+      hint: "Can an instruction tell what a number means?",
+      then: ["An instruction can’t put the missing names into the row."],
+    },
+    {
+      id: "repeats", kind: "show", title: "Lines that stand on every page",
+      keep: "Headers and footers use tokens in the prompt. In our test, they did not harm the search.",
+      beats: [
+        { say: "A PDF handbook often has a header and a footer on every page. A program copies them each time.\nThey use [[token|tokens]] in the prompt, and you pay for each one.", pic: "Three pages with the same first and last line.", panel: scene("repeats", 0) },
+        { say: `Do they also harm the search? We saw no harm in our test.\nThe right help page was in the top 3 for ${header.kept} of ${header.n} questions, with these lines and without them.`, pic: `Two counts side by side: ${header.kept} of ${header.n} with the lines, and ${header.dropped} of ${header.n} without.`, panel: scene("repeats", 1) },
+      ],
+    },
+    {
+      id: "changes", kind: "show", title: "Read only the changed files",
+      keep: "Save a hash of each file. Read again what changed, and remove what is gone.",
+      beats: [
+        { say: "On Monday, Deskly changes its price list. The search still has the old text and numbers.\nHow does the app know which files to read again?", pic: "A folder with a changed file, and the saved text that still shows the old price.", panel: scene("changes", 0) },
+        { say: "It saves a [[hash]] of each file, like a fingerprint of the content.\nIt is a short text that a program computes, and changed content gives another hash.", pic: "Each content gets a short row of letters and digits. One digit of the content changes, and its hash changes completely.", panel: scene("changes", 1) },
+        { say: "Next time, compare. Same hash: skip the file. Another one, or a new file: read it.\nA saved file that is gone: remove its text from the search.", pic: "Two lists side by side, saved and now. One file is skipped, one is read again, one is new, and one is removed.", panel: scene("changes", 2) },
+        { say: "One case hides from this check. You change your parsing program, so the text changes, but the files do not.\nThen read all files again.", pic: "The hashes stay the same, and the text that comes out is different.", panel: scene("changes", 3) },
+        { say: "Which files to read is one half. The last lesson of this chapter shows the other half.\nThere, a search over millions of texts stays up to date.", pic: "The changed file points to a large search.", panel: scene("changes", 4) },
+      ],
+    },
+    {
+      id: "changes-ask", kind: "choice",
+      ask: "Last week, somebody deleted the old returns PDF from the folder. The assistant still quotes it. What is missing?",
+      options: ["An instruction to prefer the newest of all files", "A new hash for every file that is still in the folder", "A step that removes the text of files that are gone"], ok: 2,
+      miss: { 0: "The old text is still in the search. It can still be found, with or without an instruction.", 1: "The other files did not change. Their text is not the problem." },
+      hint: "The check goes through the files in the folder. What about a file that is not there?",
+      then: ["Go through the saved names too. A name that is not in the folder any more must leave the search."],
+    },
+    {
+      id: "build", kind: "build", title: "Build the reading of files",
+      keep: "You wrote the reading order, the names in each row, and the check for changed files.",
+      task: [
+        "`reading_order(lines, middle)` gets lines of a page with two columns, each as `(x, y, text)`. It gives back the texts, the left column first, and each column from the top.",
+        "`table_texts(table)` gets a table as a list of rows, and the first row holds the column names. It gives one text for each other row, such as `'Part: Gas lift. Delivery in days: 7.'`.",
+        "`to_do(saved, folder)` gets the saved hash of each file, and the text of each file in the folder now. It gives two lists: the names to read again, and the names to remove.",
+      ],
+      given: "import hashlib\n\ndef hash_of(text):\n    return hashlib.sha256(text.encode()).hexdigest()[:12]\n\nsaved = {\"a.pdf\": hash_of(\"old a\"), \"b.pdf\": hash_of(\"same b\"), \"c.pdf\": hash_of(\"old c\")}\n",
+      parts: [
+        {
+          title: "Put the lines in reading order",
+          say: "Each line has `x`, its distance from the left, `y`, its distance from the top, and its text. `middle` is between the two columns. The code sorts by column first, and then by height. When is a line in the right column?",
+          code: "def reading_order(lines, middle):\n    def place(line):\n        x, y, text = line\n        right = ___\n        return right, y\n    return [text for x, y, text in sorted(lines, key=place)]\n",
+          fill: ["x > middle"],
+          python: [
+            { code: "def reading_order(lines, middle):", means: "This starts a function. `lines` is a list, and `middle` is a number." },
+            { code: "x, y, text = line", means: "A line holds three things. This gives each one its own name." },
+            { code: "return right, y", means: "This gives two things to sort by. The first counts, and the second decides between equal ones." },
+            { code: "sorted(lines, key=place)", means: "This sorts the lines by what `place` gives for each one." },
+            { code: "[text for x, y, text in …]", means: "This makes a new list with only the text of each line." },
+            { code: "right = …", means: "`right` is `True` or `False`. A sort puts `False` before `True`." },
+          ],
+          tests: [
+            { why: "The page with two columns", call: "reading_order([(50, 10, 'We ship'), (300, 10, 'Returns are'), (50, 30, 'in two days.'), (300, 30, 'free.')], 200)", want: "['We ship', 'in two days.', 'Returns are', 'free.']" },
+            { why: "A low line on the left still comes first", call: "reading_order([(300, 10, 'right'), (50, 90, 'left')], 200)", want: "['left', 'right']" },
+            { why: "An indented line stays in its column", call: "reading_order([(50, 50, 'c'), (120, 30, 'b'), (50, 10, 'a')], 200)", want: "['a', 'b', 'c']" },
+          ],
+          hint: "On the page with two columns, the right lines had x 300, and the middle was at 200.",
+        },
+        {
+          title: "Names in each row",
+          say: "`table[0]` holds the column names, and each later row holds values. `row_text` writes one row with its names. It needs the names and the row. What must each row get as its names?",
+          code: "def row_text(names, row):\n    parts = []\n    for name, value in zip(names, row):\n        parts.append(f\"{name}: {value}.\")\n    return \" \".join(parts)\n\ndef table_texts(table):\n    names = table[0]\n    texts = []\n    for row in table[1:]:\n        texts.append(row_text(___, row))\n    return texts\n",
+          fill: ["names"],
+          python: [
+            { code: "parts = []", means: "This starts an empty list." },
+            { code: "f\"{name}: {value}.\"", means: "A text with two gaps. Python puts the name and the value into them." },
+            { code: "\" \".join(parts)", means: "This joins all texts of the list into one, with a space between them." },
+            { code: "names = table[0]", means: "`table[0]` is the first row. Counting starts at 0." },
+            { code: "for row in table[1:]:", means: "This goes through all rows after the first one." },
+          ],
+          tests: [
+            { why: "One row, as you saw it", call: "row_text(['Part', 'Price in euros'], ['Foot ring', '13'])", want: "'Part: Foot ring. Price in euros: 13.'" },
+            { why: "The second row gets the names too", call: "table_texts([['Part', 'Price in euros'], ['Seat', '24'], ['Foot ring', '13']])[1]", want: "'Part: Foot ring. Price in euros: 13.'" },
+            { why: "The row of names is not a row of values", call: "len(table_texts([['Shop', 'City'], ['Deskly', 'Pune']]))", want: "1" },
+          ],
+          hint: "Each row needs the same words in front of its values. Where did the code put them?",
+        },
+        {
+          title: "Find the changed files",
+          say: "`saved` has the hash of each file from last time, and `folder` has the text of each file now. `hash_of` is ready. For a new file, `before` is empty. When must a file be read again?",
+          code: "def to_do(saved, folder):\n    again = []\n    for name in folder:\n        before = saved.get(name)\n        now = hash_of(folder[name])\n        if ___:\n            again.append(name)\n    remove = []\n    for name in saved:\n        if name not in folder:\n            remove.append(name)\n    return again, remove\n",
+          fill: ["before != now"],
+          python: [
+            { code: "for name in folder:", means: "`folder` holds pairs of a name and a text. This goes through the names." },
+            { code: "before = saved.get(name)", means: "The saved hash of this name. For a new name, it is `None`, which means nothing." },
+            { code: "folder[name]", means: "The text of the file with this name." },
+            { code: "if name not in folder:", means: "This is true for a saved name that the folder does not have any more." },
+            { code: "return again, remove", means: "This gives back both lists." },
+          ],
+          tests: [
+            { why: "Only the changed file", call: "to_do(saved, {'a.pdf': 'new a', 'b.pdf': 'same b', 'c.pdf': 'old c'})[0]", want: "['a.pdf']" },
+            { why: "A new file is read too", call: "to_do(saved, {'a.pdf': 'old a', 'b.pdf': 'same b', 'c.pdf': 'old c', 'd.pdf': 'new'})[0]", want: "['d.pdf']" },
+            { why: "Deleted files are removed", call: "to_do(saved, {'b.pdf': 'same b'})[1]", want: "['a.pdf', 'c.pdf']" },
+          ],
+          hint: "The same content gives the same hash. Which two values do you compare?",
+        },
+      ],
+      play: `print(table_texts([${JSON.stringify([names[1], names[2], names[5]])}, ${JSON.stringify([part, price, months])}])[0])`,
+      starter: "def reading_order(lines, middle):\n    # the left column first, each column from the top\n    pass\n\ndef table_texts(table):\n    # one text for each row, with the column names in it\n    pass\n\ndef to_do(saved, folder):\n    # names to read again, and names to remove\n    pass\n",
+      tests: [
+        { why: "The page with two columns", call: "reading_order([(50, 10, 'We ship'), (300, 10, 'Returns are'), (50, 30, 'in two days.'), (300, 30, 'free.')], 200)", want: "['We ship', 'in two days.', 'Returns are', 'free.']" },
+        { why: "A low line on the left still comes first", call: "reading_order([(300, 10, 'right'), (50, 90, 'left')], 200)", want: "['left', 'right']" },
+        { why: "Each row gets the names", call: "table_texts([['Part', 'Price in euros'], ['Seat', '24'], ['Foot ring', '13']])", want: "['Part: Seat. Price in euros: 24.', 'Part: Foot ring. Price in euros: 13.']" },
+        { why: "A changed and a new file are read", call: "to_do(saved, {'a.pdf': 'new a', 'b.pdf': 'same b', 'c.pdf': 'old c', 'd.pdf': 'new'})[0]", want: "['a.pdf', 'd.pdf']" },
+        { why: "Deleted files are removed", call: "to_do(saved, {'b.pdf': 'same b'})[1]", want: "['a.pdf', 'c.pdf']" },
+      ],
+      hints: [
+        "Sort the lines by two things: is `x` larger than `middle`, and then `y`.",
+        "`table[0]` holds the names. `zip(names, row)` gives each value with its name.",
+        "A file is read again when its hash differs from the saved one. A saved name that is not in `folder` is removed.",
+      ],
+      solution: "def reading_order(lines, middle):\n    def place(line):\n        x, y, text = line\n        right = x > middle\n        return right, y\n    return [text for x, y, text in sorted(lines, key=place)]\n\ndef row_text(names, row):\n    parts = []\n    for name, value in zip(names, row):\n        parts.append(f\"{name}: {value}.\")\n    return \" \".join(parts)\n\ndef table_texts(table):\n    names = table[0]\n    texts = []\n    for row in table[1:]:\n        texts.append(row_text(names, row))\n    return texts\n\ndef to_do(saved, folder):\n    again = []\n    for name in folder:\n        before = saved.get(name)\n        now = hash_of(folder[name])\n        if before != now:\n            again.append(name)\n    remove = []\n    for name in saved:\n        if name not in folder:\n            remove.append(name)\n    return again, remove\n",
+      then: [
+        "This row now says what each number means, wherever it goes. Real files bring more cases, such as a table with two rows of names.",
+        "Take the line above without the names, as three values. Which of them could you still explain?",
+      ],
+    },
+  ],
+  links: [
+    { title: "pdfplumber: visual debugging", from: "pdfplumber on GitHub", url: "https://github.com/jsvine/pdfplumber#visual-debugging", type: "Docs", length: "3 min", level: "Easy", why: "It draws on the page what the program sees there.", part: "The section “Visual debugging”", ask: "Where does the tool think that the table is?" },
+    { title: "Extract Text from a PDF", from: "pypdf docs", url: "https://pypdf.readthedocs.io/en/stable/user/extract-text.html", type: "Docs", length: "8 min", level: "Medium", why: "The reasons why PDFs are hard, and three kinds of PDF.", part: "From “Why Text Extraction is hard” to “Can we just always use OCR?”", ask: "Why is a scan with text behind it not the same as a PDF that was made on a computer?" },
+    { title: "OCR Hinders RAG", from: "Zhang and others", url: "https://arxiv.org/abs/2412.02592", type: "Paper", length: "10 min", level: "Hard", why: "How mistakes of OCR reach the answer.", part: "The summary and the part on the two kinds of noise", ask: "Do better search models remove the effect of reading errors?" },
+  ],
+  sources: [
+    { title: "Extract Text from a PDF", from: "pypdf docs", url: "https://pypdf.readthedocs.io/en/stable/user/extract-text.html", year: 2026, backs: "A PDF does not say what is a header, a table or a paragraph. A scan is a picture, and OCR makes mistakes." },
+    { title: "pdfplumber", from: "pdfplumber on GitHub", url: "https://github.com/jsvine/pdfplumber", year: 2026, backs: "A library can extract tables. It works best on PDFs that a computer made, not on scans." },
+    { title: "OCR Hinders RAG", from: "Zhang and others", url: "https://arxiv.org/abs/2412.02592", year: 2024, backs: "Mistakes of OCR make search and answers worse." },
+    { title: "Table Meets LLM", from: "Sui and others", url: "https://arxiv.org/abs/2305.13062", year: 2023, backs: "The form in which a table is written changes what a model gets right." },
+    { title: "Ingestion pipeline with document management", from: "LlamaIndex docs", url: "https://developers.llamaindex.ai/python/examples/ingestion/document_management_pipeline/", year: 2026, backs: "A saved hash of each document shows which ones changed, so only those are processed again." },
+  ],
+};

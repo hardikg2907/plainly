@@ -68,5 +68,8 @@ export const WORDS: Word[] = [
   { id: "byte", name: "Byte", text: "A small unit of computer storage, enough for one letter of English. A number of an embedding usually takes 4 bytes. A billion bytes are 1 GB." },
   { id: "quantization", name: "Quantization", text: "Storing each number with fewer bits, such as 1 byte and not 4. It saves memory and makes the search a little less exact." },
   { id: "greedy", name: "Greedy search", text: "A search that always takes the step that looks best right now, and never goes back. It is quick, but it can stop too early." },
+  { id: "parsing", name: "Document parsing", text: "Turning a file, such as a PDF or a scan, into text that a program can use, with its order and tables kept. Text extraction, getting the characters out, is its first part." },
+  { id: "ocr", name: "OCR", text: "Optical character recognition, also called text recognition. A program reads a picture of a text, and guesses each character from its shape." },
+  { id: "hash", name: "Hash", text: "A short text that a program computes from the content of a file, like a fingerprint of it. The same content gives the same hash." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

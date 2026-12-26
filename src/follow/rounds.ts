@@ -14,6 +14,7 @@ export const ROUNDS: Record<string, Entry> = {
   model: { load: () => import("@/content/follow/model"), from: 2, more: [] },
   rag: { load: () => import("@/content/follow/rag"), from: 1, more: [] },
   embed: { load: () => import("@/content/follow/embed"), from: 1, more: [1] },
+  docs: { load: () => import("@/content/follow/docs"), from: 1, more: [0, 1] },
   chunk: { load: () => import("@/content/follow/chunk"), from: 3, more: [] },
   hybrid: { load: () => import("@/content/follow/hybrid"), from: 2, more: [] },
   measure: { load: () => import("@/content/follow/measure"), from: 1, more: [] },

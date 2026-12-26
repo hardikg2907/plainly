@@ -1,0 +1,46 @@
+{
+ "columns": [
+  "Opening an account Assembly service",
+  "A company account needs a tax number and A team can build your desks on site. The",
+  "one contact person. We check both and open price is 18 euros for each desk, and you",
+  "the account within two working days. book the date at least 10 days ahead."
+ ],
+ "mixed": {
+  "question": "How long can our company send back unused furniture?",
+  "answer": "Orders of more than 20 chairs get a return within 45 days.",
+  "found": true,
+  "lines": [
+   "Volume discount Companies can return unused furniture",
+   "Orders of more than 20 chairs get a within 45 days. We collect it for a fee of"
+  ]
+ },
+ "apart": [
+  "Spare parts price list",
+  "Product",
+  "Part",
+  "Price in euros",
+  "Pieces in stock",
+  "Delivery in days",
+  "Guarantee in months",
+  "Oslo desk",
+  "Leg set",
+  "42",
+  "18",
+  "6",
+  "24",
+  "Oslo desk",
+  "Cable tray",
+  "15",
+  "7",
+  "3",
+  "12",
+  "Oslo desk",
+  "Desk top"
+ ],
+ "rows": [
+  "Spare parts price list",
+  "Product Part Price in euros Pieces in stock Delivery in days Guarantee in months",
+  "Oslo desk Leg set 42 18 6 24",
+  "Oslo desk Cable tray 15 7 3 12"
+ ]
+}
