@@ -16,8 +16,7 @@ const SRC = `${ROOT}src/`;
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
   lesson: { js: 185, html: 22 },
-  // Every page with a word that explains itself loads the text of all words, so the list of terms counts here too.
-  round: { js: 153, html: 11 },
+  round: { js: 133, html: 11 },
   practice: { js: 108, html: 11 },
   interview: { js: 108, html: 11 },
   question: { js: 118, html: 11 },
