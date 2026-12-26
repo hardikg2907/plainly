@@ -29,6 +29,9 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | cosine similarity, dot product | `embed` | |
 | nearest neighbour, top-k results, top 3 | `embed` | the closest ones, the first three |
 | vector database | `embed`: it stores vectors with their text and finds the nearest ones | |
+| document parsing, text extraction | `docs`: parsing turns a file into text with its order and tables kept. Extraction only gets the characters out | reading (for the step) |
+| OCR | `docs`: a program guesses each character from its shape | text recognition |
+| hash | `docs`: a short text that a program computes from content, like a fingerprint | fingerprint (after that) |
 | chunk, chunk size, overlap | `chunk` | piece, part |
 | metadata | `chunk`: facts about a chunk that are stored with it, such as its page title | |
 | truncate | `chunk` | cut off (for text over the limit) |

@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 208 | The source or the measurement says the same. |
+| supported | 222 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 9 | The source or the measurement says something else. |
 | our own advice | 12 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 257 | |
+| all | 271 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -24,6 +24,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/grounded-deep.json`: the place of the right page among all 40, and 100 checked quotes, with `qwen3.5:2b`. Score them with `scripts/measure_grounded_deep.py`.
 - `src/data/scale-walk.json`: a greedy walk on one layer of our 58 pieces, and the size of an index file. Measure it with `scripts/measure_scale_walk.mjs`.
 - `src/data/measure-ranges.json`: how far each score moves in 10,000 new draws. Calculate it with `scripts/measure_measure.py`.
+- `src/data/docs-table.json`, `docs-grades.json`, `docs-scan.json` and `docs-text.json`: a made-up guide in two columns, a price list and a scanned sheet of codes, with `qwen3.5:2b`, `embeddinggemma` and the OCR of macOS. `scripts/measure_docs.py` can repeat the answers of the table test. The search, the scan and the PDF files were measured once, and the script only collects their results.
 - `src/data/opposites.json`: 12 sentences, each with its opposite and with the same meaning in other words. Measure them with `scripts/measure_opposites.mjs`.
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
@@ -167,6 +168,25 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | then, beat | For 8 of 12 sentences, the opposite has a higher score than the same meaning in other words. | measured | supported | `opposites.json`. We wrote the sentences, so this shows only that it happens. |
 | beat | Researchers saw the same with other embedding models. | fact | supported | [Cao 2025](https://arxiv.org/abs/2504.00584): “interpreting negated text pairs as semantically similar” |
 | build | The search with real numbers finds “Lost deliveries” first. | measured | supported | `public/data/vectors.json`. The scores are within 0.002 of `search.json`. |
+
+## Document parsing
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | A PDF does not say what is a header, a table or a paragraph. | fact | supported | [pypdf, text extraction](https://pypdf.readthedocs.io/en/stable/user/extract-text.html): “PDF files don’t contain a semantic layer. Specifically, there is no information what the header, footer, page numbers, tables, and paragraphs are.” |
+| beat | A scan is a picture and holds no text. | fact | supported | [pypdf, text extraction](https://pypdf.readthedocs.io/en/stable/user/extract-text.html): “If you scan a document, the resulting PDF typically shows the image of the scan.” |
+| beat | OCR can take one character for another. | fact | supported | [pypdf, text extraction](https://pypdf.readthedocs.io/en/stable/user/extract-text.html): “The OCR software is not perfect in recognizing the text.” |
+| sources | Mistakes of OCR make search and answers worse. | fact | supported | [Zhang 2024](https://arxiv.org/abs/2412.02592): a test set with two kinds of OCR noise, “Semantic Noise and Formatting Noise”. It finds that no OCR of the test “is competent for constructing high-quality knowledge bases for RAG systems” |
+| beat | Table tools work best on PDFs that a program made. | fact | supported | [pdfplumber](https://github.com/jsvine/pdfplumber): “Works best on machine-generated, rather than scanned, PDFs.” |
+| beat | How a table is written changes what a model answers. | fact | supported | [Sui 2023](https://arxiv.org/abs/2305.13062): “performance varied with different input choices, including table input format” |
+| beat | An app saves a hash of each file, and skips a file with the same hash. | fact | supported | [LlamaIndex, document management](https://docs.llamaindex.ai/en/stable/module_guides/indexing/document_management/): “If the hash has not changed, the document will be skipped” |
+| beat | The table tool of pdfplumber found 0 of 30 rows with normal settings, and 30 with the columns given and a line drawn. | measured | supported | `docs-table.json`, one made-up price list. |
+| beat | The right rows were in the top 3 for 12 of 14 questions, without and with column names. | measured | supported | `docs-table.json`, `embeddinggemma`. |
+| guess, beat | With the right rows, 5 of 14 answers were right without names, and 14 with names in each row or once on top. | measured | supported | `docs-table.json` and `docs-grades.json`, read by hand. |
+| beat | With an instruction to say “I don’t know”, 2 answers were right without names, and 10 with names. | measured | supported | `docs-table.json` and `docs-grades.json`, read by hand. |
+| beat | The scan gave 213 of 222 characters right, and 23 of 30 codes. All 7 wrong codes were built from look-alike characters. | measured | supported | `docs-scan.json`, the OCR of macOS, one sheet. |
+| beat | At 60 dpi, whole codes were missing from the text. | measured | supported | `docs-scan.json`. |
+| beat | Headers and footers did not change the top 3 result: 29 of 38 both times. | measured | supported | `docs-table.json`. |
 
 ## 4. Chunking
 
