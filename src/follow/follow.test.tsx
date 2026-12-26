@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { round as embedRound } from "@/content/follow/embed";
 import { round } from "@/content/follow/rag";
-import { CHAPTERS, LESSONS, lessonOf } from "@/content/lessons";
+import { LESSONS, lessonOf } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import { Done } from "@/lesson/done";
 import { addDays, dayKey } from "@/lib/dates";
@@ -250,12 +250,11 @@ describe("saved rounds", () => {
 });
 
 it("each lesson has a round, and the part of the answer that it digs into", async () => {
-  const ready = CHAPTERS.filter((c) => c.ready).map((c) => c.id);
-  expect(Object.keys(ROUNDS)).toEqual(LESSONS.filter((l) => ready.includes(l.chapter)).map((l) => l.id));
-  for (const [id, r] of Object.entries(ROUNDS)) {
-    const q = questionOf(lessonOf(id)!.question), content = (await r.load()).round;
-    expect(q.parts[r.from], id).toBeDefined();
-    for (const i of r.more) expect(q.more[i], id).toBeDefined();
+  expect(Object.keys(ROUNDS)).toEqual(LESSONS.map((l) => l.id));
+  for (const [id, load] of Object.entries(ROUNDS)) {
+    const q = questionOf(lessonOf(id)!.question), content = await load();
+    expect(q.parts[q.followUp.from], id).toBeDefined();
+    for (const i of q.followUp.more) expect(q.more[i], id).toBeDefined();
     expect(momentOf(content, { step: 0, picks: [] }).at).toBe(0);
   }
 });

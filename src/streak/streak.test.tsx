@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHECKS } from "@/content/checks";
+import { CHECKS } from "@/content/all-checks";
 import { SideMenu } from "@/frame/side-menu";
 import * as store from "@/lib/store";
 import type { Progress } from "@/lib/store";

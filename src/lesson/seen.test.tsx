@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Cases } from "@/components/cases";
-import { CHECKS } from "@/content/checks";
+import { CHECKS } from "@/content/all-checks";
 import { LESSONS } from "@/content/lessons";
 import type { AskStep, Lesson } from "@/content/types";
 import { drillOf } from "@/content/drills";
@@ -154,7 +154,7 @@ describe("a result stays until the reader had time to see it", () => {
     const user = userEvent.setup();
     const lesson = LESSONS.find((l) => ROUNDS[l.id])!;
     store.saveRound(lesson.id, { step: 1 });
-    render(<Talk lesson={lesson} round={(await ROUNDS[lesson.id]!.load()).round} />);
+    render(<Talk lesson={lesson} round={await ROUNDS[lesson.id]!()} />);
     const title = part();
     await user.keyboard("1{Enter}");
     hold();

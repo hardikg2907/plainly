@@ -1,11 +1,12 @@
 import { stripTypeScriptTypes } from "node:module";
 import { describe, expect, it } from "vitest";
-import { CHECKS } from "@/content/checks";
+import { CHECKS } from "@/content/all-checks";
 import { LESSONS } from "@/content/lessons";
 import { ROUNDS } from "@/follow/rounds";
 import { data, type Method, rank, titleOf } from "@/lib/search";
 import { bakeSource } from "../../scripts/bake";
 import { panelsOf, panelsOfRound } from "./every-panel";
+import { loadCases } from "./load";
 import { RANKING } from "./panels/ranking.data";
 import { PAGES } from "./space/space.data";
 import { titleOf as titles } from "./titles.data";
@@ -23,8 +24,8 @@ describe("the tables that the build bakes", () => {
   });
 
   it("holds every list and every place that a panel can ask for", async () => {
-    const rounds = await Promise.all(Object.values(ROUNDS).map((r) => r.load()));
-    const panels = [...LESSONS.flatMap((l) => panelsOf(l.steps)), ...rounds.flatMap((r) => panelsOfRound(r.round))];
+    const rounds = await Promise.all(Object.values(ROUNDS).map((load) => load()));
+    const panels = [...LESSONS.flatMap((l) => panelsOf(l.steps)), ...rounds.flatMap((r) => panelsOfRound(r))];
     const wanted = panels.flatMap((p) => (p.p === "results" ? p.methods.map((m) => [m, p.q, p.k ?? 3] as const) : p.p === "places" ? p.qs.map((q) => [p.method, q, 3] as const) : []));
     expect(wanted.length).toBeGreaterThan(0);
     for (const [method, q, k] of wanted) {
@@ -40,6 +41,6 @@ describe("the tables that the build bakes", () => {
   });
 });
 
-it("holds the first three cases of each lesson", async () => {
-  for (const l of LESSONS) expect((files[`./cases/${l.id}.data.ts`] as { CASES: unknown }).CASES, l.id).toEqual(CHECKS[l.question]!.slice(0, 3));
+it("gives each lesson its first three cases", async () => {
+  for (const l of LESSONS) expect(await loadCases(l.id), l.id).toEqual(CHECKS[l.question]!.slice(0, 3));
 });

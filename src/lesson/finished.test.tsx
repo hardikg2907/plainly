@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHECKS } from "@/content/checks";
+import { CHECKS } from "@/content/all-checks";
 import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import { plain } from "@/lib/markup";

@@ -61,7 +61,7 @@ const TESTS = {
   good: { why: "A good rewrite is used", call: "search_text('And E-781?', 'What does E-781 mean?')", want: "'What does E-781 mean?'" },
 };
 
-export const chat: Lesson = {
+export const lesson: Lesson = {
   id: "chat", chapter: "search", title: "Query rewriting", line: "Turn a chat message into a full search question", minutes: 18, question: "chat",
   see: "Why a follow-up message can get the wrong page, and how a model turns it into a standalone question.",
   builds: "The code around a rewrite in Python: which messages go in, and when to use the result.",

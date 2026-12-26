@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { hybrid } from "@/content/lessons/hybrid";
+import { lesson as hybrid } from "@/content/lessons/hybrid";
 import * as scenes from "./hybrid-deep";
 
 afterEach(cleanup);

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { scale } from "@/content/lessons/scale";
+import { lesson as scale } from "@/content/lessons/scale";
 import walked from "@/data/scale-walk.json";
 import { FOUND, LINKS, LISTS, ONE, TRAP, WALK } from "./scale-deep.data";
 

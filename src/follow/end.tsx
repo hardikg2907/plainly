@@ -13,7 +13,6 @@ import { get, saveRound } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { useStudyMoment } from "@/streak/use-moment";
 import { strongOnes } from "./logic";
-import { ROUNDS } from "./rounds";
 
 /** The three questions with their strong replies, as text for a note or a chat. */
 export const asText = (round: Round) => round.map((f, i) => `${i + 1}. ${f.ask}\n${f.strong}`).join("\n\n");
@@ -70,7 +69,7 @@ const WithMoment = (props: Props) => <Result {...props} moment={useStudyMoment()
 /** What the reader takes along: the three questions with their strong replies, and the way on. */
 function Result({ lesson, round, picks, moment }: Props & { moment?: ReactNode }) {
   const n = strongOnes(round, picks), next = questionAfter(lesson.question);
-  const question = questionOf(lesson.question), more = question.more.filter((_, i) => ROUNDS[lesson.id]!.more.includes(i));
+  const question = questionOf(lesson.question), more = question.more.filter((_, i) => question.followUp.more.includes(i));
   return (
     <main className="lesson-page">
       <div className={cn("lesson-top lesson-top-two", moment ? "lesson-top-moment" : null)}>

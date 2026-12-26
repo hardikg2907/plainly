@@ -25,7 +25,7 @@ const parcel = everyday.find((r) => r.question.startsWith("How heavy"))!;
 const WINDOW = 1000, RULES = 60, QUESTION = 20, ANSWER = 200, ROOM = WINDOW - RULES - QUESTION - ANSWER;
 const [A, B, C] = [300, 350, 200];
 
-export const rag: Lesson = {
+export const lesson: Lesson = {
   id: "rag", chapter: "search", title: "RAG basics", line: "Why assistants make things up, and how your pages help", minutes: 24, question: "rag",
   see: "Why a model gets the same customer question wrong again and again, and how one page fixes it.",
   builds: "The code that puts your instructions, the pages that fit and the question into one prompt.",

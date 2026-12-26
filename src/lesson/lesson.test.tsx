@@ -3,8 +3,8 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LESSONS } from "@/content/lessons";
-import { embed } from "@/content/lessons/embed";
-import { rag } from "@/content/lessons/rag";
+import { lesson as embed } from "@/content/lessons/embed";
+import { lesson as rag } from "@/content/lessons/rag";
 import type { AskStep, Lesson, Pipe } from "@/content/types";
 import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";
@@ -133,7 +133,7 @@ describe("the order of the options", () => {
   it("the right option is not in one place in more than half of the steps", () => {
     for (const chapter of new Set(LESSONS.map((l) => l.chapter))) {
       const places = choices.filter((c) => c.l.chapter === chapter).map((c) => c.order.indexOf(c.s.ok));
-      for (const place of [0, 1, 2, 3]) expect(places.filter((p) => p === place).length, `${chapter}, place ${place + 1} of ${places}`).toBeLessThanOrEqual(places.length / 2);
+      for (const place of [0, 1, 2, 3]) expect(places.filter((p) => p === place).length, `${chapter}: the right option is at place ${place + 1} too often (${places}). Change the id of a step.`).toBeLessThanOrEqual(places.length / 2);
     }
   });
   it("names such as Page A and Page B stay in order", () => {
@@ -172,13 +172,13 @@ describe("teach before asking", () => {
   const names = new Map<string, RegExp>(WORDS.filter((w) => !["model", "training", "chunk"].includes(w.id)).map((w) => [w.id, new RegExp(`\\b${w.name.replace(/[@]/g, "\\@")}`, "i")]));
 
   it.each(LESSONS.map((l) => [l.id, l] as const))("%s starts with a show step, and each question follows one", (_, lesson) => {
-    expect(lesson.steps[0]!.kind).toBe("show");
+    expect(lesson.steps[0]!.kind, "The first step shows an idea.").toBe("show");
     lesson.steps.forEach((s, i) => { if (isAsk(s)) expect(lesson.steps[i - 1]!.kind, s.ask).toBe("show"); });
     expect(new Set(lesson.steps.map((s) => s.id)).size).toBe(lesson.steps.length);
     const shows = lesson.steps.filter((s) => s.kind === "show");
     for (const s of shows.filter((s) => !s.wide)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(12); }
-    expect(lesson.steps.length - shows.length).toBeGreaterThanOrEqual(3);
-    expect(["show", "build"]).toContain(lesson.steps.at(-1)!.kind);
+    expect(lesson.steps.length - shows.length, "A lesson needs three or more steps that are not show steps, such as questions.").toBeGreaterThanOrEqual(3);
+    expect(["show", "build"], "The last step is a show step or a build.").toContain(lesson.steps.at(-1)!.kind);
     // The second half begins a part of the bar, or its first steps would belong to the idea.
     const rest = lesson.steps.findIndex((s) => s.kind === "rest");
     expect(lesson.steps.filter((s) => s.kind === "rest").length).toBeLessThanOrEqual(1);

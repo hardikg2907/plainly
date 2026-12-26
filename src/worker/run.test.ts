@@ -2,7 +2,7 @@ import { loadPyodide } from "pyodide";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { LESSONS } from "../content/lessons";
-import { hybrid } from "../content/lessons/hybrid";
+import { lesson as hybrid } from "../content/lessons/hybrid";
 import { assemble, fillIn, gapsIn, isEmpty } from "../lesson/gaps";
 import { build, inParts, POINTS } from "../lesson/deep.fixture";
 import { data, tokens } from "../lib/search";

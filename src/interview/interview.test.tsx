@@ -39,7 +39,8 @@ beforeEach(() => { localStorage.clear(); start(); reader.hasRead = true; history
 afterEach(cleanup);
 
 describe("the interview page", () => {
-  const rows = () => within(screen.getByRole("list", { name: /^Interview questions/ })).getAllByRole("link");
+  // One list for each chapter that has lessons.
+  const rows = () => screen.getAllByRole("list", { name: /^Interview questions/ }).flatMap((list) => within(list).getAllByRole("link"));
 
   it("lists one question for each lesson, and only the drills for talking, choosing and design", () => {
     render(<Interview />);
@@ -58,7 +59,8 @@ describe("the interview page", () => {
     });
     render(<Interview />);
     const notes = rows().map((a) => /Not tried|Tried|Follow-up done/.exec(a.textContent!)![0]);
-    expect(notes.slice(0, 6)).toEqual(["Tried", "Tried", "Not tried", "Not tried", "Follow-up done", "Tried"]);
+    const marked: Record<string, string> = { model: "Tried", rag: "Tried", chunk: "Follow-up done", hybrid: "Tried" };
+    expect(notes).toEqual(LESSONS.map((l) => marked[l.id] ?? "Not tried"));
     expect(screen.getByText("4").parentElement!.textContent).toBe(`4 of ${LESSONS.length} questions tried`);
   });
 

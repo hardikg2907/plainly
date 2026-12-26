@@ -34,7 +34,7 @@ const sureOf = (answer: string) => Math.round(100 * judged.find((r) => r.answer 
 /** How many times likelier a word with 70% is than a made-up one with 0.01%, after the square root. */
 const RARE = 0.01, ratio = be / RARE;
 
-export const model: Lesson = {
+export const lesson: Lesson = {
   id: "model", chapter: "search", title: "How LLMs work", line: "It writes one likely word at a time", minutes: 28, question: "model",
   see: `How a real model chooses its words, and why it gives different answers when you ask the same question ${runs} times.`,
   builds: "A next-word picker in Python.",

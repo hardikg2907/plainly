@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { model } from "@/content/lessons/model";
+import { lesson as model } from "@/content/lessons/model";
 import { plain } from "@/lib/markup";
 import { BELOW_ZERO, DIVIDED, DOUBTS, PICKS, RARE, RIGHT, SHARPEN, SOFT, SOFT_TOTAL, WHOLE } from "./model-deep.data";
 

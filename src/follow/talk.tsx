@@ -15,7 +15,6 @@ import { useWarmMoment } from "@/streak/use-moment";
 import { RoundBar } from "./bar";
 import { End } from "./end";
 import { fillOf, momentOf, stepAfter, stepBefore, strongOnes } from "./logic";
-import { ROUNDS } from "./rounds";
 
 const NEW = { step: 0, picks: [], days: [] };
 
@@ -127,7 +126,7 @@ const Waiting = ({ waits, className, children }: { waits: boolean; className?: s
 /** What the interviewer goes on from. It says who spoke, and "You said" stands only over a reply that the reader chose. */
 function Before({ lesson, round, at, picks }: { lesson: Lesson; round: Round; at: number; picks: number[] }) {
   const earlier = round[at - 1];
-  const said = earlier ? earlier.options[earlier.ok]!.text : questionOf(lesson.question).parts[ROUNDS[lesson.id]!.from]!.text;
+  const said = earlier ? earlier.options[earlier.ok]!.text : questionOf(lesson.question).parts[questionOf(lesson.question).followUp.from]!.text;
   return (
     <div className="border-l-[0.1875rem] border-control-border pl-4">
       <p className="type-label text-muted-foreground">{!earlier ? "Your answer so far" : picks[at - 1] === earlier.ok ? "You said" : "A strong reply"}</p>

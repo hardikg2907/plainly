@@ -25,7 +25,7 @@ const stop = (at: NodeId): Pipe => ({ show: joined, focus: at, past: ride.slice(
 const ASKED = ["What does E-781 mean?", "What does E781 mean?", "error 781", "Is SKU-4471 in stock?", "My parcel never showed up"];
 const ask = (question: string) => `print(best(bm25(words_of(${JSON.stringify(question)}), hybrid_chunks)))`;
 
-export const hybrid: Lesson = {
+export const lesson: Lesson = {
   id: "hybrid", chapter: "search", title: "Hybrid search and reranking", line: "Find error codes and exact words too", minutes: 27, question: "hybrid",
   see: "Why vector search fails on an error code, how keyword search finds it, and how to calculate both the score and the joined list.",
   builds: "BM25 and reciprocal rank fusion in Python, run on the real chunks of our help pages.",

@@ -20,7 +20,7 @@ const allSigns = SHEET.codes * SHEET.signs, wrongSigns = Math.round(allSigns * (
 const rightShare = SHEET.right ** SHEET.signs, wrongCodes = Math.round(SHEET.codes * (1 - rightShare));
 const count = (x: number) => x.toLocaleString("en-US");
 
-export const docs: Lesson = {
+export const lesson: Lesson = {
   id: "docs", chapter: "search", title: "Document parsing", line: "Turn PDFs, tables and scans into text that search can use", minutes: 28, question: "docs",
   see: "How PDFs, tables and scans turn into broken text without any error, and how you find and repair it.",
   builds: "Code in Python that puts two columns in order, gives table rows their names, and finds changed files.",

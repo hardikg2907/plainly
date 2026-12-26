@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHECKS } from "@/content/checks";
+import { CHECKS } from "@/content/all-checks";
 import * as store from "@/lib/store";
 import type { Ask, Reply, RunResult } from "@/worker/types";
 import { build, deep } from "./deep.fixture";
@@ -13,7 +13,7 @@ import { Player } from "./player";
 
 const play = vi.hoisted(() => ({ sound: vi.fn(), answered: vi.fn() }));
 vi.mock("@/sound/play", async (real) => ({ ...(await real<typeof import("@/sound/play")>()), ...play }));
-vi.mock("@/content/lessons/embed", async () => ({ embed: (await import("./deep.fixture")).deep }));
+vi.mock("@/content/lessons/embed", async () => ({ lesson: (await import("./deep.fixture")).deep }));
 
 /** A worker that answers when the test says so. */
 class FakeWorker {

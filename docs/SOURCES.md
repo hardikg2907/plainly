@@ -419,7 +419,7 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | help-centre | 58 pieces don’t need a database. | advice | supported | [pgvector README](https://github.com/pgvector/pgvector): “exact nearest neighbor search, which provides perfect recall”. Comparing all of them is the exact way. |
 
 ## The cases
-We read all 72 cases in `src/content/checks.ts` with one question: can an expert defend a “wrong” option? We changed twelve, and the explanation of one more. We read the 24 follow-ups with the same question.
+We read all 72 cases in `src/content/checks` with one question: can an expert defend a “wrong” option? We changed twelve, and the explanation of one more. We read the 24 follow-ups with the same question.
 
 | Case | What was wrong | What we did |
 |---|---|---|

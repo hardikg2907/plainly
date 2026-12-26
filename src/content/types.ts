@@ -5,9 +5,10 @@ export type Tone = "ok" | "bad" | "soft";
 /** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. `past` are the boxes where it has been. */
 export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; past?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
-export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "together" | "once" | "arrows" | "learn" | "opposite" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh" | "bare" | "count" | "marks" | "parcel" | "places" | "room" | "cut" | "exam" | "rare" | "scores" | "sharpen" | "softmax" | "strip" | "sure" | "average" | "blur" | "dilute" | "repeat" | "unread" | "byhand" | "counted" | "typed" | "weigh" | "cost" | "graded" | "lay" | "named" | "sheets" | "tally" | "bytes" | "repair" | "road" | "walk" | "bounds" | "certain" | "doubt" | "draw" | "flips" | "sums"
-  | "changes" | "folder" | "found" | "look" | "repeats" | "rownames" | "scanned" | "signs" | "silent" | "spoil" | "tablerow"
-  | "twins" | "history" | "standalone" | "prompts" | "swap" | "calls";
+/** A lesson names its scenes in lesson/scenes/<id>.names.ts, and each name adds a key here. So a name that no file has is a type error. */
+export interface Scenes {}
+export type Named<F extends Record<string, readonly string[]>> = Record<F[keyof F][number], true>;
+export type SceneId = keyof Scenes;
 export type Panel =
   /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. With `enter`, it begins at the beat before it and moves. */
   | { p: "scene"; id: SceneId; at: number; enter?: boolean }
@@ -141,8 +142,13 @@ export interface Lesson { id: string; chapter: string; title: string; line: stri
   builds?: string;
   steps: Step[]; links: Link[]; sources: Source[];
 }
+/** A short case that the site can mark. `ok` is the place of the right option. */
+export interface Check { id: string; ask: string; options: { text: string; why: string }[]; ok: number }
 /** `short` is the same question in one line, for lists. */
-export interface Question { id: string; text: string; short?: string; topic: string; parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
+export interface Question { id: string; text: string; short?: string; topic: string;
+  /** For the follow-up round: the part that its first question digs into, and the places in `more` that it does not ask. */
+  followUp: { from: number; more: number[] };
+  parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
 /** A lesson that is not written yet, with its interview question. The question keeps this id when the lesson is written. */
 export interface PlannedLesson { id: string; title: string; line: string; question: string }
 /** `text` says what the reader will do in the chapter, and what they build at its end. */
