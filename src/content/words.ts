@@ -10,6 +10,8 @@ export const WORDS: Word[] = [
   { id: "softmax", name: "Softmax", text: "The step that turns logits into probabilities. It raises the number e to each logit, and divides each result by their total." },
   { id: "top-k", name: "Top-k", text: "A setting that keeps only a fixed number of the likeliest tokens before the model samples. With top-k 20, only 20 tokens can win." },
   { id: "top-p", name: "Top-p", text: "A setting that keeps the likeliest tokens until their probabilities add up to a limit, such as 0.95. The others can’t win. Also called nucleus sampling." },
+  { id: "stateless", name: "Stateless", text: "Keeping nothing from one call to the next. A language model is stateless, so an app must send the earlier messages again." },
+  { id: "greedy-decoding", name: "Greedy decoding", text: "Always taking the likeliest next token, with no random choice. It is what temperature 0 does." },
   { id: "prompt", name: "Prompt", text: "Everything you send to the model in one call: your instructions, the question and any pages." },
   { id: "system-prompt", name: "System prompt", text: "The part of a prompt with the standing instructions of an app, such as “Use only the pages below”. Many model APIs have a separate place for it." },
   { id: "token", name: "Token", text: "A small piece of text, often a short word or a part of a longer one. Models read and write tokens, and you usually pay for each one." },

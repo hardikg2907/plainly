@@ -19,7 +19,8 @@ describe("the numbers in the pictures of the second half", () => {
     has("cut", RIGHT.cut, RIGHT.hot);
     has("sure", ...DOUBTS.map((d) => `${d.percent}%`));
     expect(step("sharp-ask")).toMatchObject({ value: parseFloat(SHARPEN[2]![1]!.value) });
-    expect(step("softmax-ask")).toMatchObject({ value: parseFloat(SOFT[0]!.chance) });
+    const results = SOFT.map((s) => +s.raised);
+    expect(step("softmax-ask")).toMatchObject({ value: +((100 * results[0]!) / results.reduce((a, b) => a + b, 0)).toFixed(1) });
     expect(Math.round(parseFloat(WHOLE))).toBe(95);
   });
   it("come from the measured rows", async () => {
