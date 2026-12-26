@@ -58,7 +58,7 @@ describe("the interview page", () => {
     });
     render(<Interview />);
     const notes = rows().map((a) => /Not tried|Tried|Follow-up done/.exec(a.textContent!)![0]);
-    expect(notes.slice(0, 5)).toEqual(["Tried", "Tried", "Not tried", "Follow-up done", "Tried"]);
+    expect(notes.slice(0, 6)).toEqual(["Tried", "Tried", "Not tried", "Not tried", "Follow-up done", "Tried"]);
     expect(screen.getByText("4").parentElement!.textContent).toBe(`4 of ${LESSONS.length} questions tried`);
   });
 

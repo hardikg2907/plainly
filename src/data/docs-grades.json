@@ -1,0 +1,5 @@
+{
+  "about": "Grades made by reading each saved answer. One letter for each of the 14 price questions, in order: R right, W wrong number, N no number. The model got the 5 rows that hold the right one.",
+  "noRule": { "bare": "RWNRNRRWWWWRWW", "top": "RRRRRRRRRRRRRR", "named": "RRRRRRRRRRRRRR" },
+  "rule": { "bare": "NNNRNNNNNNNRWN", "top": "RNNRNRRRRRRRRN", "named": "RNNRRRRRRRNRRN" }
+}
