@@ -129,7 +129,7 @@ export function Tablerow({ at }: { at: number }) {
         <ul className="flex flex-col gap-[0.3em] font-mono">
           {BLOCK.map((r, i) => {
             const hit = r[1] === ROW[1];
-            return <li key={r.join()} className={cn("sc-in t-small rounded border bg-card px-[0.6em] py-[0.25em]", hit && "border-[1.5px] border-foreground")} style={wait(450 + i * 110)}>{hit ? <><Mark>{r[0]}</Mark> | <Mark>{r[1]}</Mark> | {r.slice(2).join(" | ")}</> : bare(r)}</li>;
+            return <li key={r.join()} className={cn("sc-in t-small rounded border bg-card px-[0.6em] py-[0.25em] max-[599px]:px-[0.3em] max-[599px]:tracking-tight", hit && "border-[1.5px] border-foreground")} style={wait(450 + i * 110)}>{hit ? <><Mark>{r[0]}</Mark> | <Mark>{r[1]}</Mark> | {r.slice(2).join(" | ")}</> : bare(r)}</li>;
           })}
         </ul>
       </div>
@@ -138,13 +138,13 @@ export function Tablerow({ at }: { at: number }) {
   const named = at === 4;
   return (
     <div className={cn("mx-auto max-w-[30em]", WIDE)}>
-      <ul className={named ? "flex flex-col gap-[0.35em]" : "flex flex-wrap items-start justify-center gap-[0.35em]"}>
+      <ul className={named ? "flex flex-col gap-[0.35em]" : "flex flex-wrap items-start justify-center gap-[0.35em] max-[599px]:gap-[0.25em] max-[599px]:text-[0.9em]"}>
         {ROW.map((v, i) => {
           const mark = at === 3 && i === PRICE;
           return (
             <li key={i} className={named ? "flex items-center gap-[0.6em]" : "flex flex-col items-center"}>
               {named ? <span className={cn("sc-drop w-[11em] shrink-0 text-right", (i === PRICE || i === MONTHS) && "font-semibold")} style={wait(350 + i * 90)}>{NAMES[i]}:</span> : null}
-              <span data-flip={`value-${i}`} className={cn("rounded-md border bg-card px-[0.55em] py-[0.2em] font-mono whitespace-nowrap", mark && "border-[1.5px] border-bad font-semibold", named && i === MONTHS && "border-[1.5px] border-good font-semibold")}>{v}</span>
+              <span data-flip={`value-${i}`} className={cn("rounded-md border bg-card px-[0.55em] py-[0.2em] font-mono whitespace-nowrap max-[599px]:px-[0.4em]", mark && "border-[1.5px] border-bad font-semibold", named && i === MONTHS && "border-[1.5px] border-good font-semibold")}>{v}</span>
               {mark ? <span className="sc-in t-small mt-[0.2em] font-semibold" style={wait(700)}>the price</span> : null}
             </li>
           );

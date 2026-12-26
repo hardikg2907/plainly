@@ -178,7 +178,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
       `${METHODS[panel.method][0]}: the place of the right page.`,
       table(["Question", "Right page", "Place"], panel.qs.map((q) => [data.questions[q]!.question, titleOf[data.questions[q]!.page]!, placeOf(panel.method, q) || "missing"])),
     ]).trim();
-    case "table": return join([`**${md(panel.title)}**`, table(panel.head.map(md), panel.rows)]).trim();
+    case "table": return join([panel.title && `**${md(panel.title)}**`, table(panel.head.map(md), panel.rows)]).trim();
     default: return panel satisfies never;
   }
 }

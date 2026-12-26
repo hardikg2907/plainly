@@ -150,7 +150,7 @@ export const CHECKS: Record<string, Check[]> = {
     { id: "docs-1", ask: "A new supplier sends a PDF catalogue. Your program reads it and reports no error. What do you do next?", ok: 1, options: [
       o("Add it to the search, because a broken file would have caused an error", "A program can mix columns or lose column names, and still report no error."),
       o("Print the text of a few pages, and read it next to the file", "Only your eyes can tell whether the text says what the page says."),
-      o("Ask the search three questions, and add the file if they all work", "Three questions can miss a broken table. The text itself shows it at once."),
+      o("Test the search with three queries, and add the file if they all work", "Three queries can miss a broken table. The text itself shows it at once."),
     ] },
     { id: "docs-2", ask: "A newsletter has two columns. The assistant gives a delivery time with the price of another service. What is the likely cause?", ok: 0, options: [
       o("The program read line by line across both columns", "So lines of two subjects ended up next to each other."),
@@ -159,7 +159,7 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
     { id: "docs-3", ask: "A table of opening hours turns into rows such as “Pune | 9 | 18 | 10”. Which text do you give the search?", ok: 2, options: [
       o("The rows as they are, because the search finds “Pune” in them", "The search may find the row. The model can’t tell what 10 stands for."),
-      o("Only the city names, and the numbers in a rule of the prompt", "Then every table needs its own rule, written by hand."),
+      o("Only the city names, and the numbers in an instruction", "Then every table needs its own instruction, written by hand."),
       o("Each row with the column names in front of its values", "Now each number says what it means, wherever the row goes."),
     ] },
     { id: "docs-4", ask: "Customers type the serial number from their device. Some numbers are on your scanned sheet, and the search does not find them. What do you check?", ok: 2, options: [

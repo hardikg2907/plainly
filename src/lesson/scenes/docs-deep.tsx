@@ -102,7 +102,7 @@ const wrongCodes = Math.round(SHEET.codes * (1 - share));
 export function Spoil({ at }: { at: number }) {
   if (at === 0) {
     return (
-      <div className={cn("mx-auto max-w-[22em]", WIDE)}>
+      <div className={cn("mx-auto max-w-[22em] max-[899px]:max-w-[18em]", WIDE)}>
         <p aria-label="100 characters, 99 right and 1 wrong" role="img" className="grid grid-cols-10 gap-[0.2em]">
           {range(100).map((i) => <span key={i} className={cn("sc-drop grid aspect-square place-items-center rounded-[0.2rem] border bg-card", i === 63 && "border-[1.5px] border-bad")} style={wait(i * 6)}>{i === 63 ? <Cross ms={900} /> : null}</span>)}
         </p>
@@ -125,7 +125,7 @@ export function Spoil({ at }: { at: number }) {
   if (at === 4) {
     return (
       <div className={cn("mx-auto max-w-[24em] text-center", WIDE)}>
-        <p className="t-small mb-[0.5em] text-muted-foreground">The chance for each of the {SHEET.signs} characters</p>
+        <p className="t-small mb-[0.5em] text-muted-foreground">The probability for each of the {SHEET.signs} characters</p>
         <p className="grid grid-cols-4 gap-[0.4em]">{range(SHEET.signs).map((i) => <span key={i} className="sc-in rounded border bg-card py-[0.35em] font-mono" style={wait(i * 120)}>{i ? "× " : ""}{SHEET.right}</span>)}</p>
         <Down ms={1100} />
         <p className="sc-stamp text-[1.8em] font-semibold" style={wait(1300)}>{share.toFixed(3)}</p>
@@ -138,7 +138,7 @@ export function Spoil({ at }: { at: number }) {
         <Formula className="sc-in" say={`${SHEET.right} to the power of ${SHEET.signs} is ${share.toFixed(3)}. ${count(SHEET.codes)} times 1 minus ${share.toFixed(3)} is ${wrongCodes} wrong codes.`}>
           <msup><mn>{SHEET.right}</mn><mn>{SHEET.signs}</mn></msup><mo>=</mo><mn>{share.toFixed(3)}</mn>
         </Formula>
-        <p className="t-small text-center text-muted-foreground">share of right characters, to the power of characters in a code</p>
+        <p className="t-small mt-[0.7em] text-center text-muted-foreground">share of right characters, to the power of characters in a code</p>
         <p className="sc-in mt-[1.4em] text-center text-[1.35em] max-[899px]:text-[1.1em]" style={wait(500)}>{count(SHEET.codes)} × (1 − {share.toFixed(3)}) = <b>{wrongCodes} wrong codes</b></p>
       </div>
     );
@@ -167,7 +167,7 @@ export function Found({ at }: { at: number }) {
   if (at === 1) {
     return (
       <div className={cn("mx-auto max-w-[30em]", WIDE)}>
-        <p className="t-small mb-[0.8em] text-muted-foreground">Right rows in the first three, of {N} questions</p>
+        <p className="t-small mb-[0.8em] text-muted-foreground">Right rows in the top 3, of {N} questions</p>
         <Bars label="6em" room="4.5em" step={500} rows={[{ label: "Without names", value: FOUND.bare / N, text: `${FOUND.bare} of ${N}` }, { label: "With names", value: FOUND.named / N, text: `${FOUND.named} of ${N}` }]} />
       </div>
     );
@@ -182,8 +182,6 @@ export function Found({ at }: { at: number }) {
           <Ask className="mt-[0.6em]">{QUESTION}</Ask>
         </Frame>
       </div>
-      <Down ms={700} />
-      <div className="sc-in" style={wait(850)}><Reply className="mx-auto">?</Reply></div>
     </div>
   );
 }
@@ -237,7 +235,7 @@ export function Rownames({ at }: { at: number }) {
   if (at === 3) {
     return (
       <div className={cn("mx-auto max-w-[28em]", WIDE)}>
-        <p className="t-small mb-[0.6em] text-muted-foreground">With the rule “say that you don’t know”, {N} questions</p>
+        <p className="t-small mb-[0.6em] text-muted-foreground">With “say that you don’t know”, {N} questions</p>
         <table className="w-full border-collapse text-center">
           <thead><tr className="border-b-[1.5px] border-muted-foreground"><td /><th scope="col" className="pb-[0.3em] font-semibold"><Say tone="ok">Right</Say></th><th scope="col" className="pb-[0.3em] font-semibold"><Say tone="bad">Wrong</Say></th><th scope="col" className="pb-[0.3em] font-semibold">No value</th></tr></thead>
           <tbody>
@@ -279,7 +277,7 @@ export function Repeats({ at }: { at: number }) {
   }
   return (
     <div className={cn("mx-auto max-w-[30em]", WIDE)}>
-      <p className="t-small mb-[0.8em] text-muted-foreground">Right help page in the first three, of {HEADER.n} questions</p>
+      <p className="t-small mb-[0.8em] text-muted-foreground">Right help page in the top 3, of {HEADER.n} questions</p>
       <Bars label="6em" room="5em" step={500} rows={[{ label: "With these lines", value: HEADER.kept / HEADER.n, text: `${HEADER.kept} of ${HEADER.n}` }, { label: "Without them", value: HEADER.dropped / HEADER.n, text: `${HEADER.dropped} of ${HEADER.n}` }]} />
     </div>
   );
