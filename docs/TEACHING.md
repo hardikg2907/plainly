@@ -143,7 +143,7 @@ export const cases: Check[]
 - Everything needed was shown in the lesson. Only the situation is new.
 
 ## 8. Facts
-Collect the sources first, and write the lesson from them. Open each source, note the claim in `docs/SOURCES.md` with a short exact quote, and put the 3 to 6 most important ones in the `sources` of the lesson. A page that only shows that a tool exists stays in `docs/SOURCES.md`. A claim that nobody checked goes out. When a result does not fit the story, change the story.
+Collect the sources first, and write the lesson from them. Open each source, note the claim in `docs/SOURCES.md` with a short exact quote, and put the 3 to 6 most important ones in the `sources` of the lesson. A page that only shows that a tool exists stays in `docs/SOURCES.md`. A claim that nobody checked goes out. A claim that follows from the way a thing works, but that nobody measured, needs its reason in the lesson and words such as “expect” or “can”. In `docs/SOURCES.md` its evidence is “follows from”, with the claims behind it. When a result does not fit the story, change the story.
 
 Each measured number comes from a file that a script in `scripts/` made, and never from your keyboard. Before you write “so” after a number, check:
 - **Another cause.** Could the prompt, the form of the answer or a setting explain the result? Change that one thing and measure again.
@@ -151,7 +151,7 @@ Each measured number comes from a file that a script in `scripts/` made, and nev
 - **One right answer.** Each test question has exactly one answer that its page allows. Read the whole page.
 - **All errors.** Count every kind of error, also the ones that do not fit the point. Read the raw answers behind the main number.
 - **Ours or everybody’s.** “A program does this” needs a source. Without one, write “our program” or “our model”. Say once that it is a small model, where it first answers. Its exact name and version stand in `docs/SOURCES.md`, not in the lesson.
-- **Luck.** Several answers to one question are one test. When fewer than about 30 cases stand behind a difference, do not write that one way is better. Say what to do next, or teach the calculation with example numbers.
+- **Luck.** Several answers to one question are one test. When fewer than about 30 cases stand behind a difference, do not write that one way is better. Say what to do next, or teach the calculation with example numbers. Two results that are nearly the same do not prove that a change has no effect: write “does not show a difference”, and never “shows no difference”.
 - **The reason.** When a tool made a result worse, say why anybody still uses it. When nobody knows the cause, say that.
 
 The conditions of each test (how many cases, who wrote them, what was not tested) stand in `docs/SOURCES.md`. The lesson says only what changes a decision of the reader.
