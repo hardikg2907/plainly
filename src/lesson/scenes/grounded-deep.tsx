@@ -36,7 +36,6 @@ export function Named({ at }: { at: number }) {
               <Say tone="bad" ms={600} className="mt-[0.5em]">the page says 30 days, not 14</Say>
             </div>
           ) : null}
-          <Note ms={at ? undefined : 500}>We made this answer up.</Note>
         </>
       ) : (
         <>
@@ -110,7 +109,6 @@ export function Cost({ at }: { at: number }) {
           ))}
         </tbody>
       </table>
-      <Note ms={800}>We made these results up.</Note>
     </div>
   );
   if (at === 2) return (
@@ -164,7 +162,7 @@ export function Cost({ at }: { at: number }) {
         <Points key={at} rule={strict ? STRICT : OURS} price={PRICE} of={Math.max(COST.ours, COST.strict)} />
         <p className="mt-[0.3em] flex flex-wrap items-baseline justify-between gap-x-[1em]"><span className="font-semibold text-bad">wrong answers</span><span>wrong refusals</span></p>
       </div>
-      <div key={`sum ${at}`} {...now(true)}><Sum rule={strict ? STRICT : OURS} /><Note className="mt-[0.4em] text-center" ms={900}>The prices are made up.</Note></div>
+      <div key={`sum ${at}`} {...now(true)}><Sum rule={strict ? STRICT : OURS} /></div>
     </div>
   );
 }

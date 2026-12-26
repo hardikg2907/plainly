@@ -189,7 +189,7 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
     { id: "docs-9", ask: "A handbook repeats a long footer on 200 pages. What is the fairest reason to remove it?", ok: 0, options: [
       o("It takes room in the prompt, and you pay for those tokens", "This is sure. Whether it harms the search, you have to measure."),
-      o("It always makes the search return the wrong pages", "In our small test, the search did not get worse. Do not promise this."),
+      o("It always makes the search return the wrong pages", "In our test, the search did not get worse. Do not promise this."),
       o("A program can’t read a page that has a footer on it", "The program reads it, and copies the footer into the text."),
     ] },
   ],

@@ -6,7 +6,7 @@ export const PACK_FOR = new Set(["help-centre", "prove-it"]);
 export const PACK_URL = "/takehome/help-centre-pack.zip";
 
 const FILES = [
-  { name: "help-centre/", text: `${PAGE_COUNT} short help pages in Markdown. The shop is invented.` },
+  { name: "help-centre/", text: `${PAGE_COUNT} short help pages in Markdown.` },
   { name: "questions.json", text: `${QUESTION_COUNT} questions, each with the page that answers it.` },
   { name: "check.py", text: "Scores your search. It needs Python and no packages." },
 ];

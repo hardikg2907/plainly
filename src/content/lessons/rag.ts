@@ -140,7 +140,7 @@ export const rag: Lesson = {
       keep: "The system prompt, the question, the answer and the pages share one context window.",
       beats: [
         { say: "The app puts pages into the prompt. But how many fit? The [[context-window|context window]] is for the whole call.\nThe system prompt and the question use a part of it, and the answer counts too.", pic: "One long bar for the window. Parts of it are named: system prompt, question, answer.", panel: scene("room", 0) },
-        { say: `Let us calculate with a small window of ${num(WINDOW)} tokens. All these numbers are made up.\nThe system prompt takes ${RULES} tokens, and the question takes ${QUESTION}.`, pic: `A bar of ${num(WINDOW)} tokens. ${RULES} are filled by the system prompt and ${QUESTION} by the question.`, panel: scene("room", 1) },
+        { say: `Let us calculate with a small window of ${num(WINDOW)} tokens.\nThe system prompt takes ${RULES} tokens, and the question takes ${QUESTION}.`, pic: `A bar of ${num(WINDOW)} tokens. ${RULES} are filled by the system prompt and ${QUESTION} by the question.`, panel: scene("room", 1) },
         { say: `The answer is not written yet, so we limit its length with a setting: [[max-tokens|max output tokens]].\nWe set it to ${ANSWER}, and keep ${ANSWER} tokens free. The pages get what is left.`, pic: `${ANSWER} tokens at the end of the bar are kept for the answer. The rest has a question mark.`, panel: scene("room", 2) },
       ],
     },
@@ -203,7 +203,7 @@ export const rag: Lesson = {
         { say: "So the page is needed. But is it enough? A customer asks how heavy one parcel can be.\nThis time the model has the right page, “Parcel size limits”.", pic: "The page “Parcel size limits” in the prompt. It has two rules: up to 30 kg for one parcel, with freight for a larger one, and up to 10 kg for a pickup point.", panel: scene("parcel", 0) },
         { say: "It answers that a parcel can weigh up to 30 kg, but above 10 kg it goes only by freight.\nThe first half is right. The second half is false.", pic: `The answer of the model: “${parcel.page}” The second half is marked as false.`, panel: scene("parcel", 1) },
         { say: "On the page, 10 kg is the limit for a pickup point. Freight is for parcels over the large limit.\nThe model mixed two rules, as it did with the 30 days for the earbuds.", pic: "The page again. Lines join “10 kg” to the pickup points and “freight” to the larger parcel.", panel: scene("parcel", 2) },
-        { say: `We first let a script check the answers. It looked for “30 kg”, found it, and said: right.\nOne of ${everyday.length} everyday questions went wrong like this, so it is a small test.`, pic: "The answer with “30 kg” marked, and a green check from the script. The false half has no mark.", panel: scene("parcel", 3) },
+        { say: `We first let a script check the answers. It looked for “30 kg”, found it, and said: right.\nOne of ${everyday.length} everyday questions went wrong like this.`, pic: "The answer with “30 kg” marked, and a green check from the script. The false half has no mark.", panel: scene("parcel", 3) },
         { say: "So read a sample of answers next to their pages, sentence by sentence.\nAnd show the source page with each answer, so that people can check it.", pic: "An answer next to its page. Under the answer stands “Source: Parcel size limits”.", panel: scene("parcel", 4) },
       ],
     },

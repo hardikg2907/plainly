@@ -61,7 +61,6 @@ export function Scores({ at }: { at: number }) {
           })}
         </tbody>
       </table>
-      <Note className="mt-[0.8em]">We made up these logits.</Note>
     </div>
   );
 }
@@ -120,7 +119,6 @@ export function Softmax({ at }: { at: number }) {
           </ul>
         ) : null}
         {at === 3 ? <p className="sc-fade font-medium">Total: <b className="font-semibold">{SOFT_TOTAL}</b></p> : null}
-        {at < 4 ? <Note className="mt-[0.4em]">We made up these logits.</Note> : null}
       </div>
     </div>
   );
@@ -200,7 +198,7 @@ export function Rare({ at }: { at: number }) {
     <div className={cn(BOX, "flex flex-col gap-[0.9em]")}>
       <div className="sc-in"><Ask>What is the capital of Nepal?</Ask></div>
       <div className="sc-in self-end" style={wait(300)}><Reply tone="bad" className="leading-relaxed break-all"><Mark>{SAMPLE.slice(0, 4)}</Mark>{SAMPLE.slice(4)}</Reply></div>
-      <Note>A real answer at temperature 2, with every word allowed.</Note>
+      <Note>An answer at temperature 2, with every word allowed.</Note>
     </div>
   );
   if (at === 1) return (
@@ -214,7 +212,6 @@ export function Rare({ at }: { at: number }) {
           </li>
         ))}
       </ul>
-      <Note className="mt-[1em]">We made up the strange token.</Note>
     </div>
   );
   if (at === 2) return (
@@ -224,7 +221,6 @@ export function Rare({ at }: { at: number }) {
         <Legend mark="rounded-[2px] bg-foreground/35">The good tokens</Legend>
         <Legend mark="rounded-[2px] bg-keyword/70">Very many strange tokens, each one thin</Legend>
       </ul>
-      <Note className="mt-[0.8em]">A sketch. Its sizes are not measured.</Note>
     </div>
   );
   if (at === 3) return (
@@ -261,7 +257,6 @@ export function Cut({ at }: { at: number }) {
       <ul className="mt-[1em] flex flex-wrap gap-x-[1.4em] gap-y-[0.3em]">
         {STRIP.map((s, i) => <Legend key={s.word} mark={cn("rounded-[2px]", SHADE[i])}>{s.word}</Legend>)}
       </ul>
-      <Note className="mt-[0.8em]">A sketch. Its sizes are not measured.</Note>
     </div>
   );
   if (at === 2) return (

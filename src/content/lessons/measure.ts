@@ -87,7 +87,7 @@ export const measure: Lesson = {
       id: "total", kind: "show", title: "A total can hide a group",
       keep: "Look at each group, and make the test set look like real use.",
       beats: [
-        { say: `Let us write recall@3 in percent. The old search gets ${share(m.all)}, and the new one ${share(j.all)}. (Its MRR is also ${mrr("position").toFixed(2)}, but that is a coincidence.)\nThat looks like a clear win. But a total can hide something.`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
+        { say: `Let us write recall@3 in percent. The old search gets ${share(m.all)}, and the new one ${share(j.all)}.\nThat looks like a clear win. But a total can hide something.`, pic: "Two bars. The new search has the longer one.", panel: scene("mix", 0) },
         { say: `We know this from the last lesson. With codes, the new search went up, from ${m.code.hits} to ${j.code.hits}.\nWith plain questions, it went down, from ${m.plain.hits} to ${j.plain.hits}. So few can be luck, but the total does not even show it.`, pic: `Two pairs of bars. Codes: ${m.code.hits} and ${j.code.hits} of ${m.code.n}. Plain questions: ${m.plain.hits} and ${j.plain.hits} of ${m.plain.n}.`, panel: scene("mix", 1) },
         { say: `The total has one more problem. ${m.code.n} of our ${m.all.n} test questions are about codes, so codes decide most of it.\nBut this is only the mix of our list. We chose it ourselves.`, pic: `The two bars again. Under them are ${m.all.n} boxes, one for each test question: ${m.code.n} codes and ${m.plain.n} plain ones.`, panel: scene("mix", 3) },
         { say: "Real customers can have another mix. Let us say that only 1 of 10 asks about a code, and 9 ask something plain.\nSo here we count people, and not the questions on our list.", pic: "Ten people appear under the boxes. One of them is marked, because this one asks about a code.", panel: scene("mix", 4) },
@@ -153,7 +153,7 @@ export const measure: Lesson = {
       id: "by-hand", kind: "show", title: "Two scores by hand",
       keep: "Recall@3 counts the right pages in the top 3. MRR gives each rank its points, and takes the average.",
       beats: [
-        { say: "Take four made-up questions. The right page is at rank 1 for the first one, and at rank 3 for the second.\nFor the third, the search does not find it. For the fourth, it is at rank 2.", pic: "Four questions, each with the rank of the right page: 1, 3, not found, 2.", panel: scene("sums", 0) },
+        { say: "Take four questions. The right page is at rank 1 for the first one, and at rank 3 for the second.\nFor the third, the search does not find it. For the fourth, it is at rank 2.", pic: "Four questions, each with the rank of the right page: 1, 3, not found, 2.", panel: scene("sums", 0) },
         { say: `Recall@3 only asks if the page is in the top 3. That is true for ${FOUND} of the ${PLACES.length} questions.\nSo recall@3 is ${FOUND} ÷ ${PLACES.length} = ${RECALL}.`, pic: `A tick next to ${FOUND} questions, and none next to the one without a page.`, panel: scene("sums", 1) },
         { say: "MRR gives points for the rank: 1 for rank 1, then 1/2 for rank 2, and 1/3 for rank 3.\nA page that is not found gets 0. Then we take the average of the points over all questions.", pic: "A table of points: rank 1 gets 1, rank 2 gets 1/2, rank 3 gets 1/3, not found gets 0.", panel: scene("sums", 2) },
       ],
@@ -177,7 +177,7 @@ export const measure: Lesson = {
       id: "bag", kind: "show", title: "New tests from the same questions",
       keep: "Draw new tests from your own results, with repeats, and keep the middle 95% of their scores.",
       beats: [
-        { say: "How far can a score move with other questions? We have no others, but we can use ours in a new way.\nTake five made-up results: four right, and one wrong.", pic: "A bag with five balls: four say right, and one says wrong.", panel: scene("draw", 0) },
+        { say: "How far can a score move with other questions? We have no others, but we can use ours in a new way.\nTake five results: four right, and one wrong.", pic: "A bag with five balls: four say right, and one says wrong.", panel: scene("draw", 0) },
         { say: "Draw one result from the bag, write it down, and put it back. Do this five times.\nThat is one new test, for example: right, wrong, right, right, right.", pic: "One ball comes out, its result is written down, and it goes back. Five results stand in a row.", panel: scene("draw", 1) },
         { say: "Because each result goes back, one can come twice, and another one not at all.\nSo a new test can have five right, or only three. It is like a different mix of customers.", pic: "Three new tests under each other, with 5, 4 and 3 right results.", panel: scene("draw", 2) },
         { say: `Now do this many times, say ${TRIES.toLocaleString("en-US")} times, and sort the scores from low to high.\nCut off the lowest 2.5% and the highest 2.5%. What stays is the middle 95%.`, pic: "Many scores in a sorted row. A small part at each end is cut off, and the middle stays.", panel: scene("draw", 3) },
@@ -195,9 +195,9 @@ export const measure: Lesson = {
       keep: "A score stands with its confidence interval. More questions make the interval narrower.",
       beats: [
         { say: `For our five results, the middle 95% runs from ${BAG_LOW} of ${bag} to ${BAG_HIGH} of ${bag}.\nSo ${bagRight} of ${bag} gets a 95% [[confidence-interval|confidence interval]] of ${(100 * BAG_LOW) / bag}% to ${(100 * BAG_HIGH) / bag}%, found by the [[bootstrap|bootstrap]].`, pic: `A line from 0% to 100%. A point stands at ${(100 * bagRight) / bag}%, and a band runs from ${(100 * BAG_LOW) / bag}% to ${(100 * BAG_HIGH) / bag}%.`, panel: scene("bounds", 0) },
-        { say: `Now our real results. We drew ${DRAWS.toLocaleString("en-US")} new tests for each search.\nThe old one has ${OLD.score}, with an interval of ${OLD.from} to ${OLD.to}. The new one has ${NEW.score}, with ${NEW.from} to ${NEW.to}.`, pic: `Two points with their bands: ${OLD.score} from ${OLD.from} to ${OLD.to}, and ${NEW.score} from ${NEW.from} to ${NEW.to}.`, panel: scene("bounds", 1) },
+        { say: `Now our own results. We drew ${DRAWS.toLocaleString("en-US")} new tests for each search.\nThe old one has ${OLD.score}, with an interval of ${OLD.from} to ${OLD.to}. The new one has ${NEW.score}, with ${NEW.from} to ${NEW.to}.`, pic: `Two points with their bands: ${OLD.score} from ${OLD.from} to ${OLD.to}, and ${NEW.score} from ${NEW.from} to ${NEW.to}.`, panel: scene("bounds", 1) },
         { say: `The two intervals share a part, from ${NEW.from} to ${OLD.to}.\nSo the intervals alone don’t show that the new search is better. They don’t show that it isn’t, either.`, pic: "The part that both bands share is marked.", panel: scene("bounds", 2) },
-        { say: `More questions give a narrower interval. Take two made-up tests with the same score: ${TEN.hits} of ${TEN.n}, and ${HUNDRED.hits} of ${HUNDRED.n}.\nThe first has an interval of ${TEN.from} to ${TEN.to}, the second of ${HUNDRED.from} to ${HUNDRED.to}.`, pic: `Two bands around ${TEN.score}. The one for ${TEN.n} questions is wide, the one for ${HUNDRED.n} is narrow.`, panel: scene("bounds", 3) },
+        { say: `More questions give a narrower interval. Take two tests with the same score: ${TEN.hits} of ${TEN.n}, and ${HUNDRED.hits} of ${HUNDRED.n}.\nThe first has an interval of ${TEN.from} to ${TEN.to}, the second of ${HUNDRED.from} to ${HUNDRED.to}.`, pic: `Two bands around ${TEN.score}. The one for ${TEN.n} questions is wide, the one for ${HUNDRED.n} is narrow.`, panel: scene("bounds", 3) },
       ],
     },
     {

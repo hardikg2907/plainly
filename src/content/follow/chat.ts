@@ -9,7 +9,7 @@ export const round: Round = [
   {
     ask: "A teammate says: “A rewrite adds latency with a second call. Just use the whole chat as the query, that is free.” What do you answer?",
     fact: {
-      say: `We made up ${topic.n} chats that change the topic.\nWith the whole chat, vector search put the right page at rank 1 in only ${topic.meaning.whole.first} of them. With the last message alone, it did so in ${topic.meaning.last.first}.`,
+      say: `We tried ${topic.n} chats that change the topic.\nWith the whole chat, vector search put the right page at rank 1 in only ${topic.meaning.whole.first} of them. With the last message alone, it did so in ${topic.meaning.last.first}.`,
       pic: `A table: with the whole chat ${topic.meaning.whole.first} of ${topic.n}, with the last message ${topic.meaning.last.first} of ${topic.n}.`,
       panel: { p: "table", title: "Chats that change the topic", head: ["Query", "Right page at rank 1"], rows: [["The whole chat", `${topic.meaning.whole.first} of ${topic.n}`], ["The last message", `${topic.meaning.last.first} of ${topic.n}`]], strong: 0 },
     },

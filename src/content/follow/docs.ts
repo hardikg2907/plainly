@@ -27,9 +27,9 @@ export const round: Round = [
   {
     ask: "Customers can’t find serial numbers that are printed on your scanned stock sheet. What is your plan?",
     fact: {
-      say: "We read one made-up sheet with OCR.\nAll prices were right, and some codes were not.",
-      pic: `A table of the small test. One code on the paper was ${code}, and the text had ${misread}.`,
-      panel: { p: "table", title: "One made-up sheet, read by a program", head: ["What", "Result"], rows: [["Wrong codes", `${scan.wrong} of ${scan.codes}`], ["Wrong prices", `${scan.wrongPrices} of ${scan.prices}`], ["One wrong code", `${code} read as ${misread}`]], strong: 0 },
+      say: "We read one sheet with OCR.\nAll prices were right, and some codes were not.",
+      pic: `A table of the test. One code on the paper was ${code}, and the text had ${misread}.`,
+      panel: { p: "table", title: "One sheet, read by a program", head: ["What", "Result"], rows: [["Wrong codes", `${scan.wrong} of ${scan.codes}`], ["Wrong prices", `${scan.wrongPrices} of ${scan.prices}`], ["One wrong code", `${code} read as ${misread}`]], strong: 0 },
     },
     options: [
       { text: "Lower the lowest allowed score, so that near codes also count", why: "A close code can belong to another device. Then the customer gets a wrong part." },

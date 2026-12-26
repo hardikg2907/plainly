@@ -111,7 +111,6 @@ export function Room({ at }: { at: number }) {
       </ul>
       {/* One height for all beats, so the strip stands still. */}
       <div {...now(at >= 3)} className="mt-[1.4em] min-h-[11em] max-[899px]:mt-[0.8em] max-[899px]:min-h-[9.5em]">
-        {at === 1 ? <Note ms={300}>All these numbers are made up.</Note> : null}
         {at === 3 ? <Calculation /> : null}
         {at >= 4 ? (
           <ul aria-label="Pages, the best one first" className="flex flex-col gap-[0.4em]">

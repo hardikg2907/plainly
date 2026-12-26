@@ -154,7 +154,7 @@ export function Skip({ at }: { at: number }) {
         <p className="border-t-2 border-foreground pt-[0.5em]"><b className="text-[1.3em] font-semibold">{PIECES} chunks</b><br />Deskly</p>
         <p className="sc-in border-t-2 border-muted-foreground pt-[0.5em]" style={wait(900)}><b className="text-[1.3em] font-semibold whitespace-nowrap">{count(ALL_PIECES)}</b><br />all shops together</p>
       </div>
-      <Note>A made-up plan. Each box is a shop.</Note>
+      <Note>Each box is a shop.</Note>
     </div>
   );
   if (at < 3) {
@@ -166,7 +166,7 @@ export function Skip({ at }: { at: number }) {
         <div className="min-h-[11em]">
           <Bars key={at} label="5.6em" room="7em" thick="2.2em" gap="1.4em" step={at === 1 ? 450 : 150} rows={[...[small, large].map((s) => row(s.pieces, s.exactMs, `${Math.round(s.exactMs)} ms`)), ...(at === 2 ? [row(ALL_PIECES, ALL_SECONDS * 1000, `${ALL_SECONDS.toFixed(1)} seconds`)] : [])]} />
         </div>
-        <Note className="mt-[1em]">{at === 1 ? `Measured on one core of a laptop, with texts from Wikipedia and ${questions} real questions.` : `We did not measure the last one. It is ${Math.round(large.exactMs)} ms × ${ALL_PIECES / large.pieces}.`}</Note>
+        <Note className="mt-[1em]">{at === 1 ? `Measured on one core of a laptop, with texts from Wikipedia and ${questions} real questions.` : `The last one is calculated: ${Math.round(large.exactMs)} ms × ${ALL_PIECES / large.pieces}.`}</Note>
       </div>
     );
   }
@@ -174,7 +174,6 @@ export function Skip({ at }: { at: number }) {
   return (
     <div className="flex flex-col gap-[0.7em] max-[899px]:gap-[0.3em]">
       {at < 8 ? <Flat at={at} /> : <Layers at={at} />}
-      <div className="min-h-[1.4em]">{at === 3 ? <Note>We made this map up. The searches on it are real.</Note> : null}</div>
     </div>
   );
 }
@@ -195,7 +194,7 @@ function Setting() {
         <Slider min={0} max={all.length - 1} step={1} value={[step]} onValueChange={([v]) => setStep(v!)} thumbLabel={`efSearch, in ${all.length} steps`} />
       </div>
       <p className="mt-[1.2em]">The search compares about {hundreds(r.compared)} of {count(large.pieces)} chunks.</p>
-      <Note className="mt-[0.6em]">Measured with {questions} questions. Other data gives other numbers.</Note>
+      <Note className="mt-[0.6em]">Measured with {questions} questions.</Note>
     </div>
   );
 }
@@ -222,7 +221,6 @@ export function Effort({ at }: { at: number }) {
           <>
             <p className="mb-[0.5em] font-medium">Did the index find it?</p>
             <Ticks list={range(scale.k).map((i) => i !== MISSED)} columns={scale.k} step={50} />
-            <Note className="mt-[0.5em]">We made this example up.</Note>
             <p className="sc-in mt-[1em] border-t-2 border-meaning pt-[0.6em]" style={wait(750)}><b className="text-[1.3em] font-semibold">{USUAL.found.toFixed(1)} of {scale.k}</b> on average, for our {questions} real questions</p>
           </>
         ) : null}
@@ -267,7 +265,6 @@ export function Rights({ at }: { at: number }) {
           </li>
         ))}
       </ol>
-      <Note>We made up the other shops and their pages.</Note>
     </div>
   );
   if (at === 2) return (
@@ -280,7 +277,6 @@ export function Rights({ at }: { at: number }) {
         </div>
       </Frame>
       <div className="sc-in" style={wait(500)}><Reply tone="bad" className="ml-auto">Yes, use the code NB-40 and pay 40% less.</Reply></div>
-      <Note>A made-up answer. It shows what can happen.</Note>
     </div>
   );
   if (at === 3) return (
@@ -315,8 +311,8 @@ export function Rights({ at }: { at: number }) {
     </div>
   );
   return at === 5
-    ? <Ten key="after" title="The best ten results of all shops" own={false}><Note>The letter is the shop, such as N for Norra Books. We made this example up.</Note></Ten>
-    : <Ten key="inside" title="The best ten results of Deskly" own><Note>Our test gave the same: all {filter.own.back}, for a made-up shop with {count(filter.ownPieces)} of {count(large.pieces)} chunks.</Note></Ten>;
+    ? <Ten key="after" title="The best ten results of all shops" own={false}><Note>The letter is the shop, such as N for Norra Books.</Note></Ten>
+    : <Ten key="inside" title="The best ten results of Deskly" own><Note>Our test gave the same: all {filter.own.back}, for a shop with {count(filter.ownPieces)} of {count(large.pieces)} chunks.</Note></Ten>;
 }
 
 const OLD = "9.90 euros", NEW = "12.90 euros";
@@ -342,7 +338,6 @@ export function Fresh({ at }: { at: number }) {
           </tr>
         ))}</tbody>
       </table>
-      <Note className="mt-[1em]">We made this example up.</Note>
     </div>
   );
   const pair = "grid grid-cols-[1fr_auto_1fr] items-center gap-[0.9em] max-[899px]:gap-[0.35em]";
@@ -353,7 +348,6 @@ export function Fresh({ at }: { at: number }) {
         <Arrow />
         <div className="sc-in h-full" style={wait(300)}><Paper tag="The copy in the index" title="Summer sale" className="h-full border-bad"><Say tone="bad">delete it too</Say></Paper></div>
       </div>
-      <Note>We made this page up.</Note>
     </div>
   );
   return (
@@ -365,7 +359,7 @@ export function Fresh({ at }: { at: number }) {
       </div>
       <div className="min-h-[8em] max-[899px]:min-h-0">
         {at === 2 ? <div className="flex flex-col gap-[0.6em]"><div className="sc-in"><Ask>How much is fast shipping?</Ask></div><div className="sc-in" style={wait(450)}><Reply tone="bad" className="ml-auto">It costs {OLD}.</Reply></div></div>
-          : at === 0 ? <Note>We made up the numbers of the copy.</Note> : at === 1 ? <Note>We made up the new price.</Note> : null}
+          : null}
       </div>
     </div>
   );

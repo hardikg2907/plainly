@@ -35,7 +35,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "earbuds-log", kind: "log", title: "The 30-day answer is back", minutes: 5, lesson: "chunk",
-    intro: ["The assistant has the right help page, and it still told a customer 30 days for opened earbuds. This is the log of that request. We made it up for this drill."],
+    intro: ["The assistant has the right help page, and it still told a customer 30 days for opened earbuds. This is the log of that request."],
     ask: "Click the line where it went wrong first.",
     lines: ["question   I opened the earbuds. How many days do I have to return them?", "rewrite    return policy days", "search     1  0.71  Refund policy, How long you have", "           2  0.66  Refund policy, How the money comes back", "           3  0.61  Cancel an order, After it ships", "           4  0.60  Refund policy, Opened items", "prompt     uses the top 3 results", "answer     You have 30 days to return them."],
     bad: [1],

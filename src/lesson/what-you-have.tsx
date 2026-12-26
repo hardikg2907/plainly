@@ -117,7 +117,7 @@ export function Further({ lesson }: { lesson: Lesson }) {
         ))}
       </ul>
       <Closed title="Sources" quiet>
-        <p className="type-label text-muted-foreground">The facts in this lesson come from these pages. We measured the numbers about Deskly ourselves.</p>
+        <p className="type-label text-muted-foreground">The facts in this lesson come from these pages. Deskly is our example shop. Where a lesson says “in our test”, we measured the numbers ourselves.</p>
         <ul className="mt-4 flex flex-col gap-4">
           {lesson.sources.map((s) => (
             <li key={s.url} className="type-body">

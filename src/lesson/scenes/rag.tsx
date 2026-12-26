@@ -4,7 +4,7 @@ import { Ask, Bars, Dots, Frame, Mark, Mini, nameOf, Note, now, Paper, range, Sa
 import { MODEL as model, PAGE_COUNT, tokensPerPage } from "./rag.data";
 import { piles } from "./piles";
 
-const SOURCE = `${model.runs} real answers from a small model, ${model.model}.`;
+const SOURCE = `${model.runs} answers from a small model, ${model.model}.`;
 const PILES = [{ key: "14", label: "14 days", tone: "ok" as const }, { key: "30", label: "30 days", tone: "bad" as const }, { key: "other", label: "other", tone: "bad" as const }, { key: "none", label: "no time" }];
 const LUCK = [{ key: "14", label: "14 days, by luck", tone: "bad" as const }, ...PILES.slice(1)];
 

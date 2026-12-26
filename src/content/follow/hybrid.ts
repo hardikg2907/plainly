@@ -8,7 +8,7 @@ const plain = change("meaning", "position", "plain"), code = change("meaning", "
 
 export const round: Round = [
   {
-    ask: `On our small test, adding the raw scores finds ${sum.hits} of ${sum.n} pages, and RRF ${rrf.hits === sum.hits ? "the same number" : rrf.hits}. Why not just add them?`,
+    ask: `In our test, adding the raw scores finds ${sum.hits} of ${sum.n} pages, and RRF ${rrf.hits === sum.hits ? "the same number" : rrf.hits}. Why not just add them?`,
     options: [
       { text: "Because a sum takes more time than RRF for each question", why: "Both are a few additions. The time goes into the two searches." },
       { text: "Because nothing keeps the two scales in balance", why: "A BM25 score has no upper limit. With other words or longer pages, it can decide alone." },

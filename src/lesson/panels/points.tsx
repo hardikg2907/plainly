@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { Label } from "./parts";
 
 const PAGES = [
   { name: "Page A", list1: "rank 1", list2: "missing", sum: `${(1 / 61).toFixed(5)} + 0`, total: 1 / 61 },
@@ -34,7 +33,6 @@ export default function Points({ answered }: { answered: boolean }) {
           ))}
         </tbody>
       </table>
-      <Label className="mt-[1em]">We made these two pages up.</Label>
     </>
   );
 }

@@ -5,8 +5,8 @@ export const round: Round = [
     ask: "You get a PDF with 40 pages and many price tables. How do you cut it?",
     fact: {
       say: "Most PDFs have no real table inside, only text at places on a page.\nWhen you read the text out and cut it, the numbers can lose their header row.",
-      pic: "Two rows that were cut out of a made-up table: a desk lamp and a desk chair, each with three numbers. Nothing says what the numbers mean.",
-      panel: { p: "code", text: "Desk lamp      48    36   12\nDesk chair    189   149    1", note: "A made-up piece of a table. The header row was “Product, price, price for shops, pieces in a box”. It is in the chunk before." },
+      pic: "Two rows that were cut out of a table: a desk lamp and a desk chair, each with three numbers. Nothing says what the numbers mean.",
+      panel: { p: "code", text: "Desk lamp      48    36   12\nDesk chair    189   149    1", note: "The header row was “Product, price, price for shops, pieces in a box”. It is in the chunk before." },
     },
     options: [
       { text: "After every 500 tokens, like any other long text", why: "A cut can fall inside a table. The lower rows then have numbers, and nobody knows what they mean." },

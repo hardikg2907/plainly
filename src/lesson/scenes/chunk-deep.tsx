@@ -81,7 +81,6 @@ export function Blur({ at }: { at: number }) {
       <p {...now(at === 2)} className={cn("mt-[0.6em] min-h-[1.6em] text-center font-medium", at === 2 ? "sc-fade" : "invisible")} style={wait(700)}>
         First dimension: {TOKENS.map(([, v]) => v[0]).join(" + ")} = {total(0)}, and {total(0)} ÷ {TOKENS.length} = {AVERAGE[0]}
       </p>
-      <Note className="mt-[0.6em] text-center">We made up this cut and these numbers.</Note>
     </div>
   );
 }
@@ -115,7 +114,6 @@ export function Average({ at }: { at: number }) {
     <div className={LARGE}>
       <Pair key={at} name={at === 2 ? "Refund chunk" : "Whole page"} values={at === 2 ? QUESTION : PAGE} ms={150} />
       <p key={`s${at}`} className="sc-in mt-[1.1em] text-center text-[1.4em] font-semibold" style={wait(450)}>Score {at === 2 ? "1" : "?"}</p>
-      <Note className="mt-[0.8em] text-center">We made up these numbers.</Note>
     </div>
   );
   return (
@@ -129,7 +127,6 @@ export function Average({ at }: { at: number }) {
         </li>
       </ul>
       <p {...now(at === 1)} className={cn("mt-[0.7em] text-center font-medium", at ? "sc-fade" : "invisible")} style={wait(900)}>First dimension: ({LISTS.map((l) => l.values[0]).join(" + ")}) ÷ {LISTS.length} = {PAGE[0]}</p>
-      <Note className="mt-[0.6em] text-center">We made up these numbers.</Note>
     </div>
   );
 }

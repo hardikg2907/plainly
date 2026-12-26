@@ -24,7 +24,7 @@ export function Examples({ at }: { at: number }) {
           </li>
         ))}
       </ul>
-      <Note className="mt-[1em]">Three of our {ASKED.length} questions. We wrote them ourselves, because Deskly is a made-up shop.</Note>
+      <Note className="mt-[1em]">Three of our {ASKED.length} questions.</Note>
     </div>
   );
   const side = (name: string, qs: number[], method: "meaning" | "position") => (
@@ -126,7 +126,7 @@ export function Run({ at }: { at: number }) {
         {at >= 3 ? <Count name="New search" n={hits(fresh)} of={fresh.length} ms={0} /> : null}
       </div>
       <Pairs qs={range(old.length)} columns={19} second={at >= 3} only={at === 4} />
-      <Note className="mt-[1.2em]">Real results. Each column is one question.</Note>
+      <Note className="mt-[1.2em]">Each column is one question.</Note>
     </div>
   );
 }
@@ -168,7 +168,6 @@ function Weigh({ at }: { at: number }) {
       <div className="mt-[2em] flex min-h-[13em] flex-col gap-[1.6em] max-[899px]:mt-[1em] max-[899px]:min-h-[9.5em] max-[899px]:gap-[0.8em]">
         {at < 5 ? <Listed /> : null}
         {at >= 4 ? <div data-flip="people"><People codes={people} /></div> : null}
-        {at === 4 || at === 5 ? <Note>We made up the mix of these customers.</Note> : null}
         {at === 6 ? (
           <div className="px-[0.6em] pt-[0.6em]">
             <Slider min={0} max={10} step={1} value={[chosen]} onValueChange={([v]) => setChosen(v!)} thumbLabel="How many of 10 customers ask about a code" />

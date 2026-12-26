@@ -86,7 +86,7 @@ export const hybrid: Lesson = {
       options: ["Page A", "Page B"], ok: 1,
       miss: { 0: "It gets a score from one list only." },
       hint: "Page A gets a score once. How often does page B get one?",
-      then: ["Rank 2 twice is worth nearly double one rank 1.", `On our small test, adding the raw scores also finds ${added.hits} of ${j.all.n}. With other scores it can go wrong. RRF skips the scores, but a weak list still counts in full.`],
+      then: ["Rank 2 twice is worth nearly double one rank 1.", `In our test, adding the raw scores also finds ${added.hits} of ${j.all.n}. With other scores it can go wrong. RRF skips the scores, but a weak list still counts in full.`],
       panel: { p: "points" },
     },
     {
@@ -217,7 +217,7 @@ export const hybrid: Lesson = {
         { say: `RRF gives this weak list the same weight as the good one. Hybrid search finds ${TYPED.word.joined} of ${TYPED.word.n}.\nVector search alone found ${TYPED.word.meaning}. Fusion made it worse.`, pic: `Three bars for “error 781”: keyword ${TYPED.word.keyword}, vector ${TYPED.word.meaning}, hybrid ${TYPED.word.joined}.`, panel: scene("typed", 5) },
         { say: "One repair: cut every code into its letters and its number, in the pages and in the questions.\nThen “E-781”, “E781” and “error 781” all share the word “781”.", pic: "“E-781”, “E781” and “error 781” are cut, and each one has the word “781”.", panel: scene("typed", 6) },
         { say: `With this cut, keyword search finds ${REPAIRED.keyword} of ${TYPED.written.n} in all ${REPAIRED.ways} ways of typing we tried. Hybrid search finds ${REPAIRED.least} to ${REPAIRED.most}.\nFor codes typed as on the page, it lost ${TYPED.written.joined - TYPED.written.splitJoined === 1 ? "one page" : `${TYPED.written.joined - TYPED.written.splitJoined} pages`}.`, pic: `A table: the ${REPAIRED.ways} ways of typing, each with the result after the repair.`, panel: scene("typed", 7) },
-        { say: "We made the repair after we saw the problem, so test it on new questions.\nA bare number could also match a price, which we did not test.", pic: "The word “781” matches a code and also a price.", panel: scene("typed", 8) },
+        { say: "But the repair was built for exactly these questions, so test it on new ones.\nA bare number could also match a price.", pic: "The word “781” matches a code and also a price.", panel: scene("typed", 8) },
       ],
     },
     {
@@ -236,7 +236,7 @@ export const hybrid: Lesson = {
         `A text is already cut into words here. \`chunks\` has a list of words for each name. \`hybrid_chunks\` holds our ${PIECES} real chunks in this form.`,
       ],
       data: ["hybrid_chunks"],
-      given: "# 58 made-up chunks of 5 words. One has the code, and 25 have the word \"error\".\nhand = {\"list\": [\"e-781\", \"error\", \"error\", \"x\", \"x\"]}\nfor n in range(24):\n    hand[f\"other {n}\"] = [\"error\", \"x\", \"x\", \"x\", \"x\"]\nfor n in range(33):\n    hand[f\"plain {n}\"] = [\"x\", \"x\", \"x\", \"x\", \"x\"]\n\ndef best(scores):\n    found = [name for name in scores if scores[name] > 0]\n    return sorted(found, key=lambda name: -scores[name])[:3]\n\nimport re\nSMALL = set(\"a an and are at be by can do does for from get has have how i in is it its me my not of on or that the to up was what when where which will with you your we our\".split())\n\n# Cuts a text into words, as our search does: in small letters, without stop words such as \"the\", and without endings such as \"ing\" (stemming).\ndef words_of(text):\n    found = re.findall(r\"[a-z]+-[a-z]?[0-9]+|[a-z]+|[0-9]+\", text.lower())\n    return [re.sub(r\"(ing|ed|es|s)$\", \"\", word) if len(word) > 4 else word for word in found if word not in SMALL]\n",
+      given: "# 58 chunks of 5 words. One has the code, and 25 have the word \"error\".\nhand = {\"list\": [\"e-781\", \"error\", \"error\", \"x\", \"x\"]}\nfor n in range(24):\n    hand[f\"other {n}\"] = [\"error\", \"x\", \"x\", \"x\", \"x\"]\nfor n in range(33):\n    hand[f\"plain {n}\"] = [\"x\", \"x\", \"x\", \"x\", \"x\"]\n\ndef best(scores):\n    found = [name for name in scores if scores[name] > 0]\n    return sorted(found, key=lambda name: -scores[name])[:3]\n\nimport re\nSMALL = set(\"a an and are at be by can do does for from get has have how i in is it its me my not of on or that the to up was what when where which will with you your we our\".split())\n\n# Cuts a text into words, as our search does: in small letters, without stop words such as \"the\", and without endings such as \"ing\" (stemming).\ndef words_of(text):\n    found = re.findall(r\"[a-z]+-[a-z]?[0-9]+|[a-z]+|[0-9]+\", text.lower())\n    return [re.sub(r\"(ing|ed|es|s)$\", \"\", word) if len(word) > 4 else word for word in found if word not in SMALL]\n",
       parts: [
         {
           title: "The IDF of a rare word",
@@ -268,7 +268,7 @@ export const hybrid: Lesson = {
         },
         {
           title: "The BM25 score of each chunk",
-          say: "`chunks` has the words of each chunk, and the tests use `hand`, 58 made-up chunks. `word_idf` is the IDF of the word, and `part` is the factor for its TF. What do we add to the score?",
+          say: "`chunks` has the words of each chunk, and the tests use `hand`, 58 short chunks. `word_idf` is the IDF of the word, and `part` is the factor for its TF. What do we add to the score?",
           code: "def bm25(query, chunks):\n    average = sum(len(words) for words in chunks.values()) / len(chunks)\n    scores = {name: 0 for name in chunks}\n    for word in set(query):\n        with_word = sum(word in words for words in chunks.values())\n        word_idf = idf(len(chunks), with_word)\n        for name, words in chunks.items():\n            count = words.count(word)\n            if count:\n                part = tf_part(count, len(words), average)\n                scores[name] += ___\n    return scores\n",
           fill: ["word_idf * part"], was: { points: "word_idf", times: "part" },
           python: [

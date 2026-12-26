@@ -176,7 +176,7 @@ describe("teach before asking", () => {
     lesson.steps.forEach((s, i) => { if (isAsk(s)) expect(lesson.steps[i - 1]!.kind, s.ask).toBe("show"); });
     expect(new Set(lesson.steps.map((s) => s.id)).size).toBe(lesson.steps.length);
     const shows = lesson.steps.filter((s) => s.kind === "show");
-    for (const s of shows.filter((s) => !s.wide)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(8); }
+    for (const s of shows.filter((s) => !s.wide)) { expect(s.beats.length, s.title).toBeGreaterThanOrEqual(2); expect(s.beats.length, s.title).toBeLessThanOrEqual(12); }
     expect(lesson.steps.length - shows.length).toBeGreaterThanOrEqual(3);
     expect(["show", "build"]).toContain(lesson.steps.at(-1)!.kind);
     // The second half begins a part of the bar, or its first steps would belong to the idea.

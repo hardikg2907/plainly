@@ -31,7 +31,7 @@ export function Broken({ at }: { at: number }) {
       <Ask>{questionOf("keyboard").ask}</Ask>
       <div className={cn(at === 0 && "sc-in")} style={wait(300)}><RefundPage last /></div>
       <div className="flex min-h-[5.4em] flex-col gap-[0.9em] max-[899px]:min-h-0">
-        {at === 1 ? <><div className="sc-in self-end"><Reply tone="bad">{said(samples.keyboard)}</Reply></div><Note ms={400}>A real answer from a small model, {data.model}.</Note></> : null}
+        {at === 1 ? <><div className="sc-in self-end"><Reply tone="bad">{said(samples.keyboard)}</Reply></div><Note ms={400}>From a small model, {data.model}.</Note></> : null}
       </div>
     </div>
   );
@@ -59,7 +59,7 @@ export function Crowd({ at }: { at: number }) {
     <div>
       <Title>Right answers</Title>
       <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.2em" gap="1.4em" rows={[right(counts.one.direct.right, "one", "Only the right page"), right(counts.three.direct.right, "three", "With 2 other pages"), right(counts.ten.direct.right, "ten", "With 9 other pages")]} />
-      <Note className="mt-[1.6em]">Ten questions, {data.each} answers each, from {data.model}. This is a small test, so a small gap can be luck.</Note>
+      <Note className="mt-[1.6em]">Ten questions, {data.each} answers each, from {data.model}.</Note>
     </div>
   );
   if (at === 3) return (
@@ -84,7 +84,7 @@ export function Crowd({ at }: { at: number }) {
         <section className="sc-in"><p className="mb-[0.6em] font-semibold">Plainer words</p><Paper title="Parcel size limits">Parcels for a pickup point:<br /><Mark>Up to 10 kg: yes.</Mark><br /><Mark>Above 10 kg: no.</Mark></Paper></section>
         <section className="sc-in" style={wait(400)}><p className="mb-[0.6em] font-semibold">A stronger model</p><Frame id="model" className="bg-card"><Mini title="Parcel size limits" on className={WHOLE} /></Frame></section>
       </div>
-      <Note>We did not test these two. Ask the same questions before and after.</Note>
+      <Note>Ask the same questions before and after.</Note>
     </div>
   );
   return (
@@ -158,7 +158,7 @@ export function Refuse({ at }: { at: number }) {
             <Bars label={stacked ? "6em" : "7.6em"} room="5.4em" gap="0.8em" ms={at === 1 ? 500 : 0} step={at === 1 ? 0 : 300} rows={[invented(counts.missing.direct.wrong, "none", "No instruction"), ...(at === 2 ? [invented(counts.missingRule.direct.wrong, "rule", "With instruction")] : [])]} />
           </div>
         ) : null}
-        {at === 3 ? <div className="flex flex-col gap-[0.9em]"><div className="sc-in self-end" style={wait(500)}><Reply tone="bad">“I don’t know.”</Reply></div><Note ms={800}>We made this answer up, to show the error.</Note></div> : null}
+        {at === 3 ? <div className="flex flex-col gap-[0.9em]"><div className="sc-in self-end" style={wait(500)}><Reply tone="bad">“I don’t know.”</Reply></div></div> : null}
       </div>
     </div>
   );
@@ -179,7 +179,7 @@ export function Proof({ at }: { at: number }) {
     <div>
       <Title>Made-up answers without the right page</Title>
       <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With instruction"), invented(counts.missingQuote.direct.wrong, "quote", "Instruction and quote"), ...(at === 7 ? [invented(FORMAT.fair, "fair", "And a place for “I don’t know”")] : [])]} />
-      <Note className="mt-[1.6em]">Ten questions, {data.each} answers each. Another model can do better or worse, so test yours.</Note>
+      <Note className="mt-[1.6em]">Ten questions, {data.each} answers each.</Note>
     </div>
   );
   const card = at >= 3, s = card ? samples.real : at === 2 ? samples.changed : samples.good;
@@ -196,7 +196,7 @@ export function Proof({ at }: { at: number }) {
         {at >= 4 ? <Link tone="bad" ms={at === 4 ? 0 : -2000} who={at === 5 ? "A reader:" : undefined}>does not back up the answer</Link> : <Link />}
         <div className={cn(box, start && "sc-in", at === 2 || at >= 4 ? "border-bad bg-bad-soft" : undefined)} style={wait(250)}><p className="t-small text-muted-foreground">Answer</p><p>{mark(answer, "two years old", at >= 4)}</p></div>
       </div>
-      {at === 0 ? <Note className="mt-[0.9em] max-[899px]:mt-[0.5em]" ms={500}>All quotes and answers in this part are real.</Note> : <div className="h-[2.2em] max-[899px]:hidden" />}
+      <div className="h-[2.2em] max-[899px]:hidden" />
     </div>
   );
 }

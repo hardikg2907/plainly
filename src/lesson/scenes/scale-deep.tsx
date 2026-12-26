@@ -200,7 +200,6 @@ export function Road({ at }: { at: number }) {
         {ROAD.map((p) => <li key={p.name} className="text-[1.2em] font-semibold">{p.name}</li>)}
       </ul>
       <p className="t-small grid min-h-[1.4em] grid-cols-4 text-center">{at === 2 ? <span className="sc-fade col-start-2 font-semibold">compare</span> : null}</p>
-      <Note className="mt-[0.4em] text-center">We made up this road and its scores.</Note>
     </div>
   );
 }

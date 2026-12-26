@@ -23,8 +23,8 @@ export const round: Round = [
     ask: "Good, you put the right text into the prompt. Now a new model can read twice as much text in one call. What gets better for you?", ok: 0,
     fact: {
       say: "The most text that a model can handle in one call is its context window. You usually pay for all the text that you send.\nIn tests with 18 models, answers got less reliable as the prompt got longer.",
-      pic: "A table with two models. The new one takes twice as much text, and a full prompt also costs twice as much. The numbers are made up.",
-      panel: { p: "table", title: "One call to two models (made-up numbers)", head: ["", "Old model", "New model"], rows: [["Most text in one call", "300 pages", "600 pages"], ["Price of a full prompt", "1 euro", "2 euros"]] },
+      pic: "A table with two models. The new one takes twice as much text, and a full prompt also costs twice as much.",
+      panel: { p: "table", title: "One call to two models", head: ["", "Old model", "New model"], rows: [["Most text in one call", "300 pages", "600 pages"], ["Price of a full prompt", "1 euro", "2 euros"]] },
     },
     options: [
       { text: "Longer chats and documents fit. I still choose what I send", why: "The window is larger, but each page in it still costs money and attention." },

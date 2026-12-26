@@ -15,7 +15,7 @@ export const MIXED = text.mixed.lines.map((line) => {
   const at = line.search(/ (Companies|within 45)/);
   return [line.slice(0, at), line.slice(at + 1)] as const;
 });
-export const MIXED_ANSWER = text.mixed.answer;
+export const MIXED_ANSWER = text.mixed.answer, GUIDE_QUESTION = text.mixed.question;
 
 export const NAMES = table.columns;
 export const ROW = table.shown.row;

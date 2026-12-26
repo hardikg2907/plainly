@@ -136,7 +136,7 @@ export const chunk: Lesson = {
       id: "average", kind: "show", title: "A page with four topics",
       keep: "An average of four different topics is not the vector of any one of them.",
       beats: [
-        { say: "What does an average do to a topic? We try it with numbers that we made up. Here, each topic has its own dimension.\nRefunds are [4,\u00a00,\u00a00,\u00a00], and delivery is [0,\u00a04,\u00a00,\u00a00].", pic: "Two vectors, one for refunds and one for delivery. Each has a 4 in another dimension.", panel: scene("average", 0) },
+        { say: "What does an average do to a topic? Let us try it with small numbers. Here, each topic has its own dimension.\nRefunds are [4,\u00a00,\u00a00,\u00a00], and delivery is [0,\u00a04,\u00a00,\u00a00].", pic: "Two vectors, one for refunds and one for delivery. Each has a 4 in another dimension.", panel: scene("average", 0) },
         { say: "Gift cards and stock take the third and the fourth dimension. Now one page holds all four topics.\nIn the first dimension, its average is 4\u00a0+\u00a00\u00a0+\u00a00\u00a0+\u00a00, divided by 4. So the page is [1,\u00a01,\u00a01,\u00a01].", pic: "Four vectors stand under each other. Each dimension is added and divided by 4, and the page gets 1, 1, 1, 1.", panel: scene("average", 1) },
         { say: "A customer asks about refunds. Pretend that the query is [4,\u00a00,\u00a00,\u00a00] too.\nThe refund chunk alone has the same vector, so its [[cosine|cosine similarity]] is 1, the highest score.", pic: "The query and the refund chunk have the same vector. Their score is 1.", panel: scene("average", 2) },
         { say: "Now work out the score of the whole page. Take the [[dot-product|dot product]], and divide it by both lengths.\nFor a length, multiply each number by itself, add the results, and take the square root.", pic: "The query and the page stand under each other. The score is still missing.", panel: scene("average", 3) },
@@ -155,9 +155,9 @@ export const chunk: Lesson = {
       keep: "The more sections one chunk holds, the lower its score for a query about one of them, on average.",
       beats: [
         { say: "There is a rule behind your result. With two topics, the page is [2,\u00a02,\u00a00,\u00a00], and the score is 0.71. With four, it is 0.5.\nFor n topics, it is 1 ÷ √n.", pic: "The formula 1 ÷ √n. Under it, for four topics: 1\u00a0÷\u00a02\u00a0=\u00a00.5.", panel: scene("dilute", 0) },
-        { say: "A real model is not so tidy. Its topics have no dimensions of their own, and the average is not its last step.\nSo does the score really fall? We measured it.", pic: "The made-up vectors leave. Sections of the real help pages stand ready.", panel: scene("dilute", 1) },
+        { say: "A real model is not so tidy. Its topics have no dimensions of their own, and the average is not its last step.\nSo does the score really fall? We measured it.", pic: "The small vectors leave. Sections of the real help pages stand ready.", panel: scene("dilute", 1) },
         { say: `We asked our ${deep.questions} questions again. For each one, we put the right section into one chunk with other sections, picked at random.\nAlone it scores ${alone.cos.toFixed(2)} on average, with ${mixed.sections - 1} others ${mixed.cos.toFixed(2)}.`, pic: `The average score falls step by step, from ${alone.cos.toFixed(2)} for one section to ${mixed.cos.toFixed(2)} for ${mixed.sections}.`, panel: scene("dilute", 2) },
-        { say: `So the fall is real, but smaller than in our rule. And the chunk gets harder to find.\nAlone, it was in the top 3 for ${alone.top3} of ${deep.questions} questions, and with the others for ${mixed.top3}. This is a small test.`, pic: `Two rows of marks: ${alone.top3} of ${deep.questions} questions find the section alone, and ${mixed.top3} find the long chunk.`, panel: scene("dilute", 3) },
+        { say: `So the fall is real, but smaller than in our rule. And the chunk gets harder to find.\nAlone, it was in the top 3 for ${alone.top3} of ${deep.questions} questions, and with the others for ${mixed.top3}.`, pic: `Two rows of marks: ${alone.top3} of ${deep.questions} questions find the section alone, and ${mixed.top3} find the long chunk.`, panel: scene("dilute", 3) },
       ],
     },
     {
@@ -172,7 +172,7 @@ export const chunk: Lesson = {
       id: "repeat", kind: "show", title: "What overlap costs",
       keep: "With overlap, there are more chunks, and the same text is saved more than once.",
       beats: [
-        { say: "Cutting has a price too, when the chunks [[overlap]]. We can count it.\nTake a made-up text of 1,000 words, and chunks of 200 words. Without overlap, that makes 5 chunks.", pic: "A long bar of 1,000 words, cut into 5 chunks of 200 words.", panel: scene("repeat", 0) },
+        { say: "Cutting has a price too, when the chunks [[overlap]]. We can count it.\nTake a text of 1,000 words, and chunks of 200 words. Without overlap, that makes 5 chunks.", pic: "A long bar of 1,000 words, cut into 5 chunks of 200 words.", panel: scene("repeat", 0) },
         { say: "Now each chunk repeats the last 50 words of the one before. The first chunk ends at word 200.\nThe second one brings only 150 new words, so it ends at word 350.", pic: "The second chunk starts inside the first one, and ends at word 350.", panel: scene("repeat", 1) },
         { say: "We go on in steps of 150, until we reach word 1,000. That takes 7 chunks, and the last one is short.\nTogether they hold 1,300 words, so 300 words are saved twice.", pic: "Seven chunks cover the bar, and the parts that two chunks share are marked.", panel: scene("repeat", 2) },
       ],
@@ -188,7 +188,7 @@ export const chunk: Lesson = {
       id: "long", kind: "show", title: "A fact at the very end",
       keep: "A test for the end of a text: make the embedding with the last sentence, and without it.",
       beats: [
-        { say: "Now a case that surprised us. We made a long text of 3,000 words from our help pages.\nAt its very end, we put one more sentence about opened earbuds.", pic: "A very long text, shown as many lines. Its new last sentence is marked.", panel: scene("unread", 0) },
+        { say: "Now a longer text. We joined our help pages into one text of 3,000 words.\nAt its very end, we put one more sentence about opened earbuds.", pic: "A very long text, shown as many lines. Its new last sentence is marked.", panel: scene("unread", 0) },
         { say: `The sentence says: “${deep.fact}”\nThen we asked: “${deep.question}”`, pic: "The last sentence, and next to it the question.", panel: scene("unread", 1) },
         { say: "The refund page is one of these pages. So the rule for earbuds is already in the long text, further up.\nWe test only one thing: what the last sentence adds.", pic: "A line near the start of the long text is marked too. It holds the rule about earbuds from the refund page.", panel: scene("unread", 2) },
       ],

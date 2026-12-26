@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { Note, wait } from "../scenes/shapes";
+import { wait } from "../scenes/shapes";
 import { useBox, useCalm } from "../use-room";
 import type { Drawing } from "./drawings";
 import { TALL } from "./layout";
@@ -34,7 +34,6 @@ export function Drawn({ drawing: { dots, lines }, label, head }: { drawing: Draw
         </svg>
       ) : null}
       {head ? <div className="absolute top-4 right-14 left-4">{head}</div> : null}
-      <div className="absolute inset-x-4 bottom-2"><Note>We made up the places in this drawing.</Note></div>
     </div>
   );
 }

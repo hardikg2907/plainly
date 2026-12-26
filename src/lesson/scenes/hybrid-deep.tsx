@@ -60,7 +60,6 @@ export function Counted({ at }: { at: number }) {
           <Piece title="A long chunk" ms={300}><Lines count={40} marked={[3, 14, 22, 33]} /></Piece>
         </div>
       )}
-      <Note className="mt-[0.8em]">Made-up chunks.</Note>
     </div>
   );
 }
@@ -277,7 +276,6 @@ export function Typed({ at }: { at: number }) {
         <div className="sc-in" style={wait(250)}><Paper tag="An error code">E-<Mark>781</Mark></Paper></div>
         <div className="sc-in" style={wait(500)}><Paper tag="A price">Total: <Mark>781</Mark> rupees</Paper></div>
       </div>
-      <Note>The price is made up.</Note>
     </div>
   );
 }

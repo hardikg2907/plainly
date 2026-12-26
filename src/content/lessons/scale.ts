@@ -222,7 +222,7 @@ export const scale: Lesson = {
       keep: "The simplest walk holds one node, and moves only to a neighbour with a higher score.",
       beats: [
         { say: "You have seen a walk stop before it reached the closest chunk. Now we add the scores.\nTake the simplest walk, with one layer and no list. It is called [[greedy|greedy search]], as it always takes the step that looks best now.", pic: "A road of four points, A to D, each linked to the next. A marker stands on A.", panel: scene("road", 0) },
-        { say: "Here is a made-up road of four chunks, A to D. Each one is linked only to the chunks next to it.\nEach has a score for the query: A has 0.1, B has 0.5, C has 0.3 and D has 0.9.", pic: "A column for each chunk, as high as its score. B is a small hill, and D is much higher, behind the lower C.", panel: scene("road", 1) },
+        { say: "Here is a road of four chunks, A to D. Each one is linked only to the chunks next to it.\nEach has a score for the query: A has 0.1, B has 0.5, C has 0.3 and D has 0.9.", pic: "A column for each chunk, as high as its score. B is a small hill, and D is much higher, behind the lower C.", panel: scene("road", 1) },
         { say: "The walk compares the query with all neighbours of its node. It moves to the best one, but only if that score is higher than its own.\nIf none is higher, it stops.", pic: "The marker on A looks at its one neighbour, B.", panel: scene("road", 2) },
       ],
     },
@@ -238,7 +238,7 @@ export const scale: Lesson = {
       id: "real", kind: "show", title: "The same walk on real chunks",
       keep: "We ran the simplest walk on the real chunks of our help pages.",
       beats: [
-        { say: `Our road was made up. So we built one layer for the ${walked.pieces} real chunks of our help pages.\nEach chunk is linked to the ${four.links} chunks closest to it, and each link goes both ways.`, pic: `A flat map of ${walked.pieces} points, where points near each other are alike. Links join each one with its closest ones.`, panel: scene("walk", 0) },
+        { say: `That was a short road. Now we built one layer for the ${walked.pieces} real chunks of our help pages.\nEach chunk is linked to the ${four.links} chunks closest to it, and each link goes both ways.`, pic: `A flat map of ${walked.pieces} points, where points near each other are alike. Links join each one with its closest ones.`, panel: scene("walk", 0) },
         { say: `Then we ran the walk for our ${walked.questions} questions, and we used every chunk once as the start.\nAfter each walk, the exact search told us which chunk was really the closest.`, pic: "One point is marked as a start, and a ring marks the chunk that is closest to one question.", panel: scene("walk", 1) },
       ],
     },
@@ -264,7 +264,7 @@ export const scale: Lesson = {
     },
     {
       id: "stuck-ask", kind: "choice",
-      ask: "A new chunk already has a link to X. Y has a score of 0.85 to the new chunk and 0.95 to X. (We made this up.) Does the rule link Y too?",
+      ask: "A new chunk already has a link to X. Y has a score of 0.85 to the new chunk and 0.95 to X. Does the rule link Y too?",
       options: ["Yes, because 0.85 is a high score", "No, because Y is closer to X than to the new chunk", "No, because X is closer to the new chunk than Y is"], ok: 1,
       miss: { 0: "The rule does not only look at this score. Y is even closer to X, which the new chunk has already.", 2: "Then a chunk could never get a second link. The rule compares the two scores of Y." },
       hint: "Compare the two scores of Y: to the new chunk, and to X.",

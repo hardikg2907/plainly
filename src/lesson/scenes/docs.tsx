@@ -1,7 +1,7 @@
-import { CircleHelpIcon, ScanTextIcon, XIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowRightIcon, CircleHelpIcon, ScanTextIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ACROSS, BLOCK, DOWN, LINES, MIXED, MIXED_ANSWER, NAMES, PAIRS, PAPER, PRICE_LIST, QUESTION, READ, RIGHT, ROW, SHEET, WRONG } from "./docs.data";
+import { ACROSS, BLOCK, DOWN, GUIDE_QUESTION, LINES, MIXED, MIXED_ANSWER, NAMES, PAIRS, PAPER, PRICE_LIST, QUESTION, READ, RIGHT, ROW, SHEET, WRONG } from "./docs.data";
 import { Ask, Mark, Note, now, Paper, range, Reply, Say, wait } from "./shapes";
 
 const WIDE = "min-[900px]:text-[1.2em]";
@@ -37,68 +37,78 @@ export function Folder({ at }: { at: number }) {
   );
 }
 
-/** Where the middle of each box is, in percent of the page. */
+/** Where the middle of each box is, in percent of the grid of boxes. */
 const AT = [[25, 22], [75, 22], [25, 78], [75, 78]] as const;
-const column = (i: number) => (i % 2 ? "border-dashed" : "border-solid");
+/** When each line of a way starts to draw. Going across takes two thoughts, so its first line stands alone. */
+const DRAWS = { across: [200, 200, 750], down: [200, 750, 1300] };
 
-function Page({ order }: { order?: number[] }) {
+/** One stored number of a text. The words of this moment are about the lit ones. */
+const Coordinate = ({ name, value, lit }: { name: string; value: number; lit: boolean }) => (
+  <span className={cn("rounded-[0.25rem] px-[0.35em] py-[0.05em] font-mono transition-colors duration-500", lit ? "bg-foreground font-semibold text-background" : "text-muted-foreground")}>{name} {value}</span>
+);
+
+/** One page that stays while the lesson goes on, so each thought changes only what it is about. */
+function Guide({ at }: { at: number }) {
+  const stored = at >= 1, down = at >= 8;
+  const order = down ? DOWN : ACROSS, steps = down ? 4 : at === 3 ? 2 : at === 4 ? 4 : 0, draws = down ? DRAWS.down : DRAWS.across;
+  const lit = (axis: "x" | "y", line: (typeof LINES)[number]) => (at === 2 ? line === LINES[2] : axis === "y" ? (at === 3 && line.y === 10) || (at === 4 && line.y === 24) : at === 6);
+  const sentences = at === 4 ? [ACROSS] : at === 9 ? [DOWN.slice(0, 2), DOWN.slice(2)] : [];
   return (
-    <div className="relative">
-      {order ? (
-        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-          {order.slice(1).map((to, i) => <line key={`${order[i]}-${to}`} x1={AT[order[i]!]![0]} y1={AT[order[i]!]![1]} x2={AT[to]![0]} y2={AT[to]![1]} vectorEffect="non-scaling-stroke" strokeWidth={2.5} className="sc-fade stroke-primary-ink" style={wait(400 + i * 450)} />)}
-        </svg>
-      ) : null}
-      <ul className="relative grid grid-cols-2 gap-x-[2.2em] gap-y-[2.6em]">
-        {LINES.map((l, i) => (
-          <li key={l.text} className={cn("relative rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.5em] text-center", column(i))}>
-            {order ? <b className="sc-in absolute -top-[0.8em] -left-[0.6em] grid size-[1.6em] place-items-center rounded-full bg-foreground text-[0.9em] text-background" style={wait(150 + order.indexOf(i) * 450)}>{order.indexOf(i) + 1}</b> : null}
-            <span className="block font-semibold">{l.text}</span>
-            <span className="t-small block font-mono text-muted-foreground">x {l.x} · y {l.y}</span>
-          </li>
-        ))}
-      </ul>
+    <div className={cn("sc-in mx-auto max-w-[29em]", WIDE)}>
+      <div className="grid grid-cols-[1.4em_minmax(0,1fr)] grid-rows-[1.6em_auto]">
+        <p aria-hidden="true" className={cn("t-small col-start-2 flex items-center gap-[0.4em] font-mono transition-opacity duration-500", at >= 2 ? undefined : "opacity-0")}>x<ArrowRightIcon className="size-[1.2em]" strokeWidth={1.8} /></p>
+        <p aria-hidden="true" className={cn("t-small flex flex-col items-start gap-[0.2em] font-mono transition-opacity duration-500", at >= 2 ? undefined : "opacity-0")}><span className="pl-[0.2em]">y</span><ArrowDownIcon className="size-[1.2em]" strokeWidth={1.8} /></p>
+        <div className="relative rounded-lg border bg-card px-[1em] pt-[1.3em] pb-[1em]">
+          <div className="relative">
+            <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
+              {order.slice(1, steps).map((to, i) => <line key={`${down}-${to}`} x1={AT[order[i]!]![0]} y1={AT[order[i]!]![1]} x2={AT[to]![0]} y2={AT[to]![1]} vectorEffect="non-scaling-stroke" strokeWidth={2.5} className="sc-fade stroke-primary-ink" style={wait(draws[i]!)} />)}
+            </svg>
+            {at >= 7 ? (
+              <div className="sc-fade absolute -top-[1.3em] -bottom-[1em] left-1/2 border-l-2 border-dashed border-foreground" style={wait(100)}>
+                <span className="t-small absolute bottom-full left-0 mb-[0.1em] -translate-x-1/2 rounded-[0.25rem] bg-foreground px-[0.35em] font-mono font-semibold whitespace-nowrap text-background">x 200</span>
+              </div>
+            ) : null}
+            <ul className="relative grid grid-cols-2 gap-x-[1.6em] gap-y-[2.4em] max-[899px]:gap-y-[1.8em]">
+              {LINES.map((l, i) => {
+                const turn = order.indexOf(i);
+                return (
+                  <li key={l.text} className={cn("relative rounded-lg border-[1.5px] bg-card px-[0.6em] py-[0.5em] transition-colors duration-500", stored ? "border-muted-foreground" : "border-transparent")}>
+                    {turn < steps ? <b key={String(down)} className="sc-in absolute -top-[0.8em] -left-[0.6em] grid size-[1.6em] place-items-center rounded-full bg-primary-ink text-[0.9em] text-background" style={wait(turn ? draws[turn - 1]! + 300 : 0)}>{turn + 1}</b> : null}
+                    <span className="block font-semibold">{l.text}</span>
+                    <span className={cn("t-small mt-[0.15em] -ml-[0.35em] flex gap-[0.1em] whitespace-nowrap transition-opacity duration-500", stored ? undefined : "opacity-0")}><Coordinate name="x" value={l.x} lit={lit("x", l)} /><Coordinate name="y" value={l.y} lit={lit("y", l)} /></span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </div>
+      {/* Its room is there from the start, so the page stands still. */}
+      <div className="mt-[1em] min-h-[5.6em] pl-[1.4em] max-[899px]:mt-[0.6em] max-[899px]:min-h-[5.2em]" {...now(sentences.length > 0)}>
+        {sentences.length ? (
+          <div key={at} className="sc-in" style={wait(at === 4 ? 1500 : 200)}>
+            <p className="t-small mb-[0.3em] text-muted-foreground">The text that comes out</p>
+            <div className="rounded-lg border-[1.5px] border-muted-foreground px-[0.8em] py-[0.5em] font-medium">{sentences.map((s) => <p key={s.join()}>{s.map((i) => LINES[i]!.text).join(" ")}</p>)}</div>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
 
-/** What a program writes when it takes the lines in this order. The dashed frames are the right column. */
-const Text = ({ order, ms }: { order: number[]; ms: number }) => (
-  <div className="mt-[1.3em]">
-    <p className="sc-fade t-small mb-[0.4em] text-muted-foreground" style={wait(ms)}>The text that comes out</p>
-    <p className="flex flex-wrap gap-[0.4em]">
-      {order.map((i, k) => <span key={i} className={cn("sc-in rounded border-[1.5px] border-muted-foreground px-[0.45em] py-[0.1em]", column(i))} style={wait(ms + k * 120)}>{LINES[i]!.text}</span>)}
-    </p>
-  </div>
-);
-
 export function Signs({ at }: { at: number }) {
-  if (at === 3) {
-    return (
-      <div className={cn("mx-auto max-w-[30em]", WIDE)}>
-        <p className="t-small mb-[0.5em] text-muted-foreground">Two lines of our guide, as they came out</p>
-        <ul className="flex flex-col gap-[0.5em]">
-          {MIXED.map(([left, right], i) => (
-            <li key={left} className="sc-in grid grid-cols-2 gap-[0.4em]" style={wait(i * 200)}>
-              <span className="rounded border-[1.5px] border-muted-foreground bg-card px-[0.5em] py-[0.25em]">{left}</span>
-              <span className="rounded border-[1.5px] border-dashed border-muted-foreground bg-card px-[0.5em] py-[0.25em]">{right}</span>
-            </li>
-          ))}
-        </ul>
-        <Down ms={500} />
-        <div className="sc-in" style={wait(700)}>
-          <Reply tone="bad" className="mx-auto">“{MIXED_ANSWER}”</Reply>
-          <p className="mt-[0.5em] text-center"><Say tone="bad">No such rule</Say></p>
-        </div>
-      </div>
-    );
-  }
-  const order = at === 0 ? undefined : at === 2 ? ACROSS : DOWN;
+  if (at !== 5) return <Guide at={at} />;
   return (
-    <div className={cn("mx-auto max-w-[28em] pt-[0.6em]", WIDE)}>
-      <Page key={at === 0 ? "bare" : at} order={order} />
-      {at === 2 ? <Text key="across" order={ACROSS} ms={1500} /> : at === 4 ? <Text key="down" order={DOWN} ms={1500} /> : null}
-      <Note className="mt-[1em]">A made-up page.</Note>
+    <div className={cn("mx-auto max-w-[30em]", WIDE)}>
+      <p className="t-small mb-[0.5em] text-muted-foreground">Two lines of our real guide, as they came out</p>
+      <ul className="flex flex-col gap-[0.5em]">
+        {MIXED.map(([left, right], i) => <li key={left} className="sc-in rounded border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.35em]" style={wait(i * 200)}>{left} {right}</li>)}
+      </ul>
+      <div className="sc-in mt-[1.2em]" style={wait(500)}><Ask>{GUIDE_QUESTION}</Ask></div>
+      <div className="sc-in mt-[0.8em]" style={wait(900)}>
+        <Reply tone="bad" className="ml-auto">“{MIXED_ANSWER}”</Reply>
+        <p className="mt-[0.5em] text-right"><Say tone="bad">Deskly has no such rule</Say></p>
+      </div>
     </div>
   );
 }
@@ -116,7 +126,7 @@ export function Tablerow({ at }: { at: number }) {
         <ul className="t-small mt-[0.6em] flex flex-col gap-[0.35em] font-mono">
           {BLOCK.map((r, i) => <li key={r.join()} className="sc-fade border-b pb-[0.35em]" style={wait(500 + i * 90)}>{bare(r)}</li>)}
         </ul>
-        <Note className="mt-[0.8em]" ms={900}>{PRICE_LIST} rows in all. The shop and the prices are made up.</Note>
+        <Note className="mt-[0.8em]" ms={900}>{PRICE_LIST} rows in all.</Note>
       </div>
     );
   }

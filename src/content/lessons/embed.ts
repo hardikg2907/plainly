@@ -162,7 +162,7 @@ export const embed: Lesson = {
       id: "sum", kind: "show", title: "Compare two lists of numbers",
       keep: "The dot product: multiply the numbers at the same place, and add the results.",
       beats: [
-        { say: `So how does this arithmetic work? Our real vectors have ${size} dimensions, too many to look at.\nLet us make up two short vectors, with only two dimensions each.`, pic: "Two vectors: the query is 4 and 3, and a page is 3 and 4.", panel: scene("arrows", 0) },
+        { say: `So how does this arithmetic work? Our real vectors have ${size} dimensions, too many to look at.\nLet us take two short vectors, with only two dimensions each.`, pic: "Two vectors: the query is 4 and 3, and a page is 3 and 4.", panel: scene("arrows", 0) },
         { say: "Two numbers are a place on a grid. We draw an arrow from the corner to each place.\nThese two arrows point nearly the same way, so the texts should be alike. But how alike?", pic: "A grid with two arrows: the query to 4, 3 and the page to 3, 4.", panel: scene("arrows", 1) },
         { say: "First, we multiply the numbers that stand at the same place: 4\u00a0×\u00a03 and 3\u00a0×\u00a04.\nThen we add the two results.", pic: "The numbers of the two vectors meet in pairs. 4 times 3 is 12, and 3 times 4 is 12. Together, they are 24.", panel: scene("arrows", 2) },
         { say: "The result is 24. It is called the [[dot-product|dot product]].\nIt gets large when both vectors have large numbers at the same places.", pic: "The same sum, with its name.", panel: scene("arrows", 3) },
@@ -198,7 +198,7 @@ export const embed: Lesson = {
       id: "learn", kind: "show", title: "How the model learned its numbers",
       keep: "Training turns pairs that belong together towards each other, and other texts away. Many small steps do this.",
       beats: [
-        { say: "Where do good embeddings come from? From the training. Here is one step of it, with numbers that we made up.\nThese two texts belong together, but their score is only 0.60.", pic: "Two arrows, for “My order has not arrived” and “Where is my package?”. Between them stands 0.60.", panel: scene("learn", 0) },
+        { say: "Where do good embeddings come from? From the training. Here is one step of it.\nThese two texts belong together, but their score is only 0.60.", pic: "Two arrows, for “My order has not arrived” and “Where is my package?”. Between them stands 0.60.", panel: scene("learn", 0) },
         { say: "So the training makes a small change, and one arrow turns a little towards the other.\nNow the score is 0.73.", pic: "The second arrow turns towards the first. The score goes up to 0.73.", panel: scene("learn", 1) },
         { say: "The next text does not belong to them: “How do I change my password?”\nBut its score is 0.80. That is much too close.", pic: "A third arrow, for the password question, stands on the other side. Its score is 0.80.", panel: scene("learn", 2) },
         { say: "So the training makes another small change, and this arrow turns away. Its score falls to 0.67.\nThe model needs a very large number of such steps, with many different texts.", pic: "The third arrow turns away from the first one. Its score falls to 0.67.", panel: scene("learn", 3) },
@@ -218,13 +218,13 @@ export const embed: Lesson = {
       beats: [
         { say: "The two sentences about the guarantee have the same topic, and only one word is different.\nFor a customer, this “not” changes everything. For the score, it changes little.", pic: "The two sentences under each other. The word “not” is marked.", panel: scene("opposite", 0) },
         { say: `Was this bad luck? We tried ${tried} sentences, each with its opposite and with the same meaning in other words.\nFor ${closer} of them, the opposite had the higher score.`, pic: `${tried} rows, each with two points on a line of scores. In ${closer} of them, the opposite is further to the right.`, panel: scene("opposite", 1) },
-        { say: `${tried} sentences are only a small test, and we wrote them ourselves. But researchers saw the same with other models.\nSo it can happen in your search too.`, pic: "The same rows.", panel: scene("opposite", 1) },
+        { say: `We tried only ${tried} sentences. But researchers saw the same with other models.\nSo it can happen in your search too.`, pic: "The same rows.", panel: scene("opposite", 1) },
         { say: "This is what a score can tell you: these two texts are about the same thing.\nIt can’t tell you if the page is right, or if it answers the question. For that, somebody or a model must read the page.", pic: "A page with a high score, and two open questions next to it: is it right, and does it answer?", panel: scene("opposite", 2) },
       ],
     },
     {
       id: "opposite-ask", kind: "choice",
-      ask: "“Can I return sale items?” An old page says yes, with a score of 0.71. The new page says no, with 0.69. (We made this up.) What do you change?",
+      ask: "“Can I return sale items?” An old page says yes, with a score of 0.71. The new page says no, with 0.69. What do you change?",
       options: ["Nothing, because the page with the highest score is the right one", "Take old pages out of the search, because the score can’t see which one is valid", "Show only pages with a score above 0.70"], ok: 1,
       miss: { 0: "Both are about sale items. The score does not know which rule is valid today.", 2: "Then only the old page is left, and it is wrong." },
       hint: "What does the score know about the date of a page?",

@@ -111,7 +111,7 @@ export function Once({ at }: { at: number }) {
         <Down ms={450} className="h-[1.3em] max-[899px]:[@media(max-height:700px)]:h-[0.45em]" />
         <p className="sc-in mx-auto flex w-fit gap-[0.6em] rounded-lg border bg-card px-[0.8em] py-[0.35em] font-mono text-[max(var(--smallest),0.9em)]" style={wait(500)}><Numbers values={ASKED_NUMBERS} /></p>
       </div>
-      <Note className="mt-[0.9em] text-center max-[899px]:mt-[0.5em] max-[899px]:[@media(max-height:700px)]:mt-[0.2em]" ms={500}>Real numbers from the model embeddinggemma.</Note>
+      <Note className="mt-[0.9em] text-center max-[899px]:mt-[0.5em] max-[899px]:[@media(max-height:700px)]:mt-[0.2em]" ms={500}>From the model embeddinggemma.</Note>
     </div>
   );
 }
@@ -307,7 +307,6 @@ export function Learn({ at }: { at: number }) {
         <div aria-hidden="true" className={cn(DOWN, "h-[0.9em] max-[899px]:[@media(max-height:700px)]:h-0")} />
       </div>
       <Grid plot={learnPlot(at)} ms={model ? 400 : 0} width="w-[min(100%,36em,calc((100dvh-19rem)*var(--shape)))] min-w-[min(100%,21rem)] max-[899px]:min-w-[min(100%,20rem)] max-[899px]:w-[min(100%,20rem)] max-[899px]:[@media(max-height:700px)]:min-w-0 max-[899px]:[@media(max-height:700px)]:w-[16.75rem]" say="A grid with one arrow for each text. Texts that belong together point in nearly the same direction." />
-      <Note className="mt-[0.6em] text-center max-[899px]:mt-[0.3em] max-[899px]:[@media(max-height:700px)]:mt-0">We made up these numbers.</Note>
     </div>
   );
 }

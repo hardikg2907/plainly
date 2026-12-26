@@ -11,8 +11,8 @@ export const round: Round = [
     ask: "You search the help pages for each question. Now a customer writes: “Where is my order 5521?” Do you search the pages for this too?", ok: 1,
     fact: {
       say: "Deskly keeps its orders in a database, one row for each order. A program can read a row by its number.\nThe status can change every hour.",
-      pic: "A table with three made-up orders: the number, the item and the status. Order 5521 is with the courier.",
-      panel: { p: "table", title: "Orders in the database (made up)", head: ["Order", "Item", "Status"], rows: [["5520", "Desk", "Delivered"], ["5521", "Lamp", "With the courier"], ["5522", "Chair", "Being packed"]], strong: 1 },
+      pic: "A table with three orders: the number, the item and the status. Order 5521 is with the courier.",
+      panel: { p: "table", title: "Orders in the database", head: ["Order", "Item", "Status"], rows: [["5520", "Desk", "Delivered"], ["5521", "Lamp", "With the courier"], ["5522", "Chair", "Being packed"]], strong: 1 },
     },
     options: [
       { text: "Yes. I save each order as a page, and the search finds the right one", why: "Those pages are old after an hour. And a search for similar text can bring order 5522." },

@@ -161,15 +161,15 @@ export const model: Lesson = {
       id: "scores", kind: "show", title: "The model gives scores first",
       keep: "A model gives each word a logit. A logit is not a probability yet.",
       beats: [
-        { say: "So far, we had probabilities. But where do they come from?\nThe model does not give them directly. First it gives each word a raw score, called a [[logit]]. A higher logit fits better.", pic: "Three words after “Your lamp will”, each with a logit that has no percent sign. The logits are made up.", panel: scene("scores", 0) },
-        { say: "Can’t we just divide each logit by the total? For the made-up logits 3, 1 and −2, that gives 150%, 50% and −100%.\nNo probability can be like that. So we need a better step.", pic: "The logits 3, 1 and −2, each divided by their total 2. The results 150% and −100% are crossed out.", panel: scene("scores", 1) },
+        { say: "So far, we had probabilities. But where do they come from?\nThe model does not give them directly. First it gives each word a raw score, called a [[logit]]. A higher logit fits better.", pic: "Three words after “Your lamp will”, each with a logit that has no percent sign.", panel: scene("scores", 0) },
+        { say: "Can’t we just divide each logit by the total? For the logits 3, 1 and −2, that gives 150%, 50% and −100%.\nNo probability can be like that. So we need a better step.", pic: "The logits 3, 1 and −2, each divided by their total 2. The results 150% and −100% are crossed out.", panel: scene("scores", 1) },
       ],
     },
     {
       id: "softmax", kind: "show", title: "Softmax: from logits to probabilities",
       keep: "Softmax: raise e to each logit, then divide by the total.",
       beats: [
-        { say: "That better step is called [[softmax]], and it has two moves.\nTry it with three new made-up logits: 2 for “be”, 1 for “arrive” and 0 for “ship”.", pic: "The three words with the logits 2, 1 and 0.", panel: scene("softmax", 0) },
+        { say: "That better step is called [[softmax]], and it has two moves.\nTry it with three new logits: 2 for “be”, 1 for “arrive” and 0 for “ship”.", pic: "The three words with the logits 2, 1 and 0.", panel: scene("softmax", 0) },
         { say: `The first move uses a fixed number, e, which is about 2.718. We raise it to each logit: “e to the 2” is e × e.\nThat gives ${one(raised[0]!)}, ${one(raised[1]!)} and 1.`, pic: `Each logit becomes e to the logit: ${one(raised[0]!)}, ${one(raised[1]!)} and 1.`, panel: scene("softmax", 1) },
         { say: `Why this move? The result is always above zero, even for a logit below zero: e to the −2 is about ${Math.exp(-2).toFixed(2)}.\nAnd a higher logit still gives a larger result.`, pic: `A small line of results for the logits −2, 0 and 2. All are above zero.`, panel: scene("softmax", 2) },
         { say: `You know the second move: divide each result by the total, here ${one(sum(raised))}.\n“Arrive” gets ${one(raised[1]!)} ÷ ${one(sum(raised))}, which is about ${Math.round(softArrive)}%.`, pic: `The three results stand over their total ${one(sum(raised))}. The share of “arrive” appears.`, panel: scene("softmax", 3) },
@@ -196,7 +196,7 @@ export const model: Lesson = {
       id: "strip", kind: "show", title: "One random number picks the word",
       keep: "The probabilities lie on a strip from 0 to 1. A random number picks the word at its place.",
       beats: [
-        { say: "Now we have probabilities, so how does the program sample? It lays them side by side on a strip from 0 to 1.\nTake rounded, made-up probabilities: 0.7, 0.2 and 0.1. “Be” reaches from 0 to 0.7, “arrive” from 0.7 to 0.9.", pic: "A strip from 0 to 1: be up to 0.7, arrive up to 0.9, ship up to 1.", panel: scene("strip", 0) },
+        { say: "Now we have probabilities, so how does the program sample? It lays them side by side on a strip from 0 to 1.\nTake the probabilities 0.7, 0.2 and 0.1. “Be” reaches from 0 to 0.7, “arrive” from 0.7 to 0.9.", pic: "A strip from 0 to 1: be up to 0.7, arrive up to 0.9, ship up to 1.", panel: scene("strip", 0) },
         { say: "Then the computer draws a random number from 0 up to 1. This number is the ball that you saw.\nThe word whose part holds the number wins.", pic: "A ball lands at 0.4 on the strip, inside “be”.", panel: scene("strip", 1) },
       ],
     },
@@ -210,7 +210,7 @@ export const model: Lesson = {
     },
     {
       id: "hot", kind: "show", title: "A test with facts",
-      keep: "In our small test, temperature 0 and 1 gave nearly all facts right.",
+      keep: "In our test, temperature 0 and 1 gave nearly all facts right.",
       beats: [
         { say: `Temperature changes how often other words win. What does that do to facts?\nWe asked our model five fact questions, ${right("pure", 0).of / deep.sweep.questions.length} times each, such as “What is the capital of Nepal?”`, pic: "Five fact questions, each with its answers as dots.", panel: scene("exam", 0) },
         { say: `Here, every word that the model knows could be picked.\nAt temperature 0, all ${right("pure", 0).of} answers were right. At temperature 1, ${right("pure", 1).right} were right.`, pic: `Two bars: ${right("pure", 0).right} right answers at temperature 0 and ${right("pure", 1).right} at temperature 1.`, panel: scene("exam", 1) },
@@ -228,7 +228,7 @@ export const model: Lesson = {
       keep: "At a high temperature, very many rare tokens together win more often than the good ones.",
       beats: [
         { say: "Here is how one of those answers about Nepal begins. “Kath” is a good start, and then it falls apart.\n“Kath” is a [[token]]: a part of a word, or a short word. The model really picks the next token.", pic: "The first line of the answer: “Kath”, followed by words from many languages and bits of code.", panel: scene("rare", 0) },
-        { say: `Why? Say a strange token has ${RARE}%. Then “be”, with ${be}%, is ${num(ratio)} times as likely.\nThe square root changes that: at temperature 2, “be” is only about ${Math.round(Math.sqrt(ratio))} times as likely.`, pic: `Two bars, “be” and a made-up strange token. The ratio falls from ${num(ratio)} to ${Math.round(Math.sqrt(ratio))}.`, panel: scene("rare", 1) },
+        { say: `Why? Say a strange token has ${RARE}%. Then “be”, with ${be}%, is ${num(ratio)} times as likely.\nThe square root changes that: at temperature 2, “be” is only about ${Math.round(Math.sqrt(ratio))} times as likely.`, pic: `Two bars, “be” and a strange token. The ratio falls from ${num(ratio)} to ${Math.round(Math.sqrt(ratio))}.`, panel: scene("rare", 1) },
         { say: "One strange token still wins very seldom. But a model knows very many tokens, and nearly all of them are strange here.\nTogether they get a large part of the strip.", pic: "The strip: the good words shrink, and very many thin slices fill most of it.", panel: scene("rare", 2) },
         { say: `We can see this after “Your lamp will”. With only the ${listed.length} likeliest tokens, temperature 2 gives “be” ${Math.round(listedBe)}%.\nThat looks fine. But this calculation forgets all the other tokens.`, pic: `A strip with ${listed.length} tokens. “be” fills ${Math.round(listedBe)}% of it.`, panel: scene("rare", 3) },
         { say: `With every token allowed, our model sampled “be” only ${double.be} times in ${picks}.\nAnd ${double.outside} of the ${picks} tokens were not among those ${listed.length}.`, pic: `${picks} samples: ${double.be} are “be”, and ${double.outside} fall outside the ${listed.length} tokens.`, panel: scene("rare", 4) },
@@ -257,7 +257,7 @@ export const model: Lesson = {
       beats: [
         { say: `What else can a probability tell us? A model often writes one word as several tokens, each with its own probability.\nWe multiply them into one probability for the whole answer. Is a high one right?`, pic: "“Kathmandu” in four tokens, each with a probability. Their product is the probability of the answer.", panel: scene("sure", 0) },
         { say: `We asked ${judged.length} questions at temperature 0. We chose some of them to catch common wrong beliefs.\n“White”, for the skin of a polar bear, had ${sureOf("White")}%. It is wrong: the skin is black.`, pic: `The answer “White” with a bar at ${sureOf("White")}% and a cross.`, panel: scene("sure", 1) },
-        { say: `And “Yamoussoukro”, the capital of Ivory Coast, was right with only ${sureOf("Yamoussoukro")}%.\nSo in our small test, the probability was a hint, and never a check.`, pic: `Under it, “Yamoussoukro” with a shorter bar at ${sureOf("Yamoussoukro")}% and a tick.`, panel: scene("sure", 2) },
+        { say: `And “Yamoussoukro”, the capital of Ivory Coast, was right with only ${sureOf("Yamoussoukro")}%.\nSo in our test, the probability was a hint, and never a check.`, pic: `Under it, “Yamoussoukro” with a shorter bar at ${sureOf("Yamoussoukro")}% and a tick.`, panel: scene("sure", 2) },
       ],
     },
     {
@@ -291,7 +291,7 @@ export const model: Lesson = {
             { code: "return result", means: "Ends the function, and gives `result` back." },
           ],
           tests: [
-            { why: "The made-up logits at temperature 1", call: "weights({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 7.389, 'arrive': 2.718, 'ship': 1}", near: 0.001 },
+            { why: "The logits from the lesson at temperature 1", call: "weights({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 7.389, 'arrive': 2.718, 'ship': 1}", near: 0.001 },
             { why: "Temperature 0.5 makes the gaps larger", call: "weights({'be': 2, 'arrive': 1, 'ship': 0}, 0.5)", want: "{'be': 54.598, 'arrive': 7.389, 'ship': 1}", near: 0.001 },
           ],
           hint: "Temperature divides each logit, before e is raised to it. In Python, `/` divides.",
@@ -320,7 +320,7 @@ export const model: Lesson = {
             { code: "return shares(…)", means: "This runs your function `shares`, with what stands in the brackets. You can put another function in there, with its own brackets." },
           ],
           tests: [
-            { why: "The made-up logits", call: "probabilities({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 0.665, 'arrive': 0.245, 'ship': 0.09}", near: 0.001 },
+            { why: "The logits from the lesson", call: "probabilities({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 0.665, 'arrive': 0.245, 'ship': 0.09}", near: 0.001 },
             { why: "A logit below zero still gets a probability above zero", call: "probabilities({'a': -1, 'b': -3}, 1)", want: "{'a': 0.881, 'b': 0.119}", near: 0.001 },
             { why: "Temperature 0 takes the top token", call: "probabilities({'be': 2, 'arrive': 1, 'ship': 0}, 0)", want: "{'be': 1, 'arrive': 0, 'ship': 0}" },
           ],

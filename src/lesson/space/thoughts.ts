@@ -27,12 +27,11 @@ export interface Thought {
   after?: number;
 }
 
-const FLAT = "A flat drawing of 768 numbers, so it is only roughly right.";
-const REAL = "Real scores from the model embeddinggemma.";
+const REAL = "Scores from the model embeddinggemma.";
 /** The lesson goes through these pictures in this order. */
 export const THOUGHTS: Thought[] = [
   { mode: "map", only: [LOST], names: [LOST] },
-  { mode: "map", note: FLAT },
+  { mode: "map" },
   { mode: "map", names: LAMPS },
   { mode: "map", head: true },
   { mode: "map", q: PARCEL, asked: "model" },

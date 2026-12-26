@@ -33,7 +33,6 @@ const TopicMap = ({ cut }: { cut: boolean }) => (
         </>
       )}
     </Sketch>
-    <Note className="mt-[0.5em]">We made up the places in this drawing.</Note>
   </figure>
 );
 export function Topics({ at }: { at: number }) {
@@ -74,7 +73,7 @@ const Score = ({ second }: { second: "section" | "page" | null }) => (
     {second === "page" ? <Marks name="Whole pages" {...score.page} ms={400} /> : null}
     {/* The room of the other rows and of the note is there from the start. */}
     {second ? null : <div className="h-[9.5em]" />}
-    {second === "page" ? null : <div className="min-h-[2.8em]">{second ? <Note>This is a small test. Only the sections have the title of their page. Without it, they find 1 fewer.</Note> : null}</div>}
+    {second === "page" ? null : <div className="min-h-[2.8em]">{second ? <Note>Only the sections have the title of their page. Without it, they find 1 fewer.</Note> : null}</div>}
   </div>
 );
 export function Shatter({ at }: { at: number }) {
@@ -115,7 +114,6 @@ export function Large({ at }: { at: number }) {
         <g className="sc-in" style={wait(900)}><circle cx={middle} cy="146" r="10" className="fill-meaning" /><text x={middle} y="180" textAnchor="middle" fontSize={width > 400 ? text(18) : 15} paintOrder="stroke" strokeWidth="8" className="fill-foreground stroke-card font-semibold">the whole handbook</text></g>
         </>}
       </Sketch>
-      <Note className="mt-[0.6em]">We made this handbook up.</Note>
     </div>
   );
 }
@@ -148,7 +146,6 @@ export function Stamp({ at }: { at: number }) {
     <div className="mx-auto flex max-w-[34em] flex-col gap-[1.2em]">
       <Paper tag="Chunk 1" className={cn(at === 3 && "sc-in")}><span className="text-[1.2em]">{FIRST}{at === 4 ? <Mark>{SHARED}</Mark> : SHARED}</span></Paper>
       <div className={cn(at === 3 && "sc-in")} style={wait(350)}><Paper tag="Chunk 2" className="min-h-[6.4em]"><span className="text-[1.2em]">{at === 4 ? <><span className="sc-drop inline-block"><Mark>{SHARED}</Mark></span> </> : null}{REST}</span></Paper></div>
-      <Note>We made this text up.</Note>
     </div>
   );
   if (at >= 5) return <Sizes all={at === 6} />;

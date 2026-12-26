@@ -106,7 +106,6 @@ export function Spoil({ at }: { at: number }) {
         <p aria-label="100 characters, 99 right and 1 wrong" role="img" className="grid grid-cols-10 gap-[0.2em]">
           {range(100).map((i) => <span key={i} className={cn("sc-drop grid aspect-square place-items-center rounded-[0.2rem] border bg-card", i === 63 && "border-[1.5px] border-bad")} style={wait(i * 6)}>{i === 63 ? <Cross ms={900} /> : null}</span>)}
         </p>
-        <Note className="mt-[0.8em] text-center">Made-up numbers.</Note>
       </div>
     );
   }

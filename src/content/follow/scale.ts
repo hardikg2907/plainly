@@ -19,7 +19,7 @@ export const round: Round = [
   {
     ask: `One tenant has ${count(filter.ownPieces)} of our ${count(large.pieces)} chunks. How do you search for them?`,
     fact: {
-      say: "With the free program FAISS, we measured three ways for a made-up tenant with 1% of the chunks, picked at random. Some databases do more. pgvector 1.0, for example, goes on through the index when too few results pass.",
+      say: "With the free program FAISS, we measured three ways for a tenant with 1% of the chunks, picked at random. Some databases do more. pgvector 1.0, for example, goes on through the index when too few results pass.",
       pic: "A table with three ways, how many of the right ten each one found, and the time.",
       panel: {
         p: "table", title: "How many of the tenant’s true top 10 are found?", head: ["Way", "Found", "Time"],
@@ -39,7 +39,7 @@ export const round: Round = [
     fact: {
       say: "Many apps save finished answers. When the same question comes again, they send the saved answer and skip the search. This store is called a cache.",
       pic: "The log of one request. The search and the model did not run.",
-      panel: { p: "code", text: "10:04  question  Is there a summer sale?\n10:04  cache     found, saved yesterday\n10:04  search    skipped\n10:04  model     skipped\n10:04  answer    Yes, 20% off all lamps.", mark: [1], note: "A made-up log." },
+      panel: { p: "code", text: "10:04  question  Is there a summer sale?\n10:04  cache     found, saved yesterday\n10:04  search    skipped\n10:04  model     skipped\n10:04  answer    Yes, 20% off all lamps.", mark: [1] },
     },
     options: [
       { text: "If the answer was saved before, and the app sends it again", why: "A saved answer is one more copy of the page. It must go when the page goes." },

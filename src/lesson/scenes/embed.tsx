@@ -40,7 +40,7 @@ export function Numbers({ at }: { at: number }) {
           {VECTOR.first.map((n, i) => <span key={i} className="sc-in rounded border bg-card px-[0.5em] py-[0.25em] text-[max(var(--smallest),0.9em)]" style={wait(150 + i * 110)}>{n.toFixed(3)}</span>)}
           <span className="sc-in font-sans" style={wait(750)}>… {VECTOR.size} {at === 2 ? "dimensions" : "numbers"}</span>
         </p>
-        <Note className="mt-[1.4em] text-center max-[899px]:mt-[0.7em]" ms={750}>Real numbers from the model embeddinggemma.</Note>
+        <Note className="mt-[1.4em] text-center max-[899px]:mt-[0.7em]" ms={750}>From the model embeddinggemma.</Note>
       </div>
     </div>
   );

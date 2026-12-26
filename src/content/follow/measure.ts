@@ -9,8 +9,8 @@ export const round: Round = [
     ask: "Your search has a recall@3 of 95%, but users are unhappy. You read 20 of their chats. What do you work on first?", ok: 0,
     fact: {
       say: "You sort the 20 chats into two groups. In 14, the right page was in the prompt and the answer was still wrong. In 6, people asked something that no question in your test set asks.",
-      pic: "A table with two groups of chats: 14 with the right page and a wrong answer, and 6 with a question that the test set does not have. The numbers are made up.",
-      panel: { p: "table", title: "20 chats with unhappy users (made up)", head: ["What you find", "Chats"], rows: [["Right page in the prompt, wrong answer", "14"], ["A question that the test set does not have", "6"]], strong: 0 },
+      pic: "A table with two groups of chats: 14 with the right page and a wrong answer, and 6 with a question that the test set does not have.",
+      panel: { p: "table", title: "20 chats with unhappy users", head: ["What you find", "Chats"], rows: [["Right page in the prompt, wrong answer", "14"], ["A question that the test set does not have", "6"]], strong: 0 },
     },
     options: [
       { text: "The answers. I check them against the pages, because most of the mistakes happen after the search", why: "In 14 of 20 chats, the search did its job. Recall can’t see these mistakes." },
@@ -23,8 +23,8 @@ export const round: Round = [
     ask: "You add new questions to the test set. Can a model write them for you?", ok: 1,
     fact: {
       say: "Here are two questions for the page “Lost deliveries”. A customer wrote the first one. A model read the page and wrote the second one, and it uses the words of the page.",
-      pic: "A table with two made-up questions. The customer’s question shares no word with the page. The model’s question shares “courier”, “find” and “order”.",
-      panel: { p: "table", title: "Two questions for one page (made up)", head: ["Who wrote it", "Question", "Words from the page"], rows: [["A customer", "My parcel never showed up", "none"], ["A model", "What happens if the courier cannot find an order?", "courier, find, order"]] },
+      pic: "A table with two questions. The customer’s question shares no word with the page. The model’s question shares “courier”, “find” and “order”.",
+      panel: { p: "table", title: "Two questions for one page", head: ["Who wrote it", "Question", "Words from the page"], rows: [["A customer", "My parcel never showed up", "none"], ["A model", "What happens if the courier cannot find an order?", "courier, find, order"]] },
     },
     options: [
       { text: "Yes. It has read every page, so its questions are better than the ones from customers", why: "It knows the words of the page, and a customer does not. So its questions are often too easy for the search." },

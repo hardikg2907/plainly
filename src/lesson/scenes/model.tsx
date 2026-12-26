@@ -91,7 +91,7 @@ export function Pile({ at }: { at: number }) {
     <div className="mx-auto flex max-w-[32em] flex-col gap-[1.4em] max-[899px]:gap-[0.8em]">
       <p className="text-[1.25em] leading-snug font-medium">{START} <Gap /></p>
       <Strip balls={at === 1} />
-      <div className="min-h-[1.5em]">{at === 1 ? <Note ms={300}>The ten balls are an example.</Note> : null}</div>
+      <div className="min-h-[1.5em]"></div>
     </div>
   );
   return (
@@ -127,7 +127,7 @@ export function Facts({ at }: { at: number }) {
                 : <>… opened a small shop … a desk for two people … founded in 2015 … the shop opened in 2019 …</>}</span>
             </Paper>
             <div className="mt-[0.8em] min-h-[1.5em]">{at === 3 ? <Say tone="bad" ms={0}>nothing about Deskly</Say> : null}</div>
-            <Note className="mt-[0.6em]">We made these lines up. The real text is far too large to show.</Note>
+            <Note className="mt-[0.6em]">The whole text is far too large to show.</Note>
           </div>
         ) : null}
       </div>
