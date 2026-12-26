@@ -30,6 +30,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `public/data/vectors.json`: the embeddings of the 40 pages and 14 questions, for the code that readers write. Build it with `scripts/build_vectors.mjs`.
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
 - `src/data/rerank.json`: two rerankers on our 38 questions. Run `scripts/joined_lists.mjs`, and then `scripts/measure_reranker.py`.
+- `src/data/tokens.json` and `public/data/help_words.json`: token counts, token IDs and vocabulary sizes of the tokenizers of `Qwen/Qwen3.5-2B`, `cl100k_base` and `o200k_base`, a small BPE run on the words of our help pages, and letter counts of `qwen3.5:2b`. Build them with `scripts/measure_tokens.py`. It keeps the recorded model answers unless it gets `--ask`. The Hindi refund page is in `scripts/tokens_hindi.md`.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
 These are one small model, one embedding model and 40 short pages. They show what can happen. They prove nothing about all models.
@@ -498,6 +499,46 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | hybrid 3 | 3 of 14 can be luck. | measured | supported | See chapter 5. |
 | scale 2 | For a small customer, comparing all pieces is exact and fast. | measured | supported | `scale.json`. [pgvector README](https://github.com/pgvector/pgvector): “Exact indexes work well for conditions that match a low percentage of rows” |
 | scale 3 | Saved answers can still quote a deleted page. | fact | supported | [Redis LangCache](https://redis.io/docs/latest/develop/ai/langcache/): “returns the cached response instantly”. That a deleted page stays there follows from how a cache works. |
+
+## Tokens and tokenization
+
+The first lesson of the chapter “LLM internals”. Checked on 27 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | A model only calculates, so text must become numbers. | fact | supported | [Hugging Face course, tokenizers](https://huggingface.co/learn/llm-course/chapter2/4): “Models can only process numbers, so tokenizers need to convert our text inputs to numerical data.” |
+| beat, word | A model has a fixed list of tokens, its vocabulary, and each token has an ID. | fact | supported | [Hugging Face course, tokenizers](https://huggingface.co/learn/llm-course/chapter2/4): “Each word gets assigned an ID”. [OpenAI, key concepts](https://developers.openai.com/api/docs/concepts): “Models process text in chunks called tokens.” |
+| beat, question | The sizes of the lists, the token IDs, and how “LAMP”, “lamp”, “Lamp”, “earbudz”, “SKU-4471” and “10000” are cut. | measured | supported | `tokens.json` |
+| beat | A token that starts a word usually carries the space before it. | fact | supported | [OpenAI, key concepts](https://developers.openai.com/api/docs/concepts): “the first token of each word typically starts with a space character” |
+| beat | A list of whole words has to be very large, and a word outside it becomes “unknown”. | fact | supported | [Hugging Face tokenizers, components](https://huggingface.co/docs/tokenizers/main/en/components): “it requires extremely large vocabularies for a good coverage”. [HF course, BPE](https://huggingface.co/learn/llm-course/chapter6/5): “that character will be converted to the unknown token” |
+| beat | BPE builds tokens between words and characters. | fact | supported | [GPT-2 paper](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf): “a practical middle ground” |
+| beat, build | BPE counts pairs, joins the most frequent one, repeats, and runs the same merges on new words in their order. | fact | supported | [Sennrich and others](https://arxiv.org/abs/1508.07909): “iteratively replaces the most frequent pair of bytes in a sequence with a single, unused byte”, “apply the learned operations to merge the characters into larger, known symbols” |
+| beat | The list can be as large as you want: each merge adds one entry. | fact | supported | [Sennrich and others](https://arxiv.org/abs/1508.07909): “plus the number of merge operations” |
+| beat | BPE came into use in translation, for rare words, in 2015. | fact | supported | [Sennrich and others](https://arxiv.org/abs/1508.07909): “the translation of rare and unknown words” |
+| beat | tiktoken is for OpenAI's models. | fact | supported | [tiktoken README](https://github.com/openai/tiktoken): “tokeniser for use with OpenAI's models” |
+| beat | Many open models use the library Hugging Face tokenizers. | fact | follows from | `scripts/measure_tokens.py` loads the tokenizer of Qwen3.5 with it. [README](https://github.com/huggingface/tokenizers): “on all languages, all models”. We did not count models. |
+| beat | Llama 2 uses SentencePiece, starts from characters, and uses bytes for the others. | fact | supported | [Llama 2 paper](https://arxiv.org/abs/2307.09288): “using the implementation from SentencePiece”, “use bytes to decompose unknown UTF-8 characters” |
+| beat | For Claude and Gemini, the API can count the tokens of a request. | fact | supported | [Claude, token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting): “The token count is an **estimate**.” [Gemini, tokens](https://ai.google.dev/gemini-api/docs/tokens): “Make this call before sending input” |
+| beat | A character takes 1 to 4 bytes in UTF-8. | fact | supported | [RFC 3629](https://www.rfc-editor.org/rfc/rfc3629): “encoded using sequences of 1 to 4 octets” |
+| beat | Many tokenizers start BPE from the 256 bytes. | fact | supported | [GPT-2 paper](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf): “only requires a base vocabulary of size 256” |
+| beat, guess, question | The Hindi refund page needs many more tokens, and the factor depends on the tokenizer. So does the factor for a text that people translated. | measured | supported | `tokens.json`: `refund` and `udhr`. [Petrov and others](https://arxiv.org/abs/2305.15425) found the same kind of gap. |
+| beat | The older list has few entries with a Hindi letter. Likely, its text had little Hindi. | fact | follows from | The number is in `tokens.json`. The cause is a guess: [Ahia and others](https://arxiv.org/abs/2305.13707) write “We hypothesize that this disparity is due to training data imbalance”. |
+| beat | “4 characters for each token” was made for English. | fact | supported | [OpenAI, key concepts](https://developers.openai.com/api/docs/concepts): “1 token is approximately 4 characters or 0.75 words for English text” |
+| beat | In training, a model can learn that two forms of a word mean the same. Your code can't. | fact | follows from | The model learns from text that has both forms. We did not test it. |
+| beat, follow-up | A model gets no letters, and that is one reason why it counts them badly. | fact | supported | [Edman and others](https://arxiv.org/abs/2409.15452): “LLMs lack direct access to the characters composing their tokens”. [Fu and others](https://arxiv.org/abs/2412.18626): “models are capable of recognizing the letters but not counting them” |
+| follow-up | With the number only, 11 of 40 counts were right. With the letters first, 36. | measured | supported | `tokens.json`: `model.letters` |
+| beat, word | A chat becomes one row of tokens with marks, and models use different marks. | fact | supported | [Hugging Face, chat templates](https://huggingface.co/docs/transformers/main/en/chat_templating): “get converted to a token sequence, often with control tokens”, “different models may use different formats or control tokens” |
+| beat | The counts of our short chat, and of the chat with typed marks. | measured | supported | `tokens.json`: `chat` and `model.typed` |
+| beat | A typed system message with real marks can steer the model. | fact | follows from | It has the same token IDs. [tiktoken, core.py](https://github.com/openai/tiktoken/blob/main/tiktoken/core.py): “they can be used to trick a model”. We counted tokens, and did not test what the model then does. |
+| beat | Some libraries raise an error for special tokens in a text, and others make them. | fact | supported | [tiktoken, core.py](https://github.com/openai/tiktoken/blob/main/tiktoken/core.py): “by default, encode will raise an error”. [Transformers](https://github.com/huggingface/transformers/blob/main/src/transformers/tokenization_utils_base.py): “The default behavior is to not split special tokens.” |
+| question, then | One setting of Hugging Face still lets some marks through, such as `<think>`. | measured | supported | With `split_special_tokens`, the Qwen tokenizer still gave one token for `<think>` and for `<tool_response>`. |
+| question | A larger vocabulary does not mean fewer tokens for your language. | measured | supported | `tokens.json`: the list of Qwen3.5 is larger than `o200k_base`, and needs more tokens for the Hindi page. |
+| interview | Count with the tokenizer of your model, on your own text. | advice | our own advice | It follows from the counts above. |
+
+Conditions of these measurements:
+- The Hindi refund page was translated by an AI. No native speaker has checked it. The control is the Universal Declaration of Human Rights in English and Hindi, which people translated ([the files](https://github.com/eric-muller/udhr)).
+- The letter counts are from `qwen3.5:2b` (id `dfaf2605162e`) on Ollama 0.40.23, with thinking off, temperature 0, seed 1, top_k 0, top_p 1 and no system prompt, on 40 words with 1 to 4 of the letter, 10 of each. They say nothing about larger models.
+- The count with typed marks is from the same model and program. It is one test, with one message.
 
 ## Drills and projects
 
