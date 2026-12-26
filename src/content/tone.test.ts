@@ -8,9 +8,6 @@ const lines = FILES.flatMap((file) => readFileSync(ROOT + file, "utf8").split("\
 /** The title of a source keeps its own words. */
 const found = (pattern: RegExp) => lines.filter((l) => !/\burl: "/.test(l.text) && pattern.test(l.text)).map((l) => `${l.at}  ${pattern.exec(l.text)![0]}`);
 
-/** Lessons that still have a screen with two new terms. Take a name out when its lesson is corrected, and never add one. */
-const TWO_TERMS: string[] = [];
-
 describe("the tone of docs/TEACHING.md", () => {
   it.each([
     ["does not say that an example is made up", /\((we )?made (this |it )?up\)|\bwe made (up|(this|these|it|the)\b[^.]{0,30}\bup)\b|\bmade-up (numbers?|scores?|prices?|results?|examples?|pages?|tables?|plan|logits?|questions?|answer\. )|\b(numbers|scores|prices|results|logits|places) (are|were) made up/i],
@@ -27,7 +24,6 @@ describe("the tone of docs/TEACHING.md", () => {
       for (const w of fresh) known.add(w);
       if (fresh.length > 1) faults.push(`${l.id}: ${s.id}, thought ${i + 1}: ${fresh.join(", ")}`);
     });
-    expect(faults.filter((f) => !TWO_TERMS.includes(f.split(":")[0]!))).toEqual([]);
-    expect(TWO_TERMS.filter((id) => !faults.some((f) => f.startsWith(`${id}:`))), "These lessons are fine now. Take them out of TWO_TERMS.").toEqual([]);
+    expect(faults).toEqual([]);
   });
 });
