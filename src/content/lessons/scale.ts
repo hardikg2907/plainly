@@ -84,7 +84,7 @@ export const lesson: Lesson = {
     },
     {
       id: "skip-ask", kind: "choice",
-      ask: "An assistant needs 4 seconds for an answer. Its search over 30,000 chunks takes 10 ms of them. A teammate wants to add an index, to make it faster. What do you say?",
+      ask: "An assistant needs 4 seconds for an answer. Its search over 30,000 chunks takes 10 ms of that. A teammate wants to add an index, to make it faster. What do you say?",
       options: ["Yes, because a search with an index also finds better chunks", "No, because it can save at most 10 ms of the 4 seconds", "Yes, because exact search compares the query with all 30,000"], ok: 1,
       miss: { 0: "An index only skips chunks. It can’t find a better one than a search that compares all of them.", 2: "It does, and that takes only 10 ms. In return, it misses nothing." },
       hint: "Where do the 4 seconds go?",
