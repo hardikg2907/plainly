@@ -247,14 +247,14 @@ export const CHECKS: Record<string, Check[]> = {
       o("A demo for the team, so that everybody can try some questions", "This is useful, but nobody counts, and each person tries other questions."),
     ] },
     { id: "measure-2", ask: "Your app sends five pages to the model. Which score fits your search best?", ok: 0, options: [
-      o("How often the right page is in the first five", "This is recall@5. It counts exactly what the model gets to see."),
-      o("How often the right page is at place 1, and nothing else", "Too strict. The model also sees places 2 to 5."),
-      o("How often the right page is somewhere in the first 100", "Too easy. Place 60 never reaches the model."),
+      o("How often the right page is in the top 5", "This is recall@5. It counts exactly what the model gets to see."),
+      o("How often the right page is at rank 1, and nothing else", "Too strict. The model also sees ranks 2 to 5."),
+      o("How often the right page is somewhere in the top 100", "Too easy. Rank 60 never reaches the model."),
     ] },
     { id: "measure-3", ask: "The total goes from 70% to 80%. Questions about invoices fall from 90% to 60%, and half of your customers ask about them. What do you do?", ok: 2, options: [
       o("Ship it, because the total is what counts in the end", "The total hides that half of your customers get worse results."),
       o("Remove the invoice questions from the test, because they confuse the total", "Then the test can’t warn you any more. The customers still have the problem."),
-      o("Don’t ship it yet, and find out why invoices got worse", "A group that matters lost a lot. The total did not show it."),
+      o("Don’t ship it yet, and find out why invoices got worse", "A group that matters has a large regression. The total did not show it."),
     ] },
     { id: "measure-4", ask: "A teammate writes 40 test questions. They copy sentences from the help pages and put a question mark after them. What is the problem?", ok: 0, options: [
       o("Real customers use other words, so the test is too easy", "Collect questions from real customers, and mark the right page for each."),
@@ -271,13 +271,13 @@ export const CHECKS: Record<string, Check[]> = {
       o("Good, as long as both lists have the same number of questions", "The same number is not enough. One list can be easier than the other."),
       o("This proves nothing, because the questions are different", "Use one list for both, so that only the search is different."),
     ] },
-    { id: "measure-7", ask: "Two searches both have the right page in the first three for 34 of 38 questions. In search A it is mostly first, in search B mostly third. Which score shows this?", ok: 1, options: [
-      o("Recall@3, because it looks at the first three places", "It is the same for both. It does not care where in the first three."),
-      o("MRR, because it gives more points for a higher place", "First place gets 1 point, and third place gets only 1/3."),
-      o("Faithfulness, because it shows which search is more honest", "This checks the answers, not the places of the pages."),
+    { id: "measure-7", ask: "Two searches both have the right page in the top 3 for 34 of 38 questions. In search A it is mostly at rank 1, in search B mostly at rank 3. Which score shows this?", ok: 1, options: [
+      o("Recall@3, because it looks at the top 3 results", "It is the same for both. It does not care about the rank in the top 3."),
+      o("MRR, because it gives more points for a better rank", "Rank 1 gets 1 point, and rank 3 gets only 1/3."),
+      o("Faithfulness, because it shows which search is more honest", "This checks the answers, not the ranks of the pages."),
     ] },
     { id: "measure-8", ask: "A customer finds a wrong answer, and you repair it today. What do you also do, so that it does not come back unnoticed?", ok: 0, options: [
-      o("Add this question to the test set, and run it after every change", "From now on, the test tells you when this mistake returns."),
+      o("Add this question to the test set, and run it after every change", "From now on, the test catches this regression when it returns."),
       o("Write a rule about this one question into the prompt", "This may help today. But nobody notices when a later change breaks it."),
       o("Ask the customer to write again if the mistake returns", "Then a customer finds the mistake again, and not you."),
     ] },

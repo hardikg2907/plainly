@@ -78,8 +78,8 @@ export const QUESTIONS: Question[] = [
     parts: [
       { name: "The test set", text: "I collect real questions and mark the right page for each. I start with 30 to 50." },
       { name: "The score", text: "I run old and new on the same set, and compare recall@k and MRR." },
-      { name: "The groups", text: "I look at each kind of question, because one total can hide a group that got worse. A small difference can be luck, so I add more questions." },
-      { name: "The habit", text: "I run it after every change, add real mistakes to the set, and test the answers separately." },
+      { name: "The groups", text: "I look at each kind of question, because one total can hide a group that got worse. A small difference may not be statistically significant, so I add more questions." },
+      { name: "The habit", text: "I run it after every change to catch regressions, add real mistakes to the set, and test the answers separately." },
     ],
     more: [
       { q: "Recall is high, but users are unhappy. Why?", a: "Search may find the right page while the answer is still wrong. Or the test questions don’t look like the real ones." },

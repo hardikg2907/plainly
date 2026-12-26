@@ -93,7 +93,7 @@ export function Sums({ at }: { at: number }) {
         {PLACES.map((p, i) => (
           <li key={i} className="sc-in flex items-center gap-[0.7em] rounded-lg border bg-card px-[0.8em] py-[0.25em]" style={wait(i * 120)}>
             <span className="font-medium">Question {i + 1}</span>
-            <span className="ml-auto font-semibold whitespace-nowrap">{p ? `place ${p}` : "not found"}</span>
+            <span className="ml-auto font-semibold whitespace-nowrap">{p ? `rank ${p}` : "not found"}</span>
             {at === 1 ? <Ball ok={counted(p)} ms={250 + i * 150} className="size-[1.4em]" /> : null}
             {at >= 3 ? <b data-flip={`row${i}`} className="w-[2em] text-right font-semibold">{at === 3 ? points(p) : counted(p) ? "1" : "0"}</b> : null}
           </li>
@@ -105,7 +105,7 @@ export function Sums({ at }: { at: number }) {
         {at === 2 ? (
           <table className="sc-in mx-auto text-center">
             <tbody>
-              <tr><th scope="row" className="pr-[0.8em] text-left font-medium">Place</th>{RULE.map((p) => <td key={p} className="min-w-[3.6em] border-b px-[0.3em] py-[0.15em]">{p || "not found"}</td>)}</tr>
+              <tr><th scope="row" className="pr-[0.8em] text-left font-medium">Rank</th>{RULE.map((p) => <td key={p} className="min-w-[3.6em] border-b px-[0.3em] py-[0.15em]">{p || "not found"}</td>)}</tr>
               <tr><th scope="row" className="pr-[0.8em] text-left font-medium">Points</th>{RULE.map((p, i) => <td key={p} className="sc-fade py-[0.15em] text-[1.3em] font-semibold" style={wait(300 + i * 200)}>{points(p)}</td>)}</tr>
             </tbody>
           </table>
@@ -233,7 +233,7 @@ export function Bounds({ at }: { at: number }) {
         {rows.map((r, i) => <Range key={r.id} row={r} shared={shared} ms={i * 200} />)}
       </ul>
       <Axis />
-      <p className="mt-[0.6em] min-h-[1.6em] text-center font-semibold">{shared ? <span className="sc-fade" style={wait(600)}>In both ranges: {shared.from} to {shared.to}</span> : null}</p>
+      <p className="mt-[0.6em] min-h-[1.6em] text-center font-semibold">{shared ? <span className="sc-fade" style={wait(600)}>In both intervals: {shared.from} to {shared.to}</span> : null}</p>
     </div>
   );
 }
@@ -307,7 +307,7 @@ export function Flips({ at }: { at: number }) {
     <div className={BOX}>
       <p className="mb-[0.8em] text-center font-semibold">Questions with a code that changed</p>
       <div className="mx-auto max-w-[17em]"><Coins sides={all(code, true)} /></div>
-      <Calc ms={800}>2 × (1/2)<sup>{code}</sup> = <b className="font-semibold">{(2 * 0.5 ** code).toFixed(3)}</b></Calc>
+      <Calc ms={800}>p = 2 × (1/2)<sup>{code}</sup> = <b className="font-semibold">{(2 * 0.5 ** code).toFixed(3)}</b></Calc>
     </div>
   );
 }

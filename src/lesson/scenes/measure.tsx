@@ -30,7 +30,7 @@ export function Examples({ at }: { at: number }) {
   const side = (name: string, qs: number[], method: "meaning" | "position") => (
     <section className="sc-in">
       <h3 className={cn("border-b-2 pb-[0.4em] font-semibold", method === "meaning" ? "border-meaning text-meaning" : "border-foreground")}>{name}</h3>
-      <ul>{qs.map((q, i) => <li key={q} className="sc-in min-h-[5.2em] border-b py-[0.6em]" style={wait(150 + i * 150)}><p>{text(q)}</p><Say tone="ok" className="t-small mt-[0.15em]">place {PLACES[method][q]}</Say></li>)}</ul>
+      <ul>{qs.map((q, i) => <li key={q} className="sc-in min-h-[5.2em] border-b py-[0.6em]" style={wait(150 + i * 150)}><p>{text(q)}</p><Say tone="ok" className="t-small mt-[0.15em]">rank {PLACES[method][q]}</Say></li>)}</ul>
     </section>
   );
   return (
@@ -108,19 +108,19 @@ export function Run({ at }: { at: number }) {
   if (at === 5) return <Coins />;
   if (at === 6) return (
     <div>
-      <Title>Points for the place of the right page</Title>
-      <Bars label="5em" room="2.8em" thick="1.7em" gap="0.7em" step={120} rows={([["First", "1", 1], ["Second", "1/2", 1 / 2], ["Third", "1/3", 1 / 3], ["Fourth", "1/4", 1 / 4], ["Not found", "0", 0]] as const).map(([label, p, value]) => ({ label, value, text: p }))} />
+      <Title>Points for the rank of the right page</Title>
+      <Bars label="5em" room="2.8em" thick="1.7em" gap="0.7em" step={120} rows={([["Rank 1", "1", 1], ["Rank 2", "1/2", 1 / 2], ["Rank 3", "1/3", 1 / 3], ["Rank 4", "1/4", 1 / 4], ["Not found", "0", 0]] as const).map(([label, p, value]) => ({ label, value, text: p }))} />
     </div>
   );
   if (at === 7) return (
     <div key="average">
-      <Title>Average points of {ASKED.length} questions</Title>
+      <Title>MRR of {ASKED.length} questions</Title>
       <Bars label="6em" room="4em" thick="2.4em" gap="1.4em" step={350} rows={[{ label: "Old search", value: MRR.meaning, text: MRR.meaning.toFixed(2), tone: "meaning" }, { label: "New search", value: MRR.position, text: MRR.position.toFixed(2) }]} />
     </div>
   );
   return (
     <div>
-      <Title>Right page in the first three</Title>
+      <Title>Right page in the top 3</Title>
       <div className="mb-[1.4em] grid grid-cols-2 gap-[1em]">
         <Count name="Old search" n={hits(old)} of={old.length} />
         {at >= 3 ? <Count name="New search" n={hits(fresh)} of={fresh.length} ms={0} /> : null}
@@ -243,7 +243,7 @@ export function Answers({ at }: { at: number }) {
   if (at >= 4) return <div className="mx-auto max-w-[34em]"><Loop all={at === 5} /></div>;
   if (at === 3) return (
     <div className="mx-auto flex max-w-[34em] flex-col gap-[2em]">
-      {([["A person", [3, 11, 17]], ["A second model", range(20)]] as const).map(([name, seen], k) => (
+      {([["A person", [3, 11, 17]], ["An LLM judge", range(20)]] as const).map(([name, seen], k) => (
         <section key={name}>
           <p className="mb-[0.6em] font-semibold">{name}</p>
           <div aria-hidden="true" className="grid grid-cols-10 gap-[0.4em]">{range(20).map((i) => <span key={i} className="grid h-[2.1em] place-items-center rounded-lg rounded-br-[0.1rem] border border-control-border bg-card">{(seen as readonly number[]).includes(i) ? <CheckIcon strokeWidth={2.6} className="sc-fade size-[1.1em]" style={wait(k * 500 + i * 20)} /> : null}</span>)}</div>

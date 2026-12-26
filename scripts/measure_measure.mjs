@@ -12,5 +12,5 @@ const places = (method) => s.data.questions.map((_, i) => s.placeOf(method, i));
 const codes = (way) => typed.filter((r) => r.way === way).map((r) => r.joined);
 const plain = places("position").filter((_, i) => s.data.questions[i].kind === "plain");
 const saved = { plain, vector: places("meaning"), joined: places("position"), codes: codes("written"), codes_typed: codes("joined") };
-fs.writeFileSync(path.join(root, "public/data/measure_places.json"), `${JSON.stringify(saved)}\n`);
+fs.writeFileSync(path.join(root, "public/data/measure_ranks.json"), `${JSON.stringify(saved)}\n`);
 for (const [name, list] of Object.entries(saved)) console.log(name.padEnd(12), `${list.filter((p) => p > 0 && p <= 3).length}/${list.length}`);
