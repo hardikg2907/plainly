@@ -190,7 +190,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "A rewrite is one more call, so it adds [[latency]] and cost. Why not call only when a message needs it?\nFor example, when it has four words or fewer, or says “it” or “that”.", pic: "A message goes to a sieve of words. Some go to the model, and others go straight to the search.", panel: scene("calls", 0) },
         { say: `We tried such a rule. But “${short}” has five words, and no “it” or “that”.\nIn the paired chats, the rule missed ${second.rule.missed} of ${second.followUps} follow-up questions.`, pic: `“${short}” passes the sieve and goes to the search unchanged.`, panel: scene("calls", 1) },
-        { say: `One rewrite here read about ${Math.round(written.tokens.in / 10) * 10} [[token|tokens]] and wrote about ${Math.round(written.tokens.out)}, so it costs little. The wait is still one more call.\nMeasure it in your app. Then rewrite every later message.`, pic: "A small bar for the tokens that go in, and a much smaller one for the tokens that come out.", panel: scene("calls", 2) },
+        { say: `One rewrite here read about ${Math.round(written.tokens.in / 10) * 10} [[token|tokens]] and wrote about ${Math.round(written.tokens.out)}, so it costs little. The wait is still one more call, so measure it in your app.\nIf your customers can wait that long, rewrite every later message.`, pic: "A small bar for the tokens that go in, and a much smaller one for the tokens that come out.", panel: scene("calls", 2) },
       ],
     },
     {
