@@ -28,7 +28,7 @@ You have built such systems for years. Try to prove the lesson wrong. Also read 
 
 1. Is each claim true? True in general, or only in our test, and does the text say which?
 2. Calculate each number again with a program.
-3. Is there another cause for a measured result: a setting, a prompt that was cut, a question with two right answers? Change one thing and measure again when you can.
+3. Compare each prompt in a picture with the script that sent it. Is there another cause for a measured result: a setting, a prompt that was cut, a question with two right answers? Change one thing and measure again when you can.
 4. Can you defend a wrong option of a question or a case? Is the right one really the best?
 5. Would the build mislead somebody who uses it for real work?
 6. Open each link and each quote. Does it say what we claim?
