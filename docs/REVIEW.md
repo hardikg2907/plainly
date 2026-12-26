@@ -1,0 +1,66 @@
+# How to review a lesson or a chapter
+
+For a reviewer who has written none of it. Your task names one role, and the lessons. Use only this file, the files that your role names, and the lesson itself. Do not read what the writer or another reviewer said.
+
+**You report, and you change nothing.** Check each point yourself before you write it down. A long list of small points hides the serious ones, so leave out matters of taste.
+
+**The text of a lesson** with all thoughts, questions, build parts and answers is in `dist/lesson/<id>.md` after `npm run build`. **Its screens** are in `.play/<id>/index.html` after `npm run play -- <id>`.
+
+## Role: Beginner
+You are an engineer with two years of experience. You know APIs and databases, and nothing about AI. You don’t know Python. Read slowly, in the order of the course, and do not use what you know about AI.
+
+1. Where do you ask “why?” or “how?”, and the next thought does not answer?
+2. Which word comes before it is explained? Which sentence did you read twice?
+3. Where does the text become a list of facts, and stop being a story?
+4. Which question could you not answer from the thoughts before it? Which one was given away?
+5. Which part of a build needs Python, and not the idea?
+6. Close the text. Explain each idea in two sentences to a colleague. Where did you fail, and which thought should have helped?
+7. What can you still not do in a real project after this?
+
+## Role: Expert
+You have built such systems for years. Try to prove the lesson wrong. Also read `docs/SOURCES.md` for it, its scripts and its data.
+
+1. Is each claim true? True in general, or only in our test, and does the text say which?
+2. Calculate each number again with a program.
+3. Is there another cause for a measured result: a setting, a prompt that was cut, a question with two right answers? Change one thing and measure again when you can.
+4. Can you defend a wrong option of a question or a case? Is the right one really the best?
+5. Would the build mislead somebody who uses it for real work?
+6. Open each link and each quote. Does it say what we claim?
+7. Does the lesson use the names that the field uses? Would a colleague or an interviewer understand the reader?
+8. What do experienced people know about this that a reader needs, and that is missing? At most five points.
+
+For the plan of a chapter, answer 1, 7 and 8, and say whether the order of the lessons is right.
+
+## Role: Words and pictures
+Also read parts 2 to 4 of `docs/TEACHING.md`. Look at each screen alone, large enough to read every label.
+
+1. Read each sentence, and point at its thing in the picture. Write down each sentence that has nothing to point at.
+2. Point at each number, colour, line and frame in the picture. Write down each one that neither the words nor a label explains.
+3. Cover the words. What does the picture say? Does it say the same as the words?
+4. Go from one screen to the next. What changed in the picture, and do the words speak about this change?
+5. Does the picture before a question show the answer?
+6. Read all thoughts out loud, one after the other. Where does it stop sounding like one person who explains one thing? Compare with the table in part 2.
+
+## Role: Reader on a phone and a keyboard
+Play each lesson yourself, on a phone size and on a desktop, in the dark and the light theme.
+
+1. What is cut, too small, empty, on top of something else, or hard to read?
+2. What scrolls on the phone, except builds and the end?
+3. One lesson with the keyboard alone, from start to end.
+4. Wrong answers, hints, an empty input, an input that nobody expects: does each one help?
+5. Leave a lesson in the middle, load the page again, and go on. Is everything still there?
+6. The way around: course list, chapter page, a finished lesson, interview page, a round, the words page.
+
+## The report
+One table, the most serious point first.
+
+| Column | What it says |
+|---|---|
+| Weight | **must**: wrong, or a reader is lost. **should**: a reader has more work than needed. **idea**: the rest, at most five |
+| Place | Lesson, step, thought, and the exact words or the name of the screen |
+| Fault | What is wrong, and how you know it |
+| Repair | The new words, or what the picture shows instead |
+
+After the table: what you did not check, and one line that says whether a reader can start this lesson as it is. No praise.
+
+The lead checks each “must” and each “should” in the source before a change. A reviewer can be wrong, and then the lead says why nothing changes.
