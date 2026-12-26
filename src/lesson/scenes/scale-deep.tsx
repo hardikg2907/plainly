@@ -1,7 +1,7 @@
 import { CheckIcon, HardDriveIcon, MapPinIcon, MemoryStickIcon, XIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { FOUND, HALF, LINK_BYTES, LINKS, LISTS, ONE, OWN, POINTS, SIZE, TRAP, WALK } from "./scale-deep.data";
+import { COMPARED, FOUND, HALF, LINK_BYTES, LINKS, LISTS, ONE, OWN, POINTS, SIZE, TRAP, WALK } from "./scale-deep.data";
 import { Bars, Note, range, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -56,7 +56,7 @@ function Map58({ show }: { show: "links" | "start" | "walk" | "lists" | "trap" }
   if (show === "lists") names.push({ x: 12, y: 16, text: "The lists of error codes", side: "above" });
   return (
     <div>
-      <Plane box={[-8, -8, 116, 86]} names={names} className={show === "walk" ? "w-[min(100%,24em,calc((100dvh-30rem)*var(--shape)))] min-w-[min(100%,17rem)]" : undefined}
+      <Plane box={[-8, -8, 116, 86]} names={names} className={show === "walk" ? "w-[min(100%,21em,calc((100dvh-30rem)*var(--shape)))] min-w-[min(100%,17rem)]" : undefined}
         say={show === "links" ? "A flat map of the chunks with their links." : listed ? "The lists of error codes are squares, close together." : "The map, with the start and the closest piece."}>
         <path d={LINKS.map(line).join("")} fill="none" strokeWidth={0.25} className="sc-fade stroke-control-border" />
         {listed ? <path d={LINKS.filter(([a, b]) => LISTS[a] && LISTS[b]).map(line).join("")} fill="none" strokeWidth={0.4} className="sc-fade stroke-meaning" /> : null}
@@ -105,7 +105,18 @@ function Rule() {
 }
 
 const of = (n: number) => `${n} of 100`;
+/** One box for each chunk, and the compared ones are marked. */
+const Compared = ({ n, of: all }: { n: number; of: number }) => (
+  <div className="mx-auto max-w-[30em]">
+    <p className="mb-[0.7em] font-semibold">Compared in one walk, on average: {n} of {all} chunks</p>
+    <div aria-hidden="true" className="grid grid-cols-10 gap-[0.3em]">
+      {range(all).map((i) => <i key={i} className={cn("sc-fade h-[1.7em] rounded-[0.25rem] border", i < n ? "border-foreground bg-foreground" : "border-control-border")} style={wait(i * 12)} />)}
+    </div>
+    <Note className="mt-[1em]">One layer, not HNSW. efSearch 10, with better links.</Note>
+  </div>
+);
 export function Repair({ at }: { at: number }) {
+  if (at === 5) return <Compared n={COMPARED} of={POINTS.length} />;
   if (at < 2) return <Map58 key={at} show={at ? "trap" : "lists"} />;
   if (at === 3) return <Rule />;
   const rows = [

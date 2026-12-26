@@ -70,6 +70,8 @@ export const WORDS: Word[] = [
   { id: "citation", name: "Citation", text: "A pointer from a claim to its source, such as a quote or a link to the page. It shows where to check, but it does not prove that the claim is right." },
   { id: "index", name: "Vector index", text: "Links between similar chunks, made before the first query. A search follows them and skips most chunks, so it is fast, but it can miss some." },
   { id: "ann", name: "Approximate nearest neighbour search (ANN)", text: "Finding most of the nearest vectors without comparing all of them. It is fast, and it can miss some. Exact search compares all of them, and is also called brute force or flat search." },
+  { id: "exact-search", name: "Exact search", text: "Comparing the query with every vector. It misses nothing, and it gets slower with each new chunk. Also called brute force or flat search." },
+  { id: "ef-construction", name: "efConstruction", text: "A setting of HNSW: how many candidates the search keeps in its list while the index is built. pgvector writes it ef_construction." },
   { id: "graph", name: "Graph", text: "Points with links between them. The points are called nodes, and the links are called edges. An HNSW index is a graph of chunks." },
   { id: "hnsw", name: "HNSW", text: "A common kind of vector index. Its upper layers have few chunks and long links, for the first steps. Its lowest layer has all chunks and short links, for the last ones. The short name is made from “hierarchical navigable small world”." },
   { id: "m-setting", name: "M (setting of HNSW)", text: "How many links each node gets on the upper layers. The lowest layer usually allows twice as many." },

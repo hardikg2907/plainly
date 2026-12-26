@@ -29,8 +29,8 @@ describe("the walk on the real pieces", () => {
 });
 
 describe("the memory of an index", () => {
-  it("is 32 GB for ten million chunks, and close to the size of a real file", () => {
-    expect(step("memory-ask")).toMatchObject({ value: (10_000_000 * (768 * 4 + 16 * 2 * 4)) / 1e9 });
+  it("is 16 GB for the chunks of the question, and close to the size of a real file", () => {
+    expect(step("memory-ask")).toMatchObject({ value: (5_000_000 * (1536 * 2 + 16 * 2 * 4)) / 1e9 });
     const { file } = walked;
     expect(file.bytes / (file.pieces * (file.numbers * 4 + file.links * 2 * 4))).toBeCloseTo(1, 2);
   });

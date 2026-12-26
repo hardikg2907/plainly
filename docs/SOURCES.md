@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 237 | The source or the measurement says the same. |
+| supported | 246 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 9 | The source or the measurement says something else. |
 | our own advice | 14 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 288 | |
+| all | 297 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -426,6 +426,15 @@ We measured this with `scripts/record_grounded.mjs`, and `src/data/grounded.json
 | beat | The 96 links that the 24 code lists choose stay among the lists, and 83 of 100 walks from there to a piece outside end in a list. | measured | supported | `scale-walk.json`. A small test. |
 | beat, question | A link is kept only if the candidate is closer to the new piece than to every piece already linked. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “creates a connection to a candidate only if it is closer to the base (inserted) element compared to any of the already connected candidates” |
 | link | A walk stops early at a piece with no closer neighbour. | fact | supported | [Pinecone](https://www.pinecone.io/learn/series/faiss/hnsw/): “This is a local minimum and acts as our stopping condition” |
+| beat, question | A small collection needs no index: exact search misses nothing. | advice | supported | `scale.json`: 6.9 ms for one query on 20,000 pieces, on one core. [pgvector README](https://github.com/pgvector/pgvector): “By default, pgvector performs exact nearest neighbor search, which provides perfect recall.” Where “small” ends depends on the machine and the time that is allowed. |
+| beat | pgvector adds vector search to Postgres and has HNSW, and Qdrant is a vector database with HNSW. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “An HNSW index creates a multilayer graph.” [Qdrant, indexing](https://qdrant.tech/documentation/manage-data/indexing/): “Qdrant solves this problem by extending the HNSW graph”. |
+| beat | pgvector takes m = 16 by default. More links give better recall and need more memory. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “the max number of connections per layer (16 by default)”. [Qdrant, indexing](https://qdrant.tech/documentation/manage-data/indexing/): “Larger the value - more accurate the search, more space required.” |
+| beat, picture | efConstruction is 64 by default in pgvector. A higher value gives better recall and a slower build. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “A higher value of `ef_construction` provides better recall at the cost of index build time / insert speed.” |
+| beat, picture | efSearch is 40 by default in pgvector. A higher value gives better recall and a slower query. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “the size of the dynamic candidate list for search (40 by default)”, “better recall at the cost of speed”. |
+| question | efSearch is the length of the candidate list, not the number of results. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320), algorithm 5: “return K nearest elements from W to q”. W is the list of length ef. |
+| beat, picture | Qdrant compares all matching pieces when they are few, and else walks the index and skips the others. | fact | supported | [Qdrant, filtered search](https://qdrant.tech/documentation/search-design/vector-search-filtering/): “Qdrant scores each match directly and returns exact results”, “Qdrant searches the filterable HNSW graph and skips points that fail the filter.” |
+| after the question | The upper layers hold few pieces. | fact | supported | [HNSW 2016](https://arxiv.org/abs/1603.09320): “randomly selected with an exponentially decaying probability distribution”. That removing them saves little memory follows from this. |
+| beat | The recall of an index is the share of the true nearest pieces that it finds. | fact | supported | [pgvector README](https://github.com/pgvector/pgvector): “Monitor recall by comparing results from approximate search with exact search.” |
 
 ## The follow-up rounds of `embed`, `chunk`, `hybrid` and `scale`
 
