@@ -135,7 +135,7 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 |---|---|
 | `npm run new-lesson -- <id> <chapter> "<Title>"` | All files of a new lesson, with the right form |
 | `npm run check` | Types, all tests, the build and the size of each page |
-| `npm run play -- <lesson> …` | Plays lessons from start to end on desktop and phone, with wrong and right answers. Build first. It fails when something scrolls, is cut or throws an error, and shows each screen next to its words in `.play/<lesson>/index.html`. `--timing` also checks that the words wait for the picture. The follow-up round is a page of its own, so play it too: `npm run play -- <lesson> /follow/<lesson>`. A path such as `/words` works in the same way. Without a name, it plays all lessons |
+| `npm run play -- <lesson> …` | Plays lessons from start to end on desktop and phone, with wrong and right answers. Build first. It fails when something scrolls, is cut or throws an error, and shows each screen next to its words in `.play/<lesson>/index.html`. The images `sheet-<size>-NN.png` next to it show many screens at once. For the other themes, add `--sizes=1440x790-dark,375x760-light`. `--timing` also checks that the words wait for the picture. The follow-up round is a page of its own, so play it too: `npm run play -- <lesson> /follow/<lesson>`. A path such as `/words` works in the same way. Without a name, it plays all lessons |
 
 A check that you did by hand twice belongs into one of these commands.
 

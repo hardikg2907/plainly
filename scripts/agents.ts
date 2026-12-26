@@ -137,7 +137,7 @@ const links = (list: Link[]) => bullets(list.map((l) => [`${outer(l.title, l.url
 
 // The made-up example of the points panel, whose rows live in its component.
 const POINTS = [["Page A", "1st", "missing", `${(1 / 61).toFixed(5)} + 0`, 1 / 61], ["Page B", "2nd", "2nd", `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, 2 / 62]] as const;
-const METHODS = { meaning: ["Vector search", 2], keyword: ["Keyword search", 1], sum: ["Scores added", 2], position: ["Joined by place", 4], router: ["Keyword only for codes", 2] } as const;
+const METHODS = { meaning: ["Vector search", 2], keyword: ["Keyword search", 1], sum: ["Scores added", 2], position: ["Fused by rank", 4], router: ["Keyword only for codes", 2] } as const;
 
 /** The text and data of a panel. A scene is only a drawing, and the picture description of its beat tells it. */
 function panelMarkdown(panel: Panel, answered = false): string {
@@ -169,7 +169,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
           return join([
             `${panel.simple ? "Word search" : name}:`,
             numbered(hits.slice(0, panel.k ?? 3).map((h) => `${md(titleOf[h.page]!)}${panel.simple ? "" : `, score ${h.score.toFixed(digits)}`}`)),
-            (place === 0 || place > (panel.k ?? 3)) && `Right page: ${place ? `place ${place}` : "not found"}.`,
+            (place === 0 || place > (panel.k ?? 3)) && `Right page: ${place ? `rank ${place}` : "not found"}.`,
           ]).trim();
         }),
       ]).trim();
@@ -179,8 +179,8 @@ function panelMarkdown(panel: Panel, answered = false): string {
       table(["Page", "Vector list", "Keyword list"], POINTS.map(([name, a, b]) => [name, a, b])),
     ]).trim();
     case "places": return join([
-      `${METHODS[panel.method][0]}: the place of the right page.`,
-      table(["Question", "Right page", "Place"], panel.qs.map((q) => [data.questions[q]!.question, titleOf[data.questions[q]!.page]!, placeOf(panel.method, q) || "missing"])),
+      `${METHODS[panel.method][0]}: the rank of the right page.`,
+      table(["Question", "Right page", "Rank"], panel.qs.map((q) => [data.questions[q]!.question, titleOf[data.questions[q]!.page]!, placeOf(panel.method, q) || "missing"])),
     ]).trim();
     case "table": return join([panel.title && `**${md(panel.title)}**`, table(panel.head.map(md), panel.rows)]).trim();
     default: return panel satisfies never;
