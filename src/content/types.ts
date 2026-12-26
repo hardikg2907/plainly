@@ -5,9 +5,10 @@ export type Tone = "ok" | "bad" | "soft";
 /** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. `past` are the boxes where it has been. */
 export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; past?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }
 
-export type SceneId = "grow" | "pile" | "facts" | "memory" | "days" | "stack" | "find" | "words" | "numbers" | "pairs" | "space" | "models" | "together" | "once" | "arrows" | "learn" | "opposite" | "topics" | "shatter" | "large" | "stamp" | "lists" | "code" | "join" | "price" | "examples" | "run" | "mix" | "answers" | "broken" | "crowd" | "refuse" | "proof" | "skip" | "effort" | "rights" | "fresh" | "bare" | "count" | "marks" | "parcel" | "places" | "room" | "cut" | "exam" | "rare" | "scores" | "sharpen" | "softmax" | "strip" | "sure" | "average" | "blur" | "dilute" | "repeat" | "unread" | "byhand" | "counted" | "typed" | "weigh" | "cost" | "graded" | "lay" | "named" | "sheets" | "tally" | "bytes" | "repair" | "road" | "walk" | "bounds" | "certain" | "doubt" | "draw" | "flips" | "sums"
-  | "changes" | "folder" | "found" | "look" | "repeats" | "rownames" | "scanned" | "signs" | "silent" | "spoil" | "tablerow"
-  | "twins" | "history" | "standalone" | "prompts" | "swap" | "calls";
+/** A lesson names its scenes in lesson/scenes/<id>.names.ts, and each name adds a key here. So a name that no file has is a type error. */
+export interface Scenes {}
+export type Named<F extends Record<string, readonly string[]>> = Record<F[keyof F][number], true>;
+export type SceneId = keyof Scenes;
 export type Panel =
   /** An animated scene. `at` is the beat that it stands at, and a scene can go on through many steps. With `enter`, it begins at the beat before it and moves. */
   | { p: "scene"; id: SceneId; at: number; enter?: boolean }
