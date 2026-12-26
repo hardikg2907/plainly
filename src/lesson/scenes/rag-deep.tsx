@@ -2,6 +2,7 @@ import { CodeIcon, CpuIcon, FilesIcon, PenLineIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ANSWER, ASKED, BY_RULE, CODES, COUNTED, E781, MODEL, PARCEL, PER_WORD, QUESTION, ROOM, RULE, RULES, WINDOW } from "./rag-deep.data";
+import { BASE, USE } from "./rag-base";
 import { Ask, Bars, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -36,7 +37,7 @@ export function Places({ at }: { at: number }) {
           ) : null}
           {at === 3 ? (
             <div key="source" className="sc-fade">
-              <p className="text-muted-foreground">Earbuds … 14 days? … 30 days?</p>
+              <p className="text-muted-foreground">… shops give 30 days … some give 14 … or 60 days …</p>
               <p className="mt-[0.4em] font-semibold">Source: ?</p>
             </div>
           ) : null}
@@ -44,6 +45,7 @@ export function Places({ at }: { at: number }) {
       </div>
       <div {...now(at === 1)} className={cn((at === 0 || at === 2) && "invisible", at === 2 && "max-[899px]:hidden")}>
         <Frame id="prompt" className="bg-card">
+          <p className={cn("t-small mb-[0.6em] text-muted-foreground", at === 3 && "max-[899px]:hidden")}>{BASE} {USE}</p>
           <Paper tag={at === 3 ? "Source: help page" : undefined} title="Refund policy" className={at === 1 ? "sc-in" : undefined}>{POLICY}</Paper>
         </Frame>
       </div>
@@ -58,11 +60,11 @@ const PART = {
   answer: "border-l-2 border-dashed border-foreground bg-track",
   page: "border border-meaning bg-meaning-soft",
 };
-/** Made up, and without numbers, so that the question after it still has to be worked out. */
-const PAGES = [{ size: 260, name: "best" }, { size: 330, name: "second" }, { size: 240, name: "third" }, { size: 90, name: "fourth" }];
+/** An example to add up. The question after it has other sizes. */
+const PAGES = [{ size: 300, name: "best" }, { size: 350, name: "second" }, { size: 200, name: "third" }, { size: 60, name: "fourth" }];
 
 const Piece = ({ n, size, className }: { n: number; size: number; className?: string }) => (
-  <span data-flip={`page-${n}`} data-wait={n * 250} className={cn("sc-fade flex h-full items-center justify-center overflow-hidden rounded-[2px] font-semibold", PART.page, className)} style={{ width: share(size), ...wait(n * 120) }}>{n + 1}</span>
+  <span data-flip={`page-${n}`} data-wait={n * 250} className={cn("sc-fade flex h-full items-center justify-center overflow-hidden rounded-[2px] font-semibold", PART.page, className)} style={{ width: share(size), ...wait(n * 120) }}>{PAGES[n]!.size}</span>
 );
 
 const Key = ({ part, name, value }: { part: keyof typeof PART; name: string; value?: number }) => (
@@ -98,7 +100,7 @@ export function Room({ at }: { at: number }) {
           {PAGES.slice(0, inside).map((p, i) => <span key={p.name} className="contents"><Piece n={i} size={(p.size * WINDOW) / ROOM} /></span>)}
           {at === 2 || at === 3 ? <b key={at} className="sc-fade absolute inset-0 flex items-center justify-center text-[1.5em] font-semibold">{at === 2 ? "?" : `${ROOM} for pages`}</b> : null}
         </span>
-        <span className={cn("flex h-full shrink-0 items-center justify-center font-semibold", at >= 2 ? PART.answer : "invisible")} style={{ width: share(ANSWER) }}>
+        <span className={cn("flex h-full shrink-0 items-center justify-center font-semibold", PART.answer)} style={{ width: share(ANSWER) }}>
           {at === 2 ? <span className="sc-fade t-small">kept free</span> : null}
         </span>
       </div>
@@ -207,7 +209,7 @@ export function Marks({ at }: { at: number }) {
   );
 }
 
-const Prompt = ({ children }: { children: ReactNode }) => <Frame id="prompt" className="bg-card"><div className="flex flex-col gap-[0.6em]">{children}</div></Frame>;
+const Prompt = ({ children, use }: { children: ReactNode; use?: boolean }) => <Frame id="prompt" className="bg-card"><div className="flex flex-col gap-[0.6em]"><p className="t-small text-muted-foreground">{BASE}{use ? ` ${USE}` : null}</p>{children}</div></Frame>;
 const Box = ({ code, name }: { code?: boolean; name: string }) => {
   const Icon = code ? CodeIcon : CpuIcon;
   return <p className="sc-fade mx-auto flex w-fit items-center gap-[0.5em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[1em] py-[0.45em] font-semibold"><Icon aria-hidden="true" strokeWidth={1.8} className="size-[1.2em]" />{name}</p>;
@@ -230,7 +232,7 @@ export function Bare({ at }: { at: number }) {
   );
   if (at === 4) return (
     <div key="score" className={COLUMN}>
-      <Paper tag="Best page of the search"><Say tone="bad" ms={300}>score too low</Say></Paper>
+      <Paper tag="Best page of the search"><Say tone="bad" ms={300}>score under your limit</Say></Paper>
       <Down />
       <Box code name="Your code" />
       <Down />
@@ -264,7 +266,7 @@ export function Parcel({ at }: { at: number }) {
   );
   const page = <Paper title={PARCEL.title} className="sc-in"><p>{one} {larger}</p><p className="mt-[0.4em]">{pickup}</p></Paper>;
   if (at === 0) return (
-    <div key="page" className={COLUMN}><Prompt>{page}<Ask>{PARCEL.question}</Ask></Prompt></div>
+    <div key="page" className={COLUMN}><Prompt use>{page}<Ask>{PARCEL.question}</Ask></Prompt></div>
   );
   if (at === 1 || at === 2) return (
     <div key="halves" className={COLUMN}>

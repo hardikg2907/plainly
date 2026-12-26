@@ -147,7 +147,10 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, picture | Claude has a token counting API. | fact | supported | [Claude, token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting): “Token counting lets you determine the number of tokens in a message before you send it to Claude.” The page calls the count an estimate. |
 | beat, word | Prompt caching lowers the price of a repeated text. | fact | supported | [Anthropic 2024](https://www.anthropic.com/research/contextual-retrieval): “costs by up to 90%” |
 | beat | A search gives each page a score, and code can treat a low score as no page. | advice | our own advice | `search.json` holds the scores. A limit comes from a test, as the lesson `embed` says. |
-
+| picture | Each prompt in a picture shows the sentences that the test sent. | measured | checked | `scripts/measure_rag.mjs` and `scripts/record_model.mjs`: the sentence about the shop, “Use the page below.”, and the two sentences of `rule`. |
+| beat | A provider charges less when a prompt starts with the same text as one just before. | fact | supported | [Claude, prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching): “On subsequent requests with the same prefix, cached content is reused”. The price is in the Anthropic 2024 row above. |
+| beat | Set the lowest score that counts with real questions. A wrong page can still score high. | advice | our own advice | Follows from the search scores in `search.json`: a score only orders the pages. |
+| beat | Of the 14 everyday answers without a page, some are wrong, some right, and some too vague to judge. | measured | read by hand | `rag-alone.json` next to the pages. Wrong, for example: earbuds “30 days”, parcel “10kg”. Right: Nepal, SKU-4471. Vague: the lost parcel, the lamp after a year. No count, because two readers could disagree about several. |
 
 ## 3. Embeddings and vector search
 
