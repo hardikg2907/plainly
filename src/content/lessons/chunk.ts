@@ -61,7 +61,7 @@ export const chunk: Lesson = {
       options: ["It uses other words than the question", "It does not say what it is about", "It is about something else"], ok: 1,
       miss: { 0: "Other words are fine, when the meaning is clear. Here it is not.", 2: "It is the right place. But you only know this if you read the chunk before it." },
       hint: "Read the chunk alone. Which plan? Which failures?",
-      then: ["Alone, this chunk could be about anything."],
+      then: ["Alone, it could be about anything."],
       panel: { p: "piece", label: "One chunk", text: lonely },
       panelAfter: { p: "piece", label: "With the words before it", text: `If a payment fails: We try again after three days. After two ${lonely}` },
     },

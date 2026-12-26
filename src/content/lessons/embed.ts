@@ -54,7 +54,7 @@ export const embed: Lesson = {
       beats: [
         { say: "So we need a search that compares the meaning, and not the words.\nFor this, there is another kind of AI model. It does not write. It only reads.", pic: "The page “Lost deliveries” goes into a box with the name “Embedding model”.", panel: scene("numbers", 0) },
         { say: "It reads a text and gives back a list of numbers.\nThis list is called an [[embedding]], so the model has the name “embedding model”. As a list of numbers, it is a [[vector|vector]].", pic: "Numbers come out of the model, one after another.", panel: scene("numbers", 1) },
-        { say: `Our model always gives ${size} numbers, for a short text and for a long one. Each number is one [[dimension]] of the vector.\nWe can’t read a meaning in a single one. But all of them together stand for the meaning of the text.`, pic: `The vector stands in a row, and the end of the row says that it has ${size} dimensions.`, panel: scene("numbers", 1) },
+        { say: `Our model always gives ${size} numbers, for a short or a long text. Each one is a [[dimension]].\nWe can’t read a meaning in one of them. But together they stand for the meaning of the text.`, pic: `The vector stands in a row, and the end of the row says that it has ${size} dimensions.`, panel: scene("numbers", 1) },
         { say: `What can we do with such a vector? Think of a map. There, two numbers are enough to find a place.\nOur ${size} dimensions work the same way. They give each text its own place.`, pic: "One point on an empty map, with the name “Lost deliveries”.", panel: scene("space", 0) },
         { say: "But how does the model know which place is right? It learned this in its training.\nIt saw many pairs of texts that belong together. Each time, it moved the two a little closer.", pic: "Two points move closer together: “Where is my package?” and “My order has not arrived”.", panel: scene("pairs", 1, true) },
         { say: "And it moved texts apart that do not belong together.\nAfter very many pairs, texts with a similar meaning stand close to each other.", pic: "A third point, “How do I change my password?”, moves away from the two.", panel: scene("pairs", 2) },
@@ -116,7 +116,7 @@ export const embed: Lesson = {
       options: ["The new pages are found more often, because the model is better", "The new pages stand at wrong places, and are hard to find", "Nothing changes, until the queries use the newer model too"], ok: 1,
       miss: { 0: "A better model does not help when its vectors belong to another map.", 2: "The new pages are in the search already, with vectors that do not fit the old ones." },
       hint: "Which map do the new pages belong to, and which map does the query use?",
-      then: ["If both models give vectors with the same number of dimensions, no error message comes. So save the model’s name next to each vector."],
+      then: ["If both give vectors of the same length, no error comes. So save the model’s name with each vector."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,

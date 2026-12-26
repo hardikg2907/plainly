@@ -279,7 +279,7 @@ export function Cut({ at }: { at: number }) {
           ))}
         </tbody>
       </table>
-      <Note className="mt-[0.8em]">After “Your lamp will”. The crossed-out words are out.</Note>
+      <Note className="mt-[0.8em]">After “Your lamp will”. The crossed-out tokens are out.</Note>
     </div>
   );
   const rows = [{ label: "Every token", value: RIGHT.hot }, { label: "The list cut", value: RIGHT.cut }, { label: "Temperature 0", value: RIGHT.cold }];
