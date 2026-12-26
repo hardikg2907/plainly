@@ -100,8 +100,8 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] Read only the first sentence of each thought. Does the story hold?
 - [ ] Each idea has its name from the field, and uses it after the explanation. Compare with `docs/TERMS.md`.
 - [ ] Why, a calculation by hand, a case that breaks, a build: all four are there. The formula comes after the calculation.
-- [ ] Each question can be answered from the thoughts before it, and nothing before it gives the answer away. The right option is not the longest.
-- [ ] An expert can’t defend a wrong option.
+- [ ] Each question can be answered from the thoughts before it, and nothing before it gives the answer away. The right option is not the longest. This was the most frequent fault: put the right option next to the last three thoughts and their pictures. When they share a number or half a sentence, the question needs a new case.
+- [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
 - [ ] Each measured number has a file and a script. No other cause explains the result.
 - [ ] Two results that seem to differ are explained. A reader sees 14 right answers on one screen and 10 on the next, and asks why.
 - [ ] Each gap of the build is an idea and not Python. The wrong answers of a beginner fail with a reason.
