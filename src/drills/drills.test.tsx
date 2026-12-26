@@ -10,6 +10,7 @@ import { doneOn } from "@/streak/done-on";
 import DrillView, { prepare } from "@/views/drill";
 import Drills from "@/views/practice";
 import { countOf, FILTERS, keepFilter, showDrills, showProjects } from "./filter";
+import { DRILL_LINES } from "@/content/lines";
 import { DRILL_LIST, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
 import { close, drillsOf, nextDrill, readAmount, sectionOf, suggest } from "./logic";
 
@@ -62,8 +63,8 @@ describe("pages", () => {
   it("lists every hands-on drill, marks the done ones and suggests one", () => {
     replaceAll({ ...empty(), drills: { "two-models": "2026-01-02" }, lessons: { embed: { step: "", done: "2026-01-01" } } });
     render(<Drills />);
-    for (const d of drillsOf("practice", DRILL_LIST)) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
-    for (const d of drillsOf("interview", DRILL_LIST)) expect(screen.queryByText(d.title)).toBeNull();
+    for (const d of drillsOf("practice", DRILL_LINES)) expect(screen.getAllByText(d.title).length).toBeGreaterThan(0);
+    for (const d of drillsOf("interview", DRILL_LINES)) expect(screen.queryByText(d.title)).toBeNull();
     expect(screen.queryByRole("region", { name: "Follow-up rounds" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/interview/i);
     expect(screen.getAllByText(/^Done /)).toHaveLength(1);

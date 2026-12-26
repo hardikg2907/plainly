@@ -10,20 +10,20 @@ const SRC = `${ROOT}src/`;
 
 /**
  * The most that a page of each kind may load before it works, in gzipped kilobytes: its JavaScript, and its HTML.
- * Each has about 10% of room, to catch an accident such as every lesson in the first load.
+ * Each has about 3 KB of room, to catch an accident such as a list of texts on a page that does not show it.
  * The HTML of a lesson holds its whole text, for a reader without scripts, so a deep lesson needs more than the other pages.
  */
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  lesson: { js: 185, html: 22 },
-  round: { js: 133, html: 11 },
+  lesson: { js: 173, html: 22 },
+  round: { js: 132, html: 11 },
   practice: { js: 108, html: 11 },
-  interview: { js: 108, html: 11 },
-  question: { js: 118, html: 11 },
-  drill: { js: 120, html: 11 },
-  project: { js: 123, html: 11 },
+  interview: { js: 107, html: 11 },
+  question: { js: 106, html: 11 },
+  drill: { js: 111, html: 11 },
+  project: { js: 117, html: 11 },
   words: { js: 103, html: 11 },
-  other: { js: 135, html: 11 },
+  other: { js: 127, html: 11 },
 };
 export function kindOf(path: string) {
   if (path === "/" || path.startsWith("/chapter/")) return "course";

@@ -1,4 +1,5 @@
-import { LESSON_LIST, questionOf } from "@/content/outline";
+import { lineOf, questionOf } from "@/content/lines";
+import { LESSON_LIST } from "@/content/outline";
 import { roundState } from "@/follow/logic";
 import { placeIn } from "@/lesson/place";
 import type { Progress } from "@/lib/store";
@@ -18,7 +19,7 @@ function nextFor(p: Progress): Entry[] {
   const back = due.map((q) => ({ id: `check-${q}`, group: "", title: questionOf(q).text, detail: "This question is back today", to: "/check" }));
   switch (next.kind) {
     case "welcome": return [{ ...entry(`lesson-${LESSON_LIST[0]!.id}`), detail: `Start here, ${LESSON_LIST[0]!.minutes} min` }];
-    case "lesson": return [{ ...entry(`lesson-${next.lesson.id}`), detail: next.half ? `Continue, ${placeIn(next.lesson, p).minutesLeft} min left` : `Start the next lesson, ${next.lesson.minutes} min` }, ...back.slice(0, 1)];
+    case "lesson": return [{ ...entry(`lesson-${next.lesson.id}`), detail: next.half ? `Continue, ${placeIn(lineOf(next.lesson.id), p).minutesLeft} min left` : `Start the next lesson, ${next.lesson.minutes} min` }, ...back.slice(0, 1)];
     case "check": return back.slice(0, 2);
     case "drill": return [entry(`drill-${next.drill.id}`)];
     case "project": return [entry(`project-${next.project.id}`)];

@@ -3,6 +3,7 @@ import { loadFigure } from "@/components/own-figure";
 import { loadPopover } from "@/components/lazy-popover";
 import { loadWords } from "@/components/rich-text";
 import { loadChecks } from "@/content/load-checks";
+import { loadQuestion } from "@/content/load-question";
 import { LESSON_IDS } from "@/content/order";
 import type { Lesson, Panel, SceneId } from "@/content/types";
 import { whenIdle } from "@/lib/idle";
@@ -43,7 +44,7 @@ export const loadLesson = keep(async (id) => (LESSON_IDS.includes(id) ? TEXTS[`.
 export const loadCases = keep(async (id) => (await loadChecks(id)).slice(0, 3));
 /** The text, the cases and the pictures, so that nothing is missing when the reader reaches it. The later pictures load once the page is quiet. */
 export const loadLessonPage = keep(async (id) => {
-  const [lesson] = await Promise.all([loadLesson(id), loadCases(id), loadFigure(id), ...filesOf(id).map(loadFile)]);
+  const [lesson] = await Promise.all([loadLesson(id), loadCases(id), loadFigure(id), loadQuestion(id), ...filesOf(id).map(loadFile)]);
   if (!STATIC) {
     laterFiles(id).forEach((file) => whenIdle(() => loadFile(file), true));
     // So that a word still opens when the connection is lost later.
