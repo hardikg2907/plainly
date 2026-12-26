@@ -10,7 +10,7 @@ export const cases: Check[] = [
   { id: "chunk-2", ask: "Search finds this chunk: “This takes up to five days.” The customer asked about repairs. What went wrong when the page was cut?", ok: 2, options: [
     o("The chunk is too large, so the time stands between other topics", "It is only one sentence. The problem is that it is too small."),
     o("The chunk should be repeated in the prompt, so that the model believes it", "The model can read it once. But nobody can tell what “this” means."),
-    o("The cut took the time away from the thing that it belongs to", "Without its heading and the sentence before, the piece could be about anything."),
+    o("The cut took the time away from the thing that it belongs to", "Without its heading and the sentence before, the chunk could be about anything."),
   ] },
   { id: "chunk-3", ask: "A teammate asks you for the best chunk size, as one number for all projects. What do you answer?", ok: 1, options: [
     o("200 words, because small chunks always have the clearest meaning", "Small chunks can lose their subject. In our test, 12 words lost many answers."),
