@@ -17,7 +17,7 @@ export const NEEDS: Record<string, string> = {
   "two-models": "An [[embedding|embedding model]] turns text into a vector. Search compares the vector of the query with the vector of each page.",
   "earbuds-log": "Search works with the [[query]] that it receives. Only its top [[chunk|chunks]] go into the [[prompt]].",
   "size-and-cost": "An [[embedding]] is a vector that stands for the meaning of a text. A [[token]] is a small piece of text, and you pay for each one.",
-  "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] joins two result lists by place.",
+  "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] fuses two result lists by rank.",
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|chunks]], finds the chunks that fit a question, and sends them to a model.",
 };
