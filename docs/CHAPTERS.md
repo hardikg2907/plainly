@@ -104,6 +104,10 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
 - [ ] Each measured number has a file and a script. No other cause explains the result.
 - [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them.
+- [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
+- [ ] Each question that a thought asks gets its answer, and each decision that a number prepares is made. “Is that enough to ship it?” needs a yes or a no.
+- [ ] A calculation belongs to the method that it explains. After a count of shared words, a reader believes that vector search counts words.
+- [ ] No wrong option repeats a mistake that a reader could learn from it, and each “once”, “never” and “the whole” is exactly true.
 - [ ] Each gap of the build is an idea and not Python. The wrong answers of a beginner fail with a reason.
 - [ ] Nothing from an earlier lesson is explained again, except a term from its part “How it works”.
 - [ ] The lessons next to a new one still say the right thing about “the last lesson” and “the next lesson”.
@@ -113,7 +117,8 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 
 - [ ] Read a sentence and point at its thing in the picture. If you must search, repair it.
 - [ ] Each number, colour, line and frame in the picture is named in the words or on a label.
-- [ ] Words and picture use the same term and the same number.
+- [ ] Words and picture use the same term, the same number and the same example. When the words speak about one chat, the picture does not show another.
+- [ ] When the words change, the picture changes or marks another part. A cross next to a thing says what is wrong with it.
 - [ ] A question, an answer or a value from the text is also in the picture.
 - [ ] The picture before a question does not show its answer.
 - [ ] The picture fills its panel. No empty room, no label on top of a line, no text that is cut.

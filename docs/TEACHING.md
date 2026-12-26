@@ -18,7 +18,7 @@ Sound like a senior colleague who explains an idea at your desk: calm, exact, an
 4. **Speak to the reader.** “You” decides, tries and builds. “We” is the site, and what we measured.
 5. **Take the space that the idea needs.** Many small steps are better than one full screen. Never press two steps into one to save time. When a lesson gets too long, make two lessons.
 6. **Say it directly.** Add a caution only when the reader would do something else because of it, and say what to do.
-7. **Talk about the idea, and never about the lesson.** *(test)* No note that an example is made up, that a picture is a sketch, or how we made a test. Engineers know what an example is. `docs/SOURCES.md` is the place for that. One pointer is fine where the reader would stop and ask: “How a search knows this is the next lesson.”
+7. **Talk about the idea, and never about the lesson.** *(test)* No note that an example is made up, that a picture is a sketch, or how we made a test. Engineers know what an example is. `docs/SOURCES.md` is the place for that. One pointer is fine where the reader would stop and ask: “How a search knows this is the next lesson.” Point only to a lesson that is online. For a planned one, say what the thing is in one sentence, and nothing about the lesson.
 8. **No hype, praise, jokes, idioms or exclamation marks.** Nothing childish, and nothing that sounds like an exam.
 
 | Not | But |
@@ -147,7 +147,7 @@ Collect the sources first, and write the lesson from them. Open each source, not
 
 Each measured number comes from a file that a script in `scripts/` made, and never from your keyboard. Before you write “so” after a number, check:
 - **Another cause.** Could the prompt, the form of the answer or a setting explain the result? Change that one thing and measure again.
-- **The whole prompt.** The picture of a prompt shows every sentence that the test sent, also “You are the support assistant of …”. When one is left out, `docs/SOURCES.md` says which one, and why it can’t change the result.
+- **The whole prompt.** The picture of a prompt shows every sentence that the test sent, also “You are the support assistant of …”. When one is left out, `docs/SOURCES.md` says which one, and why it can’t change the result. On a phone, a long prompt uses the smallest text size and the full width, and marks one part at a time.
 - **One right answer.** Each test question has exactly one answer that its page allows. Read the whole page.
 - **All errors.** Count every kind of error, also the ones that do not fit the point. Read the raw answers behind the main number.
 - **Ours or everybody’s.** “A program does this” needs a source. Without one, write “our program” or “our model”. Say once that it is a small model, where it first answers. Its exact name and version stand in `docs/SOURCES.md`, not in the lesson.
