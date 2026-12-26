@@ -51,7 +51,7 @@ export const measure: Lesson = {
         { say: "Who is right? We can’t say. Each of you chose the questions that fit.\nYou can find a few good examples for almost every search, so they prove very little.", pic: "The same two lists, side by side.", panel: scene("examples", 1) },
         { say: "So we need questions that nobody chose for one of the searches.\nThe best ones come from real customers, for example from the messages to the help desk.", pic: "A list with three questions. Next to each one is an empty place for the right page.", panel: scene("examples", 2) },
         { say: "But how do we see if a search did well? For this, we must know the right page.\nSo a person writes it next to each question.", pic: "The right pages appear, one after another.", panel: scene("examples", 3) },
-        { say: "This list is called a [[test-set|test set]]. Running it is called an eval, short for evaluation.\nThe old and the new search get the same questions, so neither wins only because its questions were easier.", pic: "The diagram of the assistant has a new box: “Test set”.", pipe: { show: tested, focus: "test" } },
+        { say: "This list is called a [[test-set|test set]]. Running it is called an [[eval]], short for evaluation.\nThe old and the new search get the same questions, so neither wins only because its questions were easier.", pic: "The diagram of the assistant has a new box: “Test set”.", pipe: { show: tested, focus: "test" } },
       ],
     },
     {
@@ -273,7 +273,7 @@ export const measure: Lesson = {
           title: "Right or not",
           say: "`ranks` has one number for each question: the rank of the right page, or 0 when it was not found. These lines give each question a 1 or a 0. A page counts when it was found, and is in the first `k`. What is the second condition?",
           code: "def hits(ranks, k=3):\n    marks = []\n    for rank in ranks:\n        if rank > 0 and ___:\n            marks.append(1)\n        else:\n            marks.append(0)\n    return marks\n",
-          fill: ["rank <= k"],
+          fill: ["rank <= k"], was: { place: "rank" },
           python: [
             { code: "def hits(ranks, k=3):", means: "This starts a function with the name `hits`. It takes the list `ranks` and a number `k`. If you give no `k`, it is 3." },
             { code: "marks = []", means: "This makes an empty list." },
@@ -293,7 +293,7 @@ export const measure: Lesson = {
           title: "The two scores",
           say: "Recall@k is the average of these marks. MRR is the average of the points for the ranks, and a page that was not found adds nothing. How many points does one `rank` give?",
           code: "def scores(ranks, k=3):\n    points = 0\n    for rank in ranks:\n        if rank > 0:\n            points = points + ___\n    total = len(ranks)\n    recall = sum(hits(ranks, k)) / total\n    return recall, points / total\n",
-          fill: ["1 / rank"],
+          fill: ["1 / rank"], was: { place: "rank" },
           python: [
             { code: "total = len(ranks)", means: "`len` counts how many numbers the list has." },
             { code: "sum(hits(ranks, k))", means: "`sum` adds all numbers of a list. Here, it counts the right questions." },

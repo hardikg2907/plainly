@@ -41,12 +41,13 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | hybrid search, fusion, reciprocal rank fusion (RRF) | `hybrid` | the join, joined search, points (for an RRF score) |
 | reranker, cross-encoder, bi-encoder | `hybrid` (`embed` prepares the two ways) | a second model |
 | latency | `hybrid`, with the reranker | how slow it is |
-| test set, recall@k, MRR | `measure` | |
+| test set, eval, recall@k, MRR | `measure` | |
 | precision@k | `measure`, one thought or a popover next to recall@k | |
 | regression | `measure`: it worked before the change, and it fails after it | |
 | confidence interval, bootstrap | `measure` | the range |
 | p-value, statistically significant, sign test | `measure`, after the calculation with coins | luck (for the result of the test) |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
+| prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
 | approximate nearest neighbour search (ANN), exact search | `scale`. Exact search is also called brute force or flat search | the fast search |
 | graph, node | `scale`: chunks with links between them | |
 | HNSW, M, efSearch | `scale`: M is the number of links, efSearch is the length of the candidate list | the setting, the room in the list |

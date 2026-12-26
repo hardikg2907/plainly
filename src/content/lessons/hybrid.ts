@@ -270,7 +270,7 @@ export const hybrid: Lesson = {
           title: "The BM25 score of each chunk",
           say: "`chunks` has the words of each chunk, and the tests use `hand`, 58 made-up chunks. `word_idf` is the IDF of the word, and `part` is the factor for its TF. What do we add to the score?",
           code: "def bm25(query, chunks):\n    average = sum(len(words) for words in chunks.values()) / len(chunks)\n    scores = {name: 0 for name in chunks}\n    for word in set(query):\n        with_word = sum(word in words for words in chunks.values())\n        word_idf = idf(len(chunks), with_word)\n        for name, words in chunks.items():\n            count = words.count(word)\n            if count:\n                part = tf_part(count, len(words), average)\n                scores[name] += ___\n    return scores\n",
-          fill: ["word_idf * part"],
+          fill: ["word_idf * part"], was: { points: "word_idf", times: "part" },
           python: [
             { code: "average = sum(len(words) …) / len(chunks)", means: "The average length of a chunk. `len` counts the items in a list." },
             { code: "scores = {name: 0 for name in chunks}", means: "A table from each name to the score 0." },
@@ -290,7 +290,7 @@ export const hybrid: Lesson = {
           title: "Fuse the lists",
           say: "`lists` holds several lists of names, the best first. Each list gives a name a score, and the scores are added. What score does one rank give?",
           code: "def rrf(lists, k=60):\n    scores = {}\n    for ranked in lists:\n        for rank, name in enumerate(ranked, start=1):\n            scores[name] = scores.get(name, 0) + ___\n    return sorted(scores, key=lambda name: (-scores[name], name))\n",
-          fill: ["1 / (k + rank)"],
+          fill: ["1 / (k + rank)"], was: { place: "rank" },
           python: [
             { code: "def rrf(lists, k=60):", means: "`k` is 60 when you give no other number." },
             { code: "scores = {}", means: "An empty table from names to numbers." },
