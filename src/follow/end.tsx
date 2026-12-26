@@ -1,9 +1,9 @@
 import { ArrowDownIcon, ArrowRightIcon, CheckIcon, CopyIcon, RotateCcwIcon } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, use, useState } from "react";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
-import { questionOf } from "@/content/questions";
+import { loadQuestion } from "@/content/load-question";
 import type { Lesson, Round } from "@/content/types";
 import { questionAfter } from "@/interview/logic";
 import { Closed, Saved } from "@/lesson/what-you-have";
@@ -57,7 +57,9 @@ function toReplies() {
   title.scrollIntoView({ block: "start", behavior: matchMedia(STILL).matches ? "auto" : "smooth" });
 }
 
-interface Props { lesson: Lesson; round: Round; picks: number[] }
+/** A round needs these of its lesson only, so its page does not load the lesson text. */
+export type RoundLesson = Pick<Lesson, "id" | "title" | "question">;
+interface Props { lesson: RoundLesson; round: Round; picks: number[] }
 
 /** A round from an earlier day has no moment, also when something else counted today. */
 export function End(props: Props) {
@@ -69,7 +71,7 @@ const WithMoment = (props: Props) => <Result {...props} moment={useStudyMoment()
 /** What the reader takes along: the three questions with their strong replies, and the way on. */
 function Result({ lesson, round, picks, moment }: Props & { moment?: ReactNode }) {
   const n = strongOnes(round, picks), next = questionAfter(lesson.question);
-  const question = questionOf(lesson.question), more = question.more.filter((_, i) => question.followUp.more.includes(i));
+  const question = use(loadQuestion(lesson.question))!, more = question.more.filter((_, i) => question.followUp.more.includes(i));
   return (
     <main className="lesson-page">
       <div className={cn("lesson-top lesson-top-two", moment ? "lesson-top-moment" : null)}>

@@ -74,8 +74,9 @@ describe("what is there before the reader's code", () => {
   it.each(inPieces)("the parts in $name need the idea, and together they are the whole task", ({ name, step, data }) => {
     prepare(step.given ?? "", JSON.stringify(data));
     const parts = step.parts!, fills = parts.map((p) => p.fill), all = (r: RunResult) => !r.error && r.tests.every((t) => t.ok);
-    expect(parts.length).toBeGreaterThanOrEqual(name === "the test lesson" ? 2 : 3);
-    expect(parts.length).toBeLessThanOrEqual(5);
+    const many = `${name}: a build has 3 to 5 small parts.`;
+    expect(parts.length, many).toBeGreaterThanOrEqual(name === "the test lesson" ? 2 : 3);
+    expect(parts.length, many).toBeLessThanOrEqual(5);
     parts.forEach((p, i) => {
       const at = `${name}, ${p.title}`, before = fills.slice(0, i), check = (texts: string[]) => run(assemble(parts, [...before, texts]), p.tests);
       expect(gapsIn(p.code), at).toBe(p.fill.length);

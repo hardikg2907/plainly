@@ -3,6 +3,8 @@ import { QUESTIONS } from "../content/questions";
 import { LESSONS } from "../content/lessons";
 import { WORDS } from "../content/words";
 import { DRILLS } from "../content/drills";
+import { PROJECTS } from "../content/projects";
+import { CHECKS } from "../content/all-checks";
 import { answered, data, placeOf, rank, recall } from "./search";
 import { runs } from "./streak";
 import * as store from "./store";
@@ -27,7 +29,8 @@ describe("search results that the lessons state", () => {
 
 describe("content", () => {
   const ids = new Set(WORDS.map((w) => w.id));
-  const all = JSON.stringify([LESSONS, DRILLS, QUESTIONS]);
+  // A page shows a word before its meaning is there, so a wrong id would be a button that says nothing.
+  const all = JSON.stringify([LESSONS, DRILLS, QUESTIONS, PROJECTS, CHECKS, Object.values(import.meta.glob("../content/follow/*.ts", { eager: true, import: "round" }))]);
   it("every linked word exists", () => { for (const m of all.matchAll(/\[\[([a-z0-9-]+)(?:\|[^\]]+)?\]\]/g)) expect(ids, m[1]).toContain(m[1]); });
   it("every lesson has a real question and valid answers", () => {
     for (const l of LESSONS) {

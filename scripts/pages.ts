@@ -16,8 +16,7 @@ const SRC = `${ROOT}src/`;
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
   lesson: { js: 185, html: 22 },
-  // Every page with a word that explains itself loads the text of all words, so the list of terms counts here too.
-  round: { js: 153, html: 11 },
+  round: { js: 133, html: 11 },
   practice: { js: 108, html: 11 },
   interview: { js: 108, html: 11 },
   question: { js: 118, html: 11 },
@@ -151,7 +150,7 @@ export const pages = (site: string): PluginOption => ({
       const { write }: typeof Written = await ssr.runner.import(`${SRC}written.tsx`);
       const html = await write(path);
       if (/<script|<template|<!--\$[?!]-->/.test(html)) this.error(`${path} is not complete without a script.`);
-      const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?$/, ""))), all).filter((c) => !main.has(c));
+      const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?(\?.*)?$/, ""))), all).filter((c) => !main.has(c));
       const css = [...new Set(own.flatMap((c) => [...(c.viteMetadata?.importedCss ?? [])]))];
       const links = [...css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`), ...own.map((c) => `<link rel="modulepreload" crossorigin href="/${c.fileName}">`)];
       const twin = path === "/" ? "llms.txt" : `${path.slice(1)}.md`;

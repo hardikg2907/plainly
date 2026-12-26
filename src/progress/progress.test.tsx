@@ -6,7 +6,7 @@ import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vite
 import { CHECKS } from "@/content/all-checks";
 import { DRILLS } from "@/content/drills";
 import { drillsOf } from "@/drills/logic";
-import { CHAPTERS, LESSONS } from "@/content/lessons";
+import { CHAPTERS, isListed, LESSONS as WRITTEN } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
 import { PLANNED } from "@/content/planned";
 import { QUESTIONS } from "@/content/questions";
@@ -25,6 +25,9 @@ import { SideMenu } from "@/frame/side-menu";
 import { answersOf, finished, nextStep, remembered, rememberedLine, stateOf, week } from "./logic";
 import { loadAll } from "@/lesson/load-all";
 import { nameAt, partsOf } from "@/lesson/place";
+
+// The reader's lists have the lessons of ready chapters only.
+const LESSONS = WRITTEN.filter(isListed);
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));

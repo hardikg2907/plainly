@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LESSONS } from "@/content/lessons";
+import { isListed, LESSONS as WRITTEN } from "@/content/lessons";
 import { WORDS } from "@/content/words";
 import * as store from "@/lib/store";
 import { match } from "@/routes";
@@ -8,6 +8,9 @@ import { ENTRIES } from "./entries.data";
 import { firstLessons } from "./first-lesson";
 import { FIRST_LESSON } from "./first-lesson.data";
 import { find, grouped, oneMistake, queryWords, toDocs } from "./match";
+
+// The reader's lists have the lessons of ready chapters only.
+const LESSONS = WRITTEN.filter(isListed);
 
 const ids = (q: string) => find(DOCS, q).map((r) => r.entry.id);
 const entry = (id: string, title: string, detail = "") => ({ id, title, detail, group: "g", to: "/" });

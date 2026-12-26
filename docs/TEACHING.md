@@ -161,6 +161,7 @@ The conditions of each test (how many cases, who wrote them, what was not tested
 | `src/content/questions/<id>.ts` | The interview question |
 | `src/content/checks/<id>.ts` | The cases |
 | `src/content/follow/<id>.ts` | The follow-up round |
+| `src/components/figures/<id>.tsx` | The two drawings of the lesson, for lists and for the next step |
 | `src/lesson/scenes/<id>.names.ts` | The names of the scenes |
 | `src/lesson/scenes/<id>.tsx` and `<id>-deep.tsx` | The pictures. The `-deep` file loads after the page is there |
 

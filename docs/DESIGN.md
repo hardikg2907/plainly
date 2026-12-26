@@ -93,7 +93,7 @@ Lucide, 1.125 to 1.375 rem (16 to 20 px), line width about 1.8. An icon replaces
 - Never use an icon alone for something that the reader meets only once.
 
 ## Drawings
-Each lesson has one small line drawing of its own idea, in `src/components/figures.tsx`: bars for the next word, a page that feeds an answer, points on a map, a page in pieces, two lists that join, a line that rises. One line width, one marked part in the accent colour. It is 2.75 rem (40 px) in lists. The next step shows a large and more detailed one, about 20.6 × 11.5 rem (297 × 166 px). Drawings are technical and quiet: no faces, no mascots, no scenes.
+Each lesson has one small line drawing of its own idea, in `src/components/figures/<id>.tsx`: bars for the next word, a page that feeds an answer, points on a map, a page in pieces, two lists that join, a line that rises. One line width, one marked part in the accent colour. It is 2.75 rem (40 px) in lists. The next step shows a large and more detailed one, about 20.6 × 11.5 rem (297 × 166 px). Drawings are technical and quiet: no faces, no mascots, no scenes.
 
 ## The frame
 A side menu, 18 rem (259 px) wide, on every page outside a lesson:

@@ -3,10 +3,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, describe, expect, it } from "vitest";
 import { parse, plain } from "@/lib/markup";
-import { RichText } from "./rich-text";
+import { loadWords, RichText } from "./rich-text";
 import { loadPopover } from "@/components/lazy-popover";
 
-beforeAll(loadPopover);
+beforeAll(() => Promise.all([loadPopover(), loadWords()]));
 afterEach(cleanup);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 

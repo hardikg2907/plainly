@@ -1,7 +1,7 @@
 import { ArrowRightIcon, CircleCheckIcon } from "lucide-react";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
-import { questionOf } from "@/content/questions";
+import { questionOf } from "@/content/outline";
 import type { Lesson } from "@/content/types";
 import { useProgress, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
