@@ -1,20 +1,22 @@
-import { existsSync, readFileSync } from "node:fs";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { Figure, LargeFigure } from "@/components/figures";
 import { loadFile, SCENE_FILES, sceneName } from "@/lesson/load";
 import { CHECKS } from "./all-checks";
-import { LESSONS } from "./lessons";
+import { isListed, LESSONS } from "./lessons";
 import { LESSON_IDS } from "./order";
 import type { SceneId } from "./types";
 
-const FILES = (id: string) => ({
+const NEEDED = (id: string) => ({
   [`src/content/checks/${id}.ts`]: "nine cases",
   [`src/content/follow/${id}.ts`]: "three follow-up questions",
+  [`src/components/figures/${id}.tsx`]: "the small and the large drawing of the lesson",
 });
-const own = (id: string) => [`lessons/${id}.ts`, `questions/${id}.ts`, `checks/${id}.ts`, `follow/${id}.ts`].map((p) => `src/content/${p}`).concat(`src/lesson/scenes/${id}.tsx`, `src/lesson/scenes/${id}-deep.tsx`);
-const empty = (svg: string) => !/<(path|rect|circle|g)\b/.test(svg);
+const own = (id: string) => globSync([`src/content/*/${id}.ts`, `src/components/figures/${id}.tsx`, `src/lesson/scenes/${id}{,-deep}.{,data.,math.}{ts,tsx}`]).sort();
+/** The files of a lesson that still hold a TODO, and how many. */
+const unfinished = (id: string) => own(id).flatMap((path) => {
+  const todo = readFileSync(path, "utf8").split("TODO").length - 1;
+  return todo ? [`${path}: write what each TODO asks for (${todo} left)`] : [];
+});
 
 describe("each lesson has all its pieces", () => {
   it.each(LESSON_IDS)("%s", (id) => {
@@ -22,16 +24,16 @@ describe("each lesson has all its pieces", () => {
     const missing: string[] = [];
     if (!lesson) missing.push(`src/content/lessons/${id}.ts: its id must be "${id}"`);
     else if (lesson.question !== id) missing.push(`src/content/lessons/${id}.ts: its question must be "${id}"`);
-    for (const [path, what] of Object.entries(FILES(id))) if (!existsSync(path)) missing.push(`${path}: write ${what}`);
+    for (const [path, what] of Object.entries(NEEDED(id))) if (!existsSync(path)) missing.push(`${path}: write ${what}`);
     if (CHECKS[id] && CHECKS[id].length !== 9) missing.push(`src/content/checks/${id}.ts: write 9 cases, not ${CHECKS[id].length}`);
-    for (const path of own(id).filter((p) => existsSync(p))) {
-      const todo = readFileSync(path, "utf8").split("TODO").length - 1;
-      if (todo) missing.push(`${path}: write the text in place of each TODO (${todo} left)`);
-    }
+    missing.push(...unfinished(id));
     if (lesson && lesson.sources.length < 3) missing.push(`src/content/lessons/${id}.ts: add 3 or more sources, with a quote for each in docs/SOURCES.md`);
-    if (empty(renderToStaticMarkup(createElement(Figure, { lesson: id }))) || empty(renderToStaticMarkup(createElement(LargeFigure, { lesson: id })))) missing.push(`src/components/figures.tsx: draw "${id}" in SMALL and in LARGE`);
     expect(missing).toEqual([]);
   });
+});
+
+it("a chapter that is ready has no TODO left in its lessons", () => {
+  expect(LESSONS.filter(isListed).flatMap((l) => unfinished(l.id)), "Finish these, or set ready: false for the chapter.").toEqual([]);
 });
 
 it("each scene has one name, and a component with that name in its file", async () => {
