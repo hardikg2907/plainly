@@ -115,9 +115,9 @@ const Model = ({ children }: { children: ReactNode }) => (
 
 const WAYS = [["Last message", "last"], ["Whole chat", "whole"], ["Rewrite", "rewrite"]] as const;
 const SETS = [["Paired chats", pairs], ["Change of topic", topic]] as const;
-const Table = () => (
+const Table = ({ hybrid }: { hybrid?: boolean }) => (
   <div className="mx-auto max-w-[36em]">
-    <Title>Vector search: right page at rank 1</Title>
+    <Title>{hybrid ? "Hybrid" : "Vector"} search: right page at rank 1</Title>
     <table className="w-full text-left">
       <thead>
         <tr className="border-b-[1.5px] border-muted-foreground">
@@ -130,7 +130,7 @@ const Table = () => (
           <tr key={way} className="sc-in border-b" style={wait(i * 250)}>
             <th scope="row" className="py-[0.6em] pr-[0.6em] font-medium">{name}</th>
             {SETS.map(([set, g]) => {
-              const n = g.meaning[way].first, bad = n < g.n / 2;
+              const n = g[hybrid ? "joined" : "meaning"][way].first, bad = n < g.n / 2;
               return (
                 <td key={set} className="py-[0.4em] pr-[0.6em]">
                   <span className={cn("inline-flex items-center gap-[0.35em] rounded-md border px-[0.6em] py-[0.15em] max-[899px]:flex-col max-[899px]:gap-0 max-[899px]:px-[0.3em]", bad ? "border-bad bg-bad-soft font-semibold text-bad" : "border-transparent")}>
@@ -172,6 +172,7 @@ export function Standalone({ at }: { at: number }) {
     </div>
   );
   if (at === 4) return <Table />;
+  if (at === 6) return <Table hybrid />;
   if (at === 5) return (
     <div className="mx-auto max-w-[36em]">
       <Table />
