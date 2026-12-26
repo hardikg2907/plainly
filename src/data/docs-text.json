@@ -8,7 +8,11 @@
  "mixed": {
   "question": "How long can our company send back unused furniture?",
   "answer": "Orders of more than 20 chairs get a return within 45 days.",
-  "found": true
+  "found": true,
+  "lines": [
+   "Volume discount Companies can return unused furniture",
+   "Orders of more than 20 chairs get a within 45 days. We collect it for a fee of"
+  ]
  },
  "apart": [
   "Spare parts price list",

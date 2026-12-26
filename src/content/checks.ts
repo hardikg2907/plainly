@@ -164,13 +164,13 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
     { id: "docs-4", ask: "Customers type the serial number from their device. Some numbers are on your scanned sheet, and the search does not find them. What do you check?", ok: 2, options: [
       o("Whether the model knows the form of a serial number", "The model can’t repair a number that stands wrong in your own text."),
-      o("Whether the sheet was scanned as one page or as many pages", "The number of pages does not change how a sign is read."),
-      o("Whether the text has the same signs as the paper, such as O and 0", "Text recognition can take one sign for another that looks like it."),
+      o("Whether the sheet was scanned as one page or as many pages", "The number of pages does not change how a character is read."),
+      o("Whether the text has the same characters as the paper, such as O and 0", "OCR can take one character for another that looks like it."),
     ] },
-    { id: "docs-5", ask: "A program reads 98 of 100 signs right. Your order codes have 10 signs. A teammate says: “So 98 of 100 codes are right.” What do you say?", ok: 0, options: [
-      o("Fewer, because one wrong sign among the 10 spoils the whole code", "All 10 signs must be right, so the share of right codes is smaller."),
-      o("More, because a code has only 10 signs and not 100", "Each of the 10 signs can be wrong, and one is enough."),
-      o("The same, because each code is one unit for the program", "The program reads sign by sign, and each sign can be wrong."),
+    { id: "docs-5", ask: "OCR reads 98 of 100 characters right. Your order codes have 10 characters. A teammate says: “So 98 of 100 codes are right.” What do you say?", ok: 0, options: [
+      o("Fewer, because one wrong character among the 10 spoils the whole code", "All 10 characters must be right, so the share of right codes is smaller."),
+      o("More, because a code has only 10 characters and not 100", "Each of the 10 characters can be wrong, and one is enough."),
+      o("The same, because each code is one unit for the program", "OCR reads character by character, and each one can be wrong."),
     ] },
     { id: "docs-6", ask: "After you add column names to each row, the search finds the same rows as before. A teammate says the change was useless. What do you say?", ok: 1, options: [
       o("Agree, because a change that keeps the search results changes nothing", "The model reads the rows after the search. Their text is what changed."),
@@ -179,13 +179,13 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
     { id: "docs-7", ask: "Every night, your app reads all 20,000 files again, although few of them change. What do you save for each file?", ok: 1, options: [
       o("Its size, and read it again when the size differs", "A price can change from 42 to 45, and the file can keep its size."),
-      o("A fingerprint of its content, and read it again when that differs", "Changed content gives another fingerprint, so only those files are read."),
+      o("A hash of its content, and read it again when that differs", "Changed content gives another hash, so only those files are read."),
       o("Its name, and read it again when the name is new", "A file can change and keep its name."),
     ] },
-    { id: "docs-8", ask: "You switch to a better PDF library. Your app reads only files with a new fingerprint. What happens?", ok: 2, options: [
-      o("All files are read with the new library in the next run", "The files did not change, so their fingerprints did not change either."),
-      o("The app stops with an error, because the two libraries differ", "The app compares fingerprints of files. It does not know about the library."),
-      o("The old text stays, until you make the app read all files again", "The fingerprints are of the files, and the files are the same."),
+    { id: "docs-8", ask: "You switch to a better PDF library. Your app reads only files with a new hash. What happens?", ok: 2, options: [
+      o("All files are read with the new library in the next run", "The files did not change, so their hashes did not change either."),
+      o("The app stops with an error, because the two libraries differ", "The app compares hashes of files. It does not know about the library."),
+      o("The old text stays, until you make the app read all files again", "The hashes are of the files, and the files are the same."),
     ] },
     { id: "docs-9", ask: "A handbook repeats a long footer on 200 pages. What is the fairest reason to remove it?", ok: 0, options: [
       o("It takes room in the prompt, and you pay for those tokens", "This is sure. Whether it harms the search, you have to measure."),

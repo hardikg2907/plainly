@@ -4,7 +4,7 @@ It reads docs-table-rules.json, docs-search.json, docs-ocr.json, docs-extracted.
 and docs-table-parse.json from that folder, and the grades in src/data/docs-grades.json.
 Without docs-table-rules.json it asks Ollama again, so the main test can be repeated from this file alone.
 The other files come from PDF files and from macOS text recognition; the sheet of codes used random.seed(7)."""
-import json, sys, urllib.request
+import json, random, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -75,6 +75,14 @@ def generate():
     return out
 
 
+# The codes of the scanned sheet. The last 12 use only characters that look alike.
+def sheet():
+    random.seed(7)
+    pick = lambda alphabet, n: "".join(random.choice(alphabet) for _ in range(n))
+    return ([f"E-{pick('0123456789', 3)}" for _ in range(10)] + [f"SKU-{pick('0123456789', 4)}" for _ in range(8)]
+            + [f"SN-{pick('B8O0I1S5Z2', 6)}" for _ in range(12)])
+
+
 def write(name, value):
     (DATA / name).write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n")
 
@@ -101,6 +109,9 @@ def main(folder):
         **counts,
         "shown": {"question": QUESTIONS[at][0], "row": ROWS[SHOWN], "found": found["bare"]["questions"][at]["rank"],
                   "bare": said("without it", "bare")[at], "named": said("without it", "named")[at]},
+        "block": ROWS[SHOWN - SHOWN % 5:SHOWN - SHOWN % 5 + 5],
+        "grades": grades["noRule"],
+        "examples": [{"answer": said("without it", "bare")[i], "right": grades["noRule"]["bare"][i] == "R"} for i in (0, 1, 8, 11)],
         "tool": {"default": tool["default_settings"], "helped": tool["with_top_line"], "rows": tool["n"]},
         "header": {"kept": header["raw / pypdf"]["right_page_top3"], "dropped": header["repaired (repeated lines out)"]["right_page_top3"], "n": header["raw / pypdf"]["n"]},
     })
@@ -113,6 +124,7 @@ def main(folder):
         "prices": good["prices"]["n"], "wrongPrices": good["prices"]["wrong_items"],
         "built": 12, "wrongBuilt": sum(w[0].startswith("SN-") for w in wrong),
         "read": [[w[0], w[1]] for w in wrong],
+        "sheet": sheet(),
         "low": {"dpi": 60, "gone": [w[0] for w in low["codes"]["which"] if w[1] is None]},
     })
 
@@ -121,7 +133,8 @@ def main(folder):
     lines = lambda text, n: text.split("\n")[:n]
     write("docs-text.json", {
         "columns": lines(texts["guide-across"]["pdfplumber"], 4),
-        "mixed": {"question": mixed["q"], "answer": mixed["answer"], "found": mixed["found"]},
+        "mixed": {"question": mixed["q"], "answer": mixed["answer"], "found": mixed["found"],
+                  "lines": [l for l in "\n".join(mixed["pages"]).split("\n") if "20 chairs" in l or l.startswith("Volume discount")]},
         "apart": [l for l in lines(texts["parts"]["pdftotext"], 40) if l],
         "rows": lines(texts["parts"]["pdfplumber"], 4),
     })

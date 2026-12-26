@@ -49,9 +49,9 @@ export const QUESTIONS: Question[] = [
     short: "Answers from PDF files are bad. Why, and what do you do?",
     parts: [
       { name: "Look first", text: "I print the extracted text of a few files and read it next to them. A bad read gives no error." },
-      { name: "The cause", text: "A PDF stores text at places, so columns can mix and table numbers can lose their column names. A scan can turn one sign into another." },
+      { name: "The cause", text: "A PDF stores text at positions, so columns can mix and table numbers can lose their column names. A scan can turn one character into another." },
       { name: "The repair", text: "I read one column after the other, and write the column names into each row. For scans, I check codes and numbers." },
-      { name: "Changes", text: "I save a fingerprint of each file, so that I read changed files again and remove the text of deleted ones." },
+      { name: "Changes", text: "I save a hash of each file, so that I read changed files again and remove the text of deleted ones." },
     ],
     more: [
       { q: "Which library do you use to read PDFs?", a: "It depends on the files. I try a few on our own files and read what comes out. A table tool can find no row at all with its normal settings." },

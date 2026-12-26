@@ -27,16 +27,16 @@ export const round: Round = [
   {
     ask: "Customers can’t find serial numbers that are printed on your scanned stock sheet. What is your plan?",
     fact: {
-      say: "We read one made-up sheet with a text recognition program.\nAll prices were right, and some codes were not.",
+      say: "We read one made-up sheet with OCR.\nAll prices were right, and some codes were not.",
       pic: `A table of the small test. One code on the paper was ${code}, and the text had ${misread}.`,
       panel: { p: "table", title: "One made-up sheet, read by a program", head: ["What", "Result"], rows: [["Wrong codes", `${scan.wrong} of ${scan.codes}`], ["Wrong prices", `${scan.wrongPrices} of ${scan.prices}`], ["One wrong code", `${code} read as ${misread}`]], strong: 0 },
     },
     options: [
       { text: "Lower the search limit, so that codes that are close also count", why: "A close code can belong to another device. Then the customer gets a wrong part." },
       { text: "Ask the model to repair the codes when it writes the answer", why: "The model can’t see the paper. It would guess, and a guess can be another real code." },
-      { text: "Compare the text with the paper, and check codes against a list", why: "You find which signs are mixed, and the list shows codes that do not exist." },
+      { text: "Compare the text with the paper, and check codes against a list", why: "You find which characters are mixed, and the list shows codes that do not exist." },
     ],
     ok: 2,
-    strong: "I compare a sample of codes with the paper, sign by sign. Then I check each code against the list of real codes, if we have one. A code that fits no list goes to a person, and I scan at a better quality.",
+    strong: "I compare a sample of codes with the paper, character by character. Then I check each code against the list of real codes, if we have one. A code that fits no list goes to a person, and I scan at a better quality.",
   },
 ];
