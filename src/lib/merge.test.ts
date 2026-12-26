@@ -7,7 +7,7 @@ const full = extendTailwindMerge({ extend: { theme: { animate: ["fade", "fade-ou
 const CLASS = /^(?:-?[a-z][a-z0-9]*(?:-|\[)|[a-z[&*].*:|flex$|grid$|block$|hidden$|border$|relative$|absolute$|truncate$)/;
 const src = new URL("../", import.meta.url).pathname;
 /** Every text in quotes that looks like a list of classes. */
-const lists = (file: string) => [...readFileSync(src + file, "utf8").replace(/data-slot="[^"]*"/g, "").matchAll(/"([\w[\]&(){}:;,.\-/%*>=!#+$~^'@ ]+)"/g)].map((m) => m[1]!).filter((s) => s.split(" ").every((w) => CLASS.test(w) || /^[a-z]+$/.test(w)) && CLASS.test(s) && !s.includes("sr-only"));
+const lists = (file: string) => [...readFileSync(src + file, "utf8").replace(/data-slot="[^"]*"/g, "").matchAll(/"([\w[\]&(){}:;,.\-/%*>=!#+$~^'@ ]+)"/g)].map((m) => m[1]!).filter((s) => s.split(" ").every((w) => CLASS.test(w) || /^[a-z]+$/.test(w)) && CLASS.test(s) && !/sr-only| (?:and|or|of|to|the) /.test(s));
 const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx") && !f.includes(".test."));
 
 const wrongIn = (both: string) => {
