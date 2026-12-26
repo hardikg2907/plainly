@@ -73,7 +73,7 @@ The end       three new cases → done → go further
 
 **The idea**
 1. **Start.** The title with its plain line, what the reader will understand and build, and the time of each half.
-2. **Show.** One idea, in as many thoughts as it needs. When it gets more than about ten, look for a second idea in it.
+2. **Show.** One idea, in as many thoughts as it needs. When it gets more than about ten, there is a second idea in it: split the step there. The first part keeps its `id`, the second gets a new one, and each part has its own question.
 3. **One question** about this idea, with a new example. A wrong answer says why it is wrong, in one or two sentences, and offers the picture again.
 4. **The whole picture.** One question of a customer goes through the whole diagram, one box at a time.
 5. **A place to stop.** A reader can stop here with a complete idea.
