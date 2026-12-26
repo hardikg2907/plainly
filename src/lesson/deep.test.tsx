@@ -145,14 +145,12 @@ describe("the build", () => {
     await user.click(button("Skip for now"));
     expect(worker().dead).toBe(true);
   });
-  it("shows the given code on a press, and the hints with H", async () => {
+  it("shows the given code above the editor, and the hints with H", async () => {
     const user = userEvent.setup();
     at("build");
-    const given = screen.getByText("What you already have").closest("details")!;
-    expect(given.open).toBe(false);
-    await user.click(screen.getByText("What you already have"));
-    expect(given.open).toBe(true);
-    expect(within(given).getByLabelText("Code example").textContent).toContain("def score(a, b):");
+    const given = screen.getByRole("region", { name: /^Given/ });
+    expect(given.textContent).toContain("def score(a, b):");
+    expect(given.compareDocumentPosition(editor()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await user.keyboard("h");
     expect(screen.getAllByText(/^Hint \d\.$/)).toHaveLength(1);
   });

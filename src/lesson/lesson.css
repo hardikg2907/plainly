@@ -56,6 +56,10 @@
 .lesson-build-task, .lesson-build-work { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; padding: 2rem var(--edge) 2rem var(--side); }
 .lesson-build-task { position: sticky; top: 0; align-self: start; max-height: 100cqh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
 .lesson-build-work { gap: 1rem; padding: 2rem 3.75rem 2rem var(--edge); border-left: 1px solid var(--border); background: var(--panel); }
+/* The code of a build is one box: what is there already, and under it the part of the reader. */
+.code-above { border: 1px solid var(--border); border-bottom: 0; border-radius: 0.625rem 0.625rem 0 0; }
+.code-now { border: 1px solid var(--control-border); border-radius: 0.625rem; background: var(--background); }
+.code-above + .code-now { border-radius: 0 0 0.625rem 0.625rem; }
 /* The room of a result, so that nothing under the code moves when it comes. */
 .gaps-result { min-height: 9rem; }
 /* A smaller text would make a phone zoom in when a gap gets the focus. */
@@ -111,14 +115,12 @@
   .lesson-foot > #next { flex: 1; }
   .lesson-foot-two { flex-wrap: wrap; align-content: center; row-gap: 0.25rem; height: 7.25rem; }
   .lesson-foot-two > :nth-child(3) { flex: 1 0 100%; }
-  .lesson-build { display: flex; flex-direction: column; }
-  .lesson-build-task, .lesson-build-work { flex: none; padding: 1.25rem 1rem; }
-  .lesson-build-task { position: static; align-self: auto; max-height: none; overflow: visible; }
-  .lesson-build-work { flex: 1 0 auto; border-left: 0; border-top: 1px solid var(--border); }
-  /* The question, the gap and the result stand together, and the meaning of the Python comes after them. */
-  .lesson-gaps > section { display: contents; }
-  .lesson-gaps { gap: 1rem; padding: 1.25rem 1rem; }
-  .lesson-gaps > section > * { flex: none; }
+  /* The question, the gap and the result stand together, and the meaning of the Python comes after them. The earlier code is one scroll up. */
+  .lesson-build { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem 1rem; }
+  .lesson-build > section, .lesson-build form:has(> .code-stack), .code-stack { display: contents; }
+  .lesson-build > section > *, .code-stack > * { flex: none; }
+  .code-above { order: -1; border: 1px solid var(--border); border-radius: 0.625rem; background: var(--panel); }
+  .code-above + .code-now { border-radius: 0.625rem; }
   .lesson-gaps .gaps-more { order: 1; }
   .lesson-back:disabled { display: none; }
   .lesson-sides { display: flex; flex-direction: column; overflow-y: auto; }

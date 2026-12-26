@@ -13,12 +13,11 @@ import { sound } from "@/sound/play";
 import type { Outcome } from "@/worker/client";
 import { OwnComputer } from "./own-computer";
 import type { BuildProps } from "./build-place";
+import { CodeAbove, CodeLabel } from "./code-above";
 import { GapCode, gapId } from "./gap-code";
 import { assemble, fitting, functionsIn, gapsIn, isEmpty, namesAt, sameTexts, type Trouble, troubleOf } from "./gaps";
-import Code, { python as paint } from "./panels/code";
 import { focusNext, Foot, MainButton, Screen } from "./screen";
 import { seen, showResult } from "./seen";
-import { Closed } from "./what-you-have";
 
 interface Props extends BuildProps {
   parts: BuildPart[];
@@ -163,15 +162,17 @@ function Part({ lesson, step, parts, part, right, gaps, save, python, moved }: P
               </dl>
             </section>
           ) : null}
-          {step.given ? <Closed title="What you already have" quiet><Code p="code" paint={paint} text={step.given.trimEnd()} note="This code runs before yours, so you can use its functions." /></Closed> : null}
           {at ? null : <Button variant="ghost" size="sm" className="-ml-3 w-fit whitespace-normal" onClick={() => save({ ...gaps, alone: true })}>I know Python: write it all myself</Button>}
         </div>
       </section>
       <section aria-label="Your work" className="lesson-build-work">
-        {at ? <Closed title="Your code so far" quiet><Code p="code" text={assemble(parts.slice(0, at), gaps.right.slice(0, at)).trimEnd()} paint={paint} /></Closed> : null}
-        <form id={FORM} noValidate onSubmit={check}>
-          <GapCode code={part.code} texts={texts} onType={type} locked={python.busy} wrong={wrong} about="say said" />
-        </form>
+        <div className="code-stack">
+          <CodeAbove given={step.given} parts={parts.slice(0, at)} fills={gaps.right} />
+          <form id={FORM} noValidate onSubmit={check} className="code-now">
+            {at || step.given ? <CodeLabel now>Part {at + 1}: {count > 1 ? "fill the gaps" : "fill the gap"}</CodeLabel> : null}
+            <GapCode code={part.code} texts={texts} onType={type} locked={python.busy} wrong={wrong} about="say said" />
+          </form>
+        </div>
         <div className={right ? "hidden" : "flex flex-col gap-2.5"}>
           {hint ? <Hint text={part.hint} /> : null}
           <div className="flex min-h-9 flex-wrap gap-2.5">
@@ -261,7 +262,10 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
       </section>
       <section aria-label="Your work" className="lesson-build-work">
         <form id={FORM} onSubmit={(e) => { e.preventDefault(); void run(); }} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
-          <Editor value={code} badLine={null} onRun={() => void run()} onChange={setCode} run={keysOf("Enter")} runs="runs the code" />
+          <div className="code-stack">
+            <CodeAbove given={step.given} />
+            <Editor value={code} badLine={null} onRun={() => void run()} onChange={setCode} run={keysOf("Enter")} runs="runs the code" label={step.given ? "Your code: you can change it" : undefined} />
+          </div>
         </form>
         <div className="flex min-h-9 flex-wrap items-center gap-2.5">
           {ran ? <Button variant="outline" size="sm" aria-disabled={python.busy} onClick={() => void run()}>Run it again</Button> : null}
