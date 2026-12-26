@@ -4,13 +4,12 @@ Where the facts in the lessons come from. This page is for the people who write 
 
 We checked each claim against a page that we opened, or we measured it again. Where neither was possible, the table says so. Last check: 26 December 2026.
 
-| Verdict | Claims | What it means |
-|---|---|---|
-| supported | 237 | The source or the measurement says the same. |
-| too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
-| wrong, fixed | 9 | The source or the measurement says something else. |
-| our own advice | 14 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 288 | |
+| Verdict | What it means |
+|---|---|
+| supported | The source or the measurement says the same. |
+| too strong, fixed | It was partly true. The table shows the new text, and the old one after “Before”. |
+| wrong, fixed | The source or the measurement says something else. |
+| our own advice | We found no source. It is a choice, and an interview answer can differ. |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
