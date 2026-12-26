@@ -81,3 +81,5 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | byte | `tokens`, and `scale` for memory. UTF-8 stands in the popover | |
 | special token | `tokens`: a token that marks a place in the text | mark (once explained) |
 | chat template | `tokens`: the form in which messages become one text | chat format |
+| encode | `tokens`: a tokenizer turns text into token IDs | |
+| decode | `tokens`: a tokenizer turns token IDs back into text | |
