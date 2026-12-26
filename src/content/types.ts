@@ -86,6 +86,8 @@ export interface BuildPart {
   code: string;
   /** What fits into each gap, in their order. Another answer that passes the tests is also right. */
   fill: string[];
+  /** Names that this code had before, and their new names, so that an answer from before still fits. */
+  was?: Record<string, string>;
   /** What the Python in these lines means, for each thing that is new in this task. */
   python?: { code: string; means: string }[];
   tests: BuildTest[];

@@ -14,8 +14,15 @@ export const isEmpty = (text: string | undefined) => !text?.trim();
 export const sameTexts = (a: string[] | undefined, b: string[] | undefined) => Boolean(a && b && a.length === b.length && a.every((t, i) => t === b[i]));
 
 const NEW: Gaps = { at: 0, typed: [], right: [], shown: [] };
+/** An answer that was right gets the new names of its code. What the reader types now stays as it is. */
+function renamed(parts: BuildPart[], saved: Gaps): Gaps {
+  if (!parts.some((p) => p.was)) return saved;
+  const now = (texts: string[], i: number) => Object.entries(parts[i]?.was ?? {}).reduce((all, [from, to]) => all.map((t) => t.replace(new RegExp(`\\b${from}\\b`, "g"), to)), texts);
+  return { ...saved, right: saved.right.map(now), typed: saved.typed.map((t, i) => (sameTexts(t, saved.right[i]) ? now(t, i) : t)) };
+}
 /** The saved answers that still fit the lesson. The gaps of a part can change after the reader filled them. */
-export function fitting(parts: BuildPart[], saved: Gaps = NEW): Gaps {
+export function fitting(parts: BuildPart[], old: Gaps = NEW): Gaps {
+  const saved = renamed(parts, old);
   const bad = parts.findIndex((p, i) => { const r = saved.right[i]; return !r || r.length !== gapsIn(p.code) || r.some(isEmpty); });
   const right = saved.right.slice(0, bad < 0 ? parts.length : bad);
   return { ...saved, right, at: Math.min(saved.at, right.length), shown: saved.shown.filter((i) => i < right.length) };
