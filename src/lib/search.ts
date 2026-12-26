@@ -85,12 +85,12 @@ export function topPieces(q: number, cut: Cut, k = 3) {
 }
 /** Mean reciprocal rank: 1 point for first place, 1/2 for second, and so on, then the average. */
 export const mrr = (method: Method) => data.questions.reduce((sum, _, i) => { const p = placeOf(method, i); return sum + (p ? 1 / p : 0); }, 0) / data.questions.length;
-export const hasAnswer = (q: number, cut: Cut) => {
-  const text = topPieces(q, cut).map((p) => p.text).join(" ");
+export const hasAnswer = (q: number, cut: Cut, k = 3) => {
+  const text = topPieces(q, cut, k).map((p) => p.text).join(" ");
   return data.questions[q]!.must.some((m) => text.includes(m));
 };
 const plain = data.questions.map((_, i) => i).filter((i) => data.questions[i]!.kind === "plain");
-export const answered = (cut: Cut) => ({ hits: plain.filter((i) => hasAnswer(i, cut)).length, n: plain.length });
+export const answered = (cut: Cut, k = 3) => ({ hits: plain.filter((i) => hasAnswer(i, cut, k)).length, n: plain.length });
 /** The average score of the right text for the plain questions, by the size of the piece. A right section is the one that has the answer. */
 export const rightScore = (cut: "section" | "page" | "joined") =>
   plain.reduce((sum, i) => {

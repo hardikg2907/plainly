@@ -117,7 +117,7 @@ export const lesson: Lesson = {
         { say: "Then why were some answers still wrong? Perhaps the question asks for more than reading.\nSay a customer confirmed an RX-7 order three days ago, and wants to change it.", pic: "The question, and the page “RX-7 orders” with “within 48 hours” marked.", panel: scene("crowd", 8) },
         { say: `The 48 hours start when the customer confirms, so the answer is no.\nWith three pages in the prompt, our model got this right in ${late.three} of ${each} answers.`, pic: `Ten boxes, one for each answer. ${late.three} has a tick, and the others have a cross.`, panel: scene("crowd", 9) },
         { say: `We asked ten questions like this one. The model must read, and then think one step.\n${counts.three.step.right} of ${n} answers were right. When it only had to read, ${counts.three.direct.right} were.`, pic: `Two bars with right answers: ${counts.three.direct.right} of ${n} when the model only reads, and ${counts.three.step.right} of ${n} when it must think one step.`, panel: scene("crowd", 10) },
-        { say: "A better search can’t repair this, because the right page is there.\nSo first read the page yourself. If it is unclear, write it in plainer words.", pic: "The page in plainer words: “In the first 48 hours after you confirm: yes. Later: no.”", panel: scene("crowd", 11) },
+        { say: "The right page is in the prompt, so a better search can’t repair this. The place that broke is the answer.\nSo first read the page yourself. If it is unclear, write it in plainer words.", pic: "The page in plainer words: “In the first 48 hours after you confirm: yes. Later: no.”", panel: scene("crowd", 11) },
         { say: "If the page is clear, try a stronger model.\nAsk the same questions before and after, and compare.", pic: "Next to the page stands a stronger model.", panel: scene("crowd", 12) },
       ],
     },
@@ -125,7 +125,7 @@ export const lesson: Lesson = {
       id: "reason-ask", kind: "choice",
       ask: "Fee questions score 48 of 50. “I paid 12 days ago. Can I cancel?” fails. What do you do?",
       panel: { p: "table", title: "The trace", head: ["Step", "Held"], rows: [["Prompt", "“Within 14 days”"], ["Answer", "“Too late”"]] },
-      options: ["Add this question, and ship when it passes", "Add many such questions, counted apart", "Add more fee questions, until it is stable"], ok: 1,
+      options: ["Add this question, and ship when it passes", "Add many questions that need this step, and give them their own score", "Add more fee questions, so that one wrong answer matters less"], ok: 1,
       miss: { 0: "One question is one test. It can pass by luck, while the next one fails.", 2: "These questions only need reading. They can’t show this weakness." },
       hint: "Does a fee question test the same skill as this one?",
       then: ["A model can be good at reading a page, and weak at one step from it. Test both."],
@@ -291,7 +291,7 @@ export const lesson: Lesson = {
       id: "long", kind: "show", title: "Does the place of the page matter?",
       keep: "All pages can fit in the context window. Then the place of the right page is a thing to test.",
       beats: [
-        { say: `All ${allPages} pages fit in one prompt too, at about ${num(Math.round(placed.tokens / 100) * 100)} tokens.\nWe set the [[context-window|context window]] to ${num(placed.window)}.`, pic: `The instruction, a bar for the size of the prompt, and three rows of ${allPages} small pages: the right one stands first, in the middle and last.`, panel: scene("sheets", 0) },
+        { say: `All ${allPages} pages fit in one prompt too. With their titles, the instruction and the question, it has about ${num(Math.round(placed.tokens / 100) * 100)} tokens.\nWe set the [[context-window|context window]] to ${num(placed.window)}.`, pic: `The instruction, a bar for the size of the prompt, and three rows of ${allPages} small pages: the right one stands first, in the middle and last.`, panel: scene("sheets", 0) },
         { say: `We asked ${placed.questions} questions with the right page in each place.\nOf ${placed.of} answers, ${placed.first} were right with it first, ${placed.middle} in the middle, and ${placed.last} last.`, pic: `Three bars of right answers: ${placed.first} first, ${placed.middle} in the middle, and ${placed.last} last.`, panel: scene("tally", 0) },
       ],
     },
@@ -427,7 +427,7 @@ export const lesson: Lesson = {
         "The two lines print `True` and `False`. You can change them, and any text works here. Try the sentence of the page about 14 days. If the answer next to it says that you have 14 days for your keyboard, what does your check miss?",
       ],
       own: {
-        say: "You have built the last check. Here is the whole assistant of this chapter in one program: it searches the 40 help pages, writes the prompt, asks a real model, and checks the quote. It is free, and your questions stay on your computer.",
+        say: "You have built the last check. Here is a small assistant in one program: it searches the 40 help pages by meaning, writes the prompt, asks a real model, and checks the quote. To stay short, it takes whole pages and has no keyword search. It is free, and your questions stay on your computer.",
         steps: [
           { say: "Install Python and Ollama. Ollama is a free program that runs AI models.", links: [{ title: "Python", url: "https://www.python.org/downloads/" }, { title: "Ollama", url: "https://ollama.com/download" }] },
           { say: "Open a terminal and get both models. The first one is the embedding model, for the search, about 620 MB. The second one writes the answers, about 3.1 GB.", code: { name: "the commands", text: "ollama pull embeddinggemma\nollama pull qwen3.5:2b" } },

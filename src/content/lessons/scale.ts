@@ -34,6 +34,7 @@ const { lists } = walked;
 
 const CREATE = "CREATE INDEX ON chunks\nUSING hnsw\n  (embedding vector_cosine_ops)\nWITH (m = 16,\n      ef_construction = 64);";
 const QUERY = "SELECT * FROM chunks\nWHERE tenant = 'deskly'\nORDER BY embedding <=> $1\nLIMIT 3;";
+const NEAREST = "SELECT * FROM chunks\nORDER BY embedding <=> $1\nLIMIT 3;";
 const ROAD = "{'A': ['B'], 'B': ['A', 'C'], 'C': ['B', 'D'], 'D': ['C']}";
 const UP = "{'A': 0.1, 'B': 0.2, 'C': 0.3, 'D': 0.4}", TRAP = "{'A': 0.1, 'B': 0.5, 'C': 0.3, 'D': 0.9}";
 const DOWN = "{'A': 0.4, 'B': 0.3, 'C': 0.2, 'D': 0.1}", STAR = "{'S': 0.1, 'x': 0.9, 'y': 0.5}";
@@ -83,11 +84,11 @@ export const lesson: Lesson = {
     },
     {
       id: "skip-ask", kind: "choice",
-      ask: "A search over a company’s 5,000 chunks takes a few milliseconds. A teammate wants to add an index. What do you say?",
-      options: ["Add it, because a search with an index finds better chunks", "Not yet, because exact search is fast enough and misses nothing", "Add it, because exact search misses chunks when there are many"], ok: 1,
-      miss: { 0: "An index only skips chunks. It can’t find a better one than a search that compares all of them.", 2: "Exact search compares every chunk, so it can’t miss one. Its only cost is time." },
-      hint: "Which problem does an index solve? Does this team have it?",
-      then: ["An index saves time, and here there is little time to save. Add one when exact search becomes too slow."],
+      ask: "An assistant needs 4 seconds for an answer. Its search over 30,000 chunks takes 10 ms of them. A teammate wants to add an index, to make it faster. What do you say?",
+      options: ["Yes, because a search with an index also finds better chunks", "No, because it can save at most 10 ms of the 4 seconds", "Yes, because exact search compares the query with all 30,000"], ok: 1,
+      miss: { 0: "An index only skips chunks. It can’t find a better one than a search that compares all of them.", 2: "It does, and that takes only 10 ms. In return, it misses nothing." },
+      hint: "Where do the 4 seconds go?",
+      then: ["An index saves search time, and here there is little to save. Add one when exact search becomes too slow."],
     },
     {
       id: "layers", kind: "show", title: "Long steps first, then short ones",
@@ -188,6 +189,7 @@ export const lesson: Lesson = {
         { say: "The first setting is [[m-setting|M]], the most links that a node keeps on a layer. The lowest layer keeps twice as many.\npgvector takes 16. More links give better recall, but need more memory.", pic: "In the command, m = 16 is marked.", panel: { p: "code", text: CREATE, mark: [3] } },
         { say: "The second is [[ef-construction|efConstruction]], the length of the candidate list while the index is built. The default is 64.\nA higher value gives better recall, but building takes longer.", pic: "In the command, ef_construction = 64 is marked.", panel: { p: "code", text: CREATE, mark: [4] } },
         { say: "The third is efSearch, which works at each query. pgvector takes 40.\nA higher value gives better recall, but each query is slower.", pic: "A second command sets ef_search, and is marked.", panel: { p: "code", text: CREATE + "\n\nSET hnsw.ef_search = 40;", mark: [6] } },
+        { say: "`$1` is the vector of the query. `<=>` is the cosine distance: 1 minus the cosine similarity.\nSo the closest chunk comes first. In the index, `vector_cosine_ops` names the same measure.", pic: "A query that sorts the chunks by their distance. That line is marked.", panel: { p: "code", text: NEAREST, mark: [1] } },
         { say: "A query filters with `WHERE`. But pgvector checks this after the index has given its results.\nSince 1.0, it scans on when too few are left, up to a limit of 20,000 rows by default.", pic: "A query with a condition on the tenant. That line is marked.", panel: { p: "code", text: QUERY, mark: [1] } },
         { say: "So add a normal index on the tenant too. For a small tenant, Postgres can then take only their chunks, and compare all of them.\nFor a large one, HNSW can work better.", pic: "A command that adds an index on the tenant, above the query.", panel: { p: "code", text: "CREATE INDEX ON chunks\n  (tenant);\n\n" + QUERY, mark: [0, 1] } },
       ],
@@ -216,10 +218,10 @@ export const lesson: Lesson = {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "The login sets the filter, a large shop uses the index, and a reranker comes last, if it helps.",
       beats: [
-        { say: "Let us follow a question through the large system. The app knows the shop from the login.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: ["“How much is fast shipping?”", "Login: Deskly"] } },
+        { say: "Let us follow a question through the large system. It is the first message of a chat, so it needs no rewrite.\nThe app knows the shop from the login.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: ["“How much is fast shipping?”", "Login: Deskly"] } },
         { say: "Deskly’s chunks are few, so vector search compares all of them. A large shop would use the index.", pic: "The box “Vector search” is marked.", pipe: stop("meaning"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
         { say: "Keyword search needs the same filter. Without it, a page of another shop could come in here.", pic: "The box “Keyword search” is marked.", pipe: stop("keyword"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
-        { say: "Fusion makes one list. A [[reranker]] could sort it again, as with the error codes. That takes time, so add it only if your test shows that it helps.", pic: "The box “Fusion” is marked.", pipe: stop("join"), panel: { p: "stop", title: "Rank 1 in the fused list", lines: ["Shipping costs › Fast shipping"] } },
+        { say: "Fusion makes one list. A [[reranker]] could sort it again, but that takes time. Add one only if your test shows that it helps.", pic: "The box “Fusion” is marked.", pipe: stop("join"), panel: { p: "stop", title: "Rank 1 in the fused list", lines: ["Shipping costs › Fast shipping"] } },
         { say: "The top 3 chunks go into the prompt. All of them belong to Deskly, so no secret of another tenant can come out.", pic: "The box “Prompt” is marked.", pipe: stop("prompt"), panel: { p: "stop", lines: ["Three chunks of Deskly", "“How much is fast shipping?”"] } },
         { say: "The model reads the new price, because the change has reached the index too.", pic: "The box “Model” is marked.", pipe: stop("model"), panel: { p: "stop", lines: ["Reads “12.90 euros”"] } },
         { say: "The customer gets the right price, from a search that is fast, private and up to date. And the test set still catches regressions.", pic: "The box “Answer” is marked.", pipe: stop("answer"), panel: { p: "stop", lines: ["“Fast shipping costs 12.90 euros.”"] } },
@@ -249,7 +251,7 @@ export const lesson: Lesson = {
       id: "road", kind: "show", title: "One walk, no list",
       keep: "The simplest walk holds one node, and moves only to a neighbour with a higher score.",
       beats: [
-        { say: "A walk can stop before it reaches the closest chunk. When exactly? Take the simplest one, with one layer and no list.\nIt is called [[greedy|greedy search]], as it always takes the step that looks best now.", pic: "A road of four points, A to D, each linked to the next. A marker stands on A.", panel: scene("road", 0) },
+        { say: "You know that a walk can stop before it reaches the closest chunk. When exactly, and how often? Take the simplest walk, with one layer and no list.\nIt is called [[greedy|greedy search]], as it always takes the step that looks best now.", pic: "A road of four points, A to D, each linked to the next. A marker stands on A.", panel: scene("road", 0) },
         { say: "Here is a road of four chunks, A to D. Each one is linked only to the chunks next to it.\nEach has a score for the query: A has 0.1, B has 0.5, C has 0.3 and D has 0.9.", pic: "A column for each chunk, as high as its score. B is a small hill, and D is much higher, behind the lower C.", panel: scene("road", 1) },
         { say: "The walk compares the query with all neighbours of its node. It moves to the best one, but only if that score is higher than its own.\nIf none is higher, it stops.", pic: "The marker on A looks at its one neighbour, B.", panel: scene("road", 2) },
       ],
@@ -284,7 +286,7 @@ export const lesson: Lesson = {
       beats: [
         { say: `Why so bad? One reason: ${lists.pieces} of our chunks are lists of error codes, and they look very much alike.\nAll ${lists.inside} links that these lists choose for themselves go to other lists. So the lists form a group.`, pic: `The map again. The ${lists.pieces} lists are squares, and they stand close together, with many links between them.`, panel: scene("repair", 0) },
         { say: `A walk in this group does not easily get out. We looked at walks that started inside, with the closest chunk outside.\n${per100(lists.end / lists.walks)} of 100 ended at another of these lists.`, pic: "A walk starts on a square, goes from square to square, and stops there. The ring of the closest chunk is far away.", panel: scene("repair", 1) },
-        { say: `What helps? First, a longer list. With efSearch ${listed.room} and not 1, the walk found the closest chunk in ${per100(listed.found)} of 100 walks.\nThat is better, but not good.`, pic: `Two bars: ${per100(four.found)} with efSearch 1, and ${per100(listed.found)} with efSearch ${listed.room}.`, panel: scene("repair", 2) },
+        { say: `What helps? First, the longer list that you know. With efSearch ${listed.room} and not 1, the walk found the closest chunk in ${per100(listed.found)} of 100 walks.\nThat is better, but not good.`, pic: `Two bars: ${per100(four.found)} with efSearch 1, and ${per100(listed.found)} with efSearch ${listed.room}.`, panel: scene("repair", 2) },
         { say: "Better links help too. A new chunk first links to its closest one.\nThe next closest gets a link only if it is closer to the new chunk than to each one already linked. So the links point to different places.", pic: "A new chunk and three others. The first is linked. The second is nearer to the first than to the new chunk, and gets no link. The third is farther than both, on the other side, and gets one.", panel: scene("repair", 3) },
         { say: `With this rule and efSearch ${ruled.room}, the walk found the closest chunk in ${per100(ruled.found)} of 100 walks, with even fewer links.\nThe rule comes from the paper about HNSW.`, pic: `A third bar: ${per100(ruled.found)}.`, panel: scene("repair", 4) },
         { say: `But take care. This is one layer and ${walked.pieces} chunks, not HNSW, and the walk still compared ${ruled.compared.toFixed(0)} of them.\nSo a large index needs its own test.`, pic: `${walked.pieces} small boxes, one for each chunk. ${ruled.compared.toFixed(0)} of them are marked.`, panel: scene("repair", 5) },

@@ -4,7 +4,7 @@ import { answered, data, rightScore, wordsSent } from "../../lib/search";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
 
-const tiny = answered("tiny"), section = answered("section"), page = answered("page");
+const tiny = answered("tiny"), section = answered("section"), page = answered("page"), five = answered("section", 5);
 const longer = blind.cuts.find((c) => c.cut === "48 words" && !c.title)!.found;
 const pieces = data.sets.tiny.chunks.filter((c) => c.page === "refund-policy").length;
 const normal = data.pages.filter((p) => !p.id.startsWith("errors-")).length;
@@ -55,7 +55,7 @@ export const lesson: Lesson = {
         { say: `Now the page is ${pieces} chunks. Look at where each one ends.\nOf the ${pieces - 1} cuts, only ${clean} falls at the end of a sentence.`, pic: `The page falls apart into ${pieces} small chunks. A mark shows each one that does not stop at the end of a sentence.`, panel: scene("shatter", 1) },
         { say: "Here is the rule for the earbuds again. One chunk names the earbuds, and the next one says “14 days”.\nNo chunk says both.", pic: "Two neighbouring chunks stand out. One has “earbuds”, and the other has “14 days”.", panel: scene("shatter", 2) },
         { say: "Say the search brings only the first one. The model learns no number of days.\nThe second one alone has the number, but not the product.", pic: "The two chunks, large. Under the first stands “No number of days”, and under the second “No product”.", panel: scene("shatter", 3) },
-        { say: `Does this happen often? We asked our ${tiny.n} questions, and looked at the [[top-results|top 3]] chunks for each.\nWith chunks of 12 words, the answer was in them only ${tiny.hits} times.`, pic: `A row of marks: ${tiny.hits} of ${tiny.n} are right.`, panel: scene("shatter", 4) },
+        { say: `Does this happen often? We took the ${tiny.n} questions in everyday words from “RAG basics”, and looked at the [[top-results|top 3]] chunks for each.\nWith chunks of 12 words, the answer was in them only ${tiny.hits} times.`, pic: `A row of marks: ${tiny.hits} of ${tiny.n} are right.`, panel: scene("shatter", 4) },
         { say: `So 12 words are too few. We also tried 48 words in each chunk, and one chunk for each section.\nWith 48 words the answer was there ${longer} times, and with sections ${section.hits} times.`, pic: `Two more rows of marks: ${longer} of ${section.n} with 48 words, and ${section.hits} of ${section.n} with one chunk for each section.`, panel: scene("shatter", 5) },
         { say: "So this test does not choose between the last two.\nWe take sections: each has one topic and a whole rule, and its heading names it.", pic: "The row “One chunk for each section” is marked.", panel: scene("shatter", 6) },
       ],
@@ -133,7 +133,7 @@ export const lesson: Lesson = {
         { say: "Headings can also leave a section that is very long.\nThen you cut it again, if you can between two paragraphs.", pic: "A long section with four paragraphs. A cut between the second and the third paragraph makes two chunks.", panel: scene("sizes", 3) },
         { say: "How long a chunk may be is called the [[chunk-size|chunk size]].\nA good start is 512 tokens, which is about 380 words.", pic: "Three chunks with different lengths. The one in the middle has 512 tokens and is marked.", panel: scene("sizes", 4) },
         { say: "No size is best for all texts. So try a smaller and a larger one too, on real questions.\nThen keep the size that finds the most answers.", pic: "All three sizes, each with the open question how many answers it finds.", panel: scene("sizes", 5) },
-        { say: "And how many chunks do you send? More chunks miss less, but each one makes the prompt longer.\nWith whole pages, we sent the top 5. From here on, we send the top 3. Test this number too.", pic: "A list of five chunks. The first three go into the prompt, and the other two stay out.", panel: scene("sizes", 6) },
+        { say: `How many chunks do you send? More make the prompt longer.\nThe top 3 have the answer for ${section.hits} of our ${section.n} questions, and the top 5 for the same ${five.hits}. Only the broken lamp misses its page. So from here on, we send 3.`, pic: "A list of five chunks. The first three go into the prompt, and the other two stay out.", panel: scene("sizes", 6) },
       ],
     },
     {
@@ -214,7 +214,7 @@ export const lesson: Lesson = {
         { say: "In these small numbers, there is a rule. With two topics, the page is [2,\u00a02,\u00a00,\u00a00], and the score is 0.71. With four, it is 0.5.\nFor n topics, it is 1 ÷ √n.", pic: "The formula 1 ÷ √n. Under it, for four topics: 1\u00a0÷\u00a02\u00a0=\u00a00.5.", panel: scene("dilute", 0) },
         { say: "A real model is not so tidy. Its topics have no dimensions of their own, and the average is not its last step.\nSo does the score really fall? We measured it.", pic: "The small vectors leave. Sections of the real help pages stand ready.", panel: scene("dilute", 1) },
         { say: `We asked our ${deep.questions} questions again. For each one, we put the right section into one chunk with other sections, picked at random.\nAlone it scores ${alone.cos.toFixed(2)} on average, with ${mixed.sections - 1} others ${mixed.cos.toFixed(2)}.`, pic: `The average score falls step by step, from ${alone.cos.toFixed(2)} for one section to ${mixed.cos.toFixed(2)} for ${mixed.sections}.`, panel: scene("dilute", 2) },
-        { say: `These chunks have one general title, and not their page title.\nSo the section alone scores ${alone.cos.toFixed(2)}. With its page title, it scores ${rightScore("section").toFixed(2)}.`, pic: `One more bar: the section with its page title, at ${rightScore("section").toFixed(2)}.`, panel: scene("dilute", 3) },
+        { say: `These chunks have one general title, and not their page title.\nSo the section alone scores ${alone.cos.toFixed(2)}. With its page title, it scores ${rightScore("section").toFixed(2)}. The ${rightScore("joined").toFixed(2)} from before was for 16 whole pages, and that is much more text.`, pic: `One more bar: the section with its page title, at ${rightScore("section").toFixed(2)}.`, panel: scene("dilute", 3) },
         { say: `So the fall is real, but smaller than in our rule. And the chunk gets harder to find.\nAlone, it was in the top 3 for ${alone.top3} of ${deep.questions} questions, and with the others for ${mixed.top3}.`, pic: `Two rows of marks: ${alone.top3} of ${deep.questions} questions find the section alone, and ${mixed.top3} find the long chunk.`, panel: scene("dilute", 4) },
       ],
     },

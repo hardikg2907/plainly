@@ -240,7 +240,7 @@ export const lesson: Lesson = {
       options: ["Yes, because 84% is higher than 80% on the same questions", "Not proven. 4 points are only 2 of 50 questions", "Run both again on the same 50 questions, to be sure of it"], ok: 1,
       miss: { 0: "Higher on these questions is not yet higher on all questions. Look at what changed.", 2: "The same questions give the same scores again, so you learn nothing new." },
       hint: "How many of the 50 questions are 4 points?",
-      then: ["2 changes that both go the same way come up half the time with coins. So luck alone can easily do this."],
+      then: ["Say only 2 questions changed, and both got better. Two coins show the same side half the time, so luck alone can easily do this. If others got worse too, it says even less."],
     },
     {
       id: "coin", kind: "show", title: "Look at what changed",

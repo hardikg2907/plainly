@@ -32,7 +32,7 @@ export const BELOW_ZERO = [-2, 0, 2].map((score) => ({ score, raised: num(+Math.
 
 /** Temperature 0.5 for the logits of the lesson, reached from both sides. */
 const squared = share(raised).map((p) => p * p), doubled = MADE.map((score) => Math.exp(score / 0.5));
-export const SOFT_SQUARES = { be: squared[0]!.toFixed(3), total: sum(squared).toFixed(3), share: percent(share(squared)[0]!) };
+export const SOFT_SQUARES = { from: share(raised)[0]!.toFixed(4), be: squared[0]!.toFixed(4), total: sum(squared).toFixed(4), share: percent(share(squared)[0]!) };
 export const DOUBLE_LOGITS = { be: doubled[0]!.toFixed(1), total: num(+sum(doubled).toFixed(1)), share: percent(share(doubled)[0]!) };
 
 /** The three likeliest tokens of the first gap, after a top-k of 3. */
