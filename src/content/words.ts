@@ -68,6 +68,9 @@ export const WORDS: Word[] = [
   { id: "byte", name: "Byte", text: "A small unit of computer storage, enough for one letter of English. A number of an embedding usually takes 4 bytes. A billion bytes are 1 GB." },
   { id: "quantization", name: "Quantization", text: "Storing each number with fewer bits, such as 1 byte and not 4. It saves memory and makes the search a little less exact." },
   { id: "greedy", name: "Greedy search", text: "A search that always takes the step that looks best right now, and never goes back. It is quick, but it can stop too early." },
-  { id: "rewrite", name: "Query rewriting", text: "A model writes the last message of a chat as one full question, and the search gets that question. Some call the result a standalone question." },
+  { id: "follow-up", name: "Follow-up question", text: "A message in a chat that leans on the messages before it, such as “How long do I have?”. Read alone, it can be unclear." },
+  { id: "query", name: "Query", text: "The text that goes into the search. It can be the customer’s own message, or a text that your app made from the chat." },
+  { id: "standalone", name: "Standalone question", text: "A question that makes sense without the chat around it, because it names its topic." },
+  { id: "rewrite", name: "Query rewriting", text: "A step before the search, where a model writes the last message of a chat as a standalone question. That question is then the query." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

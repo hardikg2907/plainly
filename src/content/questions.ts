@@ -104,15 +104,15 @@ export const QUESTIONS: Question[] = [
     id: "chat", topic: "Search", text: "Our assistant answers a first question well, but follow-up questions get wrong pages. Why, and what do you do?",
     short: "Follow-up questions get wrong pages. Why, and what do you do?",
     parts: [
-      { name: "The cause", text: "The search gets only the last message. A follow-up such as “How long do I have?” does not name its topic, so the search can't find it." },
-      { name: "The repair", text: "Before the search, a model writes the last few messages into one full question. Sending the whole chat is simpler, but old topics then pull the search." },
-      { name: "Keep it safe", text: "I send the first message as it is, and use temperature 0. Code checks that no code or number got lost, and falls back to the message." },
-      { name: "The price", text: "It is one more model call for each later message, with its time and tokens. A rewrite can also be wrong, so I test it on real chats." },
+      { name: "The cause", text: "The query is only the last message. A follow-up question such as “How long do I have?” does not name its topic, so the search can't find the right chunks." },
+      { name: "The repair", text: "Query rewriting: a model writes a standalone question from the last few messages. The whole chat as the query is simpler, but old topics then pull the search." },
+      { name: "Keep it safe", text: "I send the first message as it is, and use temperature 0. Code checks that no code got lost, and falls back to the message." },
+      { name: "The price", text: "It is one more model call for each later message, with its time and tokens. A rewrite can also be wrong or a hallucination, so I test it on real chats." },
     ],
     more: [
       { q: "Why not just send the whole chat to the search?", a: "It is free, and it works well while the chat keeps one topic. After a change of topic, the old words can pull the search away from the new question." },
-      { q: "Do you rewrite every message?", a: "Every message that has an earlier one. A word rule saves calls, but it misses follow-ups with no word such as “it” or “that”." },
-      { q: "How do you test a rewrite?", a: "I collect real follow-ups with their right page, and compare the ways on the same list. I also read the rewrites, because a score can't show why one failed." },
+      { q: "Do you rewrite every message?", a: "Every message that has an earlier one. A word rule saves calls, but it misses follow-up questions with no word such as “it” or “that”." },
+      { q: "How do you test a rewrite?", a: "I collect real follow-up questions with their right page, and compare recall@3 on the same list. I also read the rewrites, because a score can't show why one failed." },
     ],
   },
   {
