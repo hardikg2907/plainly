@@ -15,7 +15,7 @@ export const round: Round = [
     options: [
       { text: "Yes. Without random sampling, only the true answer is left", why: "What is left is the most likely answer. Likely is not the same as true." },
       { text: "No. The likeliest tokens can be wrong, and the mistake then comes back", why: "The setting changes how the next token is sampled. It does not change what the model knows." },
-      { text: "Mostly. At 0 the model is more careful with facts, so it says when it doesn’t know", why: "The setting has nothing to do with care. The model writes just as surely as before." },
+      { text: "Mostly. At 0, the model is more careful with facts", why: "The setting has nothing to do with care. The model writes just as surely as before." },
     ],
     strong: "No. Temperature 0 takes away the randomness of sampling, but not the mistakes. If the most likely tokens are wrong, I get the same wrong answer each time. For facts, I put the right text into the prompt and check the answer.",
   },
