@@ -190,7 +190,7 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 - **Back** goes one thought back and shows it at its end. A replay icon sits on the picture.
 - **What you have read** is a panel from the right with every part of the lesson. The part on screen lists the thoughts that the reader has read, and each one leads back to it. A finished part shows its `keep` line. A part that the reader has not seen yet is closed.
 - **The system** opens the diagram at any time, with the box that this part is about.
-- **Words:** `[[id|text]]` has a dotted underline and opens a small popover below the word. It never covers the title or the close button.
+- **Words:** `[[id|text]]` has a dotted underline and opens a small popover below the word. When there is no room below, it opens above the text, straight over its word. It never covers the title or the close button.
 - **Keyboard:** 1 to 4 choose, A to D put in order, Enter continues, Backspace or the left arrow goes back, H shows the hint. In a gap, Enter checks the answer and Tab goes to the next gap. In the editor, Enter writes a line and Cmd or Ctrl with Enter runs the tests. Do not catch other keys while the reader types. In a number question, a digit goes into the field, also when the field has no focus.
 - **The start:** the title, the line, "You will understand", "You will build" when the lesson has a build, and the time. A lesson with a place to stop gives the time for each half.
 - **A place to stop** is a calm screen with a check mark, a title and a few sentences. "Continue: how it works" is the main button, and "Stop here for today" leads to the course. The lesson already counts from the next step, so a reader who comes back starts there.

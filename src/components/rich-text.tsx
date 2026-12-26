@@ -28,21 +28,22 @@ function render(parts: Part[], words: boolean): ReactNode {
   });
 }
 
-/** On a phone the text of a step stands at the bottom, and its last line has no room below. Then the meaning opens above the text, so it does not cover the title. */
-function panelFor(word: HTMLElement) {
+/** On a phone, and under a wide picture, the text of a step stands at the bottom, and its last line has no room below. Then the meaning opens above the text, so it does not cover the title, and over its word, so it is clear what it belongs to. */
+function aboveText(word: HTMLElement) {
   const panel = word.closest(".lesson-story .lesson-text");
-  return panel && innerHeight - word.getBoundingClientRect().bottom < 200 && panel.getBoundingClientRect().top > 200 ? panel : null;
+  if (!panel || innerHeight - word.getBoundingClientRect().bottom >= 200 || panel.getBoundingClientRect().top <= 200) return null;
+  return { getBoundingClientRect: () => { const { left, width } = word.getBoundingClientRect(), { top, height } = panel.getBoundingClientRect(); return new DOMRect(left, top, width, height); } };
 }
 
 function Term({ name, meaning, children }: { name: string; meaning: string; children: ReactNode }) {
-  const [panel, setPanel] = useState<Element | null>(null);
-  const popover = useLazyPopover((word) => setPanel(panelFor(word)));
+  const [above, setAbove] = useState<ReturnType<typeof aboveText>>(null);
+  const popover = useLazyPopover((word) => setAbove(aboveText(word)));
   return (
     <>
       <button {...popover.trigger} className="relative cursor-help rounded-sm before:absolute before:inset-x-0 before:-inset-y-0.5 whitespace-normal text-foreground underline decoration-primary-ink decoration-dotted decoration-2 underline-offset-[0.3125rem] hover:bg-primary-soft data-[state=open]:bg-primary-soft">{children}</button>
       {/* It may cover the bottom bar, because it closes with one press. */}
       {popover.panel({
-        anchor: panel, "aria-label": name, side: panel ? "top" : "bottom", align: "start", alignOffset: panel ? 12 : 0, sideOffset: 8, collisionPadding: { top: 0, bottom: 8, left: 12, right: 12 }, className: "w-80 max-w-[calc(100vw-1.5rem)]",
+        anchor: above, "aria-label": name, side: above ? "top" : "bottom", align: "start", sideOffset: 8, collisionPadding: { top: 0, bottom: 8, left: 12, right: 12 }, className: "w-80 max-w-[calc(100vw-1.5rem)]",
         children: <><p className="type-row mb-1">{name}</p><p className="type-body">{meaning}</p></>,
       })}
     </>

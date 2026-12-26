@@ -7,7 +7,7 @@ export interface PanelProps extends Omit<ComponentProps<typeof PopoverContent>, 
   /** The button that opened the panel. It stands outside this file, so this file does the work of Radix's own trigger. */
   button: RefObject<HTMLButtonElement | null>;
   /** The panel stands next to this instead of the button. */
-  anchor?: Element | null;
+  anchor?: Pick<Element, "getBoundingClientRect"> | null;
 }
 
 export default function PopoverPanel({ open, onOpenChange, button, anchor, onCloseAutoFocus, ...content }: PanelProps) {
