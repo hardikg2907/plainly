@@ -16,10 +16,10 @@ export const round: Round = [
     },
     options: [
       { text: "Yes. I save each order as a page, and the search finds the right one", why: "Those pages are old after an hour. And a search for similar text can bring order 5522." },
-      { text: "No. My code reads the row by its number and puts it into the prompt", why: "The number leads to exactly one row, and the row is always up to date." },
+      { text: "No. My code checks whose order it is, and puts its row into the prompt", why: "The number leads to one row, and it is up to date. The check keeps other people’s orders out." },
       { text: "No. I send only the question, because it is simple enough for a model", why: "The model has never seen this order, so it would write a status that sounds likely." },
     ],
-    strong: "No, here I don’t need a search. The answer is one row, and I know its number. My code reads the row and puts it into the prompt, and the model writes the sentence. I search when the answer stands somewhere in our texts and I don’t know where.",
+    strong: "No, I don’t need a search, because I know the number of the row. My code checks that the order belongs to this customer. Then it puts the row into the prompt, and the model writes the sentence. I search when the answer stands somewhere in our texts and I don’t know where.",
   },
   {
     ask: "For the texts, you search again with every question. Fine-tuning means that you train a model further on your own texts. Why don’t you do that once, and drop the search?", ok: 2,
@@ -38,7 +38,7 @@ export const round: Round = [
       panel: { p: "table", title: "Tokens for each question", head: ["You send", "Tokens", "Under 1,000,000?"], rows: [[`All ${data.pages.length} pages`, few, "Yes"], ["All 5,000 pages", many, "Yes"]] },
     },
     options: [
-      { text: `With ${data.pages.length} pages I might. With 5,000, each question gets slow and expensive, and the model can miss the fact`, why: "The size decides. A small shop can send everything, and a large one should not." },
+      { text: `Only with ${data.pages.length}. With 5,000 it costs much, and a fact can be missed`, why: "The size decides. A small shop can send everything, and a large one should not." },
       { text: "I would do it for both. If all pages fit, nothing is missing, so the answers are right", why: "The right page is then there, but among thousands. A model can miss a fact in so much text." },
       { text: "I would never do it, because a model only reads the first pages of a long prompt", why: "It reads all of the prompt. It only gets less reliable when the text is very long." },
     ],
