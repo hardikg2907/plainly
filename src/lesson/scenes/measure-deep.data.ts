@@ -42,5 +42,12 @@ export const STROKES = 200;
 export const SORTED = Array.from({ length: STROKES }, (_, i) => { let sum = 0; const k = CHANCES.findIndex((c) => (sum += c) >= (i + 0.5) / STROKES); return k < 0 ? BAG.length : k; });
 export const END = STROKES * 0.025;
 
+/** For each code, whether hybrid search has its page in the first three: as on the page, as “E781”, and as “E781” after the repair. */
+const inTop = (way: string, field: "joined" | "splitJoined") => hybrid.typed.filter((r) => r.way === way).map((r) => r[field] > 0 && r[field] <= 3);
+export const AS_WRITTEN = inTop("written", "joined");
+export const AS_TYPED = inTop("joined", "joined");
+export const AFTER_REPAIR = inTop("joined", "splitJoined");
+export const REPAIRED = AFTER_REPAIR.filter(Boolean).length;
+
 /** Three of the codes typed without the hyphen, as they were tested. */
 export const UNTYPED = hybrid.typed.filter((r) => r.way === "joined").slice(0, 3).map((r) => r.question);

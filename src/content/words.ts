@@ -59,6 +59,8 @@ export const WORDS: Word[] = [
   { id: "grounded", name: "Grounded answer", text: "An answer that says only what the given pages say." },
   { id: "prompt-injection", name: "Prompt injection", text: "A text that gives the model orders, for example inside a page that the search found. The model may obey it, and not your instructions." },
   { id: "faithfulness", name: "Faithfulness", text: "Whether every claim in an answer is backed by the pages that the model was given." },
+  { id: "llm-judge", name: "LLM judge", text: "A language model that checks the answers of another one, for example if a page backs every claim. It makes mistakes, so a person checks some of its work." },
+  { id: "rule-of-three", name: "Rule of three", text: "When all n results of a test are right, up to about 3 ÷ n of such cases can still fail, with 95% confidence. With fewer than about 30 results, it is a little too high, so it stays on the safe side." },
   { id: "regression", name: "Regression", text: "Something that worked before a change and fails after it." },
   { id: "confidence-interval", name: "Confidence interval", text: "A range around a measured score that shows how exact it is. A method for a 95% interval gives a range that holds the true value in about 95 of 100 repeats." },
   { id: "p-value", name: "P-value", text: "How likely a difference this clear or clearer is, if the change really did nothing. A small value means that luck is a poor explanation." },
@@ -86,7 +88,7 @@ export const WORDS: Word[] = [
   { id: "parsing", name: "Document parsing", text: "Turning a file, such as a PDF or a scan, into text that a program can use, with its order and tables kept. Text extraction, getting the characters out, is its first part." },
   { id: "ocr", name: "OCR", text: "Optical character recognition, also called text recognition. A program reads a picture of a text, and guesses each character from its shape." },
   { id: "hash", name: "Hash", text: "A short text that a program computes from the content of a file, like a fingerprint of it. The same content gives the same hash. SHA-256 is a common way to compute one. The date of a file is less safe, because a copy can get a new date." },
-  { id: "follow-up", name: "Follow-up question", text: "A message in a chat that leans on the messages before it, such as “How long do I have?”. Read alone, it can be unclear." },
+  { id: "follow-up", name: "Follow-up question", text: "A message in a chat that needs the messages before it, such as “How long do I have?”. Read alone, it can be unclear." },
   { id: "standalone", name: "Standalone question", text: "A question that makes sense without the chat around it, because it names its topic." },
   { id: "rewrite", name: "Query rewriting", text: "A step before the search, where a model writes the last message of a chat as a standalone question. That question is then the query." },
 ];
