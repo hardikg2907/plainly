@@ -3,7 +3,8 @@ import { ArrowRightIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ResultList } from "../panels/result-list";
 import { titleOf } from "../titles.data";
-import { BOTH, CARDS, CHANGE, CODE_ASKED, KEYWORDS, MOVED, PARTS_ASKED, SCORES, TOP as BEST } from "./hybrid.data";
+import { seconds } from "@/lib/say";
+import { BOTH, CARDS, CHANGE, CODE_ASKED, KEYWORDS, LOOKALIKE, MOVED, PARTS_ASKED, RERANK_MS, SCORES, TOP as BEST } from "./hybrid.data";
 import { Ask, Bars, Frame, Mark, Note, Paper, range, Say, Ticks, Title, wait } from "./shapes";
 
 const { question, right: RIGHT, place, keywordPlace } = CODE_ASKED;
@@ -19,6 +20,10 @@ const ListCard = ({ card: { id, shown, left }, code, ms }: { card: { id: string;
       </div>
     </Paper>
   </div>
+);
+
+const Ranked = ({ score, to }: { score: number; to: string }) => (
+  <span className="flex items-baseline gap-[0.8em]">{to ? <span className={cn("sc-fade t-small", to === "left out" ? "text-bad" : "font-normal text-muted-foreground")}>{to}</span> : null}<span className="tabular-nums">{score.toFixed(2)}</span></span>
 );
 
 // The best score of each error list for this question, on a line from 0 to 0.5.
@@ -45,19 +50,23 @@ export function Lists({ at }: { at: number }) {
     <div className="flex flex-col gap-[0.9em] max-[899px]:gap-[0.6em]">
       <div className="text-[1.1em] max-[899px]:text-[1em]"><Ask>{question}</Ask></div>
       <div>
-        <div className="relative h-[8.2em] border-b-[1.5px] border-muted-foreground max-[899px]:h-[7em]">
+        <div className={cn("relative h-[8.2em] border-b-[1.5px] border-muted-foreground max-[899px]:h-[7em]", at >= 4 && "max-[899px]:h-[5.6em]")}>
           {strip.map((d, i) => {
             const right = d.page === RIGHT;
-            return <i key={d.page} className={cn("sc-drop absolute size-[0.72em] -translate-x-1/2 rounded-full", !d.code ? "bg-foreground/30" : at === 4 && right ? "bg-good outline-2 outline-offset-2 outline-good" : at === 4 && !topThree.has(d.page) ? "bg-meaning/40" : "bg-meaning")} style={{ left: `${100 * d.x}%`, bottom: `${0.2 + d.n * 0.92}em`, ...wait(i * 25) }} />;
+            return <i key={d.page} className={cn("sc-drop absolute size-[0.72em] -translate-x-1/2 rounded-full", !d.code ? "bg-foreground/30" : at >= 4 && right ? "bg-good outline-2 outline-offset-2 outline-good" : at >= 4 && !topThree.has(d.page) ? "bg-meaning/40" : "bg-meaning")} style={{ left: `${100 * d.x}%`, bottom: `${0.2 + d.n * 0.92}em`, ...wait(i * 25) }} />;
           })}
           <p className="t-small absolute top-0 left-0 max-w-[45%] text-muted-foreground">other pages</p>
           <p className="t-small absolute top-0 right-0 max-w-[45%] text-right font-semibold text-meaning">24 error lists</p>
         </div>
-        <div className={cn("mt-[0.3em] flex justify-end", at === 4 && "max-[899px]:hidden")}><Note>closer to the question →</Note></div>
+        <div className={cn("mt-[0.3em] flex justify-between gap-[1em]", at >= 4 && "max-[899px]:hidden")}><Note>0</Note><Note>cosine similarity to the question →</Note><Note>{TOP}</Note></div>
       </div>
       <div className="min-h-[11em] max-[899px]:min-h-0">
-        {at === 4 ? (
-          <div data-now><ResultList right={RIGHT} ms={200} rows={[...vector, BEST.atPlace].map((h, i) => ({ page: h.page, name: short(h.page), place: i < 3 ? i + 1 : place, end: i < 3 ? <span className="t-small font-normal text-muted-foreground">to the model</span> : <span className="t-small text-bad">left out</span> }))} /></div>
+        {at >= 4 ? (
+          <div data-now><ResultList head="Cosine similarity" right={RIGHT} ms={at === 4 ? 200 : -1200} rows={[
+            ...vector.map((h, i) => ({ page: h.page, name: short(h.page), place: i + 1, end: <Ranked score={h.score} to={at === 5 ? "to the model" : ""} /> })),
+            { page: "more", name: <span className="text-muted-foreground">{place - 4} more error lists</span>, place: "…" },
+            { page: RIGHT, name: short(RIGHT), place, end: <Ranked score={BEST.atPlace.score} to={at === 5 ? "left out" : ""} /> },
+          ]} /></div>
         ) : null}
       </div>
     </div>
@@ -69,7 +78,31 @@ const Field = ({ lit, ms, small }: { lit: boolean[]; ms: number; small?: boolean
     {lit.map((on, i) => <li key={i} className={cn("rounded-[0.25rem] border", small ? "h-[1.15em] max-[899px]:h-[0.9em]" : "h-[1.7em]", on ? "sc-stamp border-keyword bg-keyword" : "border-control-border bg-card")} style={on ? wait(ms) : undefined} />)}
   </ul>
 );
+const LookAlike = ({ at }: { at: number }) => (
+  <div className="mx-auto max-w-[36em]">
+    <div className="mb-[1.4em] text-[1.1em] max-[899px]:mb-[0.8em]"><Ask>{LOOKALIKE.question}</Ask></div>
+    <table className="w-full border-collapse text-left">
+      <thead>
+        <tr className="t-small border-b-[1.5px] border-muted-foreground text-muted-foreground">
+          <th scope="col" className="pb-[0.4em] font-medium">Help page</th>
+          <th scope="col" className="px-[0.6em] pb-[0.4em] font-medium text-meaning">Vector score</th>
+          <th scope="col" className="w-[9em] pb-[0.4em] font-medium text-keyword">{at === 5 ? "Has “SKU-4471”" : ""}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {LOOKALIKE.pages.map((p, i) => (
+          <tr key={p.page} className={cn("border-b", p.page === LOOKALIKE.right && "bg-good-soft font-semibold")}>
+            <th scope="row" className={cn("py-[0.8em] pr-[0.4em]", p.page !== LOOKALIKE.right && "font-medium")}>{p.title}{p.page === LOOKALIKE.right ? <span className="sr-only"> (the right page)</span> : null}</th>
+            <td className="px-[0.6em] tabular-nums">{p.score}</td>
+            <td>{at === 5 ? <span className="sc-in inline-block" style={wait(i * 200)}><Say tone={p.has ? "ok" : "bad"}>{p.has ? "yes" : "no"}</Say></span> : null}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
 export function Code({ at }: { at: number }) {
+  if (at >= 4) return <LookAlike at={at} />;
   if (at === 1 || at === 2) return (
     <div className="mx-auto max-w-[36em]">
       <div className="mb-[1.6em] text-[1.1em] max-[899px]:mb-[0.9em]"><Ask>What does E-781 mean for my order?</Ask></div>
@@ -160,7 +193,7 @@ export function Join({ at }: { at: number }) {
   );
   const list = (id: "vector" | "keyword") => (
     <section>
-      <ResultList of={id === "vector" ? "meaning" : "keyword"} right={RIGHT} ms={at === 3 ? 0 : -1200} rows={lists[id].map((r) => ({
+      <ResultList of={id === "vector" ? "meaning" : "keyword"} head="New score" right={RIGHT} ms={at === 3 ? 0 : -1200} rows={lists[id].map((r) => ({
         page: r.page, name: short(r.page), place: r.place, end: <span data-flip={at === 3 ? `${id}-${r.page}` : undefined} className="inline-block">{points(r.place)}</span>,
       }))} />
     </section>
@@ -170,7 +203,7 @@ export function Join({ at }: { at: number }) {
       {at === 4 && stacked ? null : <div className={cn("sc-soft grid gap-[1.4em] @lg:grid-cols-2 max-[899px]:gap-[0.8em]", at === 4 && "opacity-50")}>{list("vector")}{list("keyword")}</div>}
       <div className="min-h-[13em] max-[899px]:min-h-0">
         {at === 4 ? (
-          <div data-now><ResultList of="position" title="Fused list, by RRF" right={RIGHT} rows={joined.map((h, i) => {
+          <div data-now><ResultList of="position" title="Fused list, by RRF" head="New score" right={RIGHT} rows={joined.map((h, i) => {
             const from = ([["vector", BEST.vectorAll], ["keyword", BEST.keywordAll]] as const).flatMap(([id, all]) => { const p = all.indexOf(h.page) + 1; return p ? [{ id, p }] : []; });
             return { page: h.page, name: short(h.page), place: i + 1, end: from.map(({ id, p }, k) => <span key={id}>{k ? " + " : ""}<span data-flip={`${id}-${h.page}`} data-wait={i * 250} className="inline-block">{points(p)}</span></span>) };
           })} /></div>
@@ -193,18 +226,18 @@ const Score = ({ name, kind }: { name: string; kind: "plain" | "code" }) => {
   );
 };
 /** Where the right page was, and where a reranker put it. */
-const Moves = ({ rows, tone }: { rows: { question: string; from: number; to: number }[]; tone: "ok" | "bad" }) => (
+const Moves = ({ rows, children }: { rows: { question: string; from: number; to: number }[]; children: string }) => (
   <div className="mx-auto max-w-[36em]">
     <Title>Rank of the right page</Title>
     <ul>
       {rows.map((r, i) => (
-        <li key={r.question} className="sc-in flex flex-wrap items-center justify-between gap-x-[1.2em] gap-y-[0.3em] border-b py-[0.7em] last:border-b-0" style={wait(i * 300)}>
+        <li key={r.question} className="sc-in flex flex-wrap items-center justify-between gap-x-[1.2em] gap-y-[0.3em] border-b py-[0.7em] last:border-b-0 max-[899px]:py-[0.45em]" style={wait(i * 300)}>
           <span className="font-medium">{r.question}</span>
-          <span className="flex items-center gap-[0.6em] text-[1.25em] font-semibold tabular-nums"><span className="text-muted-foreground">{r.from}</span><ArrowRightIcon role="img" aria-label="now" className="size-[0.9em] text-muted-foreground" /><Say tone={tone}>{r.to}</Say></span>
+          <span className="flex items-center gap-[0.6em] text-[1.25em] font-semibold tabular-nums"><span className="text-muted-foreground">{r.from}</span><ArrowRightIcon role="img" aria-label="now" className="size-[0.9em] text-muted-foreground" /><Say tone={r.to <= 3 ? "ok" : "bad"}>{r.to}</Say></span>
         </li>
       ))}
     </ul>
-    <Note className="mt-[1em]">{tone === "ok" ? "Before and after the reranker, a small free cross-encoder on a laptop." : "We tried another small reranker too. It helped neither the plain questions nor the codes."}</Note>
+    <Note className="mt-[1em]">{children}</Note>
   </div>
 );
 export function Price({ at }: { at: number }) {
@@ -238,15 +271,54 @@ export function Price({ at }: { at: number }) {
       ))}
     </div>
   );
-  if (at >= 6) return at === 6 ? <Moves key="plain" rows={MOVED.plain} tone="ok" /> : <Moves key="code" rows={MOVED.code} tone="bad" />;
-  const box = "h-[2.1em] max-[899px]:h-[1.5em] rounded-[0.25rem] border";
+  return null;
+}
+
+const box = "h-[2.1em] max-[899px]:h-[1.5em] rounded-[0.25rem] border";
+const Then = () => <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>;
+const Arrow = () => <span aria-hidden="true" className="text-center text-muted-foreground">→</span>;
+/** One text on its way through a model. */
+const Through = ({ text, model, out, ms }: { text: string[]; model: string; out: string; ms: number }) => (
+  <div className="sc-in grid grid-cols-[1fr_auto_1.25fr_auto_1fr] items-center gap-[0.6em] max-[899px]:gap-[0.4em]" style={wait(ms)}>
+    <div className="flex flex-col gap-[0.3em]">{text.map((t) => <p key={t} className="rounded-md border border-control-border bg-card px-[0.7em] py-[0.3em] font-medium">{t}</p>)}</div>
+    <Arrow />
+    <Frame name={model} className="bg-card">{null}</Frame>
+    <Arrow />
+    <p className="font-semibold">{out}</p>
+  </div>
+);
+
+export function Rerank({ at }: { at: number }) {
+  if (at === 1) return (
+    <div className="flex flex-col gap-[1.6em] max-[899px]:gap-[0.8em]">
+      <Through text={["The query"]} model="Embedding model" out="its own vector" ms={0} />
+      <Through text={["One chunk"]} model="Embedding model" out="its own vector" ms={400} />
+    </div>
+  );
+  if (at === 2) return <Through text={["The query", "One chunk"]} model="Reranker" out="one score for the pair" ms={0} />;
+  if (at === 3) return (
+    <div className="mx-auto max-w-[36em]">
+      <Title>Time to sort 20 chunks, on a laptop</Title>
+      <ul className="flex flex-col gap-[1.2em]">
+        {RERANK_MS.map((ms, i) => (
+          <li key={ms} className="sc-in" style={wait(i * 350)}>
+            <p className="mb-[0.3em] flex flex-wrap justify-between gap-x-[1em] font-medium"><span>{i ? "The slower reranker" : "The faster reranker"}</span><b className="font-semibold">about {seconds(ms)}</b></p>
+            <i aria-hidden="true" className="block h-[1.6em] rounded-[0.25rem] bg-foreground" style={{ width: `${(100 * ms) / Math.max(...RERANK_MS)}%` }} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  if (at === 4) return <Moves key="plain" rows={MOVED.plain}>Before and after the slower reranker, a small free cross-encoder.</Moves>;
+  if (at === 5) return <Moves key="code" rows={MOVED.code}>{`3 of the ${CHANGE.code.n} code questions. The other reranker helped neither group.`}</Moves>;
+  const squares = "grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5";
   return (
     <div className="grid items-center gap-[1.1em] @lg:grid-cols-[1fr_auto_1fr_auto_1fr] max-[899px]:gap-[0.3em]">
-      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">Best 20 chunks</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in", box, [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-control-border bg-card")} style={wait(i * 25)} />)}</ul></div>
-      <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
-      <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads the query and one chunk, 20 times</p></Frame></div>
-      <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
-      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">The new top 3</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
+      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">Best 20 chunks, fused</p><ul aria-hidden="true" className={squares}>{range(20).map((i) => <li key={i} className={cn("sc-in border-control-border bg-card", box)} style={wait(i * 25)} />)}</ul></div>
+      <Then />
+      <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads them and sorts them again</p></Frame></div>
+      <Then />
+      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">New top 3, to the model</p><ul aria-hidden="true" className={squares}>{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
     </div>
   );
 }

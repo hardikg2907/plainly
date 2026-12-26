@@ -1,5 +1,5 @@
 import { change, reranker } from "@/lib/measured";
-import { data, keywords, type Method, placeOf, rank, tokens } from "@/lib/search";
+import { data, keywords, type Method, placeOf, qIndex, rank, titleOf, tokens } from "@/lib/search";
 
 const CODE = 37; // E-781
 const PARTS = 3; // How do I pay in parts?
@@ -26,6 +26,16 @@ export const CARDS = { right: { id: right, ...lines(right, "E-781") }, other: { 
 /** The best score of each page for the code question. */
 export const SCORES = [...data.sets.section.chunks.reduce((best, c, i) => best.set(c.page, Math.max(best.get(c.page) ?? 0, data.sets.section.sims[CODE]![i]!)), new Map<string, number>())];
 
+const skuAsked = qIndex("Is SKU-4471 in stock?");
+const hasWord = (page: string, word: string) => data.sets.section.chunks.some((c) => c.page === page && tokens(`${titleOf[page]} ${c.head ?? ""} ${c.text}`).includes(word));
+/** The three lamp pages, in the order of their codes. */
+export const LOOKALIKE = {
+  question: data.questions[skuAsked]!.question,
+  right: data.questions[skuAsked]!.page,
+  pages: rank("meaning", skuAsked).slice(0, 3).map((h) => ({ page: h.page, title: titleOf[h.page]!, score: h.score.toFixed(2), has: hasWord(h.page, "sku-4471") })).sort((a, b) => a.page.localeCompare(b.page)),
+};
+
+export const RERANK_MS = [reranker("minilm").ms, reranker("mxbai").ms];
 export const KEYWORDS = {
   size: kw.size,
   code: kw.piecesWith("E-781"),
@@ -44,11 +54,11 @@ export const PARTS_ASKED = {
 const kinds = <T>(of: (kind: "plain" | "code") => T) => ({ plain: of("plain"), code: of("code") });
 export const CHANGE = kinds((k) => change("meaning", "position", k));
 /** The three questions of a kind that a reranker moved most, with the old and the new place of the right page. */
-const moved = (kind: "plain" | "code", first: number) => data.questions
+const moved = (kind: "plain" | "code", first: number, up = kind === "plain") => data.questions
   .map((q, i) => ({ i, kind: q.kind, question: q.question, from: placeOf("position", i), to: reranker("mxbai").places[i]! }))
-  .filter((m) => m.kind === kind && (kind === "plain" ? m.from > 3 && m.to <= 3 : m.from <= 3 && m.to > 3))
+  .filter((m) => m.kind === kind && (up ? m.from > 3 && m.to <= 3 : m.from <= 3 && m.to > 3))
   .sort((a, b) => Number(b.i === first) - Number(a.i === first) || Math.abs(b.to - b.from) - Math.abs(a.to - a.from))
   .slice(0, 3).map(({ question, from, to }) => ({ question, from, to }));
-export const MOVED = { plain: moved("plain", PARTS), code: moved("code", -1) };
+export const MOVED = { plain: [...moved("plain", PARTS), ...moved("plain", -1, false).slice(0, 1)], code: moved("code", -1) };
 const parcel = data.questions.findIndex((q) => q.question === "My parcel never showed up");
 export const BOTH = [parcel, CODE].map((i) => ({ question: data.questions[i]!.question, meaning: placeOf("meaning", i), keyword: placeOf("keyword", i) }));

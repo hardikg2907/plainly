@@ -175,7 +175,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
       ]).trim();
     }
     case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(5)}`).join(". ")}.` : join([
-      "Two pages, two lists. We made these two pages up.",
+      "Two pages, two lists.",
       table(["Page", "Vector list", "Keyword list"], POINTS.map(([name, a, b]) => [name, a, b])),
     ]).trim();
     case "places": return join([

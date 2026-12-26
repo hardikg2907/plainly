@@ -1,6 +1,7 @@
 import { BM25, CODE, CONSTANT, COPIES, COUNTED, ERROR, HAND, LENGTHS, ORDER, OTHER_WORDS, PIECES, REPAIRED, RRF, TYPED } from "../../lesson/scenes/hybrid-deep.data";
 import { change, reranker } from "../../lib/measured";
-import { data, keywords, placeOf, rank, recall, titleOf } from "../../lib/search";
+import { seconds } from "../../lib/say";
+import { data, keywords, placeOf, qIndex, rank, recall, titleOf } from "../../lib/search";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
 
@@ -14,6 +15,8 @@ const codes = change("meaning", "position", "code"), normal = change("meaning", 
 const sorted = { plain: change("position", "mxbai", "plain"), code: change("position", "mxbai", "code"), places: reranker("mxbai").places };
 const best = { meaning: rank("meaning", code)[0]!.score.toFixed(2), keyword: rank("keyword", code)[0]!.score.toFixed(2) };
 const two2 = (x: number) => x.toFixed(2);
+const vectorScore = Object.fromEntries(rank("meaning", qIndex("Is SKU-4471 in stock?")).map((h) => [h.page, two2(h.score)]));
+const odds = (1 + (PIECES - CODE.pieces + 0.5) / (CODE.pieces + 0.5)).toFixed(1);
 const four = (x: number) => x.toFixed(4);
 const handPiece = two2(HAND);
 const two: NodeId[] = ["question", "pages", "cut", "meaning", "keyword", "prompt", "model", "answer"];
@@ -26,19 +29,20 @@ const ASKED = ["What does E-781 mean?", "What does E781 mean?", "error 781", "Is
 const ask = (question: string) => `print(best(bm25(words_of(${JSON.stringify(question)}), hybrid_chunks)))`;
 
 export const lesson: Lesson = {
-  id: "hybrid", chapter: "search", title: "Hybrid search and reranking", line: "Find error codes and exact words too", minutes: 27, question: "hybrid",
-  see: "Why vector search fails on an error code, how keyword search finds it, and how to calculate both the score and the joined list.",
+  id: "hybrid", chapter: "search", title: "Hybrid search and reranking", line: "Find error codes and exact words too", minutes: 30, question: "hybrid",
+  see: "Why vector search mixes up codes that look alike, how keyword search finds them, and how to calculate both the score and the fused list.",
   builds: "BM25 and reciprocal rank fusion in Python, run on the real chunks of our help pages.",
   steps: [
     {
       id: "alike", kind: "show", title: "24 pages that look alike",
       keep: "An exact code has very little meaning, so vector search often mixes codes up.",
       beats: [
-        { say: "[[vector|Vector search]] compares the meaning, and for most questions this works well.\nBut now a customer types an error code. They want to know what E-781 means.", pic: "The question “What does E-781 mean?”", panel: scene("lists", 0) },
+        { say: "Your assistant finds help pages with [[vector|vector search]], which compares meaning. For most questions, this works well.\nNow a customer types an error code: what does E-781 mean?", pic: "The question “What does E-781 mean?”", panel: scene("lists", 0) },
         { say: "Deskly has a help page with the answer. It is a short list of error codes, so it is just one [[chunk|chunk]]. E-781 is one of the codes.", pic: "The list with the line for E-781, which is marked.", panel: scene("lists", 1) },
         { say: "But Deskly has 24 lists like this one. Each line is a code, a problem and what to do.\nSo the meanings of all these lists are very similar.", pic: "A second list comes next to it. It has other codes, and it looks much the same.", panel: scene("lists", 2) },
-        { say: "Here you see how close each page is to the question. A page stands where its best chunk is.\nAll 24 lists are in one group. Vector search can’t see well which of them is the right one.", pic: "Each page is a dot on a line of scores. The 24 lists stand in one narrow group.", panel: scene("lists", 3) },
-        { say: `The right list comes only at rank ${placeOf("meaning", code)}, its [[rank|rank]] in the results. Only the [[top-results|top 3]] chunks go to the model.\nSo the model never sees the answer.`, pic: `The first three lists are wrong. The right one is at rank ${placeOf("meaning", code)} and is left out.`, panel: scene("lists", 4) },
+        { say: "How close is each page to the question? The score is the [[cosine|cosine similarity]].\nAll 24 lists land in one narrow group, so vector search can hardly tell them apart.", pic: "Each page is a dot on a line of scores, at the score of its best chunk. The 24 lists stand in one narrow group.", panel: scene("lists", 3) },
+        { say: `So which list comes first? Not the right one.\nTen other lists score a little higher, so the right list is only at [[rank|rank]] ${placeOf("meaning", code)}, its number in the results.`, pic: `A table of results with their scores. The right list is at rank ${placeOf("meaning", code)}.`, panel: scene("lists", 4) },
+        { say: "Your app sends only the [[top-results|top 3]] chunks to the model.\nSo the model never sees the line for E-781, and it can’t give the answer.", pic: `The first three lists go to the model. The right one is left out.`, panel: scene("lists", 5) },
       ],
     },
     {
@@ -47,37 +51,39 @@ export const lesson: Lesson = {
       options: ["“How do I ask for time off?”", "“Where is invoice INV-20418?”", "“My laptop is too slow, what can I do?”"], ok: 1,
       miss: { 0: "This has a clear meaning, so it lands close to the page about holidays.", 2: "This has a clear meaning, so it lands close to the page about computers." },
       hint: "Which question has a part that says very little by itself?",
-      then: ["To the model, INV-20418 means little more than “some invoice”, and many invoices look alike. Names and part numbers can have this problem too."],
+      then: ["To an embedding model, INV-20418 means little more than “some invoice”, and many invoices look alike. Names and part numbers can have this problem too."],
     },
     {
       id: "exact", kind: "show", title: "Look for the exact word",
-      keep: "Keyword search finds exact words, and a rare word counts most. The usual formula is BM25.",
+      keep: "Keyword search finds exact words, so it does not take SKU-4417 for SKU-4471. A rare word counts most.",
       beats: [
-        { say: "In this question, one exact word matters: E-781. And we already know a search that looks for the same words.\nIt is called [[keyword|keyword search]]. So let us bring it back.", pic: "The diagram has a new box: “Keyword search” stands next to “Vector search”.", pipe: { show: two, focus: "keyword" } },
+        { say: "In this question, one exact word matters: E-781. You know a search that looks for the same words.\nIt is called [[keyword|keyword search]], so bring it back.", pic: "The diagram has a new box: “Keyword search” stands next to “Vector search”.", pipe: { show: two, focus: "keyword" } },
         { say: `Keyword search looks through all ${kw.size} chunks of our pages.\nOnly ${kw.piecesWith("E-781") === 1 ? "one of them has" : `${kw.piecesWith("E-781")} of them have`} the word “E-781”, so the right chunk is easy to find.`, pic: `A field of ${kw.size} small chunks. One lights up.`, panel: scene("code", 0) },
         { say: `But what about a longer question, such as “What does E-781 mean for my order?”\nThe word “order” is in ${kw.piecesWith("order")} chunks. It tells us much less about the right one.`, pic: `Two fields of chunks. For “E-781” one chunk lights up, and for “order” ${kw.piecesWith("order")} chunks.`, panel: scene("code", 1) },
         { say: "So the two words don’t count the same. A rare word gets many points, and a common word gets few.\nThe usual formula for this is called [[bm25|BM25]].", pic: "Two bars. The one for “E-781” is long, and the one for “order” is short.", panel: scene("code", 2) },
-        { say: `Now our customer gets help. With keyword search, the right list is at rank ${placeOf("keyword", code)}.\nWith vector search, it was at rank ${placeOf("meaning", code)}.`, pic: `Two results. Vector search has the right list at rank ${placeOf("meaning", code)}, and keyword search has it at rank ${placeOf("keyword", code)}.`, panel: scene("code", 3) },
+        { say: `Now your customer gets help. With keyword search, the right list is at rank ${placeOf("keyword", code)}.\nWith vector search, it was at rank ${placeOf("meaning", code)}.`, pic: `Two results. Vector search has the right list at rank ${placeOf("meaning", code)}, and keyword search has it at rank ${placeOf("keyword", code)}.`, panel: scene("code", 3) },
+        { say: `What about codes that look alike? Deskly sells lamps with the codes SKU-4417, SKU-4471 and SKU-4741.\nFor “Is SKU-4471 in stock?”, vector search scores them ${vectorScore["sku-4417"]}, ${vectorScore["sku-4471"]} and ${vectorScore["sku-4741"]}.`, pic: "The three lamp pages with their scores in vector search. The right one is first, but the others are close.", panel: scene("code", 4) },
+        { say: "Here vector search got it right, but not by much. For keyword search, these are three different words.\nOnly one page has “SKU-4471”, so the other two get nothing for it.", pic: "A new column says which page has the word “SKU-4471”. Only one does.", panel: scene("code", 5) },
       ],
     },
     {
       id: "exact-ask", kind: "choice",
-      ask: "“Is SKU-4471 in stock?” Which word counts most in keyword search?",
-      options: ["“stock”", "“SKU-4471”", "Neither gets more"], ok: 1,
-      miss: { 2: "A rare word counts more than a common one.", 0: `“stock” is in ${kw.piecesWith("stock")} chunks. The other word is in fewer.` },
+      ask: "Your documents are manuals for 50 pumps. A user asks “How do I clean the XR-200 pump?” Which word counts most in keyword search?",
+      options: ["“pump”", "“XR-200”", "All words count the same"], ok: 1,
+      miss: { 0: "Every manual is about a pump, so this word is in very many chunks.", 2: "A word in few chunks counts more than a word in many." },
       hint: "Which word is in the fewest chunks?",
-      then: [`“SKU-4471” is in only ${kw.piecesWith("SKU-4471")} chunks, so it counts most.`],
+      then: ["Only one of the 50 manuals is about the XR-200. So its code is rare, and a rare word counts most."],
     },
     {
       id: "join", kind: "show", title: "Two lists, one prompt",
       keep: "Hybrid search runs both searches and fuses the two lists by rank, with reciprocal rank fusion.",
       beats: [
-        { say: "So do we still need vector search? Yes. Think of “My parcel never showed up”. The right page does not have these words.\nEach search finds what the other one misses.", pic: "Two questions and two searches. The parcel question works only with vector search, and E-781 only with keyword search.", panel: scene("join", 0) },
-        { say: "So we run both searches for every query. This is called [[hybrid|hybrid search]].\nBut now we have two lists of pages, and we need one. Making one of them is called fusion, a new box.", pic: "The diagram. The two searches lead into the new box “Fusion”.", pipe: { show: joined, focus: "join" } },
-        { say: `Can we just add the two scores? Look at the best score of each list for E-781.\nVector search gives ${best.meaning}, and keyword search gives ${best.keyword}.`, pic: "A short bar for the best vector score, and a long one for the best keyword score.", panel: scene("join", 1) },
-        { say: "These numbers don’t fit together. A [[cosine|cosine similarity]] is never higher than 1, but a BM25 score has no fixed limit.\nSo in a sum, the BM25 score can decide almost alone.", pic: "A frame shows how long each bar can be. The one for vector search ends at 1, and the one for keyword search has no end.", panel: scene("join", 2) },
-        { say: "So we forget the scores, and look only at the rank in each list.\nRank 1 gets the highest new score, rank 2 a little less, and so on.", pic: "Two lists for E-781. Each rank has its score, from high to low.", panel: scene("join", 3) },
-        { say: "Then we add the scores of each page. The right list has a score from both searches, so now it has rank 1.\nThis way of fusion has a name: [[rrf|reciprocal rank fusion]], or RRF.", pic: "The scores fly into a third list. The right page has a score from both searches and is at the top.", panel: scene("join", 4) },
+        { say: "So can you drop vector search? No. Think of “My parcel never showed up”. The right page does not have these words.\nEach search finds what the other one misses.", pic: "Two questions and two searches. The parcel question works only with vector search, and E-781 only with keyword search.", panel: scene("join", 0) },
+        { say: "So you run both searches for every [[query|query]]. This is called [[hybrid|hybrid search]].\nBut now you have two lists and need one. To make one from two is called fusion.", pic: "The diagram. The two searches lead into the new box “Fusion”.", pipe: { show: joined, focus: "join" } },
+        { say: `Can you just add the two scores? Look at the best score of each list for E-781.\nVector search gives ${best.meaning}, and keyword search gives ${best.keyword}.`, pic: "A short bar for the best vector score, and a long one for the best keyword score.", panel: scene("join", 1) },
+        { say: "These numbers don’t fit together. A cosine similarity is never higher than 1, but a BM25 score has no fixed limit.\nSo in a sum, the BM25 score can decide almost alone.", pic: "A frame shows how long each bar can be. The one for vector search ends at 1, and the one for keyword search has no end.", panel: scene("join", 2) },
+        { say: "So you forget the scores, and look only at the rank in each list.\nRank 1 gets the highest new score, rank 2 a little less, and so on.", pic: "Two lists for E-781. Each rank has its score, from high to low.", panel: scene("join", 3) },
+        { say: "Then you add the new scores of each page. The right list has a score from both searches, so now it has rank 1.\nThis way of fusion has a name: [[rrf|reciprocal rank fusion]], or RRF.", pic: "The scores fly into a third list. The right page has a score from both searches and is at the top.", panel: scene("join", 4) },
       ],
     },
     {
@@ -91,16 +97,13 @@ export const lesson: Lesson = {
     },
     {
       id: "price", kind: "show", title: "What it costs",
-      keep: "Fusion found every code. Plain questions may have got worse, and a reranker repaired some of them but lost codes.",
+      keep: "Fusion found every code, but plain questions may have got worse. Count each kind of question by itself.",
       beats: [
-        { say: `Does it help? We asked ${j.code.n} questions with a code, and looked for the right page in the top 3.\nVector search found ${m.code.hits}. Hybrid search found ${j.code.hits === j.code.n ? "all of them" : j.code.hits}.`, pic: `Two bars for codes: ${m.code.hits} of ${m.code.n}, and ${j.code.hits} of ${j.code.n}.`, panel: scene("price", 0) },
+        { say: `Does this help your assistant? We asked ${j.code.n} questions with a code, and looked for the right page in the top 3.\nVector search found ${m.code.hits}. Hybrid search found ${j.code.hits === j.code.n ? "all of them" : j.code.hits}.`, pic: `Two bars for codes: ${m.code.hits} of ${m.code.n}, and ${j.code.hits} of ${j.code.n}.`, panel: scene("price", 0) },
         { say: `Then we asked ${j.plain.n} plain questions, such as the one about the parcel.\nHere, the result got worse. It fell from ${m.plain.hits} to ${j.plain.hits}.`, pic: `Two bars for plain questions: ${m.plain.hits} of ${m.plain.n}, and then ${j.plain.hits}.`, panel: scene("price", 1) },
         { say: "Why? Look at one of them: “How do I pay in parts?” Vector search puts the right page at rank 1.\nBut keyword search sees the word “parts”, and puts “Spare parts” there.", pic: "Two lists. Vector search starts with “Instalment plans”, and keyword search starts with “Spare parts”.", panel: scene("price", 2) },
         { say: `So “Spare parts” gets a score from both lists, and it wins.\nThe right page gets one from only one list, and falls to rank ${placeOf("position", parts)}. The model does not see it.`, pic: `The fused list. “Spare parts” is at rank 1, and “Instalment plans” is at rank ${placeOf("position", parts)}.`, panel: scene("price", 3) },
         { say: `Now we must be careful. Only ${normal.worse} plain questions got worse, and so few can be luck. We need to test more of them.\nWith the codes, ${codes.better} got better and ${codes.worse || "none"} got worse. That is hardly luck.`, pic: `Two rows of marks: ${codes.better} codes got better, and ${normal.worse} plain questions got worse.`, panel: scene("price", 4) },
-        { say: "Some teams then add a [[reranker]]. This [[cross-encoder|cross-encoder]] reads the query and one chunk together, and an embedding model, a [[bi-encoder|bi-encoder]], reads each alone.\nReading together adds [[latency]], or waiting time, so it sorts only the best 20 chunks.", pic: "20 chunks go into a reranker, and three come out.", panel: scene("price", 5) },
-        { say: `We tried one. For “How do I pay in parts?”, the right page went from rank ${placeOf("position", parts)} back to rank ${sorted.places[parts]}.\nOf the plain questions, ${sorted.plain.better} got better and ${sorted.plain.worse} got worse.`, pic: "Three plain questions, with the old and the new rank of the right page. All three moved up.", panel: scene("price", 6) },
-        { say: `But it also pushed ${sorted.code.worse} codes out of the top 3. It gives us only a score, so we can’t see why.\nSo a reranker can help and hurt at the same time. Without a test, we would not see it.`, pic: "Three questions with codes. The right page was at rank 1, and now it is far down.", panel: scene("price", 7) },
       ],
     },
     {
@@ -110,6 +113,26 @@ export const lesson: Lesson = {
       miss: { 1: `Our total went up too, and ${normal.worse} plain questions still got worse.`, 2: `The codes got better for us too. But ${normal.worse} plain questions got worse, and you would not see that.` },
       hint: "What happened to our plain questions?",
       then: [`Our total went from ${m.all.hits} to ${j.all.hits} of ${j.all.n}. That hides ${normal.worse} plain questions that got worse. With other wording, we lost only ${OTHER_WORDS.meaning - OTHER_WORDS.joined}, so test more of them first.`],
+    },
+    {
+      id: "rerank", kind: "show", title: "Sort the list again",
+      keep: "A reranker reads the query and one chunk together. It adds latency, and it can help and hurt, so test it.",
+      beats: [
+        { say: "Can you get those plain questions back? Fusion only looks at ranks, so it reads no text.\nA [[reranker]] reads the best 20 chunks of the fused list, and sorts them again.", pic: "20 chunks go into a reranker, and three come out for the model.", panel: scene("rerank", 0) },
+        { say: "Why can’t your embedding model do this? It reads each text alone, so it never sees query and chunk together.\nSuch a model is called a [[bi-encoder|bi-encoder]].", pic: "The query and the chunk go into the embedding model one by one. Each one gets its own vector.", panel: scene("rerank", 1) },
+        { say: "A reranker is often a [[cross-encoder|cross-encoder]]: it reads the query and one chunk together.\nSo it can see how their words fit, and it gives the pair one score.", pic: "The query and one chunk go into the reranker together. One score comes out.", panel: scene("rerank", 2) },
+        { say: `But then nothing is ready before the query comes, and the user waits. This wait is called [[latency]].\nFor 20 chunks, our two small rerankers took about ${seconds(reranker("minilm").ms)} and ${seconds(reranker("mxbai").ms)}.`, pic: "Two bars with the time of each reranker for 20 chunks.", panel: scene("rerank", 3) },
+        { say: `We tried the slower one. For “How do I pay in parts?”, the right page went from rank ${placeOf("position", parts)} back to rank ${sorted.places[parts]}.\nOf the plain questions, ${sorted.plain.better} got better and ${sorted.plain.worse} got worse.`, pic: "Plain questions with the old and the new rank of the right page. Three moved up, and one moved down.", panel: scene("rerank", 4) },
+        { say: `But it also pushed ${sorted.code.worse} codes out of the top 3. It gives only a score, so you can’t see why.\nWithout a test, you would not see this at all.`, pic: "Three questions with codes. The right page was at rank 1, and now it is far down.", panel: scene("rerank", 5) },
+      ],
+    },
+    {
+      id: "rerank-ask", kind: "choice",
+      ask: "For one question, the right chunk is at rank 35 of the fused list. Your reranker gets the best 20. What happens to this chunk?",
+      options: ["It moves up to the top, because the reranker reads with care", "It stays out, because the reranker never reads it", "The reranker finds it among all the other chunks"], ok: 1,
+      miss: { 0: "It reads with care, but only the chunks that it gets.", 2: "A reranker does not search. It only sorts the list that you give it." },
+      hint: "Which chunks does the reranker read?",
+      then: ["A reranker can only sort what the searches put in its list. When right chunks often stand lower, give it more of them, and measure the wait."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
@@ -126,7 +149,7 @@ export const lesson: Lesson = {
     },
     {
       id: "rest", kind: "rest", title: "You have the idea",
-      say: "You know why codes are hard to find, and how hybrid search works.\nNext, you calculate both by hand, see where keyword search breaks, and build them in Python.",
+      say: "You know why codes are hard to find, how hybrid search works, and what a reranker does.\nNext, you calculate BM25 and RRF by hand, and build them in Python.",
     },
     {
       id: "count", kind: "show", title: "Why not just count the words?",
@@ -135,7 +158,7 @@ export const lesson: Lesson = {
         { say: "How does keyword search score a chunk? The simple way is to count.\nHow often do the words of the [[query|query]] stand in the chunk? The highest count wins.", pic: "A query and a chunk. Each word of the query that stands in the chunk is counted.", panel: scene("counted", 0) },
         { say: "But take “What does E-781 mean for my order?” Here, “order” counts as much as “E-781”.\nAnd a chunk that says “order” ten times gets ten points for it.", pic: "Two chunks. One has the code once and gets 1 point. The other has “order” ten times and gets 10 points.", panel: scene("counted", 1) },
         { say: "A long chunk has one more advantage. It has more words, so it collects more points.\nThis says little about whether it answers the question.", pic: "A short chunk and a long chunk. The long one has more marked words.", panel: scene("counted", 2) },
-        { say: `BM25 repairs these three problems in three steps. Our chunks are short and about equally long, so here the gain is small.\nCounting found ${COUNTED.hits} of ${COUNTED.n} pages, BM25 ${BM25.hits}.`, pic: `Two bars: counting words ${COUNTED.hits} of ${COUNTED.n}, BM25 ${BM25.hits} of ${BM25.n}.`, panel: scene("counted", 3) },
+        { say: `BM25 repairs these three problems in three steps. Our chunks are short and about equally long, so here the gain is small.\nOf ${COUNTED.n} questions, counting got ${COUNTED.hits} right, and BM25 ${BM25.hits}.`, pic: `Two bars: counting words ${COUNTED.hits} of ${COUNTED.n}, BM25 ${BM25.hits} of ${BM25.n}.`, panel: scene("counted", 3) },
       ],
     },
     {
@@ -143,10 +166,12 @@ export const lesson: Lesson = {
       keep: "A word in few chunks has a high IDF. A higher term frequency counts more, but each step adds less.",
       beats: [
         { say: `Step one: a rare word counts more. We have ${PIECES} chunks.\n“E-781” is in ${CODE.pieces} of them, “order” in ${ORDER.pieces}, and “error” in ${ERROR.pieces}.`, pic: `Three rows of ${PIECES} small squares, one for each chunk. In each row, the squares with that word are filled.`, panel: scene("weigh", 0) },
-        { say: `For “E-781”, divide the chunks without it by the chunks with it, each plus 0.5: ${PIECES - CODE.pieces}.5 ÷ ${CODE.pieces}.5.\nThe added half is there so that we never divide by 0. Then add 1: about ${(1 + (PIECES - CODE.pieces + 0.5) / (CODE.pieces + 0.5)).toFixed(1)}.`, pic: `The sum (${PIECES - CODE.pieces}.5 ÷ ${CODE.pieces}.5) + 1.`, panel: scene("weigh", 1) },
-        { say: `Last, take the [[logarithm|logarithm]] of this number, which grows slowly. That is the [[idf|inverse document frequency]], or IDF, with each chunk as one document.\n“E-781” has ${two2(CODE.points)}, “order” ${two2(ORDER.points)}, and “error” only ${two2(ERROR.points)}.`, pic: `Three bars of IDF: ${two2(CODE.points)}, ${two2(ORDER.points)} and ${two2(ERROR.points)}.`, panel: scene("weigh", 2) },
-        { say: `Step two: [[tf|term frequency]], or TF, is how often a word stands in one chunk. A second time counts, but less than the first.\nSo BM25 multiplies the IDF by TF × 2.2 ÷ (TF + 1.2). For a TF of 1, this is 1.`, pic: "The sum for a TF of 1: 1 × 2.2 ÷ (1 + 1.2) = 1.", panel: scene("weigh", 3) },
-        { say: `For a TF of 2, that is 2 × 2.2 ÷ (2 + 1.2) = ${COPIES[1]!.factor.toFixed(3)}.\nThe second time added only ${(COPIES[1]!.factor - 1).toFixed(3)}, and not another 1.`, pic: `Two bars: 1 for a TF of 1, and ${COPIES[1]!.factor.toFixed(3)} for a TF of 2.`, panel: scene("weigh", 4) },
+        { say: `For “E-781”, divide the chunks without it by the chunks with it, each plus 0.5: ${PIECES - CODE.pieces}.5 ÷ ${CODE.pieces}.5.\nThe added half is there so that we never divide by 0. Then add 1: about ${odds}.`, pic: `The sum (${PIECES - CODE.pieces}.5 ÷ ${CODE.pieces}.5) + 1.`, panel: scene("weigh", 1) },
+        { say: `Then take the [[logarithm|logarithm]] of this number.\nA logarithm grows much more slowly than its number: ${odds} becomes only ${two2(CODE.points)}.`, pic: `One bar: ln(${odds}) = ${two2(CODE.points)}.`, panel: scene("weigh", 2) },
+        { say: `This result is the [[idf|inverse document frequency]], or IDF, with each chunk as one document.\n“E-781” has ${two2(CODE.points)}, “order” ${two2(ORDER.points)}, and “error” only ${two2(ERROR.points)}.`, pic: `Three bars of IDF: ${two2(CODE.points)}, ${two2(ORDER.points)} and ${two2(ERROR.points)}.`, panel: scene("weigh", 3) },
+        { say: "Step two: a word can stand in one chunk more than once. How often it does is its [[tf|term frequency]], or TF.\nSay a chunk has “error” twice: its TF is 2.", pic: "A chunk with the word “error” marked twice.", panel: scene("weigh", 4) },
+        { say: "A second time should count, but less than the first. So BM25 multiplies the IDF by TF × 2.2 ÷ (TF + 1.2).\nThe 2.2 makes a TF of 1 count exactly 1.", pic: "The sum for a TF of 1: 1 × 2.2 ÷ (1 + 1.2) = 1.", panel: scene("weigh", 5) },
+        { say: `For a TF of 2, that is 2 × 2.2 ÷ (2 + 1.2) = ${COPIES[1]!.factor.toFixed(3)}.\nThe second time added only ${(COPIES[1]!.factor - 1).toFixed(3)}, and not another 1.`, pic: `Two bars: 1 for a TF of 1, and ${COPIES[1]!.factor.toFixed(3)} for a TF of 2.`, panel: scene("weigh", 6) },
       ],
     },
     {
@@ -160,11 +185,11 @@ export const lesson: Lesson = {
       id: "long", kind: "show", title: "A long chunk gets less",
       keep: "BM25 adds, for each word of the query, its IDF times a factor for its term frequency and the length of the chunk.",
       beats: [
-        { say: "Step three: the length. In this calculation, BM25 multiplies the 1.2 by a number B.\nB = 0.25 + 0.75 × length ÷ average length. For an average chunk, B is 1.", pic: "The calculation with 1.2 × B in it, and under it the line for B.", panel: scene("weigh", 5) },
-        { say: "Where do these numbers come from? 1.2, called k1, and 0.75 are the usual settings, and 0.25 is the rest up to 1.\nMost search programs let you change them. Do that only with a test, because they work well for many kinds of text.", pic: "The same calculation.", panel: scene("weigh", 5) },
-        { say: `A chunk twice as long as the average has B = ${LENGTHS[2]!.long}.\nSo a TF of 1 counts 2.2 ÷ (1 + 1.2 × ${LENGTHS[2]!.long}) = ${two2(LENGTHS[2]!.factor)} there, and not 1.`, pic: `Two bars for a TF of 1: 1 in an average chunk, ${two2(LENGTHS[2]!.factor)} in a chunk twice as long.`, panel: scene("weigh", 6) },
-        { say: `A chunk half as long as the average has B = ${LENGTHS[0]!.long}.\nThere, a TF of 1 counts ${two2(LENGTHS[0]!.factor)}. In a short chunk, one word says more about the chunk.`, pic: `Three bars for a TF of 1: ${two2(LENGTHS[0]!.factor)}, 1 and ${two2(LENGTHS[2]!.factor)}.`, panel: scene("weigh", 7) },
-        { say: "Now we put the three steps together. For each word of the query, multiply its IDF by the factor.\nThen add the results of all words. This sum is the BM25 score of the chunk.", pic: "Each word of the query has a line: IDF × factor. The lines are added to one score.", panel: scene("weigh", 8) },
+        { say: "Step three: the length. BM25 multiplies the 1.2 by a number B, so a larger B gives a smaller result.\nB = 0.25 + 0.75 × length ÷ average length. For an average chunk, B is 1.", pic: "The calculation with 1.2 × B in it, and under it the line for B.", panel: scene("weigh", 7) },
+        { say: "Where do these numbers come from? 1.2, called k1, and 0.75 are the usual settings. The 0.25 is the rest up to 1.\nChange them only with a test, because they work well for many texts.", pic: "The two settings, k1 = 1.2 and 0.75.", panel: scene("weigh", 8) },
+        { say: `A chunk twice as long as the average has B = ${LENGTHS[2]!.long}.\nSo a TF of 1 counts 2.2 ÷ (1 + 1.2 × ${LENGTHS[2]!.long}) = ${two2(LENGTHS[2]!.factor)} there, and not 1.`, pic: `Two bars for a TF of 1: 1 in an average chunk, ${two2(LENGTHS[2]!.factor)} in a chunk twice as long.`, panel: scene("weigh", 9) },
+        { say: `A chunk half as long as the average has B = ${LENGTHS[0]!.long}.\nThere, a TF of 1 counts ${two2(LENGTHS[0]!.factor)}. In a short chunk, one word says more about the chunk.`, pic: `Three bars for a TF of 1: ${two2(LENGTHS[0]!.factor)}, 1 and ${two2(LENGTHS[2]!.factor)}.`, panel: scene("weigh", 10) },
+        { say: "Now put the three steps together. For each word of the query, multiply its IDF by the factor.\nThen add the results of all words. This sum is the BM25 score of the chunk.", pic: "Each word of the query has a line: IDF × factor. The lines are added to one score.", panel: scene("weigh", 11) },
       ],
     },
     {
@@ -178,11 +203,11 @@ export const lesson: Lesson = {
       id: "places", kind: "show", title: "Fuse two lists by hand",
       keep: "RRF gives 1 ÷ (60 + rank) from each list and adds these scores. The 60 sets how much “in both lists” is worth.",
       beats: [
-        { say: "Now the fusion. Vector search lists pages A, B and C, in this order. Keyword search lists D, B and C.\nEach list gives a page a score of 1 ÷ (60 + rank).", pic: "Two lists side by side. The first is A, B, C. The second is D, B, C.", panel: scene("byhand", 0) },
+        { say: "Now do the fusion by hand. Say vector search lists pages A, B and C, in this order. Keyword search lists D, B and C.\nEach list gives a page a score of 1 ÷ (60 + rank).", pic: "Two lists side by side. The first is A, B, C. The second is D, B, C.", panel: scene("byhand", 0) },
         { say: `A has rank 1 in one list, so it gets 1 ÷ 61 = ${four(RRF.first)}.\nB has rank 2 in both lists, so it gets 2 × 1 ÷ 62 = ${four(RRF.second)}, almost twice as much.`, pic: `A has ${four(RRF.first)}. B has ${four(RRF.second)}.`, panel: scene("byhand", 1) },
         { say: "So the formula is short. For each page, add one part for each list that has the page.\nscore = 1 ÷ (60 + rank) + 1 ÷ (60 + rank)", pic: "The formula, with 62 under both ranks for page B.", panel: scene("byhand", 2) },
         { say: "The 60, often called k, decides how much “in both lists” is worth. With k = 0, one rank 1 gets 1.\nTwo times rank 2 gets 0.5 + 0.5, also 1. A tie.", pic: "With 0: A gets 1, and B gets 0.5 + 0.5 = 1.", panel: scene("byhand", 3) },
-        { say: `Is 60 the best number? Its first paper found it good, and not critical. On our ${CONSTANT.n} questions, k = 0 found ${CONSTANT.zero} and k = 60 found ${CONSTANT.sixty}.\nAll ${CONSTANT.zero - CONSTANT.sixty} are plain questions. So few can be luck, so test it on your own.`, pic: `Two bars: ${CONSTANT.zero} of ${CONSTANT.n} with 0, and ${CONSTANT.sixty} of ${CONSTANT.n} with 60.`, panel: scene("byhand", 4) },
+        { say: `Is 60 the best? Its first paper found it good, and not critical. On our ${CONSTANT.n} questions, k = 0 found ${CONSTANT.zero} and k = 60 found ${CONSTANT.sixty}.\nAll ${CONSTANT.zero - CONSTANT.sixty} are plain questions. That is too few to decide, so test more questions.`, pic: `Two bars: ${CONSTANT.zero} of ${CONSTANT.n} with 0, and ${CONSTANT.sixty} of ${CONSTANT.n} with 60.`, panel: scene("byhand", 4) },
       ],
     },
     {
@@ -211,19 +236,20 @@ export const lesson: Lesson = {
       id: "typed", kind: "show", title: "Exact means exact",
       keep: "Keyword search needs the very same words. Look how your search cuts a code, and write codes in one way.",
       beats: [
-        { say: "Why? Our program first cuts each text into words, called tokenization. “E-781” stays one word, and “E781” becomes two, “e” and “781”. No page has them.\nOther programs cut in another way, so look what yours does.", pic: "The page gives the word “e-781”. The question gives the words “e” and “781”. No line joins them.", panel: scene("typed", 2) },
-        { say: `Vector search does not need the same letters. It finds ${TYPED.joined.meaning} of ${TYPED.joined.n}, and hybrid search finds ${TYPED.joined.joined}.\nThis is still far from all ${TYPED.joined.n}.`, pic: `Three bars for “E781”: keyword ${TYPED.joined.keyword}, vector ${TYPED.joined.meaning}, hybrid ${TYPED.joined.joined}.`, panel: scene("typed", 3) },
-        { say: `It can even get worse. Some customers type “error 781”. The word “error” is in ${ERROR.pieces} chunks.\nSo keyword search gives a full list, and most of it is wrong.`, pic: `The keyword list for “error 781”. It is long, and the right page is not at the top.`, panel: scene("typed", 4) },
-        { say: `RRF gives this weak list the same weight as the good one. Hybrid search finds ${TYPED.word.joined} of ${TYPED.word.n}.\nVector search alone found ${TYPED.word.meaning}. Fusion made it worse.`, pic: `Three bars for “error 781”: keyword ${TYPED.word.keyword}, vector ${TYPED.word.meaning}, hybrid ${TYPED.word.joined}.`, panel: scene("typed", 5) },
-        { say: "One repair: cut every code into its letters and its number, in the pages and in the questions.\nThen “E-781”, “E781” and “error 781” all share the word “781”.", pic: "“E-781”, “E781” and “error 781” are cut, and each one has the word “781”.", panel: scene("typed", 6) },
-        { say: `With this cut, keyword search finds ${REPAIRED.keyword} of ${TYPED.written.n} in all ${REPAIRED.ways} ways of typing we tried. Hybrid search finds ${REPAIRED.least} to ${REPAIRED.most}.\nFor codes typed as on the page, it lost ${TYPED.written.joined - TYPED.written.splitJoined === 1 ? "one page" : `${TYPED.written.joined - TYPED.written.splitJoined} pages`}.`, pic: `A table: the ${REPAIRED.ways} ways of typing, each with the result after the repair.`, panel: scene("typed", 7) },
-        { say: "But the repair was built for exactly these questions, so test it on new ones.\nA bare number could also match a price.", pic: "The word “781” matches a code and also a price.", panel: scene("typed", 8) },
+        { say: "Why? Before a search, our program cuts each text into words. This is called [[tokenization]].\nOn the page, “E-781” stays one word.", pic: "The page gives the word “e-781”.", panel: scene("typed", 2) },
+        { say: "But “E781” becomes two words, “e” and “781”, and no page has them.\nOther programs cut in another way, so look what yours does.", pic: "The page gives the word “e-781”. The question gives the words “e” and “781”. No line joins them.", panel: scene("typed", 3) },
+        { say: `Vector search does not need the same letters. It finds ${TYPED.joined.meaning} of ${TYPED.joined.n}, and hybrid search finds ${TYPED.joined.joined}.\nThis is still far from all ${TYPED.joined.n}.`, pic: `Three bars for “E781”: keyword ${TYPED.joined.keyword}, vector ${TYPED.joined.meaning}, hybrid ${TYPED.joined.joined}.`, panel: scene("typed", 4) },
+        { say: `It can even get worse. Some customers type “error 781”. The word “error” is in ${ERROR.pieces} chunks.\nSo keyword search gives a full list, and most of it is wrong.`, pic: `The keyword list for “error 781”. It is long, and the right page is not at the top.`, panel: scene("typed", 5) },
+        { say: `RRF gives this weak list the same weight as the good one. Hybrid search finds ${TYPED.word.joined} of ${TYPED.word.n}.\nVector search alone found ${TYPED.word.meaning}. Fusion made it worse.`, pic: `Three bars for “error 781”: keyword ${TYPED.word.keyword}, vector ${TYPED.word.meaning}, hybrid ${TYPED.word.joined}.`, panel: scene("typed", 6) },
+        { say: "One repair: cut every code into its letters and its number, in the pages and in the questions.\nThen “E-781”, “E781” and “error 781” all share the word “781”.", pic: "“E-781”, “E781” and “error 781” are cut, and each one has the word “781”.", panel: scene("typed", 7) },
+        { say: `With this cut, keyword search finds ${REPAIRED.keyword} of ${TYPED.written.n} in all ${REPAIRED.ways} ways of typing we tried. Hybrid search finds ${REPAIRED.least} to ${REPAIRED.most}.\nFor codes typed as on the page, hybrid search fell from ${TYPED.written.joined} to ${TYPED.written.splitJoined}.`, pic: `A table: the ${REPAIRED.ways} ways of typing, each with the result after the repair.`, panel: scene("typed", 8) },
+        { say: "But the repair was built for exactly these questions, so test it on new ones.\nA bare number could also match a price.", pic: "The word “781” matches a code and also a price.", panel: scene("typed", 9) },
       ],
     },
     {
       id: "typed-ask", kind: "choice",
       ask: "Warehouse staff type “INV20418”. The documents say “INV-20418”, and keyword search finds nothing. What do you change?",
-      options: ["Show more results, so that the right document is among them", "Write numbers in one form in documents and questions", "Nothing, because hybrid search will find it"], ok: 1,
+      options: ["Show more results, so that the right document is among them", "Write codes in one form in documents and questions", "Nothing, because hybrid search will find it"], ok: 1,
       miss: { 0: "A document without the same word gets a BM25 score of 0, so a longer list still does not have it.", 2: `With our codes typed this way, hybrid search found only ${TYPED.joined.joined} of ${TYPED.joined.n}.` },
       hint: "Which two texts must have the same word?",
       then: ["Then both sides have the same words. Test the change on real questions."],
