@@ -30,8 +30,8 @@ function Flat({ at }: { at: number }) {
   const phone = useMedia(STACKED), k = phone ? 1.6 : 1, band = phone ? 40 : 28;
   const { dots, goal, short, slow, one } = map, piece = dots[one.path[1]!]!, own = short.filter((l) => l.includes(one.path[1]!));
   const line = ([a, b]: Link) => `M${dots[a]!.x} ${dots[a]!.y}L${dots[b]!.x} ${dots[b]!.y}`;
-  const asks = at === 0 || at >= 4, step = 85, start = dots[map.start]!;
-  const on = new Set(at === 1 ? own.flat() : at === 3 ? NAMED : at === 4 ? slow.path : at === 5 ? [...slow.seen] : []);
+  const asks = at === 0 || at >= 4, adds = at === 6, walking = at === 4 || adds, step = 85, start = dots[map.start]!;
+  const on = new Set(at === 1 ? own.flat() : at === 3 ? NAMED : at === 4 ? slow.path : at === 5 ? [...slow.seen] : adds ? map.close.slice(0, 3) : []);
   const [from, to] = [dots[NAMED[0]]!, dots[NAMED[1]]!];
   return (
     <Sketch view={{ width: WIDTH, height: HEIGHT + band, top: -band }} className="fill-none" label="A map with many points, seen from above.">
@@ -40,7 +40,7 @@ function Flat({ at }: { at: number }) {
           {at >= 2 ? <path d={short.map(line).join("")} className={cn("stroke-control-border", at === 2 && "sc-fade")} strokeWidth={k} /> : null}
           {at === 3 ? <path d={line(NAMED)} className="sc-fade stroke-meaning" strokeWidth={3.4 * k} /> : null}
           {at === 1 ? own.map((l, i) => <path key={i} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3 * k} style={wait(200 + i * 200)} />) : null}
-          {at >= 4 ? legs(slow.path).map((l, i) => <path key={i} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3.2 * k} style={leg(at === 4 ? 200 + i * step : 0, step)} />) : null}
+          {at >= 4 ? legs(slow.path).map((l, i) => <path key={i} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3.2 * k} style={leg(walking ? 200 + i * step : 0, step)} />) : null}
           <g className={at === 0 ? "sc-fade" : undefined}>{dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={(on.has(i) ? 6 : 4) * (phone ? 1.35 : 1)} strokeWidth="1.5" className={cn("sc-soft stroke-card", on.has(i) ? "fill-meaning" : "fill-muted-foreground")} />)}</g>
           {at === 1 ? <circle cx={piece.x} cy={piece.y} r={11 * k} className="sc-fade stroke-foreground" strokeWidth={2 * k} /> : null}
           {at === 3 ? <g className="sc-fade">
@@ -49,7 +49,10 @@ function Flat({ at }: { at: number }) {
             <Label x={to.x + 14 * k} y={to.y + 6} size={text(phone ? 24 : 17)}>node</Label>
             <Label x={(from.x + to.x) / 2} y={Math.min(from.y, to.y) - 9 * k} anchor="middle" size={text(phone ? 24 : 17)}>link</Label>
           </g> : null}
-          {asks ? <g className={at === 0 ? "sc-fade" : undefined} style={at === 0 ? wait(400) : undefined}><path d={`M${goal.x} ${goal.y - 9 * k}V-4`} className="stroke-foreground" strokeWidth={1.4 * k} strokeDasharray="2 5" /><Cross {...goal} r={6 * k} width={2.6 * k} /><Label x={goal.x} y={-11} anchor="middle" size={text(phone ? 25 : 17)}>The query</Label></g> : null}
+          {asks ? <g className={at === 0 ? "sc-fade" : undefined} style={at === 0 ? wait(400) : undefined}><path d={`M${goal.x} ${goal.y - 9 * k}V-4`} className="stroke-foreground" strokeWidth={1.4 * k} strokeDasharray="2 5" />{adds ? <>
+            {map.close.slice(0, 3).map((i, n) => <path key={i} d={`M${goal.x} ${goal.y}L${dots[i]!.x} ${dots[i]!.y}`} pathLength={1} className="sc-line stroke-foreground" strokeWidth={2.4 * k} style={wait(1400 + n * 200)} />)}
+            <circle cx={goal.x} cy={goal.y} r={8 * k} className="fill-foreground" />
+          </> : <Cross {...goal} r={6 * k} width={2.6 * k} />}<Label x={goal.x} y={-11} anchor="middle" size={text(phone ? 25 : 17)}>{adds ? "New chunk" : "The query"}</Label></g> : null}
           {at >= 4 ? <Label x={start.x} y={-11} anchor="middle" size={text(phone ? 25 : 17)}>Start</Label> : null}
           {at >= 4 ? <path d={`M${start.x} ${start.y - 9 * k}V-4`} className="stroke-foreground" strokeWidth={1.4 * k} strokeDasharray="2 5" /> : null}
         </>
@@ -67,7 +70,7 @@ function Layers({ at }: { at: number }) {
   const down = HEIGHT * flat + name;
   const on = (level: 0 | 1, { x, y }: { x: number; y: number }) => ({ x: x + lean * (1 - y / HEIGHT), y: name + level * down + y * flat });
   const line = (level: 0 | 1, [a, b]: Link) => { const p = on(level, dots[a]!), q = on(level, dots[b]!); return `M${p.x} ${p.y}L${q.x} ${q.y}`; };
-  const linked = at >= 2, walks = at >= 3, lands = at >= 4, counts = at >= 5, named = at === 6;
+  const linked = at >= 2, walks = at >= 3, lands = at >= 4, counts = at >= 5, named = at >= 6, faint = at === 7;
   const plane = (level: 0 | 1) => `M${[[0, 0], [WIDTH, 0], [WIDTH, HEIGHT], [0, HEIGHT]].map(([x, y]) => { const c = on(level, { x: x!, y: y! }); return `${c.x} ${c.y}`; }).join("L")}Z`;
   const points = (level: 0 | 1, seen?: Set<number>) => dots.map((d, i) => {
     if (!level && !d.big) return null;
@@ -90,6 +93,7 @@ function Layers({ at }: { at: number }) {
           {lands ? way(1, one.path, at === 4) : null}
           <g className={at === 0 ? "sc-in" : undefined} style={at === 0 ? wait(350) : undefined}>{points(0, walks ? top.seen : undefined)}</g>
           <g>{points(1, lands ? one.seen : undefined)}</g>
+          {faint ? <path d={plane(0)} className="sc-fade fill-card opacity-70" /> : null}
           {walks && !named ? null : <><Label x={on(0, { x: 0, y: 0 }).x} y={name - 10} size={text(size)}>Upper layer</Label><Label x={on(1, { x: 0, y: 0 }).x} y={name + down - 10} size={text(size)}>Lower layer</Label></>}
           {named ? <Label x={on(0, { x: WIDTH, y: 0 }).x} y={name - 10} anchor="end" size={text(size)}>HNSW</Label> : null}
           {walks && !counts ? <Cross {...asked} r={7 * k} width={2.6 * k} /> : null}
@@ -164,9 +168,10 @@ export function Skip({ at }: { at: number }) {
       <ul aria-label="Many shops. One of them is Deskly." className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-[0.35em] @lg:grid-cols-[repeat(24,minmax(0,1fr))]">
         {range(144).map((i) => <li key={i} className={cn("h-[1.25em] rounded-[0.25rem] border max-[899px]:h-[1em]", i ? "sc-fade border-track bg-foreground/20" : "border-foreground bg-foreground outline-2 outline-offset-2 outline-foreground")} style={i ? wait(200 + i * 5) : undefined} />)}
       </ul>
-      <div className="grid grid-cols-2 gap-[1.2em]">
-        <p className="border-t-2 border-foreground pt-[0.5em]"><b className="text-[1.3em] font-semibold">{PIECES} chunks</b><br />Deskly</p>
-        <p className="sc-in border-t-2 border-muted-foreground pt-[0.5em]" style={wait(900)}><b className="text-[1.3em] font-semibold whitespace-nowrap">{count(ALL_PIECES)}</b><br />all shops together</p>
+      <div className="flex items-start justify-between gap-[1.2em]">
+        {/* The line starts under the first box, which is the only one that the label is about. */}
+        <p className="ml-[0.5em] -mt-[0.6em] border-l-2 border-foreground pt-[0.6em] pl-[0.5em] max-[899px]:-mt-[0.5em]"><b className="text-[1.3em] font-semibold">{PIECES} chunks</b><br />Deskly</p>
+        <p className="sc-in border-t-2 border-muted-foreground pt-[0.5em] text-right" style={wait(900)}><b className="text-[1.3em] font-semibold whitespace-nowrap">{count(ALL_PIECES)}</b><br />all shops together</p>
       </div>
       <Note>Each box is a shop.</Note>
     </div>
@@ -185,10 +190,10 @@ export function Skip({ at }: { at: number }) {
       </div>
     );
   }
-  if (at >= 17) return at === 23 ? <Longer /> : <Close at={at - 17} />;
+  if (at >= 17 && at < 24) return at === 23 ? <Longer /> : <Close at={at - 17} />;
   return (
     <div className="flex flex-col gap-[0.7em] max-[899px]:gap-[0.3em]">
-      {at < 10 ? <Flat at={at - 4} /> : <Layers at={at - 10} />}
+      {at === 24 ? <Flat at={6} /> : at === 25 ? <Layers at={7} /> : at < 10 ? <Flat at={at - 4} /> : <Layers at={at - 10} />}
     </div>
   );
 }
@@ -303,8 +308,9 @@ const Ten = ({ title, own, children }: { title: string; own: boolean; children: 
 );
 
 /** The two ways of a vector database with a filter, by how many chunks pass it. */
-const Planner = () => (
+const Planner = ({ first }: { first: boolean }) => (
   <div className="mx-auto max-w-[36em]">
+    {first ? <p className="sc-in mx-auto mb-[0.8em] w-fit rounded-md border border-meaning bg-meaning-soft px-[0.7em] py-[0.3em] font-semibold">First: an index on the tenant field</p> : null}
     <p className="mx-auto w-fit rounded-md border-[1.5px] border-foreground px-[0.7em] py-[0.3em] font-semibold">Filter: only pages of Deskly</p>
     <div className="mt-[1em] grid grid-cols-2 gap-[0.8em]">
       {[["Few chunks pass", "Compare the query with all of them"], ["Many chunks pass", "Walk the index, and skip the others"]].map(([when, then], i) => (
@@ -314,14 +320,14 @@ const Planner = () => (
         </div>
       ))}
     </div>
-    <Note className="mt-[1em]">The way of Qdrant, a vector database.</Note>
+    {first ? <Note className="mt-[1em]">The way of Qdrant, a vector database.</Note> : null}
   </div>
 );
 
 export function Rights({ at }: { at: number }) {
   // A phone leaves out what the words on the screen do not need.
   const phone = useMedia(STACKED);
-  if (at === 8) return <Planner />;
+  if (at >= 8) return <Planner key={at} first={at === 9} />;
   if (at < 2) return (
     <div className="mx-auto flex max-w-[36em] flex-col gap-[1em]">
       <div className="text-[1.1em]"><Ask>{DISCOUNT}</Ask></div>
@@ -340,7 +346,7 @@ export function Rights({ at }: { at: number }) {
       <Frame id="prompt" className="bg-card">
         <div className="flex flex-col gap-[0.6em]">
           <p><b className="font-semibold">Instruction: </b>Use only pages of Deskly.</p>
-          <Paper tag="Norra Books" title={phone ? undefined : "Secret discounts for partners"} className="border-bad"><Mark>Partners pay 40% less with the code NB-40.</Mark></Paper>
+          <Paper tag="Norra Books" title="Secret discounts for partners" className="border-bad"><Mark>Partners pay 40% less with the code NB-40.</Mark></Paper>
           <Ask>{DISCOUNT}</Ask>
         </div>
       </Frame>

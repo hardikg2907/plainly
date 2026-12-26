@@ -48,11 +48,13 @@ function Map58({ show }: { show: "links" | "start" | "walk" | "lists" | "trap" }
   const walks = show === "walk" || show === "trap", marked = walks || show === "start", listed = show === "lists" || show === "trap";
   const [sx, sy] = POINTS[way.path[0]!]!, [bx, by] = POINTS[way.best]!, end = way.path.at(-1)!, [ex, ey] = POINTS[end]!;
   const names: Name[] = [];
+  // A name beside its point would cover other points, so it stands clear of them and a line leads to it.
+  const out = show === "trap";
   if (marked) {
-    names.push({ x: sx, y: show === "trap" ? sy + 3 : sy - 3, text: "Start", side: show === "trap" ? "below" : "above" });
-    names.push({ x: bx, y: by + 3.6, text: "Closest to the query", side: "below", ms: 200 });
+    names.push({ x: sx, y: out ? 52 : sy - 3, text: "Start", side: out ? "below" : "above" });
+    names.push({ x: out ? bx : bx - 10, y: out ? 71 : 72, text: "Closest to the query", side: "below", ms: 200 });
   }
-  if (walks) names.push({ x: ex, y: ey - 3.4, text: <><XIcon aria-hidden="true" strokeWidth={3} className="size-[1em]" />Stops here</>, side: "above", ms: (way.path.length - 1) * STEP + 200 });
+  if (walks) names.push({ x: out ? ex : ex + 16, y: out ? 15 : 72, text: <><XIcon aria-hidden="true" strokeWidth={3} className="size-[1em]" />Stops here</>, side: out ? "above" : "below", ms: (way.path.length - 1) * STEP + 200 });
   if (show === "lists") names.push({ x: 12, y: 16, text: "The lists of error codes", side: "above" });
   return (
     <div>
@@ -65,10 +67,12 @@ function Map58({ show }: { show: "links" | "start" | "walk" | "lists" | "trap" }
         {show === "links" ? <circle cx={sx} cy={sy} r={3.2} fill="none" strokeWidth={0.7} className="sc-fade stroke-foreground" /> : null}
         {walks ? way.path.slice(1).map((b, i) => <path key={b} d={line([way.path[i]!, b])} fill="none" pathLength={1} strokeWidth={1.3} strokeLinecap="round" className="sc-line stroke-foreground" style={wait(i * STEP)} />) : null}
         {walks ? way.path.map((p, i) => <circle key={p} cx={POINTS[p]![0]} cy={POINTS[p]![1]} r={1.3} className="sc-fade fill-foreground" style={wait(i * STEP)} />) : null}
+        {marked ? <path d={out ? `M${sx} ${sy + 2.6}V52M${bx - 0.6} ${by + 3.4}L${bx - 3} 71` : `M${bx - 1.5} ${by + 3.2}L${bx - 9} 72`} fill="none" strokeWidth={0.4} className="sc-fade stroke-foreground" /> : null}
+        {walks ? <path d={out ? `M${ex} ${ey - 1.3}V15` : `M${ex} ${ey + 1.3}L${ex + 14} 72`} fill="none" strokeWidth={0.4} className="sc-fade stroke-foreground" style={wait((way.path.length - 1) * STEP)} /> : null}
         {marked ? <rect x={sx - 2.6} y={sy - 2.6} width={5.2} height={5.2} fill="none" strokeWidth={0.8} className="sc-fade stroke-foreground" /> : null}
         {marked ? <g className="sc-fade" style={wait(200)}><circle cx={bx} cy={by} r={3.4} fill="none" strokeWidth={0.9} className="stroke-meaning" /><circle cx={bx} cy={by} r={1.6} className="fill-meaning" /></g> : null}
       </Plane>
-      <Note className="mt-[0.4em] text-center">
+      <Note className="mt-[1.2em] text-center">
         {listed ? "Squares are lists of error codes." : "Real chunks."} Near points are roughly alike.
       </Note>
     </div>
@@ -81,18 +85,18 @@ export function Walk({ at }: { at: number }) {
 
 /** New chunk, and three others around it. The places are made up to show the rule. */
 function Rule() {
-  const self = [34, 34], first = [60, 25], second = [73, 9], third = [14, 46];
+  const self = [42, 30], first = [60, 23], second = [74, 12], third = [6, 50];
   const to = (a: number[], b: number[]) => `M${a.join(" ")}L${b.join(" ")}`;
   const dot = (p: number[]) => <circle cx={p[0]} cy={p[1]} r={2} className="fill-foreground" />;
   const yes = <><CheckIcon aria-hidden="true" strokeWidth={3} className="size-[1em] text-good" />link</>;
   return (
-    <Plane box={[0, 0, 100, 60]} say="A new chunk and three others. The first and the third get a link. The second is closer to the first than to the new chunk, and gets none."
+    <Plane box={[0, 0, 100, 60]} say="A new chunk and three others. The first and the third get a link. The second is closer to the first than to the new chunk, and gets none. The third is the farthest from the new chunk."
       names={[
-        { x: 34, y: 38, text: "New chunk", side: "below" },
-        { x: 62, y: 29, text: <>1st, {yes}</>, side: "below", ms: 300 },
-        { x: 14, y: 50, text: <>3rd, {yes}</>, side: "below", ms: 900 },
-        { x: 73, y: 6, text: <><XIcon aria-hidden="true" strokeWidth={3} className="size-[1em] text-bad" />2nd, no link</>, side: "above", ms: 600 },
-        { x: 69, y: 18, text: <span className="font-medium">closer to the 1st</span>, side: "right", ms: 700 },
+        { x: 42, y: 34, text: "New chunk", side: "below" },
+        { x: 62, y: 26, text: <>1st, {yes}</>, side: "below", ms: 300 },
+        { x: 11, y: 54, text: <>3rd, {yes}</>, side: "below", ms: 900 },
+        { x: 74, y: 9, text: <><XIcon aria-hidden="true" strokeWidth={3} className="size-[1em] text-bad" />2nd, no link</>, side: "above", ms: 600 },
+        { x: 69, y: 19, text: <span className="font-medium">closer to the 1st</span>, side: "right", ms: 700 },
       ]}>
       <path d={to(self, first)} pathLength={1} strokeWidth={1} className="sc-line stroke-foreground" style={wait(100)} />
       <path d={to(self, third)} pathLength={1} strokeWidth={1} className="sc-line stroke-foreground" style={wait(700)} />
@@ -165,6 +169,7 @@ function Block({ at }: { at: number }) {
       <div className="mt-[0.7em] min-h-[4.4em] max-[899px]:min-h-[3.2em]">
         {at === 2 ? <><Sum ms={200}>{count(ONE)} × 1,000,000</Sum><Sum ms={450}>= {GB(ONE)} GB</Sum></> : null}
         {at === 3 ? <><Sum>numbers: {GB(ONE)} GB</Sum><Sum ms={300}><span className="text-meaning">links: 32 × 4 = {LINK_BYTES} bytes for each chunk</span></Sum></> : null}
+        {at === 5 ? <><Sum>numbers and links: {GB(ONE + LINK_BYTES)} GB</Sum><p className="sc-in mt-[0.4em] rounded-md border-[1.5px] border-dashed border-control-border px-[0.7em] py-[0.3em] text-center" style={wait(300)}>A database adds more. Measure how much.</p></> : null}
         {halved ? <><Sum>{SIZE} × 2 = {count(HALF)} bytes</Sum><Sum ms={400}>numbers: {GB(HALF)} GB</Sum></> : null}
       </div>
     </div>

@@ -14,5 +14,6 @@ export const question: Question = {
     { q: "Why not give each tenant their own index?", a: "This is the strongest wall between them, and it is a good choice for a few large tenants. With many thousands of small ones, it is a lot to run. Then I share one index and filter by tenant in every search." },
     { q: "Do you always need an index?", a: "No. If a tenant has only a few thousand chunks, I can use exact search. It is fast enough, and it misses nothing." },
     { q: "How do you estimate the memory of a vector index?", a: "For each chunk, I count the numbers of its vector times the bytes for one number, and then the links, which M sets. That times the number of chunks is a good first estimate. If it is too much, I use quantization and measure what the search loses." },
+    { q: "What is IVF, and when would you choose it?", a: "IVF, IVFFlat in pgvector, puts the vectors into groups and searches only the closest groups. It builds faster and uses less memory than HNSW, but has a worse balance of speed and recall." },
   ],
 };

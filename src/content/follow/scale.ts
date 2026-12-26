@@ -19,16 +19,16 @@ export const round: Round = [
   {
     ask: `One tenant has ${count(filter.ownPieces)} of our ${count(large.pieces)} chunks. How do you search for them?`,
     fact: {
-      say: "With the free program FAISS, we measured three ways for a tenant with 1% of the chunks, picked at random. Some databases do more. pgvector 1.0, for example, goes on through the index when too few results pass.",
-      pic: "A table with three ways, how many of the right ten each one found, and the time.",
+      say: "With the free program FAISS, we filtered during the walk, for a tenant with 1% of the chunks, picked at random. Some databases do more. pgvector 1.0, for example, scans on when too few results pass, up to a set limit.",
+      pic: "A table with two settings, how many of the right ten each one found, and the time.",
       panel: {
         p: "table", title: "How many of the tenant’s true top 10 are found?", head: ["Way", "Found", "Time"],
-        rows: [["Follow the index, and keep only their chunks", `${usual.found.toFixed(1)} of 10`, `${usual.ms.toFixed(1)} ms`], ["The same, with a list ten times longer", `${more.found.toFixed(1)} of 10`, `${more.ms.toFixed(1)} ms`], ["No index: compare all of their chunks", `${filter.own.back} of 10`, `${filter.own.ms.toFixed(1)} ms`]],
+        rows: [["Filter during the walk, usual list", `${usual.found.toFixed(1)} of 10`, `${usual.ms.toFixed(1)} ms`], ["The same, with a list ten times longer", `${more.found.toFixed(1)} of 10`, `${more.ms.toFixed(1)} ms`]],
       },
     },
     options: [
       { text: "With the index, and I post-filter the results, because the index is fastest", why: "Most of the best results belong to others, so nearly nothing is left for this tenant." },
-      { text: "I compare the query with all of their chunks, without the index", why: `${count(filter.ownPieces)} chunks are few. It is just as fast here, and it misses nothing.` },
+      { text: "I compare the query with all of their chunks, without the index", why: `${count(filter.ownPieces)} chunks are few. It takes ${filter.own.ms.toFixed(1)} ms here, and it misses nothing.` },
       { text: "I follow the index and filter on the way, with the usual setting", why: `Nobody else’s text comes back, but in our test it found only ${usual.found.toFixed(1)} of 10. Most links lead to chunks of others.` },
     ],
     ok: 1,

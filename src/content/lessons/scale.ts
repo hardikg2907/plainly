@@ -33,6 +33,7 @@ const four = walkOf(4), listed = roomOf(10, false), ruled = roomOf(10, true);
 const { lists } = walked;
 
 const CREATE = "CREATE INDEX ON chunks\nUSING hnsw\n  (embedding vector_cosine_ops)\nWITH (m = 16,\n      ef_construction = 64);";
+const QUERY = "SELECT * FROM chunks\nWHERE tenant = 'deskly'\nORDER BY embedding <=> $1\nLIMIT 3;";
 const ROAD = "{'A': ['B'], 'B': ['A', 'C'], 'C': ['B', 'D'], 'D': ['C']}";
 const UP = "{'A': 0.1, 'B': 0.2, 'C': 0.3, 'D': 0.4}", TRAP = "{'A': 0.1, 'B': 0.5, 'C': 0.3, 'D': 0.9}";
 const DOWN = "{'A': 0.4, 'B': 0.3, 'C': 0.2, 'D': 0.1}", STAR = "{'S': 0.1, 'x': 0.9, 'y': 0.5}";
@@ -59,7 +60,7 @@ const GREEDY = "def greedy(score, links, start):\n    here = start\n    for step
 const SHARE = "def found_share(scores, links, start):\n    found = 0\n    for score in scores:\n        exact = max(score, key=score.get)\n        if greedy(score, links, start) == ___:\n            found = found + 1\n    return found / len(scores)\n";
 
 export const lesson: Lesson = {
-  id: "scale", chapter: "search", title: "Vector indexes and access control", line: "Search millions of pages, and show only the allowed ones", minutes: 32, question: "scale",
+  id: "scale", chapter: "search", title: "Vector indexes and access control", line: "Search millions of pages, and show only the allowed ones", minutes: 34, question: "scale",
   see: "How an index finds chunks fast, what it misses and costs, and how each customer gets only their own pages.",
   builds: "The walk of an index in Python, on our real chunks.",
   steps: [
@@ -69,7 +70,7 @@ export const lesson: Lesson = {
       beats: [
         { say: `Deskly’s ${data.pages.length} pages make only ${pieces} chunks. Now many other shops want the assistant too.\nSoon, there will be 10 million chunks.`, pic: "A box for each shop. One of them is Deskly.", panel: scene("skip", 0) },
         { say: `Until now, the search compared the query with every chunk. This is [[exact-search|exact search]].\nFor one query, ${count(small.pieces)} chunks take ${Math.round(small.exactMs)}\u00a0ms, and ten times more take about ten times longer.`, pic: `Two bars: ${Math.round(small.exactMs)} ms, and ${exact} ms.`, panel: scene("skip", 1) },
-        { say: `So a small collection needs nothing else. Exact search misses no chunk, and there is nothing extra to build.\nAt ${count(small.pieces)} chunks, one query took only ${Math.round(small.exactMs)}\u00a0ms.`, pic: `The bar of ${count(small.pieces)} chunks is marked as fast enough.`, panel: scene("skip", 2) },
+        { say: "So a small collection needs nothing else. Exact search misses no chunk, and there is nothing extra to build.", pic: `The bar of ${count(small.pieces)} chunks is marked as fast enough.`, panel: scene("skip", 2) },
         { say: `And 10 million? That is ${times} times more than ${count(large.pieces)}, so we expect about ${seconds} seconds.\nThat is a long wait, because the model starts to write only after the search.`, pic: `A third bar, with ${seconds} seconds. The other two look tiny next to it.`, panel: scene("skip", 3) },
         { say: "So the search has to skip most of the chunks. But how can it know which ones?\nThink of our map. Similar chunks stand close together. So when one chunk is close to the query, its surroundings are worth a look.", pic: "A map with many points, and a cross for the query.", panel: scene("skip", 4) },
         { say: "For this, the search must know which chunks stand around another one. So each chunk gets links to a few of the chunks closest to it.\nA link is only a note: “This chunk is close to that one.”", pic: "One point has a ring. Lines join it with a few points next to it.", panel: scene("skip", 5) },
@@ -77,6 +78,7 @@ export const lesson: Lesson = {
         { say: "Points with links between them make a [[graph|graph]].\nIn this graph, each chunk is a node, and a link joins two nodes.", pic: "One link is marked. A node stands at each of its ends.", panel: scene("skip", 7) },
         { say: "Now a search can walk. It starts at one node and compares the query with its neighbours, the nodes that it is linked to.\nIt goes to the closest one and does the same there, until no neighbour is closer.", pic: "A line goes in many short steps from the start to a point near the query.", panel: scene("skip", 8) },
         { say: `The marked chunks are the ones that the search compared with the query: only ${walk.slow.seen.size} of ${walk.dots.length}.\nBut it needed ${walk.slow.path.length - 1} short steps. With 10 million chunks, the way would be much longer.`, pic: "The points next to the way are marked. All others are not.", panel: scene("skip", 9) },
+        { say: "How were the links made without comparing every chunk with every other? A new chunk walks in the same way, through the chunks that are already there.\nThen it links to the closest ones that it meets.", pic: "A new point. A walk goes to it from the start, and links join it with the closest points.", panel: scene("skip", 24) },
       ],
     },
     {
@@ -96,17 +98,18 @@ export const lesson: Lesson = {
         { say: "On the upper layer, each chunk is also linked to its closest neighbours.\nBut these neighbours are far apart, so these links are long.", pic: "Long lines join the few points of the upper layer.", panel: scene("skip", 12) },
         { say: "The search starts on the upper layer, always at the same node. It walks as before: to the neighbour that is closest to the query, again and again.\nBut now, each step is long.", pic: "On the upper layer, a line goes from the start in long steps towards the query.", panel: scene("skip", 13) },
         { say: "When no neighbour is closer, the search goes one layer down. The same chunk stands there too, so it goes on from this node.\nHere the links are short, so it can come closer.", pic: "The line goes down to the same point on the lower layer, and then on in short steps.", panel: scene("skip", 14) },
-        { say: `Now the way has ${walk.top.path.length - 1} long steps and ${walk.one.path.length - 1} short ones, and not ${walk.slow.path.length - 1}.\nThe marked chunks were compared with the query. There are only ${both}, and before there were ${walk.slow.seen.size}.`, pic: "The points near the way are marked. Most points are small and pale.", panel: scene("skip", 15) },
+        { say: `Now the way has ${walk.top.path.length - 1} long steps and ${walk.one.path.length - 1} short ones, and not ${walk.slow.path.length - 1}.\nThe marked chunks were compared with the query. Some stand on both layers: they are ${both} chunks, and before there were ${walk.slow.seen.size}.`, pic: "The points near the way are marked. Most points are small and pale.", panel: scene("skip", 15) },
         { say: "This kind of index is called [[hnsw|HNSW]]. A real one has far more chunks than our picture.\nAnd the more chunks it has, the more layers it gets.", pic: "The two layers, with the name HNSW.", panel: scene("skip", 16) },
+        { say: "Our map shows the idea of the layers. With vectors of hundreds of numbers, one study found little gain from the upper ones.\nThe tools still use them.", pic: "The same two layers. The upper one is faint.", panel: scene("skip", 25) },
       ],
     },
     {
       id: "layers-ask", kind: "choice",
-      ask: "To save memory, a colleague builds the index without the upper layer. The lower layer stays. What happens to a search?",
-      options: ["It gets faster, because there are fewer links to follow", "It takes many more short steps to get near the query", "It takes the same steps, because all chunks are still there"], ok: 1,
-      miss: { 0: "The upper links are the long ones. Without them, the way needs more steps.", 2: "All chunks are there, but the long links are gone. So the way over short links is longer." },
-      hint: "What was the job of the long links?",
-      then: ["The upper layer holds only a few chunks, so removing it saves little memory. But it saves many steps."],
+      ask: "Because of a bug, one new chunk is stored with its vector, but gets no link. It is the closest one to a question. What happens?",
+      options: ["The walk finds it, because its vector is close to the query", "The walk can’t reach it, but exact search would find it", "The walk finds it, but only after more steps than usual"], ok: 1,
+      miss: { 0: "The walk only compares the neighbours of its node. A chunk without a link is nobody’s neighbour.", 2: "More steps do not help. No step leads to a chunk without a link." },
+      hint: "How does the walk get from one chunk to the next?",
+      then: ["An index finds a chunk only through its links. Exact search needs no links, as it compares every chunk."],
     },
     {
       id: "list", kind: "show", title: "Keep a list, not only one chunk",
@@ -117,8 +120,8 @@ export const lesson: Lesson = {
         { say: "The search goes on from E, the closest one without a tick. One of its neighbours is B.\nB is closer than all the others, so it goes to the top, and E drops out.", pic: "Lines run from E to its neighbours. The list is now B, A and D.", panel: scene("skip", 19) },
         { say: "B is next. Its new neighbour is too far away for the list. Now all candidates have a tick, so the search stops.\nIt returns the closest ones from the list, and B is first.", pic: "All three candidates, B, A and D, have a tick. B has a ring.", panel: scene("skip", 20) },
         { say: "But the search still missed a chunk. C is closer to the query than D, and it is not on the list.\nThe search only sees chunks that a link leads to. No node on its way has a link to C.", pic: "C has a dashed ring. No marked line leads to it.", panel: scene("skip", 21) },
-        { say: `What can help? More room in the list. HNSW calls this size [[ef-search|efSearch]].\nWith room for ${NUMBERS[LONG_LIST]}, the chunk G can stay too. From G, the links lead to C.`, pic: "The list has six chunks now. Lines run over G to C, which has a ring.", panel: scene("skip", 22) },
-        { say: `So a higher efSearch can find more. But it has a price, because the search looks at the neighbours of more candidates.\nHere, it compared ${walk.many.seen.size} chunks and not ${walk.few.seen.size}.`, pic: `Two bars: ${walk.few.seen.size} chunks with efSearch ${SHORT_LIST}, and ${walk.many.seen.size} with efSearch ${LONG_LIST}.`, panel: scene("skip", 23) },
+        { say: `What can help? More room in the list. HNSW calls this size [[ef-search|efSearch]].\nA walk without a list is efSearch 1. With room for ${NUMBERS[LONG_LIST]}, the chunk G stays too, and leads to C.`, pic: "The list has six chunks now. Lines run over G to C, which has a ring.", panel: scene("skip", 22) },
+        { say: `So a higher efSearch can find more. But it has a price, because the search looks at the neighbours of more candidates.\nIt compared ${walk.many.seen.size} chunks and not ${walk.few.seen.size}, and found all three of the closest, not two.`, pic: `Two bars: ${walk.few.seen.size} chunks with efSearch ${SHORT_LIST}, and ${walk.many.seen.size} with efSearch ${LONG_LIST}.`, panel: scene("skip", 23) },
       ],
     },
     {
@@ -127,7 +130,7 @@ export const lesson: Lesson = {
       options: ["It returns 100 chunks, so the prompt gets much longer", "It returns 10 chunks, after it has compared more of them", "It returns the same 10 chunks, but it finds them faster"], ok: 1,
       miss: { 0: "efSearch is the room in the list during the search. The number of results is a separate choice.", 2: "A longer list looks at more neighbours, so it takes longer. And the 10 results can change." },
       hint: "What is the list for: the search, or the prompt?",
-      then: ["efSearch is the length of the candidate list, not the number of results. The search returns the best 10 from that list."],
+      then: ["efSearch is the length of the candidate list, not the number of results. The search returns the best 10 from that list, so set it at least as high as that number."],
     },
     {
       id: "miss", kind: "show", title: "Fast, but it can miss some",
@@ -159,17 +162,18 @@ export const lesson: Lesson = {
         { say: "Is it enough to write “Use only pages of Deskly” into the prompt? An instruction helps, but is no guarantee.\nThe secret page is in the prompt too, so the model can still repeat it.", pic: "The instruction and a secret page in the prompt. The answer gives the secret away.", panel: scene("rights", 2) },
         { say: "So this page must never get into the prompt. The search needs a [[metadata-filter|metadata filter]]: a condition such as “tenant is Deskly” on each chunk’s metadata.\nBut who names the tenant?", pic: "The filter crosses out two pages. Only “Gift cards” goes into the prompt.", panel: scene("rights", 3) },
         { say: "Not the user, who can type anything.\nSo the app takes the tenant from the login. The typed text only says what to look for.", pic: "Two separate ways: from the login to the filter, and from the typed text to “Look for”.", panel: scene("rights", 4) },
-        { say: "When does the filter work? A simple way takes the best ten of all shops, and then removes the wrong ones. This is post-filtering.\nBut none of these ten belongs to Deskly, so nothing is left.", pic: "Ten results, each with the letter of its shop. None has a D, and all get a cross.", panel: scene("rights", 5) },
+        { say: "When does the filter work? Take another search. A simple way takes the best ten of all shops, and then removes the wrong ones. This is post-filtering.\nThis time, none of the ten is Deskly’s, so nothing is left.", pic: "Ten results, each with the letter of its shop. None has a D, and all get a cross.", panel: scene("rights", 5) },
         { say: `Was this bad luck? No. Say that Deskly has 1% of all chunks. Then about 1 of 100 results is from Deskly.\nOf ten results, that is ${afterOf(10).back.toFixed(1)} on average. So mostly, nothing is left.`, pic: "A hundred results. Only one has a D, and it is not in the first ten.", panel: scene("rights", 6) },
-        { say: `So the filter must work before or during the search: pre-filtering.\nDeskly has few chunks, so exact search over them gives all ${filter.own.back}, and misses nothing.`, pic: "Ten results, each with a D and a tick.", panel: scene("rights", 7) },
-        { say: "A vector database filters during the search. Qdrant, for example, compares all matching chunks when they are few.\nWhen they are many, it walks the index and skips the others.", pic: "Two cases. Few chunks pass the filter: all are compared. Many pass: the index is walked.", panel: scene("rights", 8) },
+        { say: `So the filter must not come last. One way filters before the search: take Deskly’s chunks, and compare all of them. This is pre-filtering.\nThey are few, so this gives all ${filter.own.back} and misses nothing.`, pic: "Ten results, each with a D and a tick.", panel: scene("rights", 7) },
+        { say: "The other way filters during the walk: the walk skips the chunks of others.\nWith a very strict filter, it can miss many, as few links lead to allowed chunks. Then compare all matching ones instead.", pic: "Two cases. Few chunks pass the filter: all are compared. Many pass: the index is walked.", panel: scene("rights", 8) },
+        { say: "Some vector databases, such as Qdrant, choose between these two by themselves.\nTell Qdrant first to index the tenant field, before the data goes in.", pic: "The same two cases, after one first step: an index on the tenant field.", panel: scene("rights", 9) },
       ],
     },
     {
       id: "rights-ask", kind: "number", value: 1, tolerance: 0, unit: "of 50",
       ask: "A tenant owns 2% of all chunks, and all chunks are well mixed. The search takes the best 50. Then post-filtering removes the other tenants. About how many are left?",
       hint: "How much is 2% of 50?",
-      then: ["About one, or none. Of ten good chunks, the model gets only one.", `Taking more helps little. In our test, the best ${count(afterOf(1000).take)} held only ${afterOf(1000).found.toFixed(1)} of the 10 right chunks.`],
+      then: ["About one, or none. The search took 50, and the model gets almost nothing.", `Taking far more helps, but not fully. In our test with a tenant of 1%, the best ${count(afterOf(1000).take)} held ${afterOf(1000).found.toFixed(1)} of its 10 right chunks.`],
     },
     {
       id: "rest", kind: "rest", title: "You have the idea",
@@ -177,13 +181,15 @@ export const lesson: Lesson = {
     },
     {
       id: "why", kind: "show", title: "The index in real tools",
-      keep: "Tools such as pgvector build the index. M, efConstruction and efSearch trade recall against memory and time.",
+      keep: "Tools such as pgvector build the index. Its settings trade recall against memory and time. A filter needs its own index too.",
       beats: [
         { say: "In real work, a library or a database builds the index. pgvector adds vector search to Postgres, and Qdrant is a vector database.\nBoth use HNSW.", pic: "A table with two tools: pgvector and Qdrant.", panel: { p: "table", title: "Two tools with HNSW", head: ["Tool", "What it is"], rows: [["pgvector", "An extension of Postgres"], ["Qdrant", "A vector database"]] } },
         { say: "pgvector starts with exact search, so a small table needs no index at all.\nWhen that gets slow, one command adds an HNSW index.", pic: "The command that adds the index, with its two settings.", panel: { p: "code", text: CREATE, mark: [0, 1, 2] } },
-        { say: "The first setting is [[m-setting|M]], the number of links of each node. pgvector takes 16.\nMore links give better recall, but they need more memory.", pic: "In the command, m = 16 is marked.", panel: { p: "code", text: CREATE, mark: [3] } },
+        { say: "The first setting is [[m-setting|M]], the most links that a node keeps on a layer. The lowest layer keeps twice as many.\npgvector takes 16. More links give better recall, but need more memory.", pic: "In the command, m = 16 is marked.", panel: { p: "code", text: CREATE, mark: [3] } },
         { say: "The second is [[ef-construction|efConstruction]], the length of the candidate list while the index is built. The default is 64.\nA higher value gives better recall, but building takes longer.", pic: "In the command, ef_construction = 64 is marked.", panel: { p: "code", text: CREATE, mark: [4] } },
         { say: "The third is efSearch, which works at each query. pgvector takes 40.\nA higher value gives better recall, but each query is slower.", pic: "A second command sets ef_search, and is marked.", panel: { p: "code", text: CREATE + "\n\nSET hnsw.ef_search = 40;", mark: [6] } },
+        { say: "A query filters with `WHERE`. But pgvector checks this after the index has given its results.\nSince 1.0, it scans on when too few are left, up to a limit of 20,000 rows by default.", pic: "A query with a condition on the tenant. That line is marked.", panel: { p: "code", text: QUERY, mark: [1] } },
+        { say: "So add a normal index on the tenant too. For a small tenant, Postgres can then take only their chunks, and compare all of them.\nFor a large one, HNSW can work better.", pic: "A command that adds an index on the tenant, above the query.", panel: { p: "code", text: "CREATE INDEX ON chunks\n  (tenant);\n\n" + QUERY, mark: [0, 1] } },
       ],
     },
     {
@@ -208,10 +214,10 @@ export const lesson: Lesson = {
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
-      keep: "The login sets the filter, the index makes it fast, and a reranker comes last, if it helps.",
+      keep: "The login sets the filter, a large shop uses the index, and a reranker comes last, if it helps.",
       beats: [
         { say: "Let us follow a question through the large system. The app knows the shop from the login.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: ["“How much is fast shipping?”", "Login: Deskly"] } },
-        { say: "Vector search walks the layers of the index, so it compares only a few of the 10 million chunks. The filter lets only Deskly’s through.", pic: "The box “Vector search” is marked.", pipe: stop("meaning"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
+        { say: "Deskly’s chunks are few, so vector search compares all of them. A large shop would use the index.", pic: "The box “Vector search” is marked.", pipe: stop("meaning"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
         { say: "Keyword search needs the same filter. Without it, a page of another shop could come in here.", pic: "The box “Keyword search” is marked.", pipe: stop("keyword"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
         { say: "Fusion makes one list. A [[reranker]] could sort it again, as with the error codes. That takes time, so add it only if your test shows that it helps.", pic: "The box “Fusion” is marked.", pipe: stop("join"), panel: { p: "stop", title: "Rank 1 in the fused list", lines: ["Shipping costs › Fast shipping"] } },
         { say: "The top 3 chunks go into the prompt. All of them belong to Deskly, so no secret of another tenant can come out.", pic: "The box “Prompt” is marked.", pipe: stop("prompt"), panel: { p: "stop", lines: ["Three chunks of Deskly", "“How much is fast shipping?”"] } },
@@ -223,11 +229,12 @@ export const lesson: Lesson = {
       id: "memory", kind: "show", title: "How much memory does an index need?",
       keep: "Count the bytes before you build: each number of each chunk, and then the links.",
       beats: [
-        { say: "A fast index usually stays in [[ram|memory]], the part of a computer that is read very quickly.\nBut memory is limited, and it costs money. So the size is worked out before the index is built.", pic: "A small box for the memory, which is fast, and a large box for the disk, which is slow. The index stands in the memory.", panel: scene("bytes", 0) },
+        { say: "A fast index usually stays in [[ram|memory]], the part of a computer that is read very quickly.\nBut memory is limited, and it costs money. So work out the size before you build.", pic: "A small box for the memory, which is fast, and a large box for the disk, which is slow. The index stands in the memory.", panel: scene("bytes", 0) },
         { say: `Start with one chunk. Our model gives it ${size} numbers, and each number usually takes ${BYTES} [[byte|bytes]].\nSo one chunk needs ${size}\u00a0×\u00a0${BYTES}\u00a0=\u00a0${count(numbers)} bytes.`, pic: `One chunk as a row of ${size} numbers. Under it: ${size} × ${BYTES} = ${count(numbers)} bytes.`, panel: scene("bytes", 1) },
         { say: `Now take a million chunks. That is ${count(numbers)} bytes a million times, about ${gb(numbers * 1e6)} billion bytes.\nA billion bytes is 1\u00a0GB. So the numbers alone need ${gb(numbers * 1e6)}\u00a0GB.`, pic: `A block of a million rows, and under it: ${count(numbers)} bytes times a million is ${gb(numbers * 1e6)} GB.`, panel: scene("bytes", 2) },
         { say: `The links need room too. With [[m-setting|M]] = ${SETTING}, the lowest layer keeps up to ${SETTING * 2} links for each node.\nA link takes ${BYTES} bytes, so that is ${links} bytes more for each chunk.`, pic: `Next to the block of numbers, a thin part for the links: ${links} bytes for each chunk.`, panel: scene("bytes", 3) },
-        { say: `Is that too much? A number can also take 2 bytes and not ${BYTES}, which halves the memory for the numbers. This is [[quantization|quantization]].\nRecall can fall a little, so test it on real questions.`, pic: `The block of numbers is half as wide now: ${count(size * 2)} bytes for each chunk. The part for the links stays the same.`, panel: scene("bytes", 4) },
+        { say: `Is that too much? A number can also take 2 bytes and not ${BYTES}, which halves the memory for the numbers. This is [[quantization|quantization]].\nSome tools go down to 1 byte or 1 bit. Recall can fall, so test on real questions.`, pic: `The block of numbers is half as wide now: ${count(size * 2)} bytes for each chunk. The part for the links stays the same.`, panel: scene("bytes", 4) },
+        { say: "A database needs more than this, for its rows and its other parts.\nSo build a small index, measure its size, and compare that with your count.", pic: "The numbers and the links, and a dashed part for what the database adds.", panel: scene("bytes", 5) },
       ],
     },
     {
@@ -235,7 +242,7 @@ export const lesson: Lesson = {
       ask: `A team has ${count(PLANNED)} chunks with ${count(WIDE)} numbers each. Each number takes ${HALF_BYTES} bytes, and M is ${SETTING}. About how many GB does the index need?`,
       hint: "First the bytes for one chunk: numbers and links. The lowest layer has 2 × M links.",
       then: [
-        `${count(WIDE * HALF_BYTES)}\u00a0+\u00a0${links}\u00a0=\u00a0${count(WIDE * HALF_BYTES + links)} bytes for each chunk, so ${gb((WIDE * HALF_BYTES + links) * PLANNED, 0)}\u00a0GB. As a formula: numbers\u00a0×\u00a0bytes\u00a0+\u00a0M\u00a0×\u00a02\u00a0×\u00a0${BYTES}. On a real index of ${count(file.pieces)} chunks, with ${BYTES} bytes for each number, it gives ${gb(sum, 3)}\u00a0GB, and the file has ${gb(file.bytes, 3)}.`,
+        `${count(WIDE * HALF_BYTES)}\u00a0+\u00a0${links}\u00a0=\u00a0${count(WIDE * HALF_BYTES + links)} bytes for each chunk, so ${gb((WIDE * HALF_BYTES + links) * PLANNED, 0)}\u00a0GB. As a formula: numbers\u00a0×\u00a0bytes\u00a0+\u00a0M\u00a0×\u00a02\u00a0×\u00a0${BYTES}. On a real index of ${count(file.pieces)} chunks, with ${count(file.numbers)} numbers of ${BYTES} bytes each, it gives ${gb(sum, 3)}\u00a0GB, and the file has ${gb(file.bytes, 3)}.`,
       ],
     },
     {
@@ -275,10 +282,10 @@ export const lesson: Lesson = {
       id: "stuck", kind: "show", title: "Longer lists and better links",
       keep: "A longer list finds more. Links that lead to different places find more too.",
       beats: [
-        { say: `Why so bad? ${lists.pieces} of our chunks are lists of error codes, and they look very much alike.\nAll ${lists.inside} links that these lists choose for themselves go to other lists. So the lists form a group.`, pic: `The map again. The ${lists.pieces} lists are squares, and they stand close together, with many links between them.`, panel: scene("repair", 0) },
+        { say: `Why so bad? One reason: ${lists.pieces} of our chunks are lists of error codes, and they look very much alike.\nAll ${lists.inside} links that these lists choose for themselves go to other lists. So the lists form a group.`, pic: `The map again. The ${lists.pieces} lists are squares, and they stand close together, with many links between them.`, panel: scene("repair", 0) },
         { say: `A walk in this group does not easily get out. We looked at walks that started inside, with the closest chunk outside.\n${per100(lists.end / lists.walks)} of 100 ended at another of these lists.`, pic: "A walk starts on a square, goes from square to square, and stops there. The ring of the closest chunk is far away.", panel: scene("repair", 1) },
         { say: `What helps? First, a longer list. With efSearch ${listed.room} and not 1, the walk found the closest chunk in ${per100(listed.found)} of 100 walks.\nThat is better, but not good.`, pic: `Two bars: ${per100(four.found)} with efSearch 1, and ${per100(listed.found)} with efSearch ${listed.room}.`, panel: scene("repair", 2) },
-        { say: "Better links help too. A chunk first links to its closest one.\nThe next one gets a link only if it is closer to this chunk than to each linked neighbour. So the links point to different places.", pic: "A new chunk and three others. The first is linked. The second is nearer to the first than to the new chunk, and gets no link. The third is on the other side, and gets one.", panel: scene("repair", 3) },
+        { say: "Better links help too. A new chunk first links to its closest one.\nThe next closest gets a link only if it is closer to the new chunk than to each one already linked. So the links point to different places.", pic: "A new chunk and three others. The first is linked. The second is nearer to the first than to the new chunk, and gets no link. The third is farther than both, on the other side, and gets one.", panel: scene("repair", 3) },
         { say: `With this rule and efSearch ${ruled.room}, the walk found the closest chunk in ${per100(ruled.found)} of 100 walks, with even fewer links.\nThe rule comes from the paper about HNSW.`, pic: `A third bar: ${per100(ruled.found)}.`, panel: scene("repair", 4) },
         { say: `But take care. This is one layer and ${walked.pieces} chunks, not HNSW, and the walk still compared ${ruled.compared.toFixed(0)} of them.\nSo a large index needs its own test.`, pic: `${walked.pieces} small boxes, one for each chunk. ${ruled.compared.toFixed(0)} of them are marked.`, panel: scene("repair", 5) },
       ],
@@ -372,7 +379,8 @@ export const lesson: Lesson = {
       solution: CLOSEST.replace("___", "best") + "\n" + GREEDY.replace("___", "here") + "\n" + SHARE.replace("___", "exact"),
       then: [
         `With ${four.links} links it prints ${four.found.toFixed(2)}: the walk found the closest chunk in about one walk in four, as in our test.`,
-        `Now press share(${walked.pieces - 1}). With so many links, it prints 1.0. Why can the walk never miss then? A larger number gives 1.0 too, and a number below 0 counts as 0.`,
+        `Now press share(${walked.pieces - 1}). It prints 1.0: each chunk is linked to all others, so one step reaches the closest.`,
+        "That ends this chapter. You can now go from files to an answer that people can check, for many customers who each see only their own.",
       ],
     },
   ],
@@ -384,10 +392,9 @@ export const lesson: Lesson = {
   ],
   sources: [
     { title: "Efficient and robust approximate nearest neighbor search", from: "Malkov and Yashunin", url: "https://arxiv.org/abs/1603.09320", year: 2016, backs: "HNSW starts on a layer with few points and long links. It can choose links that lead in different directions, and its lowest layer keeps twice as many." },
-    { title: "pgvector", from: "pgvector on GitHub", url: "https://github.com/pgvector/pgvector", year: 2026, backs: "Search is exact until you add an index. HNSW has m = 16, ef_construction = 64 and ef_search = 40 by default. Numbers can be stored in half the room." },
-    { title: "Guidelines to choose an index", from: "FAISS", url: "https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index", year: 2026, backs: "The index stays in memory. Each number takes 4 bytes, and the links add to it." },
+    { title: "Down with the Hierarchy", from: "Munyampirwa and others", url: "https://arxiv.org/abs/2412.01940", year: 2024, backs: "With vectors of many numbers, a graph with one layer was about as fast and as exact as HNSW." },
+    { title: "pgvector", from: "pgvector on GitHub", url: "https://github.com/pgvector/pgvector", year: 2026, backs: "Search is exact until you add an index. HNSW has m = 16, ef_construction = 64 and ef_search = 40 by default. From 1.0, a filtered HNSW search scans on, up to a limit. Numbers can take half the room, or 1 bit." },
     { title: "Filtered vector search", from: "Qdrant", url: "https://qdrant.tech/documentation/search-design/vector-search-filtering/", year: 2026, backs: "Few matching chunks are compared one by one. With many, the search walks the HNSW graph and skips the chunks that fail the filter." },
-    { title: "Vector and embedding weaknesses", from: "OWASP", url: "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/", year: 2025, backs: "In a shared index, the text of one group can come up for another. The search must know the rights." },
     { title: "Design a secure multitenant RAG solution", from: "Azure Architecture Center", url: "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag", year: 2026, backs: "The app takes the tenant from the login, and only text that the user may see goes to the model." },
     { title: "Changed and deleted files", from: "Azure AI Search docs", url: "https://learn.microsoft.com/en-us/azure/search/search-how-to-index-azure-blob-changed-deleted", year: 2026, backs: "The index does not notice a deleted file by itself, so its text stays until you remove it." },
   ],
