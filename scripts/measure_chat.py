@@ -238,7 +238,7 @@ def build():
     for cid in ("F01", "T01", "P1a", "P1b"):
         _, _, _, page, messages = chats[cid]
         found["examples"][cid] = {"page": page, "messages": messages, **{short: {k: all_rows[(cid, way)][k] for k in ("meaning", "joined", "meaning_top3")} for short, way in ways.items()}}
-    for cid, run in (("P1a", "A 0 1"), ("P1b", "A 0 1"), ("P1b", "B 0 1"), ("T01", "A 0 1"), ("K10", "A 0.7 1"), ("K08", "A 0 1"), ("P6a", "A 0 1"), ("K01", "A 0 1"), ("C03", "B 0 1")):
+    for cid, run in (("P1a", "A 0 1"), ("P1b", "A 0 1"), ("P1b", "B 0 1"), ("T01", "A 0 1"), ("K10", "A 0.7 1"), ("K08", "A 0 1"), ("P6a", "A 0 1"), ("P4a", "B 0 1"), ("K01", "A 0 1"), ("C03", "B 0 1")):
         told["examples"][f"{cid} {run}"] = {"messages": chats[cid][4], "message": chats[cid][4][-1], "rewrite": all_answers[(cid, run)]["text"].strip()}
     told["tokens"] = {"in": statistics.median(tokens_in), "out": statistics.median(tokens_out)}
     for file, data in (("chat-search.json", found), ("chat-rewrite.json", told)):
