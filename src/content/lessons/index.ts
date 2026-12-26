@@ -1,4 +1,5 @@
 import type { Chapter, Lesson } from "../types";
+import { chat } from "./chat";
 import { chunk } from "./chunk";
 import { embed } from "./embed";
 import { grounded } from "./grounded";
@@ -8,7 +9,7 @@ import { model } from "./model";
 import { rag } from "./rag";
 import { scale } from "./scale";
 
-export const LESSONS: Lesson[] = [model, rag, embed, chunk, hybrid, measure, grounded, scale];
+export const LESSONS: Lesson[] = [model, rag, embed, chunk, hybrid, measure, grounded, chat, scale];
 /** The lessons of a chapter that is not ready stand in planned.ts. */
 export const CHAPTERS: Chapter[] = [
   { id: "search", title: "Search and RAG", line: "Find the right page and give it to the model", ready: true },
