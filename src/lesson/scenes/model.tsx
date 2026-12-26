@@ -1,10 +1,10 @@
+import { ArrowDownIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import model from "@/data/model.json";
 import { cn } from "@/lib/utils";
 import { Ask, Bars, Dots, Frame, Mark, Note, now, Paper, Reply, Say, Title, wait } from "./shapes";
 
 type Chance = { w: string; p: number };
-const SOURCE = `Measured with a small model, ${model.model}.`;
 const steps = model.next.map((s) => ({ take: s.take, words: s.words.filter((w) => w.p >= 1) }));
 
 const dash = (s: string) => s.replace(/(\d)-(\d)/g, "$1–$2");
@@ -46,9 +46,35 @@ function Finished() {
   );
 }
 
+/** Where the model comes from: text goes in, before anybody asks it anything. */
+const Reading = () => (
+  <div className="sc-in mx-auto flex max-w-[22em] flex-col items-center gap-[0.5em]">
+    <Paper tag="A huge amount of text" className="w-full">
+      <span aria-hidden="true" className="flex flex-col gap-[0.45em] py-[0.3em]">
+        {["w-full", "w-5/6", "w-11/12", "w-2/3"].map((w) => <i key={w} className={cn("block h-[0.1875rem] rounded-full bg-track", w)} />)}
+      </span>
+    </Paper>
+    <ArrowDownIcon aria-hidden="true" className="sc-in size-[1.4em] text-muted-foreground" style={wait(250)} />
+    <Frame id="model" name="Large language model (LLM)" className="sc-in w-full !pb-[0.1em] text-center [&>p]:justify-center" />
+  </div>
+);
+
+/** A word that the model writes in parts. The parts are the measured ones. */
+const Tokens = () => (
+  <div className="mx-auto flex max-w-[26em] flex-col items-center gap-[1em] text-[1.3em]">
+    <p className="font-medium">One word: <b className="font-semibold">“earbuds”</b></p>
+    <ArrowDownIcon aria-hidden="true" className="sc-in size-[1.4em] text-muted-foreground" style={wait(200)} />
+    <ul className="flex gap-[0.6em]">
+      {model.tokens.map((part, i) => <li key={part} className="sc-in rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.9em] py-[0.45em] text-[1.3em] font-semibold" style={wait(400 + i * 220)}>{part.trim()}</li>)}
+    </ul>
+    <p className="sc-fade text-muted-foreground" style={wait(1100)}>{model.tokens.length} tokens</p>
+  </div>
+);
+
 export function Grow({ at }: { at: number }) {
-  if (at === 4) return <div className="flex flex-col gap-[1.4em]"><Finished /></div>;
-  const taken = at >= 2 ? [steps[0]!.take] : [], list = at === 1 ? steps[0]! : at === 3 ? steps[1]! : null;
+  if (at === 6) return <Tokens />;
+  if (at === 5) return <div className="flex flex-col gap-[1.4em]"><Finished /></div>;
+  const taken = at >= 3 ? [steps[0]!.take] : [], list = at === 2 ? steps[0]! : at === 4 ? steps[1]! : null;
   return (
     <div className="flex flex-col gap-[1.4em]">
       <p className={LINE}>
@@ -57,13 +83,13 @@ export function Grow({ at }: { at: number }) {
         <Gap />
       </p>
       <div className={UNDER}>
-        {list ? <div key={at}><Chances words={list.words.slice(0, 4)} take={list.take} flip />{at === 1 ? <Note className="mt-[1.4em]" ms={500}>{SOURCE}</Note> : null}</div> : null}
+        {at === 1 ? <Reading /> : list ? <div key={at}><Chances words={list.words.slice(0, 4)} take={list.take} flip /></div> : null}
       </div>
     </div>
   );
 }
 
-const SHARES = [...steps[0]!.words.slice(0, 3), { w: "other words", p: 100 - steps[0]!.words.slice(0, 3).reduce((a, w) => a + w.p, 0) }];
+const SHARES = [...steps[0]!.words.slice(0, 3), { w: "other tokens", p: 100 - steps[0]!.words.slice(0, 3).reduce((a, w) => a + w.p, 0) }];
 /** Where ten balls land, as percent from the left and from the top of the strip. The shares of the words decide how many land on each. */
 const BALLS = [[30, 22], [68, 47], [22, 76], [52, 9], [40, 60], [74, 90], [18, 38], [80, 30], [62, 81], [34, 53]] as const;
 /** The chances as one strip: a word with twice the chance has twice the room. */
@@ -79,7 +105,7 @@ const Strip = ({ balls }: { balls: boolean }) => (
     <ul className="relative h-[19em] short:h-[17em] max-[899px]:h-[16em]!">
       {SHARES.map((w, i) => {
         const top = SHARES.slice(0, i).reduce((a, x) => a + x.p, 0) + w.p / 2;
-        return <li key={w.w} className="absolute -translate-y-1/2 leading-none whitespace-nowrap" style={{ top: `${top}%` }}><b className="font-semibold">{w.w}</b>{w.w === "other words" ? null : <span className="ml-[0.5em] text-muted-foreground">{w.p}%</span>}</li>;
+        return <li key={w.w} className="absolute -translate-y-1/2 leading-none whitespace-nowrap" style={{ top: `${top}%` }}><b className="font-semibold">{w.w}</b>{w.w === "other tokens" ? null : <span className="ml-[0.5em] text-muted-foreground">{w.p}%</span>}</li>;
       })}
     </ul>
   </div>
@@ -91,14 +117,13 @@ export function Pile({ at }: { at: number }) {
     <div className="mx-auto flex max-w-[32em] flex-col gap-[1.4em] max-[899px]:gap-[0.8em]">
       <p className="text-[1.25em] leading-snug font-medium">{START} <Gap /></p>
       <Strip balls={at === 1} />
-      <div className="min-h-[1.5em]"></div>
     </div>
   );
   return (
     <div className="flex flex-col gap-[1.3em]">
       <p className="text-[1.25em] leading-snug font-medium">{START} be shipped within <Gap /></p>
       <div {...now(at !== 3)}><Dots big piles={SHIP} states={at < 4 ? [model.ship] : [model.ship, model.shipZero]} /></div>
-      <Note>Sorted by the longest time that an answer allows.{at === 2 ? " The model ran with its usual settings, which leave out unlikely words." : ""}</Note>
+      <Note>Sorted by the longest time that each answer allows.</Note>
       <div {...now(at === 3)} className="flex min-h-[2.6em] flex-wrap gap-[0.7em] max-[899px]:min-h-0 max-[899px]:gap-[0.5em]">
         {at === 3 ? (
           <>
@@ -120,14 +145,14 @@ export function Facts({ at }: { at: number }) {
       <div className="min-h-[13em] max-[899px]:min-h-[10em]">
         {at === 0 ? <Dots big per={10} piles={[{ key: "Kathmandu", label: "Kathmandu", tone: "ok" }]} states={[model.capital]} /> : null}
         {at === 4 ? <Dots big per={2} piles={YEARS.map(([key]) => ({ key, label: <><span className="max-[599px]:sr-only">{key.slice(0, 2)}</span>{key.slice(2)}</> }))} states={[Object.fromEntries(YEARS)]} className="gap-[0.3em]" /> : null}
+        {at === 4 ? <p className="mt-[1em]"><Say tone="bad" ms={900}>none of these years comes from a fact</Say></p> : null}
         {at > 0 && at < 4 ? (
           <div key={nepal ? "text-a" : "text-b"}>
-            <Paper tag="A very small part of its training text" className="sc-in">
+            <Paper tag="Say these lines are in its training text" className="sc-in">
               <span className="leading-relaxed">{nepal ? <>… <Mark>Kathmandu</Mark>, the capital of Nepal … flights to <Mark>Kathmandu</Mark> … the old city of <Mark>Kathmandu</Mark> … born in <Mark>Kathmandu</Mark> … a map of <Mark>Kathmandu</Mark> …</>
                 : <>… opened a small shop … a desk for two people … founded in 2015 … the shop opened in 2019 …</>}</span>
             </Paper>
             <div className="mt-[0.8em] min-h-[1.5em]">{at === 3 ? <Say tone="bad" ms={0}>nothing about Deskly</Say> : null}</div>
-            <Note className="mt-[0.6em]">The whole text is far too large to show.</Note>
           </div>
         ) : null}
       </div>
@@ -158,11 +183,12 @@ export function Memory({ at }: { at: number }) {
   const monday = <span data-flip="monday" className="block"><Ask className={SMALL}>{MONDAY}</Ask></span>;
   return (
     <div className="mx-auto flex max-w-[36em] flex-col gap-[1.4em] max-[899px]:gap-[0.6em]">
-      <div {...now(at === 2 || at === 4)} className="grid grid-cols-2 gap-[1em] max-[599px]:gap-[0.6em]">
+      <div {...now(at === 2 || at === 4 || at === 6)} className="grid grid-cols-2 gap-[1em] max-[599px]:gap-[0.6em]">
         <div className={cn(at === 2 && "sc-in")}><Sheet day="Monday">{at < 4 ? monday : null}</Sheet></div>
-        <div className={cn(at === 2 && "sc-in")} style={wait(300)}><Sheet day="Tuesday, a new chat">{at >= 4 ? monday : null}<span data-flip="ask" className="block"><Ask className={SMALL}>Which lamp did I order?</Ask></span></Sheet></div>
+        <div className={cn(at === 2 && "sc-in")} style={wait(300)}><Sheet day="Tuesday, a new chat">{at >= 4 ? monday : null}{at === 6 ? <p className="sc-in -mt-[0.3em] text-[0.9em] font-semibold text-primary-ink">↑ saved by your app, and sent again</p> : null}<span data-flip="ask" className="block"><Ask className={SMALL}>Which lamp did I order?</Ask></span></Sheet></div>
       </div>
-      <div {...now(at === 3 || at === 5)} className={cn("sc-soft min-h-[10em] max-[899px]:min-h-[8em]", at === 4 && "opacity-40")}>
+      {/* The last thought is about the sheets, and a phone has no room for both. */}
+      <div {...now(at === 3 || at === 5)} className={cn("sc-soft min-h-[10em] max-[899px]:min-h-[8em]", at === 4 && "opacity-40", at === 6 && "max-[899px]:hidden")}>
         {at >= 3 ? <Dots per={10} piles={LAMP} states={at < 5 ? [model.lampAlone] : [model.lampAlone, model.lampAgain]} /> : null}
       </div>
     </div>

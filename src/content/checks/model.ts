@@ -5,7 +5,7 @@ export const cases: Check[] = [
   { id: "model-1", ask: "A teammate asks: “Where in its database does the model keep the answers that it gives?” What do you say?", ok: 2, options: [
     o("In its training text, and it copies the sentence that fits best", "It learned from that text, but it does not look up a sentence in it. It writes a new one."),
     o("In a table of questions and answers that the company updates each day", "There is no such table. The answer does not exist before the model writes it."),
-    o("Nowhere. It writes each answer new, one likely word after another", "It gives the possible next tokens a probability, samples one, and starts again."),
+    o("Nowhere. It writes each answer new, one likely token after another", "It gives the possible next tokens a probability, samples one, and starts again."),
   ] },
   { id: "model-2", ask: "Your app sorts support mails with a model. The same mail got “refund” yesterday and “delivery” today. What do you try first?", ok: 0, options: [
     o("Set the temperature to 0, if this model lets me change it", "Without random sampling, the same mail nearly always gets the same label."),
@@ -34,7 +34,7 @@ export const cases: Check[] = [
   ] },
   { id: "model-7", ask: "A candidate explains: “The same question gets two answers because the model learned something in between.” What is the better explanation?", ok: 1, options: [
     o("Two different models answered, because big companies run many of them", "This is not needed. One model gives different answers to the same text."),
-    o("Several next words are likely, and one is picked at random", "This is sampling. The first different token already leads to a different answer."),
+    o("Several next tokens are likely, and one is sampled", "This is sampling. The first different token already leads to a different answer."),
     o("The model checks its first answer and then writes a better second one", "It does not know its earlier answer. Nothing stays between two calls."),
   ] },
   { id: "model-8", ask: "You build a chat for a bank. It must use the customer’s name in each answer. What does your app have to do?", ok: 2, options: [

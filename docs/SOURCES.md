@@ -6,11 +6,11 @@ We checked each claim against a page that we opened, or we measured it again. Wh
 
 | Verdict | Claims | What it means |
 |---|---|---|
-| supported | 235 | The source or the measurement says the same. |
+| supported | 237 | The source or the measurement says the same. |
 | too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
 | wrong, fixed | 9 | The source or the measurement says something else. |
 | our own advice | 14 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 286 | |
+| all | 288 | |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -104,6 +104,9 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat | In our test a wrong answer had 69%, and a right one 29%. | measured | supported | `model-deep.json`: 31 questions, some chosen to catch wrong beliefs. |
 | picture | The 50 answers ran with settings that leave out unlikely words. | measured | supported | `ollama show qwen3.5:2b`: top_k 20, top_p 0.95, presence_penalty 1.5. |
 | source list | Larger models' chances often match how often they are right. | fact | supported | [Kadavath 2022](https://arxiv.org/abs/2207.05221): “larger models are well-calibrated” |
+| beat | Always taking the most likely token is greedy decoding, and in long texts it starts to repeat itself. | fact | supported | [Hugging Face, generation strategies](https://huggingface.co/docs/transformers/main/en/generation_strategies): “selects the next most likely token at each step” and “it begins to repeat itself” |
+| beat, picture | Temperature is a number in the call, and tools such as Ollama and Hugging Face Transformers apply it. | fact | supported | [Ollama, Modelfile](https://docs.ollama.com/modelfile): “The temperature of the model”. [Hugging Face, generation](https://huggingface.co/docs/transformers/main/en/main_classes/text_generation): `temperature`, `top_k`, `top_p` |
+
 
 ## 2. RAG basics
 

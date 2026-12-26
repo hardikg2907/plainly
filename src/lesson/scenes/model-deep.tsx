@@ -1,7 +1,8 @@
+import { ArrowDownIcon } from "lucide-react";
 import { createElement, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BALL, BELOW_ZERO, DIVIDED, DOUBTS, HOT, HOT_BE, KEPT, LIMIT, LISTED, PICKS, PIECES, QUESTIONS, RARE, RIGHT, SAMPLE, SHARPEN, SOFT, SOFT_TOTAL, STRIP, TRIES, WHOLE, WORDS } from "./model-deep.data";
-import { Ask, Bars, Formula, Mark, Note, now, range, Reply, Say, wait } from "./shapes";
+import { Ask, Bars, Formula, Frame, Mark, Note, now, Paper, range, Reply, Say, wait } from "./shapes";
 
 /** These pictures have few parts, so they are drawn larger beside the words. */
 const BOX = "mx-auto w-full max-w-[32em] min-[900px]:text-[1.3em]";
@@ -40,7 +41,7 @@ export function Scores({ at }: { at: number }) {
     <div className={BOX}>
       <p className="mb-[0.8em] text-[1.1em] font-medium">Your lamp will …</p>
       <table className="w-full text-left text-[1.2em] max-[899px]:text-[1em]">
-        <thead><tr><th className={HEAD}>word</th><th className={HEAD}>logit</th><th className={HEAD}>{at ? `logit ÷ total ${DIVIDED[0]!.total}` : ""}</th></tr></thead>
+        <thead><tr><th className={HEAD}>token</th><th className={HEAD}>logit</th><th className={HEAD}>{at ? `logit ÷ total ${DIVIDED[0]!.total}` : ""}</th></tr></thead>
         <tbody>
           {DIVIDED.map((d, i) => {
             const broken = d.share > 100 || d.share < 0;
@@ -74,28 +75,62 @@ function SoftmaxFormula() {
   const [be, arrive, ship] = SOFT.map((s) => s.raised);
   return (
     <div className="sc-in">
-      <Formula className="pb-[0.15em] max-[899px]:text-[1.1em]" say={`The formula: the probability of a word is e to the power of its logit divided by T, divided by the sum of this for all words. For “be” in the example: ${be} divided by ${be} plus ${arrive} plus ${ship}.`}>
+      <Formula className="pb-[0.15em] max-[899px]:text-[1.1em]" say={`The formula: the probability of a token is e to the power of its logit divided by T, divided by the sum of this for all tokens. For “be” in the example: ${be} divided by ${be} plus ${arrive} plus ${ship}.`}>
         {math("mtable", { displaystyle: "true" },
           math("mtr", {}, cell(<mtext>probability</mtext>), cell(<mo>=</mo>), cell(<mfrac>{power}<mrow><mtext>sum of&#160;</mtext>{power}</mrow></mfrac>)),
           math("mtr", {}, cell(<mtext>be</mtext>), cell(<mo>=</mo>), cell(<mfrac><mn>{be}</mn><mrow><mn>{be}</mn><mo>+</mo><mn>{arrive}</mn><mo>+</mo><mn>{ship}</mn></mrow></mfrac>)),
         )}
       </Formula>
-      <Note className="mt-[0.6em] text-center">T is the temperature, here 1. The sum is over all words.</Note>
+      <Note className="mt-[0.6em] text-center">T is the temperature, here 1. The sum is over all tokens.</Note>
     </div>
   );
 }
 
 const POWER = ["²", "¹", "⁰"], DOUBLED = ["⁴", "²", "⁰"];
 
+/** Squaring a probability squares its result and the total, and the total is the same for every token. */
+function Squared() {
+  return (
+    <div className={BOX}>
+      <ul className="flex flex-col gap-[0.8em] text-[1.25em] max-[899px]:text-[1.05em]">
+        {SOFT.map((s, i) => (
+          <li key={s.word} className="sc-in flex flex-wrap items-baseline gap-x-[0.7em]" style={wait(i * 250)}>
+            <b className="w-[3.6em] font-semibold">{s.word}</b>
+            <span className="whitespace-nowrap">({s.raised} ÷ {SOFT_TOTAL})² = {s.raised}² ÷ <Mark>{SOFT_TOTAL}²</Mark></span>
+          </li>
+        ))}
+      </ul>
+      <p className="sc-fade mt-[1em] font-medium" style={wait(900)}><Mark>{SOFT_TOTAL}²</Mark> is the same for every token.</p>
+    </div>
+  );
+}
+
 export function Softmax({ at }: { at: number }) {
   if (at === 5) return <div className={BOX}><SoftmaxFormula /></div>;
+  if (at === 7) return <Squared />;
+  if (at === 8) return (
+    <div className={BOX}>
+      <table className="w-full text-left text-[1.2em] max-[899px]:text-[1em]">
+        <thead><tr><th className={HEAD}>token</th><th className={HEAD}>logit</th><th className={HEAD}>temperature 0</th></tr></thead>
+        <tbody>
+          {SOFT.map((s, i) => (
+            <tr key={s.word} className="sc-in" style={wait(i * 120)}>
+              <td className={cn(CELL, "font-semibold")}>{s.word}</td>
+              <td className={CELL}>{i ? s.score : <Mark>{s.score}</Mark>}</td>
+              <td className={cn(CELL, "w-[50%] font-semibold")}>{i ? "never taken" : "taken every time"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
   const temperature = at >= 4;
   const middle = temperature ? "logit ÷ 0.5" : at >= 1 ? "e to the logit" : "";
   const last = at === 6 ? "e to the new logit" : at === 3 ? "probability" : "";
   return (
     <div className={BOX}>
       <table className="w-full text-left text-[1.2em] max-[899px]:text-[1em]">
-        <thead><tr><th className={HEAD}>word</th><th className={HEAD}>logit</th><th className={HEAD}>{middle}</th><th className={HEAD}>{last}</th></tr></thead>
+        <thead><tr><th className={HEAD}>token</th><th className={HEAD}>logit</th><th className={HEAD}>{middle}</th><th className={HEAD}>{last}</th></tr></thead>
         <tbody>
           {SOFT.map((s, i) => (
             <tr key={s.word} className="sc-in" style={wait(i * 120)}>
@@ -198,7 +233,7 @@ export function Rare({ at }: { at: number }) {
     <div className={cn(BOX, "flex flex-col gap-[0.9em]")}>
       <div className="sc-in"><Ask>What is the capital of Nepal?</Ask></div>
       <div className="sc-in self-end" style={wait(300)}><Reply tone="bad" className="leading-relaxed break-all"><Mark>{SAMPLE.slice(0, 4)}</Mark>{SAMPLE.slice(4)}</Reply></div>
-      <Note>An answer at temperature 2, with every word allowed.</Note>
+      <Note>At temperature 2, any token can win.</Note>
     </div>
   );
   if (at === 1) return (
@@ -289,6 +324,7 @@ export function Cut({ at }: { at: number }) {
 export function Sure({ at }: { at: number }) {
   if (at === 0) return (
     <div className={BOX}>
+      <div className="mb-[1em]"><Ask>What is the capital of Nepal?</Ask></div>
       <ul className="flex flex-wrap gap-[0.5em]">
         {PIECES.map((p, i) => (
           <li key={p.text} className="sc-in rounded-lg border bg-card px-[0.8em] py-[0.4em] text-center" style={wait(i * 200)}>
@@ -308,6 +344,48 @@ export function Sure({ at }: { at: number }) {
           {i < at ? <p className="sc-fade mt-[0.3em]" style={wait(400)}><Say tone={d.right ? "ok" : "bad"}>{d.right ? "right" : "wrong"}</Say></p> : null}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** The same answer for two customers, as the model wrote it at temperature 0. */
+const SAME = "…shipped within 24 hours.";
+const LOOP = "We are happy to help you.";
+const Arrow = () => <ArrowDownIcon aria-hidden="true" className="mx-auto size-[1.3em] text-muted-foreground" />;
+
+export function Why({ at }: { at: number }) {
+  if (at === 0) return (
+    <div className={BOX}>
+      <p className="mb-[0.8em] font-medium">Your lamp will …</p>
+      <Bars label="4.5em" room="9.5em" rows={WORDS.map((w, i) => ({ label: w, value: SHARPEN[0]![i]!.bar, text: i ? SHARPEN[0]![i]!.value : `${SHARPEN[0]![i]!.value}, taken`, tone: i ? "quiet" : "ink", strong: !i }))} />
+    </div>
+  );
+  if (at === 1) return (
+    <div className={cn(BOX, "flex flex-col gap-[1.2em] max-[899px]:gap-[0.6em]")}>
+      <div className="flex flex-col gap-[0.4em]">
+        {["Customer 1", "Customer 2"].map((who, i) => (
+          <div key={who} className="sc-in flex flex-wrap items-center justify-end gap-[0.6em]" style={wait(i * 300)}>
+            <span className="text-muted-foreground">{who}</span><Reply>{SAME}</Reply>
+          </div>
+        ))}
+      </div>
+      <Paper tag="Say a long answer" className="sc-in">
+        {[0, 1, 2].map((i) => <p key={i} className={cn(i && "line-through decoration-bad decoration-2")}>{LOOP}</p>)}
+        <p className="mt-[0.4em]"><Say tone="bad">it repeats itself</Say></p>
+      </Paper>
+    </div>
+  );
+  return (
+    <div className={cn(BOX, "flex flex-col gap-[0.6em] max-[899px]:gap-[0.3em]")}>
+      <div className="sc-in rounded-lg border bg-card px-[0.95em] py-[0.6em]">
+        <p className="t-small text-muted-foreground">Your call to the model</p>
+        <p>prompt: “Your lamp will”</p>
+        <p><Mark>temperature: 0.5</Mark></p>
+      </div>
+      <Arrow />
+      <p className="sc-in rounded-lg border bg-card px-[0.95em] py-[0.6em] text-center font-medium" style={wait(300)}>A tool, such as Ollama or Hugging Face Transformers</p>
+      <Arrow />
+      <Frame id="model" className="sc-in !pb-[0.1em] [&>p]:justify-center" />
     </div>
   );
 }

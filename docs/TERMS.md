@@ -13,9 +13,12 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 
 | Term | First explained in | Not |
 |---|---|---|
+| large language model, LLM | `model`, first part: a program that has read a huge amount of text | the AI |
 | probability | `model`: "how likely a word is, from 0% to 100%" | chance, share |
 | logit | `model`, where the scores before softmax come in | score (for this) |
-| token | `model`, where a word is written in parts. `rag` measures with it | piece of a word |
+| token | `model`, first part: a part of a word, or a short whole word. `rag` measures with it | piece of a word |
+| greedy decoding | `model`: always taking the likeliest token | greedy search (that is the walk in `scale`) |
+| stateless | `model`: it keeps nothing from one call to the next | has no memory (as the only name) |
 | sampling | `model`, where the program picks a word by its probability | the pick, the luck |
 | temperature, top-k, top-p, softmax | `model` | |
 | hallucination | `rag` | made-up answer (once it is explained, both may stand) |
