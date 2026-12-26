@@ -1,5 +1,5 @@
 import deep from "@/data/chunk-deep.json";
-import { data } from "@/lib/search";
+import { data, rightScore } from "@/lib/search";
 
 const page = data.pages.find((p) => p.id === "refund-policy")!;
 const short = deep.long.find((r) => r.filler_words === 1000)!, long = deep.long.at(-1)!;
@@ -7,6 +7,8 @@ const short = deep.long.find((r) => r.filler_words === 1000)!, long = deep.long.
 export const TOPICS = data.sets.section.chunks.filter((c) => c.page === page.id).map((c) => c.head!);
 export const SECTIONS = deep.sections.map(({ sections, cos, top3 }) => ({ sections, cos, top3 }));
 export const QUESTIONS = deep.questions;
+/** The right section with its page title, as search saves it. */
+export const TITLED = rightScore("section");
 export const FACT = deep.fact;
 export const ASKED = deep.question;
 export const ERROR = deep.error;

@@ -2,7 +2,7 @@ import { ArrowDownIcon, CpuIcon, FilesIcon, MessageSquareIcon } from "lucide-rea
 import type { ReactNode } from "react";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { ASKED, ERROR, FACT, LIMIT, QUESTIONS, READ, RULE, SECTIONS, SHORT, TOPICS } from "./chunk-deep.data";
+import { ASKED, ERROR, FACT, LIMIT, QUESTIONS, READ, RULE, SECTIONS, SHORT, TITLED, TOPICS } from "./chunk-deep.data";
 import { Ask, Bars, Formula, Mark, Note, now, range, Ticks, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -60,7 +60,7 @@ export function Blur({ at }: { at: number }) {
       </ul>
       <Down ms={500} />
       <p className="sc-fade mb-[0.5em] text-center font-semibold" style={wait(550)}>One vector for the whole page</p>
-      <div className="flex justify-center text-[1.3em]"><Cells values={AVERAGE} ms={600} drop strong more /></div>
+      <div className="flex justify-center text-[1.3em]"><Cells values={["", "", "", "", "", ""]} ms={600} drop strong more /></div>
     </div>
   );
   return (
@@ -167,9 +167,9 @@ export function Dilute({ at }: { at: number }) {
       <p className="sc-fade t-small mt-[1em] flex items-center justify-center gap-[0.5em] text-muted-foreground" style={wait(800)}><i aria-hidden="true" className="block h-[0.3em] w-[2em] rounded-full bg-meaning" />The first line is the right section</p>
     </div>
   );
-  if (at === 2) return (
+  if (at === 2 || at === 3) return (
     <div className={LARGE}>
-      <Bars label="6.8em" room="3.2em" step={150} thick="1.7em" gap="0.7em" rows={SECTIONS.map((s) => ({ label: sections(s.sections), value: s.cos, text: s === first || s === last ? s.cos.toFixed(2) : "", tone: "meaning" }))} />
+      <Bars label="6.8em" room="3.2em" step={150} thick="1.7em" gap="0.7em" rows={[...(at === 3 ? [{ label: "With page title", value: TITLED, text: TITLED.toFixed(2), tone: "quiet" as const }] : []), ...SECTIONS.map((s) => ({ label: sections(s.sections), value: s.cos, text: s.cos.toFixed(2), tone: "meaning" as const }))]} />
       <Note className="mt-[1.2em]" ms={700}>Average score of {QUESTIONS} questions, with the model embeddinggemma.</Note>
     </div>
   );
@@ -230,7 +230,7 @@ function Long({ at }: { at: number }) {
   const read = at >= 3;
   return (
     <div className={BOX}>
-      <p className="mb-[0.5em] font-semibold">A long text of 3,000 words</p>
+      <p className="mb-[0.5em] font-semibold">3,000 words: help pages, repeated</p>
       <div className="rounded-lg border bg-card px-[0.9em] py-[0.6em]">
         <ol aria-hidden="true" className={cn("flex flex-col gap-[0.32em] min-[900px]:gap-[0.36em]", `${LOW}gap-[0.2em]`)}>
           {range(lines).map((i) => (
@@ -243,10 +243,37 @@ function Long({ at }: { at: number }) {
           ))}
         </ol>
         {/* On a phone the whole sentence has room only while the words are about it. */}
-        <p className={cn("t-small mt-[0.6em]", read && "opacity-50")}>{stacked && at === 2 ? "The last sentence" : <Mark>{FACT}</Mark>}</p>
+        <p className={cn("t-small mt-[0.6em]", read && "opacity-50", at === 0 && "invisible")}>{stacked && at === 2 ? "The last sentence" : <Mark>{FACT}</Mark>}</p>
       </div>
       {read ? <p className="sc-fade t-small mt-[0.4em] text-right text-muted-foreground" style={wait(500)}>Pale: not read</p> : null}
     </div>
+  );
+}
+
+/** The ways to cut, with what each one does and the point that the thought is about. */
+const SPLITTERS = [
+  { name: "Your own code", from: "", does: "Cuts every 1,000 characters." },
+  { name: "RecursiveCharacterTextSplitter", from: "LangChain", does: "Cuts at paragraphs, lines, words, then inside a word." },
+  { name: "MarkdownHeaderTextSplitter", from: "LangChain", does: "Cuts at headings." },
+  { name: "SentenceSplitter", from: "LlamaIndex", does: "Tries to keep sentences whole." },
+];
+const MARKED = [0, 1, 1, 2, 3];
+const POINTS = ["", "", "chunk_size = 512 counts characters", "strip_headers = False", "chunk_size = 1,024 counts tokens"];
+
+export function Splitters({ at }: { at: number }) {
+  return (
+    <ul className="mx-auto flex max-w-[32em] flex-col gap-[0.7em] max-[899px]:gap-[0.4em]">
+      {SPLITTERS.map((s, i) => {
+        const on = MARKED[at] === i;
+        return (
+          <li key={s.name} {...now(on)} className={cn("rounded-lg border bg-card px-[0.9em] py-[0.6em] max-[899px]:py-[0.3em]", on && "border-[1.5px] border-foreground")}>
+            <p className="flex flex-wrap items-baseline justify-between gap-x-[0.8em]"><b className="font-semibold break-all">{s.name}</b>{s.from ? <span className="t-small text-muted-foreground">{s.from}</span> : null}</p>
+            <p className="t-small">{s.does}</p>
+            {on && POINTS[at] ? <p key={at} className="sc-in t-small mt-[0.2em] font-mono"><Mark>{POINTS[at]}</Mark></p> : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
