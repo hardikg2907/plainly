@@ -254,7 +254,7 @@ export const measure: Lesson = {
     },
     {
       id: "sure-use-ask", kind: "choice",
-      ask: "Your search finds all 30 test questions, with a confidence interval of 100% to 100%. Your manager wants to promise that it always works. What do you say?",
+      ask: "All 30 test questions pass, so the confidence interval is 100% to 100%. May your manager promise that search always works?",
       options: ["Yes, because even the low end of the interval is 100%", "Not yet. Let us add real questions from customers first", "Not yet. Let us draw 100,000 new tests, not 10,000"], ok: 1,
       miss: { 0: "The interval only mixes your 30 results. It never sees another question.", 2: "The bag still holds only “right”, so each new test still gives 100%." },
       hint: "What can never come out of this bag?",
