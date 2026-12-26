@@ -1,7 +1,9 @@
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, EqualIcon, FileTextIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { ASKED, BY_QUESTION, CARD, COST, EVEN, MIDDLE, MODEL, MOVED, NO_PAGE, OURS, PAGES, PLACED, PRICE, QUOTES, RULE, STRICT, TOKENS, TRIES, WINDOW, WITH_PAGE } from "./grounded-deep.data";
+import { ASKED, BY_QUESTION, COST, EVEN, MIDDLE, MODEL, MOVED, NO_PAGE, OURS, PAGES, PLACED, PRICE, QUOTES, REQUEST, RULE, STRICT, TOKENS, TRIES, WINDOW, WITH_PAGE } from "./grounded-deep.data";
+import { BASE } from "./rag-base";
 import { Ask, Bars, Mark, Note, now, Paper, range, Reply, Say, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -21,35 +23,32 @@ const KEYBOARD = "I opened a keyboard. How many days do I have to return it?";
 const NORMAL = "All other opened items follow the normal 30 days.";
 
 export function Named({ at }: { at: number }) {
+  if (at < 2) return (
+    <div className={COLUMN}>
+      <Ask>{KEYBOARD}</Ask>
+      <div className="ml-auto flex w-fit flex-col items-end gap-[0.3em]">
+        <Reply>“You have 14 days to return it.”</Reply>
+        <p className="flex w-fit items-center gap-[0.4em] rounded-md border border-dashed border-control-border bg-card px-[0.7em] py-[0.25em] font-semibold"><FileTextIcon aria-hidden="true" className="size-[1.1em]" strokeWidth={1.8} />Refund policy</p>
+      </div>
+      {at === 1 ? (
+        <div className="sc-in" style={wait(150)}>
+          <Paper title="Refund policy" className={PAPER}>… <Mark>{NORMAL}</Mark></Paper>
+          <Say tone="bad" ms={600} className="mt-[0.5em]">the page says 30 days, not 14</Say>
+        </div>
+      ) : null}
+    </div>
+  );
   return (
     <div className={COLUMN}>
-      {at < 2 ? (
-        <>
-          <Ask>{KEYBOARD}</Ask>
-          <div className="ml-auto flex w-fit flex-col items-end gap-[0.3em]">
-            <Reply>“You have 14 days to return it.”</Reply>
-            <p className="flex w-fit items-center gap-[0.4em] rounded-md border border-dashed border-control-border bg-card px-[0.7em] py-[0.25em] font-semibold"><FileTextIcon aria-hidden="true" className="size-[1.1em]" strokeWidth={1.8} />Refund policy</p>
-          </div>
-          {at === 1 ? (
-            <div className="sc-in" style={wait(150)}>
-              <Paper title="Refund policy" className={PAPER}>… <Mark>{NORMAL}</Mark></Paper>
-              <Say tone="bad" ms={600} className="mt-[0.5em]">the page says 30 days, not 14</Say>
-            </div>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <Card title="A page title" ms={0}>
-            <p className="font-semibold">Refund policy</p>
-            <Say tone="ok" ms={300} className="mt-[0.3em]">code sees that this page exists</Say>
-            <p className="mt-[0.2em]"><Say tone="bad" ms={600}>not what the answer took from it</Say></p>
-          </Card>
-          <Card title="A quote" ms={650}>
-            <p>“{NORMAL}”</p>
-            <Say tone="ok" ms={900} className="mt-[0.3em]">code can look for it on the page</Say>
-          </Card>
-        </>
-      )}
+      <Card title="A page title" ms={0}>
+        <p className="font-semibold">Refund policy</p>
+        <Say tone="ok" ms={300} className="mt-[0.3em]">code sees that this page exists</Say>
+        <p className="mt-[0.2em]"><Say tone="bad" ms={600}>not what the answer took from it</Say></p>
+      </Card>
+      <Card title="A quote" ms={900}>
+        <p>“{NORMAL}”</p>
+        <Say tone="ok" ms={1100} className="mt-[0.3em]">code can look for it on the page</Say>
+      </Card>
     </div>
   );
 }
@@ -88,30 +87,31 @@ function Sum({ rule }: { rule: typeof OURS }) {
 const spot = (price: number) => `${(100 * (price - 1)) / (PRICE - 1)}%`;
 
 export function Cost({ at }: { at: number }) {
-  if (at === 0) return (
+  if (at < 2) return (
     <div className={COLUMN}>
-      <Card title="Our instruction" ms={0}><p>“{RULE.ours}”</p></Card>
-      <Card title="The stricter instruction" ms={300}><p>“{RULE.strict}”</p></Card>
+      <p className="t-small text-muted-foreground">Both start: “{BASE}”</p>
+      <Card title="Our instruction"><p>“{RULE.ours}”</p></Card>
+      {at === 1 ? <Card title="The stricter instruction" ms={150}><p>“{RULE.strict}”</p></Card> : null}
     </div>
   );
-  if (at === 1) return (
+  if (at === 2 || at === 3) return (
     <div className={COLUMN}>
       <table className="w-full table-fixed border-collapse text-left">
         <caption className="pb-[0.6em] text-left font-semibold">{count(ASKED)} questions with each instruction</caption>
-        <thead><tr className="border-b-[1.5px] border-muted-foreground align-bottom"><td className="w-[30%]" /><th scope="col" className="pr-[0.6em] pb-[0.4em] font-semibold">Wrong answers</th><th scope="col" className="pb-[0.4em] font-semibold">Wrong refusals</th></tr></thead>
+        <thead><tr className="border-b-[1.5px] border-muted-foreground align-bottom"><td className="w-[30%]" /><th scope="col" className="pr-[0.6em] pb-[0.4em] font-semibold">Wrong answers</th><th scope="col" className="pb-[0.4em] font-semibold">{at === 3 ? "Wrong refusals" : null}</th></tr></thead>
         <tbody>
           {([["Ours", OURS], ["Strict", STRICT]] as const).map(([name, r], i) => (
             <tr key={name} className="sc-in h-[3em] border-b" style={wait(200 + i * 300)}>
               <th scope="row" className="font-medium">{name}</th>
               <td className="text-[1.5em] font-semibold">{r.wrong}</td>
-              <td className="text-[1.5em] font-semibold">{r.refused}</td>
+              <td className="text-[1.5em] font-semibold">{at === 3 ? <span className="sc-fade">{r.refused}</span> : null}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
   );
-  if (at === 2) return (
+  if (at === 4) return (
     <div className={COLUMN}>
       <p className="font-semibold">{count(ASKED)} questions, with our instruction</p>
       <div>
@@ -125,7 +125,7 @@ export function Cost({ at }: { at: number }) {
       <p className="sc-fade text-center text-[1.35em] font-semibold max-[899px]:text-[1.1em]" style={wait(700)}>{OURS.made} + {OURS.misread} = {OURS.wrong} wrong answers</p>
     </div>
   );
-  if (at === 6) return (
+  if (at === 7) return (
     <div className={COLUMN}>
       {([["Our instruction", OURS, COST.oursEven, COST.strictEven], ["Strict instruction", STRICT, COST.strictEven, COST.oursEven]] as const).map(([name, r, mine, other], i) => (
         <div key={name} className="sc-in" style={wait(i * 500)}>
@@ -139,7 +139,7 @@ export function Cost({ at }: { at: number }) {
       ))}
     </div>
   );
-  if (at === 7) return (
+  if (at === 8) return (
     <div className={COLUMN}>
       <Caption className="!mb-0">Points that a wrong answer costs. A wrong refusal costs 1.</Caption>
       <div className="relative mx-[0.6em] mt-[3.4em] mb-[2.2em]">
@@ -154,7 +154,7 @@ export function Cost({ at }: { at: number }) {
       </div>
     </div>
   );
-  const strict = at === 5;
+  const strict = at === 6;
   return (
     <div className={COLUMN}>
       <p className="font-semibold">{count(ASKED)} questions, with {strict ? "the strict" : "our"} instruction</p>
@@ -173,16 +173,19 @@ const bare = (s: string) => s.toLowerCase().replace(/\.$/, "");
 const Code = ({ children }: { children: ReactNode }) => <span className="whitespace-pre-wrap">{children}</span>;
 
 export function Lay({ at }: { at: number }) {
-  if (at < 2) return (
+  if (at < 4) return (
     <div className={COLUMN}>
       <Paper title="Refund policy" className={PAPER}>
-        … {at ? <span className="sc-fade rounded-[0.1875rem] border-[1.5px] border-dashed border-bad px-[0.15em] font-semibold">We do not</span> : null} <Mark>pay refunds in cash.</Mark>
+        … {at >= 2 ? <span className={cn("rounded-[0.1875rem] border-[1.5px] border-dashed px-[0.15em] font-semibold", at === 2 ? "sc-fade border-bad" : "border-good")}>We do not</span> : "We do not"}{" "}
+        {at ? <Mark>pay refunds in cash.</Mark> : "pay refunds in cash."}
       </Paper>
-      <Card title="The quote"><p>“pay refunds in cash.”</p></Card>
-      {at ? <Say key="bad" tone="bad" ms={600}>the whole sentence says the opposite</Say> : <Say key="ok" tone="ok" ms={500}>the check says: yes, it is on the page</Say>}
+      {at ? <Card title="The quote"><p>“{at === 3 ? CASH : "pay refunds in cash."}”</p></Card> : null}
+      {at === 1 ? <Say key="ok" tone="ok" ms={500}>the check says: yes, it is on the page</Say> : null}
+      {at === 2 ? <Say key="bad" tone="bad" ms={600}>the whole sentence says the opposite</Say> : null}
+      {at === 3 ? <Say key="whole" tone="ok" ms={400}>a whole sentence of the page</Say> : null}
     </div>
   );
-  if (at === 2) return (
+  if (at === 4) return (
     <div className={COLUMN}>
       <Paper title="Refund policy" className={PAPER}>… {CASH}</Paper>
       <Card title="The quote" ms={150}><p><Mark>“</Mark><Mark>w</Mark>e do not pay refunds in cash<Mark>”</Mark></p></Card>
@@ -190,20 +193,24 @@ export function Lay({ at }: { at: number }) {
       <Note ms={900}>Marked: quote marks, a small w, and no dot.</Note>
     </div>
   );
-  if (at === 3) {
+  if (at === 5) return (
+    <div className={COLUMN}>
+      <div>
+        <Caption>Of {QUOTES.n} quotes, found on a page</Caption>
+        <Bars label="7.4em" room="2.4em" thick="1.8em" gap="0.8em" step={300} rows={[
+          { id: "exact", label: "As written", value: QUOTES.exact / QUOTES.n, text: QUOTES.exact },
+          { id: "bare", label: "No outer marks", value: QUOTES.unquoted / QUOTES.n, text: QUOTES.unquoted },
+        ]} />
+      </div>
+    </div>
+  );
+  if (at === 6) {
     const steps: [string, string][] = [["as written", "“We do not  pay refunds in cash”"], ["small letters", "“we do not  pay refunds in cash”"], ["one kind of quote mark", "\"we do not  pay refunds in cash\""], ["single spaces", "\"we do not pay refunds in cash\""]];
     return (
       <div className={COLUMN}>
-        <div>
-          <Caption>Of {QUOTES.n} quotes, found on a page</Caption>
-          <Bars label="7.4em" room="2.4em" thick="1.3em" gap="0.45em" step={300} rows={[
-            { id: "exact", label: "As written", value: QUOTES.exact / QUOTES.n, text: QUOTES.exact },
-            { id: "bare", label: "No outer marks", value: QUOTES.unquoted / QUOTES.n, text: QUOTES.unquoted },
-          ]} />
-        </div>
         <ol className="flex flex-col gap-[0.35em]">
           {steps.map(([name, text], i) => (
-            <li key={name} className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.25em]" style={wait(400 + i * 180)}>
+            <li key={name} className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.25em]" style={wait(i * 200)}>
               <Caption className="!mb-0">{name}</Caption><Code>{text}</Code>
             </li>
           ))}
@@ -217,81 +224,44 @@ export function Lay({ at }: { at: number }) {
         <Caption>The page, one sentence in a line</Caption>
         <ul className="flex flex-col gap-[0.35em]">
           {[...BEFORE, CASH].map((s, i) => (
-            <li key={s} className={cn("sc-in rounded-lg border bg-card px-[0.7em] py-[0.3em]", i === BEFORE.length && "border-[1.5px] border-good")} style={wait(i * 200)}>{bare(s)}</li>
+            <li key={s} className={cn("sc-soft rounded-lg border bg-card px-[0.7em] py-[0.3em]", at === 8 && i === BEFORE.length && "border-[1.5px] border-good")}>{bare(s)}</li>
           ))}
         </ul>
       </div>
-      <div>
-        <Caption>The quote</Caption>
-        <p className="sc-drop rounded-lg border-[1.5px] border-good bg-good-soft px-[0.7em] py-[0.3em] font-semibold" style={wait(500)}>{bare(CASH)}</p>
-      </div>
-      <Say tone="ok" ms={900}>a whole sentence: it passes</Say>
+      {at === 8 ? (
+        <>
+          <div>
+            <Caption>The quote</Caption>
+            <p className="sc-drop rounded-lg border-[1.5px] border-good bg-good-soft px-[0.7em] py-[0.3em] font-semibold">{bare(CASH)}</p>
+          </div>
+          <Say tone="ok" ms={500}>a whole sentence: it passes</Say>
+        </>
+      ) : null}
     </div>
   );
 }
 
-/** One row of all pages in the prompt. The right one is taller and dark, and it travels when its place changes. */
-function Row({ at, flip, ms = 0 }: { at: number; flip?: boolean; ms?: number }) {
+/** One row of all pages in the prompt. The right one is taller and dark. */
+function Row({ at }: { at: number }) {
   return (
     <div aria-hidden="true" className="flex h-[2.3em] items-end gap-[1.5px] max-[899px]:h-[1.7em]">
-      {range(PAGES).map((i) => {
-        const right = i === at - 1;
-        return <i key={right ? "right" : i < at - 1 ? i : i - 1} data-flip={right && flip ? "sheet" : undefined}
-          className={cn("block min-w-0 flex-1 rounded-[1.5px] border", right ? "h-full border-foreground bg-foreground" : "h-[70%] border-control-border bg-card", !flip && "sc-fade")} style={wait(ms)} />;
-      })}
+      {range(PAGES).map((i) => <i key={i} className={cn("block min-w-0 flex-1 rounded-[1.5px] border", i === at - 1 ? "h-full border-foreground bg-foreground" : "h-[70%] border-control-border bg-card")} />)}
     </div>
   );
 }
 const PLACES = [["first", 1, "First"], ["middle", MIDDLE, "In the middle"], ["last", PAGES, "Last"]] as const;
-/** One box for each try. A box without a result has a question mark. */
-function Tries({ right, ms = 0 }: { right?: number; ms?: number }) {
-  return (
-    <span className="inline-flex gap-[0.25em]" role="img" aria-label={right === undefined ? "No result yet" : `${right} of ${TRIES} right`}>
-      {range(TRIES).map((i) => {
-        const ok = right !== undefined && i < right;
-        return <i key={i} className={cn("sc-in grid size-[1.6em] place-items-center rounded-[0.25rem] border not-italic", right === undefined ? "border-control-border bg-card" : ok ? "border-good bg-good-soft text-good" : "border-bad bg-bad-soft text-bad")} style={wait(ms + i * 60)}>
-          {right === undefined ? <span className="t-small">?</span> : ok ? <CheckIcon className="size-[1em]" strokeWidth={3} /> : <XIcon className="size-[1em]" strokeWidth={3} />}
-        </i>;
-      })}
-    </span>
-  );
-}
-const CardPage = () => <Paper title="Gift cards" className={PAPER}>Gift cards are sent by email and last <Mark>three years</Mark>.</Paper>;
 
-export function Sheets({ at }: { at: number }) {
-  if (at === 0) return (
+export function Sheets() {
+  return (
     <div className={COLUMN}>
-      <div>
+      <div className="sc-in">
+        <p className="t-small mb-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.35em]">{BASE} {RULE.ours}</p>
         <p className="flex flex-wrap justify-between gap-x-[1em] font-medium"><span>All {PAGES} pages: about {count(TOKENS)} tokens</span><span className="text-muted-foreground">context window {count(WINDOW)}</span></p>
         <div aria-hidden="true" className="mt-[0.3em] h-[1.1em] overflow-hidden rounded-md border-[1.5px] border-muted-foreground bg-card"><span className="sc-bar block h-full bg-foreground/35" style={{ width: `${(100 * TOKENS) / WINDOW}%` }} /></div>
       </div>
       {PLACES.map(([key, place, name], i) => (
         <div key={key} className="sc-in" style={wait(400 + i * 350)}><Caption>{name}</Caption><Row at={place} /></div>
       ))}
-    </div>
-  );
-  if (at === 3) return (
-    <div className={COLUMN}>
-      <ul className="flex flex-col gap-[0.5em] max-[899px]:gap-[0.3em]">
-        {PLACES.map(([key, , name], i) => (
-          <li key={key} className="flex items-center justify-between gap-[1em]"><span className="font-medium">{name}</span><Tries right={CARD[key]} ms={i * 350} /></li>
-        ))}
-      </ul>
-      <Row at={PAGES} flip />
-      <div className="ml-auto"><Reply tone="bad">“{CARD.sample}”</Reply></div>
-    </div>
-  );
-  return (
-    <div className={COLUMN}>
-      <Ask>{CARD.ask}</Ask>
-      {at === 1 ? <div className="sc-in"><CardPage /></div> : null}
-      <div><Caption>{at === 1 ? "All pages, the right one first" : "All pages, the right one last"}</Caption><Row at={at === 1 ? 1 : PAGES} flip /></div>
-      {at === 2 ? (
-        <ul className="flex flex-col gap-[0.5em]">
-          <li className="flex items-center justify-between gap-[1em]"><span className="font-medium">First</span><Tries right={CARD.first} /></li>
-          <li className="flex items-center justify-between gap-[1em]"><span className="font-medium">Last</span><Tries ms={600} /></li>
-        </ul>
-      ) : null}
     </div>
   );
 }
@@ -307,47 +277,30 @@ const GRID = "grid grid-cols-15 gap-[0.2em]";
 export function Tally({ at }: { at: number }) {
   if (at === 0) return (
     <div className={COLUMN}>
-      <p className="font-semibold">Right answers of {TRIES}, for each of {BY_QUESTION.length} questions</p>
-      {PLACES.map(([key, , name], i) => (
-        <div key={key}>
-          <Caption>{name}</Caption>
-          <ul aria-label={`${name}: ${BY_QUESTION.map((q) => q[key]).join(", ")}`} className={GRID}>
-            {BY_QUESTION.map((q, k) => <li key={k} className="sc-in grid h-[1.9em] place-items-center rounded-[0.25rem] border border-control-border bg-card font-semibold" style={wait(i * 250 + k * 30)}><span className="t-small">{q[key]}</span></li>)}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-  if (at === 1) return (
-    <div className={COLUMN}>
       <p className="font-semibold">Right answers of {PLACED.of}</p>
       <Bars label="7.4em" room="2.4em" thick="2.2em" gap="1em" step={350} rows={PLACES.map(([key, , name]) => ({ id: key, label: name, value: PLACED[key] / PLACED.of, text: PLACED[key] }))} />
       <Note ms={1100}>{BY_QUESTION.length} questions, {TRIES} answers each, from {MODEL}.</Note>
     </div>
   );
-  if (at === 2) return (
+  if (at === 1) return (
     <div className={COLUMN}>
-      {([["middle", "From first to the middle"], ["last", "From first to last"]] as const).map(([key, title], i) => (
-        <div key={key}>
-          <p className="mb-[0.3em] font-semibold">{title}</p>
-          <ul aria-hidden="true" className={GRID}>
-            {BY_QUESTION.map((q, k) => {
-              const { Icon, box } = SIGN[signOf(q[key], q.first)];
-              return <li key={k} className={cn("sc-in grid h-[1.9em] place-items-center rounded-[0.25rem] border", box)} style={wait(i * 450 + k * 30)}><Icon className="size-[0.9em] max-w-full" strokeWidth={3} /></li>;
-            })}
-          </ul>
-          <p className="mt-[0.45em] flex flex-wrap gap-x-[1.2em]">
-            {(["worse", "better", "same"] as const).map((s) => { const { Icon } = SIGN[s]; return <span key={s} className="flex items-center gap-[0.3em]"><Icon aria-hidden="true" className="size-[1em]" strokeWidth={3} />{MOVED[key][s]} {s}</span>; })}
-          </p>
-        </div>
-      ))}
+      <p className="font-semibold">{BY_QUESTION.length} questions, from first to last</p>
+      <ul aria-hidden="true" className={GRID}>
+        {BY_QUESTION.map((q, k) => {
+          const { Icon, box } = SIGN[signOf(q.last, q.first)];
+          return <li key={k} className={cn("sc-in grid h-[1.9em] place-items-center rounded-[0.25rem] border", box)} style={wait(k * 30)}><Icon className="size-[0.9em] max-w-full" strokeWidth={3} /></li>;
+        })}
+      </ul>
+      <p className="flex flex-wrap gap-x-[1.2em]">
+        {(["worse", "better", "same"] as const).map((s) => { const { Icon } = SIGN[s]; return <span key={s} className="flex items-center gap-[0.3em]"><Icon aria-hidden="true" className="size-[1em]" strokeWidth={3} />{MOVED.last[s]} {s}</span>; })}
+      </p>
     </div>
   );
   return (
     <div className={COLUMN}>
       <Card title="Liu and others, 2023" ms={0}><p>Long prompts: lost in the middle</p></Card>
       <Card title="Chroma, 2025" ms={300}><p>One simple task: no clear effect</p></Card>
-      <Card title="Your own test" ms={700} className="border-[1.5px] border-foreground">
+      <Card title="Your own test" ms={600} className="border-[1.5px] border-foreground">
         <p>The same questions, two orders of a short prompt</p>
         <div aria-hidden="true" className="mt-[0.5em] flex gap-[2em]">
           {[[true, false, false], [false, false, true]].map((pages, i) => (
@@ -380,10 +333,20 @@ const Legend = ({ sign, box, children }: { sign: ReactNode; box: string; childre
 );
 
 export function Graded({ at }: { at: number }) {
-  if (at < 2) return (
+  if (at === 1) return (
+    <div className={COLUMN}>
+      <p className="font-semibold">The {QUOTES.rejected} rejected quotes</p>
+      <ul className="flex flex-col gap-[0.5em]">
+        {([[QUOTES.empty, "the reply had no quote"], [QUOTES.piece, "only a piece of a sentence"], [QUOTES.rejected - QUOTES.empty - QUOTES.piece, "on no page as written"]] as const).map(([n, why], i) => (
+          <li key={why} className="sc-in flex items-baseline gap-[0.8em] rounded-lg border bg-card px-[0.95em] py-[0.5em]" style={wait(i * 300)}><b className="w-[1.6em] text-[1.4em] font-semibold">{n}</b>{why}</li>
+        ))}
+      </ul>
+    </div>
+  );
+  if (at === 0 || at === 2) return (
     <div className={COLUMN}>
       <p className="font-semibold">{QUOTES.n} quotes and their answers</p>
-      <Checked marked={at === 1} />
+      <Checked marked={at === 2} />
       <ul className="flex flex-wrap gap-x-[1.2em] gap-y-[0.2em]">
         <Legend box="border-muted-foreground bg-card" sign={<CheckIcon className="size-[0.85em]" />}>{QUOTES.passed} quotes passed</Legend>
         {at ? <Legend box="border-bad bg-bad text-background" sign={<XIcon className="size-[0.85em]" strokeWidth={3} />}>{QUOTES.passedWrong} of them: wrong answer</Legend>
@@ -392,11 +355,12 @@ export function Graded({ at }: { at: number }) {
       {at ? <Card title="One of these quotes" ms={500}><p>“{QUOTES.example.quote}”</p></Card> : null}
     </div>
   );
-  if (at === 2) return (
+  if (at === 3 || at === 4) return (
     <div className={COLUMN}>
       <Ask>{QUOTES.example.ask}</Ask>
       <Card title="Quote"><p>“{QUOTES.example.quote}”</p><Say tone="ok" className="mt-[0.3em]">passed: it is on the page</Say></Card>
-      <div className="sc-in ml-auto" style={wait(200)}><Reply tone="bad">“{QUOTES.example.answer}”</Reply></div>
+      <div className={cn("ml-auto", at === 3 && "sc-in")} style={wait(200)}><Reply tone="bad">“{QUOTES.example.answer}”</Reply></div>
+      {at === 4 ? <p className="sc-in ml-auto"><Say tone="bad">the check never read this</Say></p> : null}
     </div>
   );
   return (
@@ -407,6 +371,42 @@ export function Graded({ at }: { at: number }) {
       </Paper>
       <Card title="The quote" ms={300}><p><Mark>{QUOTES.gluedHeading}</Mark> {QUOTES.gluedExample.slice(QUOTES.gluedHeading.length + 1)}</p></Card>
       <Say tone="bad" ms={800}>rejected: the page has no such sentence</Say>
+    </div>
+  );
+}
+
+/** A line of the request. The part that the thought is about is lit. */
+const Json = ({ lit, children }: { lit: boolean; children: ReactNode }) => (
+  <span {...now(lit)} className={cn("sc-soft block rounded-[0.25rem] border-l-[0.1875rem] pl-[0.6em]", lit ? "border-foreground bg-accent font-semibold" : "border-transparent")}>{children}</span>
+);
+/** The text of a message, set in under its line, also where it wraps. */
+const Said = ({ children }: { children: ReactNode }) => <span className="block pl-[4ch] max-[899px]:pl-[2ch]">{children}</span>;
+const BLOCK = "t-small overflow-hidden rounded-lg border bg-card px-[0.6em] py-[0.5em] font-mono whitespace-pre-wrap break-words";
+const json = (s: string) => JSON.stringify(s);
+
+export function Request({ at }: { at: number }) {
+  const stacked = useMedia(STACKED);
+  if (at === 3) return (
+    <div className={COLUMN}>
+      <Caption className="!mb-0">The reply, only the part that your code reads</Caption>
+      <pre className={BLOCK}>{`{\n  "message": {\n    "role": "assistant",`}<Json lit>{`  "content": ${json(REQUEST.reply)}`}</Json>{`  },\n  …\n}`}</pre>
+      <Say tone="bad" ms={500}>the page says 30 days</Say>
+    </div>
+  );
+  // The line breaks of the string are drawn as lines, so that the reader can read the prompt.
+  // A phone has room for one long part, so the others stay closed until a thought speaks about them.
+  const system = stacked && at !== 1 ? "…" : json(REQUEST.system).replaceAll("\\n\\n", "\n");
+  return (
+    <div className={COLUMN}>
+      <Caption className="!mb-0">The request, sent to the model</Caption>
+      {stacked && at === 1 ? <pre className={BLOCK}><Json lit>{`{"role": "system", "content":`}<Said>{`${system}}`}</Said></Json></pre> : <pre className={BLOCK}>
+        {`{\n  "model": ${json(REQUEST.model)},\n  "messages": [`}
+        <Json lit={at === 1}>{`  {"role": "system", "content":`}<Said>{`${system}},`}</Said></Json>
+        <Json lit={at === 2}>{`  {"role": "user", "content":`}<Said>{`${stacked && at !== 2 ? "…" : json(REQUEST.user)}}`}</Said></Json>
+        {"  ],"}
+        <Json lit={at === 2}>{`"options": {"temperature": 1, …}`}</Json>
+        {"}"}
+      </pre>}
     </div>
   );
 }

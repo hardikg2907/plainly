@@ -1,12 +1,27 @@
 import deep from "../../data/grounded-deep.json";
 import data from "../../data/grounded.json";
 
+import { BASE } from "./rag-base";
+
 // Only plain values: the build keeps them and leaves the files that they come from.
 const { counts, each, questions, rules } = data;
 export const N = questions.direct.length * each;
 export const MODEL = data.model;
-const withoutStart = (rule: string) => rule.replace("Use only the pages below. ", "");
-export const RULE = { ours: withoutStart(rules.rule), strict: withoutStart(rules.strict) };
+export const RULE = { ours: rules.rule, strict: rules.strict };
+
+/**
+ * The request behind the answer `samples.keyboard`, as `scripts/record_grounded.mjs` sent it: the strict instruction, three whole pages, seed 1.
+ * The text of each page is left out after its title.
+ */
+const PAGE_TITLES = ["Refund policy", "Cancel an order", "Lost deliveries"];
+const keyboard = questions.direct.find((q) => q.id === "keyboard")!;
+export const REQUEST = {
+  model: data.model,
+  system: [`${BASE} ${rules.strict}`, ...PAGE_TITLES.map((title) => `# ${title} …`)].join("\n\n"),
+  user: keyboard.ask,
+  pages: PAGE_TITLES,
+  reply: data.samples.keyboard,
+};
 
 /** Two rules on the same questions, and what each error costs. All of it is made up. */
 export const ASKED = 2000, NO_PAGE = ASKED / 10, WITH_PAGE = ASKED - NO_PAGE, PRICE = 5;
@@ -26,7 +41,6 @@ export const REAL = { ours: measured("missingRule", "threeRule"), strict: measur
 const { place } = deep;
 export const PAGES = deep.pages, MIDDLE = deep.middlePlace, TRIES = deep.seeds;
 export const TOKENS = Math.round(place.tokens / 100) * 100, WINDOW = place.window;
-export const CARD = place.example;
 /** The same request for a quote, without and with words for "I don't know". */
 export const FORMAT = { rule: counts.missingRule.direct.wrong, quote: counts.missingQuote.direct.wrong, fair: deep.format.without.wrong };
 export const PLACED = { first: place.first, middle: place.middle, last: place.last, of: place.of };

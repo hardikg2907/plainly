@@ -61,6 +61,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | LLM judge | `measure`, with faithfulness | second model (once it is explained) |
 | rule of three | `measure`, after an interval of 100% to 100% | |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
+| trace | `grounded`: a saved record of each step of one question | log (for this record) |
 | prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
 | follow-up question | `chat`: a message that needs the messages before it | second question |
 | standalone question | `chat`: one that makes sense alone | full question, complete query |

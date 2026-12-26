@@ -1,0 +1,15 @@
+{
+ "model": "qwen3.5:2b",
+ "seeds": 20,
+ "ask": "I opened a keyboard. How many days do I have to return it?",
+ "right": {
+  "one": 13,
+  "three": 13,
+  "oneStrict": 19,
+  "threeStrict": 6
+ },
+ "sample": {
+  "quote": "All other opened items follow the normal 30 days.",
+  "answer": "You have 30 days to return it."
+ }
+}

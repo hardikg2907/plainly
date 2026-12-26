@@ -36,9 +36,9 @@ export const round: Round = [
   {
     ask: "Good. Now it does answer, and users should be able to trust it. How do you show them citations?", ok: 1,
     fact: {
-      say: `In a second test, we asked our model ${asked} times for an answer and a quote, with the right page in the prompt. ${copied} quotes stand on a page, word for word. In ${copiedButWrong} of these ${copied}, the answer is still wrong.`,
+      say: `In a second test, we asked our model ${asked} times for an answer and a quote, with the right page in the prompt. ${copied} quotes are the words of a page, if marks and capital letters don’t count. In ${copiedButWrong} of these, the answer is still wrong.`,
       pic: `A table: ${asked} answers with a quote, ${copied} with a real quote, and ${copiedButWrong} with a real quote and a wrong answer.`,
-      panel: { p: "table", title: "Quotes from our small model", head: ["What we counted", "Answers"], rows: [["All answers", String(asked)], ["The quote is on a page, word for word", String(copied)], ["The quote is real, and the answer is wrong", String(copiedButWrong)]], strong: 2 },
+      panel: { p: "table", title: "Quotes from our small model", head: ["What we counted", "Answers"], rows: [["All answers", String(asked)], ["The quote’s words are on a page", String(copied)], ["The quote is real, and the answer is wrong", String(copiedButWrong)]], strong: 2 },
     },
     options: [
       { text: "The model writes the address of the page under its answer, and the user can open it", why: "A model writes likely text, so the address can be wrong. Your code knows the real one." },

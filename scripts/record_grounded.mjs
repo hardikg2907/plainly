@@ -3,6 +3,7 @@
 // It takes about 40 minutes and can stop and go on.
 // Needs Ollama with qwen3.5:2b and embeddinggemma. Run: node scripts/record_grounded.mjs answers.json
 // `answers.json` gets every answer. With `--mark` the script asks no model and marks the saved answers again.
+// With `--keyboard` it asks only the keyboard question, 20 times each with one and three pages, in a few minutes.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -116,6 +117,39 @@ async function record() {
   return saved;
 }
 
+/** One question with and without the two other pages, to see if they are in the way. */
+const KEYBOARD_SETTINGS = { one: { n: 1, rule: "plain" }, three: { n: 3, rule: "plain" }, oneStrict: { n: 1, rule: "strict" }, threeStrict: { n: 3, rule: "strict" } };
+/** The answers, from 0, where a person's mark differs from the pattern "30, and not 14". A person read all 80. */
+const KEYBOARD_READ = { right: ["one/2", "one/3", "one/8", "one/10", "three/1", "three/6", "three/14", "three/17", "oneStrict/15", "threeStrict/16", "threeStrict/19"], wrong: ["one/18"] };
+/** Shows that the answers are still the ones that a person read. */
+const KEYBOARD_PRINT = "ce4318ef9554";
+/** A recorded reply with a quote whose answer says no more than the quote does. */
+const KEYBOARD_SAMPLE = 7;
+async function keyboardTest() {
+  const q = QUESTIONS.find((x) => x.id === "keyboard"), seeds = 20;
+  const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  if (!process.argv.includes("--mark")) {
+    const near = await neighbours();
+    for (const [name, { n, rule }] of Object.entries({ ...KEYBOARD_SETTINGS, threeQuote: { n: 3, rule: "quote" } })) {
+      for (let seed = 0; seed < seeds; seed++) {
+        if (saved[name]?.[seed]) continue;
+        const system = `${base} ${RULES[rule]}\n\n${pagesFor({ n, right: true }, q, seed, near).map((id) => pageOf(id).text).join("\n\n")}`;
+        const r = await post("chat", { model: MODEL, stream: false, think: false, options: { temperature: 1, seed: seed + 1, num_predict: 120, num_ctx: 4096 }, messages: [{ role: "system", content: system }, { role: "user", content: q.ask }] });
+        (saved[name] ??= [])[seed] = r.message.content.trim();
+        fs.writeFileSync(file, JSON.stringify(saved, null, 1));
+      }
+    }
+  }
+  const print = createHash("sha256").update(Object.keys(KEYBOARD_SETTINGS).flatMap((name) => saved[name]).join("\n")).digest("hex").slice(0, 12);
+  if (print !== KEYBOARD_PRINT) throw new Error(`These are other answers than a person read. Read them, fill KEYBOARD_READ, and set KEYBOARD_PRINT to ${print}.`);
+  const right = (key, text) => KEYBOARD_READ.right.includes(key) || (!KEYBOARD_READ.wrong.includes(key) && /\b30\b/.test(text) && !/\b14\b/.test(text));
+  const counts = Object.fromEntries(Object.keys(KEYBOARD_SETTINGS).map((name) => [name, saved[name].filter((text, i) => right(`${name}/${i}`, text)).length]));
+  const reply = saved.threeQuote[KEYBOARD_SAMPLE];
+  const out = { model: MODEL, seeds, ask: q.ask, right: counts, sample: { quote: quoteOf(reply).replace(/^"|"$/g, ""), answer: answerOf(reply) } };
+  fs.writeFileSync(path.join(root, "src/data/grounded-keyboard.json"), JSON.stringify(out, null, 1) + "\n");
+  console.log(counts, out.sample);
+}
+
 /** The words that say "the pages don't have it". */
 const REFUSES = /(don['’]t|do not|doesn['’]t|does not|didn['’]t|not) (know|have|say|state|specify|mention|contain|provide|list|include|give|cover|answer|find|see)|(can['’]t|cannot|can not|could not|couldn['’]t|unable to) (find|answer|tell|determine|confirm|say|provide)|no (information|mention|details?|specific|answer|data|page)|not (sure|certain|specified|stated|mentioned|provided|listed|given|covered|clear|completely sure)|unknown/i;
 const NUMBER = /\d|\b(one|two|three|five|six|ten|first)\b/i;
@@ -166,6 +200,10 @@ function mark(key, set, q, text) {
   return { is: yes === q.yes ? "right" : "wrong", read: !start };
 }
 
+if (process.argv.includes("--keyboard")) {
+  await keyboardTest();
+  process.exit(0);
+}
 const saved = process.argv.includes("--mark") ? JSON.parse(fs.readFileSync(file, "utf8")) : await record();
 const print = createHash("sha256").update(Object.keys(read).sort().map((key) => { const [name, q, seed] = key.split("/"); return `${key} ${saved.answers[name]?.[q]?.[seed]}`; }).join("\n")).digest("hex").slice(0, 12);
 if (print !== PRINT) throw new Error(`These are other answers than a person read. Read them, fill READ, and set PRINT to ${print}.`);
@@ -191,7 +229,7 @@ if (open.length) console.log(`Read these ${open.length}:\n${open.join("\n")}`);
 for (const [name, r] of Object.entries(out)) console.log(name, JSON.stringify({ direct: r.direct, step: r.step }), r.quotes ? JSON.stringify(r.quotes) : "", Object.entries(r.by).filter(([, c]) => c.wrong + c.refused > 0).map(([q, c]) => `${q} ${c.right}/${c.wrong}/${c.refused}`).join(", "));
 
 /** Real answers that the pictures of the lesson show. The first number after the question is the seed. */
-const SAMPLES = { keyboard: "threeStrict/keyboard/0", eight: "threeStrict/eight/1", invented: "missing/gift/5", good: "threeQuote/keyboard/5", changed: "threeQuote/keyboard/0", real: "threeQuote/card/3" };
+const SAMPLES = { keyboard: "threeStrict/keyboard/0", eight: "threeStrict/eight/1", invented: "missing/gift/5", changed: "threeQuote/keyboard/0", real: "threeQuote/card/3" };
 const samples = Object.fromEntries(Object.entries(SAMPLES).map(([k, key]) => {
   const [name, q, seed] = key.split("/"), text = saved.answers[name][q][seed];
   return [k, SETTINGS[name].rule === "quote" ? { quote: quoteOf(text).replace(/^"|"$/g, ""), answer: answerOf(text) } : text];

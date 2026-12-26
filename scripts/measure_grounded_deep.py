@@ -156,8 +156,10 @@ def quotes(rows):
     # A heading joined to the sentence under it: without the heading, the quote would pass.
     heads = [next((h for page in pages for h in re.findall(r"^## (.+)$", page, re.M) if q.startswith(h + " ") and passes(q[len(h):], page)), None) for q, pages in rejected]
     glued = sum(bool(h) for h in heads)
+    empty = sum(not q for q, _ in rejected)
+    piece = sum(bool(q) and any(q in p for p in pages) for q, pages in rejected)
     example = next((r, q) for r, q in passed if key(r) == "quotes/eight/2")
-    return {"n": len(rows), "passed": len(passed), "passedWrong": sum(mark(r) == "wrong" for r, _ in passed), "rejected": len(rejected), "glued": glued,
+    return {"n": len(rows), "passed": len(passed), "passedWrong": sum(mark(r) == "wrong" for r, _ in passed), "rejected": len(rejected), "empty": empty, "piece": piece, "glued": glued,
             "gluedHeading": next(h for h, (q, _) in zip(heads, rejected) if h and q.startswith("If a payment fails")),
             "gluedExample": next(raw.strip('"') for r, raw, _ in found if key(r) == "quotes/payment/0"),
             "exact": sum(bool(q) and any(q in p for p in pages) for _, q, pages in found),

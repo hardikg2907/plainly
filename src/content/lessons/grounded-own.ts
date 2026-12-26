@@ -82,7 +82,10 @@ while True:
     reply = ask_model(build_prompt(titles), question)
     parts = re.search(r"Quote:(.*?)Answer:(.*)", reply, re.S | re.I)
     if not parts:
-        print("Answer: " + reply)
+        if tidy(reply).strip(' ."!') == "i don't know":
+            print("Answer: " + reply)
+        else:
+            print("Check:  STOP. The reply has no quote")
         continue
     quote, answer = parts[1].strip(), parts[2].strip()
     source = next((title for title in titles if find_quote(quote, pages[title])), None)
