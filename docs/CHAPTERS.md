@@ -89,9 +89,8 @@ Its facts, its numbers and its build are checked, so the work is the story and t
 2. Read only the thoughts, one after the other, as a voice would. Where it is a list, tell it again as a story: a problem, the obvious way, where it fails, the better way. Where it is good, leave it.
 3. Repair words and picture together. A thought that holds two ideas becomes two thoughts. When a reader asks “why?” or “how?” and nothing answers, add the thought. A whole step may be new too, when the story needs it: give it its own `id`, and put `why` first in “How it works” when it is missing.
 4. Keep the `id` of each step, the measured numbers and the names in the build. A reader who is in the middle of the lesson goes on at that `id`. Answers to questions are not saved, so a question may change its words, its options and its kind. A name in the code that must change has its old name in `was`. A claim that is new needs an opened source.
-5. Take the lesson out of the list `TWO_TERMS` in `src/content/tone.test.ts` when it is there.
-6. Look at what stands around the lesson, because it repeats its words: `minutes` (a test compares it), the question, the cases, the follow-up round, the meanings in `src/content/words.ts`, and `docs/TERMS.md`. Change the parts that no longer fit.
-7. Then the gates of step 3 and step 4 count, as for a new lesson.
+5. Look at what stands around the lesson, because it repeats its words: `minutes` (a test compares it), the question, the cases, the follow-up round, the meanings in `src/content/words.ts`, and `docs/TERMS.md`. Change the parts that no longer fit.
+6. Then the gates of step 3 and step 4 count, as for a new lesson.
 
 The report shows, for each step that changed, the fault, and the old and the new text.
 
