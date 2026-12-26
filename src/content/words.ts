@@ -13,6 +13,8 @@ export const WORDS: Word[] = [
   { id: "prompt", name: "Prompt", text: "Everything you send to the model in one call: your instructions, the question and any pages." },
   { id: "system-prompt", name: "System prompt", text: "The part of a prompt with the standing instructions of an app, such as “Use only the pages below”. Many model APIs have a separate place for it." },
   { id: "token", name: "Token", text: "A small piece of text, often a short word or a part of a longer one. Models read and write tokens, and you usually pay for each one." },
+  { id: "tokenizer", name: "Tokenizer", text: "The part of a model that cuts text into tokens. Each model family has its own, so the same text can have another number of tokens." },
+  { id: "prompt-caching", name: "Prompt caching", text: "A provider keeps the start of a prompt for a short time and charges less when you send the same text again. The first call can cost a little more." },
   { id: "context-window", name: "Context window", text: "The most text, in tokens, that a model can handle in one call. Its answer counts too." },
   { id: "max-tokens", name: "Max output tokens", text: "A setting that limits how long an answer can get. An answer that reaches it stops in the middle." },
   { id: "rag", name: "RAG", text: "Retrieval-augmented generation. You search your own text first, then the model answers from what you found." },

@@ -1,6 +1,5 @@
 import { CodeIcon, CpuIcon, FilesIcon, PenLineIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { ANSWER, ASKED, BY_RULE, CODES, COUNTED, E781, MODEL, PARCEL, PER_WORD, QUESTION, ROOM, RULE, RULES, WINDOW } from "./rag-deep.data";
 import { Ask, Bars, Frame, Mark, Note, now, Paper, range, Reply, Say, Ticks, wait } from "./shapes";
@@ -130,7 +129,16 @@ export function Room({ at }: { at: number }) {
   );
 }
 
+const COUNTERS = [["OpenAI models", "tiktoken"], ["Claude models", "Token counting API"]] as const;
 export function Count({ at }: { at: number }) {
+  if (at === 2) return (
+    <div key="tools" className={COLUMN}>
+      <p className="t-title">Count the tokens with</p>
+      {COUNTERS.map(([models, tool], i) => (
+        <p key={tool} className="sc-in flex justify-between gap-[1em] rounded-lg border bg-card px-[1em] py-[0.6em]" style={wait(i * 250)}><span>{models}</span><b className="font-semibold">{tool}</b></p>
+      ))}
+    </div>
+  );
   const most = at ? PER_WORD.codes : COUNTED;
   const rows = at
     ? [{ id: "plain", label: "Plain pages", value: PER_WORD.plain / most, text: PER_WORD.plain.toFixed(1), tone: "quiet" as const }, { id: "codes", label: "Pages with codes", value: 1, text: PER_WORD.codes.toFixed(1) }]
@@ -148,7 +156,7 @@ const CODE_FROM = ASKED - CODES;
 /** One mark for each question. A code question is filled and has an E, so colour is not the only sign. */
 function Asked({ answered }: { answered?: boolean }) {
   return (
-    <ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em]">
+    <ul aria-hidden="true" className={cn("grid grid-cols-10 gap-[0.35em]", answered && "min-[900px]:grid-cols-[repeat(19,minmax(0,1fr))]")}>
       {range(ASKED).map((i) => (
         <li key={i} className={cn("sc-in grid h-[2em] place-items-center rounded-[0.3em] border font-semibold", i < CODE_FROM ? "border-control-border bg-card" : "border-foreground bg-foreground text-background")} style={wait(i * 20)}>
           {answered ? <PenLineIcon className="size-[1em]" strokeWidth={2} /> : <span className="t-small">{i < CODE_FROM ? "?" : "E"}</span>}
@@ -185,7 +193,7 @@ export function Marks({ at }: { at: number }) {
         {at ? (
           <>
             <Legend sign={<PenLineIcon className="size-[1em]" strokeWidth={2} />}>In {ASKED} of {ASKED}, the model wrote an answer</Legend>
-            <li>Dark: the {CODES} questions about an error code</li>
+            <Legend sign={<PenLineIcon className="size-[1em]" strokeWidth={2} />} filled>{CODES} of them answer a question about an error code</Legend>
             <li className="font-semibold">0 said that the model does not know</li>
           </>
         ) : (
@@ -217,7 +225,16 @@ export function Bare({ at }: { at: number }) {
   if (at === 1) return (
     <div key="wrong" className={COLUMN}>
       <div><Say tone="bad">The answer without a page</Say><Reply tone="bad" className="sc-in mt-[0.4em]">{E781.answer}</Reply></div>
-      <div className="sc-in" style={wait(500)}><Paper tag="Our help page"><Mark>{E781.line}</Mark></Paper></div>
+      <div className="sc-in" style={wait(500)}><Paper tag="Your help page"><Mark>{E781.line}</Mark></Paper></div>
+    </div>
+  );
+  if (at === 4) return (
+    <div key="score" className={COLUMN}>
+      <Paper tag="Best page of the search"><Say tone="bad" ms={300}>score too low</Say></Paper>
+      <Down />
+      <Box code name="Your code" />
+      <Down />
+      <Reply className="sc-in mx-auto">I don’t know. A person will help you.</Reply>
     </div>
   );
   const code = at === 3;
@@ -239,7 +256,6 @@ function marked(text: string, words: string[]) {
 }
 
 export function Parcel({ at }: { at: number }) {
-  const phone = useMedia(STACKED);
   const [one, larger, pickup] = RULE as [string, string, string];
   const answer = (
     <Reply className="sc-in">
@@ -254,8 +270,7 @@ export function Parcel({ at }: { at: number }) {
     <div key="halves" className={COLUMN}>
       <div {...now(at === 1)} className="flex flex-col gap-[0.5em]">
         <Say tone="ok" ms={200}>Right half</Say>
-        <Reply tone="ok" className="sc-in">{at === 2 ? marked(PARCEL.right, ["30 kg"]) : PARCEL.right},</Reply>
-        {at === 2 ? <div className="sc-fade"><Line>{marked(one, ["30 kg"])}</Line></div> : null}
+        <Reply tone="ok" className="sc-in">{PARCEL.right},</Reply>
       </div>
       <div {...now(at === 2)} className="flex flex-col gap-[0.5em]">
         <Say tone="bad" ms={600}>False half</Say>
@@ -282,7 +297,7 @@ export function Parcel({ at }: { at: number }) {
     <div key="source" className={COLUMN}>
       {answer}
       <p className="sc-fade flex items-center gap-[0.45em] font-semibold" style={wait(250)}><FilesIcon aria-hidden="true" strokeWidth={1.8} className="size-[1.1em]" />Source: {PARCEL.title}</p>
-      {phone ? null : page}
+      {page}
     </div>
   );
 }

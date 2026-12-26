@@ -23,6 +23,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | system prompt | `rag`, with the first rule: the standing instructions of the app. Many APIs have a separate place for them | the rules |
 | instruction | `rag` | rule (for a sentence in a prompt) |
 | context window, max output tokens | `rag` | room, the room for the answer |
+| tokenizer | `rag`, with the count of a page | |
+| prompt caching | `rag`, one thought. A later lesson has the details | |
 | embedding, vector | `embed` | its numbers, a list of numbers |
 | dimension | `embed`: a vector with 768 numbers has 768 dimensions | |
 | query | `embed`: the text that a search looks for | the question (for what goes into the search) |

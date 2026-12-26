@@ -38,7 +38,7 @@ export const round: Round = [
       panel: { p: "table", title: "Tokens for each question", head: ["You send", "Tokens", "Under 1,000,000?"], rows: [[`All ${data.pages.length} pages`, few, "Yes"], ["All 5,000 pages", many, "Yes"]] },
     },
     options: [
-      { text: `With ${data.pages.length} pages I might. With 5,000, each question gets slow and expensive, and the model can miss the fact`, why: "The size decides. A small shop can send everything, and a large one should not." },
+      { text: `Only with ${data.pages.length}. With 5,000 it costs much, and a fact gets missed`, why: "The size decides. A small shop can send everything, and a large one should not." },
       { text: "I would do it for both. If all pages fit, nothing is missing, so the answers are right", why: "The right page is then there, but among thousands. A model can miss a fact in so much text." },
       { text: "I would never do it, because a model only reads the first pages of a long prompt", why: "It reads all of the prompt. It only gets less reliable when the text is very long." },
     ],

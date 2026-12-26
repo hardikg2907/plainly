@@ -4,7 +4,7 @@ import type { Check } from "../types";
 export const cases: Check[] = [
   { id: "rag-1", ask: "Deskly added pickup in a store last week. The assistant tells a customer that this does not exist. What is the most likely reason?", ok: 1, options: [
     o("The assistant reads our website only once a month", "A model by itself does not visit websites. It knows its training and what you send."),
-    o("Nobody put the new page into the prompt, so it wrote what sounds likely", "The new page is not in its training, so it must come with the prompt."),
+    o("The new page is not in the prompt, so it guessed", "The new page is not in its training, so it must come with the prompt."),
     o("It read the new page, but it trusts its training more than our pages", "This can happen, but not often. In our test, nearly all answers followed the page in the prompt."),
   ] },
   { id: "rag-2", ask: "A teammate wants to buy access to a much larger model, so that the wrong refund days stop. What do you say?", ok: 0, options: [
@@ -19,11 +19,11 @@ export const cases: Check[] = [
   ] },
   { id: "rag-4", ask: "A law firm has 60,000 pages. A teammate wants to send all of them with each question. What is your strongest reason against it?", ok: 1, options: [
     o("The model would learn the pages, and then other firms could ask for them", "A model does not learn from your calls. This is not the reason."),
-    o("They don’t fit into one prompt, and we would pay for all of them each time", "Each model has a context window with a limit, and you pay for every token. In a very long prompt, a model can also miss a fact."),
+    o("They don’t fit, and we would pay for them each time", "Each model has a context window with a limit, and you pay for every token. In a very long prompt, a model can also miss a fact."),
     o("The model can only read one page in each call, so the others are ignored", "A prompt can hold many pages, up to the limit of the model."),
   ] },
   { id: "rag-5", ask: "The assistant gave a wrong answer about the guarantee. In the log you see that search sent the page “Gift cards”. Where do you start?", ok: 0, options: [
-    o("With the search, because the right page never reached the model", "The answer can only be as good as the page that was found."),
+    o("With the search: the right page never arrived", "The answer can only be as good as the page that was found."),
     o("With the prompt, because its instructions were not strict", "Stricter instructions do not bring the missing page into the prompt."),
     o("With the page “Gift cards”, which needs the rule too", "Then you would copy each rule onto every page. The right page exists already."),
   ] },
@@ -43,7 +43,7 @@ export const cases: Check[] = [
     o("Send all five pages with each question, and build no search yet", "Search helps when the pages don’t fit or cost too much. Here they fit."),
   ] },
   { id: "rag-9", ask: "An answer about refunds sounds very sure. A teammate says: “Then it must be right.” What do you do?", ok: 0, options: [
-    o("Look at the source page first, because the tone of an answer shows nothing", "Wrong answers come in the same sure tone as right ones."),
+    o("Open the source page and compare the two", "The tone of an answer shows nothing. Wrong answers come in the same sure tone as right ones."),
     o("Agree, because a model sounds unsure when it does not know", "In our test, it named 30 days as if this were a fact."),
     o("Ask the model if it is sure, and trust a yes", "It answers with likely words again. That is not a check."),
   ] },

@@ -142,6 +142,12 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | guess, beat | Without a page, 0 of 38 answers say that the model does not know. All 24 codes get an invented meaning, and with the page all 24 are right. | measured | supported | `rag-alone.json`, one answer each, read by hand. |
 | beat, ask | With the right page, 1 of 14 everyday answers mixed two rules, and a key-word check passed it. | measured | supported | `rag-alone.json`: the parcel answer. |
 | beat | Let your code say “I don’t know” when it has no page. Read answers next to their pages, and show the source. | advice | our own advice | [Claude, reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) backs up the source: “Make Claude’s response auditable by having it cite quotes and sources”. |
+| beat | Libraries such as LangChain or LlamaIndex can search, fill the prompt and call the model. | fact | supported | [LlamaIndex, introduction to RAG](https://developers.llamaindex.ai/python/framework/understanding/rag/): “This context and your query then go to the LLM along with a prompt”. [LangChain, retrieval](https://docs.langchain.com/oss/python/langchain/retrieval): “the retrieval step is always executed before the generation step” |
+| beat, picture | OpenAI has the library tiktoken to cut text into tokens. | fact | supported | [tiktoken README](https://github.com/openai/tiktoken): “a fast BPE tokeniser for use with OpenAI's models” |
+| beat, picture | Claude has a token counting API. | fact | supported | [Claude, token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting): “Token counting lets you determine the number of tokens in a message before you send it to Claude.” The page calls the count an estimate. |
+| beat, word | Prompt caching lowers the price of a repeated text. | fact | supported | [Anthropic 2024](https://www.anthropic.com/research/contextual-retrieval): “costs by up to 90%” |
+| beat | A search gives each page a score, and code can treat a low score as no page. | advice | our own advice | `search.json` holds the scores. A limit comes from a test, as the lesson `embed` says. |
+
 
 ## 3. Embeddings and vector search
 
