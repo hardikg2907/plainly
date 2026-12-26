@@ -184,11 +184,11 @@ export const chat: Lesson = {
     },
     {
       id: "when-ask", kind: "choice",
-      ask: "A chat is about the guarantee of a chair. Then the customer writes “Is water damage also covered?”. A word rule calls the model only for messages of up to four words, or with “it” or “that”. What happens?",
+      ask: "After a chat about a chair, the customer writes “Is water damage also covered?”. A rule calls the model only for up to four words, or for “it” or “that”. What happens?",
       options: ["The rule calls the model, and it adds “chair”", "The search gets the whole chat, as a fallback", "The search gets the message without “chair”"], ok: 2,
-      miss: { 0: "The message has five words, and no “it” or “that”. So the rule does not fire.", 1: "The rule only chooses between a rewrite and the message itself." },
+      miss: { 0: "The message has five words, and no “it” or “that”.", 1: "The rule never sends the whole chat." },
       hint: "Count the words, and look for “it” or “that”.",
-      then: ["The message needs the chat, but no word shows it. So the search does not know which product."],
+      then: ["The message needs the chat, but no word shows it."],
     },
     {
       id: "build", kind: "build", title: "Build the code around the rewrite",
