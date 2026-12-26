@@ -12,6 +12,6 @@ export const question: Question = {
   ],
   more: [
     { q: "Where would you store the vectors?", a: "In Postgres with the extension pgvector, if we already run Postgres. A separate vector database makes sense when the size or a special feature needs it." },
-    { q: "Is it still fast with 10 million pages?", a: "Not if it compares the query with every page. An index such as HNSW links each point to its neighbours and skips most of the others. It is much faster, but it can miss a few right results." },
+    { q: "Is it still fast with 10 million pages?", a: "Not if it compares the query with every page. Then the database builds a shortcut, called an index. One kind, HNSW, links each vector to near ones, and the search follows these links and skips most vectors. It is much faster, but it can miss a few right results." },
   ],
 };
