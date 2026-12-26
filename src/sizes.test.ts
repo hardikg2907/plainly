@@ -24,8 +24,8 @@ it("sees a font size in px in each place where one can stand", () => {
 
 it("sets the size of the site in one place", () => {
   const roots = files.filter((f) => f.endsWith(".css")).flatMap((f) => (read(f).match(/(?::root|html)[^{}]*\{[^{}]*font-size:[^;]*;/g) ?? []).map((rule) => `${f} ${rule}`));
-  // One line for a laptop, and one for a phone with little height.
-  expect(roots).toHaveLength(2);
+  // One line for a laptop, and two for phones with less height.
+  expect(roots).toHaveLength(3);
   for (const rule of roots) expect(rule).toMatch(/^index\.css .*font-size: \d+(\.\d+)?%;/);
 });
 

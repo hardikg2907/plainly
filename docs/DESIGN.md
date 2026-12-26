@@ -36,7 +36,7 @@ The pictures in `docs/reference/` are the approved look: `course-light.png`, `co
 - Text contrast is at least 4.5 to 1. The edge of a control is at least 3 to 1. Colour is never the only sign.
 
 ## Size of the site
-One line at the top of `src/index.css` sets the size of the whole site: the root font size is 90% from 900 px width, and 100% below it. The line after it does the same for a phone with less than 750 px of height, so that a thought fits without scrolling. A text field stays at 16 px there, because an iPhone zooms in on a smaller one. All sizes are written in rem, never in px, so this line changes text, boxes, spaces, icons and drawings together, and the reader's own font size in the browser still works.
+One line at the top of `src/index.css` sets the size of the whole site: the root font size is 90% from 900 px width, and 100% below it. The two lines after it set 95% for a phone with less than 800 px of height and 90% for one with less than 750 px, so that a thought fits without scrolling. A text field stays at 16 px there, because an iPhone zooms in on a smaller one. All sizes are written in rem, never in px, so this line changes text, boxes, spaces, icons and drawings together, and the reader's own font size in the browser still works.
 
 - Lines of 1 to 2 px, outlines and movements stay in px. A test fails when a font size in px is added.
 - A drawing that is laid out from numbers gets its room from `useRoom` in `src/lesson/use-room.ts`, in units of 1/16 rem.

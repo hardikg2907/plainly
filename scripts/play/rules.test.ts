@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANSWER_SCROLL_ALLOWED, desktopOf, judge, type Measure, readArgs, wrongNumber } from "./rules.ts";
+import { ANSWER_SCROLL_ALLOWED, desktopOf, judge, type Measure, playsWrong, readArgs, wrongNumber } from "./rules.ts";
 
 const LESSONS = ["docs", "chunk"];
 const read = (...argv: string[]) => readArgs(argv, LESSONS);
@@ -12,6 +12,11 @@ describe("the arguments", () => {
   it("plays only what is named", () => {
     expect(read("chunk", "--timing")).toMatchObject({ names: ["chunk"], paths: [], timing: true });
     expect(read("/words", "/follow/docs")).toMatchObject({ names: [], paths: ["/words", "/follow/docs"] });
+  });
+  it("gives wrong answers on the first phone, and on the second desktop", () => {
+    const wrong = (sizes: ReturnType<typeof read>["sizes"]) => sizes.filter((s) => playsWrong(s, sizes)).map((s) => s.name);
+    expect(wrong(read().sizes)).toEqual(["375x667-dark"]);
+    expect(wrong(read("--sizes=1440x790-light,375x760-light,1440x790-dark,375x667-dark").sizes)).toEqual(["375x760-light", "1440x790-dark"]);
   });
   it("replaces the sizes, and finds the desktop one", () => {
     const { sizes } = read("--sizes=375x760-light,1280x700-dark");

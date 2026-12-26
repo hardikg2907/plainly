@@ -218,7 +218,7 @@ export const lesson: Lesson = {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "The login sets the filter, a large shop uses the index, and a reranker comes last, if it helps.",
       beats: [
-        { say: "Let us follow a question through the large system. It is the first message of a chat, so it needs no rewrite.\nThe app knows the shop from the login.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: ["“How much is fast shipping?”", "Login: Deskly"] } },
+        { say: "Let us follow a question through the large system. It starts a chat, so it needs no rewrite.\nThe login says which shop it is.", pic: "The box “Question” is marked.", pipe: stop("question"), panel: { p: "stop", lines: ["“How much is fast shipping?”", "Login: Deskly"] } },
         { say: "Deskly’s chunks are few, so vector search compares all of them. A large shop would use the index.", pic: "The box “Vector search” is marked.", pipe: stop("meaning"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
         { say: "Keyword search needs the same filter. Without it, a page of another shop could come in here.", pic: "The box “Keyword search” is marked.", pipe: stop("keyword"), panel: { p: "stop", title: "Filter", lines: ["Only pages of Deskly"] } },
         { say: "Fusion makes one list. A [[reranker]] could sort it again, but that takes time. Add one only if your test shows that it helps.", pic: "The box “Fusion” is marked.", pipe: stop("join"), panel: { p: "stop", title: "Rank 1 in the fused list", lines: ["Shipping costs › Fast shipping"] } },

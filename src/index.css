@@ -29,6 +29,7 @@
 /* The size of the whole site on a laptop. Sizes are in rem, so this one line changes all of them. Phones stay at 100%. */
 @media (min-width: 900px) { :root { font-size: 90%; } }
 /* The bars of a phone browser leave about 660 px, and a thought must fit there without scrolling. */
+@media (max-width: 599px) and (max-height: 799px) { :root { font-size: 95%; } }
 @media (max-width: 599px) and (max-height: 749px) { :root { font-size: 90%; } }
 
 :root {

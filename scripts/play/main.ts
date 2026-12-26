@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { createServer, isRunnableDevEnvironment, preview } from "vite";
-import { desktopOf, readArgs } from "./rules.ts";
+import { desktopOf, playsWrong, readArgs } from "./rules.ts";
 import { report } from "./report.ts";
 import { type Content, type Job, type Result, walk } from "./walk.ts";
 
@@ -70,7 +70,7 @@ async function main() {
   }
   const jobs: Job[] = targets.flatMap((t) => {
     const job = { ...t, out: `${OUT}/${t.name}`, timing: false };
-    const plays = args.sizes.map((size, i) => ({ ...job, size, wrong: i % 2 === 0 }));
+    const plays = args.sizes.map((size) => ({ ...job, size, wrong: playsWrong(size, args.sizes) }));
     return args.timing && ("lesson" in t || t.round) ? [...plays, { ...job, size: desktop, wrong: false, timing: true }] : plays;
   });
 

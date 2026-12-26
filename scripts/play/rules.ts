@@ -31,6 +31,12 @@ export function readArgs(argv: string[], lessons: string[]): Args {
 /** The timing check uses this size. */
 export const desktopOf = (sizes: Size[]) => sizes.find((s) => s.width >= 900) ?? sizes[0]!;
 
+/** A wrong answer has the longest text, so the first phone gets it, and the first desktop does not. The next size of each kind does the opposite. */
+export function playsWrong(size: Size, sizes: Size[]) {
+  const phone = size.width < 900, place = sizes.filter((s) => s.width < 900 === phone).indexOf(size);
+  return phone === (place % 2 === 0);
+}
+
 export type ScreenKind = "start" | "thought" | "question" | "answer" | "rest" | "build" | "done" | "page";
 /** A box that scrolls down. `onlyButton` is true when all that is below its edge is the button to see the picture again. */
 export interface Box { name: string; over: number; onlyButton: boolean }
