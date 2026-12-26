@@ -5,20 +5,20 @@ const row = (name: string, m: Method) => {
   const cell = (r: { hits: number; n: number }) => `${r.hits}/${r.n}`.padEnd(8);
   return `${name.padEnd(26)}${cell(recall(m, "plain"))}${cell(recall(m, "code"))}${cell(recall(m))}`.trimEnd();
 };
-const pieces = data.sets.section.chunks.length;
+const count = data.sets.section.chunks.length;
 
 export const PROJECTS: Project[] = [
   {
     id: "help-centre", title: "Ask the help centre", size: "Small", time: "An evening",
     line: `Build the assistant from the lessons as a small program that answers from ${data.pages.length} help pages.`,
-    builds: ["You type a question. The program finds the best pieces, sends them to a model, and prints a short answer with its source. When no page has the answer, it says so."],
+    builds: ["You type a question. The program finds the top chunks, sends them to a model, and prints a short answer with its source. When no page has the answer, it says so."],
     example: "$ python ask.py \"I opened the earbuds. How many days do I have?\"\n\nYou have 14 days to return opened earbuds.\nSource: Refund policy, Opened items\n\n$ python ask.py \"Do you sell bicycles?\"\n\nI can’t find this in our help pages.",
-    must: ["It cuts the pages by section and keeps the page title on each piece.", "It answers with the name of the page and section it used.", "It says that it can’t find an answer when the pages don’t have one.", "You ran `check.py`, and you know your recall@3 for plain and code questions. That is how often the right page is in the first three results.", "A README explains how to run it and one choice you made."],
-    more: ["Add keyword search and join the lists with [[rrf|RRF]].", "Print the prompt with a `--show` flag, so you can see what the model received.", "Stream the answer word by word."],
-    withAI: ["Write one page first: what goes in, what comes out, and how you will check it. Give that page to the tool.", "Build one step at a time: cut the pages, make the [[embedding|embeddings]], search, answer. Run each step before the next one.", "Read every line until you can explain it. Then change one thing by hand to prove it."],
-    byHand: ["Start with keyword search only. It needs no model, and it already works for codes.", `Keep the vectors in a list and compare them all. ${pieces} pieces don’t need a database.`],
-    review: ["Does it run in five minutes from the README?", "Does it refuse a question that the pages can’t answer?", "Can you say why you cut the pages the way you did?"],
-    talk: ["Why did you choose this piece size?", "Show me a question that your search gets wrong. Why does it fail?", "What changes with 100,000 pages?"],
+    must: ["It cuts the pages by section and keeps the page title on each chunk.", "It answers with the name of the page and section it used.", "It says that it can’t find an answer when the pages don’t have one.", "You ran `check.py`, and you know your recall@3 for plain and code questions. That is how often the right page is in the first three results.", "A README explains how to run it and one choice you made."],
+    more: ["Add [[keyword|keyword search]] and fuse the two lists with [[rrf|RRF]].", "Print the prompt with a `--show` flag, so you can see what the model received.", "Stream the answer word by word."],
+    withAI: ["Write one page first: what goes in, what comes out, and how you will check it. Give that page to the tool.", "Build one step at a time: chunk the pages, make the [[embedding|embeddings]], search, answer. Run each step before the next one.", "Read every line until you can explain it. Then change one thing by hand to prove it."],
+    byHand: ["Start with keyword search only. It needs no model, and it already works for codes.", `Keep the vectors in a list and compare them all. ${count} chunks don’t need a vector database.`],
+    review: ["Does it run in five minutes from the README?", "Does it refuse a question that the pages can’t answer?", "Can you say why you chunked the pages the way you did?"],
+    talk: ["Why did you choose this chunk size?", "Show me a question that your search gets wrong. Why does it fail?", "What changes with 100,000 pages?"],
     links: [{ title: "Code a simple RAG from scratch", from: "Hugging Face", url: "https://huggingface.co/blog/ngxson/make-your-own-rag", type: "Article", length: "10 min", why: "A small RAG in Python with a local model and no framework." }],
   },
   {
@@ -40,7 +40,7 @@ export const PROJECTS: Project[] = [
     builds: ["Pick documents you know well: your study notes, the docs of a tool you use, or public rules. People open a link, ask a question, and get an answer with sources they can click."],
     example: "Ideas\n  Your study notes, as a tutor that quotes you\n  The docs of one library, for one version\n  Public tax or visa rules, with links to each rule\n  A game’s rule book, for arguments at the table",
     must: ["Other people can open it with a link.", "Each answer shows its sources, and a click opens the exact text.", "New documents go in without a restart.", "It has a limit on questions per person, so a bot can’t spend your money.", "The API key stays on the server.", "You have a test set of at least 30 questions, and the README shows your scores."],
-    more: ["Let people upload their own files, and keep each person’s files private.", "Save each request with its pieces, prompt, time and cost, so you can read what happened.", "Add a “this is wrong” button, and turn each click into a test question."],
+    more: ["Let people upload their own files, and keep each person’s files private.", "Save each request with its chunks, prompt, time and cost, so you can read what happened.", "Add a “this is wrong” button, and turn each click into a test question."],
     withAI: ["Ask for a plan with small steps, and check each step in the running app.", "Ask the tool to review its own code for leaked keys and for private files that others can open. Then check it yourself.", "Keep a short list of what the tool got wrong. It makes a good interview story."],
     byHand: ["Postgres with pgvector is enough for the data. You don’t need a new database.", "Put the app in a container early, so your laptop and the server behave the same."],
     review: ["Would a stranger understand it in one minute?", "What happens with an empty question, a very long one, or an attack such as “ignore your instructions”?", "Do you know what one question costs?"],

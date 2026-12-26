@@ -15,7 +15,7 @@ const SPOTS: [number, number][] = [[62, 62], [236, 68], [68, 208], [238, 204]];
 const TOPICS = ["how long", "opened items", "money back", "no refund"];
 const TopicMap = ({ cut }: { cut: boolean }) => (
   <figure>
-    <Sketch view={{ width: 300, height: 260 }} label={cut ? "Four points, each at its own topic. The question stands next to “opened items”." : "One point in the middle, between four topics."}>
+    <Sketch view={{ width: 300, height: 260 }} label={cut ? "Four points, each at its own topic. The query stands next to “opened items”." : "One point in the middle, between four topics."}>
       {(text) => (
         <>
           {parts.map((s, i) => {
@@ -29,7 +29,7 @@ const TopicMap = ({ cut }: { cut: boolean }) => (
               </g>
             );
           })}
-          {cut ? <g className="sc-in" style={wait(1000)}><circle cx="196" cy="96" r="7" strokeWidth="3" className="fill-card stroke-meaning" /><text x="196" y="124" textAnchor="middle" fontSize={text(15.5)} className="fill-meaning font-semibold">the question</text></g> : null}
+          {cut ? <g className="sc-in" style={wait(1000)}><circle cx="196" cy="96" r="7" strokeWidth="3" className="fill-card stroke-meaning" /><text x="196" y="124" textAnchor="middle" fontSize={text(15.5)} className="fill-meaning font-semibold">the query</text></g> : null}
         </>
       )}
     </Sketch>
@@ -67,10 +67,10 @@ const Marks = ({ name, hits, n, ms }: { name: string; hits: number; n: number; m
 );
 const Score = ({ second }: { second: "section" | "page" | null }) => (
   <div className="flex flex-col gap-[1.6em]">
-    <Title className="!mb-0">Answer in the best three pieces</Title>
-    {second === "page" ? null : <Marks name="Pieces of 12 words" {...score.tiny} ms={0} />}
-    {second === "section" ? <Marks name="Pieces of 48 words" {...score.longer} ms={0} /> : null}
-    {second ? <Marks key={second} name="One piece for each section" {...score.section} ms={second === "section" ? 500 : 0} /> : null}
+    <Title className="!mb-0">Answer in the top 3 chunks</Title>
+    {second === "page" ? null : <Marks name="Chunks of 12 words" {...score.tiny} ms={0} />}
+    {second === "section" ? <Marks name="Chunks of 48 words" {...score.longer} ms={0} /> : null}
+    {second ? <Marks key={second} name="One chunk for each section" {...score.section} ms={second === "section" ? 500 : 0} /> : null}
     {second === "page" ? <Marks name="Whole pages" {...score.page} ms={400} /> : null}
     {/* The room of the other rows and of the note is there from the start. */}
     {second ? null : <div className="h-[9.5em]" />}
@@ -103,7 +103,7 @@ export function Large({ at }: { at: number }) {
       <Note className="mt-[1.8em]">The average for our questions.</Note>
     </div>
   );
-  if (at === 2) return <Reach label="The question, the right section and one long text, at their measured distance." note={`The average for our ${score.page.n} questions.`} items={[{ name: "The right section", score: RIGHT_SCORE.section }, { name: "The long text", score: RIGHT_SCORE.joined, bad: true }]} />;
+  if (at === 2) return <Reach label="The query, the right section and one long text, at their measured distance." note={`The average for our ${score.page.n} questions.`} items={[{ name: "The right section", score: RIGHT_SCORE.section }, { name: "The long text", score: RIGHT_SCORE.joined, bad: true }]} />;
   return (
     <div>
       <Sketch view={{ width, height: 300 }} label="Eight topics around one point in the middle. The point is far from each topic.">
@@ -146,8 +146,8 @@ export function Stamp({ at }: { at: number }) {
   );
   if (at === 3 || at === 4) return (
     <div className="mx-auto flex max-w-[34em] flex-col gap-[1.2em]">
-      <Paper tag="Piece 1" className={cn(at === 3 && "sc-in")}><span className="text-[1.2em]">{FIRST}{at === 4 ? <Mark>{SHARED}</Mark> : SHARED}</span></Paper>
-      <div className={cn(at === 3 && "sc-in")} style={wait(350)}><Paper tag="Piece 2" className="min-h-[6.4em]"><span className="text-[1.2em]">{at === 4 ? <><span className="sc-drop inline-block"><Mark>{SHARED}</Mark></span> </> : null}{REST}</span></Paper></div>
+      <Paper tag="Chunk 1" className={cn(at === 3 && "sc-in")}><span className="text-[1.2em]">{FIRST}{at === 4 ? <Mark>{SHARED}</Mark> : SHARED}</span></Paper>
+      <div className={cn(at === 3 && "sc-in")} style={wait(350)}><Paper tag="Chunk 2" className="min-h-[6.4em]"><span className="text-[1.2em]">{at === 4 ? <><span className="sc-drop inline-block"><Mark>{SHARED}</Mark></span> </> : null}{REST}</span></Paper></div>
       <Note>We made this text up.</Note>
     </div>
   );

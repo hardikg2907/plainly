@@ -15,11 +15,11 @@ export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
 /** The one idea that each drill builds on, so a reader can tell whether to open the lesson first. */
 export const NEEDS: Record<string, string> = {
   "two-models": "An [[embedding|embedding model]] turns text into a vector. Search compares the vector of the query with the vector of each page.",
-  "earbuds-log": "Search works with the text that it receives. Only its first few [[chunk|pieces]] go into the [[prompt]].",
+  "earbuds-log": "Search works with the [[query]] that it receives. Only its top [[chunk|chunks]] go into the [[prompt]].",
   "size-and-cost": "An [[embedding]] is a vector that stands for the meaning of a text. A [[token]] is a small piece of text, and you pay for each one.",
   "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] joins two result lists by place.",
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
-  "contracts": "An assistant cuts documents into [[chunk|pieces]], finds the pieces that fit a question, and sends them to a model.",
+  "contracts": "An assistant cuts documents into [[chunk|chunks]], finds the chunks that fit a question, and sends them to a model.",
 };
 
 export const DRILLS: Drill[] = [
@@ -37,11 +37,11 @@ export const DRILLS: Drill[] = [
     id: "earbuds-log", kind: "log", title: "The 30-day answer is back", minutes: 5, lesson: "chunk",
     intro: ["The assistant has the right help page, and it still told a customer 30 days for opened earbuds. This is the log of that request. We made it up for this drill."],
     ask: "Click the line where it went wrong first.",
-    lines: ["question   I opened the earbuds. How many days do I have to return them?", "rewrite    return policy days", "search     1  0.71  Refund policy, How long you have", "           2  0.66  Refund policy, How the money comes back", "           3  0.61  Cancel an order, After it ships", "           4  0.60  Refund policy, Opened items", "prompt     uses results 1 to 3", "answer     You have 30 days to return them."],
+    lines: ["question   I opened the earbuds. How many days do I have to return them?", "rewrite    return policy days", "search     1  0.71  Refund policy, How long you have", "           2  0.66  Refund policy, How the money comes back", "           3  0.61  Cancel an order, After it ships", "           4  0.60  Refund policy, Opened items", "prompt     uses the top 3 results", "answer     You have 30 days to return them."],
     bad: [1],
-    notes: { 0: "The customer’s question is clear. It names the earbuds, and it says they are open.", 2: "This result fits the text that search received. What did search receive?", 3: "This result is weak, but search only did what it was asked.", 4: "This result is weak, but search only did what it was asked.", 5: "This is the right section, in place 4. Why is it so low?", 6: "This is part of the problem, because the right section is in place 4. But something earlier pushed it down.", 7: "The model answered from the text it got. The mistake happened before this." },
+    notes: { 0: "The customer’s question is clear. It names the earbuds, and it says they are open.", 2: "This result fits the text that search received. What query did search receive?", 3: "This result is weak, but search only did what it was asked.", 4: "This result is weak, but search only did what it was asked.", 5: "This is the right section, in place 4. Why is it so low?", 6: "This is part of the problem, because the right section is in place 4. But something earlier pushed it down.", 7: "The model answered from the text it got. The mistake happened before this." },
     hint: "Which important words disappear between one line and the next?",
-    then: ["A step rewrote the question and dropped “opened” and “earbuds”. Search never knew about them, so the right section landed in place 4 and was cut off.", "Fix the rewrite step first. You could also send four pieces, but that only hides this case.", "This is the habit to learn: read the log from the top, and stop at the first line that is wrong."],
+    then: ["A step rewrote the question into a query, and dropped “opened” and “earbuds”. Search never knew about them, so the right section landed in place 4 and was left out.", "Fix the rewrite step first. You could also send four chunks, but that only hides this case.", "This is the habit to learn: read the log from the top, and stop at the first line that is wrong."],
   },
   {
     id: "size-and-cost", kind: "numbers", title: "Will it fit, and what does it cost?", minutes: 6, lesson: "embed",
@@ -74,7 +74,7 @@ export const DRILLS: Drill[] = [
     ask: "“Design an assistant that answers questions about our 5,000 PDF contracts. Not everyone may see every contract.”",
     parts: [
       { name: "Ask first", ask: "What do you ask before you design?", points: ["Who asks, and what are three real questions?", "How often do contracts change, and how fast must a new one appear?", "What happens if an answer is wrong? For contracts, that is serious."] },
-      { name: "Get the text", ask: "How do the PDFs become pieces?", points: ["Extract the text and check it by eye. Scanned pages need text recognition.", "Cut by clause, and put the contract name, clause number and date on each piece."] },
+      { name: "Get the text", ask: "How do the PDFs become chunks?", points: ["Extract the text and check it by eye. Scanned pages need text recognition.", "Cut by clause, and put the contract name, clause number and date on each chunk, as metadata."] },
       { name: "Search", ask: "How do you find the right clause?", points: ["Use hybrid search, because people ask by meaning and by contract number.", "Check access rights inside the search query. If you filter after the search, private text may leak, or the user may get too few results."] },
       { name: "Answer", ask: "What does the user see?", points: ["A short answer with a link to the exact clause.", "“I can’t find this” when no clause supports an answer."] },
       { name: "Prove it", ask: "How do you know it works?", points: ["Take 30 to 50 real questions from the legal team, with the right clause marked.", "Measure search and answers separately, and also test that a user can’t reach a private contract."] },
