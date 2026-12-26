@@ -356,10 +356,10 @@ export function Tkapp({ at }: { at: number }) {
           <p className="t-small mb-[0.5em] text-muted-foreground">What the model gets</p>
           <span className="text-[1.3em]"><Id on>{LAMP.id}</Id></span>
         </div>
-        <p className="max-w-[5em] shrink-0 font-semibold">does not say</p>
+        <p className="max-w-[4em] shrink-0 font-semibold">does not say</p>
         <div>
           <p className="t-small mb-[0.5em] text-muted-foreground">The letters of its token</p>
-          <Row className="gap-[0.2em]"><Sign><Space /></Sign>{[..."lamp"].map((c, i) => <Sign key={i} ms={300 + i * 110}>{c}</Sign>)}</Row>
+          <Row className="flex-nowrap gap-[0.2em]"><Sign><Space /></Sign>{[..."lamp"].map((c, i) => <Sign key={i} ms={300 + i * 110}>{c}</Sign>)}</Row>
         </div>
       </div>
     );
