@@ -91,17 +91,17 @@ const spot = (price: number) => `${(100 * (price - 1)) / (PRICE - 1)}%`;
 export function Cost({ at }: { at: number }) {
   if (at === 0) return (
     <div className={COLUMN}>
-      <Card title="Our rule" ms={0}><p>“{RULE.ours}”</p></Card>
-      <Card title="The stricter rule" ms={300}><p>“{RULE.strict}”</p></Card>
+      <Card title="Our instruction" ms={0}><p>“{RULE.ours}”</p></Card>
+      <Card title="The stricter instruction" ms={300}><p>“{RULE.strict}”</p></Card>
     </div>
   );
   if (at === 1) return (
     <div className={COLUMN}>
       <table className="w-full table-fixed border-collapse text-left">
-        <caption className="pb-[0.6em] text-left font-semibold">{count(ASKED)} questions with each rule</caption>
+        <caption className="pb-[0.6em] text-left font-semibold">{count(ASKED)} questions with each instruction</caption>
         <thead><tr className="border-b-[1.5px] border-muted-foreground align-bottom"><td className="w-[30%]" /><th scope="col" className="pr-[0.6em] pb-[0.4em] font-semibold">Wrong answers</th><th scope="col" className="pb-[0.4em] font-semibold">Wrong refusals</th></tr></thead>
         <tbody>
-          {([["Our rule", OURS], ["Strict rule", STRICT]] as const).map(([name, r], i) => (
+          {([["Ours", OURS], ["Strict", STRICT]] as const).map(([name, r], i) => (
             <tr key={name} className="sc-in h-[3em] border-b" style={wait(200 + i * 300)}>
               <th scope="row" className="font-medium">{name}</th>
               <td className="text-[1.5em] font-semibold">{r.wrong}</td>
@@ -115,7 +115,7 @@ export function Cost({ at }: { at: number }) {
   );
   if (at === 2) return (
     <div className={COLUMN}>
-      <p className="font-semibold">{count(ASKED)} questions, with our rule</p>
+      <p className="font-semibold">{count(ASKED)} questions, with our instruction</p>
       <div>
         <p className="flex flex-wrap items-baseline justify-between gap-x-[1em]"><span>{NO_PAGE}: no page</span><span>{count(WITH_PAGE)}: the page is there</span></p>
         <div aria-hidden="true" className="mt-[0.3em] flex h-[7em] gap-[0.3em] max-[899px]:h-[4.2em]">
@@ -129,7 +129,7 @@ export function Cost({ at }: { at: number }) {
   );
   if (at === 6) return (
     <div className={COLUMN}>
-      {([["Our rule", OURS, COST.oursEven, COST.strictEven], ["Strict rule", STRICT, COST.strictEven, COST.oursEven]] as const).map(([name, r, mine, other], i) => (
+      {([["Our instruction", OURS, COST.oursEven, COST.strictEven], ["Strict instruction", STRICT, COST.strictEven, COST.oursEven]] as const).map(([name, r, mine, other], i) => (
         <div key={name} className="sc-in" style={wait(i * 500)}>
           <p className="mb-[0.3em] font-semibold">{name}</p>
           <Points rule={r} price={1} of={Math.max(mine, other)} />
@@ -149,8 +149,8 @@ export function Cost({ at }: { at: number }) {
           <span className="bg-card" style={{ width: spot(EVEN) }} />
           <span className="flex-1 bg-foreground/35" />
         </div>
-        <p className="sc-fade absolute bottom-full left-0 mb-[0.35em] max-w-[8em] font-semibold" style={wait(600)}>our rule is cheaper</p>
-        <p className="sc-fade absolute right-0 bottom-full mb-[0.35em] max-w-[10em] text-right font-semibold" style={wait(900)}>the strict rule is cheaper</p>
+        <p className="sc-fade absolute bottom-full left-0 mb-[0.35em] max-w-[8em] font-semibold" style={wait(600)}>ours is cheaper</p>
+        <p className="sc-fade absolute right-0 bottom-full mb-[0.35em] max-w-[10em] text-right font-semibold" style={wait(900)}>the strict one is cheaper</p>
         <span aria-hidden="true" className="sc-fade absolute -inset-y-[0.4em] w-[2.5px] bg-foreground" style={{ left: spot(EVEN), ...wait(400) }} />
         {[1, 2, 3, EVEN, PRICE].map((p) => <span key={p} className={cn("sc-fade absolute top-full mt-[0.45em] -translate-x-1/2", p === EVEN && "font-semibold")} style={{ left: spot(p), ...wait(500) }}>{p}</span>)}
       </div>
@@ -159,7 +159,7 @@ export function Cost({ at }: { at: number }) {
   const strict = at === 5;
   return (
     <div className={COLUMN}>
-      <p className="font-semibold">{count(ASKED)} questions, with {strict ? "the strict" : "our"} rule</p>
+      <p className="font-semibold">{count(ASKED)} questions, with {strict ? "the strict" : "our"} instruction</p>
       <div>
         <Points key={at} rule={strict ? STRICT : OURS} price={PRICE} of={Math.max(COST.ours, COST.strict)} />
         <p className="mt-[0.3em] flex flex-wrap items-baseline justify-between gap-x-[1em]"><span className="font-semibold text-bad">wrong answers</span><span>wrong refusals</span></p>
@@ -264,7 +264,7 @@ export function Sheets({ at }: { at: number }) {
   if (at === 0) return (
     <div className={COLUMN}>
       <div>
-        <p className="flex flex-wrap justify-between gap-x-[1em] font-medium"><span>All {PAGES} pages: about {count(TOKENS)} tokens</span><span className="text-muted-foreground">limit {count(WINDOW)}</span></p>
+        <p className="flex flex-wrap justify-between gap-x-[1em] font-medium"><span>All {PAGES} pages: about {count(TOKENS)} tokens</span><span className="text-muted-foreground">context window {count(WINDOW)}</span></p>
         <div aria-hidden="true" className="mt-[0.3em] h-[1.1em] overflow-hidden rounded-md border-[1.5px] border-muted-foreground bg-card"><span className="sc-bar block h-full bg-foreground/35" style={{ width: `${(100 * TOKENS) / WINDOW}%` }} /></div>
       </div>
       {PLACES.map(([key, place, name], i) => (
@@ -347,7 +347,7 @@ export function Tally({ at }: { at: number }) {
   );
   return (
     <div className={COLUMN}>
-      <Card title="Liu and others, 2023" ms={0}><p>Long prompts: worst with the middle</p></Card>
+      <Card title="Liu and others, 2023" ms={0}><p>Long prompts: lost in the middle</p></Card>
       <Card title="Chroma, 2025" ms={300}><p>One simple task: no clear effect</p></Card>
       <Card title="Your own test" ms={700} className="border-[1.5px] border-foreground">
         <p>The same questions, two orders of a short prompt</p>

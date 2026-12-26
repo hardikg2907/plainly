@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import places from "../public/data/measure_places.json";
+import places from "../public/data/measure_ranks.json";
 import saved from "../src/data/measure-ranges.json";
 import { data, placeOf } from "../src/lib/search";
 

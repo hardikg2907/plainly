@@ -6,8 +6,8 @@ export type Spots = Partial<Record<NodeId, Spot>>;
 export interface Layout { width: number; height: number; at: Spots; narrow: boolean }
 
 export const NAMES: Record<NodeId, string> = {
-  question: "Question", rewrite: "Rewrite", read: "Read the files", pages: "Help pages", cut: "Cut into pieces", search: "Search", meaning: "Vector search", keyword: "Keyword search",
-  join: "Join", prompt: "Prompt", model: "Model", answer: "Answer", test: "Test set",
+  question: "Question", rewrite: "Rewrite", read: "Read the files", pages: "Help pages", cut: "Chunking", search: "Search", meaning: "Vector search", keyword: "Keyword search",
+  join: "Fusion", prompt: "Prompt", model: "Model", answer: "Answer", test: "Test set",
 };
 
 const NARROW = 540;

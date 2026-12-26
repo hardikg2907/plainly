@@ -36,7 +36,7 @@ function Flat({ at }: { at: number }) {
           {at >= 6 ? legs(slow.path).map((l, i) => <path key={i} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth={3.2 * k} style={leg(200 + i * step, step)} />) : null}
           <g className={at === 3 ? "sc-fade" : undefined}>{dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={(on.has(i) ? 6 : 4) * (phone ? 1.35 : 1)} strokeWidth="1.5" className={cn("sc-soft stroke-card", on.has(i) ? "fill-meaning" : "fill-muted-foreground")} />)}</g>
           {at === 4 ? <circle cx={piece.x} cy={piece.y} r={11 * k} className="sc-fade stroke-foreground" strokeWidth={2 * k} /> : null}
-          {asks ? <g className={at === 3 ? "sc-fade" : undefined} style={at === 3 ? wait(400) : undefined}><path d={`M${goal.x} ${goal.y - 9 * k}V-4`} className="stroke-foreground" strokeWidth={1.4 * k} strokeDasharray="2 5" /><Cross {...goal} r={6 * k} width={2.6 * k} /><Label x={goal.x} y={-11} anchor="middle" size={text(phone ? 25 : 17)}>The question</Label></g> : null}
+          {asks ? <g className={at === 3 ? "sc-fade" : undefined} style={at === 3 ? wait(400) : undefined}><path d={`M${goal.x} ${goal.y - 9 * k}V-4`} className="stroke-foreground" strokeWidth={1.4 * k} strokeDasharray="2 5" /><Cross {...goal} r={6 * k} width={2.6 * k} /><Label x={goal.x} y={-11} anchor="middle" size={text(phone ? 25 : 17)}>The query</Label></g> : null}
           {at >= 6 ? <Label x={start.x} y={-11} anchor="middle" size={text(phone ? 25 : 17)}>Start</Label> : null}
           {at >= 6 ? <path d={`M${start.x} ${start.y - 9 * k}V-4`} className="stroke-foreground" strokeWidth={1.4 * k} strokeDasharray="2 5" /> : null}
         </>
@@ -79,7 +79,7 @@ function Layers({ at }: { at: number }) {
           {walks ? null : <><Label x={on(0, { x: 0, y: 0 }).x} y={name - 10} size={text(size)}>Upper layer</Label><Label x={on(1, { x: 0, y: 0 }).x} y={name + down - 10} size={text(size)}>Lower layer</Label></>}
           {walks && !counts ? <Cross {...asked} r={7 * k} width={2.6 * k} /> : null}
           {lands && !counts ? <Cross {...below} r={5 * k} width={2.4 * k} /> : null}
-          {at === 10 ? <><Label x={start.x} y={start.y - 11 * k} anchor="middle" size={text(size)}>Start</Label><Label x={asked.x + (phone ? 24 : 0)} y={asked.y - 12 * k} anchor="middle" size={text(size)}>The question</Label></> : null}
+          {at === 10 ? <><Label x={start.x} y={start.y - 11 * k} anchor="middle" size={text(size)}>Start</Label><Label x={asked.x + (phone ? 24 : 0)} y={asked.y - 12 * k} anchor="middle" size={text(size)}>The query</Label></> : null}
         </>
       )}
     </Sketch>
@@ -115,7 +115,7 @@ function Close({ at }: { at: number }) {
   return (
     <div className={cn("grid items-center gap-[1.6em] max-[899px]:gap-[0.6em]", now.list.length > 0 ? "min-[900px]:grid-cols-[1.7fr_1fr]" : "mx-auto w-full max-w-[36em]")}>
       <div className="max-[899px]:mx-auto max-[899px]:w-[15em]">
-        <Sketch view={{ width: CROP.width, height: CROP.height, top: CROP.top }} className="fill-none" label="A part of the lower layer, near the question.">
+        <Sketch view={{ width: CROP.width, height: CROP.height, top: CROP.top }} className="fill-none" label="A part of the lower layer, near the query.">
           {(text: Text) => (
             <g transform={`translate(${-CROP.left} 0)`}>
               <path d={short.map(line).join("")} className="stroke-control-border" strokeWidth="0.7" />
@@ -123,7 +123,7 @@ function Close({ at }: { at: number }) {
               {now.fresh.map((l) => <path key={l.join()} d={line(l)} pathLength={1} className="sc-line stroke-meaning" strokeWidth="2" style={wait(100)} />)}
               {dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={now.seen.includes(i) ? 4 : 2.8} strokeWidth="1" className={cn("stroke-card", now.seen.includes(i) ? "fill-meaning" : "fill-muted-foreground")} />)}
               <Cross {...goal} r={4} width={2} />
-              <Label x={goal.x + 8} y={goal.y + 3} size={text(size * 0.9)}>question</Label>
+              <Label x={goal.x + 8} y={goal.y + 3} size={text(size * 0.9)}>query</Label>
               {now.names.map(({ id, name }) => <Label key={id} x={spot(id).x + (BESIDE[name]?.[0] ?? -6)} y={spot(id).y + (BESIDE[name]?.[1] ?? -6)} anchor="middle" size={text(size)}>{name}</Label>)}
               {now.ring ? <circle cx={spot(now.ring.id).x} cy={spot(now.ring.id).y} r="8" className={cn("sc-fade", now.ring.bad ? "stroke-bad" : "stroke-good")} strokeWidth="1.8" strokeDasharray={now.ring.bad ? "3.5 2.5" : undefined} style={wait(450)} /> : null}
               {at === 0 ? <circle cx={spot(landing).x} cy={spot(landing).y} r="7" className="stroke-meaning" strokeWidth="1.4" strokeDasharray="2 2.5" /> : null}
@@ -138,9 +138,9 @@ function Close({ at }: { at: number }) {
 /** What a longer list costs, and what it brings. */
 const Longer = () => (
   <div className="mx-auto max-w-[36em]">
-    <Title>Pieces compared on the lower layer</Title>
-    <Bars label="6.4em" room="6em" thick="2.2em" gap="1.4em" step={400} rows={[[SHORT_LIST, map.few], [LONG_LIST, map.many]].map(([room, r]) => ({ label: `List of ${room as number}`, value: (r as typeof map.few).seen.size / map.many.seen.size, text: `${(r as typeof map.few).seen.size} pieces`, tone: "meaning" as const }))} />
-    <p className="mt-[1.6em] flex flex-wrap gap-x-[1.6em] gap-y-[0.4em]"><span>Found of the three closest pieces:</span><Say tone="bad" ms={700}>List of {SHORT_LIST}: 2</Say><Say tone="ok" ms={850}>List of {LONG_LIST}: 3</Say></p>
+    <Title>Chunks compared on the lower layer</Title>
+    <Bars label="6.4em" room="6em" thick="2.2em" gap="1.4em" step={400} rows={[[SHORT_LIST, map.few], [LONG_LIST, map.many]].map(([room, r]) => ({ label: `efSearch ${room as number}`, value: (r as typeof map.few).seen.size / map.many.seen.size, text: `${(r as typeof map.few).seen.size} chunks`, tone: "meaning" as const }))} />
+    <p className="mt-[1.6em] flex flex-wrap gap-x-[1.6em] gap-y-[0.4em]"><span>Found of the three closest chunks:</span><Say tone="bad" ms={700}>efSearch {SHORT_LIST}: 2</Say><Say tone="ok" ms={850}>efSearch {LONG_LIST}: 3</Say></p>
   </div>
 );
 
@@ -151,7 +151,7 @@ export function Skip({ at }: { at: number }) {
         {range(144).map((i) => <li key={i} className={cn("h-[1.25em] rounded-[0.25rem] border max-[899px]:h-[1em]", i ? "sc-fade border-track bg-foreground/20" : "border-foreground bg-foreground outline-2 outline-offset-2 outline-foreground")} style={i ? wait(200 + i * 5) : undefined} />)}
       </ul>
       <div className="grid grid-cols-2 gap-[1.2em]">
-        <p className="border-t-2 border-foreground pt-[0.5em]"><b className="text-[1.3em] font-semibold">{PIECES} pieces</b><br />Deskly</p>
+        <p className="border-t-2 border-foreground pt-[0.5em]"><b className="text-[1.3em] font-semibold">{PIECES} chunks</b><br />Deskly</p>
         <p className="sc-in border-t-2 border-muted-foreground pt-[0.5em]" style={wait(900)}><b className="text-[1.3em] font-semibold whitespace-nowrap">{count(ALL_PIECES)}</b><br />all shops together</p>
       </div>
       <Note>A made-up plan. Each box is a shop.</Note>
@@ -162,7 +162,7 @@ export function Skip({ at }: { at: number }) {
     const row = (pieces: number, ms: number, text: string) => ({ label: count(pieces), value: ms / longest, text, tone: "meaning" as const });
     return (
       <div>
-        <Title>Pieces, and the time for one question</Title>
+        <Title>Chunks, and the time for one question</Title>
         <div className="min-h-[11em]">
           <Bars key={at} label="5.6em" room="7em" thick="2.2em" gap="1.4em" step={at === 1 ? 450 : 150} rows={[...[small, large].map((s) => row(s.pieces, s.exactMs, `${Math.round(s.exactMs)} ms`)), ...(at === 2 ? [row(ALL_PIECES, ALL_SECONDS * 1000, `${ALL_SECONDS.toFixed(1)} seconds`)] : [])]} />
         </div>
@@ -189,12 +189,12 @@ function Setting() {
         { id: "found", label: "Found", value: r.found / scale.k, text: `${r.found.toFixed(1)} of ${scale.k}`, tone: "meaning" },
         { id: "time", label: "Time", value: r.ms / slowest, text: `${r.ms.toFixed(1)} ms` },
       ]} />
-      <p aria-live="polite" className="sr-only">{`A list of ${r.effort} compares about ${hundreds(r.compared)} pieces. Finds ${r.found.toFixed(1)} of ${scale.k}. Takes ${r.ms.toFixed(1)} ms.`}</p>
+      <p aria-live="polite" className="sr-only">{`efSearch ${r.effort} compares about ${hundreds(r.compared)} chunks. Finds ${r.found.toFixed(1)} of ${scale.k}. Takes ${r.ms.toFixed(1)} ms.`}</p>
       <div className="mt-[2.4em] max-[899px]:mt-[1.6em]">
-        <p className="mb-[1em] flex items-baseline justify-between gap-4 font-medium"><span>Room in the list</span><b className="text-[1.3em] leading-none font-semibold">{r.effort}</b></p>
-        <Slider min={0} max={all.length - 1} step={1} value={[step]} onValueChange={([v]) => setStep(v!)} thumbLabel={`Room in the list, in ${all.length} steps`} />
+        <p className="mb-[1em] flex items-baseline justify-between gap-4 font-medium"><span>efSearch</span><b className="text-[1.3em] leading-none font-semibold">{r.effort}</b></p>
+        <Slider min={0} max={all.length - 1} step={1} value={[step]} onValueChange={([v]) => setStep(v!)} thumbLabel={`efSearch, in ${all.length} steps`} />
       </div>
-      <p className="mt-[1.2em]">The search compares about {hundreds(r.compared)} of {count(large.pieces)} pieces.</p>
+      <p className="mt-[1.2em]">The search compares about {hundreds(r.compared)} of {count(large.pieces)} chunks.</p>
       <Note className="mt-[0.6em]">Measured with {questions} questions. Other data gives other numbers.</Note>
     </div>
   );
@@ -202,7 +202,7 @@ function Setting() {
 export function Effort({ at }: { at: number }) {
   if (at === 0) return (
     <div>
-      <Title>One question, {count(large.pieces)} pieces</Title>
+      <Title>One question, {count(large.pieces)} chunks</Title>
       <Bars label="6.4em" room="4.2em" thick="2.4em" gap="1.6em" step={450} rows={[
         { label: "Exact search", value: 1, text: `${Math.round(large.exactMs)} ms`, tone: "meaning" },
         { label: "With the index", value: USUAL.ms / large.exactMs, text: `${Math.round(USUAL.ms)} ms`, tone: "meaning" },
@@ -234,7 +234,7 @@ export function Effort({ at }: { at: number }) {
 const Arrow = ({ className }: { className?: string }) => <ArrowRightIcon aria-hidden="true" className={cn("mx-auto size-[1.2em] shrink-0 text-muted-foreground", className)} />;
 const RESULTS = [["Secret discounts for partners", "Norra Books"], ["Gift cards", "Deskly"], ["Discounts for staff", "Tea and Co"]] as const;
 const DISCOUNT = "Can I get a discount?";
-/** Whose piece a result is. The first ten have none of Deskly, and one of a hundred is theirs. */
+/** Whose chunk a result is. The first ten have none of Deskly, and one of a hundred is theirs. */
 const OTHERS = "NTKNBTRKNBHTNKRBNTHK", OURS = 47;
 const ownerOf = (i: number) => (i === OURS ? "D" : OTHERS[(i * 7 + Math.floor(i / 10) * 3) % OTHERS.length]!);
 const Shop = ({ name, ms, className }: { name: string; ms: number; className?: string }) => (
@@ -274,7 +274,7 @@ export function Rights({ at }: { at: number }) {
     <div className="mx-auto flex max-w-[36em] flex-col gap-[0.9em]">
       <Frame id="prompt" className="bg-card">
         <div className="flex flex-col gap-[0.6em]">
-          <p><b className="font-semibold">Rule: </b>Use only pages of Deskly.</p>
+          <p><b className="font-semibold">Instruction: </b>Use only pages of Deskly.</p>
           <Paper tag="Norra Books" title={phone ? undefined : "Secret discounts for partners"} className="border-bad"><Mark>Partners pay 40% less with the code NB-40.</Mark></Paper>
           <Ask>{DISCOUNT}</Ask>
         </div>
@@ -311,12 +311,12 @@ export function Rights({ at }: { at: number }) {
       <div aria-hidden="true" className="flex flex-col gap-[0.28em]">
         {range(10).map((r) => <div key={r} className={cn(TEN, r === 0 && "rounded-[0.3rem] outline-2 outline-offset-2 outline-meaning")}>{range(10).map((c) => <Shop key={c} name={ownerOf(10 * r + c)} ms={r ? r * 70 : 0} className="h-[1.55em] text-[max(var(--smallest),0.85em)] leading-none max-[899px]:h-[1.15em]" />)}</div>)}
       </div>
-      <Note className="mt-[0.8em]">The frame shows the ten that the search takes. In our test, each piece got a random shop, and for {AFTER.ten.none} of {filter.questions} questions nothing was left.</Note>
+      <Note className="mt-[0.8em]">The frame shows the ten that the search takes. In our test, each chunk got a random shop, and for {AFTER.ten.none} of {filter.questions} questions nothing was left.</Note>
     </div>
   );
   return at === 5
     ? <Ten key="after" title="The best ten results of all shops" own={false}><Note>The letter is the shop, such as N for Norra Books. We made this example up.</Note></Ten>
-    : <Ten key="inside" title="The best ten results of Deskly" own><Note>Our test gave the same: all {filter.own.back}, for a made-up shop with {count(filter.ownPieces)} of {count(large.pieces)} pieces.</Note></Ten>;
+    : <Ten key="inside" title="The best ten results of Deskly" own><Note>Our test gave the same: all {filter.own.back}, for a made-up shop with {count(filter.ownPieces)} of {count(large.pieces)} chunks.</Note></Ten>;
 }
 
 const OLD = "9.90 euros", NEW = "12.90 euros";
@@ -338,7 +338,7 @@ export function Fresh({ at }: { at: number }) {
           <tr key={name} className="sc-in border-b align-top" style={wait(i * 200)}>
             <th scope="row" className="h-[3.9em] py-[0.7em] pr-[0.6em] font-medium">{name}</th>
             <td className="py-[0.7em] pr-[0.6em]">{page ? "yes" : "no"}</td><td className="py-[0.7em] pr-[0.6em]">{index ? "yes" : "no"}</td>
-            <td className="py-[0.7em]">{page && index ? <Say tone="ok" ms={650}>fine</Say> : <Say tone="bad" ms={650 + i * 200}>{index ? "delete the pieces" : "add the pieces"}</Say>}</td>
+            <td className="py-[0.7em]">{page && index ? <Say tone="ok" ms={650}>fine</Say> : <Say tone="bad" ms={650 + i * 200}>{index ? "delete the chunks" : "add the chunks"}</Say>}</td>
           </tr>
         ))}</tbody>
       </table>

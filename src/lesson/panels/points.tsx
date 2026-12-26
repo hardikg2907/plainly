@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 import { Label } from "./parts";
 
 const PAGES = [
-  { name: "Page A", list1: "1st", list2: "missing", sum: `${(1 / 61).toFixed(5)} + 0`, total: 1 / 61 },
-  { name: "Page B", list1: "2nd", list2: "2nd", sum: `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, total: 2 / 62 },
+  { name: "Page A", list1: "rank 1", list2: "missing", sum: `${(1 / 61).toFixed(5)} + 0`, total: 1 / 61 },
+  { name: "Page B", list1: "rank 2", list2: "rank 2", sum: `${(1 / 62).toFixed(5)} + ${(1 / 62).toFixed(5)}`, total: 2 / 62 },
 ];
 
-/** The points stay hidden until the reader has answered, because they give the answer away. */
+/** The scores stay hidden until the reader has answered, because they give the answer away. */
 export default function Points({ answered }: { answered: boolean }) {
   return (
     <>
@@ -17,13 +17,13 @@ export default function Points({ answered }: { answered: boolean }) {
             <td />
             <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold text-meaning">Vector list</th>
             <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold text-keyword">Keyword list</th>
-            <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold">Points</th>
+            <th scope="col" className="px-[0.6em] pb-[0.4em] font-semibold">RRF</th>
           </tr>
         </thead>
         <tbody>
           {PAGES.map((p) => (
             <tr key={p.name} className="border-b text-[1.1em]">
-              <th scope="row" className="py-[1em] pr-2 font-semibold">{p.name}</th>
+              <th scope="row" className="py-[1em] pr-2 font-semibold whitespace-nowrap">{p.name}</th>
               <td className="px-[0.6em]">{p.list1}</td>
               <td className={cn("px-[0.6em]", p.list2 === "missing" && "text-muted-foreground")}>{p.list2}</td>
               <td className="px-[0.6em]">

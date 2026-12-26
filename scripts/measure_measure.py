@@ -17,7 +17,7 @@ def score_range(marks):
     return {"hits": sum(marks), "n": n, "low": results[cut] / n, "high": results[-1 - cut] / n, "counts": counts}
 
 
-places = json.loads((ROOT / "public/data/measure_places.json").read_text())
+places = json.loads((ROOT / "public/data/measure_ranks.json").read_text())
 marks = {name: [1 if 0 < p <= 3 else 0 for p in saved] for name, saved in places.items()}
 # Two made-up tests with the same score, to show what the number of questions does.
 marks["ten"] = [1] * 8 + [0] * 2

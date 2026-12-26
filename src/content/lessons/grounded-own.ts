@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-RULES = """You are the support assistant of Deskly, a shop for desk gear. Use only the pages below.
+INSTRUCTIONS = """You are the support assistant of Deskly, a shop for desk gear. Use only the pages below.
 Write two lines. Line 1 starts with "Quote:" and copies the sentence from the pages that has the answer, word for word.
 Line 2 starts with "Answer:" and gives your short answer.
 If the pages do not answer the question, do not write these two lines. Write only: I don't know."""
@@ -23,8 +23,8 @@ def ask_ollama(route, body):
     except URLError:
         raise SystemExit("Ollama does not answer. Is it running?")
 
-# Step 1, the search: the numbers of each text, and how alike two texts are.
-def numbers_of(texts):
+# Step 1, the search: the embedding of each text, and how alike two of them are.
+def embed(texts):
     return ask_ollama("embed", {"model": "embeddinggemma", "input": texts})["embeddings"]
 
 def dot(a, b):
@@ -33,15 +33,15 @@ def dot(a, b):
 def cosine(a, b):
     return dot(a, b) / (sqrt(dot(a, a)) * sqrt(dot(b, b)))
 
-def search(question, k=3):
-    q = numbers_of(["task: search result | query: " + question])[0]
-    return sorted(pages, key=lambda title: cosine(q, vectors[title]), reverse=True)[:k]
+def search(query, k=3):
+    query_vector = embed(["task: search result | query: " + query])[0]
+    return sorted(pages, key=lambda title: cosine(query_vector, vectors[title]), reverse=True)[:k]
 
-# Step 2, the prompt: the rules, and then the pages.
+# Step 2, the system prompt: the instructions, and then the pages.
 def build_prompt(titles):
-    return RULES + "\n\n" + "\n\n".join("# " + title + "\n" + pages[title] for title in titles)
+    return INSTRUCTIONS + "\n\n" + "\n\n".join("# " + title + "\n" + pages[title] for title in titles)
 
-# Step 3, the model. Temperature 0 takes the likeliest word each time.
+# Step 3, the model. Temperature 0 takes the likeliest token each time.
 def ask_model(prompt, question):
     messages = [{"role": "system", "content": prompt}, {"role": "user", "content": question}]
     body = {"model": "qwen3.5:2b", "messages": messages, "stream": False, "think": False, "options": {"temperature": 0}}
@@ -71,7 +71,7 @@ for file in sorted(Path("help-centre").glob("*.md")):
 if not pages:
     raise SystemExit("There are no pages here. Put assistant.py next to the folder help-centre.")
 
-vectors = dict(zip(pages, numbers_of(["title: " + title + " | text: " + text for title, text in pages.items()])))
+vectors = dict(zip(pages, embed(["title: " + title + " | text: " + text for title, text in pages.items()])))
 
 while True:
     question = input("\nYour question (press Enter alone to stop): ").strip()

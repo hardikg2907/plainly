@@ -71,7 +71,7 @@ fs.writeFileSync(path.join(root, "src/data/hybrid-typed.json"), `${JSON.stringif
 // The words of each piece, for the reader's own search.
 const named = Object.fromEntries(chunks.map((c, i) => [c.head ? `${titleOf[c.page]}, ${c.head}` : titleOf[c.page], docs[i]]));
 if (Object.keys(named).length !== chunks.length) throw new Error("two pieces have one name");
-fs.writeFileSync(path.join(root, "public/data/hybrid_pieces.json"), `${JSON.stringify(named)}\n`);
+fs.writeFileSync(path.join(root, "public/data/hybrid_chunks.json"), `${JSON.stringify(named)}\n`);
 
 const top = (p) => p > 0 && p <= 3;
 for (const way of [...Object.keys(WAYS), "product", "productJoined"]) {

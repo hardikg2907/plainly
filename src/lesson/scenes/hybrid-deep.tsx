@@ -31,7 +31,7 @@ const Lines = ({ count, marked }: { count: number; marked: number[] }) => (
 export function Counted({ at }: { at: number }) {
   if (at === 3) return (
     <div className={WIDE}>
-      <Title>Right page in the first three</Title>
+      <Title>Right page in the top 3</Title>
       <Bars label="7.4em" room="5em" thick="2.4em" gap="1.2em" step={350} rows={[
         { label: "Counting words", value: COUNTED.hits / COUNTED.n, text: `${COUNTED.hits} of ${COUNTED.n}`, tone: "keyword" },
         { label: "BM25", value: BM25.hits / BM25.n, text: `${BM25.hits} of ${BM25.n}`, tone: "keyword", strong: true },
@@ -42,25 +42,25 @@ export function Counted({ at }: { at: number }) {
     <div key={at} className={WIDE}>
       {at === 2 ? null : <Ask className="mb-[1em]">{at ? "What does E-781 mean for my order?" : "What does E-781 mean?"}</Ask>}
       {at === 0 ? (
-        <Piece title="A piece" ms={200}>
+        <Piece title="A chunk" ms={200}>
           <p>What <Mark>E-781</Mark> <Mark>means</Mark>: the bank did not answer. Try again in five minutes.</p>
           <Total ms={600}>2 words found: 2 points</Total>
         </Piece>
       ) : at === 1 ? (
         <div className="grid grid-cols-2 items-start gap-[0.8em]">
-          <Piece title="Piece with the code" ms={150}><p><Mark>E-781</Mark>: the bank did not answer.</p><Total ms={500}>1 point</Total></Piece>
-          <Piece title="Piece about orders" ms={300}>
+          <Piece title="Chunk with the code" ms={150}><p><Mark>E-781</Mark>: the bank did not answer.</p><Total ms={500}>1 point</Total></Piece>
+          <Piece title="Chunk about orders" ms={300}>
             <p className="flex flex-wrap gap-[0.25em]">{range(10).map((i) => <Mark key={i}>order</Mark>)}</p>
             <Total ms={700}>10 points</Total>
           </Piece>
         </div>
       ) : (
         <div className="flex flex-col gap-[0.8em]">
-          <Piece title="A short piece" ms={0}><Lines count={8} marked={[2]} /></Piece>
-          <Piece title="A long piece" ms={300}><Lines count={40} marked={[3, 14, 22, 33]} /></Piece>
+          <Piece title="A short chunk" ms={0}><Lines count={8} marked={[2]} /></Piece>
+          <Piece title="A long chunk" ms={300}><Lines count={40} marked={[3, 14, 22, 33]} /></Piece>
         </div>
       )}
-      <Note className="mt-[0.8em]">Made-up pieces.</Note>
+      <Note className="mt-[0.8em]">Made-up chunks.</Note>
     </div>
   );
 }
@@ -87,7 +87,7 @@ function Columns({ cols, max }: { cols: (Column | undefined)[]; max: number }) {
 }
 
 const NAMES = [CODE, ORDER, ERROR];
-const copy = (n: number) => `${n} ${n === 1 ? "copy" : "copies"}`;
+const copy = (n: number) => `TF ${n}`;
 const length = (i: number, on = true): Column => ({ label: ["half as long", "average", "twice as long"][i]!, value: LENGTHS[i]!.factor, text: i === 1 ? "1" : two(LENGTHS[i]!.factor), on });
 const factorOf = (long: number) => `2.2 ÷ (1 + 1.2 × ${long})`;
 
@@ -95,18 +95,18 @@ const factorOf = (long: number) => `2.2 ÷ (1 + 1.2 × ${long})`;
 function step(at: number): { title: string; max: number; cols: (Column | undefined)[]; under: ReactNode } {
   const without = `${PIECES - CODE.pieces}.5`, withIt = `${CODE.pieces}.5`, odds = (1 + (PIECES - CODE.pieces + 0.5) / (CODE.pieces + 0.5)).toFixed(1);
   if (at < 2) return {
-    title: `Pieces with the word, of ${PIECES}`, max: PIECES,
+    title: `Chunks with the word, of ${PIECES}`, max: PIECES,
     cols: NAMES.map((w, i) => ({ label: `“${w.text}”`, value: w.pieces, text: String(w.pieces), on: at === 0 || i === 0 })),
     under: at ? <>{without} ÷ {withIt} + 1 ≈ {odds}</> : null,
   };
-  if (at === 2) return { title: "Points of the word", max: CODE.points, cols: NAMES.map((w) => ({ label: `“${w.text}”`, value: w.points, text: two(w.points) })), under: <>ln({odds}) = {two(CODE.points)}</> };
+  if (at === 2) return { title: "IDF of each word", max: CODE.points, cols: NAMES.map((w) => ({ label: `“${w.text}”`, value: w.points, text: two(w.points) })), under: <>ln({odds}) = {two(CODE.points)}</> };
   if (at < 5) return {
-    title: "How much the copies count", max: 1.5,
+    title: "What each TF counts", max: 1.5,
     cols: [{ label: copy(1), value: COPIES[0]!.factor, text: "1", on: at === 3 }, at === 4 ? { label: copy(2), value: COPIES[1]!.factor, text: three(COPIES[1]!.factor) } : undefined, undefined],
     under: at === 3 ? <>1 × 2.2 ÷ (1 + 1.2) = 1</> : <>2 × 2.2 ÷ (2 + 1.2) = {three(COPIES[1]!.factor)}<span className="block">= 1 + {three(COPIES[1]!.factor - 1)}</span></>,
   };
-  const title = "How much one copy counts";
-  if (at === 5) return { title, max: 1.5, cols: [undefined, length(1), undefined], under: <>copies + 1.2 × <Mark>B</Mark><span className="t-small mt-[0.4em] block font-medium">B = 0.25 + 0.75 × length ÷ average length</span></> };
+  const title = "What a TF of 1 counts";
+  if (at === 5) return { title, max: 1.5, cols: [undefined, length(1), undefined], under: <>TF + 1.2 × <Mark>B</Mark><span className="t-small mt-[0.4em] block font-medium">B = 0.25 + 0.75 × length ÷ average length</span></> };
   if (at === 6) return { title, max: 1.5, cols: [undefined, length(1, false), length(2)], under: <>{factorOf(LENGTHS[2]!.long)} = {two(LENGTHS[2]!.factor)}</> };
   return { title, max: 1.5, cols: [length(0), length(1, false), length(2, false)], under: <>{factorOf(LENGTHS[0]!.long)} = {two(LENGTHS[0]!.factor)}</> };
 }
@@ -114,11 +114,11 @@ function step(at: number): { title: string; max: number; cols: (Column | undefin
 export function Weigh({ at }: { at: number }) {
   if (at === 8) return (
     <div className={WIDE}>
-      <Title>The score of one piece</Title>
+      <Title>The BM25 score of one chunk</Title>
       <ul className="flex flex-col gap-[0.6em]">
         {["first word", "next word"].map((w, i) => (
           <li key={w} className="sc-in flex flex-wrap items-center justify-between gap-x-[1em] rounded-lg border bg-card px-[1em] py-[0.6em]" style={wait(i * 250)}>
-            <span className="text-muted-foreground">{w}</span><b className="font-semibold">points × factor</b>
+            <span className="text-muted-foreground">{w}</span><b className="font-semibold">IDF × factor</b>
           </li>
         ))}
       </ul>
@@ -148,10 +148,10 @@ const four = (x: number) => x.toFixed(4);
 export function Byhand({ at }: { at: number }) {
   if (at === 4) return (
     <div className={WIDE}>
-      <Title>Right page in the first three</Title>
+      <Title>Right page in the top 3</Title>
       <Bars label="6em" room="5em" thick="2.4em" gap="1.2em" step={350} rows={[
-        { label: "0 in place of 60", value: CONSTANT.zero / CONSTANT.n, text: `${CONSTANT.zero} of ${CONSTANT.n}` },
-        { label: "60", value: CONSTANT.sixty / CONSTANT.n, text: `${CONSTANT.sixty} of ${CONSTANT.n}`, strong: true },
+        { label: "k = 0", value: CONSTANT.zero / CONSTANT.n, text: `${CONSTANT.zero} of ${CONSTANT.n}` },
+        { label: "k = 60", value: CONSTANT.sixty / CONSTANT.n, text: `${CONSTANT.sixty} of ${CONSTANT.n}`, strong: true },
       ]} />
     </div>
   );
@@ -168,9 +168,9 @@ export function Byhand({ at }: { at: number }) {
       </div>
       {/* Its room is there from the start, so the two lists stand still. */}
       <div className="mt-[1em] min-h-[8.5em] max-[899px]:mt-[0.6em] max-[899px]:min-h-[7.5em]">
-        {at === 0 ? <Sum ms={800}>1 ÷ (60 + place)</Sum> : (
+        {at === 0 ? <Sum ms={800}>1 ÷ (60 + rank)</Sum> : (
           <div key={zero ? "zero" : "sixty"} data-now>
-            <p className="mb-[0.4em] font-semibold">{zero ? "Joined, with 0 in place of 60" : "Joined"}</p>
+            <p className="mb-[0.4em] font-semibold">{zero ? "Fused, with k = 0" : "Fused"}</p>
             <ul className="flex flex-col gap-[0.3em]">
               <Row place={zero ? "tie" : 1} name="B" ms={100} tone="border-foreground">{zero ? "0.5 + 0.5 = 1" : `2 × 1 ÷ 62 = ${four(RRF.second)}`}</Row>
               <Row place={zero ? "tie" : 2} name="A" ms={350}>{zero ? "1 ÷ 1 = 1" : `1 ÷ 61 = ${four(RRF.first)}`}</Row>
@@ -214,10 +214,10 @@ const Found = ({ title, rows, thin }: { title: string; rows: [string, number][];
         </li>
       ))}
     </ul>
-    <Note className="mt-[0.7em]">A filled mark is a question with the right page in the first three.</Note>
+    <Note className="mt-[0.7em]">A filled mark is a question with the right page in the top 3.</Note>
   </div>
 );
-const results = (w: "joined" | "word"): [string, number][] => [["Keyword search", TYPED[w].keyword], ["Vector search", TYPED[w].meaning], ["Joined list", TYPED[w].joined]];
+const results = (w: "joined" | "word"): [string, number][] => [["Keyword search", TYPED[w].keyword], ["Vector search", TYPED[w].meaning], ["Hybrid search", TYPED[w].joined]];
 const AFTER = (["written", "joined", "spaced", "word", "small"] as const).map((w, i): [string, number] => [["E-781", "E781", "E 781", "error 781", "e-781"][i]!, TYPED[w].splitJoined]);
 
 export function Typed({ at }: { at: number }) {
@@ -252,7 +252,7 @@ export function Typed({ at }: { at: number }) {
   if (at === 4) return (
     <div className={WIDE}>
       <ul><Cut who="The question" text="error 781" words={["error", "781"]} mark="error" ms={0} /></ul>
-      <p className="mt-[1em] mb-[0.4em] font-medium">“error” is in {ERROR.pieces} of {PIECES} pieces</p>
+      <p className="mt-[1em] mb-[0.4em] font-medium">“error” is in {ERROR.pieces} of {PIECES} chunks</p>
       <ul aria-hidden="true" className="sc-fade grid grid-cols-[repeat(15,minmax(0,1fr))] gap-[0.25em]" style={wait(300)}>
         {range(PIECES).map((i) => <li key={i} className={cn("h-[1em] rounded-[3px] border", i < ERROR.pieces ? "border-keyword bg-keyword" : "border-control-border")} />)}
       </ul>
@@ -266,7 +266,7 @@ export function Typed({ at }: { at: number }) {
   );
   if (at === 7) return (
     <div>
-      <Found title="Joined list, after the repair" rows={AFTER} thin />
+      <Found title="Hybrid search, after the repair" rows={AFTER} thin />
       <p className="sc-fade mt-[0.4em] text-center font-semibold text-keyword" style={wait(700)}>Keyword search alone: {REPAIRED.keyword} of {TYPED.written.n} in all {REPAIRED.ways}</p>
     </div>
   );

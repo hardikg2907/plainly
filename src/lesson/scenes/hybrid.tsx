@@ -78,7 +78,7 @@ export function Code({ at }: { at: number }) {
           <div className="flex flex-col gap-[1.3em] max-[899px]:gap-[0.8em]">
             {KEYWORDS.words.map((w, i) => (
               <section key={w.w} className="sc-in" style={wait(i * 500)}>
-                <p className="mb-[0.5em] font-medium"><b className="font-semibold text-keyword">“{w.w}”</b> in {w.n} of {KEYWORDS.size} pieces</p>
+                <p className="mb-[0.5em] font-medium"><b className="font-semibold text-keyword">“{w.w}”</b> in {w.n} of {KEYWORDS.size} chunks</p>
                 <Field small lit={i ? KEYWORDS.order : KEYWORDS.lit} ms={300 + i * 500} />
               </section>
             ))}
@@ -100,7 +100,7 @@ export function Code({ at }: { at: number }) {
           {([["Vector search", place, "border-meaning", "text-meaning"], ["Keyword search", keywordPlace, "border-keyword", "text-keyword"]] as const).map(([name, at, edge, ink], i) => (
             <div key={name} className={cn("sc-in border-t-2 pt-[0.6em]", edge)} style={wait(i * 350)}>
               <p className={cn("font-semibold", ink)}>{name}</p>
-              <p className="mt-[0.3em] text-[1.6em] leading-tight font-semibold">Place {at}</p>
+              <p className="mt-[0.3em] text-[1.6em] leading-tight font-semibold">Rank {at}</p>
               <p className="mt-[0.3em]">{at <= 3 ? <Say tone="ok">goes to the model</Say> : <Say tone="bad">left out</Say>}</p>
             </div>
           ))}
@@ -142,7 +142,7 @@ export function Join({ at }: { at: number }) {
           <Ask>{b.question}</Ask>
           <dl className="mt-[0.7em] grid grid-cols-2 gap-[1em]">
             {([["Vector search", b.meaning, "text-meaning"], ["Keyword search", b.keyword, "text-keyword"]] as const).map(([name, p, ink]) => (
-              <div key={name}><dt className={cn("font-semibold", ink)}>{name}</dt><dd><Say tone={p > 0 && p <= 3 ? "ok" : "bad"}>{p ? `place ${p}` : "not found"}</Say></dd></div>
+              <div key={name}><dt className={cn("font-semibold", ink)}>{name}</dt><dd><Say tone={p > 0 && p <= 3 ? "ok" : "bad"}>{p ? `rank ${p}` : "not found"}</Say></dd></div>
             ))}
           </dl>
         </section>
@@ -170,7 +170,7 @@ export function Join({ at }: { at: number }) {
       {at === 4 && stacked ? null : <div className={cn("sc-soft grid gap-[1.4em] @lg:grid-cols-2 max-[899px]:gap-[0.8em]", at === 4 && "opacity-50")}>{list("vector")}{list("keyword")}</div>}
       <div className="min-h-[13em] max-[899px]:min-h-0">
         {at === 4 ? (
-          <div data-now><ResultList of="position" title="Both lists, points added" right={RIGHT} rows={joined.map((h, i) => {
+          <div data-now><ResultList of="position" title="Fused list, by RRF" right={RIGHT} rows={joined.map((h, i) => {
             const from = ([["vector", BEST.vectorAll], ["keyword", BEST.keywordAll]] as const).flatMap(([id, all]) => { const p = all.indexOf(h.page) + 1; return p ? [{ id, p }] : []; });
             return { page: h.page, name: short(h.page), place: i + 1, end: from.map(({ id, p }, k) => <span key={id}>{k ? " + " : ""}<span data-flip={`${id}-${h.page}`} data-wait={i * 250} className="inline-block">{points(p)}</span></span>) };
           })} /></div>
@@ -184,10 +184,10 @@ const Score = ({ name, kind }: { name: string; kind: "plain" | "code" }) => {
   const c = CHANGE[kind];
   return (
     <div>
-      <Title>{name}: right page in the first three</Title>
+      <Title>{name}: right page in the top 3</Title>
       <Bars label="7.4em" room="4.8em" thick="2.4em" gap="1.4em" step={450} rows={[
         { label: "Vector search", value: c.before / c.n, text: `${c.before} of ${c.n}`, tone: "meaning" },
-        { label: "Both, joined", value: c.after / c.n, strong: true, text: `${c.after} of ${c.n}` },
+        { label: "Hybrid search", value: c.after / c.n, strong: true, text: `${c.after} of ${c.n}` },
       ]} />
     </div>
   );
@@ -195,7 +195,7 @@ const Score = ({ name, kind }: { name: string; kind: "plain" | "code" }) => {
 /** Where the right page was, and where a reranker put it. */
 const Moves = ({ rows, tone }: { rows: { question: string; from: number; to: number }[]; tone: "ok" | "bad" }) => (
   <div className="mx-auto max-w-[36em]">
-    <Title>Place of the right page</Title>
+    <Title>Rank of the right page</Title>
     <ul>
       {rows.map((r, i) => (
         <li key={r.question} className="sc-in flex flex-wrap items-center justify-between gap-x-[1.2em] gap-y-[0.3em] border-b py-[0.7em] last:border-b-0" style={wait(i * 300)}>
@@ -204,7 +204,7 @@ const Moves = ({ rows, tone }: { rows: { question: string; from: number; to: num
         </li>
       ))}
     </ul>
-    <Note className="mt-[1em]">{tone === "ok" ? "Before and after the reranker, a small free model on a laptop." : "We tried another small reranker too. It helped neither the plain questions nor the codes."}</Note>
+    <Note className="mt-[1em]">{tone === "ok" ? "Before and after the reranker, a small free cross-encoder on a laptop." : "We tried another small reranker too. It helped neither the plain questions nor the codes."}</Note>
   </div>
 );
 export function Price({ at }: { at: number }) {
@@ -223,7 +223,7 @@ export function Price({ at }: { at: number }) {
           </div>
         )}
         <div className="min-h-[9.5em] max-[899px]:min-h-0">
-          {at === 3 ? <div data-now><ResultList of="position" title="Both lists, points added" right={right} rows={[...last.pages.map((page, i) => ({ page, name: page === wins ? <b className="font-semibold">{titleOf[page]}</b> : titleOf[page]!, place: i + 1 })), { page: right, name: titleOf[right]!, place: last.place, end: <span className="t-small text-bad">left out</span> }]} /></div> : null}
+          {at === 3 ? <div data-now><ResultList of="position" title="Fused list, by RRF" right={right} rows={[...last.pages.map((page, i) => ({ page, name: page === wins ? <b className="font-semibold">{titleOf[page]}</b> : titleOf[page]!, place: i + 1 })), { page: right, name: titleOf[right]!, place: last.place, end: <span className="t-small text-bad">left out</span> }]} /></div> : null}
         </div>
       </div>
     );
@@ -242,11 +242,11 @@ export function Price({ at }: { at: number }) {
   const box = "h-[2.1em] max-[899px]:h-[1.5em] rounded-[0.25rem] border";
   return (
     <div className="grid items-center gap-[1.1em] @lg:grid-cols-[1fr_auto_1fr_auto_1fr] max-[899px]:gap-[0.3em]">
-      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">Best 20 pieces</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in", box, [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-control-border bg-card")} style={wait(i * 25)} />)}</ul></div>
+      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">Best 20 chunks</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(20).map((i) => <li key={i} className={cn("sc-in", box, [4, 9, 13].includes(i) ? "border-foreground bg-foreground" : "border-control-border bg-card")} style={wait(i * 25)} />)}</ul></div>
       <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
-      <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads the question and one piece, 20 times</p></Frame></div>
+      <div className="sc-in" style={wait(500)}><Frame name="Reranker" className="bg-card"><p>Reads the query and one chunk, 20 times</p></Frame></div>
       <span aria-hidden="true" className="text-center text-muted-foreground @max-lg:rotate-90">→</span>
-      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">The new best three</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
+      <div><p className="mb-[0.6em] font-semibold max-[899px]:mb-[0.3em]">The new top 3</p><ul aria-hidden="true" className="grid grid-cols-10 gap-[0.35em] @lg:grid-cols-5">{range(3).map((i) => <li key={i} className={cn("sc-in border-foreground bg-foreground", box)} style={wait(950 + i * 180)} />)}</ul></div>
     </div>
   );
 }

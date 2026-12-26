@@ -50,14 +50,14 @@ function Map58({ show }: { show: "links" | "start" | "walk" | "lists" | "trap" }
   const names: Name[] = [];
   if (marked) {
     names.push({ x: sx, y: show === "trap" ? sy + 3 : sy - 3, text: "Start", side: show === "trap" ? "below" : "above" });
-    names.push({ x: bx, y: by + 3.6, text: "Closest to the question", side: "below", ms: 200 });
+    names.push({ x: bx, y: by + 3.6, text: "Closest to the query", side: "below", ms: 200 });
   }
   if (walks) names.push({ x: ex, y: ey - 3.4, text: <><XIcon aria-hidden="true" strokeWidth={3} className="size-[1em]" />Stops here</>, side: "above", ms: (way.path.length - 1) * STEP + 200 });
   if (show === "lists") names.push({ x: 12, y: 16, text: "The lists of error codes", side: "above" });
   return (
     <div>
       <Plane box={[-8, -8, 116, 86]} names={names} className={show === "walk" ? "w-[min(100%,24em,calc((100dvh-30rem)*var(--shape)))] min-w-[min(100%,17rem)]" : undefined}
-        say={show === "links" ? "A flat map of the pieces with their links." : listed ? "The lists of error codes are squares, close together." : "The map, with the start and the closest piece."}>
+        say={show === "links" ? "A flat map of the chunks with their links." : listed ? "The lists of error codes are squares, close together." : "The map, with the start and the closest piece."}>
         <path d={LINKS.map(line).join("")} fill="none" strokeWidth={0.25} className="sc-fade stroke-control-border" />
         {listed ? <path d={LINKS.filter(([a, b]) => LISTS[a] && LISTS[b]).map(line).join("")} fill="none" strokeWidth={0.4} className="sc-fade stroke-meaning" /> : null}
         {show === "links" ? OWN.map((l, i) => <path key={i} d={line(l)} fill="none" pathLength={1} strokeWidth={0.9} className="sc-line stroke-foreground" style={wait(300 + i * 150)} />) : null}
@@ -69,7 +69,7 @@ function Map58({ show }: { show: "links" | "start" | "walk" | "lists" | "trap" }
         {marked ? <g className="sc-fade" style={wait(200)}><circle cx={bx} cy={by} r={3.4} fill="none" strokeWidth={0.9} className="stroke-meaning" /><circle cx={bx} cy={by} r={1.6} className="fill-meaning" /></g> : null}
       </Plane>
       <Note className="mt-[0.4em] text-center">
-        {listed ? "Squares are lists of error codes." : "Real pieces, on a flat map."} Near points are alike, only roughly.
+        {listed ? "Squares are lists of error codes." : "Real chunks."} Near points are roughly alike.
       </Note>
     </div>
   );
@@ -79,16 +79,16 @@ export function Walk({ at }: { at: number }) {
   return <Map58 key={at} show={at === 0 ? "links" : at === 1 ? "start" : "walk"} />;
 }
 
-/** New piece, and three others around it. The places are made up to show the rule. */
+/** New chunk, and three others around it. The places are made up to show the rule. */
 function Rule() {
   const self = [34, 34], first = [60, 25], second = [73, 9], third = [14, 46];
   const to = (a: number[], b: number[]) => `M${a.join(" ")}L${b.join(" ")}`;
   const dot = (p: number[]) => <circle cx={p[0]} cy={p[1]} r={2} className="fill-foreground" />;
   const yes = <><CheckIcon aria-hidden="true" strokeWidth={3} className="size-[1em] text-good" />link</>;
   return (
-    <Plane box={[0, 0, 100, 60]} say="A new piece and three others. The first and the third get a link. The second is closer to the first than to the new piece, and gets none."
+    <Plane box={[0, 0, 100, 60]} say="A new chunk and three others. The first and the third get a link. The second is closer to the first than to the new chunk, and gets none."
       names={[
-        { x: 34, y: 38, text: "New piece", side: "below" },
+        { x: 34, y: 38, text: "New chunk", side: "below" },
         { x: 62, y: 29, text: <>1st, {yes}</>, side: "below", ms: 300 },
         { x: 14, y: 50, text: <>3rd, {yes}</>, side: "below", ms: 900 },
         { x: 73, y: 6, text: <><XIcon aria-hidden="true" strokeWidth={3} className="size-[1em] text-bad" />2nd, no link</>, side: "above", ms: 600 },
@@ -109,16 +109,16 @@ export function Repair({ at }: { at: number }) {
   if (at < 2) return <Map58 key={at} show={at ? "trap" : "lists"} />;
   if (at === 3) return <Rule />;
   const rows = [
-    { id: "one", label: "Room for 1", value: FOUND.one / 100, text: of(FOUND.one), tone: "quiet" as const },
-    { id: "listed", label: "Room for 10", value: FOUND.listed / 100, text: of(FOUND.listed) },
-    { id: "ruled", label: "Room for 10, better links", value: FOUND.ruled / 100, text: of(FOUND.ruled), strong: true },
+    { id: "one", label: "efSearch 1", value: FOUND.one / 100, text: of(FOUND.one), tone: "quiet" as const },
+    { id: "listed", label: "efSearch 10", value: FOUND.listed / 100, text: of(FOUND.listed) },
+    { id: "ruled", label: "efSearch 10, better links", value: FOUND.ruled / 100, text: of(FOUND.ruled), strong: true },
   ];
   return (
     <div className="mx-auto max-w-[34em] min-[900px]:text-[1.2em]">
-      <p className="mb-[0.9em] font-semibold">Walks that found the closest piece</p>
+      <p className="mb-[0.9em] font-semibold">Walks that found the closest chunk</p>
       {/* The third bar has its room from the start, so the first two stand still. */}
       <div className={at === 2 ? "[&_li:nth-child(3)]:invisible" : undefined}><Bars rows={rows} label="7.5em" room="6em" step={at === 2 ? 250 : 0} /></div>
-      <Note className="mt-[1em]">One layer, 58 pieces, 38 questions, every start.</Note>
+      <Note className="mt-[1em]">One layer, 58 chunks, 38 questions, every start.</Note>
     </div>
   );
 }
@@ -127,7 +127,7 @@ export function Repair({ at }: { at: number }) {
 function Cells() {
   return (
     <div className="mx-auto max-w-[30em]">
-      <p className="sc-fade mb-[0.5em] text-center font-medium">One piece: {SIZE} numbers</p>
+      <p className="sc-fade mb-[0.5em] text-center font-medium">One chunk: {SIZE} numbers</p>
       <svg viewBox="0 0 32 24" role="img" aria-label={`${SIZE} small cells, one for each number.`} className="sc-in mx-auto block w-[min(100%,26em,calc((100dvh-24rem)*1.33))] min-w-[min(100%,14rem)] max-[899px]:w-[min(100%,15rem)] max-[899px]:[@media(max-height:700px)]:w-[11.5rem]">
         {range(SIZE).map((i) => <rect key={i} x={(i % 32) + 0.12} y={Math.floor(i / 32) + 0.12} width={0.76} height={0.76} className="fill-muted-foreground" />)}
       </svg>
@@ -141,7 +141,7 @@ function Block({ at }: { at: number }) {
   const linked = at >= 3, halved = at === 4, width = 92, thin = (width * LINK_BYTES) / ONE, shrink = halved ? HALF / ONE : 1;
   return (
     <div className="mx-auto max-w-[30em]">
-      <p className="mb-[0.5em] text-center font-medium">A million pieces, one row each</p>
+      <p className="mb-[0.5em] text-center font-medium">A million chunks, one row each</p>
       <svg viewBox="0 0 100 46" role="img" aria-label={halved ? "The block of numbers is half as wide. The thin part for the links stays." : linked ? "A block of numbers, and a thin part for the links next to it." : "A block with many rows."}
         className="mx-auto block w-[min(100%,28em)] max-[899px]:w-[min(100%,17rem)] max-[899px]:[@media(max-height:700px)]:w-[13rem]">
         <rect x={0.5} y={0.5} width={width - 1} height={45} fill="none" strokeWidth={0.4} strokeDasharray="1.5 1.2" className={cn("sc-soft stroke-control-border", !halved && "opacity-0")} />
@@ -153,7 +153,7 @@ function Block({ at }: { at: number }) {
       </svg>
       <div className="mt-[0.7em] min-h-[4.4em] max-[899px]:min-h-[3.2em]">
         {at === 2 ? <><Sum ms={200}>{count(ONE)} × 1,000,000</Sum><Sum ms={450}>= {GB(ONE)} GB</Sum></> : null}
-        {at === 3 ? <><Sum>numbers: {GB(ONE)} GB</Sum><Sum ms={300}><span className="text-meaning">links: 32 × 4 = {LINK_BYTES} bytes for each piece</span></Sum></> : null}
+        {at === 3 ? <><Sum>numbers: {GB(ONE)} GB</Sum><Sum ms={300}><span className="text-meaning">links: 32 × 4 = {LINK_BYTES} bytes for each chunk</span></Sum></> : null}
         {halved ? <><Sum>{SIZE} × 2 = {count(HALF)} bytes</Sum><Sum ms={400}>numbers: {GB(HALF)} GB</Sum></> : null}
       </div>
     </div>
@@ -187,7 +187,7 @@ export function Road({ at }: { at: number }) {
   const scored = at >= 1, walking = at !== 1;
   return (
     <div className="mx-auto max-w-[26em] min-[900px]:text-[1.3em]">
-      <ul aria-label="A road of four pieces, A to D, each linked to the next." className="grid h-[12em] grid-cols-4 items-end border-b-2 border-muted-foreground max-[899px]:h-[10em] max-[899px]:[@media(max-height:700px)]:h-[8em]">
+      <ul aria-label="A road of four chunks, A to D, each linked to the next." className="grid h-[12em] grid-cols-4 items-end border-b-2 border-muted-foreground max-[899px]:h-[10em] max-[899px]:[@media(max-height:700px)]:h-[8em]">
         {ROAD.map((p, i) => (
           <li key={p.name} className="flex h-full flex-col justify-end px-[0.5em]">
             {walking && i === 0 ? <p className="sc-fade flex items-center justify-center gap-[0.2em] font-semibold"><MapPinIcon aria-hidden="true" strokeWidth={2} className="size-[1.2em] text-primary-ink" />Walk</p> : null}

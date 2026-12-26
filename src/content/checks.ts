@@ -251,28 +251,28 @@ export const CHECKS: Record<string, Check[]> = {
       o("Good idea. Keyword search finds the numbers and the rest", "It finds a plain question only when the page uses the same words."),
       o("Better to buy a larger embedding model, because it will know the numbers", "A larger model may do a little better, but it still compares meaning. Keyword search looks for the exact number."),
     ] },
-    { id: "hybrid-3", ask: "You join two searches and want to add their scores. Vector search gives 0.4 to 0.6. Keyword search gives 3 to 18. What happens?", ok: 2, options: [
-      o("Both count the same, because each search puts its best page first", "The places are alike, but you add scores. And the scores are very different."),
+    { id: "hybrid-3", ask: "You fuse two searches and want to add their scores. Vector search gives 0.4 to 0.6. Keyword search gives 3 to 18. What happens?", ok: 2, options: [
+      o("Both count the same, because each search puts its best page first", "The ranks are alike, but you add scores. And the scores are very different."),
       o("Vector search decides, because its scores are more exact", "Exact or not, 0.6 is small next to 18."),
-      o("Keyword search decides nearly everything, because its numbers are larger", "This is why people join by place and not by score."),
+      o("Keyword search decides nearly everything, because its numbers are larger", "This is why people fuse by rank and not by score."),
     ] },
-    { id: "hybrid-4", ask: "Page A is first in the vector list and tenth in the keyword list. Page B is first in the keyword list only. Which one is higher with RRF?", ok: 0, options: [
-      o("Page A, because it also gets points from the second list", "One first place is the same for both. Page A has more on top of it."),
-      o("Page B, because a first place in keyword search is an exact hit", "RRF does not know which list is better. It only looks at places."),
-      o("They are equal, because each of them has one first place", "The tenth place gives points too, and page B has none from the other list."),
+    { id: "hybrid-4", ask: "Page A has rank 1 in the vector list and rank 10 in the keyword list. Page B has rank 1 in the keyword list only. Which one is higher with RRF?", ok: 0, options: [
+      o("Page A, because it also gets a score from the second list", "Rank 1 gives both the same score. Page A has more on top of it."),
+      o("Page B, because rank 1 in keyword search is an exact hit", "RRF does not know which list is better. It only looks at ranks."),
+      o("They are equal, because each of them has one rank 1", "Rank 10 gives a score too, and page B has none from the other list."),
     ] },
     { id: "hybrid-5", ask: "After you add keyword search, “How do I pay later?” gets worse. A page with “later delivery” is now at the top. What is the reason?", ok: 1, options: [
       o("The embedding model changed its numbers when the second search was added", "Nothing changed there. The vector list is the same as before."),
-      o("The keyword list has a weak match, and the join gives it points", "It shares the word “later”, but not the meaning. This is the cost of a join."),
+      o("The keyword list has a weak match, and fusion gives it a score", "It shares the word “later”, but not the meaning. This is the cost of fusion."),
       o("RRF makes a mistake when the two lists have different lengths", "It works with any length. It only can’t see that a match is weak."),
     ] },
     { id: "hybrid-6", ask: "A teammate wants a reranker to read all 200,000 pages for each question, because it is so good. What do you say?", ok: 2, options: [
-      o("Good. When it reads all pages, we don’t need the other searches", "It must read the question with each page. This would take far too long."),
+      o("Good. When it reads all pages, we don’t need the other searches", "It must read the query with each page. This would take far too long."),
       o("No. A reranker can only sort pages that have an error code", "It can sort any pages. The problem is the number of them."),
-      o("Give it only a short list, such as the best 50, because it is slow", "The fast searches make the short list, and the reranker sorts it."),
+      o("Give it only a short list, such as the top 50, because of latency", "The fast searches make the short list, and the reranker sorts it."),
     ] },
     { id: "hybrid-7", ask: "A user searches for “the form TX-88 for travel”. In keyword search, which word helps most to find the page?", ok: 0, options: [
-      o("“TX-88”, because very few pages have it", "A rare word says a lot about a page, so it gets the most points."),
+      o("“TX-88”, because very few pages have it", "A rare word says a lot about a page, so it has the highest IDF."),
       o("“form”, because it says what the user wants to have", "Many pages have this word, so it hardly helps to tell them apart."),
       o("“travel”, because it is the topic of the whole question", "It helps a little. But more pages are about travel than about TX-88."),
     ] },
@@ -284,7 +284,7 @@ export const CHECKS: Record<string, Check[]> = {
     { id: "hybrid-9", ask: "Users of a hospital app ask “What is form B-12?” and “How do I change my appointment?” Which search do you build?", ok: 2, options: [
       o("Vector search, because both questions are full sentences with a meaning", "“B-12” has very little. Many forms would look alike."),
       o("Keyword search, because it is simpler and finds the form for sure", "It would miss the page “Move your visit”, which has other words."),
-      o("Both, and join the two lists by place", "One finds the form, and the other finds the page about appointments."),
+      o("Both, and fuse the two lists by rank", "One finds the form, and the other finds the page about appointments."),
     ] },
   ],
   measure: [
@@ -294,14 +294,14 @@ export const CHECKS: Record<string, Check[]> = {
       o("A demo for the team, so that everybody can try some questions", "This is useful, but nobody counts, and each person tries other questions."),
     ] },
     { id: "measure-2", ask: "Your app sends five pages to the model. Which score fits your search best?", ok: 0, options: [
-      o("How often the right page is in the first five", "This is recall@5. It counts exactly what the model gets to see."),
-      o("How often the right page is at place 1, and nothing else", "Too strict. The model also sees places 2 to 5."),
-      o("How often the right page is somewhere in the first 100", "Too easy. Place 60 never reaches the model."),
+      o("How often the right page is in the top 5", "This is recall@5. It counts exactly what the model gets to see."),
+      o("How often the right page is at rank 1, and nothing else", "Too strict. The model also sees ranks 2 to 5."),
+      o("How often the right page is somewhere in the top 100", "Too easy. Rank 60 never reaches the model."),
     ] },
     { id: "measure-3", ask: "The total goes from 70% to 80%. Questions about invoices fall from 90% to 60%, and half of your customers ask about them. What do you do?", ok: 2, options: [
       o("Ship it, because the total is what counts in the end", "The total hides that half of your customers get worse results."),
       o("Remove the invoice questions from the test, because they confuse the total", "Then the test can’t warn you any more. The customers still have the problem."),
-      o("Don’t ship it yet, and find out why invoices got worse", "A group that matters lost a lot. The total did not show it."),
+      o("Don’t ship it yet, and find out why invoices got worse", "A group that matters has a large regression. The total did not show it."),
     ] },
     { id: "measure-4", ask: "A teammate writes 40 test questions. They copy sentences from the help pages and put a question mark after them. What is the problem?", ok: 0, options: [
       o("Real customers use other words, so the test is too easy", "Collect questions from real customers, and mark the right page for each."),
@@ -318,13 +318,13 @@ export const CHECKS: Record<string, Check[]> = {
       o("Good, as long as both lists have the same number of questions", "The same number is not enough. One list can be easier than the other."),
       o("This proves nothing, because the questions are different", "Use one list for both, so that only the search is different."),
     ] },
-    { id: "measure-7", ask: "Two searches both have the right page in the first three for 34 of 38 questions. In search A it is mostly first, in search B mostly third. Which score shows this?", ok: 1, options: [
-      o("Recall@3, because it looks at the first three places", "It is the same for both. It does not care where in the first three."),
-      o("MRR, because it gives more points for a higher place", "First place gets 1 point, and third place gets only 1/3."),
-      o("Faithfulness, because it shows which search is more honest", "This checks the answers, not the places of the pages."),
+    { id: "measure-7", ask: "Two searches both have the right page in the top 3 for 34 of 38 questions. In search A it is mostly at rank 1, in search B mostly at rank 3. Which score shows this?", ok: 1, options: [
+      o("Recall@3, because it looks at the top 3 results", "It is the same for both. It does not care about the rank in the top 3."),
+      o("MRR, because it gives more points for a better rank", "Rank 1 gets 1 point, and rank 3 gets only 1/3."),
+      o("Faithfulness, because it shows which search is more honest", "This checks the answers, not the ranks of the pages."),
     ] },
     { id: "measure-8", ask: "A customer finds a wrong answer, and you repair it today. What do you also do, so that it does not come back unnoticed?", ok: 0, options: [
-      o("Add this question to the test set, and run it after every change", "From now on, the test tells you when this mistake returns."),
+      o("Add this question to the test set, and run it after every change", "From now on, the test catches this regression when it returns."),
       o("Write a rule about this one question into the prompt", "This may help today. But nobody notices when a later change breaks it."),
       o("Ask the customer to write again if the mistake returns", "Then a customer finds the mistake again, and not you."),
     ] },
@@ -336,7 +336,7 @@ export const CHECKS: Record<string, Check[]> = {
   ],
   grounded: [
     { id: "grounded-1", ask: "A hotel assistant gives a wrong time for breakfast. The search did not find the page “Breakfast”. What do you repair first?", ok: 1, options: [
-      o("The prompt. I add the rule to answer only from the pages", "It may stop the wrong answer. But the guest still gets no right one."),
+      o("The prompt. I add the instruction to answer only from the pages", "It may stop the wrong answer. But the guest still gets no right one."),
       o("The search. The right page never reached the model", "It is the first place that broke. Nothing after it can bring the page back."),
       o("The model. A larger one reads the pages with more care", "The right page was not there, so there was nothing to read with care."),
     ] },
@@ -345,10 +345,10 @@ export const CHECKS: Record<string, Check[]> = {
       o("If the sentence backs up the price", "A real sentence can be about something else. Someone has to read the two together."),
       o("If the page with the sentence was sent to the model", "It was. Your code looked only in the pages from the prompt."),
     ] },
-    { id: "grounded-3", ask: "You make the rule for “I don’t know” stricter. The wrong answers fall from 12 to 4 of 100. What do you look at before you ship it?", ok: 0, options: [
-      o("How many good questions now get “I don’t know”", "A strict rule can also refuse questions that the pages answer. You need both numbers."),
+    { id: "grounded-3", ask: "You make the instruction for “I don’t know” stricter. The wrong answers fall from 12 to 4 of 100. What do you look at before you ship it?", ok: 0, options: [
+      o("How many good questions now get “I don’t know”", "A strict instruction can also refuse questions that the pages answer. You need both numbers."),
       o("Nothing more, because fewer wrong answers are always better", "An assistant that refuses everything has no wrong answers, and it helps nobody."),
-      o("If an even stricter rule brings the 4 down to 0", "Perhaps it does. But first you must know what the stricter rule costs."),
+      o("If an even stricter instruction brings the 4 down to 0", "Perhaps it does. But first you must know what it costs."),
     ] },
     { id: "grounded-4", ask: "You test 1,000 questions, and the right page is always in the prompt. With 3 pages in the prompt, 90% of the answers are right. With 15 pages, it is 82%. What do you do?", ok: 2, options: [
       o("I send 15 pages, because more text means more knowledge", "The test says the opposite. The other 12 pages did not help."),
@@ -360,10 +360,10 @@ export const CHECKS: Record<string, Check[]> = {
       o("The other pages got in the way, so I send fewer", "Only the number of pages changed, and the answers became right."),
       o("The model is too weak for this question, so I need a larger one", "It answered the same question 20 times without a mistake."),
     ] },
-    { id: "grounded-6", ask: "Your assistant says “I don’t know” to 30 of 100 customers. A teammate wants to remove the rule that allows this. What do you check first?", ok: 0, options: [
+    { id: "grounded-6", ask: "Your assistant says “I don’t know” to 30 of 100 customers. A teammate wants to remove the instruction that allows this. What do you check first?", ok: 0, options: [
       o("For how many of the 30 the prompt had the answer", "Only these are wrong refusals. For the others, “I don’t know” was honest."),
       o("If the assistant of another shop says it less often", "Their pages and their customers are different. This tells you nothing about your 30."),
-      o("Nothing. 30 are too many, so the rule has to go", "If the pages don’t have the answers, the model will then make some up."),
+      o("Nothing. 30 are too many, so the instruction has to go", "If the pages don’t have the answers, the model will then make some up."),
     ] },
     { id: "grounded-7", ask: "A candidate says: “When an answer is wrong, I improve the prompt first, because that is quick.” What is missing?", ok: 0, options: [
       o("They must first see if the right page was found", "If it was not, the best prompt can’t give the right answer."),
@@ -375,10 +375,10 @@ export const CHECKS: Record<string, Check[]> = {
       o("“Yes, this is possible.” We sell spare parts, so it is likely", "Likely is not true. The customer may send a chair that nobody repairs."),
       o("“I can’t find this in our pages.” And a way to reach a person", "This is honest, and the customer can still get an answer."),
     ] },
-    { id: "grounded-9", ask: "A second model checks an answer: every claim is on the page. But the customer says that the price is wrong, because the page is from last year. What do you say?", ok: 1, options: [
+    { id: "grounded-9", ask: "An LLM judge checks an answer: every claim is on the page. But the customer says that the price is wrong, because the page is from last year. What do you say?", ok: 1, options: [
       o("The check failed, because it must also notice wrong prices", "It compares the answer with the page. It can’t know that the page is old."),
       o("The check is right, and the page has to be updated", "The answer says exactly what the page says. So the mistake is on the page."),
-      o("The prompt needs a rule to use only facts that are new", "The model can’t see that a price is old. It only has this page."),
+      o("The prompt needs an instruction to use only new facts", "The model can’t see that a price is old. It only has this page."),
     ] },
   ],
   scale: [
@@ -387,8 +387,8 @@ export const CHECKS: Record<string, Check[]> = {
       o("An index, so that most photos are never compared", "The search follows the links, and its time grows much more slowly."),
       o("A search in the newest photos only, because old ones are rarely needed", "Then nobody can find an old photo any more. The user did not ask for that."),
     ] },
-    { id: "scale-2", ask: "An assistant for lawyers has the rule “Never show files of other clients” in its prompt. One search looks through all files. What do you say?", ok: 2, options: [
-      o("Good, as long as the rule stands at the very top of the prompt", "The place of the rule does not matter. The secret text is in the prompt, and the model can repeat it."),
+    { id: "scale-2", ask: "An assistant for lawyers has the instruction “Never show files of other clients” in its prompt. One search looks through all files. What do you say?", ok: 2, options: [
+      o("Good, as long as the instruction stands at the very top of the prompt", "The place of the instruction does not matter. The secret text is in the prompt, and the model can repeat it."),
       o("Good, as long as a second model reads each answer before it goes out", "It can miss a secret too. The text of another client should never get this far."),
       o("The search must leave those files out, before the prompt is built", "What is not in the prompt can’t be repeated."),
     ] },
@@ -397,19 +397,19 @@ export const CHECKS: Record<string, Check[]> = {
       o("At the temperature, because the model picks an old answer by luck", "The model used the text that it got. The text was old before the model saw it."),
       o("At the embedding model, because it still remembers the old page", "It turns a text into numbers and keeps nothing. The old numbers are in the index."),
     ] },
-    { id: "scale-4", ask: "A candidate says: “With an index, the search returns exactly the same pieces, only faster.” What is wrong?", ok: 0, options: [
-      o("It can miss some close pieces, so you compare it with the exact search", "It sees only the points on its way. This is the price for the speed."),
-      o("It returns better pieces, because similar ones are linked", "The links only show the way. Nothing is better than the true top ten of the exact search."),
-      o("It is only faster when all pieces have about the same length", "The search compares lists of numbers, and these all have the same length."),
+    { id: "scale-4", ask: "A candidate says: “With an index, the search returns exactly the same chunks, only faster.” What is wrong?", ok: 0, options: [
+      o("It can miss some close chunks, so you compare it with the exact search", "It sees only the nodes on its way. This is the price for the speed."),
+      o("It returns better chunks, because similar ones are linked", "The links only show the way. Nothing is better than the true top ten of the exact search."),
+      o("It is only faster when all chunks have about the same length", "The search compares lists of numbers, and these all have the same length."),
     ] },
-    { id: "scale-5", ask: "A search takes the best 20 pieces of all customers, and then removes what the user may not see. Large customers are happy. Small ones often get no result. Why?", ok: 1, options: [
+    { id: "scale-5", ask: "A search takes the best 20 chunks of all customers, and then removes what the user may not see. Large customers are happy. Small ones often get no result. Why?", ok: 1, options: [
       o("Small customers ask shorter questions, and these are harder to find", "Nothing shows that. But every customer gets the same 20 places, and others fill them."),
-      o("Their few pieces are rarely in the best 20 of all customers", "So nearly all 20 are removed. The filter must be part of the search."),
-      o("The search stops earlier for a small customer, to save time", "It takes 20 pieces for everybody. They are lost after the search."),
+      o("Their few chunks are rarely in the best 20 of all customers", "So nearly all 20 are removed. The filter must be part of the search."),
+      o("The search stops earlier for a small customer, to save time", "It takes 20 chunks for everybody. They are lost after the search."),
     ] },
-    { id: "scale-6", ask: "You add a reranker. For 500 test questions, the right pages stay at the same places in every group. Each answer now takes half a second longer. What do you do?", ok: 2, options: [
+    { id: "scale-6", ask: "You add a reranker. For 500 test questions, the right pages stay at the same ranks in every group. Each answer now takes half a second longer. What do you do?", ok: 2, options: [
       o("Keep it, because it reads the text more carefully than the search", "This sounds right, but your test shows no gain, and every user waits."),
-      o("Give it all pieces and not only 20, so that it can help more", "It reads each piece together with the question. With all pieces, one answer would take far too long."),
+      o("Give it all chunks and not only 20, so that it can help more", "It reads each chunk together with the question. With all chunks, one answer would take far too long."),
       o("Take it out, and keep the test for the next idea", "You pay with time and get nothing back. Another reranker can still be better, and the test will show it."),
     ] },
     { id: "scale-7", ask: "The chat page sends the question together with a customer number. The server puts this number into the filter of the search. What can go wrong?", ok: 0, options: [
@@ -422,10 +422,10 @@ export const CHECKS: Record<string, Check[]> = {
       o("The prompt does not say that they work in another team now", "A line in the prompt protects nothing. The contracts should not come out of the search."),
       o("The index has a copy of the rights, and that copy is still old", "The rights must change there too, just like a changed page."),
     ] },
-    { id: "scale-9", ask: "Each customer has about 3,000 pieces, and a search looks only at the pieces of one customer. A teammate wants to build a special index for each. What do you ask first?", ok: 1, options: [
+    { id: "scale-9", ask: "Each customer has about 3,000 chunks, and a search looks only at the chunks of one customer. A teammate wants to build a special index for each. What do you ask first?", ok: 1, options: [
       o("Which index is the fastest one in public tests?", "This comes later, if you need one at all. Public tests also use other data than yours."),
-      o("Is it already fast enough to compare all 3,000?", "In our test, 20,000 pieces took only a few milliseconds. And comparing all of them misses nothing."),
-      o("How many links should each piece get?", "This is a detail of an index. First find out if you need one."),
+      o("Is it already fast enough to compare all 3,000?", "In our test, 20,000 chunks took only a few milliseconds. And comparing all of them misses nothing."),
+      o("How many links should each chunk get?", "This is a detail of an index. First find out if you need one."),
     ] },
   ],
 };
