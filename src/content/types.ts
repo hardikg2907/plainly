@@ -1,6 +1,6 @@
 import type { Method } from "../lib/search";
 
-export type NodeId = "question" | "pages" | "cut" | "search" | "meaning" | "keyword" | "join" | "prompt" | "model" | "answer" | "test";
+export type NodeId = "question" | "rewrite" | "read" | "pages" | "cut" | "search" | "meaning" | "keyword" | "join" | "prompt" | "model" | "answer" | "test";
 export type Tone = "ok" | "bad" | "soft";
 /** The diagram that grows through the chapter. `focus` is the part that the panel below looks into. `ride` sends one question along these boxes. `past` are the boxes where it has been. */
 export interface Pipe { show: NodeId[]; focus?: NodeId; ride?: NodeId[]; past?: NodeId[]; notes?: Partial<Record<NodeId, { t: string; tone?: Tone }>> }

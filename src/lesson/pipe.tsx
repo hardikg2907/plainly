@@ -1,4 +1,4 @@
-import { CheckIcon, ClipboardCheckIcon, CpuIcon, FilesIcon, FileTextIcon, type LucideIcon, MergeIcon, MessageSquareIcon, ScissorsIcon, SearchIcon, WaypointsIcon, WholeWordIcon } from "lucide-react";
+import { CheckIcon, ClipboardCheckIcon, CpuIcon, FilesIcon, FileTextIcon, type LucideIcon, MergeIcon, MessageSquareIcon, PencilLineIcon, ScanTextIcon, ScissorsIcon, SearchIcon, WaypointsIcon, WholeWordIcon } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import type { NodeId, Pipe } from "@/content/types";
 import { SHORT, useMedia } from "@/lib/media";
@@ -8,7 +8,7 @@ import { readable, rem, useRoom } from "./use-room";
 import "./scenes/scenes.css";
 
 export const ICONS: Record<NodeId, LucideIcon> = {
-  question: MessageSquareIcon, pages: FilesIcon, cut: ScissorsIcon, search: SearchIcon, meaning: WaypointsIcon, keyword: WholeWordIcon,
+  question: MessageSquareIcon, rewrite: PencilLineIcon, read: ScanTextIcon, pages: FilesIcon, cut: ScissorsIcon, search: SearchIcon, meaning: WaypointsIcon, keyword: WholeWordIcon,
   join: MergeIcon, prompt: FileTextIcon, model: CpuIcon, answer: CheckIcon, test: ClipboardCheckIcon,
 };
 const FILL: Partial<Record<NodeId, string>> = { meaning: "fill-meaning-soft stroke-meaning", keyword: "fill-keyword-soft stroke-keyword" };

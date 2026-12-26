@@ -6,7 +6,7 @@ export type Spots = Partial<Record<NodeId, Spot>>;
 export interface Layout { width: number; height: number; at: Spots; narrow: boolean }
 
 export const NAMES: Record<NodeId, string> = {
-  question: "Question", pages: "Help pages", cut: "Cut into pieces", search: "Search", meaning: "Vector search", keyword: "Keyword search",
+  question: "Question", rewrite: "Rewrite", read: "Read the files", pages: "Help pages", cut: "Cut into pieces", search: "Search", meaning: "Vector search", keyword: "Keyword search",
   join: "Join", prompt: "Prompt", model: "Model", answer: "Answer", test: "Test set",
 };
 
@@ -31,18 +31,18 @@ function row(at: Spots, columns: Column[], width: number, gap: number, top: numb
 
 /**
  * The place of each box of a lesson, in pixels. `used` holds all boxes of the lesson, so a box never moves when another one arrives.
- * The question goes along the main row. What is prepared before it, the pages, the cut and the test set, stands in a slim row above.
+ * The question goes along the main row. What is prepared before it, the files, the pages, the cut and the test set, stands in a slim row above.
  */
 export function layoutOf(used: NodeId[], width: number, short = false, notes = false): Layout {
   const has = (...ids: NodeId[]) => ids.filter((n) => used.includes(n));
   const at: Spots = {};
   const search: Column = { ids: has("search", "meaning", "keyword"), weight: used.includes("keyword") ? 1.5 : 1 };
   const column = (n: NodeId): Column => ({ ids: has(n), weight: 1 });
-  const all = [column("question"), search, column("join"), column("prompt"), column("model"), column("answer")].filter((c) => c.ids.length);
+  const all = [column("question"), column("rewrite"), search, column("join"), column("prompt"), column("model"), column("answer")].filter((c) => c.ids.length);
   const narrow = width < NARROW, rows = narrow && all.length > 4 ? [all.slice(0, -3), all.slice(-3)] : [all];
   const slim = narrow || short ? 46 : 56, tall = narrow ? 76 : short ? 84 : 104;
   const gap = narrow ? 12 : all.length > 5 ? Math.min(22, width * 0.026) : Math.min(26, width * 0.036), between = narrow ? 24 : short ? 22 : 32;
-  const above = has("pages", "cut", "test").length > 0;
+  const above = has("read", "pages", "cut", "test").length > 0;
 
   let y = 1 + (above ? slim + between : 0);
   const main = y;
@@ -59,6 +59,8 @@ export function layoutOf(used: NodeId[], width: number, short = false, notes = f
   const first = has("search", "meaning")[0];
   over("cut", first);
   over("pages", used.includes("cut") ? "question" : first);
+  // No lesson shows the reading of files and the cut together, because both need the place above the question.
+  over("read", "question");
   over("test", "join");
   return { width, height: y + 1 + (notes ? 24 : 0), at, narrow };
 }
@@ -90,15 +92,18 @@ export function edges(show: NodeId[]): [NodeId, NodeId][] {
   const after = first("prompt", "model", "answer");
   const out: [NodeId, NodeId][] = [];
 
-  const source = first("cut", "pages");
+  const source = first("cut", "pages", "read");
+  if (has("read") && has("pages")) out.push(["read", "pages"]);
   if (has("pages") && has("cut")) out.push(["pages", "cut"]);
   // The pieces enter the upper search box, so the line never crosses the other one.
   const target = searches[0] ?? first("join", "prompt", "model");
   if (source && target) out.push([source, target]);
   if (has("question")) {
-    for (const s of searches) out.push(["question", s]);
+    const from = has("rewrite") ? "rewrite" : "question";
+    if (has("rewrite")) out.push(["question", "rewrite"]);
+    for (const s of searches) out.push([from, s]);
     const next = searches.length ? undefined : first("join", "prompt", "model", "answer");
-    if (next) out.push(["question", next]);
+    if (next) out.push([from, next]);
   }
   const join = has("join") ? "join" : after;
   for (const s of searches) if (join) out.push([s, join]);
