@@ -146,4 +146,4 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 
 A check that you did by hand twice belongs into one of these commands.
 
-**Measurements** use a small model on the own machine, in Ollama: `qwen3.5:2b` for answers and `embeddinggemma` for embeddings. Start Ollama for the measurement, and stop it after it. Nobody measures with a paid service. Each script in `scripts/` writes a file in `src/data/`, and says in its first lines how to run it.
+**Measurements** use a small model on the own machine, in Ollama: `qwen3.5:2b` for answers and `embeddinggemma` for embeddings. Start Ollama for the measurement, and stop it after it. Nobody measures with a paid service. Each script in `scripts/` writes a file in `src/data/`, and says in its first lines how to run it. It keeps the answers of the model in that file, and asks the model again only with `--ask`. So everybody can run it with Ollama off and get the same file. Large downloads go to `~/.cache/plainly-measure/<name>/`.
