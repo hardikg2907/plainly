@@ -19,7 +19,7 @@ export const round: Round = [
     },
     options: [
       { text: "The right page is there more often. But I pay more, and other pages can get in the way", why: "Both sides are true, so only a test of the whole answers can decide." },
-      { text: "Everything gets better. The model simply skips the pages that it does not need", why: "It reads all of them, and you pay for all of them. In tests, distractors made the answers worse." },
+      { text: "Everything gets better. The model skips the pages that it does not need", why: "It reads all of them, and you pay for all of them. In tests, distractors made the answers worse." },
       { text: "Nothing gets better. A good search has the right page in its top 3 anyway", why: `Not always. Here, 3 pages miss it for ${all - few.found} of ${all} questions.` },
     ],
     strong: "With 20 pages, the right one is in the prompt more often. But each question costs more, and the extra pages can act as distractors. So I test 3, 5, 10 and 20 pages, and I compare the answers and not only the search. Then I take the smallest number that works.",
