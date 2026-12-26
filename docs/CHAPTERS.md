@@ -82,6 +82,18 @@ Everything that a writer needs is in the repo. So a task is short:
 
 When a writer needs more than this, the guide has a gap. Close the gap in the guide, not in the task.
 
+### A lesson that exists already
+Its facts, its numbers and its build are checked, so the work is the story and the pictures.
+
+1. Run `npm run build` and `npm run play -- <id>`. Open the report page and look at every screen. Go through the roles *Beginner* and *Words and pictures* of `docs/REVIEW.md` yourself, and write down each fault with its place.
+2. Read only the thoughts, one after the other, as a voice would. Where it is a list, tell it again as a story: a problem, the obvious way, where it fails, the better way. Where it is good, leave it.
+3. Repair words and picture together. A thought that holds two ideas becomes two thoughts. When a reader asks “why?” or “how?” and nothing answers, add the thought.
+4. Keep the `id` of each step, the measured numbers and the names in the build. A name in the code that must change has its old name in `was`. A claim that is new needs an opened source.
+5. Take the lesson out of the list `TWO_TERMS` in `src/content/tone.test.ts` when it is there.
+6. Then the gates of step 3 and step 4 count, as for a new lesson.
+
+The report shows, for each step that changed, the fault, and the old and the new text.
+
 ## 5. List A: the text
 - [ ] The first thought is a problem or a question. Swap two thoughts: does the text break? If not, it is a list.
 - [ ] Read only the first sentence of each thought. Does the story hold?
