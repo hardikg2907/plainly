@@ -1,7 +1,9 @@
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, EqualIcon, FileTextIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { ASKED, BY_QUESTION, CARD, COST, EVEN, MIDDLE, MODEL, MOVED, NO_PAGE, OURS, PAGES, PLACED, PRICE, QUOTES, RULE, STRICT, TOKENS, TRIES, WINDOW, WITH_PAGE } from "./grounded-deep.data";
+import { ASKED, BY_QUESTION, CARD, COST, EVEN, MIDDLE, MODEL, MOVED, NO_PAGE, OURS, PAGES, PLACED, PRICE, QUOTES, REQUEST, RULE, STRICT, TOKENS, TRIES, WINDOW, WITH_PAGE } from "./grounded-deep.data";
+import { BASE } from "./rag-base";
 import { Ask, Bars, Mark, Note, now, Paper, range, Reply, Say, wait } from "./shapes";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -20,36 +22,39 @@ const Card = ({ title, children, className, ms }: { title: string; children: Rea
 const KEYBOARD = "I opened a keyboard. How many days do I have to return it?";
 const NORMAL = "All other opened items follow the normal 30 days.";
 
+const Study = ({ who, children }: { who: string; children: ReactNode }) => (
+  <div className="sc-in rounded-lg border bg-card px-[0.95em] py-[0.75em]"><Caption>{who}</Caption><p>{children}</p></div>
+);
 export function Named({ at }: { at: number }) {
+  if (at < 2) return (
+    <div className={COLUMN}>
+      <Ask>{KEYBOARD}</Ask>
+      <div className="ml-auto flex w-fit flex-col items-end gap-[0.3em]">
+        <Reply>“You have 14 days to return it.”</Reply>
+        <p className="flex w-fit items-center gap-[0.4em] rounded-md border border-dashed border-control-border bg-card px-[0.7em] py-[0.25em] font-semibold"><FileTextIcon aria-hidden="true" className="size-[1.1em]" strokeWidth={1.8} />Refund policy</p>
+      </div>
+      {at === 1 ? (
+        <div className="sc-in" style={wait(150)}>
+          <Paper title="Refund policy" className={PAPER}>… <Mark>{NORMAL}</Mark></Paper>
+          <Say tone="bad" ms={600} className="mt-[0.5em]">the page says 30 days, not 14</Say>
+        </div>
+      ) : null}
+    </div>
+  );
+  if (at === 2) return <div className={COLUMN}><Study who="Gao and others, 2023">Even the best models often gave sources that did not fully back up their answers.</Study></div>;
   return (
     <div className={COLUMN}>
-      {at < 2 ? (
-        <>
-          <Ask>{KEYBOARD}</Ask>
-          <div className="ml-auto flex w-fit flex-col items-end gap-[0.3em]">
-            <Reply>“You have 14 days to return it.”</Reply>
-            <p className="flex w-fit items-center gap-[0.4em] rounded-md border border-dashed border-control-border bg-card px-[0.7em] py-[0.25em] font-semibold"><FileTextIcon aria-hidden="true" className="size-[1.1em]" strokeWidth={1.8} />Refund policy</p>
-          </div>
-          {at === 1 ? (
-            <div className="sc-in" style={wait(150)}>
-              <Paper title="Refund policy" className={PAPER}>… <Mark>{NORMAL}</Mark></Paper>
-              <Say tone="bad" ms={600} className="mt-[0.5em]">the page says 30 days, not 14</Say>
-            </div>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <Card title="A page title" ms={0}>
-            <p className="font-semibold">Refund policy</p>
-            <Say tone="ok" ms={300} className="mt-[0.3em]">code sees that this page exists</Say>
-            <p className="mt-[0.2em]"><Say tone="bad" ms={600}>not what the answer took from it</Say></p>
-          </Card>
-          <Card title="A quote" ms={650}>
-            <p>“{NORMAL}”</p>
-            <Say tone="ok" ms={900} className="mt-[0.3em]">code can look for it on the page</Say>
-          </Card>
-        </>
-      )}
+      <Card title="A page title" ms={at === 3 ? 0 : undefined}>
+        <p className="font-semibold">Refund policy</p>
+        <Say tone="ok" ms={at === 3 ? 300 : undefined} className="mt-[0.3em]">code sees that this page exists</Say>
+        <p className="mt-[0.2em]"><Say tone="bad" ms={at === 3 ? 600 : undefined}>not what the answer took from it</Say></p>
+      </Card>
+      {at === 4 ? (
+        <Card title="A quote" ms={0}>
+          <p>“{NORMAL}”</p>
+          <Say tone="ok" ms={300} className="mt-[0.3em]">code can look for it on the page</Say>
+        </Card>
+      ) : null}
     </div>
   );
 }
@@ -88,30 +93,31 @@ function Sum({ rule }: { rule: typeof OURS }) {
 const spot = (price: number) => `${(100 * (price - 1)) / (PRICE - 1)}%`;
 
 export function Cost({ at }: { at: number }) {
-  if (at === 0) return (
+  if (at < 2) return (
     <div className={COLUMN}>
-      <Card title="Our instruction" ms={0}><p>“{RULE.ours}”</p></Card>
-      <Card title="The stricter instruction" ms={300}><p>“{RULE.strict}”</p></Card>
+      <p className="t-small text-muted-foreground">Both start: “{BASE}”</p>
+      <Card title="Our instruction"><p>“{RULE.ours}”</p></Card>
+      {at === 1 ? <Card title="The stricter instruction" ms={150}><p>“{RULE.strict}”</p></Card> : null}
     </div>
   );
-  if (at === 1) return (
+  if (at === 2 || at === 3) return (
     <div className={COLUMN}>
       <table className="w-full table-fixed border-collapse text-left">
         <caption className="pb-[0.6em] text-left font-semibold">{count(ASKED)} questions with each instruction</caption>
-        <thead><tr className="border-b-[1.5px] border-muted-foreground align-bottom"><td className="w-[30%]" /><th scope="col" className="pr-[0.6em] pb-[0.4em] font-semibold">Wrong answers</th><th scope="col" className="pb-[0.4em] font-semibold">Wrong refusals</th></tr></thead>
+        <thead><tr className="border-b-[1.5px] border-muted-foreground align-bottom"><td className="w-[30%]" /><th scope="col" className="pr-[0.6em] pb-[0.4em] font-semibold">Wrong answers</th><th scope="col" className="pb-[0.4em] font-semibold">{at === 3 ? "Wrong refusals" : null}</th></tr></thead>
         <tbody>
           {([["Ours", OURS], ["Strict", STRICT]] as const).map(([name, r], i) => (
             <tr key={name} className="sc-in h-[3em] border-b" style={wait(200 + i * 300)}>
               <th scope="row" className="font-medium">{name}</th>
               <td className="text-[1.5em] font-semibold">{r.wrong}</td>
-              <td className="text-[1.5em] font-semibold">{r.refused}</td>
+              <td className="text-[1.5em] font-semibold">{at === 3 ? <span className="sc-fade">{r.refused}</span> : null}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
   );
-  if (at === 2) return (
+  if (at === 4) return (
     <div className={COLUMN}>
       <p className="font-semibold">{count(ASKED)} questions, with our instruction</p>
       <div>
@@ -125,7 +131,7 @@ export function Cost({ at }: { at: number }) {
       <p className="sc-fade text-center text-[1.35em] font-semibold max-[899px]:text-[1.1em]" style={wait(700)}>{OURS.made} + {OURS.misread} = {OURS.wrong} wrong answers</p>
     </div>
   );
-  if (at === 6) return (
+  if (at === 7) return (
     <div className={COLUMN}>
       {([["Our instruction", OURS, COST.oursEven, COST.strictEven], ["Strict instruction", STRICT, COST.strictEven, COST.oursEven]] as const).map(([name, r, mine, other], i) => (
         <div key={name} className="sc-in" style={wait(i * 500)}>
@@ -139,7 +145,7 @@ export function Cost({ at }: { at: number }) {
       ))}
     </div>
   );
-  if (at === 7) return (
+  if (at === 8) return (
     <div className={COLUMN}>
       <Caption className="!mb-0">Points that a wrong answer costs. A wrong refusal costs 1.</Caption>
       <div className="relative mx-[0.6em] mt-[3.4em] mb-[2.2em]">
@@ -154,7 +160,7 @@ export function Cost({ at }: { at: number }) {
       </div>
     </div>
   );
-  const strict = at === 5;
+  const strict = at === 6;
   return (
     <div className={COLUMN}>
       <p className="font-semibold">{count(ASKED)} questions, with {strict ? "the strict" : "our"} instruction</p>
@@ -173,16 +179,19 @@ const bare = (s: string) => s.toLowerCase().replace(/\.$/, "");
 const Code = ({ children }: { children: ReactNode }) => <span className="whitespace-pre-wrap">{children}</span>;
 
 export function Lay({ at }: { at: number }) {
-  if (at < 2) return (
+  if (at < 4) return (
     <div className={COLUMN}>
       <Paper title="Refund policy" className={PAPER}>
-        … {at ? <span className="sc-fade rounded-[0.1875rem] border-[1.5px] border-dashed border-bad px-[0.15em] font-semibold">We do not</span> : null} <Mark>pay refunds in cash.</Mark>
+        … {at >= 2 ? <span className={cn("rounded-[0.1875rem] border-[1.5px] border-dashed px-[0.15em] font-semibold", at === 2 ? "sc-fade border-bad" : "border-good")}>We do not</span> : "We do not"}{" "}
+        {at ? <Mark>pay refunds in cash.</Mark> : "pay refunds in cash."}
       </Paper>
-      <Card title="The quote"><p>“pay refunds in cash.”</p></Card>
-      {at ? <Say key="bad" tone="bad" ms={600}>the whole sentence says the opposite</Say> : <Say key="ok" tone="ok" ms={500}>the check says: yes, it is on the page</Say>}
+      {at ? <Card title="The quote"><p>“{at === 3 ? CASH : "pay refunds in cash."}”</p></Card> : null}
+      {at === 1 ? <Say key="ok" tone="ok" ms={500}>the check says: yes, it is on the page</Say> : null}
+      {at === 2 ? <Say key="bad" tone="bad" ms={600}>the whole sentence says the opposite</Say> : null}
+      {at === 3 ? <Say key="whole" tone="ok" ms={400}>a whole sentence of the page</Say> : null}
     </div>
   );
-  if (at === 2) return (
+  if (at === 4) return (
     <div className={COLUMN}>
       <Paper title="Refund policy" className={PAPER}>… {CASH}</Paper>
       <Card title="The quote" ms={150}><p><Mark>“</Mark><Mark>w</Mark>e do not pay refunds in cash<Mark>”</Mark></p></Card>
@@ -190,20 +199,24 @@ export function Lay({ at }: { at: number }) {
       <Note ms={900}>Marked: quote marks, a small w, and no dot.</Note>
     </div>
   );
-  if (at === 3) {
+  if (at === 5) return (
+    <div className={COLUMN}>
+      <div>
+        <Caption>Of {QUOTES.n} quotes, found on a page</Caption>
+        <Bars label="7.4em" room="2.4em" thick="1.8em" gap="0.8em" step={300} rows={[
+          { id: "exact", label: "As written", value: QUOTES.exact / QUOTES.n, text: QUOTES.exact },
+          { id: "bare", label: "No outer marks", value: QUOTES.unquoted / QUOTES.n, text: QUOTES.unquoted },
+        ]} />
+      </div>
+    </div>
+  );
+  if (at === 6) {
     const steps: [string, string][] = [["as written", "“We do not  pay refunds in cash”"], ["small letters", "“we do not  pay refunds in cash”"], ["one kind of quote mark", "\"we do not  pay refunds in cash\""], ["single spaces", "\"we do not pay refunds in cash\""]];
     return (
       <div className={COLUMN}>
-        <div>
-          <Caption>Of {QUOTES.n} quotes, found on a page</Caption>
-          <Bars label="7.4em" room="2.4em" thick="1.3em" gap="0.45em" step={300} rows={[
-            { id: "exact", label: "As written", value: QUOTES.exact / QUOTES.n, text: QUOTES.exact },
-            { id: "bare", label: "No outer marks", value: QUOTES.unquoted / QUOTES.n, text: QUOTES.unquoted },
-          ]} />
-        </div>
         <ol className="flex flex-col gap-[0.35em]">
           {steps.map(([name, text], i) => (
-            <li key={name} className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.25em]" style={wait(400 + i * 180)}>
+            <li key={name} className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.25em]" style={wait(i * 200)}>
               <Caption className="!mb-0">{name}</Caption><Code>{text}</Code>
             </li>
           ))}
@@ -217,15 +230,19 @@ export function Lay({ at }: { at: number }) {
         <Caption>The page, one sentence in a line</Caption>
         <ul className="flex flex-col gap-[0.35em]">
           {[...BEFORE, CASH].map((s, i) => (
-            <li key={s} className={cn("sc-in rounded-lg border bg-card px-[0.7em] py-[0.3em]", i === BEFORE.length && "border-[1.5px] border-good")} style={wait(i * 200)}>{bare(s)}</li>
+            <li key={s} className={cn("sc-soft rounded-lg border bg-card px-[0.7em] py-[0.3em]", at === 8 && i === BEFORE.length && "border-[1.5px] border-good")}>{bare(s)}</li>
           ))}
         </ul>
       </div>
-      <div>
-        <Caption>The quote</Caption>
-        <p className="sc-drop rounded-lg border-[1.5px] border-good bg-good-soft px-[0.7em] py-[0.3em] font-semibold" style={wait(500)}>{bare(CASH)}</p>
-      </div>
-      <Say tone="ok" ms={900}>a whole sentence: it passes</Say>
+      {at === 8 ? (
+        <>
+          <div>
+            <Caption>The quote</Caption>
+            <p className="sc-drop rounded-lg border-[1.5px] border-good bg-good-soft px-[0.7em] py-[0.3em] font-semibold">{bare(CASH)}</p>
+          </div>
+          <Say tone="ok" ms={500}>a whole sentence: it passes</Say>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -259,18 +276,19 @@ function Tries({ right, ms = 0 }: { right?: number; ms?: number }) {
 const CardPage = () => <Paper title="Gift cards" className={PAPER}>Gift cards are sent by email and last <Mark>three years</Mark>.</Paper>;
 
 export function Sheets({ at }: { at: number }) {
-  if (at === 0) return (
+  if (at < 2) return (
     <div className={COLUMN}>
-      <div>
+      {at === 1 ? <div className="sc-in">
+        <p className="t-small mb-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.35em]">{BASE} {RULE.ours}</p>
         <p className="flex flex-wrap justify-between gap-x-[1em] font-medium"><span>All {PAGES} pages: about {count(TOKENS)} tokens</span><span className="text-muted-foreground">context window {count(WINDOW)}</span></p>
         <div aria-hidden="true" className="mt-[0.3em] h-[1.1em] overflow-hidden rounded-md border-[1.5px] border-muted-foreground bg-card"><span className="sc-bar block h-full bg-foreground/35" style={{ width: `${(100 * TOKENS) / WINDOW}%` }} /></div>
-      </div>
+      </div> : null}
       {PLACES.map(([key, place, name], i) => (
         <div key={key} className="sc-in" style={wait(400 + i * 350)}><Caption>{name}</Caption><Row at={place} /></div>
       ))}
     </div>
   );
-  if (at === 3) return (
+  if (at === 4) return (
     <div className={COLUMN}>
       <ul className="flex flex-col gap-[0.5em] max-[899px]:gap-[0.3em]">
         {PLACES.map(([key, , name], i) => (
@@ -284,9 +302,9 @@ export function Sheets({ at }: { at: number }) {
   return (
     <div className={COLUMN}>
       <Ask>{CARD.ask}</Ask>
-      {at === 1 ? <div className="sc-in"><CardPage /></div> : null}
-      <div><Caption>{at === 1 ? "All pages, the right one first" : "All pages, the right one last"}</Caption><Row at={at === 1 ? 1 : PAGES} flip /></div>
-      {at === 2 ? (
+      {at === 2 ? <div className="sc-in"><CardPage /></div> : null}
+      <div><Caption>{at === 2 ? "All pages, the right one first" : "All pages, the right one last"}</Caption><Row at={at === 2 ? 1 : PAGES} flip /></div>
+      {at === 3 ? (
         <ul className="flex flex-col gap-[0.5em]">
           <li className="flex items-center justify-between gap-[1em]"><span className="font-medium">First</span><Tries right={CARD.first} /></li>
           <li className="flex items-center justify-between gap-[1em]"><span className="font-medium">Last</span><Tries ms={600} /></li>
@@ -325,15 +343,15 @@ export function Tally({ at }: { at: number }) {
       <Note ms={1100}>{BY_QUESTION.length} questions, {TRIES} answers each, from {MODEL}.</Note>
     </div>
   );
-  if (at === 2) return (
+  if (at >= 2 && at <= 4) return (
     <div className={COLUMN}>
-      {([["middle", "From first to the middle"], ["last", "From first to last"]] as const).map(([key, title], i) => (
+      {([["middle", "From first to the middle"], ["last", "From first to last"]] as const).slice(0, at === 4 ? 2 : 1).map(([key, title]) => (
         <div key={key}>
           <p className="mb-[0.3em] font-semibold">{title}</p>
           <ul aria-hidden="true" className={GRID}>
             {BY_QUESTION.map((q, k) => {
               const { Icon, box } = SIGN[signOf(q[key], q.first)];
-              return <li key={k} className={cn("sc-in grid h-[1.9em] place-items-center rounded-[0.25rem] border", box)} style={wait(i * 450 + k * 30)}><Icon className="size-[0.9em] max-w-full" strokeWidth={3} /></li>;
+              return <li key={k} className={cn("sc-in grid h-[1.9em] place-items-center rounded-[0.25rem] border", box)} style={wait(k * 30)}><Icon className="size-[0.9em] max-w-full" strokeWidth={3} /></li>;
             })}
           </ul>
           <p className="mt-[0.45em] flex flex-wrap gap-x-[1.2em]">
@@ -341,20 +359,23 @@ export function Tally({ at }: { at: number }) {
           </p>
         </div>
       ))}
+      {at === 3 ? <p className="sc-in font-semibold">Sign test: luck alone, about 1 time in 3.</p> : null}
     </div>
   );
   return (
     <div className={COLUMN}>
-      <Card title="Liu and others, 2023" ms={0}><p>Long prompts: lost in the middle</p></Card>
-      <Card title="Chroma, 2025" ms={300}><p>One simple task: no clear effect</p></Card>
-      <Card title="Your own test" ms={700} className="border-[1.5px] border-foreground">
-        <p>The same questions, two orders of a short prompt</p>
-        <div aria-hidden="true" className="mt-[0.5em] flex gap-[2em]">
-          {[[true, false, false], [false, false, true]].map((pages, i) => (
-            <span key={i} className="flex items-end gap-[0.25em]">{pages.map((right, k) => <i key={k} className={cn("block w-[1.5em] rounded-[2px] border", right ? "h-[2em] border-foreground bg-foreground" : "h-[1.5em] border-control-border bg-card")} />)}</span>
-          ))}
-        </div>
-      </Card>
+      <Card title="Liu and others, 2023" ms={at === 5 ? 0 : undefined}><p>Long prompts: lost in the middle</p></Card>
+      <Card title="Chroma, 2025" ms={at === 5 ? 300 : undefined}><p>One simple task: no clear effect</p></Card>
+      {at === 6 ? (
+        <Card title="Your own test" ms={0} className="border-[1.5px] border-foreground">
+          <p>The same questions, two orders of a short prompt</p>
+          <div aria-hidden="true" className="mt-[0.5em] flex gap-[2em]">
+            {[[true, false, false], [false, false, true]].map((pages, i) => (
+              <span key={i} className="flex items-end gap-[0.25em]">{pages.map((right, k) => <i key={k} className={cn("block w-[1.5em] rounded-[2px] border", right ? "h-[2em] border-foreground bg-foreground" : "h-[1.5em] border-control-border bg-card")} />)}</span>
+            ))}
+          </div>
+        </Card>
+      ) : null}
     </div>
   );
 }
@@ -392,11 +413,12 @@ export function Graded({ at }: { at: number }) {
       {at ? <Card title="One of these quotes" ms={500}><p>“{QUOTES.example.quote}”</p></Card> : null}
     </div>
   );
-  if (at === 2) return (
+  if (at === 2 || at === 3) return (
     <div className={COLUMN}>
       <Ask>{QUOTES.example.ask}</Ask>
       <Card title="Quote"><p>“{QUOTES.example.quote}”</p><Say tone="ok" className="mt-[0.3em]">passed: it is on the page</Say></Card>
-      <div className="sc-in ml-auto" style={wait(200)}><Reply tone="bad">“{QUOTES.example.answer}”</Reply></div>
+      <div className={cn("ml-auto", at === 2 && "sc-in")} style={wait(200)}><Reply tone="bad">“{QUOTES.example.answer}”</Reply></div>
+      {at === 3 ? <p className="sc-in ml-auto"><Say tone="bad">the check never read this</Say></p> : null}
     </div>
   );
   return (
@@ -407,6 +429,40 @@ export function Graded({ at }: { at: number }) {
       </Paper>
       <Card title="The quote" ms={300}><p><Mark>{QUOTES.gluedHeading}</Mark> {QUOTES.gluedExample.slice(QUOTES.gluedHeading.length + 1)}</p></Card>
       <Say tone="bad" ms={800}>rejected: the page has no such sentence</Say>
+    </div>
+  );
+}
+
+/** A line of the request. The part that the thought is about is lit. */
+const Json = ({ lit, children }: { lit: boolean; children: ReactNode }) => (
+  <span {...now(lit)} className={cn("sc-soft block rounded-[0.25rem] border-l-[0.1875rem] pl-[0.6em]", lit ? "border-foreground bg-accent font-semibold" : "border-transparent")}>{children}</span>
+);
+const BLOCK = "t-small overflow-hidden rounded-lg border bg-card px-[0.6em] py-[0.5em] font-mono whitespace-pre-wrap break-words";
+const json = (s: string) => JSON.stringify(s);
+
+export function Request({ at }: { at: number }) {
+  const stacked = useMedia(STACKED);
+  if (at === 4) return (
+    <div className={COLUMN}>
+      <Caption className="!mb-0">The reply, only the part that your code reads</Caption>
+      <pre className={BLOCK}>{`{\n  "message": {\n    "role": "assistant",`}<Json lit>{`    "content": ${json(REQUEST.reply)}`}</Json>{`  },\n  …\n}`}</pre>
+      <Say tone="bad" ms={500}>the page says 30 days</Say>
+    </div>
+  );
+  // The line breaks of the string are drawn as lines, so that the reader can read the prompt.
+  // A phone has room for one long part, so the others stay closed until a thought speaks about them.
+  const system = stacked && at !== 1 ? "…" : json(REQUEST.system).replaceAll("\\n\\n", "\n");
+  return (
+    <div className={COLUMN}>
+      <Caption className="!mb-0">The request, sent to the model</Caption>
+      {stacked && at === 1 ? <pre className={BLOCK}><Json lit>{`{"role": "system", "content":\n${system}}`}</Json></pre> : <pre className={BLOCK}>
+        {`{\n  "model": ${json(REQUEST.model)},\n  "messages": [`}
+        <Json lit={at === 1}>{`{"role": "system", "content":\n${system}},`}</Json>
+        <Json lit={at === 2}>{`{"role": "user", "content":\n${stacked && at !== 2 ? "…" : json(REQUEST.user)}}`}</Json>
+        {"  ],"}
+        <Json lit={at === 3}>{`"options": {"temperature": 1, …}`}</Json>
+        {"}"}
+      </pre>}
     </div>
   );
 }

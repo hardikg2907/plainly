@@ -18,7 +18,8 @@ const SRC = `${ROOT}src/`;
 const PER_LESSON = 0.35;
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  lesson: { js: 180, html: 22 },
+  // A lesson page holds the whole text for a reader without scripts, and many small thoughts make it long.
+  lesson: { js: 180, html: 24 },
   round: { js: 132, html: 11 },
   practice: { js: 108, html: 11 },
   interview: { js: 107, html: 11 },

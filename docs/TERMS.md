@@ -54,6 +54,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | confidence interval, bootstrap | `measure` | the range |
 | p-value, statistically significant, sign test | `measure`, after the calculation with coins | luck (for the result of the test) |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
+| trace | `grounded`: a saved record of each step of one question | log (for this record) |
 | prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
 | follow-up question | `chat`: a message that needs the messages before it | second question |
 | standalone question | `chat`: one that makes sense alone | full question, complete query |
