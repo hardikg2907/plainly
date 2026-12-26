@@ -121,6 +121,7 @@ A right number can still carry a wrong conclusion. Before you write "so", check 
 - One idea per sentence, about 15 words. Talk to the reader as "you".
 - Use Deskly, the small shop, for every example, so the reader never has to learn a new story.
 - **Title and plain line.** The title of a lesson or a chapter names the topic, as people in the field say it: "Embeddings and vector search". It may use a term that nobody has explained yet, because `line` always stands with it and says in plain words what the reader learns: "Find text with a similar meaning". Inside a lesson, each term is still explained first.
+- **Use the real term.** Plain language explains a term, and never replaces it. Explain it once, link it, and use it from then on: "chunk" and not "piece", "rank" and not "place", "probability" and not "chance". An idea that has a name in the field gets this name. The rules and the list are in `docs/TERMS.md`. Read it before you write, and add your new terms.
 - No word that was not explained before. Read each step as someone who has only seen the steps before it.
 - Two short sentences that belong together are better than one long one. Three short ones without a link are a list.
 

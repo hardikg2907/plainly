@@ -1,0 +1,53 @@
+# Terms
+
+Plain language **explains** a term. It never **replaces** it. A reader who finishes a lesson knows the idea and the name that tools, documentation, colleagues and interviewers use.
+
+1. Explain a term once, in plain words, in the first lesson that needs it. Link it there with `[[id|text]]`.
+2. From then on, use the term: in later thoughts and lessons, questions, cases, rounds, drills, pictures and interview answers. Link it once more in each later lesson that uses it, so the reader can look it up.
+3. When a lesson teaches an idea that has a name in the field, the lesson says the name. An idea without its name is only half taught.
+4. Short sentences and everyday words stay for everything that is not a term. Do not add a term that the reader does not need.
+5. A plain `line` under a title, and a thought before the term is explained, still use plain words.
+
+## The list
+"Not" is what a text must not say after the term has been explained.
+
+| Term | First explained in | Not |
+|---|---|---|
+| probability | `model`: "how likely a word is, from 0% to 100%" | chance, share |
+| logit | `model`, where the scores before softmax come in | score (for this) |
+| token | `model`, where a word is written in parts. `rag` measures with it | piece of a word |
+| sampling | `model`, where the program picks a word by its probability | the pick, the luck |
+| temperature, top-k, top-p, softmax | `model` | |
+| hallucination | `rag` | made-up answer (once it is explained, both may stand) |
+| retrieval | `rag` | |
+| system prompt | `rag`, with the first rule: the standing instructions of the app. Many APIs have a separate place for them | the rules |
+| instruction | `rag` | rule (for a sentence in a prompt) |
+| context window, max output tokens | `rag` | room, the room for the answer |
+| embedding, vector | `embed` | its numbers, a list of numbers |
+| dimension | `embed`: a vector with 768 numbers has 768 dimensions | |
+| query | `embed`: the text that a search looks for | the question (for what goes into the search) |
+| cosine similarity, dot product | `embed` | |
+| nearest neighbour, top-k results, top 3 | `embed` | the closest ones, the first three |
+| vector database | `embed`: it stores vectors with their text and finds the nearest ones | |
+| chunk, chunk size, overlap | `chunk` | piece, part |
+| metadata | `chunk`: facts about a chunk that are stored with it, such as its page title | |
+| truncate | `chunk` | cut off (for text over the limit) |
+| keyword search, BM25 | `hybrid` | |
+| term frequency (TF), inverse document frequency (IDF) | `hybrid`, after each calculation | copies, points of a word |
+| rank | `hybrid`: the place of a result in its list | place |
+| hybrid search, fusion, reciprocal rank fusion (RRF) | `hybrid` | the join, joined search, points (for an RRF score) |
+| reranker, cross-encoder, bi-encoder | `hybrid` (`embed` prepares the two ways) | a second model |
+| latency | `hybrid`, with the reranker | how slow it is |
+| test set, recall@k, MRR | `measure` | |
+| precision@k | `measure`, one thought or a popover next to recall@k | |
+| regression | `measure`: it worked before the change, and it fails after it | |
+| confidence interval, bootstrap | `measure` | the range |
+| p-value, statistically significant, sign test | `measure`, after the calculation with coins | luck (for the result of the test) |
+| grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
+| approximate nearest neighbour search (ANN), exact search | `scale`. Exact search is also called brute force or flat search | the fast search |
+| graph, node | `scale`: chunks with links between them | |
+| HNSW, M, efSearch | `scale`: M is the number of links, efSearch is the length of the candidate list | the setting, the room in the list |
+| metadata filter, pre-filtering, post-filtering | `scale` | filter before, filter after |
+| tenant | `scale` | shop (for the general idea) |
+| stale, re-index | `scale` | old copy |
+| quantization | `scale`, with the memory calculation | smaller numbers |
