@@ -169,8 +169,9 @@
 }
 /* The smallest phones: the picture and its words fit together without scrolling. */
 @media (min-width: 360px) and (max-width: 599px) and (max-height: 700px) {
-  .lesson-story .lesson-text { min-height: 13.4375rem; padding-block: 0.75rem 0.625rem; }
+  .lesson-story .lesson-text { min-height: 12.5rem; padding-block: 0.75rem 0.625rem; }
   .lesson-story .lesson-say { font-size: 1.125rem; }
+  .lesson-ask-first > .lesson-picture:not(.lesson-fill) { padding-block: 0.75rem 0.25rem; }
   .lesson-wide .lesson-picture { padding-block: 0.75rem 0.5rem; }
   .lesson-wide .lesson-text { min-height: 9.25rem; }
   .lesson-stop { min-height: 7.25rem; padding-top: 0.75rem; font-size: 1rem; }

@@ -7,7 +7,7 @@ const read = (...argv: string[]) => readArgs(argv, LESSONS);
 describe("the arguments", () => {
   it("plays all lessons at two sizes without any", () => {
     expect(read()).toMatchObject({ names: LESSONS, paths: [], timing: false });
-    expect(read().sizes.map((s) => [s.width, s.height, s.theme])).toEqual([[1440, 790, "light"], [375, 760, "dark"]]);
+    expect(read().sizes.map((s) => [s.width, s.height, s.theme])).toEqual([[1440, 790, "light"], [375, 667, "dark"]]);
   });
   it("plays only what is named", () => {
     expect(read("chunk", "--timing")).toMatchObject({ names: ["chunk"], paths: [], timing: true });

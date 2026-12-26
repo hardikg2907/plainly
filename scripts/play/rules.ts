@@ -3,7 +3,7 @@
 export interface Size { name: string; width: number; height: number; theme: "light" | "dark" }
 export interface Args { names: string[]; paths: string[]; sizes: Size[]; timing: boolean }
 
-export const DEFAULT_SIZES = "1440x790-light,375x760-dark";
+export const DEFAULT_SIZES = "1440x790-light,375x667-dark";
 export const USAGE = `npm run play -- [lesson ...] [/path ...] [--sizes=${DEFAULT_SIZES}] [--timing]`;
 
 /** An answer on a phone may scroll this far, when only the button "Look at the picture again" is below the edge. */
