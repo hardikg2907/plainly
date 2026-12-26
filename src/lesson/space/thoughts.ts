@@ -32,7 +32,7 @@ export interface Thought {
 const REAL = "Scores from the model embeddinggemma.";
 export const SHARE = `These are ${PAGES.length} of the ${ALL_PAGES} help pages.`;
 /** A few pages with their names, so that the reader sees what stands close together. */
-const FEW = ["shipping-costs", "countries", "signed-out"];
+const FEW = ["shipping-costs", "countries", "gift-cards"];
 /** The lesson goes through these pictures in this order. */
 export const THOUGHTS: Thought[] = [
   { mode: "map", names: FEW, note: SHARE },

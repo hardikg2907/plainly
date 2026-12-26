@@ -62,11 +62,11 @@ export const lesson: Lesson = {
     },
     {
       id: "map-size", kind: "choice",
-      ask: "You embed the word “lamp”, and also a whole help page about lamps. Which vector has more numbers?",
-      options: ["The one for the page, because it has more words", "Both have the same number", "The one for the word, because one word is exact"], ok: 1,
-      miss: { 0: "The model does not add numbers for more words.", 2: "The model does not add numbers for an exact text." },
-      hint: "How many numbers did the model give for the help page?",
-      then: [`Our model gives ${size} numbers for every text, for one word or for a whole page. So you can compare any two texts.`],
+      ask: "You make the page “Lost deliveries” twice as long, and embed it again. What is its new vector?",
+      options: [`${(2 * size).toLocaleString("en")} numbers, because the text is twice as long`, `${size} numbers, but with other values`, `The old ${size} numbers, and new ones at the end`], ok: 1,
+      miss: { 0: `The model gives ${size} numbers for each text, so a long page does not get more.`, 2: "The model reads the whole text again and makes one new vector." },
+      hint: "The numbers stand for the meaning of the whole text. What changes when the text changes?",
+      then: [`It has ${size} numbers again. But the text says more now, so the values change. Every text gets a vector of this size, so you can compare any two.`],
     },
     {
       id: "place", kind: "show", title: "A text becomes a place on a map",
