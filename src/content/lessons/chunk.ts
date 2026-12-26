@@ -133,6 +133,7 @@ export const lesson: Lesson = {
         { say: "Headings can also leave a section that is very long.\nThen you cut it again, if you can between two paragraphs.", pic: "A long section with four paragraphs. A cut between the second and the third paragraph makes two chunks.", panel: scene("sizes", 3) },
         { say: "How long a chunk may be is called the [[chunk-size|chunk size]].\nA good start is 512 tokens, which is about 380 words.", pic: "Three chunks with different lengths. The one in the middle has 512 tokens and is marked.", panel: scene("sizes", 4) },
         { say: "No size is best for all texts. So try a smaller and a larger one too, on real questions.\nThen keep the size that finds the most answers.", pic: "All three sizes, each with the open question how many answers it finds.", panel: scene("sizes", 5) },
+        { say: "And how many chunks do you send? More chunks miss less, but each one makes the prompt longer.\nWith whole pages, we sent the top 5. From here on, we send the top 3. Test this number too.", pic: "A list of five chunks. The first three go into the prompt, and the other two stay out.", panel: scene("sizes", 6) },
       ],
     },
     {

@@ -180,7 +180,20 @@ const Lengths = ({ asked }: { asked: boolean }) => (
   </ul>
 );
 const FIRST = "Switch the lamp off and let it cool down. ", SHARED = "The new bulb must have 5 watts.", REST = "A stronger one damages the lamp.";
+const Sent = () => (
+  <ol className="mx-auto flex max-w-[26em] flex-col gap-[0.6em]">
+    {[1, 2, 3, 4, 5].map((rank) => (
+      <Fragment key={rank}>
+        {rank === 4 ? <li aria-hidden="true" className="sc-fade border-t-2 border-dashed border-foreground" style={wait(700)} /> : null}
+        <li className={cn("sc-in grid grid-cols-[1.2em_minmax(0,1fr)_6.5em] items-center gap-[0.8em] rounded-lg border px-[0.9em] py-[0.7em]", rank < 4 ? "border-foreground bg-card" : "border-dashed text-muted-foreground")} style={wait(rank * 120)}>
+          <span className="font-semibold tabular-nums">{rank}</span><Lines n={1} on={rank < 4} /><span className="text-right font-medium">{rank < 4 ? "to the prompt" : "stays out"}</span>
+        </li>
+      </Fragment>
+    ))}
+  </ol>
+);
 export function Sizes({ at }: { at: number }) {
+  if (at === 6) return <Sent />;
   if (at >= 4) return <Lengths asked={at === 5} />;
   if (at === 2) return (
     <div className="mx-auto flex max-w-[30em] flex-col gap-[0.6em]">
