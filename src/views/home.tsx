@@ -6,7 +6,8 @@ import { List, Minutes, Row, type RowState } from "@/components/list";
 import { Page } from "@/components/page";
 import { Stats } from "@/components/stats";
 import { Button } from "@/components/ui/button";
-import { CHAPTER_LIST as CHAPTERS, type LessonLine } from "@/content/outline";
+import { type LessonLine, lineOf } from "@/content/lines";
+import { CHAPTER_LIST as CHAPTERS } from "@/content/outline";
 import { NextPanel } from "@/course/next";
 import { Back, StudyWeek } from "@/course/side";
 import { drillsOf } from "@/drills/logic";
@@ -46,7 +47,7 @@ function PracticeRow({ p, chapter, here }: { p: Progress; chapter: string; here:
 }
 
 function Written({ p, chapter }: { p: Progress; chapter: Chapter }) {
-  const lesson = lessonsLeft(p).find((l) => l.chapter === chapter.id);
+  const next = lessonsLeft(p).find((l) => l.chapter === chapter.id), lesson = next && lineOf(next.id);
   const due = dueIds(p), step = nextStep(p).kind, fresh = freshLesson(p, useSeen());
   return (
     <>
@@ -54,7 +55,7 @@ function Written({ p, chapter }: { p: Progress; chapter: Chapter }) {
       <div className="grid items-start gap-x-7 gap-y-6 min-[1044px]:grid-cols-[minmax(0,1fr)_19.75rem]">
         <section aria-label="Lessons">
           <List>
-            {lessonsIn(chapter.id).map((l) => <LessonRow key={l.id} p={p} lesson={l} here={l === lesson} due={due.includes(l.question)} fresh={l === fresh} />)}
+            {lessonsIn(chapter.id).map((l) => <LessonRow key={l.id} p={p} lesson={lineOf(l.id)} here={l.id === lesson?.id} due={due.includes(l.question)} fresh={l === fresh} />)}
             <PracticeRow p={p} chapter={chapter.id} here={step === "drill" || step === "project"} />
           </List>
         </section>

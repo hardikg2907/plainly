@@ -6,10 +6,12 @@ type Kind = Step["kind"];
 /** Works with a full lesson and with a line of LESSON_LIST, so a list page needs no teaching text. `idea` is the time up to the place to stop. */
 interface Line { id: string; question: string; minutes: number; idea?: number; steps: readonly { id: string; kind: Kind; /** The parts of a build, or their number. */ parts?: number | readonly unknown[] }[] }
 type Steps = Pick<Line, "steps">;
+/** A saved place needs only the names of the steps. */
+type Names = { steps: readonly { id: string }[] };
 
 /** The place of a saved step: 0 is the first screen, 1 to N are the steps, and N + 1 is the ending. A name that the lesson does not have starts it again. */
-export const indexOf = (lesson: Steps, name = "") => (name === LAST ? lesson.steps.length + 1 : lesson.steps.findIndex((s) => s.id === name) + 1);
-export const nameAt = (lesson: Steps, index: number) => (index > lesson.steps.length ? LAST : (lesson.steps[index - 1]?.id ?? ""));
+export const indexOf = (lesson: Names, name = "") => (name === LAST ? lesson.steps.length + 1 : lesson.steps.findIndex((s) => s.id === name) + 1);
+export const nameAt = (lesson: Names, index: number) => (index > lesson.steps.length ? LAST : (lesson.steps[index - 1]?.id ?? ""));
 
 /** The place of the good place to stop, from 1, or 0 when the lesson has none. */
 export const restAt = (lesson: Steps) => lesson.steps.findIndex((s) => s.kind === "rest") + 1;

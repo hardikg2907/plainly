@@ -8,7 +8,9 @@ For a reviewer who has written none of it. Your task names one role, and the les
 
 **A reader can skip “How it works”.** A fault there weighs the same, but nothing in “The idea” of a later lesson may need it.
 
-Paths start at the folder of the project. **The text of a lesson** with all thoughts, questions, build parts and answers is in `dist/lesson/<id>.md` after `npm run build`. **Its screens** are in `.play/<id>/index.html` after `npm run play -- <id>`.
+Paths start at the folder of the project. **The text of a lesson** with all thoughts, questions, build parts and answers is in `dist/lesson/<id>.md` after `npm run build`. **Its screens** are in `.play/<id>/index.html` after `npm run play -- <id>`. A task may name a copy of both in another folder; then use that copy.
+
+**What belongs to a lesson:** the thoughts, the questions, the build, the cases, the interview question, the follow-up round and the word meanings. A word is explained when a thought explains it. Its popover only repeats this, so a word that only the popover explains is a fault.
 
 ## Role: Beginner
 You are an engineer with two years of experience. You know APIs and databases, and nothing about AI. You don’t know Python. Read slowly, in the order of the course, and do not use what you know about AI.
@@ -17,7 +19,7 @@ You are an engineer with two years of experience. You know APIs and databases, a
 2. Which word comes before it is explained? Which sentence did you read twice?
 3. Where does the text become a list of facts, and stop being a story?
 4. Which question could you not answer from the thoughts before it? Which one was given away?
-5. Which part of a build needs Python, and not the idea?
+5. Which part of a build needs Python, and not the idea? Read the build in the text file. The last task, “without help”, is for readers who know Python, so it does not count.
 6. Close the text. Explain each idea in two sentences to a colleague. Where did you fail, and which thought should have helped?
 7. What can you still not do in a real project after this?
 
@@ -26,7 +28,7 @@ You have built such systems for years. Try to prove the lesson wrong. Also read 
 
 1. Is each claim true? True in general, or only in our test, and does the text say which?
 2. Calculate each number again with a program.
-3. Is there another cause for a measured result: a setting, a prompt that was cut, a question with two right answers? Change one thing and measure again when you can.
+3. Compare each prompt in a picture with the script that sent it. Is there another cause for a measured result: a setting, a prompt that was cut, a question with two right answers? Change one thing and measure again when you can.
 4. Can you defend a wrong option of a question or a case? Is the right one really the best?
 5. Would the build mislead somebody who uses it for real work?
 6. Open each link and each quote. Does it say what we claim?
@@ -66,6 +68,6 @@ One table, the most serious point first.
 | Fault | What is wrong, and how you know it |
 | Repair | The new words, or what the picture shows instead |
 
-After the table: what you did not check, and one line that says whether a reader can start this lesson as it is. No praise.
+After the table: for the Beginner, the answers to points 6 and 7 in two or three sentences; what you did not check, and one line that says whether a reader can start this lesson as it is. No praise.
 
 The lead checks each “must” and each “should” in the source before a change. A reviewer can be wrong, and then the lead says why nothing changes.

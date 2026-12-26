@@ -1,4 +1,4 @@
-import { DRILL_LIST as DRILLS, type DrillLine as Drill, LESSON_LIST as LESSONS } from "@/content/outline";
+import { DRILL_LIST as DRILLS, type DrillBase as Drill, LESSON_LIST as LESSONS } from "@/content/outline";
 import type { Progress } from "@/lib/store";
 
 type State = Pick<Progress, "drills" | "lessons">;
@@ -7,7 +7,7 @@ export type Section = "practice" | "interview";
 /** Talking, choosing and design train how to explain. All other kinds are hands-on. */
 export const sectionOf = (d: Pick<Drill, "kind">): Section => (d.kind === "talk" || d.kind === "choose" || d.kind === "design" ? "interview" : "practice");
 export const SECTIONS = { practice: { to: "/practice", name: "Practice" }, interview: { to: "/interview", name: "Interview" } };
-export const drillsOf = (section: Section, drills = DRILLS) => drills.filter((d) => sectionOf(d) === section);
+export const drillsOf = <D extends Drill>(section: Section, drills = DRILLS as D[]) => drills.filter((d) => sectionOf(d) === section);
 export const sectionOfId = (id: string) => sectionOf(DRILLS.find((d) => d.id === id) ?? { kind: "bug" });
 
 /** The drill to do now: a new one from a finished lesson, or else the one that was done longest ago. */
