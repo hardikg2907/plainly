@@ -1,4 +1,4 @@
-import { CheckIcon, type LucideIcon, Undo2Icon, XIcon } from "lucide-react";
+import { ArrowDownIcon, CheckIcon, type LucideIcon, Undo2Icon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BAG, BAG_HIGH, BAG_LOW, CHANGED, CODES, END, FOUND, HUNDRED, MRR, NEW, OLD, PAIRS, PLACES, QUESTIONS, RECALL, SORTED, STROKES, TEN, TYPED, UNTYPED } from "./measure-deep.data";
@@ -28,37 +28,45 @@ const Score = ({ name, hits, of, ms }: { name: string; hits: number; of: number;
 
 /** Many questions as small points. The ones in the frame are ours. */
 const CLOUD = { columns: 22, rows: 13, from: 5, to: 2 };
-function Cloud() {
+const OTHER = { from: 13, to: 7 };
+function Cloud({ second }: { second: boolean }) {
   const across = Math.ceil(QUESTIONS / 5);
+  const inside = (x: number, y: number, at: { from: number; to: number }) => x >= at.from && x < at.from + across && y >= at.to && (y - at.to) * across + (x - at.from) < QUESTIONS;
   return (
     <figure className="sc-in">
-      <svg viewBox={`0 0 ${CLOUD.columns * 10} ${CLOUD.rows * 10}`} role="img" aria-label={`Many points for all the questions that customers can ask. ${QUESTIONS} of them, in a frame, are ours.`} className="mx-auto block w-[min(100%,24em)]">
+      <svg viewBox={`0 0 ${CLOUD.columns * 10} ${CLOUD.rows * 10}`} role="img" aria-label={`Many points for all the questions that customers can ask. ${QUESTIONS} of them, in a frame, are yours.`} className="mx-auto block w-[min(100%,24em)]">
         {range(CLOUD.columns * CLOUD.rows).map((i) => {
           const x = i % CLOUD.columns, y = Math.floor(i / CLOUD.columns);
-          const ours = x >= CLOUD.from && x < CLOUD.from + across && y >= CLOUD.to && (y - CLOUD.to) * across + (x - CLOUD.from) < QUESTIONS;
-          return <circle key={i} cx={x * 10 + 5} cy={y * 10 + 5} r={ours ? 3 : 2} className={ours ? "fill-foreground" : "fill-muted-foreground opacity-45"} />;
+          const ours = inside(x, y, CLOUD), other = second && inside(x, y, OTHER);
+          return <circle key={i} cx={x * 10 + 5} cy={y * 10 + 5} r={ours || other ? 3 : 2} strokeWidth={1.4} className={ours ? "fill-foreground" : other ? "fill-none stroke-foreground" : "fill-muted-foreground opacity-45"} />;
         })}
-        <rect x={CLOUD.from * 10 - 2} y={CLOUD.to * 10 - 2} width={across * 10 + 4} height={Math.ceil(QUESTIONS / across) * 10 + 4} rx={4} fill="none" strokeWidth={1.5} className="sc-fade stroke-foreground" style={wait(400)} />
+        {(second ? [CLOUD, OTHER] : [CLOUD]).map((at, i) => <rect key={at.from} x={at.from * 10 - 2} y={at.to * 10 - 2} width={across * 10 + 4} height={Math.ceil(QUESTIONS / across) * 10 + 4} rx={4} fill="none" strokeWidth={1.5} strokeDasharray={i ? "4 3" : undefined} className="sc-fade stroke-foreground" style={wait(400)} />)}
       </svg>
-      <figcaption className="mt-[0.8em] flex justify-center gap-[1.4em] font-medium">
-        <span className="flex items-center gap-[0.4em]"><i aria-hidden="true" className="block size-[0.6em] rounded-full bg-foreground" />Our {QUESTIONS}</span>
+      <figcaption className="mt-[0.8em] flex flex-wrap justify-center gap-x-[1.4em] font-medium">
+        <span className="flex items-center gap-[0.4em]"><i aria-hidden="true" className="block size-[0.6em] rounded-full bg-foreground" />Your {QUESTIONS}</span>
+        {second ? <span className="flex items-center gap-[0.4em]"><i aria-hidden="true" className="block size-[0.6em] rounded-full border-[1.5px] border-foreground" />{QUESTIONS} other ones</span> : null}
         <span className={cn("flex items-center gap-[0.4em]", QUIET)}><i aria-hidden="true" className="block size-[0.45em] rounded-full bg-muted-foreground opacity-45" />All that customers can ask</span>
       </figcaption>
     </figure>
   );
 }
 
+const Unsure = ({ name, score, ms }: { name: string; score: string; ms: number }) => (
+  <div className="sc-in" style={wait(ms)}>
+    <p className="text-center font-medium">{name}: {score}</p>
+    <div role="img" aria-label={`A score of ${score} on a line, with a question mark on each side.`} className="relative mt-[0.4em] h-[3em]">
+      <span aria-hidden="true" className="absolute inset-x-0 top-[2em] h-[2px] bg-muted-foreground" />
+      <span aria-hidden="true" className="absolute top-[1.6em] -ml-[0.45em] size-[0.9em] rounded-full bg-foreground" style={{ left: score }} />
+      {[-12, 8].map((d, i) => <b key={d} aria-hidden="true" className="sc-fade absolute top-0 text-[1.4em] font-semibold" style={{ left: `calc(${score} + ${d}%)`, ...wait(ms + 400 + i * 200) }}>?</b>)}
+    </div>
+  </div>
+);
 export function Doubt({ at }: { at: number }) {
-  if (at === 1) return <div className={BOX}><Cloud /></div>;
-  if (at === 2) return (
-    <div className={BOX}>
-      <p className="sc-in text-center font-medium">New search</p>
-      <div role="img" aria-label={`A score of ${NEW.score} on a line, with a question mark on each side.`} className="relative mt-[0.6em] h-[5.5em]">
-        <span aria-hidden="true" className="absolute inset-x-0 top-[2.6em] h-[2px] bg-muted-foreground" />
-        <span aria-hidden="true" className="sc-drop absolute top-[2.2em] -ml-[0.45em] size-[0.9em] rounded-full bg-foreground" style={{ left: NEW.score }} />
-        <b aria-hidden="true" className="absolute top-[3.6em] -translate-x-1/2 font-semibold" style={{ left: NEW.score }}>{NEW.score}</b>
-        {[-12, 8].map((d, i) => <b key={d} aria-hidden="true" className="sc-fade absolute top-[0.2em] text-[1.6em] font-semibold" style={{ left: `calc(${NEW.score} + ${d}%)`, ...wait(400 + i * 200) }}>?</b>)}
-      </div>
+  if (at === 1 || at === 2) return <div className={BOX}><Cloud second={at === 2} /></div>;
+  if (at === 3) return (
+    <div className={cn(BOX, "flex flex-col gap-[1.2em]")}>
+      <Unsure name="Old search" score={OLD.score} ms={0} />
+      <Unsure name="New search" score={NEW.score} ms={200} />
     </div>
   );
   return (
@@ -143,20 +151,24 @@ const Legend = () => (
 );
 
 /** Six heights, from no right result to all five. */
-const Staircase = () => {
+const Staircase = ({ ends }: { ends: boolean }) => {
   const w = STROKES, h = 100, high = (k: number) => 8 + (k / BAG.length) * 92;
-  const cut = (i: number) => i < END || i >= STROKES - END;
+  const cut = (i: number) => ends && (i < END || i >= STROKES - END);
   return (
     <figure className="sc-in">
-      <svg viewBox={`-16 -5 ${w + 18} ${h + 7}`} role="img" aria-label="Many scores as thin bars, sorted from low to high. The few bars at both ends are cut off, and the middle stays." className="block w-full">
+      <svg viewBox={`-16 -5 ${w + 18} ${h + 7}`} role="img" aria-label={ends ? "Many scores as thin bars, sorted from low to high. The few bars at both ends are cut off, and the middle stays." : "Many scores as thin bars, sorted from low to high."} className="block w-full">
         {range(BAG.length + 1).map((k) => <text key={k} x={-5} y={h - high(k) + 3} textAnchor="end" fontSize={9} className="fill-muted-foreground">{k}</text>)}
         {SORTED.map((k, i) => <rect key={i} x={i} y={h - high(k)} width={0.75} height={high(k)} className={cn("sc-fade", cut(i) ? "fill-bad" : "fill-foreground")} style={wait(Math.min(i * 4, 700))} />)}
-        {[END, STROKES - END].map((x) => <line key={x} x1={x - 0.1} x2={x - 0.1} y1={-2} y2={h} strokeWidth={1} strokeDasharray="4 3" className="sc-fade stroke-bad" style={wait(900)} />)}
+        {(ends ? [END, STROKES - END] : []).map((x) => <line key={x} x1={x - 0.1} x2={x - 0.1} y1={-2} y2={h} strokeWidth={1} strokeDasharray="4 3" className="sc-fade stroke-bad" style={wait(900)} />)}
       </svg>
-      <p className="mt-[0.4em] flex justify-between gap-[0.6em] font-semibold">
-        <span className="sc-fade text-bad" style={wait(900)}>lowest 2.5%</span>
-        <span className="sc-fade" style={wait(1100)}>middle 95%</span>
-        <span className="sc-fade text-bad" style={wait(900)}>highest 2.5%</span>
+      <p className="mt-[0.4em] flex min-h-[1.6em] justify-between gap-[0.6em] font-semibold">
+        {ends ? (
+          <>
+            <span className="sc-fade text-bad" style={wait(900)}>lowest 2.5%</span>
+            <span className="sc-fade" style={wait(1100)}>middle 95%</span>
+            <span className="sc-fade text-bad" style={wait(900)}>highest 2.5%</span>
+          </>
+        ) : null}
       </p>
       <Note className="mt-[0.5em]">Each score is the number of right results, from 0 to {BAG.length}.</Note>
     </figure>
@@ -164,8 +176,8 @@ const Staircase = () => {
 };
 
 export function Draw({ at }: { at: number }) {
-  if (at === 3) return <div className={BOX}><Staircase /></div>;
-  if (at === 2) return (
+  if (at >= 5) return <div className={BOX}><Staircase ends={at === 6} /></div>;
+  if (at === 4) return (
     <div className={BOX}>
       <Bag balls={FIVE} />
       <ul className="mt-[1.1em] flex flex-col items-center gap-[0.45em]">
@@ -182,13 +194,15 @@ export function Draw({ at }: { at: number }) {
     <div className={BOX}>
       <Bag balls={FIVE} />
       <div className="mt-[0.8em] min-h-[6.6em]">
-        {at === 0 ? <Legend /> : (
+        {at === 0 ? <Legend /> : null}
+        {at === 1 ? <p className="sc-fade text-center text-[1.3em]">right: <b className="font-semibold">{FIVE.filter(Boolean).length} in {FIVE.length}</b></p> : null}
+        {at >= 2 ? (
           <>
             <p className="sc-fade flex items-center justify-center gap-[0.45em] font-medium"><Undo2Icon aria-hidden="true" className="size-[1.2em]" />Draw one, write it down, put it back</p>
-            <div className="mt-[0.8em]"><Draws list={ONE} ms={300} /></div>
-            <p className="sc-fade mt-[0.5em] text-center font-semibold" style={wait(1000)}>One new test</p>
+            <div className="mt-[0.8em]"><Draws list={at === 2 ? ONE.slice(0, 1) : ONE} ms={300} /></div>
+            <p className="sc-fade mt-[0.5em] text-center font-semibold" style={wait(at === 2 ? 500 : 1000)}>{at === 2 ? "One draw" : "One new test"}</p>
           </>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -224,16 +238,30 @@ const Axis = () => (
   </div>
 );
 
+/** A way of working as a row of steps, which stands under each other on a phone. */
+const Flow = ({ steps }: { steps: string[] }) => (
+  <ol className="flex flex-col items-center gap-[0.5em]">
+    {steps.map((step, i) => (
+      <li key={step} className="sc-in flex flex-col items-center gap-[0.5em]" style={wait(i * 300)}>
+        {i ? <ArrowDownIcon aria-hidden="true" className="size-[1.2em] text-muted-foreground" /> : null}
+        <span className="rounded-lg border-[1.5px] border-foreground bg-card px-[1em] py-[0.5em] text-center font-semibold">{step}</span>
+      </li>
+    ))}
+  </ol>
+);
 export function Bounds({ at }: { at: number }) {
-  const rows = at === 0 ? [FIVE_ROW] : at === 3 ? SIZES : REAL;
-  const shared = at === 2 ? { from: NEW.from, to: OLD.to } : undefined;
+  if (at === 1) return <div className={BOX}><Flow steps={["Draw many new tests from your results", "Sort their scores", "Keep the middle 95%"]} /></div>;
+  const rows = at === 0 || at === 2 ? [FIVE_ROW] : at === 3 ? REAL.slice(0, 1) : at === 4 || at === 5 ? REAL : at === 6 ? SIZES.slice(0, 1) : SIZES;
+  const shared = at === 5 ? { from: NEW.from, to: OLD.to } : undefined;
   return (
     <div className={BOX}>
       <ul className="flex flex-col gap-[1em]">
         {rows.map((r, i) => <Range key={r.id} row={r} shared={shared} ms={i * 200} />)}
       </ul>
       <Axis />
-      <p className="mt-[0.6em] min-h-[1.6em] text-center font-semibold">{shared ? <span className="sc-fade" style={wait(600)}>In both intervals: {shared.from} to {shared.to}</span> : null}</p>
+      <p className="mt-[0.6em] min-h-[1.6em] text-center font-semibold">
+        {shared ? <span className="sc-fade" style={wait(600)}>In both intervals: {shared.from} to {shared.to}</span> : at === 2 ? <span className="sc-fade" style={wait(300)}>It could be as low as {FIVE_ROW.from}</span> : null}
+      </p>
     </div>
   );
 }
@@ -251,13 +279,13 @@ const Coins = ({ sides, ms = 0 }: { sides: boolean[]; ms?: number }) => (
 );
 const Calc = ({ children, ms }: { children: ReactNode; ms: number }) => <p className="sc-in mt-[0.8em] text-center text-[1.5em] leading-snug max-[899px]:text-[1.25em]" style={wait(ms)}>{children}</p>;
 
-/** Each question as a pair: the old result above the new one. The same in both, pale. */
-const Pairs = () => (
+/** Each question as a pair: the old result above the new one. The same in both can turn pale. */
+const Pairs = ({ sorted }: { sorted: boolean }) => (
   <div className="sc-in">
-    <ul aria-label={`${PAIRS.length} questions, each with the result of the old and the new search. ${CHANGED.all.better} got better and ${CHANGED.all.worse} got worse.`} className="grid grid-cols-10 justify-items-center gap-x-[0.3em] gap-y-[0.55em]">
+    <ul aria-label={`${PAIRS.length} questions, each with the result of the old and the new search.${sorted ? ` ${CHANGED.all.better} got better and ${CHANGED.all.worse} got worse.` : ""}`} className="grid grid-cols-10 justify-items-center gap-x-[0.3em] gap-y-[0.55em]">
       {PAIRS.map((p, i) => (
-        <li key={i} className={cn("sc-soft flex flex-col gap-[0.15em] rounded-md border p-[0.1em]", p.old === p.now ? "border-transparent" : "border-foreground bg-card")}>
-          <span className={cn("sc-soft flex flex-col gap-[0.15em]", p.old === p.now && "opacity-25")} style={wait(700)}><Ball ok={p.old} className="size-[1.25em]" /><Ball ok={p.now} className="size-[1.25em]" /></span>
+        <li key={i} className={cn("sc-soft flex flex-col gap-[0.15em] rounded-md border p-[0.1em]", sorted && p.old !== p.now ? "border-foreground bg-card" : "border-transparent")}>
+          <span className={cn("sc-soft flex flex-col gap-[0.15em]", sorted && p.old === p.now && "opacity-25")}><Ball ok={p.old} className="size-[1.25em]" /><Ball ok={p.now} className="size-[1.25em]" /></span>
         </li>
       ))}
     </ul>
@@ -267,16 +295,52 @@ const Pairs = () => (
 const all = (n: number, better: boolean) => range(n).map(() => better);
 const TRIES = [[true, false, true], [false, true, false], [false, false, false], [true, true, false]];
 
-export function Flips({ at }: { at: number }) {
-  const plain = CHANGED.plain.worse, code = CHANGED.code.better;
-  if (at === 0) return <div className={BOX}><Pairs /></div>;
-  if (at === 1) return (
-    <div className={BOX}>
-      <p className="mb-[0.8em] text-center font-semibold">Plain questions that changed</p>
-      <Coins sides={all(plain, false)} />
+const InTheAir = ({ n }: { n: number }) => (
+  <span role="img" aria-label={`${n} coins that can fall on better or on worse`} className="flex justify-center gap-[0.6em]">
+    {range(n).map((i) => <span key={i} className="sc-drop flex size-[4.4em] flex-col items-center justify-center rounded-full border-[1.5px] border-foreground bg-card leading-tight" style={wait(i * 150)}><b className="t-small font-semibold">better</b><span className="t-small">or</span><b className="t-small font-semibold">worse</b></span>)}
+  </span>
+);
+/** Where a p-value stands, next to the usual limit. */
+const LIMIT = 0.05, END_OF_LINE = 0.3;
+const Mark = ({ p, name, ms }: { p: number; name: string; ms: number }) => (
+  <span className="sc-fade absolute top-0 flex -translate-x-1/2 flex-col items-center leading-tight whitespace-nowrap" style={{ left: `${(100 * p) / END_OF_LINE}%`, ...wait(ms) }}>
+    <span className="t-small">{name}</span><b className="font-semibold">{p.toFixed(p < 0.01 ? 3 : 2)}</b><i aria-hidden="true" className="mt-[0.2em] block size-[0.8em] rounded-full bg-foreground" />
+  </span>
+);
+function Limit({ codes, plain }: { codes: number; plain: number }) {
+  return (
+    <div role="img" aria-label={`A line of p-values. The limit is ${LIMIT}. The codes, ${codes.toFixed(3)}, are below it. The plain questions, ${plain}, are above it.`} className="mx-[2.2em] mt-[1em]">
+      <div className="relative h-[3.9em]">
+        <Mark p={codes} name="codes" ms={200} />
+        <Mark p={plain} name="plain" ms={500} />
+      </div>
+      <div aria-hidden="true" className="relative h-[3em] border-t-[1.5px] border-muted-foreground">
+        <span className="absolute -top-[3.2em] h-[4em] border-l-2 border-dashed border-foreground" style={{ left: `${(100 * LIMIT) / END_OF_LINE}%` }} />
+        <span className="t-small absolute top-[0.9em] -translate-x-1/2 font-semibold whitespace-nowrap" style={{ left: `${(100 * LIMIT) / END_OF_LINE}%` }}>limit {LIMIT}</span>
+        <span className="t-small absolute top-[0.3em] left-0 text-muted-foreground">0</span>
+        <span className="t-small absolute top-[0.3em] right-0 text-muted-foreground">{END_OF_LINE}</span>
+      </div>
     </div>
   );
-  if (at === 2) return (
+}
+
+export function Flips({ at }: { at: number }) {
+  const plain = CHANGED.plain.worse, code = CHANGED.code.better;
+  if (at < 2) return <div className={BOX}><Pairs sorted={at === 1} /></div>;
+  if (at === 2 || at === 3) return (
+    <div className={BOX}>
+      <p className="mb-[0.8em] text-center font-semibold">{at === 2 ? "Plain questions that changed" : "If the change did nothing"}</p>
+      {at === 2 ? <Coins sides={all(plain, false)} /> : <div className="flex justify-center"><InTheAir n={plain} /></div>}
+    </div>
+  );
+  if (at === 4) return (
+    <div className={BOX}>
+      <Coins sides={all(plain, false)} />
+      <p className="sc-fade mt-[0.4em] flex justify-center gap-[0.35em] font-semibold" style={wait(300)}>{range(plain).map((i) => <span key={i} className="w-[3.7em] text-center">1/2</span>)}</p>
+      <Calc ms={600}>1/2 × 1/2 × 1/2 = <b className="font-semibold">{`1/${2 ** plain}`}</b></Calc>
+    </div>
+  );
+  if (at === 5) return (
     <div className={BOX}>
       {[false, true].map((better, i) => (
         <p key={String(better)} className="mt-[0.5em] flex items-center justify-center gap-[0.9em] first:mt-0">
@@ -287,9 +351,9 @@ export function Flips({ at }: { at: number }) {
       <Calc ms={800}>2 × {`1/${2 ** plain}`} = <b className="font-semibold">{2 * 0.5 ** plain}</b></Calc>
     </div>
   );
-  if (at === 3) return (
+  if (at === 6) return (
     <div className={BOX}>
-      <p className="mb-[0.7em] text-center font-semibold">Four tries with {plain} coins</p>
+      <p className="mb-[0.7em] text-center font-semibold">Four throws of {plain} coins</p>
       <ul className="grid grid-cols-2 gap-[0.6em]">
         {TRIES.map((sides, i) => {
           const same = sides.every((s) => s === sides[0]);
@@ -301,8 +365,11 @@ export function Flips({ at }: { at: number }) {
           );
         })}
       </ul>
+      <p className="mt-[0.8em] text-center text-[1.3em] font-semibold">p-value = {2 * 0.5 ** plain}</p>
     </div>
   );
+  if (at === 7) return <div className={BOX}><Flow steps={["Count: better and worse", "Ask what coins would do", "That probability is the p-value"]} /></div>;
+  if (at === 9) return <div className={BOX}><Limit codes={2 * 0.5 ** code} plain={2 * 0.5 ** plain} /></div>;
   return (
     <div className={BOX}>
       <p className="mb-[0.8em] text-center font-semibold">Questions with a code that changed</p>
@@ -324,8 +391,30 @@ const Typed = ({ label, hits, of, ms }: { label: string; hits: number; of: numbe
 );
 const codeBalls = () => all(CODES.n, true);
 
-/** The range of the codes, which only holds right results. */
+const SAFE = 100 - Math.round(300 / CODES.n);
+/** The interval of the codes, which only holds right results. */
 export function Certain({ at }: { at: number }) {
+  if (at === 6) return (
+    <div className={cn(BOX, "text-center")}>
+      <Bag balls={codeBalls()} small><p className="mt-[0.7em] font-semibold">n = {CODES.n} results, all right</p></Bag>
+      <p className="sc-in mt-[1em] text-[1.6em] font-semibold" style={wait(300)}>Can still fail: up to 3 ÷ n</p>
+    </div>
+  );
+  if (at === 7) return (
+    <div className={BOX}>
+      <p className="sc-fade mb-[1em] text-center text-[1.5em]">3 ÷ {CODES.n} ≈ <b className="font-semibold">{100 - SAFE}%</b></p>
+      <ul><Range row={rowOf("safe", `${CODES.hits} of ${CODES.n}`, { score: CODES.score, from: `${SAFE}%`, to: "100%" })} ms={300} /></ul>
+      <Axis />
+    </div>
+  );
+  if (at === 8) return (
+    <div className={cn(BOX, "text-center")}>
+      <p className="font-medium">Say 1 in 8 questions fails.</p>
+      <p className="mt-[0.4em] font-medium">Then one question is right 7 times in 8.</p>
+      <Calc ms={300}>(7/8)<sup>{CODES.n}</sup> ≈ <b className="font-semibold">1/{Math.round(1 / (7 / 8) ** CODES.n)}</b></Calc>
+      <p className="mt-[0.5em]">All {CODES.n} right, in a row.</p>
+    </div>
+  );
   if (at === 0) return (
     <div className={BOX}>
       <p className="mb-[0.7em] text-center font-semibold">Questions with a code: {CODES.hits} of {CODES.n}</p>
