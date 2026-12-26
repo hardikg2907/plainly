@@ -1,5 +1,5 @@
 import typedFile from "../../data/hybrid-typed.json";
-import { data, keywords, rank, recall } from "@/lib/search";
+import { data, keywords, rank, recall, titleOf, tokens } from "@/lib/search";
 
 // Only plain values: the build keeps them and leaves the large files that they come from.
 const inTop = (place: number) => place > 0 && place <= 3;
@@ -20,6 +20,12 @@ const longOf = (times: number) => 0.25 + 0.75 * times;
 export const LENGTHS = [0.5, 1, 2].map((times) => ({ times, long: longOf(times), factor: factor(1, longOf(times)) }));
 /** E-781 once and “error” twice, in a piece of average length. */
 export const HAND = CODE.points * factor(1) + ERROR.points * factor(2);
+
+const lengths = data.sets.section.chunks.map((c) => tokens(`${titleOf[c.page]} ${c.head ?? ""} ${c.text}`).length);
+const length = lengths[data.sets.section.chunks.findIndex((c) => c.text.includes("E-781"))]!;
+const average = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+/** E-781 in its own list: the length that keyword search counts, and the score that comes out. */
+export const LIST = { length, average, part: longOf(length / average), score: CODE.points * factor(1, longOf(length / average)) };
 
 export const COUNTED = { hits: typedFile.counted.filter(inTop).length, n: typedFile.counted.length };
 export const BM25 = recall("keyword");

@@ -9,7 +9,7 @@ const lines = FILES.flatMap((file) => readFileSync(ROOT + file, "utf8").split("\
 const found = (pattern: RegExp) => lines.filter((l) => !/\burl: "/.test(l.text) && pattern.test(l.text)).map((l) => `${l.at}  ${pattern.exec(l.text)![0]}`);
 
 /** Lessons that still have a screen with two new terms. Take a name out when its lesson is corrected, and never add one. */
-const TWO_TERMS = ["hybrid", "measure", "scale"];
+const TWO_TERMS = ["measure", "scale"];
 
 describe("the tone of docs/TEACHING.md", () => {
   it.each([

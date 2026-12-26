@@ -20,7 +20,7 @@ export const round: Round = [
   {
     ask: "A reranker often sorts better than vector search, but it adds much more latency. What is the reason?",
     options: [
-      { text: "It is a larger model, and with a smaller one it could read all pages", why: `The size plays a part. But ours was small, and 20 chunks still took about ${seconds(reranker("minilm").ms)}.` },
+      { text: "It is a larger model, and with a smaller one it could read all pages", why: `The size plays a part. But our smaller one still took about ${seconds(reranker("minilm").ms)} for 20 chunks.` },
       { text: "It compares more numbers for each page than vector search does", why: "It does not compare two saved lists. It reads the text itself." },
       { text: "It reads the query and the page together, so no work can be done before", why: "Vector search prepares each page once. A reranker must start again for each query and page." },
     ],
