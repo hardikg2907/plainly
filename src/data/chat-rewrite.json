@@ -85,38 +85,83 @@
  },
  "examples": {
   "P1a A 0 1": {
+   "messages": [
+    "I opened my earbuds and want to return them.",
+    "You can return opened earbuds.",
+    "How long do I have?"
+   ],
    "message": "How long do I have?",
    "rewrite": "How long do I have to return opened earbuds?"
   },
   "P1b A 0 1": {
+   "messages": [
+    "I need to change our RX-7 order.",
+    "You can change it for a short time after you confirm it.",
+    "How long do I have?"
+   ],
    "message": "How long do I have?",
    "rewrite": "How long do I have?"
   },
   "P1b B 0 1": {
+   "messages": [
+    "I need to change our RX-7 order.",
+    "You can change it for a short time after you confirm it.",
+    "How long do I have?"
+   ],
    "message": "How long do I have?",
    "rewrite": "How long do I have to change my RX-7 order?"
   },
   "T01 A 0 1": {
+   "messages": [
+    "Is the black desk lamp in stock?",
+    "The black one is sold out for now.",
+    "Do you ship to Nepal?"
+   ],
    "message": "Do you ship to Nepal?",
    "rewrite": "Do you ship to Nepal?"
   },
   "K10 A 0.7 1": {
+   "messages": [
+    "Is SKU-4471 in stock?",
+    "Yes, it is in two warehouses.",
+    "What does E-357 mean?"
+   ],
    "message": "What does E-357 mean?",
    "rewrite": "What does SKU-4471 mean?"
   },
   "K08 A 0 1": {
+   "messages": [
+    "What does E-160 mean?",
+    "It means that the file is too large.",
+    "What can I do to fix that error?"
+   ],
    "message": "What can I do to fix that error?",
    "rewrite": "What can I do to fix that error?"
   },
   "P6a A 0 1": {
+   "messages": [
+    "Is the brass desk lamp in stock?",
+    "Yes, the brass desk lamp is in stock.",
+    "What about the black one?"
+   ],
    "message": "What about the black one?",
    "rewrite": "What about the black brass desk lamp?"
   },
   "K01 A 0 1": {
+   "messages": [
+    "What does E-209 mean?",
+    "It means that a code was used before.",
+    "And E-781?"
+   ],
    "message": "And E-781?",
    "rewrite": "What does E-781 mean?"
   },
   "C03 B 0 1": {
+   "messages": [
+    "Do you ship to India?",
+    "Yes, we deliver to India.",
+    "Do I have to pay import tax outside the EU?"
+   ],
    "message": "Do I have to pay import tax outside the EU?",
    "rewrite": "Do I have to pay import tax outside the EU if I buy from your shop in the EU?"
   }
