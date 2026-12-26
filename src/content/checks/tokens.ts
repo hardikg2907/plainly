@@ -13,7 +13,7 @@ export const cases: Check[] = [
   { id: "tokens-2", ask: "You build a tokenizer for a lab. The word “protein” stands in almost every line of its text. What do you expect?", ok: 0, options: [
     o("It soon becomes one token, because its pairs are counted very often", "Each merge takes the most frequent pair, so the pairs of a frequent word are joined early."),
     o("It stays in single characters, because rare pairs are joined first", "It is the other way round. The most frequent pair is always joined first."),
-    o("It becomes one token only if somebody adds it to the list by hand", "Nobody adds entries by hand. The program finds them by counting."),
+    o("It becomes one token only if somebody adds it to the list by hand", "Merges are not picked by hand. The program finds them by counting."),
   ] },
   { id: "tokens-3", ask: "Your app sends the same two pages with each question. You change to a model from another company. What about the number of tokens?", ok: 2, options: [
     o("It stays, because the text of the two pages does not change", "The text is the same, but another tokenizer can cut it in other places."),

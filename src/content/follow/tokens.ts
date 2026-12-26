@@ -12,27 +12,27 @@ export const round: Round = [
   {
     ask: "Why can a model count the letters of a word badly?",
     fact: {
-      say: `We asked our small model to count one letter in each of ${words} words.\nWhen we asked for the number only, it answered “1” ${ones} times. When it wrote the letters first, it was right ${right(3)} times.`,
+      say: `We asked our model, with thinking off, to count a letter in ${words} made-up words.\nWith the number only, it answered “1” ${ones} times. With the letters first, it was right ${right(3)} times.`,
       pic: `A table: right answers were ${only} with the number only, and ${spelled} with the letters written first.`,
       panel: { p: "table", title: `Count a letter in ${words} words`, head: ["What we asked for", "Right answers"], rows: [["The number only", only], ["The letters first, then the number", spelled]] },
     },
     options: [
       { text: "It is too small, so a larger model will count every letter right", why: "A larger model also reads tokens. Our small one could do much of it, when it wrote the letters first." },
-      { text: "It reads token IDs and not letters, and counting is weak too", why: "Both matter. So let it write the letters first, or better, count in code." },
+      { text: "An ID does not say its letters, and counting is weak too", why: "With the number only, it also had to count in one step. So the test does not show one cause alone." },
       { text: "Its temperature is too high, so it picks another number each time", why: "A low temperature gives the same answer each time, and that answer can be wrong." },
     ],
     ok: 1,
-    strong: "The model gets token IDs, so it does not see the letters of a word. It can learn some spelling, but counting is a weak point too. In an app, I count letters with code.",
+    strong: "The model gets IDs, and an ID does not say which letters its token has. It learns some spelling in training, and counting is weak too. So I count letters with code.",
   },
   {
     ask: "The same page costs more in Hindi than in English. Why?",
     options: [
       { text: "The provider asks a higher price for each token of a Hindi text", why: "The price for one token is the same. The Hindi page needs more tokens." },
       { text: "The model has to think longer about a language that it knows less", why: "The count is fixed by the tokenizer, before the model sees the text." },
-      { text: "A Hindi letter takes more bytes, and fewer of its pairs were joined", why: "Both raise the number of tokens, and the second depends on which tokenizer you use." },
+      { text: "Its letters take more bytes, and the merges decide what that costs", why: "The bytes are the same for every tokenizer. The merges differ, and so does the number of tokens." },
     ],
     ok: 2,
-    strong: "A Hindi letter takes 3 bytes in UTF-8, and an English letter takes 1. The tokenizer also joined fewer Hindi pairs, likely because its text had little Hindi. So I count with the tokenizer of my model.",
+    strong: "A Hindi letter takes 3 bytes in UTF-8, and an English letter takes 1. The merges of the tokenizer decide how much of this it makes up for. So I count our texts with the tokenizer of our model.",
   },
   {
     ask: "You plan the cost by counting words, with 135 tokens for 100 words. What can go wrong?",
