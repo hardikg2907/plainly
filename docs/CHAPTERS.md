@@ -21,7 +21,7 @@ How one lead and a few writers build a chapter that is as good as the first one,
 | Writer, one for a lesson | The lesson, its pictures, build, cases and round | Merges, or changes shared files without asking |
 | Reviewer, fresh each time | One role of `docs/REVIEW.md` | Changes anything, or sees what the writer or another reviewer said |
 
-Each writer has an own branch and an own worktree. At most four heavy jobs run on one machine at a time, and a language model takes one call at a time.
+Each writer has an own branch and an own worktree, and runs `npm ci` there first. At most four heavy jobs run on one machine at a time, and a language model takes one call at a time.
 
 **When to ask the owner.** Before anything goes online, for a new package or service that costs money or sends data away, and when a chapter needs other lessons than `docs/SYLLABUS.md` plans. For everything else, take the option that teaches better, and tell the owner in the last report.
 
@@ -88,7 +88,7 @@ Its facts, its numbers and its build are checked, so the work is the story and t
 1. Run `npm run build` and `npm run play -- <id>`. Open the report page and look at every screen. Go through the roles *Beginner* and *Words and pictures* of `docs/REVIEW.md` yourself, and write down each fault with its place.
 2. Read only the thoughts, one after the other, as a voice would. Where it is a list, tell it again as a story: a problem, the obvious way, where it fails, the better way. Where it is good, leave it.
 3. Repair words and picture together. A thought that holds two ideas becomes two thoughts. When a reader asks “why?” or “how?” and nothing answers, add the thought. A whole step may be new too, when the story needs it: give it its own `id`, and put `why` first in “How it works” when it is missing.
-4. Keep the `id` of each step, the measured numbers and the names in the build. A name in the code that must change has its old name in `was`. A claim that is new needs an opened source.
+4. Keep the `id` of each step, the measured numbers and the names in the build. A reader who is in the middle of the lesson goes on at that `id`. Answers to questions are not saved, so a question may change its words, its options and its kind. A name in the code that must change has its old name in `was`. A claim that is new needs an opened source.
 5. Take the lesson out of the list `TWO_TERMS` in `src/content/tone.test.ts` when it is there.
 6. Look at what stands around the lesson, because it repeats its words: `minutes` (a test compares it), the question, the cases, the follow-up round, the meanings in `src/content/words.ts`, and `docs/TERMS.md`. Change the parts that no longer fit.
 7. Then the gates of step 3 and step 4 count, as for a new lesson.
@@ -103,7 +103,11 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] Each question can be answered from the thoughts before it, and nothing before it gives the answer away. The right option is not the longest. This was the most frequent fault: put the right option next to the last three thoughts and their pictures. When they share a number or half a sentence, the question needs a new case.
 - [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
 - [ ] Each measured number has a file and a script. No other cause explains the result.
-- [ ] Two results that seem to differ are explained. A reader sees 14 right answers on one screen and 10 on the next, and asks why.
+- [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them.
+- [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
+- [ ] Each question that a thought asks gets its answer, and each decision that a number prepares is made. “Is that enough to ship it?” needs a yes or a no.
+- [ ] A calculation belongs to the method that it explains. After a count of shared words, a reader believes that vector search counts words.
+- [ ] No wrong option repeats a mistake that a reader could learn from it, and each “once”, “never” and “the whole” is exactly true.
 - [ ] Each gap of the build is an idea and not Python. The wrong answers of a beginner fail with a reason.
 - [ ] Nothing from an earlier lesson is explained again, except a term from its part “How it works”.
 - [ ] The lessons next to a new one still say the right thing about “the last lesson” and “the next lesson”.
@@ -113,11 +117,12 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 
 - [ ] Read a sentence and point at its thing in the picture. If you must search, repair it.
 - [ ] Each number, colour, line and frame in the picture is named in the words or on a label.
-- [ ] Words and picture use the same term and the same number.
+- [ ] Words and picture use the same term, the same number and the same example. When the words speak about one chat, the picture does not show another.
+- [ ] When the words change, the picture changes or marks another part. A cross next to a thing says what is wrong with it.
 - [ ] A question, an answer or a value from the text is also in the picture.
 - [ ] The picture before a question does not show its answer.
 - [ ] The picture fills its panel. No empty room, no label on top of a line, no text that is cut.
-- [ ] Dark, light, desktop and phone all work, and colour is never the only sign.
+- [ ] Dark, light, desktop and phone all work (play the two other themes with `--sizes`, see part 8), and colour is never the only sign.
 - [ ] No thought scrolls on a phone, and no picture jumps between two thoughts.
 - [ ] A wrong answer, a hint and an unknown input all say something useful.
 

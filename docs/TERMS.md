@@ -38,11 +38,16 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | document parsing, text extraction | `docs`: parsing turns a file into text with its order and tables kept. Extraction only gets the characters out | reading (for the step) |
 | OCR | `docs`: a program guesses each character from its shape | text recognition |
 | hash | `docs`: a short text that a program computes from content, like a fingerprint | fingerprint (after that) |
-| chunk, chunk size, overlap | `chunk` | piece, part |
+| chunk, chunking, fixed-size chunking, chunk size, overlap | `chunk` | piece, part |
+| splitter | `chunk`: a ready function that cuts text | |
+| mean pooling | `chunk`: the average of the vectors of all tokens | |
 | metadata | `chunk`: facts about a chunk that are stored with it, such as its page title | |
 | truncate | `chunk` | cut off (for text over the limit) |
 | keyword search | `embed`, as the obvious way. `hybrid` shows how it scores | |
 | BM25 | `hybrid` | |
+| stemming | `hybrid`: cutting the ending off a word | |
+| inverted index | `hybrid`: for each word, the list of the chunks that have it | |
+| tokenization | `hybrid`: a search program cuts a text into words. A model cuts it into tokens | |
 | term frequency (TF), inverse document frequency (IDF) | `hybrid`, after each calculation | copies, points of a word |
 | rank | `hybrid`: the place of a result in its list | place |
 | hybrid search, fusion, reciprocal rank fusion (RRF) | `hybrid` | the join, joined search, points (for an RRF score) |
@@ -53,6 +58,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | regression | `measure`: it worked before the change, and it fails after it | |
 | confidence interval, bootstrap | `measure` | the range |
 | p-value, statistically significant, sign test | `measure`, after the calculation with coins | luck (for the result of the test) |
+| LLM judge | `measure`, with faithfulness | second model (once it is explained) |
+| rule of three | `measure`, after an interval of 100% to 100% | |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
 | trace | `grounded`: a saved record of each step of one question | log (for this record) |
 | prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |

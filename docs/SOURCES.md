@@ -4,13 +4,12 @@ Where the facts in the lessons come from. This page is for the people who write 
 
 We checked each claim against a page that we opened, or we measured it again. Where neither was possible, the table says so. Last check: 26 December 2026.
 
-| Verdict | Claims | What it means |
-|---|---|---|
-| supported | 237 | The source or the measurement says the same. |
-| too strong, fixed | 28 | It was partly true. The table shows the new text, and the old one after “Before”. |
-| wrong, fixed | 9 | The source or the measurement says something else. |
-| our own advice | 14 | We found no source. It is a choice, and an interview answer can differ. |
-| all | 288 | |
+| Verdict | What it means |
+|---|---|
+| supported | The source or the measurement says the same. |
+| too strong, fixed | It was partly true. The table shows the new text, and the old one after “Before”. |
+| wrong, fixed | The source or the measurement says something else. |
+| our own advice | We found no source. It is a choice, and an interview answer can differ. |
 
 A quote is short and exact. For a page that changes, the link shows what it says now, and that may differ from what we read.
 
@@ -215,14 +214,14 @@ With whole pages and not pieces, the first model finds the same number. The othe
 
 | Where | Claim | Kind | Verdict | Evidence |
 |---|---|---|---|---|
-| beat | One point for a long text stands for all its topics, so it is close to none. | fact | supported | `search.json`: Measured on one model: 0.30 for all normal pages in one piece, and 0.54 for the right section. |
+| beat | One point for a long text stands for all its topics, so it can’t be as close to each one as a point of its own. | fact | supported | `search.json`: Measured on one model: 0.30 for all normal pages in one chunk, and 0.53 for the section with the answer, with its page title. |
 | beat, strong answer | Very small pieces lose the sense. | fact | supported | [Azure, chunking phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase): “Chunks that are too small and don't contain sufficient context” |
-| beat, picture | 12-word pieces find 6 of 14 answers, 48-word pieces and sections find 13. Before: “the place of the cut makes the difference”. | measured | too strong, fixed | `chunk-cuts.json`: the size made the difference. Only the sections had a title. Without it, they find 12. |
+| beat, picture | 12-word chunks find 6 of 14 answers, 48-word chunks and sections find 13. Before: “the place of the cut makes the difference”. | measured | too strong, fixed | `chunk-cuts.json`: the size made the difference. The sections also have the title of their page, and the picture says so. Without it, they find 12. |
 | beat | Whole pages also find 13, but send 138 words and not 53. | measured | supported | `search.json`: Computed again. |
 | beat, strong answer | Cut at the headings. | advice | supported | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “heading syntax that can be used to chunk data by sections” |
 | beat, strong answer | Put the page title on each piece. | advice | supported | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “append the document title to chunks” [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval): “prepending chunk-specific explanatory context to each chunk” |
 | beat, word | Overlap repeats the end of one piece at the start of the next. | fact | supported | [Weaviate, chunking](https://weaviate.io/blog/chunking-strategies-for-rag): “repeated at the beginning of the next” |
-| beat, strong answer | About 500 tokens is a good start. Before: “a usual start”. | number | too strong, fixed | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “starting with a chunk size of 512 tokens”. This is the advice of one guide, not a count of what teams do. |
+| beat, strong answer | About 500 tokens (in the lesson, 512) is a good start. Before: “a usual start”. | number | too strong, fixed | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “starting with a chunk size of 512 tokens”. This is the advice of one guide, not a count of what teams do. |
 | picture | The guide starts with 25% overlap. | number | supported | [Azure, chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents): “an initial overlap of 25%”. It says that the best amount varies. |
 | beat | 512 tokens are about 380 words. | number | supported | 512 ÷ 1.35, the same rule as in lesson 2. |
 | beat, strong answer | Compare sizes on your own questions. | advice | supported | [Azure, chunking phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase): “the results vary for different document types” |
@@ -231,10 +230,20 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat | The model makes a list for each token, and the words around a token change it. | fact | supported | [EmbeddingGemma paper](https://arxiv.org/abs/2509.20354): “with bidirectional attention, and produce a sequence of token embeddings” |
 | beat, keep | The model averages these lists into one, and then changes it more. | fact | supported | [EmbeddingGemma paper](https://arxiv.org/abs/2509.20354): “mean pooling P, which averages the token embeddings along the sequence axis to generate a single embedding” |
 | beat, then | The made-up average page scores 0.71 with two topics and 0.5 with four, or 1 ÷ √n. | number | supported | Arithmetic, and `chunk-deep.test.ts`. The numbers are made up. |
-| beat | With 15 other sections, the right one scores 0.38 and not 0.49, and is in the best three for 9 of 14 and not 13. | measured | supported | `chunk-deep.json`. Small test, random sections from other pages. |
+| beat | With 15 other sections, the right one scores 0.38 and not 0.49, and is in the top 3 for 9 of 14 and not 13. | measured | supported | `chunk-deep.json`. Small test, random sections from other pages. All five sizes have the title “Deskly help”, also the section alone. The other sections in the ranking keep their page titles. |
 | beat, then | Overlap gives more pieces and saves text twice. | number | supported | Arithmetic for our own cutter. |
 | beat | By default, the program cuts the end of a long text, and gives an error with `truncate` set to false. | fact | supported | [Ollama API](https://github.com/ollama/ollama/blob/main/docs/api.md): “truncates the end of each input to fit within context length. Returns error if `false` and context length is exceeded. Defaults to `true`” |
-| guess, beat | With 3,000 words, one more sentence at the end changes nothing. With 1,000 words, the score is 0.43 with it and 0.36 without. | measured | supported | `chunk-deep.json`. One sentence, one model. The same rule also stands further up in both texts. |
+| guess, beat | With 3,000 words, one more sentence at the end changes nothing. With 1,000 words, the score is 0.43 with it and 0.36 without. | measured | supported | `chunk-deep.json`. One sentence, one model. The text is the help pages without the error lists, 691 words, repeated until it is long enough. So the rule for earbuds also stands further up. The query has the prefix “task: search result”, and the long texts have no prefix. |
+| beat | Of the 8 cuts of the refund page after every 12 words, 1 falls at the end of a sentence. | number | supported | `search.json`, the chunks of the set “tiny”. |
+| beat | `RecursiveCharacterTextSplitter` cuts between paragraphs first, then between lines, then between words. | fact | supported | [LangChain, recursive splitter](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter): “tries to split on them in order until the chunks are small enough. The default list is `["\n\n", "\n", " ", ""]`”. The last step, the empty text, cuts inside a word. |
+| beat | LlamaIndex’s `SentenceSplitter` counts its chunk size in tokens, 1,024 by default. | number | supported | [LlamaIndex source, constants](https://github.com/run-llama/llama_index/blob/main/llama-index-core/llama_index/core/constants.py): `DEFAULT_CHUNK_SIZE = 1024  # tokens` |
+| beat | Many models average the token vectors. Some take the vector of one special token instead. | fact | supported | [BGE small model card](https://huggingface.co/BAAI/bge-small-en-v1.5): “Perform pooling. In this case, cls pooling.” |
+| question | On a page with 300 words on delivery and one sentence on gift wrapping, we expect the gift wrapping to be harder to find. | fact | follows from | Mean pooling: a few tokens count for little in an average of many. Not measured. |
+| question | When two chunk sizes find the same number of answers, the smaller one sends fewer tokens. | advice | follows from | Arithmetic. The case is an example. |
+| beat | The section alone scores 0.49 with a general title, and 0.53 with its page title. | measured | supported | `chunk-deep.json` and `search.json`. The same text and query. Only the title differs. |
+| beat | By default, its chunk size counts characters. | fact | supported | The same page: “How the chunk size is measured: by number of characters.” |
+| beat | `MarkdownHeaderTextSplitter` cuts at headings, and by default takes each heading out of the text and keeps it as metadata. | fact | supported | [LangChain, markdown splitter](https://docs.langchain.com/oss/python/integrations/splitters/markdown_header_metadata_splitter): “By default, `MarkdownHeaderTextSplitter` strips headers being split on from the output chunk’s content. This can be disabled by setting `strip_headers = False`.” |
+| beat | LlamaIndex’s `SentenceSplitter` tries to keep sentences whole. | fact | supported | [LlamaIndex, node parsers](https://developers.llamaindex.ai/python/framework/module_guides/loading/node_parsers/modules/): “attempts to split text while respecting the boundaries of sentences” |
 
 ## 5. Hybrid search and reranking
 
@@ -259,7 +268,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | keep | Joining found every code, and plain questions may have got worse. Before: “hurt plain questions”. | measured | too strong, fixed | `search.json`: One model, 40 pages and 38 questions. |
 | beat, word | A reranker reads the question and one page together. | fact | supported | [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “possible document is passed simultaneously to transformer network” |
 | beat, picture | We tried two small rerankers. With one, 3 plain questions got better, 1 got worse, and 7 codes left the first three. The other helped neither group. Before: “may repair this”. | measured | wrong, fixed | `rerank.json`: See the table under “What we measured”. [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) says “Reranking is better than no reranking” for its own data. |
-| beat, follow-up, picture | It gets a short list. Ours has 20 pages, and the lesson says “here the best 20”. Real systems often use 50 to 150. Before: “the best 20 or so”. | number | too strong, fixed | [Azure, semantic ranker](https://learn.microsoft.com/en-us/azure/search/semantic-search-overview): “only the top 50 results progress to semantic ranking” [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval): “we used the top 150” [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “a set of e.g. 100 possible candidates” |
+| beat, follow-up, picture | It gets a short list. Ours has 20 pages, and the lesson says that it reads the best 20 chunks of the fused list. Real systems often use 50 to 150. Before: “the best 20 or so”. | number | too strong, fixed | [Azure, semantic ranker](https://learn.microsoft.com/en-us/azure/search/semantic-search-overview): “only the top 50 results progress to semantic ranking” [Anthropic, contextual retrieval](https://www.anthropic.com/research/contextual-retrieval): “we used the top 150” [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “a set of e.g. 100 possible candidates” |
 | count, beat | Counting words fails on common words, repeated words and long pieces. BM25 repairs all three. | fact | supported | [Robertson 2009](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf): “any one term’s contribution to the document score cannot exceed a saturation point” and “Some authors are simply more verbose than others”. |
 | count, beat | On our pages, counting words finds 31 of 38, and BM25 32. | measured | supported | `hybrid-typed.json` (`counted`), `search.json`. Keyword search only. Equal counts keep the order of the pieces. |
 | rare, beat | Points = ln(1 + (pieces without + 0.5) ÷ (pieces with + 0.5)). | fact | supported | [Lucene BM25Similarity](https://lucene.apache.org/core/9_11_0/core/org/apache/lucene/search/similarities/BM25Similarity.html): “Implemented as log(1 + (docCount - docFreq + 0.5)/(docFreq + 0.5))” |
@@ -271,6 +280,16 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | typed, beat | After letter and number are cut apart, keyword finds 24 of 24 in all five forms, joined 23 to 24. | measured | supported | Same file. The repair was made after the problem was seen. A bare number was not tested. |
 | price-ask, then | With other words, the plain questions go from 13 (vector) to 12 (joined). | measured | supported | `hybrid-typed.json` (`other`). One new wording for each of 14 questions, written before the scores by an agent that knows the pages. |
 | link | In table 1, k = 0 is the worst. | number | supported | Cormack 2009, table 1: 0 gives .2072, and 60 gives .2145. |
+| exact, beats | For “Is SKU-4471 in stock?”, vector search scores the lamp pages 0.67 (the right one), 0.63 and 0.58. Only the chunks of the SKU-4471 page have the word “SKU-4471”. | measured | supported | `search.json`, ranked by `src/lib/search.ts`. One question, so it says nothing about other codes. |
+| typed, beat, word | Cutting a text into words before a search is called tokenization. | fact | supported | [Elastic, anatomy of an analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/anatomy-of-an-analyzer): a tokenizer “breaks it up into individual tokens (usually individual words)” |
+| rerank, beats | A bi-encoder reads each text alone. A cross-encoder reads the query and a chunk together and gives the pair one score. | fact | supported | [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html): “they perform attention across the query and the document” |
+| rerank, beat, picture | For 20 chunks, our two rerankers took about 0.5 and 1.3 seconds. | measured | supported | `rerank.json`: 531 ms and 1318 ms, on the processor of a laptop with four threads. |
+| exact, beat, word | Keyword search looks a word up in a list of the chunks that have it, an inverted index. | fact | supported | [Lucene, index file formats](https://lucene.apache.org/core/9_11_0/core/org/apache/lucene/codecs/lucene99/package-summary.html): “it can list, for a term, the documents that contain it” |
+| count, beat, word | Our search skips common words and cuts endings (stemming). A code such as E-781 stays. | fact | supported | `src/lib/search.ts`, the function `tokens`. A crude rule of our own, not a standard stemmer. |
+| long, beat | E-781 is in a chunk of 54 counted words, the average is 31.6, and so it scores 2.85. | measured | supported | `search.json` with `src/lib/search.ts`: the page title counts, and common words do not. |
+| rerank, beat, picture | With the slower reranker, 29 of 38, against 34 for hybrid search and 29 for vector search. | measured | supported | `rerank.json`, `search.json`. Small models only. |
+| typed, beat, picture | A fused score can give one list a smaller weight. Elasticsearch has the setting. | fact | supported | [Elastic, RRF retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever): “The weight that each score of this retriever's top docs will be multiplied in the RRF formula.” We did not measure a weight. |
+| typed, beat | A code with a clear pattern can also be looked up directly. | advice | our own advice | The drill “router-or-rrf” tests such a rule. |
 
 ## 6. Measuring search quality
 
@@ -282,7 +301,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat, word | Recall@3 is how often the right page is in the first three. With one right page, it is also called hit rate. | fact | supported | [DataTalksClub](https://datatalks.club/courses/llm-zoomcamp/04-evaluation/05-search-metrics): “each query has one correct document” [Jason Liu](https://jxnl.co/writing/2024/02/05/when-to-lgtm-at-k/): “recall is the fraction of relevant documents retrieved” |
 | beat, word | MRR is the average of 1, 1/2, 1/3 and so on, and 0 when the page is not found. | fact | supported | [TREC-8 report](https://trec.nist.gov/pubs/trec8/papers/qa_report.pdf): The score is the reciprocal of the first right place. We read this page as a picture. |
 | beat | Recall@3 goes from 29 to 34 of 38, and MRR from 0.66 to 0.89. | measured | supported | `search.json`: Computed again. |
-| beat, picture | 8 questions got better and 3 got worse. With 11 coins, one side comes up 8 times or more in about 1 of 4 tries, so this can be luck. Before: “The new search wins the test. That looks ready to ship.” | measured | too strong, fixed | `measured.ts`: Exact sign test, two-sided: p = 0.23. The lesson computes it from the counts. |
+| beat, picture | 8 questions got better and 3 got worse. With 11 coins, one side comes up 8 times or more in about 1 of 4 throws, so this is no proof. The four throws in the picture are made up, and one of them is that uneven. Before: “The new search wins the test. That looks ready to ship.” | measured | too strong, fixed | `measured.ts`: Exact sign test, two-sided: p = 0.23. The lesson computes it from the counts. |
 | beat, picture | For 18 of 24 codes, the right page moved up to place 1. | measured | supported | `search.json`: Vector search has 6 of 24 codes at place 1, and the joined search has all 24. |
 | beat, picture | The new search has the higher score when 4 or more of 10 customers ask about a code. | measured | supported | `search.json`: Computed from the two groups. With 3 of 10 it is 85% against 80%, and with 4 of 10 it is 82% against 83%. The plain group is small, so the exact point can move. |
 | beat | A person still looks at some checks of the second model. | advice | our own advice | It follows from the weak spots that [Zheng 2023](https://arxiv.org/abs/2306.05685) names. |
@@ -293,7 +312,7 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat | A second model can check many answers. | fact | supported | [Zheng 2023](https://arxiv.org/abs/2306.05685): “the same level of agreement between humans”. The paper also names weak spots, such as bias. |
 | beat, strong answer | Run the tests after every change, and add real mistakes to the set. | advice | supported | [Anthropic, evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents): “run continuously to catch any drift” |
 | follow-up, project | A model often writes questions with words from the page. Before: “it copies words from the page”. | fact | too strong, fixed | [Curse of Knowledge 2026](https://arxiv.org/abs/2608.25245): “yet they may contain concepts that presuppose answer-side” |
-| picture | We wrote the test questions ourselves. Before: not said. | example | too strong, fixed | The lesson asks for real questions, so it must say that ours are made up. |
+| picture | We wrote the test questions ourselves. The lesson tells the reader’s story, so it calls them “your” questions. Before: not said. | example | too strong, fixed | The lesson asks for real questions, so it must say that ours are made up. |
 | beat, picture | The old search has a range of 63 to 89%, the new one 79 to 97%, and 24 of 24 gives 100 to 100%. | measured | supported | `measure-ranges.json`: 10,000 draws, seed 1. |
 | beat, question | After n right results of n, up to about 3 ÷ n can still fail: about 13% for 24 of 24. Drawing again shows no luck there. | number | supported | Computed: 1 − 0.05^(1/24) = 11.7%. The exact range for 24 of 24 is 86 to 100%. |
 | build | Typed as E781 the codes give 42 to 83%, and the plain questions 43 to 93%. | measured | supported | `measure-ranges.json`: the joined search, the same draws as the reader's code. |
@@ -302,6 +321,23 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | beat | A range at 0% or 100% wrongly looks certain. | fact | supported | [Wikipedia](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval): “the interval narrows to zero width (falsely implying certainty)”. It says this about the simple formula. Our draws do the same. |
 | beat | A range shows nothing about other kinds of questions. | advice | our own advice | Our E781 test backs it up. |
 | beat, picture | With the plain questions, 0 better and 3 worse gives 0.25. With the codes, 8 and 0 gives 0.008. | measured | supported | `search.json`: exact sign test, computed from the counts. |
+| beat, picture | With one right page for each question, precision@3 is at most 1 of 3. | number | supported | Computed. The three pages of the parcel question are from `search.json`. |
+| beat, picture | MRR rises from 0.49 to 1.00 for codes, and falls from 0.95 to 0.71 for plain questions. | measured | supported | `search.json`: computed from the ranks of each group. |
+| beat, picture | With 1 code in 10 customers: (1 × 67 + 9 × 93) ÷ 10 = 90, and (1 × 100 + 9 × 71) ÷ 10 = 74. | measured | supported | `search.json`. The mix is made up. |
+| beat, word | The results that you have stand in for all questions, and the bootstrap draws from them again, with repeats. | fact | supported | [Wikipedia, bootstrapping](https://en.wikipedia.org/wiki/Bootstrapping_(statistics)): “inference about a population from sample data (sample → population) can be modeled by resampling the sample data” |
+| beat, word, case | After n right results of n, the rule of three gives 0 to 3 ÷ n as a 95% interval for the failures. It is a good estimate above 30 results. With fewer, 3 ÷ n is a little too high. | fact | supported | [Wikipedia, rule of three](https://en.wikipedia.org/wiki/Rule_of_three_(statistics)): “the interval from 0 to 3/n is a 95% confidence interval”. With 24 results it is a little high. |
+| beat, picture | If 1 in 8 questions fails, 24 right in a row happen about 1 time in 25. | number | supported | Computed: (7/8)^24 = 0.0405. |
+| question | 4 points of 50 questions are 2 questions. 2 changes in one direction give p = 0.5. | number | supported | Computed: 2 × (1/2)². |
+| question | 19 coins always put 10 or more on one side. | number | supported | Arithmetic. |
+| beat | With many questions, about 95 of 100 bootstrap intervals contain the score on all questions. With very few, fewer do. | number | supported | Computed exactly for the percentile interval at a true score of 80%: 67% with 5 questions, 95% with 38, 96% with 100. |
+| beat | The bootstrap interval is too narrow with few questions or near 0% and 100%. | fact | supported | [Wikipedia, bootstrapping](https://en.wikipedia.org/wiki/Bootstrapping_(statistics)): percentile intervals "will be too narrow" with small samples. Near 100%, computed: at a true score of 90% and 38 questions, only 89% of intervals contain it. |
+| beat | 8 better and 3 worse gives p = 0.23. | measured | supported | `search.json`: exact sign test. |
+| question | `scipy.stats.binomtest(8, 11).pvalue` gives 0.23, and counts both sides. | fact | supported | [SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html): `alternative='two-sided'` is the default. 0.227 computed by hand, not run in SciPy. |
+| question | With 5 or fewer changed questions, p is never below 0.05. A bag of 4 right and 1 wrong gives 0 of 5 in about 3 of 10,000 tests. | number | supported | Computed: 2 × (1/2)^5 = 0.0625, and 0.2^5 = 0.00032. |
+| question | The made-up third search has 92% in the repair shop mix. | number | supported | Computed: 0.8 × 95 + 0.2 × 80. |
+| beat | We look at the first 20 pages of each list, so the MRR of our test is MRR@20. | measured | supported | `search.ts`: 20 pages from each search. No right page stands below rank 16. |
+| beat, picture | After the repair, hybrid search finds 23 of 24 codes typed as E781. | measured | supported | `hybrid-typed.json`, `splitJoined`. |
+| picture | The prompt about the earbuds shows the two sentences for the model, the page and the question. A phone leaves out two sections of the page, about how the money comes back and what cannot be refunded. | example | supported | `record_model.mjs` sent the whole page. The two sections name no number of days for a return, so they do not explain “30 days”. |
 | link | The sign test keeps only the direction of each change. | fact | supported | [Smucker 2007](https://ciir-publications.cs.umass.edu/pub/web/getpdf.php?id=744): “the sign test, which only retains the direction of the difference” |
 
 ## 7. Grounded answers, and the four follow-up rounds

@@ -43,8 +43,8 @@ export const round: Round = [
     options: [
       { text: "100. From there on, luck plays no part in the result", why: "Luck gets smaller with more questions, but it never stops at one fixed number." },
       { text: "At least 1,000. With fewer questions, I can’t say anything about a change", why: "A large jump is visible with 50 questions too. You don’t have to wait for 1,000." },
-      { text: "It depends on the change. A few dozen show a large jump, but not a step of 3 points", why: "With 50 questions, 3 points are one or two questions. That can be luck." },
+      { text: "It depends on the change. A few dozen show a large jump, but not a step of 3 points", why: "With 50 questions, 3 points are one or two questions. That can be luck. On the same questions, count what got better and what got worse." },
     ],
-    strong: "There is no fixed number. It depends on how large the change is. With 50 questions I can trust a large jump, but 3 points are only one or two questions. So I look at the questions that changed and at the p-value, and I collect more before I believe a small difference.",
+    strong: "There is no fixed number, because it depends on how large the change is. With 50 questions I can trust a large jump, but 3 points are only one or two questions. So I count what got better and what got worse on the same questions, and look at the p-value. I collect more before I believe a small difference.",
   },
 ];

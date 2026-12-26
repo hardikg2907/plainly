@@ -175,7 +175,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
       ]).trim();
     }
     case "points": return answered ? `Totals: ${POINTS.map(([name, , , sum, total]) => `${name}: ${sum} = ${total.toFixed(5)}`).join(". ")}.` : join([
-      "Two pages, two lists. We made these two pages up.",
+      "Two pages, two lists.",
       table(["Page", "Vector list", "Keyword list"], POINTS.map(([name, a, b]) => [name, a, b])),
     ]).trim();
     case "places": return join([
@@ -274,7 +274,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
         out.push(
           "Start with this code:", fence(step.starter, "python"), "The tests:", tests(step.tests),
           "**Hints:**", numbered(step.hints.map(md)), h(4, "A solution"), fence(step.solution, "python"),
-          step.play && "Run this line with it:", step.play && fence(step.play, "python"), ...step.then.map(md),
+          step.play && (step.play.includes("\n") ? "Run these lines with it:" : "Run this line with it:"), step.play && fence(step.play, "python"), ...step.then.map(md),
           ...(step.own ? [h(4, "Run it on your own computer"), md(step.own.say), ...step.own.steps.flatMap((s, n) => [
             `${n + 1}. ${md(s.say)}${s.links ? ` ${s.links.map((l) => (l.url.startsWith("/") ? link(site, l.title, l.url) : outer(l.title, l.url))).join(", ")}` : ""}`,
             s.code && fence(s.code.text, s.code.python ? "python" : "sh"),

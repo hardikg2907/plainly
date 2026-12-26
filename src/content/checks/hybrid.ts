@@ -8,7 +8,7 @@ export const cases: Check[] = [
     o("The question is too short, and vector search needs a full sentence", "A short question with a clear meaning works. “Lost parcel” would be fine."),
   ] },
   { id: "hybrid-2", ask: "For the same shop, a teammate wants to replace vector search with keyword search. What do you say?", ok: 0, options: [
-    o("Keep both, because keyword search misses questions in other words", "One finds exact words, and the other finds meaning."),
+    o("Keep both, because keyword search misses questions in other words", "One finds the same words, and the other finds meaning."),
     o("Good idea. Keyword search finds the numbers and the rest", "It finds a plain question only when the page uses the same words."),
     o("Better to buy a larger embedding model, because it will know the numbers", "A larger model may do a little better, but it still compares meaning. Keyword search looks for the exact number."),
   ] },
