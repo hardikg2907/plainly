@@ -1,7 +1,11 @@
 import { Fragment, type ReactNode, useState } from "react";
 import { useLazyPopover } from "@/components/lazy-popover";
-import { wordOf } from "@/content/words";
 import { type Part, parse } from "@/lib/markup";
+
+/** The meanings of all words arrive when the reader first points at one, so no page grows with the list. */
+let words: typeof import("@/content/words") | undefined;
+export const loadWords = () => import("@/content/words").then((m) => { words = m; });
+const MEANINGS = { load: loadWords, here: () => words !== undefined };
 
 /** The signs right after a word, such as a comma. A word is a button, so without help the line can break before them. */
 const signsAt = (p?: Part) => (p?.t === "text" ? /^[^\s\w]+/.exec(p.v)?.[0] : undefined) ?? "";
@@ -15,15 +19,14 @@ export const unbroken = (text: string) => text
   .replace(/(?<=\d%?\)?) ([×÷]) (?=[\d(√])/g, `${NBSP}$1${NBSP}`);
 const NBSP = "\u00a0";
 
-function render(parts: Part[], words: boolean): ReactNode {
-  const isTerm = (p?: Part) => words && p?.t === "word" && wordOf(p.id) !== undefined;
+function render(parts: Part[], marked: boolean): ReactNode {
+  const isTerm = (p?: Part) => marked && p?.t === "word";
   return parts.map((p, i) => {
     if (p.t === "text") return isTerm(parts[i - 1]) ? <Fragment key={i}>{whole(unbroken(p.v.slice(signsAt(p).length)))}</Fragment> : <Fragment key={i}>{whole(unbroken(p.v))}</Fragment>;
-    if (p.t === "bold") return <strong key={i} className="font-semibold">{render(p.parts, words)}</strong>;
+    if (p.t === "bold") return <strong key={i} className="font-semibold">{render(p.parts, marked)}</strong>;
     if (p.t === "code") return <code key={i} className="rounded bg-muted box-decoration-clone px-1 py-px font-mono wrap-anywhere text-[0.85em] min-[900px]:text-[max(0.85em,13px)]">{p.v}</code>;
-    const word = words ? wordOf(p.id) : undefined;
-    if (!word) return p.v;
-    const term = <Term key={i} name={word.name} meaning={word.text}>{p.v}</Term>, signs = signsAt(parts[i + 1]);
+    if (!marked) return p.v;
+    const term = <Term key={i} id={p.id}>{p.v}</Term>, signs = signsAt(parts[i + 1]);
     return signs ? <span key={i} className="whitespace-nowrap">{term}{signs}</span> : term;
   });
 }
@@ -35,16 +38,17 @@ function aboveText(word: HTMLElement) {
   return { getBoundingClientRect: () => { const { left, width } = word.getBoundingClientRect(), { top, height } = panel.getBoundingClientRect(); return new DOMRect(left, top, width, height); } };
 }
 
-function Term({ name, meaning, children }: { name: string; meaning: string; children: ReactNode }) {
+function Term({ id, children }: { id: string; children: ReactNode }) {
   const [above, setAbove] = useState<ReturnType<typeof aboveText>>(null);
-  const popover = useLazyPopover((word) => setAbove(aboveText(word)));
+  const popover = useLazyPopover((word) => setAbove(aboveText(word)), MEANINGS);
+  const word = words?.wordOf(id);
   return (
     <>
       <button {...popover.trigger} className="relative cursor-help rounded-sm before:absolute before:inset-x-0 before:-inset-y-0.5 whitespace-normal text-foreground underline decoration-primary-ink decoration-dotted decoration-2 underline-offset-[0.3125rem] hover:bg-primary-soft data-[state=open]:bg-primary-soft">{children}</button>
       {/* It may cover the bottom bar, because it closes with one press. */}
       {popover.panel({
-        anchor: above, "aria-label": name, side: above ? "top" : "bottom", align: "start", sideOffset: 8, collisionPadding: { top: 0, bottom: 8, left: 12, right: 12 }, className: "w-80 max-w-[calc(100vw-1.5rem)]",
-        children: <><p className="type-row mb-1">{name}</p><p className="type-body">{meaning}</p></>,
+        anchor: above, "aria-label": word?.name, side: above ? "top" : "bottom", align: "start", sideOffset: 8, collisionPadding: { top: 0, bottom: 8, left: 12, right: 12 }, className: "w-80 max-w-[calc(100vw-1.5rem)]",
+        children: <><p className="type-row mb-1">{word?.name}</p><p className="type-body">{word?.text}</p></>,
       })}
     </>
   );

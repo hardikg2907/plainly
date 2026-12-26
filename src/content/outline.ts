@@ -18,6 +18,7 @@ export const QUESTION_LIST = QUESTIONS.map(({ id, text, short, parts }) => ({ id
 export const CHAPTER_LIST = CHAPTERS.map((c) => ({ ...c }));
 export const PLANNED_QUESTIONS = Object.values(PLANNED).reduce((n, c) => n + c.lessons.length, 0);
 export const questionOf = (id: string) => QUESTION_LIST.find((q) => q.id === id)!;
+export const lessonLine = (id: string) => LESSON_LIST.find((l) => l.id === id);
 
 export type LessonLine = (typeof LESSON_LIST)[number];
 export type DrillLine = (typeof DRILL_LIST)[number];

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRILLS } from "@/content/drills";
 import { LESSONS } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
@@ -10,6 +10,7 @@ import { SideMenu } from "@/frame/side-menu";
 import { SidebarMenu } from "@/components/ui/sidebar";
 import { addDays, dayKey } from "@/lib/dates";
 import * as store from "@/lib/store";
+import { loadAll } from "@/lesson/load-all";
 import { nextStep } from "@/progress/logic";
 import Interview from "@/views/interview";
 import Question from "@/views/question";
@@ -36,6 +37,7 @@ const reload = (id = "rag") => {
 };
 
 beforeEach(() => { localStorage.clear(); start(); reader.hasRead = true; history.replaceState(null, "", "/interview/rag"); });
+beforeAll(loadAll);
 afterEach(cleanup);
 
 describe("the interview page", () => {

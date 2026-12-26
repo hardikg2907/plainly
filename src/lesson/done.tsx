@@ -1,10 +1,10 @@
 import { ArrowRightIcon } from "lucide-react";
+import { Suspense, use } from "react";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
 import type { Lesson } from "@/content/types";
-import { WORDS } from "@/content/words";
 import { useProgress } from "@/lib/store";
-import { FIRST_LESSON } from "@/search/first-lesson.data";
+import { loadLessonWords } from "./lesson-words";
 import { SoundOffer } from "@/sound/offer";
 import { useStudyMoment } from "@/streak/use-moment";
 import { type LessonPart, partList } from "./parts";
@@ -17,7 +17,6 @@ export function Done({ lesson, right, of, onJump }: Props) {
   const due = isDue(useDue(lesson.question));
   const next = nextAfter(lesson, useProgress());
   const moment = useStudyMoment();
-  const words = WORDS.filter((w) => FIRST_LESSON[w.id] === lesson.id);
   return (
     <main className="lesson-page">
       <Top moment={moment}>
@@ -41,17 +40,23 @@ export function Done({ lesson, right, of, onJump }: Props) {
           </section>
         )}
         <Further lesson={lesson} />
-        {words.length ? (
-          <section>
-            <h3 className="type-section mb-1">Words from this lesson</h3>
-            <dl className="grid gap-x-12 min-[700px]:grid-cols-2">
-              {words.map((w) => <div key={w.id} className="border-b py-3.5"><dt className="type-row">{w.name}</dt><dd className="type-body text-muted-foreground">{w.text}</dd></div>)}
-            </dl>
-          </section>
-        ) : null}
+        {/* It stands far down the page, so the reader does not see it arrive. */}
+        <Suspense><Words lesson={lesson.id} /></Suspense>
         {due ? null : <Practise question={lesson.question} />}
         <Saved />
       </div>
     </main>
   );
+}
+
+function Words({ lesson }: { lesson: string }) {
+  const words = use(loadLessonWords(lesson));
+  return words.length ? (
+    <section>
+      <h3 className="type-section mb-1">Words from this lesson</h3>
+      <dl className="grid gap-x-12 min-[700px]:grid-cols-2">
+        {words.map((w) => <div key={w.id} className="border-b py-3.5"><dt className="type-row">{w.name}</dt><dd className="type-body text-muted-foreground">{w.text}</dd></div>)}
+      </dl>
+    </section>
+  ) : null;
 }

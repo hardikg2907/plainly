@@ -6,7 +6,8 @@ import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { loadChecks } from "@/content/load-checks";
-import { questionOf } from "@/content/questions";
+import { loadQuestion } from "@/content/load-question";
+import { questionOf } from "@/content/outline";
 import { interviewPrompt } from "@/lib/ask";
 import { backOn, dayKey, sayDay } from "@/lib/dates";
 import { useAttempt } from "@/lib/draft";
@@ -37,17 +38,19 @@ const earlyOf = (p: Progress) => READY_IDS.find((q) => open(p, `e-${q}`)) ?? nul
 /** The questions whose cases this visit shows first. */
 const wanted = (queue: string[], early: string | null) => (queue.length ? queue : early ? [early] : []);
 
+const loadCard = (id: string) => [loadChecks(id), loadQuestion(id)] as const;
+
 /** Loads everything that the first render needs, so the router can wait for it. */
 export async function prepare() {
   const p = get(), queue = queueOf(p);
-  await Promise.all(wanted(queue, earlyOf(p)).map(loadChecks));
+  await Promise.all(wanted(queue, earlyOf(p)).flatMap(loadCard));
 }
 
 /** What the result means, the ways on, and then the words. The moment of the study day stands next to the first two. */
 function Outcome({ id, early, right, before, text, buttons }: { id: string; early: boolean; right: number; before: number; text: string; buttons: ReactNode }) {
   const p = useProgress();
   const moment = useStudyMoment();
-  const q = questionOf(id);
+  const q = use(loadQuestion(id))!;
   const due = p.due[id]?.day;
   const after = remembered(p), counts = right === 3;
   const result = early ? (
@@ -98,7 +101,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
   const { stage, text, picks, at, set } = draft;
   const [outline, setOutline] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
-  const q = questionOf(id);
+  const q = use(loadQuestion(id))!;
   const cases = use(loadChecks(id)).slice(3 * set, 3 * set + 3);
   const right = picks.filter((o, i) => o === cases[i]?.ok).length;
 
@@ -201,7 +204,7 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
                 <p className="type-row">{questionOf(id).text}</p>
                 <p className="type-label mt-1 text-muted-foreground">{upper(`comes back ${sayDay(p.due[id]!.day)}`)}</p>
               </div>
-              <Button variant="outline" size="sm" aria-label={`Practise: ${questionOf(id).text}`} onPointerEnter={() => void loadChecks(id)} onFocus={() => void loadChecks(id)} onClick={() => onPractise(id)}>Practise</Button>
+              <Button variant="outline" size="sm" aria-label={`Practise: ${questionOf(id).text}`} onPointerEnter={() => loadCard(id)} onFocus={() => loadCard(id)} onClick={() => onPractise(id)}>Practise</Button>
             </li>
           ))}
         </ul>
@@ -217,11 +220,11 @@ export default function Check() {
   const [at, setAt] = useState(0);
   const [early, setEarly] = useState(() => (queue.length ? null : earlyOf(get())));
   // Also here, because the router prepares a page only once in a visit, and more can be due since then.
-  const sets = wanted(queue, early).map(loadChecks);
+  const sets = wanted(queue, early).flatMap<Promise<unknown>>(loadCard);
   for (const set of sets) use(set);
   const top = () => window.scrollTo(0, 0);
   // The list stays until the cases are here, so nothing jumps. After a failed load, the next page shows the error.
-  const practise = (q: string) => { const start = () => { setEarly(q); top(); }; void loadChecks(q).then(start, start); };
+  const practise = (q: string) => { const start = () => { setEarly(q); top(); }; void Promise.all(loadCard(q)).then(start, start); };
   // A closed tab keeps a result. Going to another page puts it away.
   useEffect(() => () => { if (path() !== "/check") tidy(Object.keys(get().drafts).filter((k) => !k.startsWith("l-"))); }, []);
   if (early) return <Round key={early} id={early} early over="Practice, not counted" leave="Practise another" onLeave={() => { sound("next"); tidy([`e-${early}`]); setEarly(null); top(); }} />;
