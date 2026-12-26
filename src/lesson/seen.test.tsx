@@ -18,6 +18,7 @@ import { placeName } from "./option";
 import { Player } from "./player";
 import { MOMENT } from "./seen";
 import { LETTERS } from "./step";
+import { ORDERED } from "./ordered.fixture";
 
 beforeAll(loadAll);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
@@ -34,7 +35,7 @@ const part = () => document.getElementById("ask")!.textContent;
 const result = () => screen.queryByText(/^(Not quite|Yes, that is right)\.$/)?.textContent;
 /** Opens the first question of this kind. */
 function open<K extends AskStep["kind"]>(kind: K) {
-  const lesson = LESSONS.find((l) => l.steps.some((s) => s.kind === kind)) as Lesson;
+  const lesson = kind === "order" ? ORDERED : LESSONS.find((l) => l.steps.some((s) => s.kind === kind)) as Lesson;
   const at = lesson.steps.findIndex((s) => s.kind === kind);
   store.saveStep(lesson.id, lesson.steps[at]!.id);
   render(<Player lesson={lesson} />);

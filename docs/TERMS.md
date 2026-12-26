@@ -65,9 +65,10 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | follow-up question | `chat`: a message that needs the messages before it | second question |
 | standalone question | `chat`: one that makes sense alone | full question, complete query |
 | query rewriting | `chat`: a second call to a language model before the search | cleaning the question |
-| approximate nearest neighbour search (ANN), exact search | `scale`. Exact search is also called brute force or flat search | the fast search |
+| exact search, then approximate nearest neighbour search (ANN) | `scale`. Exact search is also called brute force or flat search | the fast search |
+| recall of an index | `scale`: the share of the true nearest chunks that the index finds | recall@k (that one counts test questions) |
 | graph, node | `scale`: chunks with links between them | |
-| HNSW, M, efSearch | `scale`: M is the number of links, efSearch is the length of the candidate list | the setting, the room in the list |
+| HNSW, M, efConstruction, efSearch | `scale`: M is the number of links, efSearch is the length of the candidate list, efConstruction is that length while the index is built | the setting, the room in the list |
 | metadata filter, pre-filtering, post-filtering | `scale` | filter before, filter after |
 | tenant | `scale` | shop (for the general idea) |
 | stale, re-index | `scale` | old copy |

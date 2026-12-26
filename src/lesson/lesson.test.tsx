@@ -18,6 +18,7 @@ import { partsOf } from "./show";
 import { loadFile, SCENE_FILES, sceneName } from "./load";
 import { loadAll } from "./load-all";
 import { piles } from "./scenes/piles";
+import { ORDERED } from "./ordered.fixture";
 
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
@@ -81,7 +82,7 @@ describe("a lesson", () => {
 
   it("orders items by click, with undo", async () => {
     const user = userEvent.setup();
-    const lesson = LESSONS.find((l) => l.steps.some((s) => s.kind === "order"))!;
+    const lesson = ORDERED;
     const index = lesson.steps.findIndex((s) => s.kind === "order");
     const step = lesson.steps[index]!;
     if (step.kind !== "order") throw new Error("no order step");
