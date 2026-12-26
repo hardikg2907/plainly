@@ -10,7 +10,7 @@ const num = (n: number) => n.toLocaleString("en-US");
 describe("the pictures of the second half", () => {
   it("draw the numbers that the text says", () => {
     expect(said("budget")).toContain(`window of ${num(WINDOW)} tokens`);
-    expect(said("budget")).toContain(`rules take ${RULES} tokens, and the question takes ${QUESTION}`);
+    expect(said("budget")).toContain(`system prompt takes ${RULES} tokens, and the question takes ${QUESTION}`);
     expect(said("budget")).toContain(`keep ${ANSWER} tokens`);
     expect(said("fill")).toContain(`${num(WINDOW)} − ${RULES} − ${QUESTION} − ${ANSWER} = ${ROOM}`);
     expect(said("fill")).toContain(`have ${num(BY_RULE)} tokens. Our model counts ${num(COUNTED)}`);

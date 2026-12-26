@@ -1,4 +1,4 @@
-import scores from "../../../public/data/model_scores.json";
+import logits from "../../../public/data/model_logits.json";
 import deep from "../../data/model-deep.json";
 import model from "../../data/model.json";
 
@@ -44,7 +44,7 @@ export const SAMPLE = deep.sweep.sample.split("\n")[0]!;
 const RARE_PERCENT = 0.01;
 export const RARE = { be: P[0]!, rare: RARE_PERCENT, before: num(P[0]! / RARE_PERCENT), after: num(Math.round(Math.sqrt(P[0]! / RARE_PERCENT))) };
 
-const listed = Object.entries(scores);
+const listed = Object.entries(logits);
 const chancesAt = (T: number) => share(listed.map(([, x]) => Math.exp(x / T)));
 /** The likeliest words after the first gap, with the chance that the model reports. */
 export const LISTED = listed.map(([word, x]) => ({ word, chance: Math.exp(x) }));

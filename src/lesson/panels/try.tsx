@@ -17,9 +17,9 @@ export default function Try({ q: first }: Extract<Panel, { p: "try" }>) {
     <div className="lesson-try flex h-full flex-col text-base">
       <div className="flex flex-col gap-3 pt-4 pr-14 pl-4 min-[900px]:max-w-[42rem]">
         {/* It keeps its room while the control loads. */}
-        <div className="min-h-11"><Suspense><Choose label="Choose a question" value={String(q)} options={OPTIONS} onChoose={(v) => setQ(Number(v))} /></Suspense></div>
+        <div className="min-h-11"><Suspense><Choose label="Choose a query" value={String(q)} options={OPTIONS} onChoose={(v) => setQ(Number(v))} /></Suspense></div>
         <p aria-live="polite" className="min-h-[3em] min-[900px]:min-h-0">
-          Closest page: <b className="font-semibold">{closest}</b>.{" "}
+          Top result: <b className="font-semibold">{closest}</b>.{" "}
           {firstId === right ? <Say tone="ok">It is the right one.</Say> : <Say tone="bad">The right page is “{nameOf(right)}”, at place {place}.</Say>}
         </p>
       </div>

@@ -10,7 +10,7 @@ export const round: Round = [
   {
     ask: `You have ${pieces.toLocaleString("en-US")} texts to search. Your app runs on several servers and already uses Postgres. Where do you save the vectors?`,
     fact: {
-      say: "Postgres is a common database.\nIts free extension pgvector saves vectors next to the text, and finds the closest ones.",
+      say: "Postgres is a common database.\nIts free extension pgvector saves vectors next to the text, and finds the nearest neighbours.",
       pic: "A small calculation: the vectors of all texts need about 0.6 GB.",
       panel: { p: "table", title: "How much space do the vectors need?", head: ["What", "Size"], rows: [["One vector: 768 numbers with 4 bytes each, and 8 bytes more in Postgres", `${bytes.toLocaleString("en-US")} bytes`], [`${pieces.toLocaleString("en-US")} vectors`, `about ${((bytes * pieces) / 1e9).toFixed(1)} GB`]], strong: 1 },
     },
@@ -25,12 +25,12 @@ export const round: Round = [
   {
     ask: "You want to change to a newer embedding model, but the search may never stop. What is your plan?",
     options: [
-      { text: "Switch the questions today, and renew the pages bit by bit", why: "Until the last page is done, questions and pages stand on two different maps. The search returns wrong pages." },
-      { text: "Renew the pages bit by bit in the same list, and switch the questions at the end", why: "The questions still use the old model, so each renewed page gets lost until the switch." },
-      { text: "Build a second list of vectors next to the old one, test it, and then switch", why: "The old search works until the new one is complete. Questions and pages switch at the same moment." },
+      { text: "Switch the queries today, and renew the pages bit by bit", why: "Until the last page is done, queries and pages stand on two different maps. The search returns wrong pages." },
+      { text: "Renew the pages bit by bit in the same list, and switch the queries at the end", why: "The queries still use the old model, so each renewed page gets lost until the switch." },
+      { text: "Build a second list of vectors next to the old one, test it, and then switch", why: "The old search works until the new one is complete. Queries and pages switch at the same moment." },
     ],
     ok: 2,
-    strong: "I keep the old vectors and build a second set with the new model. During this time, a changed page goes into both. Then I run my test questions on both sets. If the new one is better, I switch questions and pages together, and I keep the old set for some days.",
+    strong: "I keep the old vectors and build a second set with the new model. During this time, a changed page goes into both. Then I run my test questions on both sets. If the new one is better, I switch queries and pages together, and I keep the old set for some days.",
   },
   {
     ask: "The two right pages are at place 1 and 2, with scores of 0.41 and 0.39. Your boss says: “Less than half. The search is bad.” What do you answer?",
@@ -45,6 +45,6 @@ export const round: Round = [
       { text: "True, so we need a model that gives higher scores", why: "Each model has its own scale. Another one can give 0.8 to right and to wrong pages." },
     ],
     ok: 0,
-    strong: "The score is not a percentage. It only helps to compare the pages for one question, and here both right pages are on top. To judge the search, I count how often the right page is in the first three, over many real questions. If I need a lowest score, I choose it from such a test and not by feeling.",
+    strong: "The score is not a percentage. It only helps to compare the pages for one query, and here both right pages are on top. To judge the search, I count how often the right page is in the top 3, over many real questions. If I need a lowest score, I choose it from such a test and not by feeling.",
   },
 ];

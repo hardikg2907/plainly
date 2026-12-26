@@ -23,7 +23,7 @@ const OLD: Map = { lost: [0.16, 0.22, "above"], size: [0.2, 0.6, "right"], costs
 const NEW: Map = { lost: [0.86, 0.6, "left"], size: [0.55, 1, "left"], costs: [0.1, 0.88, "right"], gifts: [0.12, 0.2, "right"], refund: [0.08, 0.44, "right"], session: [0.9, 0.02, "left"] };
 const map = (places: Map, q: [number, number, Side], to: string, bad?: boolean): Drawing => ({
   lines: [{ from: "q", to, bad }],
-  dots: [...(Object.keys(names) as (keyof typeof names)[]).map((id) => ({ id, name: names[id], x: places[id][0], y: places[id][1], side: places[id][2] })), { id: "q", name: "The question", x: q[0], y: q[1], side: q[2], asks: true }],
+  dots: [...(Object.keys(names) as (keyof typeof names)[]).map((id) => ({ id, name: names[id], x: places[id][0], y: places[id][1], side: places[id][2] })), { id: "q", name: "The query", x: q[0], y: q[1], side: q[2], asks: true }],
 });
-/** One model for all, a new one only for the question, and the new one for all. */
+/** One model for all, a new one only for the query, and the new one for all. */
 export const MODELS: Drawing[] = [map(OLD, [0.24, 0.32, "right"], "lost"), map(OLD, [0.8, 0.76, "left"], "session", true), map(NEW, [0.8, 0.76, "left"], "lost")];

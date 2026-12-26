@@ -6,14 +6,14 @@ export const QUESTIONS: Question[] = [
     id: "model", topic: "Model basics", text: "What does a language model do when it writes an answer, and why can the same question get two different answers?",
     short: "What does a language model do when it writes an answer?",
     parts: [
-      { name: "One word at a time", text: "It reads the text so far and picks a likely next word. Then it does this again, until the answer is complete." },
-      { name: "Why answers differ", text: "Several next words are likely, and the pick has some luck in it. A setting called temperature makes the luck larger or smaller." },
+      { name: "One token at a time", text: "It reads the text so far and picks a likely next token. Then it does this again, until the answer is complete." },
+      { name: "Why answers differ", text: "Several next tokens are likely, and the model samples one of them by its probability. A setting called temperature makes this more or less random." },
       { name: "What it knows", text: "It knows its training text and the prompt. It can’t see our files, our database or earlier chats." },
       { name: "What follows", text: "Likely is not the same as true. So I put the facts into the prompt, and I check the answers." },
     ],
     more: [
-      { q: "Why does a long chat cost more with each message?", a: "The model keeps nothing between two answers, so the app sends all earlier messages again. The tenth question carries nine old ones and their answers, and you pay to read them each time." },
-      { q: "Are the answers correct at temperature 0?", a: "No. They are nearly always the same, but not more true. If the most likely word is wrong, you get the same wrong word each time." },
+      { q: "Why does a long chat cost more with each message?", a: "The model is stateless: it keeps nothing between two answers. So the app sends all earlier messages again. The tenth question carries nine old ones and their answers, and you pay to read them each time." },
+      { q: "Are the answers correct at temperature 0?", a: "No. They are nearly always the same, but not more true. If the most likely token is wrong, you get the same wrong token each time." },
     ],
   },
   {
@@ -21,27 +21,27 @@ export const QUESTIONS: Question[] = [
     short: "Our assistant gives wrong answers about our own documents. Why?",
     parts: [
       { name: "The cause", text: "The model never saw our documents, so it writes what sounds likely. That is a hallucination." },
-      { name: "The fix", text: "For each question, I search our pages and put the best few into the prompt. That is RAG." },
+      { name: "The fix", text: "For each question, I retrieve the best few of our pages and put them into the prompt. That is RAG." },
       { name: "Why not send everything", text: "All pages may not fit in the context window. Even if they fit, each question gets slower and more expensive, and a model can miss a fact in a very long prompt." },
-      { name: "The limit", text: "If search finds the wrong page, the answer is wrong. So I show the source, allow “I don’t know”, and test the search." },
+      { name: "The limit", text: "If retrieval brings the wrong page, the answer is wrong. So I show the source, allow “I don’t know” in the system prompt, and test retrieval." },
     ],
     more: [
       { q: "When would you not use RAG?", a: "When the answer is one row in a database, or when all the text is small enough to send every time." },
-      { q: "RAG is in place, and an answer is still wrong. Where do you look first?", a: "At the prompt that went to the model. If the right page is not in it, I repair the search. If the page is there, I look at the page and at the model." },
+      { q: "RAG is in place, and an answer is still wrong. Where do you look first?", a: "At the prompt that went to the model. If the right page is not in it, I repair the retrieval. If the page is there, I look at the page and at the model." },
     ],
   },
   {
     id: "embed", topic: "Search", text: "How does vector search find a page that shares no words with the question?",
     short: "How does vector search find a page that shares no words?",
     parts: [
-      { name: "The idea", text: "An embedding model turns a text into a list of numbers. Similar meanings get similar numbers." },
-      { name: "The steps", text: "I turn all pages into numbers once. When a question arrives, I do the same with it and take the closest pages." },
-      { name: "The score", text: "“Close” is measured with cosine similarity. I compare the scores of one search with each other, because a good match can be far below 1." },
-      { name: "The trap", text: "Questions and pages must use the same embedding model. If I change the model, I give every page new numbers first." },
+      { name: "The idea", text: "An embedding model turns a text into an embedding, a vector. Similar meanings get similar vectors." },
+      { name: "The steps", text: "I embed all pages once and store the vectors. When a question arrives, I embed it as the query and take the top results." },
+      { name: "The score", text: "“Close” is measured with cosine similarity. I compare the scores of one query with each other, because a good match can be far below 1." },
+      { name: "The trap", text: "Queries and pages must use the same embedding model. If I change the model, I embed every page again first." },
     ],
     more: [
-      { q: "Where would you store the numbers?", a: "In Postgres with the extension pgvector, if we already run Postgres. A separate vector database makes sense when the size or a special feature needs it." },
-      { q: "Is it still fast with 10 million pages?", a: "Not if it compares the question with every page. An index such as HNSW links each point to its neighbours and skips most of the others. It is much faster, but it can miss a few right results." },
+      { q: "Where would you store the vectors?", a: "In Postgres with the extension pgvector, if we already run Postgres. A separate vector database makes sense when the size or a special feature needs it." },
+      { q: "Is it still fast with 10 million pages?", a: "Not if it compares the query with every page. An index such as HNSW links each point to its neighbours and skips most of the others. It is much faster, but it can miss a few right results." },
     ],
   },
   {
@@ -60,17 +60,17 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    id: "chunk", topic: "Search", text: "How do you split documents for search, and how do you choose the size?",
-    short: "How do you split documents for search, and choose the size?",
+    id: "chunk", topic: "Search", text: "How do you chunk documents for search, and how do you choose the chunk size?",
+    short: "How do you chunk documents, and choose the chunk size?",
     parts: [
-      { name: "Why split", text: "One piece should hold one idea, so search can find it and the prompt stays short." },
-      { name: "Too small", text: "Tiny pieces lose their meaning. A number gets cut away from the word that explains it." },
-      { name: "Too large", text: "Large pieces mix many topics into one point, and they send text that nobody needs." },
-      { name: "How I choose", text: "I cut at headings and add the page title to each piece. For long sections I start near 500 tokens, and I compare sizes on real questions." },
+      { name: "Why chunk", text: "One chunk should hold one idea, so retrieval can find it and the prompt stays short." },
+      { name: "Too small", text: "Tiny chunks lose their meaning. A number gets cut away from the word that explains it." },
+      { name: "Too large", text: "Large chunks mix many topics into one point, and they send text that nobody needs." },
+      { name: "How I choose", text: "I cut at headings and add the page title to each chunk. For long sections I start with a chunk size near 500 tokens, and I compare sizes on real questions." },
     ],
     more: [
-      { q: "What is overlap for?", a: "Each piece repeats the end of the one before, so a sentence at the cut is not lost. It costs extra storage and gives some repeated results." },
-      { q: "What about tables and PDFs?", a: "I read the extracted text first. I keep a table together with its header row, and scanned pages need text recognition before anything else." },
+      { q: "What is overlap for?", a: "Each chunk repeats the end of the one before, so a sentence at the cut is not lost. It costs extra storage and gives some repeated results." },
+      { q: "What about tables and PDFs?", a: "I read the extracted text first. I keep a table together with its header row, and scanned pages need OCR before anything else." },
     ],
   },
   {

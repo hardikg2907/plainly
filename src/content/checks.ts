@@ -9,36 +9,36 @@ export const CHECKS: Record<string, Check[]> = {
     { id: "model-1", ask: "A teammate asks: “Where in its database does the model keep the answers that it gives?” What do you say?", ok: 2, options: [
       o("In its training text, and it copies the sentence that fits best", "It learned from that text, but it does not look up a sentence in it. It writes a new one."),
       o("In a table of questions and answers that the company updates each day", "There is no such table. The answer does not exist before the model writes it."),
-      o("Nowhere. It writes each answer new, one likely word after another", "It gives the possible next words a chance, picks one, and starts again."),
+      o("Nowhere. It writes each answer new, one likely word after another", "It gives the possible next tokens a probability, samples one, and starts again."),
     ] },
     { id: "model-2", ask: "Your app sorts support mails with a model. The same mail got “refund” yesterday and “delivery” today. What do you try first?", ok: 0, options: [
-      o("Set the temperature to 0, if this model lets me change it", "Less luck in the pick means that the same mail nearly always gets the same label."),
-      o("Report a bug to the company that makes the model", "It is normal. Both labels were likely, and the pick has luck in it."),
+      o("Set the temperature to 0, if this model lets me change it", "Without random sampling, the same mail nearly always gets the same label."),
+      o("Report a bug to the company that makes the model", "It is normal. Both labels were likely, and sampling can pick either one."),
       o("Send the mail again and again, until the model has learned the right label", "A model does not learn while it answers. Each try meets the same model."),
     ] },
     { id: "model-3", ask: "You ask a model how many people work in your own company. It says “about 240”. What do you think of this number?", ok: 1, options: [
-      o("It is probably right, because a model would not give a number without a source", "A model gives a number when a number is the likely next word. It needs no source."),
+      o("It is probably right, because a model would not give a number without a source", "A model gives a number when a number is the likely next token. It needs no source."),
       o("It only sounds normal, so I look the number up in our own list before I use it", "Your company’s numbers are not in the training text or in the prompt."),
       o("It was right once, but it is old, because training ends before we use the model", "Old facts are a real problem, but here the model probably never saw the number at all."),
     ] },
     { id: "model-4", ask: "In a new chat, a user writes: “Make it shorter.” The model answers: “What should I make shorter?” Why?", ok: 1, options: [
       o("The model forgot the text, because the user waited too long", "Time does not matter. The model keeps nothing between two answers, not even for a second."),
       o("The text is in the other chat, and the app did not put it into this prompt", "The model sees only what the app sends with this message."),
-      o("The temperature is too low, so the model does not dare to guess", "Temperature changes the luck in the choice of words. It does not add the missing text."),
+      o("The temperature is too low, so the model does not dare to guess", "Temperature changes how the next token is sampled. It does not add the missing text."),
     ] },
     { id: "model-5", ask: "A candidate says: “With temperature 0, the model makes no more mistakes.” What is wrong with this?", ok: 2, options: [
-      o("Nothing. The mistakes come from the luck, and at 0 the luck is gone", "Without luck you get the most likely word. It can still be a false one."),
-      o("At 0 the model makes more mistakes, because it can’t try other words", "Less luck does not make it less true either. It makes the answers alike."),
+      o("Nothing. The mistakes come from random sampling, and at 0 it is gone", "At 0 you get the most likely token each time. It can still lead to a false answer."),
+      o("At 0 the model makes more mistakes, because it can’t try other words", "Less random sampling does not make it less true either. It makes the answers alike."),
       o("The answers become nearly the same, but the same answer can still be false", "Likely is not the same as true, at any temperature."),
     ] },
     { id: "model-6", ask: "A user sees the answer appear word by word and asks why it does not come all at once. What is the true reason?", ok: 0, options: [
-      o("The model really picks one word after another, so the end does not exist yet", "Each new word depends on the text before it."),
+      o("The model really picks one token after another, so the end does not exist yet", "Each new token depends on the text before it."),
       o("The app makes it slow on purpose, so that it looks like a person who types", "The app can show words as they come, but the model itself writes in this way."),
-      o("The model has the whole answer ready, and the network sends it in small parts", "No finished answer waits anywhere. The next word is picked when the model gets there."),
+      o("The model has the whole answer ready, and the network sends it one token at a time", "No finished answer waits anywhere. The next token is picked when the model gets there."),
     ] },
     { id: "model-7", ask: "A candidate explains: “The same question gets two answers because the model learned something in between.” What is the better explanation?", ok: 1, options: [
       o("Two different models answered, because big companies run many of them", "This is not needed. One model gives different answers to the same text."),
-      o("Several next words are likely, and the pick has some luck", "The first different word already leads to a different answer."),
+      o("Several next words are likely, and one is picked at random", "This is sampling. The first different token already leads to a different answer."),
       o("The model checks its first answer and then writes a better second one", "It does not know its earlier answer. Nothing stays between two calls."),
     ] },
     { id: "model-8", ask: "You build a chat for a bank. It must use the customer’s name in each answer. What does your app have to do?", ok: 2, options: [
@@ -63,25 +63,25 @@ export const CHECKS: Record<string, Check[]> = {
       o("Good idea. A larger model has read more texts, so it will know our rules by itself", "However much it has read, your own rules are not in there."),
       o("First tell the model to be careful. Then buy the larger one if that does not help", "Being careful adds no fact. The model still has not seen the page."),
     ] },
-    { id: "rag-3", ask: "Your prompt says: “If the page has no answer, say that you don’t know.” Your boss asks if wrong answers are now impossible. What do you say?", ok: 2, options: [
-      o("Yes, because a model always follows a rule that stands in the prompt", "In our test the model had this rule, and some answers still named a time."),
-      o("Yes, as long as the rule is the first sentence and in clear words", "A good place helps, but a rule in a prompt is never a guarantee."),
-      o("No, only fewer. We also show the source and test the search", "The rule helps, and the other two catch what is left."),
+    { id: "rag-3", ask: "Your system prompt says: “If the page has no answer, say that you don’t know.” Your boss asks if wrong answers are now impossible. What do you say?", ok: 2, options: [
+      o("Yes, because a model always follows an instruction that stands in the prompt", "In our test the model had this instruction, and some answers still named a time."),
+      o("Yes, as long as the instruction is the first sentence and in clear words", "A good place helps, but an instruction in a prompt is never a guarantee."),
+      o("No, only fewer. We also show the source and test the search", "The instruction helps, and the other two catch what is left."),
     ] },
     { id: "rag-4", ask: "A law firm has 60,000 pages. A teammate wants to send all of them with each question. What is your strongest reason against it?", ok: 1, options: [
       o("The model would learn the pages, and then other firms could ask for them", "A model does not learn from your calls. This is not the reason."),
-      o("They don’t fit into one prompt, and we would pay for all of them each time", "Each model has a limit for one prompt, and you pay for every token. In a very long prompt, a model can also miss a fact."),
+      o("They don’t fit into one prompt, and we would pay for all of them each time", "Each model has a context window with a limit, and you pay for every token. In a very long prompt, a model can also miss a fact."),
       o("The model can only read one page in each call, so the others are ignored", "A prompt can hold many pages, up to the limit of the model."),
     ] },
     { id: "rag-5", ask: "The assistant gave a wrong answer about the guarantee. In the log you see that search sent the page “Gift cards”. Where do you start?", ok: 0, options: [
       o("With the search, because the right page never reached the model", "The answer can only be as good as the page that was found."),
-      o("With the prompt, because its rules were not strict", "Stricter rules do not bring the missing page into the prompt."),
+      o("With the prompt, because its instructions were not strict", "Stricter instructions do not bring the missing page into the prompt."),
       o("With the page “Gift cards”, which needs the rule too", "Then you would copy each rule onto every page. The right page exists already."),
     ] },
     { id: "rag-6", ask: "A candidate says: “The model gave a wrong price because it is broken.” What is a more likely explanation?", ok: 2, options: [
       o("It read our price, but numbers often change by mistake while the model writes", "Mostly the price was never in the prompt, so there was nothing to change."),
       o("It has our price in its training text, but it could not find it in time", "Your own prices are not in there. And a model does not search its training."),
-      o("It never saw our price, so it wrote one that sounds likely", "This is what a model does when a fact is missing."),
+      o("It never saw our price, so it wrote one that sounds likely", "This is a hallucination: what a model does when a fact is missing."),
     ] },
     { id: "rag-7", ask: "A candidate says: “I give the model our page, and it answers from it. That is RAG.” They have 2,000 pages. Which step did they leave out?", ok: 1, options: [
       o("Training the model on the 2,000 pages, so that it can read this one", "A model can read any text in the prompt. It needs no training for that."),
@@ -89,7 +89,7 @@ export const CHECKS: Record<string, Check[]> = {
       o("Asking the model which of the 2,000 pages it would like to read", "The model does not know your pages, so it can’t choose one."),
     ] },
     { id: "rag-8", ask: "A small shop has five short help pages. The owner asks for a system that searches them. What do you suggest?", ok: 2, options: [
-      o("Build the search, because a model can read only one page in each call", "A prompt can hold many pages. Five short ones are far below the limit."),
+      o("Build the search, because a model can read only one page in each call", "A prompt can hold many pages. Five short ones are far below the context window."),
       o("Build the search, because without it the model answers from its training", "It answers from whatever is in the prompt. Search only chooses what goes in."),
       o("Send all five pages with each question, and build no search yet", "Search helps when the pages don’t fit or cost too much. Here they fit."),
     ] },
@@ -101,49 +101,49 @@ export const CHECKS: Record<string, Check[]> = {
   ],
   embed: [
     { id: "embed-1", ask: "A customer writes “The box came broken”. The right page is called “Damaged deliveries”. Can vector search find it?", ok: 1, options: [
-      o("No, because the question and the title have no word in common", "This would stop word search. Vector search does not compare words."),
-      o("Yes, because both texts mean nearly the same and land close together", "Similar meanings get similar numbers."),
-      o("Only if somebody adds the word “broken” to the page first", "This is a trick for word search. Here the meaning is enough."),
+      o("No, because the question and the title have no word in common", "This would stop keyword search. Vector search does not compare words."),
+      o("Yes, because both texts mean nearly the same and land close together", "Similar meanings get similar embeddings."),
+      o("Only if somebody adds the word “broken” to the page first", "This is a trick for keyword search. Here the meaning is enough."),
     ] },
     { id: "embed-2", ask: "Search gives its best page a score of 0.52. A teammate says: “Only half right, so throw it away.” What do you answer?", ok: 2, options: [
       o("Agree, because a right page should have a score close to 1", "In our lesson, the right page won with a score far below 1."),
       o("Agree, because 0.52 means that 48% of the words are missing", "The score does not count words. It says how close two meanings are."),
       o("Compare it with the other pages first. It may be far ahead of them", "A score says little alone. What counts is that the right page is clearly ahead."),
     ] },
-    { id: "embed-3", ask: "A new embedding model is out. A teammate switches the questions to it today, and wants to do the pages next month. Both models give lists of the same length. What happens until then?", ok: 0, options: [
-      o("Search returns wrong pages, and no error message tells you", "Questions and pages stand on two different maps."),
-      o("Search gets a little better now, and much better next month", "The better model does not help while the pages have numbers from the old one."),
-      o("Search stops with an error, so somebody will notice it quickly", "The lists have the same length, so the comparison still runs. It is just wrong."),
+    { id: "embed-3", ask: "A new embedding model is out. A teammate switches the queries to it today, and wants to do the pages next month. Both models give vectors with the same number of dimensions. What happens until then?", ok: 0, options: [
+      o("Search returns wrong pages, and no error message tells you", "Queries and pages stand on two different maps."),
+      o("Search gets a little better now, and much better next month", "The better model does not help while the pages have vectors from the old one."),
+      o("Search stops with an error, so somebody will notice it quickly", "The vectors have the same length, so the comparison still runs. It is just wrong."),
     ] },
     { id: "embed-4", ask: "Somebody changes the text of one help page. What must your vector search do?", ok: 1, options: [
-      o("Nothing, because the page keeps its title and its place in the list", "The numbers come from the text. The old numbers stand for the old text."),
-      o("Turn this page into numbers again, and save them", "Only this page changed, so only its numbers are out of date."),
-      o("Turn all pages into numbers again, because one change moves the whole map", "Each page gets its own numbers. The others do not change with this one."),
+      o("Nothing, because the page keeps its title and its place in the list", "The embedding comes from the text. The old vector stands for the old text."),
+      o("Embed this page again, and save the new vector", "Only this page changed, so only its vector is out of date."),
+      o("Embed all pages again, because one change moves the whole map", "Each page gets its own vector. The others do not change with this one."),
     ] },
-    { id: "embed-5", ask: "A candidate says: “For each question, I send all pages and the question to the embedding model.” What would you change?", ok: 0, options: [
-      o("Do the pages once, before. For a question, only the question needs new numbers", "The numbers of the pages stay the same until a page changes."),
-      o("Send the pages one after another, because the model reads only one at a time", "It would still repeat the same work for every question."),
+    { id: "embed-5", ask: "A candidate says: “For each query, I send all pages and the query to the embedding model.” What would you change?", ok: 0, options: [
+      o("Embed the pages once, before. For a query, embed only the query", "The vectors of the pages stay the same until a page changes."),
+      o("Send the pages one after another, because the model reads only one at a time", "It would still repeat the same work for every query."),
       o("Send only the titles of the pages, because the full texts take too long", "Then the meaning of the text is lost. The work must only happen earlier."),
     ] },
     { id: "embed-6", ask: "Your team saves vectors from two embedding models in one table. What do you ask for first?", ok: 2, options: [
-      o("The average of the two lists for each page, so that both models count", "The numbers of the two models do not mean the same, so an average means nothing."),
-      o("The longer list for each page, because it has more information", "Then some pages would use one map and some the other. They can’t be compared."),
-      o("The name of the model next to each vector", "So each question is compared only with pages from the same model."),
+      o("The average of the two vectors for each page, so that both models count", "The dimensions of the two models do not mean the same, so an average means nothing."),
+      o("The longer vector for each page, because it has more information", "Then some pages would use one map and some the other. They can’t be compared."),
+      o("The name of the model next to each vector", "So each query is compared only with pages from the same model."),
     ] },
-    { id: "embed-7", ask: "You open the table and see the list of numbers for one page. Your boss asks which number stands for “delivery”. What do you say?", ok: 1, options: [
-      o("The first one, because the most important topic comes first", "No place in the list stands for a topic with a name."),
-      o("None of them. Only the whole list says where the text belongs", "One number alone has no meaning that we can read."),
+    { id: "embed-7", ask: "You open the table and see the vector of one page. Your boss asks which dimension stands for “delivery”. What do you say?", ok: 1, options: [
+      o("The first one, because the most important topic comes first", "No dimension stands for a topic with a name."),
+      o("None of them. Only the whole vector says where the text belongs", "One dimension alone has no meaning that we can read."),
       o("The largest one, because the page talks mostly about delivery", "A large number does not stand for a frequent word."),
     ] },
-    { id: "embed-8", ask: "Your vector search always returns three pages. A customer asks about the weather, and three help pages come back. What does this tell you?", ok: 2, options: [
-      o("The embedding model is broken, because no page is about the weather", "It works as built. It returns the closest pages, also when none is close."),
-      o("The pages have something about the weather in them that nobody noticed", "Closest does not mean close. The scores are probably low."),
-      o("Search returns the closest pages, even if none of them fits", "So look at the scores, or let the model say that it does not know."),
+    { id: "embed-8", ask: "Your vector search always returns the top 3 pages. A customer asks about the weather, and three help pages come back. What does this tell you?", ok: 2, options: [
+      o("The embedding model is broken, because no page is about the weather", "It works as built. It returns the nearest neighbours, also when none is near."),
+      o("The pages have something about the weather in them that nobody noticed", "Nearest does not mean near. The scores are probably low."),
+      o("Search returns the nearest pages, even if none of them fits", "So look at the scores, or let the model say that it does not know."),
     ] },
-    { id: "embed-9", ask: "A candidate says: “Vector search counts the words that the question and the page share.” How do you correct this?", ok: 0, options: [
-      o("It compares two lists of numbers that stand for the meaning", "This is why it can find a page that shares no word with the question."),
+    { id: "embed-9", ask: "A candidate says: “Vector search counts the words that the query and the page share.” How do you correct this?", ok: 0, options: [
+      o("It compares two vectors that stand for the meaning", "This is why it can find a page that shares no word with the query."),
       o("It counts them too, but rare words get more points than others", "It does not count words at all. It compares meaning."),
-      o("It asks a language model to read each page and choose the best one", "This would be very slow. The pages were turned into numbers before."),
+      o("It asks a language model to read each page and choose the best one", "This would be very slow. The pages were embedded before."),
     ] },
   ],
   docs: [
@@ -194,50 +194,50 @@ export const CHECKS: Record<string, Check[]> = {
     ] },
   ],
   chunk: [
-    { id: "chunk-1", ask: "A handbook has one long page with 30 topics. It is saved as one piece, and search nearly never finds it. Why?", ok: 0, options: [
-      o("Its one point stands for 30 topics, so it is close to no question", "A piece for each topic gets its own place on the map."),
-      o("Its text is too long, and search leaves out pages with many words", "No page is left out for its length. A model may read only the start of a very long text, but the page still gets a point."),
+    { id: "chunk-1", ask: "A handbook has one long page with 30 topics. It is saved as one chunk, and search nearly never finds it. Why?", ok: 0, options: [
+      o("Its one point stands for 30 topics, so it is close to no query", "A chunk for each topic gets its own place on the map."),
+      o("Its text is too long, and search leaves out pages with many words", "No page is left out for its length. A model may truncate a very long text, but the page still gets a point."),
       o("Its title is too short, and search looks at the title of a page first", "The title helps, but one title can’t repair 30 mixed topics."),
     ] },
-    { id: "chunk-2", ask: "Search finds this piece: “This takes up to five days.” The customer asked about repairs. What went wrong when the page was cut?", ok: 2, options: [
-      o("The piece is too large, so the time stands between other topics", "It is only one sentence. The problem is that it is too small."),
-      o("The piece should be repeated in the prompt, so that the model believes it", "The model can read it once. But nobody can tell what “this” means."),
+    { id: "chunk-2", ask: "Search finds this chunk: “This takes up to five days.” The customer asked about repairs. What went wrong when the page was cut?", ok: 2, options: [
+      o("The chunk is too large, so the time stands between other topics", "It is only one sentence. The problem is that it is too small."),
+      o("The chunk should be repeated in the prompt, so that the model believes it", "The model can read it once. But nobody can tell what “this” means."),
       o("The cut took the time away from the thing that it belongs to", "Without its heading and the sentence before, the piece could be about anything."),
     ] },
-    { id: "chunk-3", ask: "A teammate asks you for the best size of a piece, as one number for all projects. What do you answer?", ok: 1, options: [
-      o("200 words, because small pieces always have the clearest meaning", "Small pieces can lose their subject. In our test, 12 words lost many answers."),
+    { id: "chunk-3", ask: "A teammate asks you for the best chunk size, as one number for all projects. What do you answer?", ok: 1, options: [
+      o("200 words, because small chunks always have the clearest meaning", "Small chunks can lose their subject. In our test, 12 words lost many answers."),
       o("There is none. Cut at the headings and test on real questions", "The text shows where to cut, and the test shows if it works."),
       o("One full page, because then no sentence is ever cut in two", "On long pages this mixes topics and sends a lot of extra text."),
     ] },
-    { id: "chunk-4", ask: "With whole pages, search finds as many answers as with sections. A teammate says: “So the size does not matter.” What is missing?", ok: 1, options: [
+    { id: "chunk-4", ask: "With whole pages, search finds as many answers as with sections. A teammate says: “So the chunk size does not matter.” What is missing?", ok: 1, options: [
       o("Nothing. When both find the same number of answers, you can take either one", "The found answers are only one side. Look at what goes into the prompt."),
       o("Whole pages send much more text, and you pay for it with every question", "In our test it was more than twice as many words."),
       o("Whole pages take longer to cut, so the first setup is more expensive", "Whole pages need no cut. The cost comes later, with each question."),
     ] },
     { id: "chunk-5", ask: "Many product pages have the section “Care”. Search finds “Wipe it with a dry cloth”, but for the wrong product. What do you change?", ok: 0, options: [
-      o("Put the product name and the heading on each piece, before you make its numbers", "Then the pieces are no longer alike, and search can tell them apart."),
-      o("Make the pieces smaller, so that each has only one sentence", "Then even more pieces would look the same."),
+      o("Put the product name and the heading on each chunk, before you embed it", "Then the chunks are no longer alike, and search can tell them apart."),
+      o("Make the chunks smaller, so that each has only one sentence", "Then even more chunks would look the same."),
       o("Delete the section on all pages but one, because the text is the same", "Then the other products have no answer. The text needs its product name."),
     ] },
     { id: "chunk-6", ask: "You get the text of a long interview, without any heading. How do you cut it?", ok: 2, options: [
-      o("Not at all, because a text without headings has only one topic", "An interview can have many topics. One point can’t stand for all of them."),
-      o("After each sentence, because a sentence is the only clear border", "Many sentences need the one before. Alone, they say too little."),
-      o("Into parts that each repeat the end of the one before", "This is overlap. A sentence at the cut is then in both parts. If you know who speaks, cut where the speaker changes."),
+      o("Keep it as one chunk, because a text without headings has only one topic", "An interview can have many topics. One point can’t stand for all of them."),
+      o("One chunk for each sentence, because a sentence is the only clear border", "Many sentences need the one before. Alone, they say too little."),
+      o("Into chunks that each repeat the end of the one before", "This is overlap. A sentence at the cut is then in both chunks. If you know who speaks, cut where the speaker changes."),
     ] },
     { id: "chunk-7", ask: "A candidate says: “I cut after every 100 words. It is simple, and it works for all files.” What do you worry about?", ok: 2, options: [
       o("Nothing. A fixed size makes all points on the map equally exact", "The size is equal, but the content is not. A cut can fall anywhere."),
       o("100 words are too many for an embedding model, so it will skip some", "This is a short text for a model. The problem is where the cuts fall."),
-      o("Cuts can fall inside a rule, and split a number from its subject", "It is the same problem as “earbuds” in one piece and “14 days” in the next."),
+      o("Cuts can fall inside a rule, and split a number from its subject", "It is the same problem as “earbuds” in one chunk and “14 days” in the next."),
     ] },
     { id: "chunk-8", ask: "You change the cut from whole pages to sections. How do you find out if this helps?", ok: 0, options: [
       o("Ask the same real questions with both, and count the answers found", "Then only the cut is different, so the numbers can be compared."),
-      o("Look at ten pieces, and check that each one reads well", "This is a good first look, but it does not show what search finds."),
-      o("Count the pieces, because more pieces mean a more exact search", "Very small pieces give the highest count, and they lost many answers."),
+      o("Look at ten chunks, and check that each one reads well", "This is a good first look, but it does not show what search finds."),
+      o("Count the chunks, because more chunks mean a more exact search", "Very small chunks give the highest count, and they lost many answers."),
     ] },
-    { id: "chunk-9", ask: "Your prompt always gets three pieces. The model often gets a price list, a return rule and a company history for one small question. What do you check?", ok: 1, options: [
+    { id: "chunk-9", ask: "Your prompt always gets the top 3 chunks. The model often gets a price list, a return rule and a company history for one small question. What do you check?", ok: 1, options: [
       o("If the model is large enough to read three topics at the same time", "It can read them. But the text costs money and can be avoided."),
-      o("If the pieces are too large and hold more than one topic", "A piece should have one idea, so that the prompt gets only what it needs."),
-      o("If the pieces have overlap, so that the topics are connected better", "Overlap repeats the end of a piece. It does not remove other topics."),
+      o("If the chunks are too large and hold more than one topic", "A chunk should have one idea, so that the prompt gets only what it needs."),
+      o("If the chunks have overlap, so that the topics are connected better", "Overlap repeats the end of a chunk. It does not remove other topics."),
     ] },
   ],
   hybrid: [

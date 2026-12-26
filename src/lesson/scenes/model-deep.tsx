@@ -40,7 +40,7 @@ export function Scores({ at }: { at: number }) {
     <div className={BOX}>
       <p className="mb-[0.8em] text-[1.1em] font-medium">Your lamp will …</p>
       <table className="w-full text-left text-[1.2em] max-[899px]:text-[1em]">
-        <thead><tr><th className={HEAD}>word</th><th className={HEAD}>score</th><th className={HEAD}>{at ? `score ÷ total ${DIVIDED[0]!.total}` : ""}</th></tr></thead>
+        <thead><tr><th className={HEAD}>word</th><th className={HEAD}>logit</th><th className={HEAD}>{at ? `logit ÷ total ${DIVIDED[0]!.total}` : ""}</th></tr></thead>
         <tbody>
           {DIVIDED.map((d, i) => {
             const broken = d.share > 100 || d.share < 0;
@@ -61,7 +61,7 @@ export function Scores({ at }: { at: number }) {
           })}
         </tbody>
       </table>
-      <Note className="mt-[0.8em]">We made up these scores.</Note>
+      <Note className="mt-[0.8em]">We made up these logits.</Note>
     </div>
   );
 }
@@ -69,15 +69,15 @@ export function Scores({ at }: { at: number }) {
 /** React's types do not know the parts of a MathML table. */
 const math = (tag: "mtable" | "mtr" | "mtd", props: object, ...children: ReactNode[]) => createElement(tag, props, ...children);
 const cell = (child: ReactNode) => math("mtd", { className: "px-[0.3em] py-[0.15em]" }, child);
-const power = <msup><mi>e</mi><mrow><mtext>score</mtext><mo>÷</mo><mi>T</mi></mrow></msup>;
+const power = <msup><mi>e</mi><mrow><mtext>logit</mtext><mo>÷</mo><mi>T</mi></mrow></msup>;
 
 function SoftmaxFormula() {
   const [be, arrive, ship] = SOFT.map((s) => s.raised);
   return (
     <div className="sc-in">
-      <Formula className="pb-[0.15em] max-[899px]:text-[1.1em]" say={`The formula: the chance of a word is e to the power of its score divided by T, divided by the sum of this for all words. For “be” in the example: ${be} divided by ${be} plus ${arrive} plus ${ship}.`}>
+      <Formula className="pb-[0.15em] max-[899px]:text-[1.1em]" say={`The formula: the probability of a word is e to the power of its logit divided by T, divided by the sum of this for all words. For “be” in the example: ${be} divided by ${be} plus ${arrive} plus ${ship}.`}>
         {math("mtable", { displaystyle: "true" },
-          math("mtr", {}, cell(<mtext>chance</mtext>), cell(<mo>=</mo>), cell(<mfrac>{power}<mrow><mtext>sum of&#160;</mtext>{power}</mrow></mfrac>)),
+          math("mtr", {}, cell(<mtext>probability</mtext>), cell(<mo>=</mo>), cell(<mfrac>{power}<mrow><mtext>sum of&#160;</mtext>{power}</mrow></mfrac>)),
           math("mtr", {}, cell(<mtext>be</mtext>), cell(<mo>=</mo>), cell(<mfrac><mn>{be}</mn><mrow><mn>{be}</mn><mo>+</mo><mn>{arrive}</mn><mo>+</mo><mn>{ship}</mn></mrow></mfrac>)),
         )}
       </Formula>
@@ -91,12 +91,12 @@ const POWER = ["²", "¹", "⁰"], DOUBLED = ["⁴", "²", "⁰"];
 export function Softmax({ at }: { at: number }) {
   if (at === 5) return <div className={BOX}><SoftmaxFormula /></div>;
   const temperature = at >= 4;
-  const middle = temperature ? "score ÷ 0.5" : at >= 1 ? "e to the score" : "";
-  const last = at === 6 ? "e to the new score" : at === 3 ? "chance" : "";
+  const middle = temperature ? "logit ÷ 0.5" : at >= 1 ? "e to the logit" : "";
+  const last = at === 6 ? "e to the new logit" : at === 3 ? "probability" : "";
   return (
     <div className={BOX}>
       <table className="w-full text-left text-[1.2em] max-[899px]:text-[1em]">
-        <thead><tr><th className={HEAD}>word</th><th className={HEAD}>score</th><th className={HEAD}>{middle}</th><th className={HEAD}>{last}</th></tr></thead>
+        <thead><tr><th className={HEAD}>word</th><th className={HEAD}>logit</th><th className={HEAD}>{middle}</th><th className={HEAD}>{last}</th></tr></thead>
         <tbody>
           {SOFT.map((s, i) => (
             <tr key={s.word} className="sc-in" style={wait(i * 120)}>
@@ -120,7 +120,7 @@ export function Softmax({ at }: { at: number }) {
           </ul>
         ) : null}
         {at === 3 ? <p className="sc-fade font-medium">Total: <b className="font-semibold">{SOFT_TOTAL}</b></p> : null}
-        {at < 4 ? <Note className="mt-[0.4em]">We made up these scores.</Note> : null}
+        {at < 4 ? <Note className="mt-[0.4em]">We made up these logits.</Note> : null}
       </div>
     </div>
   );
@@ -205,7 +205,7 @@ export function Rare({ at }: { at: number }) {
   );
   if (at === 1) return (
     <div className={BOX}>
-      <p className="font-medium"><b className="font-semibold">be</b> has {RARE.be}%. A strange word has {RARE.rare}%.</p>
+      <p className="font-medium"><b className="font-semibold">be</b> has {RARE.be}%. A strange token has {RARE.rare}%.</p>
       <ul className="mt-[1.2em] flex flex-col gap-[1em]">
         {RATIO.map((r, i) => (
           <li key={r.name} className="sc-in" style={wait(i * 600)}>
@@ -214,36 +214,36 @@ export function Rare({ at }: { at: number }) {
           </li>
         ))}
       </ul>
-      <Note className="mt-[1em]">We made up the strange word.</Note>
+      <Note className="mt-[1em]">We made up the strange token.</Note>
     </div>
   );
   if (at === 2) return (
     <div className={BOX}>
-      <Band say="A sketch of the strip: the good words have little room, and very many thin parts take most of it." parts={crowd(false, true)} />
+      <Band say="A sketch of the strip: the good tokens get little of it, and very many thin parts take most of it." parts={crowd(false, true)} />
       <ul className="mt-[1em] flex flex-col gap-[0.3em]">
-        <Legend mark="rounded-[2px] bg-foreground/35">The good words</Legend>
-        <Legend mark="rounded-[2px] bg-keyword/70">Very many strange words, each one thin</Legend>
+        <Legend mark="rounded-[2px] bg-foreground/35">The good tokens</Legend>
+        <Legend mark="rounded-[2px] bg-keyword/70">Very many strange tokens, each one thin</Legend>
       </ul>
       <Note className="mt-[0.8em]">A sketch. Its sizes are not measured.</Note>
     </div>
   );
   if (at === 3) return (
     <div className={BOX}>
-      <p className="mb-[0.5em] font-medium"><b className="font-semibold">{LISTED[0]!.word}</b> {HOT_BE}, and {LISTED.length - 1} more words</p>
-      <Band say={`A strip with ${LISTED.length} words at temperature 2. “${LISTED[0]!.word}” fills ${HOT_BE} of it.`} parts={HOT.map((size, i) => ({ key: LISTED[i]!.word, size, className: i ? (i % 2 ? SHADE[1]! : SHADE[2]!) : SHADE[0]!, ms: i * 40 }))} />
-      <Note className="mt-[0.8em]">Calculated for the {LISTED.length} likeliest words only.</Note>
+      <p className="mb-[0.5em] font-medium"><b className="font-semibold">{LISTED[0]!.word}</b> {HOT_BE}, and {LISTED.length - 1} more tokens</p>
+      <Band say={`A strip with ${LISTED.length} tokens at temperature 2. “${LISTED[0]!.word}” fills ${HOT_BE} of it.`} parts={HOT.map((size, i) => ({ key: LISTED[i]!.word, size, className: i ? (i % 2 ? SHADE[1]! : SHADE[2]!) : SHADE[0]!, ms: i * 40 }))} />
+      <Note className="mt-[0.8em]">Calculated for the {LISTED.length} likeliest tokens only.</Note>
     </div>
   );
   const others = PICKS.all - PICKS.be - PICKS.outside;
   return (
     <div className={BOX}>
-      <p className="mb-[0.6em] font-medium">{PICKS.all} picks at temperature 2</p>
+      <p className="mb-[0.6em] font-medium">{PICKS.all} samples at temperature 2</p>
       <div aria-hidden="true" className="grid grid-cols-20 gap-[0.22em]">
         {range(PICKS.all).map((n) => <i key={n} className={cn("sc-fade aspect-square rounded-full", n < PICKS.be ? "bg-foreground" : n < PICKS.be + others ? "bg-foreground/30" : "border-[1.5px] border-keyword")} style={wait(n * 4)} />)}
       </div>
       <ul className="mt-[1em] flex flex-col gap-[0.3em]">
         <Legend mark="rounded-full bg-foreground">“{LISTED[0]!.word}”: {PICKS.be}</Legend>
-        <Legend mark="rounded-full bg-foreground/30">The other {LISTED.length - 1} words: {others}</Legend>
+        <Legend mark="rounded-full bg-foreground/30">The other {LISTED.length - 1} tokens: {others}</Legend>
         <Legend mark="rounded-full border-[1.5px] border-keyword">Not among the {LISTED.length}: {PICKS.outside}</Legend>
       </ul>
     </div>
@@ -257,7 +257,7 @@ const RUNNING = LISTED.slice(0, KEPT + 2).map((w, i) => ({ ...w, total: LISTED.s
 export function Cut({ at }: { at: number }) {
   if (at < 2) return (
     <div className={BOX}>
-      <Band say={at ? "The thin parts are gone, and the good words fill the strip again." : "The strip with very many thin parts."} parts={crowd(at === 1)} />
+      <Band say={at ? "The thin parts are gone, and the good tokens fill the strip again." : "The strip with very many thin parts."} parts={crowd(at === 1)} />
       <ul className="mt-[1em] flex flex-wrap gap-x-[1.4em] gap-y-[0.3em]">
         {STRIP.map((s, i) => <Legend key={s.word} mark={cn("rounded-[2px]", SHADE[i])}>{s.word}</Legend>)}
       </ul>
@@ -267,7 +267,7 @@ export function Cut({ at }: { at: number }) {
   if (at === 2) return (
     <div className={BOX}>
       <table className="w-full text-left">
-        <thead><tr><th className={HEAD}>word</th><th className={HEAD}>chance</th><th className={HEAD}>total so far</th><th className={HEAD}><span className="sr-only">kept</span></th></tr></thead>
+        <thead><tr><th className={HEAD}>token</th><th className={HEAD}>probability</th><th className={HEAD}>total so far</th><th className={HEAD}><span className="sr-only">kept</span></th></tr></thead>
         <tbody>
           {RUNNING.map((w, i) => (
             <tr key={w.word} className={cn("sc-in", i >= KEPT && "text-muted-foreground line-through")} style={wait(i * 180)}>
@@ -279,10 +279,10 @@ export function Cut({ at }: { at: number }) {
           ))}
         </tbody>
       </table>
-      <Note className="mt-[0.8em]">After “Your lamp will”. The crossed-out words are out.</Note>
+      <Note className="mt-[0.8em]">After “Your lamp will”. The crossed-out tokens are out.</Note>
     </div>
   );
-  const rows = [{ label: "Every word", value: RIGHT.hot }, { label: "The list cut", value: RIGHT.cut }, { label: "Temperature 0", value: RIGHT.cold }];
+  const rows = [{ label: "Every token", value: RIGHT.hot }, { label: "The list cut", value: RIGHT.cut }, { label: "Temperature 0", value: RIGHT.cold }];
   return (
     <div className={BOX}>
       <p className="mb-[0.8em] font-medium">Right answers, of {TRIES * QUESTIONS.length}. The first two at temperature 2.</p>

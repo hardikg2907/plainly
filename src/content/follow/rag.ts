@@ -25,15 +25,15 @@ export const round: Round = [
     ask: "For the texts, you search again with every question. Fine-tuning means that you train a model further on your own texts. Why don’t you do that once, and drop the search?", ok: 2,
     options: [
       { text: "Because a model can’t learn any new facts from more training", why: "It can learn some. But tests show that it learns new facts less well than it reads them in the prompt." },
-      { text: "Good idea. After that, the model knows our pages and stops making things up", why: "It still writes likely words, and some of the facts will be missing or wrong." },
+      { text: "Good idea. After that, the model knows our pages and stops hallucinating", why: "It still writes likely words, and some of the facts will be missing or wrong." },
       { text: "Because facts change, and I want to show the source", why: "A page is quick to change, and an answer from a page can name that page." },
     ],
     strong: "Fine-tuning is good for changing how a model writes, for example its tone. It is weaker at adding facts. When a page changes, I would have to train again, and the model could not show me where a fact comes from. So I keep the facts in pages.",
   },
   {
-    ask: "Then keep the pages, but drop the search. Some models read a million tokens in one call. Why don’t you send all your pages?", ok: 0,
+    ask: "Then keep the pages, but drop the search. Some models have a context window of a million tokens. Why don’t you send all your pages?", ok: 0,
     fact: {
-      say: `Deskly’s ${data.pages.length} short pages have about ${few} tokens. A company with 5,000 pages like these has about ${many}.\nA model with a limit of a million could take both.`,
+      say: `Deskly’s ${data.pages.length} short pages have about ${few} tokens. A company with 5,000 pages like these has about ${many}.\nA model with a context window of a million could take both.`,
       pic: `A table: ${data.pages.length} pages have about ${few} tokens, and 5,000 pages about ${many}. Both are under a limit of 1,000,000.`,
       panel: { p: "table", title: "Tokens for each question", head: ["You send", "Tokens", "Under 1,000,000?"], rows: [[`All ${data.pages.length} pages`, few, "Yes"], ["All 5,000 pages", many, "Yes"]] },
     },

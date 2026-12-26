@@ -51,8 +51,8 @@ export const Pairs = ({ at }: { at: number }) => <Drawn drawing={PAIRS[at]!} lab
 const Tag = ({ children, fresh }: { children: string; fresh: boolean }) => <span className={cn("rounded-md border px-2 py-0.5 text-[max(var(--smallest),0.9375rem)] font-medium whitespace-nowrap max-[599px]:px-1.5 max-[599px]:text-sm", fresh ? "border-primary-ink bg-primary-soft" : "bg-card")}>{children}</span>;
 export function Models({ at }: { at: number }) {
   return (
-    <Drawn drawing={MODELS[at]!} label="A map with six help pages and the parcel question." head={
-      <p className="flex flex-wrap gap-2 max-[599px]:gap-1.5"><Tag fresh={at === 2}>{at === 2 ? "Pages: new model" : "Pages: old model"}</Tag><Tag fresh={at > 0}>{at ? "Question: new model" : "Question: old model"}</Tag></p>
+    <Drawn drawing={MODELS[at]!} label="A map with six help pages and the parcel query." head={
+      <p className="flex flex-wrap gap-2 max-[599px]:gap-1.5"><Tag fresh={at === 2}>{at === 2 ? "Pages: new model" : "Pages: old model"}</Tag><Tag fresh={at > 0}>{at ? "Query: new model" : "Query: old model"}</Tag></p>
     } />
   );
 }

@@ -24,7 +24,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   drill: { js: 120, html: 11 },
   project: { js: 123, html: 11 },
   words: { js: 103, html: 11 },
-  other: { js: 135, html: 11 },
+  // The page for repeats loads the cases of every lesson. A second chapter must load its own cases only.
+  other: { js: 139, html: 11 },
 };
 export function kindOf(path: string) {
   if (path === "/" || path.startsWith("/chapter/")) return "course";

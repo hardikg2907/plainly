@@ -95,7 +95,7 @@ export function Once({ at }: { at: number }) {
   );
   return (
     <div className={cn("mx-auto max-w-[30em]", WIDE)}>
-      <p className="t-small mb-[0.4em] text-muted-foreground max-[899px]:[@media(max-height:700px)]:mb-[0.15em]">Saved numbers of the pages</p>
+      <p className="t-small mb-[0.4em] text-muted-foreground max-[899px]:[@media(max-height:700px)]:mb-[0.15em]">Saved vectors of the pages</p>
       <ul className="flex flex-col gap-[0.35em] max-[899px]:[@media(max-height:700px)]:gap-[0.2em]">
         {SAVED.map((p, i) => (
           <li key={p.name} className="sc-in flex flex-wrap items-baseline justify-between gap-x-[0.8em] rounded-lg border bg-card px-[0.8em] py-[0.35em] max-[899px]:[@media(max-height:700px)]:py-[0.15em]" style={wait(i * 60)}>
@@ -190,7 +190,7 @@ const Who = ({ page, children }: { page?: boolean; children: ReactNode }) => {
 function Sum({ named }: { named: boolean }) {
   return (
     <div className="mx-auto grid w-fit grid-cols-[auto_auto_auto_auto_auto] items-center gap-x-[0.9em] text-center text-[1.5em] leading-[1.35] max-[899px]:text-[1.05em] max-[899px]:[@media(max-height:700px)]:text-[0.95em] max-[899px]:[@media(max-height:700px)]:leading-[1.25]">
-      <Who>Question</Who><b>{Q[0]}</b><span /><b>{Q[1]}</b><span />
+      <Who>Query</Who><b>{Q[0]}</b><span /><b>{Q[1]}</b><span />
       <Who page>Page</Who><b>× {PAGE[0]}</b><span /><b>× {PAGE[1]}</b><span />
       <span />
       <b className="sc-in w-full border-t-[1.5px] border-muted-foreground text-center" style={wait(150)}>{Q[0] * PAGE[0]}</b>
@@ -229,7 +229,7 @@ function Cosine() {
           table("mtr", {}, cell(<mn>{result}</mn>), cell(<mo>=</mo>), cell(<mfrac><mn>{top}</mn><mrow><mn>{a}</mn><mo>×</mo><mn>{b}</mn></mrow></mfrac>)),
         )}
       </Formula>
-      <div className="min-[900px]:text-[1.2em]"><Note className="mt-[0.2em] text-center max-[899px]:[@media(max-height:700px)]:mt-0">q is the question, p is the page, ‖ ‖ is a length.</Note></div>
+      <div className="min-[900px]:text-[1.2em]"><Note className="mt-[0.2em] text-center max-[899px]:[@media(max-height:700px)]:mt-0">q is the query, p is the page, ‖ ‖ is a length.</Note></div>
     </div>
   );
 }
@@ -278,7 +278,7 @@ export function Arrows({ at }: { at: number }) {
       <Grid key={at === 9 ? "far" : "near"} plot={plot} still={at === 9} travels={at === 1} width={ARROWS} say="A grid with arrows from its corner. Each arrow goes to the place that its two numbers give.">
         {at ? undefined : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1em]">
-            <Given name="Question" numbers={Q} />
+            <Given name="Query" numbers={Q} />
             <Given name="Page" numbers={PAGE} page />
           </div>
         )}
