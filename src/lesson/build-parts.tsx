@@ -248,7 +248,7 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
         <p className="flex items-center gap-2 font-semibold text-good"><CircleCheckIcon aria-hidden="true" className="size-5 shrink-0" />{helped ? "All parts are in place." : "You built this."}</p>
         <h2 tabIndex={-1} id="ask" className="lesson-ask">{step.title}</h2>
         <PythonFault status={python.status} fault={python.fault} onRetry={python.retry} />
-        <Prose className="[&_p]:text-[1.125rem]" lines={[helped ? "This is the whole code." : "This is the whole code, with your answers in it.", ...(step.play ? [`${step.play.includes("\n") ? "The code at the end" : "The last line"} uses it. Press “Run it” to see what comes out.${step.tries ? "" : " You can also change it and run it again."}`] : [])]} />
+        <Prose className="[&_p]:text-[1.125rem]" lines={[helped ? "This is the whole code." : "This is the whole code, with your answers in it.", ...(step.play ? [`${step.play.includes("\n") ? "The last lines use" : "The last line uses"} it. Press “Run it” to see what comes out.${step.tries ? "" : " You can also change the code and run it again."}`] : [])]} />
         {step.tries ? (
           <div>
             <p className="text-[1.0625rem] leading-normal text-pretty"><RichText text={step.tries.say} /></p>

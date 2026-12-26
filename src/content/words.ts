@@ -59,6 +59,8 @@ export const WORDS: Word[] = [
   { id: "grounded", name: "Grounded answer", text: "An answer that says only what the given pages say." },
   { id: "prompt-injection", name: "Prompt injection", text: "A text that gives the model orders, for example inside a page that the search found. The model may obey it, and not your instructions." },
   { id: "faithfulness", name: "Faithfulness", text: "Whether every claim in an answer is backed by the pages that the model was given." },
+  { id: "llm-judge", name: "LLM judge", text: "A language model that checks the answers of another one, for example if a page backs every claim. It makes mistakes, so a person checks some of its work." },
+  { id: "rule-of-three", name: "Rule of three", text: "When all n results of a test are right, up to about 3 ÷ n of such cases can still fail, with 95% confidence. With fewer than about 30 results, it is a little too high, so it stays on the safe side." },
   { id: "regression", name: "Regression", text: "Something that worked before a change and fails after it." },
   { id: "confidence-interval", name: "Confidence interval", text: "A range around a measured score that shows how exact it is. A method for a 95% interval gives a range that holds the true value in about 95 of 100 repeats." },
   { id: "p-value", name: "P-value", text: "How likely a difference this clear or clearer is, if the change really did nothing. A small value means that luck is a poor explanation." },

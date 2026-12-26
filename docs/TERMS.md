@@ -58,6 +58,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | regression | `measure`: it worked before the change, and it fails after it | |
 | confidence interval, bootstrap | `measure` | the range |
 | p-value, statistically significant, sign test | `measure`, after the calculation with coins | luck (for the result of the test) |
+| LLM judge | `measure`, with faithfulness | second model (once it is explained) |
+| rule of three | `measure`, after an interval of 100% to 100% | |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
 | prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
 | follow-up question | `chat`: a message that needs the messages before it | second question |
