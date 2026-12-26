@@ -90,7 +90,7 @@ export function Find({ at }: { at: number }) {
     <div className={cn(COLUMN, at === 4 && "max-[899px]:gap-[0.4em]")}>
       <div {...now(at === 1 || at === 2)}><Frame id="prompt" className={cn("bg-card", at === 4 && "max-[899px]:pt-[0.45em] max-[899px]:pb-[0.5em]", at >= 3 ? "min-h-[14.5em] max-[899px]:min-h-0" : "min-h-[11.5em] max-[899px]:min-h-[10.5em]")}>
         <div className={cn("flex flex-col gap-[0.6em]", at === 4 && "max-[899px]:gap-[0.4em]")}>
-          {at === 4 ? <p className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em] max-[899px]:py-[0.3em]"><b className="font-semibold">Rule: </b>{model.rule.replace("'", "’")}</p> : null}
+          {at === 4 ? <p className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em] max-[899px]:py-[0.3em]"><b className="font-semibold">Instruction: </b>{model.rule.replace("'", "’")}</p> : null}
           {sent ? <div key={sent} data-flip={`p-${sent}`} className="w-1/2 max-[599px]:w-full"><Mini title={nameOf(sent)} on className={cn(WHOLE, at === 4 && "max-[899px]:py-[0.35em] max-[899px]:[&>span]:hidden")} /></div> : null}
           <div data-flip="ask"><Ask>{model.question}</Ask></div>
         </div>

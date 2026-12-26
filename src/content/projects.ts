@@ -43,7 +43,7 @@ export const PROJECTS: Project[] = [
     more: ["Let people upload their own files, and keep each person’s files private.", "Save each request with its pieces, prompt, time and cost, so you can read what happened.", "Add a “this is wrong” button, and turn each click into a test question."],
     withAI: ["Ask for a plan with small steps, and check each step in the running app.", "Ask the tool to review its own code for leaked keys and for private files that others can open. Then check it yourself.", "Keep a short list of what the tool got wrong. It makes a good interview story."],
     byHand: ["Postgres with pgvector is enough for the data. You don’t need a new database.", "Put the app in a container early, so your laptop and the server behave the same."],
-    review: ["Would a stranger understand it in one minute?", "What happens with an empty question, a very long one, or an attack such as “ignore your rules”?", "Do you know what one question costs?"],
+    review: ["Would a stranger understand it in one minute?", "What happens with an empty question, a very long one, or an attack such as “ignore your instructions”?", "Do you know what one question costs?"],
     talk: ["Walk me through one question, from the click to the answer.", "A user says an answer is wrong. What do you do first?", "What would you change for 1,000 users a day?"],
     links: [],
   },

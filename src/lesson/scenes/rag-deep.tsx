@@ -72,11 +72,11 @@ const Key = ({ part, name, value }: { part: keyof typeof PART; name: string; val
   </li>
 );
 
-const TERMS: [string, number][] = [["pages", ROOM], ["window", WINDOW], ["rules", RULES], ["question", QUESTION], ["answer", ANSWER]];
+const TERMS: [string, number][] = [["pages", ROOM], ["window", WINDOW], ["system prompt", RULES], ["question", QUESTION], ["answer", ANSWER]];
 /** Each number stands under its name, so the formula is the calculation that the reader did. */
 function Calculation() {
   return (
-    <p aria-label={`pages = window − rules − question − answer. ${ROOM} = ${count(WINDOW)} − ${RULES} − ${QUESTION} − ${ANSWER}.`} className="sc-in flex items-start justify-center gap-[0.45em] text-center text-[1.35em] max-[899px]:text-[1em]" style={wait(150)}>
+    <p aria-label={`pages = window − system prompt − question − answer. ${ROOM} = ${count(WINDOW)} − ${RULES} − ${QUESTION} − ${ANSWER}.`} className="sc-in flex items-start justify-center gap-[0.45em] text-center text-[1.35em] max-[899px]:text-[1em]" style={wait(150)}>
       {TERMS.map(([name, value], i) => (
         <span aria-hidden="true" key={name} className="contents">
           {i ? <span className="mt-[1.5em] text-muted-foreground">{i === 1 ? "=" : "−"}</span> : null}
@@ -104,7 +104,7 @@ export function Room({ at }: { at: number }) {
         </span>
       </div>
       <ul className="mt-[0.7em] flex flex-wrap gap-x-[1.2em] gap-y-[0.2em]">
-        <Key part="rules" name="rules" value={at ? RULES : undefined} />
+        <Key part="rules" name="system prompt" value={at ? RULES : undefined} />
         <Key part="question" name="question" value={at ? QUESTION : undefined} />
         <Key part="answer" name="answer" value={at >= 2 ? ANSWER : undefined} />
         {at >= 4 ? <Key part="page" name="pages" /> : null}

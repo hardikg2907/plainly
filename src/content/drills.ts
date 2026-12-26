@@ -66,7 +66,7 @@ export const DRILLS: Drill[] = [
     id: "explain-rag", kind: "talk", title: "Explain RAG to a backend developer", minutes: 3, lesson: "rag", seconds: 60,
     intro: ["Say it out loud. A minute is about 130 words, so you have no time for a long start."],
     ask: "“I have never worked with AI models. What is RAG, and why does everyone use it?”",
-    points: ["The problem: a model does not know our private or new information, and it guesses.", "The idea: search our own text first, and give the best pieces to the model with the question.", "A comparison that fits the listener, such as “it is a search query before the model call”.", "One honest limit: if search finds the wrong text, the answer is wrong."],
+    points: ["The problem: a model does not know our private or new information, and it hallucinates.", "The idea: retrieve from our own text first, and give the best pages to the model with the question.", "A comparison that fits the listener, such as “it is a search query before the model call”.", "One honest limit: if retrieval brings the wrong text, the answer is wrong."],
   },
   {
     id: "contracts", kind: "design", title: "Questions about 5,000 contracts", minutes: 10, lesson: "chunk", seconds: 600,
