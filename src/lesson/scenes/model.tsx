@@ -62,7 +62,7 @@ const Reading = () => (
 /** A word that the model writes in parts. The parts are the measured ones. */
 const Tokens = () => (
   <div className="mx-auto flex max-w-[26em] flex-col items-center gap-[1em] text-[1.3em]">
-    <p className="font-medium">One word: <b className="font-semibold">“earbuds”</b></p>
+    <p className="text-center font-medium">One word: <b className="font-semibold">“earbuds”</b><span className="block text-[0.75em] font-normal text-muted-foreground">from a customer’s message to Deskly</span></p>
     <ArrowDownIcon aria-hidden="true" className="sc-in size-[1.4em] text-muted-foreground" style={wait(200)} />
     <ul className="flex gap-[0.6em]">
       {model.tokens.map((part, i) => <li key={part} className="sc-in rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.9em] py-[0.45em] text-[1.3em] font-semibold" style={wait(400 + i * 220)}>{part.trim()}</li>)}
@@ -73,10 +73,11 @@ const Tokens = () => (
 
 export function Grow({ at }: { at: number }) {
   if (at === 6) return <Tokens />;
-  if (at === 5) return <div className="flex flex-col gap-[1.4em]"><Finished /></div>;
+  if (at === 5) return <div className="flex flex-col gap-[0.4em]"><Note>From Deskly, an online shop</Note><Finished /></div>;
   const taken = at >= 3 ? [steps[0]!.take] : [], list = at === 2 ? steps[0]! : at === 4 ? steps[1]! : null;
   return (
     <div className="flex flex-col gap-[1.4em]">
+      <Note className="-mb-[1em]">From Deskly, an online shop</Note>
       <p className={LINE}>
         {START}{" "}
         {taken.map((w) => <span key={w}><span data-flip={`w-${w}`} className="inline-block font-semibold underline decoration-2 underline-offset-[0.2em]">{w}</span> </span>)}
@@ -123,8 +124,9 @@ export function Pile({ at }: { at: number }) {
     <div className="flex flex-col gap-[1.3em]">
       <p className="text-[1.25em] leading-snug font-medium">{START} be shipped within <Gap /></p>
       <div {...now(at !== 3)}><Dots big piles={SHIP} states={at < 4 ? [model.ship] : [model.ship, model.shipZero]} /></div>
-      <Note>Sorted by the longest time that each answer allows.</Note>
-      <div {...now(at === 3)} className="flex min-h-[2.6em] flex-wrap gap-[0.7em] max-[899px]:min-h-0 max-[899px]:gap-[0.5em]">
+      <Note>{at < 5 ? "Sorted by the longest time that each answer allows. " : null}{at >= 4 ? "Before: temperature 1. Now: temperature 0." : null}</Note>
+      <div {...now(at === 3 || at === 5)} className="flex min-h-[2.6em] flex-wrap gap-[0.7em] max-[899px]:min-h-0 max-[899px]:gap-[0.5em]">
+        {at === 5 ? <Say tone="bad" ms={0}>the model was never told the delivery time</Say> : null}
         {at === 3 ? (
           <>
             <Reply className="sc-in">…within 24 hours.</Reply>
@@ -144,7 +146,7 @@ export function Facts({ at }: { at: number }) {
       <div key={nepal ? "a" : "b"} className="sc-in text-[1.1em]"><Ask>{nepal ? "What is the capital of Nepal? Answer with one word." : "In which year did the online shop Deskly open? Answer with the year only."}</Ask></div>
       <div className="min-h-[13em] max-[899px]:min-h-[10em]">
         {at === 0 ? <Dots big per={10} piles={[{ key: "Kathmandu", label: "Kathmandu", tone: "ok" }]} states={[model.capital]} /> : null}
-        {at === 4 ? <Dots big per={2} piles={YEARS.map(([key]) => ({ key, label: <><span className="max-[599px]:sr-only">{key.slice(0, 2)}</span>{key.slice(2)}</> }))} states={[Object.fromEntries(YEARS)]} className="gap-[0.3em]" /> : null}
+        {at === 4 ? <Dots big per={2} piles={YEARS.map(([key]) => ({ key, label: <span className="inline-block max-[599px]:rotate-180 max-[599px]:[writing-mode:vertical-rl]">{key}</span> }))} states={[Object.fromEntries(YEARS)]} className="gap-[0.3em]" /> : null}
         {at === 4 ? <p className="mt-[1em]"><Say tone="bad" ms={900}>none of these years comes from a fact</Say></p> : null}
         {at > 0 && at < 4 ? (
           <div key={nepal ? "text-a" : "text-b"}>
@@ -162,34 +164,46 @@ export function Facts({ at }: { at: number }) {
 
 const LAMP = [{ key: "brass", label: "“brass”", tone: "ok" as const }, { key: "other", label: "something else", tone: "bad" as const }];
 const MONDAY = "I ordered the brass lamp.";
+/** The first sentence that the lamp test sent too. */
+const ROLE = "You are the support assistant of Deskly, a shop for desk gear. Answer in one short sentence.";
 /** Two sheets side by side on a phone need the room of the icon. */
 const SMALL = "max-[599px]:px-[0.6em] max-[599px]:py-[0.35em] max-[599px]:[&>svg]:hidden";
 /** One prompt, as a sheet of paper. */
 const Sheet = ({ day, children }: { day?: string; children: ReactNode }) => (
   <Frame id="prompt" className={cn("min-h-[11.5em] bg-card", day && "max-[599px]:min-h-[9.5em] max-[599px]:px-[0.6em]")}>
     {day ? <Note className="-mt-[0.5em] mb-[0.6em]">{day}</Note> : null}
+    {day ? <p className="t-small mb-[0.6em] leading-snug text-muted-foreground max-[899px]:hidden">{ROLE}</p> : null}
     <div className="flex flex-col items-start gap-[0.6em]">{children}</div>
   </Frame>
 );
 export function Memory({ at }: { at: number }) {
   if (at < 2) return (
     <div className="mx-auto flex max-w-[30em] flex-col gap-[1.4em]">
-      <Sheet><Ask>Do you have a lamp for a small desk?</Ask></Sheet>
-      <ul {...now(at === 1)} aria-label="Outside the prompt" className="grid min-h-[7em] content-start gap-[0.6em] @sm:min-h-[3em] @sm:grid-cols-3">
+      <Sheet>
+        <p className="t-small leading-snug text-muted-foreground">Say your app writes this</p>
+        <p className="leading-snug max-[599px]:text-[0.875em]">{ROLE}<br />Delivery takes 3 to 5 days.</p>
+        <Ask>Do you have a lamp for a small desk?</Ask>
+      </Sheet>
+      <ul {...now(at === 1)} aria-label="Outside the prompt" className="flex min-h-[5.5em] flex-wrap content-start gap-[0.6em] @sm:grid @sm:min-h-[3em] @sm:grid-cols-3">
         {at === 1 ? ["your files", "your database", "yesterday’s chat"].map((name, i) => <li key={name} className="sc-in rounded-lg border border-dashed border-control-border px-[0.7em] py-[0.4em]" style={wait(i * 180)}><Say tone="bad"><span className="font-medium text-foreground">{name}</span></Say></li>) : null}
       </ul>
     </div>
   );
   const monday = <span data-flip="monday" className="block"><Ask className={SMALL}>{MONDAY}</Ask></span>;
   return (
-    <div className="mx-auto flex max-w-[36em] flex-col gap-[1.4em] max-[899px]:gap-[0.6em]">
+    <div className="mx-auto flex max-w-[36em] flex-col gap-[1.4em] max-[899px]:gap-[0.4em]">
       <div {...now(at === 2 || at === 4 || at === 6)} className="grid grid-cols-2 gap-[1em] max-[599px]:gap-[0.6em]">
         <div className={cn(at === 2 && "sc-in")}><Sheet day="Monday">{at < 4 ? monday : <Ask className={SMALL}>{MONDAY}</Ask>}</Sheet></div>
         <div className={cn(at === 2 && "sc-in")} style={wait(300)}><Sheet day="Tuesday, a new chat">{at >= 4 ? monday : null}{at === 6 ? <p className="sc-in -mt-[0.3em] text-[0.9em] font-semibold text-primary-ink">↑ saved by your app, and sent again</p> : null}<span data-flip="ask" className="block"><Ask className={SMALL}>Which lamp did I order?</Ask></span></Sheet></div>
       </div>
-      {/* The last thought is about the sheets, and a phone has no room for both. */}
-      <div {...now(at === 3 || at === 5)} className={cn("sc-soft min-h-[10em] max-[899px]:min-h-[8em]", at === 4 && "opacity-40", at === 6 && "max-[899px]:hidden")}>
-        {at >= 3 ? <><Note className="mb-[0.6em] text-center">50 answers to Tuesday’s question</Note><Dots per={10} piles={LAMP} states={at < 5 ? [model.lampAlone] : [model.lampAlone, model.lampAgain]} /></> : null}
+      {/* Under Tuesday only, because the answers are not results of Monday. The last thought is about the sheets, and a phone has no room for both. */}
+      <div {...now(at === 3 || at === 5)} className={cn("sc-soft grid min-h-[10em] grid-cols-2 gap-[1em] max-[899px]:min-h-[8em] max-[599px]:gap-[0.6em]", at === 4 && "opacity-40", at === 6 && "max-[899px]:hidden")}>
+        {at >= 3 ? (
+          <div className="@container col-start-2 min-w-0">
+            <Note className="mb-[0.6em] text-center">↓ 50 answers on Tuesday</Note>
+            <Dots per={10} piles={LAMP} states={at < 5 ? [model.lampAlone] : [model.lampAlone, model.lampAgain]} />
+          </div>
+        ) : null}
       </div>
     </div>
   );

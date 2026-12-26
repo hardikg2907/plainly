@@ -3,6 +3,7 @@ import data from "../../data/model.json";
 import logits from "../../../public/data/model_logits.json";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
+import { DOUBLE_LOGITS, SOFT_SQUARES, TOP_K, TRUST, WARM_MISSES } from "../../lesson/scenes/model-deep.data";
 
 const years = Object.keys(data.year).filter((y) => /^\d+$/.test(y)).sort();
 const runs = data.runs;
@@ -22,7 +23,10 @@ const squares = [be * be, arrive * arrive, ship * ship], roots = [be, arrive, sh
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 // Made-up scores, small enough to work out by hand.
 const MADE = [2, 1, 0], raised = MADE.map(Math.exp);
-const [soft, softArrive, softShip] = shares(raised) as [number, number, number];
+const [, softArrive] = shares(raised) as [number, number, number];
+// The shares of the rounded results, which are the numbers that the reader has.
+const shown = raised.map((x) => +one(x));
+const [soft] = shares(shown) as [number];
 
 const right = (filters: string, T: number) => deep.sweep.totals.find((r) => r.filters === filters && r.T === T)!;
 const hot = right("pure", 2), cut = right("cut", 2);
@@ -35,7 +39,7 @@ const sureOf = (answer: string) => Math.round(100 * judged.find((r) => r.answer 
 const RARE = 0.01, ratio = be / RARE;
 
 export const lesson: Lesson = {
-  id: "model", chapter: "search", title: "How LLMs work", line: "It writes one likely word at a time", minutes: 30, question: "model",
+  id: "model", chapter: "search", title: "How LLMs work", line: "It writes one likely word at a time", minutes: 31, question: "model",
   see: `How a real model chooses its words, and why it gives different answers when you ask the same question ${runs} times.`,
   builds: "A next-word picker in Python.",
   steps: [
@@ -43,14 +47,14 @@ export const lesson: Lesson = {
       id: "next", kind: "show", title: "One word at a time",
       keep: "A language model writes one likely token after another.",
       beats: [
-        { say: "You have seen ChatGPT write an answer. How does it do that?\nTake a smaller job first. This message from a shop stops early. Which word would you write next?", pic: "The text “Thank you for your order. Your lamp will”, and then a gap.", panel: scene("grow", 0) },
+        { say: "You have seen ChatGPT write an answer. How does it do that?\nTake a smaller job first. This message from Deskly, an online shop, stops early. Which word would you write next?", pic: "A message from the online shop Deskly: “Thank you for your order. Your lamp will”, and then a gap.", panel: scene("grow", 0) },
         { say: "A computer can guess it too, with a [[model|large language model]], or LLM.\nThis is a program that has read a huge amount of text. So it knows which words often follow.", pic: "Under the message, lines of text go into a box, “Large language model (LLM)”.", panel: scene("grow", 1) },
-        { say: `We asked a small model. It gives each possible next word a [[probability]]: how likely it is, from 0% to 100%.\n“Be” is highest, with ${first!.words[0]!.p}%.`, pic: `A list of next words with their probabilities. “be” is first with ${first!.words[0]!.p}%.`, panel: scene("grow", 2) },
+        { say: `We asked a small LLM that runs on one computer. It gives each possible next word a [[probability]]: how likely it is, from 0% to 100%.\n“Be” is highest, with ${first!.words[0]!.p}%.`, pic: `A list of next words with their probabilities. “be” is first with ${first!.words[0]!.p}%.`, panel: scene("grow", 2) },
         { say: "Then the model picks one word and adds it to the text.\nThis time it picks “be”.", pic: "“be” moves from the list into the sentence.", panel: scene("grow", 3) },
         { say: "Now the text is one word longer. So the model reads the whole text again, and gives new probabilities.\n“Shipped” comes first now.", pic: `A new list of words. “shipped” is first with ${second!.words[0]!.p}%.`, panel: scene("grow", 4) },
         { say: "It goes on like this, one word after another, until the message is complete.\nClick on a word to see what else was possible at this place.", pic: "The sentence grows to “Your lamp will be shipped within 24 hours”. Each new word is a button that opens its list.", panel: scene("grow", 5) },
         { say: "ChatGPT and Claude write their answers in this way too.\nSo no finished answer is waiting somewhere. The answer grows while you watch.", pic: "The same sentence. Each new word is still a button.", panel: scene("grow", 5) },
-        { say: `The model does not always pick a whole word. Our model writes “earbuds” in ${data.tokens.length} parts.\nSuch a part, or a short whole word, is a [[token]]. The model picks tokens.`, pic: `The word “earbuds”, and under it its parts: ${data.tokens.map((t) => `“${t.trim()}”`).join(", ")}.`, panel: scene("grow", 6) },
+        { say: `The model does not always pick a whole word. Take “earbuds”, from a customer’s message to Deskly: our model writes it in ${data.tokens.length} parts.\nSuch a part, or a short whole word, is a [[token]]. The model picks tokens.`, pic: `The word “earbuds”, and under it its parts: ${data.tokens.map((t) => `“${t.trim()}”`).join(", ")}.`, panel: scene("grow", 6) },
       ],
     },
     {
@@ -69,8 +73,9 @@ export const lesson: Lesson = {
         { say: "No. It picks at random by the probabilities, like a ball that lands on this strip. This is called [[sampling]].\n“Be” has the largest part, so it wins often. But not always.", pic: "Ten balls land on the strip: seven on “be”, two on “arrive” and one on “ship”.", panel: scene("pile", 1) },
         { say: `This happens at every token. So how different can the answers get?\nWe let the model finish the message after “within” ${runs} times. Each dot is one answer.`, pic: `${runs} dots fall into five groups, from one day to more than a week.`, panel: scene("pile", 2) },
         { say: "The dots are grouped by delivery time. The same text went in, and very different promises came out.\nThis is not an error. It comes from sampling.", pic: "Two of the answers: “within 24 hours” and “within 3 to 10 business days”.", panel: scene("pile", 3) },
-        { say: "Is it good that the model samples? For ideas and stories it is, because you want something new each time.\nBut a shop wants to promise the same delivery time to everybody.", pic: "The same two answers, and the five groups of dots.", panel: scene("pile", 3) },
+        { say: "Is it good that the model samples? For ideas and stories it is, because you want something new each time.\nBut Deskly wants to promise the same delivery time to everybody.", pic: "The same two answers, and the five groups of dots.", panel: scene("pile", 3) },
         { say: `So there is a sampling setting for this. It is called [[temperature]], and a lower value makes the answers less random.\nAt 0, the model takes the most likely token each time. Now all ${data.shipZero["1 day"]} answers say 24 hours.`, pic: `All ${runs} dots move to “1 day or less”.`, panel: scene("pile", 4) },
+        { say: "Now everybody gets the same promise. But nobody told the model how long Deskly needs to deliver.\nSo is “24 hours” true?", pic: "Under the dots: the model was never told the delivery time.", panel: scene("pile", 5) },
       ],
     },
     {
@@ -85,10 +90,10 @@ export const lesson: Lesson = {
       id: "true", kind: "show", title: "Likely is not the same as true",
       keep: "A model says likely things. They are not always true.",
       beats: [
-        { say: `So the model takes likely tokens. But are likely answers also true?\nTest it with a known fact. We asked ${runs} times for the capital of Nepal, and all ${data.capital.Kathmandu} answers are right.`, pic: `${data.capital.Kathmandu} dots in one group, “Kathmandu”.`, panel: scene("facts", 0) },
+        { say: `The model takes likely tokens. When is a likely answer also true?\nTest it first with a known fact. We asked ${runs} times for the capital of Nepal, and all ${data.capital.Kathmandu} answers are right.`, pic: `${data.capital.Kathmandu} dots in one group, “Kathmandu”.`, panel: scene("facts", 0) },
         { say: "Why is it right each time? Before you ever use a model, it reads a huge amount of text. This is called its [[training]].\nSay many of those texts name Kathmandu. Then the likely answer is also the true one.", pic: "Lines of training text with the word “Kathmandu” marked in each.", panel: scene("facts", 1) },
-        { say: "Now ask about our small shop: in which year did Deskly open?\nSay the model read lines like these. Can you find Deskly in them?", pic: "The question about Deskly, and lines of text about shops and years.", panel: scene("facts", 2) },
-        { say: "You can’t. Deskly is our example shop, so nobody has written when it opened.\nBut the model still has to pick a likely next token. Will it say “I don’t know”?", pic: "A line under the text: nothing about Deskly.", panel: scene("facts", 3) },
+        { say: "Now ask about Deskly: in which year did it open?\nSay the model read lines like these. Can you find Deskly in them?", pic: "The question about Deskly, and lines of text about shops and years.", panel: scene("facts", 2) },
+        { say: "You can’t. Nothing in these lines is about Deskly.\nBut the model still has to pick a likely next token. Will it say “I don’t know”?", pic: "A line under the text: nothing about Deskly.", panel: scene("facts", 3) },
         { say: `No. We asked for a year, and it gave a year each time: ${years.length} different years.\nEach one sounds normal, and none comes from a fact.`, pic: `${runs} dots spread over ${years.length} years, from ${years[0]} to ${years.at(-1)}.`, panel: scene("facts", 4) },
         { say: "The model did the same both times: it wrote likely tokens.\nFor a well-known fact, they are mostly true. For a fact that it never read, they only sound true.", pic: `The same dots, spread over ${years.length} years.`, panel: scene("facts", 4) },
       ],
@@ -105,7 +110,7 @@ export const lesson: Lesson = {
       id: "sees", kind: "show", title: "Everything that the model can see",
       keep: "The model knows its training and the prompt, and nothing else.",
       beats: [
-        { say: "The training is over, and our shop’s facts were not in it. How can the model get them?\nYou write them down. For each answer, your app sends one text to the model, called the [[prompt]].", pic: "A sheet with the name Prompt. A customer’s question stands on it.", panel: scene("memory", 0) },
+        { say: "The training is over, and Deskly’s facts were not in it. How can the model get them?\nYou write them down. For each answer, your app sends one text to the model, called the [[prompt]].", pic: "A sheet with the name Prompt. Say your app writes on it who the assistant is, and the delivery time. Under that stands a customer’s question.", panel: scene("memory", 0) },
         { say: "Think of it as one sheet of paper. The model knows its training and this sheet, and nothing else.\nBy itself, it can’t see your files, your database or yesterday’s chat.", pic: "Files, database and yesterday’s chat stand outside the sheet, each with a cross.", panel: scene("memory", 1) },
         { say: "Here is what this means. On Monday, you tell an assistant that you ordered the brass lamp.\nOn Tuesday, you open a new chat and ask which lamp it was.", pic: "Two sheets. Monday has the message “I ordered the brass lamp.” Tuesday has the question “Which lamp did I order?”", panel: scene("memory", 2) },
         { say: `We tried this ${runs} times. ${data.lampAlone.other === runs ? "Not one answer names the lamp" : `Only ${runs - data.lampAlone.other} answers name the lamp`}.\nMonday’s message is not on the new sheet, so the model does not know about it.`, pic: `All ${data.lampAlone.other} dots are under “something else”.`, panel: scene("memory", 3) },
@@ -116,11 +121,11 @@ export const lesson: Lesson = {
     },
     {
       id: "sees-ask", kind: "choice",
-      ask: "A chat app greets you by the name that you typed last week. How does it know your name?",
-      options: ["The model learned your name last week", "The app saved it and puts it into the prompt", "The model looked it up in the database of the app"], ok: 1,
-      miss: { 0: "The model is stateless. It keeps nothing from last week.", 2: "The model by itself can’t open a database. It only reads the prompt." },
+      ask: "A user deletes last week’s messages in your chat app. Can the model still use them in its next answer?",
+      options: ["Yes, because the model has read them once", "Only if your app still puts their text into the prompt", "No, because deleting them takes them out of its training"], ok: 1,
+      miss: { 0: "The model is stateless. It keeps nothing from last week.", 2: "Your messages were not part of its training. The model saw them only in prompts." },
       hint: "What had to happen before the model could say “brass”?",
-      then: ["The model has no memory of you. The app keeps your name, and writes it into each prompt."],
+      then: ["The model has no memory of its own. When your app stops sending a text, the model no longer sees it."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
@@ -141,8 +146,9 @@ export const lesson: Lesson = {
       keep: "Greedy decoding always takes the likeliest token. Sampling gives variety, and temperature sets how much.",
       beats: [
         { say: "The simplest program takes the likeliest token each time. This is called [[greedy-decoding|greedy decoding]].\nIt is what temperature 0 does. So why not always do that?", pic: "Three bars for the first gap. “be” is marked as taken every time.", panel: scene("why", 0) },
-        { say: "Then every customer gets the same words. And in long texts, such a program often starts to repeat itself.\nSo you often sample, and choose how random it is.", pic: "A long answer in which one sentence comes again and again, and is crossed out.", panel: scene("why", 1) },
-        { say: "You set the temperature as a number in your call to the model.\nTools such as Ollama and Hugging Face Transformers do the rest. But when answers turn bad, you must know what that number does.", pic: "A call with a prompt and a temperature of 0.5 goes to a tool, and the tool calls the model.", panel: scene("why", 2) },
+        { say: "Then every customer gets the same words. That is good for a delivery time, but not for a gift idea.\nAnd in long texts, such a program often starts to repeat itself.", pic: "Two customers get the same words. Under them, a long answer in which one sentence comes again and again.", panel: scene("why", 1) },
+        { say: "So you often sample, and you set the temperature as a number in your call to the model.\nSome newer models ignore this number.", pic: "A call with a prompt and a temperature of 0.5.", panel: scene("why", 2) },
+        { say: "A tool such as Ollama or Hugging Face Transformers runs the model and does the sampling for you.\nBut when answers turn bad, you must know what the number does.", pic: "The call goes to a tool, and the tool runs the model.", panel: scene("why", 3) },
       ],
     },
     {
@@ -174,14 +180,14 @@ export const lesson: Lesson = {
       keep: "A model gives each token a logit. A logit is not a probability yet.",
       beats: [
         { say: "So far, we had probabilities. But where do they come from?\nThe model does not give them directly. First it gives each token a raw score, called a [[logit]]. A higher logit fits better.", pic: "Three tokens after “Your lamp will”, each with a logit that has no percent sign.", panel: scene("scores", 0) },
-        { say: "Can’t we just divide each logit by the total? The logits 3, 1 and −2 have the total 2. That gives 150%, 50% and −100%.\nNo probability can be like that. So we need a better step.", pic: "The logits 3, 1 and −2, each divided by their total 2. The results 150% and −100% are crossed out.", panel: scene("scores", 1) },
+        { say: "Say the model gives the logits 3, 1 and −2. Can’t we just divide each by their total, 2?\nThat gives 150%, 50% and −100%. No probability can be like that.", pic: "The logits 3, 1 and −2, each divided by their total 2. The results 150% and −100% are crossed out.", panel: scene("scores", 1) },
       ],
     },
     {
       id: "softmax", kind: "show", title: "Softmax: from logits to probabilities",
       keep: "Softmax: raise e to each logit, then divide by the total.",
       beats: [
-        { say: "That better step is called [[softmax]], and it has two moves.\nTry it with three new logits: 2 for “be”, 1 for “arrive” and 0 for “ship”.", pic: "The three tokens with the logits 2, 1 and 0.", panel: scene("softmax", 0) },
+        { say: "That better step is called [[softmax]], and it has two moves.\nTake easier numbers: the logits 2 for “be”, 1 for “arrive” and 0 for “ship”.", pic: "The three tokens with the logits 2, 1 and 0.", panel: scene("softmax", 0) },
         { say: `The first move uses a fixed number, e, which is about 2.718. We raise it to each logit: “e to the 2” is e × e, and e to the 0 is 1.\nThat gives ${one(raised[0]!)}, ${one(raised[1]!)} and 1.`, pic: `Each logit becomes e to the logit: ${one(raised[0]!)}, ${one(raised[1]!)} and 1.`, panel: scene("softmax", 1) },
         { say: `Why this move? The result is always above zero, even for a logit below zero: e to the −2 is about ${Math.exp(-2).toFixed(2)}.\nAnd a higher logit still gives a larger result.`, pic: `A small line of results for the logits −2, 0 and 2. All are above zero.`, panel: scene("softmax", 2) },
         { say: `You know the second move: divide each result by the total, here ${one(sum(raised))}.\n“Arrive” gets ${one(raised[1]!)} ÷ ${one(sum(raised))}, which is about ${Math.round(softArrive)}%.`, pic: `The three results stand over their total ${one(sum(raised))}. The share of “arrive” appears.`, panel: scene("softmax", 3) },
@@ -189,10 +195,10 @@ export const lesson: Lesson = {
     },
     {
       id: "softmax-ask", kind: "number",
-      ask: `Softmax gave ${one(raised[0]!)} for “be”, ${one(raised[1]!)} for “arrive” and 1 for “ship”. What probability does “be” get, in percent?`,
-      value: +one(soft), tolerance: 0.5, unit: "%",
+      ask: `The first move of softmax gave ${one(raised[0]!)} for “be”, ${one(raised[1]!)} for “arrive” and 1 for “ship”. What probability does “be” get, in percent?`,
+      value: +one(soft), tolerance: 0.35, unit: "%",
       hint: "Add the three results. Then divide the result of “be” by this total.",
-      then: [`${one(raised[0]!)} ÷ ${one(sum(raised))} is about ${Math.round(soft)}%. With more digits it is ${one(soft)}%. Together with ${one(softArrive)}% and ${one(softShip)}%, that makes 100%.`],
+      then: [`${one(shown[0]!)} ÷ ${one(sum(shown))} is about ${Math.round(soft)}%, or ${one(soft)}%. The other two tokens share the rest.`],
     },
     {
       id: "formula", kind: "show", title: "Where temperature goes",
@@ -202,6 +208,7 @@ export const lesson: Lesson = {
         { say: "Here is what you did for “be”, at temperature 1, as one formula.\nRaise e to the logit ÷ T. Then divide by the sum of this for all tokens.", pic: `The formula for the probability of one token, with ${one(raised[0]!)} ÷ (${one(raised[0]!)} + ${one(raised[1]!)} + 1) under it.`, panel: scene("softmax", 5) },
         { say: "What does 0.5 do to e to the logit? The logit doubles, and e to a doubled logit is the old result times itself.\nSo each result is squared.", pic: "Each logit doubles, and e to the new logit is the old result times itself.", panel: scene("softmax", 6) },
         { say: "By hand, you squared the probabilities, and not these results. Both end the same.\nEach squared probability is a squared result divided by 11.1². That divisor is the same for every token, so the new total removes it.", pic: "For each token, its probability squared is its result squared, divided by 11.1 squared.", panel: scene("softmax", 7) },
+        { say: `Take “be” to the end. With squared probabilities: ${SOFT_SQUARES.be} ÷ ${SOFT_SQUARES.total}.\nWith the results of logit ÷ 0.5: ${DOUBLE_LOGITS.be} ÷ ${DOUBLE_LOGITS.total}. Both give ${SOFT_SQUARES.share}.`, pic: `The two calculations for “be”, one under the other. Both end at ${SOFT_SQUARES.share}.`, panel: scene("softmax", 9) },
         { say: "And temperature 0? You can’t divide by zero.\nSo the program skips all this, and takes the token with the top logit: greedy decoding.", pic: "The three logits. “be” has the top logit and is marked as taken.", panel: scene("softmax", 8) },
       ],
     },
@@ -226,7 +233,8 @@ export const lesson: Lesson = {
       keep: "In our test, temperature 0 and 1 gave nearly all facts right.",
       beats: [
         { say: `Temperature changes how often other tokens win. What does that do to facts?\nWe asked our model five fact questions, ${right("pure", 0).of / deep.sweep.questions.length} times each, such as “What is the capital of Nepal?”`, pic: "Five fact questions, each with its answers as dots.", panel: scene("exam", 0) },
-        { say: `For this test, any token could win, however unlikely.\nAt temperature 0, all ${right("pure", 0).of} answers were right. At temperature 1, ${right("pure", 1).right} were right.`, pic: `Two bars: ${right("pure", 0).right} right answers at temperature 0 and ${right("pure", 1).right} at temperature 1.`, panel: scene("exam", 1) },
+        { say: `A program can leave out very unlikely tokens, and here we left out none.\nAt temperature 0, all ${right("pure", 0).of} answers were right.`, pic: `Under each question, ${right("pure", 0).of / deep.sweep.questions.length} marks. All of them are ticks.`, panel: scene("exam", 1) },
+        { say: `At temperature 1, ${right("pure", 1).right} answers were right.\nThe ${right("pure", 1).of - right("pure", 1).right} wrong ones are all answers to “${WARM_MISSES}”`, pic: `The same marks, with ${right("pure", 1).of - right("pure", 1).right} crosses in one row.`, panel: scene("exam", 2) },
       ],
     },
     {
@@ -240,7 +248,7 @@ export const lesson: Lesson = {
       id: "rare", kind: "show", title: "Many rare tokens win together",
       keep: "At a high temperature, very many rare tokens together win more often than the good ones.",
       beats: [
-        { say: "Here is how one of those answers about Nepal begins. “Kath” is the first token of Kathmandu, and a good start.\nAfter it, the answer falls apart into words from many languages, and pieces that mean nothing.", pic: "The first line of the answer: “Kath”, followed by words from many languages and pieces that mean nothing.", panel: scene("rare", 0) },
+        { say: "Here is how one of those answers about Nepal begins. The first letters are “Kath”, as in Kathmandu, a good start.\nAfter it, the answer falls apart into words from many languages, and pieces that mean nothing.", pic: "The first line of the answer: “Kath”, followed by words from many languages and pieces that mean nothing.", panel: scene("rare", 0) },
         { say: `Why? Take the first gap again, and say a strange token has ${RARE}% there. Then “be”, with ${be}%, is ${num(ratio)} times as likely.\nThe square root changes that: at temperature 2, “be” is only about ${Math.round(Math.sqrt(ratio))} times as likely.`, pic: `“be” against a strange token. The ratio falls from ${num(ratio)} to ${Math.round(Math.sqrt(ratio))}.`, panel: scene("rare", 1) },
         { say: "One strange token still wins very seldom. But a model knows very many tokens, and nearly all of them are strange here.\nTogether they get a large part of the strip.", pic: "The strip: the good words shrink, and very many thin slices fill most of it.", panel: scene("rare", 2) },
         { say: `We can see this after “Your lamp will”. With only the ${listed.length} likeliest tokens, temperature 2 gives “be” ${Math.round(listedBe)}%.\nThat looks fine. But this calculation forgets all the other tokens.`, pic: `A strip with ${listed.length} tokens. “be” fills ${Math.round(listedBe)}% of it.`, panel: scene("rare", 3) },
@@ -251,27 +259,28 @@ export const lesson: Lesson = {
       id: "cut", kind: "show", title: "Cut the list before sampling",
       keep: "top-k and top-p remove the unlikely tokens before the model samples.",
       beats: [
-        { say: "So remove the strange tokens before you sample.\nThen divide each probability that is left by their new total.", pic: "The thin slices leave the strip, and three tokens fill it again.", panel: scene("cut", 1, true) },
-        { say: "The setting [[top-k|top-k]] does this. It keeps only a fixed number of tokens, the likeliest ones.\nWith top-k 3, only “be”, “arrive” and “ship” stay.", pic: "The strip with three tokens: be, arrive and ship.", panel: scene("cut", 1) },
+        { say: "So remove the strange tokens before you sample. The setting [[top-k|top-k]] does this.\nIt keeps only a fixed number of tokens, the likeliest ones.", pic: "“be”, “arrive” and “ship” with their probabilities. All other tokens are crossed out.", panel: scene("cut", 0) },
+        { say: `With top-k 3, three tokens stay. Then divide each probability by their new total, ${TOP_K.total}.\n“Be” gets ${TOP_K.rows[0]!.before} ÷ ${TOP_K.total}, which is ${TOP_K.rows[0]!.after}.`, pic: `Under “top-k 3”, each probability before and after the division.`, panel: scene("cut", 1) },
         { say: "A second setting, [[top-p|top-p]], keeps the likeliest tokens until their probabilities add up to a limit, such as 95%.\nSo the number of tokens changes from one place to the next.", pic: "Tokens are added from the top until their sum reaches 95%. The rest is greyed out.", panel: scene("cut", 2) },
-        { say: `We ran the same questions at temperature 2 again, with top-k 20 and top-p 0.95. Now ${cut.right} answers were right with the list cut, not ${hot.right}.\nThat is much better, but temperature 0 gave ${right("pure", 0).right}. So for facts, start with a low temperature.`, pic: `Three bars: ${hot.right} right without the cut, ${cut.right} with it, and ${right("pure", 0).right} at temperature 0.`, panel: scene("cut", 3) },
+        { say: `At temperature 2 again, but with top-k 20 and top-p 0.95, ${cut.right} answers were right. With every token, only ${hot.right}.\nTemperature 0 gave ${right("pure", 0).right}, so for facts, start low.`, pic: `Three bars: ${hot.right} right without the cut, ${cut.right} with it, and ${right("pure", 0).right} at temperature 0.`, panel: scene("cut", 3) },
       ],
     },
     {
       id: "cut-ask", kind: "choice",
-      ask: "An assistant for orders runs at temperature 1.8, and every token can be picked. Some answers turn into strange text. What do you change?",
-      options: ["Raise the temperature to 2, so that the good tokens stand out", "Lower the temperature, and keep only the likeliest tokens", "Use a model that knows more tokens, so the right one is among them"], ok: 1,
-      miss: { 0: "A higher temperature brings the probabilities closer together, so strange tokens win even more often.", 2: "The right tokens are there already. More rare tokens only make the problem larger." },
-      hint: "Which tokens should not be on the strip at all?",
-      then: ["For facts, a low temperature helps the likeliest tokens, and the cut removes the strange ones."],
+      ask: "At temperature 0, your assistant always gives the same gift ideas. At temperature 2, with every token allowed, they turn into strange text. What do you set?",
+      options: ["Temperature 0, and word the question differently each time", "Temperature near 1, with a top-p cut", "Temperature 2, with top-k 1, so nothing strange can come"], ok: 1,
+      miss: { 0: "The ideas then change only when your words change. You would have to write new words for every customer.", 2: "top-k 1 keeps only the top token. That is greedy decoding again, so the ideas stay the same." },
+      hint: "You want some randomness, but not every token on the strip.",
+      then: ["A middle temperature keeps the ideas varied, and the cut removes the strange tokens."],
     },
     {
       id: "sure", kind: "show", title: "A high probability is not a proof",
       keep: "A high probability is a hint that an answer is right. It is not a proof.",
       beats: [
-        { say: `What else can a probability tell you? A long word often comes as several tokens, each with its own probability.\nMultiply them for the whole answer. Does a high result mean that it is right?`, pic: "“Kathmandu” in four tokens, each with a probability. Their product is the probability of the answer.", panel: scene("sure", 0) },
+        { say: `What else can a probability tell you? A long word often comes as several tokens. The whole word needs every token, so we multiply their probabilities.\nDoes a high result mean that it is right?`, pic: "“Kathmandu” in four tokens, each with a probability. Their product is the probability of the answer.", panel: scene("sure", 0) },
         { say: `We asked ${judged.length} questions at temperature 0. We chose some of them to catch common wrong beliefs.\n“White”, for the skin of a polar bear, had ${sureOf("White")}%. It is wrong: the skin is black.`, pic: `The answer “White” with a bar at ${sureOf("White")}% and a cross.`, panel: scene("sure", 1) },
-        { say: `And “Yamoussoukro”, the capital of Ivory Coast, was right with only ${sureOf("Yamoussoukro")}%.\nSo in our test, the probability was a hint, and never a check.`, pic: `Under it, “Yamoussoukro” with a shorter bar at ${sureOf("Yamoussoukro")}% and a tick.`, panel: scene("sure", 2) },
+        { say: `And “Yamoussoukro”, the capital of Ivory Coast, was right with only ${sureOf("Yamoussoukro")}%.`, pic: `Under it, “Yamoussoukro” with a shorter bar at ${sureOf("Yamoussoukro")}% and a tick.`, panel: scene("sure", 2) },
+        { say: `Above 50%, ${TRUST[0]!.right} of ${TRUST[0]!.of} answers were right. At 50% or less, only ${TRUST[1]!.right} of ${TRUST[1]!.of}.\nSo in our test, the probability was a hint, and never a check.`, pic: "Two bars: the share of right answers above 50%, and at 50% or less.", panel: scene("sure", 3) },
       ],
     },
     {
@@ -324,14 +333,14 @@ export const lesson: Lesson = {
         },
         {
           title: "Both moves together",
-          say: "Now `probabilities` does all of softmax. At temperature 0 it does greedy decoding: the top token gets 1. For other temperatures, `shares` needs the numbers of the first move. How do we get them?",
-          code: "def probabilities(logits, temperature):\n    if temperature == 0:\n        result = {}\n        for token in logits:\n            result[token] = 0.0\n        best = max(logits, key=logits.get)\n        result[best] = 1.0\n        return result\n    return shares(___)\n",
-          fill: ["weights(logits, temperature)"], was: { scores: "logits" },
+          say: "Now `probabilities` does all of softmax. But softmax can’t run at one temperature, and there we do greedy decoding instead. At which one, and what probability does the top token get?",
+          code: "def probabilities(logits, temperature):\n    if ___:\n        result = {}\n        for token in logits:\n            result[token] = 0.0\n        best = max(logits, key=logits.get)\n        result[best] = ___\n        return result\n    numbers = weights(logits, temperature)\n    return shares(numbers)\n",
+          fill: ["temperature == 0", "1.0"],
           python: [
-            { code: "if temperature == 0:", means: "The lines under it run only when the temperature is 0. `==` asks whether two things are equal." },
+            { code: "if …:", means: "The lines under it run only when this is true. `==` asks whether two things are equal." },
             { code: "for token in logits:", means: "This goes through the tokens, and gives each one the probability 0." },
             { code: "best = max(logits, key=logits.get)", means: "This takes the token with the highest logit." },
-            { code: "return shares(…)", means: "This runs your function `shares`, with what stands in the brackets. You can put another function in there, with its own brackets." },
+            { code: "numbers = weights(logits, temperature)", means: "This runs the first move, your function `weights`, and saves what it gives back under the name `numbers`." },
           ],
           tests: [
             { why: "The logits from the lesson", call: "probabilities({'be': 2, 'arrive': 1, 'ship': 0}, 1)", want: "{'be': 0.665, 'arrive': 0.245, 'ship': 0.09}", near: 0.001 },
@@ -339,7 +348,7 @@ export const lesson: Lesson = {
             { why: "Temperature 0 takes the top token", call: "probabilities({'be': 2, 'arrive': 1, 'ship': 0}, 0)", want: "{'be': 1, 'arrive': 0, 'ship': 0}" },
             { why: "A low temperature gives the top token more", call: "probabilities({'be': 2, 'arrive': 1, 'ship': 0}, 0.5)", want: "{'be': 0.867, 'arrive': 0.117, 'ship': 0.016}", near: 0.001 },
           ],
-          hint: "You wrote a function for the first move: `weights`. It needs the logits and the temperature, in brackets, with a comma between them.",
+          hint: "Softmax divides by the temperature, so ask whether the temperature is the one number that you can’t divide by. There, the top token gets all of the probability.",
         },
         {
           title: "Pick a token",
@@ -373,7 +382,7 @@ export const lesson: Lesson = {
         "Temperature 0 needs its own lines: give the token with the highest logit all of the probability.",
         "In `pick`, add the probabilities one by one. Return the first token where the running total is larger than `r`.",
       ],
-      solution: "from math import exp\n\ndef weights(logits, temperature):\n    result = {}\n    for token, logit in logits.items():\n        result[token] = exp(logit / temperature)\n    return result\n\ndef shares(numbers):\n    total = sum(numbers.values())\n    result = {}\n    for token, number in numbers.items():\n        result[token] = number / total\n    return result\n\ndef probabilities(logits, temperature):\n    if temperature == 0:\n        result = {}\n        for token in logits:\n            result[token] = 0.0\n        best = max(logits, key=logits.get)\n        result[best] = 1.0\n        return result\n    return shares(weights(logits, temperature))\n\ndef pick(probabilities, r):\n    end = 0.0\n    for token, probability in probabilities.items():\n        end = end + probability\n        if r < end:\n            return token\n    return token\n",
+      solution: "from math import exp\n\ndef weights(logits, temperature):\n    result = {}\n    for token, logit in logits.items():\n        result[token] = exp(logit / temperature)\n    return result\n\ndef shares(numbers):\n    total = sum(numbers.values())\n    result = {}\n    for token, number in numbers.items():\n        result[token] = number / total\n    return result\n\ndef probabilities(logits, temperature):\n    if temperature == 0:\n        result = {}\n        for token in logits:\n            result[token] = 0.0\n        best = max(logits, key=logits.get)\n        result[best] = 1.0\n        return result\n    numbers = weights(logits, temperature)\n    return shares(numbers)\n\ndef pick(probabilities, r):\n    end = 0.0\n    for token, probability in probabilities.items():\n        end = end + probability\n        if r < end:\n            return token\n    return token\n",
       then: [
         `\`model_logits\` holds the ${listed.length} likeliest tokens after “Your lamp will”. This line prints about ${(listedBe / 100).toFixed(2)}, so ${Math.round(listedBe)}% for “be” at temperature 2. Our model sampled “be” in only ${double.be} of ${picks} tries.`,
         "With large logits and a very low temperature, `exp` gets too large for Python. Real code first takes the top logit away from every logit. The probabilities stay the same.",
