@@ -34,11 +34,11 @@ export function Numbers({ at }: { at: number }) {
       <div aria-hidden="true" className={cn(DOWN, "sc-fade")} style={wait(200)} />
       <p className="sc-in mx-auto flex w-fit items-center gap-[0.5em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[1em] py-[0.6em] text-[1.1em] font-semibold" style={wait(300)}><CpuIcon aria-hidden="true" className="size-[1.3em]" strokeWidth={1.8} />Embedding model</p>
       {/* Its room is there from the start, so the page and the model do not move. */}
-      <div className={at ? undefined : "invisible"} key={at}>
+      <div className={at ? undefined : "invisible"} key={at ? 1 : 0}>
         <div aria-hidden="true" className={cn(DOWN, "sc-fade")} />
         <p className="flex flex-wrap items-center justify-center gap-[0.4em] font-mono">
           {VECTOR.first.map((n, i) => <span key={i} className="sc-in rounded border bg-card px-[0.5em] py-[0.25em] text-[max(var(--smallest),0.9em)]" style={wait(150 + i * 110)}>{n.toFixed(3)}</span>)}
-          <span className="sc-in font-sans" style={wait(750)}>… {VECTOR.size} numbers</span>
+          <span className="sc-in font-sans" style={wait(750)}>… {VECTOR.size} {at === 2 ? "dimensions" : "numbers"}</span>
         </p>
         <Note className="mt-[1.4em] text-center max-[899px]:mt-[0.7em]" ms={750}>Real numbers from the model embeddinggemma.</Note>
       </div>

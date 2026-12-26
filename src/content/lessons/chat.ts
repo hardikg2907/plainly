@@ -68,7 +68,7 @@ export const chat: Lesson = {
   steps: [
     {
       id: "alone", kind: "show", title: "The same words, two meanings",
-      keep: "A search that gets only the last message can't know what the chat was about.",
+      keep: "A search that gets only the last message can’t know what the chat was about.",
       beats: [
         { say: `A customer tells our assistant: “${earbuds}”\nThen they ask: “${short}” This is a [[follow-up|follow-up question]], because it needs the messages before it.`, pic: `A chat with three messages. The last one, “${short}”, is marked.`, panel: scene("twins", 0) },
         { say: `Another customer writes: “${build}” An RX-7 order is one that we build for a business.\nThen they ask the very same words: “${short}”`, pic: "A second chat next to the first one. Its last message is the same.", panel: scene("twins", 1) },
@@ -241,7 +241,7 @@ export const chat: Lesson = {
       starter: "def recent(messages, n):\n    # the last n messages, or all of a shorter chat\n    pass\n\ndef lost_codes(message, rewrite):\n    # the codes of the message that the rewrite does not have\n    pass\n\ndef search_text(message, rewrite):\n    # the rewrite, or the message when a code got lost\n    pass\n",
       tests: [TESTS.recent, TESTS.short, TESTS.swapped, TESTS.one, TESTS.bad, TESTS.good],
       hints: [
-        "For `recent`, find the position of the first message that you keep. It can't be below 0.",
+        "For `recent`, find the position of the first message that you keep. It can’t be below 0.",
         "`codes(text)` gives a list. A code is lost when it is in the list of the message and not in the list of the rewrite.",
         "`search_text` uses `lost_codes`. With a lost code, give back the message.",
       ],

@@ -54,7 +54,7 @@ export const embed: Lesson = {
       beats: [
         { say: "So we need a search that compares the meaning, and not the words.\nFor this, there is another kind of AI model. It does not write. It only reads.", pic: "The page “Lost deliveries” goes into a box with the name “Embedding model”.", panel: scene("numbers", 0) },
         { say: "It reads a text and gives back a list of numbers.\nThis list is called an [[embedding]], so the model has the name “embedding model”. As a list of numbers, it is a [[vector|vector]].", pic: "Numbers come out of the model, one after another.", panel: scene("numbers", 1) },
-        { say: `Our model always gives ${size} numbers, for a short or a long text. Each one is a [[dimension]].\nWe can’t read a meaning in one of them. But together they stand for the meaning of the text.`, pic: `The vector stands in a row, and the end of the row says that it has ${size} dimensions.`, panel: scene("numbers", 1) },
+        { say: `Our model always gives ${size} numbers, for a short or a long text. Each one is a [[dimension]].\nWe can’t read a meaning in one of them. But together they stand for the meaning of the text.`, pic: `The vector stands in a row, and the end of the row says that it has ${size} dimensions.`, panel: scene("numbers", 2) },
         { say: `What can we do with such a vector? Think of a map. There, two numbers are enough to find a place.\nOur ${size} dimensions work the same way. They give each text its own place.`, pic: "One point on an empty map, with the name “Lost deliveries”.", panel: scene("space", 0) },
         { say: "But how does the model know which place is right? It learned this in its training.\nIt saw many pairs of texts that belong together. Each time, it moved the two a little closer.", pic: "Two points move closer together: “Where is my package?” and “My order has not arrived”.", panel: scene("pairs", 1, true) },
         { say: "And it moved texts apart that do not belong together.\nAfter very many pairs, texts with a similar meaning stand close to each other.", pic: "A third point, “How do I change my password?”, moves away from the two.", panel: scene("pairs", 2) },
@@ -226,9 +226,9 @@ export const embed: Lesson = {
       id: "opposite-ask", kind: "choice",
       ask: "“Can I return sale items?” An old page says yes, with a score of 0.71. The new page says no, with 0.69. (We made this up.) What do you change?",
       options: ["Nothing, because the page with the highest score is the right one", "Take old pages out of the search, because the score can’t see which one is valid", "Show only pages with a score above 0.70"], ok: 1,
-      miss: { 0: "Both pages are about sale items, so both are close. The score does not know which rule is valid today.", 2: "Then only the old page is left, and it is wrong." },
+      miss: { 0: "Both are about sale items. The score does not know which rule is valid today.", 2: "Then only the old page is left, and it is wrong." },
       hint: "What does the score know about the date of a page?",
-      then: ["The score compares meanings, and nothing else. Which page is valid must come from you, for example from its date."],
+      then: ["The score only compares meanings. Which page is valid must come from you, for example from its date."],
     },
     {
       id: "build", kind: "build", title: "Build a vector search",
@@ -304,7 +304,7 @@ export const embed: Lesson = {
       play: ask(STORED[0]!),
       tries: {
         say: "A model makes the embedding of a query, and this page has no model. So we stored the vectors of these queries. Press one to search with it.",
-        miss: "We have no stored vector for this query, so the search can't compare it. Choose one from the list.",
+        miss: "We have no stored vector for this query, so the search can’t compare it. Choose one from the list.",
         lines: STORED.map((q) => ({ name: q, code: ask(q) })),
       },
       starter: "from math import sqrt\n\ndef cosine(a, b):\n    # multiply, add, and divide by both lengths\n    pass\n\ndef search(query, k=3):\n    q = vectors[\"questions\"][query]\n    # compare q with every page, and return the top k names\n    pass\n",

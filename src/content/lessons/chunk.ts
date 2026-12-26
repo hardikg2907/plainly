@@ -212,7 +212,7 @@ export const chunk: Lesson = {
     },
     {
       id: "unread-ask", kind: "choice",
-      ask: "A teammate saves each manual of 40 pages as one chunk. Questions about the first page work, questions about the last chapter never do, and there is no error. What do you check first?",
+      ask: "Each manual of 40 pages is saved as one chunk. Questions about page 1 work, but those about the last chapter never do. What do you check first?",
       options: ["How many tokens the embedding model reads", "Whether the language model can read 40 pages", "Whether the last chapter has a clear heading"], ok: 0,
       miss: { 1: "The search does not find the manual for these questions, so the language model never gets it.", 2: "A heading helps only when the model reads it." },
       hint: "What can happen to the end of a long text?",

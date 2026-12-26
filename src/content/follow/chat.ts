@@ -9,14 +9,14 @@ export const round: Round = [
   {
     ask: "A teammate says: “A rewrite adds latency with a second call. Just use the whole chat as the query, that is free.” What do you answer?",
     fact: {
-      say: `We made up ${topic.n} chats that change the topic.\nWith the whole chat, vector search put the right page at rank 1 in ${topic.meaning.whole.first}. With the last message alone, in ${topic.meaning.last.first}.`,
+      say: `We made up ${topic.n} chats that change the topic.\nWith the whole chat, vector search put the right page at rank 1 in only ${topic.meaning.whole.first} of them. With the last message alone, it did so in ${topic.meaning.last.first}.`,
       pic: `A table: with the whole chat ${topic.meaning.whole.first} of ${topic.n}, with the last message ${topic.meaning.last.first} of ${topic.n}.`,
       panel: { p: "table", title: "Chats that change the topic", head: ["Query", "Right page at rank 1"], rows: [["The whole chat", `${topic.meaning.whole.first} of ${topic.n}`], ["The last message", `${topic.meaning.last.first} of ${topic.n}`]], strong: 0 },
     },
     options: [
       { text: "It is free and it brings every word back, so it is the better way", why: "It brings back the words of old topics too, and they can pull the search away." },
       { text: "Fine for one topic. After a change of topic, old words can win", why: "This says when the simple way is good, and when it fails." },
-      { text: "It can't work, because a search takes only one question as its query", why: "A search takes any text. A whole chat gives a list too, and for one topic often a good one." },
+      { text: "It can’t work, because a search takes only one question as its query", why: "A search takes any text. A whole chat gives a list too, and for one topic often a good one." },
     ],
     ok: 1,
     strong: "Sending the whole chat is a fair first step, and it needs no extra call. It works while the chat has one topic. After a change of topic, the old words can push the right chunk down. I test both ways on real chats before I pay for a rewrite.",
@@ -34,7 +34,7 @@ export const round: Round = [
       { text: "At the check of the codes, because it would have stopped a bad rewrite", why: "The check compares with the last message, which has no code. So it sees nothing wrong." },
     ],
     ok: 0,
-    strong: "I log the message, the rewrite and the found chunks for each turn. Here the rewrite still says “that error”, so the search never got the code. The code check can't see this, because the last message has no code. I add such chats to my test set.",
+    strong: "I log the message, the rewrite and the found chunks for each turn. Here the rewrite still says “that error”, so the search never got the code. The code check can’t see this, because the last message has no code. I add such chats to my test set.",
   },
   {
     ask: "The bill for the rewrite calls goes up. A colleague wants to call the model only for messages with “it” or “that”. What do you say?",

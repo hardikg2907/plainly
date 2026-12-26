@@ -383,8 +383,8 @@ export const CHECKS: Record<string, Check[]> = {
   ],
   chat: [
     { id: "chat-1", ask: "A phone shop assistant uses the last message as its query. A customer asks about a charger, and then writes “Does it work abroad?”. What goes wrong?", ok: 1, options: [
-      o("The model forgets the charger, so it can't write an answer", "The model can get the whole chat. The trouble is earlier, at the search."),
-      o("The search can't know that “it” is the charger", "The last message does not name the product, so the search has no word for it."),
+      o("The model forgets the charger, so it can’t write an answer", "The model can get the whole chat. The trouble is earlier, at the search."),
+      o("The search can’t know that “it” is the charger", "The last message does not name the product, so the search has no word for it."),
       o("The search needs a longer message before it can give a result", "A short message gives a list too. It may just be the wrong one."),
     ] },
     { id: "chat-2", ask: "A teammate says: “Just make the whole chat the query. Then nothing is missing.” Which chat would you show them?", ok: 2, options: [
@@ -395,9 +395,9 @@ export const CHECKS: Record<string, Check[]> = {
     { id: "chat-3", ask: "An assistant uses query rewriting. Where does the call to the rewrite model belong?", ok: 0, options: [
       o("Before the search, because the search needs its query", "The standalone question is the query, so it must be ready first."),
       o("After the search, to sort the found pages by the whole chat", "This is the job of a reranker. The right chunk may not be among the found ones."),
-      o("After the answer, to check that it fits the chat so far", "A check of the answer can't bring a missed page into the prompt."),
+      o("After the answer, to check that it fits the chat so far", "A check of the answer can’t bring a missed page into the prompt."),
     ] },
-    { id: "chat-4", ask: "A customer's first message is “How do I cancel an order?”. Your app has a rewrite step. What should it do?", ok: 1, options: [
+    { id: "chat-4", ask: "A customer’s first message is “How do I cancel an order?”. Your app has a rewrite step. What should it do?", ok: 1, options: [
       o("Rewrite it anyway, so that all messages take the same path", "There is nothing to add from a chat, and the model could still change it."),
       o("Send it to the search as it is, with no rewrite call", "No earlier message exists. So the call adds latency and can only do harm."),
       o("Ask the customer for more words before the first search", "The message is clear. The customer should get an answer."),
