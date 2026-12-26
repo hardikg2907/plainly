@@ -17,7 +17,7 @@ export default function Results({ q, methods, k = 3, simple }: Extract<Panel, { 
           return (
             <section key={method}>
               <ResultList of={method} title={simple ? "Word search" : undefined} right={page} rows={hits.slice(0, k).map((h, i) => ({ page: h.page, name: titleOf[h.page]!, place: i + 1, end: simple ? undefined : h.score.toFixed(METHOD[method].digits) }))} />
-              {place === 0 || place > k ? <p className="mt-[0.7em]"><Say tone="bad">Right page: {place ? `place ${place}` : "not found"}</Say></p> : null}
+              {place === 0 || place > k ? <p className="mt-[0.7em]"><Say tone="bad">Right page: {place ? `rank ${place}` : "not found"}</Say></p> : null}
             </section>
           );
         })}

@@ -64,12 +64,12 @@ export const QUESTIONS: Question[] = [
     parts: [
       { name: "The cause", text: "Vector search matches meaning. A code has very little, and pages full of codes look alike, so it often picks the wrong one." },
       { name: "The fix", text: "I add keyword search, such as BM25, and run both. That is hybrid search." },
-      { name: "How to join", text: "I join the two lists by place, with reciprocal rank fusion, because the scores use different scales." },
+      { name: "Fusion", text: "I fuse the two lists by rank, with reciprocal rank fusion, because the scores use different scales." },
       { name: "The cost", text: "Weak keyword results can push down good pages for normal questions. I measure each group, with enough questions to rule out luck. I add a reranker only if it helps there." },
     ],
     more: [
       { q: "Why not add the two scores?", a: "Cosine similarity stops at 1, and BM25 has no fixed limit. So the keyword score can decide almost everything." },
-      { q: "What does a reranker do?", a: "It reads the question and one page together and gives a better score. It is slow, so it only gets a short list, such as the best 50." },
+      { q: "What does a reranker do?", a: "It is often a cross-encoder: it reads the query and one page together and gives a better score. It adds latency, so it only gets a short list, such as the top 50." },
     ],
   },
   {

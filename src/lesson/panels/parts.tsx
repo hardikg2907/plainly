@@ -6,7 +6,7 @@ export const METHOD: Record<Method, { name: string; text: string; head: string; 
   meaning: { name: "Vector search", text: "text-meaning", head: "border-meaning", digits: 2 },
   keyword: { name: "Keyword search", text: "text-keyword", head: "border-keyword", digits: 1 },
   sum: { name: "Scores added", text: "", head: "border-foreground", digits: 2 },
-  position: { name: "Joined by place", text: "", head: "border-foreground", digits: 4 },
+  position: { name: "Fused by rank", text: "", head: "border-foreground", digits: 4 },
   router: { name: "Keyword only for codes", text: "", head: "border-foreground", digits: 2 },
 };
 
