@@ -2,7 +2,8 @@ import type { Named } from "@/content/types";
 
 /** The scenes of this lesson, by the file that draws them. */
 const SCENES = {
-  tokens: ["tokensStart"],
+  tokens: ["tknums", "tkbetween", "tkmerge", "tkencode"],
+  "tokens-deep": ["tkwhy", "tkhand", "tkbytes", "tkhindi", "tkapp", "tkchat", "tktyped"],
 } as const;
 export default SCENES;
 
