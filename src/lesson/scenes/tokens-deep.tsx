@@ -1,9 +1,9 @@
-import { ArrowLeftRightIcon, ArrowRightIcon, XIcon } from "lucide-react";
+import { ArrowLeftRightIcon, ArrowRightIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Ask, Bars, Note, now, Paper, Say, Title, wait } from "./shapes";
 import { Card, count, Down, Pairs, Row, Space, Sum, Tok, WIDE, Words } from "./tokens";
-import { BARE, BYTE_TIMES, BYTES, CAPITAL, CHAT, HAND, HINDI_WORD, KINDS, LAMP, LANGUAGES, LONG, MESSAGE, NUMBER, OPENAI_NUMBER, PAGES, REFUND, RUNE } from "./tokens.data";
+import { BARE, BYTE_TIMES, BYTES, CAPITAL, CHAT, HAND, KINDS, LAMP, LANGUAGES, LONG, MESSAGE, NUMBER, OPENAI_NUMBER, PAGES, REFUND, RUNE } from "./tokens.data";
 
 const Sign = ({ children, ms }: { children: ReactNode; ms?: number }) => (
   <span className="sc-in grid h-[2em] min-w-[2em] place-items-center rounded-md border bg-card px-[0.3em] font-medium" style={wait(ms ?? 0)}>{children}</span>
@@ -101,16 +101,14 @@ export function Tkhand({ at }: { at: number }) {
       </div>
     );
   }
-  // The round whose words are shown, and the pair that is marked in them.
-  const round = [0, 0, 1, 1, 2, 3][at]!;
+  // The round whose words are shown, and the pair that is marked in them. It is joined on the screen after its count.
+  const round = [0, 0, 0, 1, 2, 3][at]!;
   const pair = [undefined, FOUND[0], FOUND[0], FOUND[1], FOUND[2], undefined][at];
-  const joined = at === 2;
   return (
     <div className={cn("mx-auto flex max-w-[24em] flex-col gap-[1.1em]", WIDE)}>
-      <Words state={HAND[round]!} mark={pair} added={joined} />
+      <Words state={HAND[round]!} mark={pair} />
       <div {...now(at >= 1 && at <= 4)} className="min-h-[4.6em]">
         {at === 1 || at === 3 || at === 4 ? <Sum state={HAND[round]!} pair={pair!} /> : null}
-        {at === 4 ? <p className="sc-in mt-[0.3em] text-center font-semibold" style={wait(500)}>{FOUND[2]!.join(" + ")} → {FOUND[2]!.join("")}</p> : null}
         {at === 2 ? (
           <>
             <Pairs state={HAND[0]!} most={3} />
@@ -151,9 +149,9 @@ export function Tkbytes({ at }: { at: number }) {
   if (at === 2) {
     return (
       <div className={cn("mx-auto max-w-[24em] text-center", WIDE)}>
-        <Title className="!mb-[0.5em]">The first entries of the list: the 256 bytes</Title>
+        <Title className="!mb-[0.5em]">The 256 byte values</Title>
         <Row>{["0", "1", "2", "3", "4", "5", "…", "253", "254", "255"].map((b, i) => <span key={b} className="sc-in" style={wait(i * 60)}><Id>{b}</Id></span>)}</Row>
-        <p className="sc-fade mt-[1em] border-t pt-[0.8em] text-muted-foreground" style={wait(700)}>After them: one entry for each merge</p>
+        <p className="sc-fade mt-[1em] border-t pt-[0.8em] text-muted-foreground" style={wait(700)}>Then: one entry for each merge</p>
       </div>
     );
   }
@@ -185,12 +183,12 @@ export function Tkbytes({ at }: { at: number }) {
 /** One refund page, with its first lines. */
 const Page = ({ lang, children }: { lang: "en" | "hi"; children?: ReactNode }) => (
   <Paper tag={lang === "en" ? "Refund policy, English" : "The same page in Hindi"} title={<span lang={lang}>{PAGES[lang][0]!.replace(/^#+ /, "")}</span>} className="flex min-w-0 flex-col">
-    <p lang={lang} className="t-small text-muted-foreground">{PAGES[lang][1]!.split(/(?<=[.।])\s/)[0]}</p>
+    <p lang={lang} className="t-small text-muted-foreground">{PAGES[lang][1]!.split(/(?<=[.।])\s/)[0]} …</p>
     {children}
   </Paper>
 );
 const Big = ({ n, unit, on }: { n: ReactNode; unit: string; on?: boolean }) => (
-  <p className={cn("sc-in mt-auto pt-[0.6em] text-center", on && "font-semibold")}><span className="block text-[1.6em] leading-tight font-semibold tabular-nums">{n}</span><span className="t-small text-muted-foreground">{unit}</span></p>
+  <p className={cn("sc-in text-center", on && "font-semibold")}><span className="block text-[1.6em] leading-tight font-semibold tabular-nums">{n}</span><span className="t-small text-muted-foreground">{unit}</span></p>
 );
 
 const FACTOR = (x: number) => `${x}×`;
@@ -202,7 +200,7 @@ function Languages({ at }: { at: number }) {
         <tr className="t-small border-b-[1.5px] border-muted-foreground align-bottom">
           <th scope="col" className="p-[0.3em] text-left font-semibold">Tokenizer of</th>
           {both ? <><th scope="col" className="p-[0.3em] font-semibold">Refund page</th><th scope="col" className="p-[0.3em] font-semibold">Declaration</th></>
-            : <><th scope="col" className="p-[0.3em] font-semibold">English</th><th scope="col" className="p-[0.3em] font-semibold">Hindi</th><th scope="col" className="p-[0.3em] font-semibold">Hindi ÷ English</th></>}
+            : <><th scope="col" className="p-[0.3em] font-semibold">English</th><th scope="col" className="p-[0.3em] font-semibold">Hindi</th><th scope="col" className="p-[0.3em] font-semibold">Hindi ÷ English</th><th scope="col" className="p-[0.3em] font-semibold">Entries with a Hindi letter</th></>}
         </tr>
       </thead>
       <tbody>
@@ -214,7 +212,7 @@ function Languages({ at }: { at: number }) {
               <th scope="row" className="p-[0.3em] py-[0.55em] text-left font-medium">{l.name}</th>
               {both ? [[l.times, rows.map((r) => r.times)] as const, [l.human, rows.map((r) => r.human)] as const].map(([x, all], k) => (
                 <td key={k} className="p-[0.3em]"><span className={cn(ends(all, x) && "rounded border-[1.5px] border-foreground px-[0.25em] font-semibold")}>{FACTOR(x)}</span></td>
-              )) : <><td className="p-[0.3em]">{l.en}</td><td className="p-[0.3em]">{l.hi}</td><td className={cn("p-[0.3em] font-semibold", (at === 8 || fresh) && "text-[1.15em]")}>{FACTOR(l.times)}</td></>}
+              )) : <><td className="p-[0.3em]">{l.en}</td><td className="p-[0.3em]">{l.hi}</td><td className={cn("p-[0.3em] font-semibold", (at === 8 || fresh) && "text-[1.15em]")}>{FACTOR(l.times)}</td><td className="p-[0.3em]">{count(l.hindi)}</td></>}
             </tr>
           );
         })}
@@ -229,8 +227,10 @@ export function Tkhindi({ at }: { at: number }) {
     return (
       <div className={cn("mx-auto flex max-w-[28em] flex-col gap-[0.8em]", WIDE)}>
         <div className="grid grid-cols-2 items-stretch gap-[0.8em]">
-          <Page lang="en">{at === 1 ? <Big n={REFUND.en.tokens.cl100k_base} unit="tokens" on /> : sizes ? <Big n={count(REFUND.en.bytes)} unit="bytes" on /> : null}</Page>
-          <Page lang="hi">{at === 1 ? <Big n="?" unit="tokens" /> : sizes ? <Big n={count(REFUND.hi.bytes)} unit="bytes" on /> : null}</Page>
+          <Page lang="en" />
+          <Page lang="hi" />
+          {at === 1 ? <><Big n={REFUND.en.tokens.cl100k_base} unit="tokens, whole page" on /><Big n="?" unit="tokens, whole page" /></> : null}
+          {sizes ? <><Big n={count(REFUND.en.bytes)} unit="bytes, whole page" on /><Big n={count(REFUND.hi.bytes)} unit="bytes, whole page" on /></> : null}
         </div>
         {at === 1 ? <Note className="text-center">Both through one tokenizer: cl100k_base</Note> : null}
       </div>
@@ -263,12 +263,12 @@ export function Tkhindi({ at }: { at: number }) {
   }
   if (at === 5) {
     return (
-      <div className={cn("mx-auto flex max-w-[24em] flex-col items-center gap-[0.8em]", WIDE)}>
-        <p lang="hi" className="text-[2.4em] leading-tight font-semibold">{HINDI_WORD.word}</p>
-        <p className="t-small text-muted-foreground">{HINDI_WORD.characters} characters</p>
-        <Down />
-        <Row>{HINDI_WORD.ids.map((id, i) => <span key={i} className="sc-in" style={wait(200 + i * 140)}><Id on>{id}</Id></span>)}</Row>
-        <p className="t-small text-muted-foreground">{HINDI_WORD.ids.length} tokens in cl100k_base</p>
+      <div className={cn("mx-auto flex max-w-[20em] flex-col gap-[0.8em]", WIDE)}>
+        <Page lang="hi" />
+        <div className="grid grid-cols-2 gap-[0.8em]">
+          <Big n={count(REFUND.hi.characters)} unit="characters, whole page" on />
+          <Big n={count(REFUND.hi.tokens.cl100k_base)} unit="tokens in cl100k_base" on />
+        </div>
       </div>
     );
   }
@@ -288,6 +288,7 @@ export function Tkhindi({ at }: { at: number }) {
   return (
     <div className={cn("mx-auto max-w-[28em]", WIDE)}>
       <Languages at={at} />
+      {at === 8 ? <Card title="A second text" className="mt-[0.8em] text-center" ms={500}><p className="font-semibold">Universal Declaration of Human Rights, in English and Hindi</p></Card> : null}
       {at === 9 ? <Note className="mt-[0.7em]">Hindi ÷ English tokens. Framed: the lowest and the highest.</Note> : null}
     </div>
   );
@@ -314,8 +315,7 @@ export function Tkapp({ at }: { at: number }) {
           <div {...now(true)} className="grid grid-cols-2 gap-[0.8em]">
             <Card title="In training, the model" className="sc-in"><p className="font-semibold">can learn: one word</p></Card>
             <Card title="Your code compares IDs" className="sc-in" ms={300}>
-              <p className="font-semibold tabular-nums">{LAMP.id} ≠ {BARE.id}</p>
-              <p><Say tone="bad" ms={600}>three different numbers</Say></p>
+              <p><Say tone="bad" ms={600}>no two forms share an ID</Say></p>
             </Card>
           </div>
         ) : null}
@@ -356,7 +356,7 @@ export function Tkapp({ at }: { at: number }) {
           <p className="t-small mb-[0.5em] text-muted-foreground">What the model gets</p>
           <span className="text-[1.3em]"><Id on>{LAMP.id}</Id></span>
         </div>
-        <XIcon aria-label="does not say" className="size-[1.6em] shrink-0 text-muted-foreground" />
+        <p className="max-w-[5em] shrink-0 font-semibold">does not say</p>
         <div>
           <p className="t-small mb-[0.5em] text-muted-foreground">The letters of its token</p>
           <Row className="gap-[0.2em]"><Sign><Space /></Sign>{[..."lamp"].map((c, i) => <Sign key={i} ms={300 + i * 110}>{c}</Sign>)}</Row>
@@ -378,15 +378,15 @@ const MARK = /(<\|[a-z_]+\|>|<\/s>)/;
 const Mk = ({ children, lit }: { children: ReactNode; lit?: boolean }) => <span className={cn("rounded-[0.25rem] border px-[0.2em] whitespace-nowrap", lit ? "border-[1.5px] border-foreground bg-accent font-semibold" : "border-transparent text-muted-foreground")}>{children}</span>;
 const Marked = ({ text, lit = true }: { text: string; lit?: boolean }) => <>{text.split(MARK).map((part, i) => (i % 2 ? <Mk key={i} lit={lit}>{part}</Mk> : <Fragment key={i}>{part}</Fragment>))}</>;
 /** The one text that the model reads. The part that a customer typed has a line at its side. */
-function Joined({ text, typed, lit, title, children, small }: { text: string; typed?: string; lit?: boolean; title: string; children?: ReactNode; small?: boolean }) {
+function Joined({ text, typed, lit, plain, title, children, small }: { text: string; typed?: string; lit?: boolean; plain?: boolean; title: string; children?: ReactNode; small?: boolean }) {
   const at = typed ? text.indexOf(typed) : -1;
   const parts = typed && at >= 0 ? [text.slice(0, at), typed, text.slice(at + typed.length)] : [text];
-  const lines = (s: string) => <Marked text={s.replace("<think>\n\n</think>", "<think> </think>")} lit={lit} />;
+  const lines = (s: string, on = lit) => <Marked text={s.replace("<think>\n\n</think>", "<think> </think>")} lit={on} />;
   return (
     <Card title={title} className="w-full text-left">
       <p className={cn("leading-[1.5] whitespace-pre-wrap", small && "t-small leading-[1.45]")}>
         {lines(parts[0]!)}
-        {parts.length === 3 ? <><span data-now="" className="my-[0.15em] block border-l-[0.2em] border-foreground bg-background pl-[0.4em]">{lines(parts[1]!)}</span>{lines(parts[2]!.replace(/^\n/, ""))}</> : null}
+        {parts.length === 3 ? <><span data-now="" className="my-[0.15em] block border-l-[0.2em] border-foreground bg-background pl-[0.4em]">{lines(parts[1]!, lit && !plain)}</span>{lines(parts[2]!.replace(/^\n/, ""))}</> : null}
       </p>
       {children}
     </Card>
@@ -414,7 +414,7 @@ export function Tkchat({ at }: { at: number }) {
   if (at === 2) {
     return wrap(
       <>
-        <Joined title="Our model" text={CHAT.prompt.split("\n<|im_start|>assistant")[0]!} lit small />
+        <Joined title="Our model" text={CHAT.prompt.split("\n<think>")[0]!} lit small />
         <Joined title="Zephyr 7B, another family" text={OTHER} lit small />
       </>,
     );
@@ -423,6 +423,7 @@ export function Tkchat({ at }: { at: number }) {
     return wrap(
       <>
         <Joined title="What the model reads" text={CHAT.prompt} lit small={at === 3} />
+        {at === 1 ? <Note className="text-center">With the two &lt;think&gt; marks, our model does not write its reasoning first.</Note> : null}
         {at === 3 ? <div className="flex flex-wrap justify-center gap-x-[1.6em]"><Total n={CHAT.tokens} label="tokens in all" /><Total n={CHAT.texts} label="for the two texts alone" ms={300} /></div> : null}
       </>,
     );
@@ -440,28 +441,28 @@ export function Tkchat({ at }: { at: number }) {
           <Card title="From a document"><p><Marked text="… <|im_start|> …" lit={false} /></p></Card>
         </div>
         <Down />
-        <Say tone="bad" ms={400}>never a special token</Say>
+        <Say tone="ok" ms={400}>stays plain text</Say>
       </>,
     );
   }
   return wrap(
     <>
-      <Joined title={at === 8 ? "Two system prompts, the same marks" : "Our prompt, with the typed message"} text={CHAT.withTyped} typed={CHAT.typed} lit={at !== 6} small />
+      <Joined title={at === 8 ? "Two system prompts, the same marks" : "Our prompt, with the typed message"} text={CHAT.withTyped} typed={CHAT.typed} lit plain={at === 6} small />
       {at === 5 ? <Note className="text-center">At the side: typed by the customer.</Note> : null}
-      {at === 6 ? <Total n={CHAT.plain} label="tokens, if the typed marks were plain text" /> : null}
-      {at === 7 ? <div className="flex flex-wrap justify-center gap-x-[1.6em]"><Total n={CHAT.plain} label="as plain text" /><Total n={CHAT.counted} label="counted by the model’s program" ms={300} /></div> : null}
+      {at === 6 ? <Total n={CHAT.plain} label="tokens, if the typed marks stayed plain text" /> : null}
+      {at === 7 ? <div className="flex flex-wrap justify-center gap-x-[1.6em]"><Total n={CHAT.plain} label="typed marks as plain text" /><Total n={CHAT.counted} label="counted by the model’s program" ms={300} /></div> : null}
     </>,
   );
 }
 
-const plainIds = CHAT.typedPlain;
-/** The typed mark as the plain text gives it: several usual tokens. */
-const PIECES = plainIds.slice(plainIds.findIndex((t) => t.t.includes("<")), plainIds.findIndex((t) => t.t.includes(">")) + 1);
+/** The marks that the words speak about show their names; the other added tokens are squares. */
+const NAMED = ["<|im_start|>", "<|im_end|>", "<think>"];
 const Squares = ({ lit }: { lit: boolean }) => (
-  <ul aria-label={`${CHAT.added.length} added tokens`} className="flex max-w-[20em] flex-wrap justify-center gap-[0.3em]">
+  <ul aria-label={`${CHAT.added.length} added tokens`} className="flex max-w-[20em] flex-wrap items-center justify-center gap-[0.3em]">
     {CHAT.added.map((a, i) => {
       const on = lit ? a.passes : a.name === "<|im_start|>" || a.name === "<|im_end|>";
-      return <li key={a.name} aria-label={a.name} className={cn("sc-fade size-[1.25em] rounded-[0.25rem] border-[1.5px]", on ? "border-foreground bg-foreground" : "border-muted-foreground bg-card")} style={wait(i * 25)} />;
+      const named = NAMED.includes(a.name);
+      return <li key={a.name} aria-label={`${a.name}${on ? ", filled" : ""}`} className={cn("sc-fade rounded-[0.25rem] border-[1.5px]", named ? "t-small px-[0.35em] font-semibold whitespace-nowrap" : "size-[1.25em]", on ? "border-foreground bg-foreground text-background" : "border-muted-foreground bg-card")} style={wait(i * 25)}>{named ? a.name : null}</li>;
     })}
   </ul>
 );
@@ -489,8 +490,8 @@ export function Tktyped({ at }: { at: number }) {
   if (at === 2) {
     return wrap(
       <>
-        <p className="t-small text-muted-foreground">The typed {"<|im_end|>"} and the full stop before it, as plain text</p>
-        <Ids list={PIECES} />
+        <p className="t-small text-muted-foreground">The typed {"<|im_end|>"}, encoded as plain text</p>
+        <Row className="gap-[0.5em]">{CHAT.typedMark.map((p, i) => <Tok key={i} t={p.t} id={p.id} />)}</Row>
         <Down />
         <p className="t-small text-muted-foreground">Then your marks around the whole typed text, as IDs</p>
         <Row className="items-center gap-[0.4em]"><Tok on id={CHAT.marks["<|im_start|>"]}>{"<|im_start|>"}</Tok><span className="rounded-md border border-dashed border-control-border px-[0.7em] py-[0.2em]">typed IDs</span><Tok on id={CHAT.marks["<|im_end|>"]}>{"<|im_end|>"}</Tok></Row>

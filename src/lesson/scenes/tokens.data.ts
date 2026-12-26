@@ -13,7 +13,7 @@ export const ROWS = data.rows.map(([id, t]) => ({ id: Number(id), t: String(t) }
 export const LAMP_TOKENS = one(" lamp");
 export const LAMP = one(" lamp")[0]!, BARE = one("lamp")[0]!, CAPITAL = one("Lamp"), BE = one(" be")[0]!;
 export const EARBUDZ = one(" earbudz"), LONG = one(" hydrochlorothiazide"), NUMBER = one("10000"), OPENAI_NUMBER = data.openai["10000"];
-export const RUNE = { sign: "ᚠ", bytes: [...new TextEncoder().encode("ᚠ")], tokens: one("ᚠ") };
+export const RUNE = { sign: "ᚠ", bytes: [...new TextEncoder().encode("ᚠ")] };
 export const BYTES = data.bytes;
 export const WORD_BYTES = [...new TextEncoder().encode("lamp")];
 
@@ -55,7 +55,6 @@ export const LANGUAGES = NAMES.map(([key, name]) => ({
   human: factor(data.udhr.hi.tokens[key], data.udhr.en.tokens[key]), entries: VOCABULARY[key].entries, hindi: VOCABULARY[key].hindi,
 }));
 export const BYTE_TIMES = factor(data.refund.hi.bytes, data.refund.en.bytes);
-export const HINDI_WORD = data.hindi_word;
 export const KINDS = { prose: factor(data.kinds.prose.characters, data.kinds.prose.tokens), codes: factor(data.kinds.codes.characters, data.kinds.codes.tokens) };
 
 const chat = data.chat;
@@ -63,6 +62,6 @@ export const CHAT = {
   system: chat.system, question: chat.question, typed: chat.typed, tokens: chat.tokens, texts: chat.texts, plain: chat.as_text,
   counted: data.model.typed ?? chat.as_special,
   prompt: chat.prompt.trim(), withTyped: chat.prompt.replace(chat.question, chat.typed).trim(),
-  marks: chat.marks, typedPlain: tokens(chat.typed_plain), questionIds: tokens(chat.question_tokens),
+  marks: chat.marks, typedPlain: tokens(chat.typed_plain), typedMark: tokens(chat.typed_mark), questionIds: tokens(chat.question_tokens),
   added: chat.added_tokens.map(([name, passes]) => ({ name: String(name), passes: Boolean(passes) })),
 };

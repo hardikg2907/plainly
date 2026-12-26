@@ -67,14 +67,14 @@ export function Tknums({ at }: { at: number }) {
         <Vocabulary lit={at >= 3} space={at === 4} />
         <div className="flex flex-col items-center gap-[0.8em]">
           <Model className="min-w-[7em]"><span aria-hidden="true" className="text-[1.3em] tracking-[0.3em] text-muted-foreground">×+</span></Model>
-          {at === 4 ? <p className="sc-in t-small flex items-center gap-[0.4em] font-semibold"><Space on />is a space</p> : null}
+          <p className="t-small flex items-center gap-[0.4em] font-semibold"><Space on />is a space</p>
         </div>
       </div>
     );
   }
   const words = ["Your", "lamp", "will"];
-  const tokens = SHORT.map((s) => <Tok key={s.id} flip={`t-${s.id}`} t={s.t} id={at === 7 || at === 9 ? undefined : <span data-flip={`id-${s.id}`} className="inline-block">{s.id}</span>} quiet={at === 7 || at === 9} />);
-  const inside = at === 7 || at === 9;
+  const tokens = SHORT.map((s) => <Tok key={s.id} flip={`t-${s.id}`} t={s.t} id={at >= 7 ? undefined : <span data-flip={`id-${s.id}`} className="inline-block">{s.id}</span>} quiet={at >= 7} />);
+  const inside = at >= 7;
   return (
     <div className={cn("mx-auto flex max-w-[24em] flex-col gap-[0.5em]", WIDE)}>
       {/* The message. */}
@@ -224,7 +224,7 @@ export function Tkbetween({ at }: { at: number }) {
 /** The words of a merge example in their parts, with how often each one stands in the text. */
 export function Words({ state, mark, added }: { state: Round; mark?: readonly [string, string]; added?: boolean }) {
   return (
-    <ul aria-label="The words of the text in their parts" className="flex flex-col gap-[0.35em]">
+    <ul aria-label="The words of the text in their parts" className="mx-auto flex flex-col gap-[0.35em]" style={{ width: `${Math.max(...state.words.map(({ parts }) => parts.join("").length)) * 2.15 + 5}em` }}>
       {state.words.map(({ parts, times }, w) => {
         const hits = new Set<number>();
         parts.forEach((p, i) => { if (mark && p === mark[0] && parts[i + 1] === mark[1]) { hits.add(i); hits.add(i + 1); } });
@@ -232,9 +232,9 @@ export function Words({ state, mark, added }: { state: Round; mark?: readonly [s
         const has = hits.size > 0 || parts.some(made);
         let start = 0;
         return (
-          <li key={w} className="grid grid-cols-[3em_1fr_3em] items-center gap-[0.5em]">
-            <span className="t-small text-right text-muted-foreground tabular-nums">× {times}</span>
-            <span className="flex flex-wrap gap-[0.25em]">
+          <li key={w} className="flex items-center gap-[0.6em]">
+            <span className="t-small w-[2.4em] shrink-0 text-right text-muted-foreground tabular-nums">× {times}</span>
+            <span className="flex gap-[0.25em]">
               {parts.map((p, i) => {
                 const key = `${w}-${start}`;
                 start += p.length;
@@ -264,6 +264,7 @@ export const Pairs = ({ state, lit = 1, most }: { state: Round; lit?: number; mo
 );
 
 const MERGED = TOY.slice(0, 3).map((r) => [r.pairs[0]!.a, r.pairs[0]!.b] as [string, string]);
+const rule = (i: number) => `${MERGED[i]!.join(" + ")} → ${MERGED[i]!.join("")}`;
 const Merges = ({ lit, muted, list = MERGED }: { lit?: number; muted?: number[]; list?: [string, string][] }) => (
   <ol className="flex flex-col gap-[0.3em]">
     {list.map(([a, b], i) => (
@@ -291,7 +292,7 @@ export function Tkmerge({ at }: { at: number }) {
       </div>
     );
   }
-  if (at === 7) {
+  if (at === 9) {
     return (
       <div className={cn("mx-auto flex max-w-[24em] flex-col items-center gap-[0.8em] text-[1.15em]", WIDE)}>
         <Row><Tok t="lamp" /></Row>
@@ -305,7 +306,8 @@ export function Tkmerge({ at }: { at: number }) {
     return (
       <div className={cn("mx-auto flex max-w-[24em] flex-col items-center gap-[0.8em]", WIDE)}>
         <Card title="Our tiny example" className="text-center">
-          <Row>{[..."shipoc", "sh", "ip", "ship"].map((c) => <Tok key={c} t={c} />)}</Row>
+          <Row>{[..."shipoc", ...MERGED.map((m) => m.join(""))].map((c) => <Tok key={c} t={c} />)}</Row>
+          <p className="mt-[0.4em] font-semibold">{MERGED.length} merges</p>
         </Card>
         <Down />
         <Card title="Our model’s tokenizer" className="w-full text-center" ms={400}>
@@ -315,28 +317,39 @@ export function Tkmerge({ at }: { at: number }) {
       </div>
     );
   }
-  // One text stays on the screen for six thoughts. `seen` is how many merges its words have had.
-  const seen = at <= 2 ? 0 : at === 3 ? 1 : at === 4 ? 2 : 3;
-  const made = at >= 3 && at <= 5;
-  const mark = at === 2 ? MERGED[0] : made ? MERGED[seen - 1] : undefined;
+  // One text stays on the screen for seven thoughts. A pair stands apart with its count before it is joined.
+  // `seen` is how many merges its words have had.
+  const seen = [0, 0, 0, 1, 1, 2, 3, 3][at]!;
+  const joined = at === 3 || at === 6;
+  const mark = at === 2 || at === 3 ? MERGED[0] : at === 4 ? MERGED[1] : at === 5 || at === 6 ? MERGED[2] : undefined;
   const state = TOY[seen]!;
+  const fresh = at === 3 || at === 5 || at === 6;
   return (
     <div className={cn("mx-auto flex max-w-[24em] flex-col gap-[0.9em]", WIDE)}>
-      <Words state={state} mark={mark} added={made} />
-      <div {...now(at === 2)} className="min-h-[3.4em]">
+      <Words state={state} mark={mark} added={joined} />
+      <div {...now(at === 2 || at === 4)} className="min-h-[3.4em] text-center">
         {at === 2 ? (
           <>
             <Sum state={TOY[0]!} pair={MERGED[0]!} />
             <div className="t-small mt-[0.3em]"><Pairs state={TOY[0]!} /></div>
           </>
-        ) : made && seen > 1 ? <Sum state={TOY[seen - 1]!} pair={mark!} /> : at === 3 ? <p className="text-center font-semibold">{MERGED[0]!.join(" + ")} → {MERGED[0]!.join("")}: merge 1</p> : null}
+        ) : null}
+        {at === 3 ? <p className="font-semibold">{rule(0)}: merge 1</p> : null}
+        {at === 4 ? <Sum state={TOY[1]!} pair={MERGED[1]!} /> : null}
+        {at === 5 ? (
+          <>
+            <p className="t-small mb-[0.3em] text-muted-foreground">merge 2: {rule(1)}</p>
+            <Sum state={TOY[2]!} pair={MERGED[2]!} />
+          </>
+        ) : null}
+        {at === 6 ? <p className="font-semibold">{rule(2)}: merge 3</p> : null}
       </div>
-      <div {...now(at === 1 || at === 6)} className={cn("min-h-[7em]", at !== 6 && "flex flex-col items-center")}>
-        {at === 6 ? (
+      <div {...now(at === 1 || at === 7)} className={cn("min-h-[7em]", at !== 7 && "flex flex-col items-center")}>
+        {at === 7 ? (
           <div className="flex flex-col items-center"><Merges /></div>
         ) : (
           <Card title="The list" className="text-center">
-            <Row>{[..."shipoc", ...MERGED.slice(0, seen).map(([a, b]) => a + b)].map((c, i) => <Tok key={c} t={c} on={i >= 6 && i === 5 + seen} />)}</Row>
+            <Row>{[..."shipoc", ...MERGED.slice(0, seen).map((m) => m.join(""))].map((c, i) => <Tok key={c} t={c} on={fresh && i === 5 + seen} />)}</Row>
           </Card>
         )}
       </div>
@@ -408,10 +421,7 @@ export function Tkencode({ at }: { at: number }) {
       <p className="text-center">A rare character<span className="block text-[2.4em] leading-tight font-semibold">{RUNE.sign}</span></p>
       <Down />
       <Title className="!mb-0">Its {RUNE.bytes.length} bytes</Title>
-      <Row className="gap-[0.6em]">{RUNE.bytes.map((b, i) => <span key={i} className="sc-in" style={wait(200 + i * 150)}><Tok><span className="tabular-nums">{b}</span></Tok></span>)}</Row>
-      <Down />
-      <Title className="!mb-0">{RUNE.tokens.length} token IDs</Title>
-      <Row className="gap-[0.6em]">{RUNE.tokens.map((s, i) => <span key={i} className="sc-in" style={wait(700 + i * 150)}><Tok on><span className="tabular-nums">{s.id}</span></Tok></span>)}</Row>
+      <Row className="gap-[0.6em]">{RUNE.bytes.map((b, i) => <span key={i} className="sc-in" style={wait(200 + i * 150)}><Tok on><span className="tabular-nums">{b}</span></Tok></span>)}</Row>
     </div>
   );
 }
