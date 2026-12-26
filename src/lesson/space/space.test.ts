@@ -95,7 +95,7 @@ describe("the drawings with places that we made up", () => {
   it("show the closest page that the words name", () => {
     for (const size of SIZES) for (const { dots, lines } of MODELS) {
       const at = (id: string) => { const d = dots.find((x) => x.id === id)!; return placeIn({ width: size[0], height: size[1] }, d.x, d.y); }, q = at("q");
-      const far = dots.filter((d) => d.id !== "q").map((d) => ({ id: d.id, l: Math.hypot(at(d.id).x - q.x, at(d.id).y - q.y) })).sort((a, b) => a.l - b.l);
+      const far = dots.filter((d) => d.id !== "q" && !d.ghost).map((d) => ({ id: d.id, l: Math.hypot(at(d.id).x - q.x, at(d.id).y - q.y) })).sort((a, b) => a.l - b.l);
       expect(far[0]!.id, String(size)).toBe(lines[0]!.to);
       expect(far[1]!.l / far[0]!.l, String(size)).toBeGreaterThan(1.3);
     }

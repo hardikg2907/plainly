@@ -2,7 +2,7 @@ import { CircleHelpIcon, CpuIcon, FilesIcon, type LucideIcon, MessageSquareIcon 
 import { createElement, type CSSProperties, type ReactNode, useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
-import { ASKED, ASKED_NEXT, ASKED_NUMBERS, FOUND, LAMP, PAGE_COUNT, ROWS, SAVED } from "./embed-deep.data";
+import { ASKED, ASKED_NEXT, ASKED_NUMBERS, FOUND, LAMP, LENGTHS, PAGE_COUNT, ROWS, SAVED } from "./embed-deep.data";
 import { arrowsPlot, type Arrow, cosine, dot, HOURS, type Label, learnPlot, length, list, LONG, PAGE, pairs, type Plot, type Point, pointAt, Q, score, SECONDS, SENTENCES, START, turned } from "./embed-deep.math";
 import { Ask, Formula, Mark, Note, now, Paper, range, wait } from "./shapes";
 
@@ -82,7 +82,27 @@ const Time = ({ name, value, time, ms }: { name: string; value: number; time: st
   </div>
 );
 
+const TOOLS = [
+  { head: "Models that make vectors", items: [["embeddinggemma", "runs on your own machine"], ["OpenAI’s embedding models", "used through an API"]] },
+  { head: "Places that store and search them", items: [["pgvector", "added to Postgres"], ["Qdrant", "a vector database"]] },
+];
+const Tools = () => (
+  <div className={cn("mx-auto flex max-w-[28em] flex-col gap-[1.2em] max-[899px]:gap-[0.7em]", WIDE)}>
+    {TOOLS.map((group, g) => (
+      <div key={group.head} className="sc-in" style={wait(g * 250)}>
+        <p className="t-small mb-[0.4em] text-muted-foreground">{group.head}</p>
+        <ul className="flex flex-col gap-[0.35em]">
+          {group.items.map(([name, is]) => (
+            <li key={name} className="flex flex-wrap items-baseline justify-between gap-x-[0.8em] rounded-lg border bg-card px-[0.8em] py-[0.4em] max-[899px]:py-[0.25em]"><b className="font-semibold">{name}</b><span className="t-small text-muted-foreground">{is}</span></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+);
+
 export function Once({ at }: { at: number }) {
+  if (at === 3) return <Tools />;
   if (at < 2) return (
     <div className={cn("mx-auto max-w-[34em]", WIDE)}>
       <Time name={`All ${count(pairs(SENTENCES))} pairs, read together`} value={1} time={`${HOURS} hours`} ms={0} />
@@ -270,8 +290,34 @@ const Given = ({ name, numbers, page }: { name: string; numbers: Point; page?: b
 /** The grid is as large as the window allows with the words and the sum under it. */
 const ARROWS = "w-[min(100%,36em,calc((100dvh-25rem)*var(--shape)))] min-w-[min(100%,18rem)] max-[899px]:min-w-[min(100%,16.75rem)] max-[899px]:w-[min(100%,16.75rem)] max-[899px]:[@media(max-height:700px)]:min-w-0 max-[899px]:[@media(max-height:700px)]:w-[13.75rem]";
 
+/** Real vectors of the model, and what their length of 1 does to the formula. */
+function Unit() {
+  const rows = [{ who: <Who>Query</Who>, numbers: ASKED_NUMBERS, long: LENGTHS.query }, { who: <Who page>Lost deliveries</Who>, numbers: SAVED[0]!.numbers, long: LENGTHS.page }];
+  return (
+    <div className={cn("mx-auto max-w-[28em]", WIDE)}>
+      <ul className="flex flex-col gap-[0.6em]">
+        {rows.map((r, i) => (
+          <li key={i} className="sc-in rounded-lg border bg-card px-[0.9em] py-[0.5em]" style={wait(i * 150)}>
+            {r.who}
+            <span className="flex flex-wrap items-baseline justify-between gap-x-[0.8em]">
+              <span className="t-small flex gap-[0.6em] font-mono"><Numbers values={r.numbers} /></span>
+              <span>length <b className="font-semibold">{r.long.toFixed(2)}</b></span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="sc-in mt-[1.2em] text-center" style={wait(450)}>
+        <p className="whitespace-nowrap">cosine = q · p ÷ (1 × 1)</p>
+        <p className="mt-[0.3em] font-semibold whitespace-nowrap">cosine = q · p</p>
+      </div>
+      <Note className="mt-[0.8em] text-center" ms={500}>q is the query, p is the page.</Note>
+    </div>
+  );
+}
+
 export function Arrows({ at }: { at: number }) {
   const [turn, setTurn] = useState(START);
+  if (at === 10) return <Unit />;
   const plot = arrowsPlot(at, turn), below = under(at, turn, setTurn);
   return (
     <div className="mx-auto max-w-[36em]">
@@ -352,10 +398,17 @@ export function Opposite({ at }: { at: number }) {
   if (at === 1) return <Rows />;
   if (at === 0) {
     const [before, after] = LAMP.opposite.split(" not ");
+    const scored = (text: ReactNode, value: number, ms: number) => (
+      <div className="sc-in" style={wait(ms)}>
+        <Paper>{text}.<span className="mt-[0.5em] block w-fit rounded-md border border-meaning bg-meaning-soft px-[0.6em] font-semibold">Score {score(value)}</span></Paper>
+      </div>
+    );
     return (
-      <div className="mx-auto flex max-w-[30em] flex-col gap-[1em] text-[1em] min-[900px]:text-[1.4em]">
-        <div className="sc-in"><Paper>{LAMP.text}.</Paper></div>
-        <div className="sc-in" style={wait(350)}><Paper>{before} <Mark>not</Mark> {after}.</Paper></div>
+      <div className="mx-auto flex max-w-[30em] flex-col gap-[0.7em] text-[1em] min-[900px]:text-[1.25em]">
+        <div className="sc-in"><Paper><b className="font-semibold">{LAMP.text}.</b></Paper></div>
+        <p className="sc-fade t-small text-muted-foreground" style={wait(250)}>Its score with each of these:</p>
+        {scored(<>{before} <Mark>not</Mark> {after}</>, LAMP.toOpposite, 350)}
+        {scored(LAMP.same, LAMP.toSame, 600)}
       </div>
     );
   }

@@ -26,7 +26,7 @@ export function Drawn({ drawing: { dots, lines }, label, head }: { drawing: Draw
             const [x, y, anchor] = SIDE[d.side], { x: left, y: top } = placeIn(box, d.x, d.y);
             return (
               <g key={d.id} className="sp-move" style={{ transform: `translate(${left}px, ${top}px)` }}>
-                <circle r={d.asks ? 8.5 : 6.5} strokeWidth="2" className={cn("stroke-panel", d.asks ? "fill-meaning" : "fill-muted-foreground")} />
+                <circle r={d.asks ? 8.5 : 6.5} strokeWidth="2" strokeDasharray={d.ghost ? "3 3" : undefined} className={cn(d.ghost ? "sc-fade fill-none stroke-foreground" : cn("stroke-panel", d.asks ? "fill-meaning" : "fill-muted-foreground"))} />
                 <text x={x} y={y} dy="0.35em" textAnchor={anchor} fontSize={box.width < TALL ? 15 : 17} className={cn("sp-halo font-semibold", d.asks ? "fill-meaning" : "fill-foreground")}>{d.name}</text>
               </g>
             );

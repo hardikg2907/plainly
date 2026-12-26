@@ -30,7 +30,7 @@ function Points({ layout: l, names = [], lines = [], only, scores, good, away, a
   const color = (id: string) => (good === id ? "fill-good" : lines.includes(id) ? "fill-meaning" : names.includes(id) ? "fill-foreground" : "fill-muted-foreground/75");
   return (
     <>
-      <g className={cn("sp-soft", l.arcs.length ? "opacity-100" : "opacity-0")} aria-hidden="true">
+      <g className={cn("sp-soft", l.arcs.length && scores ? "opacity-100" : "opacity-0")} aria-hidden="true">
         {l.arcs.map((a) => <path key={a.value} d={a.path} fill="none" strokeWidth="1.5" className="sc-fade stroke-border" style={wait(500)} />)}
         {scores ? l.arcs.map((a) => <text key={a.value} x={a.x} y={a.y} dy="0.35em" textAnchor="middle" fontSize="14" className="sc-fade sp-halo fill-muted-foreground">{a.value}</text>) : null}
       </g>

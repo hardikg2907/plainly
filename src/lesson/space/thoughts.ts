@@ -30,7 +30,6 @@ export interface Thought {
 const REAL = "Scores from the model embeddinggemma.";
 /** The lesson goes through these pictures in this order. */
 export const THOUGHTS: Thought[] = [
-  { mode: "map", only: [LOST], names: [LOST] },
   { mode: "map" },
   { mode: "map", names: LAMPS },
   { mode: "map", head: true },
@@ -42,6 +41,7 @@ export const THOUGHTS: Thought[] = [
   { mode: "fan", q: PARCEL, names: [LOST, SIZE], lines: [LOST, SIZE], scores: true },
   { mode: "fan", q: LAMP, names: LAMPS, lines: LAMPS, after: 850 },
   { mode: "fan", q: LAMP, names: [GUARANTEE], lines: [GUARANTEE], good: GUARANTEE },
+  { mode: "fan", q: LAMP, names: QUESTIONS[LAMP]!.five, lines: QUESTIONS[LAMP]!.five, good: GUARANTEE },
 ];
 
 const drawn = (ids: string[]) => [...new Set(ids)].filter((id) => PAGES.some((p) => p.id === id));

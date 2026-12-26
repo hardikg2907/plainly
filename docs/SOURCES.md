@@ -169,6 +169,13 @@ With whole pages and not pieces, the first model finds the same number. The othe
 | then, beat | For 8 of 12 sentences, the opposite has a higher score than the same meaning in other words. | measured | supported | `opposites.json`. We wrote the sentences, so this shows only that it happens. |
 | beat | Researchers saw the same with other embedding models. | fact | supported | [Cao 2025](https://arxiv.org/abs/2504.00584): “interpreting negated text pairs as semantically similar” |
 | build | The search with real numbers finds “Lost deliveries” first. | measured | supported | `public/data/vectors.json`. The scores are within 0.002 of `search.json`. |
+| beat, picture | Embedding models and places for vectors: embeddinggemma on your own machine, OpenAI’s through an API, pgvector for Postgres, Qdrant. | fact | supported | [Ollama library](https://ollama.com/library/embeddinggemma): “on-device”. [OpenAI guide](https://developers.openai.com/api/docs/guides/embeddings): “the embeddings API endpoint”. [pgvector README](https://github.com/pgvector/pgvector): “vector similarity search for Postgres”. [Qdrant](https://qdrant.tech/documentation/overview/): “Each point consists of a vector”. |
+| beat, word | Many embedding models, also ours, give vectors of length 1. | fact, measured | supported | [pgvector README](https://github.com/pgvector/pgvector): “normalized to length 1 (like OpenAI embeddings)”. `public/data/vectors.json`: each length is 1.00. |
+| beat | Give the model the top 5, not only the first result. | advice | our own advice | [Azure, retrieval phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval) names “top 5 or top 10” for reranked chunks. In our data, the guarantee page is at place 4. |
+| beat | Search returns as many pages as you ask for, also when none fits. | fact | supported | It follows from how it works: the build sorts all pages and takes the first k. |
+| beat | The flat map only tries to keep similar pages close. | fact | supported | `scripts/build_search_data.mjs` moves the points until map distance follows similarity. |
+| beat | Build the new vectors next to the old ones, then switch pages and queries together. | advice | our own advice | It follows from one model for queries and pages. |
+| beat, picture | The earbuds question finds “Refund policy” with 0.74. | measured | supported | `search.json`, read by `src/lib/search.ts`. |
 
 ## Document parsing
 

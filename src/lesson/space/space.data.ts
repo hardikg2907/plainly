@@ -5,6 +5,6 @@ const { chunks, sims } = data.sets.section;
 export const PAGES = data.pages.filter((p) => data.map.pages[p.id]).map((p) => ({ id: p.id, name: titleOf[p.id]!.replace(/,.*$/, ""), at: data.map.pages[p.id]! }));
 /** `scores` has the place of PAGES. `first` is the closest page of all, and `place` is where the right page stands. */
 export const QUESTIONS = data.questions.map((q, i) => (q.kind !== "plain" ? null : {
-  text: q.question, right: q.page, at: data.map.questions[String(q.id)]!, first: titleOf[rank("meaning", i)[0]!.page]!, firstId: rank("meaning", i)[0]!.page, place: placeOf("meaning", i),
+  text: q.question, right: q.page, at: data.map.questions[String(q.id)]!, first: titleOf[rank("meaning", i)[0]!.page]!, firstId: rank("meaning", i)[0]!.page, place: placeOf("meaning", i), five: rank("meaning", i).slice(0, 5).map((h) => h.page),
   scores: PAGES.map((p) => Number(Math.max(...chunks.flatMap((c, n) => (c.page === p.id ? [sims[i]![n]!] : []))).toFixed(4))),
 }));
