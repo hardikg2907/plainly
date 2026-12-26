@@ -304,6 +304,22 @@ describe("watch, and then read", () => {
     await user.keyboard("{Enter}");
     expect(words().textContent).not.toBe(here);
   });
+  it("a reload comes back to the same thought, and going back does not lose it", async () => {
+    const user = userEvent.setup();
+    store.saveStep("embed", "map");
+    render(<Player lesson={embed} />);
+    await user.keyboard("{Enter}");
+    const second = words().textContent;
+    await user.keyboard("{Backspace}");
+    cleanup();
+    store.replaceAll(store.clean(JSON.parse(JSON.stringify(store.get())))!);
+    render(<Player lesson={embed} />);
+    expect(words().textContent).toBe(second);
+    cleanup();
+    store.saveStep("embed", "map", 30);
+    render(<Player lesson={embed} />);
+    expect(words().textContent).not.toBe("");
+  });
   it("going back shows the thought at once", async () => {
     const user = userEvent.setup();
     store.saveStep("embed", "map");

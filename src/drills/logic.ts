@@ -1,4 +1,4 @@
-import { DRILL_LIST as DRILLS, type DrillBase as Drill, LESSON_LIST as LESSONS } from "@/content/outline";
+import { DRILL_LIST as DRILLS, type DrillBase as Drill } from "@/content/outline";
 import type { Progress } from "@/lib/store";
 
 type State = Pick<Progress, "drills" | "lessons">;
@@ -21,7 +21,6 @@ export function nextDrill(p: State, id: string): Drill {
   if (fresh && !p.drills[fresh.id]) return fresh;
   return all.find((d) => d.id !== id && !p.drills[d.id]) ?? fresh ?? all.find((d) => d.id !== id)!;
 }
-export const nextLesson = (p: State) => LESSONS.find((l) => !p.lessons[l.id]?.done);
 
 /** Reads "1,650", "1 650", "3.1", "3,1", "27%" and "3.1 GB". */
 export function readAmount(text: string, unit = "") {

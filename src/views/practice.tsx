@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Figure } from "@/components/figures";
 import { Hero, HeroTime } from "@/components/hero";
 import { Link } from "@/components/link";
+import { LessonGo } from "@/components/lesson-go";
 import { List, Minutes, Row } from "@/components/list";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -10,13 +11,13 @@ import { DRILL_LINES, drillLine, PROJECT_LINES, type ProjectLine } from "@/conte
 import { CHAPTER_LIST as CHAPTERS } from "@/content/outline";
 import { countOf, type Filter, FILTERS, keepFilter, lastFilter, showDrills, showProjects } from "@/drills/filter";
 import { preloadKind } from "@/drills/kinds";
-import { drillsOf, nextLesson, suggest } from "@/drills/logic";
+import { drillsOf, suggest } from "@/drills/logic";
 import { DrillRow } from "@/drills/row";
 import { sayDay } from "@/lib/dates";
 import { cameBack, path } from "@/lib/router";
 import { type Progress, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { chapterCount, count, drillsIn, ticksOf } from "@/progress/logic";
+import { chapterCount, count, drillsIn, isHalf, lessonsLeft, ticksOf } from "@/progress/logic";
 import { arrive } from "@/search/arrive";
 
 function Suggested({ p }: { p: Progress }) {
@@ -27,11 +28,10 @@ function Suggested({ p }: { p: Progress }) {
       <HeroTime>{drill.minutes} min</HeroTime>
     </Hero>
   );
-  const lesson = nextLesson(p)!;
+  const lesson = lessonsLeft(p)[0]!;
   return (
-    <Hero lesson={lesson.id} title="Start with a lesson" text="Each drill uses an idea from a lesson. The drills get ready as you finish the lessons.">
-      <Button asChild variant="hero" size="lg"><Link to={`/lesson/${lesson.id}`}><PlayIcon aria-hidden="true" strokeWidth={2.4} />Start the lesson</Link></Button>
-      <HeroTime>{lesson.minutes} min</HeroTime>
+    <Hero lesson={lesson.id} title={isHalf(p, lesson) ? "Go on with your lesson" : "Start with a lesson"} text="Each drill uses an idea from a lesson. The drills get ready as you finish the lessons.">
+      <LessonGo p={p} id={lesson.id} />
     </Hero>
   );
 }
@@ -66,7 +66,7 @@ function Filters({ p, now, onPick }: { p: Progress; now: Filter; onPick: (f: Fil
 
 /** Says what makes a drill ready, because an empty list alone looks like a fault. */
 function NothingReady({ p, onAll }: { p: Progress; onAll: () => void }) {
-  const lesson = nextLesson(p);
+  const lesson = lessonsLeft(p)[0];
   return (
     <div className="flex flex-col items-start gap-4 rounded-[0.625rem] border border-dashed border-control-border px-5 py-7">
       <div>

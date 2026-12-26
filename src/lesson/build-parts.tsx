@@ -3,6 +3,7 @@ import { type FormEvent, type RefObject, useEffect, useRef, useState } from "rea
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import type { BuildPart, BuildStep } from "@/content/types";
+import { useDraft } from "@/drills/draft";
 import { Editor } from "@/drills/editor";
 import { passed, PythonFault, type Running, say } from "@/drills/python";
 import { Hint, Prose, Verdict } from "@/drills/said";
@@ -15,7 +16,7 @@ import { OwnComputer } from "./own-computer";
 import type { BuildProps } from "./build-place";
 import { CodeAbove, CodeLabel } from "./code-above";
 import { GapCode, gapId } from "./gap-code";
-import { assemble, fitting, functionsIn, gapsIn, isEmpty, namesAt, sameTexts, type Trouble, troubleOf } from "./gaps";
+import { assemble, fitting, functionsIn, gapsIn, isEmpty, namesAt, sameTexts, plainError, type Trouble, troubleOf } from "./gaps";
 import { focusNext, Foot, MainButton, Screen } from "./screen";
 import { seen, showResult } from "./seen";
 
@@ -70,6 +71,8 @@ function Part({ lesson, step, parts, part, right, gaps, save, python, moved }: P
   const [tried, setTried] = useState(false);
   const here = useRef(true), wrote = useRef(false);
   const field = (i: number) => document.getElementById(gapId(i));
+  /** The button that had the focus is gone. On a phone a focused gap would open the keyboard over the hint. */
+  const toTask = () => (isTouch() ? toTitle() : field(0)?.focus({ preventScroll: true }));
 
   useEffect(() => {
     here.current = true;
@@ -176,7 +179,7 @@ function Part({ lesson, step, parts, part, right, gaps, save, python, moved }: P
         <div className={right ? "hidden" : "flex flex-col gap-2.5"}>
           {hint ? <Hint text={part.hint} /> : null}
           <div className="flex min-h-9 flex-wrap gap-2.5">
-            {hint ? null : <Button id="hint" variant="outline" size="sm" onClick={() => setHint(true)}>Show a hint</Button>}
+            {hint ? null : <Button id="hint" variant="outline" size="sm" onClick={() => { setHint(true); toTask(); }}>Show a hint</Button>}
             {tried ? <Button variant="ghost" size="sm" onClick={show}>Show me</Button> : null}
           </div>
         </div>
@@ -221,9 +224,9 @@ const wholeCode = (step: BuildStep, parts: BuildPart[], gaps: Gaps) => assemble(
 const withLastLine = (code: string, line: string) => { const lines = code.trimEnd().split("\n"); return `${[...(lines.at(-1)!.startsWith("print(") ? lines.slice(0, -1) : lines), line].join("\n")}\n`; };
 
 /** The code from the answers of the reader. They can run it and change it. */
-function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props & { ran: boolean; onRan: () => void }) {
+function Finished({ lesson, step, parts, gaps, save, python, moved, ran, onRan }: Props & { ran: boolean; onRan: () => void }) {
   const first = wholeCode(step, parts, gaps);
-  const [code, setCode] = useState(first);
+  const [code, setCode] = useDraft(`${lesson}.${step.id}.done`, first, true);
   const [typing, setTyping] = useState(false);
   const [out, setOut] = useState<Outcome | null>(null);
   const here = useRef(true);
@@ -238,7 +241,8 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
     if (!seen()) return;
     const result = await python.ask(now, []);
     if (!result || !here.current) return;
-    onRan();
+    // The closing words speak about what came out, so they wait for a run without a mistake.
+    if (typeof result === "object" && !result.error) onRan();
     setOut(result);
   };
   const change = (line: string) => { const next = withLastLine(code, line); setCode(next); void run(next); };
@@ -269,7 +273,7 @@ function Finished({ step, parts, gaps, save, python, moved, ran, onRan }: Props 
         </form>
         <div className="flex min-h-9 flex-wrap items-center gap-2.5">
           {ran ? <Button variant="outline" size="sm" aria-disabled={python.busy} onClick={() => void run()}>Run it again</Button> : null}
-          {code === first ? null : <Button variant="ghost" size="sm" onClick={() => setCode(first)}>Put the first code back</Button>}
+          {code === first ? null : <Button variant="ghost" size="sm" onClick={() => { setCode(first); focusNext(); }}>Put the first code back</Button>}
           {python.busy && python.status === "starting" ? <p role="status" className="type-label text-muted-foreground">Python is still starting. Your code runs as soon as it is ready.</p> : null}
         </div>
         <div aria-live="polite">{out ? <div data-result="" className="scroll-mt-4 scroll-mb-6"><Output out={out} miss={step.tries?.miss} /></div> : null}</div>
@@ -286,7 +290,7 @@ function Output({ out, miss }: { out: Outcome; miss?: string }) {
   return (
     <div className="flex flex-col gap-3">
       {out.printed ? <div><p className="type-label mb-1 font-semibold text-muted-foreground">What came out</p><pre className="max-h-60 overflow-auto rounded-[0.625rem] border bg-background px-4 py-3 font-mono text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{out.printed.trimEnd()}</pre></div> : null}
-      {out.error ? <Verdict right={false} title="Your code stopped with a mistake.">{miss && out.error.text.startsWith("KeyError") ? <span className="mb-1 block">{miss}</span> : null}<span className="font-mono text-sm">{say(out.error)}</span></Verdict> : out.printed ? null : <p>Your code ran, and it printed nothing. <code className="font-mono text-sm">print(…)</code> shows a value.</p>}
+      {out.error ? <Verdict right={false} title="Your code stopped with a mistake."><RichText text={miss && out.error.text.startsWith("KeyError") ? miss : plainError(out.error.text)} /><span className="type-label mt-1.5 block wrap-anywhere text-muted-foreground">Python says: <span className="font-mono">{say(out.error)}</span></span></Verdict> : out.printed ? null : <p>Your code ran, and it printed nothing. <code className="font-mono text-sm">print(…)</code> shows a value.</p>}
     </div>
   );
 }

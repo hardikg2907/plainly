@@ -52,7 +52,7 @@ Also read parts 2 to 4 of `docs/TEACHING.md`. Look at each screen alone, large e
 Play each lesson yourself, on a phone size and on a desktop, in the dark and the light theme.
 
 1. What is cut, too small, empty, on top of something else, or hard to read?
-2. What scrolls on the phone, except builds and the end?
+2. What scrolls on the phone, except builds and the end? Turn it on its side too (667 × 375): are the words of each thought in view?
 3. One lesson with the keyboard alone, from start to end.
 4. Wrong answers, hints, an empty input, an input that nobody expects: does each one help?
 5. Leave a lesson in the middle, load the page again, and go on. Is everything still there?

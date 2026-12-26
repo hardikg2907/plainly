@@ -86,7 +86,7 @@ export function Whole({ lesson, step, active, bar, onBack, onNext, python, onPar
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {how ? <Button variant="outline" size="sm" aria-disabled={busy || status === "failed"} className="aria-disabled:opacity-45" onClick={run}>{busy ? "Running" : "Run the tests again"}</Button> : null}
-            {code === step.starter ? null : <Button variant="ghost" size="sm" onClick={() => { const mine = code; setCode(step.starter); notify("Your code is at the start again.", () => setCode(mine)); }}>Start again</Button>}
+            {code === step.starter ? null : <Button variant="ghost" size="sm" onClick={() => { const mine = code; setCode(step.starter); focusNext(); notify("Your code is at the start again.", () => setCode(mine)); }}>Start again</Button>}
             <PythonStatus status={status} busy={busy} />
           </div>
           <OutcomeView outcome={outcome} status={status} busy={busy} stale={stale} about={step.tests} fold />

@@ -183,6 +183,25 @@
 @media (max-height: 467px), (max-height: 520px) and (max-width: 899px) {
   .lesson-bar { height: 3.25rem; }
   .lesson-foot { height: 4rem; }
-  .lesson-story .lesson-text { position: static; }
+  /* The map needs some height for its names, so here it scrolls. */
+  .lesson-sides > .lesson-picture.lesson-fill { overflow-y: auto; }
+  .lesson-fill > .lesson-inner { position: relative; height: max(100%, 19rem); }
+  .lesson-fill:has(.lesson-try) > .lesson-inner { height: max(100%, 22.25rem); }
 }
-@media (max-height: 520px) and (max-width: 899px) { .lesson-bar { height: 4.5rem; } }
+/* A narrow window shows the words first here, because under the picture they are off the screen. */
+@media (max-height: 520px) and (max-width: 899px) {
+  .lesson-bar { height: 4.5rem; }
+  .lesson-foot-two { height: 7.25rem; }
+  .lesson-story .lesson-text { order: 0; position: relative; border-top: 0; border-bottom: 1px solid var(--border); min-height: 0; }
+}
+/* A phone on its side has room for the words next to the picture, and for both buttons on one line. */
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 899px) {
+  .lesson-foot-two { flex-wrap: nowrap; height: 4rem; }
+  .lesson-foot-two > :nth-child(3) { flex: none; }
+  .lesson-sides { flex-direction: row; overflow: hidden; }
+  .lesson-sides > .lesson-text { order: 0; flex: 0 0 43%; min-height: 0; overflow-y: auto; border: 0; padding-block: 0.625rem; }
+  .lesson-story .lesson-say { font-size: 1.0625rem; line-height: 1.4; }
+  .lesson-story .lesson-over { padding-right: 2rem; font-size: 0.9375rem; line-height: 1.25; }
+  .lesson-sides > .lesson-picture:not(.lesson-fill) { padding-inline: 0.75rem; }
+  .lesson-sides > .lesson-picture, .lesson-sides > .lesson-picture.lesson-fill { order: 1; flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; border-top: 0; border-left: 1px solid var(--border); }
+}

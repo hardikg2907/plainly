@@ -27,10 +27,17 @@ import { LETTERS, NUMBER_FIELD, NUMBER_FORM, StepText } from "./step";
 /** Where the reader is. `still` shows the picture at its end, for a reader who goes back or comes back. */
 interface Place { index: number; beat: number; replay: number; still: boolean }
 
+/** The furthest place that is saved. A lesson can have fewer thoughts now than on the day when it was saved. */
+function savedPlace(lesson: Lesson): Place {
+  const was = get().lessons[lesson.id], index = indexOf(lesson, was?.step), step = lesson.steps[index - 1];
+  const beat = step?.kind === "show" ? Math.min(was?.beat ?? 0, step.beats.length - 1) : 0;
+  return { index, beat, replay: 0, still: beat > 0 };
+}
+
 /** `index` 0 is the first screen, 1 to N are the steps, and N + 1 is the ending. */
 export function Player({ lesson }: { lesson: Lesson }) {
   const last = lesson.steps.length + 1;
-  const [place, setPlace] = useState<Place>(() => ({ index: indexOf(lesson, get().lessons[lesson.id]?.step), beat: 0, replay: 0, still: false }));
+  const [place, setPlace] = useState<Place>(() => savedPlace(lesson));
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
   const [picks, setPicks] = useState<string[]>([]);
   /** How often the reader sent an order that is not complete. */
@@ -63,7 +70,8 @@ export function Player({ lesson }: { lesson: Lesson }) {
     moved.current = true;
     if (!back) sound(index >= saved && endsPart(lesson, index) ? "part" : "next");
     // At the place to stop, the idea is done. A reader who comes back later goes on after it.
-    saveStep(lesson.id, nameAt(lesson, Math.max(to === restAt(lesson) ? to + 1 : to, indexOf(lesson, get().lessons[lesson.id]?.step))));
+    const reached = to === restAt(lesson) ? to + 1 : to;
+    if (reached > saved) saveStep(lesson.id, nameAt(lesson, reached));
     setPlace({ index: to, beat: at ?? (back && target?.kind === "show" ? target.beats.length - 1 : 0), replay: 0, still: back });
     setPicks([]);
     setEarly(0);
@@ -75,6 +83,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
     if (answer !== undefined && !seen()) return;
     if (!show || beat >= show.beats.length - 1) return go(index + 1);
     sound("next");
+    if (index === saved && beat + 1 > (get().lessons[lesson.id]?.beat ?? 0)) saveStep(lesson.id, nameAt(lesson, index), beat + 1);
     setPlace({ ...place, beat: beat + 1, still: false });
   };
   const back = (show && beat > 0) || index > first ? () => {

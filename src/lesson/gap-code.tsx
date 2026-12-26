@@ -50,6 +50,6 @@ function Gap({ label, id, last, text, onType, locked, wrong, about }: { label: s
         if (!e.repeat) e.currentTarget.form?.requestSubmit();
       }}
       onChange={(e) => onType(straight(e.target.value))}
-      className="h-[1.875rem] max-w-full max-[599px]:h-[1.625rem] rounded-md border-2 border-primary-ink bg-primary-soft px-[0.375rem] align-middle font-mono text-[1em] leading-none text-foreground outline-none focus:outline-2 focus:outline-offset-1 focus:outline-ring aria-invalid:border-bad" />
+      className="h-[1.875rem] max-w-full max-[599px]:h-[1.625rem] rounded-md border-2 border-primary-ink bg-primary-soft px-[0.375rem] align-middle font-mono text-[1em] leading-none text-foreground focus:outline-2 focus:outline-offset-1 focus:outline-ring aria-invalid:border-bad" />
   );
 }

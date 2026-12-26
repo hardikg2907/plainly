@@ -28,11 +28,14 @@ export function roomOf(scroller: Element) {
 
 /** On a phone the words stay in place and the picture scrolls under them. This brings the active part into view. */
 export function showActive(picture: Element, quick: boolean) {
-  const scroller = picture.parentElement!, part = activePart(picture);
+  const column = picture.parentElement!, part = activePart(picture);
   if (!part) return;
-  const room = roomOf(scroller), start = picture.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-  const from = scroller.getBoundingClientRect().top + start - scroller.scrollTop;
-  const top = start + scrollFor(part.top - from, part.bottom - from, room.bottom - room.top);
-  const calm = quick || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  scroller.scrollTo({ top, behavior: calm ? "instant" : "smooth" });
+  const words = column.querySelector(".lesson-text"), calm = quick || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const behavior = calm ? "instant" : "smooth";
+  // In a low window the words stand before the picture. Next to them the picture scrolls alone, and above it they must stay in view.
+  const before = words !== null && getComputedStyle(words).position === "relative", beside = before && getComputedStyle(picture).overflowY === "auto";
+  if (before && !beside) return column.scrollTo({ top: 0, behavior });
+  const scroller = beside ? picture : column, box = scroller.getBoundingClientRect(), room = beside ? box : roomOf(column);
+  const from = beside ? box.top - scroller.scrollTop : picture.getBoundingClientRect().top, start = from - box.top + scroller.scrollTop;
+  scroller.scrollTo({ top: start + scrollFor(part.top - from, part.bottom - from, room.bottom - room.top), behavior });
 }
