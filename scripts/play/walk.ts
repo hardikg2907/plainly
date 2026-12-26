@@ -92,7 +92,8 @@ export async function walk(browser: Browser, content: Content, base: string, job
   const shot = async (kind: ScreenKind, key: string, say = "", pic = "") => {
     if (job.timing) return;
     await still();
-    const found = judge(await page.evaluate(inspect), kind, size.width);
+    // The replies of a round are long, so on a phone the reader scrolls through them.
+    const found = judge(await page.evaluate(inspect), round && size.width < 600 ? "page" : kind, size.width);
     const file = `${size.name}-${String(++shots).padStart(2, "0")}.png`;
     found.faults.forEach((f) => fault(f, file));
     found.notes.forEach((n) => notes.add(`${step}: ${n}`));

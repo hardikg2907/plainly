@@ -1,4 +1,5 @@
-import { DRILL_LIST as DRILLS, LESSON_LIST as LESSONS } from "@/content/outline";
+import { DRILL_LINES as DRILLS } from "@/content/lines";
+import { LESSON_LIST as LESSONS } from "@/content/outline";
 import { answersOf, READY_IDS } from "@/progress/logic";
 import type { Progress } from "@/lib/store";
 

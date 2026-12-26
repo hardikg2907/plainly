@@ -133,7 +133,7 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 | Command | For |
 |---|---|
 | `npm run new-lesson -- <id> <chapter> "<Title>"` | All files of a new lesson, with the right form |
-| `npm run check` | Types, all tests and the build |
+| `npm run check` | Types, all tests, the build and the size of each page |
 | `npm run play -- <lesson> …` | Plays lessons from start to end on desktop and phone, with wrong and right answers. Build first. It fails when something scrolls, is cut or throws an error, and shows each screen next to its words in `.play/<lesson>/index.html`. `--timing` also checks that the words wait for the picture. A path such as `/words` or `/follow/chunk` works too. Without a name, it plays all lessons |
 
 A check that you did by hand twice belongs into one of these commands.
