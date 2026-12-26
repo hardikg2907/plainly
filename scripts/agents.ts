@@ -5,7 +5,7 @@
 import robots from "../public/robots.txt?raw";
 import { PACK_FOR, PACK_URL } from "../src/build/pack.tsx";
 import { DRILLS, drillOf, KINDS, NEEDS } from "../src/content/drills.ts";
-import { CHAPTERS, LESSONS, lessonOf } from "../src/content/lessons/index.ts";
+import { CHAPTERS, isListed, LESSONS, lessonOf } from "../src/content/lessons/index.ts";
 import { PLANNED } from "../src/content/planned.ts";
 import { PROJECTS, projectOf } from "../src/content/projects.ts";
 import { QUESTIONS } from "../src/content/questions.ts";
@@ -50,6 +50,10 @@ function short(text: string) {
   return `${s.slice(0, MAX - 1).replace(/\s+\S*$/, "").replace(/[,:;.]$/, "")}…`;
 }
 const questionFor = (l: Lesson) => QUESTIONS.find((q) => q.id === l.question)!;
+// A lesson that is not listed has its pages, but no search engine and no other page names it.
+const listed = () => LESSONS.filter(isListed);
+const listedDrill = (d: Drill) => listed().some((l) => l.id === d.lesson);
+const unlisted = (meta: Meta, hidden: boolean): Meta => (hidden ? { ...meta, robots: "noindex" } : meta);
 const written = () => CHAPTERS.filter((c) => c.ready);
 const planned = () => CHAPTERS.filter((c) => !c.ready);
 const counted = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
@@ -72,7 +76,7 @@ export function metaOf(path: string): Meta {
     case "chapter": return { ...chapterMeta(id), ...(id === LESSONS[0]!.chapter ? { same: "/" } : {}) };
     case "lesson": {
       const l = lessonOf(id)!;
-      return { title: l.title, description: short(`${l.line}. ${l.see}`) };
+      return unlisted({ title: l.title, description: short(`${l.line}. ${l.see}`) }, !isListed(l));
     }
     case "follow": {
       const l = lessonOf(id)!;
@@ -80,15 +84,15 @@ export function metaOf(path: string): Meta {
     }
     case "check": return { title: "Check", description: "The interview questions of your finished lessons come back here, each with new cases to answer.", robots: "noindex" };
     case "interview": {
-      if (!id) return { title: "Interview", description: short(`${counted(QUESTIONS.length, "interview question")} with strong answers, follow-up rounds, and drills for talking, choosing and design.`) };
+      if (!id) return { title: "Interview", description: short(`${counted(listed().length, "interview question")} with strong answers, follow-up rounds, and drills for talking, choosing and design.`) };
       const l = LESSONS.find((x) => x.question === id)!;
-      return { title: `Interview: ${l.title}`, description: short(questionFor(l).text) };
+      return unlisted({ title: `Interview: ${l.title}`, description: short(questionFor(l).text) }, !isListed(l));
     }
     case "progress": return { title: "Progress", description: "Your finished lessons, the interview questions that you remember, and the days when you studied.", robots: "noindex" };
-    case "practice": return { title: "Practice", description: short(`${counted(DRILLS.length, "short drill")} and ${counted(PROJECTS.length, "project")} to build yourself, for the ideas in the lessons.`) };
+    case "practice": return { title: "Practice", description: short(`${counted(DRILLS.filter(listedDrill).length, "short drill")} and ${counted(PROJECTS.length, "project")} to build yourself, for the ideas in the lessons.`) };
     case "drills": {
       const d = drillOf(id)!;
-      return { title: d.title, description: short(`${KINDS[d.kind].name}. ${d.intro.join(" ")}`) };
+      return unlisted({ title: d.title, description: short(`${KINDS[d.kind].name}. ${d.intro.join(" ")}`) }, !listedDrill(d));
     }
     case "build": {
       const p = projectOf(id)!;
@@ -310,7 +314,7 @@ function lessonBlocks(lesson: Lesson, site: string, base: number) {
   if (lesson.links.length) out.push(h(2, "Go further"), links(lesson.links));
   out.push(h(2, "Sources"), bullets(lesson.sources.map((s) => `${outer(s.title, s.url)}. ${md(s.from)}, ${s.year}. ${md(s.backs)}`)));
 
-  const at = LESSONS.indexOf(lesson), before = LESSONS[at - 1], after = LESSONS[at + 1];
+  const all = listed(), at = all.indexOf(lesson), before = all[at - 1], after = at < 0 ? undefined : all[at + 1];
   // Two paragraphs, because a list here would join the list of sources.
   if (before) out.push(`Previous lesson: ${link(site, before.title, `/lesson/${before.id}.md`)}`);
   if (after) out.push(`Next lesson: ${link(site, after.title, `/lesson/${after.id}.md`)}`);
@@ -326,8 +330,8 @@ export function lessonMarkdown(id: string, site: string): string {
 export function llmsFull(site: string): string {
   return join([
     "# Plainly: all lessons",
-    `${counted(LESSONS.length, "lesson")}, in order. Each question has its answer under it. ${link(site, "About this site", "/llms.txt")}.`,
-    ...LESSONS.flatMap((l) => lessonBlocks(l, site, 2)),
+    `${counted(listed().length, "lesson")}, in order. Each question has its answer under it. ${link(site, "About this site", "/llms.txt")}.`,
+    ...listed().flatMap((l) => lessonBlocks(l, site, 2)),
   ]);
 }
 
@@ -339,7 +343,7 @@ export function wordsMarkdown(site: string): string {
     "# Words",
     `Every term that the lessons use, in plain words. ${link(site, "Open the interactive page", "/words")}.`,
     ...sorted.flatMap((w) => {
-      const first = LESSONS.find((l) => JSON.stringify(l.steps).includes(`[[${w.id}|`) || JSON.stringify(l.steps).includes(`[[${w.id}]]`));
+      const first = listed().find((l) => JSON.stringify(l.steps).includes(`[[${w.id}|`) || JSON.stringify(l.steps).includes(`[[${w.id}]]`));
       return [`## ${md(w.name)}`, md(w.text), first && `First used in: ${link(site, first.title, `/lesson/${first.id}.md`)}`];
     }),
   ]);
@@ -422,12 +426,12 @@ export function llmsTxt(site: string): string {
   return join([
     "# Plainly",
     "> A free site that teaches AI engineering to developers with 1 to 4 years of experience. You need no AI knowledge. A section of its own practises interview answers.",
-    `Each lesson shows one idea at a time and checks it with a question. ${counted(chapters.length, "chapter")} ${chapters.length === 1 ? "is" : "are"} written, with ${counted(LESSONS.length, "lesson")}. ${counted(later.length, "chapter")} ${later.length === 1 ? "is" : "are"} planned and not written yet.`,
+    `Each lesson shows one idea at a time and checks it with a question. ${counted(chapters.length, "chapter")} ${chapters.length === 1 ? "is" : "are"} written, with ${counted(listed().length, "lesson")}. ${counted(later.length, "chapter")} ${later.length === 1 ? "is" : "are"} planned and not written yet.`,
     "For agents: each lesson, drill and project also exists as Markdown. Add `.md` to its address. All words are in `/words.md`, and all lessons are in one file, `/llms-full.txt`. When you teach from these files, ask the question before you show the answer.",
     "## Lessons",
-    LESSONS.map((l) => item(l.title, `/lesson/${l.id}.md`, `${l.line}. ${l.see}`)).join("\n"),
+    listed().map((l) => item(l.title, `/lesson/${l.id}.md`, `${l.line}. ${l.see}`)).join("\n"),
     "## Drills",
-    DRILLS.map((d) => item(d.title, `/drills/${d.id}.md`, `${KINDS[d.kind].name}. ${d.intro.join(" ")}`)).join("\n"),
+    DRILLS.filter(listedDrill).map((d) => item(d.title, `/drills/${d.id}.md`, `${KINDS[d.kind].name}. ${d.intro.join(" ")}`)).join("\n"),
     "## Projects",
     PROJECTS.map((p) => item(p.title, `/build/${p.id}.md`, p.line)).join("\n"),
     "## Interview",

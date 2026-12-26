@@ -17,4 +17,6 @@ export const CHAPTERS: Chapter[] = [
   { id: "run", title: "LLMs in production", line: "Find mistakes, costs and delays in a real app", ready: false },
   { id: "interview", title: "Building a complete AI system", line: "Design one system, build it, and explain your choices", ready: false },
 ];
+/** A written lesson of a chapter that is not ready opens by its address only, so no list or count has it. */
+export const isListed = (lesson: Lesson) => CHAPTERS.some((c) => c.id === lesson.chapter && c.ready);
 export const lessonOf = (id: string) => LESSONS.find((l) => l.id === id);

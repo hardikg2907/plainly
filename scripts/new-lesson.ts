@@ -100,7 +100,8 @@ Still to do:
   2. Set the place of "${id}" in src/content/order.ts, as docs/SYLLABUS.md has it.
   3. Draw the lesson in SMALL and LARGE in src/components/figures.tsx.
   4. Add new words to src/content/words.ts, and new sources to docs/SOURCES.md.
-  5. Take the lesson out of src/content/planned.ts. When the chapter has all its lessons, set ready: true in src/content/lessons/index.ts.
+  5. When the chapter has all its lessons, take it out of src/content/planned.ts and set ready: true in src/content/lessons/index.ts.
+     Until then, the lesson opens only at /lesson/${id}, and no list shows it.
 Run "npm test". It names what is missing.`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

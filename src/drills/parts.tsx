@@ -4,7 +4,7 @@ import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { NEEDS } from "@/content/drills";
-import { LESSON_LIST } from "@/content/outline";
+import { lessonLine } from "@/content/outline";
 import type { Drill } from "@/content/types";
 import { STILL } from "@/lib/media";
 import { get, useSelect } from "@/lib/store";
@@ -19,7 +19,7 @@ export { Hint, Prose, Verdict } from "./said";
 /** The idea to know first stands last, because most readers come from its lesson. */
 function KnowFirst({ drill }: { drill: Drill }) {
   const learned = useSelect((p) => Boolean(p.lessons[drill.lesson]?.done));
-  const lesson = LESSON_LIST.find((l) => l.id === drill.lesson);
+  const lesson = lessonLine(drill.lesson);
   return (
     <aside aria-label="Know this first" className="mt-auto border-t pt-4">
       <p><b className="font-semibold">Know this first.</b> <RichText text={NEEDS[drill.id] ?? ""} /></p>

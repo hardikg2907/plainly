@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRILLS } from "@/content/drills";
-import { LESSONS } from "@/content/lessons";
+import { isListed, LESSONS as WRITTEN } from "@/content/lessons";
 import { questionOf } from "@/content/questions";
 import { drillsOf } from "@/drills/logic";
 import { SideMenu } from "@/frame/side-menu";
@@ -15,6 +15,9 @@ import { nextStep } from "@/progress/logic";
 import Interview from "@/views/interview";
 import Question from "@/views/question";
 import { draftKey, triedOf } from "./logic";
+
+// The reader's lists have the lessons of ready chapters only.
+const LESSONS = WRITTEN.filter(isListed);
 
 // These tests press on faster than a person can read. One of them turns the wait back on.
 const reader = vi.hoisted(() => ({ hasRead: true }));

@@ -1,3 +1,4 @@
+import { isHidden } from "@/content/outline";
 import type { Round } from "@/content/types";
 import { dayKey } from "@/lib/dates";
 import { type Progress, ROUND_END, type SavedRound } from "@/lib/store";
@@ -26,7 +27,7 @@ export type RoundState = "locked" | "due" | "new" | "half" | "done";
 export function roundState(p: Progress, lesson: { id: string; question: string }, today = dayKey()): RoundState {
   if (!p.lessons[lesson.id]?.done) return "locked";
   const back = p.due[lesson.question]?.day;
-  if (back !== undefined && back <= today) return "due";
+  if (back !== undefined && back <= today && !isHidden(lesson.question)) return "due";
   const r = p.rounds[lesson.id];
   if (r && r.step < ROUND_END && (r.step > 0 || r.picks.length > 0)) return "half";
   return r?.days.length ? "done" : "new";
