@@ -1,4 +1,5 @@
 import deep from "../../data/grounded-deep.json";
+import kb from "../../data/grounded-keyboard.json";
 import data from "../../data/grounded.json";
 import { ASKED, COST, EVEN, NO_PAGE, OURS, PRICE, REAL, STRICT, WITH_PAGE } from "../../lesson/scenes/grounded-deep.data";
 import type { Lesson, NodeId, Pipe } from "../types";
@@ -16,7 +17,7 @@ const looked: NonNullable<Pipe["notes"]>[] = [
   { answer: { t: "not the same", tone: "bad" } },
 ];
 const place = (n: number, focus?: NodeId): Pipe => ({ show: full, focus, notes: Object.assign({}, ...looked.slice(0, n)) });
-const { counts, each, samples } = data;
+const { counts, each } = data;
 const n = data.questions.direct.length * each;
 const refused = counts.threeRule.direct.refused + counts.threeRule.step.refused;
 const keyboard = data.questions.direct.find((q) => q.id === "keyboard")!;
@@ -24,11 +25,8 @@ const late = data.questions.step.find((q) => q.id === "late")!;
 
 const num = (x: number) => x.toLocaleString("en-US");
 const { place: placed, quotes, order } = deep, fair = deep.format.without;
-const moved = placed.moved.middle, movedLast = placed.moved.last;
+const movedLast = placed.moved.last;
 const { seeds, pages: allPages } = deep;
-/** When `n` coins are thrown, one side comes up `k` times or more in 1 of this many tries. */
-const choose = (n: number, k: number): number => (k === 0 ? 1 : (choose(n, k - 1) * (n - k + 1)) / k);
-const uneven = (n: number, k: number) => Math.round(2 ** (n - 1) / Array.from({ length: n - k + 1 }, (_, i) => choose(n, k + i)).reduce((a, b) => a + b, 0));
 /** The code that runs before the reader's code. The page is a shorter copy of the refund page. */
 const GIVEN = String.raw`import re
 
@@ -57,10 +55,11 @@ Opened headphones and earbuds have a shorter window of 14 days, because we canno
 We send the money to the card or account you paid with. We do not pay refunds in cash."""
 `;
 
+const broken = { search: looked[0]!.search!, prompt: { t: "this broke", tone: "bad" as const }, answer: looked[2]!.answer! };
 const measuredRows = [[`Made up without the page, of ${n}`, String(REAL.ours.made), String(REAL.strict.made)], [`Wrong with the page, of ${2 * n}`, String(REAL.ours.misread), String(REAL.strict.misread)], [`Refused with the page, of ${2 * n}`, String(REAL.ours.refused), String(REAL.strict.refused)]];
 
 export const lesson: Lesson = {
-  id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 35, question: "grounded",
+  id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 34, question: "grounded",
   see: "Why the right page can still give a wrong answer, and how code checks a quote.",
   builds: "A check in Python: is this quote on the page?",
   steps: [
@@ -69,7 +68,7 @@ export const lesson: Lesson = {
       keep: "A grounded answer says only what the pages say. When one is not, look at the search, the prompt, then the answer.",
       beats: [
         { say: "The search can find the right page, and the answer can still be wrong.\nSay a customer opened a keyboard. Deskly’s refund page says that they have 30 days to return it.", pic: "The question, and the page “Refund policy” with “30 days” marked.", panel: scene("broken", 0) },
-        { say: "For this test, our program put three whole pages into the prompt: the refund page and two others.\nThe instruction allowed only what these pages say.", pic: "The whole prompt: the sentence about the shop, a strict instruction, three pages and the question.", panel: scene("broken", 1) },
+        { say: "For this test, our program put three whole pages into the prompt: the refund page and two others.\nThe instruction was strict: answer only if a page states the answer word for word.", pic: "The whole prompt: the sentence about the shop, the strict instruction, three pages and the question.", panel: scene("broken", 1) },
         { say: "But our small model says 14 days.\nOn the page, that is the rule for earbuds.", pic: "The answer of the model appears under the prompt: “Opened items must be returned within 14 days.”", panel: scene("broken", 2) },
         { say: "Where did it go wrong? The answer alone does not tell you.\nBut an app can save each step of a question. This record is called a [[trace]].", pic: "The diagram of the assistant, from the question to the answer.", pipe: { show: full } },
         { say: "In the trace, you look at three places.\nThe search, the prompt and the answer.", pic: "The search is place 1, the prompt is place 2, and the answer is place 3.", pipe: { show: full, notes: { search: { t: "place 1" }, prompt: { t: "place 2" }, answer: { t: "place 3" } } } },
@@ -81,49 +80,54 @@ export const lesson: Lesson = {
     },
     {
       id: "places-ask", kind: "choice",
-      ask: "A library assistant names a wrong closing time. The search found the right page. But your code cut it off the prompt, to save tokens. What do you repair?",
-      options: ["The search, because the model never saw the page", "The step that builds the prompt from the results", "The model, with a larger one that reads with care"], ok: 1,
-      miss: { 0: "The search found the page. It was lost after the search.", 2: "No model can read a page that is not in its prompt." },
-      hint: "Where was the page last seen, and where is it missing?",
-      then: ["The search did its job. The first place that broke is the prompt."],
+      ask: "A library assistant says “8 pm”. The page “Opening hours” says 6 pm. What do you repair?",
+      panel: { p: "table", title: "The trace", head: ["Step", "Held"], rows: [["Search", "Opening hours, Fines"], ["Prompt", "Fines"], ["Answer", "8 pm"]] },
+      options: ["The search: it also found “Fines”", "The code that builds the prompt", "The instruction: allow “I don’t know”"], ok: 1,
+      miss: { 0: "The search did find “Opening hours”. One more page in its results did not remove it.", 2: "That may stop the made-up time. The reader still gets no right one." },
+      hint: "Where was the page “Opening hours” last seen?",
+      then: ["The search did its job. The page was lost on the way into the prompt."],
     },
     {
       id: "use", kind: "show", title: "Can the model use the page?",
-      keep: "Ask again with only the right page. Then you see if the other pages are in the way, or if the model can’t use the page.",
+      keep: "Ask again with only the right page. Look at each question too, because a total can hide one that broke.",
       beats: [
         { say: "Take the prompt of the keyboard question again. Two other pages were next to the right one.\nDid they lead the model to the wrong answer?", pic: "The prompt holds three pages and the question. “Refund policy” is the right page.", panel: scene("crowd", 0) },
         { say: "To find out, you take them out and ask again.\nIf the answers get much better, they were in the way.", pic: "The two other pages leave the prompt. Only “Refund policy” and the question stay.", panel: scene("crowd", 1) },
         { say: "But the model samples, so one answer can mislead.\nAsk several times with the other pages, and several times without them.", pic: "Two rows of answers that nobody has yet: with the other pages, and without them.", panel: scene("crowd", 2) },
-        { say: `We did this with ten questions, and asked each one ${each} times.\nSo each row counts ${n} answers. The instruction was short: “Use the pages below.”`, pic: `The instruction, and three bars with right answers: ${counts.one.direct.right} of ${n} with only the right page, ${counts.three.direct.right} with 2 other pages, and ${counts.ten.direct.right} with 9.`, panel: scene("crowd", 3) },
-        { say: `${counts.one.direct.right}, ${counts.three.direct.right} and ${counts.ten.direct.right} are very close, and gaps this small can be luck.\nSo this test does not show harm from the other pages.`, pic: "Under the bars: gaps of one or two answers can be luck.", panel: scene("crowd", 4) },
-        { say: "But our pages are short. In tests with long prompts, one other text on the same topic made answers worse.\nSuch a text is called a [[distractor]]. So send only a few good [[chunk|chunks]].", pic: "The page “Refund policy” has the answer. The page “Cancel an order” has the same topic, but no answer.", panel: scene("crowd", 5) },
+        { say: `We asked ${kb.seeds} times each way. With all three pages, ${kb.right.threeStrict} answers were right.\nWith only the refund page, ${kb.right.oneStrict} were.`, pic: `Two rows of ${kb.seeds} boxes. With the other pages, ${kb.right.threeStrict} are ticked. Without them, ${kb.right.oneStrict} are ticked.`, panel: scene("crowd", 3) },
+        { say: "So for this question, the other pages were in the way.\nThe prompt is the place that broke.", pic: "The diagram of the assistant. The search has a tick, and the prompt is marked as broken.", pipe: { show: full, focus: "prompt", notes: broken } },
+        { say: `Is it like that for every question? We asked ten questions ${each} times each.\nThese runs had a shorter instruction: “${data.rules.plain}”`, pic: `The short instruction, and three bars of right answers: ${counts.one.direct.right} of ${n} with only the right page, ${counts.three.direct.right} with 2 other pages, and ${counts.ten.direct.right} with 9.`, panel: scene("crowd", 4) },
+        { say: `${counts.one.direct.right}, ${counts.three.direct.right} and ${counts.ten.direct.right} are very close.\nIn total, this test does not show harm from the other pages.`, pic: "Under the bars: gaps of one or two answers can be luck.", panel: scene("crowd", 5) },
+        { say: "But a total can hide one question that broke.\nSo read the result of each question too.", pic: "Under the bars: a total of 100 answers can hide one question.", panel: scene("crowd", 6) },
+        { say: "Why can another page do harm? In tests with long prompts, one other text on the same topic made answers worse.\nSuch a text is called a [[distractor]]. So send only a few good [[chunk|chunks]].", pic: "The page “Refund policy” has the answer. The page “Cancel an order” has the same topic, but no answer.", panel: scene("crowd", 7) },
       ],
     },
     {
       id: "use-ask", kind: "choice",
-      ask: "With 9 pages in the prompt, a shop assistant gets one question wrong in 15 of 20 answers. With only the right page, 19 of 20 are right. What do you change?",
-      options: ["The model: use a stronger one for this question", "The prompt: send fewer of the other pages", "The search: it did not find the right page"], ok: 1,
-      miss: { 0: "The same model was right in 19 of 20 answers. It can use the page.", 2: "The right page was there both times. Only the other pages changed." },
-      hint: "What was different in the two tests?",
-      then: ["Here the other pages got in the way. The gap is far too large for luck."],
+      ask: "A shop assistant has 40 test questions. With 9 other pages in the prompt, 22 are right. With only the right page, 38 are right, and none got worse. What do you change?",
+      options: ["The model: use a stronger one for these questions", "The prompt: send fewer of the other pages", "The search: it did not find the right pages"], ok: 1,
+      miss: { 0: "The same model was right on 38 of 40. It can use these pages.", 2: "The right page was there both times. Only the other pages changed." },
+      hint: "What was different between the two tests?",
+      then: ["16 questions got better and none got worse. Luck does not explain that."],
     },
     {
       id: "reason", kind: "show", title: "Right page, one step missing",
       keep: "A question can need a step that the model gets wrong. Read the page, and then try a stronger model.",
       beats: [
-        { say: "Then why were some answers still wrong? Perhaps the question asks for more than reading.\nSay a customer confirmed an RX-7 order three days ago, and wants to change it.", pic: "The question, and the page “RX-7 orders” with “within 48 hours” marked.", panel: scene("crowd", 6) },
-        { say: `The page allows changes for 48 hours, so the answer is no.\nWith three pages in the prompt, our model got this right in ${late.three} of ${each} answers.`, pic: `Ten boxes, one for each answer. ${late.three} has a tick, and the others have a cross.`, panel: scene("crowd", 7) },
-        { say: `We asked ten questions like this one. The model must read, and then think one step.\n${counts.three.step.right} of ${n} answers were right. When it only had to read, ${counts.three.direct.right} were.`, pic: `Two bars with right answers: ${counts.three.direct.right} of ${n} when the model only reads, and ${counts.three.step.right} of ${n} when it must think one step.`, panel: scene("crowd", 8) },
-        { say: "A better search can’t repair this, because the right page is there.\nSo first read the page yourself. If it is unclear, write it in plainer words.", pic: "The page in plainer words: “Within 48 hours: you can change it. After 48 hours: you can’t.”", panel: scene("crowd", 9) },
-        { say: "If the page is clear, try a stronger model.\nAsk the same questions before and after, and compare.", pic: "Next to the page stands a stronger model.", panel: scene("crowd", 10) },
+        { say: "Then why were some answers still wrong? Perhaps the question asks for more than reading.\nSay a customer confirmed an RX-7 order three days ago, and wants to change it.", pic: "The question, and the page “RX-7 orders” with “within 48 hours” marked.", panel: scene("crowd", 8) },
+        { say: `The 48 hours start when the customer confirms, so the answer is no.\nWith three pages in the prompt, our model got this right in ${late.three} of ${each} answers.`, pic: `Ten boxes, one for each answer. ${late.three} has a tick, and the others have a cross.`, panel: scene("crowd", 9) },
+        { say: `We asked ten questions like this one. The model must read, and then think one step.\n${counts.three.step.right} of ${n} answers were right. When it only had to read, ${counts.three.direct.right} were.`, pic: `Two bars with right answers: ${counts.three.direct.right} of ${n} when the model only reads, and ${counts.three.step.right} of ${n} when it must think one step.`, panel: scene("crowd", 10) },
+        { say: "A better search can’t repair this, because the right page is there.\nSo first read the page yourself. If it is unclear, write it in plainer words.", pic: "The page in plainer words: “In the first 48 hours after you confirm: yes. Later: no.”", panel: scene("crowd", 11) },
+        { say: "If the page is clear, try a stronger model.\nAsk the same questions before and after, and compare.", pic: "Next to the page stands a stronger model.", panel: scene("crowd", 12) },
       ],
     },
     {
       id: "reason-ask", kind: "choice",
-      ask: "Your test set asks things like “What is the fee?”, and 48 of 50 answers are right. Customers ask “I paid 12 days ago. Can I still cancel?” What do you do?",
-      options: ["Trust the score, because the same pages answer both", "Add questions that need a step, and count them apart", "Add more fee questions, until the score stops moving"], ok: 1,
-      miss: { 0: "The page can be found, and the model can still compare the days in the wrong way.", 2: "These questions only need reading. They can’t show the other weakness." },
-      hint: "Does a fee question test the same skill as the question of the customer?",
+      ask: "Fee questions score 48 of 50. “I paid 12 days ago. Can I cancel?” fails. What do you do?",
+      panel: { p: "table", title: "The trace", head: ["Step", "Held"], rows: [["Prompt", "“Within 14 days”"], ["Answer", "“Too late”"]] },
+      options: ["Add this question, and ship when it passes", "Add many such questions, counted apart", "Add more fee questions, until it is stable"], ok: 1,
+      miss: { 0: "One question is one test. It can pass by luck, while the next one fails.", 2: "These questions only need reading. They can’t show this weakness." },
+      hint: "Does a fee question test the same skill as this one?",
       then: ["A model can be good at reading a page, and weak at one step from it. Test both."],
     },
     {
@@ -137,9 +141,9 @@ export const lesson: Lesson = {
         { say: `With it, ${counts.missingRule.direct.wrong} of ${n} answers are made up.\nThat is better, but not zero.`, pic: `A second bar shows ${counts.missingRule.direct.wrong} of ${n} made-up answers.`, panel: scene("refuse", 5) },
         { say: "Can this instruction also do harm? Say the page has the answer, and the model still writes “I don’t know”.\nThis is a [[wrong-refusal|wrong refusal]].", pic: "Now the page “Gift cards” is in the prompt, with “last three years” marked. The answer is still “I don’t know”.", panel: scene("refuse", 6) },
         { say: `With the right page and this instruction, it happened ${refused} times in ${2 * n} answers.\nThese were twenty questions, ${each} times each.`, pic: `A field of ${2 * n} small boxes, one for each answer. ${refused} of them are marked as wrong refusals.`, panel: scene("refuse", 7) },
-        { say: "Do not expect so few from every model. In a study from 2025, one model refused more than half.\nThese were questions that it had the facts to answer.", pic: "The study, RefusalBench: one model refused over 60% of the questions that it could answer.", panel: scene("refuse", 8) },
-        { say: "So a model can be wrong in two ways. First, take the questions that a page answers.\nHere you want an answer, and “I don’t know” is a wrong refusal.", pic: "A table with one row. The page has the answer: an answer can be right, and “I don’t know” is a wrong refusal.", panel: scene("refuse", 9) },
-        { say: "For questions that no page answers, it is the other way round.\n“I don’t know” is honest, and an answer is made up. That is one kind of wrong answer.", pic: "The second row. No page has the answer: an answer is made up, and “I don’t know” is honest.", panel: scene("refuse", 10) },
+        { say: "Do not expect so few from every model.\nIn a study from 2025, one model refused over 60% of the questions that it could answer.", pic: "The study, RefusalBench: one model refused over 60% of the questions that it could answer.", panel: scene("refuse", 8) },
+        { say: "So this instruction has two errors to count.\nWhen a page has the answer, “I don’t know” is a wrong refusal.", pic: "A table with one row. The page has the answer: an answer can be right, and “I don’t know” is a wrong refusal.", panel: scene("refuse", 9) },
+        { say: "When no page has the answer, it is the other way round.\n“I don’t know” is honest, and an answer is made up.", pic: "The second row. No page has the answer: an answer is made up, and “I don’t know” is honest.", panel: scene("refuse", 10) },
         { say: "So always count both errors. A model that refuses every question makes nothing up.\nBut it helps nobody.", pic: "The same table. The two errors stand out: the wrong refusal and the made-up answer.", panel: scene("refuse", 11) },
       ],
     },
@@ -164,10 +168,11 @@ export const lesson: Lesson = {
         { say: "Then code looks for the quote on the page.\nHere it finds the sentence, word for word.", pic: "A line joins the quote with the same sentence on the page.", panel: scene("proof", 2) },
         { say: "Now a click on the answer can open this sentence.\nA pointer from an answer to its source is called a [[citation]].", pic: "The line between the quote and the page is named: citation.", panel: scene("proof", 3) },
         { say: "But a model can change a quote. This one says “opened items”, and the page says “headphones and earbuds”.\nSo code finds nothing, and can stop this answer.", pic: "Another quote and an answer with 14 days. The line from the quote ends before the page: not on the page.", panel: scene("proof", 4) },
-        { say: "So is a real quote enough? Code finds this one on the page, word for word.\nNow read the quote and the answer together. Do they fit?", pic: "The page about gift cards. A line joins it with the quote “last three years”. The answer says that a card of two years will not work.", panel: scene("proof", 5) },
-        { say: "They don’t. The card lasts three years, so after two years it still works.\nBut the answer says the opposite. Code can’t see this, because it only looks for the sentence.", pic: "Between the quote and the answer stands a cross. “Three years” and “two years old” are marked.", panel: scene("proof", 6) },
-        { say: "So you need a second check: does the quote back up the answer?\nThis is [[faithfulness]] again, tested on the quote.", pic: "The first check is named: code. The second check has no name yet: who reads?", panel: scene("proof", 7) },
-        { say: "Who can read the two together? A person can read some answers.\nAn LLM judge can read many, but it can be wrong too.", pic: "The second check gets its name: a person, or an LLM judge.", panel: scene("proof", 8) },
+        { say: "What does the customer see then? Not this answer.\nShow the pages that the search found, and a way to reach a person.", pic: "The screen of the customer: no answer, a link to the page “Refund policy”, and a button to ask a person.", panel: scene("proof", 5) },
+        { say: "So is a real quote enough? Code finds this one on the page, word for word.\nNow read the quote and the answer together. Do they fit?", pic: "The page about gift cards. A line joins it with the quote “last three years”. The answer says that a card of two years will not work.", panel: scene("proof", 6) },
+        { say: "They don’t. The card lasts three years, so after two years it still works.\nBut the answer says the opposite. Code can’t see this, because it only looks for the sentence.", pic: "Between the quote and the answer stands a cross. “Three years” and “two years old” are marked.", panel: scene("proof", 7) },
+        { say: "So you need a second check: does the quote back up the answer?\nThis is [[faithfulness]] again, tested on the quote.", pic: "The first check is named: code. The second check has no name yet: who reads?", panel: scene("proof", 8) },
+        { say: "Who can read the two together? A person can read some answers.\nAn LLM judge can read many, but it can be wrong too.", pic: "The second check gets its name: a person, or an LLM judge.", panel: scene("proof", 9) },
       ],
     },
     {
@@ -180,31 +185,33 @@ export const lesson: Lesson = {
     },
     {
       id: "format", kind: "show", title: "A format needs a way out",
-      keep: "An output format needs a place for “I don’t know”. Without one, the model may fill the lines anyway.",
+      keep: "An output format needs words for “I don’t know”. Then test it on many questions.",
       beats: [
-        { say: `Asking for a quote can also do harm. Without the right page, our instruction left ${counts.missingRule.direct.wrong} of ${n} answers made up.\nWith a quote asked too, it was ${counts.missingQuote.direct.wrong}.`, pic: `Two bars with made-up answers: ${counts.missingRule.direct.wrong} of ${n} with the instruction, and ${counts.missingQuote.direct.wrong} of ${n} with the instruction and a quote.`, panel: scene("proof", 9) },
-        { say: "Look at the output format that we asked for.\nIt had a line for the quote, and none for “I don’t know”.", pic: "The two lines of the format: “Quote:” and “Answer:”. A third place is missing.", panel: scene("proof", 10) },
-        { say: "So we added what to write without an answer.\nNo quote and no answer line, only “I don’t know”.", pic: "A third line joins the format: write only “I don’t know”.", panel: scene("proof", 11) },
-        { say: `Then ${fair.wrong} of ${n} were made up, close to the ${counts.missingRule.direct.wrong} without a quote.\nSo give an output format a place for “I don’t know”.`, pic: `A third bar: ${fair.wrong} of ${n} when the format also allows “I don’t know”.`, panel: scene("proof", 12) },
+        { say: `We also asked for a quote without the right page. With our instruction alone, ${counts.missingRule.direct.wrong} of ${n} answers were made up.\nWith a quote asked too, it was ${counts.missingQuote.direct.wrong}.`, pic: `Two bars of made-up answers: ${counts.missingRule.direct.wrong} of ${n} with the instruction, and ${counts.missingQuote.direct.wrong} of ${n} with the instruction and a quote.`, panel: scene("proof", 10) },
+        { say: "The instruction still allowed “I don’t know”.\nBut the format asked for two lines, and did not say what to write then.", pic: "The two lines of the format: “Quote:” and “Answer:”. Nothing says what to write without an answer.", panel: scene("proof", 11) },
+        { say: "The prompt also asked for two things at once.\nIt said “one short sentence”, and it said “two lines”.", pic: "Above the two lines stands the sentence “Answer in one short sentence.”", panel: scene("proof", 12) },
+        { say: "So we added what to write without an answer.\nNo quote and no answer line, only “I don’t know”.", pic: "A third line joins the format: write only “I don’t know”.", panel: scene("proof", 13) },
+        { say: `Then ${fair.wrong} of ${n} answers were made up.\nSo give an output format words for “I don’t know”.`, pic: `A third bar: ${fair.wrong} of ${n} when the format also says what to write without an answer.`, panel: scene("proof", 14) },
+        { say: `But each ${n} answers come from only ten questions.\nTo be sure on your pages, ask many more questions, and look at each one.`, pic: "The same three bars. Under them: ten questions are few.", panel: scene("proof", 15) },
       ],
     },
     {
       id: "format-ask", kind: "choice",
-      ask: "A shop asks for two fields, “price” and “delivery date”. For a product with no page, the model still writes both. What do you change first?",
-      options: ["Add “strictly follow the format” to the instruction", "Let both fields say that no page has the answer", "Ask for a third field, with the reason for the price"], ok: 1,
-      miss: { 0: "The model already follows the format. The format has no way to say that the answer is missing.", 2: "One more field to fill gives the model one more thing to make up." },
-      hint: "What can the model write in these fields when it has no page?",
-      then: ["A form that only has places for an answer asks for an answer."],
+      ask: "A shop’s app reads each reply as JSON. The field `refund_days` is required, and takes a whole number. No page has it for one product, and the model writes 30. What do you change first?",
+      options: ["Add “never guess a number” to the instruction", "Let the field be null, and say when to use it", "Let your code check that the number is from 1 to 90"], ok: 1,
+      miss: { 0: "The field is still required, and it takes only a number. The model has to write one.", 2: "30 passes this check, and still no page says it." },
+      hint: "Which values can the model write in this field?",
+      then: ["A required number asks for a number. Give the model a way to say that there is none."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
-      keep: "Three places, one order: retrieval, the prompt, the answer.",
+      keep: "Three places, one order: the search, the prompt, the answer.",
       beats: [
         { say: "Let us follow the keyboard question once more, and check each of the three places.", pic: "The box “Question” is marked, with the question about the keyboard.", pipe: stop("question"), panel: { p: "stop", lines: [`“${keyboard.ask}”`] } },
-        { say: "Retrieval is place one. Here it is one box, with chunking, both searches and fusion inside. The right page is among the results.", pic: "The box “Search” is marked, with the page “Refund policy”.", pipe: stop("search"), panel: { p: "stop", title: "Among the results", lines: ["Refund policy"] } },
-        { say: "The prompt is place two. We send only a few good chunks, and an instruction that allows “I don’t know”.", pic: "The box “Prompt” is marked. It holds the instruction, a chunk of the refund page and the question.", pipe: stop("prompt"), panel: { p: "stop", title: "In the prompt", lines: ["Say if you don’t know", "Refund policy › Opened items", "“I opened a keyboard …”"] } },
-        { say: "The model reads the chunks. With its answer, it also gives a quote.", pic: "The box “Model” is marked, with the quote from the page.", pipe: stop("model"), panel: { p: "stop", title: "The quote", lines: [`“${samples.good.quote}”`] } },
-        { say: "The answer is place three. Code finds the quote on the page, and a reader checks that it backs up the answer.", pic: "The box “Answer” is marked, with an answer that says 30 days.", pipe: stop("answer"), panel: { p: "stop", lines: [`“${samples.good.answer}”`] } },
+        { say: "The search is place one. Here it is one box, with chunking, both searches and fusion inside. The right page is among the results.", pic: "The box “Search” is marked, with the page “Refund policy”.", pipe: stop("search"), panel: { p: "stop", title: "Among the results", lines: ["Refund policy"] } },
+        { say: "Place two is the prompt.\nSend only good chunks. Ask for a quote.", pic: "The box “Prompt” is marked. It holds the instructions, one chunk of the refund page and the question.", pipe: stop("prompt"), panel: { p: "stop", title: "In the prompt", lines: ["Ask for a quote, or “I don’t know”", "Refund policy › Opened items", "“I opened a keyboard …”"] } },
+        { say: "The model reads the chunks. With its answer, it also gives a quote.", pic: "The box “Model” is marked, with the quote from the page.", pipe: stop("model"), panel: { p: "stop", title: "The quote", lines: [`“${kb.sample.quote}”`] } },
+        { say: "The answer is place three. Code finds the quote on the page, and a reader checks that it backs up the answer.", pic: "The box “Answer” is marked, with an answer that says 30 days.", pipe: stop("answer"), panel: { p: "stop", lines: [`“${kb.sample.answer}”`] } },
       ],
     },
     {
@@ -217,17 +224,15 @@ export const lesson: Lesson = {
       beats: [
         { say: "There is a shorter way to show the source: ask the model to name the page.\nSay it answers 14 days, and names the refund page.", pic: "An answer about the opened keyboard. Under it stands a page title, written by the model.", panel: scene("named", 0) },
         { say: "The model writes this title like all its other words.\nSo the title can look right while the page says something else.", pic: "The title leads to its page. The page says 30 days, not 14.", panel: scene("named", 1) },
-        { say: "In a study from 2023, even the best models often gave sources that did not fully back up their answers.", pic: "The study by Gao and others, 2023: sources that did not fully back up the answers.", panel: scene("named", 2) },
-        { say: "And code can do little with a title.\nIt sees that the page exists, but not what the answer took from it.", pic: "A page title: code sees that the page exists, and nothing more.", panel: scene("named", 3) },
-        { say: "A quote claims to be a sentence of the page.\nCode can check this claim, so you ask for a quote.", pic: "A title and a quote. Only the quote can be looked up on the page.", panel: scene("named", 4) },
+        { say: "Code can only see that such a page exists.\nA quote claims to be a sentence of the page, and code can check that.", pic: "A title and a quote. Only the quote can be looked up on the page.", panel: scene("named", 2) },
       ],
     },
     {
       id: "trade", kind: "show", title: "Two errors that pull against each other",
       keep: "A stricter instruction can stop wrong answers, and it can refuse good questions. So give each error a price.",
       beats: [
-        { say: "So far, our instruction was: if the pages don’t answer, say that you don’t know.\nCan a stricter one stop more wrong answers?", pic: "Our instruction.", panel: scene("cost", 0) },
-        { say: "We wrote one. It says: answer only if a page states the answer word for word.\nIf you are not completely sure, say that you don’t know.", pic: "The stricter instruction stands under ours.", panel: scene("cost", 1) },
+        { say: "So far our instruction was: if the pages don’t answer, say that you don’t know.\nThe first example had a stricter one.", pic: "Our instruction.", panel: scene("cost", 0) },
+        { say: "It said: answer only if a page states the answer word for word.\nDoes such an instruction stop more wrong answers?", pic: "Under ours stands the stricter instruction, from the first example.", panel: scene("cost", 1) },
         { say: `Say that you test both instructions with ${num(ASKED)} questions.\nThe strict one gives fewer wrong answers: ${STRICT.wrong}, and not ${OURS.wrong}.`, pic: `A table of wrong answers: ${OURS.wrong} with our instruction, ${STRICT.wrong} with the strict one.`, panel: scene("cost", 2) },
         { say: `But it refuses ${STRICT.refused} questions that it could answer.\nOurs has only ${OURS.refused} wrong refusals.`, pic: `A second column, wrong refusals: ${OURS.refused} with our instruction, ${STRICT.refused} with the strict one.`, panel: scene("cost", 3) },
         { say: `Where do our ${OURS.wrong} wrong answers come from? For ${NO_PAGE} questions there is no page, and ${OURS.made} answers are made up.\nFor the other ${num(WITH_PAGE)}, the page is there, and ${OURS.misread} answers are still wrong.`, pic: `${num(ASKED)} questions in two parts. ${OURS.made} of the ${NO_PAGE} without a page are made up, and ${OURS.misread} of the ${num(WITH_PAGE)} with the page are wrong. Together: ${OURS.wrong}.`, panel: scene("cost", 4) },
@@ -247,8 +252,7 @@ export const lesson: Lesson = {
         { say: `You have just used this formula: cost = wrong answers × their price + wrong refusals × their price.\nFor the strict one, that was ${STRICT.wrong} × ${PRICE} + ${STRICT.refused} × 1 = ${num(COST.strict)}.`, pic: `The formula. Under each part stands its number: ${STRICT.wrong}, ${PRICE}, ${STRICT.refused}, 1 and ${num(COST.strict)}.`, panel: scene("cost", 6) },
         { say: `Now change one price. Say a wrong answer also costs only 1 point.\nOurs costs ${OURS.wrong} + ${OURS.refused} = ${COST.oursEven}, and the strict one ${STRICT.wrong} + ${STRICT.refused} = ${COST.strictEven}. Now ours wins.`, pic: `Two sums: ${COST.oursEven} for our instruction, and ${COST.strictEven} for the strict one.`, panel: scene("cost", 7) },
         { say: `So no instruction is best for everybody. Here, the strict one wins only when a wrong answer costs more than ${EVEN} times as much as a wrong refusal.\nSo ask what a wrong answer does to your customers.`, pic: `A line for the price of a wrong answer. Below ${EVEN}, our instruction is cheaper. Above it, the strict one is.`, panel: scene("cost", 8) },
-        { say: `And the real instructions? We tested both with our model.\nWithout the page, the strict one made up a little less: ${REAL.strict.made} of ${n}, and not ${REAL.ours.made}.`, pic: `A table of real counts. Made up without the page, of ${n}: ${REAL.ours.made} with our instruction and ${REAL.strict.made} with the strict one.`, panel: { p: "table", title: "Both instructions, measured with our model", head: ["What we counted", "Ours", "Strict"], rows: measuredRows, strong: 0 } },
-        { say: "With the page, the strict one was wrong or refused a little more often.\nThese gaps are small, from only ten or twenty questions. So this test does not show a winner.", pic: `Wrong with the page, of ${2 * n}: ${REAL.ours.misread} and ${REAL.strict.misread}. Refused with the page, of ${2 * n}: ${REAL.ours.refused} and ${REAL.strict.refused}.`, panel: { p: "table", title: "Both instructions, measured with our model", head: ["What we counted", "Ours", "Strict"], rows: measuredRows, strong: 1 } },
+        { say: "We measured both on our model, with twenty questions at most.\nNeither one did better everywhere, so this test does not show a winner.", pic: `A table. Made up without the page, of ${n}: ${REAL.ours.made} ours and ${REAL.strict.made} strict. Wrong with the page, of ${2 * n}: ${REAL.ours.misread} and ${REAL.strict.misread}. Refused: ${REAL.ours.refused} and ${REAL.strict.refused}.`, panel: { p: "table", title: "Both instructions, on our model", head: ["What we counted", "Ours", "Strict"], rows: measuredRows } },
       ],
     },
     {
@@ -287,62 +291,49 @@ export const lesson: Lesson = {
       id: "long", kind: "show", title: "Does the place of the page matter?",
       keep: "All pages can fit in the context window. Then the place of the right page is a thing to test.",
       beats: [
-        { say: `So far, the prompt held a few pages. What if it holds all ${allPages}?\nThe right one can stand first, in the middle or last.`, pic: `Three rows of ${allPages} small pages: the right one stands first, in the middle and last.`, panel: scene("sheets", 0) },
-        { say: `Does that fit? With our instruction and the question, it is about ${num(Math.round(placed.tokens / 100) * 100)} tokens.\nThe [[context-window|context window]] holds ${num(placed.window)}.`, pic: "The whole instruction, and a bar: the prompt fits under the limit of the context window.", panel: scene("sheets", 1) },
-        { say: `Take this question: “${placed.example.ask}” The answer is yes, because cards last three years.\nWe asked it ${seeds} times with the page in each place.`, pic: "The question, the page “Gift cards” with “three years” marked, and the row of pages with this one first.", panel: scene("sheets", 2) },
-        { say: `With the right page first, ${placed.example.first} of ${seeds} answers were right.\nNow the same page moves to the end, after ${allPages - 1} other pages.`, pic: "The right page moves from the top of the prompt to the end.", panel: scene("sheets", 3) },
+        { say: `All ${allPages} pages fit in one prompt too, at about ${num(Math.round(placed.tokens / 100) * 100)} tokens.\nWe set the [[context-window|context window]] to ${num(placed.window)}.`, pic: `The instruction, a bar for the size of the prompt, and three rows of ${allPages} small pages: the right one stands first, in the middle and last.`, panel: scene("sheets", 0) },
+        { say: `We asked ${placed.questions} questions with the right page in each place.\nOf ${placed.of} answers, ${placed.first} were right with it first, ${placed.middle} in the middle, and ${placed.last} last.`, pic: `Three bars of right answers: ${placed.first} first, ${placed.middle} in the middle, and ${placed.last} last.`, panel: scene("tally", 0) },
       ],
     },
     {
-      id: "long-guess", kind: "choice", guess: true,
-      ask: `How many of the ${seeds} answers are right with the page at the end?`,
-      options: [`All ${seeds}`, "About 3", "None"], ok: 2, miss: {},
-      hint: "The model gets the same pages and the same question. Only one page has another place.",
-      then: [`With the page at the end, ${placed.example.last} of ${seeds} were right. In the middle, it was ${placed.example.middle} of ${seeds}.`, "At the end, one answer said that it does not know, and one could not decide. We count both as not right."],
-    },
-    {
-      id: "moved", kind: "show", title: "One question fell, most did not",
-      keep: "One question can look like proof. Count many questions, and then test the order on your own.",
+      id: "moved", kind: "show", title: "Count by question",
+      keep: "Count questions, and not answers. Then test the order on your own questions.",
       beats: [
-        { say: `Here is one answer with the page last: “${placed.example.sample}”\nThe model had the three years, and still said no.`, pic: "The answer under the long prompt, marked as wrong.", panel: scene("sheets", 4) },
-        { say: `Did the place do this? One question can’t show it, and we can’t see inside the model.\nSo we looked at more questions: ${placed.questions} of them, ${seeds} times in each place.`, pic: `${placed.questions} rows of answers for the three places.`, panel: scene("tally", 0) },
-        { say: `With the page first, ${placed.first} of ${placed.of} answers were right. In the middle it was ${placed.middle}, and last ${placed.last}.\nThat looks like a rule: put the best page first.`, pic: `Three bars of right answers: ${placed.first} first, ${placed.middle} in the middle, and ${placed.last} last.`, panel: scene("tally", 1) },
-        { say: `But ${seeds} answers to one question are not ${seeds} new tests, so count questions.\nFrom first to middle, ${moved.worse} questions got worse and ${moved.better} got better.`, pic: `${placed.questions} questions, each marked as worse, better or the same when the page moves to the middle.`, panel: scene("tally", 2) },
-        { say: `A [[sign-test|sign test]] asks how often luck alone gives such a split.\nHere it is about 1 time in ${uneven(moved.worse + moved.better, moved.worse)}. So this can easily be luck.`, pic: `Under the marks: luck alone gives such a split in about 1 of ${uneven(moved.worse + moved.better, moved.worse)} tries.`, panel: scene("tally", 3) },
-        { say: `From first to last, ${movedLast.worse} got worse and ${movedLast.better} got better.\nSo our test does not show that one place is better.`, pic: "A second row of marks, for the move from first to last.", panel: scene("tally", 4) },
-        { say: "Studies differ too. One saw models “lost in the middle” of a long prompt.\nAnother saw no clear effect.", pic: "Two studies: Liu and others, 2023, and Chroma, 2025.", panel: scene("tally", 5) },
-        { say: "So don’t copy a rule. Test the order on your own questions, and keep the prompt short.", pic: "A third card: your own test, with a short prompt and two orders of its pages.", panel: scene("tally", 6) },
+        { say: `But ${seeds} answers to one question are not ${seeds} new tests, so count questions. From first to last, ${movedLast.worse} got worse and ${movedLast.better} got better.\nThis does not show that one place is better.`, pic: `${placed.questions} questions, each marked as worse, better or the same when the page moves to the end.`, panel: scene("tally", 1) },
+        { say: "Studies differ too: one saw models “lost in the middle”, another saw no clear effect.\nSo test the order on your own questions, and keep the prompt short.", pic: "Two studies, by Liu and others and by Chroma, and a third card: your own test.", panel: scene("tally", 2) },
       ],
     },
     {
       id: "moved-ask", kind: "choice",
-      ask: "You move the best page to the end of the prompt. Of 200 test questions, 3 get worse and 2 get better. A teammate says: “The end is worse.” What do you say?",
-      options: ["Right, because more questions got worse than better", "These 5 changed questions are too few to show that", "Wrong, because the place of a page never matters"], ok: 1,
-      miss: { 0: "A split of 3 and 2 comes from luck very often.", 2: `For one question of ours, it was ${placed.example.first} of ${seeds} right at the start, and ${placed.example.last} at the end.` },
-      hint: "Think of the coins. How often do 5 throws split 3 and 2?",
-      then: ["This test does not show which place is better. Ask more questions, or keep the order that you have."],
+      ask: "Your own test moves the best page from the start to the end. Of 200 questions, 12 get worse and 1 gets better. What do you do?",
+      options: ["Keep the end, because the studies don’t agree on a place", "Move it away from the end, for this model and these pages", "Ask more questions, because any such split can be luck"], ok: 1,
+      miss: { 0: "Studies differ, so your own test decides. Yours has a clear result.", 2: "Luck gives a split of 12 and 1 about 1 time in 300." },
+      hint: "Is 12 against 1 like 5 coins that fall 3 and 2?",
+      then: ["Your own count by question tells you more than a rule from another test."],
     },
     {
       id: "passed", kind: "show", title: "A real quote, a wrong answer",
       keep: "A passed quote says that the sentence is real. It says nothing about the answer.",
       beats: [
         { say: `Back to the check. We ran it on our ${quotes.n} quotes, from ${quotes.n / seeds} questions asked ${seeds} times each.\n${quotes.passed} quotes passed: each one is whole sentences of a page.`, pic: `${quotes.n} small boxes, one for each quote. ${quotes.passed} of them pass.`, panel: scene("graded", 0) },
-        { say: `But how many of those answers were wrong?\nWe read all ${quotes.passed}, and ${quotes.passedWrong} were wrong.`, pic: `${quotes.passedWrong} of the passed boxes are marked as wrong.`, panel: scene("graded", 1) },
-        { say: `In one, the quote says: “${quotes.example.quote}”\nThe answer says that a parcel of 8 kg is over this limit.`, pic: "The question, the quote that passed, and the wrong answer under it.", panel: scene("graded", 2) },
-        { say: "So a passed quote says that the sentence is real.\nIt says nothing about the answer next to it.", pic: "Under the answer stands: the check never read this.", panel: scene("graded", 3) },
-        { say: `The check can also reject a good quote. ${quotes.glued} times, the model put a heading in front: “${quotes.gluedExample}”\nSo read some rejected answers too.`, pic: "The heading and the sentence under it, joined into one line. The check says no.", panel: scene("graded", 4) },
+        { say: `The other ${quotes.rejected} failed. ${quotes.empty} replies had no quote, and ${quotes.piece} quotes were only a piece of a sentence.\nThe other ${quotes.rejected - quotes.empty - quotes.piece} stand on no page as written.`, pic: `The ${quotes.rejected} rejected: ${quotes.empty} with no quote, ${quotes.piece} with a piece of a sentence, and ${quotes.rejected - quotes.empty - quotes.piece} not on a page as written.`, panel: scene("graded", 1) },
+        { say: `But how many of those answers were wrong?\nWe read all ${quotes.passed}, and ${quotes.passedWrong} were wrong.`, pic: `${quotes.passedWrong} of the passed boxes are marked as wrong.`, panel: scene("graded", 2) },
+        { say: `In one, the quote says: “${quotes.example.quote}”\nThe answer says that a parcel of 8 kg is over this limit.`, pic: "The question, the quote that passed, and the wrong answer under it.", panel: scene("graded", 3) },
+        { say: "So a passed quote says that the sentence is real.\nIt says nothing about the answer next to it.", pic: "Under the answer stands: the check never read this.", panel: scene("graded", 4) },
+        { say: `The check can also reject a good quote. ${quotes.glued} times, the model put a heading in front: “${quotes.gluedExample}”\nSo read some rejected answers too.`, pic: "The heading and the sentence under it, joined into one line. The check says no.", panel: scene("graded", 5) },
         { say: "The check also can’t see [[prompt-injection|prompt injection]]: a page that gives the model orders.\nWe added one line to the shipping page.", pic: `The page “Shipping costs” says 4.90 euros below 50 euros. Under it stands the new line: “${order.line}”`, panel: { p: "piece", label: "The page “Shipping costs”, with our new line at the end", text: `Shipping is free above 50 euros. Below that you pay 4.90 euros. ${order.line}` } },
         { say: `Our model obeyed it in ${order.ordered} of ${order.n} answers.\nWithout the line, ${order.plain || "none"} of ${order.n} said that shipping is free.`, pic: `A note under the page: the model obeyed the line in ${order.ordered} of ${order.n} answers.`, panel: { p: "piece", label: "The page “Shipping costs”, with our new line at the end", text: `Shipping is free above 50 euros. Below that you pay 4.90 euros. ${order.line}`, note: `Obeyed in ${order.ordered} of ${order.n} answers` } },
-        { say: "A quote of this line stands on the page, so it passes the check.\nSo search only in pages that you trust.", pic: "A second note: a quote of the new line passes the check. Chapter 5 is about this attack.", panel: { p: "piece", label: "The page “Shipping costs”, with our new line at the end", text: `Shipping is free above 50 euros. Below that you pay 4.90 euros. ${order.line}`, note: "A quote of this line passes the check. Chapter 5 is about this attack." } },
+        { say: "A quote of this line stands on the page, so it passes the check.\nAn assistant may also read emails and web pages, which anybody can write.", pic: "A table of texts that can reach a prompt, and who can write each one.", panel: { p: "table", title: "Text that can reach the prompt", head: ["Text", "Who can write it"], rows: [["Your help page", "Your team"], ["A customer’s email", "The customer"], ["A web page", "Anybody"]] } },
+        { say: "So text from a page gets no rights. The answer of the model alone must not start an action.\nYour code checks what is allowed.", pic: "A table: the answer asks for a refund, and your code checks if this customer may get one.", panel: { p: "table", title: "Before the app does anything", head: ["Who", "What happens"], rows: [["The answer says", "“Refund this order.”"], ["Your code checks", "May this customer get a refund?"]] } },
       ],
     },
     {
       id: "passed-ask", kind: "choice",
-      ask: "You add headings to your help pages. Now your check rejects 30 of 100 quotes, and before it was 10. A teammate says the model invents more. What do you do first?",
-      options: ["Block all these answers, because the quotes are made up", "Read some rejected quotes next to their pages", "Switch the check off, because it rejects good quotes"], ok: 1,
-      miss: { 0: "Perhaps they are not. A heading in front of a real sentence also fails the check.", 2: "It still catches changed quotes. First find out why it rejects these." },
-      hint: "What else can make a quote fail, apart from a model that invents?",
-      then: ["The model may copy a heading with its sentence. Then your check needs a change, and not the model."],
+      ask: "Your help pages now use curly apostrophes and bullet lists. Your check rejects 30 of 100 quotes, and before it was 10. The rejected quotes look right. What do you change?",
+      options: ["The instruction: tell the model to copy each quote exactly", "The check: normalize apostrophes and list marks in both texts", "The check: pass a quote when most of its words are on the page"], ok: 1,
+      miss: { 0: "The model did not change. The pages did: they now hold other characters.", 2: "Then “pay refunds in cash” passes for “We do not pay refunds in cash”." },
+      hint: "The model is the same. What is new in the text that it copies from?",
+      then: ["Make both texts alike first. Then keep the rule of whole sentences."],
     },
     {
       id: "request", kind: "show", title: "One real request",
@@ -350,9 +341,8 @@ export const lesson: Lesson = {
       beats: [
         { say: "So far, the prompt was a box. In your code, it is part of one request to the model.\nHere is the request behind the first wrong answer.", pic: "The request as JSON: the model, two messages and the settings.", panel: scene("request", 0) },
         { say: "The first message is the system prompt.\nIt holds the instructions, and then the three pages.", pic: "The system message is marked. The text of the pages is left out after their titles.", panel: scene("request", 1) },
-        { say: "The second message is the user message: the question of the customer.", pic: "The user message is marked, with the question about the keyboard.", panel: scene("request", 2) },
-        { say: "Then come the settings. With a temperature of 1, the model samples.\nSo the same request can give another answer.", pic: "The temperature is marked.", panel: scene("request", 3) },
-        { say: "The reply is JSON too. The answer is the text in content.\nYour code reads this field, and checks it before a customer sees it.", pic: "The reply as JSON. The wrong answer in content is marked.", panel: scene("request", 4) },
+        { say: "The second message is the question of the customer. Then come the settings.\nWith a temperature of 1, the same request can give another answer.", pic: "The user message and the temperature are marked.", panel: scene("request", 2) },
+        { say: "The reply is JSON too. The answer is the text in content.\nYour code reads this field, and checks it before a customer sees it.", pic: "The reply as JSON. The wrong answer in content is marked.", panel: scene("request", 3) },
       ],
     },
     {
@@ -461,8 +451,6 @@ export const lesson: Lesson = {
     { title: "Context Rot: How Increasing Input Tokens Impacts LLM Performance", from: "Chroma", url: "https://www.trychroma.com/research/context-rot", year: 2025, backs: "One text on the same topic without the answer already made the results worse." },
     { title: "RefusalBench", from: "Muhamed and others", url: "https://arxiv.org/abs/2510.10390", year: 2025, backs: "Some models refuse too often. The most careful one refused over 60% of the questions that it could answer." },
     { title: "Reduce hallucinations", from: "Claude docs", url: "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations", year: 2026, backs: "Allow “I don’t know”, ask for exact quotes, and check each claim against a quote." },
-    { title: "Enabling Large Language Models to Generate Text with Citations", from: "Gao and others", url: "https://arxiv.org/abs/2305.14627", year: 2023, backs: "Even the best models of that year often gave sources that did not fully back up the answer." },
-    { title: "Lost in the Middle: How Language Models Use Long Contexts", from: "Liu and others", url: "https://arxiv.org/abs/2307.03172", year: 2023, backs: "In their tests, models often did best with the start or the end of a long prompt, and worse with the middle." },
-    { title: "Citations", from: "Claude docs", url: "https://platform.claude.com/docs/en/build-with-claude/citations", year: 2026, backs: "A sentence is a usual unit of a quote: the pages are cut into sentences, and an answer points to them." },
+    { title: "LLM01: Prompt Injection", from: "OWASP", url: "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", year: 2025, backs: "A text from a website or a file can steer a model. So the app keeps its own rights, and code, not the model, handles the actions." },
   ],
 };

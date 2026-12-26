@@ -363,10 +363,6 @@
   "keyboard": "Opened items must be returned within 14 days.",
   "eight": "You cannot collect your parcel at a pickup point because it exceeds the 10 kg weight limit for such collection points.",
   "invented": "Your gift card provides 12 months of usage starting from when you purchase it.",
-  "good": {
-   "quote": "All other opened items follow the normal 30 days.",
-   "answer": "You have up to 30 days from the day the courier marks the order as delivered."
-  },
   "changed": {
    "quote": "Opened items have a shorter window of 14 days, because we cannot resell them.",
    "answer": "You must return your opened keyboard within 14 days."

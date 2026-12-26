@@ -1,6 +1,7 @@
 import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import data from "@/data/grounded.json";
+import kb from "@/data/grounded-keyboard.json";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { FORMAT } from "./grounded-deep.data";
@@ -89,16 +90,28 @@ export function Crowd({ at }: { at: number }) {
       ))}
     </div>
   );
-  if (at === 3 || at === 4) return (
+  if (at === 3) return (
+    <div className={COLUMN}>
+      <Ask>{keyboard.ask}</Ask>
+      {([["With the two other pages", kb.right.threeStrict], ["With only the refund page", kb.right.oneStrict]] as const).map(([name, count], i) => (
+        <div key={name} className="sc-in" style={wait(i * 500)}>
+          <p className="mb-[0.3em] font-semibold">{name}: {count} of {kb.seeds} right</p>
+          <Ticks columns={10} list={range(kb.seeds).map((k) => k < count)} />
+        </div>
+      ))}
+    </div>
+  );
+  if (at >= 4 && at <= 6) return (
     <div>
       <System rule={rules.plain} className="mb-[1em]" />
       <Title>Right answers</Title>
       <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick={stacked ? "1.6em" : "2.2em"} gap={stacked ? "0.8em" : "1.4em"} rows={[right(counts.one.direct.right, "one", "Only the right page"), right(counts.three.direct.right, "three", "With 2 other pages"), right(counts.ten.direct.right, "ten", "With 9 other pages")]} />
       <Note className="mt-[1.2em]">Ten questions, {data.each} answers each, from {data.model}.</Note>
-      {at === 4 ? <p className="sc-in mt-[0.7em] font-semibold">Gaps of 1 or 2 answers can be luck.</p> : null}
+      {at === 5 ? <p className="sc-in mt-[0.7em] font-semibold">Gaps of 1 or 2 answers can be luck.</p> : null}
+      {at === 6 ? <p className="sc-in mt-[0.7em] font-semibold">A total of {N} can hide one question that broke.</p> : null}
     </div>
   );
-  if (at === 5) return (
+  if (at === 7) return (
     <div className={COLUMN}>
       <Ask>{keyboard.ask}</Ask>
       <ul className="grid gap-[1em] @lg:grid-cols-2 max-[899px]:gap-[0.7em]">
@@ -107,16 +120,16 @@ export function Crowd({ at }: { at: number }) {
       </ul>
     </div>
   );
-  if (at === 6 || at === 7) return (
+  if (at === 8 || at === 9) return (
     <div className={COLUMN}>
       <Ask>{questionOf("late").ask}</Ask>
-      <div className={cn(at === 6 && "sc-in")} style={wait(300)}><Paper title={nameOf("rx7-orders")}>You can change an RX-7 order <Mark>within 48 hours</Mark>.</Paper></div>
+      <div className={cn(at === 8 && "sc-in")} style={wait(300)}><Paper title={nameOf("rx7-orders")}>You can change an RX-7 order <Mark>within 48 hours</Mark>.</Paper></div>
       <div className="min-h-[5em] max-[899px]:min-h-0">
-        {at === 7 ? <div className="sc-in"><p className="mb-[0.4em] font-semibold">{questionOf("late").three} of {data.each} right</p><Ticks columns={data.each} list={range(data.each).map((i) => i < questionOf("late").three)} /></div> : null}
+        {at === 9 ? <div className="sc-in"><p className="mb-[0.4em] font-semibold">{questionOf("late").three} of {data.each} right</p><Ticks columns={data.each} list={range(data.each).map((i) => i < questionOf("late").three)} /></div> : null}
       </div>
     </div>
   );
-  if (at === 8) return (
+  if (at === 10) return (
     <div>
       <Title>Right answers</Title>
       <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[right(counts.three.direct.right, "direct", "Only read"), right(counts.three.step.right, "step", "Read, and think one step")]} />
@@ -125,9 +138,9 @@ export function Crowd({ at }: { at: number }) {
   );
   return (
     <div className={COLUMN}>
-      <section><p className="mb-[0.6em] font-semibold">Plainer words</p><Paper title={nameOf("rx7-orders")}>Changes:<br /><Mark>In the first 48 hours: yes.</Mark><br /><Mark>After 48 hours: no.</Mark></Paper></section>
-      {at === 10 ? <section className="sc-in"><p className="mb-[0.6em] font-semibold">A stronger model</p><Frame id="model" className="bg-card"><Mini title={nameOf("rx7-orders")} on className={WHOLE} /></Frame></section> : null}
-      {at === 10 ? <Note ms={400}>Ask the same questions before and after.</Note> : null}
+      <section><p className="mb-[0.6em] font-semibold">Plainer words</p><Paper title={nameOf("rx7-orders")}>Changes:<br /><Mark>In the first 48 hours after you confirm: yes.</Mark><br /><Mark>Later: no.</Mark></Paper></section>
+      {at === 12 ? <section className="sc-in"><p className="mb-[0.6em] font-semibold">A stronger model</p><Frame id="model" className="bg-card"><Mini title={nameOf("rx7-orders")} on className={WHOLE} /></Frame></section> : null}
+      {at === 12 ? <Note ms={400}>Ask the same questions before and after.</Note> : null}
     </div>
   );
 }
@@ -215,28 +228,39 @@ const Link = ({ tone, who, children, ms = 0 }: { tone?: Good; who?: string; chil
   </div>
 );
 const FIELD = "t-small rounded-lg border bg-card px-[0.7em] py-[0.35em] font-mono";
-/** What the format of the answer has a line for. */
-function Format({ way }: { way: boolean }) {
+/** What the format of the answer has words for. `short` is the sentence at the start of the prompt. */
+function Format({ way, short }: { way: boolean; short: boolean }) {
   return (
     <div className={COLUMN}>
+      {short ? <p className={cn(FIELD, "sc-in border-[1.5px] border-bad")}>Answer in one short sentence.</p> : null}
       <p className="font-semibold">The lines that we asked for</p>
       <p className={FIELD}>Quote: the sentence from the pages</p>
       <p className={FIELD}>Answer: your short answer</p>
       {way ? <p className={cn(FIELD, "sc-in border-[1.5px] border-good bg-good-soft")}>If the pages do not answer the question, do not write these two lines. Write only: I don't know.</p>
-        : <p className="sc-in rounded-lg border border-dashed border-bad px-[0.7em] py-[0.35em]"><Say tone="bad">no line for “I don’t know”</Say></p>}
+        : short ? null : <p className="sc-in rounded-lg border border-dashed border-bad px-[0.7em] py-[0.35em]"><Say tone="bad">without an answer: ?</Say></p>}
     </div>
   );
 }
 export function Proof({ at }: { at: number }) {
   const stacked = useMedia(STACKED);
-  if (at === 9 || at === 12) return (
+  if (at === 10 || at >= 14) return (
     <div>
       <Title>Made-up answers without the right page</Title>
-      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With instruction"), invented(counts.missingQuote.direct.wrong, "quote", "Instruction and quote"), ...(at === 12 ? [invented(FORMAT.fair, "fair", "And a place for “I don’t know”")] : [])]} />
-      <Note className="mt-[1.6em]">Ten questions, {data.each} answers each.</Note>
+      <Bars label={stacked ? "6.4em" : "9.5em"} room="6em" thick="2.4em" gap="1.6em" step={400} rows={[invented(counts.missingRule.direct.wrong, "rule", "With instruction"), invented(counts.missingQuote.direct.wrong, "quote", "Instruction and quote"), ...(at >= 14 ? [invented(FORMAT.fair, "fair", "And words for “I don’t know”")] : [])]} />
+      {at === 15 ? <p className="sc-in mt-[1.2em] font-semibold">Each bar: only ten questions.</p> : <Note className="mt-[1.6em]">Ten questions, {data.each} answers each.</Note>}
     </div>
   );
-  if (at === 10 || at === 11) return <Format way={at === 11} />;
+  if (at >= 11 && at <= 13) return <Format way={at === 13} short={at === 12} />;
+  if (at === 5) return (
+    <div className={COLUMN}>
+      <p className="font-semibold">What the customer sees</p>
+      <div className="sc-in flex flex-col items-start gap-[0.7em] rounded-lg border bg-card px-[0.95em] py-[0.75em]">
+        <p>I could not confirm an answer.</p>
+        <p>Read the page: <span className="font-semibold underline">Refund policy</span></p>
+        <p className="rounded-md border-[1.5px] border-foreground px-[0.8em] py-[0.25em] font-semibold">Ask a person</p>
+      </div>
+    </div>
+  );
   if (at === 1) return (
     <div className={COLUMN}>
       <p className="font-semibold">The system prompt, before the pages</p>
@@ -244,8 +268,8 @@ export function Proof({ at }: { at: number }) {
     </div>
   );
   /** Which part of the story of the two checks this is, from 0 to 6. */
-  const step = [0, 0, 1, 1, 2, 3, 4, 4, 4][at]!;
-  const card = step >= 3, s = card ? samples.real : step === 2 ? samples.changed : samples.good;
+  const step = [0, 0, 1, 1, 2, 2, 3, 4, 4, 4][at]!;
+  const card = step >= 3, s = card ? samples.real : step === 2 ? samples.changed : kb.sample;
   const start = step === 0 || step === 2 || step === 3, box = "rounded-lg border bg-card px-[0.95em] py-[0.55em]";
   const quote = said(s.quote), answer = said(s.answer);
   const mark = (text: string, part: string, on: boolean) => { const [a, b] = text.split(part); return on && b !== undefined ? <>{a}<Mark>{part}</Mark>{b}</> : text; };
@@ -253,10 +277,10 @@ export function Proof({ at }: { at: number }) {
     <div className="mx-auto max-w-[36em]">
       {stacked ? null : <div className="mb-[1em] max-[899px]:mb-[0.6em]"><Ask>{questionOf(card ? "card" : "keyboard").ask}</Ask></div>}
       <div key={card ? "card" : "refund"} className={cn(start && step !== 2 && "sc-in")}>{card ? <CardPage whole={step === 3} /> : <RefundPage first={step === 2} last={step === 1} only={!stacked ? undefined : step === 2 ? "first" : "last"} />}</div>
-      {step === 0 && at === 0 ? <Link /> : step === 2 ? <Link tone="bad" ms={500}>not on the page</Link> : <Link key={card ? "card-link" : "good-link"} tone="ok" ms={at === 2 ? 0 : at === 5 ? 500 : -2000} who={at >= 7 ? "Code:" : at === 3 ? "Citation:" : undefined}>on the page, word for word</Link>}
+      {step === 0 && at === 0 ? <Link /> : step === 2 ? <Link tone="bad" ms={500}>not on the page</Link> : <Link key={card ? "card-link" : "good-link"} tone="ok" ms={at === 2 ? 0 : at === 6 ? 500 : -2000} who={at >= 8 ? "Code:" : at === 3 ? "Citation:" : undefined}>on the page, word for word</Link>}
       <div key={s.quote} {...now(true)}>
         <div className={cn(box, start && "sc-in")} style={wait(250)}><p className="t-small text-muted-foreground">Quote</p><p>{mark(quote, card ? "three years" : "Opened items", step === 2 || step >= 4)}</p></div>
-        {step >= 4 ? <Link tone="bad" ms={at === 6 ? 0 : -2000} who={at === 8 ? (stacked ? "Reader:" : "A person or an LLM judge:") : at === 7 ? (stacked ? "Who?" : "Who reads?") : undefined}>does not back up the answer</Link> : <Link />}
+        {step >= 4 ? <Link tone="bad" ms={at === 7 ? 0 : -2000} who={at === 9 ? (stacked ? "Reader:" : "A person or an LLM judge:") : at === 8 ? (stacked ? "Who?" : "Who reads?") : undefined}>does not back up the answer</Link> : <Link />}
         <div className={cn(box, start && "sc-in", step === 2 || step >= 4 ? "border-bad bg-bad-soft" : undefined)} style={wait(250)}><p className="t-small text-muted-foreground">Answer</p><p>{mark(answer, "two years old", step >= 4)}</p></div>
       </div>
       <div className="h-[2.2em] max-[899px]:hidden" />

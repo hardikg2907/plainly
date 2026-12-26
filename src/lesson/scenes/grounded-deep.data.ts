@@ -41,7 +41,6 @@ export const REAL = { ours: measured("missingRule", "threeRule"), strict: measur
 const { place } = deep;
 export const PAGES = deep.pages, MIDDLE = deep.middlePlace, TRIES = deep.seeds;
 export const TOKENS = Math.round(place.tokens / 100) * 100, WINDOW = place.window;
-export const CARD = place.example;
 /** The same request for a quote, without and with words for "I don't know". */
 export const FORMAT = { rule: counts.missingRule.direct.wrong, quote: counts.missingQuote.direct.wrong, fair: deep.format.without.wrong };
 export const PLACED = { first: place.first, middle: place.middle, last: place.last, of: place.of };
