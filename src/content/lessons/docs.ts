@@ -161,7 +161,7 @@ export const docs: Lesson = {
         { say: `So about ${Math.round(rightShare * 100)} of 100 codes are right, and ${wrongCodes} of our ${count(SHEET.codes)} are wrong.\nThat is about 1 code in ${Math.round(SHEET.codes / wrongCodes)}, from a program that sounds nearly perfect.`, pic: `The formula: ${SHEET.right} to the power of ${SHEET.signs} is ${rightShare.toFixed(2)}. So ${wrongCodes} codes are wrong.`, panel: scene("spoil", 5) },
         { say: `Our own scan, at good quality, got ${rightSigns} of ${scan.signs} signs right.\nBut only ${rightCodes} of its ${scan.codes} codes were right, in our small test.`, pic: `Two bars: ${rightSigns} of ${scan.signs} signs, and the shorter one with ${rightCodes} of ${scan.codes} codes.`, panel: scene("spoil", 6) },
         { say: `All ${scan.wrongBuilt} wrong codes were serial numbers that we built from look-alike signs. All prices were right.\nSo real mistakes are not always spread evenly, but the formula assumes that they are.`, pic: "The sheet. All crosses stand on the serial numbers at the bottom.", panel: scene("spoil", 7) },
-        { say: `A poor picture is worse. At a low quality, whole codes such as ${scan.low.gone[0]} were missing from the text, with no message.\nSo scan well, and check codes against a list.`, pic: "A blurred sheet. Some codes are not in the text at all.", panel: scene("spoil", 8) },
+        { say: `A poor picture is worse. At a low quality, whole codes such as ${scan.low.gone[0]} were missing from the text, with no message.\nSo scan well, and check codes against a list.`, pic: "A sheet with coarse dots. Some codes are not in the text at all.", panel: scene("spoil", 8) },
       ],
     },
     {
