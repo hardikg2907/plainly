@@ -22,9 +22,6 @@ import { piles } from "./scenes/piles";
 // These tests leave a result faster than a person can read it. seen.test.tsx covers the wait.
 vi.mock("@/lesson/seen", async (real) => ({ ...(await real<typeof import("@/lesson/seen")>()), seen: () => true }));
 
-// A lesson can name a scene that is not drawn yet. It still plays to its end, and the test of the scenes below names what is missing.
-vi.mock("./scenes/embed", async (real) => { const drawn = await real<Record<string, unknown>>(), none = () => null; return { Together: none, Once: none, Arrows: none, Learn: none, Opposite: none, ...drawn }; });
-
 beforeAll(loadAll);
 // jsdom has no layout and no pointer capture, and the list to choose from asks for both.
 Element.prototype.scrollIntoView ??= () => {};
@@ -38,7 +35,8 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const ask = () => document.getElementById("ask")!.textContent;
 const LINK = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
 const first = rag.steps[0]!;
-if (first.kind !== "show") throw new Error("a lesson starts with a show step");
+const question = rag.steps[1]!;
+if (first.kind !== "show" || question.kind !== "choice") throw new Error("this test needs a show step, and then a choice");
 
 describe("a lesson", () => {
   it("shows first, then asks, and goes back one beat at a time", async () => {
@@ -57,14 +55,14 @@ describe("a lesson", () => {
     await user.click(button("Play again"));
     await user.click(button("Continue"));
     await user.click(button("Continue"));
-    expect(ask()).toContain("gift wrapping");
+    expect(ask()).toContain(plain(question.ask));
     expect(store.get().lessons.rag?.step).toBe(rag.steps[1]!.id);
 
     await user.keyboard("h");
     expect(screen.getByText("Hint:")).toBeTruthy();
     await user.keyboard(String(optionOrder(rag, 1).indexOf(0) + 1));
     expect(screen.getByText("Not quite.")).toBeTruthy();
-    expect(screen.getByText(/has not seen any help page/)).toBeTruthy();
+    expect(document.body.textContent).toContain(plain(question.miss[0]!));
     expect(document.activeElement).toBe(button("Continue"));
     // The thoughts open over the question, so the reader keeps their place.
     await user.click(button("Look at the picture again"));
@@ -73,12 +71,12 @@ describe("a lesson", () => {
     for (let i = 1; i < first.beats.length; i++) await user.click(panel.getByRole("button", { name: "Continue" }));
     await user.click(panel.getByRole("button", { name: "Back to the question" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(ask()).toContain("gift wrapping");
+    expect(ask()).toContain(plain(question.ask));
     expect(document.activeElement).toBe(button("Look at the picture again"));
 
     view.unmount();
     render(<Player lesson={rag} />);
-    expect(ask()).toContain("gift wrapping");
+    expect(ask()).toContain(plain(question.ask));
   });
 
   it("orders items by click, with undo", async () => {

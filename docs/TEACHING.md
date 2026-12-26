@@ -18,7 +18,7 @@ Sound like a senior colleague who explains an idea at your desk: calm, exact, an
 4. **Speak to the reader.** “You” decides, tries and builds. “We” is the site, and what we measured.
 5. **Take the space that the idea needs.** Many small steps are better than one full screen. Never press two steps into one to save time. When a lesson gets too long, make two lessons.
 6. **Say it directly.** Add a caution only when the reader would do something else because of it, and say what to do.
-7. **Talk about the idea, and never about the lesson.** *(test)* No note that an example is made up, that a picture is a sketch, or how we made a test. Engineers know what an example is. `docs/SOURCES.md` is the place for that.
+7. **Talk about the idea, and never about the lesson.** *(test)* No note that an example is made up, that a picture is a sketch, or how we made a test. Engineers know what an example is. `docs/SOURCES.md` is the place for that. One pointer is fine where the reader would stop and ask: “How a search knows this is the next lesson.”
 8. **No hype, praise, jokes, idioms or exclamation marks.** Nothing childish, and nothing that sounds like an exam.
 
 | Not | But |
@@ -143,7 +143,7 @@ export const cases: Check[]
 - Everything needed was shown in the lesson. Only the situation is new.
 
 ## 8. Facts
-Collect the sources first, and write the lesson from them. Open each source, note the claim in `docs/SOURCES.md` with a short exact quote, and put 3 to 6 of them in the `sources` of the lesson. A claim that nobody checked goes out. When a result does not fit the story, change the story.
+Collect the sources first, and write the lesson from them. Open each source, note the claim in `docs/SOURCES.md` with a short exact quote, and put the 3 to 6 most important ones in the `sources` of the lesson. A page that only shows that a tool exists stays in `docs/SOURCES.md`. A claim that nobody checked goes out. When a result does not fit the story, change the story.
 
 Each measured number comes from a file that a script in `scripts/` made, and never from your keyboard. Before you write “so” after a number, check:
 - **Another cause.** Could the prompt, the form of the answer or a setting explain the result? Change that one thing and measure again.
