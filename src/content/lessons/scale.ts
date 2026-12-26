@@ -110,7 +110,7 @@ export const scale: Lesson = {
         { say: "The search goes on from E, the closest one without a tick. One of its neighbours is B.\nB is closer than all the others, so it goes to the top. The list has room for three, so E drops out.", pic: "Lines run from E to its neighbours. The list is now B, A and D.", panel: scene("skip", 15) },
         { say: "B is next. It has one new neighbour, but that one is too far away for the list.\nNow all candidates have a tick, so the search stops. The list helped: it found B, the closest chunk.", pic: "All three candidates, B, A and D, have a tick. B has a ring.", panel: scene("skip", 16) },
         { say: "But the search still missed a chunk. C is closer to the query than D, and it is not on the list.\nThe search only sees chunks that a link leads to. No node on its way has a link to C.", pic: "C has a dashed ring. No marked line leads to it.", panel: scene("skip", 17) },
-        { say: `What can help? More room in the list. HNSW calls this size [[ef-search|efSearch]]. With room for ${NUMBERS[LONG_LIST]}, the chunk G can stay too.\nSo the search also looks at the neighbours of G. From there, the links lead to C.`, pic: "The list has six pieces now. Lines run over G to C, which has a ring.", panel: scene("skip", 18) },
+        { say: `What can help? More room in the list. HNSW calls this size [[ef-search|efSearch]]. With room for ${NUMBERS[LONG_LIST]}, the chunk G can stay too.\nSo the search also looks at the neighbours of G. From there, the links lead to C.`, pic: "The list has six chunks now. Lines run over G to C, which has a ring.", panel: scene("skip", 18) },
         { say: `So a higher efSearch finds more. But it also has a price, because the search must look at the neighbours of more candidates.\nHere, it compared ${walk.many.seen.size} chunks and not ${walk.few.seen.size}. This takes more time.`, pic: `Two bars: ${walk.few.seen.size} chunks with efSearch ${SHORT_LIST}, and ${walk.many.seen.size} with efSearch ${LONG_LIST}.`, panel: scene("skip", 19) },
       ],
     },
@@ -222,7 +222,7 @@ export const scale: Lesson = {
       keep: "The simplest walk holds one node, and moves only to a neighbour with a higher score.",
       beats: [
         { say: "You have seen a walk stop before it reached the closest chunk. Now we add the scores.\nTake the simplest walk, with one layer and no list. It is called [[greedy|greedy search]], as it always takes the step that looks best now.", pic: "A road of four points, A to D, each linked to the next. A marker stands on A.", panel: scene("road", 0) },
-        { say: "Here is a made-up road of four chunks, A to D. Each one is linked only to the chunks next to it.\nEach has a score for the query: A has 0.1, B has 0.5, C has 0.3 and D has 0.9.", pic: "A column for each piece, as high as its score. B is a small hill, and D is much higher, behind the lower C.", panel: scene("road", 1) },
+        { say: "Here is a made-up road of four chunks, A to D. Each one is linked only to the chunks next to it.\nEach has a score for the query: A has 0.1, B has 0.5, C has 0.3 and D has 0.9.", pic: "A column for each chunk, as high as its score. B is a small hill, and D is much higher, behind the lower C.", panel: scene("road", 1) },
         { say: "The walk compares the query with all neighbours of its node. It moves to the best one, but only if that score is higher than its own.\nIf none is higher, it stops.", pic: "The marker on A looks at its one neighbour, B.", panel: scene("road", 2) },
       ],
     },
@@ -231,7 +231,7 @@ export const scale: Lesson = {
       ask: "Chunks A, B, C and D stand on one road, in this order. Their scores are 0.1, 0.5, 0.3 and 0.9. The walk starts at A. Where does it stop?",
       options: ["It stops at B", "It goes on and stops at C", "It goes on and stops at D"], ok: 0,
       miss: { 1: "C has a lower score than B, so the walk does not move from B to C.", 2: "D has the highest score, but the way to it leads over C, and C is lower than B." },
-      hint: "At each piece, the walk looks only at the neighbours, not at the whole road.",
+      hint: "At each node, the walk looks only at the neighbours, not at the whole road.",
       then: ["It moves from A to B. Both neighbours of B are lower, so it stops there. It never compared D, the closest chunk."],
     },
     {
@@ -255,7 +255,7 @@ export const scale: Lesson = {
       keep: "A longer list finds more. Links that lead to different places find more too.",
       beats: [
         { say: `Why so bad? ${lists.pieces} of our chunks are lists of error codes, and they look very much alike.\nAll ${lists.inside} links that these lists choose for themselves go to another of these lists. So they form a group.`, pic: `The map again. The ${lists.pieces} lists are squares, and they stand close together, with many links between them.`, panel: scene("repair", 0) },
-        { say: `A walk in this group does not easily get out. We looked at the walks that started there, with the closest chunk outside.\n${per100(lists.end / lists.walks)} of 100 ended at another of these lists.`, pic: "A walk starts on a square, goes from square to square, and stops there. The ring of the closest piece is far away.", panel: scene("repair", 1) },
+        { say: `A walk in this group does not easily get out. We looked at the walks that started there, with the closest chunk outside.\n${per100(lists.end / lists.walks)} of 100 ended at another of these lists.`, pic: "A walk starts on a square, goes from square to square, and stops there. The ring of the closest chunk is far away.", panel: scene("repair", 1) },
         { say: `What helps? First, a longer list. With efSearch ${listed.room} and not 1, the walk found the closest chunk in ${per100(listed.found)} of 100 cases.\nThat is better, but not good.`, pic: `Two bars: ${per100(four.found)} with efSearch 1, and ${per100(listed.found)} with efSearch ${listed.room}.`, panel: scene("repair", 2) },
         { say: "We can also choose better links. A chunk first links to its closest one.\nThe next one gets a link only if it is closer to this chunk than to each linked neighbour. So the links point to different places.", pic: "A new chunk and three others. The first is linked. The second is nearer to the first than to the new chunk, and gets no link. The third is on the other side, and gets one.", panel: scene("repair", 3) },
         { say: `With this rule and efSearch ${ruled.room}, the walk found the closest chunk in ${per100(ruled.found)} of 100 cases, with even fewer links.\nThe rule comes from the paper about HNSW.`, pic: `A third bar: ${per100(ruled.found)}.`, panel: scene("repair", 4) },
@@ -358,7 +358,7 @@ export const scale: Lesson = {
   links: [
     { title: "A Visual Guide to HNSW", from: "Chris Fu", url: "https://similarity-search-data-structures.pages.dev/blog/2024-05_visual-guide-to-hnsw", type: "Article", length: "15 min", why: "Walk through the map yourself. The demos show each step, and how the links are made.", level: "Easy", part: "“Hierarchical Navigable Small World”, with its demo", ask: "What does the search do when no neighbour on a layer is closer?" },
     { title: "RAG with permissions", from: "Supabase docs", url: "https://supabase.com/docs/guides/ai/rag-with-permissions", type: "Article", length: "8 min", why: "The filter for rights as a rule in the database, with the SQL.", level: "Medium", part: "“Example”", ask: "Which rule decides what a user may read?" },
-    { title: "Hierarchical Navigable Small Worlds", from: "Pinecone", url: "https://www.pinecone.io/learn/series/faiss/hnsw/", type: "Article", length: "5 min", why: "Why a walk stops too early, and what more links cost.", level: "Medium", part: "“Navigable small world graphs”, and the memory part of “HNSW performance”", ask: "Why does a walk stop early more often where pieces have few links?" },
+    { title: "Hierarchical Navigable Small Worlds", from: "Pinecone", url: "https://www.pinecone.io/learn/series/faiss/hnsw/", type: "Article", length: "5 min", why: "Why a walk stops too early, and what more links cost.", level: "Medium", part: "“Navigable small world graphs”, and the memory part of “HNSW performance”", ask: "Why does a walk stop early more often where nodes have few links?" },
     { title: "Efficient and robust approximate nearest neighbor search", from: "Malkov and Yashunin", url: "https://arxiv.org/abs/1603.09320", type: "Paper", length: "10 min", why: "The rule for choosing links, and the memory of the whole index.", level: "Hard", part: "Figure 2, algorithm 4 and section 4.2.3", ask: "What can the rule reach that closest links alone miss?" },
   ],
   sources: [
