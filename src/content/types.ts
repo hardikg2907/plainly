@@ -141,8 +141,13 @@ export interface Lesson { id: string; chapter: string; title: string; line: stri
   builds?: string;
   steps: Step[]; links: Link[]; sources: Source[];
 }
+/** A short case that the site can mark. `ok` is the place of the right option. */
+export interface Check { id: string; ask: string; options: { text: string; why: string }[]; ok: number }
 /** `short` is the same question in one line, for lists. */
-export interface Question { id: string; text: string; short?: string; topic: string; parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
+export interface Question { id: string; text: string; short?: string; topic: string;
+  /** For the follow-up round: the part that its first question digs into, and the places in `more` that it does not ask. */
+  followUp: { from: number; more: number[] };
+  parts: { name: string; text: string }[]; more: { q: string; a: string }[] }
 /** A lesson that is not written yet, with its interview question. The question keeps this id when the lesson is written. */
 export interface PlannedLesson { id: string; title: string; line: string; question: string }
 /** `text` says what the reader will do in the chapter, and what they build at its end. */

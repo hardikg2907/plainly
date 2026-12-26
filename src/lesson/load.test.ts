@@ -33,7 +33,7 @@ describe("prepare", () => {
   });
 
   it.each(Object.keys(ROUNDS))("loads every picture of the round %s", async (id) => {
-    const { round } = await ROUNDS[id]!.load();
+    const round = await ROUNDS[id]!();
     const view = async () => (await import("@/views/follow")).prepare(id);
     expect(await missing(view, panelsOfRound(round))).toEqual([]);
   });

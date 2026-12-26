@@ -18,7 +18,7 @@ const limit = long.tokens.toLocaleString("en-US");
 /** The pages are ready first, and then the question comes. */
 const stop = (at: NodeId): Pipe => ({ show: cut, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
-export const chunk: Lesson = {
+export const lesson: Lesson = {
   id: "chunk", chapter: "search", title: "Chunking", line: "Cut pages into pieces that search can find", minutes: 26, question: "chunk",
   see: "How to cut pages into chunks, the parts that search works on, and what goes wrong with small and large ones.",
   builds: "A chunker in Python for headings and for long texts.",

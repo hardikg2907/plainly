@@ -24,8 +24,7 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   drill: { js: 120, html: 11 },
   project: { js: 123, html: 11 },
   words: { js: 103, html: 11 },
-  // The page for repeats loads the cases of every lesson. A second chapter must load its own cases only.
-  other: { js: 139, html: 11 },
+  other: { js: 135, html: 11 },
 };
 export function kindOf(path: string) {
   if (path === "/" || path.startsWith("/chapter/")) return "course";
@@ -62,10 +61,12 @@ function needs(start: Chunk[], all: Chunk[]) {
 const asked = new Set<string>();
 const watchImports = (): Plugin => ({
   name: "watch-imports",
+  // After import.meta.glob has become import().
+  enforce: "post",
   transform(code, id) {
     if (!id.startsWith(SRC) || !code.includes("import(")) return null;
     return code.replace(/(?<![\w.])import\(("(@\/|\.{1,2}\/)([^"]+)")\)/g, (all, _quoted, start: string, rest: string) => {
-      const file = start === "@/" ? SRC + rest : new URL(start + rest, `file://${id}`).pathname;
+      const file = (start === "@/" ? SRC + rest : new URL(start + rest, `file://${id}`).pathname).replace(/\.tsx?$/, "");
       return `(globalThis.askedFor?.(${JSON.stringify(file)}), ${all})`;
     });
   },

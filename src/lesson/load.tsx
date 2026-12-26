@@ -1,5 +1,6 @@
 import { type ComponentType, use } from "react";
-import type { Check } from "@/content/checks";
+import { loadChecks } from "@/content/load-checks";
+import { LESSON_IDS } from "@/content/order";
 import type { Lesson, Panel, SceneId } from "@/content/types";
 import { whenIdle } from "@/lib/idle";
 import { keep } from "@/lib/load";
@@ -61,28 +62,21 @@ export const sceneName = (id: SceneId) => id[0]!.toUpperCase() + id.slice(1);
 export const filesFor = (panels: Panel[]) => [...new Set(panels.flatMap((p): File[] => (p.p === "scene" ? [SCENE_FILES[p.id]] : p.p === "try" ? ["try"] : p.p === "map" ? ["space"] : [])))];
 export const loadFile = keep((file) => FILES[file as File]() as Promise<object>);
 
-const LESSONS: Record<string, { text: () => Promise<Lesson>; cases: () => Promise<{ CASES: Check[] }>; files: File[]; later?: File[] }> = {
-  model: { text: () => import("@/content/lessons/model").then((m) => m.model), cases: () => import("./cases/model.data"), files: ["model"], later: ["model-deep"] },
-  rag: { text: () => import("@/content/lessons/rag").then((m) => m.rag), cases: () => import("./cases/rag.data"), files: ["rag"], later: ["rag-deep"] },
-  embed: { text: () => import("@/content/lessons/embed").then((m) => m.embed), cases: () => import("./cases/embed.data"), files: ["embed", "space", "try"], later: ["embed-deep"] },
-  docs: { text: () => import("@/content/lessons/docs").then((m) => m.docs), cases: () => import("./cases/docs.data"), files: ["docs"], later: ["docs-deep"] },
-  chunk: { text: () => import("@/content/lessons/chunk").then((m) => m.chunk), cases: () => import("./cases/chunk.data"), files: ["chunk"], later: ["chunk-deep"] },
-  hybrid: { text: () => import("@/content/lessons/hybrid").then((m) => m.hybrid), cases: () => import("./cases/hybrid.data"), files: ["hybrid"], later: ["hybrid-deep"] },
-  measure: { text: () => import("@/content/lessons/measure").then((m) => m.measure), cases: () => import("./cases/measure.data"), files: ["measure"], later: ["measure-deep"] },
-  grounded: { text: () => import("@/content/lessons/grounded").then((m) => m.grounded), cases: () => import("./cases/grounded.data"), files: ["grounded"], later: ["grounded-deep"] },
-  chat: { text: () => import("@/content/lessons/chat").then((m) => m.chat), cases: () => import("./cases/chat.data"), files: ["chat"], later: ["chat-deep"] },
-  scale: { text: () => import("@/content/lessons/scale").then((m) => m.scale), cases: () => import("./cases/scale.data"), files: ["scale"], later: ["scale-deep"] },
-};
-const lessonAt = (id: string) => (Object.hasOwn(LESSONS, id) ? LESSONS[id] : undefined);
+// Each name here is one chunk, so a page loads one lesson only.
+const TEXTS = import.meta.glob<Lesson>(["../content/lessons/*.ts", "!**/index.ts", "!**/scene.ts", "!**/*-own.ts"], { import: "lesson" });
+/** Pictures that a lesson uses before the reader is far into it, next to its own file. */
+const ALSO: Record<string, File[]> = { embed: ["space", "try"] };
+const fileNamed = (name: string): File[] => (Object.hasOwn(FILES, name) ? [name as File] : []);
+const filesOf = (id: string): File[] => (LESSON_IDS.includes(id) ? [...fileNamed(id), ...(ALSO[id] ?? [])] : []);
 /** Pictures far down a long lesson. The page does not wait for them, or it would be too large. */
-export const laterFiles = (id: string) => lessonAt(id)?.later ?? [];
+export const laterFiles = (id: string) => (LESSON_IDS.includes(id) ? fileNamed(`${id}-deep`) : []);
 
 /** The text of one lesson, or nothing for an unknown id. */
-export const loadLesson = keep(async (id) => lessonAt(id)?.text());
-export const loadCases = keep(async (id) => (await lessonAt(id)?.cases())?.CASES ?? []);
+export const loadLesson = keep(async (id) => (LESSON_IDS.includes(id) ? TEXTS[`../content/lessons/${id}.ts`]?.() : undefined));
+export const loadCases = keep(async (id) => (await loadChecks(id)).slice(0, 3));
 /** The text, the cases and the pictures, so that nothing is missing when the reader reaches it. The later pictures load once the page is quiet. */
 export const loadLessonPage = keep(async (id) => {
-  const [lesson] = await Promise.all([loadLesson(id), loadCases(id), ...(lessonAt(id)?.files ?? []).map(loadFile)]);
+  const [lesson] = await Promise.all([loadLesson(id), loadCases(id), ...filesOf(id).map(loadFile)]);
   if (!STATIC) laterFiles(id).forEach((file) => whenIdle(() => loadFile(file), true));
   return lesson;
 });

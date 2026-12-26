@@ -23,7 +23,7 @@ const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: ride.slice(0,
 const STORED = ["My lamp stopped working after a year", "My parcel never showed up", "Can I get my cash back?", "The app keeps logging me out", "How do I pay in parts?", "Do you ship to Nepal?", "Can I change an RX-7?", "Is SKU-4471 in stock?"];
 const ask = (question: string) => `print(search(${JSON.stringify(question)}, 5))`;
 
-export const embed: Lesson = {
+export const lesson: Lesson = {
   id: "embed", chapter: "search", title: "Embeddings and vector search", line: "Find text with a similar meaning", minutes: 27, question: "embed",
   see: "How a computer compares the meaning of two texts, where its score comes from, and when this score misleads you.",
   builds: "A small search in Python that finds the closest help page with real embeddings.",

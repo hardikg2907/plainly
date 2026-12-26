@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { CHECKS } from "./checks";
+import { CHECKS } from "./all-checks";
 import { LESSONS } from "./lessons";
 import { ideaMinutes, minutesFor } from "./minutes";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECKS } from "./checks";
+import { CHECKS } from "./all-checks";
 import { QUESTIONS } from "./questions";
 
 const all = Object.values(CHECKS).flat();

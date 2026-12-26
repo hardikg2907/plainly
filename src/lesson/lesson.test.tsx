@@ -3,8 +3,8 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LESSONS } from "@/content/lessons";
-import { embed } from "@/content/lessons/embed";
-import { rag } from "@/content/lessons/rag";
+import { lesson as embed } from "@/content/lessons/embed";
+import { lesson as rag } from "@/content/lessons/rag";
 import type { AskStep, Lesson, Pipe } from "@/content/types";
 import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";

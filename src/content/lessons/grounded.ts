@@ -56,7 +56,7 @@ Opened headphones and earbuds have a shorter window of 14 days, because we canno
 We send the money to the card or account you paid with. We do not pay refunds in cash."""
 `;
 
-export const grounded: Lesson = {
+export const lesson: Lesson = {
   id: "grounded", chapter: "search", title: "Grounded answers", line: "Right page, wrong answer: find what broke", minutes: 30, question: "grounded",
   see: "Why the right page can still give a wrong answer, and how code checks a quote.",
   builds: "A check in Python: is this quote on the page?",

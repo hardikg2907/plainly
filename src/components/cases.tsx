@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
-import type { Check } from "@/content/checks";
+import type { Check } from "@/content/types";
 import { mixed } from "@/lesson/logic";
 import { Marked, Option, Result } from "@/lesson/option";
 import { seen, showResult } from "@/lesson/seen";

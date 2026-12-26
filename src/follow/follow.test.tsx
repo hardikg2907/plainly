@@ -252,10 +252,10 @@ describe("saved rounds", () => {
 it("each lesson has a round, and the part of the answer that it digs into", async () => {
   const ready = CHAPTERS.filter((c) => c.ready).map((c) => c.id);
   expect(Object.keys(ROUNDS)).toEqual(LESSONS.filter((l) => ready.includes(l.chapter)).map((l) => l.id));
-  for (const [id, r] of Object.entries(ROUNDS)) {
-    const q = questionOf(lessonOf(id)!.question), content = (await r.load()).round;
-    expect(q.parts[r.from], id).toBeDefined();
-    for (const i of r.more) expect(q.more[i], id).toBeDefined();
+  for (const [id, load] of Object.entries(ROUNDS)) {
+    const q = questionOf(lessonOf(id)!.question), content = await load();
+    expect(q.parts[q.followUp.from], id).toBeDefined();
+    for (const i of q.followUp.more) expect(q.more[i], id).toBeDefined();
     expect(momentOf(content, { step: 0, picks: [] }).at).toBe(0);
   }
 });

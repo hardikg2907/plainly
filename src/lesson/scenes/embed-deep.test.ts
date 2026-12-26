@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { embed } from "@/content/lessons/embed";
+import { lesson as embed } from "@/content/lessons/embed";
 import { LAMP, ROWS } from "./embed-deep.data";
 import { arrowsPlot, cosine, dot, HOURS, type Label, LONG, learnPlot, length, PAGE, pairs, type Plot, type Point, pointAt, Q, score, SECONDS, SENTENCES, START, TRAIN, turned } from "./embed-deep.math";
 

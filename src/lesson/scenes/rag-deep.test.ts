@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rag } from "@/content/lessons/rag";
+import { lesson as rag } from "@/content/lessons/rag";
 import pages from "../../../public/data/rag_pages.json";
 import { data } from "../../lib/search";
 import { ANSWER, AS_MODEL, ASKED, BY_RULE, CODES, COUNTED, E781, PARCEL, QUESTION, ROOM, RULE, RULES, WINDOW } from "./rag-deep.data";

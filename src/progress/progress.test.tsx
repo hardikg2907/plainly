@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHECKS } from "@/content/checks";
+import { CHECKS } from "@/content/all-checks";
 import { DRILLS } from "@/content/drills";
 import { drillsOf } from "@/drills/logic";
 import { CHAPTERS, LESSONS } from "@/content/lessons";

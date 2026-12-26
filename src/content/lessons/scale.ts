@@ -55,7 +55,7 @@ const CLOSEST = "def closest(score, links, here):\n    best = here\n    for node
 const GREEDY = "def greedy(score, links, start):\n    here = start\n    for step in range(len(score)):\n        better = closest(score, links, ___)\n        if better == here:\n            break\n        here = better\n    return here\n";
 const SHARE = "def found_share(scores, links, start):\n    found = 0\n    for score in scores:\n        exact = max(score, key=score.get)\n        if greedy(score, links, start) == ___:\n            found = found + 1\n    return found / len(scores)\n";
 
-export const scale: Lesson = {
+export const lesson: Lesson = {
   id: "scale", chapter: "search", title: "Vector indexes and access control", line: "Search millions of pages, and show only the allowed ones", minutes: 30, question: "scale",
   see: "How an index finds chunks fast, what it misses and costs, and how each customer gets only their own pages.",
   builds: "The walk of an index in Python, on our real chunks.",

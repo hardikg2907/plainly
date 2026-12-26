@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { grounded } from "@/content/lessons/grounded";
+import { lesson as grounded } from "@/content/lessons/grounded";
 import { plain } from "@/lib/markup";
 import { BY_QUESTION, CARD, COST, EVEN, FORMAT, MOVED, OURS, PLACED, PRICE, QUOTES, STRICT, TOKENS, WINDOW } from "./grounded-deep.data";
 

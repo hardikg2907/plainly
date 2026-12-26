@@ -37,7 +37,7 @@ const marks = PLACES.map((p) => (p > 0 && p <= 3 ? 1 : 0)).join(" + ");
 /** The test question has come to this box. */
 const stop = (at: NodeId): Pipe => ({ show: tested, focus: at, past: ride.slice(0, ride.indexOf(at)) });
 
-export const measure: Lesson = {
+export const lesson: Lesson = {
   id: "measure", chapter: "search", title: "Measuring search quality", line: "Prove that a change made search better", minutes: 30, question: "measure",
   see: "Why a higher score is not yet a proof, how to calculate a score and its range by hand, and how to test what changed.",
   builds: "A test runner in Python: recall, MRR and a range for each score.",

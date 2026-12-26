@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunk } from "@/content/lessons/chunk";
+import { lesson as chunk } from "@/content/lessons/chunk";
 
 const step = (id: string) => chunk.steps.find((s) => s.id === id)!;
 /** The average of the lists, place by place. */
