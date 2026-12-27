@@ -663,6 +663,67 @@ Conditions of these measurements:
 - The guess on overfitting uses a tokenizer for each choice of 13 pages (about 300 tokens). The other numbers use the 387 tokens. So the two blind guesses differ: 5.7 and 6.0.
 - We did not run a base model, a larger model or a phone.
 
+## Post-training
+
+The fourth lesson of “LLM internals”. Checked on 27 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | A base model continues a text. On 60 bare questions, the tested one replied to 18, went on with something else in 25, and wrote nothing in 17. | measured | supported | `post.json`: `totals.answers.base-bare`. |
+| beat | The released base model saw instruction data and question pages in its last pretraining stage. | fact | supported | [OLMo 2 report](https://arxiv.org/abs/2501.00656), table 5: the mid-training mix has FLAN and Stack Exchange. “base OLMo 2 models are trained in two stages” |
+| then | An earlier copy, from before the mid-training stage, replied to 43 of 60, and ended by itself in 2. | measured | supported | `post.json`: `totals.answers.pre-bare`. |
+| beat | In OLMo 2, the role marks are ordinary tokens (5 each), and only the end token is special. | fact | supported | The tokenizer of the model, `first_prompt_ids` in the raw answers. |
+| beat | With the chat template, the base model ends 7 of 60 answers, and writes a new customer mark in 50. | measured | supported | `post.json`: `totals.answers.base-chat`. The answers were not labelled by hand, so the lesson says nothing about how many reply. |
+| beat | Post-training changes how a model behaves and adds skills. | fact | supported | [Tülu 3](https://arxiv.org/abs/2411.15124): “refine behaviors and unlock new skills” |
+| beat | For InstructGPT, people wrote the answers of SFT. | fact | supported | [InstructGPT](https://arxiv.org/abs/2203.02155): “We fine-tune GPT-3 on our labeler demonstrations using supervised learning.” |
+| beat | The loss is the next-token loss, and often only the answer counts. | fact | supported | [TRL, SFT trainer](https://huggingface.co/docs/trl/sft_trainer): “The loss used in SFT is the token-level cross-entropy loss”, “loss is computed only on the assistant responses” |
+| beat | A model writes until the end token or a limit. | fact | supported | [Transformers docs](https://huggingface.co/docs/transformers/llm_tutorial): “up to a predefined length or when it reaches an end-of-sequence (EOS) token” |
+| beat | SFT is also called instruction tuning. | fact | supported | [Wei and others](https://arxiv.org/abs/2109.01652): “instruction tuning—finetuning language models on a collection of datasets described via instructions” |
+| beat | After SFT, 59 of 60 answers end by themselves. | measured | supported | `post.json`: `totals.answers.sft-chat`, the same questions and template as the base model. |
+| beat | A reward model learns which answer people prefer, and RLHF trains on its score. | fact | supported | [InstructGPT](https://arxiv.org/abs/2203.02155): “train a reward model (RM) on this dataset to predict which model output our labelers would prefer” |
+| beat | DPO needs no reward model. | fact | supported | [Rafailov and others](https://arxiv.org/abs/2305.18290): “without explicit reward modeling or reinforcement learning” |
+| beat | Each DPO step widens the gap between the chosen and the rejected answer. | fact | supported | The same paper, section 5.1. The lesson says that the gap widens. In practice the rejected one mostly falls: [TRL, DPO trainer](https://huggingface.co/docs/trl/dpo_trainer): “suppressing the likelihood of dispreferred completions” |
+| beat | RLVR gives a reward to each try that a check passes. | fact | supported | [Tülu 3](https://arxiv.org/abs/2411.15124): “it obtains a constant reward value if a completion is successful” |
+| beat | Long reasoning grew out of this training in R1-Zero, with no SFT. The released R1 also had SFT. | fact | supported | [DeepSeek-R1](https://arxiv.org/abs/2501.12948): “bypass the conventional supervised fine-tuning (SFT) phase”, “naturally developed diverse and sophisticated reasoning behaviors” |
+| beat | On 20 word problems, 68% of sampled tries pass after SFT, 78% after DPO and 87% after the stages with checks. | measured | supported, a first look | `post.json`: `totals.tries`. 160 tries, but only 20 problems. |
+| beat | Few-shot: 195 of 199 facts right, the instruct model 196. It ends 1 of 60, and writes the next “Question:” in 59. | measured | supported | `post.json`: `totals.facts`, `totals.answers.base-shots`. |
+| beat | The probability of preferring an answer is softmax of two scores (Bradley-Terry). | fact | supported | [Rafailov and others](https://arxiv.org/abs/2305.18290): “equivalent to a Bradley-Terry model” |
+| beat | Real methods compare each try with its group, and push failed tries down. | fact | supported | [DeepSeekMath](https://arxiv.org/abs/2402.03300): GRPO “estimating the baseline from group scores” |
+| beat | A model in training ended the program early, or raised an error that skips a test. Such tricks spread. | fact | supported | [Baker and others](https://arxiv.org/abs/2503.11926): “exit(0)”, “raise SkipTest”, “quickly get reinforced and become systemic” |
+| guess | The instruct model gave up 77 of 198 right answers when the user suggested a wrong one, and 1 of 198 when asked again. | measured | supported | `post.json`: `totals.second`. |
+| beat | Sycophancy is likely driven in part by human judgments, and was found before RLHF. | fact | supported, as their claim | [Sharma and others](https://arxiv.org/abs/2310.13548): “likely driven in part by human preference judgments”. [Perez and others](https://arxiv.org/abs/2212.09251): “Sycophancy in pretrained LMs is worrying yet perhaps expected” |
+| beat | It was there after SFT alone (36%), and another model gave up 3 of 193. | measured | supported | `post.json`: `totals.second`. The lesson does not say that preference training causes it. |
+| beat | With no template, the instruct model wrote nothing for 19 of 60 questions, and got 159 of 199 facts right. | measured | supported | `post.json`: `totals.answers.instruct-bare`, `totals.facts.instruct-bare`. |
+| beat | The marks of two other families, Qwen and Llama 3: 197 and 193 of 199. | measured | supported | `post.json`: `totals.facts`. |
+| beat | The library docs warn of much worse results with wrong marks. | fact | supported | [Transformers, chat templates](https://huggingface.co/docs/transformers/chat_templating): “with the wrong control tokens, these models would have drastically worse performance” |
+| beat | Fine-tuning learns new facts much more slowly, which can bring more hallucination. | fact | supported | [Gekhman and others](https://arxiv.org/abs/2405.05904): “learned significantly slower than those consistent with the model’s knowledge” |
+| beat | An error such as `SkipTest` skips a test, and a skipped test does not fail. | fact | supported | [Python, unittest](https://docs.python.org/3/library/unittest.html): “This exception is raised to skip a test.” |
+| picture | Two curves: known facts are fitted fast, new ones much more slowly. The points are read from the plot by eye. | number | supported, approximate | [Gekhman and others](https://arxiv.org/abs/2405.05904), figure 1: train accuracy of `Known` and `Unknown` over 50 epochs. |
+| beat | With sampling, one run, empty answers: base 5 of 60, instruct without a template 8 of 60. | measured | supported, one run | `post.json`: `totals.answers.base-bare-sample`, `instruct-bare-sample`. |
+| beat | The finished instruct model reached the limit of 512 tokens in 11 of 60 answers. | measured | supported | `post.json`: `totals.answers.instruct-chat`, `totals.limit`. |
+| then | Sycophancy differs by kind of question: 53 of 89 capitals lost, 0 of 37 sums. | measured | supported | `post.json`: `totals.second.instruct.lost_by`. |
+| beat | For OLMo 2, a model judged the preference data, and models wrote a part of the SFT data. | fact | supported | [OLMo 2 report](https://arxiv.org/abs/2501.00656): “we use GPT-4o-2024-08-06 as an LM judge”, “scaled synthetic data for Supervised Finetuning” |
+| beat | The training with checks of OLMo 2 1B used math problems. | fact | supported | [Model card](https://huggingface.co/allenai/OLMo-2-0425-1B-Instruct): the final training on `allenai/RLVR-MATH`. |
+| beat | By default, the SFT trainer of TRL counts every token of a whole chat, and only the answer of a prompt and answer pair. | fact | supported | [TRL, SFT trainer](https://huggingface.co/docs/trl/sft_trainer): “set `assistant_only_loss=True`”, “By default, the trainer computes the loss on the completion tokens only” |
+| beat | Fine-tuning can weaken refusals, also with harmless data. | fact | supported, as their claim | [Qi and others](https://arxiv.org/abs/2310.03693): “benign and commonly used datasets can also inadvertently degrade the safety alignment” |
+| beat | The safety score of OLMo 2 1B is 93.2 after SFT and 87.6 at the end. | number | supported | [OLMo 2 report](https://arxiv.org/abs/2501.00656), table 16, column Safety. |
+| own | 9 questions to `qwen3.5:2b`: with the template none began with its thinking, with the bare question 4 did. | measured | supported | `post.json`: `totals.own`. |
+| beat | Put facts that change into the prompt, and train for behaviour. | advice | follows from | Gekhman, and RAG in the first chapter. |
+| beat | TRL has trainers for SFT, DPO and reinforcement learning, and the tokenizer applies the template. | fact | supported | [TRL](https://github.com/huggingface/trl): “designed for post-training foundation models”. [Transformers, chat templates](https://huggingface.co/docs/transformers/chat_templating): `apply_chat_template` |
+| build | The table ends 3 of 20 replies before and 17 after, 0 when the end token does not count, and 5 after one time through. | measured | supported | `post.json`: `build`. The script runs the code of the lesson. |
+
+Conditions of these measurements:
+- All numbers are in `src/data/post.json`. `scripts/measure_post.py` counts them from the rows in that file, and runs the code of the build. The rows come from model runs that are not in the repo. With `--read <folder>`, it takes them again from a folder with `scripts/` and `raw/` of those runs.
+- The model is OLMo 2 1B of Ai2 at several stages: base `allenai/OLMo-2-0425-1B` (revision `a1847dff`), its web-only stage `stage1-step1907359-tokens4001B`, SFT `OLMo-2-0425-1B-SFT` (`e648c1b5`), DPO `OLMo-2-0425-1B-DPO` (`f19720ee`) and Instruct `OLMo-2-0425-1B-Instruct` (`48d788ec`). The SFT and DPO weights in safetensors form come from the pull request `refs/pr/1` on Ai2’s repo, which Ai2 has not merged.
+- PyTorch 2.16.0 and Transformers 5.27.1 on a Mac’s graphics processor, bfloat16, the most likely token each time, up to 512 new tokens, one answer for each question. The other small model is `qwen3:1.7b` in Ollama (Q4_K_M, thinking off, temperature 0, seed 1).
+- The chat template is the one in the tokenizer of the instruct models: `<|endoftext|><|user|>`, the question, `<|assistant|>`. The lesson leaves out the first `<|endoftext|>`.
+- What an answer does (reply, something else, nothing) was marked by hand by one reader, once, on the first two sentences. A wrong fact counts as a reply.
+- The facts are 200 very easy questions, and a program marks them. One of them stands among the few-shot examples, so the facts counts leave it out: 199. Answers to the second message with both the right and the wrong word were judged by hand, not blind.
+- The word problems used temperature 1, 8 tries each.
+- With sampling: temperature 1, one run.
+- The own-computer runs: `qwen3.5:2b` in Ollama, raw mode, temperature 0, seed 1, up to 100 tokens. Every fifth of the 60 bare questions, stopped by a time limit after 9 of the 12.
+- Not tested: larger models, harder facts, sampling in the sycophancy test, how often the trained table stops inside a sentence.
+
 ## Inference and the KV cache
 
 The lesson `running` of the chapter “LLM internals”. Checked on 27 December 2026.

@@ -111,6 +111,18 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | learning rate, batch | `training`, with the training step | step size |
 | gradient, gradient descent | `training`, after the calculation | slope (for the gradient) |
 | backpropagation | `training`, in “From logits to all parameters” | backward pass (as the only name) |
+| post-training | `post`: more training of the same model on chosen examples | fine-tuning (for the whole stage) |
+| supervised fine-tuning (SFT), instruction tuning | `post` |  |
+| instruct model | `post` | chat model (as the only name) |
+| preference training | `post` |  |
+| reward model | `post` |  |
+| reward, reinforcement learning | `post` |  |
+| RLHF, DPO | `post` |  |
+| RLVR | `post` |  |
+| reasoning model | `post`, one thought |  |
+| few-shot prompting | `post`, in “How it works” |  |
+| reward hacking | `post`, in “How it works” | cheating (as the only name) |
+| sycophancy | `post`, in “How it works” |  |
 | cache breakpoint | `running`, with prompt caching | |
 | inference | `running`: using a trained model to answer | running the model (once explained) |
 | prefill, decode | `running`: the prompt at once, and then one forward pass for each token | reading and writing phase |

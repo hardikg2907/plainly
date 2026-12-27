@@ -13,5 +13,6 @@ export const LESSON_IDS = [
   "tokens",
   "inside",
   "training",
+  "post",
   "running",
 ];
