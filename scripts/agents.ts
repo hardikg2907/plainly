@@ -89,14 +89,14 @@ export function metaOf(path: string): Meta {
       return unlisted({ title: `Interview: ${l.title}`, description: short(questionFor(l).text) }, !isListed(l));
     }
     case "progress": return { title: "Progress", description: "Your finished lessons, the interview questions that you remember, and the days when you studied.", robots: "noindex" };
-    case "practice": return { title: "Practice", description: short(`${counted(DRILLS.filter(listedDrill).length, "short drill")} and ${counted(PROJECTS.length, "project")} to build yourself, for the ideas in the lessons.`) };
+    case "practice": return { title: "Practice", description: short(`${counted(DRILLS.filter(listedDrill).length, "short drill")} and ${counted(PROJECTS.filter(isListed).length, "project")} to build yourself, for the ideas in the lessons.`) };
     case "drills": {
       const d = drillOf(id)!;
       return unlisted({ title: d.title, description: short(`${KINDS[d.kind].name}. ${d.intro.join(" ")}`) }, !listedDrill(d));
     }
     case "build": {
       const p = projectOf(id)!;
-      return { title: p.title, description: short(`A ${p.size.toLowerCase()} project. ${p.line}`) };
+      return unlisted({ title: p.title, description: short(`A ${p.size.toLowerCase()} project. ${p.line}`) }, !isListed(p));
     }
     case "words": {
       if (!id) return { title: "Words", description: short(`${counted(WORDS.length, "word")} that the lessons use, each explained in plain words.`) };
@@ -433,7 +433,7 @@ export function llmsTxt(site: string): string {
     "## Drills",
     DRILLS.filter(listedDrill).map((d) => item(d.title, `/drills/${d.id}.md`, `${KINDS[d.kind].name}. ${d.intro.join(" ")}`)).join("\n"),
     "## Projects",
-    PROJECTS.map((p) => item(p.title, `/build/${p.id}.md`, p.line)).join("\n"),
+    PROJECTS.filter(isListed).map((p) => item(p.title, `/build/${p.id}.md`, p.line)).join("\n"),
     "## Interview",
     item("Interview questions", "/interview", metaOf("/interview").description),
     "## Words",

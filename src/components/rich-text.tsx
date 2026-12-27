@@ -10,13 +10,20 @@ const MEANINGS = { load: loadWords, here: () => words !== undefined };
 /** The signs right after a word, such as a comma. A word is a button, so without help the line can break before them. */
 const signsAt = (p?: Part) => (p?.t === "text" ? /^[^\s\w]+/.exec(p.v)?.[0] : undefined) ?? "";
 
-/** A browser breaks a line after the hyphen of a code such as E-781. */
-const whole = (text: string): ReactNode => /[A-Z]-\d/.test(text) ? text.split(/([A-Z]+-\d+)/).map((s, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{s}</span> : s)) : text;
+/** A browser breaks a line after the hyphen of a code such as E-781, or of a name such as Qwen3-0.6B. */
+const whole = (text: string): ReactNode => /[A-Z]\w*-\d/.test(text) ? text.split(/([A-Z]\w*-\d+(?:\.\d+)?B?)/).map((s, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{s}</span> : s)) : text;
 
 /** A short formula stays on one line: 3 × 2.2 ÷ (3 + 1.2). A long one can still break at an outer + or =. */
 export const unbroken = (text: string) => text
   .replace(/\([^()\n]{1,18}\)/g, (s) => (/[-+−×÷]/.test(s) ? s.replaceAll(" ", NBSP) : s))
-  .replace(/(?<=\d%?\)?) ([×÷]) (?=[\d(√])/g, `${NBSP}$1${NBSP}`);
+  .replace(/(?<=\d%?\)?) ([×÷]) (?=[\d(√])/g, `${NBSP}$1${NBSP}`)
+  // A sign keeps the words on both sides, so a formula in words does not break at it.
+  .replace(/(?<=\S) ×\u0020(?=\S)/g, `${NBSP}×${NBSP}`)
+  .replace(/(?<=\w) = (?=\w\b)/g, `${NBSP}=${NBSP}`)
+  .replace(/\) · (?=[A-Z]\b)/g, `)${NBSP}·${NBSP}`)
+  // A vector, and a short sum written out, are read as one thing.
+  .replace(/\[[-−\d., ]{1,30}\]/g, (s) => s.replaceAll(" ", NBSP))
+  .replace(/\d[\d.,%×]*(?:[ \u00a0][+−×÷=][ \u00a0]\d[\d.,%×]*)+/g, (s) => (s.length <= 34 ? s.replaceAll(" ", NBSP) : s));
 const NBSP = "\u00a0";
 
 function render(parts: Part[], marked: boolean): ReactNode {

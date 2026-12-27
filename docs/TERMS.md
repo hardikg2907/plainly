@@ -83,15 +83,27 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | chat template | `tokens`: the form in which messages become one text | chat format |
 | encode | `tokens`: a tokenizer turns text into token IDs | |
 | decode | `tokens`: a tokenizer turns token IDs back into text | |
-| forward pass | `running`: the way of tokens through all layers | run (of the model) |
-| attention weight | `inside`, and `running` with the value | |
+| token embedding | `inside`: the row of the learned table that a token ID picks | the word vector |
+| attention, self-attention | `inside`: each token takes a weighted average from itself and the tokens before it | the mixing |
+| attention weight | `inside`. In attention, “weight” alone means this. Parameters are not called weights there | share, score |
+| causal mask | `inside`: it blocks all later tokens |  |
+| neural network, feed-forward network | `inside` | the small program |
+| layer (of a transformer) | `inside`: attention and a feed-forward network. In `scale`, a layer is one map of an HNSW index |  |
+| parameter | `inside` | learned number (once explained) |
+| transformer | `inside` |  |
+| recurrent neural network (RNN) | `inside`, in “How it works” |  |
+| query, key, value (of attention) | `inside`, and `running` with the KV cache. The query of attention is not the query of a search |  |
+| residual connection | `inside`: the input of a step is added to its result |  |
+| attention head, multi-head attention | `inside` |  |
+| positional encoding, RoPE | `inside` |  |
+| forward pass | `inside`: one run through all layers. `running` uses it for each step of an answer |  |
+| attention sink | `inside`: the first token often takes much weight |  |
 | cache breakpoint | `running`, with prompt caching | |
 | inference | `running`: using a trained model to answer | running the model (once explained) |
 | prefill, decode | `running`: the prompt at once, and then one forward pass for each token | reading and writing phase |
 | time to first token (TTFT) | `running` | the start time |
 | tokens per second | `running` | speed (without a unit) |
 | KV cache | `running`: the kept keys and values | memory of the chat |
-| query, key, value | `running`, with the KV cache (`inside` has them in “How it works”) |  |
 | key-value head, grouped-query attention | `running`, with the memory calculation | heads (for memory) |
 | memory bandwidth | `running` |  |
 | GPU, VRAM | `running` | graphics chip (once explained) |

@@ -1,0 +1,995 @@
+{
+ "model": {
+  "name": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+  "layer": 14,
+  "head": [
+   7,
+   0
+  ]
+ },
+ "toy": {
+  "vector": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "query_rows": [
+   [
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    -1,
+    0,
+    0
+   ]
+  ],
+  "box": {
+   "words": [
+    "box",
+    "is",
+    "light"
+   ],
+   "query": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "keys": [
+    [
+     2,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     2,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "values": [
+    [
+     4,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     4,
+     0,
+     0
+    ]
+   ],
+   "products": [
+    4,
+    0,
+    2
+   ],
+   "scores": [
+    2.0,
+    0.0,
+    1.0
+   ],
+   "raised": [
+    7.389,
+    1.0,
+    2.718
+   ],
+   "total": 11.107,
+   "percent": [
+    66.5,
+    9.0,
+    24.5
+   ],
+   "average": [
+    2.66,
+    0.98,
+    0.0,
+    0.0
+   ],
+   "new": [
+    3.66,
+    1.98,
+    0.0,
+    0.0
+   ],
+   "percent_without_division": [
+    86.7,
+    1.6,
+    11.7
+   ]
+  },
+  "room": {
+   "words": [
+    "room",
+    "is",
+    "light"
+   ],
+   "query": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "keys": [
+    [
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     2,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "values": [
+    [
+     0,
+     0,
+     4,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     4,
+     0,
+     0
+    ]
+   ],
+   "products": [
+    2,
+    0,
+    2
+   ],
+   "scores": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "raised": [
+    2.718,
+    1.0,
+    2.718
+   ],
+   "total": 6.437,
+   "percent": [
+    42.2,
+    15.5,
+    42.2
+   ],
+   "average": [
+    0.0,
+    1.69,
+    1.69,
+    0.0
+   ],
+   "new": [
+    1.0,
+    2.69,
+    1.69,
+    0.0
+   ],
+   "percent_without_division": [
+    46.8,
+    6.3,
+    46.8
+   ]
+  },
+  "sentences": [
+   "The customer owes the shop money",
+   "The shop owes the customer money"
+  ],
+  "one_layer": [
+   [
+    1.81,
+    1.32,
+    0.71,
+    1.0
+   ],
+   [
+    1.81,
+    1.32,
+    0.71,
+    1.0
+   ]
+  ],
+  "two_layers": [
+   [
+    6.56,
+    9.07,
+    2.57,
+    1.0
+   ],
+   [
+    3.97,
+    7.61,
+    2.36,
+    1.0
+   ]
+  ],
+  "positions": [
+   [
+    2.31,
+    2.11,
+    1.51,
+    1.0
+   ],
+   [
+    2.35,
+    2.21,
+    1.74,
+    1.0
+   ]
+  ]
+ },
+ "real": {
+  "torch": "2.16.0",
+  "transformers": "5.27.1",
+  "light_id": 3100,
+  "light": {
+   "of": 40,
+   "within": 0.125,
+   "between": -0.168,
+   "nearest_own_group": 39,
+   "misses": [
+    [
+     "The porch is very light",
+     "The box is very light"
+    ]
+   ],
+   "shuffled": {
+    "runs": 10000,
+    "largest_gap": 0.15,
+    "real_gap": 0.293,
+    "best_nearest": 33,
+    "mean_nearest": 19.5
+   },
+   "same_frame_nearest": 37,
+   "start_largest_difference": 0.0,
+   "raw_within": 0.915,
+   "raw_between": 0.887,
+   "nearest_own_group_by_layer": [
+    26,
+    31,
+    28,
+    33,
+    32,
+    32,
+    38,
+    38,
+    38,
+    35,
+    38,
+    38,
+    37,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    38,
+    39,
+    37,
+    39,
+    39,
+    37,
+    38,
+    37
+   ]
+  },
+  "new": {
+   "of": 40,
+   "within": 0.063,
+   "between": -0.108,
+   "nearest_own_group": 36,
+   "misses": [
+    [
+     "Our package was really new",
+     "Our church was really new"
+    ],
+    [
+     "My bedroom was so new",
+     "My chair was so new"
+    ],
+    [
+     "Our sky was really new",
+     "Our package was really new"
+    ],
+    [
+     "The porch is very new",
+     "The basket is very new"
+    ]
+   ],
+   "shuffled": {
+    "runs": 10000,
+    "largest_gap": 0.157,
+    "real_gap": 0.171,
+    "best_nearest": 34,
+    "mean_nearest": 19.5
+   },
+   "same_frame_nearest": 38,
+   "start_largest_difference": 0.0,
+   "raw_within": 0.931,
+   "raw_between": 0.919,
+   "nearest_own_group_by_layer": [
+    25,
+    26,
+    26,
+    33,
+    33,
+    32,
+    35,
+    34,
+    37,
+    36,
+    38,
+    39,
+    38,
+    36,
+    35,
+    33,
+    32,
+    32,
+    33,
+    34,
+    34,
+    34,
+    36,
+    36,
+    36,
+    35,
+    36,
+    38
+   ]
+  },
+  "clues": {
+   "of": 30,
+   "within": 0.232,
+   "between": -0.278,
+   "nearest_own_group": 30,
+   "misses": [],
+   "shuffled": {
+    "runs": 10000,
+    "largest_gap": 0.247,
+    "real_gap": 0.51,
+    "best_nearest": 27,
+    "mean_nearest": 14.5
+   },
+   "nearest_has_same_noun": 0
+  },
+  "attention": [
+   {
+    "text": "The box is light",
+    "tokens": [
+     "The",
+     " box",
+     " is",
+     " light"
+    ],
+    "mean_of_heads": [
+     68.7,
+     6.5,
+     8.4,
+     16.5
+    ],
+    "one_head": [
+     1.4,
+     93.1,
+     5.4,
+     0.0
+    ],
+    "heads_with_most_on": [
+     381,
+     9,
+     21,
+     37
+    ]
+   },
+   {
+    "text": "The room is light",
+    "tokens": [
+     "The",
+     " room",
+     " is",
+     " light"
+    ],
+    "mean_of_heads": [
+     69.1,
+     7.0,
+     5.5,
+     18.4
+    ],
+    "one_head": [
+     7.9,
+     73.1,
+     18.5,
+     0.5
+    ],
+    "heads_with_most_on": [
+     382,
+     10,
+     19,
+     37
+    ]
+   },
+   {
+    "text": "Hello. The box is light",
+    "tokens": [
+     "Hello",
+     ".",
+     " The",
+     " box",
+     " is",
+     " light"
+    ],
+    "mean_of_heads": [
+     70.6,
+     1.4,
+     3.7,
+     3.0,
+     7.2,
+     14.3
+    ],
+    "one_head": [
+     1.2,
+     3.7,
+     0.1,
+     92.1,
+     2.9,
+     0.0
+    ],
+    "heads_with_most_on": [
+     374,
+     6,
+     5,
+     12,
+     17,
+     34
+    ]
+   },
+   {
+    "text": "Hello. The room is light",
+    "tokens": [
+     "Hello",
+     ".",
+     " The",
+     " room",
+     " is",
+     " light"
+    ],
+    "mean_of_heads": [
+     65.6,
+     2.5,
+     4.1,
+     5.6,
+     5.2,
+     17.0
+    ],
+    "one_head": [
+     6.5,
+     13.1,
+     0.4,
+     65.4,
+     13.8,
+     0.7
+    ],
+    "heads_with_most_on": [
+     372,
+     6,
+     5,
+     11,
+     20,
+     34
+    ]
+   }
+  ],
+  "so_it_is_not": {
+   "not_heavy_right": 20,
+   "bright_right": 8,
+   "of": 20
+  },
+  "forced_choice": [
+   {
+    "order": "weight or brightness",
+    "group": "not heavy",
+    "right": 0,
+    "of": 20,
+    "answers": [
+     "light",
+     "brightness",
+     "brightness",
+     "brightness",
+     "light",
+     "brightness",
+     "light",
+     "light",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness"
+    ]
+   },
+   {
+    "order": "weight or brightness",
+    "group": "bright",
+    "right": 20,
+    "of": 20,
+    "answers": [
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness",
+     "brightness"
+    ]
+   },
+   {
+    "order": "brightness or weight",
+    "group": "not heavy",
+    "right": 20,
+    "of": 20,
+    "answers": [
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight",
+     "weight"
+    ]
+   },
+   {
+    "order": "brightness or weight",
+    "group": "bright",
+    "right": 5,
+    "of": 20,
+    "answers": [
+     "weight",
+     "weight",
+     "weight",
+     "brightness",
+     "light",
+     "light",
+     "brightness",
+     "light",
+     "weight",
+     "light",
+     "weight",
+     "brightness",
+     "weight",
+     "light",
+     "weight",
+     "brightness",
+     "weight",
+     "light",
+     "weight",
+     "brightness"
+    ]
+   }
+  ],
+  "owes": {
+   "completion_right": 6,
+   "completion": [
+    {
+     "owes": "customer",
+     "owed": "shop",
+     "p_owes": 0.4535,
+     "p_owed": 0.0915
+    },
+    {
+     "owes": "shop",
+     "owed": "customer",
+     "p_owes": 0.0236,
+     "p_owed": 0.3694
+    },
+    {
+     "owes": "tenant",
+     "owed": "owner",
+     "p_owes": 0.3974,
+     "p_owed": 0.1811
+    },
+    {
+     "owes": "owner",
+     "owed": "tenant",
+     "p_owes": 0.138,
+     "p_owed": 0.3358
+    },
+    {
+     "owes": "driver",
+     "owed": "company",
+     "p_owes": 0.2904,
+     "p_owed": 0.1193
+    },
+    {
+     "owes": "company",
+     "owed": "driver",
+     "p_owes": 0.0683,
+     "p_owed": 0.4157
+    },
+    {
+     "owes": "student",
+     "owed": "school",
+     "p_owes": 0.4608,
+     "p_owed": 0.1336
+    },
+    {
+     "owes": "school",
+     "owed": "student",
+     "p_owes": 0.0399,
+     "p_owed": 0.3067
+    },
+    {
+     "owes": "guest",
+     "owed": "hotel",
+     "p_owes": 0.2898,
+     "p_owed": 0.0994
+    },
+    {
+     "owes": "hotel",
+     "owed": "guest",
+     "p_owes": 0.1797,
+     "p_owed": 0.2258
+    },
+    {
+     "owes": "buyer",
+     "owed": "seller",
+     "p_owes": 0.3694,
+     "p_owed": 0.4611
+    },
+    {
+     "owes": "seller",
+     "owed": "buyer",
+     "p_owes": 0.3502,
+     "p_owed": 0.5023
+    },
+    {
+     "owes": "patient",
+     "owed": "clinic",
+     "p_owes": 0.6294,
+     "p_owed": 0.0223
+    },
+    {
+     "owes": "clinic",
+     "owed": "patient",
+     "p_owes": 0.0212,
+     "p_owed": 0.5606
+    },
+    {
+     "owes": "member",
+     "owed": "club",
+     "p_owes": 0.1058,
+     "p_owed": 0.2577
+    },
+    {
+     "owes": "club",
+     "owed": "member",
+     "p_owes": 0.0626,
+     "p_owed": 0.1104
+    }
+   ],
+   "chat_right": 8,
+   "chat": [
+    {
+     "owes": "customer",
+     "owed": "shop",
+     "asked_first": "customer",
+     "answer": "shop"
+    },
+    {
+     "owes": "customer",
+     "owed": "shop",
+     "asked_first": "shop",
+     "answer": "customer"
+    },
+    {
+     "owes": "shop",
+     "owed": "customer",
+     "asked_first": "customer",
+     "answer": "customer"
+    },
+    {
+     "owes": "shop",
+     "owed": "customer",
+     "asked_first": "shop",
+     "answer": "customer"
+    },
+    {
+     "owes": "tenant",
+     "owed": "owner",
+     "asked_first": "tenant",
+     "answer": "owner"
+    },
+    {
+     "owes": "tenant",
+     "owed": "owner",
+     "asked_first": "owner",
+     "answer": "owner"
+    },
+    {
+     "owes": "owner",
+     "owed": "tenant",
+     "asked_first": "tenant",
+     "answer": "tenant"
+    },
+    {
+     "owes": "owner",
+     "owed": "tenant",
+     "asked_first": "owner",
+     "answer": "tenant"
+    },
+    {
+     "owes": "driver",
+     "owed": "company",
+     "asked_first": "driver",
+     "answer": "company"
+    },
+    {
+     "owes": "driver",
+     "owed": "company",
+     "asked_first": "company",
+     "answer": "company"
+    },
+    {
+     "owes": "company",
+     "owed": "driver",
+     "asked_first": "driver",
+     "answer": "company"
+    },
+    {
+     "owes": "company",
+     "owed": "driver",
+     "asked_first": "company",
+     "answer": "driver"
+    },
+    {
+     "owes": "student",
+     "owed": "school",
+     "asked_first": "student",
+     "answer": "school"
+    },
+    {
+     "owes": "student",
+     "owed": "school",
+     "asked_first": "school",
+     "answer": "school"
+    },
+    {
+     "owes": "school",
+     "owed": "student",
+     "asked_first": "student",
+     "answer": "student"
+    },
+    {
+     "owes": "school",
+     "owed": "student",
+     "asked_first": "school",
+     "answer": "student"
+    },
+    {
+     "owes": "guest",
+     "owed": "hotel",
+     "asked_first": "guest",
+     "answer": "hotel"
+    },
+    {
+     "owes": "guest",
+     "owed": "hotel",
+     "asked_first": "hotel",
+     "answer": "hotel"
+    },
+    {
+     "owes": "hotel",
+     "owed": "guest",
+     "asked_first": "guest",
+     "answer": "hotel"
+    },
+    {
+     "owes": "hotel",
+     "owed": "guest",
+     "asked_first": "hotel",
+     "answer": "guest"
+    },
+    {
+     "owes": "buyer",
+     "owed": "seller",
+     "asked_first": "buyer",
+     "answer": "buyer"
+    },
+    {
+     "owes": "buyer",
+     "owed": "seller",
+     "asked_first": "seller",
+     "answer": "buyer"
+    },
+    {
+     "owes": "seller",
+     "owed": "buyer",
+     "asked_first": "buyer",
+     "answer": "buyer"
+    },
+    {
+     "owes": "seller",
+     "owed": "buyer",
+     "asked_first": "seller",
+     "answer": "buyer"
+    },
+    {
+     "owes": "patient",
+     "owed": "clinic",
+     "asked_first": "patient",
+     "answer": "clinic"
+    },
+    {
+     "owes": "patient",
+     "owed": "clinic",
+     "asked_first": "clinic",
+     "answer": "patient"
+    },
+    {
+     "owes": "clinic",
+     "owed": "patient",
+     "asked_first": "patient",
+     "answer": "patient"
+    },
+    {
+     "owes": "clinic",
+     "owed": "patient",
+     "asked_first": "clinic",
+     "answer": "patient"
+    },
+    {
+     "owes": "member",
+     "owed": "club",
+     "asked_first": "member",
+     "answer": "member"
+    },
+    {
+     "owes": "member",
+     "owed": "club",
+     "asked_first": "club",
+     "answer": "member"
+    },
+    {
+     "owes": "club",
+     "owed": "member",
+     "asked_first": "member",
+     "answer": "member"
+    },
+    {
+     "owes": "club",
+     "owed": "member",
+     "asked_first": "club",
+     "answer": "member"
+    }
+   ],
+   "money_cosine_by_layer": {
+    "1": 0.963,
+    "14": 0.947,
+    "28": 0.979
+   }
+  },
+  "parameters": {
+   "total": 596049920,
+   "parts": {
+    "embedding": 155582464,
+    "attention": 176167936,
+    "feed_forward": 264241152,
+    "norms": 58368
+   },
+   "percent": {
+    "embedding": 26.1,
+    "attention": 29.6,
+    "feed_forward": 44.3,
+    "norms": 0.0
+   },
+   "heads": 16,
+   "key_value_heads": 8,
+   "layers": 28,
+   "vector": 1024,
+   "head_size": 128
+  },
+  "cost": {
+   "rows": [
+    {
+     "tokens": 1000,
+     "pairs": 500500,
+     "for_pairs": 57401344000,
+     "for_rest": 440557502464,
+     "percent": 11.5,
+     "percent_all_pairs": 20.7
+    },
+    {
+     "tokens": 10000,
+     "pairs": 50005000,
+     "for_pairs": 5734973440000,
+     "for_rest": 4404174782464,
+     "percent": 56.6,
+     "percent_all_pairs": 72.3
+    },
+    {
+     "tokens": 100000,
+     "pairs": 5000050000,
+     "for_pairs": 573445734400000,
+     "for_rest": 44040347582464,
+     "percent": 92.9,
+     "percent_all_pairs": 96.3
+    }
+   ],
+   "half_at": 7679
+  }
+ }
+}

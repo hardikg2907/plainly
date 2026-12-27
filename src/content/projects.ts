@@ -9,7 +9,7 @@ const count = data.sets.section.chunks.length;
 
 export const PROJECTS: Project[] = [
   {
-    id: "help-centre", title: "Ask the help centre", size: "Small", time: "An evening",
+    id: "help-centre", chapter: "search", title: "Ask the help centre", size: "Small", time: "An evening",
     line: `Build the assistant from the lessons as a small program that answers from ${data.pages.length} help pages.`,
     builds: ["You type a question. The program finds the top chunks, sends them to a model, and prints a short answer with its source. When no page has the answer, it says so."],
     example: "$ python ask.py \"I opened the earbuds. How many days do I have?\"\n\nYou have 14 days to return opened earbuds.\nSource: Refund policy, Opened items\n\n$ python ask.py \"Do you sell bicycles?\"\n\nI can’t find this in our help pages.",
@@ -22,7 +22,7 @@ export const PROJECTS: Project[] = [
     links: [{ title: "Code a simple RAG from scratch", from: "Hugging Face", url: "https://huggingface.co/blog/ngxson/make-your-own-rag", type: "Article", length: "10 min", why: "A small RAG in Python with a local model and no framework." }],
   },
   {
-    id: "prove-it", title: "Make it better, and prove it", size: "Medium", time: "A weekend",
+    id: "prove-it", chapter: "search", title: "Make it better, and prove it", size: "Medium", time: "A weekend",
     line: "Improve the search in three steps, and write a one-page report that a team could trust.",
     builds: ["You start with your first project or any simple search over the same pages. You change one thing at a time, measure each change, and keep only what helps. The report is as important as the code."],
     example: `change                    plain   code    all\n${row("vector search only", "meaning")}\n${row("+ keyword, fused (RRF)", "position")}\n+ your next idea          ?       ?       ?\n\nDecision: ...\nBecause: ...\nWhat got worse: ...`,
@@ -35,7 +35,7 @@ export const PROJECTS: Project[] = [
     links: [{ title: "Your AI Product Needs Evals", from: "Hamel Husain", url: "https://hamel.dev/blog/posts/evals/", type: "Article", length: "17 min", why: "How real teams test AI features, in three levels." }],
   },
   {
-    id: "your-docs", title: "Ask your own documents", size: "Large", time: "One to two weeks",
+    id: "your-docs", chapter: "search", title: "Ask your own documents", size: "Large", time: "One to two weeks",
     line: "Ship a small web app that other people can use, over documents that you care about.",
     builds: ["Pick documents you know well: your study notes, the docs of a tool you use, or public rules. People open a link, ask a question, and get an answer with sources they can click."],
     example: "Ideas\n  Your study notes, as a tutor that quotes you\n  The docs of one library, for one version\n  Public tax or visa rules, with links to each rule\n  A game’s rule book, for arguments at the table",

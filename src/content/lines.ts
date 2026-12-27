@@ -15,7 +15,7 @@ const listed = (lessonId: string) => LESSONS.some((l) => l.id === lessonId && is
 
 export const LESSON_LINES = LESSONS.filter(isListed).map(line);
 export const DRILL_LINES = DRILLS.filter((d) => listed(d.lesson)).map(({ id, kind, title, minutes, lesson }) => ({ id, kind, title, minutes, lesson, name: KINDS[kind].name, line: KINDS[kind].text }));
-export const PROJECT_LINES = PROJECTS.map(({ id, title, line, time, must }) => ({ id, chapter: LESSONS[0]!.chapter, title, line, time, must: must.map((_, i) => i) }));
+export const PROJECT_LINES = PROJECTS.filter(isListed).map(({ id, chapter, title, line, time, must }) => ({ id, chapter, title, line, time, must: must.map((_, i) => i) }));
 /** `parts` holds the names. */
 export const QUESTION_LINES = QUESTIONS.filter((q) => listed(q.id)).map(short);
 export const HIDDEN_QUESTIONS = QUESTIONS.filter((q) => !listed(q.id)).map(short);
