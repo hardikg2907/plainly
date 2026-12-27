@@ -236,7 +236,7 @@ const Experts = ({ lit }: { lit: number[] }) => (
 
 export function RunningFit({ at }: { at: number }) {
   const box = "max-w-[28em]";
-  if (at === 0) return <Box className={box}><Memory title="Memory" parts={[PARAMS]} /><Label>One time for all chats</Label></Box>;
+  if (at === 0) return <Box className={box}><Memory title="Memory" parts={[PARAMS, { name: "free", bytes: RAM - parameters, kind: "free" }]} /><Label>One time for all chats</Label></Box>;
   if (at === 1) return <Box className={box}><Memory title={`Memory: ${gb(RAM, 0)} GB`} parts={[PARAMS, KEPT, { name: `for KV caches ${gb(room)} GB`, bytes: room, kind: "caches" }]} /></Box>;
   if (at === 2) return (
     <Box className={box}>
