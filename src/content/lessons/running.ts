@@ -101,11 +101,11 @@ export const lesson: Lesson = {
     },
     {
       id: "reuse-ask", kind: "choice",
-      ask: "You run the model yourself, and it keeps the KV cache. Your code puts three help pages into each prompt, the best match first. Two customers get the same three pages, in another order. What can be reused for the second one?",
+      ask: "Your own model keeps the KV cache. Each prompt holds three help pages, the best match first. Two customers get the same pages in another order. What is reused for the second?",
       options: ["Only the text before the first page that differs", "All three pages, as the same text is in both prompts", "Nothing, not even the instructions before the pages"], ok: 0,
-      miss: { 1: "A page that stands at another place has other tokens before it, so its keys and values are not the same.", 2: "What stands before the first difference did not change, so it can still be used." },
+      miss: { 1: "At another place, a page has other tokens before it, so its keys and values differ.", 2: "What stands before the first difference did not change, so it can still be used." },
       hint: "Read both prompts from the start. Where do they differ first?",
-      then: ["Reuse stops at the first difference. A fixed order of pages keeps more of the start the same."],
+      then: ["Reuse stops at the first difference. A fixed page order keeps more of the start the same."],
     },
     {
       id: "whole", kind: "show", title: "One question, from start to end", wide: true,
@@ -191,7 +191,7 @@ export const lesson: Lesson = {
         { say: "Decode also reads the KV cache, because each new token compares with all kept keys.\nSo a very long chat can write more slowly.", pic: "Beside the parameters, the KV cache travels to the processor too, and it is longer for a long chat.", panel: scene("runningLimit", 8) },
         { say: `This fits our first test. After the long prompt, the cache is about ${gb(longCache)} GB beside the file of ${gb(firstFile)} GB.\nEach token reads about a third more, and took ${long.each.toFixed(0)} milliseconds, not ${short.each.toFixed(0)}.`, pic: `Two bars of what one token reads: the file, ${gb(firstFile)} GB, in ${short.each.toFixed(0)} ms, and the file with a cache of ${gb(longCache)} GB, in ${long.each.toFixed(0)} ms.`, panel: scene("runningLimit", 9) },
         { say: "Some programs let a small model guess the next few tokens.\nThe guesses are known, so the large model can check them all in one forward pass, like a short prompt.", pic: "A small model writes three guesses. The large model takes all three through its layers together.", panel: scene("runningLimit", 10) },
-        { say: "The guesses that are wrong are thrown away. The right ones are kept, several tokens for one pass.\nThis is [[speculative-decoding|speculative decoding]].", pic: "Two guesses get a tick and stay. The third gets a cross and is thrown away.", panel: scene("runningLimit", 11) },
+        { say: "The guesses that are wrong are thrown away. The right ones are kept, several tokens for one pass.\nThis is [[speculative-decoding|speculative decoding]].", pic: "Two guesses are marked “kept”. The third is struck through and marked “wrong”.", panel: scene("runningLimit", 11) },
       ],
     },
     {
