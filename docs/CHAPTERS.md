@@ -102,11 +102,12 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] Each question can be answered from the thoughts before it, and nothing before it gives the answer away. The right option is not the longest. This was the most frequent fault: put the right option next to the last three thoughts and their pictures. When they share a number or half a sentence, the question needs a new case.
 - [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
 - [ ] Each measured number has a file and a script. No other cause explains the result.
-- [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them.
+- [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them. Bring them to the same unit first: 12 ms for a token is 82 tokens a second, and that breaks a “limit” of 38 on a later screen.
 - [ ] A range or a comparison says for which systems it holds. “Other languages need more tokens” is true for our tokenizer and some languages, and false for many.
 - [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
 - [ ] The words, the pictures and the code of the reader use the same data in the same form: whole pages or chunks, one row or five. Run the build, and compare its first results with the pictures.
 - [ ] Read the files of the measurements again when the text is ready. A result that weakens the story, or a control test, stands in the lesson and not only in the file.
+- [ ] Advice for a service of others follows the page of that service to its end, also the part about common mistakes.
 - [ ] A repair that the lesson recommends was tried on our own data. When it does not help there, the lesson says so.
 - [ ] Each question that a thought asks gets its answer, and each decision that a number prepares is made. “Is that enough to ship it?” needs a yes or a no.
 - [ ] A calculation belongs to the method that it explains. After a count of shared words, a reader believes that vector search counts words.
