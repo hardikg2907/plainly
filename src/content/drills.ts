@@ -30,6 +30,7 @@ export const NEEDS: Record<string, string> = {
   "contracts": "An assistant cuts documents into [[chunk|chunks]], finds the chunks that fit a question, and sends them to a model.",
   "two-languages": "A model reads [[token|tokens]]. The same text can need more of them in another language. Prompt and answer share the [[context-window|context window]].",
   "which-model": "The [[validation-loss|validation loss]] is measured on text that training never uses. In [[overfitting]], a model gets better on its training text and worse on new text.",
+  "leaky-check": "In [[rlvr|RLVR]], the model tries a task many times and code checks each try. A try that passes gets the [[reward]] and becomes more likely.",
   "how-many-gpus": "The memory of a [[gpu|GPU]] holds the [[parameters|parameters]] once, and one [[kv-cache|KV cache]] for each chat that runs.",
   "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
 };
@@ -121,6 +122,16 @@ export const DRILLS: Drill[] = [
     notes: { 0: "Keeping 200 chats aside is right. They are what makes the validation loss honest.", 1: "Both losses are still high. The model has only seen the chats once.", 2: "Both losses fall. What the model learns here also helps on new chats.", 3: "The gap between the two losses grows, but the validation loss still falls. So the model still gets better on new chats.", 5: "This is overfitting too, but it did not start here. Look at the line before.", 6: "Here it is easy to see. But when did it start?", 7: "This is the wrong choice, and it is why customers got this model. But the log shows the problem earlier." },
     hint: "Read only the validation loss, from the top to the bottom. Where does it turn?",
     then: ["In epoch 4, the training loss still falls and the validation loss rises for the first time, from 1.74 to 1.83. From there on, the model learns these chats by heart.", "So keep the model of epoch 3, and not the last one. The training loss can’t choose for you, because it falls in every epoch. If you saved only the last model, train again and save one after each epoch.", "One small rise can also be luck. That is why many teams go on for one or two more epochs, and then take the one with the lowest validation loss."],
+  },
+  {
+    id: "leaky-check", kind: "bug", title: "The reward rises, the replies get worse", minutes: 4, lesson: "post",
+    intro: ["You train your support model to say in how many days an order arrives. Code checks each try, and the mean reward rises from 0.3 to 0.97. Then you read a reply: “It takes 2, 3, 4, 5, 6 or 7 days.” An AI tool wrote this check."],
+    ask: "Click the line that lets this reply pass.",
+    lines: ["# reward.py: 1 for a right reply, 0 for a wrong one", "def reward(reply, days):", "    numbers = re.findall(r\"\\d+\", reply)", "    if not numbers:", "        return 0", "    if str(days) in numbers:", "        return 1", "    return 0"],
+    bad: [5],
+    notes: { 1: "It gets the reply and the right number of days. That is enough for this check.", 2: "This makes a list of all numbers in the reply. The list shows that there are six. What does the code do with it?", 3: "A reply with no number can’t be right, so this test is fine.", 4: "No reward for a reply with no number. That is what you want.", 6: "The reward itself is fine. Which replies get to this line?", 7: "All other replies get nothing. That is right." },
+    hint: "Say the right number is 5. Go through the code with “5 days”, and then with the reply that you read.",
+    then: ["`in` only asks whether the right number is somewhere in the list. A reply that names many numbers passes for many orders, so training makes such replies more likely. This is reward hacking.", "Ask the model to end with one line such as “Answer: 5 days”. Give the reward only when there is exactly one such line, and its number is right.", "Before you train, try to cheat your own check: with no reply, with all numbers, with the question repeated. During training, read some of the tries that pass. A rising reward alone does not show better replies."],
   },
   {
     id: "how-many-gpus", kind: "numbers", title: "How many GPUs do you order?", minutes: 6, lesson: "running",
