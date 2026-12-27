@@ -1,5 +1,5 @@
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Bars, Title, wait } from "./shapes";
 
@@ -55,4 +55,25 @@ export const Chances = ({ probs, lit }: { probs: number[]; lit: string }) => (
   <div className="w-full text-left">
     <Bars label="4em" room="3.6em" thick="1.1em" gap="0.35em" step={90} rows={NEXT.map(([w], i) => ({ label: w, value: probs[i]!, text: `${(probs[i]! * 100).toFixed(1)}%`, tone: w === lit ? "ink" : "quiet", strong: w === lit }))} />
   </div>
+);
+
+/** A loop from the top to the bottom. The way back stands on the left, with its arrow at the first box. `side` stands next to one box. */
+export const Cycle = ({ parts, side, name = "and again" }: { parts: string[]; side?: [number, string]; name?: string }) => (
+  <Col>
+    <div className="grid gap-[0.4em]">
+      <div className={cn("relative flex flex-col gap-[0.3em] pl-[2em]", !side && "pr-[2em]")}>
+        {parts.map((p, i) => (
+          <Fragment key={p}>
+            {i ? <div className={cn(side ? "w-[11em]" : "w-[13em]")}><Down /></div> : null}
+            <div className="flex items-center gap-[0.4em]">
+              <Part ms={i * 150} className={cn("flex min-h-[2.6em] items-center justify-center", side ? "w-[11em]" : "w-[13em]")}>{p}</Part>
+              {side ? <span className="t-small w-[8.5em] text-left font-semibold">{side[0] === i ? side[1] : null}</span> : null}
+            </div>
+          </Fragment>
+        ))}
+        <span aria-hidden="true" className="sc-fade absolute top-[1.3em] bottom-[1.3em] left-[0.4em] w-[1.6em] rounded-l-lg border-y-[2px] border-l-[2px] border-foreground" style={wait(600)}><span className="absolute -top-[0.55em] -right-[0.05em] leading-none">▶</span></span>
+      </div>
+      <p className={cn("sc-fade font-semibold", side && "ml-[2em] w-[11em]")} style={wait(600)}>{name}</p>
+    </div>
+  </Col>
 );

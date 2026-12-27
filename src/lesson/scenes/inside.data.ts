@@ -4,7 +4,9 @@ import data from "@/data/inside.json";
 const { toy, real } = data;
 export const BOX = toy.box, ROOM = toy.room, OWN = toy.vector, QUERY_ROW = toy.query_rows[0]!;
 export const SENTENCES = toy.sentences, PLACED = toy.positions;
-export const LIGHT_ID = real.light_id, LAYER = data.model.layer;
+/** The token IDs of our small model, as in the lesson on tokens. */
+export const LIGHT_ID = 3000, IDS = [["Your", 7525], [" lamp", 27056], [" will", 668]] as const;
+export const LAYER = data.model.layer;
 export const LAYERS = real.parameters.layers, HEADS = real.parameters.heads, SHARE = real.parameters.percent;
 export const ONE_HEAD = [real.attention[0]!.one_head, real.attention[1]!.one_head];
 export const MOST = real.attention[0]!.heads_with_most_on, MEAN = real.attention[0]!.mean_of_heads, HELLO = real.attention[2]!.mean_of_heads;
@@ -24,8 +26,6 @@ export const EARLY = [[0, 0, 1, 0], [0, 1].map((i) => (BOX.average[i]! - BOX_WEI
 
 /** What the tables of the build give for “box”, “is” and “light”. */
 export const QUERIES = [[0, 0, 2, 0], [0, 0, 0, 2], BOX.query];
-/** Each row is the query of a token of “The box is light”, and each column a key. */
-export const SCORES = [[0, 0, 0, 0], QUERIES[0]!, QUERIES[1]!, QUERIES[2]!].map((q) => [[0, 0, 0, 0], ...BOX.keys].map((k) => q.reduce((sum, x, i) => sum + x * k[i]!, 0) / 2));
 
 /** The scores of “money” against the six tokens of the first message of the order test. */
 const MONEY_SCORES = [0, 1, 0.5, 0, 0.5, 1];

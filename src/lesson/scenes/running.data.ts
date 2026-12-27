@@ -90,6 +90,9 @@ export const QUERY = [2, 0, 1, 0];
 /** Attention weights of “be”, in percent, in the order of the tokens. */
 const powers = TOKENS.map((t) => Math.exp(KEYS[t].reduce((sum, k, i) => sum + k * QUERY[i]!, 0) / 2));
 export const WEIGHTS = powers.map((x) => Math.round((100 * x) / powers.reduce((a, b) => a + b)));
-export const TAKEN = [0, 1, 2, 3].map((i) => TOKENS.reduce((sum, t, n) => sum + (WEIGHTS[n]! / 100) * VALUES[t][i]!, 0));
 /** The keys and values of “will” in three more heads. */
 export const OTHER_HEADS = [[[0, 3, 1, 2], [4, 1, 0, 0]], [[1, 0, 4, 0], [0, 0, 2, 3]], [[3, 2, 0, 0], [1, 3, 3, 0]]];
+// The file stores the token embedding table a second time, so the model has fewer parameters than the file has numbers. The sizes are those in the config of the model.
+export const TABLE = 151_936 * 2048, UNIQUE = data.models["1.7b"].parameters - TABLE;
+/** The context window that the makers of the model state, in tokens. */
+export const CONTEXT = 32_768;

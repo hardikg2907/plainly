@@ -200,7 +200,6 @@ def measure():
         return result, nearest
 
     out = {"torch": torch.__version__, "transformers": transformers.__version__}
-    out["light_id"] = ids(" light")[0]
 
     # ---- does the vector of the last token depend on the words before it?
     labels = [0] * 80 + [1] * 80

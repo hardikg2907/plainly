@@ -80,6 +80,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | byte-pair encoding (BPE) | `tokens` | the counting method |
 | byte | `tokens`, and `scale` for memory. UTF-8 stands in the popover | |
 | special token | `tokens`: a token that marks a place in the text | mark (once explained) |
+| added token | `tokens`: a token that was put into the vocabulary by hand. Only some added tokens are special tokens | |
 | chat template | `tokens`: the form in which messages become one text | chat format |
 | encode | `tokens`: a tokenizer turns text into token IDs | |
 | decode | `tokens`: a tokenizer turns token IDs back into text | |
@@ -98,6 +99,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | positional encoding, RoPE | `inside` |  |
 | forward pass | `inside`: one run through all layers. `running` uses it for each step of an answer |  |
 | attention sink | `inside`: the first token often takes much weight |  |
+| patch (of an image) | `inside`: a model that reads images cuts an image into these small squares |  |
 | pretraining | `training`: training to guess the next token in a huge amount of text | learning (for this stage) |
 | loss, cross-entropy loss | `training`: one number for how bad a guess was | error, score |
 | training step | `training`: one change of the parameters that played a part | update (as the only name) |

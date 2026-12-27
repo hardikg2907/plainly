@@ -48,7 +48,7 @@ export const CHIPS = TOY.slice(0, 3).reduce((all, r) => [...all, join(all.at(-1)
 
 export const PAGES = data.pages_start;
 export const REFUND = data.refund;
-const NAMES = [["cl100k_base", "An older one of OpenAI"], ["o200k_base", "A newer one of OpenAI"], ["qwen", "Our model"]] as const;
+const NAMES = [["cl100k_base", "cl100k_base, an older one of OpenAI"], ["o200k_base", "A newer one of OpenAI"], ["qwen", "Our model"]] as const;
 export const LANGUAGES = NAMES.map(([key, name]) => ({
   key, name,
   en: data.refund.en.tokens[key], hi: data.refund.hi.tokens[key], times: factor(data.refund.hi.tokens[key], data.refund.en.tokens[key]),

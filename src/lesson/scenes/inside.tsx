@@ -1,9 +1,9 @@
 import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BOX, BOX_WEIGHTS, EARLY, FFN_IN, FFN_NEW, FFN_OUT, LIGHT_ID, OWN, ROOM, ROOM_WEIGHTS } from "./inside.data";
+import { BOX, BOX_WEIGHTS, EARLY, FFN_IN, FFN_NEW, FFN_OUT, IDS, LIGHT_ID, OWN, ROOM, ROOM_WEIGHTS } from "./inside.data";
 import { Ask, Frame, Mark, now, Note, Title, wait } from "./shapes";
-import { Tok } from "./tokens";
+import { Text, Tok } from "./tokens";
 import { ARROW, BOXED, Down, Logits, Named, Part, Table } from "./parts";
 import { Fan, type FanItem, thick, Vec } from "./vector";
 
@@ -12,7 +12,7 @@ export const WIDE = "mx-auto w-full max-w-[30em] min-[900px]:text-[1.15em]";
 export const BOXMSG = ["The", "box", "is", "light"], ROOMMSG = ["The", "room", "is", "light"];
 
 /** Who sees whom: a row looks, and a column is looked at. Blocked places are empty and dashed. */
-export function Grid({ words, head = "Looks ↓ at →", first, scores, open, tight }: { words: string[]; head?: string; first?: boolean; scores?: number[][]; open?: boolean; tight?: boolean }) {
+export function Grid({ words, head = "Looks ↓ at →", first, scores, open, tight }: { words: string[]; head?: string; first?: boolean; scores?: (number | string)[][]; open?: boolean; tight?: boolean }) {
   return (
     <table className={cn("mx-auto border-separate text-center", tight && "text-[0.8em]")} style={{ borderSpacing: tight ? "0.15em" : "0.25em" }}>
       <thead><tr><td className="t-small text-muted-foreground">{head}</td>{words.map((w, i) => <th key={i} className={cn("t-small px-[0.2em] font-medium", first && !i && "font-semibold underline underline-offset-4")}>{w}</th>)}</tr></thead>
@@ -52,7 +52,7 @@ export function InSame({ at }: { at: number }) {
               <li key={id} className={cn("sc-fade grid grid-cols-[4em_6em_5em] items-center gap-[0.6em] rounded-md border border-transparent px-[0.5em] py-[0.2em]", hit && "border-foreground bg-accent font-semibold")} style={wait(i * 150)}>
                 <span className="text-right tabular-nums">{id}</span>
                 <Vec of={[[0, 0, 3, 1], OWN, [2, 0, 0, 3]][i]} />
-                <span>{hit ? "← light" : ""}</span>
+                <span>{hit ? <>← <Text t=" light" /></> : ""}</span>
               </li>
             );
           })}
@@ -62,13 +62,31 @@ export function InSame({ at }: { at: number }) {
       </div>
     );
   }
+  if (at === 4) {
+    return (
+      <div className={cn(WIDE, "flex max-w-[22em] flex-col gap-[1.6em] text-center")}>
+        <div className="flex flex-col items-center gap-[0.5em]">
+          <span className="t-small text-muted-foreground">Chapter 1: an embedding, of a whole text</span>
+          <Ask>{BOXMSG.join(" ")}</Ask>
+          <Down />
+          <Vec of={BOX.average} />
+        </div>
+        <div {...now(true)} className="sc-in flex flex-col items-center gap-[0.5em]" style={wait(400)}>
+          <span className="t-small text-muted-foreground">Here: a token embedding, of one token</span>
+          <Tok t=" light" on />
+          <Down />
+          <Vec of={OWN} on />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={cn(WIDE, "flex flex-col gap-[1.2em]")}>
       <Both>
         {(words, i) => (
           <>
             {at === 3 ? <span className="t-small text-muted-foreground">in “{words.join(" ")}”</span> : <Message words={words} />}
-            {at === 1 ? <span className="sc-in" style={wait(200 + i * 200)}><Tok t="light" id={LIGHT_ID} on /></span> : null}
+            {at === 1 ? <span className="sc-in" style={wait(200 + i * 200)}><Tok t=" light" id={LIGHT_ID} on /></span> : null}
             {at === 3 ? <Named name="“light” at the start"><span className="sc-in" style={wait(i * 250)}><Vec of={OWN} on /></span></Named> : null}
           </>
         )}
@@ -304,7 +322,7 @@ export function InModel({ at }: { at: number }) {
       {at === 3 ? (
         <>
           <div className="flex items-end justify-center gap-[0.8em]">
-            {["Your", "lamp", "will"].map((t, i) => <span key={t} className="flex flex-col items-center gap-[0.3em]"><Vec of={[[1, 0, 2, 0], [0, 2, 1, 3], [3, 1, 0, 2]][i]} on={i === 2} className={i < 2 ? "opacity-40" : undefined} /><Tok t={t} quiet={i < 2} on={i === 2} /></span>)}
+            {["Your", " lamp", " will"].map((t, i) => <span key={t} className="flex flex-col items-center gap-[0.3em]"><Vec of={[[1, 0, 2, 0], [0, 2, 1, 3], [3, 1, 0, 2]][i]} on={i === 2} className={i < 2 ? "opacity-40" : undefined} /><Tok t={t} quiet={i < 2} on={i === 2} /></span>)}
           </div>
           <Note className="text-center">after the last layer, only the last vector goes on</Note>
           <Down />
@@ -324,7 +342,6 @@ export function InModel({ at }: { at: number }) {
   );
 }
 
-const IDS = [["Your", 7525], ["lamp", 27056], ["will", 668]] as const;
 const ROWS = [[1, 0, 2, 0], [0, 2, 1, 3], [3, 1, 0, 2]];
 /** One message through the model: its rows, its layers, and what comes out at the end. */
 export function InWhole({ at }: { at: number }) {
@@ -340,7 +357,7 @@ export function InWhole({ at }: { at: number }) {
       </div>
     );
   }
-  const vectors = <div className="flex justify-center gap-[0.8em]">{IDS.map(([t], i) => <Named key={t} name={t}><Vec of={ROWS[i]} /></Named>)}</div>;
+  const vectors = <div className="flex justify-center gap-[0.8em]">{IDS.map(([t], i) => <Named key={t} name={t.trim()}><Vec of={ROWS[i]} /></Named>)}</div>;
   if (at === 1) {
     return (
       <div className={cn(WIDE, "flex max-w-[20em] flex-col gap-[0.5em]")}>

@@ -2,10 +2,11 @@ import data from "../../data/inside.json";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { scene } from "./scene";
 
-const base: NodeId[] = ["question", "prompt", "model", "answer"];
+const base: NodeId[] = ["question", "pages", "search", "prompt", "model", "answer"];
 const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: base.slice(0, base.indexOf(at)) });
 
 const count = (x: number) => x.toLocaleString("en-US");
+const asked = "Question: “Where is my lamp?”";
 const list = (numbers: number[]) => `[${numbers.join(", ")}]`;
 const two = (x: number) => x.toFixed(2);
 
@@ -22,10 +23,13 @@ const share = real.parameters.percent;
 const growth = (long.for_pairs + long.for_rest) / (short.for_pairs + short.for_rest);
 const sum = (place: number) => box.percent.map((p, i) => `${p / 100}×${box.values[i]![place]}`).join(" + ");
 const few = 4;
+/** The size of an image in pixels, and of the square that Claude counts as one token. */
+const IMAGE = [1120, 840] as const, PATCH = 28;
+const [across, down] = IMAGE.map((side) => Math.ceil(side / PATCH)) as [number, number];
 const fewPairs = Array.from({ length: few }, (_, i) => i + 1);
 
 export const lesson: Lesson = {
-  id: "inside", chapter: "internals", title: "Attention and transformers", line: "How each word takes in the words before it", minutes: 38, question: "inside",
+  id: "inside", chapter: "internals", title: "Attention and transformers", line: "How each word takes in the words before it", minutes: 39, question: "inside",
   see: "How a token takes in the tokens before it, why word order needs extra care, and why long prompts cost more work.",
   builds: "One layer of attention in Python, which gives “light” two different vectors.",
   steps: [
@@ -36,6 +40,7 @@ export const lesson: Lesson = {
         { say: "Say one customer writes “The box is light”, and another “The room is light”.\nIn the first, “light” is about weight. In the second, it is about brightness.", pic: "The two messages, one above the other. In both, “light” is marked.", panel: scene("inSame", 0) },
         { say: "The tokenizer does not see this. It gives “light” the same token ID in both messages.\nSo what does the model do with an ID?", pic: "Under both messages, “light” has one and the same ID.", panel: scene("inSame", 1) },
         { say: "The ID is a row number in a big table of the model.\nEach row is a vector, learned in training. It is the [[token-embedding|token embedding]] of one token.", pic: "A table of rows of numbers. The ID of “light” points at one row.", panel: scene("inSame", 2) },
+        { say: "In chapter 1, an embedding stood for a whole text.\nThis one stands for one token.", pic: "A whole message gets one vector, an embedding. Below it, the token “light” gets one vector, its token embedding.", panel: scene("inSame", 4) },
         { say: "Same ID, same row. So at the start, “light” is the same vector in both messages.\nIn the end, it must mean two things. Where can the difference come from?", pic: "Two equal vectors for “light”, one for each message.", panel: scene("inSame", 3) },
       ],
     },
@@ -134,11 +139,11 @@ export const lesson: Lesson = {
       id: "whole", kind: "show", title: "From “Your lamp will” to “be”", wide: true,
       keep: "Tokens get their rows, each layer mixes and changes the vectors, and the last vector gives the next token.",
       beats: [
-        { say: "Follow one message through: “Your lamp will”.\nThe tokenizer turns it into three token IDs.", pic: "The box “Question” is marked, with the message.", pipe: stop("question"), panel: { p: "stop", lines: ["“Your lamp will”"] } },
+        { say: "Follow one answer through. The model has written “Your lamp will”.\nThe tokenizer turns it into three token IDs.", pic: "The box “Model” is marked. The question was “Where is my lamp?”, and the model has written “Your lamp will” so far.", pipe: stop("model"), panel: { p: "stop", title: asked, lines: ["Model: “Your lamp will …”"] } },
         { say: "In the model, each ID picks its row of the table.\nSo there are three vectors to start with.", pic: "Three tokens, each with its ID, the row with that ID, and its vector.", panel: scene("inWhole", 0) },
         { say: "In each layer, attention runs first, and then the feed-forward network.\nOnce through all layers is a [[forward-pass|forward pass]].", pic: "A stack of layers, with one arrow through all of them.", panel: scene("inWhole", 1) },
         { say: "The last vector, the one of “will”, gives the logits, and softmax gives the probabilities.\nSay the model picks “be”.", pic: "The vector of “will” gives logits, and softmax turns them into probabilities.", panel: scene("inWhole", 2) },
-        { say: "Then “be” joins the text, and the next forward pass begins.\nAll of this is the box “Model” that you know.", pic: "Of all the boxes, only “Model” is marked.", pipe: { show: base, focus: "model" }, panel: { p: "stop", lines: ["“Your lamp will be …”"] } },
+        { say: "Then “be” joins the text, and the next forward pass begins.\nAll of this is the box “Model” that you know.", pic: "Of all the boxes, only “Model” is marked.", pipe: stop("model"), panel: { p: "stop", title: asked, lines: ["Model: “Your lamp will be …”"] } },
       ],
     },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You know how one token gets another vector after other tokens, why it looks back, and what a transformer is.\nNext, you calculate attention by hand, see what one layer misses, and build it." },
@@ -210,7 +215,7 @@ export const lesson: Lesson = {
         { say: "As a formula: new = x + the sum of weight × value.\nHere x is the old vector, and the sum runs over the tokens that “light” may see.", pic: "The formula, with the numbers of “box” under it.", panel: scene("inNew", 6) },
         { say: "In papers, you see softmax(Q·Kᵀ ÷ √d) · V.\nIt is what you did, for all tokens at once.", pic: "The long formula.", panel: scene("inNew", 7) },
         { say: `Q, K and V hold all queries, keys and values.\nAnd d is how many numbers a key has, ${box.query.length} here.`, pic: "The formula with Q, K, V and d named.", panel: scene("inNew", 8) },
-        { say: "The small T turns K on its side, so that each query meets each key.\nThe causal mask is not written here, but it still comes before softmax.", pic: "A grid of queries against keys with a score in all 16 places, and under it the same grid with the later places blocked.", panel: scene("inNew", 9) },
+        { say: "The small T turns K on its side, so that each query meets each key.\nThe causal mask is not written here, but it still comes before softmax.", pic: "A grid of queries against keys, for “box”, “is” and “light”. The row of “light” has its scores, and the other places have “…”. Under it the same grid with the later places blocked.", panel: scene("inNew", 9) },
         { say: "And where do query, key and value come from?\nEach is the token’s vector times a table of parameters.", pic: "Three tables, each between the vector of “light” and one of its three new vectors.", panel: scene("inNew", 10) },
         { say: `One number of the query is the dot product of one table row with the vector.\nRow ${list(toy.query_rows[0]!)} and “light” ${list(toy.vector)}: 1 + 1 + 0 + 0 = ${box.query[0]}.`, pic: `The first row of the query table and the vector of “light”. The result ${box.query[0]} is the first number of the query.`, panel: scene("inNew", 11) },
       ],
@@ -273,7 +278,7 @@ export const lesson: Lesson = {
     },
     {
       id: "heads-seen", kind: "show", title: "What the heads look at",
-      keep: "In our model, most heads give most weight to the first token, and few do what you calculated.",
+      keep: "In this model, most heads give most weight to the first token, and few do what you calculated.",
       beats: [
         { say: `Here is one of the ${heads} heads, the one that gives “box” the most weight from “light”: ${percent(oneBox.one_head[1]!)}%.\nIn “The room is light”, it gives “room” ${percent(oneRoom.one_head[1]!)}%.`, pic: `One head for both messages, with ${percent(oneBox.one_head[1]!)}% on “box” and ${percent(oneRoom.one_head[1]!)}% on “room”.`, panel: scene("inSeen", 0) },
         { say: `Most heads look different. From “light” in “The box is light”, ${oneBox.heads_with_most_on[0]} of the ${heads} put their largest weight on “The”.\nIn one middle layer, the average of its heads is ${oneBox.mean_of_heads[0]}% on “The”, and ${oneBox.mean_of_heads[1]}% on “box”.`, pic: `The average weights: “The” ${oneBox.mean_of_heads[0]}%, “box” ${oneBox.mean_of_heads[1]}%.`, panel: scene("inSeen", 1) },
@@ -328,8 +333,11 @@ export const lesson: Lesson = {
         { say: "The rest of the work is done once for each token, such as the feed-forward network.\nSo ten times longer means only about 10 times this work.", pic: "A bar that grows ten times next to the triangle that grows a hundred times.", panel: scene("inCost", 2) },
         { say: `Of all multiplications, those for these pairs are ${short.percent}% for ${count(short.tokens)} tokens.\nFor ${count(long.tokens)} tokens, they are ${percent(long.percent)}%.`, pic: `Two bars: ${short.percent}% for pairs at ${count(short.tokens)} tokens, and ${percent(long.percent)}% at ${count(long.tokens)}.`, panel: scene("inCost", 3) },
         { say: `Together, a prompt ten times longer needs about ${Math.round(growth / 10) * 10} times the multiplications.`, pic: "Two bars for all the work, one about twenty times as long as the other.", panel: scene("inCost", 4) },
-        { say: "Many APIs ask the same price for each token, and some ask more above a certain length.\nSo the price does not show this work.", pic: "Two price lists: one price for each token, and one with a higher price above a length.", panel: scene("inCost", 5) },
-        { say: "But more work can mean a longer wait.\nSo send only what the question needs.", pic: "A short prompt and a long one, each with a clock.", panel: scene("inCost", 6) },
+        { say: "Many APIs ask the same price for each token of the prompt, and some ask more above a certain length.\nSo the price does not show this work.", pic: "Two price lists: one price for each token, and one with a higher price above a length.", panel: scene("inCost", 5) },
+        { say: "But more work can mean a longer wait.", pic: "A short prompt and a long one, each with a clock.", panel: scene("inCost", 6) },
+        { say: "An image has no tokens of text. So a model that reads images cuts it into small squares, called [[patch|patches]].\nA neural network makes a vector from each of them, or from a few together.", pic: "A drawing of a lamp, cut into 12 squares by a grid. Under it, a neural network gives one vector for each square.", panel: scene("inCost", 7) },
+        { say: `These vectors stand in the row like those of tokens, so an image fills the context window too. And you pay for it.\nClaude counts one token for each ${PATCH} × ${PATCH} pixels: ${count(across * down)} for an image of ${count(IMAGE[0])} × ${count(IMAGE[1])}.`, pic: `One row of vectors: a few from the text, then those of the image. Under it: ${across} × ${down} = ${count(across * down)} tokens.`, panel: scene("inCost", 8) },
+        { say: "So send only what the question needs.", pic: "The short prompt and the long one again. A tick says: send only what the question needs.", panel: scene("inCost", 9) },
       ],
     },
     {

@@ -1,7 +1,7 @@
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ANSWER, KEYS, PROMPT, VALUES, atEnd, atStart, fresh, long, same, short, speedUp, without, withCache } from "./running.data";
+import { ANSWER, KEYS, PROMPT, VALUES, atEnd, atStart, fresh, long, same, short, small, speedUp, without, withCache } from "./running.data";
 import { Bars, Frame, now, Title, wait } from "./shapes";
 import { count, Down, Row, Tok, WIDE } from "./tokens";
 import { Vec } from "./vector";
@@ -16,8 +16,9 @@ export const Arrow = ({ className }: { className?: string }) => <ArrowRightIcon 
 /** The layers of the model. The model has this form in every picture of the lesson. */
 export const Model = ({ children, className, name }: { children?: ReactNode; className?: string; name?: string }) => (
   <Frame id="model" name={name} className={cn("!py-[0.4em] text-center [&>p]:mb-[0.3em] [&>p]:justify-center", className)}>
-    <span aria-hidden="true" className="flex flex-col gap-[0.22em]">{[0, 1, 2].map((i) => <i key={i} className="block h-[0.3em] rounded-full bg-track" />)}</span>
-    <p className="t-small mt-[0.25em] text-muted-foreground">all layers</p>
+    <span className="t-small flex flex-col gap-[0.15em] font-medium">
+      {["layer 1", "⋮", "last layer"].map((layer) => <span key={layer} className={cn("block rounded border leading-[1.25]", layer === "⋮" ? "border-transparent leading-[0.8]" : "border-muted-foreground px-[0.5em]")}>{layer}</span>)}
+    </span>
     {children}
   </Frame>
 );
@@ -26,6 +27,7 @@ export const Model = ({ children, className, name }: { children?: ReactNode; cla
 const LINES = [{ name: "First request", r: short }, { name: "Second request", r: long }] as const;
 const Times = ({ at }: { at: number }) => (
   <Box className="max-w-[26em]">
+    <Label>Both requests: {small.name}</Label>
     {LINES.map(({ name, r }, i) => {
       const share = (r.start / long.start) * 58;
       const first = `${r.start.toFixed(i ? 1 : 2)} s`;
@@ -59,7 +61,7 @@ const Times = ({ at }: { at: number }) => (
         </div>
       );
     })}
-    {at >= 1 && at !== 8 ? <Label>Small lines: the next tokens, larger. One mark is one token.</Label> : null}
+    {at >= 1 && at !== 8 ? <Label>Each small line is one token. These lines use a larger time scale than the bar above.</Label> : null}
   </Box>
 );
 
@@ -69,7 +71,9 @@ const Toks = ({ list, on, ms = 0 }: { list: string[]; on?: boolean; ms?: number 
 );
 /** The prompt before the answer, in a quiet form. */
 export const Asked = () => <p className="t-small text-center text-muted-foreground">prompt: <span className="rounded border bg-card px-[0.4em] whitespace-nowrap">Where is my lamp ?</span></p>;
-const Prompt = () => <span className="t-small self-center rounded border bg-card px-[0.4em] text-muted-foreground">prompt</span>;
+/** Behind a box, the edges of more of them: the prompt is several tokens. */
+export const STACK = "shadow-[3px_-3px_0_-1px_var(--card),3px_-3px_0_0_var(--muted-foreground)]";
+const Prompt = () => <span className={cn("t-small mr-[3px] self-center rounded border bg-card px-[0.4em] text-muted-foreground", STACK)}>prompt</span>;
 /** One way of tokens through the layers. */
 const Pass = ({ tokens, out, label, model, asked }: { tokens: string[]; out: string; label: ReactNode; model?: string; asked?: boolean }) => (
   <Box className="max-w-[20em] items-stretch text-center !gap-[0.45em]">
@@ -115,7 +119,7 @@ export function RunningWait({ at }: { at: number }) {
       <Label>One request</Label>
       <div {...now(true)} className="flex flex-wrap items-stretch justify-center gap-[0.3em]">
         {["queue", "load", "prefill"].map((n, i) => <Cardlet key={n} ms={i * 150} className="text-center">{n}{i < 2 ? <span className="t-small block text-muted-foreground">not in each request</span> : null}</Cardlet>)}
-        <Cardlet ms={600} className="text-center">hidden tokens<span className="t-small block text-muted-foreground">not in each request</span></Cardlet>
+        <Cardlet ms={600} className="text-center">thinking: hidden tokens<span className="t-small block text-muted-foreground">a setting can turn it off</span></Cardlet>
         <Cardlet ms={800} on><b className="font-semibold">first token you see</b></Cardlet>
       </div>
       <div className="sc-fade" style={wait(900)}>
@@ -134,8 +138,8 @@ export const Store = ({ rows, fresh: added, className }: { rows: typeof STORED; 
       <span /><span className="t-small text-muted-foreground">key</span><span className="t-small text-muted-foreground">value</span>
       {rows.map((r, i) => (
         <Fragment key={r}>
-          <span className={cn("pr-[0.2em] text-right font-medium", added && "sc-in")} style={wait(i * 150)}>{r === "prompt" ? "the prompt" : r}</span>
-          {[KEYS[r], VALUES[r]].map((of, k) => <span key={k} className={cn(added && "sc-in")} style={wait(i * 150)}><Vec of={of} small /></span>)}
+          <span className={cn("pr-[0.2em] text-right font-medium", added && "sc-in")} style={wait(i * 150)}>{r === "prompt" ? "each prompt token" : r}</span>
+          {[KEYS[r], VALUES[r]].map((of, k) => <span key={k} className={cn(r === "prompt" && cn("rounded-md", STACK), added && "sc-in")} style={wait(i * 150)}><Vec of={of} small /></span>)}
         </Fragment>
       ))}
     </div>
@@ -210,7 +214,7 @@ export function RunningCache({ at }: { at: number }) {
         <Model className="min-w-[7em]" />
         <div {...now(true)}><Store rows={STORED} fresh /></div>
       </div>
-      <Label>A key and a value for each earlier token, of the prompt too</Label>
+      <Label>A key and a value for each earlier token, of the prompt too. So all of the text still counts.</Label>
     </Box>
   );
   if (at === 5) return (
@@ -263,9 +267,10 @@ export function RunningCache({ at }: { at: number }) {
       <div>
         <Title className="!mb-[0.4em]">Tokens through the layers</Title>
         <Bars label="6.5em" room="4.8em" thick="1.3em" gap="0.5em" rows={[{ label: "No cache", value: 1, text: count(without) }, { label: "KV cache", value: withCache / without, text: count(withCache), strong: true }]} />
+        <p className="mt-[0.4em] text-center font-semibold">{Math.round(without / withCache)} times fewer tokens</p>
       </div>
       <div {...now(true)}>
-        <Title className="!mb-[0.4em]">Time, with a smaller model</Title>
+        <Title className="!mb-[0.4em]">Time, with Qwen3-0.6B</Title>
         <Bars label="6.5em" room="4.8em" thick="1.3em" gap="0.5em" ms={500} rows={[{ label: "No cache", value: 1, text: `${speedUp} ×` }, { label: "KV cache", value: 1 / speedUp, text: "1 ×", strong: true }]} />
       </div>
     </Box>
@@ -280,6 +285,7 @@ export function RunningCache({ at }: { at: number }) {
         </div>
       ))}
       <Label>Both passes need the same parameters, and the same other work</Label>
+      <p className="font-semibold">{Math.round(without / withCache)} times fewer tokens, but about {speedUp} times less time</p>
     </Box>
   );
 }
