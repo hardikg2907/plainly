@@ -20,6 +20,10 @@ export const SYSTEM = data.system;
 export const [INSTRUCTION] = data.system.split("\n") as [string];
 export const PAGE = data.system.slice(INSTRUCTION.length).replace(/^#+ /gm, "").trim().replace(/\n+/g, " ");
 export const QUESTION = data.question;
+export const MODEL = data.model;
+/** The name of the help page and its first sentence, for a picture that has no room for all of it. */
+export const PAGE_TITLE = /^# (.+)$/m.exec(data.system)![1]!;
+export const PAGE_START = /^[^#\n].*?\.(?= )/m.exec(data.system.slice(INSTRUCTION.length))![0];
 export const LIMITS = data.limits;
 
 export const CUT = answer(replies.cut);
@@ -47,6 +51,10 @@ export const PAGE_COUNT = (chats.pages.system.match(/^# /gm) ?? []).length;
 export const CUT_ENDS = data.cuts.map(({ reply }) => reply as Reply).filter((reply) => reply.stop_reason === "max_tokens").map(answer);
 export const CUT_COUNT = CUT_ENDS.length;
 export const CUT_STOPS = CUT_ENDS.filter((text) => text.endsWith(".")).length;
+/** The first words of the thinking, as the model wrote them. */
+export const THOUGHT_START = replies.thinking.content[0]!.thinking!.replace(/\s+/g, " ").slice(0, 70);
+/** The answer after the thinking, up to where its list begins. */
+export const THOUGHT_ANSWER = answer(replies.thinking).split(":")[0]!;
 
 /** Example prices, in euros for a million tokens. */
 export const PRICE_IN = 1;

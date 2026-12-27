@@ -1,7 +1,7 @@
 import type { Lesson, NodeId, Pipe } from "../types";
 import { OWN_CALL } from "./call-own";
 import { scene } from "./scene";
-import { INSTRUCTION, PAGE, QUESTION, LIMITS, CUT, FULL, IN_TOKENS, CUT_TOKENS, FULL_TOKENS, THOUGHT_TOKENS, SHORT_SYSTEM, FIRST_TURN, HISTORY, ALONE, HISTORY_SUM, ALONE_SUM, ADDED_LOW, ADDED_HIGH, PAGED, PAGED_SUM, PAGED_ALONE_SUM, PAGE_COUNT, PRICE_IN, PRICE_OUT, BUILD_REPLIES, CUT_COUNT, CUT_STOPS } from "../../lesson/scenes/call.data";
+import { INSTRUCTION, PAGE_TITLE, PAGE_START, QUESTION, LIMITS, CUT, FULL, IN_TOKENS, CUT_TOKENS, FULL_TOKENS, THOUGHT_TOKENS, SHORT_SYSTEM, FIRST_TURN, HISTORY, ALONE, HISTORY_SUM, ALONE_SUM, ADDED_LOW, ADDED_HIGH, PAGED, PAGED_SUM, PAGED_ALONE_SUM, PAGE_COUNT, PRICE_IN, PRICE_OUT, BUILD_REPLIES, CUT_COUNT, CUT_STOPS } from "../../lesson/scenes/call.data";
 
 const base: NodeId[] = ["question", "pages", "search", "prompt", "model", "answer"];
 const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: base.slice(0, base.indexOf(at)) });
@@ -46,7 +46,7 @@ export const lesson: Lesson = {
         { say: `A customer writes: “${QUESTION}”\nThe model knows nothing about your shop. So what must your code send?`, pic: "The question of the customer, and next to it an empty request.", panel: scene("callRequest", 3) },
         { say: "Here is the request in the form of one provider, Anthropic.\nOther APIs use other names for the same things.", pic: "A request as JSON with five fields: model, system, messages, max_tokens and thinking.", panel: scene("callRequest", 4) },
         { say: "A provider offers several models.\nSo the first field, `model`, says which one answers.", pic: "The field model is marked.", panel: scene("callRequest", 5) },
-        { say: "Then `system` holds the [[system-prompt|system prompt]]: who the model is, and the help page that it answers from.", pic: `The field system is marked: “${INSTRUCTION}” and below it the page “${PAGE}”`, panel: scene("callRequest", 6) },
+        { say: "Then `system` holds the [[system-prompt|system prompt]]: who the model is, and the help page that it answers from.", pic: `The field system is marked: “${INSTRUCTION}” Below it stands the start of the help page “${PAGE_TITLE}”: “${PAGE_START.split(",")[0]} …”`, panel: scene("callRequest", 6) },
         { say: "`messages` holds the chat. Each message has a [[role|role]], which says who wrote it.\nThis one is from the customer, so its role is `user`.", pic: `The field messages is marked: one message with the role user, “${QUESTION}”`, panel: scene("callRequest", 7) },
         { say: "Then `max_tokens` limits how long the answer can get.\nIts usual name is [[max-tokens|max output tokens]].", pic: `The field max_tokens is marked: ${LIMITS.cut}.`, panel: scene("callRequest", 8) },
         { say: `You pay for each token of the answer, so you set a highest number.\nHere it is very low: ${LIMITS.cut}.`, pic: `The field max_tokens stays marked: ${LIMITS.cut}.`, panel: scene("callRequest", 9) },
@@ -121,7 +121,7 @@ export const lesson: Lesson = {
         2: "A refusal can come with some text, and so can a reason that your code does not know.",
       },
       hint: "Which replies get through this rule that you have never seen?",
-      then: ["Name the reason that you accept, and not the ones that you reject. Then a new value can’t slip through.", "Check for an empty text too, but that check alone is not enough."],
+      then: ["Name the reason that you accept. Then a new value can’t slip through. Check for an empty text too, but that check alone is not enough."],
     },
     {
       id: "history", kind: "show", title: "The next message",
