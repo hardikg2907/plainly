@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
-import { Named, Part, Table } from "./parts";
+import { BIG, Col, Named, Part, Right, Table, WIDE } from "./parts";
 import { Ask, Bars, Frame, Mark, Mini, Note, now, Paper, Reply, Say, Ticks, Title, wait, range } from "./shapes";
 import { Tok } from "./tokens";
 import { BEFORE, BEST_EPOCH, BLIND, EPOCHS, FEW, KEPT, KEPT_PAGES, LAST, LM_END, LM_KEPT, LM_TRAIN, MANY, MANY_HIGH, MANY_LOW, LESSON_TOKENS, MOVED, PAGE_TOKENS, PAGES, PARAMETERS, SMALL_BLIND, SMALL_VOCABULARY, STEPS_LM, TRAIN, VOCABULARY } from "./training.data";
-import { BIG, Box, Chart, Col, Down, Losses, one, Right, Start, two, Up, WIDE } from "./training-parts";
+import { Box, Chart, Down, Losses, one, Start, two, Up } from "./training-parts";
 
 const count = (x: number) => x.toLocaleString("en-US");
 

@@ -1,11 +1,10 @@
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ARROW, BOXED } from "./parts";
 import { Bars, type BarRow, wait } from "./shapes";
 import { Tok } from "./tokens";
 
-export const WIDE = "mx-auto w-full max-w-[26em] min-[900px]:text-[1.15em]";
 export const two = (x: number) => x.toFixed(2);
 export const one = (x: number) => x.toFixed(1);
 export const signed = (text: string) => text.replace("-", "−");
@@ -21,10 +20,6 @@ export const Box = ({ children, on, className, ms }: { children: ReactNode; on?:
 );
 export const Down = () => <ArrowDownIcon aria-hidden="true" className={cn(ARROW, "mx-auto")} />;
 export const Up = () => <ArrowUpIcon aria-hidden="true" className={cn(ARROW, "mx-auto")} />;
-/** For a picture with little in it, so that it does not look lost in a large panel. */
-export const BIG = "min-[900px]:!text-[1.5em]";
-export const Right = () => <ArrowRightIcon aria-hidden="true" className={ARROW} />;
-export const Col = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn(WIDE, "flex flex-col items-center gap-[0.8em] text-center", className)}>{children}</div>;
 
 /** Bars of a loss. All of them start at 0 and end at 6.5, so two pictures can be compared. */
 export const Losses = ({ rows, label = "9em", name = "loss: a shorter bar is better" }: { rows: [ReactNode, number, string?, boolean?][]; label?: string; name?: string }) => (

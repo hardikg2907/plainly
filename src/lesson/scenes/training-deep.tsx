@@ -1,35 +1,15 @@
 import { CpuIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Logits, Table } from "./parts";
+import { Chances, Col, Logits, Right, Sheet, Table, WIDE } from "./parts";
 import { Vec } from "./vector";
 import { Bars, Formula, Frame, Mini, Note, Paper, range, Say, Title, wait } from "./shapes";
 import { Tok } from "./tokens";
 import { BACKOFF, BETTER, BLIND, FAR, FAR_BEFORE, GRADIENT, KNESER_NEY, LM_BEST, LM_TRAIN, LONGER, LOSS, NEAR, NEW_LOGITS, NEW_LOSS, NEW_PROBS, NUDGE, OTHER_LOSS, PAIRS, POWERS, PROBS, RATE_1, RATE_10, RATE_ONE, TOTAL, UNSEEN } from "./training.data";
-import { Box, Chart, Col, Down, Hidden, Losses, one, percent, Right, signed, Start, two, Up, WIDE } from "./training-parts";
+import { Box, Chart, Down, Hidden, Losses, one, percent, signed, Start, two, Up } from "./training-parts";
 
 const WORDS = ["be", "arrive", "ship"], LOGITS = [2, 1, 0];
 const thousands = `${Math.round(PAIRS / 1000)},000`;
 const share = (x: number) => `${Math.round(x * 100)}%`;
-
-/** A table with one column of names at the left. `lit` marks one row. */
-const Sheet = ({ head, rows, lit }: { head: string[]; rows: (string | number)[][]; lit?: number }) => (
-  <table className="border-separate text-center tabular-nums" style={{ borderSpacing: "0.2em" }}>
-    <thead><tr>{head.map((h, i) => <th key={i} className="t-small px-[0.3em] align-bottom font-medium text-muted-foreground">{h}</th>)}</tr></thead>
-    <tbody>
-      {rows.map((row, r) => (
-        <tr key={r} className={cn("sc-fade", lit === r && "font-semibold")} style={wait(r * 90)}>
-          {row.map((cell, c) => <td key={c} className={cn("rounded-[0.25em] border bg-card px-[0.45em] py-[0.15em]", !c && "text-right", lit === r && "border-[1.5px] border-foreground bg-accent")}>{cell}</td>)}
-        </tr>
-      ))}
-    </tbody>
-  </table>
-);
-
-const Chances = ({ probs, lit }: { probs: number[]; lit: string }) => (
-  <div className="w-full text-left">
-    <Bars label="4em" room="3.6em" thick="1.1em" gap="0.35em" step={90} rows={WORDS.map((w, i) => ({ label: w, value: probs[i]!, text: percent(probs[i]!), tone: w === lit ? "ink" : "quiet", strong: w === lit }))} />
-  </div>
-);
 
 export function TrCount({ at }: { at: number }) {
   if (at === 0) {
