@@ -83,7 +83,7 @@ it("keeps today's robot rules", () => {
 
 it("says how many chapters are written", () => {
   const ready = CHAPTERS.filter((c) => c.ready).length;
-  expect(llmsTxt("")).toContain(`${ready} chapter is written`);
+  expect(llmsTxt("")).toContain(ready === 1 ? "1 chapter is written" : `${ready} chapters are written`);
   expect(llmsTxt("")).toContain(`${CHAPTERS.length - ready} chapters are planned`);
 });
 
