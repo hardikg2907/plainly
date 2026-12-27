@@ -253,12 +253,12 @@ export const Stack = ({ title }: { title?: string }) => (
     </div>
   </div>
 );
-const Down = ({ ms = 0 }: { ms?: number }) => <ArrowDownIcon aria-hidden="true" className={cn(ARROW, "sc-fade mx-auto")} style={wait(ms)} />;
+export const Down = ({ ms = 0 }: { ms?: number }) => <ArrowDownIcon aria-hidden="true" className={cn(ARROW, "sc-fade mx-auto")} style={wait(ms)} />;
 const Row4 = ({ children }: { children: (t: string, i: number) => ReactNode }) => <div className="grid grid-cols-4 gap-[0.4em]">{BOXMSG.map((t, i) => <div key={t} className="flex flex-col items-center gap-[0.25em]">{children(t, i)}</div>)}</div>;
 const Numbers = ({ list, on }: { list: (string | number)[]; on?: boolean }) => <span className={cn(BOXED, "font-semibold whitespace-nowrap tabular-nums", on && "border-foreground bg-accent")}>[{list.join(", ")}]</span>;
 const SHADE = ["bg-foreground/10", "bg-foreground/30", "bg-foreground/55", "bg-foreground/80"];
 /** Each table of a model has its own numbers, so each gets its own `seed`. */
-const Table = ({ seed = 1 }: { seed?: number }) => <span aria-label="a table of numbers" role="img" className="grid grid-cols-3 gap-[0.15em] rounded-md border bg-card p-[0.35em]">{Array.from({ length: 9 }, (_, i) => <i key={i} className={cn("block size-[0.8em] rounded-[0.1em]", SHADE[(i * (seed + 1) * 3 + seed * 5 + (i >> (seed % 3))) % 4])} />)}</span>;
+export const Table = ({ seed = 1 }: { seed?: number }) => <span aria-label="a table of numbers" role="img" className="grid grid-cols-3 gap-[0.15em] rounded-md border bg-card p-[0.35em]">{Array.from({ length: 9 }, (_, i) => <i key={i} className={cn("block size-[0.8em] rounded-[0.1em]", SHADE[(i * (seed + 1) * 3 + seed * 5 + (i >> (seed % 3))) % 4])} />)}</span>;
 
 export function InLayer({ at }: { at: number }) {
   if (at <= 1) {
@@ -319,7 +319,7 @@ export function InLayer({ at }: { at: number }) {
 }
 
 const NEXT = [["be", 2, 66.5], ["arrive", 1, 24.5], ["ship", 0, 9]] as const;
-const Logits = ({ probs }: { probs?: boolean }) => (
+export const Logits = ({ probs }: { probs?: boolean }) => (
   <div className="w-full">
     {probs ? null : <Title className="!mb-[0.3em]">Say these are next tokens</Title>}
     <Bars label="4em" room={probs ? "3.4em" : "5.5em"} thick="1.2em" gap="0.35em" step={90} rows={NEXT.map(([w, logit, p], i) => ({ label: w, value: probs ? p / 100 : logit / 3, text: probs ? `${p}%` : `logit ${logit}`, tone: probs && !i ? "ink" : "quiet", strong: probs && !i }))} />
