@@ -1,9 +1,9 @@
 import { CpuIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Arrow, Asked, Box, Cardlet, Label, Store, STORED } from "./running";
-import { asked, bandwidth, batches, ceiling, CHANGED, CHAT, FASTER, KEYS, OTHER_HEADS, QUERY, TAKEN, TOKENS, VALUES, WEIGHTS, bitsOfFile, fileBytes, firstFile, gpuBytes, gpuChats, log, long, longCache, measured, oneChat, oneKey, oneLayer, oneToken, parameters, places, PREFILL, RAM, restBytes, right, room, short, small, SPARE, total } from "./running.data";
-import { Bars, Note, now, Title, wait } from "./shapes";
+import { Arrow, Asked, Box, Cardlet, Label, STACK, Store, STORED } from "./running";
+import { asked, bandwidth, batches, ceiling, CHANGED, CHAT, CONTEXT, TABLE, UNIQUE, FASTER, KEYS, OTHER_HEADS, QUERY, TOKENS, VALUES, WEIGHTS, bitsOfFile, fileBytes, firstFile, gpuBytes, gpuChats, log, long, longCache, measured, oneChat, oneKey, oneLayer, oneToken, parameters, places, PREFILL, RAM, restBytes, right, room, short, small, SPARE, total } from "./running.data";
+import { Bars, Note, now, Say, Title, wait } from "./shapes";
 import { count, Down, Row, Tok } from "./tokens";
 import { Fan, thick, Vec } from "./vector";
 
@@ -20,10 +20,10 @@ const Held = ({ name, of }: { name: string; of: number[] }) => <span className="
 const Attention = ({ at }: { at: number }) => (
   <Fan to={4} tall="3.6em" items={TOKENS.map((t, i) => ({
     t, on: t === "be",
-    line: at === 2 ? undefined : thick(WEIGHTS[i]! / 100),
-    label: at >= 3 ? `${WEIGHTS[i]}%` : undefined,
-    under: at === 1 ? undefined : <>{<Held name="key" of={KEYS[t]} />}{at >= 3 ? <Held name="value" of={VALUES[t]} /> : null}</>,
-  }))} target={at === 1 ? undefined : <span className="sc-in" style={wait(400)}>{at === 4 ? <Held name="“be” takes" of={TAKEN} /> : <Held name="query" of={QUERY} />}</span>} />
+    line: thick(WEIGHTS[i]! / 100),
+    label: at === 2 ? `${WEIGHTS[i]}%` : undefined,
+    under: at === 1 ? undefined : <span className={cn("flex flex-col", t === "prompt" && cn("rounded-md", STACK))}><Held name="key" of={KEYS[t]} /><Held name="value" of={VALUES[t]} /></span>,
+  }))} target={at === 1 ? undefined : <span className="sc-in" style={wait(400)}><Held name="query" of={QUERY} /></span>} />
 );
 
 export function RunningKept({ at }: { at: number }) {
@@ -35,14 +35,15 @@ export function RunningKept({ at }: { at: number }) {
       <Label>What must the new token “be” get from the older ones?</Label>
     </Box>
   );
-  if (at >= 1 && at <= 4) return (
+  if (at === 1 || at === 2) return (
     <Box className="max-w-[28em] text-center">
       <Asked />
       <div {...now(true)}><Attention at={at} /></div>
-      <Label>{at === 1 ? "Attention. A thicker line: “be” takes more from that token. It looks at itself too." : at === 2 ? "“be” has a query: what it looks for" : at === 3 ? "Say these are the attention weights. They add up to 100%, and “lamp” has the most." : "“be” takes a weighted average of the values"}</Label>
+      <Label>{at === 1 ? "A thicker line: “be” takes more from that token. It looks at itself too." : "Say these are the attention weights. They add up to 100%, and “lamp” has the most."}</Label>
+      <Label>The prompt stands for several tokens. Each has its own key and value.</Label>
     </Box>
   );
-  if (at === 5) return (
+  if (at === 3) return (
     <Box className="max-w-[26em] items-center">
       <Asked />
       <p className="t-small flex gap-[0.4em] text-muted-foreground">{["Your", "lamp", "will"].map((t) => <span key={t} className="rounded border px-[0.4em] line-through">query of “{t}”</span>)}</p>
@@ -50,7 +51,7 @@ export function RunningKept({ at }: { at: number }) {
       <div {...now(true)}><Store rows={STORED} fresh /></div>
     </Box>
   );
-  if (at === 6) return (
+  if (at === 4) return (
     <Box className="max-w-[26em] text-center">
       <Title className="!mb-0">One layer, four heads</Title>
       <div {...now(true)} className="grid grid-cols-4 gap-[0.4em]">
@@ -61,9 +62,9 @@ export function RunningKept({ at }: { at: number }) {
       <Label>The key and value of “will” in each head: other numbers each time</Label>
     </Box>
   );
-  if (at === 7) return (
+  if (at === 5) return (
     <Box className="max-w-[28em] text-center">
-      <Title className="!mb-0">One layer of our small model, {small.heads} heads</Title>
+      <Title className="!mb-0">One layer of {small.name}, {small.heads} heads</Title>
       <div {...now(true)} className="grid grid-cols-4 gap-[0.4em]">
         {Array.from({ length: small.kv_heads }, (_, i) => (
           <Cardlet key={i} ms={i * 80} className="!px-[0.2em]">
@@ -90,6 +91,29 @@ export function RunningKept({ at }: { at: number }) {
   );
 }
 
+/** The KV cache of one chat as it grows, and the parameters next to it, on one scale of bytes. */
+const Growth = () => {
+  const full = oneToken * CONTEXT, tall = 90, base = 108;
+  const cache = (tall * full) / parameters, top = base - cache;
+  return (
+    <Box className="max-w-[26em]">
+      <svg viewBox="0 0 200 132" role="img" aria-label={`The KV cache of one chat grows to ${gb(full)} GB at ${count(CONTEXT)} tokens. The parameters take ${gb(parameters)} GB.`} className="w-full">
+        <path d={`M8 ${base}H128V${top}Z`} className="sc-fade fill-foreground/35" />
+        <path d={`M128 ${base - tall - 4}V${base}`} className="stroke-foreground" strokeDasharray="3 2" />
+        <rect x={150} y={base - tall} width={34} height={tall} className="sc-fade fill-foreground" style={wait(400)} />
+        <path d={`M8 ${base}H192`} className="stroke-muted-foreground" />
+        <g fontSize={8.5} textAnchor="middle" className="fill-foreground font-semibold">
+          <text x={96} y={top - 3} textAnchor="end">{gb(full)} GB</text>
+          <text x={167} y={base - tall - 5}>{gb(parameters)} GB</text>
+          <text x={56} y={base + 11}>KV cache of one chat</text>
+          <text x={128} y={base + 22}>{count(CONTEXT)} tokens</text>
+          <text x={167} y={base + 11}>parameters</text>
+        </g>
+      </svg>
+    </Box>
+  );
+};
+
 const KeyCells = () => <Cells n={small.head_size} columns={16} />;
 const Factor = ({ n, name }: { n: string; name: string }) => (
   <span className="flex flex-col items-center max-[599px]:flex-row max-[599px]:items-baseline max-[599px]:gap-[0.5em]"><b className="text-[1.3em] font-semibold tabular-nums">{n}</b><span className="t-small text-muted-foreground">{name}</span></span>
@@ -102,7 +126,7 @@ export function RunningBytes({ at }: { at: number }) {
       <Title className="!mb-0">One key</Title>
       <div {...now(true)}><KeyCells /></div>
       <p><b className="font-semibold">{small.head_size} numbers</b> × 2 bytes = <b className="font-semibold">{oneKey} bytes</b></p>
-      <Label>Our model: {small.layers} layers, {small.kv_heads} key-value heads in each</Label>
+      <Label>{small.name}: {small.layers} layers, {small.kv_heads} key-value heads in each</Label>
     </Box>
   );
   if (at === 1) return (
@@ -152,6 +176,18 @@ export function RunningBytes({ at }: { at: number }) {
       <p className="sc-fade" style={wait(500)}>{count(log.cells)} tokens × {count(oneToken)} bytes = {count(log.cells * oneToken)} bytes</p>
       <p className="sc-fade font-semibold" style={wait(800)}>the same {log.mib.toFixed(0)} MiB</p>
       <Label>1 MiB = 1,048,576 bytes</Label>
+    </Box>
+  );
+  if (at === 7) return <Growth />;
+  if (at === 8) return (
+    <Box className="max-w-[26em] items-center text-center">
+      <p className="t-small text-muted-foreground">Places in a text, from the first to the last</p>
+      <div {...now(true)} aria-hidden="true" className="grid w-full grid-cols-12 gap-[0.2em]">
+        {Array.from({ length: 24 }, (_, i) => <i key={i} className={cn("sc-fade block h-[1.6em] rounded-[3px]", i < 16 ? "bg-foreground/60" : "border-[1.5px] border-dashed border-muted-foreground")} style={wait(i * 25)} />)}
+      </div>
+      <p className="flex items-center gap-[0.4em]"><i aria-hidden="true" className="size-[0.85em] rounded-[2px] bg-foreground/60" />seen in training: the context window stays in here</p>
+      <p className="flex items-center gap-[0.4em]"><i aria-hidden="true" className="size-[0.85em] rounded-[2px] border-[1.5px] border-dashed border-muted-foreground" />never seen in training</p>
+      <Say tone="bad" ms={700}>with much longer texts, it can fail badly</Say>
     </Box>
   );
   return (
@@ -217,6 +253,18 @@ const Experts = ({ lit }: { lit: number[] }) => (
 
 export function RunningFit({ at }: { at: number }) {
   const box = "max-w-[28em]";
+  if (at === 7) return (
+    <Box className={cn(box, "text-center")}>
+      <Title className="!mb-0">Numbers in the file</Title>
+      <div {...now(true)} aria-hidden="true" className="flex h-[2.6em] w-full gap-px">
+        <i className="sc-bar block rounded-l-[3px] bg-foreground" style={{ width: `${(100 * UNIQUE) / small.parameters}%` }} />
+        <i className="sc-bar block flex-1 rounded-r-[3px] border-[1.5px] border-dashed border-foreground bg-foreground/20" style={wait(400)} />
+      </div>
+      <p className="flex items-center justify-center gap-[0.4em]"><i aria-hidden="true" className="size-[0.85em] rounded-[2px] bg-foreground" />parameters: {(UNIQUE / 1e9).toFixed(2)} billion</p>
+      <p className="flex items-center justify-center gap-[0.4em]"><i aria-hidden="true" className="size-[0.85em] rounded-[2px] border-[1.5px] border-dashed border-foreground bg-foreground/20" />token embedding table, once more: {(TABLE / 1e9).toFixed(2)} billion</p>
+      <p className="font-semibold">stored: {(small.parameters / 1e9).toFixed(2)} billion numbers</p>
+    </Box>
+  );
   if (at === 0) return <Box className={box}><Memory title="Memory" parts={[PARAMS, { name: "free", bytes: RAM - parameters, kind: "free" }]} /><Label>One time for all chats</Label></Box>;
   if (at === 1) return <Box className={box}><Memory title={`Memory: ${gb(RAM, 0)} GB`} parts={[PARAMS, KEPT, { name: `for KV caches ${gb(room)} GB`, bytes: room, kind: "caches" }]} /></Box>;
   if (at === 2) return (
@@ -400,7 +448,7 @@ export function RunningSmall({ at }: { at: number }) {
     <Box className={box}>
       <Title className="!mb-0">One model, three files</Title>
       <Bars label="4.5em" room="4.5em" rows={fileBytes.map((b, i) => ({ label: NAMES[i], value: b / fileBytes[0]!, text: `${gb(b)} GB` }))} />
-      <p {...now(true)} className="t-small text-center">↑ 4-bit: {bitsOfFile.toFixed(2)} bits for each parameter, on average</p>
+      <p {...now(true)} className="t-small text-center">↑ 4-bit: {bitsOfFile.toFixed(2)} bits for each stored number, on average</p>
     </Box>
   );
   if (at === 2) {
@@ -464,8 +512,8 @@ export function RunningSmall({ at }: { at: number }) {
   if (at === 7) return (
     <Box className={box}>
       <Title className="!mb-0">Another top token than the 16-bit file</Title>
-      <Bars label="4.5em" room="3em" rows={[{ label: "8-bit", value: CHANGED.q8_0 / places, text: String(CHANGED.q8_0) }, { label: "4-bit", value: CHANGED.q4_K_M / places, text: String(CHANGED.q4_K_M), strong: true }]} />
-      <Note>The full width would be all {count(places)} places.</Note>
+      <Bars label="4.5em" room="3em" track rows={[{ label: "8-bit", value: CHANGED.q8_0 / places, text: String(CHANGED.q8_0) }, { label: "4-bit", value: CHANGED.q4_K_M / places, text: String(CHANGED.q4_K_M), strong: true }]} />
+      <Note>Each frame: all {count(places)} places.</Note>
       <p {...now(true)} className="text-center">The real next token got a lower probability with 4 bits, on average</p>
     </Box>
   );
@@ -521,6 +569,7 @@ export function RunningQueue({ at }: { at: number }) {
       <Flow from={<Chip name="Memory"><p className="t-small">one read of the parameters</p></Chip>}
         to={<div {...now(true)} className="flex flex-col gap-[0.3em]">{[1, 2, 3, 4].map((i) => <Cardlet key={i} ms={i * 150} className="t-small text-center">chat {i}: next token</Cardlet>)}</div>}
         note="one read serves four chats" />
+      <Label>In training, a batch: many guesses. Here: many chats.</Label>
     </Box>
   );
   return (
