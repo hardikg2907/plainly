@@ -20,6 +20,7 @@ const { total } = real.parameters;
 const [short, long] = real.cost.rows as [(typeof real.cost.rows)[number], (typeof real.cost.rows)[number]];
 const share = real.parameters.percent;
 const growth = (long.for_pairs + long.for_rest) / (short.for_pairs + short.for_rest);
+const sum = (place: number) => box.percent.map((p, i) => `${p / 100}×${box.values[i]![place]}`).join(" + ");
 const few = 4;
 const fewPairs = Array.from({ length: few }, (_, i) => i + 1);
 
@@ -103,11 +104,12 @@ export const lesson: Lesson = {
     },
     {
       id: "layer-ask", kind: "choice",
-      ask: "Take “The soup is not hot”. Which part of a layer brings something from “not” to “hot”?",
-      options: ["The feed-forward network", "Both of them, in equal parts", "Attention"], ok: 2,
-      miss: { 0: "It works on one vector at a time, so it can’t bring anything from another token.", 1: "Only one of the two connects tokens. The other one works on each alone." },
-      hint: "Which part connects one token with another?",
-      then: ["Only attention moves things between tokens. The network then works on what “hot” holds."],
+      teach: ["You take the attention out of every layer, and keep only the feed-forward networks. “The box is light” and “The room is light” go in."],
+      ask: "What can the model still tell about “light”?",
+      options: ["Both meanings, as each layer makes something new from it", "Nothing about the message, as it ends the same in both", "A little of each meaning, as many layers add up"], ok: 1,
+      miss: { 0: "The network works on one vector alone. From the same vector, it makes the same result.", 2: "Many layers of the same work on the same start still give the same result." },
+      hint: "Can anything from “box” or “room” reach “light” now?",
+      then: ["No layer brings in another token. So “light” starts the same and ends the same."],
     },
     {
       id: "transformer", kind: "show", title: "Layers make a transformer",
@@ -123,8 +125,8 @@ export const lesson: Lesson = {
     {
       id: "layers-ask", kind: "choice",
       ask: "A teammate says: “The next token comes from one vector, so the model only uses the last token.” What do you say?",
-      options: ["Yes: the other tokens matter only while the model is in training", "No: the model adds all vectors and divides by their number", "No: attention put the earlier tokens into it"], ok: 2,
-      miss: { 0: "Also in use, attention brings the earlier tokens into the last vector.", 1: "The embedding model in our tests averages all vectors. This model takes the last one." },
+      options: ["Yes: after the last layer, only that one vector goes on", "No: each token of the vocabulary gets a logit, so all count", "No: attention put the earlier tokens into that one vector"], ok: 2,
+      miss: { 0: "Only that vector goes on, but attention in each layer has already brought the earlier tokens into it.", 1: "The logits score the tokens that could come next. They are not the tokens of the prompt." },
       hint: "What happened to the last vector in each layer before the end?",
       then: ["In each layer, the last token took in the tokens before it. So its one vector holds something of all of them."],
     },
@@ -133,10 +135,10 @@ export const lesson: Lesson = {
       keep: "Tokens get their rows, each layer mixes and changes the vectors, and the last vector gives the next token.",
       beats: [
         { say: "Follow one message through: “Your lamp will”.\nThe tokenizer turns it into three token IDs.", pic: "The box “Question” is marked, with the message.", pipe: stop("question"), panel: { p: "stop", lines: ["“Your lamp will”"] } },
-        { say: "In the model, each ID picks its row of the table.\nSo there are three vectors to start with.", pic: "The box “Model” is marked, with three vectors.", pipe: stop("model"), panel: { p: "stop", title: "Token embeddings", lines: ["Your → vector", "lamp → vector", "will → vector"] } },
-        { say: "In each layer, attention runs first, and then the feed-forward network.\nOnce through all layers is a [[forward-pass|forward pass]].", pic: "The box “Model” stays marked. One arrow goes up through all its layers.", pipe: stop("model"), panel: { p: "stop", title: "Each layer", lines: ["attention", "feed-forward network"] } },
-        { say: "The last vector, the one of “will”, gives the logits, and softmax gives the probabilities.\nSay the model picks “be”.", pic: "The box “Answer” is marked, with “be”.", pipe: stop("answer"), panel: { p: "stop", lines: ["vector of “will” → next token: “be”"] } },
-        { say: "Then “be” joins the text, and the next forward pass begins.\nAll of this is the box “Model” that you know.", pic: "All the boxes. One message goes through them.", pipe: { show: base, ride: base }, panel: { p: "stop", lines: ["“Your lamp will be …”"] } },
+        { say: "In the model, each ID picks its row of the table.\nSo there are three vectors to start with.", pic: "Three tokens, each with its ID, the row with that ID, and its vector.", panel: scene("inWhole", 0) },
+        { say: "In each layer, attention runs first, and then the feed-forward network.\nOnce through all layers is a [[forward-pass|forward pass]].", pic: "A stack of layers, with one arrow through all of them.", panel: scene("inWhole", 1) },
+        { say: "The last vector, the one of “will”, gives the logits, and softmax gives the probabilities.\nSay the model picks “be”.", pic: "The vector of “will” gives logits, and softmax turns them into probabilities.", panel: scene("inWhole", 2) },
+        { say: "Then “be” joins the text, and the next forward pass begins.\nAll of this is the box “Model” that you know.", pic: "Of all the boxes, only “Model” is marked.", pipe: { show: base, focus: "model" }, panel: { p: "stop", lines: ["“Your lamp will be …”"] } },
       ],
     },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You know how one token gets another vector after other tokens, why it looks back, and what a transformer is.\nNext, you calculate attention by hand, see what one layer misses, and build it." },
@@ -156,7 +158,7 @@ export const lesson: Lesson = {
       id: "qkv", kind: "show", title: "Query, key and value",
       keep: "The query says what a token looks for, the key is what others compare with it, and the value is what a token hands over.",
       beats: [
-        { say: "How does “light” know that “box” should get a large weight?\nIt has only vectors. So each token makes three new ones from its own.", pic: "Under each of “box”, “is” and “light” stand three empty vectors.", panel: scene("inQkv", 0) },
+        { say: "How does “light” know that “box” should get a large weight?\nIt has only vectors. So each token makes three new ones from its own. We leave “The” out, so that the numbers stay small.", pic: "Under each of “box”, “is” and “light” stand three empty vectors.", panel: scene("inQkv", 0) },
         { say: "The first is its [[attention-query|query]]: what this token looks for.\nSay the query of “light” asks: “Which thing is this about?”", pic: "The query of “light”, with its question.", panel: scene("inQkv", 1) },
         { say: "In search, a query was the text that you looked with.\nHere it is a vector inside the model, and nobody types it.", pic: "A search box with a text, next to a vector inside the model.", panel: scene("inQkv", 2) },
         { say: "The second is its [[attention-key|key]]: what other tokens compare with their query.\nSay the key of “box” says: “I am a thing.”", pic: "The key of “box”, with its answer.", panel: scene("inQkv", 3) },
@@ -177,19 +179,19 @@ export const lesson: Lesson = {
       id: "hand", kind: "show", title: "Weights by hand",
       keep: "Take the dot product of query and key, divide it by the square root of how many numbers a key has, and use softmax.",
       beats: [
-        { say: "Now calculate it for “light”. Take the tokens “box”, “is” and “light”.\nWe leave “The” out, so that the numbers stay small.", pic: "“The” is grey, with the note “left out”. The three other tokens stay.", panel: scene("inHand", 0) },
+        { say: "Now calculate it for “light”. Take the tokens “box”, “is” and “light”.", pic: "“The” is grey, with the note “left out”. The three other tokens stay.", panel: scene("inHand", 0) },
         { say: `Say the query of “light” is ${list(box.query)}.\nThe keys are ${list(box.keys[0]!)} for “box”, ${list(box.keys[1]!)} for “is” and ${list(box.keys[2]!)} for “light”.`, pic: "A table with the query, and under it the three keys.", panel: scene("inHand", 1) },
-        { say: `To compare them, take the [[dot-product|dot product]]: multiply the numbers at the same position, and add.\nFor “box”, it is ${box.products[0]}, for “is” ${box.products[1]}, and for “light” ${box.products[2]}.`, pic: "Each key has its dot product next to it.", panel: scene("inHand", 2) },
+        { say: `To compare them, take the [[dot-product|dot product]]: multiply the numbers at the same position, and add.\nFor “box”, it is ${box.query.map((q, i) => `${q}×${box.keys[0]![i]}`).join(" + ")} = ${box.products[0]}, for “is” ${box.products[1]}, and for “light” ${box.products[2]}.`, pic: "Each key has its dot product next to it.", panel: scene("inHand", 2) },
         { say: `Then divide by the [[sqrt-d|square root of ${box.query.length}]], because each key has ${box.query.length} numbers.\nSo the scores are ${box.scores[0]}, ${box.scores[1]} and ${box.scores[2]}.`, pic: `Each dot product is divided by ${Math.sqrt(box.query.length)}, and the three scores stand in a column.`, panel: scene("inHand", 3) },
         { say: `The weights must add up to 100%. The step from scores to weights is [[softmax]].\nRaise e, about 2.718, to each score: ${two(box.raised[0]!)}, ${box.raised[1]} and ${two(box.raised[2]!)}.`, pic: "A column with e to each score.", panel: scene("inHand", 4) },
         { say: `Then divide each by their total, ${two(box.total)}.\nSo “box” gets ${boxWeight}%, “is” ${isWeight}% and “light” ${lightWeight}%.`, pic: "The three weights next to the three tokens, with their sum of 100%.", panel: scene("inHand", 5) },
-        { say: "Why did we divide? A key with many numbers gives large dot products.\nThen softmax gives nearly all the weight to one token.", pic: "Two sets of weights: one spread over the tokens, and one with almost everything on a single token.", panel: scene("inHand", 6) },
+        { say: `Why did we divide? With ${box.query.length} numbers and no division, “box” gets ${box.percent_without_division[0]}%, not ${boxWeight}%.\nWith many numbers, one token gets nearly all the weight.`, pic: "Two sets of weights: one spread over the tokens, and one with almost everything on a single token.", panel: scene("inHand", 6) },
       ],
     },
     {
       id: "hand-ask", kind: "number",
       teach: ["Now the other message, “The room is light”. Leave “The” out again. The query, and the keys of “is” and “light”, stay the same."],
-      panel: { p: "table", title: "", head: ["Token", "Key"], rows: [["room", list(room.keys[0]!)], ["is", list(room.keys[1]!)], ["light", list(room.keys[2]!)]] },
+      panel: { p: "table", title: `query of “light”: ${list(room.query)}`, head: ["Token", "Key"], rows: [["room", list(room.keys[0]!)], ["is", list(room.keys[1]!)], ["light", list(room.keys[2]!)]] },
       ask: "What is the weight of “room”, in percent?",
       value: room.percent[0]!, tolerance: 0.3, unit: "%",
       hint: `The query is ${list(room.query)}. Dot product, divide by ${Math.sqrt(room.query.length)}, raise e, then divide by the total.`,
@@ -200,7 +202,7 @@ export const lesson: Lesson = {
       keep: "Multiply each value by its weight, add them up, and add the result to the token’s own vector.",
       beats: [
         { say: `Now the values. Say “box” has ${list(box.values[0]!)}, “is” ${list(box.values[1]!)} and “light” ${list(box.values[2]!)}.`, pic: "The three values in a table, each next to its weight.", panel: scene("inNew", 0) },
-        { say: `Take the weighted average: multiply each value by its weight, and add.\nThe first number is ${boxWeight / 100} × ${box.values[0]![0]} = ${box.average[0]}. The second is ${lightWeight / 100} × ${box.values[2]![1]} = ${box.average[1]}.`, pic: "The first two numbers of the average are calculated.", panel: scene("inNew", 1) },
+        { say: `Take the weighted average: multiply each value by its weight, and add.\nThe first number is ${sum(0)} = ${box.average[0]}. The second is ${sum(1)} = ${box.average[1]}.`, pic: "The first two numbers of the average are calculated.", panel: scene("inNew", 1) },
         { say: `So “light” takes in ${list(box.average)}.\nIts own vector was ${list(toy.vector)}.`, pic: "The average stands under the old vector of “light”.", panel: scene("inNew", 2) },
         { say: `Add the two, and the new vector is ${list(box.new)}.\nThis adding is called a [[residual-connection|residual connection]].`, pic: "The sum of the two vectors is marked.", panel: scene("inNew", 3) },
         { say: `In “The room is light”, “room” has the value ${list(room.values[0]!)}.\nIts weight is ${room.percent[0]}%, and the weight of “light” is ${room.percent[2]}% too.`, pic: "The values and weights of the second message, in a table.", panel: scene("inNew", 4) },
@@ -208,14 +210,14 @@ export const lesson: Lesson = {
         { say: "As a formula: new = x + the sum of weight × value.\nHere x is the old vector, and the sum runs over the tokens that “light” may see.", pic: "The formula, with the numbers of “box” under it.", panel: scene("inNew", 6) },
         { say: "In papers, you see softmax(Q·Kᵀ ÷ √d) · V.\nIt is what you did, for all tokens at once.", pic: "The long formula.", panel: scene("inNew", 7) },
         { say: `Q, K and V hold all queries, keys and values.\nAnd d is how many numbers a key has, ${box.query.length} here.`, pic: "The formula with Q, K, V and d named.", panel: scene("inNew", 8) },
-        { say: "The small T turns K on its side, so that each query meets each key.\nThe causal mask is not written here, but it still comes before softmax.", pic: "A grid of queries against keys, with the later places blocked.", panel: scene("inNew", 9) },
+        { say: "The small T turns K on its side, so that each query meets each key.\nThe causal mask is not written here, but it still comes before softmax.", pic: "A grid of queries against keys with a score in all 16 places, and under it the same grid with the later places blocked.", panel: scene("inNew", 9) },
         { say: "And where do query, key and value come from?\nEach is the token’s vector times a table of parameters.", pic: "Three tables, each between the vector of “light” and one of its three new vectors.", panel: scene("inNew", 10) },
         { say: `One number of the query is the dot product of one table row with the vector.\nRow ${list(toy.query_rows[0]!)} and “light” ${list(toy.vector)}: 1 + 1 + 0 + 0 = ${box.query[0]}.`, pic: `The first row of the query table and the vector of “light”. The result ${box.query[0]} is the first number of the query.`, panel: scene("inNew", 11) },
       ],
     },
     {
       id: "values-ask", kind: "number",
-      teach: ["Say “cold” has the vector [1, 2]. It gives “soup” a weight of 75%, and itself 25%."],
+      teach: ["Say a customer writes “Soup cold again”, and “cold” has the vector [1, 2]. It gives “soup” a weight of 75%, and itself 25%."],
       panel: { p: "table", title: "", head: ["Token", "Weight", "Value"], rows: [["soup", "75%", "[0, 4]"], ["cold", "25%", "[4, 0]"]] },
       ask: "What is the second number of the new vector of “cold”?",
       value: 5, tolerance: 0,
@@ -243,11 +245,11 @@ export const lesson: Lesson = {
       beats: [
         { say: "Why the same? In both messages, “money” looks at the same tokens: the five before it, and itself.\nA weighted average does not care in which order you add.", pic: "The same six tokens in two orders, each with its line to “money”.", panel: scene("inPlace", 0) },
         { say: "The weights are the same too. Each one comes from a query and a key.\nNeither of them says where its token stands.", pic: "The same six weights under both messages.", panel: scene("inPlace", 1) },
-        { say: "So the model must get the order in another way. The simplest one adds a number for the place to each vector.\nThis is [[positional-encoding|positional encoding]].", pic: "Each token gets the number of its place.", panel: scene("inPlace", 2) },
-        { say: `Say each place adds a tenth to the first number: 0, 0.1, 0.2 and so on.\nNow “money” gets ${list(toy.positions[0]!)} in one message, and ${list(toy.positions[1]!)} in the other.`, pic: "The two new vectors of “money”, which differ now.", panel: scene("inPlace", 3) },
-        { say: "The 2017 paper adds a whole vector for each place.\nMany open models use another kind, [[rope|RoPE]], short for rotary position embedding.", pic: "A vector for each place, and next to it the name RoPE.", panel: scene("inPlace", 4) },
-        { say: "RoPE turns each query and key by an angle that grows with the place.", pic: "A query arrow, turned more for a later place.", panel: scene("inPlace", 5) },
-        { say: "The mask helps a little. An early “shop” sees fewer tokens than a late one.\nSo after one layer, its two vectors differ, and the next layer reads that.", pic: "“shop” in both messages, with other lines behind it, and other vectors.", panel: scene("inPlace", 6) },
+        { say: "The mask helps a little. An early “shop” sees fewer tokens than a late one.\nSo after one layer, its two vectors differ, and the next layer reads that.", pic: "“shop” in both messages, with other lines behind it, and other vectors.", panel: scene("inPlace", 2) },
+        { say: "But most models also get the place directly. The simplest way adds a number for the place to each vector.\nThis is [[positional-encoding|positional encoding]].", pic: "Each token gets the number of its place.", panel: scene("inPlace", 3) },
+        { say: `Say each place adds a tenth to the first number: 0, 0.1 and so on.\nNow “money” gets ${list(toy.positions[0]!)} or ${list(toy.positions[1]!)}. The tables mix the first number into the others.`, pic: "The two new vectors of “money”, which differ now.", panel: scene("inPlace", 4) },
+        { say: "The 2017 paper adds a whole vector for each place.\nMany open models use another kind, [[rope|RoPE]], short for rotary position embedding.", pic: "A vector for each place, and next to it the name RoPE.", panel: scene("inPlace", 5) },
+        { say: "RoPE turns each query and key by an angle that grows with the place.", pic: "A query arrow, turned more for a later place.", panel: scene("inPlace", 6) },
       ],
     },
     {
@@ -259,12 +261,12 @@ export const lesson: Lesson = {
       then: ["Both end in “now”, after the same tokens in another order. The weighted average does not see the order."],
     },
     {
-      id: "heads", kind: "show", title: "Several heads at once",
+      id: "heads", kind: "show", title: "Heads, and all parameters",
       keep: "A layer runs several heads side by side, each can look for something else, and one table joins their results.",
       beats: [
         { say: "A real layer runs attention several times side by side.\nEach run is an [[attention-head|attention head]], with its own query table, so it can look for another thing.", pic: "Four small copies of attention next to each other, with different thick lines.", panel: scene("inHeads", 0) },
         { say: "Together they are called multi-head attention. The results of all heads are joined.\nOne more table brings them to the size of a vector, and this is added.", pic: "The results of the heads go through one table, and are added to the vector.", panel: scene("inHeads", 1) },
-        { say: `Here we use another model than before, a small model that everybody can download.\nThis model has ${real.parameters.heads} heads in each of ${real.parameters.layers} layers, so ${heads} heads.`, pic: `A grid of ${real.parameters.layers} rows with ${real.parameters.heads} heads each.`, panel: scene("inHeads", 2) },
+        { say: `Now a real model, Qwen3-0.6B: small, and everybody can download it.\nThis model has ${real.parameters.heads} heads in each of ${real.parameters.layers} layers, so ${heads} heads.`, pic: `A grid of ${real.parameters.layers} rows with ${real.parameters.heads} heads each.`, panel: scene("inHeads", 2) },
         { say: `All its tables hold ${Math.round(total / 1e6)} million parameters.\nOf these, ${percent(share.feed_forward)}% are in the feed-forward networks, ${percent(share.attention)}% in attention and ${percent(share.embedding)}% in the token embedding table.`, pic: "A bar cut in three parts, with their names and percentages.", panel: scene("inHeads", 3) },
         { say: "That table is used a second time, for the logits: the last vector takes a dot product with each row.\nEach result is the logit of one token.", pic: "The last vector next to the table, and one logit beside each row.", panel: scene("inHeads", 4) },
       ],
@@ -274,7 +276,7 @@ export const lesson: Lesson = {
       keep: "In our model, most heads give most weight to the first token, and few do what you calculated.",
       beats: [
         { say: `Here is one of the ${heads} heads, the one that gives “box” the most weight from “light”: ${percent(oneBox.one_head[1]!)}%.\nIn “The room is light”, it gives “room” ${percent(oneRoom.one_head[1]!)}%.`, pic: `One head for both messages, with ${percent(oneBox.one_head[1]!)}% on “box” and ${percent(oneRoom.one_head[1]!)}% on “room”.`, panel: scene("inSeen", 0) },
-        { say: `Most heads look different. From “light” in “The box is light”, ${oneBox.heads_with_most_on[0]} of the ${heads} put their largest weight on “The”.\nIn one middle layer, the average of its heads is ${percent(oneBox.mean_of_heads[0]!)}% on “The”, and ${oneBox.mean_of_heads[1]}% on “box”.`, pic: `The average weights: “The” ${percent(oneBox.mean_of_heads[0]!)}%, “box” ${oneBox.mean_of_heads[1]}%.`, panel: scene("inSeen", 1) },
+        { say: `Most heads look different. From “light” in “The box is light”, ${oneBox.heads_with_most_on[0]} of the ${heads} put their largest weight on “The”.\nIn one middle layer, the average of its heads is ${oneBox.mean_of_heads[0]}% on “The”, and ${oneBox.mean_of_heads[1]}% on “box”.`, pic: `The average weights: “The” ${oneBox.mean_of_heads[0]}%, “box” ${oneBox.mean_of_heads[1]}%.`, panel: scene("inSeen", 1) },
         { say: `Is “The” so important? With “Hello.” in front, that layer gives ${percent(hello.mean_of_heads[0]!)}% to “Hello” instead.\nThe first token often takes much weight, whatever it is.`, pic: "The message with “Hello.” in front. The thick line has moved to “Hello”.", panel: scene("inSeen", 2) },
         { say: "Why? The weights must add up to 100%, so a head that finds nothing for a token still puts them somewhere.\nThe first token is seen by all later ones.", pic: "A grid of tokens against tokens. All of them can see the first one.", panel: scene("inSeen", 3) },
         { say: "So a model learns to use it for this. Such a token is an [[attention-sink|attention sink]].", pic: "The first token, with the name “attention sink”.", panel: scene("inSeen", 4) },
@@ -283,11 +285,11 @@ export const lesson: Lesson = {
     },
     {
       id: "heads-ask", kind: "choice",
-      ask: "A tool colours each word of a message by the attention weight that one head gives it. In every message, the first word is the darkest. What does that tell you?",
-      options: ["Each of these messages has its topic in the first word", "Little about that word, and more about its position", "The tool is broken, because other words can’t all matter less"], ok: 1,
-      miss: { 0: "Then every message would have to start with its topic.", 2: "The weights can be right. A head often leans on the first token." },
-      hint: "What do all these first words have in common?",
-      then: ["The first token is often an attention sink. And even a large weight does not prove what caused an answer."],
+      ask: "A teammate sees that the first word of a prompt gets 70% of the attention. So they want to put the most important word first. What do you say?",
+      options: ["Good idea, as the model then reads that word with more care", "It proves little: the first place gets such weight anyway", "Good idea, but only if every head gives that word 70% too"], ok: 1,
+      miss: { 0: "A large weight on the first token is often an attention sink. It says little about how the word is used.", 2: "Even then, the weight would follow the place, and not the word." },
+      hint: "What happens to the weight when another word stands first?",
+      then: ["The first token is often an attention sink, whatever it says. And even a large weight does not prove what caused an answer."],
     },
     {
       id: "light", kind: "show", title: "Does the vector really change?",
@@ -296,7 +298,7 @@ export const lesson: Lesson = {
         { say: "Back to “light”, now in this model. We wrote 40 sentences: 20 about weight and 20 about brightness.\nAll end in “light”, after four tokens.", pic: "Two lists of sentences, such as “The box is very light” and “The room is very light”.", panel: scene("inLight", 0) },
         { say: `At the start, “light” is the same vector in all 40.\nThen we read it again after layer ${data.model.layer} of ${real.parameters.layers}.`, pic: "Forty equal vectors at the start, and forty different ones later.", panel: scene("inLight", 1) },
         { say: "Most of each vector is shared by all 40. So we took away their average, and compared what is left.\nThen we looked for the nearest neighbour of each.", pic: "From each vector, the average is taken away. A line joins each one to its nearest neighbour.", panel: scene("inLight", 2) },
-        { say: `For ${real.light.nearest_own_group} of the 40, the nearest neighbour was a sentence of the same kind.\nIf we mix up the two groups by chance, the count is about ${Math.floor(real.light.shuffled.mean_nearest)}.`, pic: `A count of ${real.light.nearest_own_group} of 40, next to the count with mixed groups.`, panel: scene("inLight", 3) },
+        { say: `For ${real.light.nearest_own_group} of the 40, the nearest neighbour was a sentence of the same kind.\nIf we mix up the two groups by chance, the count is on average ${real.light.shuffled.mean_nearest}.`, pic: `A count of ${real.light.nearest_own_group} of 40, next to the count with mixed groups.`, panel: scene("inLight", 3) },
         { say: `So ${real.light.nearest_own_group} is far more than chance gives.\nIs that because the model knows which “light” is meant?`, pic: "The real count, with a question mark over the two meanings of “light”.", panel: scene("inLight", 4) },
       ],
     },
@@ -304,15 +306,15 @@ export const lesson: Lesson = {
       id: "light-guess", kind: "choice", guess: true,
       teach: ["Now we put “new” in place of “light”. “new” means the same about a box and a room."],
       ask: "How often is the nearest neighbour a sentence of the same kind now?",
-      options: [`About ${Math.floor(real.new.shuffled.mean_nearest)} of ${real.new.of}, as by chance`, `${real.new.nearest_own_group} of ${real.new.of}, nearly as often`, `0 of ${real.new.of}, never`], ok: 1, miss: {},
+      options: [`About ${Math.round(real.new.shuffled.mean_nearest)} of ${real.new.of}, as by chance`, `${real.new.nearest_own_group} of ${real.new.of}, nearly as often`, `0 of ${real.new.of}, never`], ok: 1, miss: {},
       hint: "What stands before the last word in the two groups?",
-      then: [`It is ${real.new.nearest_own_group} of ${real.new.of}. The vector of “new” splits too.`],
+      then: [`It is ${real.new.nearest_own_group} of ${real.new.of}. “new” also lands next to its own kind.`],
     },
     {
       id: "light-result", kind: "show", title: "What the test shows",
       keep: "The test shows that a vector carries the tokens before it. It shows no more.",
       beats: [
-        { say: "A word with one meaning splits too.\nSo the test does not show that the model knows which “light” is meant.", pic: "Both counts, with a question mark over the two meanings of “light”.", panel: scene("inSplit", 0) },
+        { say: "A word with one meaning also lands next to its own kind.\nSo the test does not show that the model knows which “light” is meant.", pic: "Both counts, with a question mark over the two meanings of “light”.", panel: scene("inSplit", 0) },
         { say: `The form of a sentence, such as “The … is very light”, shows too.\nThe nearest neighbour of a “light” had the same form ${real.light.same_frame_nearest} times of ${real.light.of}.`, pic: "Sentences of the same form, joined by lines.", panel: scene("inSplit", 1) },
         { say: "So the vector carries the tokens before it.\nThe test shows no more than that.", pic: "The words before “light” lead into its vector.", panel: scene("inSplit", 2) },
       ],

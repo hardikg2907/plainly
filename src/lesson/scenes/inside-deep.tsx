@@ -1,8 +1,8 @@
 import { ArrowDownIcon, ArrowRightIcon, ClockIcon, SearchIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ARROW, BOXED, BOXMSG, Fan, type FanItem, Grid, Legend, Named, Part, ROOMMSG, Vec, type VecName, WIDE } from "./inside";
-import { BOX, CHANCE, GROWTH, HEADS, HELLO, LAYER, LAYERS, LONG, MEAN, MISS, MOST, NEW_KIND, OF, ONE_HEAD, OWN, PLACED, QUERY_ROW, ROOM, SAME_FORM, SAME_KIND, SENTENCES, SHARE, SHORT } from "./inside.data";
+import { ARROW, BOXED, BOXMSG, Fan, type FanItem, Grid, Legend, Named, Part, ROOMMSG, thick, Vec, WIDE } from "./inside";
+import { AVERAGE_OF_ALL, BOX, CHANCE, GROWTH, HEAD_RESULTS, HEADS, HEADS_JOINED, HEADS_NEW, HELLO, LAYER, LAYERS, LEFT, LONG, MEAN, MISS, MODEL, MONEY_WEIGHTS, MOST, NEAREST, NEW_KIND, OF, ONE_HEAD, ONE_VECTOR, OWN, PLACED, QUERIES, QUERY_ROW, ROOM, SAME_FORM, SAME_KIND, SCORES, SENTENCES, SHARE, SHOP, SHORT } from "./inside.data";
 import { Bars, Formula, now, Say, Title, wait } from "./shapes";
 import { Tok } from "./tokens";
 
@@ -28,14 +28,14 @@ const Chain = ({ words, long }: { words: string[]; long?: boolean }) => (
     ))}
   </div>
 );
-const SENTENCE = ["Where", "is", "my", "new", "parcel", "?"];
+const SENTENCE = ["Where", "is", "the", "parcel", "that", "I", "sent", "today"];
 
 export function InOld({ at }: { at: number }) {
   if (at <= 1) {
     return (
       <div className={cn(WIDE, "flex flex-col items-center gap-[1em]")}>
         <Chain words={at ? BOXMSG.concat("today") : BOXMSG} long={at === 1} />
-        <Named name={at ? "one vector, however long the text is" : "the memory: one vector, passed from step to step"}><span className="sc-in" style={wait(900)}><Vec v="mean" on /></span></Named>
+        <Named name={at ? "one vector, however long the text is" : "the memory: one vector, passed from step to step"}><span className="sc-in" style={wait(900)}><Vec of={[2, 1, 3, 0]} on /></span></Named>
       </div>
     );
   }
@@ -43,15 +43,16 @@ export function InOld({ at }: { at: number }) {
     return (
       <div className={cn(WIDE, "flex flex-col gap-[0.6em]")}>
         <Small>{at === 2 ? "a translation program in 2014, with attention" : "2017: the attention lines stay, the chain is gone"}</Small>
-        <Fan key={at} to={5} tall="4em" items={SENTENCE.map((t, i) => ({ t, line: 2 + (i === 4 ? 3 : 0) }))} target={<span className={cn(BOXED, "font-semibold")}>next word</span>} />
-        {at === 2 ? <div className="mt-[0.8em] opacity-60"><Chain words={["Where", "is", "…"]} long /></div> : null}
+        <Fan key={at} to={3} tall="4em" className="text-[0.75em]" items={SENTENCE.map((t, i) => ({ t, line: i === 3 ? 5 : 1.5 }))} target={<span className={cn(BOXED, "font-semibold whitespace-nowrap")}>“Paket”</span>} />
+        <Small>Say it writes German, and the next word is “Paket”, for “parcel”.</Small>
+        {at === 2 ? <div className="mt-[0.4em] opacity-60"><Chain words={["Where", "is", "…"]} long /></div> : null}
       </div>
     );
   }
   if (at === 4) {
     return (
       <div className={cn(WIDE, "flex flex-col gap-[0.8em]")}>
-        <Fan to={3} target={<Tok t="light" on />} tall="5em" items={BOXMSG.map((t, i) => ({ t, line: i < 3 ? 2.5 : 0, on: i === 3 }))} />
+        <Fan to={3} target={<Tok t="light" on />} tall="5em" items={BOXMSG.map((t, i) => ({ t, line: 2.5, on: i === 3 }))} />
         <Small ms={500}>every other token does the same at the same time</Small>
       </div>
     );
@@ -82,7 +83,7 @@ const Vectors = ({ rows, on }: { rows: number; on?: [number, number] }) => (
       {KINDS.map((kind, k) => (
         <tr key={kind}>
           <th className="t-small text-left font-semibold">{k < rows ? kind : ""}</th>
-          {THREE.map((t, i) => <td key={t}><Vec v={k < rows ? (`${"qkv"[k] as "q" | "k" | "v"}${(i + 1) as 1 | 2 | 3}` as const) : undefined} on={on?.[0] === k && on[1] === i} /></td>)}
+          {THREE.map((t, i) => <td key={t}><Vec of={k < rows ? [QUERIES, BOX.keys, BOX.values][k]![i] : undefined} on={on?.[0] === k && on[1] === i} /></td>)}
         </tr>
       ))}
     </tbody>
@@ -95,7 +96,7 @@ export function InQkv({ at }: { at: number }) {
     return (
       <div className={cn(WIDE, "flex max-w-[22em] flex-col gap-[1.6em]")}>
         <Named name="in search, you type the query"><span className={cn(BOXED, "flex items-center gap-[0.5em] !rounded-full !px-[1em]")}><SearchIcon aria-hidden="true" className="size-[1.1em]" />where is my parcel</span></Named>
-        <Named name="in attention, it is a vector inside the model"><span className="sc-in" style={wait(400)}><Vec v="q3" on /></span></Named>
+        <Named name="in attention, it is a vector inside the model"><span className="sc-in" style={wait(400)}><Vec of={BOX.query} on /></span></Named>
       </div>
     );
   }
@@ -103,9 +104,9 @@ export function InQkv({ at }: { at: number }) {
     return (
       <div className={cn(WIDE, "flex flex-col items-center gap-[1em]")}>
         <div className="flex items-center justify-center gap-[0.4em]">
-          <Named name="query of “light”"><Vec v="q3" on /></Named>
+          <Named name="query of “light”"><Vec of={BOX.query} on /></Named>
           <span aria-hidden="true" className="sc-bar mb-[1.6em] block h-[0.55em] w-[5em] bg-foreground" />
-          <Named name="key of “box”"><Vec v="k1" on /></Named>
+          <Named name="key of “box”"><Vec of={BOX.keys[0]} on /></Named>
         </div>
         <p className="sc-fade font-semibold" style={wait(500)}>they fit: a large weight for “box”</p>
       </div>
@@ -114,17 +115,17 @@ export function InQkv({ at }: { at: number }) {
   if (at === 5) {
     return (
       <div className={cn(WIDE, "flex flex-col items-center gap-[0.6em]")}>
-        <div className="flex gap-[1.4em]">{THREE.map((t, i) => <Named key={t} name={`value of “${t}”`}><Vec v={(["v1", "v2", "v3"] as const)[i]} /></Named>)}</div>
+        <div className="flex gap-[1.4em]">{THREE.map((t, i) => <Named key={t} name={`value of “${t}”`}><Vec of={BOX.values[i]} /></Named>)}</div>
         <Down ms={300} />
-        <span className="sc-in" style={wait(500)}><Named name="weighted average of the values"><Vec v="mean" on /></Named></span>
+        <span className="sc-in" style={wait(500)}><Named name="weighted average of the values"><Vec of={BOX.average} on /></Named></span>
       </div>
     );
   }
   if (at === 6) {
     return (
       <div className={cn(WIDE, "grid max-w-[24em] grid-cols-2 gap-[1em]")}>
-        {([["key of “box”", "k1", "makes “box” a good match"], ["value of “box”", "v1", "what “box” hands over"]] as const).map(([name, v, does], i) => (
-          <div key={name} className="sc-in flex flex-col items-center gap-[0.6em] text-center" style={wait(i * 300)}><b>{name}</b><Vec v={v} on /><span className="t-small">{does}</span></div>
+        {([["key of “box”", BOX.keys[0], "makes “box” a good match"], ["value of “box”", BOX.values[0], "what “box” hands over"]] as const).map(([name, of, does], i) => (
+          <div key={name} className="sc-in flex flex-col items-center gap-[0.6em] text-center" style={wait(i * 300)}><b>{name}</b><Vec of={of} on /><span className="t-small">{does}</span></div>
         ))}
       </div>
     );
@@ -181,7 +182,7 @@ export function InHand({ at }: { at: number }) {
     <div className={cn(WIDE, "flex flex-col")}>
       <HandTag />
       {at >= 1 ? <p className="mb-[0.6em] text-center">query of “light”: <b className="font-semibold tabular-nums whitespace-nowrap">{list(BOX.query)}</b></p> : null}
-      <Table out head={THREE} rows={rows} />
+      <Table out={at === 0} head={THREE} rows={rows} />
       {at === 4 ? <p className="sc-fade mt-[0.6em] text-center font-semibold" style={wait(300)}>total: {BOX.total.toFixed(2)}</p> : null}
       {at === 5 ? <p className="sc-fade mt-[0.6em] text-center font-semibold" style={wait(300)}>together: 100%</p> : null}
     </div>
@@ -213,12 +214,14 @@ export function InNew({ at }: { at: number }) {
     );
   }
   if (at === 1) {
+    const sum = (n: number) => [w1, w2, w3].map((w, i) => `${w}×${BOX.values[i]![n]}`).join(" + ") + ` = ${BOX.average[n]}`;
     return (
       <div className={cn(WIDE, "flex flex-col gap-[0.7em]")}>
         <HandTag />
         <Table head={BOX.words} rows={[{ name: "weight", cells: percents(BOX.percent) }, { name: "value", cells: BOX.values.map(list) }]} />
-        <Line>first number: {w1} × {BOX.values[0]![0]} = {BOX.average[0]}</Line>
-        <Line ms={300}>second number: {w3} × {BOX.values[2]![1]} = {BOX.average[1]}</Line>
+        {["first number", "second number"].map((name, n) => (
+          <p key={name} className="sc-in text-center tabular-nums" style={wait(n * 300)}><span className="t-small block text-muted-foreground">{name}</span><b className="font-semibold whitespace-nowrap">{sum(n)}</b></p>
+        ))}
       </div>
     );
   }
@@ -269,11 +272,15 @@ export function InNew({ at }: { at: number }) {
   }
   if (at === 9) {
     return (
-      <div className={WIDE}>
-        <Title className="!mb-[0.4em] text-center">Q · Kᵀ: each query meets each key</Title>
-        <Grid words={BOXMSG} rows="Query" />
-        <Legend />
-        <Small>a column is a key. The causal mask comes before softmax.</Small>
+      <div className={cn(WIDE, "flex flex-col gap-[0.6em]")}>
+        <Title className="!mb-0 text-center">Q · Kᵀ: each query meets each key</Title>
+        <Grid words={BOXMSG} head="query ↓ key →" scores={SCORES} open />
+        <Small>each number is one score of our small example</Small>
+        <Down ms={600} />
+        <div {...now(true)} className="sc-in" style={wait(900)}>
+          <Grid words={BOXMSG} head="query ↓ key →" scores={SCORES} />
+          <Small className="mt-[0.3em]">the causal mask blocks the later ones (dashed), before softmax</Small>
+        </div>
       </div>
     );
   }
@@ -282,7 +289,7 @@ export function InNew({ at }: { at: number }) {
       <ul className={cn(WIDE, "flex max-w-[22em] flex-col gap-[0.6em]")}>
         {KINDS.map((kind, i) => (
           <li key={kind} className="sc-in grid grid-cols-[auto_auto_1fr_auto_auto] items-center gap-[0.5em]" style={wait(i * 250)}>
-            <Named name="“light”"><Vec v="light" /></Named><Right /><Part className="!py-[0.3em]">{kind} table</Part><Right /><Named name={kind}><Vec v={(["q3", "k3", "v3"] as const)[i]} on /></Named>
+            <Named name="“light”"><Vec of={OWN} /></Named><Right /><Part className="!py-[0.3em]">{kind} table</Part><Right /><Named name={kind}><Vec of={[BOX.query, BOX.keys[2], BOX.values[2]][i]} on /></Named>
           </li>
         ))}
       </ul>
@@ -317,12 +324,13 @@ export function InOrder({ at }: { at: number }) {
   );
 }
 
-/** A message of six tokens, and what its last token, “money”, takes from each. */
+/** A message of six tokens, and what its last token, “money”, takes from each. A token keeps its weight in both messages. */
+const weightOf = (w: string) => MONEY_WEIGHTS[ONE.indexOf(w)]!;
+/** The same letter stands for the same weight. */
+const letter = (w: string) => "abc"[[...new Set(MONEY_WEIGHTS.map((x) => x.toFixed(3)))].sort().indexOf(weightOf(w).toFixed(3))]!;
 const Money = ({ words, label }: { words: string[]; label?: (w: string, i: number) => string }) => (
-  <Fan to={5} tall="2.4em" className="text-[0.78em]" items={words.map((t, i) => ({ t, on: t === "money", line: 1.5, label: label?.(t, i) }))} target={<span className={cn(BOXED, "font-semibold")}>new “money”</span>} />
+  <Fan to={5} tall="2.4em" className="text-[0.78em]" items={words.map((t, i) => ({ t, on: t === "money", line: thick(weightOf(t)), label: label?.(t, i) }))} target={<span className={cn(BOXED, "font-semibold")}>new “money”</span>} />
 );
-/** A token keeps its letter, so the same letter stands for the same weight. */
-const letter = (w: string) => "abcdef"[ONE.indexOf(w)]!;
 const Turned = ({ place }: { place: number }) => (
   <Named name={`place ${place}`}>
     <svg aria-hidden="true" viewBox="0 0 40 40" className="size-[4em]">
@@ -338,29 +346,29 @@ export function InPlace({ at }: { at: number }) {
       <div className={cn(WIDE, "flex flex-col gap-[0.9em]")}>
         <Money words={ONE} label={at ? letter : undefined} />
         <Money words={TWO} label={at ? letter : undefined} />
-        <Small>{at ? "the same letter: the same weight" : "the same six tokens, in two orders"}</Small>
+        <Small>{at ? "the same letter: the same weight. A thicker line: a larger weight." : "the same six tokens, in two orders. A thicker line: a larger weight."}</Small>
       </div>
     );
   }
-  if (at === 2 || at === 3) {
+  if (at === 3 || at === 4) {
     return (
       <div className={cn(WIDE, "flex flex-col gap-[1em]")}>
         {[ONE, TWO].map((words, n) => (
           <div key={n} className="flex flex-col items-center gap-[0.5em]">
-            <Words words={words} on={["money"]} under={(i) => <span className="t-small sc-in font-semibold tabular-nums" style={wait(i * 90)}>{at === 2 ? i : `+${i / 10}`}</span>} />
-            {at === 3 ? <span className="sc-in" style={wait(500 + n * 200)}><Numbers name="new “money”" of={PLACED[n]!} on /></span> : null}
+            <Words words={words} on={["money"]} under={(i) => <span className="t-small sc-in font-semibold tabular-nums" style={wait(i * 90)}>{at === 3 ? i : `+${i / 10}`}</span>} />
+            {at === 4 ? <span className="sc-in" style={wait(500 + n * 200)}><Numbers name="new “money”" of={PLACED[n]!} on /></span> : null}
           </div>
         ))}
-        <Small>{at === 2 ? "the number under a token is its place, from 0" : "under a token: what its place adds to the first number"}</Small>
+        <Small>{at === 3 ? "the number under a token is its place, from 0" : "under a token: what its place adds to the first number"}</Small>
       </div>
     );
   }
-  if (at === 4) {
+  if (at === 5) {
     return (
       <div className={cn(WIDE, "flex max-w-[24em] flex-col gap-[1.4em] text-center")}>
         <div>
           <Title className="!mb-[0.5em]">The 2017 paper: a vector for each place</Title>
-          <div className="flex justify-center gap-[1em]">{(["light", "box", "room"] as const).map((v, i) => <Named key={v} name={`place ${i}`}><Vec v={v} /></Named>)}<span>…</span></div>
+          <div className="flex justify-center gap-[1em]">{[[3, 0, 1, 2], [0, 2, 3, 1], [1, 3, 0, 2]].map((of, i) => <Named key={i} name={`place ${i}`}><Vec of={of} /></Named>)}<span>…</span></div>
         </div>
         <div className="sc-in" style={wait(400)}>
           <Title className="!mb-[0.3em]">Many open models: RoPE</Title>
@@ -369,7 +377,7 @@ export function InPlace({ at }: { at: number }) {
       </div>
     );
   }
-  if (at === 5) {
+  if (at === 6) {
     return (
       <div className={cn(WIDE, "flex flex-col gap-[0.8em]")}>
         <Title className="!mb-0 text-center">RoPE turns a query</Title>
@@ -384,7 +392,7 @@ export function InPlace({ at }: { at: number }) {
         const to = words.indexOf("shop");
         return (
           <div key={n} className="flex items-end gap-[0.5em]">
-            <div className="min-w-0 flex-1"><Fan to={to} tall="2em" className="text-[0.78em]" delay={n * 300} items={words.map((t, i) => ({ t, on: t === "shop", line: i <= to ? 1.5 : 0 }))} target={<Vec v={n ? "box" : "box2"} on />} /></div>
+            <div className="min-w-0 flex-1"><Fan to={to} tall="2em" className="text-[0.78em]" delay={n * 300} items={words.map((t, i) => ({ t, on: t === "shop", line: i <= to ? 1.5 : 0 }))} target={<Vec of={SHOP[n]} on />} /></div>
           </div>
         );
       })}
@@ -411,29 +419,32 @@ export function InHeads({ at }: { at: number }) {
         {HEADLINES.map((lines, n) => (
           <div key={n} className="rounded-lg border bg-card p-[0.4em]">
             <Small>head {n + 1}</Small>
-            <Fan to={3} tall="2em" className="text-[0.75em]" delay={n * 200} items={items(BOXMSG, lines)} target={<Vec v={(["box", "room", "is", "other"] as const)[n]} small />} />
+            <Fan to={3} tall="2em" className="text-[0.75em]" delay={n * 200} items={items(BOXMSG, lines)} target={<Vec of={HEAD_RESULTS[n]} small />} />
           </div>
         ))}
+        <Small className="col-span-2">Say these are four heads of one layer</Small>
       </div>
     );
   }
   if (at === 1) {
     return (
       <div className={cn(WIDE, "flex max-w-[24em] flex-col items-center gap-[0.5em]")}>
-        <div className="flex gap-[0.6em]">{(["box", "room", "is", "other"] as const).map((v, i) => <Named key={v} name={`head ${i + 1}`}><Vec v={v} small /></Named>)}</div>
+        <div className="flex gap-[0.6em]">{HEAD_RESULTS.map((of, i) => <Named key={i} name={`head ${i + 1}`}><Vec of={of} small /></Named>)}</div>
         <Down />
-        <Named name="joined"><span className="sc-in flex" style={wait(200)}>{(["box", "room", "is", "other"] as const).map((v) => <Vec key={v} v={v} small />)}</span></Named>
+        <Named name="joined"><span className="sc-in flex" style={wait(200)}>{HEAD_RESULTS.map((of, i) => <Vec key={i} of={of} small />)}</span></Named>
         <Down ms={300} />
         <Part ms={400}>one more table</Part>
         <Down ms={600} />
-        <p className="sc-in flex items-center gap-[0.5em]" style={wait(800)}><Vec v="light" /><b>+</b><Vec v="mean" on /><span className="t-small text-muted-foreground">added to the vector of “light”</span></p>
+        <p className="sc-in flex items-start justify-center gap-[0.5em]" style={wait(800)}>
+          <Named name="its result"><Vec of={HEADS_JOINED} /></Named><b>+</b><Named name="vector of “light”"><Vec of={OWN} /></Named><b>=</b><Named name="new vector"><Vec of={HEADS_NEW} on /></Named>
+        </p>
       </div>
     );
   }
   if (at === 2) {
     return (
       <div className={cn(WIDE, "flex flex-col gap-[0.5em]")}>
-        <Small>This model: each square is one head</Small>
+        <Small>{MODEL}: each square is one head</Small>
         <Heads />
         <p className="text-center font-semibold">{LAYERS} layers × {HEADS} heads = {HEADS * LAYERS} heads</p>
       </div>
@@ -452,10 +463,10 @@ export function InHeads({ at }: { at: number }) {
   }
   return (
     <div className={cn(WIDE, "flex max-w-[26em] flex-col items-center gap-[0.8em]")}>
-      <Named name="the last vector"><Vec v="light" on /></Named>
+      <Named name="the last vector"><Vec of={[3, 1, 0, 2]} on /></Named>
       <Small>a dot product with each row of the token embedding table</Small>
       <ul className="flex flex-col gap-[0.35em]">
-        {(["box", "room", "other"] as const).map((v, i) => <li key={v} className="sc-in flex items-center gap-[0.6em]" style={wait(i * 200)}><span className="t-small w-[3.5em] text-right">row {i + 1}</span><Vec v={v} /><Right /><span className="font-semibold">logit of token {i + 1}</span></li>)}
+        {[[2, 0, 3, 1], [0, 3, 1, 0], [1, 1, 0, 3]].map((of, i) => <li key={i} className="sc-in flex items-center gap-[0.6em]" style={wait(i * 200)}><span className="t-small w-[3.5em] text-right">row {i + 1}</span><Vec of={of} /><Right /><span className="font-semibold">logit of token {i + 1}</span></li>)}
         <li className="text-center text-muted-foreground">⋮</li>
       </ul>
     </div>
@@ -478,7 +489,7 @@ export function InSeen({ at }: { at: number }) {
     return (
       <div className={cn(WIDE, "flex flex-col gap-[0.6em]")}>
         <Real>“light” in “The box is light”</Real>
-        <Table head={BOXMSG} rows={[{ name: "heads: most here", cells: MOST }, { name: `average, layer ${LAYER}`, cells: MEAN.map((p) => `${p === MEAN[0] ? Math.round(p) : p}%`) }]} />
+        <Table head={BOXMSG} rows={[{ name: "heads with their largest weight here", cells: MOST }, { name: `average, layer ${LAYER}`, cells: MEAN.map((p) => `${p}%`) }]} />
         <Fan to={3} tall="3em" target={<Tok t="light" on />} items={items(BOXMSG, MEAN.map((p) => 1 + p / 8))} />
         <Small>lines: the average of the heads in layer {LAYER}</Small>
       </div>
@@ -525,7 +536,7 @@ export function InSeen({ at }: { at: number }) {
 const LISTS = [["weight", ["The box is very light", "My bag was so light", "This suitcase is quite light"]], ["brightness", ["The room is very light", "My kitchen was so light", "This office is quite light"]]] as const;
 const Forty = ({ same }: { same?: boolean }) => (
   <div aria-label={same ? "40 equal vectors" : "40 different vectors"} role="img" className="grid grid-cols-10 justify-items-center gap-[0.25em] text-[0.8em]">
-    {Array.from({ length: 40 }, (_, i) => <span key={i} className="sc-fade" style={wait(same ? 0 : 400 + i * 15)}><Vec v={same ? "light" : (["box", "room", "is", "other", "box2", "room2", "mean", "light", "the"] as const)[(i * 4) % 9] as VecName} small className="!gap-0 !p-[0.1em]" /></span>)}
+    {Array.from({ length: 40 }, (_, i) => <span key={i} className="sc-fade" style={wait(same ? 0 : 400 + i * 15)}><Vec of={same ? OWN : [(i * 7) % 5, (i * 3) % 4, (i * 5) % 4, (i * 11) % 5]} small className="!gap-0 !p-[0.1em]" /></span>)}
   </div>
 );
 const Counts = ({ rows }: { rows: [string, number, boolean?][] }) => (
@@ -558,9 +569,9 @@ export function InLight({ at }: { at: number }) {
   if (at === 2) {
     return (
       <div className={cn(WIDE, "flex max-w-[24em] flex-col items-center gap-[0.8em]")}>
-        <p className="flex items-center gap-[0.5em]"><Named name="one vector"><Vec v="box" /></Named><b>−</b><Named name="average of all 40"><Vec v="mean" /></Named><b>=</b><Named name="what is left"><Vec v="box2" on /></Named></p>
+        <p className="flex items-center gap-[0.5em]"><Named name="one vector"><Vec of={ONE_VECTOR} /></Named><b>−</b><Named name="average of all 40"><Vec of={AVERAGE_OF_ALL} /></Named><b>=</b><Named name="what is left"><Vec of={LEFT} on /></Named></p>
         <Down ms={300} />
-        <p className="sc-in flex items-center gap-[0.5em]" style={wait(500)}><Vec v="box2" on /><span aria-hidden="true" className="w-[4em] border-t-[2px] border-foreground" /><Vec v="room2" /></p>
+        <p className="sc-in flex items-center gap-[0.5em]" style={wait(500)}><Vec of={LEFT} on /><span aria-hidden="true" className="w-[4em] border-t-[2px] border-foreground" /><Vec of={NEAREST} /></p>
         <Small ms={600}>joined to its nearest neighbour: the most alike of the other 39</Small>
       </div>
     );
@@ -568,7 +579,7 @@ export function InLight({ at }: { at: number }) {
   return (
     <div className={cn(WIDE, "flex flex-col gap-[0.9em]")}>
       <Title className="!mb-0 text-center">Nearest neighbour of the same kind</Title>
-      <Counts rows={at === 3 ? [["our two groups", SAME_KIND, true], ["groups mixed by chance", CHANCE]] : [["our two groups", SAME_KIND, true]]} />
+      <Counts rows={at === 3 ? [["our two groups", SAME_KIND, true], ["groups mixed by chance, on average", CHANCE]] : [["our two groups", SAME_KIND, true]]} />
       {at === 4 ? <p className="sc-in text-center text-[1.15em] font-semibold" style={wait(500)}>weight or brightness: does the model know?</p> : null}
     </div>
   );
@@ -590,14 +601,14 @@ export function InSplit({ at }: { at: number }) {
         <p className={BOXED}>{MISS[0]}</p>
         <Small>nearest neighbour ↓</Small>
         <p className={cn(BOXED, "sc-in")} style={wait(300)}>{MISS[1]}</p>
-        <Small ms={400}>same form, though one is about brightness and one about weight</Small>
+        <Small ms={400}>the one miss of the {OF}: the same form, but one is about brightness and one about weight</Small>
         <p className="sc-fade mt-[0.6em] font-semibold" style={wait(500)}>same form: {SAME_FORM} of {OF}</p>
       </div>
     );
   }
   return (
     <div className={WIDE}>
-      <Fan to={3} tall="4em" target={<Named name="vector of “light”"><Vec v="box2" on /></Named>} items={items(["The", "box", "is", "light"], [2.5, 2.5, 2.5, 2.5])} />
+      <Fan to={3} tall="4em" target={<Named name="vector of “light”"><Vec of={BOX.new} on /></Named>} items={items(BOXMSG, [2.5, 2.5, 2.5, 2.5])} />
     </div>
   );
 }
