@@ -16,7 +16,10 @@ const whole = (text: string): ReactNode => /[A-Z]-\d/.test(text) ? text.split(/(
 /** A short formula stays on one line: 3 × 2.2 ÷ (3 + 1.2). A long one can still break at an outer + or =. */
 export const unbroken = (text: string) => text
   .replace(/\([^()\n]{1,18}\)/g, (s) => (/[-+−×÷]/.test(s) ? s.replaceAll(" ", NBSP) : s))
-  .replace(/(?<=\d%?\)?) ([×÷]) (?=[\d(√])/g, `${NBSP}$1${NBSP}`);
+  .replace(/(?<=\d%?\)?) ([×÷]) (?=[\d(√])/g, `${NBSP}$1${NBSP}`)
+  // A vector, and a short sum written out, are read as one thing.
+  .replace(/\[[-−\d., ]{1,30}\]/g, (s) => s.replaceAll(" ", NBSP))
+  .replace(/\d[\d.,%×]*(?:[ \u00a0][+−×÷=][ \u00a0]\d[\d.,%×]*)+/g, (s) => (s.length <= 34 ? s.replaceAll(" ", NBSP) : s));
 const NBSP = "\u00a0";
 
 function render(parts: Part[], marked: boolean): ReactNode {

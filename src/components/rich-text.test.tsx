@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, describe, expect, it } from "vitest";
 import { parse, plain } from "@/lib/markup";
-import { loadWords, RichText } from "./rich-text";
+import { loadWords, RichText, unbroken } from "./rich-text";
 import { loadPopover } from "@/components/lazy-popover";
 
 beforeAll(() => Promise.all([loadPopover(), loadWords()]));
@@ -11,6 +11,13 @@ afterEach(cleanup);
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 
 describe("text marks", () => {
+  it("keeps a vector and a short sum on one line", () => {
+    const held = (text: string) => unbroken(text).replaceAll("\u00a0", "_");
+    expect(held("The key is [2, 0, 0, 0] for it.")).toBe("The key is [2,_0,_0,_0] for it.");
+    expect(held("It is 2×2 + 0×0 + 0×0 + 0×0 = 4, so")).toBe("It is 2×2_+_0×0_+_0×0_+_0×0_=_4, so");
+    expect(held("0.665×4 + 0.09×0 + 0.245×0 = 2.66.")).toBe("0.665×4_+_0.09×0_+_0.245×0_=_2.66.");
+    expect(held("x = 100000 + 200000 + 300000 + 400000 + 500000")).toContain(" + ");
+  });
   it("reads bold, code and words, also inside bold", () => {
     expect(parse("a **b [[rag|c]]** `<=>` [[context-window]]")).toEqual([
       { t: "text", v: "a " },
