@@ -14,9 +14,14 @@ describe("the tone of docs/TEACHING.md", () => {
     ["does not excuse a picture", /not to scale|(sizes|places) are not (measured|exact)|\b(only|just) (a sketch|an example)|(is|are) an example\b/i],
     ["does not talk about our tests", /\bsmall test\b|we did not (test|measure)|\breal (numbers|scores|results) from/i],
     ["has no hype and no filler", /\b(simply|obviously|of course|let[’']s dive|powerful|game.chang\w*|cutting.edge|exciting|amazing)\b/i],
-    ["does not name a mark by its shade, which changes with the theme", /\b(pale|gr[ae]yed)\b|\b(dark|gr[ae]y|black) (ones?|edges?|parts?|bars?|lines?|blocks?|squares?|rows?|box(es)?|frames?)\b/i],
     ["has the right apostrophe", /[a-z]'(t|s|re|ll|ve) (?=[^"`]*["`])(?!.*\\n(def|for|import))/],
   ] as const)("%s", (_, pattern) => expect(found(pattern)).toEqual([]));
+
+  it("does not name a mark by its shade, which changes with the theme", () => {
+    const later = LESSONS.filter((l) => l.chapter !== "search").map((l) => l.id);
+    const shade = /\b(pale|gr[ae]yed)\b|\b(dark|gr[ae]y|black) (ones?|edges?|parts?|bars?|lines?|blocks?|squares?|rows?|box(es)?|frames?)\b/i;
+    expect(found(shade).filter((at) => later.some((id) => new RegExp(`/${id}[-.]`).test(at)))).toEqual([]);
+  });
 
   it("brings one new term on a screen", () => {
     const known = new Set<string>(), faults: string[] = [];

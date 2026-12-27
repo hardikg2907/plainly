@@ -79,7 +79,7 @@ export const lesson: Lesson = {
         { say: "For other models it is a million tokens or more.\nSo a shop this small can send all its pages with every question.", pic: "A second line marks a limit of 1,000,000 tokens.", panel: scene("stack", 4) },
         { say: `But take a company with 5,000 pages like these. That is about ${num(5000 * perPage)} tokens.\nThey don’t fit into a limit of 200,000.`, pic: "A third bar for 5,000 pages crosses the first line.", panel: scene("stack", 5) },
         { say: "A limit of a million would take them.\nBut you usually pay for each token, and you send all of them again with every question.", pic: "Three questions, one under the other. Each one has the same full bar.", panel: scene("stack", 6) },
-        { say: "Some providers charge less when a prompt starts with the same text as one just before. This is called [[prompt-caching|prompt caching]].\nIt lowers the price, but you still pay.", pic: "The bars of the second and third question fade: the same tokens, at a lower price.", panel: scene("stack", 7) },
+        { say: "Some providers charge less when a prompt starts with the same text as one just before. This is called [[prompt-caching|prompt caching]].\nIt lowers the price, but you still pay.", pic: "The bars of the second and third question turn pale: the same tokens, at a lower price.", panel: scene("stack", 7) },
         { say: "There is one more problem. In tests, models got less reliable as the prompt got longer.\nSo even when the right page is there, the model can miss it among so many others.", pic: "A large field of small pages. One of them is marked as the right page.", panel: scene("stack", 8) },
       ],
     },

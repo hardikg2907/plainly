@@ -70,10 +70,11 @@ const Toks = ({ list, on, ms = 0 }: { list: string[]; on?: boolean; ms?: number 
 export const Asked = () => <p className="t-small text-center text-muted-foreground">prompt: <span className="rounded border bg-card px-[0.4em] whitespace-nowrap">Where is my lamp ?</span></p>;
 const Prompt = () => <span className="t-small self-center rounded border bg-card px-[0.4em] text-muted-foreground">prompt</span>;
 /** One way of tokens through the layers. */
-const Pass = ({ tokens, out, label, model }: { tokens: string[]; out: string; label: ReactNode; model?: string }) => (
+const Pass = ({ tokens, out, label, model, asked }: { tokens: string[]; out: string; label: ReactNode; model?: string; asked?: boolean }) => (
   <Box className="max-w-[20em] items-stretch text-center !gap-[0.45em]">
     <Title className="!mb-0">{label}</Title>
-    <Toks list={tokens} />
+    {asked ? <Asked /> : null}
+    {asked ? <Row className="gap-[0.25em]"><Prompt />{tokens.map((t) => <Tok key={t} t={t} />)}</Row> : <Toks list={tokens} />}
     <Down />
     <Model name={model} />
     <Down />
@@ -90,8 +91,8 @@ const Grown = ({ text, out, ms = 0 }: { text: readonly string[]; out: string; ms
 
 export function RunningWait({ at }: { at: number }) {
   if (at <= 2 || at === 8) return <Times at={at} />;
-  if (at === 3) return <Pass label="One forward pass" tokens={["Your", "lamp", "will"]} out="be" />;
-  if (at === 4) return <Pass label="Inference: using the trained model" tokens={["Your", "lamp", "will"]} out="be" />;
+  if (at === 3) return <Pass asked label="One forward pass" tokens={["Your", "lamp", "will"]} out="be" />;
+  if (at === 4) return <Pass asked label="Inference: using the trained model" tokens={["Your", "lamp", "will"]} out="be" />;
   if (at === 5) return <Pass label="Prefill: the whole prompt" tokens={PROMPT_WORDS} out="Your" />;
   if (at === 6) return (
     <Box className="max-w-[22em]">
