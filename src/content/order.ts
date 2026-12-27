@@ -11,4 +11,5 @@ export const LESSON_IDS = [
   "chat",
   "scale",
   "tokens",
+  "inside",
 ];
