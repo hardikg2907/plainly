@@ -425,8 +425,8 @@ export function TrWhole({ at }: { at: number }) {
         </ol>
         {at === 2 ? (
           <>
-            <span aria-hidden="true" className="sc-fade absolute top-full left-[12.5%] h-[1.3em] w-[59.2%] rounded-b-lg border-x-[2px] border-b-[2px] border-foreground max-[899px]:hidden"><span className="absolute -top-[0.7em] -left-[0.55em] leading-none">▲</span></span>
-            <span aria-hidden="true" className="sc-fade absolute top-[10%] right-[calc(50%+4.75em)] h-[60%] w-[1.6em] rounded-l-lg border-y-[2px] border-l-[2px] border-foreground min-[900px]:hidden"><span className="absolute -top-[0.55em] -right-[0.4em] leading-none">▶</span></span>
+            <span aria-hidden="true" className="sc-fade absolute top-full left-[12.5%] h-[1.3em] w-[59.2%] rounded-b-lg border-x-[2px] border-b-[2px] border-foreground max-[899px]:hidden"><span className="absolute -top-[0.15em] -left-[0.55em] leading-none">▲</span></span>
+            <span aria-hidden="true" className="sc-fade absolute top-[10%] right-[calc(50%+4.75em)] h-[60%] w-[1.6em] rounded-l-lg border-y-[2px] border-l-[2px] border-foreground min-[900px]:hidden"><span className="absolute -top-[0.55em] -right-[0.05em] leading-none">▶</span></span>
           </>
         ) : null}
       </div>
