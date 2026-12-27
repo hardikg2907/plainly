@@ -7,7 +7,7 @@ const count = (x: number) => x.toLocaleString("en-US");
 const one = (x: number) => x.toFixed(1);
 const two = (x: number) => x.toFixed(2);
 const three = (x: number) => x.toFixed(3).replace("-", "−");
-const percent = (x: number) => `${(x * 100).toFixed(1)}%`;
+const percent = (x: number) => `${(x * 100).toFixed(x < 0.001 ? 2 : 1)}%`;
 const share = (row: { unseen: number; of: number }) => `${Math.round((row.unseen / row.of) * 100)}%`;
 const range = (numbers: number[]) => {
   const [low, high] = [one(Math.min(...numbers)), one(Math.max(...numbers))];
@@ -15,6 +15,8 @@ const range = (numbers: number[]) => {
 };
 
 const { hand, build, little, transformer, rate_one } = data;
+const mix = [...build.mix.groups.map((group) => group.part), build.mix.blind];
+const setting = (name: string) => Number(OWN_LM.match(new RegExp(`^${name} = (\\d+)`, "m"))![1]);
 const better_runs = data.better;
 const [lm] = transformer as [(typeof transformer)[number]];
 /** The share of its tokens that a transformer’s first step changes. */
@@ -23,6 +25,7 @@ const parameters = `${Math.round(lm.parameters / 1000)},000`;
 const lmStart = lm.curve[0]!;
 const lmEnd = lm.curve.at(-1)!;
 const lmBest = Math.min(...lm.curve.map((row) => row.kept_lesson));
+const bestStep = count(lm.curve.find((row) => row.kept_lesson === lmBest)!.step);
 const text = `${Math.round(build.pairs / 1000)},000`;
 
 // The first set of kept-aside pages, trained as the reader’s build trains.
@@ -49,7 +52,7 @@ const rateOneLoss = Math.max(...rate_one.flatMap((run) => run.curve.map((row) =>
 
 
 export const lesson: Lesson = {
-  id: "training", chapter: "internals", title: "How LLMs are trained", line: "How a model learns from plain text", minutes: 37, question: "training",
+  id: "training", chapter: "internals", title: "How LLMs are trained", line: "How a model learns from plain text", minutes: 38, question: "training",
   see: "How plain text trains a model, how you notice that it only learned by heart, and what comes out at the end.",
   builds: "A training loop in Python: loss, gradient and step, on the text of this site.",
   steps: [
@@ -163,9 +166,9 @@ export const lesson: Lesson = {
         { say: `The first repair is to stop in time. Keep the model from the epoch with the lowest validation loss.\nIn our run, that was epoch ${best.epoch}.`, pic: `The lowest point of the validation curve is marked: epoch ${best.epoch}.`, panel: scene("trOver", 2) },
         { say: "You chose that epoch by its validation loss, so this loss is a little too good.\nA third pile, the [[test-set|test set]], is used once at the end. Its loss is the honest one.", pic: "Three piles: training, validation and test set. The test set is opened once, at the end.", panel: scene("trOver", 3) },
         { say: "The second repair is more text.\nWe added our lessons about search to the training pages, and kept the same pages aside.", pic: "The training pile grows by a much larger pile of lessons. The kept-aside pile stays the same.", panel: scene("trOver", 4) },
-        { say: `The lowest validation loss with the pages alone was ${range(build.more_text.few)}, and with the lessons too, ${range(build.more_text.many)}.\nBoth runs used one vocabulary of ${build.vocabulary} tokens, so compare these two with each other.`, pic: `Two bars of the lowest validation loss: ${range(build.more_text.few)} with the pages alone, and ${range(build.more_text.many)} with the lessons added.`, panel: scene("trOver", 5) },
+        { say: `The lowest validation loss with the pages alone was ${range(build.more_text.few)}, and with the lessons too, ${range(build.more_text.many)}.\nThis ${range(build.more_text.few)} is not the ${one(best.kept)} from before: here the vocabulary has ${build.vocabulary} tokens.`, pic: `Two bars of the lowest validation loss: ${range(build.more_text.few)} with the pages alone, and ${range(build.more_text.many)} with the lessons added.`, panel: scene("trOver", 5) },
         { say: "So watch both losses.\nA falling training loss alone says nothing about new text.", pic: "The two curves again, both with their names.", panel: scene("trOver", 6) },
-        { say: "Even a good validation loss does not mean that nothing was learned by heart. A model can still repeat single passages.\nSo secrets stay out of the training text.", pic: "The validation curve of our small transformer. Under it, a secret line that a model could write out again.", panel: scene("trOver", 7) },
+        { say: "Even a good validation loss does not mean that nothing was learned by heart. A model can still repeat single passages.\nSo secrets stay out of the training text.", pic: `The two losses of our small transformer over ${count(lmEnd.step)} steps. The validation loss, dashed, is lowest, ${two(lmBest)}, at step ${bestStep}, and then rises. Under them, a secret line that a model could write out again.`, panel: scene("trOver", 7) },
       ],
     },
     {
@@ -230,13 +233,14 @@ export const lesson: Lesson = {
       beats: [
         { say: "People fixed this long ago. When a long group was never seen, use a shorter one instead.\nThis is called [[back-off|back-off]].", pic: "A long group with the count 0, and a shorter group below it with a count.", panel: scene("trShare", 0) },
         { say: `We did something close: at each position, we mixed the counts of the long group and the shorter ones.\nWith up to 2 tokens before, the validation loss on “Document parsing” was ${one(build.backoff)}.`, pic: `Counts for 2 tokens, 1 token and no token before flow into one probability. Next to it: ${one(build.backoff)}.`, panel: scene("trShare", 1) },
-        { say: `Counted this way, more tokens before did not help.\nA blind guess has ${one(build.blind)}, so counting learned a lot.`, pic: `Bars of the loss: blind guess ${one(build.blind)}, up to 2 tokens before ${one(build.backoff)}, and longer groups ${build.longer_backoff.map((r) => one(r.loss)).join(" and ")}.`, panel: scene("trShare", 2) },
-        { say: `Our small transformer reaches ${one(lmBest)} on the same lesson, at its best.\nWith other settings it came to ${one(better)}.`, pic: `Two more bars: the small transformer ${one(lmBest)}, and with other settings ${one(better)}.`, panel: scene("trShare", 3) },
-        { say: `A better way of counting reached ${one(build.kneser_ney)} in the same test.\nOn a text this small, counting stayed ahead.`, pic: `A last bar, better counting: ${one(build.kneser_ney)}, the shortest.`, panel: scene("trShare", 4) },
-        { say: "Why then a model with parameters? Counting only knows the groups that it has seen.\nAnd a new sentence is likely to differ from all sentences in the training text.", pic: "A new sentence next to the training text. No line there is the same.", panel: scene("trShare", 5) },
-        { say: "Bengio and others showed a way in 2003: parameters that all words share.\nSuch a model, they argue, also learns from similar sentences.", pic: "Two similar sentences use the same parameters.", panel: scene("trShare", 6) },
-        { say: "In a transformer, “parcel” and “package” can get vectors that are near each other.\nSo what it learns about one helps with the other. A count table shares nothing, and neither does the table that you will build.", pic: "The vectors of “parcel” and “package” close together, and a count table with two separate rows.", panel: scene("trShare", 7) },
-        { say: "Our text is far too small to show this.\nThe large language models that you use are models with shared parameters.", pic: "A small square for our text, next to an area that goes past the picture.", panel: scene("trShare", 8) },
+        { say: "How much does each group count? More, when we saw it often, with few different next tokens.\nThe shorter groups get the rest, down to a blind guess. So no token has the probability 0.", pic: `One position, after “one of”. The groups of 2, 1 and 0 tokens before and a blind guess each get a part: ${mix.map((x) => percent(x)).join(", ")}.`, panel: scene("trShare", 2) },
+        { say: `Counted this way, more tokens before did not help.\nA blind guess has ${one(build.blind)}, so counting learned a lot.`, pic: `Bars of the loss: blind guess ${one(build.blind)}, up to 2 tokens before ${one(build.backoff)}, and longer groups ${build.longer_backoff.map((r) => one(r.loss)).join(" and ")}.`, panel: scene("trShare", 3) },
+        { say: `Our small transformer reaches ${one(lmBest)} on the same lesson, at its best.\nWith other settings it came to ${one(better)}.`, pic: `Two more bars: the small transformer ${one(lmBest)}, and with other settings ${one(better)}.`, panel: scene("trShare", 4) },
+        { say: `A better way of counting reached ${one(build.kneser_ney)} in the same test.\nOn a text this small, counting stayed ahead.`, pic: `A last bar, better counting: ${one(build.kneser_ney)}, the shortest.`, panel: scene("trShare", 5) },
+        { say: "Why then a model with parameters? Counting only knows the groups that it has seen.\nAnd a new sentence is likely to differ from all sentences in the training text.", pic: "A new sentence next to the training text. No line there is the same.", panel: scene("trShare", 6) },
+        { say: "Bengio and others showed a way in 2003: parameters that all words share.\nSuch a model, they argue, also learns from similar sentences.", pic: "Two similar sentences use the same parameters.", panel: scene("trShare", 7) },
+        { say: "In a transformer, “parcel” and “package” can get vectors that are near each other.\nSo what it learns about one helps with the other. A count table shares nothing, and neither does the table that you will build.", pic: "The vectors of “parcel” and “package” close together, and a count table with two separate rows.", panel: scene("trShare", 8) },
+        { say: "Our text is far too small to show this.\nThe large language models that you use are models with shared parameters.", pic: "A small square for our text, next to an area that goes past the picture.", panel: scene("trShare", 9) },
       ],
     },
     {
@@ -244,14 +248,13 @@ export const lesson: Lesson = {
       keep: "Cross-entropy loss = −ln of the probability of the right token. A blind guess among V tokens has ln V.",
       beats: [
         { say: "Now calculate a loss yourself. A logit is the raw score of one next token.\nSay the model gives “be” 2, “arrive” 1 and “ship” 0.", pic: "Three tokens with their logits 2, 1 and 0.", panel: scene("trHand", 0) },
-        { say: `Softmax turns logits into probabilities. First it raises e, about 2.718, to each logit.\nThat gives ${two(powerBe)}, ${two(powerArrive)} and 1.`, pic: `Under each logit: ${two(powerBe)}, ${two(powerArrive)} and 1.`, panel: scene("trHand", 1) },
-        { say: `Then it divides each by their total, ${two(hand.total)}.\nSo “be” gets ${percent(be)}, “arrive” ${percent(arrive)} and “ship” ${percent(ship)}.`, pic: `Three probabilities: ${percent(be)}, ${percent(arrive)} and ${percent(ship)}.`, panel: scene("trHand", 2) },
-        { say: `The text says “arrive”, and the model gave it ${percent(arrive)}, which is ${arrive.toFixed(3)}.\nThe loss is −ln ${arrive.toFixed(3)} = ${two(hand.loss)}.`, pic: `The row of “arrive” is lit. Next to it: loss = ${two(hand.loss)}.`, panel: scene("trHand", 3) },
-        { say: `What is ln? It asks: e to which power gives this number? For ${arrive.toFixed(3)}, it is the power −${two(hand.loss)}.\nThe minus in front makes the loss positive.`, pic: `Two lines: e to the −${two(hand.loss)} is ${arrive.toFixed(3)}, so ln ${arrive.toFixed(3)} is −${two(hand.loss)}.`, panel: scene("trHand", 4) },
-        { say: "Why not take 1 − p? Then even a very bad guess has a loss of at most 1.\nWith −ln p, 100% gives 0, 50% gives 0.69, and 1% gives 4.6.", pic: "Two curves: 1 − p stays under 1. −ln p is 0 at 100%, and climbs steeply towards 0%.", panel: scene("trHand", 5) },
-        { say: "This is the [[cross-entropy|cross-entropy loss]].\nIn short: loss = −ln p, where p is the probability of the right token.", pic: "The formula, with the numbers of “arrive” under it.", panel: scene("trHand", 6) },
-        { say: "And a blind guess among V tokens? Each one has the probability 1 ÷ V.\nSo its loss is −ln(1 ÷ V), which is the same as ln V.", pic: "V bars of the same height, and the loss ln V.", panel: scene("trHand", 7) },
-        { say: `People often report [[perplexity|perplexity]], which is e to the loss. For a loss of ${one(lmBest)}, it is about ${Math.round(Math.exp(Number(one(lmBest))))}.\nThe model is as unsure as with a choice between ${Math.round(Math.exp(Number(one(lmBest))))} equally likely tokens.`, pic: `The loss ${one(lmBest)}, then e to ${one(lmBest)}, then ${Math.round(Math.exp(Number(one(lmBest))))} bars of the same height.`, panel: scene("trHand", 8) },
+        { say: `Softmax turns them into probabilities, as in the first lesson. It raises e, about 2.718, to each logit, and divides by the total.\nSo “be” gets ${percent(be)}, “arrive” ${percent(arrive)} and “ship” ${percent(ship)}.`, pic: `For each token its logit, e to the logit (${two(powerBe)}, ${two(powerArrive)} and 1), and that divided by ${two(hand.total)}: ${percent(be)}, ${percent(arrive)} and ${percent(ship)}.`, panel: scene("trHand", 1) },
+        { say: `The text says “arrive”, and the model gave it ${percent(arrive)}, which is ${arrive.toFixed(3)}.\nThe loss is −ln ${arrive.toFixed(3)} = ${two(hand.loss)}.`, pic: `The row of “arrive” is lit. Next to it: loss = ${two(hand.loss)}.`, panel: scene("trHand", 2) },
+        { say: `What is ln? It asks: e to which power gives this number? For ${arrive.toFixed(3)}, it is the power −${two(hand.loss)}.\nThe minus in front makes the loss positive.`, pic: `Two lines: e to the −${two(hand.loss)} is ${arrive.toFixed(3)}, so ln ${arrive.toFixed(3)} is −${two(hand.loss)}.`, panel: scene("trHand", 3) },
+        { say: "Why not take 1 − p? Then even a very bad guess has a loss of at most 1.\nWith −ln p, 100% gives 0, 50% gives 0.69, and 1% gives 4.6.", pic: "Two curves: 1 − p stays under 1. −ln p is 0 at 100%, and climbs steeply towards 0%.", panel: scene("trHand", 4) },
+        { say: "This is the [[cross-entropy|cross-entropy loss]].\nIn short: loss = −ln p, where p is the probability of the right token.", pic: "The formula, with the numbers of “arrive” under it.", panel: scene("trHand", 5) },
+        { say: "And a blind guess among V tokens? Each one has the probability 1 ÷ V.\nSo its loss is −ln(1 ÷ V), which is the same as ln V.", pic: "V bars of the same height, and the loss ln V.", panel: scene("trHand", 6) },
+        { say: `People often report [[perplexity|perplexity]], which is e to the loss. For a loss of ${one(lmBest)}, it is about ${Math.round(Math.exp(Number(one(lmBest))))}.\nThe model is as unsure as with a choice between ${Math.round(Math.exp(Number(one(lmBest))))} equally likely tokens.`, pic: `The loss ${one(lmBest)}, then e to ${one(lmBest)}, then ${Math.round(Math.exp(Number(one(lmBest))))} bars of the same height.`, panel: scene("trHand", 7) },
       ],
     },
     {
@@ -316,7 +319,7 @@ export const lesson: Lesson = {
       ask: `After the step with learning rate ${rateTen.rate}, what is the loss where the text says “be”?`,
       options: [`About ${two(hand.other_loss)}, as before, because the step used the other sentence`, "About 1, a little worse than before", `About ${Math.round(rateTen.other_loss)}, many times worse than before`], ok: 2, miss: {},
       hint: "“Arrive” now has almost all of the probability. What is left for “be”?",
-      then: [`It is ${one(rateTen.other_loss)}, and with rate 1 only ${two(rateOne.other_loss)}. “Arrive” took almost all of the probability.`, `After ${count(STEPS)} steps, the validation loss on “Document parsing” was ${one(slow.end)} with rate ${slow.rate}, ${one(usual.end)} with ${usual.rate}, and ${one(fast.end)} with ${fast.rate} (blind guess: ${one(build.blind)}).`, `${one(usual.end)} is above counting’s ${one(build.backoff)}: only ${count(STEPS)} pairs, and one token before.`, "Too small is slow, too large does damage: try some. Rate 1 fits only this table."],
+      then: [`It is ${one(rateTen.other_loss)}, and with rate 1 only ${two(rateOne.other_loss)}. “Arrive” took almost all of the probability.`, `We also trained the table for ${count(STEPS)} steps, each with one token and the token after it. Its validation loss on “Document parsing” was ${one(slow.end)} with rate ${slow.rate}, ${one(usual.end)} with ${usual.rate}, and ${one(fast.end)} with ${fast.rate} (blind guess: ${one(build.blind)}).`, `${one(usual.end)} is above counting’s ${one(build.backoff)}: only ${count(STEPS)} steps, and one token before. Too small is slow, too large does damage: try some.`],
     },
     {
       id: "layers", kind: "show", title: "From logits to all parameters",
@@ -327,8 +330,9 @@ export const lesson: Lesson = {
         { say: "So each parameter needs a gradient of its own.\n[[backpropagation|Backpropagation]] calculates them all, from the loss back through the layers.", pic: "Arrows run from the loss down, back through each layer of the transformer.", panel: scene("trLayers", 2) },
         { say: "Then each parameter moves by the same rule, or by a finer form of it:\nold − learning rate × gradient.", pic: "The transformer, and under it the rule for each layer.", panel: scene("trLayers", 3) },
         { say: "One guess alone pulls only its own way. That is why a step takes a whole batch.\nIt uses the mean of their gradients.", pic: "Several guesses with arrows in different ways, and one mean arrow.", panel: scene("trLayers", 4) },
-        { say: "In real work, you write none of this. PyTorch calculates the gradients.\nThe library Transformers from Hugging Face has a ready training loop.", pic: "Two names with their jobs: PyTorch for the gradients, and Transformers for the loop.", panel: scene("trLayers", 5) },
-        { say: `And which learning rate? Our small transformer uses 0.003. With the table’s rate 1, its loss went above ${Math.floor(rateOneLoss / 100) * 100}.\nSo start with the default of your library or model card.`, pic: `Two loss curves of the transformer: with 0.003 it falls, and with rate 1 it jumps above ${Math.floor(rateOneLoss / 100) * 100}.`, panel: scene("trLayers", 6) },
+        { say: `Where do these guesses come from? Our small transformer’s program cuts ${setting("BATCH")} windows from the text at random places, each ${setting("CONTEXT")} tokens long.\nEach place in a window is one guess. This model can never look back further than its window.`, pic: `The whole training text as one long bar, with ${setting("BATCH")} short windows cut out of it. Under it, the first places of one window, each with its guess.`, panel: scene("trLayers", 5) },
+        { say: "In real work, you write none of this. PyTorch calculates the gradients.\nThe library Transformers from Hugging Face has a ready training loop.", pic: "Two names with their jobs: PyTorch for the gradients, and Transformers for the loop.", panel: scene("trLayers", 6) },
+        { say: `And which learning rate? Our small transformer uses 0.003. With the table’s rate 1, its loss went above ${Math.floor(rateOneLoss / 100) * 100}.\nSo start with the default of your library or model card.`, pic: `Two loss curves of the transformer: with 0.003 it falls, and with rate 1 it jumps above ${Math.floor(rateOneLoss / 100) * 100}.`, panel: scene("trLayers", 7) },
       ],
     },
     {
@@ -337,7 +341,9 @@ export const lesson: Lesson = {
       beats: [
         { say: `Our small transformer learned from about ${text} tokens. DeepSeek-V3 was pretrained on 14.8 trillion, about ${times} million times as many.\nIt has ${big.parameters} parameters. For each token, it uses only about 37 billion of them.`, pic: `Two bars: ${text} tokens, and 14.8 trillion tokens. The first one can’t be seen.`, panel: scene("trSize", 0) },
         { say: `It ran on ${big.chips} H800 graphics processors, chips that do many multiplications at once, for less than two months.\nThe loop is the one you know: guess, loss, step.`, pic: `${big.chips} chips around the loop: guess, loss, step.`, panel: scene("trSize", 1) },
-        { say: "So you rarely pretrain a large model yourself. You take a finished one.\nBut loss, steps and validation loss matter again when you fine-tune it.", pic: "A finished base model, and an arrow to fine-tuning, with its training loss and its validation loss to watch.", panel: scene("trSize", 2) },
+        { say: "Why so large? In 2020, OpenAI measured many models: with more parameters, more text and more calculation, the loss falls along a smooth curve.\nThis is a [[scaling-law|scaling law]].", pic: "A smooth curve of the loss that falls as parameters, text and calculation grow. Each dot on it is one model.", panel: scene("trSize", 2) },
+        { say: "But parameters alone are not enough. In 2022, DeepMind compared two models trained with the same amount of calculation.\nThe one with 70 billion parameters and 1.4 trillion tokens beat the one with 280 billion and 300 billion tokens.", pic: "Bars for two models. The one with 70 billion parameters and 1.4 trillion tokens is marked as the better one. The other has 280 billion parameters and 300 billion tokens.", panel: scene("trSize", 3) },
+        { say: "So you rarely pretrain a large model yourself. You take a finished one.\nBut loss, steps and validation loss matter again when you fine-tune it.", pic: "A finished base model, and an arrow to fine-tuning, with its training loss and its validation loss to watch.", panel: scene("trSize", 4) },
       ],
     },
     {

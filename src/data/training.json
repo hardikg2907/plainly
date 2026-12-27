@@ -172,6 +172,34 @@
   ],
   "backoff": 3.2969100010344543,
   "kneser_ney": 3.139150479071872,
+  "mix": {
+   "tokens": [
+    " one",
+    " of"
+   ],
+   "groups": [
+    {
+     "before": 2,
+     "seen": 8,
+     "different": 3,
+     "part": 0.7272727272727273
+    },
+    {
+     "before": 1,
+     "seen": 356,
+     "different": 60,
+     "part": 0.23339160839160836
+    },
+    {
+     "before": 0,
+     "seen": 46637,
+     "different": 385,
+     "part": 0.03901359741445233
+    }
+   ],
+   "blind": 0.00032206692121200216,
+   "vocabulary": 387
+  },
   "longer_backoff": [
    {
     "before": 3,

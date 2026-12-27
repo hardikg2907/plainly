@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { BIG, Col, Named, Part, Right, Table, WIDE } from "./parts";
 import { Ask, Bars, Frame, Mark, Mini, Note, now, Paper, Reply, Say, Ticks, Title, wait, range } from "./shapes";
 import { Tok } from "./tokens";
-import { BEFORE, BEST_EPOCH, BLIND, EPOCHS, FEW, KEPT, KEPT_PAGES, LAST, LM_END, LM_KEPT, LM_TRAIN, MANY, MANY_HIGH, MANY_LOW, LESSON_TOKENS, MOVED, PAGE_TOKENS, PAGES, PARAMETERS, SMALL_BLIND, SMALL_VOCABULARY, STEPS_LM, TRAIN, VOCABULARY } from "./training.data";
+import { BEFORE, BEST_EPOCH, BLIND, EPOCHS, FEW, KEPT, KEPT_PAGES, LAST, LM_BEST, LM_BEST_STEP, LM_END, LM_KEPT, LM_TRAIN, MANY, MANY_HIGH, MANY_LOW, LESSON_TOKENS, MOVED, PAGE_TOKENS, PAGES, PARAMETERS, SMALL_BLIND, SMALL_VOCABULARY, STEPS_LM, TRAIN, VOCABULARY } from "./training.data";
 import { Chart } from "./chart";
 import { Box, Down, Losses, one, Start, two, Up } from "./training-parts";
 
@@ -136,6 +136,7 @@ export function TrLoss({ at }: { at: number }) {
       <Col className={BIG}>
         <div className="flex justify-center gap-[0.5em]">{PLACES.map(([t, loss], i) => <span key={t} className="sc-in flex flex-col items-center gap-[0.3em]" style={wait(i * 150)}><Tok t={t} /><span className="tabular-nums">{loss === undefined ? "–" : one(loss)}</span></span>)}</div>
         <Note>Say this is the loss at each position</Note>
+        <Note>The first token has no guess, as nothing stands before it.</Note>
         <Down />
         <p className="sc-in font-semibold" style={wait(700)}>mean: {two(MEAN)}</p>
       </Col>
@@ -286,14 +287,14 @@ export function TrHeart({ at }: { at: number }) {
       </Col>
     );
   }
-  if (at === 4) return <Col><Row moved /><Note>the row of “will”: a training step moves its logits</Note></Col>;
+  if (at === 4) return <Col><Row moved /><Note>the row of “will”: a training step moves its numbers</Note></Col>;
   if (at === 5) {
     return (
       <Col>
         <Row />
         <Down />
         <div className="w-full max-w-[16em] text-left"><Bars label="4em" room="3em" thick="1em" gap="0.3em" step={80} rows={["be", "arrive", "ship"].map((w) => ({ label: w, value: 0.25, text: "same", tone: "quiet" }))} /></div>
-        <Note>all logits are 0, so all next tokens get the same probability</Note>
+        <Note>all numbers are 0, so all next tokens get the same probability</Note>
       </Col>
     );
   }
@@ -353,12 +354,14 @@ export function TrOver({ at }: { at: number }) {
     );
   }
   if (at === 5) {
-    return <Col><Losses label="10em" rows={[["pages alone", FEW], ["pages and lessons", MANY, `${one(MANY_LOW)} to ${one(MANY_HIGH)}`, true]]} /></Col>;
+    return <Col><Losses label="10em" rows={[["pages alone", FEW], ["pages and lessons", MANY, `${one(MANY_LOW)} to ${one(MANY_HIGH)}`, true]]} /><Note>both with a vocabulary of {VOCABULARY} tokens</Note></Col>;
   }
   return (
     <Col>
       <div className="w-full">
-        <Chart xMax={500} ticks={[0, 250, 500]} xName="training steps" lines={[{ points: LM_KEPT.slice(0, 6), dashed: true }]} tags={[{ x: 500, y: 4.6, text: "in our test, the small transformer", end: true }]} />
+        <Note>in our test, the small transformer</Note>
+        <Chart xMax={STEPS_LM} ticks={[0, 500, 1000, STEPS_LM]} xName="training steps" lines={[{ points: LM_TRAIN }, { points: LM_KEPT, dashed: true }]} dots={[[LM_BEST_STEP, LM_BEST]]}
+          tags={[{ x: LM_BEST_STEP, y: 4.5, text: `lowest: ${two(LM_BEST)} at step ${LM_BEST_STEP}` }, { x: STEPS_LM, y: 5.6, text: "validation loss (dashed)", end: true }, { x: STEPS_LM, y: 1.1, text: "training loss", end: true }]} />
       </div>
       <Named name="Say a model learned this line, and writes it out"><Reply tone="bad">“The door code is 4471.”</Reply></Named>
     </Col>

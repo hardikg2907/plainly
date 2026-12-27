@@ -17,6 +17,7 @@ KEPT_LESSON = "docs"
 KEPT_PAGES = ["gift-cards", "signed-out", "warranty"]  # the first of the three sets below
 LOGITS, RIGHT = [2, 1, 0], 1  # “be”, “arrive”, “ship”, and the text says “arrive”
 STEPS, PARTS = 6000, 4
+MIX = [" one", " of"]
 
 
 # ---- the tokenizer of the lesson `tokens` ----
@@ -185,6 +186,20 @@ def backoff_loss(train_docs, held_docs, size, V):
     return total / number
 
 
+def mix_parts(train_docs, context, V):
+    """The part of one probability that each group gets in backoff_loss, after the tokens of `context`, from the longest group to the blind guess."""
+    rows, left, parts = [], 1.0, []
+    for k in range(len(context) + 1):
+        group = context[len(context) - k:]
+        row = collections.Counter(d[i] for d in train_docs for i in range(k, len(d)) if d[i - k:i] == group)
+        rows.append(row)
+    for k in range(len(context), -1, -1):
+        seen, kinds = sum(rows[k].values()), len(rows[k])
+        parts.append({"before": k, "seen": seen, "different": kinds, "part": left * seen / (seen + kinds)})
+        left *= kinds / (seen + kinds)
+    return {"groups": parts, "blind": left, "vocabulary": V}
+
+
 def kneser_ney_loss(train_docs, held_docs, size, V, discount=0.75):
     """A better way of counting: a shorter group counts after how many different tokens a token was seen (Kneser-Ney)."""
     counts = [collections.defaultdict(collections.Counter) for _ in range(size)]
@@ -286,12 +301,15 @@ def build_numbers(data):
         return [min(r["kept"] for r in epochs(a, kept_pages, V, 6, seed)) for seed in (1, 2, 3)]
 
     lengths = {name: sum(map(len, data[name])) for name in ("pages", "lessons", "kept_lesson")}
+    # One position of the kept lesson, “one of | them”, for the picture of the mixing.
+    ids = [data["vocab"].index(token) for token in MIX]
     return {"vocabulary": V, "blind": math.log(V), "pairs": len(every), "few_pairs": len(few), "kept_pairs": len(kept_lesson),
             "lessons": len(data["lessons"]), "pages": len(data["pages"]), "tokens": lengths, "floor": floor(every),
             "rates": [curve(rate) for rate in (0.1, 1, 10)],
             "never_seen": [never_seen(docs, data["kept_lesson"], size) for size in (2, 3, 4, 5)],
             "backoff": backoff_loss(docs, data["kept_lesson"], 3, V),
             "kneser_ney": kneser_ney_loss(docs, data["kept_lesson"], 3, V),
+            "mix": {"tokens": MIX, **mix_parts(docs, ids, V)},
             "longer_backoff": [{"before": size - 1, "loss": backoff_loss(docs, data["kept_lesson"], size, V)} for size in (4, 5)],
             "more_text": {"few": lowest_on_kept_pages(few), "many": lowest_on_kept_pages(every)}}
 

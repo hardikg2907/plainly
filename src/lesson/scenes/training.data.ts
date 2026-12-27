@@ -1,3 +1,4 @@
+import { OWN_LM } from "@/content/lessons/training-own";
 import data from "@/data/training.json";
 
 // Only plain values: the build keeps them and leaves the file that they come from. The pictures of `training` read them.
@@ -11,6 +12,11 @@ export const BLIND = build.blind, LM_START = lm.curve[0]!.train, LM_END = lm.cur
 export const LM_TRAIN = lm.curve.map((r) => [r.step, r.train]);
 export const LM_KEPT = lm.curve.map((r) => [r.step, r.kept_lesson]);
 export const LM_BEST = Math.min(...lm.curve.map((r) => r.kept_lesson));
+export const LM_BEST_STEP = lm.curve.find((r) => r.kept_lesson === LM_BEST)!.step;
+export const LM_TOKENS = lm.training_tokens;
+const setting = (name: string) => Number(OWN_LM.match(new RegExp(`^${name} = (\\d+)`, "m"))![1]);
+export const CONTEXT = setting("CONTEXT"), BATCH = setting("BATCH");
+export const MIX_TOKENS = build.mix.tokens, MIX = build.mix.groups, MIX_BLIND = build.mix.blind;
 export const BETTER = Math.min(...better.flatMap((run) => run.curve.map((r) => r.kept_lesson)));
 export const RATE_ONE = rate_one[0]!.curve.map((r) => [r.step, r.train]);
 export const VOCABULARY = build.vocabulary, PAIRS = build.pairs;
