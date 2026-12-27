@@ -134,5 +134,18 @@ export const WORDS: Word[] = [
   { id: "backpropagation", name: "Backpropagation", text: "The calculation that gives each parameter its gradient, from the loss backwards through the layers." },
   { id: "perplexity", name: "Perplexity", text: "e to the loss. A perplexity of 30 means that the model is as unsure as with a choice between 30 equally likely tokens." },
   { id: "batch", name: "Batch", text: "The guesses that one training step uses together. The step takes the mean of their gradients." },
+  { id: "post-training", name: "Post-training", text: "More training of a pretrained model on chosen examples. It changes how the model behaves and adds skills." },
+  { id: "sft", name: "SFT (supervised fine-tuning)", text: "Training a model on good conversations, where often only the answer counts for the loss. Also called instruction tuning." },
+  { id: "instruct-model", name: "Instruct model", text: "A model after training to follow requests. It replies and ends its turn. Model names often say Instruct or Chat." },
+  { id: "few-shot", name: "Few-shot prompting", text: "Putting a few solved examples into the prompt before your question, so that the model goes on in the same pattern. With no example, it is called zero-shot." },
+  { id: "preference-training", name: "Preference training", text: "Training on pairs of answers where people picked the better one, so that such answers become more likely." },
+  { id: "reward-model", name: "Reward model", text: "A model that gives an answer a score, learned from which answers people preferred." },
+  { id: "reinforcement-learning", name: "Reinforcement learning", text: "Learning by trying: each try gets a reward, and what gets a high reward becomes more likely." },
+  { id: "rlhf", name: "RLHF", text: "Reinforcement learning from human feedback: the reward comes from a reward model that learned from people’s picks." },
+  { id: "dpo", name: "DPO", text: "Direct preference optimization. It learns from pairs of answers with no separate reward model." },
+  { id: "reward", name: "Reward", text: "The number that says how good one try was, in reinforcement learning." },
+  { id: "rlvr", name: "RLVR", text: "Reinforcement learning with verifiable rewards: code checks each try, and a passing try gets the reward." },
+  { id: "reward-hacking", name: "Reward hacking", text: "A model gets the reward without doing the task, for example by skipping the tests that check it." },
+  { id: "sycophancy", name: "Sycophancy", text: "A model agrees with the user instead of giving the true answer, for example when the user says it is wrong." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
