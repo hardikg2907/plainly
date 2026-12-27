@@ -132,6 +132,7 @@ export const WORDS: Word[] = [
   { id: "learning-rate", name: "Learning rate", text: "The number that says how far one step goes: each value moves by the learning rate times its gradient." },
   { id: "gradient-descent", name: "Gradient descent", text: "Changing numbers against their gradients, step by step, so that the loss falls. When each step uses a random small part of the text, it is called stochastic gradient descent." },
   { id: "backpropagation", name: "Backpropagation", text: "The calculation that gives each parameter its gradient, from the loss backwards through the layers." },
+  { id: "scaling-law", name: "Scaling law", text: "A measured rule for pretraining: with more parameters, more text and more calculation, the loss falls along a smooth curve." },
   { id: "perplexity", name: "Perplexity", text: "e to the loss. A perplexity of 30 means that the model is as unsure as with a choice between 30 equally likely tokens." },
   { id: "batch", name: "Batch", text: "The guesses that one training step uses together. The step takes the mean of their gradients." },
   { id: "post-training", name: "Post-training", text: "More training of a pretrained model on chosen examples. It changes how the model behaves and adds skills." },

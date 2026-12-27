@@ -111,6 +111,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | learning rate, batch | `training`, with the training step | step size |
 | gradient, gradient descent | `training`, after the calculation | slope (for the gradient) |
 | backpropagation | `training`, in “From logits to all parameters” | backward pass (as the only name) |
+| scaling law | `training`, in “How large real pretraining is” |  |
 | post-training | `post`: more training of the same model on chosen examples | fine-tuning (for the whole stage) |
 | supervised fine-tuning (SFT), instruction tuning | `post` |  |
 | instruct model | `post` | chat model (as the only name) |
