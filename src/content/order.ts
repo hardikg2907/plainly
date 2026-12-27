@@ -12,4 +12,5 @@ export const LESSON_IDS = [
   "scale",
   "tokens",
   "inside",
+  "running",
 ];
