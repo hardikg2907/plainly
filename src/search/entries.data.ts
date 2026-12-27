@@ -32,6 +32,6 @@ export const ENTRIES: Entry[] = [
   ...CHAPTERS.flatMap((c) => (PLANNED[c.id]?.lessons ?? []).map((l) => ({ id: `question-${l.id}`, group: "Interview questions", title: l.question, detail: `Planned for the chapter “${c.title}”`, to: `/chapter/${c.id}`, more: `${l.title} ${l.line}` }))),
   ...LESSON_LIST.filter((l) => ROUNDS[l.id]).map((l) => ({ id: `round-${l.id}`, group: ROUND_GROUP, title: `Follow-up: ${l.title}`, detail: `Three harder questions, ${ROUND_MINUTES} min`, to: `/follow/${l.id}`, also: "followup round", round: { id: l.id, question: l.question } })),
   ...DRILLS.filter((d) => listed.some((l) => l.id === d.lesson)).map((d) => ({ id: `drill-${d.id}`, group: "Drills", title: d.title, detail: `${KINDS[d.kind].name}, ${d.minutes} min`, to: `/drills/${d.id}`, more: d.intro.map(plain).join(" ") })),
-  ...PROJECTS.map((p) => ({ id: `project-${p.id}`, group: "Projects", title: p.title, detail: `${p.size}, ${p.time.toLowerCase()}`, to: `/build/${p.id}`, also: "take-home takehome project", more: plain(p.line) })),
+  ...PROJECTS.filter(isListed).map((p) => ({ id: `project-${p.id}`, group: "Projects", title: p.title, detail: `${p.size}, ${p.time.toLowerCase()}`, to: `/build/${p.id}`, also: "take-home takehome project", more: plain(p.line) })),
   ...PAGES,
 ];
