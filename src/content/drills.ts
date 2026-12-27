@@ -1,7 +1,15 @@
+import tokens from "../data/tokens.json";
 import { recall } from "../lib/search";
 import type { Drill } from "./types";
 
 const router = recall("router"), joined = recall("position"), plain = { r: recall("router", "plain"), j: recall("position", "plain") };
+
+/** A plan for a page in two languages, with the measured factor of the newest of our three tokenizers. */
+const plan = { window: 8000, system: 900, answer: 1000, page: 700, questions: 50_000, price: 2, factor: Number((tokens.refund.hi.tokens.qwen / tokens.refund.en.tokens.qwen).toFixed(1)) };
+const free = plan.window - plan.system - plan.answer, hindiPage = Math.round(plan.page * plan.factor);
+const pages = Math.floor(free / plan.page), hindiPages = Math.floor(free / hindiPage);
+const hindiPrompt = plan.system + hindiPages * hindiPage, bill = Math.round((hindiPrompt * plan.questions * plan.price) / 1e6);
+const n = (x: number) => x.toLocaleString("en-US");
 
 export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   bug: { name: "Find the bug", text: "Read code that an AI wrote and find the line that breaks it." },
@@ -20,6 +28,8 @@ export const NEEDS: Record<string, string> = {
   "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] fuses two result lists by rank.",
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|chunks]], finds the chunks that fit a question, and sends them to a model.",
+  "two-languages": "A model reads [[token|tokens]]. The same text can need more of them in another language. Prompt and answer share the [[context-window|context window]].",
+  "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
 };
 
 export const DRILLS: Drill[] = [
@@ -80,6 +90,25 @@ export const DRILLS: Drill[] = [
       { name: "Prove it", ask: "How do you know it works?", points: ["Take 30 to 50 real questions from the legal team, with the right clause marked.", "Measure search and answers separately, and also test that a user can’t reach a private contract."] },
       { name: "What breaks", ask: "What fails first?", points: ["Bad text from scanned PDFs, and tables that lose their rows.", "Two versions of the same contract. Search should prefer the valid one."] },
     ],
+  },
+  {
+    id: "two-languages", kind: "numbers", title: "The same app in a second language", minutes: 5, lesson: "tokens",
+    intro: [`Your assistant puts whole help pages into the prompt. The context window has ${n(plan.window)} tokens, for the prompt and the answer together. The system prompt takes ${plan.system}, and you leave ${n(plan.answer)} for the answer.`],
+    parts: [
+      { ask: `An English help page has about ${plan.page} tokens. How many whole pages fit?`, unit: "pages", value: pages, tolerance: 0, hint: "First take the system prompt and the answer off.", work: `${n(plan.window)} − ${plan.system} − ${n(plan.answer)} = ${n(free)}. ${n(free)} ÷ ${plan.page} = ${(free / plan.page).toFixed(1)}, so ${pages} whole pages`, then: "The answer needs room too. If you fill the window with pages, the answer has no place, or it stops in the middle." },
+      { ask: `Now the same app opens for Hindi. In our test, one tokenizer needed ${plan.factor} times as many tokens for a page in Hindi. How many whole Hindi pages fit?`, unit: "pages", value: hindiPages, tolerance: 0, hint: `One page now has ${plan.page} × ${plan.factor} tokens.`, work: `${plan.page} × ${plan.factor} = ${n(hindiPage)}. ${n(free)} ÷ ${n(hindiPage)} = ${(free / hindiPage).toFixed(1)}, so ${hindiPages} whole pages`, then: `A search that sends its top ${pages} pages works in English and is too long in Hindi. So give the search a limit in tokens, and not in pages.` },
+      { ask: `Each prompt holds the system prompt and ${hindiPages} Hindi pages. You expect ${n(plan.questions)} questions a month, and 1 million tokens cost 2 euros. What do the prompts cost a month?`, unit: "euros", value: bill, tolerance: 5, hint: `One prompt has ${plan.system} + ${hindiPages} × ${n(hindiPage)} tokens.`, work: `${n(hindiPrompt)} × ${n(plan.questions)} = ${Math.round((hindiPrompt * plan.questions) / 1e6)} million tokens. ${Math.round((hindiPrompt * plan.questions) / 1e6)} × 2 = ${bill} euros`, then: "The answers cost extra. The factor for Hindi depends on the tokenizer, so count real pages with the one of your model before you promise a price." },
+    ],
+  },
+  {
+    id: "sees-ahead", kind: "bug", title: "Almost perfect in training", minutes: 4, lesson: "inside",
+    intro: ["An AI tool wrote this attention for a small model that learns to guess the next token. In training, nearly every guess is right. When the model writes a text by itself, it writes nonsense."],
+    ask: "Click the line that causes the problem.",
+    lines: ["# attention.py: the weights that one token gives", "def attention_weights(query, keys, place):", "    scores = []", "    for i, key in enumerate(keys):", "        score = dot(query, key) / sqrt(len(key))", "        if i > place + 1:", "            score = -infinity", "        scores.append(score)", "    return softmax(scores)"],
+    bad: [5],
+    notes: { 1: "The function gets what it needs: one query, all keys, and the place of the token that looks.", 2: "An empty list for the scores is right.", 3: "It goes through all keys, also the later ones. That is fine when the later ones are blocked. Are they?", 4: "This is the right score: the dot product, divided by the square root of the size.", 6: "Minus infinity is right. Softmax turns it into a weight of 0. Which tokens get it?", 7: "Each token needs a score, also a blocked one.", 8: "Softmax makes weights that add up to 100%. It can only work with the scores that it gets." },
+    hint: "Say the token at place 3 looks. Which places does the `if` block, and which is the first one that it leaves open?",
+    then: ["With `place + 1`, each token also sees the one right after it. In training, that is the token that the model must guess, so it copies it. When it writes, there is no next token to copy.", "The line should be `if i > place:`. A token may see itself and all before it.", "A result that is too good is a reason to look for a leak. A test shows this one: change the last token of a text, and check that the results for all tokens before it stay the same."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
