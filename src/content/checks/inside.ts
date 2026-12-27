@@ -2,20 +2,20 @@ import { o } from "../case-option";
 import type { Check } from "../types";
 
 export const cases: Check[] = [
-  { id: "inside-1", ask: "“bat” stands in “a cricket bat” and in “a fruit bat”. A teammate says the model needs two rows for it in its table. What do you say?", ok: 0, options: [
-    o("One row, and attention changes the vector with the tokens before it", "Both are the same token, so they start the same and then differ."),
-    o("Two rows, one for each meaning, and the tokenizer picks the right one", "The tokenizer gives one ID for this token, whatever the sentence means."),
-    o("One row, so the model can’t tell the two animals and the tool apart", "They start the same, but the layers change the vector with what stands before."),
+  { id: "inside-1", ask: "An old search tool has one fixed vector for each word. So in “the room is light” and “the box is light”, “light” gets the same vector. What does a transformer do differently?", ok: 0, options: [
+    o("It changes the vector of “light” with the words before it", "“light” starts the same, and attention brings in “room” or “box”."),
+    o("It keeps two rows for “light” in its table, one for each meaning", "One token has one row. The difference comes later, in the layers."),
+    o("It gives “light” a much longer vector, with room for both", "A longer vector is still the same in both sentences until something changes it."),
   ] },
-  { id: "inside-2", ask: "Your small model has one layer of attention and no positions. It gives “Did Ann pay Bob?” and “Did Bob pay Ann?” the same result. What do you add first?", ok: 1, options: [
-    o("A larger table of token embeddings, so that each name is more exact", "The names are fine. Only their order is lost."),
-    o("The place of each token, added to its vector", "Then the same tokens in another order start from other numbers."),
-    o("More numbers in each query and key, so that attention sees more", "A longer query still takes a weighted average, which ignores order."),
+  { id: "inside-2", ask: "A teammate takes the positions out of a model with one layer of attention, and all tests still pass. Which test would have shown the fault?", ok: 1, options: [
+    o("The same words in the same order, sent a hundred times over", "The same input gives the same result, with positions or without."),
+    o("The same words in another order, with the same last word", "Without positions, the last word takes in the same set and gets the same vector."),
+    o("A much longer message, with every word in it written two times", "A longer message changes what there is to take in, so it hides the fault."),
   ] },
-  { id: "inside-3", ask: "A teammate sends 50,000 tokens of logs with each call, and not 5,000. Inside the model, which work grows the most?", ok: 2, options: [
-    o("The feed-forward work, about a hundred times", "It runs once for each token, so it grows about ten times."),
-    o("All of it, exactly ten times, like the length of the prompt", "The pairs of attention grow much faster than the length."),
-    o("The work for pairs of tokens, about a hundred times", "Ten times the length means about a hundred times the pairs."),
+  { id: "inside-3", ask: "One prompt of 40,000 tokens becomes two prompts of 20,000 tokens each. What happens to the number of pairs in total?", ok: 2, options: [
+    o("It stays the same, as the total length is the same", "Pairs grow with the square of each prompt, and not with the total."),
+    o("It drops to about a quarter of what it was before", "Each of the two has a quarter of the pairs, but there are two of them."),
+    o("It drops to about half of what it was before", "Each half has a quarter of the pairs, and two quarters make a half."),
   ] },
   { id: "inside-4", ask: "A model that writes reads “The refund is late because” and goes on. A teammate wants the vector of “refund” to use the word “because”. Can it?", ok: 1, options: [
     o("Yes, in a later layer, which looks both ways", "The mask holds in every layer of such a model."),
