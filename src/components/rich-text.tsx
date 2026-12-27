@@ -17,6 +17,10 @@ const whole = (text: string): ReactNode => /[A-Z]-\d/.test(text) ? text.split(/(
 export const unbroken = (text: string) => text
   .replace(/\([^()\n]{1,18}\)/g, (s) => (/[-+−×÷]/.test(s) ? s.replaceAll(" ", NBSP) : s))
   .replace(/(?<=\d%?\)?) ([×÷]) (?=[\d(√])/g, `${NBSP}$1${NBSP}`)
+  // A sign keeps the words on both sides, so a formula in words does not break at it.
+  .replace(/(?<=\S) ×\u0020(?=\S)/g, `${NBSP}×${NBSP}`)
+  .replace(/(?<=\w) = (?=\w\b)/g, `${NBSP}=${NBSP}`)
+  .replace(/\) · (?=[A-Z]\b)/g, `)${NBSP}·${NBSP}`)
   // A vector, and a short sum written out, are read as one thing.
   .replace(/\[[-−\d., ]{1,30}\]/g, (s) => s.replaceAll(" ", NBSP))
   .replace(/\d[\d.,%×]*(?:[ \u00a0][+−×÷=][ \u00a0]\d[\d.,%×]*)+/g, (s) => (s.length <= 34 ? s.replaceAll(" ", NBSP) : s));

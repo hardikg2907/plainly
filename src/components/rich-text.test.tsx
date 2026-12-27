@@ -14,6 +14,8 @@ describe("text marks", () => {
   it("keeps a vector and a short sum on one line", () => {
     const held = (text: string) => unbroken(text).replaceAll("\u00a0", "_");
     expect(held("The key is [2, 0, 0, 0] for it.")).toBe("The key is [2,_0,_0,_0] for it.");
+    expect(held("new = x + the sum of weight × value")).toBe("new_=_x + the sum of weight_×_value");
+    expect(held("softmax(Q·Kᵀ ÷ √d) · V.")).toBe("softmax(Q·Kᵀ_÷_√d)_·_V.");
     expect(held("It is 2×2 + 0×0 + 0×0 + 0×0 = 4, so")).toBe("It is 2×2_+_0×0_+_0×0_+_0×0_=_4, so");
     expect(held("0.665×4 + 0.09×0 + 0.245×0 = 2.66.")).toBe("0.665×4_+_0.09×0_+_0.245×0_=_2.66.");
     expect(held("x = 100000 + 200000 + 300000 + 400000 + 500000")).toContain(" + ");
