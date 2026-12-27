@@ -5,7 +5,8 @@ import { Vec } from "./vector";
 import { Bars, Formula, Frame, Mini, Note, Paper, range, Say, Title, wait } from "./shapes";
 import { Tok } from "./tokens";
 import { BACKOFF, BETTER, BLIND, FAR, FAR_BEFORE, GRADIENT, KNESER_NEY, LM_BEST, LM_TRAIN, LONGER, LOSS, NEAR, NEW_LOGITS, NEW_LOSS, NEW_PROBS, NUDGE, OTHER_LOSS, PAIRS, POWERS, PROBS, RATE_1, RATE_10, RATE_ONE, TOTAL, UNSEEN } from "./training.data";
-import { Box, Chart, Down, Hidden, Losses, one, percent, signed, Start, two, Up } from "./training-parts";
+import { Chart } from "./chart";
+import { Box, Down, Hidden, Losses, one, percent, signed, Start, two, Up } from "./training-parts";
 
 const WORDS = ["be", "arrive", "ship"], LOGITS = [2, 1, 0];
 const thousands = `${Math.round(PAIRS / 1000)},000`;

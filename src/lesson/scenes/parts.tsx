@@ -25,7 +25,7 @@ const NEXT = [["be", 2, 66.5], ["arrive", 1, 24.5], ["ship", 0, 9]] as const;
 export const Logits = ({ probs }: { probs?: boolean }) => (
   <div className="w-full">
     {probs ? null : <Title className="!mb-[0.3em]">Say these are next tokens</Title>}
-    <Bars label="4em" room={probs ? "3.4em" : "5.5em"} thick="1.2em" gap="0.35em" step={90} rows={NEXT.map(([w, logit, p], i) => ({ label: w, value: probs ? p / 100 : logit / 3, text: probs ? `${p}%` : `logit ${logit}`, tone: probs && !i ? "ink" : "quiet", strong: probs && !i }))} />
+    <div className="text-left"><Bars label="4em" room={probs ? "3.4em" : "5.5em"} thick="1.2em" gap="0.35em" step={90} rows={NEXT.map(([w, logit, p], i) => ({ label: w, value: probs ? p / 100 : logit / 3, text: probs ? `${p}%` : `logit ${logit}`, tone: probs && !i ? "ink" : "quiet", strong: probs && !i }))} /></div>
   </div>
 );
 
@@ -36,13 +36,14 @@ export const Right = () => <ArrowRightIcon aria-hidden="true" className={ARROW} 
 export const Col = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn(WIDE, "flex flex-col items-center gap-[0.8em] text-center", className)}>{children}</div>;
 
 /** A table with one column of names at the left. `lit` marks one row. */
-export const Sheet = ({ head, rows, lit }: { head: string[]; rows: (string | number)[][]; lit?: number }) => (
+/** `even` is for a table with no column of names, so that all columns stand the same way. */
+export const Sheet = ({ head, rows, lit, even }: { head: string[]; rows: (string | number)[][]; lit?: number; even?: boolean }) => (
   <table className="border-separate text-center tabular-nums" style={{ borderSpacing: "0.2em" }}>
     <thead><tr>{head.map((h, i) => <th key={i} className="t-small px-[0.3em] align-bottom font-medium text-muted-foreground">{h}</th>)}</tr></thead>
     <tbody>
       {rows.map((row, r) => (
         <tr key={r} className={cn("sc-fade", lit === r && "font-semibold")} style={wait(r * 90)}>
-          {row.map((cell, c) => <td key={c} className={cn("rounded-[0.25em] border bg-card px-[0.45em] py-[0.15em]", !c && "text-right", lit === r && "border-[1.5px] border-foreground bg-accent")}>{cell}</td>)}
+          {row.map((cell, c) => <td key={c} className={cn("rounded-[0.25em] border bg-card px-[0.45em] py-[0.15em]", !c && !even && "text-right", lit === r && "border-[1.5px] border-foreground bg-accent")}>{cell}</td>)}
         </tr>
       ))}
     </tbody>
