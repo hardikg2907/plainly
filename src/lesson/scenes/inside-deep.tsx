@@ -600,7 +600,7 @@ export function InSplit({ at }: { at: number }) {
         <p className={BOXED}>{MISS[0]}</p>
         <Small>nearest neighbour ↓</Small>
         <p className={cn(BOXED, "sc-in")} style={wait(300)}>{MISS[1]}</p>
-        <Small ms={400}>the one miss of the {OF}: the same form, but one is about brightness and one about weight</Small>
+        <Small ms={400}>the one miss, as {SAME_KIND} of {OF} were right: the same form, but one is about brightness and one about weight</Small>
         <p className="sc-fade mt-[0.6em] font-semibold" style={wait(500)}>same form: {SAME_FORM} of {OF}</p>
       </div>
     );

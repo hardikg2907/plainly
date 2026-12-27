@@ -245,7 +245,8 @@ export const Part = ({ children, on, className, ms }: { children: ReactNode; on?
 /** The layers, from the first at the bottom to the last on top. */
 export const Stack = ({ title }: { title?: string }) => (
   <div className="mx-auto flex w-full max-w-[18em] items-stretch gap-[0.7em]">
-    <ArrowUpIcon aria-hidden="true" className={cn(ARROW, "sc-fade self-center")} style={wait(500)} />
+    {/* One line past all layers, from the first to the last. */}
+    <span aria-hidden="true" className="sc-fade flex w-[1.2em] flex-col items-center self-stretch text-foreground" style={wait(500)}><ArrowUpIcon className="-mb-[0.45em] size-[1.2em] shrink-0" /><i className="w-[0.125rem] flex-1 bg-current" /></span>
     <div className="flex flex-1 flex-col gap-[0.35em]">
       {title ? <Title className="!mb-[0.2em] text-center">{title}</Title> : null}
       {["last layer", "⋮", "layer 2", "layer 1"].map((name, i) => <Part key={name} ms={(3 - i) * 130} className={name === "⋮" ? "border-0 !py-0" : "!py-[0.3em]"}>{name}</Part>)}
@@ -257,7 +258,7 @@ const Row4 = ({ children }: { children: (t: string, i: number) => ReactNode }) =
 const Numbers = ({ list, on }: { list: (string | number)[]; on?: boolean }) => <span className={cn(BOXED, "font-semibold whitespace-nowrap tabular-nums", on && "border-foreground bg-accent")}>[{list.join(", ")}]</span>;
 const SHADE = ["bg-foreground/10", "bg-foreground/30", "bg-foreground/55", "bg-foreground/80"];
 /** Each table of a model has its own numbers, so each gets its own `seed`. */
-const Table = ({ seed = 0 }: { seed?: number }) => <span aria-label="a table of numbers" role="img" className="grid grid-cols-3 gap-[0.15em] rounded-md border bg-card p-[0.35em]">{Array.from({ length: 9 }, (_, i) => <i key={i} className={cn("block size-[0.8em] rounded-[0.1em]", SHADE[(i * (seed + 1) * 3 + seed * 5 + (i >> (seed % 3))) % 4])} />)}</span>;
+const Table = ({ seed = 1 }: { seed?: number }) => <span aria-label="a table of numbers" role="img" className="grid grid-cols-3 gap-[0.15em] rounded-md border bg-card p-[0.35em]">{Array.from({ length: 9 }, (_, i) => <i key={i} className={cn("block size-[0.8em] rounded-[0.1em]", SHADE[(i * (seed + 1) * 3 + seed * 5 + (i >> (seed % 3))) % 4])} />)}</span>;
 
 export function InLayer({ at }: { at: number }) {
   if (at <= 1) {
