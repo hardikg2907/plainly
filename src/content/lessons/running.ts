@@ -1,7 +1,7 @@
-import data from "../../data/running.json";
 import type { Lesson, NodeId, Pipe } from "../types";
 import { OWN_TIMING } from "./running-own";
 import { scene } from "./scene";
+import { short, long, fresh, same, atEnd, atStart, PROMPT, ANSWER, without, withCache, speedUp, small, larger, BYTES, CHAT, RAM, SPARE, CARD, oneKey, oneLayer, oneToken, oneChat, parameters, room, largerToken, largerRoom, gpuBytes, gpuChats, log, FASTER, PREFILL, sizeRatio, firstFile, right, asked, CHANGED, longCache, ceiling, measured, fileBytes, bitsOfFile, places, bandwidth, freshTimes, batches, total } from "../../lesson/scenes/running.data";
 
 const base: NodeId[] = ["question", "pages", "search", "prompt", "model", "answer"];
 const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: base.slice(0, base.indexOf(at)) });
@@ -12,69 +12,8 @@ const middle = (numbers: number[]) => {
   return (s[Math.floor((s.length - 1) / 2)]! + s[Math.ceil((s.length - 1) / 2)]!) / 2;
 };
 const span = (numbers: number[], digits = 0) => `${Math.min(...numbers).toFixed(digits)} to ${Math.max(...numbers).toFixed(digits)}`;
-const gb = (bytes: number, digits = 2) => (bytes / 1e9).toFixed(digits);
-
-/** The times of the short and of the long prompt: the middle of five runs each. */
-const timing = (target: number) => {
-  const rows = data.ttft.filter((r) => r.target === target);
-  return { tokens: rows[0]!.prompt_tokens, start: middle(rows.map((r) => r.ttft)), each: middle(rows.map((r) => r.ms_per_token)) };
-};
-const short = timing(100), long = timing(4000);
-
-/** One request of the long support prompt, by what changed since the request before. */
-const reused = (name: string) => {
-  const rows = data.cache.filter((r) => r.case === name);
-  return { tokens: rows[0]!.prompt_tokens, kept: middle(rows.map((r) => r.cached)), read: middle(rows.map((r) => r.prompt_tokens - r.cached)), start: middle(rows.map((r) => r.ttft)) };
-};
-const fresh = reused("new"), same = reused("same"), atEnd = reused("end"), atStart = reused("start");
-
-// The hand example: a prompt of 1,000 tokens and an answer of 100.
-const PROMPT = 1000, ANSWER = 100;
-const without = ANSWER * PROMPT + (ANSWER * (ANSWER - 1)) / 2, withCache = PROMPT + ANSWER - 1;
-// The fastest run of a series is the one that other programs disturbed least. The middle of the three series is shown.
-const speedUp = Math.round(middle(data.nocache.map((s) => {
-  const fastest = (cache: boolean) => Math.min(...s.runs.filter((r) => r.prompt === PROMPT && r.cache === cache).map((r) => r.seconds));
-  return fastest(false) / fastest(true);
-})));
-const small = data.models["1.7b"], larger = data.models["8b"];
-const BYTES = 2, CHAT = 4000, RAM = 16e9, SPARE = 2e9, CARD = 24e9;
-const oneKey = small.head_size * BYTES;
-const oneLayer = 2 * oneKey * small.kv_heads;
-const oneToken = oneLayer * small.layers;
-const oneChat = oneToken * CHAT;
-const parameters = small.parameters * BYTES;
-const room = RAM - parameters - SPARE;
-const largerToken = 2 * larger.layers * larger.kv_heads * larger.head_size * BYTES;
-const largerRoom = CARD - larger.parameters * BYTES - SPARE;
-// Rounded first, so that the reader gets the same difference by hand.
-const gpuBytes = Math.round(data.gpu_limit_bytes / 1e8) * 1e8;
-const gpuChats = Math.floor((gpuBytes - parameters) / oneChat);
-const log = data.kv_log.find((r) => r.cells === 4096 && r.kind === "f16")!;
-
-const ceiling = (bytes: number) => Math.round(data.bandwidth / bytes);
 const and = (items: string[]) => `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
-const formats = ["fp16", "q8_0", "q4_K_M"] as const;
-const speed = (series: string, format: string) => middle(data.speed.filter((r) => r.series === series && r.format === format).map((r) => r.tokens_per_s));
-const faster = (format: string) => ["s1", "s2"].map((s) => speed(s, format) / speed(s, "fp16"));
-const prefill = (format: string) => middle(data.speed.filter((r) => r.series === "s2" && r.format === format).map((r) => r.prefill_tokens_per_s));
-const sizeRatio = data.files.fp16.file_bytes / data.files.q4_K_M.file_bytes;
-const firstFile = data.files.q4_K_M.file_bytes;
-const right = formats.map((f) => data.answers[f].filter((r) => r.ok).length);
-const asked = data.answers.fp16.length;
-const changed = (format: "q8_0" | "q4_K_M") => data.next[format].places - data.next[format].same_top_as_fp16;
-
-const batches = ["s1", "s2", "s3"].map((series) => {
-  const rows = (slots: number, chats: number) => data.batch.filter((r) => r.series === series && r.slots === slots && r.chats === chats);
-  return {
-    total: middle(rows(4, 4).map((r) => r.tokens_per_s)) / middle(rows(4, 1).map((r) => r.tokens_per_s)),
-    each: middle(rows(4, 4).flatMap((r) => r.chat_tokens_per_s)) / middle(rows(4, 1).flatMap((r) => r.chat_tokens_per_s)),
-    queue: middle(rows(1, 4).map((r) => Math.max(...r.first_s))),
-    batch: middle(rows(4, 4).map((r) => Math.max(...r.first_s))),
-    queueFirst: middle(rows(1, 4).map((r) => Math.min(...r.first_s))),
-    batchFirst: middle(rows(4, 4).map((r) => Math.min(...r.first_s))),
-  };
-});
-const total = span(batches.map((b) => b.total), 1);
+const gb = (bytes: number, digits = 2) => (bytes / 1e9).toFixed(digits);
 
 export const lesson: Lesson = {
   id: "running", chapter: "internals", title: "Inference and the KV cache", line: "What a model computes and stores while it answers", minutes: 34, question: "running",
@@ -135,7 +74,7 @@ export const lesson: Lesson = {
       keep: "A program can keep the KV cache after an answer, and use it for the next request.",
       beats: [
         { say: `A KV cache can stay after an answer, for the next request. Our test prompt has many help pages, ${count(fresh.tokens)} tokens in all.\nIt has the time twice: in the first line, and at the end of the question.`, pic: "The whole prompt: a first line with “Time: 10:41” and a ticket number, the instruction of the support assistant, the help pages, and the question, which ends with “The time is 10:41.”", panel: scene("runningOrder", 0) },
-        { say: `The first request took about ${fresh.start.toFixed(1)} seconds to start, from ${span(data.cache.filter((r) => r.case === "new").map((r) => r.ttft), 1)} in six tries.\nWe sent the same prompt again. Now the model read only ${same.read} token, and started after ${same.start.toFixed(2)} seconds.`, pic: `The prompt again, all of it marked as kept, except the last token. Start: ${fresh.start.toFixed(1)} s the first time, ${same.start.toFixed(2)} s the second time.`, panel: scene("runningOrder", 1) },
+        { say: `The first request took about ${fresh.start.toFixed(1)} seconds to start, from ${span(freshTimes, 1)} in six tries.\nWe sent the same prompt again. Now the model read only ${same.read} token, and started after ${same.start.toFixed(2)} seconds.`, pic: `The prompt again, all of it marked as kept, except the last token. Start: ${fresh.start.toFixed(1)} s the first time, ${same.start.toFixed(2)} s the second time.`, panel: scene("runningOrder", 1) },
         { say: `That ${same.read} token is the last one: the next token comes out of its pass.\nThen we changed the time in the question only, from 10:41 to 10:42.`, pic: "The last token is marked as read again. Then the time at the end of the prompt changes to 10:42.", panel: scene("runningOrder", 2) },
         { say: `Now the model read only ${atEnd.read} tokens.\nThe answer started after ${atEnd.start.toFixed(2)} seconds.`, pic: `The start of the prompt is marked as kept, and the last ${atEnd.read} tokens as read. Start: ${atEnd.start.toFixed(2)} s.`, panel: scene("runningOrder", 3) },
       ],
@@ -244,14 +183,15 @@ export const lesson: Lesson = {
         { say: "For one chat, each forward pass of decode reads the parameters that it uses from memory.\nWith one token, there is little to calculate with them.", pic: "Parameters travel from the memory to the processor, for one token.", panel: scene("runningLimit", 0) },
         { say: "But they are in memory already. Why read them again?\nThe processor holds only a very small part of them at a time, so it fetches them again for each pass.", pic: "A large memory with all parameters, and a processor with room for a very small part of them. Part after part travels over, again for the next token.", panel: scene("runningLimit", 1) },
         { say: "So what counts is how many bytes the machine can read from its memory each second.\nThis is the [[memory-bandwidth|memory bandwidth]].", pic: "A pipe between memory and processor, with the name “memory bandwidth” in bytes a second.", panel: scene("runningLimit", 2) },
-        { say: `Our test computer reads at most ${data.bandwidth / 1e9} GB a second. Say a model has 7 billion parameters of ${BYTES} bytes, so 14 GB.\n${data.bandwidth / 1e9} ÷ 14 gives at most about ${ceiling(14e9)} tokens a second.`, pic: `${data.bandwidth / 1e9} GB each second ÷ 14 GB for each token = about ${ceiling(14e9)} tokens a second.`, panel: scene("runningLimit", 3) },
-        { say: `Our first test used a file of ${gb(firstFile)} GB. Its parameters take fewer bits each, and how that works comes after this.\nIf each token reads the whole file, the ceiling is about ${Math.floor(data.bandwidth / firstFile)} tokens a second.`, pic: `The file of ${gb(firstFile)} GB, and ${data.bandwidth / 1e9} ÷ ${gb(firstFile)} = about ${Math.floor(data.bandwidth / firstFile)} tokens a second.`, panel: scene("runningLimit", 4) },
-        { say: `We measured about ${Math.round(1000 / short.each / 10) * 10} a second, one token every ${short.each.toFixed(0)} milliseconds.\nA real speed stays below the ceiling.`, pic: `Two bars: the ceiling ${Math.floor(data.bandwidth / firstFile)}, and the measured ${Math.round(1000 / short.each / 10) * 10} tokens a second.`, panel: scene("runningLimit", 5) },
+        { say: `Our test computer reads at most ${bandwidth / 1e9} GB a second. Say a model has 7 billion parameters of ${BYTES} bytes, so 14 GB.\n${bandwidth / 1e9} ÷ 14 gives at most about ${Math.round(bandwidth / 14e9)} tokens a second.`, pic: `${bandwidth / 1e9} GB each second ÷ 14 GB for each token = about ${Math.round(bandwidth / 14e9)} tokens a second.`, panel: scene("runningLimit", 3) },
+        { say: `Our first test used a file of ${gb(firstFile)} GB. Its parameters take fewer bits each, and how that works comes after this.\nIf each token reads the whole file, the ceiling is about ${ceiling} tokens a second.`, pic: `The file of ${gb(firstFile)} GB, and ${bandwidth / 1e9} ÷ ${gb(firstFile)} = about ${ceiling} tokens a second.`, panel: scene("runningLimit", 4) },
+        { say: `We measured about ${measured} a second, one token every ${short.each.toFixed(0)} milliseconds.\nA real speed stays below the ceiling.`, pic: `Two bars: the ceiling ${ceiling}, and the measured ${measured} tokens a second.`, panel: scene("runningLimit", 5) },
         { say: "A mixture of experts reads only the parts that it uses.\nSo it can write faster than its size suggests.", pic: "A block of parameters in several parts. Only two of them travel to the processor.", panel: scene("runningLimit", 6) },
         { say: "Prefill is different: many tokens use the same parameters after one read.\nSo there, the calculation is usually the limit, and not the memory.", pic: "One read of the parameters serves many tokens of the prompt at once.", panel: scene("runningLimit", 7) },
         { say: "Decode also reads the KV cache, because each new token compares with all kept keys.\nSo a very long chat can write more slowly.", pic: "Beside the parameters, the KV cache travels to the processor too, and it is longer for a long chat.", panel: scene("runningLimit", 8) },
-        { say: "Some programs let a small model guess the next few tokens.\nThe guesses are known, so the large model can check them all in one forward pass, like a short prompt.", pic: "A small model writes three guesses. The large model takes all three through its layers together.", panel: scene("runningLimit", 9) },
-        { say: "The guesses that are wrong are thrown away. The right ones are kept, several tokens for one pass.\nThis is [[speculative-decoding|speculative decoding]].", pic: "Two guesses get a tick and stay. The third gets a cross and is thrown away.", panel: scene("runningLimit", 10) },
+        { say: `This fits our first test. After the long prompt, the cache is about ${gb(longCache)} GB beside the file of ${gb(firstFile)} GB.\nEach token reads about a third more, and took ${long.each.toFixed(0)} milliseconds, not ${short.each.toFixed(0)}.`, pic: `Two bars of what one token reads: the file, ${gb(firstFile)} GB, in ${short.each.toFixed(0)} ms, and the file with a cache of ${gb(longCache)} GB, in ${long.each.toFixed(0)} ms.`, panel: scene("runningLimit", 9) },
+        { say: "Some programs let a small model guess the next few tokens.\nThe guesses are known, so the large model can check them all in one forward pass, like a short prompt.", pic: "A small model writes three guesses. The large model takes all three through its layers together.", panel: scene("runningLimit", 10) },
+        { say: "The guesses that are wrong are thrown away. The right ones are kept, several tokens for one pass.\nThis is [[speculative-decoding|speculative decoding]].", pic: "Two guesses get a tick and stay. The third gets a cross and is thrown away.", panel: scene("runningLimit", 11) },
       ],
     },
     {
@@ -267,13 +207,13 @@ export const lesson: Lesson = {
       keep: "Quantization makes a model smaller and faster to write. It can make answers worse, so test with many questions.",
       beats: [
         { say: "So can each parameter take less room? Storing numbers with fewer bits is [[quantization]], which vector indexes use too.\n16 bits are 2 bytes, and 4 bits are half a byte.", pic: "One number in 16, 8 and 4 bits, as blocks that get shorter.", panel: scene("runningSmall", 0) },
-        { say: `We took one small model in three files, with 16, 8 and 4 bits: ${and(formats.map((f) => gb(data.files[f].file_bytes)))} GB.\n“4-bit” is the name of the file. Some parameters use more bits, so the average is ${(data.files.q4_K_M.file_bytes * 8 / data.files.q4_K_M.parameters).toFixed(2)}.`, pic: `Three files as bars: ${formats.map((f) => gb(data.files[f].file_bytes)).join(", ")} GB.`, panel: scene("runningSmall", 1) },
-        { say: `Smaller files wrote faster. Compared with 16 bits, 8 bits wrote about ${middle(faster("q8_0")).toFixed(1)} times as fast.\n4 bits wrote ${span(faster("q4_K_M"), 1)} times as fast.`, pic: `Three bars for the speed: 16 bits as 1, 8 bits ${middle(faster("q8_0")).toFixed(1)}, 4 bits ${span(faster("q4_K_M"), 1)}.`, panel: scene("runningSmall", 2) },
+        { say: `We took one small model in three files, with 16, 8 and 4 bits: ${and(fileBytes.map((b) => gb(b)))} GB.\n“4-bit” is the name of the file. Some parameters use more bits, so the average is ${bitsOfFile.toFixed(2)}.`, pic: `Three files as bars: ${fileBytes.map((b) => gb(b)).join(", ")} GB.`, panel: scene("runningSmall", 1) },
+        { say: `Smaller files wrote faster. Compared with 16 bits, 8 bits wrote about ${middle(FASTER.q8_0).toFixed(1)} times as fast.\n4 bits wrote ${span(FASTER.q4_K_M, 1)} times as fast.`, pic: `Three bars for the speed: 16 bits as 1, 8 bits ${middle(FASTER.q8_0).toFixed(1)}, 4 bits ${span(FASTER.q4_K_M, 1)}.`, panel: scene("runningSmall", 2) },
         { say: `The 4-bit file is ${sizeRatio.toFixed(0)} times smaller, but not ${sizeRatio.toFixed(0)} times as fast.\nThere is less to read, but the calculation and the KV cache do not shrink.`, pic: "Time for one token in two parts: reading the file, which gets shorter, and calculation and KV cache, which stay.", panel: scene("runningSmall", 3) },
-        { say: `Fewer bits did not shorten the start. Prefill read about ${count(Math.round(prefill("fp16") / 10) * 10)} tokens a second with 16 bits, and ${count(Math.round(prefill("q4_K_M") / 10) * 10)} with 4.\nA slow start needs a shorter prompt, or a reused one.`, pic: `Two bars of almost the same length for prefill: 16 bits and 4 bits.`, panel: scene("runningSmall", 4) },
+        { say: `Fewer bits did not shorten the start. Prefill read about ${count(Math.round(PREFILL.fp16 / 10) * 10)} tokens a second with 16 bits, and ${count(Math.round(PREFILL.q4_K_M / 10) * 10)} with 4.\nA slow start needs a shorter prompt, or a reused one.`, pic: `Two bars of almost the same length for prefill: 16 bits and 4 bits.`, panel: scene("runningSmall", 4) },
         { say: `And the answers? We asked ${asked} questions, and a program looked for the needed words. The three files got ${and(right.map(String))} right.\nThese questions do not show a difference.`, pic: `Under each file, its right answers: ${right.map((r) => `${r} of ${asked}`).join(", ")}.`, panel: scene("runningSmall", 5) },
-        { say: `So we tried a finer test: at ${count(data.next.fp16.places)} places in our help pages, which token does each file find most likely?\nWe compared with the 16-bit file.`, pic: "A line of text with one place marked. Each file names its most likely next token there.", panel: scene("runningSmall", 6) },
-        { say: `The 8-bit file named another token at ${changed("q8_0")} places, and the 4-bit file at ${changed("q4_K_M")}.\nThe 4-bit file also gave the real next token a lower probability on average.`, pic: `Two counts of places with another top token: ${changed("q8_0")} for 8 bits and ${changed("q4_K_M")} for 4 bits.`, panel: scene("runningSmall", 7) },
+        { say: `So we tried a finer test: at ${count(places)} places in our help pages, which token does each file find most likely?\nWe compared with the 16-bit file.`, pic: "A line of text with one place marked. Each file names its most likely next token there.", panel: scene("runningSmall", 6) },
+        { say: `The 8-bit file named another token at ${CHANGED.q8_0} places, and the 4-bit file at ${CHANGED.q4_K_M}.\nThe 4-bit file also gave the real next token a lower probability on average.`, pic: `Two counts of places with another top token: ${CHANGED.q8_0} for 8 bits and ${CHANGED.q4_K_M} for 4 bits.`, panel: scene("runningSmall", 7) },
         { say: "So 4 bits can make a model worse, in ways that a few questions miss.\nTest with your own questions, and with many of them.", pic: "Many of your own questions go to the 4-bit file, and each answer is marked right or wrong.", panel: scene("runningSmall", 8) },
       ],
     },
@@ -283,7 +223,7 @@ export const lesson: Lesson = {
       options: ["The 4-bit file, as the others are too large", "The 8-bit file, as it loses less than 4 bits", "The 16-bit file, as the GPU reads it in parts"], ok: 0,
       miss: { 1: "At 1 byte each, the parameters alone need 70 GB, which is more than 64 GB.", 2: "At 2 bytes each, the parameters need 140 GB. All of them must be in the memory of the GPU to run at full speed." },
       hint: "Multiply the parameters by the bytes of each one.",
-      then: [`At 4 bits, the simple count is 35 GB, and a real file can be about ${Math.round(70 * data.files.q4_K_M.file_bytes * 8 / data.files.q4_K_M.parameters / 8)} GB. The KV caches need room too. At 8 bits, 70 GB are already too many.`],
+      then: [`At 4 bits, the simple count is 35 GB, and a real file can be about ${Math.round(70 * bitsOfFile / 8)} GB. The KV caches need room too. At 8 bits, 70 GB are already too many.`],
     },
     {
       id: "queue", kind: "show", title: "Many users at once",
