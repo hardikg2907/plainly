@@ -42,20 +42,24 @@ export interface Field {
 }
 
 /** A request or a reply as JSON. A lit field stands in full, in a frame. The others stay short, and each keeps its place. */
-export const Json = ({ title, fields, className }: { title?: ReactNode; fields: Field[]; className?: string }) => (
-  <div className={cn("w-full rounded-lg border bg-card py-[0.45em] text-left", className)}>
-    {title ? <p className="t-small px-[0.9em] text-muted-foreground">{title}</p> : null}
-    <div className="font-mono text-[max(var(--smallest),0.85em)] leading-snug">
-      <p className="px-[0.9em]">{"{"}</p>
-      {fields.map((f) => (
-        <div key={f.name} {...now(!!f.lit)} className={cn("mx-[0.3em] rounded border-[1.5px] border-transparent py-[0.1em] pr-[0.4em] pl-[3ch] -indent-[2ch]", f.lit && "border-foreground bg-accent", f.gone && "text-muted-foreground line-through")}>
-          <span className={cn(f.lit && "font-bold")}>"{f.name}"</span>: {f.lit ? f.value : (f.less ?? f.value)}
-        </div>
-      ))}
-      <p className="px-[0.9em]">{"}"}</p>
+export const Json = ({ title, fields, className }: { title?: ReactNode; fields: Field[]; className?: string }) => {
+  // A line that is taken out is not part of the JSON, so the field before it has no comma.
+  const last = fields.map((f) => !f.gone).lastIndexOf(true);
+  return (
+    <div className={cn("w-full rounded-lg border bg-card py-[0.45em] text-left", className)}>
+      {title ? <p className="t-small px-[0.9em] text-muted-foreground">{title}</p> : null}
+      <div className="font-mono text-[max(var(--smallest),0.85em)] leading-snug">
+        <p className="px-[0.9em]">{"{"}</p>
+        {fields.map((f, i) => (
+          <div key={f.name} {...now(!!f.lit)} className={cn("mx-[0.3em] rounded border-[1.5px] border-transparent py-[0.1em] pr-[0.4em] pl-[3ch] -indent-[2ch]", f.lit && "border-foreground bg-accent", f.gone && "text-muted-foreground line-through")}>
+            <span className={cn(f.lit && "font-bold")}>"{f.name}"</span>: {f.lit ? f.value : (f.less ?? f.value)}{i < last ? "," : null}
+          </div>
+        ))}
+        <p className="px-[0.9em]">{"}"}</p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /** What a model wrote, where two stars mean bold. */
 export const Said = ({ text }: { text: string }) => <>{text.split("**").map((part, i) => (i % 2 ? <b key={i} className="font-semibold">{part}</b> : part))}</>;
