@@ -84,7 +84,9 @@ export function plainError(python: string, names: string[] = [], functions: stri
   if (sign) return SIGNS[sign] ?? `Python does not know the sign ${sign}.`;
   if (/invalid decimal literal/.test(python)) return `Python can't read this line. ${TIMES}`;
   if (/^IndentationError|^TabError/.test(python)) return "Python can't read this line. Look at the spaces at its start: lines that belong together need the same number.";
-  if (/^SyntaxError/.test(python)) return "Python can't read this line. Look at the signs: each bracket and each quote needs a second one that closes it.";
+  if (/^SyntaxError.*(never closed|unmatched|unterminated|does not match)/.test(python)) return "Python can't read this line. Look at the signs: each bracket and each quote needs a second one that closes it.";
+  if (/^SyntaxError.*Maybe you meant '=='/.test(python)) return "Python can't read this line. To compare two values, write `==`. One `=` gives a name to a value.";
+  if (/^SyntaxError/.test(python)) return "Python can't read this line. Look for a sign or a word that does not belong there, or one that is missing.";
   if (/^RecursionError/.test(python)) return "This function calls itself again and again, without an end.";
   if (/^ZeroDivisionError/.test(python)) return "Here Python must divide by 0, and nobody can do that.";
   if (/^IndexError/.test(python)) return "This list has no item at that place. The first item has the place 0.";

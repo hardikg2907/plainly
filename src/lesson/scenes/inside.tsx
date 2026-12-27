@@ -15,11 +15,11 @@ export const BOXMSG = ["The", "box", "is", "light"], ROOMMSG = ["The", "room", "
 export function Grid({ words, head = "Looks ↓ at →", first, scores, open, tight }: { words: string[]; head?: string; first?: boolean; scores?: (number | string)[][]; open?: boolean; tight?: boolean }) {
   return (
     <table className={cn("mx-auto border-separate text-center", tight && "text-[0.8em]")} style={{ borderSpacing: tight ? "0.15em" : "0.25em" }}>
-      <thead><tr><td className="t-small text-muted-foreground">{head}</td>{words.map((w, i) => <th key={i} className={cn("t-small px-[0.2em] font-medium", first && !i && "font-semibold underline underline-offset-4")}>{w}</th>)}</tr></thead>
+      <thead><tr><td className="t-small text-muted-foreground">{head}</td>{words.map((w, i) => <th key={i} scope="col" className={cn("t-small px-[0.2em] font-medium", first && !i && "font-semibold underline underline-offset-4")}>{w}</th>)}</tr></thead>
       <tbody>
         {words.map((w, r) => (
           <tr key={r}>
-            <th className="t-small pr-[0.4em] text-right font-medium">{w}</th>
+            <th scope="row" className="t-small pr-[0.4em] text-right font-medium">{w}</th>
             {words.map((_, c) => <td key={c} aria-label={c > r && !open ? "blocked" : scores ? undefined : "sees"} className={cn("sc-fade w-[2.6em] rounded-[0.25em] border font-semibold tabular-nums", tight ? "h-[1.35em]" : "h-[1.7em]", c > r && !open ? "border-dashed border-muted-foreground" : first && !c ? "border-foreground bg-foreground/70" : scores ? "bg-card" : "bg-foreground/25")} style={wait(r * 90)}>{c > r && !open ? null : scores?.[r]![c]}</td>)}
           </tr>
         ))}

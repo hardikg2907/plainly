@@ -242,7 +242,7 @@ function Finished({ lesson, step, parts, gaps, save, python, moved, ran, onRan }
     const result = await python.ask(now, []);
     if (!result || !here.current) return;
     // The closing words speak about what came out, so they wait for a run without a mistake.
-    if (typeof result === "object" && !result.error) onRan();
+    if (typeof result === "object" && !result.error && result.printed) onRan();
     setOut(result);
   };
   const change = (line: string) => { const next = withLastLine(code, line); setCode(next); void run(next); };

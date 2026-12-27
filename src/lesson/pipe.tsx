@@ -87,9 +87,11 @@ interface Props {
   used?: NodeId[];
   /** True when some moment of the lesson writes a note under a box, so the height never changes. */
   notes?: boolean;
+  /** True where a low window has to bring the box in focus into view. */
+  marked?: boolean;
 }
 /** The diagram that grows through a lesson. Keep it mounted between steps, so only new parts move. */
-export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = false }: Props) {
+export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = false, marked = false }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const { width, scale } = useRoom(holder, 724);
   const { at, height, narrow } = layoutOf(used, width, useShort(), notes);
@@ -123,7 +125,7 @@ export function PipeDiagram({ pipe, seen = pipe.show, used = pipe.show, notes = 
           const right = !beside && edges(pipe.show).some(([a, b]) => a === n && spot(b).y > s.y + s.h);
           const stop = pipe.ride?.indexOf(n) ?? -1;
           return (
-            <g key={n} data-node={n} className={cn(split ? "pipe-split" : isNew(n) && "pipe-grow")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : undefined}>
+            <g key={n} data-node={n} data-now={marked && pipe.focus === n ? "" : undefined} className={cn(split ? "pipe-split" : isNew(n) && "pipe-grow")} style={split ? ({ "--from": n === "meaning" ? "24px" : "-24px" } as CSSProperties) : undefined}>
               <Box id={n} spot={s} scale={scale} focus={pipe.focus === n} past={pipe.past?.includes(n)} stop={stop < 0 ? undefined : 200 + stop * LEG} />
               {note ? (
                 <text x={beside ? s.x + s.w / 2 + 10 : right ? s.x + 7 : s.x} y={beside ? s.y + 5 : s.y + s.h / 2 + (narrow ? 17 : 20)} textAnchor={beside || right ? "start" : "middle"}

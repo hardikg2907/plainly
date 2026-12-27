@@ -373,6 +373,14 @@ describe("drawing", () => {
   it("reads typed numbers", () => {
     expect([readNumber("0,5"), readNumber("1/2"), readNumber(" 4 "), readNumber(""), readNumber("1/0"), readNumber("x")]).toEqual([0.5, 0.5, 4, null, null, null]);
   });
+  it("reads a comma between thousands only where the answer is large", () => {
+    const bytes = { value: 147_456, unit: "bytes" };
+    expect(["147,456", "147 456", "147,456 bytes", "147456"].map((t) => readNumber(t, bytes))).toEqual([147_456, 147_456, 147_456, 147_456]);
+    expect([readNumber("1,000", { value: 1000 }), readNumber("0,375", { value: 0.375 }), readNumber("−0,755", { value: -0.755 })]).toEqual([1000, 0.375, -0.755]);
+  });
+  it("reads a number with its unit", () => {
+    expect([readNumber("42.2%", { value: 42.2, unit: "%" }), readNumber("88.1 %", { value: 88.1 }), readNumber("9 Chunks", { value: 9, unit: "chunks" }), readNumber("%")]).toEqual([42.2, 88.1, 9, null]);
+  });
   it.each([[343, false], [660, true], [724, false], [880, false]])("the boxes of every lesson fit side by side at %i wide", (width, short) => {
     for (const l of LESSONS) {
       const used = usedBoxes(l), { at, height } = layoutOf(used, width, short, true);

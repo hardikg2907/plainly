@@ -80,11 +80,11 @@ const KINDS = ["query", "key", "value"];
 /** Three tokens of the message, each with its three vectors. `rows` is how many of them have a name by now. */
 const Vectors = ({ rows, on }: { rows: number; on?: [number, number] }) => (
   <table className="mx-auto border-separate text-center" style={{ borderSpacing: "0.6em" }}>
-    <thead><tr><td />{THREE.map((t) => <th key={t} className="font-normal"><Tok t={t} on={t === "light"} /></th>)}</tr></thead>
+    <thead><tr><td />{THREE.map((t) => <th key={t} scope="col" className="font-normal"><Tok t={t} on={t === "light"} /></th>)}</tr></thead>
     <tbody>
       {KINDS.map((kind, k) => (
         <tr key={kind}>
-          <th className="t-small text-left font-semibold">{k < rows ? kind : ""}</th>
+          <th scope="row" className="t-small text-left font-semibold">{k < rows ? kind : ""}</th>
           {THREE.map((t, i) => <td key={t}><Vec of={k < rows ? [QUERIES, BOX.keys, BOX.values][k]![i] : undefined} on={on?.[0] === k && on[1] === i} /></td>)}
         </tr>
       ))}
@@ -148,11 +148,11 @@ const CELL = "border-l px-[0.3em] py-[0.25em] text-center whitespace-nowrap tabu
 /** The hand example as a table, with the tokens in the same places as in the pictures with lines. */
 const Table = ({ head, rows, out }: { head: string[]; rows: { name: string; cells: ReactNode[]; on?: boolean }[]; out?: boolean }) => (
   <table className="t-small mx-auto border-collapse">
-    <thead><tr className="border-b-[1.5px] border-muted-foreground"><td />{out ? <th className="px-[0.3em] pb-[0.3em] font-normal text-muted-foreground"><Tok t="The" quiet /><span className="block">left out</span></th> : null}{head.map((t) => <th key={t} className="px-[0.3em] pb-[0.3em] font-normal"><Tok t={t} on={t === "light"} /></th>)}</tr></thead>
+    <thead><tr className="border-b-[1.5px] border-muted-foreground"><td />{out ? <th scope="col" className="px-[0.3em] pb-[0.3em] font-normal text-muted-foreground"><Tok t="The" quiet /><span className="block">left out</span></th> : null}{head.map((t) => <th key={t} className="px-[0.3em] pb-[0.3em] font-normal"><Tok t={t} on={t === "light"} /></th>)}</tr></thead>
     <tbody>
       {rows.map((row) => (
         <tr key={row.name} className={cn("sc-fade border-b", row.on && "bg-accent font-semibold")}>
-          <th className="pr-[0.5em] text-left font-medium">{row.name}</th>
+          <th scope="row" className="pr-[0.5em] text-left font-medium">{row.name}</th>
           {out ? <td /> : null}
           {row.cells.map((cell, i) => <td key={i} className={CELL}>{cell}</td>)}
         </tr>
