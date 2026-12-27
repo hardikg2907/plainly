@@ -5,3 +5,4 @@ public/pyodide
 .env*
 .DS_Store
 .play
+*.tsbuildinfo
