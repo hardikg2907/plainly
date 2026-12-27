@@ -247,7 +247,7 @@ export const lesson: Lesson = {
       keep: "Compare old and new question by question. Treat each changed question as a coin.",
       beats: [
         { say: "There is a sharper test than two intervals, because both searches got the same questions.\nSo you can compare them one question at a time.", pic: "A pair of results for each question: the old search above, the new one below.", panel: scene("flips", 0) },
-        { say: "A question that both got right, or both wrong, says nothing about the difference.\nSo keep only the changed ones.", pic: "The pairs that are equal turn pale, and the changed ones stay.", panel: scene("flips", 1) },
+        { say: "A question that both got right, or both wrong, says nothing about the difference.\nSo keep only the changed ones.", pic: "The pairs that are equal fade, and the changed ones stay.", panel: scene("flips", 1) },
         { say: `Take the plain questions. ${CHANGED.plain.better || "None"} got better, and ${CHANGED.plain.worse} got worse.\nThat looks bad. Can luck do it?`, pic: `${CHANGED.plain.worse} changed questions, all “worse”.`, panel: scene("flips", 2) },
         { say: "Say the new search were no better and no worse.\nThen each changed question could go either way, like a coin with “better” and “worse”.", pic: `${CHANGED.plain.worse} coins, each one still in the air: better or worse.`, panel: scene("flips", 3) },
         { say: `How often do all ${CHANGED.plain.worse} coins fall on “worse”? Each one does it half the time.\nSo it is 1/2 × 1/2 × 1/2 = 1/${2 ** CHANGED.plain.worse}.`, pic: `Three coins, all “worse”, with 1/2 under each and 1/${2 ** CHANGED.plain.worse} for the row.`, panel: scene("flips", 4) },

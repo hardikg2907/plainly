@@ -2,20 +2,20 @@ import { o } from "../case-option";
 import type { Check } from "../types";
 
 export const cases: Check[] = [
-  { id: "running-1", ask: "Your chat app shows nothing for 5 seconds, and then the text flows fast. Where do you look first?", ok: 0, options: [
-    o("At what happens before the first token, such as a long prompt", "The wait is TTFT. It holds prefill, a queue and the load of the model."),
-    o("At the decode speed, and pick a model that writes faster", "The text flows fast already, so decode is not the slow part."),
-    o("At the limit for the answer, and allow fewer output tokens", "A shorter answer ends sooner, but it does not start sooner."),
+  { id: "running-1", ask: "You switch on thinking for your model. Now the first word that users see comes many seconds later. What do you change?", ok: 0, options: [
+    o("Turn thinking off for the questions that don’t need it", "The model writes hidden tokens before the first word, one forward pass each."),
+    o("Put the system prompt first, so that it can be reused", "The prompt did not change. The new wait is the hidden tokens that the model writes first."),
+    o("Allow a shorter visible answer, so that it starts sooner", "That limit cuts the end. The hidden tokens still come before the first word."),
   ] },
   { id: "running-2", ask: "A teammate turns off the KV cache to save memory. What changes for long answers?", ok: 1, options: [
     o("They get worse, because the model forgets what it wrote", "The model reads the whole text again, so nothing is forgotten."),
     o("They stay the same, and take far longer to write", "Without the cache, every forward pass computes all earlier tokens again."),
     o("Nothing changes, as the model is stateless in any case", "The cache does not change the answer, but it saves a large part of the work."),
   ] },
-  { id: "running-3", ask: "A model has 13 billion parameters with 8 bits each. About how much memory do the parameters take?", ok: 2, options: [
-    o("About 26 GB, as each number takes 2 bytes", "8 bits are 1 byte. 2 bytes are 16 bits."),
-    o("About 104 GB, as each number takes 8 bytes", "8 is the number of bits, and not of bytes."),
-    o("About 13 GB, as each number takes 1 byte", "13 billion × 1 byte = 13 GB, and a real file is a little larger."),
+  { id: "running-3", ask: "A 16-bit model takes 14 of the 16 GB of your GPU. Few chats run at once, and the others wait. How do you let more chats run?", ok: 2, options: [
+    o("Move to a GPU with twice the cores and the same 16 GB", "More cores do not make room. Each chat still needs its cache in memory."),
+    o("Run fewer chats in each batch, so that each one writes faster", "Each one then writes faster, but even more chats have to wait."),
+    o("Load an 8-bit file of the model, and test its answers", "The parameters take about half the room, and the rest can hold more KV caches."),
   ] },
   { id: "running-4", ask: "Your own server keeps the KV cache. Each prompt starts with the user’s name, then 2,000 tokens of instructions. Answers start slowly. What do you change?", ok: 1, options: [
     o("Remove the name, so that every prompt is exactly the same", "The answer may need the name. It only has to stand after the instructions."),

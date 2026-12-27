@@ -261,7 +261,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "So remove the strange tokens before you sample. The setting [[top-k|top-k]] does this.\nIt keeps only a fixed number of tokens, the likeliest ones.", pic: "“be”, “arrive” and “ship” with their probabilities. All other tokens are crossed out.", panel: scene("cut", 0) },
         { say: `With top-k 3, three tokens stay. Then divide each probability by their new total, ${TOP_K.total}.\n“Be” gets ${TOP_K.rows[0]!.before} ÷ ${TOP_K.total}, which is ${TOP_K.rows[0]!.after}.`, pic: `Under “top-k 3”, each probability before and after the division.`, panel: scene("cut", 1) },
-        { say: "A second setting, [[top-p|top-p]], keeps the likeliest tokens until their probabilities add up to a limit, such as 95%.\nSo the number of tokens changes from one place to the next.", pic: "Tokens are added from the top until their sum reaches 95%. The rest is greyed out.", panel: scene("cut", 2) },
+        { say: "A second setting, [[top-p|top-p]], keeps the likeliest tokens until their probabilities add up to a limit, such as 95%.\nSo the number of tokens changes from one place to the next.", pic: "Tokens are added from the top until their sum reaches 95%. The rest fades.", panel: scene("cut", 2) },
         { say: `At temperature 2 again, but with top-k 20 and top-p 0.95, ${cut.right} answers were right. With every token, only ${hot.right}.\nTemperature 0 gave ${right("pure", 0).right}, so for facts, start low.`, pic: `Three bars: ${hot.right} right without the cut, ${cut.right} with it, and ${right("pure", 0).right} at temperature 0.`, panel: scene("cut", 3) },
       ],
     },

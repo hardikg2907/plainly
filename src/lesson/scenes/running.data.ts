@@ -47,9 +47,13 @@ export const log = data.kv_log.find((r) => r.cells === 4096 && r.kind === "f16")
 export const formats = ["fp16", "q8_0", "q4_K_M"] as const;
 const speed = (series: string, format: string) => middle(data.speed.filter((r) => r.series === series && r.format === format).map((r) => r.tokens_per_s));
 const faster = (format: string) => ["s1", "s2"].map((s) => speed(s, format) / speed(s, "fp16"));
-const prefill = (format: string) => middle(data.speed.filter((r) => r.series === "s2" && r.format === format).map((r) => r.prefill_tokens_per_s));
+const prefill = (series: string, format: string) => middle(data.speed.filter((r) => r.series === series && r.format === format).map((r) => r.prefill_tokens_per_s));
 export const FASTER = { q8_0: faster("q8_0"), q4_K_M: faster("q4_K_M") };
-export const PREFILL = { fp16: prefill("fp16"), q4_K_M: prefill("q4_K_M") };
+/** Prefill speed with 4 bits, where 16 bits is 1, in each series. */
+export const PREFILL = ["s1", "s2"].map((s) => prefill(s, "q4_K_M") / prefill(s, "fp16"));
+// A simple model of the time of one token: reading the file, and a rest that is the same for both files. In bytes of reading, the rest follows from the two measured speeds.
+const slower = (FASTER.q4_K_M[0]! + FASTER.q4_K_M[1]!) / 2;
+export const restBytes = (data.files.fp16.file_bytes - slower * data.files.q4_K_M.file_bytes) / (slower - 1);
 export const sizeRatio = data.files.fp16.file_bytes / data.files.q4_K_M.file_bytes;
 export const firstFile = data.files.q4_K_M.file_bytes;
 export const right = formats.map((f) => data.answers[f].filter((r) => r.ok).length);

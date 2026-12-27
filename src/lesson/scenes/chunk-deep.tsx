@@ -251,7 +251,7 @@ function Long({ at }: { at: number }) {
         {/* On a phone the whole sentence has room only while the words are about it. */}
         <p className={cn("t-small mt-[0.6em]", read && "opacity-50", at === 0 && "invisible")}>{stacked && at === 2 ? "The last sentence" : <Mark>{FACT}</Mark>}</p>
       </div>
-      {read ? <p className="sc-fade t-small mt-[0.4em] text-right text-muted-foreground" style={wait(500)}>Pale: not read</p> : null}
+      {read ? <p className="sc-fade t-small mt-[0.4em] text-right text-muted-foreground" style={wait(500)}>Faded: not read</p> : null}
     </div>
   );
 }

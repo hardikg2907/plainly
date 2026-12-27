@@ -21,7 +21,7 @@ export const Model = ({ children, className, name }: { children?: ReactNode; cla
   </Frame>
 );
 
-/** Two requests on the same time scale: the longer wait is the whole width of the bar part. The token marks after it are enlarged. */
+/** Two requests on the same time scale: the longer wait is the whole width of the bar part. The next tokens stand in a second, larger scale of their own. */
 const LINES = [{ name: "First request", r: short }, { name: "Second request", r: long }] as const;
 const Times = ({ at }: { at: number }) => (
   <Box className="max-w-[26em]">
@@ -37,26 +37,28 @@ const Times = ({ at }: { at: number }) => (
           <div className="relative mt-[0.3em] h-[1.5em]">
             <span aria-hidden="true" className="sc-bar absolute top-[0.55em] left-0 h-[0.4em] rounded-[2px] bg-foreground/35" style={{ width: `${share}%` }} />
             <span aria-hidden="true" className="sc-in absolute top-[0.3em] size-[0.9em] -translate-x-1/2 rounded-full bg-foreground" style={{ left: `${share}%`, ...wait(500) }} />
-            {at >= 1 && at !== 8 ? (
-              <span aria-hidden="true" className="absolute top-[0.3em] flex" style={{ left: `calc(${share}% + 0.9em)`, gap: `${r.each / 30}em` }}>
-                {[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="sc-fade block h-[0.9em] w-[2px] bg-foreground" style={wait(100 + k * 90)} />)}
-              </span>
-            ) : null}
           </div>
           <p className="t-small flex justify-between gap-[0.6em] text-muted-foreground">
             <span style={{ paddingLeft: i ? `calc(${share}% - 4em)` : 0 }}>first token: <b className="font-semibold text-foreground tabular-nums">{first}</b></span>
-            {at === 1 ? <span className="sc-fade whitespace-nowrap">then every {r.each.toFixed(0)} ms</span> : null}
           </p>
+          {at >= 1 && at !== 8 ? (
+            <div className="mt-[0.2em] flex items-center gap-[0.6em]">
+              <span aria-hidden="true" className="relative h-[0.9em] w-[55%] border-b border-border">
+                {[1, 2, 3, 4, 5, 6].map((k) => <i key={k} className="sc-fade absolute top-0 h-[0.9em] w-[2px] -translate-x-full bg-foreground" style={{ left: `${(100 * k * r.each) / (6 * Math.max(short.each, long.each))}%`, ...wait(100 + k * 90) }} />)}
+              </span>
+              {at === 1 ? <span className="sc-fade t-small whitespace-nowrap text-muted-foreground">then every {r.each.toFixed(0)} ms</span> : null}
+            </div>
+          ) : null}
           {at === 8 ? (
-            <div className="sc-fade mt-[0.2em]" style={{ width: `max(${share}%, 3.2em)` }}>
-              <span aria-hidden="true" className="block h-[0.45em] border-x-[1.5px] border-b-[1.5px] border-foreground" />
-              <span className="block text-center font-semibold">TTFT</span>
+            <div className="sc-fade mt-[0.2em] flex items-center gap-[0.4em]">
+              <span aria-hidden="true" className="block h-[0.45em] flex-none border-x-[1.5px] border-b-[1.5px] border-foreground" style={{ width: `${share}%` }} />
+              <span className="font-semibold">TTFT</span>
             </div>
           ) : null}
         </div>
       );
     })}
-    {at >= 1 && at !== 8 ? <Label>One mark is one token</Label> : null}
+    {at >= 1 && at !== 8 ? <Label>Small lines: the next tokens, larger. One mark is one token.</Label> : null}
   </Box>
 );
 
@@ -64,6 +66,9 @@ const PROMPT_WORDS = ["Where", "is", "my", "lamp", "?"];
 const Toks = ({ list, on, ms = 0 }: { list: string[]; on?: boolean; ms?: number }) => (
   <Row className="gap-[0.25em]">{list.map((t, i) => <span key={i} className="sc-in" style={wait(ms + i * 70)}><Tok t={t} on={on} /></span>)}</Row>
 );
+/** The prompt before the answer, in a quiet form. */
+export const Asked = () => <p className="t-small text-center text-muted-foreground">prompt: <span className="rounded border bg-card px-[0.4em] whitespace-nowrap">Where is my lamp ?</span></p>;
+const Prompt = () => <span className="t-small self-center rounded border bg-card px-[0.4em] text-muted-foreground">prompt</span>;
 /** One way of tokens through the layers. */
 const Pass = ({ tokens, out, label, model }: { tokens: string[]; out: string; label: ReactNode; model?: string }) => (
   <Box className="max-w-[20em] items-stretch text-center !gap-[0.45em]">
@@ -75,12 +80,11 @@ const Pass = ({ tokens, out, label, model }: { tokens: string[]; out: string; la
     <Row><span className="sc-in" style={wait(600)}><Tok t={out} on /></span></Row>
   </Box>
 );
-const STEPS = [["Your", "lamp"], ["lamp", "will"], ["will", "be"]] as const;
-const Small = ({ from, to, ms = 0 }: { from: ReactNode; to: ReactNode; ms?: number }) => (
-  <div className="sc-in flex items-center justify-center gap-[0.5em]" style={wait(ms)}>
-    <span className="min-w-[3.5em] text-right">{from}</span><Arrow />
-    <Cardlet className="t-small">model</Cardlet><Arrow />
-    <span className="min-w-[3.5em]">{to}</span>
+const STEPS = [[["Your"], "lamp"], [["Your", "lamp"], "will"], [["Your", "lamp", "will"], "be"]] as const;
+const Grown = ({ text, out, ms = 0 }: { text: readonly string[]; out: string; ms?: number }) => (
+  <div className="sc-in flex flex-col items-center gap-[0.2em]" style={wait(ms)}>
+    <Row className="gap-[0.25em]"><Prompt />{text.map((t) => <Tok key={t} t={t} />)}</Row>
+    <div className="flex items-center justify-center gap-[0.5em]"><Arrow /><Cardlet className="t-small">model</Cardlet><Arrow /><Tok t={out} on /></div>
   </div>
 );
 
@@ -92,7 +96,8 @@ export function RunningWait({ at }: { at: number }) {
   if (at === 6) return (
     <Box className="max-w-[22em]">
       <Title className="!mb-0 text-center">Decode: one pass for each token</Title>
-      {STEPS.map(([a, b], i) => <Small key={a} from={<Tok t={a} />} to={<Tok t={b} on />} ms={i * 450} />)}
+      <Asked />
+      {STEPS.map(([text, out], i) => <Grown key={out} text={text} out={out} ms={i * 450} />)}
       <Label>“Your” came out of the prefill</Label>
     </Box>
   );
@@ -107,8 +112,8 @@ export function RunningWait({ at }: { at: number }) {
     <Box className="max-w-[26em]">
       <Label>One request</Label>
       <div {...now(true)} className="flex flex-wrap items-stretch justify-center gap-[0.3em]">
-        {["queue", "load", "prefill"].map((n, i) => <Cardlet key={n} ms={i * 150} className={cn(i < 2 && "border-dashed border-control-border")}>{n}</Cardlet>)}
-        <Cardlet ms={600} className="border-dashed border-control-border">hidden tokens</Cardlet>
+        {["queue", "load", "prefill"].map((n, i) => <Cardlet key={n} ms={i * 150} className="text-center">{n}{i < 2 ? <span className="t-small block text-muted-foreground">not in each request</span> : null}</Cardlet>)}
+        <Cardlet ms={600} className="text-center">hidden tokens<span className="t-small block text-muted-foreground">not in each request</span></Cardlet>
         <Cardlet ms={800} on><b className="font-semibold">first token you see</b></Cardlet>
       </div>
       <div className="sc-fade" style={wait(900)}>
@@ -119,6 +124,7 @@ export function RunningWait({ at }: { at: number }) {
   );
 }
 
+export const STORED = ["the prompt", "Your", "lamp", "will"];
 /** The store beside the layers. It has this form each time that it comes back. */
 export const Store = ({ rows, fresh: added, className }: { rows: string[]; fresh?: boolean; className?: string }) => (
   <Frame name="KV cache" className={cn("!py-[0.4em] [&>p]:mb-[0.3em] [&>p]:justify-center", className)}>
@@ -134,9 +140,9 @@ export const Store = ({ rows, fresh: added, className }: { rows: string[]; fresh
   </Frame>
 );
 
-/** Tokens through the layers in one pass, on a scale of the longest pass. Pale: they went through before. */
+/** Tokens through the layers in one pass, on a scale of the longest pass. `seen` sets off the tokens that went through before. */
 const PASSES = [["Pass 1", PROMPT], ["Pass 2", PROMPT + 1], ["Pass 3", PROMPT + 2], [`Pass ${ANSWER}`, PROMPT + ANSWER - 1]] as const;
-const Passes = ({ pale }: { pale?: boolean }) => (
+const Passes = ({ seen }: { seen?: boolean }) => (
   <ul className="flex flex-col gap-[0.45em]">
     {PASSES.map(([name, n], i) => (
       <li key={name}>
@@ -145,8 +151,8 @@ const Passes = ({ pale }: { pale?: boolean }) => (
           <span className="font-medium whitespace-nowrap">{name}</span>
           <span className="block h-[1.3em]">
             <span className="sc-bar flex h-full" style={{ width: `${(100 * n) / (PROMPT + ANSWER - 1)}%`, ...wait(i * 200) }}>
-              <i className={cn("h-full flex-1 rounded-l-[2px]", pale && i ? "bg-foreground/15" : "bg-foreground/70")} />
-              {pale && i ? <i className="h-full w-[3px] bg-foreground" /> : null}
+              <i className={cn("h-full flex-1 rounded-l-[2px]", seen && i ? "bg-foreground/15" : "bg-foreground/70")} />
+              {seen && i ? <i className="h-full w-[3px] bg-foreground" /> : null}
             </span>
           </span>
           <b className="text-right font-semibold tabular-nums">{count(n)}</b>
@@ -160,9 +166,10 @@ const Said = ["Your", "lamp", "will", "be", "shipped"];
 export function RunningCache({ at }: { at: number }) {
   if (at === 0) return (
     <Box className="max-w-[24em] text-center">
+      <Asked />
       {[[Said.slice(0, 3), "be"], [Said.slice(0, 4), "shipped"]].map(([text, out], i) => (
         <div key={i} {...now(i === 1)} className="sc-in flex flex-col gap-[0.3em]" style={wait(i * 600)}>
-          <Toks list={text as string[]} />
+          <Row className="gap-[0.25em]"><Prompt />{(text as string[]).map((t) => <Tok key={t} t={t} />)}</Row>
           <Down />
           <div className="flex items-center justify-center gap-[0.6em]"><Cardlet>all layers</Cardlet><Arrow /><Tok t={out as string} on /></div>
         </div>
@@ -172,10 +179,10 @@ export function RunningCache({ at }: { at: number }) {
   if (at === 1 || at === 2) return (
     <Box className="max-w-[24em]">
       <Title className="!mb-0">Tokens through the layers in each pass</Title>
-      <Passes pale={at === 2} />
+      <Passes seen={at === 2} />
       {at === 2 ? (
         <>
-          <Label>Pale: went through before. Dark edge: the one new token.</Label>
+          <Label>The line at the end of a bar: the one new token. The rest of that bar went through before.</Label>
           <p {...now(true)} className="sc-in text-center font-semibold" style={wait(700)}>All {ANSWER} passes together: {count(without)} tokens</p>
         </>
       ) : null}
@@ -183,7 +190,9 @@ export function RunningCache({ at }: { at: number }) {
   );
   if (at === 3) return (
     <Box className="max-w-[26em] text-center">
+      <Asked />
       <Row className="gap-[0.3em]">
+        <span className="border-b-[3px] border-foreground pb-[0.2em]"><Prompt /></span>
         {["Your", "lamp"].map((t) => <span key={t} className="border-b-[3px] border-foreground pb-[0.2em]"><Tok t={t} /></span>)}
         <span className="pb-[0.2em]"><Tok t="will" on /></span>
         {["be", "shipped"].map((t, i) => <span key={t} className="sc-in opacity-60" style={wait(500 + i * 200)}><Tok t={t} /></span>)}
@@ -194,11 +203,12 @@ export function RunningCache({ at }: { at: number }) {
   );
   if (at === 4) return (
     <Box className="max-w-[26em] items-center">
+      <Asked />
       <div className="grid grid-cols-[1fr_auto] items-center gap-[0.8em]">
         <Model className="min-w-[7em]" />
-        <div {...now(true)}><Store rows={["Your", "lamp", "will"]} fresh /></div>
+        <div {...now(true)}><Store rows={STORED} fresh /></div>
       </div>
-      <Label>Two entries for each earlier token</Label>
+      <Label>A key and a value for each earlier token, of the prompt too</Label>
     </Box>
   );
   if (at === 5) return (
@@ -214,26 +224,22 @@ export function RunningCache({ at }: { at: number }) {
   );
   if (at === 6) return (
     <Box className="max-w-[28em] items-center">
+      <Asked />
       <div className="flex items-center gap-[0.6em]">
         <div {...now(true)} className="sc-left flex flex-col items-center gap-[0.2em]"><Tok t="be" on /><span className="t-small text-muted-foreground">new</span></div>
         <Arrow />
         <Model className="min-w-[6.5em]" />
       </div>
       <p className="t-small flex items-center gap-[0.3em] text-muted-foreground"><ArrowDownIcon aria-hidden="true" className="size-[1.1em] rotate-180" />keys and values of the others</p>
-      <Store rows={["Your", "lamp", "will"]} />
+      <Store rows={STORED} />
     </Box>
   );
   if (at === 7) return (
-    <Box className="max-w-[26em] items-center text-center">
-      <Cardlet ms={0} on><b className="font-semibold">Pass 1: {count(PROMPT)} tokens</b></Cardlet>
-      <div {...now(true)}>
-        <span aria-hidden="true" className="mx-auto grid w-fit grid-cols-[repeat(20,0.55em)] gap-[0.2em]">
-          {Array.from({ length: ANSWER - 1 }, (_, i) => <i key={i} className="sc-fade block size-[0.55em] rounded-[1px] bg-foreground" style={wait(200 + i * 6)} />)}
-        </span>
-        <p className="mt-[0.3em]">{ANSWER - 1} passes of 1 token each</p>
-      </div>
-      <p className="font-semibold tabular-nums">{count(PROMPT)} + {ANSWER - 1} = {count(withCache)}</p>
-      <Label>Token {ANSWER} comes out of the last pass and goes nowhere</Label>
+    <Box className="max-w-[28em]">
+      <Title className="!mb-0">Tokens read, with the cache</Title>
+      <div {...now(true)}><Bars label="6.5em" room="3.2em" thick="1.3em" gap="0.5em" rows={[{ label: "Pass 1", value: 1, text: count(PROMPT) }, { label: `${ANSWER - 1} passes`, value: (ANSWER - 1) / PROMPT, text: String(ANSWER - 1), strong: true }]} /></div>
+      <p className="text-center font-semibold tabular-nums">{count(PROMPT)} + {ANSWER - 1} = {count(withCache)}</p>
+      <Label>{ANSWER - 1} passes of 1 token each. Token {ANSWER} comes out of the last one and goes nowhere.</Label>
     </Box>
   );
   if (at === 8) return (
@@ -264,12 +270,13 @@ export function RunningCache({ at }: { at: number }) {
   return (
     <Box className="max-w-[26em] text-center">
       {[["1 token", 0], [`${count(PROMPT)} tokens`, 1]].map(([n, i]) => (
-        <div key={n} className="sc-in grid grid-cols-[6.5em_auto_1fr] items-center gap-[0.5em]" style={wait((i as number) * 300)}>
+        <div key={n} className="sc-in grid grid-cols-[6.5em_auto_1fr_auto] items-center gap-[0.5em]" style={wait((i as number) * 300)}>
           <Tok>{n}</Tok><Arrow />
           <Cardlet on><b className="font-semibold">all parameters</b></Cardlet>
+          <Cardlet>other work</Cardlet>
         </div>
       ))}
-      <Label>Both passes need the same parameters</Label>
+      <Label>Both passes need the same parameters, and the same other work</Label>
     </Box>
   );
 }
@@ -289,11 +296,18 @@ export const Strip = ({ name, kept, read, start, ms = 0, all }: { name: string; 
   </div>
 );
 
+const Swatch = ({ kept }: { kept?: boolean }) => <i aria-hidden="true" className={cn("inline-block size-[0.85em] rounded-[2px]", kept ? "border border-dashed border-muted-foreground bg-foreground/10" : "bg-foreground")} />;
+const Length = () => (
+  <div className="text-center">
+    <p className="font-semibold">The prompt, {count(fresh.tokens)} tokens</p>
+    <p className="t-small flex justify-center gap-[1em] text-muted-foreground"><span className="flex items-center gap-[0.35em]"><Swatch kept />kept</span><span className="flex items-center gap-[0.35em]"><Swatch />read</span></p>
+  </div>
+);
 export const Time = ({ children }: { children: ReactNode }) => <mark className="rounded-[0.2em] border-[1.5px] border-foreground bg-accent px-[0.2em] font-semibold text-foreground tabular-nums">{children}</mark>;
 export const Lines = ({ n = 3 }: { n?: number }) => <span aria-hidden="true" className="flex flex-col gap-[0.35em] py-[0.2em]">{Array.from({ length: n }, (_, i) => <i key={i} className={cn("block h-[0.1875rem] rounded-full bg-track", i === n - 1 && "w-2/3")} />)}</span>;
 const Sheet = ({ first, last, tokens }: { first: string; last: string; tokens?: boolean }) => (
   <Frame id="prompt" className="bg-card !py-[0.5em] [&>p]:mb-[0.3em]">
-    <p>Time: <Time>{first}</Time>. Ticket …</p>
+    <p>Time: <Time>{first}</Time>.</p>
     <p className="t-small text-muted-foreground">You are the support assistant of Deskly. Answer from the pages below.</p>
     <Lines n={4} />
     <p className="t-small text-muted-foreground">help pages</p>
@@ -306,12 +320,14 @@ export function RunningOrder({ at }: { at: number }) {
   if (at === 0) return <Box className="max-w-[24em]"><Sheet first="10:41" last="10:41" tokens /></Box>;
   if (at === 1) return (
     <Box className="max-w-[26em]">
+      <Length />
       <Strip name="First request" kept={0} read={fresh.tokens} start={fresh.start} all />
       <div {...now(true)}><Strip name="The same prompt again" kept={same.kept} read={same.read} start={same.start} ms={500} /></div>
     </Box>
   );
   if (at === 2) return (
     <Box className="max-w-[26em]">
+      <Length />
       <Strip name="The same prompt again" kept={same.kept} read={same.read} start={same.start} />
       <Label>The one token that is read is the last one</Label>
       <Cardlet ms={400}><p {...now(true)}>The customer’s question. The time is <Time>10:42</Time>.</p><Label>the question, with a new time</Label></Cardlet>
@@ -319,6 +335,7 @@ export function RunningOrder({ at }: { at: number }) {
   );
   return (
     <Box className="max-w-[26em]">
+      <Length />
       <Label>New time in the question only</Label>
       <Strip name="This request" kept={atEnd.kept} read={atEnd.read} start={atEnd.start} />
     </Box>
@@ -341,7 +358,7 @@ const Break = () => (
 );
 const Cut = ({ wrong }: { wrong?: boolean }) => (
   <div className="flex items-stretch gap-[0.35em] text-center">
-    <Cardlet className="flex-1">fixed text</Cardlet>
+    <Cardlet className={cn("flex-1", !wrong && "border-dashed border-muted-foreground bg-foreground/10")}>fixed text</Cardlet>
     {wrong ? null : <Break />}
     <Cardlet className="flex-1">changing text</Cardlet>
     {wrong ? <Break /> : null}
@@ -367,19 +384,19 @@ export function RunningReuse({ at }: { at: number }) {
         <span className="sc-in flex flex-col items-center" style={wait(200)}><Tok t="." on /><span className="t-small">full stop</span></span>
         <span className="sc-in flex flex-col items-center" style={wait(400)}><Tok on>…</Tok><span className="t-small">{atEnd.read - 2} added by the program</span></span>
       </div>
-      <p className="font-semibold">{atEnd.read} tokens read: the dark ones</p>
+      <p className="font-semibold">{atEnd.read} tokens read: the framed ones</p>
     </Box>
   );
   if (at === 2) return (
     <Box className="max-w-[26em]">
-      <p {...now(true)} className="text-center">Time: <span className="border-b-[3px] border-muted-foreground">10:4</span><Time>2</Time><span className="t-small block text-muted-foreground">the first line: kept up to the underlined digit</span></p>
+      <p {...now(true)} className="text-center"><span className="border-b-[3px] border-muted-foreground">Time: 10:4</span><Time>2</Time><span className="t-small block text-muted-foreground">Underlined: kept. Framed: the first token that differs.</span></p>
+      <Length />
       <Strip name="Time changed in the first line" kept={atStart.kept} read={atStart.read} />
     </Box>
   );
   if (at === 3) return (
     <Box className="max-w-[24em]">
       <p className="text-center text-muted-foreground line-through">Time: 10:42</p>
-      <Down />
       <Cardlet className="border-dashed border-muted-foreground bg-foreground/10"><Label>fixed, first</Label><p>instruction and help pages</p><Lines /></Cardlet>
       <div {...now(true)}><Cardlet ms={400} on><Label>changes, last</Label><p>Question. The time is <Time>10:42</Time>.</p></Cardlet></div>
     </Box>

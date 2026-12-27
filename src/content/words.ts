@@ -110,7 +110,7 @@ export const WORDS: Word[] = [
   { id: "gpu", name: "GPU", text: "A processor that does many calculations at the same time. Its own memory is called VRAM. Some machines share one memory between the GPU and the rest." },
   { id: "mixture-of-experts", name: "Mixture of experts (MoE)", text: "A model with several small networks in a layer, called experts. A router picks a few of them for each token." },
   { id: "memory-bandwidth", name: "Memory bandwidth", text: "How many bytes a second a processor can read from its memory." },
-  { id: "speculative-decoding", name: "Speculative decoding", text: "A small model guesses a few tokens, and the large model checks them in one forward pass. The answers stay as likely as before." },
+  { id: "speculative-decoding", name: "Speculative decoding", text: "A small model guesses a few tokens, and the large model checks them in one forward pass. It keeps the right ones, and at the first wrong one it gives its own token. The answers stay as likely as before." },
   { id: "batching", name: "Batching", text: "Running several requests together, so that one read of the parameters serves all of them." },
   { id: "continuous-batching", name: "Continuous batching", text: "After each forward pass, a finished request leaves the batch, and a waiting one takes its place." },
   { id: "throughput", name: "Throughput", text: "How much work a system finishes in a time, such as the tokens a second of all chats together." },
