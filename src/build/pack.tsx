@@ -17,8 +17,8 @@ const TEXT: PackData = {
   url: "/data/tiny_text.json", name: "the text",
   files: [
     { name: "pages, lessons", text: "The training text: help pages and lessons, as token IDs." },
-    { name: "kept_lesson, kept_pages", text: "The text that was kept aside. Never train on it." },
-    { name: "vocab, merges", text: "Our tokenizer. To read a text, join the tokens of its IDs. To compare your losses with ours, use the same tokens." },
+    { name: "kept_lesson, kept_pages", text: "The text that was kept aside. Never train on it. Our example measures its loss on kept_lesson." },
+    { name: "vocab, merges", text: "Our tokenizer. Join the tokens that the IDs name, and you have the text. Losses compare only with the same tokens." },
   ],
 };
 export const PACKS: Record<string, PackData | undefined> = { "help-centre": HELP, "prove-it": HELP, "tiny-lm": TEXT };

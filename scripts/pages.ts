@@ -25,7 +25,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   practice: { js: 108, html: 11 },
   interview: { js: 107, html: 11 },
   question: { js: 106, html: 11 },
-  drill: { js: 111, html: 11 },
+  // 115, because one file holds the text of all drills, about 0.6 KB for each.
+  drill: { js: 115, html: 11 },
   project: { js: 117, html: 11 },
   // 106, because the words page loads the text of every word, and the chapter on models has many.
   words: { js: 106, html: 3 },
