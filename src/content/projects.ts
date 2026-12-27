@@ -47,5 +47,18 @@ export const PROJECTS: Project[] = [
     talk: ["Walk me through one question, from the click to the answer.", "A user says an answer is wrong. What do you do first?", "What would you change for 1,000 users a day?"],
     links: [],
   },
+  {
+    id: "tiny-lm", chapter: "internals", title: "Train a tiny language model", size: "Medium", time: "A weekend",
+    line: "Join the parts of this chapter into one small model, train it on a text that you choose, and explain what it writes.",
+    builds: ["One program learns a tokenizer from your text, trains a small [[transformer]], and shows two losses while it runs: on the training text, and on text that it kept aside. A second one loads the best model and writes.", "Start with our text, so you can compare your losses with ours. Then take your own: notes, a free book, or the docs of a tool. It runs on a laptop without a GPU. Our run took about two minutes."],
+    example: "$ python train.py tiny_text.json\n\nstep 300: training loss 2.92, validation loss 3.50\nstep 600: training loss 2.44, validation loss 3.38\nstep 900: training loss 2.14, validation loss 3.47\nSaved: the model of step 600\n\n$ python write.py \"Your lamp\"\n\nYour lamp pages to writtod “Pyrike”, and exactly without it.",
+    must: ["The tokenizer, the attention and the training loop are your own code. A library such as PyTorch may calculate the gradients.", "A test shows that no token sees a later one: change the last token, and the logits of all tokens before it stay the same.", "The program prints the training loss and the validation loss, and saves the model with the lowest validation loss.", "It compares the model with a blind guess and with counting pairs of tokens, on the same text that was kept aside.", "The README shows three things that the model wrote badly, and says for each one what you think is the reason."],
+    more: ["Write with a [[kv-cache|KV cache]], and measure how much faster it gets. The logits must stay the same as without it.", "Train the same model on ten times as much text, and compare the lowest validation losses on the same kept-aside text.", "Take a small finished base model, [[fine-tuning|fine-tune]] it on your text, and compare."],
+    withAI: ["Build one part at a time, with a test for each: tokenizer, attention, loss, training loop. A mistake in a model gives no error, only a worse loss.", "Ask the tool to write the test for the mask before the attention itself.", "Before the long run, let the model learn one short sentence by heart. If its loss does not come close to 0, a part is broken."],
+    byHand: ["Take your code from the lessons, and write the same thing with PyTorch. Compare both on one short text, number by number.", "Start with 2 layers, 4 heads and vectors of 64 numbers. That is large enough to learn and small enough to wait for."],
+    review: ["Is the text that was kept aside really new, with no copy of it in the training text?", "Is the first loss near a blind guess, the ln of the vocabulary size?", "Can you say at which step you stopped, and why?"],
+    talk: ["Walk me through one training step, from the text to the changed parameters.", "Your training loss falls and the validation loss rises. What happens, and what do you do?", "Why does your model write words, and still no sense?"],
+    links: [{ title: "Let’s build GPT: from scratch, in code, spelled out", from: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=kCc8FmEb1nY", type: "Video", length: "1 h 56 min", why: "Builds a small transformer line by line, and trains it on Shakespeare." }],
+  },
 ];
 export const projectOf = (id: string) => PROJECTS.find((p) => p.id === id);

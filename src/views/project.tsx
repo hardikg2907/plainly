@@ -2,7 +2,7 @@ import { CircleCheckIcon } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { type ReactNode, useId } from "react";
 import { Example } from "@/build/example";
-import { Pack, PACK_FOR } from "@/build/pack";
+import { Pack, PACKS } from "@/build/pack";
 import { Meter } from "@/build/meter";
 import { useChecklist } from "@/build/progress";
 import { Link } from "@/components/link";
@@ -121,6 +121,7 @@ export default function Project({ id }: { id: string }) {
         <p><Link to="/practice" className="underline underline-offset-4">See all projects</Link></p>
       </Page>
     );
+  const pack = PACKS[project.id];
   const next = PROJECTS.slice(PROJECTS.indexOf(project) + 1).find((x) => PROJECT_LIST.some((l) => l.id === x.id));
   return (
     <Page wide back={BACK} title={project.title} intro={`${project.size}, ${project.time.toLowerCase()}`} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-11">
@@ -132,7 +133,7 @@ export default function Project({ id }: { id: string }) {
         </section>
         <Example project={project} />
       </div>
-      {PACK_FOR.has(project.id) ? <Pack /> : null}
+      {pack ? <Pack data={pack} /> : null}
       <div className={pair}>
         <Checklist project={project} />
         <Part title="Go further" intro="Only when the must-haves work."><Lines items={project.more} /></Part>

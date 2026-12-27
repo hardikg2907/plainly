@@ -1,9 +1,11 @@
+import { CpuIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Logits, Table, Vec } from "./inside";
+import { Logits, Table } from "./parts";
+import { Vec } from "./vector";
 import { Bars, Formula, Frame, Mini, Note, Paper, range, Say, Title, wait } from "./shapes";
 import { Tok } from "./tokens";
-import { BACKOFF, BETTER, BLIND, FAR, FAR_BEFORE, GRADIENT, KNESER_NEY, LM_BEST, LM_TRAIN, LOSS, NEAR, NEW_LOGITS, NEW_LOSS, NEW_PROBS, NUDGE, OTHER_LOSS, PAIRS, POWERS, PROBS, RATE_1, RATE_10, RATE_ONE, TOTAL } from "./training.data";
-import { Box, Chart, Col, Down, Hidden, Losses, one, percent, Right, signed, Start, two, WIDE } from "./training-parts";
+import { BACKOFF, BETTER, BLIND, FAR, FAR_BEFORE, GRADIENT, KNESER_NEY, LM_BEST, LM_TRAIN, LONGER, LOSS, NEAR, NEW_LOGITS, NEW_LOSS, NEW_PROBS, NUDGE, OTHER_LOSS, PAIRS, POWERS, PROBS, RATE_1, RATE_10, RATE_ONE, TOTAL, UNSEEN } from "./training.data";
+import { Box, Chart, Col, Down, Hidden, Losses, one, percent, Right, signed, Start, two, Up, WIDE } from "./training-parts";
 
 const WORDS = ["be", "arrive", "ship"], LOGITS = [2, 1, 0];
 const thousands = `${Math.round(PAIRS / 1000)},000`;
@@ -61,7 +63,7 @@ export function TrCount({ at }: { at: number }) {
     return (
       <Col>
         <Sheet head={["after", "order", "lamp", "will"]} rows={[["your", 6, 2, 0], ["track your", 4, 0, 0], ["is your", 1, 2, 0], ["where is your", 1, 0, 0], ["check your", 0, 0, 0], ["on your", 0, 0, 0]]} />
-        <Note>one row for each group, and many more rows: ⋮</Note>
+        <Note>Say these counts. One row for each group, and many more rows: ⋮</Note>
       </Col>
     );
   }
@@ -85,9 +87,9 @@ export function TrCount({ at }: { at: number }) {
   }
   return (
     <Col>
-      <Sheet head={["group", "count", "probability"]} rows={[["this group", 0, "0%"]]} lit={0} />
+      <Sheet head={["4 tokens before", "next", "count", "probability"]} rows={[[UNSEEN.slice(0, -1).join(" "), UNSEEN.at(-1)!, 0, "0%"]]} lit={0} />
       <Down />
-      <Paper tag="in the lesson “Document parsing”" className="text-left">the same group stands there</Paper>
+      <Paper tag="in the lesson “Document parsing”" className="text-left">… {UNSEEN.join(" ")} …</Paper>
       <Say tone="bad" ms={400}>“impossible” is wrong</Say>
     </Col>
   );
@@ -99,10 +101,10 @@ export function TrShare({ at }: { at: number }) {
     return (
       <Col>
         <p className="t-small text-muted-foreground">Say the long group was never counted</p>
-        <Sheet head={["after", "count of “arrive”"]} rows={[["where your lamp", 0]]} />
+        <Sheet head={["after", "count of “order”"]} rows={[["check your", 0]]} />
         <Down />
         <p className="font-semibold">use a shorter group instead</p>
-        <Sheet head={["after", "count of “arrive”"]} rows={[["lamp", 3]]} lit={0} />
+        <Sheet head={["after", "count of “order”"]} rows={[["your", 6]]} lit={0} />
       </Col>
     );
   }
@@ -116,11 +118,15 @@ export function TrShare({ at }: { at: number }) {
       </Col>
     );
   }
+  if (at === 2) {
+    const rows: [string, number, string?, boolean?][] = [["blind guess", BLIND], ["up to 2 tokens", BACKOFF, undefined, true], ...LONGER.map(([before, loss]): [string, number] => [`up to ${before}`, loss!])];
+    return <Col><Losses name="counting, loss on “Document parsing”: a shorter bar is better" rows={rows} /></Col>;
+  }
   if (at <= 4) {
-    const rows: [string, number, string?, boolean?][] = [["blind guess", BLIND], ["counting, mixed", BACKOFF, undefined, at === 2]];
+    const rows: [string, number, string?, boolean?][] = [["blind guess", BLIND], ["counting, mixed", BACKOFF]];
     if (at >= 3) rows.push(["small transformer", LM_BEST, undefined, at === 3], ["other settings", BETTER, undefined, at === 3]);
     if (at >= 4) rows.push(["better counting", KNESER_NEY, undefined, true]);
-    return <Col><p className="t-small text-muted-foreground">validation loss on “Document parsing”</p><Losses rows={rows} /></Col>;
+    return <Col><Losses name="validation loss on “Document parsing”: a shorter bar is better" rows={rows} /></Col>;
   }
   if (at === 5) {
     return (
@@ -151,14 +157,16 @@ export function TrShare({ at }: { at: number }) {
     );
   }
   return (
-    <Col className="!flex-row items-center justify-center gap-[2em]">
-      <div className="flex flex-col items-center gap-[0.4em]"><i className="block h-[1.4em] w-[1.05em] rounded-[0.15em] border border-muted-foreground bg-card" /><span className="t-small">our text</span></div>
-      <div className="flex flex-col items-center gap-[0.4em]"><span role="img" aria-label="very many pages" className="grid grid-cols-10 gap-[0.2em]">{range(100).map((i) => <i key={i} className="block h-[1.1em] w-[0.85em] rounded-[0.12em] border border-muted-foreground bg-card" />)}<i className="col-span-10 text-center text-muted-foreground not-italic">⋮</i></span><span className="t-small">the text of a large model</span></div>
+    <Col className="!flex-row items-end justify-center gap-[1.5em]">
+      <div className="flex w-[7em] flex-col items-center gap-[0.4em]"><span aria-hidden="true" className="block size-[0.7em] bg-foreground" /><span className="t-small">Say this square is our text</span></div>
+      <div className="flex flex-col items-center gap-[0.4em]"><span role="img" aria-label="an area that goes on past the picture" className="sc-fade block h-[11em] w-[13em]" style={{ backgroundImage: "linear-gradient(to bottom right, color-mix(in srgb, var(--foreground) 60%, transparent), transparent)" }} /><span className="t-small max-w-[13em]">then a large model’s text goes far past this area</span></div>
     </Col>
   );
 }
 
 const Probabilities = () => <Chances probs={PROBS} lit="arrive" />;
+/** The three points that the words name: probability in percent, and its loss. */
+const COSTS = [1, 50, 100].map((p) => [p, -Math.log(p / 100)]);
 const curve = (f: (p: number) => number) => range(100).map((i) => [i + 1, f((i + 1) / 100)]);
 const EQUAL = ({ n }: { n: number }) => <span role="img" aria-label={`${n} bars of the same height`} className="flex h-[3em] items-end justify-center gap-[2px]">{range(n).map((i) => <i key={i} className="block h-full w-[0.3em] rounded-[1px] bg-foreground/55" />)}</span>;
 
@@ -186,8 +194,8 @@ export function TrHand({ at }: { at: number }) {
   if (at === 5) {
     return (
       <div className={WIDE}>
-        <Chart xMax={100} ticks={[0, 50, 100]} xName="probability of the right token, in %" yName="cost of the guess" lines={[{ points: curve((p) => -Math.log(p)) }, { points: curve((p) => 1 - p), dashed: true }]}
-          tags={[{ x: 8, y: 3.8, text: "−ln p" }, { x: 40, y: 1.45, text: "1 − p (dashed)" }]} />
+        <Chart xMax={100} ticks={[0, 50, 100]} xName="probability of the right token, in %" dots={COSTS} lines={[{ points: curve((p) => -Math.log(p)) }, { points: curve((p) => 1 - p), dashed: true }]}
+          tags={[{ x: 5, y: 4.7, text: "4.6" }, { x: 12, y: 3.2, text: "−ln p" }, { x: 35, y: 2.2, text: "dashed: 1 − p" }, { x: 53, y: 1.15, text: "0.69" }, { x: 100, y: 0.45, text: "0", end: true }]} />
       </div>
     );
   }
@@ -230,7 +238,7 @@ export function TrNudge({ at }: { at: number }) {
   if (at === 0) return <Col><Sheet head={["token", "logit", "try"]} rows={rows((i) => [LOGITS[i]!, "+ or −"])} />{lossNow}</Col>;
   if (at === 1) return <Col><Sheet head={["token", "logit", "change of the loss"]} rows={rows((i) => (i === 1 ? ["1 → 1.01", plus(NUDGE[1]!)] : [LOGITS[i]!, ""]))} lit={1} />{lossNow}<Note>“arrive” up by 0.01: the loss falls</Note></Col>;
   if (at === 2) return <Col><Sheet head={["token", "added", "change of the loss"]} rows={rows((i) => ["+0.01", plus(NUDGE[i]!)])} />{lossNow}<Note>+ means that the loss rises</Note></Col>;
-  if (at <= 4) return <Col><Sheet head={["token", "change of the loss", at === 4 ? "gradient" : "for each 1"]} rows={rows((i) => [plus(NUDGE[i]!), signed(two(PER[i]!))])} /><Note>change of the loss ÷ 0.01</Note></Col>;
+  if (at <= 4) return <Col><Sheet head={["token", "change of the loss", at === 4 ? "gradient" : "for each 1 added"]} rows={rows((i) => [plus(NUDGE[i]!), signed(two(PER[i]!))])} /><Note>change of the loss ÷ 0.01</Note></Col>;
   if (at === 5) return <Col><Sheet head={["token", "probability", "wanted"]} rows={rows((i) => [PROBS[i]!.toFixed(3), i === 1 ? 1 : 0])} lit={1} /><Note>gradient = probability − wanted</Note></Col>;
   return <Col><Sheet head={["token", "probability", "wanted", "gradient"]} rows={rows((i) => [PROBS[i]!.toFixed(3), i === 1 ? 1 : 0, signed(GRADIENT[i]!.toFixed(3))])} lit={1} /></Col>;
 }
@@ -284,18 +292,18 @@ export function TrLarge({ at }: { at: number }) {
     <Col>
       <Sentences />
       <Down />
-      <Note>both use these three logits</Note>
-      <Sheet head={["be", "arrive", "ship"]} rows={[LOGITS]} />
+      <Note>Say this row is in your table: both places use it</Note>
+      <Sheet head={["after", "be", "arrive", "ship"]} rows={[["will", ...LOGITS]]} />
       <p className="sc-in font-semibold tabular-nums" style={wait(400)}>before the step, at “be”: loss {two(OTHER_LOSS)}</p>
     </Col>
   );
 }
 
-const Layer = ({ name, seed, on, children }: { name: string; seed: number; on?: boolean; children?: string }) => (
-  <p className={cn("flex w-full max-w-[18em] flex-wrap items-center justify-between gap-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.2em]", on && "border-[1.5px] border-foreground")}><b>{name}</b><Table seed={seed} />{children ? <span className="t-small w-full text-center">{children}</span> : null}</p>
+const Layer = ({ name, seed, on }: { name: string; seed: number; on?: boolean }) => (
+  <p className={cn("flex w-full max-w-[18em] flex-wrap items-center justify-between gap-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.2em]", on && "border-[1.5px] border-foreground")}><b>{name}</b><Table seed={seed} /></p>
 );
 /** What three guesses of a batch ask of one parameter table, as arrows, and their mean. */
-const PULLS = [[30, -4], [18, -22], [24, 14]];
+const PULLS = [[30, -18], [28, 20], [2, 16]];
 const MEAN_PULL = [0, 1].map((k) => PULLS.reduce((sum, p) => sum + p[k]!, 0) / PULLS.length);
 const Arrow = ({ to, wide, dashed }: { to: number[]; wide?: boolean; dashed?: boolean }) => {
   const [x, y] = to as [number, number], a = Math.atan2(y, x), head = (turn: number) => `${x - 4 * Math.cos(a + turn)},${y - 4 * Math.sin(a + turn)}`;
@@ -305,13 +313,19 @@ const Arrow = ({ to, wide, dashed }: { to: number[]; wide?: boolean; dashed?: bo
 export function TrLayers({ at }: { at: number }) {
   if (at === 0) return <Col><p className="t-small text-muted-foreground">the table: its numbers are the logits</p><Sheet head={["after", "be", "arrive", "ship"]} rows={[["lamp", 0, 0, 0], ["will", 2, 1, 0], ["your", 0, 0, 0]]} lit={1} /></Col>;
   if (at <= 3) {
+    // The logits come out above the last layer, as in the lesson before. The way back from the loss goes down.
     return (
       <Col className="gap-[0.4em]">
+        {at === 1 ? <><Sheet head={WORDS} rows={[LOGITS]} /><p className="t-small text-muted-foreground">logits come out at the end</p><Up /></> : null}
         {at === 2 ? <><p className="font-semibold">loss</p><Down /></> : null}
-        <Layer name="last layer" seed={1} on>{at === 3 ? "old − learning rate × gradient" : undefined}</Layer>
-        {at === 2 ? <Down /> : <span className="text-muted-foreground">⋮</span>}
-        <Layer name="layer 1" seed={3} on />
-        {at === 1 ? <><Down /><p className="t-small text-muted-foreground">logits come out at the end</p><Sheet head={WORDS} rows={[LOGITS]} /></> : null}
+        <Frame name="Transformer" className="w-full max-w-[18em] [&>p]:justify-center">
+          <div className="flex flex-col items-center gap-[0.35em]">
+            <Layer name="last layer" seed={1} on />
+            {at === 2 ? <Down /> : <span className="text-muted-foreground">⋮</span>}
+            <Layer name="layer 1" seed={3} on />
+          </div>
+        </Frame>
+        {at === 3 ? <p className="sc-in font-semibold" style={wait(300)}>in each layer: old − learning rate × gradient</p> : null}
         {at === 2 ? <Note>backpropagation: a gradient for each parameter, from the loss backwards</Note> : null}
       </Col>
     );
@@ -337,8 +351,8 @@ export function TrLayers({ at }: { at: number }) {
   }
   return (
     <div className={WIDE}>
-      <Chart xMax={300} yMax={180} ticks={[0, 100, 200, 300]} xName="training steps" yName="training loss of the small transformer" level={[100]} lines={[{ points: LM_TRAIN.slice(0, 4) }, { points: RATE_ONE, dashed: true }]}
-        tags={[{ x: 8, y: 108, text: "100" }, { x: 300, y: 70, text: "rate 1 (dashed)", end: true }, { x: 300, y: 16, text: "rate 0.003", end: true }]} />
+      <Chart xMax={300} yMax={180} ticks={[0, 100, 200, 300]} xName="training steps" yName="training loss of the small transformer" level={[100]} lines={[{ points: LM_TRAIN.slice(0, 4) }, { points: RATE_ONE }]}
+        tags={[{ x: 8, y: 108, text: "100" }, { x: 300, y: 150, text: "rate 1", end: true }, { x: 300, y: 16, text: "rate 0.003", end: true }]} />
     </div>
   );
 }
@@ -356,8 +370,9 @@ export function TrSize({ at }: { at: number }) {
   if (at === 1) {
     return (
       <Col>
-        <span role="img" aria-label="very many chips" className="grid grid-cols-16 gap-[0.2em]">{range(64).map((i) => <i key={i} className="sc-fade block size-[0.8em] rounded-[0.15em] border-[1.5px] border-muted-foreground" style={wait(i * 8)} />)}</span>
+        <span role="img" aria-label="64 chip signs" className="grid grid-cols-16 gap-[0.15em]">{range(64).map((i) => <CpuIcon key={i} aria-hidden="true" className="sc-fade size-[1.1em] text-muted-foreground" style={wait(i * 8)} />)}</span>
         <p className="font-semibold">2,048 chips</p>
+        <Note>one sign is 32 chips</Note>
         <Down />
         <p className="flex items-center gap-[0.4em]"><Box>guess</Box><Right /><Box>loss</Box><Right /><Box>step</Box></p>
         <Note>the same loop, again and again</Note>

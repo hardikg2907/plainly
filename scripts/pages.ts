@@ -19,9 +19,8 @@ const SRC = `${ROOT}src/`;
 const PER_LESSON = 0.35, PER_WORD = 0.1;
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  // 181, because each lesson adds its file names to the first script of each page.
   // 26, because a lesson page repeats all its words for a reader without scripts, and the longest takes 25 KB.
-  lesson: { js: 181, html: 26 },
+  lesson: { js: 180, html: 26 },
   round: { js: 132, html: 11 },
   practice: { js: 108, html: 11 },
   interview: { js: 107, html: 11 },

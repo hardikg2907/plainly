@@ -6,7 +6,7 @@ const lm = transformer[0]!, pages = little[0]!;
 
 export const PARAMETERS = `${Math.round(lm.parameters / 1000)},000`;
 export const BEFORE = lm.before[0]!.slice("Your lamp".length, 50);
-export const LAST = lm.last[0]!.slice("Your lamp".length, 90).replace(/\n/g, " ");
+export const LAST = lm.last[0]!.slice("Your lamp".length, 90);
 export const BLIND = build.blind, LM_START = lm.curve[0]!.train, LM_END = lm.curve.at(-1)!.train, STEPS_LM = lm.curve.at(-1)!.step;
 export const LM_TRAIN = lm.curve.map((r) => [r.step, r.train]);
 export const LM_KEPT = lm.curve.map((r) => [r.step, r.kept_lesson]);
@@ -28,6 +28,10 @@ export const MANY_LOW = Math.min(...build.more_text.many), MANY_HIGH = Math.max(
 export const NEAR = build.never_seen[0]!.unseen / build.never_seen[0]!.of, FAR = build.never_seen[3]!.unseen / build.never_seen[3]!.of;
 export const FAR_BEFORE = build.never_seen[3]!.before;
 export const BACKOFF = build.backoff, KNESER_NEY = build.kneser_ney;
+export const LONGER = build.longer_backoff.map((r) => [r.before, r.loss]);
+export const MOVED = `${Math.floor(lm.moved * 100)}%`;
+/** Four tokens of “Document parsing” and the next one, a group that the counted text never has. A test checks it. */
+export const UNSEEN = ["can", "do", "this", "for", "you"];
 
 export const POWERS = hand.powers, TOTAL = hand.total, PROBS = hand.probs, LOSS = hand.loss, NEW_LOSS = hand.new_loss, OTHER_LOSS = hand.other_loss;
 export const NUDGE = hand.nudge, GRADIENT = hand.gradient, NEW_LOGITS = hand.new_logits;

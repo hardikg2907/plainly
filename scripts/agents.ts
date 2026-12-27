@@ -3,7 +3,7 @@
  * Everything here is pure. It needs Vite to load it (`import.meta.glob`, `?raw` and the `@` alias).
  */
 import robots from "../public/robots.txt?raw";
-import { PACK_FOR, PACK_URL } from "../src/build/pack.tsx";
+import { PACKS, PACK_URL } from "../src/build/pack.tsx";
 import { DRILLS, drillOf, KINDS, NEEDS } from "../src/content/drills.ts";
 import { CHAPTERS, isListed, LESSONS, lessonOf } from "../src/content/lessons/index.ts";
 import { PLANNED } from "../src/content/planned.ts";
@@ -400,12 +400,13 @@ export function drillMarkdown(id: string, site: string): string {
 export function projectMarkdown(id: string, site: string): string {
   const p = projectOf(id);
   if (!p) throw new Error(`No project ${id}`);
+  const pack = PACKS[id];
   return join([
     `# ${md(p.title)}`,
     `${p.size} project. Time: ${p.time.toLowerCase()}. ${link(site, "Open the interactive page", `/build/${p.id}`)}.`,
     md(p.line),
     "## What you build", ...p.builds.map(md), fence(p.example),
-    PACK_FOR.has(p.id) && `The data you need: ${link(site, "download the take-home pack", PACK_URL)}.`,
+    pack && `The data you need: ${link(site, `download ${pack.name}`, pack.url)}.`,
     "## Must have", bullets(p.must.map(md)),
     "## Go further", "Only when the must-haves work.", bullets(p.more.map(md)),
     "## How to build it",

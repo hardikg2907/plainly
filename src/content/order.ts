@@ -14,4 +14,5 @@ export const LESSON_IDS = [
   "inside",
   "training",
   "post",
+  "running",
 ];

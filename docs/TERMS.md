@@ -92,11 +92,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | parameter | `inside` | learned number (once explained) |
 | transformer | `inside` |  |
 | recurrent neural network (RNN) | `inside`, in “How it works” |  |
-| query, key, value (of attention) | `inside`. The query of attention is not the query of a search |  |
+| query, key, value (of attention) | `inside`, and `running` with the KV cache. The query of attention is not the query of a search |  |
 | residual connection | `inside`: the input of a step is added to its result |  |
 | attention head, multi-head attention | `inside` |  |
 | positional encoding, RoPE | `inside` |  |
-| forward pass | `inside`: one run through all layers |  |
+| forward pass | `inside`: one run through all layers. `running` uses it for each step of an answer |  |
 | attention sink | `inside`: the first token often takes much weight |  |
 | pretraining | `training`: training to guess the next token in a huge amount of text | learning (for this stage) |
 | loss, cross-entropy loss | `training`: one number for how bad a guess was | error, score |
@@ -123,3 +123,16 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | few-shot prompting | `post`, in “How it works” |  |
 | reward hacking | `post`, in “How it works” | cheating (as the only name) |
 | sycophancy | `post`, in “How it works” |  |
+| cache breakpoint | `running`, with prompt caching | |
+| inference | `running`: using a trained model to answer | running the model (once explained) |
+| prefill, decode | `running`: the prompt at once, and then one forward pass for each token | reading and writing phase |
+| time to first token (TTFT) | `running` | the start time |
+| tokens per second | `running` | speed (without a unit) |
+| KV cache | `running`: the kept keys and values | memory of the chat |
+| key-value head, grouped-query attention | `running`, with the memory calculation | heads (for memory) |
+| memory bandwidth | `running` |  |
+| GPU, VRAM | `running` | graphics chip (once explained) |
+| mixture of experts, expert | `running`, one thought and a popover |  |
+| speculative decoding | `running`, one thought |  |
+| batching, static batching, continuous batching | `running` | grouping |
+| throughput | `running` | total speed (once explained) |
