@@ -551,7 +551,7 @@ The first lesson of the chapter “LLM internals”. Checked on 27 December 2026
 Conditions of these measurements:
 - The Hindi refund page was translated by an AI. No native speaker has checked it. The control is the Universal Declaration of Human Rights in English and Hindi, which people translated ([the files](https://github.com/eric-muller/udhr)).
 - The letter counts are from `qwen3.5:2b` (id `dfaf2605162e`) on Ollama 0.40.23, with thinking off, temperature 0, seed 1, top_k 0, top_p 1 and no system prompt, on 40 words with 1 to 4 of the letter, 10 of each. They say nothing about larger models.
-- The count with typed marks is from the same model and program, with our system prompt. It is one test, with one message. It is still to be made: `uv run --python 3.13 --with "tokenizers<1" --with tiktoken --with jinja2 python scripts/measure_tokens.py --ask-typed`, with Ollama running. Until then the lesson shows the count of the tokenizer.
+- The count with typed marks is from the same model and program, with our system prompt. It is one test, with one message. The tokenizer alone gives the same count.
 
 ## Drills and projects
 

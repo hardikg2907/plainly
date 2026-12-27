@@ -60,7 +60,7 @@ export const KINDS = { prose: factor(data.kinds.prose.characters, data.kinds.pro
 const chat = data.chat;
 export const CHAT = {
   system: chat.system, question: chat.question, typed: chat.typed, tokens: chat.tokens, texts: chat.texts, plain: chat.as_text,
-  counted: data.model.typed ?? chat.as_special,
+  counted: data.model.typed,
   prompt: chat.prompt.trim(), withTyped: chat.prompt.replace(chat.question, chat.typed).trim(),
   marks: chat.marks, typedPlain: tokens(chat.typed_plain), typedMark: tokens(chat.typed_mark), questionIds: tokens(chat.question_tokens),
   added: chat.added_tokens.map(([name, passes]) => ({ name: String(name), passes: Boolean(passes) })),

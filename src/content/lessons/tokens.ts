@@ -13,8 +13,7 @@ const list = (items: string[]) => `${items.slice(0, -1).join(", ")} and ${items.
 const id = (text: keyof typeof data.strings) => data.strings[text][0]![1];
 
 const { message, short, strings, vocabulary, refund, udhr, chat, kinds, names: medicines, bytes, built, openai } = data;
-// The call to the model with these marks is made with --ask-typed; until then the tokenizer gives the same count.
-const typed: number = data.model.typed ?? chat.as_special;
+const typed = data.model.typed;
 const lamp = id(" lamp");
 const capital = data.strings.Lamp.map((t) => t[1]);
 const asked = data.chat.question_tokens.map((t) => t[1]).join(" ");
