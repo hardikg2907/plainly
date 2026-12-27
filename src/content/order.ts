@@ -15,4 +15,5 @@ export const LESSON_IDS = [
   "training",
   "post",
   "running",
+  "call",
 ];
