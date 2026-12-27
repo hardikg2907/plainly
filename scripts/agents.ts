@@ -3,7 +3,7 @@
  * Everything here is pure. It needs Vite to load it (`import.meta.glob`, `?raw` and the `@` alias).
  */
 import robots from "../public/robots.txt?raw";
-import { PACK_FOR, PACK_URL } from "../src/build/pack.tsx";
+import { PACKS, PACK_URL } from "../src/build/pack.tsx";
 import { DRILLS, drillOf, KINDS, NEEDS } from "../src/content/drills.ts";
 import { CHAPTERS, isListed, LESSONS, lessonOf } from "../src/content/lessons/index.ts";
 import { PLANNED } from "../src/content/planned.ts";
@@ -89,14 +89,14 @@ export function metaOf(path: string): Meta {
       return unlisted({ title: `Interview: ${l.title}`, description: short(questionFor(l).text) }, !isListed(l));
     }
     case "progress": return { title: "Progress", description: "Your finished lessons, the interview questions that you remember, and the days when you studied.", robots: "noindex" };
-    case "practice": return { title: "Practice", description: short(`${counted(DRILLS.filter(listedDrill).length, "short drill")} and ${counted(PROJECTS.length, "project")} to build yourself, for the ideas in the lessons.`) };
+    case "practice": return { title: "Practice", description: short(`${counted(DRILLS.filter(listedDrill).length, "short drill")} and ${counted(PROJECTS.filter(isListed).length, "project")} to build yourself, for the ideas in the lessons.`) };
     case "drills": {
       const d = drillOf(id)!;
       return unlisted({ title: d.title, description: short(`${KINDS[d.kind].name}. ${d.intro.join(" ")}`) }, !listedDrill(d));
     }
     case "build": {
       const p = projectOf(id)!;
-      return { title: p.title, description: short(`A ${p.size.toLowerCase()} project. ${p.line}`) };
+      return unlisted({ title: p.title, description: short(`A ${p.size.toLowerCase()} project. ${p.line}`) }, !isListed(p));
     }
     case "words": {
       if (!id) return { title: "Words", description: short(`${counted(WORDS.length, "word")} that the lessons use, each explained in plain words.`) };
@@ -400,12 +400,14 @@ export function drillMarkdown(id: string, site: string): string {
 export function projectMarkdown(id: string, site: string): string {
   const p = projectOf(id);
   if (!p) throw new Error(`No project ${id}`);
+  const pack = PACKS[id];
   return join([
     `# ${md(p.title)}`,
     `${p.size} project. Time: ${p.time.toLowerCase()}. ${link(site, "Open the interactive page", `/build/${p.id}`)}.`,
     md(p.line),
     "## What you build", ...p.builds.map(md), fence(p.example),
-    PACK_FOR.has(p.id) && `The data you need: ${link(site, "download the take-home pack", PACK_URL)}.`,
+    pack && `The data you need: ${link(site, `download ${pack.name}`, pack.url)}.`,
+    pack && bullets(pack.files.map((f) => `\`${f.name}\`: ${f.text}`)),
     "## Must have", bullets(p.must.map(md)),
     "## Go further", "Only when the must-haves work.", bullets(p.more.map(md)),
     "## How to build it",
@@ -433,7 +435,7 @@ export function llmsTxt(site: string): string {
     "## Drills",
     DRILLS.filter(listedDrill).map((d) => item(d.title, `/drills/${d.id}.md`, `${KINDS[d.kind].name}. ${d.intro.join(" ")}`)).join("\n"),
     "## Projects",
-    PROJECTS.map((p) => item(p.title, `/build/${p.id}.md`, p.line)).join("\n"),
+    PROJECTS.filter(isListed).map((p) => item(p.title, `/build/${p.id}.md`, p.line)).join("\n"),
     "## Interview",
     item("Interview questions", "/interview", metaOf("/interview").description),
     "## Words",

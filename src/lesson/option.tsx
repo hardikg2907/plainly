@@ -31,7 +31,7 @@ export function Marked({ right, label, children, why }: { right: boolean; label:
   const Icon = right ? CircleCheckIcon : CircleXIcon;
   return (
     <div>
-      <div className={cn(BOX, "items-start", right ? "border-good bg-good-soft" : "border-bad bg-bad-soft")}>
+      <div data-answer={right ? "" : undefined} className={cn(BOX, "scroll-mb-4 items-start", right ? "border-good bg-good-soft" : "border-bad bg-bad-soft")}>
         <Icon aria-hidden="true" className={cn("mt-px size-[1.375rem] shrink-0", right ? "text-good" : "text-bad")} />
         <div>
           <p className={cn("type-small font-semibold", right ? "text-good" : "text-bad")}>{label}</p>
@@ -45,8 +45,8 @@ export function Marked({ right, label, children, why }: { right: boolean; label:
 
 /** A guess and what came of it. Neither is right or wrong, so both look the same and have quiet signs. */
 export function Guessed({ guess, why, came, same }: { guess: ReactNode; why?: ReactNode; came: ReactNode; same: boolean }) {
-  const line = (Icon: typeof CircleDotIcon, label: string, text: ReactNode) => (
-    <div className={cn(BOX, "items-start border-control-border bg-panel")}>
+  const line = (Icon: typeof CircleDotIcon, label: string, text: ReactNode, end = false) => (
+    <div data-answer={end ? "" : undefined} className={cn(BOX, "scroll-mb-4 items-start border-control-border bg-panel")}>
       <Icon aria-hidden="true" className="mt-px size-[1.375rem] shrink-0 text-muted-foreground" />
       <div><p className="type-small font-semibold text-muted-foreground">{label}</p><div>{text}</div></div>
     </div>
@@ -55,7 +55,7 @@ export function Guessed({ guess, why, came, same }: { guess: ReactNode; why?: Re
     <div data-result="" className="flex scroll-mt-4 scroll-mb-24 flex-col gap-2.5">
       {same ? null : line(CircleDotIcon, "You guessed:", guess)}
       {why ? <p className="text-[1.0625rem] leading-normal text-pretty short:text-base short:leading-normal">{why}</p> : null}
-      {line(ArrowRightIcon, same ? "The result, and also your guess:" : "The result:", came)}
+      {line(ArrowRightIcon, same ? "The result, and also your guess:" : "The result:", came, true)}
     </div>
   );
 }

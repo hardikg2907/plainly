@@ -10,7 +10,7 @@ export const LESSONS: Lesson[] = LESSON_IDS.map((id) => {
 /** The lessons of a chapter that is not ready stand in planned.ts. */
 export const CHAPTERS: Chapter[] = [
   { id: "search", title: "Search and RAG", line: "Find the right page and give it to the model", ready: true },
-  { id: "internals", title: "LLM internals", line: "What happens inside a model when it reads, learns and writes", ready: false },
+  { id: "internals", title: "LLM internals", line: "What happens inside a model when it reads, learns and writes", ready: true },
   { id: "basics", title: "LLM APIs and prompting", line: "Write good prompts, and handle a call that fails", ready: false },
   { id: "evals", title: "Evaluation (evals)", line: "Find out if the answers are good, and if they stay good", ready: false },
   { id: "agents", title: "Agents", line: "Let a model use tools, inside safe limits", ready: false },
@@ -18,5 +18,5 @@ export const CHAPTERS: Chapter[] = [
   { id: "interview", title: "Building a complete AI system", line: "Design one system, build it, and explain your choices", ready: false },
 ];
 /** A written lesson of a chapter that is not ready opens by its address only, so no list or count has it. */
-export const isListed = (lesson: Lesson) => CHAPTERS.some((c) => c.id === lesson.chapter && c.ready);
+export const isListed = ({ chapter }: { chapter: string }) => CHAPTERS.some((c) => c.id === chapter && c.ready);
 export const lessonOf = (id: string) => LESSONS.find((l) => l.id === id);

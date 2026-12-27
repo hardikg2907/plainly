@@ -10,4 +10,9 @@ export const LESSON_IDS = [
   "grounded",
   "chat",
   "scale",
+  "tokens",
+  "inside",
+  "training",
+  "post",
+  "running",
 ];

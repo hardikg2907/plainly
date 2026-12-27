@@ -109,13 +109,24 @@ export interface BarRow {
 const BAR = { ink: "bg-foreground", quiet: "bg-foreground/35", bad: "bg-bad", meaning: "bg-meaning", keyword: "bg-keyword" };
 /**
  * Bars with the name at the left and the value at the end. `label` is the width of the names, and `room` keeps space for the longest value.
+ * With `track` a frame of one fixed length stands for the whole, so equal shares look equal in two pictures. On a phone the name stands above it.
  * With `glide` a length is a scale of the full bar, so it moves when the value changes. A very short bar would look blurred that way.
  */
-export function Bars({ rows, label = "6.5em", room = "4em", ms = 0, step = 250, thick = "1.9em", gap = "1.1em", glide, children }: { rows: BarRow[]; label?: string; room?: string; ms?: number; step?: number; thick?: string; gap?: string; glide?: boolean; children?: ReactNode }) {
+export function Bars({ rows, label = "6.5em", room = "4em", ms = 0, step = 250, thick = "1.9em", gap = "1.1em", glide, track, children }: { rows: BarRow[]; track?: boolean; label?: string; room?: string; ms?: number; step?: number; thick?: string; gap?: string; glide?: boolean; children?: ReactNode }) {
   return (
     <div className="relative" style={{ "--label": label, "--room": room } as CSSProperties}>
       <ul className="flex flex-col" style={{ gap }}>
-        {rows.map((r, i) => (
+        {rows.map((r, i) => (track ? (
+          <li key={r.id ?? i} className="sc-in grid items-center gap-x-[1em] gap-y-[0.1em] min-[900px]:grid-cols-[var(--label)_auto]" style={wait(ms + i * step)}>
+            <span className={cn("font-medium", r.strong && "font-semibold")}>{r.label}</span>
+            <span className="flex items-center gap-[0.7em]">
+              <span className="relative block w-[12em] shrink-0 rounded-[3px] border border-muted-foreground" style={{ height: thick }}>
+                <span aria-hidden="true" className={cn("sc-bar absolute inset-y-0 left-0 min-w-[0.1875rem] rounded-[2px]", BAR[r.tone ?? "ink"])} style={{ width: `${100 * r.value}%`, ...wait(ms + i * step + 100) }} />
+              </span>
+              <b className="sc-fade font-semibold whitespace-nowrap" style={wait(ms + i * step + 350)}>{r.text}</b>
+            </span>
+          </li>
+        ) : (
           <li key={r.id ?? i} className="sc-in grid grid-cols-[var(--label)_1fr] items-center gap-[1em]" style={wait(ms + i * step)}>
             <span className={cn("font-medium", r.strong && "font-semibold")}>{r.label}</span>
             <span className="relative block" style={{ height: thick, marginRight: "var(--room)" }}>
@@ -125,7 +136,7 @@ export function Bars({ rows, label = "6.5em", room = "4em", ms = 0, step = 250, 
               </span>
             </span>
           </li>
-        ))}
+        )))}
       </ul>
       {children}
     </div>

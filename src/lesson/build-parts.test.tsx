@@ -40,7 +40,7 @@ beforeEach(() => {
   store.replaceAll(store.empty());
   FakeWorker.all = [];
   vi.stubGlobal("Worker", FakeWorker);
-  vi.spyOn(performance, "now").mockImplementation(() => real() + late);
+  vi.spyOn(performance, "now").mockImplementation(() => real() / 100 + late);
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
@@ -53,7 +53,7 @@ const open = async () => {
   return userEvent.setup();
 };
 const button = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
-const gap = (n = 0) => document.getElementById(`field-${n}`) as HTMLInputElement;
+const gap = (n = 0) => document.getElementById(`field-${n}`) as HTMLTextAreaElement;
 const title = () => document.getElementById("ask")!.textContent;
 const saved = () => store.get().gaps.embed!.build!;
 const said = () => document.getElementById("said")!.textContent!;

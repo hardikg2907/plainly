@@ -62,7 +62,7 @@ Draw one picture for each `pic` line, with the shapes in `src/lesson/scenes/shap
 **Gate:** `npm run play -- <id>` without a fault, then the role *Words and pictures*, then list B.
 
 ### Step 5: the first lesson alone, then the others
-Take one lesson of the chapter through steps 2 to 4 before the others start. What its gates find goes into the tasks of the other writers. In the first chapter, a build had to change its form after seven lessons were written.
+Take one lesson of the chapter through steps 2 to 4 before another lesson is written. What its gates find goes into the tasks of the other writers. The source packs of the others can start earlier: when the first pack has passed its gate, its findings go into the tasks of the other researchers. In the first chapter, a build had to change its form after seven lessons were written.
 
 ### Step 6: questions, cases, rounds and drills
 After the lessons, because they use them. A drill that a build replaces goes away, and nothing links to it.
@@ -101,11 +101,17 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] Why, a calculation by hand, a case that breaks, a build: all four are there. The formula comes after the calculation.
 - [ ] Each question can be answered from the thoughts before it, and nothing before it gives the answer away. The right option is not the longest. This was the most frequent fault: put the right option next to the last three thoughts and their pictures. When they share a number or half a sentence, the question needs a new case.
 - [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
+- [ ] A question and a case ask for a decision in a new situation. The example of the lesson with other names is not a new situation, and “ten times longer” after a screen that says “ten times longer” is not one either.
 - [ ] Each measured number has a file and a script. No other cause explains the result.
-- [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them.
+- [ ] An example shows what its sentence says. Calculate it, and compare it with the numbers around it: a loss of 3.9 does not show “worse than a blind guess” when a blind guess has 5.7.
+- [ ] A comparison of two models gives both the same input. Texts that one of them wrote or ended favour this one.
+- [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them. Bring them to the same unit first: 12 ms for a token is 82 tokens a second, and that breaks a “limit” of 38 on a later screen.
+- [ ] When a chapter uses several small models, each result names its model. “Our model” means one model in all lessons, and all token IDs of a lesson come from one tokenizer.
+- [ ] A range or a comparison says for which systems it holds. “Other languages need more tokens” is true for our tokenizer and some languages, and false for many.
 - [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
 - [ ] The words, the pictures and the code of the reader use the same data in the same form: whole pages or chunks, one row or five. Run the build, and compare its first results with the pictures.
 - [ ] Read the files of the measurements again when the text is ready. A result that weakens the story, or a control test, stands in the lesson and not only in the file.
+- [ ] Advice for a service of others follows the page of that service to its end, also the part about common mistakes.
 - [ ] A repair that the lesson recommends was tried on our own data. When it does not help there, the lesson says so.
 - [ ] Each question that a thought asks gets its answer, and each decision that a number prepares is made. “Is that enough to ship it?” needs a yes or a no.
 - [ ] A calculation belongs to the method that it explains. After a count of shared words, a reader believes that vector search counts words.
@@ -119,7 +125,11 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 
 - [ ] Read a sentence and point at its thing in the picture. If you must search, repair it.
 - [ ] Each number, colour, line and frame in the picture is named in the words or on a label.
+- [ ] A sign has one meaning in a lesson: × is “times” or “wrong”, and not both. Its legend stands on the first screen that shows it.
+- [ ] A drawing without numbers is a claim too. When the words say “they fit”, “this is added” or “the nearest”, the shades and sizes must show it, so calculate them from numbers. The same thing has the same length in two pictures that a reader compares.
+- [ ] A number and the picture next to it show the same setup: the same prompt, the same marks, the same settings. A count for one case does not stand under the picture of another.
 - [ ] Words and picture use the same term, the same number and the same example. When the words speak about one chat, the picture does not show another.
+- [ ] A flow runs in the same direction as in the lesson before: when text went up through the layers there, it goes up here too.
 - [ ] When the words change, the picture changes or marks another part. A cross next to a thing says what is wrong with it.
 - [ ] A question, an answer or a value from the text is also in the picture.
 - [ ] The picture before a question does not show its answer.
@@ -142,8 +152,8 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 |---|---|
 | `npm run new-lesson -- <id> <chapter> "<Title>"` | All files of a new lesson, with the right form |
 | `npm run check` | Types, all tests, the build and the size of each page |
-| `npm run play -- <lesson> …` | Plays lessons from start to end on desktop and phone, with wrong and right answers. Build first. It fails when something scrolls, is cut or throws an error, and shows each screen next to its words in `.play/<lesson>/index.html`. The images `sheet-<size>-NN.png` next to it show many screens at once. For the other themes, add `--sizes=1440x790-dark,375x760-light`. `--timing` also checks that the words wait for the picture. The follow-up round is a page of its own, so play it too: `npm run play -- <lesson> /follow/<lesson>`. A path such as `/words` works in the same way. Without a name, it plays all lessons |
+| `npm run play -- <lesson> …` | Plays lessons from start to end on desktop and phone, with wrong and right answers. Build first. It fails when something scrolls, is cut or throws an error, and shows each screen next to its words in `.play/<lesson>/index.html`. The images `sheet-<size>-NN.png` next to it show many screens at once. For the other themes, add `--sizes=1440x790-dark,375x760-light`. Each run replaces the report of the lesson before it, so copy the folder when you still need it. `--timing` also checks that the words wait for the picture. The follow-up round is a page of its own, so play it too: `npm run play -- <lesson> /follow/<lesson>`. A path such as `/words` works in the same way. Without a name, it plays all lessons |
 
 A check that you did by hand twice belongs into one of these commands.
 
-**Measurements** use a small model on the own machine, in Ollama: `qwen3.5:2b` for answers and `embeddinggemma` for embeddings. Start Ollama for the measurement, and stop it after it. Nobody measures with a paid service. Each script in `scripts/` writes a file in `src/data/`, and says in its first lines how to run it.
+**Measurements** use a small model on the own machine, in Ollama: `qwen3.5:2b` for answers and `embeddinggemma` for embeddings. Start Ollama for the measurement, and stop it after it. Nobody measures with a paid service. Each script in `scripts/` writes a file in `src/data/`, and says in its first lines how to run it. It keeps the answers of the model in that file, and asks the model again only with `--ask`. So everybody can run it with Ollama off and get the same file. Large downloads go to `~/.cache/plainly-measure/<name>/`.

@@ -48,7 +48,7 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
             </ul>
           ) : null}
           {step.kind === "order" ? <Order items={step.items} picks={picks} onPick={onPick} onUndo={onUndo} early={early} /> : null}
-          {step.kind === "number" ? <NumberForm unit={step.unit} onAnswer={onAnswer} /> : null}
+          {step.kind === "number" ? <NumberForm value={step.value} unit={step.unit} onAnswer={onAnswer} /> : null}
           {step.kind === "pick-page" ? <PageList onAnswer={onAnswer} /> : null}
           <div role="status">
             {hint ? (
@@ -132,13 +132,13 @@ function Order({ items, picks, onPick, onUndo, early }: { items: string[]; picks
 export const NUMBER_FORM = "number-form", NUMBER_FIELD = "number-field";
 /** "of 4" also says what the highest answer can be. */
 const highest = (unit?: string) => Number(/^of (\d+)$/.exec(unit ?? "")?.[1] ?? Infinity);
-function NumberForm({ unit, onAnswer }: { unit?: string; onAnswer: (n: number) => void }) {
+function NumberForm({ value, unit, onAnswer }: { value: number; unit?: string; onAnswer: (n: number) => void }) {
   const [text, setText] = useState("");
   const [bad, setBad] = useState("");
   return (
     <form id={NUMBER_FORM} noValidate className="flex flex-col gap-3" onSubmit={(e) => {
       e.preventDefault();
-      const n = readNumber(text);
+      const n = readNumber(text, { value, unit });
       if (n === null) setBad("Type a number, such as 3 or 0.5.");
       else if (n > highest(unit)) setBad(`There are only ${highest(unit)}. Type a number up to ${highest(unit)}.`);
       else onAnswer(n);

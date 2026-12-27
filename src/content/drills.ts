@@ -1,7 +1,15 @@
+import tokens from "../data/tokens.json";
 import { recall } from "../lib/search";
 import type { Drill } from "./types";
 
 const router = recall("router"), joined = recall("position"), plain = { r: recall("router", "plain"), j: recall("position", "plain") };
+
+/** A plan for a page in two languages, with the measured factor of the newest of our three tokenizers. */
+const plan = { window: 8000, system: 900, answer: 1000, page: 700, questions: 50_000, price: 2, factor: Number((tokens.refund.hi.tokens.qwen / tokens.refund.en.tokens.qwen).toFixed(1)) };
+const free = plan.window - plan.system - plan.answer, hindiPage = Math.round(plan.page * plan.factor);
+const pages = Math.floor(free / plan.page), hindiPages = Math.floor(free / hindiPage);
+const hindiPrompt = plan.system + hindiPages * hindiPage, bill = Math.round((hindiPrompt * plan.questions * plan.price) / 1e6);
+const n = (x: number) => x.toLocaleString("en-US");
 
 export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   bug: { name: "Find the bug", text: "Read code that an AI wrote and find the line that breaks it." },
@@ -20,6 +28,13 @@ export const NEEDS: Record<string, string> = {
   "router-or-rrf": "Vector search matches meaning, and keyword search matches exact words such as error codes. [[rrf|RRF]] fuses two result lists by rank.",
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|chunks]], finds the chunks that fit a question, and sends them to a model.",
+  "two-languages": "A model reads [[token|tokens]]. The same text can need more of them in another language. Prompt and answer share the [[context-window|context window]].",
+  "which-model": "The [[validation-loss|validation loss]] is measured on text that training never uses. In [[overfitting]], a model gets better on its training text and worse on new text.",
+  "leaky-check": "In [[rlvr|RLVR]], the model tries a task many times and code checks each try. A try that passes gets the [[reward]] and becomes more likely.",
+  "examples-or-training": "[[few-shot|Few-shot prompting]] puts solved examples into the prompt. [[sft|Supervised fine-tuning]] trains the model on good conversations.",
+  "first-word": "A model reads [[token|tokens]], and gives each possible next token a [[logit]]. The wait until the first token of an answer is the [[ttft|TTFT]].",
+  "how-many-gpus": "The memory of a [[gpu|GPU]] holds the [[parameters|parameters]] once, and one [[kv-cache|KV cache]] for each chat that runs.",
+  "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
 };
 
 export const DRILLS: Drill[] = [
@@ -79,6 +94,71 @@ export const DRILLS: Drill[] = [
       { name: "Answer", ask: "What does the user see?", points: ["A short answer with a link to the exact clause.", "“I can’t find this” when no clause supports an answer."] },
       { name: "Prove it", ask: "How do you know it works?", points: ["Take 30 to 50 real questions from the legal team, with the right clause marked.", "Measure search and answers separately, and also test that a user can’t reach a private contract."] },
       { name: "What breaks", ask: "What fails first?", points: ["Bad text from scanned PDFs, and tables that lose their rows.", "Two versions of the same contract. Search should prefer the valid one."] },
+    ],
+  },
+  {
+    id: "two-languages", kind: "numbers", title: "The same app in a second language", minutes: 5, lesson: "tokens",
+    intro: [`Your assistant puts whole help pages into the prompt. The context window has ${n(plan.window)} tokens, for the prompt and the answer together. The system prompt takes ${plan.system}, and you leave ${n(plan.answer)} for the answer.`],
+    parts: [
+      { ask: `An English help page has about ${plan.page} tokens. How many whole pages fit?`, unit: "pages", value: pages, tolerance: 0, hint: "First take the system prompt and the answer off.", work: `${n(plan.window)} − ${plan.system} − ${n(plan.answer)} = ${n(free)}. ${n(free)} ÷ ${plan.page} = ${(free / plan.page).toFixed(1)}, so ${pages} whole pages`, then: "The answer needs room too. If you fill the window with pages, the answer has no place, or it stops in the middle." },
+      { ask: `Now the same app opens for Hindi. In our test, one tokenizer needed ${plan.factor} times as many tokens for a page in Hindi. How many whole Hindi pages fit?`, unit: "pages", value: hindiPages, tolerance: 0, hint: `One page now has ${plan.page} × ${plan.factor} tokens.`, work: `${plan.page} × ${plan.factor} = ${n(hindiPage)}. ${n(free)} ÷ ${n(hindiPage)} = ${(free / hindiPage).toFixed(1)}, so ${hindiPages} whole pages`, then: `A search that sends its top ${pages} pages works in English and is too long in Hindi. So give the search a limit in tokens, and not in pages.` },
+      { ask: `Each prompt holds the system prompt and ${hindiPages} Hindi pages. You expect ${n(plan.questions)} questions a month, and 1 million tokens cost 2 euros. What do the prompts cost a month?`, unit: "euros", value: bill, tolerance: 5, hint: `One prompt has ${plan.system} + ${hindiPages} × ${n(hindiPage)} tokens.`, work: `${n(hindiPrompt)} × ${n(plan.questions)} = ${Math.round((hindiPrompt * plan.questions) / 1e6)} million tokens. ${Math.round((hindiPrompt * plan.questions) / 1e6)} × 2 = ${bill} euros`, then: "The answers cost extra. The factor for Hindi depends on the tokenizer, so count real pages with the one of your model before you promise a price." },
+    ],
+  },
+  {
+    id: "sees-ahead", kind: "bug", title: "Almost perfect in training", minutes: 4, lesson: "inside",
+    intro: ["An AI tool wrote this attention for a small model that learns to guess the next token. In training, nearly every guess is right. When the model writes a text by itself, it writes nonsense."],
+    ask: "Click the line that causes the problem.",
+    lines: ["# attention.py: the weights that one token gives", "def attention_weights(query, keys, place):", "    scores = []", "    for i, key in enumerate(keys):", "        score = dot(query, key) / sqrt(len(key))", "        if i > place + 1:", "            score = -infinity", "        scores.append(score)", "    return softmax(scores)"],
+    bad: [5],
+    notes: { 1: "The function gets what it needs: one query, all keys, and the place of the token that looks.", 2: "An empty list for the scores is right.", 3: "It goes through all keys, also the later ones. That is fine when the later ones are blocked. Are they?", 4: "This is the right score: the dot product, divided by the square root of the size.", 6: "Minus infinity is right. Softmax turns it into a weight of 0. Which tokens get it?", 7: "Each token needs a score, also a blocked one.", 8: "Softmax makes weights that add up to 100%. It can only work with the scores that it gets." },
+    hint: "Say the token at place 3 looks. Which places does the `if` block, and which is the first one that it leaves open?",
+    then: ["With `place + 1`, each token also sees the one right after it. In training, that is the token that the model must guess, so it copies it. When it writes, there is no next token to copy.", "The line should be `if i > place:`. A token may see itself and all before it.", "A result that is too good is a reason to look for a leak. A test shows this one: change the last token of a text, and check that the results for all tokens before it stay the same."],
+  },
+  {
+    id: "which-model", kind: "log", title: "The lowest number in the log", minutes: 4, lesson: "training",
+    intro: ["Your team trained a small model further on 2,000 old support chats. The new version sometimes repeats a sentence from an old chat, and new customers get worse answers than from the version of last week. This is the log of the training."],
+    ask: "Click the first line that shows overfitting.",
+    lines: ["data       2,000 chats: 1,800 to train, 200 kept aside", "epoch 1    training loss 1.92, validation loss 1.98", "epoch 2    training loss 1.61, validation loss 1.79", "epoch 3    training loss 1.38, validation loss 1.74", "epoch 4    training loss 1.12, validation loss 1.83", "epoch 5    training loss 0.87, validation loss 2.01", "epoch 6    training loss 0.65, validation loss 2.26", "saved      the model of epoch 6, lowest training loss"],
+    bad: [4],
+    notes: { 0: "Keeping 200 chats aside is right. Only they show how the model does on new chats.", 1: "Both losses are still high. The model has only seen the chats once.", 2: "Both losses fall. What the model learns here also helps on new chats.", 3: "The gap between the two losses grows, but the validation loss still falls. So the model still gets better on new chats.", 5: "This is overfitting too, but it did not start here. Look at the line before.", 6: "Here it is easy to see. But when did it start?", 7: "This is the wrong choice, and it is why customers got this model. But the log shows the problem earlier." },
+    hint: "Read only the validation loss, from the top to the bottom. Where does it turn?",
+    then: ["In epoch 4, the training loss still falls and the validation loss rises for the first time, from 1.74 to 1.83. From there on, what it learns fits these chats, and no longer helps with new ones.", "So keep the model of epoch 3, and not the last one. The training loss can’t choose for you, because it falls in every epoch. If you saved only the last model, train again and save one after each epoch.", "One small rise can also be luck. That is why many teams go on for one or two more epochs, and then take the one with the lowest validation loss."],
+  },
+  {
+    id: "leaky-check", kind: "bug", title: "The reward rises, the replies get worse", minutes: 4, lesson: "post",
+    intro: ["You train your support model to say in how many days an order arrives. Code checks each try, and the mean reward rises from 0.3 to 0.97. Then you read a reply: “It takes 2, 3, 4, 5, 6 or 7 days.” An AI tool wrote this check."],
+    ask: "Click the line that lets this reply pass.",
+    lines: ["# reward.py: 1 for a right reply, 0 for a wrong one", "def reward(reply, days):", "    numbers = re.findall(r\"\\d+\", reply)", "    if not numbers:", "        return 0", "    if str(days) in numbers:", "        return 1", "    return 0"],
+    bad: [5],
+    notes: { 1: "It gets the reply and the right number of days. That is enough for this check.", 2: "This makes a list of all numbers in the reply. The list shows that there are six. What does the code do with it?", 3: "This stops a reply with no digits. It is too strict for “five days”, but it lets no wrong reply pass.", 4: "No digits, no reward. So this line does not let the reply pass.", 6: "The reward itself is fine. Which replies get to this line?", 7: "All other replies get nothing. That is right." },
+    hint: "Say the right number is 5. Go through the code with “5 days”, and then with the reply that you read.",
+    then: ["`in` only asks whether the right number is somewhere in the list. A reply that names many numbers passes for many orders, so training makes such replies more likely. This is reward hacking.", "Ask the model to end with one line such as “Answer: 5 days”. Give the reward only when there is exactly one such line, it holds exactly one number, and this number is right.", "Before you train, try to cheat your own check: with no reply, with all numbers, with the question repeated. During training, read some of the tries that pass. A rising reward alone does not show better replies."],
+  },
+  {
+    id: "examples-or-training", kind: "choose", title: "Show it in the prompt, or train it?", minutes: 6, lesson: "post",
+    intro: ["Your support assistant runs an open instruct model on your own server. Its answers are right. But 4 of 10 replies are not in the form that your team wants: two short sentences, and then the ticket number.", "Clear rules in the prompt did not repair it. You have 3,000 old replies that people wrote, and nobody has checked them."],
+    ask: "What do you try first, and why? Start with “because”.",
+    options: [
+      { name: "Examples in the prompt", text: "Put three solved examples in the right form before each question.", points: ["You can test it today, and change an example in a minute.", "The model stays as it is. When a newer one comes out, you only test the prompt again.", "The cost: each call carries the examples, although prompt caching can make them cheaper. The model also copies what you did not want to show, such as the length of the examples.", "I would count the wrong forms on the same 100 questions, before and after."] },
+      { name: "Fine-tuning", text: "Train the model on good replies, so that it learns the form.", points: ["A form is a behaviour, and training can teach a behaviour. Then the calls need no examples.", "3,000 replies are a start, but I would check them first. The model learns the bad ones too.", "The cost: the training itself, and the same work again for the next model.", "After it, I would test everything that worked before, also what the model must refuse."] },
+    ],
+    closing: ["Examples are the faster test, so they often come first. A strong answer names the number that would make you change to training.", "Look at the task too. Code can add the ticket number after the reply, and then no model has to learn it."],
+  },
+  {
+    id: "first-word", kind: "talk", title: "From a question to the first word", minutes: 3, lesson: "running", seconds: 60,
+    intro: ["Say it out loud. A minute is about 130 words, so take one short question and follow it through the model."],
+    ask: "“I send a question to a language model. What happens until the first word of the answer appears?”",
+    points: ["Into tokens: the chat template joins the messages into one text, and each token of it gets an ID.", "Through the layers: each ID picks a vector. In each layer, attention takes in the tokens before it, and a feed-forward network works on the result.", "Out comes a token: the last vector gives each possible next token a logit, softmax turns the logits into probabilities, and one token is picked. The tokenizer turns its ID back into text.", "Why you wait: the whole prompt goes through the layers first. This is prefill, so a longer prompt means a longer wait.", "A good last sentence: then the same goes on, one pass for each token, and the KV cache saves the work that is already done."],
+  },
+  {
+    id: "how-many-gpus", kind: "numbers", title: "How many GPUs do you order?", minutes: 6, lesson: "running",
+    intro: ["Your company wants to run its own model. It has 13 billion parameters, in an 8-bit file of 13 GB. Each GPU has 48 GB, and you keep 3 GB free. At a busy hour, 60 chats must run at once, each with up to 8,000 tokens."],
+    parts: [
+      { ask: "One token adds 0.16 MB to the KV cache. How many GB does one chat of 8,000 tokens need?", unit: "GB", value: 1.28, tolerance: 0.03, hint: "Multiply, and take 1 GB as 1,000 MB.", work: "8,000 × 0.16 = 1,280 MB, so 1.28 GB", then: "Plan with the longest chat that you allow. With the mean length, the memory is full at the busy hour." },
+      { ask: "Each GPU loads the whole model. How many whole chats fit on one GPU?", unit: "chats", value: 25, tolerance: 0, hint: "Take the file and the free part off the 48 GB first.", work: "48 − 13 − 3 = 32 GB. 32 ÷ 1.28 = 25 chats", then: "The chats need more than twice as much memory as the model. So the KV cache decides here, and not the parameters." },
+      { ask: "How many such GPUs do you need for 60 chats at once?", unit: "GPUs", value: 3, tolerance: 0, hint: "You can’t order a part of a GPU.", work: "60 ÷ 25 = 2.4, so 3 GPUs", then: "This only says that the memory is enough. Measure on one GPU how fast each of 25 chats writes, before you order three." },
+      { ask: "A teammate says: “With the 4-bit file of 7 GB, two GPUs are enough.” How many do you need with that file?", unit: "GPUs", value: 3, tolerance: 0, hint: "How many whole chats fit on one GPU now?", work: "48 − 7 − 3 = 38 GB. 38 ÷ 1.28 = 29.7, so 29 chats. 60 ÷ 29 = 2.1, so still 3 GPUs", then: "The smaller file saves no GPU here, and its answers may be worse. A limit of 6,000 tokens for each chat does: 0.96 GB for a chat, 33 chats on one GPU with the 8-bit file, and 66 on two." },
     ],
   },
 ];

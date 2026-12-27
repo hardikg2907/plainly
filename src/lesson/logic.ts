@@ -27,9 +27,13 @@ export function correctText(step: AskStep) {
   }
 }
 
-/** Reads "0.5", "0,5" and "1/2". */
-export function readNumber(text: string) {
-  const [a = "", b, c] = text.replaceAll(",", ".").split("/");
+const THOUSANDS = /^-?\d{1,3}([, ]\d{3})+(\.\d+)?$/;
+/** Reads "0.5", "0,5", "1/2", "42%" and "9 chunks". A comma can stand for a point, so only a large answer makes "147,456" a large number. */
+export function readNumber(text: string, { value = 0, unit = "" }: { value?: number; unit?: string } = {}) {
+  let typed = text.trim().replace(/^[−–]/, "-");
+  for (const end of [unit, "%"]) if (end && typed.toLowerCase().endsWith(end.toLowerCase())) typed = typed.slice(0, -end.length).trim();
+  if (value >= 1000 && THOUSANDS.test(typed)) typed = typed.replace(/[, ]/g, "");
+  const [a = "", b, c] = typed.replaceAll(",", ".").split("/");
   if (c !== undefined || !a.trim() || (b !== undefined && !b.trim())) return null;
   const n = Number(a) / (b === undefined ? 1 : Number(b));
   return Number.isFinite(n) ? n : null;

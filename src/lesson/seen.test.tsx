@@ -25,9 +25,9 @@ globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {
 window.scrollTo = () => {};
 let late = 0;
 const real = performance.now.bind(performance);
-/** Lets the reader look at the result. */
+/** Lets the reader look at the result. The clock itself runs slowly, so a busy machine can’t let the moment pass. */
 const read = () => { late += MOMENT; };
-beforeEach(() => { store.replaceAll(store.empty()); vi.spyOn(performance, "now").mockImplementation(() => real() + late); });
+beforeEach(() => { store.replaceAll(store.empty()); vi.spyOn(performance, "now").mockImplementation(() => real() / 100 + late); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });

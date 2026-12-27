@@ -1,13 +1,30 @@
 import { describe, expect, it, vi } from "vitest";
 import { files, metaOf, PATHS } from "../../scripts/agents";
 import { HIDDEN_QUESTIONS, LESSON_LINES, QUESTION_LINES, questionOf } from "./lines";
-import { HIDDEN_LESSONS, LESSON_LIST, lessonLine } from "./outline";
+import { HIDDEN_LESSONS, LESSON_LIST, lessonLine, PROJECT_LIST } from "./outline";
 
-// One written lesson stands in a chapter that is not ready, as while a writer works on that chapter.
+// One written lesson stands in the last chapter, which is not ready, as while a writer works on that chapter.
 vi.mock("./lessons", async (real) => {
   const all = await real<typeof import("./lessons")>();
-  const LESSONS = all.LESSONS.map((l) => (l.id === "rag" ? { ...l, chapter: "internals" } : l));
+  const LESSONS = all.LESSONS.map((l) => (l.id === "rag" ? { ...l, chapter: "interview" } : l));
   return { ...all, LESSONS, lessonOf: (id: string) => LESSONS.find((l) => l.id === id) };
+});
+vi.mock("./projects", async (real) => {
+  const all = await real<typeof import("./projects")>();
+  const PROJECTS = all.PROJECTS.map((p) => (p.id === "prove-it" ? { ...p, chapter: "interview" } : p));
+  return { ...all, PROJECTS, projectOf: (id: string) => PROJECTS.find((p) => p.id === id) };
+});
+
+describe("a project of a chapter that is not ready", () => {
+  it("is in no list, and its page is not for search engines", () => {
+    const ids = PROJECT_LIST.map((p) => p.id);
+    expect(ids).toContain("your-docs");
+    expect(ids).not.toContain("prove-it");
+    expect(PATHS).toContain("/build/prove-it");
+    expect(metaOf("/build/prove-it").robots).toBe("noindex");
+    const made = files("https://example.com");
+    for (const name of ["llms.txt", "sitemap.xml"]) expect(made[name]).not.toMatch(/build\/prove-it/);
+  });
 });
 
 describe("a written lesson of a chapter that is not ready", () => {

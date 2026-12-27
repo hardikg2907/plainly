@@ -19,7 +19,8 @@ export function suggest(p: State, section: Section = "practice", not?: string): 
 export function nextDrill(p: State, id: string): Drill {
   const section = sectionOfId(id), fresh = suggest(p, section, id), all = drillsOf(section);
   if (fresh && !p.drills[fresh.id]) return fresh;
-  return all.find((d) => d.id !== id && !p.drills[d.id]) ?? fresh ?? all.find((d) => d.id !== id)!;
+  const at = all.findIndex((d) => d.id === id), later = [...all.slice(at + 1), ...all.slice(0, at)];
+  return later.find((d) => !p.drills[d.id]) ?? fresh ?? all.find((d) => d.id !== id)!;
 }
 
 /** Reads "1,650", "1 650", "3.1", "3,1", "27%" and "3.1 GB". */

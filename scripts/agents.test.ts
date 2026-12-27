@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { PACK_FOR } from "@/build/pack";
+import { PACKS } from "@/build/pack";
 import { DRILLS } from "@/content/drills";
 import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
@@ -83,7 +83,7 @@ it("keeps today's robot rules", () => {
 
 it("says how many chapters are written", () => {
   const ready = CHAPTERS.filter((c) => c.ready).length;
-  expect(llmsTxt("")).toContain(`${ready} chapter is written`);
+  expect(llmsTxt("")).toContain(ready === 1 ? "1 chapter is written" : `${ready} chapters are written`);
   expect(llmsTxt("")).toContain(`${CHAPTERS.length - ready} chapters are planned`);
 });
 
@@ -99,7 +99,7 @@ describe("page data", () => {
   it("lists every page once, with the rounds of the app", () => {
     expect(new Set(PATHS).size).toBe(PATHS.length);
     expect(PATHS.filter((p) => p.startsWith("/follow/")).sort()).toEqual(Object.keys(ROUNDS).map((id) => `/follow/${id}`).sort());
-    expect(PACK_FOR.size).toBeGreaterThan(0);
+    expect(Object.keys(PACKS).every((id) => PROJECTS.some((p) => p.id === id))).toBe(true);
   });
 
   it("marks the pages of one reader, and the copies", () => {

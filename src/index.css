@@ -30,7 +30,7 @@
 @media (min-width: 900px) { :root { font-size: 90%; } }
 /* The bars of a phone browser leave about 660 px, and a thought must fit there without scrolling. */
 @media (max-width: 599px) and (max-height: 799px) { :root { font-size: 95%; } }
-@media (max-width: 599px) and (max-height: 749px) { :root { font-size: 90%; } }
+@media (max-width: 599px) and (max-height: 749px), (min-width: 600px) and (max-width: 899px) and (max-height: 520px) { :root { font-size: 90%; } }
 
 :root {
   /* The movements of the site. Quick: a press, and what leaves. Calm: what arrives. Full: a bar or a ring that fills. */

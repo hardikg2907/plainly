@@ -8,7 +8,7 @@ For a reviewer who has written none of it. Your task names one role, and the les
 
 **A reader can skip “How it works”.** A fault there weighs the same, but nothing in “The idea” of a later lesson may need it.
 
-Paths start at the folder of the project. **The text of a lesson** with all thoughts, questions, build parts and answers is in `dist/lesson/<id>.md` after `npm run build`. **Its screens** are in `.play/<id>/index.html` after `npm run play -- <id>`. A task may name a copy of both in another folder; then use that copy.
+Paths start at the folder of the project. **The text of a lesson** with all thoughts, questions, build parts and answers is in `dist/lesson/<id>.md` after `npm run build`. The cases are not in it: read them in `src/content/checks/<id>.ts`. **Its screens** are in `.play/<id>/index.html` after `npm run play -- <id>`. A task may name a copy of both in another folder; then use that copy.
 
 **What belongs to a lesson:** the thoughts, the questions, the build, the cases, the interview question, the follow-up round and the word meanings. A word is explained when a thought explains it. Its popover only repeats this, so a word that only the popover explains is a fault.
 

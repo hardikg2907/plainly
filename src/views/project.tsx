@@ -2,7 +2,7 @@ import { CircleCheckIcon } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { type ReactNode, useId } from "react";
 import { Example } from "@/build/example";
-import { Pack, PACK_FOR } from "@/build/pack";
+import { Pack, PACKS } from "@/build/pack";
 import { Meter } from "@/build/meter";
 import { useChecklist } from "@/build/progress";
 import { Link } from "@/components/link";
@@ -11,7 +11,7 @@ import { PractiseLinks } from "@/components/practise-links";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { LESSON_LIST as LESSONS } from "@/content/outline";
+import { CHAPTER_LIST, HIDDEN_LESSONS, LESSON_LIST, PROJECT_LIST } from "@/content/outline";
 import { PROJECTS, projectOf } from "@/content/projects";
 import type { Project as ProjectData } from "@/content/types";
 import { interviewPrompt } from "@/lib/ask";
@@ -20,7 +20,8 @@ import { saveFailed, toggleProject, useSelect } from "@/lib/store";
 
 const BACK = { to: "/practice", name: "Practice" };
 const READY = "ready-for";
-const CHAPTER = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter);
+const LESSONS = [...LESSON_LIST, ...HIDDEN_LESSONS];
+const PLACE = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"];
 const toQuestions = () => {
   const heading = document.getElementById(READY);
   heading?.scrollIntoView({ block: "start" });
@@ -95,13 +96,13 @@ function Ways({ project }: { project: ProjectData }) {
   );
 }
 
-function KnowFirst() {
-  // The take-homes build on the first chapter, so that is what the reader needs.
-  const next = useSelect((p) => CHAPTER.find((l) => !p.lessons[l.id]?.done));
+function KnowFirst({ chapter }: { chapter: string }) {
+  const lessons = LESSONS.filter((l) => l.chapter === chapter);
+  const next = useSelect((p) => LESSONS.find((l) => l.chapter === chapter && !p.lessons[l.id]?.done));
   return (
     <p className="max-w-[65ch] rounded-[0.625rem] border bg-panel px-4 py-3.5">
       {next
-        ? <><b className="font-semibold">Know this first.</b> It uses the {CHAPTER.length} lessons of the first chapter. You can read it now, and build it after them. <Link to={`/lesson/${next.id}`} className="underline underline-offset-4">Next for you: {next.title}</Link></>
+        ? <><b className="font-semibold">Know this first.</b> It uses the {lessons.length} lessons of the {PLACE[CHAPTER_LIST.findIndex((c) => c.id === chapter)]} chapter. You can read it now, and build it after them. <Link to={`/lesson/${next.id}`} className="underline underline-offset-4">Next for you: {next.title}</Link></>
         : <><b className="font-semibold">You are ready for this.</b> You have done all the lessons that it uses.</>}
     </p>
   );
@@ -120,10 +121,11 @@ export default function Project({ id }: { id: string }) {
         <p><Link to="/practice" className="underline underline-offset-4">See all projects</Link></p>
       </Page>
     );
-  const next = PROJECTS[PROJECTS.indexOf(project) + 1];
+  const pack = PACKS[project.id];
+  const next = PROJECTS.slice(PROJECTS.indexOf(project) + 1).find((x) => PROJECT_LIST.some((l) => l.id === x.id));
   return (
     <Page wide back={BACK} title={project.title} intro={`${project.size}, ${project.time.toLowerCase()}`} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-11">
-      <KnowFirst />
+      <KnowFirst chapter={project.chapter} />
       <div className="grid items-start gap-x-14 gap-y-7 min-[900px]:grid-cols-[2fr_3fr]">
         <section>
           <h2 className="type-section">What you build</h2>
@@ -131,7 +133,7 @@ export default function Project({ id }: { id: string }) {
         </section>
         <Example project={project} />
       </div>
-      {PACK_FOR.has(project.id) ? <Pack /> : null}
+      {pack ? <Pack data={pack} /> : null}
       <div className={pair}>
         <Checklist project={project} />
         <Part title="Go further" intro="Only when the must-haves work."><Lines items={project.more} /></Part>

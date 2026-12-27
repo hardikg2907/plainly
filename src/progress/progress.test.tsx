@@ -123,7 +123,7 @@ describe("the course page", () => {
     expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
     const first = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter);
     for (const l of first) expect(screen.getByText(l.title)).toBeTruthy();
-    expect(screen.getByText(`${LESSONS.length} lessons, about ${5 * Math.round(LESSONS.reduce((sum, l) => sum + l.minutes, 0) / 5)} minutes`)).toBeTruthy();
+    expect(screen.getByText(`${LESSONS.length} lessons, about ${Math.round(LESSONS.reduce((sum, l) => sum + l.minutes, 0) / 60)} hours`)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
   it("shows the same place as the lesson itself, for every saved step and every stage of the ending", () => {
@@ -156,6 +156,11 @@ describe("the course page", () => {
     expect(rows[0]!.getAttribute("href")).toBe("/check");
     expect(rows[1]!.getAttribute("aria-current")).toBe("step");
     expect(rows[1]!.textContent).toContain("You are here");
+  });
+  it("sends a new reader to the first chapter, also from a later one", () => {
+    render(<Course id="internals" />);
+    expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
+    expect(screen.queryByText("You are here")).toBeNull();
   });
   it.each(CHAPTERS.filter((c) => !c.ready).map((c) => c.id))("says that the chapter %s is planned, and leads nowhere else", async (id) => {
     await prepare(id);

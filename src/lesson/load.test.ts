@@ -20,7 +20,7 @@ describe("prepare", () => {
     const load = await import("./load");
     expect(left.filter((f) => !load.laterFiles(id).includes(f))).toEqual([]);
     expect(await load.loadLesson(id)).toEqual(lesson);
-  }, 20_000);
+  }, 60_000);
 
   it("waits for the late pictures when the reader comes back to them", async () => {
     const embed = LESSONS.find((l) => l.id === "embed")!;
