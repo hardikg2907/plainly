@@ -845,9 +845,10 @@ Conditions of these measurements:
 - The request in the lesson leaves out three settings that the calls had: `temperature` 0, `stream` false and `thinking` disabled. They do not change what stands in the prompt. Temperature 0 makes the answer nearly the same from run to run, but not always: the two limits gave the same start here.
 - The system prompt of the chat without pages: the shop sentence and “Answer in one or two short sentences.” With pages, six help pages follow it. Each call had a limit of 200 tokens, and all 40 ended with `end_turn`.
 - The answers of the chat are not shown, because several are wrong. Only their token counts are.
+- A second run of the script gave the same cut answer and the same input for each message alone. It gave 115 tokens for the whole answer, not 113, and 2,790 output tokens with thinking, not 1,125. The answers in the chat differed, so one chat had 3,170 input tokens (with pages 8,050), not 3,041 (7,970). The kept file has the first run.
 - The bill in the lesson gives the whole input of a call. Ollama reports the part that it had in its cache apart.
 - The answer that was cut was picked from 12 questions of customers, each with its help page, fixed before the first answer: 11 were cut at 40 tokens, and 1 of them ends with a full stop. This is the one.
-- Not tested: a paid API, another model, a real refusal, a real error of status 400, the program for your own computer on another machine.
+- Not tested: a paid API, another model, a real refusal, a real error of status 400, the program for your own computer on another machine. On this machine, it gave `max_tokens` at 40 and `end_turn` at 500, with 128 input tokens. Its cut answer ended in the middle of a sentence, unlike the one in the lesson.
 
 ## Drills and projects
 
