@@ -53,7 +53,7 @@ const open = async () => {
   return userEvent.setup();
 };
 const button = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
-const gap = (n = 0) => document.getElementById(`field-${n}`) as HTMLInputElement;
+const gap = (n = 0) => document.getElementById(`field-${n}`) as HTMLTextAreaElement;
 const title = () => document.getElementById("ask")!.textContent;
 const saved = () => store.get().gaps.embed!.build!;
 const said = () => document.getElementById("said")!.textContent!;
