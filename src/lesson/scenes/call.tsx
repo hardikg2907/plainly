@@ -35,3 +35,12 @@ export function CallNames() {
 export function CallKey() {
   return <svg />;
 }
+export function CallStop() {
+  return <svg />;
+}
+export function CallPaged() {
+  return <svg />;
+}
+export function CallStream() {
+  return <svg />;
+}

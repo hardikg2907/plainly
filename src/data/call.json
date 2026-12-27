@@ -678,5 +678,248 @@
     }
    ]
   }
- }
+ },
+ "cuts": [
+  {
+   "pages": [
+    "Cancel an order"
+   ],
+   "question": "Can I cancel the desk that I ordered yesterday?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Hello! I'm sorry, but I don't have information about a specific order you placed with Deskly. To help you, could you please provide your **order number** or check the confirmation email"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 91,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Refund policy"
+   ],
+   "question": "Can I get my money back for a chair?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Based on the help page provided, **we cannot refund your money for a chair**.\n\nThe policy explicitly states that **final-sale items** are not refundable. Chairs fall under this category and do"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 189,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Refund policy"
+   ],
+   "question": "I want to return the lamp I got last week. How does the money come back?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Since you received your lamp within the last 30 days of delivery, it falls under our standard policy. You can request a full refund for this item.\n\nRegarding how the money comes back:"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 197,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Two-year guarantee"
+   ],
+   "question": "My lamp stopped working after a year. Is it covered?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Yes, your lamp is covered! Since it has been less than two years from the date of purchase, it falls under our **Two-year guarantee**.\n\nPlease send us a photo of the broken lamp"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 104,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Spare parts"
+   ],
+   "question": "A wheel of my chair broke. Can I get a new one?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Hello! We can certainly help you with that. Since your chair is still under our warranty, **you will be able to get a replacement wheel for free**.\n\nTo proceed, please send us a"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 108,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Lost deliveries"
+   ],
+   "question": "My desk has not arrived. What should I do?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Hello! If your Deskly order hasn't arrived yet, please wait **two working days** after the expected delivery date. Couriers sometimes scan late, so we recommend patience during this time."
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 124,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Countries we deliver to"
+   ],
+   "question": "Do you deliver a chair to Nepal?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Yes, we do deliver chairs to Nepal! We ship to **India, Nepal, Japan, and Singapore**. Please note that delivery takes between **8 to 12 working days** for these regions"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 108,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Shipping costs"
+   ],
+   "question": "Is shipping free for my order of 60 euros, and can I have it tomorrow?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Yes, your order is eligible for **free standard shipping** because it exceeds the 50 euro threshold. However, regarding delivery time: we do not offer same-day or next-day delivery with our"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 106,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Instalment plans"
+   ],
+   "question": "Can I pay for a 300 euro desk in parts?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Yes, you can! Orders above 200 euros can be split into **3 or 6 monthly payments** with no interest. You'll choose the plan at checkout."
+     }
+    ],
+    "stop_reason": "end_turn",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 113,
+     "output_tokens": 36
+    }
+   }
+  },
+  {
+   "pages": [
+    "RX-7 orders"
+   ],
+   "question": "Can I change my business order RX-7?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Yes, you can change your business order (RX-7) within **48 hours** of placing it. Once this window closes, the build process begins, and we will only accept a return"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 121,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "SKU-4417 desk lamp, black"
+   ],
+   "question": "Is the black desk lamp in stock, and how long is its guarantee?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "The **black desk lamp (SKU-4417)** is currently **sold out**. We expect to have it back in stock in **six weeks**.\n\nRegarding your question about the guarantee:"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 110,
+     "output_tokens": 40
+    }
+   }
+  },
+  {
+   "pages": [
+    "Parcel size limits",
+    "Refund policy"
+   ],
+   "question": "How do I send back a desk of 40 kg?",
+   "reply": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Based on the help page provided, your parcel is too large to be shipped via standard delivery.\n\nHere is what you need to know:\n*   **Weight Limit:** The largest parcel we ship"
+     }
+    ],
+    "stop_reason": "max_tokens",
+    "usage": {
+     "input_tokens": 4,
+     "cache_read_input_tokens": 270,
+     "output_tokens": 40
+    }
+   }
+  }
+ ]
 }

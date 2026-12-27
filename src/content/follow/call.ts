@@ -17,7 +17,7 @@ export const round: Round = [
       { text: "The provider asks a higher price for later messages", why: "The price is for a million tokens, whatever their turn." },
       { text: "Each request holds the chat so far, and you pay for it", why: "All earlier turns go in again as input, so the input grows with each turn." },
     ],
-    strong: "By default the API keeps nothing, so the tenth request holds all nine turns before it. All of it is input, and I pay for it. I keep the history short, and use prompt caching.",
+    strong: "By default the API keeps nothing, so the tenth request holds all nine turns before it. All of it is input, and I pay for it. I keep the start of each request unchanged, so prompt caching can work. When the chat gets long, I shorten the history.",
   },
   {
     ask: "It would save you a server. Why not call the model from the page in the browser?", ok: 0,

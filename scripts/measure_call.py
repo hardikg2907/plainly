@@ -1,4 +1,5 @@
-# One question with a small and a large limit, one with thinking on, and a chat of ten turns.
+# One question with a small and a large limit, one with thinking on, a chat of ten turns,
+# and twelve questions with the small limit, to see where a cut answer ends.
 # All in the form of the Anthropic Messages API, which Ollama serves at /v1/messages. Writes src/data/call.json.
 # Run: python3 scripts/measure_call.py
 # The answers of the model stay as they are in the file. With --ask, it asks qwen3.5:2b in Ollama again.
@@ -24,6 +25,20 @@ TURNS = [
     "How long does the bank need?",
     "Thanks. Do you also deliver chairs to Nepal?",
 ]
+CUT_CASES = [
+    (["Cancel an order"], "Can I cancel the desk that I ordered yesterday?"),
+    (["Refund policy"], "Can I get my money back for a chair?"),
+    (["Refund policy"], "I want to return the lamp I got last week. How does the money come back?"),
+    (["Two-year guarantee"], "My lamp stopped working after a year. Is it covered?"),
+    (["Spare parts"], "A wheel of my chair broke. Can I get a new one?"),
+    (["Lost deliveries"], QUESTION),
+    (["Countries we deliver to"], "Do you deliver a chair to Nepal?"),
+    (["Shipping costs"], "Is shipping free for my order of 60 euros, and can I have it tomorrow?"),
+    (["Instalment plans"], "Can I pay for a 300 euro desk in parts?"),
+    (["RX-7 orders"], "Can I change my business order RX-7?"),
+    (["SKU-4417 desk lamp, black"], "Is the black desk lamp in stock, and how long is its guarantee?"),
+    (["Parcel size limits", "Refund policy"], "How do I send back a desk of 40 kg?"),
+]
 CHAT_PAGES = ["Lost deliveries", "SKU-4471 desk lamp, brass", "Two-year guarantee", "Spare parts", "Refund policy", "Countries we deliver to"]
 
 PAGES = {p["title"]: p["body"] for p in json.loads((ROOT / "src/data/search.json").read_text())["pages"]}
@@ -33,7 +48,11 @@ def page(title):
     return f"# {title}\n{PAGES[title]}"
 
 
-SYSTEM = f"{SHOP} Answer the customer from the help page below.\n\n{page('Lost deliveries')}"
+def from_pages(titles):
+    return f"{SHOP} Answer the customer from the help page below.\n\n" + "\n\n".join(page(t) for t in titles)
+
+
+SYSTEM = from_pages(["Lost deliveries"])
 SHORT = f"{SHOP} Answer in one or two short sentences."
 CHATS = {"short": SHORT, "pages": SHORT + "\n\n" + "\n\n".join(page(t) for t in CHAT_PAGES)}
 
@@ -64,14 +83,16 @@ def ask():
             alone = call(system, [{"role": "user", "content": turn}], CHAT_LIMIT)
             history.append({"role": "assistant", "content": text_of(sent)})
             chats[name].append({"history": sent, "alone": alone})
-    return replies, chats
+    cuts = [call(from_pages(titles), [{"role": "user", "content": question}], LIMITS["cut"]) for titles, question in CUT_CASES]
+    return replies, chats, cuts
 
 
 if "--ask" in sys.argv:
-    replies, chats = ask()
+    replies, chats, cuts = ask()
 else:
     kept = json.loads(OUT.read_text())
     replies, chats = kept["replies"], {name: chat["calls"] for name, chat in kept["chats"].items()}
+    cuts = [case["reply"] for case in kept["cuts"]]
 
 data = {
     "model": MODEL,
@@ -81,5 +102,6 @@ data = {
     "replies": replies,
     "turns": TURNS,
     "chats": {name: {"system": CHATS[name], "calls": chats[name]} for name in CHATS},
+    "cuts": [{"pages": titles, "question": question, "reply": reply} for (titles, question), reply in zip(CUT_CASES, cuts)],
 }
 OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")

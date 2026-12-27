@@ -24,6 +24,7 @@ body = {
     "max_tokens": limit,
     "system": SYSTEM,
     "messages": [{"role": "user", "content": QUESTION}],
+    # Some newer models refuse "temperature" and "disabled".
     "temperature": 0,
     "thinking": {"type": "disabled"},
     "stream": False,
@@ -33,7 +34,7 @@ try:
     with urlopen(request) as answer:
         reply = json.load(answer)
 except HTTPError as error:
-    raise SystemExit("Ollama refused the call: " + error.read().decode() + " Run: ollama pull " + MODEL)
+    raise SystemExit("Ollama refused the call: " + error.read().decode() + " Update Ollama, or run: ollama pull " + MODEL)
 except URLError:
     raise SystemExit("Ollama does not answer. Is it running?")
 
@@ -43,7 +44,7 @@ for part in reply["content"]:
 print()
 print("stop reason:", reply["stop_reason"])
 usage = reply["usage"]
-# Ollama counts the tokens that it had in its cache apart.
+# This API form counts cached tokens apart.
 cached = usage.get("cache_read_input_tokens", 0)
 print("input tokens:", usage["input_tokens"] + cached)
 print("output tokens:", usage["output_tokens"])

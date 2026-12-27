@@ -12,7 +12,7 @@ export const cases: Check[] = [
       o("By the stop reason, which is `max_tokens` for these", "The reply says why the model stopped. For a cut answer, it says that the limit was reached."),
       o("By the input tokens, which are the highest for these", "Input tokens count what you sent. A long ticket can still get a whole, short summary."),
     ] },
-    { id: "call-3", ask: "Your app writes a long product text from one short line, 10,000 times a day. The bill is too high. What lowers it most?", ok: 2, options: [
+    { id: "call-3", ask: "Your app writes a long product text from a system prompt of three sentences and one short line, 10,000 times a day. The bill is too high. What lowers it most?", ok: 2, options: [
       o("A shorter line of input for each product", "The line is short already. Most tokens of each call are in the answer."),
       o("A shorter system prompt, of two sentences", "That saves some input, but the long answer is most of the tokens, and each one costs more."),
       o("Shorter texts from the model", "The answer is most of each call, and an output token costs more than an input token."),
@@ -38,7 +38,7 @@ export const cases: Check[] = [
       o("They are held back, and you can handle them later", "Only the accepted reason reaches a customer. A new value falls outside it, and you can log it and decide."),
     ] },
     { id: "call-8", ask: "Your system prompt holds 30 help pages, and most chats have three short turns. Which change lowers the input most?", ok: 0, options: [
-      o("Send only the pages that the question needs", "The pages are sent with every call, and they are far the largest part."),
+      o("Send only the pages that the question needs", "The pages are far the largest part of each call. Send the few that the question needs, next to it."),
       o("Drop the oldest turn of each chat from the request", "A short turn is a small part next to 30 pages, and dropping it loses what the customer said."),
       o("Ask the model for shorter answers", "That lowers the output, and a little of the next input. The 30 pages still go in each time."),
     ] },

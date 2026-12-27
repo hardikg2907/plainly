@@ -43,6 +43,11 @@ export const PAGED_SUM = sum(PAGED);
 export const PAGED_ALONE_SUM = sum(chats.pages.calls.map((call) => input(call.alone)));
 export const PAGE_COUNT = (chats.pages.system.match(/^# /gm) ?? []).length;
 
+/** The last words of each answer that the small limit cut, in twelve questions of customers. */
+export const CUT_ENDS = data.cuts.map(({ reply }) => reply as Reply).filter((reply) => reply.stop_reason === "max_tokens").map(answer);
+export const CUT_COUNT = CUT_ENDS.length;
+export const CUT_STOPS = CUT_ENDS.filter((text) => text.endsWith(".")).length;
+
 /** Example prices, in euros for a million tokens. */
 export const PRICE_IN = 1;
 export const PRICE_OUT = 5;
