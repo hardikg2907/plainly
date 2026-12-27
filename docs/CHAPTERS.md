@@ -101,6 +101,7 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] Why, a calculation by hand, a case that breaks, a build: all four are there. The formula comes after the calculation.
 - [ ] Each question can be answered from the thoughts before it, and nothing before it gives the answer away. The right option is not the longest. This was the most frequent fault: put the right option next to the last three thoughts and their pictures. When they share a number or half a sentence, the question needs a new case.
 - [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
+- [ ] A question and a case ask for a decision in a new situation. The example of the lesson with other names is not a new situation, and “ten times longer” after a screen that says “ten times longer” is not one either.
 - [ ] Each measured number has a file and a script. No other cause explains the result.
 - [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them. Bring them to the same unit first: 12 ms for a token is 82 tokens a second, and that breaks a “limit” of 38 on a later screen.
 - [ ] A range or a comparison says for which systems it holds. “Other languages need more tokens” is true for our tokenizer and some languages, and false for many.
@@ -122,6 +123,7 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 - [ ] Read a sentence and point at its thing in the picture. If you must search, repair it.
 - [ ] Each number, colour, line and frame in the picture is named in the words or on a label.
 - [ ] A sign has one meaning in a lesson: × is “times” or “wrong”, and not both. Its legend stands on the first screen that shows it.
+- [ ] A drawing without numbers is a claim too. When the words say “they fit”, “this is added” or “the nearest”, the shades and sizes must show it, so calculate them from numbers. The same thing has the same length in two pictures that a reader compares.
 - [ ] A number and the picture next to it show the same setup: the same prompt, the same marks, the same settings. A count for one case does not stand under the picture of another.
 - [ ] Words and picture use the same term, the same number and the same example. When the words speak about one chat, the picture does not show another.
 - [ ] When the words change, the picture changes or marks another part. A cross next to a thing says what is wrong with it.
