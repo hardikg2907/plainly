@@ -118,19 +118,22 @@ def ask_batch():
 
 
 def ask_kv():
-    """The size of the KV cache that llama-server says it allocated."""
-    rows = []
+    """The size of the KV cache that llama-server says it allocated, and how much memory the GPU may use."""
+    rows, gpu = [], 0
     for cells, kind in [(4096, "f16"), (8192, "f16"), (4096, "q8_0")]:
         with server(TAGS["q4_K_M"], "-c", str(cells), "-np", "1", "-ctk", kind, "-ctv", kind, "-fa", "on", "--cache-ram", "0", "--log-verbosity", "4") as (_, log):
-            mib = float(re.search(r"KV buffer size =\s+([\d.]+) MiB", log.read_text()).group(1))
+            text = log.read_text()
+            mib = float(re.search(r"KV buffer size =\s+([\d.]+) MiB", text).group(1))
+            gpu = round(float(re.search(r"recommendedMaxWorkingSetSize\s+=\s+([\d.]+) MB", text).group(1)) * 1e6)
         rows.append({"cells": cells, "kind": kind, "mib": mib})
-    return rows
+    return rows, gpu
 
 
 def main():
     data = load()
     if "--ask" in sys.argv:
-        data.update(next=ask_next(), batch=ask_batch(), kv_log=ask_kv())
+        kv_log, gpu = ask_kv()
+        data.update(next=ask_next(), batch=ask_batch(), kv_log=kv_log, gpu_limit_bytes=gpu)
         save(data)
     for name, r in data["next"].items():
         print(f"{name}: perplexity {r['perplexity']}, same top token as fp16 at {r['same_top_as_fp16']} of {r['places']} places")
@@ -142,6 +145,7 @@ def main():
         print(f"{series}: 4 chats in a batch write {total[4] / total[1]:.2f} times as much, each {each[4] / each[1]:.2f} times as fast. Last first token: queue {last[1]:.1f} s, batch {last[4]:.1f} s")
     for r in data["kv_log"]:
         print(f"{r['cells']} tokens, {r['kind']}: {r['mib']} MiB")
+    print(f"the GPU may use {data['gpu_limit_bytes'] / 1e9:.1f} GB")
 
 
 main()

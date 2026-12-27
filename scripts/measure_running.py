@@ -114,7 +114,8 @@ def ask_speed():
                 if series == "s2":
                     chat(TAGS[name], "Count.", "Count from 1 to 80 in words.", 128)
                 s = chat(TAGS[name], f"Request {rng.randrange(10**8, 10**9)}.\n{SYSTEM}\n\n" + " ".join(words[:700]), LONG_ASK, 128)["server"]
-                rows.append({"series": series, "format": name, "tokens_per_s": short(s["eval_count"] / s["eval_duration"] * 1e9)})
+                rows.append({"series": series, "format": name, "tokens_per_s": short(s["eval_count"] / s["eval_duration"] * 1e9),
+                             "prefill_tokens_per_s": short(s["prompt_eval_count"] / s["prompt_eval_duration"] * 1e9)})
     return rows
 
 

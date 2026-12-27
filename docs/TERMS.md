@@ -83,8 +83,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | chat template | `tokens`: the form in which messages become one text | chat format |
 | encode | `tokens`: a tokenizer turns text into token IDs | |
 | decode | `tokens`: a tokenizer turns token IDs back into text | |
+| forward pass | `running`: the way of tokens through all layers | run (of the model) |
+| attention weight | `inside`, and `running` with the value | |
+| cache breakpoint | `running`, with prompt caching | |
 | inference | `running`: using a trained model to answer | running the model (once explained) |
-| prefill, decode | `running`: the prompt at once, and then one run for each token | reading and writing phase |
+| prefill, decode | `running`: the prompt at once, and then one forward pass for each token | reading and writing phase |
 | time to first token (TTFT) | `running` | the start time |
 | tokens per second | `running` | speed (without a unit) |
 | KV cache | `running`: the kept keys and values | memory of the chat |

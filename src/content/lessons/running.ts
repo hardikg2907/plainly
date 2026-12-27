@@ -1,5 +1,6 @@
 import data from "../../data/running.json";
 import type { Lesson, NodeId, Pipe } from "../types";
+import { OWN_TIMING } from "./running-own";
 import { scene } from "./scene";
 
 const base: NodeId[] = ["question", "pages", "search", "prompt", "model", "answer"];
@@ -30,11 +31,11 @@ const fresh = reused("new"), same = reused("same"), atEnd = reused("end"), atSta
 // The hand example: a prompt of 1,000 tokens and an answer of 100.
 const PROMPT = 1000, ANSWER = 100;
 const without = ANSWER * PROMPT + (ANSWER * (ANSWER - 1)) / 2, withCache = PROMPT + ANSWER - 1;
-const speedUp = data.nocache.map((s) => {
-  const time = (cache: boolean) => middle(s.runs.filter((r) => r.prompt === PROMPT && r.cache === cache).map((r) => r.seconds));
-  return time(false) / time(true);
-});
-
+// The fastest run of a series is the one that other programs disturbed least. The middle of the three series is shown.
+const speedUp = Math.round(middle(data.nocache.map((s) => {
+  const fastest = (cache: boolean) => Math.min(...s.runs.filter((r) => r.prompt === PROMPT && r.cache === cache).map((r) => r.seconds));
+  return fastest(false) / fastest(true);
+})));
 const small = data.models["1.7b"], larger = data.models["8b"];
 const BYTES = 2, CHAT = 4000, RAM = 16e9, SPARE = 2e9, CARD = 24e9;
 const oneKey = small.head_size * BYTES;
@@ -45,13 +46,19 @@ const parameters = small.parameters * BYTES;
 const room = RAM - parameters - SPARE;
 const largerToken = 2 * larger.layers * larger.kv_heads * larger.head_size * BYTES;
 const largerRoom = CARD - larger.parameters * BYTES - SPARE;
+// Rounded first, so that the reader gets the same difference by hand.
+const gpuBytes = Math.round(data.gpu_limit_bytes / 1e8) * 1e8;
+const gpuChats = Math.floor((gpuBytes - parameters) / oneChat);
 const log = data.kv_log.find((r) => r.cells === 4096 && r.kind === "f16")!;
 
 const ceiling = (bytes: number) => Math.round(data.bandwidth / bytes);
 const and = (items: string[]) => `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 const formats = ["fp16", "q8_0", "q4_K_M"] as const;
 const speed = (series: string, format: string) => middle(data.speed.filter((r) => r.series === series && r.format === format).map((r) => r.tokens_per_s));
-const faster = ["s1", "s2"].map((s) => speed(s, "q4_K_M") / speed(s, "fp16"));
+const faster = (format: string) => ["s1", "s2"].map((s) => speed(s, format) / speed(s, "fp16"));
+const prefill = (format: string) => middle(data.speed.filter((r) => r.series === "s2" && r.format === format).map((r) => r.prefill_tokens_per_s));
+const sizeRatio = data.files.fp16.file_bytes / data.files.q4_K_M.file_bytes;
+const firstFile = data.files.q4_K_M.file_bytes;
 const right = formats.map((f) => data.answers[f].filter((r) => r.ok).length);
 const asked = data.answers.fp16.length;
 const changed = (format: "q8_0" | "q4_K_M") => data.next[format].places - data.next[format].same_top_as_fp16;
@@ -63,27 +70,31 @@ const batches = ["s1", "s2", "s3"].map((series) => {
     each: middle(rows(4, 4).flatMap((r) => r.chat_tokens_per_s)) / middle(rows(4, 1).flatMap((r) => r.chat_tokens_per_s)),
     queue: middle(rows(1, 4).map((r) => Math.max(...r.first_s))),
     batch: middle(rows(4, 4).map((r) => Math.max(...r.first_s))),
+    queueFirst: middle(rows(1, 4).map((r) => Math.min(...r.first_s))),
+    batchFirst: middle(rows(4, 4).map((r) => Math.min(...r.first_s))),
   };
 });
 const total = span(batches.map((b) => b.total), 1);
 
 export const lesson: Lesson = {
-  id: "running", chapter: "internals", title: "Inference and the KV cache", line: "What a model computes and stores while it answers", minutes: 29, question: "running",
+  id: "running", chapter: "internals", title: "Inference and the KV cache", line: "What a model computes and stores while it answers", minutes: 34, question: "running",
   see: "Why an answer starts late and then grows fast, what fills the memory, and what happens with many users.",
   builds: "A calculator in Python for the tokens that a model reads again, and for the chats that fit into memory.",
   steps: [
     {
       id: "wait", kind: "show", title: "A slow start, then fast",
-      keep: "Prefill reads the whole prompt and gives the first token. Decode then gives one token for each run.",
+      keep: "Prefill reads the whole prompt and gives the first token. Decode then gives one token for each forward pass.",
       beats: [
         { say: `Two requests go to the same model, on the same computer.\nIn our test, one answer started after ${short.start.toFixed(2)} seconds, and the other after ${long.start.toFixed(1)} seconds.`, pic: `Two time lines under each other. The first token comes at ${short.start.toFixed(2)} s on one, and at ${long.start.toFixed(1)} s on the other.`, panel: scene("runningWait", 0) },
         { say: `After the start, both wrote fast: a new token about every ${short.each.toFixed(0)} milliseconds in one, and every ${long.each.toFixed(0)} in the other.\nSo why is the start so different?`, pic: "After the first token, small marks follow each other closely on both lines, one mark for each token.", panel: scene("runningWait", 1) },
         { say: `Look at what went in. The first prompt has ${count(short.tokens)} tokens.\nThe second has ${count(long.tokens)}, with many help pages in it.`, pic: `Next to each line, its prompt: ${count(short.tokens)} tokens, and ${count(long.tokens)} tokens with help pages.`, panel: scene("runningWait", 2) },
-        { say: "An answer comes from runs of the model. A run sends tokens through all its layers, and ends with a next token.\nUsing a trained model like this is called [[inference]].", pic: "Tokens go into a stack of layers, and one next token comes out. The stack and the arrow are named “a run”.", panel: scene("runningWait", 3) },
-        { say: "The prompt goes first, many tokens at the same time, and at its end comes the first token of the answer.\nThis part is called [[prefill]].", pic: "All tokens of the prompt go into the layers side by side, and the first answer token comes out. A label says “Prefill”.", panel: scene("runningWait", 4) },
-        { say: "Then the model runs once for each further token. Each run waits for the one before, because it needs that token.\nThis part is called [[decode]].", pic: "After the prefill, single runs follow in a row, each one with one new token. A label says “Decode”.", panel: scene("runningWait", 5) },
-        { say: "The wait until the first token appears is the [[ttft|time to first token]], or TTFT.\nA longer prompt means more prefill, so a longer TTFT.", pic: "On both time lines, the stretch before the first token is marked “TTFT”. The long prompt has the long stretch.", panel: scene("runningWait", 6) },
-        { say: "TTFT can hold more than prefill: a wait in a queue, or loading the model.\nA model that thinks first also writes tokens that you don’t see.", pic: "Before the prefill stand two more blocks, “queue” and “load”. After it come hidden thinking tokens, then the first visible one.", panel: scene("runningWait", 7) },
+        { say: "An answer comes from [[forward-pass|forward passes]].\nIn one forward pass, tokens go through all layers of the model, and a next token comes out.", pic: "Tokens go into the stack of layers of a model, and one next token comes out. The way through is named “forward pass”.", panel: scene("runningWait", 3) },
+        { say: "Using a trained model like this is called [[inference]].", pic: "The model with its passes gets the name “inference”.", panel: scene("runningWait", 4) },
+        { say: "The whole prompt is known from the start, so many of its tokens can go through together.\nThis part is called [[prefill]], and it ends with the first token of the answer.", pic: "All tokens of the prompt go into the layers side by side, and the first answer token comes out. A label says “Prefill”.", panel: scene("runningWait", 5) },
+        { say: "Then comes one forward pass for each further token. Each one waits for the one before, because it needs that token.\nThis part is called [[decode]].", pic: "After the prefill, single passes follow in a row, each one with one new token. A label says “Decode”.", panel: scene("runningWait", 6) },
+        { say: "The same word also means turning token IDs back into text. Here it means these passes.", pic: "Two meanings of “decode” side by side: token IDs into text, and one pass for each token.", panel: scene("runningWait", 7) },
+        { say: "The wait until the first token appears is the [[ttft|time to first token]], or TTFT.\nA longer prompt means more prefill, so a longer TTFT.", pic: "On both time lines, the stretch before the first token is marked “TTFT”. The long prompt has the long stretch.", panel: scene("runningWait", 8) },
+        { say: "TTFT can hold more than prefill: a wait in a queue, or loading the model.\nSome models first write hidden tokens, to think before they answer.", pic: "Before the prefill stand two more blocks, “queue” and “load”. After it come hidden tokens, then the first visible one.", panel: scene("runningWait", 9) },
       ],
     },
     {
@@ -96,33 +107,36 @@ export const lesson: Lesson = {
     },
     {
       id: "cache", kind: "show", title: "Keep what was computed",
-      keep: "The KV cache keeps the results of earlier tokens, so each decode run sends only the newest token through.",
+      keep: "The KV cache keeps the results of earlier tokens, so each pass of decode sends only the newest token through.",
       beats: [
         { say: "After “Your lamp will” comes “be”. The simplest way is to send the whole longer text through all layers again.\nThat gives the right answer.", pic: "The text grows by one token at a time. Each time, all of it goes into the layers.", panel: scene("runningCache", 0) },
-        { say: `But count the work. Say the prompt has ${count(PROMPT)} tokens and the answer ${ANSWER}.\nThe first run reads ${count(PROMPT)} tokens, the second ${count(PROMPT + 1)}, and the last one ${count(withCache)}.`, pic: `A row of runs, each one a little longer than the one before: ${count(PROMPT)}, ${count(PROMPT + 1)}, up to ${count(withCache)} tokens.`, panel: scene("runningCache", 1) },
-        { say: `Together, that is ${count(without)} tokens through the layers.\nAlmost all of them went through before. Must they go through again?`, pic: `The total of all runs, ${count(without)}. The tokens that went through before are pale.`, panel: scene("runningCache", 2) },
+        { say: `But count the work. Say the prompt has ${count(PROMPT)} tokens and the answer ${ANSWER}.\nThe first pass reads ${count(PROMPT)} tokens, the second ${count(PROMPT + 1)}, and the last one ${count(withCache)}.`, pic: `A row of passes, each one a little longer than the one before: ${count(PROMPT)}, ${count(PROMPT + 1)}, up to ${count(withCache)} tokens.`, panel: scene("runningCache", 1) },
+        { say: `Together, that is ${count(without)} tokens through the layers.\nAlmost all of them went through before. Must they go through again?`, pic: `The total of all passes, ${count(without)}. The tokens that went through before are pale.`, panel: scene("runningCache", 2) },
         { say: "Take one token in the middle. It looks only back, at the tokens before it.\nNew tokens after it don’t change what it saw, so its results stay the same.", pic: "One token in the text with arrows back to the earlier tokens. A new token at the end changes none of them.", panel: scene("runningCache", 3) },
-        { say: "So the program keeps the results that later tokens need. This store is the [[kv-cache|KV cache]].\nKV stands for key and value, two lists of numbers for each token.", pic: "Beside the layers, a store with the name “KV cache”, which holds two lists for each earlier token.", panel: scene("runningCache", 4) },
-        { say: `Now each decode run sends only the newest token through, and takes the rest from the cache.\nThe count is ${count(PROMPT)} + ${ANSWER - 1} = ${count(withCache)}, as the last token is never read.`, pic: `One run of ${count(PROMPT)} tokens, then ${ANSWER - 1} runs of 1 token. The total is ${count(withCache)}.`, panel: scene("runningCache", 5) },
-        { say: "The answer is the same. In our test, both ways gave exactly the same tokens.\nThe program only skips work that it did before.", pic: "Two answers under each other, without and with the cache. Their tokens are equal.", panel: scene("runningCache", 6) },
-        { say: `The work fell ${Math.round(without / withCache)} times, but the time only ${span(speedUp)} times.\nA run with one token is not so cheap, because it too reads all parameters from memory.`, pic: `Two pairs of bars. Tokens through the layers: ${count(without)} and ${count(withCache)}. The time without and with the cache differs far less.`, panel: scene("runningCache", 7) },
+        { say: "So the program keeps the results that later tokens need. This store is the [[kv-cache|KV cache]].\nKV stands for key and value.", pic: "Beside the layers, a store with the name “KV cache”, with two entries for each earlier token.", panel: scene("runningCache", 4) },
+        { say: "A token’s key is a list of numbers that later tokens find it by.\nIts value is a list with what they take from it.", pic: "One token of the store, with its two lists: “key, to be found by” and “value, what is taken”.", panel: scene("runningCache", 5) },
+        { say: "Now each pass of decode sends only the newest token through.\nThe rest comes from the KV cache.", pic: "One new token goes into the layers, and the keys and values of the others come from the store.", panel: scene("runningCache", 6) },
+        { say: `The first pass gives answer token 1, and ${ANSWER - 1} more give tokens 2 to ${ANSWER}.\nToken ${ANSWER} never goes in, so the count is ${count(PROMPT)} + ${ANSWER - 1} = ${count(withCache)}.`, pic: `One pass of ${count(PROMPT)} tokens, then ${ANSWER - 1} passes of 1 token. Token ${ANSWER} comes out and goes nowhere. The total is ${count(withCache)}.`, panel: scene("runningCache", 7) },
+        { say: "The answer is the same. In our test, both ways gave exactly the same tokens.\nThe program only skips work that it did before.", pic: "Two answers under each other, without and with the cache. Their tokens are equal.", panel: scene("runningCache", 8) },
+        { say: `We timed this case, ${count(PROMPT)} tokens and ${ANSWER}, with a smaller model than before.\nThe cache made it about ${speedUp} times faster, and not ${Math.round(without / withCache)} times.`, pic: `Two pairs of bars. Tokens through the layers: ${count(without)} and ${count(withCache)}. The times without and with the cache differ about ${speedUp} times.`, panel: scene("runningCache", 9) },
+        { say: `${Math.round(without / withCache)} counts tokens, and ${speedUp} compares times. One reason: a pass with one token also needs all parameters.\nAnd some work is the same for each pass.`, pic: "A pass with 1 token and a pass with 1,000 tokens. Both get all parameters.", panel: scene("runningCache", 10) },
       ],
     },
     {
       id: "cache-ask", kind: "choice",
       ask: "A prompt has 2,000 tokens, and the model has written 50 tokens so far. How many tokens go through the layers for the next one?",
       options: ["1 with a KV cache, and 2,050 without", "50 with a KV cache, and 2,050 without", "1 with a KV cache, and 51 without"], ok: 0,
-      miss: { 1: "49 of the 50 written tokens went through in earlier runs. Their keys and values are in the cache.", 2: "Without a cache, the prompt goes through again too, not only what the model wrote." },
-      hint: "Which tokens has no run read yet?",
+      miss: { 1: "49 of the 50 written tokens went through in earlier passes. Their keys and values are in the cache.", 2: "Without a cache, the prompt goes through again too, not only what the model wrote." },
+      hint: "Which tokens has no pass read yet?",
       then: ["With the cache, only the newest token is read. Without it, the 2,000 of the prompt and all 50 go through again."],
     },
     {
       id: "order", kind: "show", title: "The same prompt, once more",
       keep: "A program can keep the KV cache after an answer, and use it for the next request.",
       beats: [
-        { say: `A KV cache can stay after an answer, for the next request.\nOur test prompt has the time, an instruction, many help pages and a question: ${count(fresh.tokens)} tokens.`, pic: "The whole prompt: a first line with “Time: 10:41” and a ticket number, the instruction of the support assistant, the help pages, and the question, which ends with “The time is 10:41.”", panel: scene("runningOrder", 0) },
-        { say: `The first request took ${fresh.start.toFixed(1)} seconds to start. We sent exactly the same prompt again.\nNow the model read only ${same.read} token, and started after ${same.start.toFixed(2)} seconds.`, pic: `The prompt again, all of it marked as kept, except the last token. Start: ${fresh.start.toFixed(1)} s the first time, ${same.start.toFixed(2)} s the second time.`, panel: scene("runningOrder", 1) },
-        { say: `That ${same.read} token is the last one: the next token comes out of its run.\nThen we changed the time in the question only, from 10:41 to 10:42.`, pic: "The last token is marked as read again. Then the time at the end of the prompt changes to 10:42.", panel: scene("runningOrder", 2) },
+        { say: `A KV cache can stay after an answer, for the next request. Our test prompt has many help pages, ${count(fresh.tokens)} tokens in all.\nIt has the time twice: in the first line, and at the end of the question.`, pic: "The whole prompt: a first line with “Time: 10:41” and a ticket number, the instruction of the support assistant, the help pages, and the question, which ends with “The time is 10:41.”", panel: scene("runningOrder", 0) },
+        { say: `The first request took about ${fresh.start.toFixed(1)} seconds to start, from ${span(data.cache.filter((r) => r.case === "new").map((r) => r.ttft), 1)} in six tries.\nWe sent the same prompt again. Now the model read only ${same.read} token, and started after ${same.start.toFixed(2)} seconds.`, pic: `The prompt again, all of it marked as kept, except the last token. Start: ${fresh.start.toFixed(1)} s the first time, ${same.start.toFixed(2)} s the second time.`, panel: scene("runningOrder", 1) },
+        { say: `That ${same.read} token is the last one: the next token comes out of its pass.\nThen we changed the time in the question only, from 10:41 to 10:42.`, pic: "The last token is marked as read again. Then the time at the end of the prompt changes to 10:42.", panel: scene("runningOrder", 2) },
         { say: `Now the model read only ${atEnd.read} tokens.\nThe answer started after ${atEnd.start.toFixed(2)} seconds.`, pic: `The start of the prompt is marked as kept, and the last ${atEnd.read} tokens as read. Start: ${atEnd.start.toFixed(2)} s.`, panel: scene("runningOrder", 3) },
       ],
     },
@@ -137,16 +151,18 @@ export const lesson: Lesson = {
       id: "reuse", kind: "show", title: "Only an unchanged start counts",
       keep: "Only the unchanged start of a prompt can be used again, so put fixed text first and changing text last.",
       beats: [
-        { say: "Why so many? Each token after the first line had looked back at the old time.\nSo with a new time, each of them gets another key and value.", pic: "Arrows go back from many later tokens to the time in the first line. The time changes, and all of them are marked.", panel: scene("runningReuse", 0) },
-        { say: `At the end, little came after the change: the new time, and some marks of the chat template.\nThose were the ${atEnd.read} tokens.`, pic: `The end of the prompt: the changed time and the marks after it, together ${atEnd.read} tokens.`, panel: scene("runningReuse", 1) },
-        { say: `Only the unchanged start can be used again: here, the ${atStart.kept} tokens before the time.\nOne changed minute cost almost a whole new prefill.`, pic: `A thin kept part of ${atStart.kept} tokens at the start, and ${count(atStart.read)} tokens that are read again.`, panel: scene("runningReuse", 2) },
+        { say: "Why so many? Each token after the old time had looked back at it.\nSo with a new time, each of them gets another key and value.", pic: "Arrows go back from many later tokens to the time in the first line. The time changes, and all of them are marked.", panel: scene("runningReuse", 0) },
+        { say: `Look at the test before: only the last time changed.\nThe ${atEnd.read} tokens were the new digit, the full stop, and what the program adds to each prompt.`, pic: `The end of the prompt: the new digit, the full stop and the marks that the program adds, together ${atEnd.read} tokens.`, panel: scene("runningReuse", 1) },
+        { say: `With the first line changed, the start was the same only up to the last digit of the time.\nThose ${atStart.kept} tokens were used again, and all others were read.`, pic: `A thin kept part of ${atStart.kept} tokens, up to the last digit of the time in the first line. Then ${count(atStart.read)} tokens that are read again.`, panel: scene("runningReuse", 2) },
         { say: "So put the fixed text first, and the text that changes last.\nHere, the time leaves the first line and stands only in the question.", pic: "The first line with the time moves down to the question. Above it, the instruction and the pages stay fixed.", panel: scene("runningReuse", 3) },
-        { say: "[[prompt-caching|Prompt caching]] rests on this too. A provider reuses only a start that is exactly the same.\nIt does so only above a minimum length.", pic: "Two requests to a provider. The same start of both is marked “reused”, up to the first difference.", panel: scene("runningReuse", 4) },
+        { say: "[[prompt-caching|Prompt caching]] rests on this too. A provider reuses only a start that is exactly the same.\nIt does so only above a minimum length.", pic: "Two requests to a provider. The same start of both is marked “reused”.", panel: scene("runningReuse", 4) },
+        { say: "Some providers save a prompt only up to a [[cache-breakpoint|cache breakpoint]], a mark where the saved part ends.\nSet it after the fixed text.", pic: "A prompt with fixed text and then changing text. A mark named “cache breakpoint” stands between the two.", panel: scene("runningReuse", 5) },
+        { say: "When the mark stands after changing text, the next request can find nothing.\nSo check the reply of the API: it counts the tokens that came from the cache.", pic: "The mark stands after the changing text, and nothing is reused. A reply of an API shows “tokens from the cache: 0”.", panel: scene("runningReuse", 6) },
       ],
     },
     {
       id: "reuse-ask", kind: "choice",
-      ask: "Your code puts three help pages into each prompt, the best match first. Two customers get the same three pages, in another order. What can be reused for the second one?",
+      ask: "You run the model yourself, and it keeps the KV cache. Your code puts three help pages into each prompt, the best match first. Two customers get the same three pages, in another order. What can be reused for the second one?",
       options: ["Only the text before the first page that differs", "All three pages, as the same text is in both prompts", "Nothing, not even the instructions before the pages"], ok: 0,
       miss: { 1: "A page that stands at another place has other tokens before it, so its keys and values are not the same.", 2: "What stands before the first difference did not change, so it can still be used." },
       hint: "Read both prompts from the start. Where do they differ first?",
@@ -158,7 +174,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "A customer asks how long a refund takes.\nYour app writes the prompt, with the fixed text first and the question at the end.", pic: "The box “Prompt” is marked: instructions and pages first, the question last.", pipe: stop("prompt"), panel: { p: "stop", lines: ["Instructions and help pages", "“How long does a refund take?”"] } },
         { say: "The program that runs the model looks for a start that it has in its KV cache.\nPrefill reads only the rest.", pic: "The box “Model” is marked. The start of the prompt comes from the cache, and prefill reads the rest.", pipe: stop("model"), panel: { p: "stop", title: "Model", lines: ["Start: already in the KV cache", "The rest: prefill"] } },
-        { say: "Then decode writes one token after another.\nEach new token adds its key and value to the cache, so it grows.", pic: "The box “Model” is marked. Tokens come out one by one, and the cache gets longer.", pipe: stop("model"), panel: { p: "stop", title: "Model", lines: ["Decode: one token for each run", "The KV cache grows"] } },
+        { say: "Then decode writes one token after another.\nEach new token adds its key and value to the cache, so it grows.", pic: "The box “Model” is marked. Tokens come out one by one, and the cache gets longer.", pipe: stop("model"), panel: { p: "stop", title: "Model", lines: ["Decode: one token for each pass", "The KV cache grows"] } },
         { say: "The customer waits for the first token, and then the answer grows.", pic: "The box “Answer” is marked, with the start of an answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["First token after the TTFT", "Then token after token"] } },
       ],
     },
@@ -170,11 +186,12 @@ export const lesson: Lesson = {
         { say: "Without a cache, the same work is done again and again.\nWhat must be kept? That depends on what a new token takes from the older ones.", pic: "A new token and a row of older tokens, with a question mark between them.", panel: scene("runningKept", 0) },
         { say: "In each layer, a token looks back at the tokens before it, and takes more from some than from others.\nThis is attention.", pic: "Arrows from a new token back to earlier ones, some thick and some thin.", panel: scene("runningKept", 1) },
         { say: "To choose, the new token makes a query, a list of numbers for what it looks for.\nEach earlier token has made a key, a list for what it can be found by.", pic: "The new token holds a list named “query”. Each earlier token holds a list named “key”.", panel: scene("runningKept", 2) },
-        { say: "Each earlier token also has a value, a list with what it hands on.\nThe better its key matches the query, the more of its value the new token takes.", pic: "Each earlier token gets a third list, “value”. The token with the best match gives the most of its value.", panel: scene("runningKept", 3) },
-        { say: "An old token’s query did its job when the token was new.\nIts key and value are needed by every later token, so the cache keeps these two.", pic: "The queries of the old tokens are greyed out. Their keys and values go into the KV cache.", panel: scene("runningKept", 4) },
-        { say: "A layer does this several times side by side, with other numbers each time. Each of these is a head.\nSo there are keys and values for each token, layer and head.", pic: "One layer with several heads next to each other, each with its own keys and values.", panel: scene("runningKept", 5) },
-        { say: "Many models save memory here: several heads share one key and one value. This is [[gqa|grouped-query attention]].\nSo for memory, count the key-value heads, and not all heads.", pic: `${small.heads} heads with their queries, and only ${small.kv_heads} keys and ${small.kv_heads} values, each shared by two.`, panel: scene("runningKept", 6) },
-        { say: "Tools such as Ollama and llama.cpp run a model on your machine and keep this cache.\nvLLM does it on a server with many users.", pic: "Three tools: Ollama and llama.cpp next to one machine, vLLM next to a server with many users.", panel: scene("runningKept", 7) },
+        { say: "Each earlier token also has its value.\nThe better its key matches the query, the larger that token’s [[attention-weight|attention weight]].", pic: "Each earlier token gets a third list, “value”. The token with the best match gets the largest attention weight.", panel: scene("runningKept", 3) },
+        { say: "The attention weight says how much of that value the new token takes.", pic: "Parts of the values go into the new token, the largest part from the token with the largest weight.", panel: scene("runningKept", 4) },
+        { say: "An old token’s query did its job when the token was new.\nIts key and value are needed by every later token, so the cache keeps these two.", pic: "The queries of the old tokens are greyed out. Their keys and values go into the KV cache.", panel: scene("runningKept", 5) },
+        { say: "A layer does this several times side by side, with other numbers each time. Each of these is a head.\nSo there are keys and values for each token, layer and head.", pic: "One layer with several heads next to each other, each with its own keys and values.", panel: scene("runningKept", 6) },
+        { say: "Many models save memory here: several heads share one key and one value. This is [[gqa|grouped-query attention]].\nSo for memory, count the key-value heads, and not all heads.", pic: `${small.heads} heads with their queries, and only ${small.kv_heads} keys and ${small.kv_heads} values, each shared by two.`, panel: scene("runningKept", 7) },
+        { say: "Tools such as Ollama and llama.cpp run a model on your machine and keep this cache.\nvLLM does it on a server with many users.", pic: "Three tools: Ollama and llama.cpp next to one machine, vLLM next to a server with many users.", panel: scene("runningKept", 8) },
       ],
     },
     {
@@ -184,9 +201,11 @@ export const lesson: Lesson = {
         { say: `Take the small model of our tests: ${small.layers} layers, with ${small.kv_heads} key-value heads in each.\nOne key is ${small.head_size} numbers of ${BYTES} bytes, so ${oneKey} bytes.`, pic: `One key as a row of ${small.head_size} numbers, ${oneKey} bytes. Next to it: ${small.layers} layers, ${small.kv_heads} key-value heads.`, panel: scene("runningBytes", 0) },
         { say: `A key and a value are ${2 * oneKey} bytes.\n${small.kv_heads} key-value heads make ${count(oneLayer)} bytes in one layer.`, pic: `A key and a value side by side, ${2 * oneKey} bytes. Then ${small.kv_heads} such pairs, ${count(oneLayer)} bytes.`, panel: scene("runningBytes", 1) },
         { say: `${small.layers} layers make ${count(oneToken)} bytes.\nThat is the KV cache of one token.`, pic: `${small.layers} layers under each other, each with ${count(oneLayer)} bytes. Together: ${count(oneToken)} bytes.`, panel: scene("runningBytes", 2) },
-        { say: `A chat of ${count(CHAT)} tokens needs ${count(CHAT)} times that, about ${gb(oneChat)} GB.\nA GB is a billion bytes.`, pic: `${count(CHAT)} tokens, each with ${count(oneToken)} bytes. Together: ${gb(oneChat)} GB.`, panel: scene("runningBytes", 3) },
+        { say: `A chat of ${count(CHAT)} tokens, prompt and answer together, needs ${count(CHAT)} times that.\nThat is about ${gb(oneChat)} GB. A GB is a billion bytes.`, pic: `${count(CHAT)} tokens, each with ${count(oneToken)} bytes. Together: ${gb(oneChat)} GB.`, panel: scene("runningBytes", 3) },
         { say: "As one formula: 2 × layers × key-value heads × numbers in a key × bytes for a number × tokens.", pic: `The formula, with its numbers under it: 2 × ${small.layers} × ${small.kv_heads} × ${small.head_size} × ${BYTES} × ${count(CHAT)}.`, panel: scene("runningBytes", 4) },
-        { say: `For ${count(log.cells)} tokens, llama.cpp reports ${log.mib.toFixed(0)} MiB for this model. A MiB is 1,048,576 bytes.\nThe formula gives the same, to the byte.`, pic: `A line of the program: “KV buffer size = ${log.mib.toFixed(2)} MiB”. Under it: ${count(log.cells)} × ${count(oneToken)} bytes.`, panel: scene("runningBytes", 5) },
+        { say: `llama.cpp reserves the whole cache when it starts, for as many tokens as you set.\nFor ${count(log.cells)} tokens it reserves ${log.mib.toFixed(0)} MiB, as the formula says, to the byte.`, pic: `A line of the program at its start: “KV buffer size = ${log.mib.toFixed(2)} MiB”. Under it: ${count(log.cells)} × ${count(oneToken)} bytes.`, panel: scene("runningBytes", 5) },
+        { say: "A MiB is 1,048,576 bytes, a little more than a million.", pic: "1 MiB = 1,048,576 bytes.", panel: scene("runningBytes", 6) },
+        { say: "When you set how many chats run at once, it cuts this room into equal places.\nSo count with the longest chat that a place holds, and not with the average.", pic: "The reserved room cut into 4 equal places. The chats in them have different lengths, and each place is as large as the longest allowed.", panel: scene("runningBytes", 7) },
       ],
     },
     {
@@ -201,11 +220,13 @@ export const lesson: Lesson = {
       id: "fit", kind: "show", title: "How many chats fit",
       keep: "Memory holds the parameters once, and a KV cache for each chat that runs.",
       beats: [
-        { say: `The cache is not alone: the parameters fill memory too, once for all chats.\nWith ${BYTES} bytes each, the ${(small.parameters / 1e9).toFixed(0)} billion parameters of this model take ${gb(parameters)} GB.`, pic: `A bar of memory with one block, “parameters”, ${gb(parameters)} GB.`, panel: scene("runningFit", 0) },
+        { say: `The cache is not alone: the parameters fill memory too, once for all chats.\nWith ${BYTES} bytes each, the ${(small.parameters / 1e9).toFixed(2)} billion parameters of this model take ${gb(parameters)} GB.`, pic: `A bar of memory with one block, “parameters”, ${gb(parameters)} GB.`, panel: scene("runningFit", 0) },
         { say: `Say your computer has ${RAM / 1e9} GB, and you keep ${SPARE / 1e9} GB free for other programs.\n${RAM / 1e9} − ${gb(parameters)} − ${SPARE / 1e9} leaves ${gb(room)} GB for KV caches.`, pic: `The bar of ${RAM / 1e9} GB: parameters ${gb(parameters)} GB, free ${SPARE / 1e9} GB, and ${gb(room)} GB left.`, panel: scene("runningFit", 1) },
         { say: `${gb(room)} ÷ ${gb(oneChat)} gives ${Math.floor(room / oneChat)} whole chats of ${count(CHAT)} tokens, each with its own text.\nChats that start with the same text can share that part.`, pic: `The rest of the bar is cut into ${Math.floor(room / oneChat)} blocks, one for each chat.`, panel: scene("runningFit", 2) },
-        { say: "Models run fastest on a [[gpu|GPU]], which often has its own memory.\nThen the parameters and the caches must fit there, and some machines give it less than all.", pic: "The bar gets the name “memory of the GPU”, and a part at its end that the GPU cannot use.", panel: scene("runningFit", 3) },
-        { say: "Some large models are a [[mixture-of-experts|mixture of experts]]: each token uses only a few parts of their parameters.\nAll parts still fill the memory.", pic: "A block of parameters in several parts. All are in memory, and only two are used for one token.", panel: scene("runningFit", 4) },
+        { say: "Models run fastest on a [[gpu|GPU]], a processor that does very many calculations at the same time.\nThe parameters and the caches must fit into its memory.", pic: "The bar gets the name “memory of the GPU”, next to a processor with very many small calculating parts.", panel: scene("runningFit", 3) },
+        { say: `Some machines share one memory, and give the GPU only a part.\nOur ${RAM / 1e9} GB laptop gives it ${(gpuBytes / 1e9).toFixed(1)} GB, and keeps the rest for other programs.`, pic: `A bar of ${RAM / 1e9} GB. A part of ${(gpuBytes / 1e9).toFixed(1)} GB is marked “GPU”.`, panel: scene("runningFit", 4) },
+        { say: `${(gpuBytes / 1e9).toFixed(1)} − ${gb(parameters)} leaves ${gb(gpuBytes - parameters)} GB.\nSo ${gpuChats} of these chats fit there, and not ${Math.floor(room / oneChat)}.`, pic: `The GPU part: parameters ${gb(parameters)} GB, and ${gpuChats} blocks for chats.`, panel: scene("runningFit", 5) },
+        { say: "Some large models are a [[mixture-of-experts|mixture of experts]]: each token uses only a few parts of their parameters.\nAll parts still fill the memory.", pic: "A block of parameters in several parts. All are in memory, and only two are used for one token.", panel: scene("runningFit", 6) },
       ],
     },
     {
@@ -218,22 +239,26 @@ export const lesson: Lesson = {
     },
     {
       id: "limit", kind: "show", title: "Why decode can’t just go faster",
-      keep: "Decode reads all parameters for each token, so the memory bandwidth sets its ceiling.",
+      keep: "For one chat, each pass of decode reads the parameters that it uses, so memory bandwidth sets a ceiling.",
       beats: [
-        { say: "For each token, decode reads the parameters from memory.\nWith one token, there is little to calculate with each of them.", pic: "All parameters travel from the memory to the processor, for one token.", panel: scene("runningLimit", 0) },
-        { say: "So what counts is how many bytes the machine can read from its memory each second.\nThis is the [[memory-bandwidth|memory bandwidth]].", pic: "A pipe between memory and processor, with the name “memory bandwidth” in bytes a second.", panel: scene("runningLimit", 1) },
-        { say: `Our test computer reads at most ${data.bandwidth / 1e9} GB a second. Say a model has 7 billion parameters of ${BYTES} bytes, so 14 GB.\n${data.bandwidth / 1e9} ÷ 14 gives at most about ${ceiling(14e9)} tokens a second.`, pic: `${data.bandwidth / 1e9} GB each second ÷ 14 GB for each token = about ${ceiling(14e9)} tokens a second.`, panel: scene("runningLimit", 2) },
-        { say: `It is a ceiling, and the real speed stays below it.\nFor the 16-bit file of our small model, it was ${ceiling(data.files.fp16.file_bytes)} tokens a second, and we measured ${speed("s2", "fp16").toFixed(0)}.`, pic: `Two bars for the file of ${gb(data.files.fp16.file_bytes)} GB: the ceiling ${ceiling(data.files.fp16.file_bytes)}, and the measured ${speed("s2", "fp16").toFixed(0)} tokens a second.`, panel: scene("runningLimit", 3) },
-        { say: "Prefill is different: many tokens use the same parameters after one read.\nSo there, the calculation is usually the limit, and not the memory.", pic: "One read of the parameters serves many tokens of the prompt at once.", panel: scene("runningLimit", 4) },
-        { say: "Decode also reads the KV cache, because each new token compares with all kept keys.\nSo a very long chat can write more slowly.", pic: "Beside the parameters, the KV cache travels to the processor too, and it is longer for a long chat.", panel: scene("runningLimit", 5) },
-        { say: "Some programs let a small model guess a few tokens, and the large model checks them in one run.\nThis is [[speculative-decoding|speculative decoding]].", pic: "A small model writes three guesses. The large model checks all three in one run.", panel: scene("runningLimit", 6) },
+        { say: "For one chat, each forward pass of decode reads the parameters that it uses from memory.\nWith one token, there is little to calculate with them.", pic: "Parameters travel from the memory to the processor, for one token.", panel: scene("runningLimit", 0) },
+        { say: "But they are in memory already. Why read them again?\nThe processor holds only a very small part of them at a time, so it fetches them again for each pass.", pic: "A large memory with all parameters, and a processor with room for a very small part of them. Part after part travels over, again for the next token.", panel: scene("runningLimit", 1) },
+        { say: "So what counts is how many bytes the machine can read from its memory each second.\nThis is the [[memory-bandwidth|memory bandwidth]].", pic: "A pipe between memory and processor, with the name “memory bandwidth” in bytes a second.", panel: scene("runningLimit", 2) },
+        { say: `Our test computer reads at most ${data.bandwidth / 1e9} GB a second. Say a model has 7 billion parameters of ${BYTES} bytes, so 14 GB.\n${data.bandwidth / 1e9} ÷ 14 gives at most about ${ceiling(14e9)} tokens a second.`, pic: `${data.bandwidth / 1e9} GB each second ÷ 14 GB for each token = about ${ceiling(14e9)} tokens a second.`, panel: scene("runningLimit", 3) },
+        { say: `Our first test used a file of ${gb(firstFile)} GB. Its parameters take fewer bits each, and how that works comes after this.\nIf each token reads the whole file, the ceiling is about ${Math.floor(data.bandwidth / firstFile)} tokens a second.`, pic: `The file of ${gb(firstFile)} GB, and ${data.bandwidth / 1e9} ÷ ${gb(firstFile)} = about ${Math.floor(data.bandwidth / firstFile)} tokens a second.`, panel: scene("runningLimit", 4) },
+        { say: `We measured about ${Math.round(1000 / short.each / 10) * 10} a second, one token every ${short.each.toFixed(0)} milliseconds.\nA real speed stays below the ceiling.`, pic: `Two bars: the ceiling ${Math.floor(data.bandwidth / firstFile)}, and the measured ${Math.round(1000 / short.each / 10) * 10} tokens a second.`, panel: scene("runningLimit", 5) },
+        { say: "A mixture of experts reads only the parts that it uses.\nSo it can write faster than its size suggests.", pic: "A block of parameters in several parts. Only two of them travel to the processor.", panel: scene("runningLimit", 6) },
+        { say: "Prefill is different: many tokens use the same parameters after one read.\nSo there, the calculation is usually the limit, and not the memory.", pic: "One read of the parameters serves many tokens of the prompt at once.", panel: scene("runningLimit", 7) },
+        { say: "Decode also reads the KV cache, because each new token compares with all kept keys.\nSo a very long chat can write more slowly.", pic: "Beside the parameters, the KV cache travels to the processor too, and it is longer for a long chat.", panel: scene("runningLimit", 8) },
+        { say: "Some programs let a small model guess the next few tokens.\nThe guesses are known, so the large model can check them all in one forward pass, like a short prompt.", pic: "A small model writes three guesses. The large model takes all three through its layers together.", panel: scene("runningLimit", 9) },
+        { say: "The guesses that are wrong are thrown away. The right ones are kept, several tokens for one pass.\nThis is [[speculative-decoding|speculative decoding]].", pic: "Two guesses get a tick and stay. The third gets a cross and is thrown away.", panel: scene("runningLimit", 10) },
       ],
     },
     {
       id: "limit-ask", kind: "choice",
       ask: "One user’s long answers are written too slowly. Which change raises the ceiling of decode?",
-      options: ["Store each parameter in fewer bytes", "Move to a processor with more cores", "Shorten the long system prompt"], ok: 0,
-      miss: { 1: "More cores calculate faster, but decode mostly waits for the parameters to arrive from memory.", 2: "A shorter prompt helps prefill. Each decode run still reads all the parameters." },
+      options: ["Use more cores and the same memory bandwidth", "Store each parameter in fewer bytes", "Allow fewer output tokens for each answer"], ok: 1,
+      miss: { 0: "More cores calculate faster, but decode mostly waits for the parameters to arrive from memory.", 2: "The answer then ends sooner, but each token is written as slowly as before." },
       hint: "What does decode wait for?",
       then: ["With fewer bytes for each token, the same bandwidth gives more tokens a second."],
     },
@@ -242,21 +267,23 @@ export const lesson: Lesson = {
       keep: "Quantization makes a model smaller and faster to write. It can make answers worse, so test with many questions.",
       beats: [
         { say: "So can each parameter take less room? Storing numbers with fewer bits is [[quantization]], which vector indexes use too.\n16 bits are 2 bytes, and 4 bits are half a byte.", pic: "One number in 16, 8 and 4 bits, as blocks that get shorter.", panel: scene("runningSmall", 0) },
-        { say: `We took one small model in three files, with 16, 8 and 4 bits: ${and(formats.map((f) => gb(data.files[f].file_bytes)))} GB.\nThe 4-bit file keeps some parts in more bits, ${(data.files.q4_K_M.file_bytes * 8 / data.files.q4_K_M.parameters).toFixed(2)} on average.`, pic: `Three files as bars: ${formats.map((f) => gb(data.files[f].file_bytes)).join(", ")} GB.`, panel: scene("runningSmall", 1) },
-        { say: `Smaller files wrote faster: about ${and(formats.map((f) => speed("s2", f).toFixed(0)))} tokens a second.\nThis laptop’s speed moves from one series to the next, so compare within one: 4 bits was ${span(faster, 1)} times as fast as 16.`, pic: `The three files with their tokens a second: ${formats.map((f) => speed("s2", f).toFixed(0)).join(", ")}.`, panel: scene("runningSmall", 2) },
-        { say: `And the answers? We asked ${asked} questions with a known answer. The three files got ${and(right.map(String))} right.\nThese questions do not show a difference.`, pic: `Under each file, its right answers: ${right.map((r) => `${r} of ${asked}`).join(", ")}.`, panel: scene("runningSmall", 3) },
-        { say: `So we tried a finer test: at ${count(data.next.fp16.places)} places in our help pages, which token does each file find most likely?\nWe compared with the 16-bit file.`, pic: "A line of text with one place marked. Each file names its most likely next token there.", panel: scene("runningSmall", 4) },
-        { say: `The 8-bit file named another token at ${changed("q8_0")} places, and the 4-bit file at ${changed("q4_K_M")}.\nThe 4-bit file also gave the real next token a lower probability on average.`, pic: `Two counts of places with another top token: ${changed("q8_0")} for 8 bits and ${changed("q4_K_M")} for 4 bits.`, panel: scene("runningSmall", 5) },
-        { say: "So 4 bits can make a model worse, in ways that a few questions miss.\nTest with your own questions, and with many of them.", pic: "Many of your own questions go to the 4-bit file, and each answer is marked right or wrong.", panel: scene("runningSmall", 6) },
+        { say: `We took one small model in three files, with 16, 8 and 4 bits: ${and(formats.map((f) => gb(data.files[f].file_bytes)))} GB.\n“4-bit” is the name of the file. Some parameters use more bits, so the average is ${(data.files.q4_K_M.file_bytes * 8 / data.files.q4_K_M.parameters).toFixed(2)}.`, pic: `Three files as bars: ${formats.map((f) => gb(data.files[f].file_bytes)).join(", ")} GB.`, panel: scene("runningSmall", 1) },
+        { say: `Smaller files wrote faster. Compared with 16 bits, 8 bits wrote about ${middle(faster("q8_0")).toFixed(1)} times as fast.\n4 bits wrote ${span(faster("q4_K_M"), 1)} times as fast.`, pic: `Three bars for the speed: 16 bits as 1, 8 bits ${middle(faster("q8_0")).toFixed(1)}, 4 bits ${span(faster("q4_K_M"), 1)}.`, panel: scene("runningSmall", 2) },
+        { say: `The 4-bit file is ${sizeRatio.toFixed(0)} times smaller, but not ${sizeRatio.toFixed(0)} times as fast.\nThere is less to read, but the calculation and the KV cache do not shrink.`, pic: "Time for one token in two parts: reading the file, which gets shorter, and calculation and KV cache, which stay.", panel: scene("runningSmall", 3) },
+        { say: `Fewer bits did not shorten the start. Prefill read about ${count(Math.round(prefill("fp16") / 10) * 10)} tokens a second with 16 bits, and ${count(Math.round(prefill("q4_K_M") / 10) * 10)} with 4.\nA slow start needs a shorter prompt, or a reused one.`, pic: `Two bars of almost the same length for prefill: 16 bits and 4 bits.`, panel: scene("runningSmall", 4) },
+        { say: `And the answers? We asked ${asked} questions, and a program looked for the needed words. The three files got ${and(right.map(String))} right.\nThese questions do not show a difference.`, pic: `Under each file, its right answers: ${right.map((r) => `${r} of ${asked}`).join(", ")}.`, panel: scene("runningSmall", 5) },
+        { say: `So we tried a finer test: at ${count(data.next.fp16.places)} places in our help pages, which token does each file find most likely?\nWe compared with the 16-bit file.`, pic: "A line of text with one place marked. Each file names its most likely next token there.", panel: scene("runningSmall", 6) },
+        { say: `The 8-bit file named another token at ${changed("q8_0")} places, and the 4-bit file at ${changed("q4_K_M")}.\nThe 4-bit file also gave the real next token a lower probability on average.`, pic: `Two counts of places with another top token: ${changed("q8_0")} for 8 bits and ${changed("q4_K_M")} for 4 bits.`, panel: scene("runningSmall", 7) },
+        { say: "So 4 bits can make a model worse, in ways that a few questions miss.\nTest with your own questions, and with many of them.", pic: "Many of your own questions go to the 4-bit file, and each answer is marked right or wrong.", panel: scene("runningSmall", 8) },
       ],
     },
     {
       id: "small-ask", kind: "choice",
       ask: "A model has 70 billion parameters. Your GPU has 64 GB. Which file can you try on it?",
-      options: ["The 4-bit file, which is 35 GB or somewhat more", "The 8-bit file, which is 70 GB or somewhat more", "The 16-bit file, as the GPU reads it in parts"], ok: 0,
-      miss: { 1: "70 billion bytes are already more than 64 GB, before any KV cache.", 2: "At 2 bytes each, the parameters need 140 GB. All of them must be in the memory of the GPU to run at full speed." },
+      options: ["The 4-bit file, as the others are too large", "The 8-bit file, as it loses less than 4 bits", "The 16-bit file, as the GPU reads it in parts"], ok: 0,
+      miss: { 1: "At 1 byte each, the parameters alone need 70 GB, which is more than 64 GB.", 2: "At 2 bytes each, the parameters need 140 GB. All of them must be in the memory of the GPU to run at full speed." },
       hint: "Multiply the parameters by the bytes of each one.",
-      then: ["70 billion × half a byte = 35 GB. A real file is larger, and the KV caches need room too. Then test its answers."],
+      then: [`At 4 bits, the simple count is 35 GB, and a real file can be about ${Math.round(70 * data.files.q4_K_M.file_bytes * 8 / data.files.q4_K_M.parameters / 8)} GB. The KV caches need room too. At 8 bits, 70 GB are already too many.`],
     },
     {
       id: "queue", kind: "show", title: "Many users at once",
@@ -266,33 +293,35 @@ export const lesson: Lesson = {
         { say: `In our test, with such a queue, the fourth chat waited ${span(batches.map((b) => b.queue))} seconds for its first token.`, pic: `The wait of the fourth chat: ${span(batches.map((b) => b.queue))} s.`, panel: scene("runningQueue", 1) },
         { say: "But decode spends much of its time reading the parameters. One read can serve the newest token of several chats.\nRunning chats together like this is [[batching]].", pic: "One read of the parameters gives a next token to four chats at once.", panel: scene("runningQueue", 2) },
         { say: "The simple form takes a group of chats and waits until all of them are done. This is static batching.\nA short answer then leaves its place empty.", pic: "Four chats start together. The short ones end early, and their places stay empty until the longest ends.", panel: scene("runningQueue", 3) },
-        { say: "Better: after each run, a finished chat leaves and a waiting one takes its place.\nThis is [[continuous-batching|continuous batching]].", pic: "The same four places. When one chat ends, the next chat moves in at once.", panel: scene("runningQueue", 4) },
+        { say: "Better: after each forward pass, a finished chat leaves and a waiting one takes its place.\nThis is [[continuous-batching|continuous batching]].", pic: "The same four places. When one chat ends, the next chat moves in at once.", panel: scene("runningQueue", 4) },
       ],
     },
     {
       id: "queue-guess", kind: "choice", guess: true,
-      ask: "Four chats now run in one batch. How fast does each one write, compared with a chat that runs alone?",
+      ask: "On our laptop, four chats now run in one batch. How fast does each one write, compared with a chat that runs alone?",
       options: ["About as fast", "About half as fast", "About a quarter as fast"], ok: 1, miss: {},
       hint: "One read of the parameters serves all four, but each chat still has its own calculation.",
-      then: ["In our test, each chat wrote at about half the speed that it had alone."],
+      then: ["In our test, each chat wrote at about half the speed. One read is shared, but the calculation is not, and a writing chat waits while another prompt is read.", "A large GPU has more room to calculate, and can lose much less."],
     },
     {
       id: "shared", kind: "show", title: "What sharing costs",
       keep: "Batching raises the total speed and slows each chat, and memory sets how many chats can run.",
       beats: [
         { say: `Each chat got slower, but the four together got ${total} times as many tokens a second as one alone.\nThis total is the [[throughput]].`, pic: `Two bars: the tokens a second of one chat alone, and of four chats together, ${total} times as high.`, panel: scene("runningShared", 0) },
-        { say: `And they waited less. The last of the four got its first token after ${span(batches.map((b) => b.batch), 1)} seconds, and not after ${span(batches.map((b) => b.queue))}.`, pic: `The wait of the fourth chat, in the queue and in the batch: ${span(batches.map((b) => b.queue))} s against ${span(batches.map((b) => b.batch), 1)} s.`, panel: scene("runningShared", 1) },
-        { say: "But each chat keeps its own KV cache, so memory sets how many can run.\nWhen the memory for caches is full, new chats wait.", pic: "The memory bar is full of caches. A new chat waits outside.", panel: scene("runningShared", 2) },
-        { say: "A server can also pause a chat that runs, to free its cache.\nLater, it computes that cache again, or moves it back from other memory.", pic: "One cache leaves the memory of the GPU, and later comes back.", panel: scene("runningShared", 3) },
+        { say: "Four chats at half speed would make 2 times.\nThe total can be less, because it also counts the time for the prompts.", pic: "The time of the batch in two parts: reading the four prompts, and writing the four answers.", panel: scene("runningShared", 1) },
+        { say: `The last of the four chats waited less: ${span(batches.map((b) => b.batch), 1)} seconds for its first token, and not ${span(batches.map((b) => b.queue))}.`, pic: `The wait of the fourth chat: ${span(batches.map((b) => b.queue))} s in the queue, ${span(batches.map((b) => b.batch), 1)} s in the batch.`, panel: scene("runningShared", 2) },
+        { say: `The first chat waited more: ${span(batches.map((b) => b.batchFirst), 1)} seconds, and not ${span(batches.map((b) => b.queueFirst), 1)}.\nIts prompt was read together with the other three.`, pic: `The wait of the first chat: ${span(batches.map((b) => b.queueFirst), 1)} s in the queue, ${span(batches.map((b) => b.batchFirst), 1)} s in the batch.`, panel: scene("runningShared", 3) },
+        { say: "But each chat keeps its own KV cache, so memory sets how many can run.\nWhen the memory for caches is full, new chats wait.", pic: "The memory bar is full of caches. A new chat waits outside.", panel: scene("runningShared", 4) },
+        { say: "A server can also pause a chat that runs, to free its cache.\nLater, it computes that cache again, or moves it back from other memory.", pic: "One cache leaves the memory of the GPU, and later comes back.", panel: scene("runningShared", 5) },
       ],
     },
     {
       id: "shared-ask", kind: "choice",
-      ask: "Your server has room for the KV caches of 20 chats of 4,000 tokens. Chats now average 8,000 tokens. What happens at a busy hour?",
-      options: ["Still 20 run at once, as the model did not change", "About 10 run at once, so more chats wait or pause", "All 20 run, and each answer gets less accurate"], ok: 1,
+      ask: "Your server gives each chat the cache memory that it needs. It has room for 20 chats of 4,000 tokens. Chats now have 8,000 tokens. What happens at a busy hour?",
+      options: ["Still 20 run at once, as the model did not change", "About 10 run at once, as each cache is now double", "All 20 run, and each answer gets less accurate"], ok: 1,
       miss: { 0: "The cache grows with each token, so a chat of twice the length takes twice the room.", 2: "A full memory makes chats wait or pause. It does not change what the model computes." },
       hint: "How much room does one chat of 8,000 tokens need, compared with before?",
-      then: ["Each cache is twice as large, so half as many fit. Users see longer waits, not other answers."],
+      then: ["Half as many fit, so more chats wait or pause. Users see longer waits, not other answers."],
     },
     {
       id: "build", kind: "build", title: "Build a memory calculator",
@@ -303,7 +332,7 @@ export const lesson: Lesson = {
         "`chats_that_fit(memory, parameters_memory, chat, spare)` gives how many whole chats fit.",
       ],
       given: `def to_read(old, new):
-    # the model always reads at least the last token, because the next one comes out of its run
+    # the model always reads at least the last token, because the next one comes out of its pass
     again = len(new) - shared_start(old, new)
     return max(again, 1)`,
       parts: [
@@ -349,7 +378,7 @@ export const lesson: Lesson = {
         },
         {
           title: "The parameters",
-          say: "`bits` is how many bits store one parameter: 16, 8 or 4. A byte is 8 bits. How many bytes does one parameter need?",
+          say: "`bits` is how many bits store one parameter: 16, 8 or 4. This is the simple count, and a real file is larger. A byte is 8 bits. How many bytes does one parameter need?",
           code: `def parameter_bytes(parameters, bits):
     each = ___
     return parameters * each
@@ -453,6 +482,16 @@ def chats_that_fit(memory, parameters_memory, chat, spare):
     return int(room // chat)
 `,
       then: ["The same change costs all the tokens with the time first, and 1 token with the time last. Why?", "Every token after the first change looked back at it, so all of them must be read again."],
+      own: {
+        say: "See the same numbers in a real app. This program sends one long prompt to a small model on your computer three times. It prints when the first token came, and how many prompt tokens came from the KV cache. It is free, and nothing leaves your computer.",
+        steps: [
+          { say: "Install Python and Ollama. Ollama is a free program that runs AI models.", links: [{ title: "Python", url: "https://www.python.org/downloads/" }, { title: "Ollama", url: "https://ollama.com/download" }] },
+          { say: "Open a terminal and get the model, about 1.4 GB.", code: { name: "the command", text: "ollama pull qwen3:1.7b" } },
+          { say: "Save this code as `timing.py`.", code: { name: "the code", text: OWN_TIMING, python: true } },
+          { say: "Start it. On Windows, write `py` in place of `python3`.", code: { name: "the command", text: "python3 timing.py" } },
+        ],
+        then: "Compare the three lines. Then move the time from the first line to the question, and start it again. Which number changes?",
+      },
     },
   ],
   links: [

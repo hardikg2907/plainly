@@ -9,7 +9,7 @@ export const cases: Check[] = [
   ] },
   { id: "running-2", ask: "A teammate turns off the KV cache to save memory. What changes for long answers?", ok: 1, options: [
     o("They get worse, because the model forgets what it wrote", "The model reads the whole text again, so nothing is forgotten."),
-    o("They stay the same, and take far longer to write", "Without the cache, every run computes all earlier tokens again."),
+    o("They stay the same, and take far longer to write", "Without the cache, every forward pass computes all earlier tokens again."),
     o("Nothing changes, as the model is stateless in any case", "The cache does not change the answer, but it saves a large part of the work."),
   ] },
   { id: "running-3", ask: "A model has 13 billion parameters with 8 bits each. About how much memory do the parameters take?", ok: 2, options: [
@@ -17,7 +17,7 @@ export const cases: Check[] = [
     o("About 104 GB, as each number takes 8 bytes", "8 is the number of bits, and not of bytes."),
     o("About 13 GB, as each number takes 1 byte", "13 billion × 1 byte = 13 GB, and a real file is a little larger."),
   ] },
-  { id: "running-4", ask: "Each prompt starts with the user’s name, and then 2,000 tokens of instructions. The bill is high. What do you change?", ok: 1, options: [
+  { id: "running-4", ask: "Your own server keeps the KV cache. Each prompt starts with the user’s name, then 2,000 tokens of instructions. Answers start slowly. What do you change?", ok: 1, options: [
     o("Remove the name, so that every prompt is exactly the same", "The answer may need the name. It only has to stand after the instructions."),
     o("Put the instructions first, and the name after them", "Then the instructions are the same start for everybody, and can be reused."),
     o("Send the instructions with every second message to halve them", "Then the model does not see them in the other messages."),
