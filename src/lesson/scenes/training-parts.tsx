@@ -1,7 +1,7 @@
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ARROW, BOXED } from "./inside";
+import { ARROW, BOXED } from "./parts";
 import { Bars, type BarRow, wait } from "./shapes";
 import { Tok } from "./tokens";
 

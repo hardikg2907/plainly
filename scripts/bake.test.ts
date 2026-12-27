@@ -30,7 +30,7 @@ describe("bakeSource", () => {
 it("the outline follows the content", () => {
   const listed = [...outline.LESSON_LIST, ...outline.HIDDEN_LESSONS].map((l) => [l.id, l.steps.length]);
   expect(listed.sort()).toEqual(lessons.LESSONS.map((l) => [l.id, l.steps.length]).sort());
-  expect(outline.DRILL_LIST).toHaveLength(drills.DRILLS.length);
+  expect(outline.DRILL_LIST.map((d) => d.id)).toEqual(drills.DRILLS.filter((d) => outline.LESSON_LIST.some((l) => l.id === d.lesson)).map((d) => d.id));
 });
 
 it("reads the names in a pattern, so such a file is still plain data", () => {

@@ -13,7 +13,6 @@ export const MISS = real.light.misses[0]!;
 export const SHORT = real.cost.rows[0]!, LONG = real.cost.rows[1]!;
 export const GROWTH = (LONG.for_pairs + LONG.for_rest) / (SHORT.for_pairs + SHORT.for_rest);
 export const MODEL = data.model.name.split("/")[1]!;
-export const HIGHEST = 4;
 
 // A drawn vector is a list of numbers, so that what the words say about it can be seen: it fits, it is added, it is near.
 const add = (a: number[], b: number[]) => a.map((x, i) => Math.round((x + b[i]!) * 100) / 100);

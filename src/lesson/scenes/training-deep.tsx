@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { Logits, Table, Vec } from "./inside";
+import { Logits, Table } from "./parts";
+import { Vec } from "./vector";
 import { Bars, Formula, Frame, Mini, Note, Paper, range, Say, Title, wait } from "./shapes";
 import { Tok } from "./tokens";
 import { BACKOFF, BETTER, BLIND, FAR, FAR_BEFORE, GRADIENT, KNESER_NEY, LM_BEST, LM_TRAIN, LOSS, NEAR, NEW_LOGITS, NEW_LOSS, NEW_PROBS, NUDGE, OTHER_LOSS, PAIRS, POWERS, PROBS, RATE_1, RATE_10, RATE_ONE, TOTAL } from "./training.data";
