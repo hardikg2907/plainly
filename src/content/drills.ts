@@ -29,6 +29,7 @@ export const NEEDS: Record<string, string> = {
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|chunks]], finds the chunks that fit a question, and sends them to a model.",
   "two-languages": "A model reads [[token|tokens]]. The same text can need more of them in another language. Prompt and answer share the [[context-window|context window]].",
+  "how-many-gpus": "The memory of a [[gpu|GPU]] holds the [[parameters|parameters]] once, and one [[kv-cache|KV cache]] for each chat that runs.",
   "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
 };
 
@@ -109,6 +110,16 @@ export const DRILLS: Drill[] = [
     notes: { 1: "The function gets what it needs: one query, all keys, and the place of the token that looks.", 2: "An empty list for the scores is right.", 3: "It goes through all keys, also the later ones. That is fine when the later ones are blocked. Are they?", 4: "This is the right score: the dot product, divided by the square root of the size.", 6: "Minus infinity is right. Softmax turns it into a weight of 0. Which tokens get it?", 7: "Each token needs a score, also a blocked one.", 8: "Softmax makes weights that add up to 100%. It can only work with the scores that it gets." },
     hint: "Say the token at place 3 looks. Which places does the `if` block, and which is the first one that it leaves open?",
     then: ["With `place + 1`, each token also sees the one right after it. In training, that is the token that the model must guess, so it copies it. When it writes, there is no next token to copy.", "The line should be `if i > place:`. A token may see itself and all before it.", "A result that is too good is a reason to look for a leak. A test shows this one: change the last token of a text, and check that the results for all tokens before it stay the same."],
+  },
+  {
+    id: "how-many-gpus", kind: "numbers", title: "How many GPUs do you order?", minutes: 6, lesson: "running",
+    intro: ["Your company wants to run its own model. It has 13 billion parameters, in an 8-bit file of 13 GB. Each GPU has 48 GB, and you keep 3 GB free. At a busy hour, 60 chats must run at once, each with up to 8,000 tokens."],
+    parts: [
+      { ask: "One token adds 0.16 MB to the KV cache. How many GB does one chat of 8,000 tokens need?", unit: "GB", value: 1.28, tolerance: 0.03, hint: "Multiply, and take 1 GB as 1,000 MB.", work: "8,000 × 0.16 = 1,280 MB, so 1.28 GB", then: "Plan with the longest chat that you allow. With the mean length, the memory is full at the busy hour." },
+      { ask: "Each GPU loads the whole model. How many whole chats fit on one GPU?", unit: "chats", value: 25, tolerance: 0, hint: "Take the file and the free part off the 48 GB first.", work: "48 − 13 − 3 = 32 GB. 32 ÷ 1.28 = 25 chats", then: "The chats need more than twice as much memory as the model. So the KV cache decides here, and not the parameters." },
+      { ask: "How many such GPUs do you need for 60 chats at once?", unit: "GPUs", value: 3, tolerance: 0, hint: "You can’t order a part of a GPU.", work: "60 ÷ 25 = 2.4, so 3 GPUs", then: "This only says that the memory is enough. Measure on one GPU how fast each of 25 chats writes, before you order three." },
+      { ask: "A teammate says: “With the 4-bit file of 7 GB, two GPUs are enough.” How many do you need with that file?", unit: "GPUs", value: 3, tolerance: 0, hint: "How many whole chats fit on one GPU now?", work: "48 − 7 − 3 = 38 GB. 38 ÷ 1.28 = 29.7, so 29 chats. 60 ÷ 29 = 2.1, so still 3 GPUs", then: "The smaller file saves no GPU here, and its answers may be worse. A limit of 6,000 tokens for each chat does: 0.96 GB for a chat, 33 chats on one GPU with the 8-bit file, and 66 on two." },
+    ],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
