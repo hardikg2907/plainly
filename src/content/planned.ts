@@ -5,6 +5,7 @@ export const PLANNED: Record<string, PlannedChapter> = {
   basics: {
     text: "Write prompts that hold up, get JSON that you can trust, and handle a call that fails. At the end, you repair a broken function that calls a model.",
     lessons: [
+      { id: "call", title: "LLM API calls", line: "What you send to a model, what comes back, and what it costs", question: "You add a model to an app through its API. What do you send, what comes back, and what do you check before a user sees it?" },
       { id: "prompts", title: "Prompt engineering", line: "Write prompts that work for thousands of inputs", question: "How do you write a prompt that still works for 1,000 different inputs?" },
       { id: "json", title: "Structured output", line: "Get JSON that your code can trust", question: "Your model must return JSON, but sometimes it breaks your app. What do you do?" },
       { id: "fail", title: "Errors, retries and fallbacks", line: "What your app does when a call fails", question: "The model API times out in the middle of a request. What does your app do?" },

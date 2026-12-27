@@ -1,6 +1,6 @@
 # The syllabus
 
-Seven chapters, 42 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
+Seven chapters, 43 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
 
 The Interview section trains the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
 
@@ -46,6 +46,7 @@ Proof: repair a broken function that calls a model.
 
 | Id | Title and plain line | Interview question | The idea that the pictures carry | Follow-up round |
 |---|---|---|---|---|
+| `call` | **LLM API calls**<br>What you send to a model, what comes back, and what it costs | You add a model to an app through its API. What do you send, what comes back, and what do you check before a user sees it? | A request goes out, a reply comes back. The reply says why it stopped, and what it used. | The answer stops in the middle of a sentence: why? The tenth message of a chat costs more than the first: why? Why not call the model from the page in the browser? |
 | `prompts` | **Prompt engineering**<br>Write prompts that work for thousands of inputs | How do you write a prompt that still works for 1,000 different inputs? | Task, rules, examples and data have their own places. Each change runs against the same inputs. | Rule or example, which first? The prompt has 60 rules now, so what do you do? Write a prompt for this messy case. |
 | `json` | **Structured output**<br>Get JSON that your code can trust | Your model must return JSON, but sometimes it breaks your app. What do you do? | The form can be guaranteed. The values can’t. | The JSON is valid and the price is wrong: what now? The answer stopped in the middle: why? A new field is needed: what breaks? |
 | `fail` | **Errors, retries and fallbacks**<br>What your app does when a call fails | The model API times out in the middle of a request. What does your app do? | Some errors get better when you wait, and some never do. | How do you retry without doing the action twice? Everyone retries at the same second: what happens? When do you change to another model? |
