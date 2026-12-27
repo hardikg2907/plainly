@@ -138,6 +138,7 @@ export const WORDS: Word[] = [
   { id: "post-training", name: "Post-training", text: "More training of a pretrained model on chosen examples. It changes how the model behaves and adds skills." },
   { id: "sft", name: "SFT (supervised fine-tuning)", text: "Training a model on good conversations, where often only the answer counts for the loss. Also called instruction tuning." },
   { id: "instruct-model", name: "Instruct model", text: "A model after training to follow requests. It replies and ends its turn. Model names often say Instruct or Chat." },
+  { id: "distillation", name: "Distillation", text: "Training a small model on what a larger one gives: its answers, or its probabilities." },
   { id: "few-shot", name: "Few-shot prompting", text: "Putting a few solved examples into the prompt before your question, so that the model goes on in the same pattern. With no example, it is called zero-shot." },
   { id: "preference-training", name: "Preference training", text: "Training on pairs of answers where people, or a model, picked the better one, so that such answers become more likely." },
   { id: "reward-model", name: "Reward model", text: "A model that gives an answer a score, learned from which answers were preferred." },

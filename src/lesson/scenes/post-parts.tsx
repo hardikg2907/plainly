@@ -45,3 +45,8 @@ export const Mark = ({ ok }: { ok: boolean }) => {
   const Icon = ok ? CheckIcon : XIcon;
   return <Icon role="img" aria-label={ok ? "passes" : "fails"} strokeWidth={3} className={cn("size-[1.1em] shrink-0", ok ? "text-good" : "text-bad")} />;
 };
+
+/** A cross and the words that say what is wrong. */
+export const Wrong = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <span className={cn("t-small mt-[0.2em] flex items-center justify-center gap-[0.3em] font-semibold text-bad", className)}><XIcon aria-hidden="true" strokeWidth={3} className="size-[1.1em] shrink-0" />{children}</span>
+);

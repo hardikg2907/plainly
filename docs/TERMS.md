@@ -115,6 +115,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | post-training | `post`: more training of the same model on chosen examples | fine-tuning (for the whole stage) |
 | supervised fine-tuning (SFT), instruction tuning | `post` |  |
 | instruct model | `post` | chat model (as the only name) |
+| distillation | `post`: a small model learns from the answers of a larger one |  |
 | preference training | `post` |  |
 | reward model | `post` |  |
 | reward, reinforcement learning | `post` |  |

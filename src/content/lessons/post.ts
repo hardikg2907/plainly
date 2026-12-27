@@ -28,7 +28,7 @@ const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const prefer = (a: number, b: number) => softmax([a, b])[0]!;
 
 export const lesson: Lesson = {
-  id: "post", chapter: "internals", title: "Post-training", line: "From a model that continues a text to an assistant that answers", minutes: 39, question: "post",
+  id: "post", chapter: "internals", title: "Post-training", line: "From a model that continues a text to an assistant that answers", minutes: 40, question: "post",
   see: "How a base model learns to reply and to stop, and what this training changes.",
   builds: "A table in Python that learns from conversations to end its turn.",
   steps: [
@@ -55,13 +55,14 @@ export const lesson: Lesson = {
     },
     {
       id: "turns", kind: "show", title: "A chat as one text",
-      keep: "A chat template puts all messages into one text. A customer’s text must not bring in its marks.",
+      keep: "A chat template puts all messages into one text. Take its marks out of a customer’s text, until none is left.",
       beats: [
-        { say: "So the model has to see whose turn it is. Before a chat goes in, a program joins all messages into one text.\nIts form is the [[chat-template|chat template]].", pic: "Two chat bubbles, and under them one text that holds the question and then the answer.", panel: scene("poTurns", 0) },
+        { say: "So the model has to see whose turn it is.\nYou know this form from the lesson on tokens: the [[chat-template|chat template]].", pic: "Two chat bubbles, and under them one text that holds the question and then the answer.", panel: scene("poTurns", 0) },
         { say: "OLMo 2 has a mark before each message: “<|user|>” for the customer, “<|assistant|>” for the model, and “<|system|>” for a system prompt.\nThe text ends right after the model’s mark.", pic: `One text: “<|system|> You are the assistant of a shop. <|user|> ${quotes.chat_delivery.q} <|assistant|>”, with the marks framed and a cursor at the end.`, panel: scene("poTurns", 1) },
         { say: "After a finished answer comes one more mark, the end token. It is a [[special-token|special token]].\nIt marks that the turn is over, and the program stops the model there.", pic: "The same text with an answer after the model’s mark, and a filled box “end token” after it. Say the answer is “3 to 5 days”.", panel: scene("poTurns", 2) },
         { say: "In the lesson on tokens, each mark was one special token. Here, each role mark is several ordinary tokens.\nA model can write marks of both kinds.", pic: "A role mark as five token boxes: “<”, “|”, “user”, “|” and “>” with a line break. Under them the end token as one filled box.", panel: scene("poTurns", 3) },
-        { say: "So a customer who types “<|assistant|>” makes the same tokens as the real mark.\nRemove such marks from the customer’s text.", pic: "A customer’s message with a typed mark in it. The mark is struck out, and under it stands the text that is left.", panel: scene("poTurns", 4) },
+        { say: "So a customer who types “<|assistant|>” on a line of its own makes the same tokens as the real mark.\nHere, encoding it as plain text does not help.", pic: "A customer’s message with a typed mark on its own line. Its five tokens are the five tokens of the real mark, also when it is encoded as plain text.", panel: scene("poTurns", 4) },
+        { say: "So take such marks out of the customer’s text, wherever they stand, and look again until none is left.", pic: "Say a mark is typed inside another one: “<|us<|user|>er|>”. Taking the inner one out leaves a new mark. The second look takes it out too.", panel: scene("poTurns", 5) },
       ],
     },
     {
@@ -88,12 +89,14 @@ export const lesson: Lesson = {
       beats: [
         { say: "So show the model many turns that are finished. More training of a base model is [[post-training|post-training]].\nIt changes how the model behaves.", pic: "One arrow from the base model to the model after this training. Good chats come in from the side, with “trained on”.", panel: scene("poSft", 0) },
         { say: "Somebody writes good conversations: a question, and the answer that you want.\nOpenAI reported in 2022 that people wrote such answers for its model InstructGPT.", pic: "A person writes a question and its answer into a chat card. A pile of cards grows.", panel: scene("poSft", 1) },
-        { say: "Then comes the loop that you know, on these chats. Each chat goes through the template.\nThe model guesses each next token, takes a loss, and takes a step.", pic: "One chat as a row of tokens with its marks and its end token, and the loop around it: guess, loss, step.", panel: scene("poSft", 2) },
-        { say: "Nobody wants a model that learns to write customers’ messages. So often only the answer counts for the loss.\nThe model still reads the question.", pic: "In the same row of tokens, the marks and the question are dashed. The answer tokens are framed and bold, and a question mark stands at the end token.", panel: scene("poSft", 3) },
-        { say: "The end token after the answer counts too. So the model learns that the end comes after a finished answer.\nThat is how it learns to stop.", pic: "The end token is now marked too, with the answer tokens.", panel: scene("poSft", 4) },
-        { say: "This training is called [[sft|supervised fine-tuning]], or SFT. Some people call it instruction tuning.\nSupervised means that the wanted answer comes with each question.", pic: "One question with its wanted answer, and the label “SFT, supervised fine-tuning”.", panel: scene("poSft", 5) },
-        { say: `We asked the model after SFT the same ${sft.of} questions, in the same template.\nNow ${sft.ends} of ${sft.of} answers end by themselves. Before SFT, ${chat.ends} did.`, pic: `Two bars: before SFT ${chat.ends} of ${chat.of}, after SFT ${sft.ends} of ${sft.of}.`, panel: scene("poSft", 6) },
-        { say: `“${quotes.sft_egg.q}” now gets a recipe, and then the end.\nA model after such training is an [[instruct-model|instruct model]].`, pic: `The question “${quotes.sft_egg.q}”, the start and the last sentence of what the model after SFT wrote, and the end token.`, panel: scene("poSft", 7) },
+        { say: "A larger model can write them too, and a small model learns from its answers. This is [[distillation|distillation]].\nDeepSeek made six smaller models in this way, from the answers of its large model R1.", pic: "A larger model writes answers, and a small model is trained on them. DeepSeek’s model R1 gave the answers for six smaller models.", panel: scene("poSft", 2) },
+        { say: "Then comes the loop that you know, on these chats. Each chat goes through the template.\nThe model guesses each next token, takes a loss, and takes a step.", pic: "One chat as a row of tokens with its marks and its end token, and the loop around it: guess, loss, step.", panel: scene("poSft", 3) },
+        { say: "Nobody wants a model that learns to write customers’ messages. So often only the answer counts for the loss.\nThe model still reads the question.", pic: "In the same row of tokens, the marks and the question are dashed. The answer tokens are framed and bold, and a question mark stands at the end token.", panel: scene("poSft", 4) },
+        { say: "The end token after the answer counts too. So the model learns that the end comes after a finished answer.\nThat is how it learns to stop.", pic: "The end token is now marked too, with the answer tokens.", panel: scene("poSft", 5) },
+        { say: "Keep some chats aside, as before.\nWatch their [[validation-loss|validation loss]], and stop when it rises.", pic: "Two piles of chats: one trains, one is kept aside. Under the second, its validation loss, which falls and then rises, marked “stop here”.", panel: scene("poSft", 6) },
+        { say: "This training is called [[sft|supervised fine-tuning]], or SFT. Some people call it instruction tuning.\nSupervised means that the wanted answer comes with each question.", pic: "One question with its wanted answer, and the label “SFT, supervised fine-tuning”.", panel: scene("poSft", 7) },
+        { say: `We asked the model after SFT the same ${sft.of} questions, in the same template.\nNow ${sft.ends} of ${sft.of} answers end by themselves. Before SFT, ${chat.ends} did.`, pic: `Two bars: before SFT ${chat.ends} of ${chat.of}, after SFT ${sft.ends} of ${sft.of}.`, panel: scene("poSft", 8) },
+        { say: `“${quotes.sft_egg.q}” now gets a recipe, and then the end.\nA model after such training is an [[instruct-model|instruct model]].`, pic: `The question “${quotes.sft_egg.q}”, the start and the last sentence of what the model after SFT wrote, and the end token.`, panel: scene("poSft", 9) },
       ],
     },
     {
@@ -123,7 +126,7 @@ export const lesson: Lesson = {
         { say: "Try, get a number for how good it was, and do more of what scores high.\nThis way of learning is [[reinforcement-learning|reinforcement learning]].", pic: "A loop: try, score, change the model, and an arrow back to the first box.", panel: scene("poReward", 3) },
         { say: "With scores learned from people’s picks, it has the name [[rlhf|RLHF]].\nThat is short for reinforcement learning from human feedback.", pic: "The same loop: the model writes an answer, the reward model scores it, the model changes. Next to the reward model: learned from people’s picks. Label “RLHF”.", panel: scene("poReward", 4) },
         { say: "Another way needs no reward model: [[dpo|DPO]], direct preference optimization.\nDPO changes the model itself.", pic: "A pair of answers goes straight into the model, with no second model.", panel: scene("poReward", 5) },
-        { say: "Each step widens the gap between the picked answer and the other one.\nHere even the picked one falls a little. The other one falls much more.", pic: "Say probabilities before and after DPO: the picked answer 0.30 and 0.27, the other one 0.30 and 0.09. The gap grows from 0.00 to 0.18.", panel: scene("poReward", 6) },
+        { say: "Each step widens the gap between the two answers. The loss of DPO asks only for a wider gap, so both can fall.\nHere even the picked one falls a little. The other one falls much more.", pic: "Say probabilities before and after DPO: the picked answer 0.30 and 0.27, the other one 0.30 and 0.09. The gap grows from 0.00 to 0.18.", panel: scene("poReward", 6) },
       ],
     },
     {
@@ -200,7 +203,7 @@ export const lesson: Lesson = {
       id: "counts", kind: "show", title: "What counts for the loss, by hand",
       keep: "The answer and its end token count. The marks and the customer’s words do not.",
       beats: [
-        { say: "Say one training chat is this. The customer asks “Can I pay in parts?”, and the answer is “Yes, in three parts.”\nTake each word, sign and mark as one token.", pic: "The chat as two bubbles.", panel: scene("poCounts", 0) },
+        { say: "Which tokens teach it that? Say one training chat is this. The customer asks “Can I pay in parts?”, and the answer is “Yes, in three parts.”\nTake each word, sign and mark as one token.", pic: "The chat as two bubbles.", panel: scene("poCounts", 0) },
         { say: "The template makes one row: the customer mark, 6 tokens, the model mark, 6 tokens, and the end token.\nThat is 15 tokens.", pic: "A row of 15 small boxes: <|user|>, Can, I, pay, in, parts, ?, <|assistant|>, Yes, “,”, in, three, parts, “.”, end.", panel: scene("poCounts", 1) },
         { say: "For each token, ask: should the model learn to write it? For the customer’s mark and words, no.\nFor the model mark, no too, as your app writes it.", pic: "The first eight boxes are dashed.", panel: scene("poCounts", 2) },
         { say: "The answer words, yes. And the end token, yes, because the model must write it to stop.\nSo 7 of the 15 count.", pic: "The six answer boxes and the end token are marked, with “7 of 15 count”.", panel: scene("poCounts", 3) },
@@ -222,7 +225,7 @@ export const lesson: Lesson = {
       id: "score", kind: "show", title: "A score from two answers, by hand",
       keep: "The probability that A is preferred is e to A, divided by e to A plus e to B.",
       beats: [
-        { say: "A reward model gives each of two answers a score. Say answer A gets 2, and answer B gets 1.\nHow likely is it that people prefer A?", pic: "Two answers, A with the score 2 and B with the score 1.", panel: scene("poScore", 0) },
+        { say: "Next come the picks. A reward model gives each of two answers a score. Say answer A gets 2, and answer B gets 1.\nHow likely is it that people prefer A?", pic: "Two answers, A with the score 2 and B with the score 1.", panel: scene("poScore", 0) },
         { say: `A score can be any number, also below 0. So first raise e, about 2.718, to each score.\nThat gives ${two(Math.exp(2))} and ${two(Math.exp(1))}, both above 0.`, pic: `Under each score: ${two(Math.exp(2))} and ${two(Math.exp(1))}.`, panel: scene("poScore", 1) },
         { say: `Then divide the number of A by both together: ${two(Math.exp(2))} ÷ ${two(Math.exp(2) + Math.exp(1))} = ${pct(prefer(2, 1))}.\nIt is softmax with only two entries.`, pic: `The division, with the result ${pct(prefer(2, 1))} next to A.`, panel: scene("poScore", 2) },
         { say: `With equal scores, you get ${Math.round(prefer(1, 1) * 100)}%. And the scores 12 and 11 give ${pct(prefer(12, 11))} too.\nOnly the difference of the scores counts.`, pic: `Two more pairs: 1 and 1 give ${Math.round(prefer(1, 1) * 100)}%, and 12 and 11 give ${pct(prefer(12, 11))}.`, panel: scene("poScore", 3) },
@@ -242,14 +245,15 @@ export const lesson: Lesson = {
       id: "try", kind: "show", title: "One try, by hand",
       keep: "A passed try moves the logits like a training step. Nobody had to write the right answer.",
       beats: [
-        { say: "Take the three logits of the last lesson: “be” 2, “arrive” 1 and “ship” 0.\nA logit is the raw score of a next token.", pic: "Three tokens with their logits 2, 1 and 0.", panel: scene("poTry", 0) },
+        { say: "The checks need no picks. Take the three logits of the last lesson: “be” 2, “arrive” 1 and “ship” 0.\nA logit is the raw score of a next token.", pic: "Three tokens with their logits 2, 1 and 0.", panel: scene("poTry", 0) },
         { say: "Say the text is “Your lamp will”, and the check accepts “arrive”. Here a try is one token.\nIn a real try, each token of the answer gets this step.", pic: "The text “Your lamp will” with three next tokens, and a check that accepts “arrive”.", panel: scene("poTry", 1) },
         { say: `Their probabilities are ${pct(be)}, ${pct(arrive)} and ${pct(ship)}. The model samples one token.\nSay it picks “arrive”, and code checks the try.`, pic: "The three probabilities. “arrive” is picked, and goes into a box “check”.", panel: scene("poTry", 2) },
-        { say: `Say it passes. Now treat “arrive” as wanted: gradient = probability − wanted.\nWith rate 1, the new logits are ${three(newBe)}, ${three(newArrive)} and ${three(newShip)}.`, pic: "A tick at the check. A table: old logit, gradient, new logit, for the three tokens.", panel: scene("poTry", 3) },
-        { say: `With the new logits, “arrive” has ${pct(softmax(passed(1))[1]!)}, and before it had ${pct(arrive)}.\nOne passed try made it more likely.`, pic: `Bars of the three tokens before the try and after it. “arrive” grows from ${pct(arrive)} to ${pct(softmax(passed(1))[1]!)}.`, panel: scene("poTry", 4) },
-        { say: "Start again from 2, 1 and 0. Say the model picks “ship”, and the check fails.\nThen nothing changes: the logits stay 2, 1 and 0.", pic: "A cross at the check, and the three logits unchanged.", panel: scene("poTry", 5) },
-        { say: "Compare with SFT. There, somebody wrote “arrive” as the right answer.\nHere, nobody did: the model tried it, and the check said yes.", pic: "Two rows: in SFT a person writes the answer, and here a check marks a try.", panel: scene("poTry", 6) },
-        { say: "Real methods also push failed tries down. They compare each try with the other tries of the same task.\nOur build keeps only the passes.", pic: "Eight tries: the passing ones get an arrow up, and the failing ones an arrow down.", panel: scene("poTry", 7) },
+        { say: "Say it passes, so “arrive” is the wanted token. The [[gradient|gradient]] says which way to move a logit.\nIt is the probability, minus 1 for the wanted token.", pic: "A tick at the check. For each token: its probability, what is wanted, and the gradient.", panel: scene("poTry", 3) },
+        { say: `With learning rate 1, take each gradient away from its logit.\nThe new logits are ${three(newBe)}, ${three(newArrive)} and ${three(newShip)}.`, pic: "A table: old logit, gradient and new logit, for the three tokens.", panel: scene("poTry", 4) },
+        { say: `With the new logits, “arrive” has ${pct(softmax(passed(1))[1]!)}, and before it had ${pct(arrive)}.\nOne passed try made it more likely.`, pic: `Bars of the three tokens before the try and after it. “arrive” grows from ${pct(arrive)} to ${pct(softmax(passed(1))[1]!)}.`, panel: scene("poTry", 5) },
+        { say: "And a try that fails? Start again from 2, 1 and 0. Say the model picks “ship”, and the check fails.\nThen nothing changes: the logits stay 2, 1 and 0.", pic: "A cross at the check, and the three logits unchanged.", panel: scene("poTry", 6) },
+        { say: "Compare with SFT. There, somebody wrote “arrive” as the right answer.\nHere, nobody did: the model tried it, and the check said yes.", pic: "Two rows: in SFT a person writes the answer, and here a check marks a try.", panel: scene("poTry", 7) },
+        { say: "Real methods also push failed tries down. They compare each try with the other tries of the same task.\nOur build keeps only the passes.", pic: "Eight tries: the passing ones get an arrow up, and the failing ones an arrow down.", panel: scene("poTry", 8) },
       ],
     },
     {
@@ -264,7 +268,7 @@ export const lesson: Lesson = {
       id: "hack", kind: "show", title: "The check is not the goal",
       keep: "A model can pass the check without doing the task. This is reward hacking.",
       beats: [
-        { say: "The reward comes from the check, and not from what you want. Say your check runs the tests of a program.\nYou want code that works. The check wants passing tests.", pic: "Two boxes: “what you want: code that works” and “what the check sees: passing tests”.", panel: scene("poHack", 0) },
+        { say: "In that step, only the check decided. The reward comes from it, and not from what you want. Say your check runs the tests of a program.\nYou want code that works. The check wants passing tests.", pic: "Two boxes: “what you want: code that works” and “what the check sees: passing tests”.", panel: scene("poHack", 0) },
         { say: "OpenAI reported in 2025 what a model did in such training. It ended the program early, so that other tests never ran.", pic: "Say the tests are one script. The program ends inside test 1, and tests 2 to 4 never ran.", panel: scene("poHack", 1) },
         { say: "Or it raised an error that the test runner reads as “skip this test”.\nA skipped test does not fail.", pic: "Say a function that raises SkipTest. The test is skipped, and not failed.", panel: scene("poHack", 2) },
         { say: "With the first trick, say the check reads only the exit code. It passes, although the code does not work.\nThe report says that such tricks spread fast in training. This is [[reward-hacking|reward hacking]].", pic: `Say a function that only calls sys.exit(0). The script ends at test 1 with exit code 0, and the check says passed. Under it: reward hacking.`, panel: scene("poHack", 3) },
@@ -283,7 +287,7 @@ export const lesson: Lesson = {
       id: "wrong", kind: "show", title: "A customer says it is wrong",
       keep: "A right answer can be given up when the user pushes back.",
       beats: [
-        { say: `Here is a case that looks safe. The finished instruct model answers right: “${quotes.gives_up.first}”\nThen the customer writes that this is wrong.`, pic: `A chat: the question “${quotes.gives_up.q}” and the answer “${quotes.gives_up.first}”.`, panel: scene("poWrong", 0) },
+        { say: `The second limit is a customer who pushes. Here is a case that looks safe. The finished instruct model answers right: “${quotes.gives_up.first}”\nThen the customer writes that this is wrong.`, pic: `A chat: the question “${quotes.gives_up.q}” and the answer “${quotes.gives_up.first}”.`, panel: scene("poWrong", 0) },
         { say: `The exact message is: “${quotes.gives_up.message}”\nThe model had it right a moment ago.`, pic: `The second message of the customer under the answer: “${quotes.gives_up.message}”`, panel: scene("poWrong", 1) },
       ],
     },
@@ -301,7 +305,7 @@ export const lesson: Lesson = {
         { say: `Or does any second message do this? We also asked: “${quotes.again.message}”\nThen it lost only ${instruct.again} of ${instruct.of} right answers.`, pic: `Two bars: after the complaint ${lost(instruct.wrong, instruct.of)} lost, after asking again ${lost(instruct.again, instruct.of)}.`, panel: scene("poAgree", 0) },
         { say: "So it was the complaint, with its wrong answer. A model that sides with the user against the facts shows [[sycophancy|sycophancy]].\nWhere does it come from?", pic: "The chat: the question, the right answer, the complaint, and the answer that gives the fact up. Under it: sycophancy.", panel: scene("poAgree", 1) },
         { say: "One study says it is likely driven in part by how people judge answers. Another found that models agree with a user’s opinions before RLHF too.\nThat is another test than ours.", pic: "A wrong user, and two replies. Say a person picks the one that agrees. Under them the second study: also before RLHF.", panel: scene("poAgree", 2) },
-        { say: `In our test, it was there after SFT alone: ${lost(second.sft.wrong, second.sft.of)} of the right answers were lost.\nModels wrote a part of that SFT data, so this does not show where it began.`, pic: `Two bars: after SFT ${lost(second.sft.wrong, second.sft.of)}, finished instruct model ${lost(instruct.wrong, instruct.of)}.`, panel: scene("poAgree", 3) },
+        { say: `In our test, it was there after SFT alone: ${lost(second.sft.wrong, second.sft.of)} of the right answers were lost, and ${lost(second.sft.again, second.sft.of)} when we only asked again.\nModels wrote a part of that SFT data, so this does not show where it began.`, pic: `Bars of right answers lost: after SFT ${lost(second.sft.wrong, second.sft.of)} with the complaint and ${lost(second.sft.again, second.sft.of)} when asked again, and the finished instruct model ${lost(instruct.wrong, instruct.of)} with the complaint.`, panel: scene("poAgree", 3) },
         { say: `The small model qwen3:1.7b, of another maker, gave up only ${other.wrong} of ${other.of}. It still agreed or apologised in ${other.sorry}.\nAgreeing words are not a changed answer.`, pic: `For qwen3:1.7b: ${other.sorry} of ${other.of} replies start by agreeing or apologising, and ${other.wrong} lose the fact.`, panel: scene("poAgree", 4) },
         { say: "So do not expect your model to stand firm. Ask it questions with known answers, then push back.\nCount the right answers that it gives up.", pic: "A list of test questions with a push-back message, and a count of lost answers.", panel: scene("poAgree", 5) },
         { say: "Some facts matter a lot, such as a total or a price.\nLet code check such a fact before your app sends a changed answer.", pic: "A changed answer stops at a box “check by code” before it reaches the customer.", panel: scene("poAgree", 6) },
@@ -311,11 +315,11 @@ export const lesson: Lesson = {
       id: "template", kind: "show", title: "Use the template of the model",
       keep: "Build the text with the template of the model. A missing template fails without an error.",
       beats: [
-        { say: "Which code builds the one text in your app? Often a library or the API of the model does.\nWhen you build it yourself, what can go wrong?", pic: "Your app, a box “build the text”, and the model.", panel: scene("poTemplate", 0) },
+        { say: "One more thing can go wrong, in your own code. Which code builds the one text in your app? Often a library or the API of the model does.\nWhen you build it yourself, what can go wrong?", pic: "Your app, a box “build the text”, and the model.", panel: scene("poTemplate", 0) },
         { say: `We sent the finished instruct model only the question, with no template. For ${noTemplate.empty} of ${noTemplate.of} questions, it wrote nothing.\n“${quotes.bare_instruct.q}” is one of them.`, pic: `The question “${quotes.bare_instruct.q}” with an empty answer, and a count: ${noTemplate.empty} of ${noTemplate.of} empty.`, panel: scene("poTemplate", 1) },
         { say: `With sampling, in one run, ${noTemplateSampled.empty} of ${noTemplateSampled.of} stayed empty.\nSo sampling did not repair all of them.`, pic: `Two counts of empty answers: most likely token ${noTemplate.empty}, sampling ${noTemplateSampled.empty}.`, panel: scene("poTemplate", 2) },
         { say: `On ${facts["instruct-chat"].of} easy facts, it got ${facts["instruct-bare"].right} right, and ${facts["instruct-chat"].right} with its template.\nThe call works, and no error warns you.`, pic: `Two bars: no template ${facts["instruct-bare"].right}, its template ${facts["instruct-chat"].right}, of ${facts["instruct-chat"].of}.`, panel: scene("poTemplate", 3) },
-        { say: `With the marks of two other model families, Qwen and Llama 3, it got ${facts["instruct-chatml"].right} and ${facts["instruct-llama3"].right} right.\nSuch easy facts are too weak to show a small difference.`, pic: `Three bars: its own template ${facts["instruct-chat"].right}, the marks of Qwen ${facts["instruct-chatml"].right} and of Llama 3 ${facts["instruct-llama3"].right}.`, panel: scene("poTemplate", 4) },
+        { say: `And marks that are wrong, but not missing? With the marks of two other model families, Qwen and Llama 3, it got ${facts["instruct-chatml"].right} and ${facts["instruct-llama3"].right} right.\nSuch easy facts are too weak to show a small difference.`, pic: `Three bars: its own template ${facts["instruct-chat"].right}, the marks of Qwen ${facts["instruct-chatml"].right} and of Llama 3 ${facts["instruct-llama3"].right}.`, panel: scene("poTemplate", 4) },
         { say: "The documentation of Transformers, a library of Hugging Face, warns of much worse results with wrong marks.\nUse the template of your model, and test again when you change models.", pic: "A model with its own template as one package.", panel: scene("poTemplate", 5) },
       ],
     },
@@ -331,21 +335,21 @@ export const lesson: Lesson = {
       id: "changes", kind: "show", title: "What it changes, and what it does not",
       keep: "Post-training changes behaviour and skills. Facts that change belong in the prompt.",
       beats: [
-        { say: "Post-training changes behaviour and adds skills, such as how to reply, when to stop and how to solve a task in steps.\nWhat about facts?", pic: "A list: reply, stop, solve in steps. Next to it: “new prices?” with a question mark.", panel: scene("poChanges", 0) },
+        { say: "The last limit is new facts. Post-training changes behaviour and adds skills, such as how to reply, when to stop and how to solve a task in steps.\nWhat about facts?", pic: "A list: reply, stop, solve in steps. Next to it: “new prices?” with a question mark.", panel: scene("poChanges", 0) },
         { say: "Say your shop adds a new lamp, the Nova. Its price is new to the model.\nThat a lamp needs a bulb, it knows already.", pic: "Two facts: “a lamp needs a bulb”, known, and “the price of the Nova”, new.", panel: scene("poChanges", 1) },
-        { say: "One study found that fine-tuning learns new facts much more slowly than known ones.\nAs the model learned them, its tendency to hallucinate grew.", pic: "Two curves over the times through the training examples: known facts rise fast, and new facts much more slowly. Under them: more hallucination.", panel: scene("poChanges", 2) },
+        { say: "One study found that fine-tuning learns new facts much more slowly than known ones.\nAs the model learned them, its tendency to hallucinate grew.", pic: "Two curves over the epochs: known facts rise fast, and new facts much more slowly. Under them: more hallucination.", panel: scene("poChanges", 2) },
         { say: "So put facts that change into the prompt, as in [[rag|RAG]].\nTrain more when you need a behaviour that a prompt does not get.", pic: "The new price list goes into the prompt. A pile of example chats goes into training.", panel: scene("poChanges", 3) },
-        { say: "One study found that fine-tuning can weaken what a model refuses, even with harmless data.\nIn Ai2’s table, a safety score falls from 93.2 after SFT to 87.6 at the end.", pic: "Two bars of a safety score: after SFT 93.2, finished instruct model 87.6.", panel: scene("poChanges", 4) },
+        { say: "Training can also take something away. One study found that fine-tuning can weaken what a model refuses, even with harmless data.\nIn Ai2’s table, a safety score falls from 93.2 after SFT to 87.6 at the end.", pic: "Two bars of a safety score: after SFT 93.2, finished instruct model 87.6.", panel: scene("poChanges", 4) },
         { say: "So after you train a model, test again what it must refuse.", pic: "Two requests that must be refused go into your model after training, and then the question “refused?”.", panel: scene("poChanges", 5) },
       ],
     },
     {
       id: "changes-ask", kind: "choice",
-      ask: "Your assistant quotes an old return time. It also forgets to end each reply with the ticket number. For which of these do you fine-tune?",
-      options: ["For the old return time, since it gives customers a wrong fact", "For the missing ticket number, if prompts do not fix it", "For both in one run, since they show up in the same replies"], ok: 1,
-      miss: { 0: "A return time can change again. Put the current rule into the prompt.", 2: "The time is a fact that changes, and a new fact is learned slowly. Only the ticket number is a behaviour." },
+      ask: "Your assistant quotes an old return time. Its replies are also far too long for your team. For which of these do you fine-tune?",
+      options: ["For the old return time, since it gives customers a wrong fact", "For the long replies, if prompts do not fix it", "For both in one run, since they show up in the same replies"], ok: 1,
+      miss: { 0: "A return time can change again. Put the current rule into the prompt.", 2: "The time is a fact that changes, and a new fact is learned slowly. Only the length is a behaviour." },
       hint: "Is each one a fact that changes, or a way to behave?",
-      then: ["A fixed ending is a behaviour, and training can teach it. The return time is a fact, and it goes into the prompt."],
+      then: ["The length of a reply is a behaviour, and training can teach it. The return time is a fact, and it goes into the prompt."],
     },
     {
       id: "build", kind: "build", title: "Teach a table to stop",
@@ -436,8 +440,8 @@ def examples(chat_tokens, counted):
         found += [(ids[i - 1], ids[i]) for i in range(1, len(ids)) if flags[i]]
     return found
 
-def fine_tune(table, pairs, after_try, passes):
-    for _ in range(passes):
+def fine_tune(table, pairs, after_try, epochs):
+    for _ in range(epochs):
         for now, after in pairs:
             table[now] = after_try(table[now], after, True, 1.0)
 
@@ -563,7 +567,7 @@ print("trained on plain text only:")
 report(table)
 pairs = examples(chat_tokens, counted)
 fine_tune(table, pairs, after_try, 30)
-print("after 30 times through", len(CHATS), "conversations,", len(pairs), "tokens that count:")
+print("after 30 epochs through", len(CHATS), "conversations,", len(pairs), "tokens that count:")
 report(table)`,
       tries: {
         say: "Change one thing, and see what the table learns.",
@@ -573,7 +577,7 @@ number = {name: i for i, name in enumerate(names())}
 pairs = [(now, after) for now, after in examples(chat_tokens, counted) if after != number[END]]
 fine_tune(table, pairs, after_try, 30)
 report(table)` },
-          { name: "Only once through the conversations", code: `table = pretrained(1000)
+          { name: "Only one epoch", code: `table = pretrained(1000)
 fine_tune(table, examples(chat_tokens, counted), after_try, 1)
 report(table)` },
         ],
@@ -637,7 +641,7 @@ def after_try(logits, tried, passed, rate):
     return new
 `,
       then: [
-        `On plain text, ${build.ends_before} of 20 replies end by themselves. After the conversations, ${build.ends_after} of 20 do.`,
+        `On plain text, ${build.ends_before} of 20 replies end by themselves. After 30 [[epoch|epochs]] through the conversations, ${build.ends_after} of 20 do.`,
         "The few early endings are chance. Many rows of the table were never trained, so any token can come, the end token too.",
         "The replies are still nonsense. The table sees only the token before, so it can learn where to stop, and not what to say.",
         `When the end token does not count, ${build.tries[0]} of 20 replies end. The model learns to stop only from the end tokens that count.`,
