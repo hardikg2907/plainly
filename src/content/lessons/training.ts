@@ -592,7 +592,7 @@ def train(table, pairs, rate):
           { say: "Install Python, and then PyTorch with the command pip install torch numpy.", links: [{ title: "Python", url: "https://www.python.org/downloads/" }, { title: "PyTorch", url: "https://pytorch.org/get-started/locally/" }] },
           { say: "Download the text of the build.", links: [{ title: "tiny_text.json", url: "/data/tiny_text.json" }] },
           { say: "Save this program as tiny_lm.py, next to the text.", code: { text: OWN_LM, name: "tiny_lm.py", python: true } },
-          { say: "Run it with python3 tiny_lm.py. It needs no graphics card, and about a minute on a recent laptop." },
+          { say: "Run it with python3 tiny_lm.py. It needs no graphics card, and one to two minutes on a recent laptop." },
         ],
         then: `Watch the losses. In our runs, the validation loss was lowest near ${one(lmBest)} and then rose, while the training loss fell to ${one(lmEnd.train)}. It overfits too, so the program writes its text from the kept copy.`,
       },

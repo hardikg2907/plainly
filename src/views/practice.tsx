@@ -45,7 +45,7 @@ function ProjectRow({ p, project }: { p: Progress; project: ProjectLine }) {
   );
 }
 /** The drawing of the idea that each project is about. */
-const ART: Record<string, string> = { "help-centre": "rag", "prove-it": "measure", "your-docs": "chunk" };
+const ART: Record<string, string> = { "help-centre": "rag", "prove-it": "measure", "your-docs": "chunk", "tiny-lm": "training" };
 
 const button = "type-label inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 font-medium transition-colors";
 

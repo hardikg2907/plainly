@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { PACK_FOR } from "@/build/pack";
+import { PACKS } from "@/build/pack";
 import { DRILLS } from "@/content/drills";
 import { CHAPTERS, LESSONS } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
@@ -99,7 +99,7 @@ describe("page data", () => {
   it("lists every page once, with the rounds of the app", () => {
     expect(new Set(PATHS).size).toBe(PATHS.length);
     expect(PATHS.filter((p) => p.startsWith("/follow/")).sort()).toEqual(Object.keys(ROUNDS).map((id) => `/follow/${id}`).sort());
-    expect(PACK_FOR.size).toBeGreaterThan(0);
+    expect(Object.keys(PACKS).every((id) => PROJECTS.some((p) => p.id === id))).toBe(true);
   });
 
   it("marks the pages of one reader, and the copies", () => {

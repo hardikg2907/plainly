@@ -29,6 +29,7 @@ export const NEEDS: Record<string, string> = {
   "explain-rag": "With [[rag|RAG]], you search your own text before the model answers.",
   "contracts": "An assistant cuts documents into [[chunk|chunks]], finds the chunks that fit a question, and sends them to a model.",
   "two-languages": "A model reads [[token|tokens]]. The same text can need more of them in another language. Prompt and answer share the [[context-window|context window]].",
+  "which-model": "The [[validation-loss|validation loss]] is measured on text that training never uses. In [[overfitting]], a model gets better on its training text and worse on new text.",
   "how-many-gpus": "The memory of a [[gpu|GPU]] holds the [[parameters|parameters]] once, and one [[kv-cache|KV cache]] for each chat that runs.",
   "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
 };
@@ -110,6 +111,16 @@ export const DRILLS: Drill[] = [
     notes: { 1: "The function gets what it needs: one query, all keys, and the place of the token that looks.", 2: "An empty list for the scores is right.", 3: "It goes through all keys, also the later ones. That is fine when the later ones are blocked. Are they?", 4: "This is the right score: the dot product, divided by the square root of the size.", 6: "Minus infinity is right. Softmax turns it into a weight of 0. Which tokens get it?", 7: "Each token needs a score, also a blocked one.", 8: "Softmax makes weights that add up to 100%. It can only work with the scores that it gets." },
     hint: "Say the token at place 3 looks. Which places does the `if` block, and which is the first one that it leaves open?",
     then: ["With `place + 1`, each token also sees the one right after it. In training, that is the token that the model must guess, so it copies it. When it writes, there is no next token to copy.", "The line should be `if i > place:`. A token may see itself and all before it.", "A result that is too good is a reason to look for a leak. A test shows this one: change the last token of a text, and check that the results for all tokens before it stay the same."],
+  },
+  {
+    id: "which-model", kind: "log", title: "The lowest number in the log", minutes: 4, lesson: "training",
+    intro: ["Your team trained a small model further on 2,000 old support chats. The new version answers the old chats almost word for word, and new customers get worse answers than from the version of last week. This is the log of the training."],
+    ask: "Click the first line that shows overfitting.",
+    lines: ["data       2,000 chats: 1,800 to train, 200 kept aside", "epoch 1    training loss 1.92, validation loss 1.98", "epoch 2    training loss 1.61, validation loss 1.79", "epoch 3    training loss 1.38, validation loss 1.74", "epoch 4    training loss 1.12, validation loss 1.83", "epoch 5    training loss 0.87, validation loss 2.01", "epoch 6    training loss 0.65, validation loss 2.26", "saved      the model of epoch 6, lowest training loss"],
+    bad: [4],
+    notes: { 0: "Keeping 200 chats aside is right. They are what makes the validation loss honest.", 1: "Both losses are still high. The model has only seen the chats once.", 2: "Both losses fall. What the model learns here also helps on new chats.", 3: "The gap between the two losses grows, but the validation loss still falls. So the model still gets better on new chats.", 5: "This is overfitting too, but it did not start here. Look at the line before.", 6: "Here it is easy to see. But when did it start?", 7: "This is the wrong choice, and it is why customers got this model. But the log shows the problem earlier." },
+    hint: "Read only the validation loss, from the top to the bottom. Where does it turn?",
+    then: ["In epoch 4, the training loss still falls and the validation loss rises for the first time, from 1.74 to 1.83. From there on, the model learns these chats by heart.", "So keep the model of epoch 3, and not the last one. The training loss can’t choose for you, because it falls in every epoch. If you saved only the last model, train again and save one after each epoch.", "One small rise can also be luck. That is why many teams go on for one or two more epochs, and then take the one with the lowest validation loss."],
   },
   {
     id: "how-many-gpus", kind: "numbers", title: "How many GPUs do you order?", minutes: 6, lesson: "running",
