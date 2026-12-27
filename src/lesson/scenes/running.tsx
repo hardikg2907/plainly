@@ -99,8 +99,8 @@ export function RunningWait({ at }: { at: number }) {
   if (at === 7) return (
     <Box className="max-w-[26em] text-center">
       <Title className="!mb-0">Two meanings of “decode”</Title>
-      <Cardlet ms={0}><p className="font-semibold">token IDs <Arrow className="inline" /> text</p><Label>in the lesson on tokens</Label></Cardlet>
-      <Cardlet ms={300} on><p className="font-semibold">one forward pass for each new token</p><Label>here</Label></Cardlet>
+      <Cardlet ms={0}><p className="font-semibold">token IDs <Arrow className="inline" /> text</p><Label>in a tokenizer</Label></Cardlet>
+      <Cardlet ms={300} on><p className="font-semibold">one forward pass for each new token</p><Label>in inference</Label></Cardlet>
     </Box>
   );
   return (
@@ -275,7 +275,7 @@ export function RunningCache({ at }: { at: number }) {
 }
 
 /** The whole prompt as one bar. Kept tokens are pale and dashed, read tokens are dark, and the bar is their real share. */
-export const Strip = ({ name, kept, read, start, ms = 0 }: { name: string; kept: number; read: number; start?: number; ms?: number }) => (
+export const Strip = ({ name, kept, read, start, ms = 0, all }: { name: string; kept: number; read: number; start?: number; ms?: number; all?: boolean }) => (
   <div className="sc-in" style={wait(ms)}>
     <p className="flex flex-wrap justify-between gap-x-[0.8em]"><b className="font-semibold">{name}</b>{start === undefined ? null : <span className="tabular-nums">started after <b className="font-semibold">{start < 1 ? start.toFixed(2) : start.toFixed(1)} s</b></span>}</p>
     <span aria-hidden="true" className="mt-[0.25em] flex h-[1.4em] gap-px">
@@ -284,7 +284,7 @@ export const Strip = ({ name, kept, read, start, ms = 0 }: { name: string; kept:
     </span>
     <p className="t-small flex justify-between gap-[0.8em] text-muted-foreground">
       <span>{kept ? `kept: ${count(kept)}` : ""}</span>
-      <span>{read ? `read: ${count(read)} ${read === 1 ? "token" : "tokens"}` : ""}</span>
+      <span>{all ? "read: the whole prompt" : read ? `read: ${count(read)} ${read === 1 ? "token" : "tokens"}` : ""}</span>
     </p>
   </div>
 );
@@ -306,7 +306,7 @@ export function RunningOrder({ at }: { at: number }) {
   if (at === 0) return <Box className="max-w-[24em]"><Sheet first="10:41" last="10:41" tokens /></Box>;
   if (at === 1) return (
     <Box className="max-w-[26em]">
-      <Strip name="First request" kept={0} read={fresh.tokens} start={fresh.start} />
+      <Strip name="First request" kept={0} read={fresh.tokens} start={fresh.start} all />
       <div {...now(true)}><Strip name="The same prompt again" kept={same.kept} read={same.read} start={same.start} ms={500} /></div>
     </Box>
   );
@@ -365,7 +365,7 @@ export function RunningReuse({ at }: { at: number }) {
         <span className="opacity-60"><Tok t="10:4" /></span>
         <span className="sc-in flex flex-col items-center"><Tok t="2" on /><span className="t-small">new digit</span></span>
         <span className="sc-in flex flex-col items-center" style={wait(200)}><Tok t="." on /><span className="t-small">full stop</span></span>
-        <span className="sc-in flex flex-col items-center" style={wait(400)}><Tok on>…</Tok><span className="t-small">added by the program</span></span>
+        <span className="sc-in flex flex-col items-center" style={wait(400)}><Tok on>…</Tok><span className="t-small">{atEnd.read - 2} added by the program</span></span>
       </div>
       <p className="font-semibold">{atEnd.read} tokens read: the dark ones</p>
     </Box>

@@ -38,11 +38,11 @@ export const lesson: Lesson = {
     },
     {
       id: "wait-ask", kind: "choice",
-      ask: "App A sends a manual of 4,000 tokens and asks one short question. App B sends one line and asks for a story of 4,000 tokens. Which one shows its first token later?",
+      ask: "App A sends a manual of 4,000 tokens and a short question. App B sends one line and asks for a story of 4,000 tokens. Which shows its first token later?",
       options: ["App A, as its manual goes through prefill first", "App B, as a long story takes much more work", "Both at the same time, as each handles 4,000 tokens"], ok: 0,
-      miss: { 1: "The story takes long to finish, but it is written in decode, after the first token.", 2: "Tokens that go in and tokens that come out take different time. The first token waits only for the prompt." },
+      miss: { 1: "The story takes long to finish, but it is written in decode, after the first token.", 2: "The first token waits only for the prompt, and not for the answer." },
       hint: "Which of the two has much to do before the first token?",
-      then: ["Prefill reads the whole prompt before the first token. App B reads one line, so its story starts early."],
+      then: ["Prefill reads the whole prompt first. App B reads one line, so it starts early."],
     },
     {
       id: "cache", kind: "show", title: "Keep what was computed",
@@ -105,7 +105,7 @@ export const lesson: Lesson = {
       options: ["Only the text before the first page that differs", "All three pages, as the same text is in both prompts", "Nothing, not even the instructions before the pages"], ok: 0,
       miss: { 1: "At another place, a page has other tokens before it, so its keys and values differ.", 2: "What stands before the first difference did not change, so it can still be used." },
       hint: "Read both prompts from the start. Where do they differ first?",
-      then: ["Reuse stops at the first difference. A fixed page order keeps more of the start the same."],
+      then: ["Reuse stops at the first difference. With a fixed page order, more stays the same."],
     },
     {
       id: "whole", kind: "show", title: "One question, from start to end", wide: true,

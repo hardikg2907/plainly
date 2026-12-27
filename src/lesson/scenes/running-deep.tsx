@@ -27,7 +27,7 @@ export function RunningKept({ at }: { at: number }) {
   if (at === 1) return (
     <Box className="max-w-[22em] text-center">
       <svg viewBox="0 0 300 96" className="w-full" role="img" aria-label="Lines from the new token back to the earlier tokens. The line to “lamp” is the thickest.">
-        {[[40, 2], [120, 7], [200, 3.5]].map(([x, w], i) => <path key={x} pathLength="1" d={`M265 88 C 265 10, ${x} 10, ${x} 88`} fill="none" stroke="currentColor" strokeWidth={w} className="sc-line" style={wait(i * 250)} />)}
+        {[[37.5, 2, 4], [112.5, 7, 28], [187.5, 3.5, 52]].map(([x, w, top], i) => <path key={x} pathLength="1" d={`M262.5 92 C 262.5 ${top}, ${x} ${top}, ${x} 92`} fill="none" stroke="currentColor" strokeWidth={w} className="sc-line" style={wait(i * 250)} />)}
       </svg>
       <div className="grid grid-cols-4 gap-[0.3em]">{["Your", "lamp", "will", "be"].map((t, i) => <span key={t} className="flex justify-center"><Tok t={t} on={i === 3} /></span>)}</div>
       <Label>Attention. A thicker line: “be” takes more from that token.</Label>
@@ -74,7 +74,7 @@ export function RunningKept({ at }: { at: number }) {
           <Cardlet key={i} ms={i * 150} className="!px-[0.3em]"><b className="font-semibold">head {i + 1}</b><span className="t-small block">key</span><span className="t-small block">value</span></Cardlet>
         ))}
       </div>
-      <Label>{HEADS} heads of a layer are shown. Each has its own keys and values.</Label>
+      <Label>Each head has its own keys and values</Label>
     </Box>
   );
   if (at === 7) return (
@@ -83,7 +83,7 @@ export function RunningKept({ at }: { at: number }) {
       <div {...now(true)} className="grid grid-cols-4 gap-[0.4em]">
         {Array.from({ length: small.kv_heads }, (_, i) => (
           <Cardlet key={i} ms={i * 80} className="!px-[0.2em]">
-            <span className="t-small flex justify-center gap-[0.3em]"><i className="rounded border px-[0.3em] not-italic">query</i><i className="rounded border px-[0.3em] not-italic">query</i></span>
+            <span className="t-small block text-muted-foreground">2 queries</span>
             <b className="t-small mt-[0.2em] block font-semibold">1 key, 1 value</b>
           </Cardlet>
         ))}
@@ -154,8 +154,9 @@ export function RunningBytes({ at }: { at: number }) {
   if (at === 4) return (
     <Box className="max-w-[30em]">
       <div {...now(true)} className="flex flex-wrap items-start justify-center gap-[0.45em] text-center">
-        <Factor n="2" name="key, value" /><Times /><Factor n={String(small.layers)} name="layers" /><Times /><Factor n={String(small.kv_heads)} name="kv heads" /><Times />
-        <Factor n={String(small.head_size)} name="numbers" /><Times /><Factor n="2" name="bytes" /><Times /><Factor n={count(CHAT)} name="tokens" />
+        {[["2", "key, value"], [String(small.layers), "layers"], [String(small.kv_heads), "kv heads"], [String(small.head_size), "numbers"], ["2", "bytes"], [count(CHAT), "tokens"]].map(([n, name], i) => (
+          <span key={name} className="flex items-start gap-[0.45em]">{i ? <Times /> : null}<Factor n={n!} name={name!} /></span>
+        ))}
       </div>
       <Label>The result is in bytes: {count(oneChat)}</Label>
     </Box>
@@ -475,7 +476,7 @@ const Gantt = ({ rows, note }: { rows: Run[][]; note?: ReactNode }) => (
         <li key={i} className="grid grid-cols-[4.5em_1fr] items-center gap-[0.5em]">
           <span className="t-small font-medium">{runs[0]!.name}</span>
           <span className="relative block h-[1.6em]">
-            {runs.map((r) => <i key={r.from} className="sc-bar t-small absolute inset-y-0 overflow-hidden rounded-[3px] bg-foreground text-center text-background not-italic" style={{ left: `${r.from}%`, width: `calc(${r.for}% - 2px)`, ...wait(r.from * 8) }}>{r.chat}</i>)}
+            {runs.map((r) => <i key={r.from} className="sc-bar t-small absolute inset-y-0 flex items-center justify-center overflow-hidden rounded-[3px] bg-foreground text-background not-italic" style={{ left: `${r.from}%`, width: `calc(${r.for}% - 2px)`, ...wait(r.from * 8) }}>{r.chat}</i>)}
           </span>
         </li>
       ))}
