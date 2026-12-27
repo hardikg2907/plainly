@@ -101,7 +101,7 @@ export const lesson: Lesson = {
     },
     {
       id: "reuse-ask", kind: "choice",
-      ask: "Your own model keeps the KV cache. Each prompt holds three help pages, the best match first. Two customers get the same pages in another order. What is reused for the second?",
+      ask: "Your own model keeps the KV cache. Each prompt holds three help pages, best match first. Two customers get them in another order. What is reused for the second?",
       options: ["Only the text before the first page that differs", "All three pages, as the same text is in both prompts", "Nothing, not even the instructions before the pages"], ok: 0,
       miss: { 1: "At another place, a page has other tokens before it, so its keys and values differ.", 2: "What stands before the first difference did not change, so it can still be used." },
       hint: "Read both prompts from the start. Where do they differ first?",
