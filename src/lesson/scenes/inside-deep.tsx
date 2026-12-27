@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BOXMSG, Grid, Legend, ROOMMSG, WIDE } from "./inside";
 import { ARROW, BOXED, Named, Part } from "./parts";
-import { AVERAGE_OF_ALL, BOX, CHANCE, GROWTH, HEAD_RESULTS, HEADS, HEADS_JOINED, HEADS_NEW, HELLO, LAYER, LAYERS, LEFT, LONG, MEAN, MISS, MODEL, MONEY_WEIGHTS, MOST, NEAREST, NEW_KIND, OF, ONE_HEAD, ONE_VECTOR, OWN, PLACED, QUERIES, QUERY_ROW, ROOM, SAME_FORM, SAME_KIND, SCORES, SENTENCES, SHARE, SHOP, SHORT } from "./inside.data";
+import { AVERAGE_OF_ALL, BOX, CHANCE, GROWTH, HEAD_RESULTS, HEADS, HEADS_JOINED, HEADS_NEW, HELLO, LAYER, LAYERS, LEFT, LONG, MEAN, MISS, MODEL, MONEY_WEIGHTS, MOST, NEAREST, NEW_KIND, OF, ONE_HEAD, ONE_VECTOR, OWN, PLACED, QUERIES, QUERY_ROW, ROOM, SAME_FORM, SAME_KIND, SENTENCES, SHARE, SHOP, SHORT } from "./inside.data";
 import { Bars, Formula, now, Say, Title, wait } from "./shapes";
 import { Tok } from "./tokens";
 import { Fan, type FanItem, thick, Vec } from "./vector";
@@ -163,6 +163,10 @@ const Table = ({ head, rows, out }: { head: string[]; rows: { name: string; cell
 const HandTag = () => <Small className="mb-[0.5em]">Our small example, by hand</Small>;
 const percents = (p: number[]) => p.map((x) => `${x}%`);
 
+/** Say the vectors are longer, so that each dot product is twice as large as in the example, and nothing is divided. */
+const RAISED = BOX.products.map((x) => Math.exp(2 * x));
+const MANY = Math.round((100 * Math.max(...RAISED)) / RAISED.reduce((a, b) => a + b));
+
 export function InHand({ at }: { at: number }) {
   if (at === 6) {
     return (
@@ -170,6 +174,10 @@ export function InHand({ at }: { at: number }) {
         <HandTag />
         <Table head={THREE} rows={[{ name: "divided", cells: percents(BOX.percent) }, { name: "not divided", cells: percents(BOX.percent_without_division), on: true }]} />
         <Small className="mt-[0.8em]" ms={300}>the weights of the same example, with and without the division</Small>
+        <div {...now(true)} className="sc-in mt-[1em] border-t pt-[0.8em]" style={wait(700)}>
+          <p className="t-small mb-[0.3em] text-muted-foreground">Say many numbers, not divided: the weight of one token</p>
+          <Bars label="4em" room="3.5em" rows={[{ label: "box", value: MANY / 100, text: `${MANY}%`, strong: true }]} />
+        </div>
       </div>
     );
   }
@@ -202,6 +210,10 @@ const Big = () => (
     <mrow><mi>softmax</mi><mo>(</mo><mfrac><mrow><mi>Q</mi><mo>·</mo><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><mi>d</mi></msqrt></mfrac><mo>)</mo><mo>·</mo><mi>V</mi></mrow>
   </Formula>
 );
+
+/** The tokens of the example by hand. It gave only the scores of “light”, the last one. */
+const SEEN = BOXMSG.slice(1);
+const SCORES = SEEN.map((_, r) => (r === SEEN.length - 1 ? BOX.scores : SEEN.map(() => "…")));
 
 export function InNew({ at }: { at: number }) {
   const [w1, w2, w3] = BOX.percent.map((p) => p / 100) as [number, number, number];
@@ -275,11 +287,11 @@ export function InNew({ at }: { at: number }) {
   if (at === 9) {
     return (
       <div className={cn(WIDE, "flex flex-col gap-[0.3em]")}>
-        <Small>Q · Kᵀ: a score for each pair, from our small example</Small>
-        <Grid tight words={BOXMSG} head="query ↓ key →" scores={SCORES} open />
+        <Small>Q · Kᵀ ÷ √d: a score for each pair</Small>
+        <Grid tight words={SEEN} head="query ↓ key →" scores={SCORES} open />
         <Down ms={600} />
         <div {...now(true)} className="sc-in" style={wait(900)}>
-          <Grid tight words={BOXMSG} head="query ↓ key →" scores={SCORES} />
+          <Grid tight words={SEEN} head="query ↓ key →" scores={SCORES} />
           <Small>then the causal mask blocks the dashed places</Small>
         </div>
       </div>
@@ -617,6 +629,25 @@ export function InSplit({ at }: { at: number }) {
 /* ---- What a long prompt costs ---- */
 
 const times = (a: number, b: number) => Math.round(a / b);
+/** Say these are the vectors of the twelve patches, row by row. Squares that show the same get the same numbers. */
+const WALL = [0, 0, 0, 1], TABLE = [1, 0, 0, 0];
+const PATCH_VECTORS = [WALL, [0, 1, 2, 0], [0, 2, 1, 0], WALL, WALL, [3, 2, 1, 0], [2, 3, 0, 1], WALL, TABLE, [1, 1, 3, 2], [1, 2, 2, 3], TABLE];
+/** An image of a lamp on a table, cut into 4 × 3 squares. */
+const Patches = () => (
+  <div className={cn(WIDE, "flex max-w-[18em] flex-col items-center gap-[0.5em]")}>
+    <svg viewBox="-1 -1 114 86" role="img" aria-label="An image of a lamp, cut into 12 squares." className="w-full max-w-[13em]">
+      <rect width={112} height={84} className="fill-card stroke-muted-foreground" />
+      <path d="M40 16H72L86 44H26Z" className="fill-foreground/55" />
+      <path d="M53 44H59V70H53Z M36 70H76V75H36Z" className="fill-foreground/80" />
+      <path d="M0 75H112V84H0Z" className="fill-foreground/15" />
+      <path d="M28 0V84 M56 0V84 M84 0V84 M0 28H112 M0 56H112" className="sc-fade stroke-foreground" strokeDasharray="3 2" style={wait(300)} />
+    </svg>
+    <Down ms={500} />
+    <p className="sc-in rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.8em] py-[0.25em] font-semibold" style={wait(600)}>neural network</p>
+    <Down ms={700} />
+    <div {...now(true)} className="grid grid-cols-4 gap-[0.35em]">{PATCH_VECTORS.map((v, i) => <span key={i} className="sc-in flex" style={wait(800 + i * 40)}><Vec of={v} small /></span>)}</div>
+  </div>
+);
 export function InCost({ at }: { at: number }) {
   if (at === 0) {
     return (
@@ -672,7 +703,26 @@ export function InCost({ at }: { at: number }) {
   if (at === 5) {
     return (
       <div className={cn(WIDE, "grid max-w-[24em] grid-cols-2 gap-[1em] text-center")}>
-        {[["One price", "for each token"], ["A higher price", "for each token above a length"]].map(([a, b], i) => <div key={a} className="sc-in rounded-lg border bg-card px-[0.6em] py-[0.8em]" style={wait(i * 300)}><p className="t-small text-muted-foreground">{i ? "Some APIs" : "Many APIs"}</p><b>{a}</b><p className="t-small">{b}</p></div>)}
+        {[["One price", "for each token of the prompt"], ["A higher price", "for each token above a length"]].map(([a, b], i) => <div key={a} className="sc-in rounded-lg border bg-card px-[0.6em] py-[0.8em]" style={wait(i * 300)}><p className="t-small text-muted-foreground">{i ? "Some APIs" : "Many APIs"}</p><b>{a}</b><p className="t-small">{b}</p></div>)}
+      </div>
+    );
+  }
+  if (at === 7) return <Patches />;
+  if (at === 8) {
+    const [across, down] = [1120, 840].map((side) => side / 28);
+    return (
+      <div className={cn(WIDE, "flex flex-col items-center gap-[0.8em] text-center")}>
+        <p className="t-small text-muted-foreground">One row of vectors, in one context window</p>
+        <div className="flex w-full items-stretch justify-center gap-[0.4em]">
+          {[{ name: "from the text", vectors: [[1, 0, 2, 0], [0, 2, 1, 3]] }, { name: "from the image", vectors: [0, 1, 5].map((i) => PATCH_VECTORS[i]!) }].map(({ name, vectors }, k) => (
+            <div key={name} {...now(k === 1)} className={cn("sc-in flex flex-col items-center gap-[0.4em] rounded-lg border px-[0.4em] py-[0.5em]", k && "border-[1.5px] border-foreground")} style={wait(k * 400)}>
+              <span className="flex items-center gap-[0.3em]">{vectors.map((v, i) => <Vec key={i} of={v} small />)}{k ? <span className="text-muted-foreground">…</span> : null}</span>
+              <span className="t-small">{name}</span>
+            </div>
+          ))}
+        </div>
+        <p className="sc-in tabular-nums" style={wait(800)}>1,120 ÷ 28 = {across} and 840 ÷ 28 = {down}</p>
+        <p className="sc-in text-[1.2em] font-semibold tabular-nums" style={wait(1000)}>{across} × {down} = {count(across! * down!)} tokens</p>
       </div>
     );
   }
@@ -685,7 +735,7 @@ export function InCost({ at }: { at: number }) {
           <p className="t-small flex items-center gap-[0.4em]"><ClockIcon aria-hidden="true" className="size-[1.1em]" />{says}</p>
         </div>
       ))}
-      <Say tone="ok" ms={700}>send only what the question needs</Say>
+      {at === 9 ? <Say tone="ok" ms={700}>send only what the question needs</Say> : null}
     </div>
   );
 }

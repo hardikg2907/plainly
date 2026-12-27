@@ -24,8 +24,6 @@ export const EARLY = [[0, 0, 1, 0], [0, 1].map((i) => (BOX.average[i]! - BOX_WEI
 
 /** What the tables of the build give for “box”, “is” and “light”. */
 export const QUERIES = [[0, 0, 2, 0], [0, 0, 0, 2], BOX.query];
-/** Each row is the query of a token of “The box is light”, and each column a key. */
-export const SCORES = [[0, 0, 0, 0], QUERIES[0]!, QUERIES[1]!, QUERIES[2]!].map((q) => [[0, 0, 0, 0], ...BOX.keys].map((k) => q.reduce((sum, x, i) => sum + x * k[i]!, 0) / 2));
 
 /** The scores of “money” against the six tokens of the first message of the order test. */
 const MONEY_SCORES = [0, 1, 0.5, 0, 0.5, 1];

@@ -118,6 +118,7 @@ export const WORDS: Word[] = [
   { id: "positional-encoding", name: "Positional encoding", text: "Numbers that tell the model the place of each token, added to the vectors or worked into attention." },
   { id: "rope", name: "RoPE", text: "Rotary position embedding. It turns the query and the key of each token by an angle that grows with its place, and leaves the value." },
   { id: "attention-sink", name: "Attention sink", text: "A token, often the first one, that takes much of the attention weight, whatever it says. Softmax must give 100% somewhere." },
+  { id: "patch", name: "Patch (of an image)", text: "A small square of an image. A model that reads images turns each patch, or a few of them, into a vector." },
   { id: "pretraining", name: "Pretraining", text: "The first and largest training of a model. It guesses the next token in a huge amount of text. The text holds the right answers itself, which is called self-supervised learning." },
   { id: "loss", name: "Loss", text: "One number for how bad a guess was. It is small when the right token got much probability, and large when it got little. For a whole text, it is the mean over all places." },
   { id: "training-step", name: "Training step", text: "One change of the parameters that played a part in a guess or a batch of guesses, so that the loss gets smaller. Training repeats it very often." },
