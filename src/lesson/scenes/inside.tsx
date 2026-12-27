@@ -53,15 +53,15 @@ export function Fan({ items, to, target, tall = "3.2em", className, delay = 0 }:
 }
 
 /** Who sees whom: a row looks, and a column is looked at. Blocked places are empty and dashed. */
-export function Grid({ words, head = "Looks ↓ at →", first, scores, open }: { words: string[]; head?: string; first?: boolean; scores?: number[][]; open?: boolean }) {
+export function Grid({ words, head = "Looks ↓ at →", first, scores, open, tight }: { words: string[]; head?: string; first?: boolean; scores?: number[][]; open?: boolean; tight?: boolean }) {
   return (
-    <table className="mx-auto border-separate text-center" style={{ borderSpacing: "0.25em" }}>
+    <table className={cn("mx-auto border-separate text-center", tight && "text-[0.8em]")} style={{ borderSpacing: tight ? "0.15em" : "0.25em" }}>
       <thead><tr><td className="t-small text-muted-foreground">{head}</td>{words.map((w, i) => <th key={i} className={cn("t-small px-[0.2em] font-medium", first && !i && "font-semibold underline underline-offset-4")}>{w}</th>)}</tr></thead>
       <tbody>
         {words.map((w, r) => (
           <tr key={r}>
             <th className="t-small pr-[0.4em] text-right font-medium">{w}</th>
-            {words.map((_, c) => <td key={c} aria-label={c > r && !open ? "blocked" : scores ? undefined : "sees"} className={cn("sc-fade h-[1.7em] w-[2.6em] rounded-[0.25em] border font-semibold tabular-nums", c > r && !open ? "border-dashed border-muted-foreground" : first && !c ? "border-foreground bg-foreground/70" : scores ? "bg-card" : "bg-foreground/25")} style={wait(r * 90)}>{c > r && !open ? null : scores?.[r]![c]}</td>)}
+            {words.map((_, c) => <td key={c} aria-label={c > r && !open ? "blocked" : scores ? undefined : "sees"} className={cn("sc-fade w-[2.6em] rounded-[0.25em] border font-semibold tabular-nums", tight ? "h-[1.35em]" : "h-[1.7em]", c > r && !open ? "border-dashed border-muted-foreground" : first && !c ? "border-foreground bg-foreground/70" : scores ? "bg-card" : "bg-foreground/25")} style={wait(r * 90)}>{c > r && !open ? null : scores?.[r]![c]}</td>)}
           </tr>
         ))}
       </tbody>

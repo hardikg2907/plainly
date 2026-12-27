@@ -272,14 +272,13 @@ export function InNew({ at }: { at: number }) {
   }
   if (at === 9) {
     return (
-      <div className={cn(WIDE, "flex flex-col gap-[0.6em]")}>
-        <Title className="!mb-0 text-center">Q · Kᵀ: each query meets each key</Title>
-        <Grid words={BOXMSG} head="query ↓ key →" scores={SCORES} open />
-        <Small>each number is one score of our small example</Small>
+      <div className={cn(WIDE, "flex flex-col gap-[0.3em]")}>
+        <Small>Q · Kᵀ: a score for each pair, from our small example</Small>
+        <Grid tight words={BOXMSG} head="query ↓ key →" scores={SCORES} open />
         <Down ms={600} />
         <div {...now(true)} className="sc-in" style={wait(900)}>
-          <Grid words={BOXMSG} head="query ↓ key →" scores={SCORES} />
-          <Small className="mt-[0.3em]">the causal mask blocks the later ones (dashed), before softmax</Small>
+          <Grid tight words={BOXMSG} head="query ↓ key →" scores={SCORES} />
+          <Small>then the causal mask blocks the dashed places</Small>
         </div>
       </div>
     );
