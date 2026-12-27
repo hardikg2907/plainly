@@ -1,6 +1,6 @@
 # The syllabus
 
-Seven chapters, 41 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
+Seven chapters, 42 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
 
 The Interview section trains the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
 

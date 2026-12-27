@@ -56,7 +56,9 @@ export function Editor({ value, onChange, onRun, badLine, run, runs = "runs the 
     <div>
       <div className={cn("border border-control-border bg-background focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ring", label ? "rounded-b-[0.625rem] max-[899px]:rounded-[0.625rem]" : "rounded-[0.625rem]")}>
         {label ? <p className="type-small px-4 pt-2.5 font-semibold max-[599px]:px-3">{label}</p> : null}
-        <div className="flex py-3 font-mono text-sm leading-6">
+        {/* It stays in view above a long code, so a reader with a keyboard always sees the way out. */}
+        <p id="keys" className="sticky top-0 z-1 rounded-t-[0.625rem] bg-background px-4 pt-1.5 pb-1 type-small text-muted-foreground max-[599px]:px-3">{run ? `${run} ${runs}. ` : null}<span aria-live="polite">{free ? "Now press Tab to leave the code." : "Tab indents. Escape and then Tab leaves the code."}</span></p>
+        <div className="flex pt-1.5 pb-3 font-mono text-sm leading-6">
         <div aria-hidden="true" className="w-10 shrink-0 text-right text-muted-foreground select-none">
           {lines.map((_, i) => <div key={i} className={cn("pr-3", badLine === i + 1 && "bg-bad-soft font-semibold text-bad")}>{i + 1}</div>)}
         </div>
@@ -65,7 +67,6 @@ export function Editor({ value, onChange, onRun, badLine, run, runs = "runs the 
           value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown} onBlur={() => setLeaving(false)} />
         </div>
       </div>
-      <p id="keys" className="mt-1.5 type-label text-muted-foreground">{run ? `${run} ${runs}. ` : null}<span aria-live="polite">{free ? "Now press Tab to leave the code." : "Tab indents. Escape and then Tab leaves the code."}</span></p>
     </div>
   );
 }

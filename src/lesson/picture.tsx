@@ -34,11 +34,10 @@ const fills = (p: Panel | undefined) => p !== undefined && (p.p === "map" || p.p
 const questionIn = (lesson: Lesson, step: number) => { const s = lesson.steps[step]!; return isAsk(s) && s.panelAfter?.p === "map" ? s.panelAfter.q : undefined; };
 
 /** The panel of a moment. The same scene goes on between steps. Any other panel starts fresh, so a slider never keeps the last step's value. */
-export function Look({ lesson, moment: { step, at }, panel, answered, replay, still, onPick }: Omit<Props, "before" | "onReplay"> & { panel: Panel }) {
+export function Look({ lesson, moment: { step }, panel, answered, replay, still, onPick }: Omit<Props, "before" | "onReplay"> & { panel: Panel }) {
   return (
     <div key={panel.p === "scene" ? panel.id : `${step}-${panel.p}-${"at" in panel ? panel.at : ""}`} className="look-size">
       <PanelView panel={panel} answered={answered} replay={replay} still={still} target={questionIn(lesson, step)} onPick={onPick} />
-      {lesson.steps[step]!.kind === "show" ? <p className="sr-only">{(lesson.steps[step] as Extract<Lesson["steps"][number], { kind: "show" }>).beats[at]!.pic}</p> : null}
     </div>
   );
 }

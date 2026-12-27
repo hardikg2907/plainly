@@ -286,7 +286,9 @@ describe("watch, and then read", () => {
     await user.click(button("Continue"));
     expect(words().hasAttribute("data-waits")).toBe(true);
     expect(words().textContent).toContain("gives back a list of numbers");
-    expect(document.querySelector(".lesson-thought [aria-live]")!.textContent).toContain("gives back a list of numbers");
+    const read = [...document.querySelectorAll(".lesson-thought [aria-live] > :not([aria-hidden])")].map((e) => e.textContent).join(" ");
+    expect(read.split("gives back a list of numbers")).toHaveLength(2);
+    expect(read).toContain("The picture: ");
     a.finish();
     await waitFor(() => expect(words().hasAttribute("data-waits")).toBe(false));
   });
