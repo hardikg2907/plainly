@@ -103,6 +103,8 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
 - [ ] A question and a case ask for a decision in a new situation. The example of the lesson with other names is not a new situation, and “ten times longer” after a screen that says “ten times longer” is not one either.
 - [ ] Each measured number has a file and a script. No other cause explains the result.
+- [ ] An example shows what its sentence says. Calculate it, and compare it with the numbers around it: a loss of 3.9 does not show “worse than a blind guess” when a blind guess has 5.7.
+- [ ] A comparison of two models gives both the same input. Texts that one of them wrote or ended favour this one.
 - [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them. Bring them to the same unit first: 12 ms for a token is 82 tokens a second, and that breaks a “limit” of 38 on a later screen.
 - [ ] A range or a comparison says for which systems it holds. “Other languages need more tokens” is true for our tokenizer and some languages, and false for many.
 - [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
@@ -126,6 +128,7 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 - [ ] A drawing without numbers is a claim too. When the words say “they fit”, “this is added” or “the nearest”, the shades and sizes must show it, so calculate them from numbers. The same thing has the same length in two pictures that a reader compares.
 - [ ] A number and the picture next to it show the same setup: the same prompt, the same marks, the same settings. A count for one case does not stand under the picture of another.
 - [ ] Words and picture use the same term, the same number and the same example. When the words speak about one chat, the picture does not show another.
+- [ ] A flow runs in the same direction as in the lesson before: when text went up through the layers there, it goes up here too.
 - [ ] When the words change, the picture changes or marks another part. A cross next to a thing says what is wrong with it.
 - [ ] A question, an answer or a value from the text is also in the picture.
 - [ ] The picture before a question does not show its answer.
