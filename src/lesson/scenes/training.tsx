@@ -359,7 +359,7 @@ export function TrOver({ at }: { at: number }) {
   return (
     <Col>
       <div className="w-full">
-        <Note>in our test, the small transformer</Note>
+        <Note>in our test, another model: the small transformer. Its validation text is one lesson that was kept aside.</Note>
         <Chart xMax={STEPS_LM} ticks={[0, 500, 1000, STEPS_LM]} xName="training steps" lines={[{ points: LM_TRAIN }, { points: LM_KEPT, dashed: true }]} dots={[[LM_BEST_STEP, LM_BEST]]}
           tags={[{ x: LM_BEST_STEP, y: 4.5, text: `lowest: ${two(LM_BEST)} at step ${LM_BEST_STEP}` }, { x: STEPS_LM, y: 5.6, text: "validation loss (dashed)", end: true }, { x: STEPS_LM, y: 1.1, text: "training loss", end: true }]} />
       </div>

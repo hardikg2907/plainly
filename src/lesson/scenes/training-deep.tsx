@@ -325,7 +325,7 @@ function Windows() {
       <span role="img" aria-label={`${BATCH} windows at random places of the text`} className="relative block h-[2.2em] w-full rounded-[3px] border border-muted-foreground bg-card">
         {STARTS.map((at, i) => <i key={i} className="sc-fade absolute inset-y-0 min-w-[2px] bg-foreground" style={{ left: `${at * 100}%`, width: `${(CONTEXT / LM_TOKENS) * 100}%`, ...wait(i * 20) }} />)}
       </span>
-      <p className="t-small text-muted-foreground">{BATCH} windows, each a line of {CONTEXT} tokens</p>
+      <p className="t-small text-muted-foreground">one step: {BATCH} windows, each a line of {CONTEXT} tokens</p>
       <p className="t-small mt-[0.4em] w-full border-t pt-[0.6em] text-muted-foreground">Say one window starts like this</p>
       <ul className="flex flex-col gap-[0.2em]">
         {WINDOW.slice(1).map((next, i) => <li key={next} className="sc-in flex flex-wrap items-center justify-end gap-[0.3em]" style={wait(400 + i * 100)}><Start words={WINDOW.slice(0, i + 1)} /><Right /><Tok t={next} on /></li>)}

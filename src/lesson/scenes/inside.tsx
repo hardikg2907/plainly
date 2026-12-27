@@ -353,7 +353,7 @@ export function InWhole({ at }: { at: number }) {
             <Tok t={t} /><ArrowRightIcon aria-hidden="true" className={ARROW} /><span className="font-semibold tabular-nums">row {id}</span><ArrowRightIcon aria-hidden="true" className={ARROW} /><Vec of={ROWS[i]} />
           </p>
         ))}
-        <p className="t-small mt-[0.3em] text-center text-muted-foreground">token → the row with its ID → vector</p>
+        <p className="t-small mt-[0.3em] text-center text-muted-foreground">token → the row with its ID → vector<br />The tokens of the prompt go the same way.</p>
       </div>
     );
   }

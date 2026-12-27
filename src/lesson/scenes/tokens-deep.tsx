@@ -244,7 +244,7 @@ export function Tkhindi({ at }: { at: number }) {
       <div className={cn("mx-auto max-w-[24em] text-center", WIDE)}>
         <Title className="!mb-[0.6em]">The list of cl100k_base</Title>
         <div aria-hidden="true" className="relative h-[3.4em] overflow-hidden rounded-lg border bg-card">
-          <span className="sc-fade absolute inset-y-0 left-[46%] w-[0.1em] bg-foreground" style={wait(400)} />
+          <span className="sc-fade absolute inset-y-0 left-0 w-[0.15em] bg-foreground" style={wait(400)} />
         </div>
         <p className="mt-[0.6em] flex justify-between gap-[1em] text-left"><span><b className="font-semibold tabular-nums">{old.hindi}</b> entries with a Hindi letter or sign</span><span className="text-right text-muted-foreground tabular-nums">{count(old.entries)} entries in all</span></p>
       </div>

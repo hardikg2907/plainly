@@ -126,7 +126,7 @@ export const lesson: Lesson = {
         { say: "Try, get a number for how good it was, and do more of what scores high.\nThis way of learning is [[reinforcement-learning|reinforcement learning]].", pic: "A loop: try, score, change the model, and an arrow back to the first box.", panel: scene("poReward", 3) },
         { say: "With scores learned from people’s picks, it has the name [[rlhf|RLHF]].\nThat is short for reinforcement learning from human feedback.", pic: "The same loop: the model writes an answer, the reward model scores it, the model changes. Next to the reward model: learned from people’s picks. Label “RLHF”.", panel: scene("poReward", 4) },
         { say: "Another way needs no reward model: [[dpo|DPO]], direct preference optimization.\nDPO changes the model itself.", pic: "A pair of answers goes straight into the model, with no second model.", panel: scene("poReward", 5) },
-        { say: "Each step widens the gap between the two answers. The loss of DPO asks only for a wider gap, so both can fall.\nHere even the picked one falls a little. The other one falls much more.", pic: "Say probabilities before and after DPO: the picked answer 0.30 and 0.27, the other one 0.30 and 0.09. The gap grows from 0.00 to 0.18.", panel: scene("poReward", 6) },
+        { say: "Each step widens the gap between the two answers. The loss of DPO asks only for that, so both probabilities can fall.\nHere even the picked one falls a little. The other one falls much more.", pic: "Say probabilities before and after DPO: the picked answer 0.30 and 0.27, the other one 0.30 and 0.09. The gap grows from 0.00 to 0.18.", panel: scene("poReward", 6) },
       ],
     },
     {
