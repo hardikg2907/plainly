@@ -106,6 +106,7 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] An example shows what its sentence says. Calculate it, and compare it with the numbers around it: a loss of 3.9 does not show “worse than a blind guess” when a blind guess has 5.7.
 - [ ] A comparison of two models gives both the same input. Texts that one of them wrote or ended favour this one.
 - [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them. Bring them to the same unit first: 12 ms for a token is 82 tokens a second, and that breaks a “limit” of 38 on a later screen.
+- [ ] When a chapter uses several small models, each result names its model. “Our model” means one model in all lessons, and all token IDs of a lesson come from one tokenizer.
 - [ ] A range or a comparison says for which systems it holds. “Other languages need more tokens” is true for our tokenizer and some languages, and false for many.
 - [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
 - [ ] The words, the pictures and the code of the reader use the same data in the same form: whole pages or chunks, one row or five. Run the build, and compare its first results with the pictures.
