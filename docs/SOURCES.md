@@ -23,6 +23,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/grounded-deep.json`: the place of the right page among all 40, and 100 checked quotes, with `qwen3.5:2b`. Score them with `scripts/measure_grounded_deep.py`.
 - `src/data/grounded-keyboard.json`: the keyboard question of `grounded`, 20 answers for each setting, with `qwen3.5:2b`. Measure it with `scripts/record_grounded.mjs` and `--keyboard`.
 - `src/data/scale-walk.json`: a greedy walk on one layer of our 58 pieces, and the size of an index file. Measure it with `scripts/measure_scale_walk.mjs`.
+- `src/data/inside.json`: the small attention example by hand, and `Qwen/Qwen3-0.6B`: the vectors of “light” in 40 sentences, its attention weights, its parameters and its multiplications. Build it with `scripts/measure_inside.py`.
 - `src/data/measure-ranges.json`: how far each score moves in 10,000 new draws. Calculate it with `scripts/measure_measure.py`.
 - `src/data/chat-search.json` and `src/data/chat-rewrite.json`: two sets of made-up chats, the rank of the right page for each kind of query, and the rewrites of `qwen3.5:2b`, which we read and marked. Build them with `scripts/measure_chat.py`.
 - `src/data/docs-table.json`, `docs-grades.json`, `docs-scan.json` and `docs-text.json`: a made-up guide in two columns, a price list and a scanned sheet of codes, with `qwen3.5:2b`, `embeddinggemma` and the OCR of macOS. `scripts/measure_docs.py` can repeat the answers of the table test. The search, the scan and the PDF files were measured once, and the script only collects their results.
@@ -552,6 +553,60 @@ Conditions of these measurements:
 - The Hindi refund page was translated by an AI. No native speaker has checked it. The control is the Universal Declaration of Human Rights in English and Hindi, which people translated ([the files](https://github.com/eric-muller/udhr)).
 - The letter counts are from `qwen3.5:2b` (id `dfaf2605162e`) on Ollama 0.40.23, with thinking off, temperature 0, seed 1, top_k 0, top_p 1 and no system prompt, on 40 words with 1 to 4 of the letter, 10 of each. They say nothing about larger models.
 - The count with typed marks is from the same model and program, with our system prompt. It is one test, with one message. The tokenizer alone gives the same count.
+
+## Attention and transformers
+
+The second lesson of the chapter “LLM internals”. Checked on 27 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | The tokenizer gives “light” the same ID in “The box is light” and “The room is light”. | measured | supported | `inside.json`: all 40 vectors of “light” start the same (`start_largest_difference` is 0). |
+| beat, question, word | A token ID picks one row of a learned table, the token embedding. | fact | supported | [PyTorch `nn.Embedding`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Embedding.html): “A simple lookup table that stores embeddings of a fixed dictionary and size.” |
+| beat, word | Attention gives each token a weighted average of values, with weights that add up to 100%. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “The output is computed as a weighted sum of the values”. The sum to 100% follows from softmax. |
+| beat, question | The result of attention is added to the token’s own vector, a residual connection. So is the result of the feed-forward network. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “We employ a residual connection around each of the two sub-layers”. [`modeling_qwen3.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3/modeling_qwen3.py): `hidden_states = residual + hidden_states` |
+| beat, question, word | In a model that writes, a token looks at itself and at the tokens before it, and a mask blocks the later ones. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “attend to all positions in the decoder up to and including that position” and “masking out (setting to −∞)”. Some models also limit many layers to a window: [Gemma 3](https://arxiv.org/abs/2503.19786), [gpt-oss](https://arxiv.org/abs/2508.10925). |
+| beat | In training, a model that could look at the next token would only copy it. | fact | follows from | The model is trained to guess that token. No source says it in these words. |
+| beat | The embedding model in our tests looks both ways. | fact | supported | [EmbeddingGemma](https://arxiv.org/abs/2509.20354): “an n-layer transformer with bidirectional attention”. “Because it does not write” follows from it. |
+| beat, word | A feed-forward network changes each vector alone. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “applied to each position separately and identically” |
+| beat, word | The learned numbers of a model are its parameters, also called weights. | fact | supported | [Google ML glossary](https://developers.google.com/machine-learning/glossary): “The weights and biases that a model learns during training.” |
+| beat | Models such as Llama are transformers. | fact | supported | [LLaMA](https://arxiv.org/abs/2302.13971): “our network is based on the transformer architecture” |
+| beat | The last vector gives the probabilities of the next token. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “convert the decoder output to predicted next-token probabilities” |
+| beat | An RNN reads one token after the other, so its steps can’t run at the same time. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “This inherently sequential nature precludes parallelization within training examples” |
+| beat | A translation RNN kept a sentence in one vector of a fixed size, and got much worse on long sentences. | fact | supported | [Bahdanau and others](https://arxiv.org/abs/1409.0473): “the performance of a basic encoder–decoder deteriorates rapidly as the length of an input sentence increases” |
+| beat | Attention was added to an RNN in 2014. In 2017 the transformer dropped the RNN. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “based solely on attention mechanisms, dispensing with recurrence and convolutions entirely” |
+| beat | PyTorch is used for these calculations, and Hugging Face Transformers runs open models. | fact | supported | [PyTorch `nn.MultiheadAttention`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.MultiheadAttention.html) and [Transformers](https://huggingface.co/docs/transformers/index) |
+| beat, question, word | Query, key and value: a query is compared with each key, and the values are averaged. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “mapping a query and a set of key-value pairs to an output” |
+| beat, question | Dot product, divided by the square root of the key size, then softmax. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “divide each by √dk, and apply a softmax function” |
+| beat, question | The numbers of the calculation by hand, of the swapped messages and of the positions. | number | supported | `inside.json`: `toy`. The build gives the same. The vectors and tables are ours. |
+| word, follow-up | Without the division, one token takes nearly all the weight with long keys. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “We suspect that for large values of dk, the dot products grow large in magnitude”. It is their suspicion. |
+| beat | A weighted average does not care about order, so one layer without positions gives the same result. | fact | follows from | The sum. With the numbers of the build the two results are the same to the last digit. With random numbers, a computer can differ in the last digit. |
+| beat, word | Positions are given as a vector for each place, or by RoPE. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “we add “positional encodings” to the input embeddings”. [Su and others](https://arxiv.org/abs/2104.09864): “RoPE encodes the absolute position with a rotation matrix” |
+| beat | Many open models use RoPE. | fact | supported | [LLaMA](https://arxiv.org/abs/2302.13971): “add rotary positional embeddings (RoPE)”. [Qwen3](https://arxiv.org/abs/2505.09388) and [Gemma 3](https://arxiv.org/abs/2503.19786) use it too. |
+| beat | With the mask, two layers already see the order. | measured | supported | `inside.json`: `toy.two_layers`. For real models without positions, [Haviv and others](https://arxiv.org/abs/2203.16634): “We conjecture that causal attention enables the model to infer the number of predecessors”. |
+| beat, word | A layer has several heads, each with its own query table. Their results are joined by one more table. | fact | supported | [Vaswani and others](https://arxiv.org/abs/1706.03762): “Multi-head attention allows the model to jointly attend to information from different representation subspaces”. Many models share key and value tables: [gpt-oss](https://arxiv.org/abs/2508.10925). |
+| beat | The model in our test has 16 heads in 28 layers, and 596 million parameters, most in the feed-forward networks. | measured | supported | `inside.json`: `real.parameters`, counted from the model file. The output table is a second copy of the embedding table and is not counted again. |
+| beat | One head gives “box” and “room” the most weight from “light”. | measured | supported | `inside.json`: `real.attention.one_head`, layer 7, head 0 (counted from 0). We picked it after the first run, as the largest of all 448 for “box”. |
+| beat | Most heads put their largest weight on the first token, and the average of one layer too. | measured | supported | `inside.json`: `heads_with_most_on` and `mean_of_heads`. |
+| beat, question, word | The first token often takes much weight, whatever it is. | measured | supported | `inside.json`: the sentences with “Hello.” in front. [Xiao and others](https://arxiv.org/abs/2309.17453): “strong attention scores towards initial tokens as a “sink” even if they are not semantically important” |
+| beat | The vector of “light” after layer 14 depends on the tokens before it, and so does the vector of “new”. | measured | supported | `inside.json`: `real.light` and `real.new`. |
+| beat, question, word | The work for pairs grows with the square of the length, and the rest with the length. | fact | supported | [FlashAttention](https://arxiv.org/abs/2205.14135): “the time and memory complexity of self-attention are quadratic in sequence length” |
+| beat, follow-up | In our model, the pairs are 11.5% of the multiplications at 1,000 tokens and 57% at 10,000. | number | supported | `inside.json`: `real.cost`. A formula from the sizes of the model. No time was measured. |
+| beat | A price for each token does not grow with the square. | fact | follows from | [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing): prices are per million tokens. Some providers ask more above a length, which is still not the square. |
+
+The model is `Qwen/Qwen3-0.6B`, revision `c1899de289a04d12100db370d81485cdf75e47ca`, on CPU with torch 2.16.0 and transformers 5.27.1. Nothing is sampled. We wrote the sentences before the model ran, and no second person read them. Only this small model was measured, and only in English.
+
+Results that weaken the story:
+
+- **The vectors of “light” stay much alike.** Without taking away the average, the cosine similarity is 0.915 within a group and 0.887 between the groups. With the average taken away, it is 0.125 and −0.168.
+- **Another word splits too.** With “new” in place of “light”, the nearest neighbour is of the same group 36 times, against 39. So the test shows that a vector carries the tokens before it, and not which meaning is meant.
+- **The form of the sentence pulls as much as its meaning.** The nearest neighbour has the same form of sentence 37 times of 40.
+- **Early layers split less.** After layers 1 to 6, the count is 26 to 33 of 40. From layer 7 on, it is 35 to 39. We saw this after the result, and layer 14 was chosen before it.
+- **Other clue words split too.** With one list of nouns in both groups, such as “Easy to carry, the tent is light” and “Full of sun, the tent is light”, 30 of 30 have their nearest neighbour in their group.
+- **One head is not all heads.** On average over the 16 heads of layer 14, “light” gives 6.5% to “box” and 69% to “The”.
+- **The model does not clearly use the meaning.** “The box is very light, so it is not”: “heavy” is likelier than “dark” in 20 of 20 sentences about weight, but “dark” is likelier in only 8 of 20 about brightness. In a forced choice between “weight” and “brightness”, it mostly says the choice that stands last.
+- **It does not reliably tell who owes whom.** To “The X owes the Y money. The person who must pay is the”, it gives the right party a higher probability in 6 of 16. Asked in a chat who has to pay, it is right in 8 of 32. So the lesson says only that a real model gives different numbers, and never that it answers right. The two vectors of “money” differ (cosine similarity 0.96 after layer 1).
+
+The figures of these results are in `inside.json`: `real`.
 
 ## Drills and projects
 
