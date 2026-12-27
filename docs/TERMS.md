@@ -91,6 +91,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | overfitting | `training`: better on the training text, worse on new text | learned by heart (once it is explained) |
 | base model | `training`: the model after pretraining | raw model |
 | knowledge cut-off | `training`: where the pretraining text ends | training date |
+| perplexity | `training`: e to the loss | |
 | back-off | `training`: use a shorter group when a long one was never counted | fallback |
-| gradient, gradient descent, learning rate | `training`, after the calculation | slope (for the gradient), step size |
-| backpropagation, batch | `training`, in “From logits to all parameters” | backward pass (as the only name) |
+| learning rate, batch | `training`, with the training step | step size |
+| gradient, gradient descent | `training`, after the calculation | slope (for the gradient) |
+| backpropagation | `training`, in “From logits to all parameters” | backward pass (as the only name) |
