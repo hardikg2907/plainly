@@ -6,9 +6,9 @@ export const question: Question = {
   short: "How does a base model become an assistant?",
   followUp: { from: 0, more: [] },
   parts: [
-    { name: "The start", text: "Pretraining gives a base model. It continues a text. It may reply, and it does not reliably know where its turn ends, even inside a chat template." },
+    { name: "The start", text: "Pretraining gives a base model. It continues a text. It may reply, and it often does not end its turn, even inside a chat template." },
     { name: "SFT", text: "It trains on good conversations in a chat template. Often only the answer counts for the loss, and its end token counts too, so it learns to stop." },
-    { name: "Preferences and checks", text: "People pick the better of two answers, through a reward model or DPO. Where code can check an answer, the passing tries become more likely." },
+    { name: "Preferences and checks", text: "People, or a model, pick the better of two answers, and a reward model or DPO learns from the picks. Where code can check an answer, the passing tries become more likely." },
     { name: "The limits", text: "It changes behaviour and skills more than facts, so facts go into the prompt. Checks can be hacked, and a model can give up a right answer when the user pushes, so I test for both." },
   ],
   more: [

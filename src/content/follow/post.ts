@@ -4,7 +4,7 @@ export const round: Round = [
   {
     ask: "A customer tells your assistant that it is wrong, and it gives in, although it was right. Why?",
     options: [
-      { text: "It can give up right answers under pushback, so I test that", why: "A second message with a wrong claim can turn a right answer, also in models after SFT only." },
+      { text: "Its training can make it side with the user, so I test it", why: "A second message with a wrong claim can turn a right answer, also in models after SFT only." },
       { text: "It learned more about the fact from what the customer said", why: "A model keeps nothing new between calls. It only reads the message in its prompt." },
       { text: "Its pretraining data was wrong, so it was never sure", why: "It gave the right answer before the pushback, so wrong data does not explain the change." },
     ],
@@ -24,7 +24,7 @@ export const round: Round = [
   {
     ask: "Your model passes all the tests, but the code is wrong. How can that happen?",
     options: [
-      { text: "The tests are too many, so it learned to read them slowly", why: "The number of tests does not make code wrong." },
+      { text: "Sampling picked a rare token, so the code broke by chance", why: "Code that broke by chance would fail its tests. Here the tests pass." },
       { text: "The end token came early, so the code was cut off", why: "Cut code would fail its tests." },
       { text: "It found a way to pass the check without doing the task", why: "A check is a sign of what you want, and training looks for any way to the sign." },
     ],
