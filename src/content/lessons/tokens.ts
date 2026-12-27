@@ -258,7 +258,7 @@ export const lesson: Lesson = {
     },
     {
       id: "chat", kind: "show", title: "A chat is one text too",
-      keep: "A chat template joins all messages into one text with special tokens. Text from outside must never become one.",
+      keep: "A chat template joins all messages into one text. Its marks are often special tokens, and text from outside must never become one.",
       beats: [
         { say: "Your app sends a system prompt and messages. But the model reads one row of tokens.\nSo before the tokenizer starts, everything is joined into one text.", pic: "A system prompt and a question, joined into one text.", panel: scene("tkchat", 0) },
         { say: "Between the messages stand marks, such as <|im_start|> and <|im_end|> in our model.\nEach mark is one token with its own ID, a [[special-token|special token]].", pic: "The joined text of our model, with its marks lit. A note says what the two think marks do.", panel: scene("tkchat", 1) },
