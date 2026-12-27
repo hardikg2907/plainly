@@ -11,7 +11,7 @@ export const question: Question = {
     { name: "What I do", text: "I count with the tokenizer of the model that I use. Text from users or documents must never become a special token." },
   ],
   more: [
-    { q: "What is a chat template?", a: "It is the form in which the messages of a chat become one text. Special tokens mark where each message starts and ends. Each model family has its own." },
+    { q: "What is a chat template?", a: "It is the form in which the messages of a chat become one text. Marks, often special tokens, show where each message starts and ends. Each model family has its own." },
     { q: "Why do two models count the same text differently?", a: "Each has its own vocabulary and rules, with merges learned from its own text. So I count again when I change the model." },
   ],
 };

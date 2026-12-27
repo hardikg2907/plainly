@@ -12,7 +12,7 @@ export const cases: Check[] = [
     o("The template adds a polite request after each answer", "A template adds marks around messages. It does not write words for anybody."),
     o("The model wrote that turn itself, as the next part of the text", "To a model that does not stop, the next user turn is just more text."),
   ] },
-  { id: "post-3", ask: "You fine-tune on 500 chats. By a bug, the end token after each answer counts for nothing. What do you expect?", ok: 0, options: [
+  { id: "post-3", ask: "You fine-tune a base model on 500 chats. By a bug, the end token after each answer counts for nothing. What do you expect?", ok: 0, options: [
     o("Good answers that run on after they are finished", "The model never learned to write the end token after an answer."),
     o("Answers that stop in the middle of a sentence", "A missing loss on the end token teaches no early stop."),
     o("No change, since the end token is a mark and not a word", "It is a token that the model must write like any other, so it must be learned."),

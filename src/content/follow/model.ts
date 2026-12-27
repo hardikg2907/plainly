@@ -6,9 +6,9 @@ export const round: Round = [
     options: [
       { text: "The model saves the chat, and forgets it when I close the window", why: "The app saves the chat. The model starts from nothing with each call." },
       { text: "The model learns from my messages while we chat", why: "A model does not learn while it answers. Its training ended before your chat began." },
-      { text: "The app sends the earlier messages again with each new one", why: "The model reads the whole chat from the start, each time." },
+      { text: "The app sends the earlier messages again with each new one", why: "So each prompt holds the whole chat from the start." },
     ],
-    strong: "The app keeps the chat and sends it again with each new message. So the model reads the whole chat each time. This is also why a long chat means more work for each answer.",
+    strong: "The app keeps the chat and sends it again with each new message. So each prompt holds the whole chat. This is also why a long chat can mean more work for each answer.",
   },
   {
     ask: "So the model gets the whole text each time. If I also set the temperature to 0, I nearly always get the same answer. Is it then correct?", ok: 1,

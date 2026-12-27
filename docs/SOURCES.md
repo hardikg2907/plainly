@@ -803,9 +803,15 @@ Conditions of these measurements:
 | contracts | Check access rights inside the search. A filter after the search can return too few results. | advice | supported | [OWASP](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/): “permission-aware vector and embedding stores” [Azure, vector filters](https://learn.microsoft.com/en-us/azure/search/vector-search-filters): “postfiltering can return fewer than k results” |
 | explain-rag | A minute is about 130 words. | number | supported | [Wikipedia, words per minute](https://en.wikipedia.org/wiki/Words_per_minute): “100–125 wpm for a comfortable pace”. For slides. Audiobooks have 150 to 160. |
 | help-centre | 58 pieces don’t need a database. | advice | supported | [pgvector README](https://github.com/pgvector/pgvector): “exact nearest neighbor search, which provides perfect recall”. Comparing all of them is the exact way. |
+| which-model | A training loss of 0.65 is about 52% for the right token, so whole chats do not come back word for word. Before: “almost word for word”. | number | too strong, fixed | e to −0.65 = 0.52. |
+| leaky-check | The check gives 1 to “It takes 2, 3, 4, 5, 6 or 7 days.”, and 0 to the right reply “It takes five days.” | number | supported | We ran the code. |
+| examples-or-training, first-word | The points repeat the lessons `post`, `inside` and `running`. | fact | supported | See their tables. |
+| tiny-lm | The losses, the steps and the text of the example. | measured | supported | `training.json`, and one more run of the program in the lesson `training`. |
+| tiny-lm | Joining the entries of `vocab` gives the text back, and learning 300 merges from it gives the same merges. | number | supported | We did both with `tiny_text.json`. |
+| tiny-lm | Pair counts alone give an infinite loss: 612 of the 4,859 pairs of the kept lesson never stand in the training text. Mixed with single tokens, the loss is 3.63. | number | supported | Counted with `tiny_text.json`. |
 
 ## The cases
-We read all 72 cases in `src/content/checks` with one question: can an expert defend a “wrong” option? We changed twelve, and the explanation of one more. We read the 24 follow-ups with the same question.
+We read all cases in `src/content/checks` with one question: can an expert defend a “wrong” option? We changed thirteen, and the explanation of one more. We read the 24 follow-ups with the same question.
 
 | Case | What was wrong | What we did |
 |---|---|---|
@@ -822,6 +828,7 @@ We read all 72 cases in `src/content/checks` with one question: can an expert de
 | hybrid-8 | The explanation said to measure both groups, but not that a small group proves little. | It now says “with enough questions in each group”. |
 | hybrid-9 | “Nearly none” was too strong for the meaning of a code. | “Very little”. |
 | grounded-5 | One wrong answer can be luck, so “the other pages got in the way” was not certain. | The test has 20 answers with the other pages, and 20 without them. |
+| post-3 | It did not say which model you start with. An instruct model ends its turn already, so “no change” could be defended. | It says “a base model”. |
 
 ## Open
 - [The Stanford book on information retrieval](https://nlp.stanford.edu/IR-book/) is the standard text for recall and MRR. Its server did not answer, so we do not cite it.
