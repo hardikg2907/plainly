@@ -83,6 +83,21 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | chat template | `tokens`: the form in which messages become one text | chat format |
 | encode | `tokens`: a tokenizer turns text into token IDs | |
 | decode | `tokens`: a tokenizer turns token IDs back into text | |
+| token embedding | `inside`: the row of the learned table that a token ID picks | the word vector |
+| attention, self-attention | `inside`: each token takes a weighted average from itself and the tokens before it | the mixing |
+| attention weight | `inside`. In attention, “weight” alone means this. Parameters are not called weights there | share, score |
+| causal mask | `inside`: it blocks all later tokens |  |
+| neural network, feed-forward network | `inside` | the small program |
+| layer (of a transformer) | `inside`: attention and a feed-forward network. In `scale`, a layer is one map of an HNSW index |  |
+| parameter | `inside` | learned number (once explained) |
+| transformer | `inside` |  |
+| recurrent neural network (RNN) | `inside`, in “How it works” |  |
+| query, key, value (of attention) | `inside`. The query of attention is not the query of a search |  |
+| residual connection | `inside`: the input of a step is added to its result |  |
+| attention head, multi-head attention | `inside` |  |
+| positional encoding, RoPE | `inside` |  |
+| forward pass | `inside`: one run through all layers |  |
+| attention sink | `inside`: the first token often takes much weight |  |
 | pretraining | `training`: training to guess the next token in a huge amount of text | learning (for this stage) |
 | loss, cross-entropy loss | `training`: one number for how bad a guess was | error, score |
 | training step | `training`: one change of the parameters that played a part | update (as the only name) |
