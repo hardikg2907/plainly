@@ -83,3 +83,14 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | chat template | `tokens`: the form in which messages become one text | chat format |
 | encode | `tokens`: a tokenizer turns text into token IDs | |
 | decode | `tokens`: a tokenizer turns token IDs back into text | |
+| pretraining | `training`: training to guess the next token in a huge amount of text | learning (for this stage) |
+| loss, cross-entropy loss | `training`: one number for how bad a guess was | error, score |
+| training step | `training`: one change of the parameters that played a part | update (as the only name) |
+| validation loss | `training`: the loss on text that is never trained on | test score |
+| epoch | `training`: one time through the training text | pass, round |
+| overfitting | `training`: better on the training text, worse on new text | learned by heart (once it is explained) |
+| base model | `training`: the model after pretraining | raw model |
+| knowledge cut-off | `training`: where the pretraining text ends | training date |
+| back-off | `training`: use a shorter group when a long one was never counted | fallback |
+| gradient, gradient descent, learning rate | `training`, after the calculation | slope (for the gradient), step size |
+| backpropagation, batch | `training`, in “From logits to all parameters” | backward pass (as the only name) |

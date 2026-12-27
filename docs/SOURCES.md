@@ -553,6 +553,44 @@ Conditions of these measurements:
 - The letter counts are from `qwen3.5:2b` (id `dfaf2605162e`) on Ollama 0.40.23, with thinking off, temperature 0, seed 1, top_k 0, top_p 1 and no system prompt, on 40 words with 1 to 4 of the letter, 10 of each. They say nothing about larger models.
 - The count with typed marks is from the same model and program, with our system prompt. It is one test, with one message. The tokenizer alone gives the same count.
 
+## How LLMs are trained
+
+The third lesson of “LLM internals”. It covers pretraining only. Checked on 27 December 2026. The quotes were found again in the downloaded files.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | A new model has random parameters and writes noise. | measured | supported | `training.json`: `transformer[0].before`. |
+| beat | Pretraining is guessing the next token in a large text. | fact | supported | [Llama 3 report](https://arxiv.org/abs/2407.21783): “pre-training a large language model (LLM) on the resulting data to perform next-token prediction”. [Google glossary](https://developers.google.com/machine-learning/glossary): “The initial training of a model on a large dataset.” |
+| beat | Nobody writes answers: the text is its own answer. | fact | supported | [SLP3 chapter 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf): “the natural sequence of words is its own supervision” |
+| beat | The loss is −ln of the probability of the right token, the cross-entropy loss. | fact | supported | [SLP3 chapter 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf): “determined by the probability the model assigns to the correct next token” |
+| beat | A step goes against the gradient, and a rate that is too large overshoots. | fact | supported | [SLP3 chapter 4](https://web.stanford.edu/~jurafsky/slp3/4.pdf): “moving w in the reverse direction from the slope”, “take steps that are too large” |
+| beat | A step changes the parameters that played a part. | measured | follows from | In the table, one step changes one row. In a transformer, one batch moves most of them. |
+| beat | A large change can fit one guess and ruin others. | measured | supported | `training.json`: `hand.rates` and `build.rates`. |
+| beat | The loss of our small transformer on its training text fell from 6.0 to 1.8, and its text got words and lines. | measured | supported | `training.json`: `transformer`, seed 1. The texts are the first of 8 samples, not chosen. |
+| guess | With little text, the validation loss falls, then rises above a blind guess. | measured | supported | `training.json`: `little`. 3 choices of 3 kept-aside help pages, 3 starts each, plus one run from zeros. It was run with the table only. |
+| beat | Stop when the validation loss rises, or use more text. | advice | supported | [SLP3 chapter 4](https://web.stanford.edu/~jurafsky/slp3/4.pdf): “when the loss starts going up on a held-out set”. [Google glossary](https://developers.google.com/machine-learning/glossary): “Training on a large and diverse training set can also reduce overfitting.” |
+| beat | The validation loss is measured on text that is kept aside. | fact | supported | [Llama 3 report](https://arxiv.org/abs/2407.21783): “a held-out validation set” |
+| beat | A base model continues a text, and is not yet an assistant. | fact | follows from | It is trained to guess the next token. [Google glossary](https://developers.google.com/machine-learning/glossary): “can serve as the starting point for fine-tuning”. We ran no base model. |
+| beat | Llama 3.1: the pretraining data ends in December 2023. | fact | supported | [Llama 3.1 model card](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md): “cutoff of December 2023” |
+| word | Real cut-off dates can differ by source. | fact | supported | [Cheng and others](https://arxiv.org/abs/2403.12958): “effective cutoffs often drastically differ from reported cutoffs” |
+| beat | With 1 token before, 13% of the places of a new text were never seen, and with 4, 86%. | measured | supported | `training.json`: `build.never_seen`. The lesson `docs` is kept aside. |
+| beat | Back-off gives unseen groups a count from a shorter group. | fact | supported | [SLP3 chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf), on smoothing and back-off |
+| beat | Counting with back-off (Witten-Bell, up to 2 tokens before) has a smaller loss than our small transformer, and more tokens before did not lower it. | measured | supported | `training.json`: `build.backoff` 3.30, `build.longer_backoff` (3 and 4 tokens before), and the lowest of `transformer[0]` 3.38. The lowest was chosen by looking at the kept-aside text, so it is a little too good. |
+| beat | A new sentence differs from the training sentences, and shared parameters can learn from similar ones. | fact | supported, as their claim | [Bengio and others](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf): “likely to be different from all the word sequences seen during training”, “semantically neighboring sentences”. We did not test it. |
+| beat | Backpropagation gives each parameter its gradient. | fact | supported | [Deep Learning, chapter 6](https://www.deeplearningbook.org/contents/mlp.html): “flow backward through the network in order to compute the gradient” |
+| beat | Real training uses batches. | fact | supported | [SLP3 chapter 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf): “batch size of 3.2 million tokens” |
+| beat | PyTorch computes the gradients, and Transformers has a training loop. | fact | supported | [PyTorch tutorial](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html): “torch.autograd”. [Transformers docs](https://github.com/huggingface/transformers/blob/main/docs/source/en/trainer.md): “complete training and evaluation loop” |
+| beat | DeepSeek-V3: 14.8 trillion tokens, 671 billion parameters, 2,048 H800 GPUs, less than two months. | number | supported | [DeepSeek-V3 report](https://arxiv.org/abs/2412.19437): “14.8 trillion diverse and high-quality tokens”, “671B”, “2048 H800 GPUs”, “less than two months” |
+| beat | A rare large pretraining, but the same ideas when you fine-tune. | advice | our own advice | It follows from how fine-tuning trains. |
+| then | On the table, rate 0.3 reached a lower loss than rate 1 over 5 epochs. | measured | supported | `training.json`: `build.longer`. One start. |
+
+Conditions of these measurements:
+- All numbers are in `src/data/training.json`. Make it with `scripts/measure_training.py`. `public/data/tiny_text.json` is the text of the build. It stays fixed. `--text` cuts it again from the thoughts of the ten lessons of chapter 1 and the help pages that are not error lists.
+- The text is our own, about 47,000 tokens in one style, with 387 tokens in the vocabulary. The lesson `docs` and 3 help pages are kept aside. The lessons repeat their own phrases, which helps the counts.
+- The small transformer is the program that the lesson offers for your own computer: 2 layers, 4 heads, 154,115 parameters, AdamW, 1,500 steps of 32 windows of 64 tokens, on a CPU. `--train` runs it 3 times. Another PyTorch version or machine can give slightly other numbers.
+- The guess on overfitting uses a tokenizer for each choice of 13 pages (about 300 tokens). The other numbers use the 387 tokens. So the two blind guesses differ: 5.7 and 6.0.
+- We did not run a base model, a larger model or a phone.
+
 ## Drills and projects
 
 | Where | Claim | Kind | Verdict | Evidence |
