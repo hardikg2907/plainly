@@ -40,7 +40,7 @@ beforeEach(() => {
   store.replaceAll(store.empty());
   FakeWorker.all = [];
   vi.stubGlobal("Worker", FakeWorker);
-  vi.spyOn(performance, "now").mockImplementation(() => real() + late);
+  vi.spyOn(performance, "now").mockImplementation(() => real() / 100 + late);
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
