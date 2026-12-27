@@ -27,7 +27,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   question: { js: 106, html: 11 },
   drill: { js: 111, html: 11 },
   project: { js: 117, html: 11 },
-  words: { js: 103, html: 3 },
+  // 106, because the words page loads the text of every word, and the chapter on models has many.
+  words: { js: 106, html: 3 },
   other: { js: 127, html: 11 },
 };
 export function kindOf(path: string) {
