@@ -103,6 +103,7 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] An expert can’t defend a wrong option, and a beginner would choose each one. An option that nobody takes does not count.
 - [ ] Each measured number has a file and a script. No other cause explains the result.
 - [ ] Two results that seem to differ are explained. A reader sees 0.54 for “the right section” on one screen and 0.49 later, and asks why. Write down each number of the lesson with what it counts, and compare them.
+- [ ] A range or a comparison says for which systems it holds. “Other languages need more tokens” is true for our tokenizer and some languages, and false for many.
 - [ ] Each result says what it counts: how many cases, and with which search, prompt or model. When a test has two kinds of case, the text gives both results, also the one that does not fit the story.
 - [ ] The words, the pictures and the code of the reader use the same data in the same form: whole pages or chunks, one row or five. Run the build, and compare its first results with the pictures.
 - [ ] Read the files of the measurements again when the text is ready. A result that weakens the story, or a control test, stands in the lesson and not only in the file.
@@ -119,6 +120,8 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 
 - [ ] Read a sentence and point at its thing in the picture. If you must search, repair it.
 - [ ] Each number, colour, line and frame in the picture is named in the words or on a label.
+- [ ] A sign has one meaning in a lesson: × is “times” or “wrong”, and not both. Its legend stands on the first screen that shows it.
+- [ ] A number and the picture next to it show the same setup: the same prompt, the same marks, the same settings. A count for one case does not stand under the picture of another.
 - [ ] Words and picture use the same term, the same number and the same example. When the words speak about one chat, the picture does not show another.
 - [ ] When the words change, the picture changes or marks another part. A cross next to a thing says what is wrong with it.
 - [ ] A question, an answer or a value from the text is also in the picture.
