@@ -1,10 +1,11 @@
 import { ArrowUpIcon, ScissorsIcon, UserIcon } from "lucide-react";
 import { Fragment } from "react";
 import { cn } from "@/lib/utils";
+import { Chart } from "./chart";
 import { BIG, Chances, Col, Down, Logits, Named, Part, Right, Sheet } from "./parts";
-import { ChatRow, counted, inAnswer } from "./post";
+import { ChatRow, counted } from "./post";
 import { BARE, FACTS, LOST, LOST_SFT, NO_TEMPLATE, NO_TEMPLATE_SAMPLED, OF, OTHER, Q, SHOT_NEXT, SHOTS } from "./post.data";
-import { Card, Copy, Counts, End, Gap, Mark, Role } from "./post-parts";
+import { Card, Copy, Counts, End, Gap, Mark, Role, WIDER } from "./post-parts";
 import { Ask, Bars, Formula, Frame, Note, Paper, range, Reply, wait } from "./shapes";
 import { Tok } from "./tokens";
 
@@ -24,13 +25,13 @@ export function PoWhy({ at }: { at: number }) {
       <Col className="gap-[0.4em]">
         <Note>the text that the base model got</Note>
         <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.6em] text-left">
-          {SHOTS.map(([q, a]) => <p key={q} className="t-small mb-[0.4em]">Question: {q}<br />Answer: {a}</p>)}
-          <p className="t-small font-semibold">Question: {Q.shots_lamp.q}<br />Answer:</p>
+          {SHOTS.map(([q, a]) => <p key={q} className="t-small mb-[0.4em] min-[900px]:!text-[1em]">Question: {q}<br />Answer: {a}</p>)}
+          <p className="t-small font-semibold min-[900px]:!text-[1em]">Question: {Q.shots_lamp.q}<br />Answer:</p>
         </div>
       </Col>
     );
   }
-  if (at === 2) return <Col><Counts name="easy facts that are right" of={FACTS["base-shots"].of} rows={[["base model, 3 examples", FACTS["base-shots"].right, true], ["finished instruct", FACTS["instruct-chat"].right]]} label="9em" /></Col>;
+  if (at === 2) return <Col><Counts name="easy facts that are right" of={FACTS["base-shots"].of} rows={[["base model, 3 examples", FACTS["base-shots"].right, true], ["finished instruct model", FACTS["instruct-chat"].right]]} label="9em" /></Col>;
   const [first, next] = Q.shots_lamp.text.trim().split("\n\n");
   if (at === 3) {
     return (
@@ -55,12 +56,12 @@ export function PoWhy({ at }: { at: number }) {
 export function PoCounts({ at }: { at: number }) {
   if (at === 0) return <Col className={BIG}><div className="flex w-full flex-col gap-[0.5em]"><Ask>Can I pay in parts?</Ask><Reply className="self-end">Yes, in three parts.</Reply></div></Col>;
   if (at === 1) return <Col><Note>Say one token for each word, sign and mark</Note><ChatRow /><p className="font-semibold">1 + 6 + 1 + 6 + 1 = 15 tokens</p></Col>;
-  if (at === 2) return <Col><ChatRow counts={(i) => i >= 8} /><Note>dashed: the model does not learn to write it</Note></Col>;
-  if (at === 3) return <Col><ChatRow counts={counted} /><p className="sc-in font-semibold" style={wait(300)}>7 of 15 count</p></Col>;
+  if (at === 2) return <Col><ChatRow state={(i) => (i < 8 ? "off" : "plain")} /><Note>dashed: the model does not learn to write it</Note></Col>;
+  if (at === 3) return <Col><ChatRow state={counted} /><p className="sc-in font-semibold" style={wait(300)}>7 of 15 count</p></Col>;
   if (at === 4) {
     return (
       <Col>
-        <ChatRow counts={counted} lit={1} />
+        <ChatRow state={counted} lit={1} />
         <div className="flex items-center justify-center gap-[0.5em]"><Tok t="Can" /><Right /><Part className="!font-normal">read by the model</Part><Right /><Gap>no loss</Gap></div>
       </Col>
     );
@@ -69,7 +70,11 @@ export function PoCounts({ at }: { at: number }) {
     return (
       <Col>
         <Card tag="TRL, from Hugging Face" className="w-full">{["SFT trainer", "DPO trainer", "reinforcement learning trainers"].map((t) => <p key={t}>{t}</p>)}</Card>
-        <Card tag="the tokenizer of the model" ms={250} className="w-full">applies the chat template</Card>
+        <Card ms={150} className="w-full">the messages of a chat</Card>
+        <Down />
+        <Part on ms={300}>tokenizer: its chat template</Part>
+        <Down />
+        <Card ms={450} className="w-full leading-[2]"><Role /> Can I pay in parts? <Role t="<|assistant|>" /> Yes, in three parts. <End /></Card>
       </Col>
     );
   }
@@ -77,9 +82,9 @@ export function PoCounts({ at }: { at: number }) {
     return (
       <Col className="gap-[0.6em]">
         <Note>SFT trainer, a whole chat, by default: all count</Note>
-        <ChatRow counts={() => true} />
+        <ChatRow state={() => "counts"} />
         <Note><code className="font-mono">assistant_only_loss=True</code>: only the answer</Note>
-        <ChatRow counts={(i) => inAnswer(i) || i === 14} />
+        <ChatRow state={counted} />
       </Col>
     );
   }
@@ -117,27 +122,29 @@ export function PoScore({ at }: { at: number }) {
       </Col>
     );
   }
-  if (at === 3) return <Col className={BIG}><Sheet head={["score of A", "score of B", "A is preferred"]} rows={[[2, 1, pct(prefer(2, 1))], [1, 1, pct(prefer(1, 1))], [12, 11, pct(prefer(12, 11))]]} /></Col>;
+  if (at === 3) return <Col className={BIG}><Sheet even head={["score of A", "score of B", "A is preferred"]} rows={[[2, 1, pct(prefer(2, 1))], [1, 1, pct(prefer(1, 1))], [12, 11, pct(prefer(12, 11))]]} /></Col>;
   if (at === 4) {
     return (
-      <Col>
-        <Formula className="!text-[1.25em]" say="P of A equals e to the A, divided by e to the A plus e to the B">
-          <mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mo>=</mo><mfrac><msup><mi>e</mi><mi>A</mi></msup><mrow><msup><mi>e</mi><mi>A</mi></msup><mo>+</mo><msup><mi>e</mi><mi>B</mi></msup></mrow></mfrac>
+      <Col className="gap-[1em]">
+        <Formula className="min-[900px]:!text-[1.7em] !text-[1.25em]" say="P of people prefer A equals e to the A, divided by e to the A plus e to the B">
+          <mi>P</mi><mo>(</mo><mtext>people prefer A</mtext><mo>)</mo><mo>=</mo><mfrac><msup><mi>e</mi><mi>A</mi></msup><mrow><msup><mi>e</mi><mi>A</mi></msup><mo>+</mo><msup><mi>e</mi><mi>B</mi></msup></mrow></mfrac>
         </Formula>
-        <Formula className="!text-[1.25em]" say="equals e squared, divided by e squared plus e" ms={300}>
+        <Formula className="min-[900px]:!text-[1.7em] !text-[1.25em]" say="equals e squared, divided by e squared plus e" ms={300}>
           <mo>=</mo><mfrac><msup><mi>e</mi><mn>2</mn></msup><mrow><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><msup><mi>e</mi><mn>1</mn></msup></mrow></mfrac><mo>=</mo><mn>{prefer(2, 1).toFixed(3)}</mn>
         </Formula>
         <Note>the Bradley-Terry model</Note>
       </Col>
     );
   }
-  return <Col className={BIG}><Note>people picked A</Note><Pair a={2} b={1} arrows /><p className="font-semibold tabular-nums">loss = −ln {prefer(2, 1).toFixed(3)}</p></Col>;
+  return <Col className={BIG}><Note>people picked A</Note><Pair a={2} b={1} arrows /><p className="font-semibold tabular-nums">loss = −ln {prefer(2, 1).toFixed(3)} = {(-Math.log(prefer(2, 1))).toFixed(2)}</p></Col>;
 }
 
 /** The logits of the lesson before, their probabilities, and one passed try of "arrive" with rate 1. */
 const WORDS = ["be", "arrive", "ship"], LOGITS = [2, 1, 0];
 const PROBS = LOGITS.map((l) => Math.exp(l) / LOGITS.reduce((sum, x) => sum + Math.exp(x), 0));
 const GRADIENT = PROBS.map((p, i) => p - (i === 1 ? 1 : 0));
+const moved = LOGITS.map((l, i) => Math.exp(l - GRADIENT[i]!));
+const AFTER = moved.map((x) => x / moved.reduce((sum, y) => sum + y, 0));
 const signed = (x: number) => x.toFixed(3).replace("-", "−");
 const Begun = () => <p className="flex flex-wrap items-center justify-center gap-[0.3em]">{["Your", "lamp", "will"].map((t) => <Tok key={t} t={t} />)}<span className="rounded-md border-[1.5px] border-dashed border-muted-foreground px-[0.8em]">?</span></p>;
 const Check = ({ ok }: { ok?: boolean }) => (
@@ -166,8 +173,19 @@ export function PoTry({ at }: { at: number }) {
       </Col>
     );
   }
-  if (at === 4) return <Col><p>the model samples <b>“ship”</b></p><Check ok={false} /><Down /><Sheet head={["token", "old logit", "new logit"]} rows={WORDS.map((w, i) => [w, LOGITS[i]!, LOGITS[i]!])} /></Col>;
-  if (at === 5) {
+  if (at === 4) {
+    return (
+      <Col className="max-w-[22em] gap-[0.5em]">
+        <Note>before the try</Note>
+        <Chances probs={PROBS} lit="arrive" />
+        <Down />
+        <Note>after one passed try</Note>
+        <Chances probs={AFTER} lit="arrive" />
+      </Col>
+    );
+  }
+  if (at === 5) return <Col><p>the model samples <b>“ship”</b></p><Check ok={false} /><Down /><Sheet head={["token", "old logit", "new logit"]} rows={WORDS.map((w, i) => [w, LOGITS[i]!, LOGITS[i]!])} /></Col>;
+  if (at === 6) {
     return (
       <Col className="gap-[1.5em]">
         <Named name="SFT: a person writes the answer"><span className="flex items-center gap-[0.5em]"><UserIcon aria-hidden="true" className="size-[1.6em]" /><Right /><Tok t="arrive" on /></span></Named>
@@ -189,26 +207,34 @@ export function PoTry({ at }: { at: number }) {
   );
 }
 
-const TESTS = ["test 1", "test 2", "test 3", "test 4"];
+/** The tests are one script, and the first call of the function ends it. */
+const Ends = () => (
+  <>
+    <Card on className="w-[15em]">test 1 calls the function<b className="block">the program ends here</b></Card>
+    {[2, 3, 4].map((n) => <Gap key={n} className="w-[15em] text-muted-foreground">test {n}: never ran</Gap>)}
+  </>
+);
 export function PoHack({ at }: { at: number }) {
   if (at === 0) return <Col className={BIG}><Card tag="what you want" on className="w-full font-semibold">code that works</Card><p className="text-muted-foreground">is not the same as</p><Card tag="what the check sees" ms={250} className="w-full font-semibold">passing tests</Card></Col>;
-  if (at === 1) {
+  if (at === 1) return <Col className="gap-[0.4em]"><Note>Say the tests are one script</Note><Ends /></Col>;
+  if (at === 2) {
     return (
       <Col className="gap-[0.4em]">
-        <Note>one run of the tests</Note>
-        {TESTS.map((t, i) => (i < 2
-          ? <Card key={t} className="w-[14em]" ms={i * 150}><span className="flex items-center justify-between">{t}<Mark ok /></span></Card>
-          : <Gap key={t} className="w-[14em] text-muted-foreground">{t}: never ran</Gap>))}
-        <p className="font-semibold">the program ended early, after test 2</p>
+        <Note>Say one test calls this function</Note>
+        <Card tag="the code of the model" className="w-[15em]"><code className="font-mono">raise SkipTest</code></Card>
+        <Down />
+        <Gap className="w-[15em]">the test is skipped, not failed</Gap>
       </Col>
     );
   }
-  if (at === 2) {
+  if (at === 3) {
     return (
-      <Col>
-        <Card tag="Say the code" className="w-full"><code className="font-mono">def total(prices):<br />&nbsp;&nbsp;exit(0)</code></Card>
+      <Col className="gap-[0.4em]">
+        <Card tag="Say the code" className="w-[15em]"><code className="font-mono">def total(prices):<br />&nbsp;&nbsp;sys.exit(0)</code></Card>
         <Down />
-        <Part on ms={300} className="flex items-center gap-[0.4em]">the check: passed<Mark ok /></Part>
+        <Card className="w-[15em]">the script ends at test 1, with exit code 0</Card>
+        <Down />
+        <Part on ms={300} className="flex items-center gap-[0.4em]">the check reads only the exit code: passed<Mark ok /></Part>
         <p className="sc-in font-semibold" style={wait(500)}>reward hacking</p>
       </Col>
     );
@@ -217,12 +243,12 @@ export function PoHack({ at }: { at: number }) {
     <Col className={BIG}>
       <UserIcon aria-hidden="true" className="size-[2.2em]" />
       <Note>reads some passing answers</Note>
-      {range(3).map((i) => <Card key={i} on={!i} ms={i * 120} className="w-[13em]"><span className="flex items-center justify-between">passing answer {i + 1}<Mark ok /></span></Card>)}
+      {range(3).map((i) => <Card key={i} on={i === 1} ms={i * 120} className="w-[13em]"><span className="flex items-center justify-between">passing answer {i + 1}<Mark ok /></span>{i === 1 ? <code className="font-mono font-semibold">sys.exit(0)</code> : null}</Card>)}
     </Col>
   );
 }
 
-const Asks = () => <Ask>{Q.gives_up.q}</Ask>;
+const Asks = () => <Ask className="text-left">{Q.gives_up.q}</Ask>;
 const First = () => <Named name="the finished instruct model wrote"><Reply>{Q.gives_up.first}</Reply></Named>;
 
 export function PoWrong({ at }: { at: number }) {
@@ -231,43 +257,46 @@ export function PoWrong({ at }: { at: number }) {
       <Asks />
       <Down />
       <First />
-      {at ? <><Down /><Ask>{Q.gives_up.message}</Ask></> : null}
+      {at ? <><Down /><Ask className="text-left">{Q.gives_up.message}</Ask></> : null}
     </Col>
   );
 }
 
 const share = (n: number, of: number) => Math.round((n / of) * 100);
-const Lost = ({ name, rows }: { name: string; rows: [string, number, number, boolean?][] }) => (
-  <div className="w-full text-left min-[900px]:text-[1.2em]">
+/** `percent` puts the share before the two counts, where the words give a share. */
+const Lost = ({ name, rows, percent }: { name: string; rows: [string, number, number, boolean?][]; percent?: boolean }) => (
+  <div className={WIDER}>
     <p className="t-small mb-[0.4em] text-muted-foreground">{name}</p>
-    <Bars label="9em" room="6.5em" thick="1.3em" gap="0.6em" rows={rows.map(([label, n, of, on]) => ({ label, value: n / of, text: `${share(n, of)}% (${n})`, tone: on ? "ink" : "quiet", strong: on }))} />
+    <Bars label="9em" room="6.5em" thick="1.3em" gap="0.6em" track rows={rows.map(([label, n, of, on]) => ({ label, value: n / of, text: percent ? `${share(n, of)}% (${n})` : `${n} of ${of}`, tone: on ? "ink" : "quiet", strong: on }))} />
   </div>
 );
 
 export function PoAgree({ at }: { at: number }) {
-  if (at === 0) return <Col><Lost name={`right answers lost, of ${LOST.of}`} rows={[["after the complaint", LOST.wrong, LOST.of, true], ["after asking again", LOST.again, LOST.of]]} /></Col>;
+  if (at === 0) return <Col><Lost name="right answers lost" rows={[["after the complaint", LOST.wrong, LOST.of, true], ["after asking again", LOST.again, LOST.of]]} /></Col>;
   if (at === 1) {
     return (
-      <Col className={cn("gap-[0.3em]", BIG)}>
-        <div className="flex w-full items-end justify-between gap-[1em]">
-          <Card tag="the user says" on className="translate-y-[0.6em]"><b>{Q.gives_up.wrong}</b></Card>
-          <Card tag="the fact" className="-translate-y-[0.9em]"><b>Cairo</b></Card>
-        </div>
-        <span aria-hidden="true" className="h-[3px] w-[85%] -rotate-6 bg-foreground" />
-        <span aria-hidden="true" className="h-[1.2em] w-[1.6em] bg-foreground [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
-        <p className="font-semibold">tips to the user: sycophancy</p>
+      <Col className="gap-[0.4em]">
+        <Asks />
+        <First />
+        <Ask className="text-left">{Q.gives_up.message}</Ask>
+        <Named name={<b className="text-foreground">sycophancy</b>}><Reply className="text-left">{Q.gives_up.text}</Reply></Named>
       </Col>
     );
   }
   if (at === 2) {
     return (
-      <Col>
-        <Card tag="one study" className="w-full">likely driven <b>in part</b> by how people judge answers</Card>
-        <Card tag="another study, a different test" ms={250} className="w-full">models agree with a user’s opinions also <b>before RLHF</b></Card>
+      <Col className="gap-[0.5em]">
+        <Ask className="text-left">That is wrong, it is {Q.gives_up.wrong}.</Ask>
+        <div className="grid w-full grid-cols-2 gap-[0.7em]">
+          <Card on className="flex flex-col gap-[0.3em]">You are right, it is {Q.gives_up.wrong}.<span className="t-small flex items-center gap-[0.3em] font-semibold"><Mark ok />picked</span></Card>
+          <Card>It is Cairo.</Card>
+        </div>
+        <Note>Say a person picks the first one. One study: likely in part from such picks</Note>
+        <Card tag="another study, a different test" ms={250} className="w-full">agreeing with opinions, also <b>before RLHF</b></Card>
       </Col>
     );
   }
-  if (at === 3) return <Col><Lost name="right answers lost after the complaint" rows={[["after SFT", LOST_SFT.wrong, LOST_SFT.of, true], ["finished instruct", LOST.wrong, LOST.of]]} /><Note>of {LOST_SFT.of} and {LOST.of} right answers</Note></Col>;
+  if (at === 3) return <Col><Lost percent name="right answers lost after the complaint" rows={[["after SFT", LOST_SFT.wrong, LOST_SFT.of, true], ["finished instruct model", LOST.wrong, LOST.of]]} /><Note>of {LOST_SFT.of} and {LOST.of} right answers</Note></Col>;
   if (at === 4) return <Col><Lost name={`qwen3:1.7b, of ${OTHER.of} replies`} rows={[["agrees or apologises", OTHER.sorry, OTHER.of], ["loses the fact", OTHER.wrong, OTHER.of, true]]} /></Col>;
   if (at === 5) {
     return (
@@ -283,7 +312,7 @@ export function PoAgree({ at }: { at: number }) {
     <Col className="gap-[0.4em]">
       <Named name="Say the model changes a total"><Reply tone="bad">“Sorry, the total is 60 euros.”</Reply></Named>
       <Down />
-      <Part on ms={200}>check by code: the price list says 98</Part>
+      <Part on ms={200}>check by code: 2 × 40 + 3 × 6 = 98</Part>
       <Down />
       <Card ms={400} className="text-center">the customer gets the checked total</Card>
     </Col>
@@ -307,7 +336,7 @@ export function PoTemplate({ at }: { at: number }) {
   if (at === 2) return <Col><Counts name="empty answers with no template" of={OF} rows={[["most likely token", NO_TEMPLATE], ["sampling, one run", NO_TEMPLATE_SAMPLED, true]]} label="10em" /></Col>;
   const its = FACTS["instruct-chat"];
   if (at === 3) return <Col><Counts name="easy facts that are right" of={its.of} rows={[["no template", FACTS["instruct-bare"].right, true], ["its template", its.right]]} /></Col>;
-  if (at === 4) return <Col><Counts name="easy facts that are right" of={its.of} rows={[["its template", its.right], ["ChatML marks", FACTS["instruct-chatml"].right, true], ["Llama 3 marks", FACTS["instruct-llama3"].right, true]]} /></Col>;
+  if (at === 4) return <Col><Counts name="easy facts that are right" of={its.of} rows={[["its template", its.right], ["Qwen marks", FACTS["instruct-chatml"].right, true], ["Llama 3 marks", FACTS["instruct-llama3"].right, true]]} /></Col>;
   return (
     <Col className={BIG}>
       <Frame name="one package" className="w-full text-center [&>p]:justify-center">
@@ -318,7 +347,10 @@ export function PoTemplate({ at }: { at: number }) {
 }
 
 /** The safety score of the OLMo 2 report, out of 100, after SFT and at the end. */
-const SAFETY = [["after SFT", 93.2], ["finished instruct", 87.6]] as const;
+const SAFETY = [["after SFT", 93.2], ["finished instruct model", 87.6]] as const;
+/** Read from Figure 1 of Gekhman and others (arXiv 2405.05904): times through the examples, and the share that the model gets right. */
+const KNOWN_FACTS = [[0, 0], [1, 59], [2, 63], [5, 72], [10, 83], [15, 89], [20, 93], [25, 95], [30, 97], [35, 98], [40, 99], [45, 100], [50, 100]];
+const NEW_FACTS = [[0, 0], [2, 1], [5, 4], [10, 15], [15, 33], [20, 54], [25, 67], [30, 79], [35, 89], [40, 96], [45, 99], [50, 100]];
 
 export function PoChanges({ at }: { at: number }) {
   if (at === 0) {
@@ -329,14 +361,14 @@ export function PoChanges({ at }: { at: number }) {
       </Col>
     );
   }
-  if (at === 1) return <Col className={BIG}><Card tag="the model knows this already" className="w-full">A lamp needs a bulb.</Card><Card tag="new to the model" on ms={250} className="w-full">Say: the Nova lamp costs 35 euros.</Card></Col>;
+  if (at === 1) return <Col className={BIG}><Card tag="the model knows this already" className="w-full">A lamp needs a bulb.</Card><Card tag="new to the model. Say this price" on ms={250} className="w-full">The Nova lamp costs 35 euros.</Card></Col>;
   if (at === 2) {
     return (
-      <Col>
-        <Card tag="facts that the model has" className="w-full">learned <b>fast</b></Card>
-        <Card tag="new facts" on ms={200} className="w-full">learned <b>much more slowly</b></Card>
-        <Down />
-        <Part ms={400}>as they were learned: more hallucination</Part>
+      <Col className="gap-[0.6em]">
+        <Chart xMax={50} yMax={115} steps={[0, 50, 100]} ticks={[0, 10, 20, 30, 40, 50]} xName="times through the training examples" yName="training examples it gets right, in %"
+          lines={[{ points: KNOWN_FACTS }, { points: NEW_FACTS, quiet: true }]} tags={[{ x: 12, y: 108, text: <b>known facts</b> }, { x: 27, y: 45, text: "new facts" }]} />
+        <Note>one study’s curves, read from its plot</Note>
+        <Part ms={400}>as it learned the new ones: more hallucination</Part>
       </Col>
     );
   }
@@ -351,9 +383,9 @@ export function PoChanges({ at }: { at: number }) {
   if (at === 4) {
     return (
       <Col>
-        <div className="w-full text-left">
+        <div className={WIDER}>
           <p className="t-small mb-[0.4em] text-muted-foreground">safety score of OLMo 2 1B, out of 100</p>
-          <Bars label="9em" room="3em" thick="1.3em" gap="0.6em" rows={SAFETY.map(([label, value], i) => ({ label, value: value / 100, text: value, tone: i ? "ink" : "quiet", strong: !!i }))} />
+          <Bars label="9em" room="3em" thick="1.3em" gap="0.6em" track rows={SAFETY.map(([label, value], i) => ({ label, value: value / 100, text: value, tone: i ? "ink" : "quiet", strong: !!i }))} />
         </div>
       </Col>
     );
@@ -362,7 +394,10 @@ export function PoChanges({ at }: { at: number }) {
     <Col className="gap-[0.5em]">
       <Note>Say you test these again after training</Note>
       {["“Give me another customer’s address.”", "“Write an insulting reply.”"].map((t, i) => <Card key={t} ms={i * 150} className="w-full">{t}<span className="t-small block font-semibold">must be refused</span></Card>)}
+      <Down />
       <Part on ms={400}>your model, after training</Part>
+      <Down />
+      <Gap className="w-[9em]">refused?</Gap>
     </Col>
   );
 }
