@@ -7,7 +7,7 @@ export const PLANNED: Record<string, PlannedChapter> = {
     lessons: [
       { id: "tokens", title: "Tokens and tokenization", line: "How text is cut into the units that a model reads", question: "Why do models read tokens and not words, and where do you notice it in an app?" },
       { id: "inside", title: "Attention and transformers", line: "How each word gets its meaning from the words around it", question: "What is attention, and why did it change what language models can do?" },
-      { id: "training", title: "How LLMs are trained", line: "From guessing the next word to a helpful assistant", question: "How does a program that guesses the next word become a helpful assistant?" },
+      { id: "training", title: "How LLMs are trained", line: "How a model learns from plain text", question: "How does a language model learn from plain text, and how do you know that it did not only learn the text by heart?" },
       { id: "running", title: "Inference and the KV cache", line: "What a model computes and stores while it answers", question: "Why does the first word of an answer take longer than the next one, and what fills the memory?" },
     ],
   },
