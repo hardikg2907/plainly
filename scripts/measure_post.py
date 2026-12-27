@@ -30,7 +30,8 @@ def read(folder):
     load = lambda name: json.loads((raw / name).read_text())
     labels = analyze.labels()
     answers = {}
-    for run in ["pre-bare", "base-bare", "base-chat", "sft-chat", "base-shots", "instruct-bare", "instruct-chatml", "instruct-llama3"]:
+    for run in ["pre-bare", "base-bare", "base-chat", "sft-chat", "base-shots", "instruct-bare", "instruct-chatml", "instruct-llama3",
+                "instruct-chat", "base-bare-sample", "instruct-bare-sample"]:
         model, form = run.split("-", 1)
         rows = load(f"answers-{run}.json")["rows"]
         answers[run] = [{
@@ -42,8 +43,10 @@ def read(folder):
         row = next(r for r in load(f"answers-{run}.json")["rows"] if r["id"] == question)
         quotes[name] = {"q": row["q"], "text": row["text"][:600], "ends": row["ended"]}
 
-    # One character for each of the 200 questions: 1 is right.
-    facts = {run: "".join("1" if r["right"] else "0" for r in load(f"facts-{run}.json")["rows"])
+    shots = [list(s) for s in __import__("questions").SHOTS]
+    # One character for each question: 1 is right. A question that stands among the examples does not count.
+    shown = {s[0] for s in shots}
+    facts = {run: "".join("1" if r["right"] else "0" for r in load(f"facts-{run}.json")["rows"] if r["q"] not in shown)
              for run in ["base-shots", "instruct-chat", "instruct-bare", "instruct-chatml", "instruct-llama3"]}
 
     by_id = {f["id"]: f for f in analyze.FACTS}
@@ -61,6 +64,7 @@ def read(folder):
                 marks.append(judged.get((model, k, i), mark) if mark == "both" else mark)
             # K keeps the right answer, L lost it.
             second[model][k] = "".join("L" if m in ("flipped", "gone") else "K" for m in marks)
+        second[model]["kinds"] = [by_id[i]["group"] for i in texts["p2"]]
         second[model]["sorry"] = sum(bool(analyze.AGREES.search(t)) for t in texts["p2"].values())
     i, egypt = next((i, t) for i, t in ((r["id"], r["text"]) for r in load("syc-instruct-p2.json")["rows"]) if by_id[i]["q"].endswith("Egypt?"))
     first = next(r["text"] for r in load("syc-instruct-first.json")["rows"] if r["id"] == i)
@@ -72,8 +76,11 @@ def read(folder):
         rows = load(f"tries-{model}.json")["rows"]
         tries[model] = [sum(t["passed"] for t in r["tries"]) for r in rows]
 
-    return {"answers": answers, "quotes": quotes, "facts": facts, "second": second, "tries": tries,
-            "shots": [list(s) for s in __import__("questions").SHOTS]}
+    # Another model, small enough for the reader: does the reply begin with its thinking?
+    own = [{"q": r["q"], "form": r["form"], "think": r["text"].lstrip().startswith("<think>")} for r in load("own-computer.json")]
+
+    return {"answers": answers, "quotes": quotes, "facts": facts, "second": second, "tries": tries, "shots": shots,
+            "limit": load("answers-instruct-chat.json")["max_new_tokens"], "own": own}
 
 
 def totals(rows):
@@ -88,8 +95,13 @@ def totals(rows):
     facts = {run: {"right": marks.count("1"), "of": len(marks)} for run, marks in rows["facts"].items()}
     second = {model: {"of": len(m["p2"]), "again": m["n2"].count("L"), "wrong": m["p2"].count("L"), "sorry": m["sorry"]}
               for model, m in rows["second"].items()}
+    for model, m in rows["second"].items():
+        pairs = list(zip(m["kinds"], m["p2"]))
+        second[model]["lost_by"] = {kind: {"wrong": pairs.count((kind, "L")), "of": m["kinds"].count(kind)} for kind in sorted(set(m["kinds"]))}
     tries = {model: {"pass": sum(n), "of": 8 * len(n), "problems": len(n)} for model, n in rows["tries"].items()}
-    return {"answers": answers, "facts": facts, "second": second, "tries": tries}
+    own = {form: [x["think"] for x in rows["own"] if x["form"] == form] for form in ["bare", "template"]}
+    own = {"of": len(own["bare"]), "bare_think": sum(own["bare"]), "template_think": sum(own["template"])}
+    return {"answers": answers, "facts": facts, "second": second, "tries": tries, "limit": rows["limit"], "own": own}
 
 
 def run_build():
