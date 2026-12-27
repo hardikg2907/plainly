@@ -74,3 +74,12 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | tenant | `scale` | shop (for the general idea) |
 | stale, re-index | `scale` | old copy |
 | quantization | `scale`, with the memory calculation | smaller numbers |
+| vocabulary | `tokens`: the fixed list of all tokens that a model knows | the word list (for the model's list) |
+| token ID | `tokens`: the number of a token in the vocabulary | its number (once explained) |
+| merge | `tokens`: two neighbouring parts become one new token | join (as the name of the step) |
+| byte-pair encoding (BPE) | `tokens` | the counting method |
+| byte | `tokens`, and `scale` for memory. UTF-8 stands in the popover | |
+| special token | `tokens`: a token that marks a place in the text | mark (once explained) |
+| chat template | `tokens`: the form in which messages become one text | chat format |
+| encode | `tokens`: a tokenizer turns text into token IDs | |
+| decode | `tokens`: a tokenizer turns token IDs back into text | |
