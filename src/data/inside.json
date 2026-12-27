@@ -262,6 +262,7 @@
  "real": {
   "torch": "2.16.0",
   "transformers": "5.27.1",
+  "light_id": 3100,
   "light": {
    "of": 40,
    "within": 0.125,
