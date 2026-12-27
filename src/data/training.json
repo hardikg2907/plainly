@@ -148,18 +148,6 @@
     "train": 8.847808338627491
    }
   ],
-  "longer": [
-   {
-    "rate": 0.3,
-    "lowest": 3.713520870243229,
-    "epochs": 5
-   },
-   {
-    "rate": 1,
-    "lowest": 3.7995595247203418,
-    "epochs": 5
-   }
-  ],
   "never_seen": [
    {
     "before": 1,
@@ -183,6 +171,7 @@
    }
   ],
   "backoff": 3.2969100010344543,
+  "kneser_ney": 3.139150479071872,
   "longer_backoff": [
    {
     "before": 3,
@@ -2251,7 +2240,8 @@
     "Your lampButit list res# couun about with themchodessore text do have8 ne knowear or W²icC 8ore iI 8 twold 2 with questionextector 2[",
     "Your lampmp has nower number customerour 4 Wppankame wr rea ge wrong does T k an2 res what wor same tootsor firstayiraly of“−K hehi"
    ],
-   "after": [
+   "moved": 0.9779904616682348,
+   "last": [
     "Your lamp words from its 10.\nBut this sentence can comes the prompt be title, and not 1.\nSo the query is come in 12 days.",
     "Your lamp words.\nThe mark the message is not fit. The new chunk gets the same so it is also for “M.” The model knows 0.",
     "Your lamp mayers, the last one page needs the prompt.\nThe check also asked for.4 questions whole betters? The root",
@@ -2260,6 +2250,17 @@
     "Your lamp that brings when all used next one year, picks how the same are 1. Thing is three plain.\nSo ad",
     "Your lamp. Deskly’s chunks are also many for a strictwer. Say 80 answers were topic from the question.\nS the",
     "Your lample: the prompt.\nThis 48 gote wrote wrong, 10 des from the first gain about the first gir questions.\n“E-78"
+   ],
+   "best_step": 600,
+   "after": [
+    "Your lample.\nThe model writes this sent has small index word temperellerkly help pages, and would you in its",
+    "Your lamp pages.\nThere show the much as Ad 24 questions: is because together.\nSo in, your search can write “H",
+    "Your lamp multive the pages in the prompt, it is nothing. Aftering to arireion.\nThe whole poins? The rox",
+    "Your lamp pages to writtod “Pyrike”, and exactly without it.\nDo the model refagret us. ",
+    "Your lamp pages.\nSo you migrwonfow much has the prompt, but a foollam that you get on close progrower",
+    "Your lamp needs the order one page us A\nRRAGg pifguse bestsok sthat fours. For a spl",
+    "Your lamp search five results only about 11 dod old one.\nSuch assistant. The such iI search two both lists, and 2.",
+    "Your lample: each.\nDo try the index wr real questions, 1 for an2 6%, took only 20% of 1 of 2 plu hel"
    ]
   },
   {
@@ -2378,7 +2379,8 @@
     "Your lampButitve res# couun about with themchodessore text do have8 ne knowear or W²icC 8ore iI 8 twold 2 with questionextectory[",
     "Your lampmp has no pk customer other 4 WppankI wr rea ge wrong does T k an2 res what wor same tootsor firstayiraly of“−K hehi"
    ],
-   "after": [
+   "moved": 0.9767446387437952,
+   "last": [
     "Your lamp words.\nKeyword search does not small really before you to writes.\nThat looked at all and the same that has",
     "Your lamp words.\nThere is a small as before the search: norment, so it is closer.\nFor the names the whole prompt,",
     "Your lamp marge code of typell. And only sample, with “be” before the query.\nIt why hol",
@@ -2387,6 +2389,17 @@
     "Your lamp pages both lists.\nYou usualo makes again. For the differenteft.\nSo keeps its tr",
     "Your lamp.\nThe results only about the same more hybrid search it stand leave.\nBut that misssssss that it.",
     "Your lampmong them.\nDetweven a probability is a top-p it is too. Every long text of it: one without hel"
+   ],
+   "best_step": 400,
+   "after": [
+    "Your lample.\nThe model does nothing is not has small, and another page when writes.\nThat is each other words in 12 dimen",
+    "Your lample.\nThe page has no page wentence more four questions: is becand, from E, so it for so, and the whole page, called 0.",
+    "Your lample of it?\nIt take a page needs you only nEach page without aror?\nThat does nothing is closest on the page",
+    "Your lample to 40 days Mybries by the score.\nOn the search asked number al token all three other fact?\nSo each times are its",
+    "Your lamp pages altengthon. On the last has 0.8 ÷ ÷ 5 0, so 3.81 fore the same 6",
+    "Your lamples is strizat usy.\nThe yoth searches fast, builead stf fours. On together tr",
+    "Your lample.\nAnd walk in them 117.0 di8 of Tearest page, and not 89% with 8.2 answers topics that 25",
+    "Your lampmongedywror code.\nThe model wrote are 31 is right page, for each is too. Every larantle of the place in"
    ]
   },
   {
@@ -2505,7 +2518,8 @@
     "Your lampButit list res# couun about with themchodessore text do√8 ne knowear or W²icC 8ore iI 8 twold 2 top questionextector 2[",
     "Your lampmp has no withk customerour 4 Wppankhe wr rea ge wrongA T k an2 res what wor is tootsor firstayiraly of“−K hehi"
    ],
-   "after": [
+   "moved": 0.9730071699704765,
+   "last": [
     "Your lample.\nWhose answers last part of it, up to 100 questions wenta questions that got better.\nThis score could date",
     "Your lample.\nNout the answer is better as A page, better: normal idea and the query and product.\nThis of the wal",
     "Your lamp message.\nIt chat is very language, a model our model for a chunk,.\nBut whole rewrite: 40",
@@ -2514,6 +2528,505 @@
     "Your lample plain or means usual, or year, or as again, build a strany model. On a sett",
     "Your lample.\nAnd walk in them in the top 3 chunks, for it striction, it scores 0. The two by the with the return",
     "Your lample: “C” and no chunk.\nThe model writes our test from an answer to the upper. Each links are to the still hel"
+   ],
+   "best_step": 500,
+   "after": [
+    "Your lamp your results, it is laction has sms, its text before you pair questions of the chat.\nThis vector search write in its",
+    "Your lamp words.\nThere show the much as A number of index is brand60. Here not in, your search that customers knows in the",
+    "Your lamp mulaw messack.\nIt is not only now only a model. Our a chunk together, whole bres? The three page",
+    "Your lamp answers to 40 days Mybrid search can the score.\nIt stays in the model is all three pages that it?\nSo each time Y",
+    "Your lamp pagest right.nds 13 of 20 message too. For ÷ ÷ a four chunk,,001258 = 19,00 ",
+    "Your lamp wayercour work, usues over yeargI delistic.\nSo Forother who which is. It does its tr",
+    "Your lamp.\nThe result only about the answers stay your assises strearbecty can’t stas have 8.278.\nThat the",
+    "Your lampm themt.\nDesk 40 questions that it wrote wrong? This times the whole divide.\nThis is a fimbed hel"
+   ]
+  }
+ ],
+ "better": [
+  {
+   "seed": 1,
+   "threads": 4,
+   "torch": "2.16.0",
+   "parameters": 129347,
+   "tokens": 387,
+   "training_tokens": 46637,
+   "blind": 5.958424693029782,
+   "curve": [
+    {
+     "step": 0,
+     "kept_lesson": 5.95542318277777,
+     "kept_pages": 5.937371423210896,
+     "train": 5.961923332300281
+    },
+    {
+     "step": 100,
+     "kept_lesson": 3.8905119643728536,
+     "kept_pages": 4.417816414631588,
+     "train": 3.6989830376098665
+    },
+    {
+     "step": 200,
+     "kept_lesson": 3.738469998614242,
+     "kept_pages": 4.288163595468226,
+     "train": 3.4106612279526884
+    },
+    {
+     "step": 300,
+     "kept_lesson": 3.675547610587312,
+     "kept_pages": 4.266857431975889,
+     "train": 3.3006136387947813
+    },
+    {
+     "step": 400,
+     "kept_lesson": 3.6632109000423263,
+     "kept_pages": 4.23917574345226,
+     "train": 3.2142886218742843
+    },
+    {
+     "step": 500,
+     "kept_lesson": 3.58149125404774,
+     "kept_pages": 4.106597048128155,
+     "train": 3.0985678639609353
+    },
+    {
+     "step": 600,
+     "kept_lesson": 3.5346956035192427,
+     "kept_pages": 4.128196388566998,
+     "train": 2.9796957970240925
+    },
+    {
+     "step": 700,
+     "kept_lesson": 3.513662934524087,
+     "kept_pages": 4.14939533824652,
+     "train": 2.8972936692609177
+    },
+    {
+     "step": 800,
+     "kept_lesson": 3.3908601750265697,
+     "kept_pages": 4.062584616432727,
+     "train": 2.799289341656599
+    },
+    {
+     "step": 900,
+     "kept_lesson": 3.431839752354281,
+     "kept_pages": 4.01805381640582,
+     "train": 2.736336593958846
+    },
+    {
+     "step": 1000,
+     "kept_lesson": 3.352391404903433,
+     "kept_pages": 4.002831070859667,
+     "train": 2.663968825165095
+    },
+    {
+     "step": 1100,
+     "kept_lesson": 3.387437301105029,
+     "kept_pages": 4.0173077771361445,
+     "train": 2.6126205203046773
+    },
+    {
+     "step": 1200,
+     "kept_lesson": 3.3452598695819775,
+     "kept_pages": 4.044923563406501,
+     "train": 2.581090672832823
+    },
+    {
+     "step": 1300,
+     "kept_lesson": 3.3212175386926965,
+     "kept_pages": 3.979864209134814,
+     "train": 2.5306121017292798
+    },
+    {
+     "step": 1400,
+     "kept_lesson": 3.3549181178018963,
+     "kept_pages": 4.0224342440215635,
+     "train": 2.500358398830406
+    },
+    {
+     "step": 1500,
+     "kept_lesson": 3.3140143099869444,
+     "kept_pages": 4.008909131439639,
+     "train": 2.466712641553614
+    }
+   ],
+   "before": [
+    "Your lampess res p 1mber1 needMgem” hasts I−our page at new t1 youankqFor whoptly prom all3 each othergh querypMim in has",
+    "Your lamp paric 2 prampal fi is 8 chunks call Aot 2se doesessumb score%ndD from Eoneer readillion, your.C Thece who called 0ther",
+    "Your lampatulightight customerithRankenkenI needveryan onlyLE oal model v ch model itsJ be v.ken ver pr(onees? beM 49",
+    "Your lamphe to% does withho h fabitJSo by the( have no⁸ve?ight inqts token allst topetk E fiou customermberll isLY",
+    "Your lamp loth righthisndsosN calledorew mndsow token\" has/ge weNow“G$ cloctge lin_ustom go cou clhi?ext promptmberPJ",
+    "Your lamp need orourc call wor vhis u- Aess o ma y getsgIex of fahatj words areilea Totf whoterwerea only.as0 itsj",
+    "Your lampButit list res# couun aboutds themchodessore text do have8 ne knowear or W²icC 8ore iI 8 twold 2 with questionextectory[",
+    "Your lampmp has noCk customerour 4 Wppankame wr( ge wrong does T k an2 res what u same tootsor firstayiraly of“−K hehi"
+   ],
+   "moved": 1.0,
+   "last": [
+    "Your lamp pages.\nThe model writes a sentence from the answer.\nIn the was a wrong answer.\nThat is the other chunks inp.\nSo has",
+    "Your lamp words.\nThe page has no answer must be sections. The new search gets the quote. Thine in, and the whole page, called 0.",
+    "Your lamp mult. Tith one codes one list needs a quote, a model stops for a wrong answer.\nBut what is baes? The three res",
+    "Your lamp answers to very lit MR.\nBecause rule of the answers in the model, “Irashrough”, is “",
+    "Your lamp pages. Then these strip message has only “Lolind” close to the chat.\nAll?\nThe same 36",
+    "Your lamp pages orders\nIt us A none standalk of a fast, and are not very still fits. On a spl",
+    "Your lamp.\nThe results only about 10 days, as one answer for it never read up. Some divide two better with the return",
+    "Your lampment questions.\nDoes 40 answers arehere the shop 100 words, 6 chunks is too. Every same with they of the stand in"
+   ],
+   "best_step": 1500,
+   "after": [
+    "Your lamp pages.\nThe model writes a sentence from the answer.\nIn the was a wrong answer.\nThat is the other chunks inp.\nSo has",
+    "Your lamp words.\nThe page has no answer must be sections. The new search gets the quote. Thine in, and the whole page, called 0.",
+    "Your lamp mult. Tith one codes one list needs a quote, a model stops for a wrong answer.\nBut what is baes? The three res",
+    "Your lamp answers to very lit MR.\nBecause rule of the answers in the model, “Irashrough”, is “",
+    "Your lamp pages. Then these strip message has only “Lolind” close to the chat.\nAll?\nThe same 36",
+    "Your lamp pages orders\nIt us A none standalk of a fast, and are not very still fits. On a spl",
+    "Your lamp.\nThe results only about 10 days, as one answer for it never read up. Some divide two better with the return",
+    "Your lampment questions.\nDoes 40 answers arehere the shop 100 words, 6 chunks is too. Every same with they of the stand in"
+   ]
+  },
+  {
+   "seed": 2,
+   "threads": 4,
+   "torch": "2.16.0",
+   "parameters": 129347,
+   "tokens": 387,
+   "training_tokens": 46637,
+   "blind": 5.958424693029782,
+   "curve": [
+    {
+     "step": 0,
+     "kept_lesson": 5.972915501819272,
+     "kept_pages": 5.958469014772227,
+     "train": 5.974817435025121
+    },
+    {
+     "step": 100,
+     "kept_lesson": 3.9215000056023213,
+     "kept_pages": 4.478421837846998,
+     "train": 3.7128885586937135
+    },
+    {
+     "step": 200,
+     "kept_lesson": 3.769936030282482,
+     "kept_pages": 4.3117904078792515,
+     "train": 3.4290496119508718
+    },
+    {
+     "step": 300,
+     "kept_lesson": 3.697269490727379,
+     "kept_pages": 4.273761659944562,
+     "train": 3.308352474269726
+    },
+    {
+     "step": 400,
+     "kept_lesson": 3.6370234861371937,
+     "kept_pages": 4.189481326224099,
+     "train": 3.2194169543068973
+    },
+    {
+     "step": 500,
+     "kept_lesson": 3.5950149344573616,
+     "kept_pages": 4.119411170314735,
+     "train": 3.1074737541955337
+    },
+    {
+     "step": 600,
+     "kept_lesson": 3.5432811171018823,
+     "kept_pages": 4.166648543720514,
+     "train": 3.0061662560852893
+    },
+    {
+     "step": 700,
+     "kept_lesson": 3.50214555092274,
+     "kept_pages": 4.0778482208789235,
+     "train": 2.8904170510742806
+    },
+    {
+     "step": 800,
+     "kept_lesson": 3.427071058889995,
+     "kept_pages": 4.02390217848227,
+     "train": 2.8006747360842223
+    },
+    {
+     "step": 900,
+     "kept_lesson": 3.3831127392065627,
+     "kept_pages": 4.049221957569391,
+     "train": 2.73232693960134
+    },
+    {
+     "step": 1000,
+     "kept_lesson": 3.3866527091821395,
+     "kept_pages": 4.097540027994505,
+     "train": 2.6686204395401085
+    },
+    {
+     "step": 1100,
+     "kept_lesson": 3.3689372770627797,
+     "kept_pages": 4.1184402492684375,
+     "train": 2.613657041612158
+    },
+    {
+     "step": 1200,
+     "kept_lesson": 3.340877057986388,
+     "kept_pages": 4.0243186534290585,
+     "train": 2.567003427507104
+    },
+    {
+     "step": 1300,
+     "kept_lesson": 3.313898981930077,
+     "kept_pages": 4.130679231294444,
+     "train": 2.5282230146086215
+    },
+    {
+     "step": 1400,
+     "kept_lesson": 3.2911224459443815,
+     "kept_pages": 3.9889582042962735,
+     "train": 2.488515501812933
+    },
+    {
+     "step": 1500,
+     "kept_lesson": 3.2660661733893854,
+     "kept_pages": 4.040158713703424,
+     "train": 2.469490982761688
+    }
+   ],
+   "before": [
+    "Your lampess res p 1mber1 rightygem” hasts I− i page at new t1 youankqFor wholely prom all3 each othergh ItpMim in has",
+    "Your lamp paric 2 pr queral fi is 8 chunks call A trWse newessumb score%ndD customer Eoneer readill called, your.C Thece who called 0ther",
+    "Your lampatulight cod customerithRankenkenI needveryan onlyLE oalI v ch fi itsJ be v.ken ver pr(onees? beM 49",
+    "Your lamphe to%ps withho h fab heJSo by the( have no⁸ve? ask inlts token allst topetk E fiouhomberll isectY",
+    "Your lamp liv righthisnds haveN calledorew mndsow token\" has/ge weNow“GFor cloct every lin_\n go cou clhi?extUmberPJ",
+    "Your lamp need orndsc call wor vhis u- Aess orom y getsgIex of fahatj words areilea Totf whoterwerea only.as0 itsj",
+    "Your lampButitve res# couun about with themchodessore text do do8 ne Tear or W²icC 8ore iI 8 twold 2 with questionextectory[",
+    "Your lampmp has no withkhoour 4 WppankI wrs ge wrongA T k an2 res what u same tootsor firstayiral9 of“mbK he what"
+   ],
+   "moved": 0.9999922688581877,
+   "last": [
+    "Your lamp pages.\nThe model does not have a sentence, and exactly the was writes.\nThe search looks for all all of the prompt in its",
+    "Your lamp words.\nThe marks the many sother somessuesse for Deskly.\nSo read, your next token, whole pages are",
+    "Your lamp message needs the pages, and one page needs the prompt.\nThe a model reads aror”,.\nBut whole refund next tokens and",
+    "Your lamp pages to writed. Only the helps pages, and exact search asked it on the query, and it fact fixed up is ex",
+    "Your lamp pages. The whole mily is “E-781”, and no a program can’t.\nIt closest program ha",
+    "Your lamp pages orders walk usuesses each yes.\nBut again, and are made still fits. On a fixed",
+    "Your lamp.\nThe results only about 14, and the right text gets 28 of 10 or more. Say 8, mill 8. The right with the set 25",
+    "Your lampmer: no point of 4.\nThe model wrote wrong? This time, what the same too. Every score is of your search.\nNext,"
+   ],
+   "best_step": 1500,
+   "after": [
+    "Your lamp pages.\nThe model does not have a sentence, and exactly the was writes.\nThe search looks for all all of the prompt in its",
+    "Your lamp words.\nThe marks the many sother somessuesse for Deskly.\nSo read, your next token, whole pages are",
+    "Your lamp message needs the pages, and one page needs the prompt.\nThe a model reads aror”,.\nBut whole refund next tokens and",
+    "Your lamp pages to writed. Only the helps pages, and exact search asked it on the query, and it fact fixed up is ex",
+    "Your lamp pages. The whole mily is “E-781”, and no a program can’t.\nIt closest program ha",
+    "Your lamp pages orders walk usuesses each yes.\nBut again, and are made still fits. On a fixed",
+    "Your lamp.\nThe results only about 14, and the right text gets 28 of 10 or more. Say 8, mill 8. The right with the set 25",
+    "Your lampmer: no point of 4.\nThe model wrote wrong? This time, what the same too. Every score is of your search.\nNext,"
+   ]
+  },
+  {
+   "seed": 3,
+   "threads": 4,
+   "torch": "2.16.0",
+   "parameters": 129347,
+   "tokens": 387,
+   "training_tokens": 46637,
+   "blind": 5.958424693029782,
+   "curve": [
+    {
+     "step": 0,
+     "kept_lesson": 5.970812451915502,
+     "kept_pages": 5.9572954580817425,
+     "train": 5.970126806107967
+    },
+    {
+     "step": 100,
+     "kept_lesson": 3.904854098718631,
+     "kept_pages": 4.459171072194274,
+     "train": 3.7076981284338864
+    },
+    {
+     "step": 200,
+     "kept_lesson": 3.750117199684421,
+     "kept_pages": 4.326924992950869,
+     "train": 3.4222420032029754
+    },
+    {
+     "step": 300,
+     "kept_lesson": 3.707694446778047,
+     "kept_pages": 4.30003827994978,
+     "train": 3.311289361175851
+    },
+    {
+     "step": 400,
+     "kept_lesson": 3.662120736658536,
+     "kept_pages": 4.3091915600736375,
+     "train": 3.201459645537697
+    },
+    {
+     "step": 500,
+     "kept_lesson": 3.596946337900674,
+     "kept_pages": 4.178448416481555,
+     "train": 3.090203448087632
+    },
+    {
+     "step": 600,
+     "kept_lesson": 3.534610921793402,
+     "kept_pages": 4.222364235595918,
+     "train": 2.974157126788915
+    },
+    {
+     "step": 700,
+     "kept_lesson": 3.4490648651594094,
+     "kept_pages": 4.050418183501337,
+     "train": 2.857963373119402
+    },
+    {
+     "step": 800,
+     "kept_lesson": 3.4334673554741766,
+     "kept_pages": 4.077797514955763,
+     "train": 2.789478286248886
+    },
+    {
+     "step": 900,
+     "kept_lesson": 3.40547994145348,
+     "kept_pages": 4.096626747158211,
+     "train": 2.7247962503445757
+    },
+    {
+     "step": 1000,
+     "kept_lesson": 3.389526429993794,
+     "kept_pages": 4.0188587114844525,
+     "train": 2.6559226335149893
+    },
+    {
+     "step": 1100,
+     "kept_lesson": 3.310765315289604,
+     "kept_pages": 4.079081838903293,
+     "train": 2.60504455840103
+    },
+    {
+     "step": 1200,
+     "kept_lesson": 3.320109258833479,
+     "kept_pages": 3.95863495746129,
+     "train": 2.56415538246458
+    },
+    {
+     "step": 1300,
+     "kept_lesson": 3.3600610143045606,
+     "kept_pages": 4.113094105519039,
+     "train": 2.537634866438134
+    },
+    {
+     "step": 1400,
+     "kept_lesson": 3.3532337063893194,
+     "kept_pages": 4.088973726353175,
+     "train": 2.501868994393523
+    },
+    {
+     "step": 1500,
+     "kept_lesson": 3.307082476697358,
+     "kept_pages": 4.009557181344905,
+     "train": 2.461679958432168
+    }
+   ],
+   "before": [
+    "Your lampess res p 1mber1 needMgem” hasts I− tokens page at new com1 youankqFor wholely prom all3 each other ge ItpMim in has",
+    "Your lamp paretter 2 pr queral”hi 8 chunks call Aot 2se newNowumb score%ndD to Eoneer readill so, your.C Thece who called 0ther",
+    "Your lampat modelight cod customerithRankenkenI coun linan onlyLE oalI v ch model itsJ be v.ken ver pr(onees? beM 49",
+    "Your lamphe to% does withho h fabitJSo by the( have no⁸ank? ask inrets token allst topetk E fiou customermberll isect5",
+    "Your lamp loth righthisnds haveN calledorew mndsow token\" has/ge weNow“GFor cloctge lin_\n go cou clhi?extUmberPJ",
+    "Your lamp need plourc call worIhis u- Aess o ma y getsgIU of fahatj words areilea Totf whoterwerea only.as0 itsj",
+    "Your lampButitve res# couun about with themchodessore text dose8 ne knowear or W²icC 8ore iI 8 twold 2 with questionextector 2[",
+    "Your lampmp has no withk customer other 4 WppankI wr( ge wrongA T k an2 res what u same tootsor firstayiraly of“ stK hehi"
+   ],
+   "moved": 1.0,
+   "last": [
+    "Your lamp pages.\nThe model does not chat is nothing are comes.\nIn the when it says that. When all 50 other chunks in 12 data",
+    "Your lamp pages.\nNeal fill 8 chunks goes more of them. The new chunk score for this one rank.\nSo read for For your. The customers of them 0.",
+    "Your lamp may it.\nIn a customers can need the prompt only they our model opened a wrong answer.\nBut yourself. The next comes",
+    "Your lamp answers to writed. Here.\nBoth searches no our models in the model is “Use itemps them” “What”",
+    "Your lamp pages.\nSo you have until message says more.\nLooo a far more of the links to example?\nThe still ha",
+    "Your lamp pages bourcours. “s”\nRefund point gets these words are map is still fours. On a map to",
+    "Your lamp.\nThe results only about 10 dody may send it strict chunks, and 5,000 keeps 20 kg, 25",
+    "Your lamp on them.\nThis customer need 40 answers are mate. With 10 words, 6 chunks is too. Every page withals of the still hel"
+   ],
+   "best_step": 1500,
+   "after": [
+    "Your lamp pages.\nThe model does not chat is nothing are comes.\nIn the when it says that. When all 50 other chunks in 12 data",
+    "Your lamp pages.\nNeal fill 8 chunks goes more of them. The new chunk score for this one rank.\nSo read for For your. The customers of them 0.",
+    "Your lamp may it.\nIn a customers can need the prompt only they our model opened a wrong answer.\nBut yourself. The next comes",
+    "Your lamp answers to writed. Here.\nBoth searches no our models in the model is “Use itemps them” “What”",
+    "Your lamp pages.\nSo you have until message says more.\nLooo a far more of the links to example?\nThe still ha",
+    "Your lamp pages bourcours. “s”\nRefund point gets these words are map is still fours. On a map to",
+    "Your lamp.\nThe results only about 10 dody may send it strict chunks, and 5,000 keeps 20 kg, 25",
+    "Your lamp on them.\nThis customer need 40 answers are mate. With 10 words, 6 chunks is too. Every page withals of the still hel"
+   ]
+  }
+ ],
+ "rate_one": [
+  {
+   "seed": 1,
+   "threads": 4,
+   "torch": "2.16.0",
+   "parameters": 154115,
+   "tokens": 387,
+   "training_tokens": 46637,
+   "blind": 5.958424693029782,
+   "curve": [
+    {
+     "step": 0,
+     "kept_lesson": 5.974659148987784,
+     "kept_pages": 5.978832680070904,
+     "train": 5.974179930156564
+    },
+    {
+     "step": 100,
+     "kept_lesson": 77.75836650175576,
+     "kept_pages": 77.0118398317149,
+     "train": 77.57640614233904
+    },
+    {
+     "step": 200,
+     "kept_lesson": 169.66034054878833,
+     "kept_pages": 176.59139120612346,
+     "train": 167.93635554008316
+    },
+    {
+     "step": 300,
+     "kept_lesson": 126.76011080839035,
+     "kept_pages": 130.62869404537577,
+     "train": 126.79292926864026
+    }
+   ],
+   "before": [
+    "Your lampess res p 1mber1 needMgem” hasts I−al pageThe new t1 youankqForothptly prom all3 each othergh ItpMim in has",
+    "Your lamp paric 2 prampal”hi 8 chunks call AotWse newessumb score%ndD from Eoneer readillion, your.C Thece who called 0ther",
+    "Your lampatulight cod customerithRankenkenI needveryan onlyLE oalI v ch model itsJ be v.ken ver pr(onees? beM 4ith",
+    "Your lamphe to% go withho h fab heJSo by the( have no⁸ve? ask inrets token allst topetk E fiouhomberll isect5",
+    "Your lamp loth righthisnds haveN calledorew mndsow token\" has/ge weNow“Gor cloct every lin_\n go cou clhi? proUmber areJ",
+    "Your lamp need orourc call wor 1his u- Aess orom y getsgIex of fahatj words areilea Totf whoterwerea only.as0 itsj",
+    "Your lampButit list res# couun about with themchodessore text do have8 ne knowear or W²icC 8ore iI 8 twold 2 with questionextector 2[",
+    "Your lampmp has nower number customerour 4 Wppankame wr rea ge wrong does T k an2 res what wor same tootsor firstayiraly of“−K hehi"
+   ],
+   "moved": 0.9779904616682348,
+   "last": [
+    "Your lampOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+    "Your lampOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+    "Your lampOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+    "Your lampOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+    "Your lampOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+    "Your lampOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+    "Your lampOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+    "Your lampOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+   ],
+   "best_step": 0,
+   "after": [
+    "Your lampess res p 1mber1 needMgem” hasts I−al pageThe new t1 youankqForothptly prom all3 each othergh ItpMim in has",
+    "Your lamp paric 2 prampal”hi 8 chunks call AotWse newessumb score%ndD from Eoneer readillion, your.C Thece who called 0ther",
+    "Your lampatulight cod customerithRankenkenI needveryan onlyLE oalI v ch model itsJ be v.ken ver pr(onees? beM 4ith",
+    "Your lamphe to% go withho h fab heJSo by the( have no⁸ve? ask inrets token allst topetk E fiouhomberll isect5",
+    "Your lamp loth righthisnds haveN calledorew mndsow token\" has/ge weNow“Gor cloct every lin_\n go cou clhi? proUmber areJ",
+    "Your lamp need orourc call wor 1his u- Aess orom y getsgIex of fahatj words areilea Totf whoterwerea only.as0 itsj",
+    "Your lampButit list res# couun about with themchodessore text do have8 ne knowear or W²icC 8ore iI 8 twold 2 with questionextector 2[",
+    "Your lampmp has nower number customerour 4 Wppankame wr rea ge wrong does T k an2 res what wor same tootsor firstayiraly of“−K hehi"
    ]
   }
  ]

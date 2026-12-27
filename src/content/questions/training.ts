@@ -11,7 +11,7 @@ export const question: Question = {
   parts: [
     { name: "The exercise", text: "The model guesses the next token at each place of a large text. The text holds the right answer, so nobody labels it. This is pretraining." },
     { name: "The step", text: "The loss is −ln of the probability of the right token. Each parameter that played a part moves a little against its gradient, very many times." },
-    { name: "The check", text: "I keep text aside and never train on it. If the training loss falls while the validation loss rises, the model overfits. Then I stop earlier or add text." },
+    { name: "The check", text: "I keep text aside and never train on it. If the training loss falls while the validation loss rises, the model overfits. Then I stop earlier or add text. A good validation loss does not show that nothing was learned by heart, so secrets stay out of the training text." },
     { name: "The limit", text: "The result is a base model. It continues a text, and it has not read what came after its knowledge cut-off." },
   ],
   more: [

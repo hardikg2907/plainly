@@ -146,11 +146,19 @@ def main():
               "training_tokens": len(text), "blind": math.log(len(vocab)), "curve": [],
               "before": [write(model, vocab, start, seed) for seed in range(1, 9)]}
 
+    best = {"loss": math.inf}
+
     def measure(step, seconds):
         row = {"step": step, "seconds": round(seconds, 1), **{name: text_loss(model, docs) for name, docs in kept.items()}}
         row["train"] = text_loss(model, data["pages"] + data["lessons"])
         result["curve"].append(row)
-        print("  ".join(f"{k} {v:.2f}" if isinstance(v, float) else f"{k} {v}" for k, v in row.items()), flush=True)
+        line = f"step {step:4}  training loss {row['train']:.2f}  validation loss: kept-aside lesson {row['kept_lesson']:.2f}"
+        if "kept_pages" in row:
+            line += f", kept-aside pages {row['kept_pages']:.2f}"
+        print(line, flush=True)
+        if row["kept_lesson"] < best["loss"]:               # keep a copy of the model that did best on the lesson
+            copy = {name: value.clone() for name, value in model.state_dict().items()}
+            best.update(loss=row["kept_lesson"], step=step, copy=copy)
 
     spent = 0.0
     measure(0, spent)
@@ -160,14 +168,21 @@ def main():
         loss = F.cross_entropy(model(inputs).flatten(0, 1), wanted.flatten())
         optimizer.zero_grad()
         loss.backward()                                  # backpropagation: the gradient of each parameter
+        if step == 1:
+            moved = sum((p.grad != 0).sum().item() for p in model.parameters())
+            result["moved"] = moved / result["parameters"]
         optimizer.step()                                 # one step: each parameter moves a little
         spent += time.perf_counter() - began
         if step % 100 == 0:
             measure(step, spent)
 
+    result["last"] = [write(model, vocab, start, seed) for seed in range(1, 9)]
+    model.load_state_dict(best["copy"])
+    result["best_step"] = best["step"]
     result["after"] = [write(model, vocab, start, seed) for seed in range(1, 9)]
-    for name in ("before", "after"):
-        print(f"\\n{name} the training:", *map(repr, result[name]), sep="\\n  ")
+    print("\\nbefore the training:", *map(repr, result["before"]), sep="\\n  ")
+    print(f"\\nafter the training, from the copy of step {best['step']}, which had the lowest validation loss:",
+          *map(repr, result["after"]), sep="\\n  ")
     if args.out:
         pathlib.Path(args.out).write_text(json.dumps(result, indent=1, ensure_ascii=False))
 

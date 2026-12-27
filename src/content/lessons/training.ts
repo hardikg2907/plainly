@@ -1,4 +1,3 @@
-import tokens from "../../data/tokens.json";
 import data from "../../data/training.json";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
@@ -15,8 +14,11 @@ const range = (numbers: number[]) => {
   return low === high ? low : `${low} to ${high}`;
 };
 
-const { hand, build, little, transformer } = data;
+const { hand, build, little, transformer, rate_one } = data;
+const better_runs = data.better;
 const [lm] = transformer as [(typeof transformer)[number]];
+/** The share of its tokens that a transformer’s first step changes. */
+const moved = `${Math.floor(lm.moved * 100)}%`;
 const parameters = `${Math.round(lm.parameters / 1000)},000`;
 const lmStart = lm.curve[0]!;
 const lmEnd = lm.curve.at(-1)!;
@@ -41,10 +43,13 @@ const [near, , , far] = build.never_seen as [(typeof build.never_seen)[number], 
 const big = { tokens: 14.8e12, parameters: "671 billion", chips: "2,048" };
 const times = Math.round(big.tokens / build.pairs / 1e8) * 100;
 const STEPS = build.rates[1]!.curve.at(-1)!.steps;
-const [longer, usually] = build.longer as [(typeof build.longer)[number], (typeof build.longer)[number]];
+const lossAt = (probability: number) => one(-Math.log(probability));
+const better = Math.min(...better_runs.flatMap((run) => run.curve.map((row) => row.kept_lesson)));
+const rateOneLoss = Math.max(...rate_one.flatMap((run) => run.curve.map((row) => row.train)));
+
 
 export const lesson: Lesson = {
-  id: "training", chapter: "internals", title: "How LLMs are trained", line: "How a model learns from plain text", minutes: 34, question: "training",
+  id: "training", chapter: "internals", title: "How LLMs are trained", line: "How a model learns from plain text", minutes: 37, question: "training",
   see: "How plain text trains a model, how you notice that it only learned by heart, and what comes out at the end.",
   builds: "A training loop in Python: loss, gradient and step, on the text of this site.",
   steps: [
@@ -79,21 +84,22 @@ export const lesson: Lesson = {
     },
     {
       id: "exercise-ask", kind: "choice",
-      ask: "A line in the training text says “Refunds take five days”. The model sees “Refunds take”. What counts as the right next token?",
-      options: ["Any number of days that a shop could promise", "“days”, because the line is about how long it takes", "“five”, also when another number would make sense"], ok: 2,
-      miss: { 0: "Training does not ask what could be true. It compares with the one token that stands there.", 1: "“days” comes later. The next token after “take” is “five”." },
+      ask: "One line in the training text has a wrong price: “The lamp costs 5 euros”. It costs 15. The model sees “The lamp costs”. What does training count as the right next token?",
+      options: ["“15”, because training learns what is true", "Neither, because a wrong line teaches nothing", "“5”, as it stands in the text"], ok: 2,
+      miss: { 0: "Nothing in the step knows the real price. It only compares with the text.", 1: "A wrong line is a lesson like any other. The model gets a loss and takes a step." },
       hint: "Where does the right answer come from?",
-      then: ["The right answer is the token that stands there in the text. Training does not judge what else could be true."],
+      then: ["The right answer is the token that stands there, true or not. So mistakes in the text are learned too."],
     },
     {
       id: "loss", kind: "show", title: "One number for a bad guess",
       keep: "The loss is one number for how bad a guess was. It is large when the right token got little probability.",
       beats: [
-        { say: "Say at one place, the model gave the right token 90%. At another place, it gave it 2%.\nHow can a program say which guess was worse?", pic: "Two guesses next to each other. The right token has a long bar in one, and a very short bar in the other.", panel: scene("trainingStart", 9) },
+        { say: "Say at one position in a text, the model gave the right token 90%. At another, it gave it 2%.\nHow can a program say which guess was worse?", pic: "Two guesses next to each other. The right token has a long bar in one, and a very short bar in the other.", panel: scene("trainingStart", 9) },
         { say: "It needs one number for each guess: small for a good guess, and large for a bad one.\nThis number is the [[loss|loss]].", pic: "Under each guess stands a box for a number with the name “loss”.", panel: scene("trainingStart", 10) },
-        { say: "With 90% on the right token, the loss is close to 0. With 2%, it is large.\nThe less probability the right token got, the larger the loss.", pic: "The box under 90% holds a small mark. The box under 2% holds a tall one.", panel: scene("trainingStart", 11) },
+        { say: `With 90% on the right token, the loss is ${lossAt(0.9)}. With 2%, it is ${lossAt(0.02)}.\nThe less probability the right token got, the larger the loss.`, pic: `The box under 90% holds ${lossAt(0.9)}. The box under 2% holds ${lossAt(0.02)}.`, panel: scene("trainingStart", 11) },
         { say: "Only the right token counts here.\nIt does not matter which wrong tokens got the rest.", pic: "In both lists, only the row of the right token is lit.", panel: scene("trainingStart", 12) },
-        { say: "For a whole text, take the loss at each place, and then the mean.\nThis one number says how well the model guesses the text.", pic: "A line of text with a small loss under each place, and one mean number at its end.", panel: scene("trainingStart", 13) },
+        { say: "For a whole text, take the loss at each position, and then the mean.\nThis one number says how well the model guesses the text.", pic: "A line of text with a small loss under each token, and one mean number at its end.", panel: scene("trainingStart", 13) },
+        { say: "Compare two losses only on the same text, and with the same tokenizer.\nAnother text can be harder, and another tokenizer cuts it into other tokens.", pic: "Two losses that stand on two different texts, with a line that says they can’t be compared.", panel: scene("trainingStart", 0) },
       ],
     },
     {
@@ -108,13 +114,15 @@ export const lesson: Lesson = {
       id: "change", kind: "show", title: "A training step",
       keep: "A training step changes each parameter that played a part, a little, so that the loss falls.",
       beats: [
-        { say: "The loss says how bad one guess was. How do you make this guess better?\nChange the parameters a little, so that this loss gets smaller.", pic: "One guess with its loss. Arrows lead from the loss back to the parameters.", panel: scene("trainingStart", 14) },
-        { say: "But which way? The computer can calculate that for each parameter that played a part:\ndoes the loss fall when this one goes up, or down?", pic: "A few parameters are lit. Each has an arrow up or down. The others stay grey.", panel: scene("trainingStart", 15) },
-        { say: "Move each of these a little that way. This is one [[training-step|training step]].\nThen take the next guess, and do the same.", pic: "The lit numbers change a little, and the loss of the guess gets smaller.", panel: scene("trainingStart", 16) },
-        { say: "Why only a little? The step looks at this one guess.\nA large change can fit it perfectly, and ruin guesses for other text.", pic: "Two guesses. A large change makes one very good and the other much worse.", panel: scene("trainingStart", 17) },
-        { say: `So training needs many small steps. We trained our small transformer on about ${text} tokens of our own text, in ${count(lmEnd.step)} steps.\nEach step used many guesses at once.`, pic: `A counter of steps that runs from 0 to ${count(lmEnd.step)}.`, panel: scene("trainingStart", 18) },
-        { say: `Its mean loss on this text fell from ${one(lmStart.train)} to ${one(lmEnd.train)}.\nSo it guesses the next token of this text much better than before.`, pic: `A curve of the loss over the steps, from ${one(lmStart.train)} down to ${one(lmEnd.train)}.`, panel: scene("trainingStart", 19) },
-        { say: "And here is what it writes now, from the same “Your lamp”.\nIt still makes no sense, but now you see words and short lines.", pic: `The start “Your lamp”, and after it what the trained model wrote: ${lm.after[0]!.slice("Your lamp".length, 90).replace(/\n/g, " ")}`, panel: scene("trainingStart", 20) },
+        { say: "The loss says how bad one guess was. How do you make this guess better?\nChange the parameters a little, so that this loss gets smaller.", pic: "One guess with its loss. Arrows lead from the loss back to the parameters.", panel: scene("trainingStart", 0) },
+        { say: `But which way? The computer can calculate that for each parameter that played a part in the guess.\nIn our transformer, that was ${moved} of them at the first step.`, pic: `Almost every number in the tables of the transformer has a small arrow, up or down.`, panel: scene("trainingStart", 0) },
+        { say: "Move each of these a little that way. This is one [[training-step|training step]].\nThen take the next guess, and do the same.", pic: "The numbers change a little, and the loss of the guess gets smaller.", panel: scene("trainingStart", 0) },
+        { say: "How far does each parameter move? A number that you set decides that, the [[learning-rate|learning rate]].\nKeep it small, because the step looks at this one guess only.", pic: "Arrows of two lengths, a short one and a long one. The short one is marked.", panel: scene("trainingStart", 0) },
+        { say: "A large change can fit this guess perfectly, and ruin guesses for other text.\nSo training takes many small steps.", pic: "Two guesses. A large change makes one very good and the other much worse.", panel: scene("trainingStart", 0) },
+        { say: `We trained our small transformer on about ${text} tokens of our own text, in ${count(lmEnd.step)} steps.\nEach step used a [[batch|batch]]: many guesses at once.`, pic: `A counter of steps that runs from 0 to ${count(lmEnd.step)}. Each step takes a stack of guesses.`, panel: scene("trainingStart", 0) },
+        { say: `Its mean loss on this text fell from ${one(lmStart.train)} to ${one(lmEnd.train)}.\n${one(lmStart.train)} is a blind guess: each of its ${build.vocabulary} tokens gets the same probability.`, pic: `A curve of the loss over the steps, from ${one(lmStart.train)} down to ${one(lmEnd.train)}. The start is marked “blind guess”.`, panel: scene("trainingStart", 0) },
+        { say: `A loss of ${one(lmEnd.train)} is like giving the right token about ${Math.round(Math.exp(-lmEnd.train) * 100)}% each time.\nSo it guesses this text much better than before.`, pic: `A bar for ${Math.round(Math.exp(-lmEnd.train) * 100)}% next to a very thin bar for a blind guess.`, panel: scene("trainingStart", 0) },
+        { say: `Here is what it writes after all ${count(lmEnd.step)} steps, from the same “Your lamp”.\nIt makes no sense, because model and text are very small. But now you see words and lines.`, pic: `The start “Your lamp”, and after it what the model wrote after ${count(lmEnd.step)} steps: ${lm.last[0]!.slice("Your lamp".length, 90).replace(/\n/g, " ")}`, panel: scene("trainingStart", 0) },
       ],
     },
     {
@@ -132,9 +140,11 @@ export const lesson: Lesson = {
         { say: "The loss falls, so the model gets better at this text. But is that what you want?\nYou want it to guess text that it has never seen.", pic: "The trained text, and next to it a new page with a question mark.", panel: scene("trainingStart", 21) },
         { say: "Say a student learns the answers of old exams by heart.\nThe old exams go well, and a new one does not. A model could do the same.", pic: "Old exams with ticks, and a new exam with crosses.", panel: scene("trainingStart", 22) },
         { say: "So keep some text aside, and never train on it.\nThe loss on it is the [[validation-loss|validation loss]]. The loss on the trained text is the training loss.", pic: "The pages in two piles. One trains the model, and one is kept aside. Each pile has its own loss.", panel: scene("trainingStart", 23) },
-        { say: "Try it with a much smaller model, a table.\nFor each token it holds its guess for the next one. So it sees only one token before.", pic: "In “Your lamp will”, only “will” is lit, and leads to the next token.", panel: scene("trainingStart", 24) },
-        { say: `The table trains on ${pages.pages} of Deskly’s help pages, and ${pages.kept.length} other pages are kept aside.\nOne time through all the training pages is an [[epoch|epoch]].`, pic: `${pages.pages} pages that train, ${pages.kept.length} that are kept aside, and an arrow once around the first pile with the name “1 epoch”.`, panel: scene("trainingStart", 25) },
-        { say: `At the start, it gives every token the same probability. This is a blind guess.\nIt has ${pages.vocabulary} tokens to choose from, and the loss of a blind guess is ${one(pages.blind)}.`, pic: `${pages.vocabulary} bars of the same height, and the loss ${one(pages.blind)}.`, panel: scene("trainingStart", 26) },
+        { say: "The kept text must not stand in the training text too, not even as a near copy.\nElse the model has seen the answers, and the validation loss looks better than it is.", pic: "A page in both piles, crossed out, and next to it a copy with one changed word.", panel: scene("trainingStart", 0) },
+        { say: "Try it with a much smaller model, a table. It has one row for each token, and one number for each possible next token.\nThe same training step changes these numbers.", pic: "A table. The row of “will” holds one number for each possible next token.", panel: scene("trainingStart", 0) },
+        { say: "Why a table? It trains in a second, and you will build it.\nIts numbers all start at 0, so at first every token gets the same probability.", pic: "The table full of zeros, and next to one row, bars of the same height.", panel: scene("trainingStart", 0) },
+        { say: `It trains on ${pages.pages} of Deskly’s help pages, and ${pages.kept.length} other pages are kept aside.\nOne time through all the training pages is an [[epoch|epoch]].`, pic: `${pages.pages} pages that train, ${pages.kept.length} that are kept aside, and an arrow once around the first pile with the name “1 epoch”.`, panel: scene("trainingStart", 0) },
+        { say: `Here the vocabulary has ${pages.vocabulary} tokens, so a blind guess has a loss of ${one(pages.blind)}.\nThe ${one(build.blind)} from before was for ${build.vocabulary} tokens.`, pic: `Two blind guesses next to each other: ${pages.vocabulary} tokens with ${one(pages.blind)}, and ${build.vocabulary} tokens with ${one(build.blind)}.`, panel: scene("trainingStart", 0) },
       ],
     },
     {
@@ -142,7 +152,7 @@ export const lesson: Lesson = {
       ask: `The model trains for ${last.epoch} epochs, and its training loss falls with each one. Where is the validation loss at the end?`,
       options: ["Close to the training loss, far below the start", "Above where it started, worse than a blind guess", "A little below the start, at its lowest point"], ok: 1, miss: {},
       hint: "The table only learns which token follows which on these pages. What does it do with other pages?",
-      then: [`In our run, the training loss fell to ${one(last.train)}. The validation loss was lowest, ${one(best.kept)}, after ${best.epoch} epochs, and ${one(last.kept)} after ${last.epoch}.`, `We tried ${little.length} choices of kept-aside pages, with ${pages.starts.length} starts each. All ${runs} runs ended above a blind guess.`],
+      then: [`In our run, the training loss fell to ${one(last.train)}. The validation loss was lowest, ${one(best.kept)}, after ${best.epoch} epochs, and ${one(last.kept)} after ${last.epoch}.`, `We tried ${little.length} choices of kept-aside pages, with ${pages.starts.length} starts each: other random numbers at the start, and another order of the text. All ${runs} runs ended above a blind guess.`],
     },
     {
       id: "over", kind: "show", title: "Overfitting",
@@ -151,20 +161,22 @@ export const lesson: Lesson = {
         { say: "So the model got better on the text that it saw, and worse on new text.\nThis is [[overfitting|overfitting]].", pic: "Two curves over the epochs. The training loss falls all the way. The validation loss falls, then rises.", panel: scene("trainingStart", 27) },
         { say: "Why worse than a blind guess? The table grew sure of what follows what on its own pages.\nOn other pages it is often wrong, and a sure wrong guess has a very large loss.", pic: "One token with one tall bar for the next token. On a new page, another token follows.", panel: scene("trainingStart", 28) },
         { say: `The first repair is to stop in time. Keep the model from the epoch with the lowest validation loss.\nIn our run, that was epoch ${best.epoch}.`, pic: `The lowest point of the validation curve is marked: epoch ${best.epoch}.`, panel: scene("trainingStart", 29) },
+        { say: "You chose that epoch by its validation loss, so this loss is a little too good.\nA third pile, the [[test-set|test set]], is used once at the end. Its loss is the honest one.", pic: "Three piles: training, validation and test set. The test set is opened once, at the end.", panel: scene("trainingStart", 0) },
         { say: "The second repair is more text.\nWe added our lessons about search to the training pages, and kept the same pages aside.", pic: "The training pile grows by a much larger pile of lessons. The kept-aside pile stays the same.", panel: scene("trainingStart", 30) },
-        { say: `The lowest validation loss was now ${range(build.more_text.many)}, and without the lessons ${range(build.more_text.few)}.\nBoth now used one vocabulary of ${build.vocabulary} tokens, so these numbers differ a little from before.`, pic: `Two bars of the lowest validation loss: ${range(build.more_text.few)} with the pages alone, and ${range(build.more_text.many)} with the lessons added.`, panel: scene("trainingStart", 31) },
+        { say: `The lowest validation loss with the pages alone was ${range(build.more_text.few)}, and with the lessons too, ${range(build.more_text.many)}.\nBoth runs used one vocabulary of ${build.vocabulary} tokens, so compare these two with each other.`, pic: `Two bars of the lowest validation loss: ${range(build.more_text.few)} with the pages alone, and ${range(build.more_text.many)} with the lessons added.`, panel: scene("trainingStart", 31) },
         { say: "So watch both losses.\nA falling training loss alone says nothing about new text.", pic: "The two curves again, both with their names.", panel: scene("trainingStart", 32) },
+        { say: "Even a good validation loss does not mean that nothing was learned by heart. A model can still repeat single passages.\nSo secrets stay out of the training text.", pic: "A good validation curve, and next to it one line of a secret that the model writes out again.", panel: scene("trainingStart", 0) },
       ],
     },
     {
       id: "over-ask", kind: "choice",
-      teach: ["Say your own training run saves the model at four places, and writes this log."],
-      panel: { p: "table", title: "Your run", head: ["Epochs", "Training loss", "Validation loss"], rows: [["2", "2.9", "4.4"], ["5", "2.1", "4.1"], ["10", "1.6", "4.3"], ["20", "1.2", "4.9"]] },
-      ask: "Which saved model do you keep?",
-      options: ["The one after 20 epochs", "The one after 10 epochs", "The one after 5 epochs"], ok: 2,
-      miss: { 0: "It has the lowest training loss, but it is the worst on new text.", 1: "Its validation loss is already rising again. An earlier one did better on new text." },
-      hint: "Which column says how the model does on text that it never saw?",
-      then: ["After 5 epochs the validation loss is lowest, 4.1. Later, only the training loss gets better."],
+      teach: ["Say your own training run saves the model four times, and writes this log."],
+      panel: { p: "table", title: "Your run", head: ["Epochs", "Training loss", "Validation loss"], rows: [["2", "2.9", "3.4"], ["5", "2.4", "3.0"], ["10", "2.0", "2.8"], ["20", "1.7", "2.7"]] },
+      ask: "The run stopped after 20 epochs. What do you do next?",
+      options: ["Stop here, as the validation loss is higher, so it overfits", "Train more, and keep watching the validation loss", "Keep the model after 5 epochs, before the gap grew"], ok: 1,
+      miss: { 0: "The validation loss is nearly always higher. Overfitting shows when it rises, and here it still falls.", 2: "Later models do better on new text: the validation loss fell to 2.7. A gap alone is no reason to go back." },
+      hint: "Look at the direction of the validation loss, and not at its distance to the other one.",
+      then: ["Both losses still fall, so the model still learns things that help on new text. Stop when the validation loss rises."],
     },
     {
       id: "base", kind: "show", title: "What comes out: a base model",
@@ -172,7 +184,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "What do you have after a long pretraining? A [[base-model|base model]].\nSo what does it do when you type a question?", pic: "The finished model, and a question typed to it.", panel: scene("trainingStart", 33) },
         { say: "It was trained for one thing: to continue a text.\nSo after “How do I return a lamp?” it can just as well write more questions.", pic: "Say the model continues the question with two more questions.", panel: scene("trainingStart", 34) },
-        { say: "It does not yet answer like an assistant.\nMaking it one takes more training, on other text.", pic: "The base model, then a box for more training, then an assistant.", panel: scene("trainingStart", 35) },
+        { say: "It does not yet answer like an assistant.\nMaking it one takes more training, on other text. This is post-training.", pic: "The base model, then a box for more training, then an assistant.", panel: scene("trainingStart", 35) },
         { say: "Its pretraining text was collected at some time, and then the collecting stopped.\nThat date is its [[knowledge-cutoff|knowledge cut-off]].", pic: "A line of time. The pretraining text stops at one point, marked “knowledge cut-off”.", panel: scene("trainingStart", 36) },
         { say: "For the model Llama 3.1, the pretraining text ends in December 2023.\nWhat your shop changed last week is not in it.", pic: "The line of time with “December 2023” at the cut-off, and a new price list far behind it.", panel: scene("trainingStart", 37) },
         { say: "So for new facts you do what you know already.\nYou put them into the prompt.", pic: "The new price list goes into the prompt.", panel: scene("trainingStart", 38) },
@@ -180,10 +192,10 @@ export const lesson: Lesson = {
     },
     {
       id: "base-ask", kind: "choice",
-      ask: "A model’s pretraining text ends in December 2023. Deskly made its return time longer in 2025. You ask the model for it, with no page in the prompt. What do you expect?",
-      options: ["It says that it can’t know, because its text ends before 2025", "It can give an old or a usual time, and sound sure", "It gives the new time, because it learns from each question"], ok: 1,
-      miss: { 0: "A model writes likely tokens. Nothing makes it notice that a newer fact exists.", 2: "Asking is not training. The model is stateless, and its parameters stay as they are." },
-      hint: "What does the model write when it never read the fact?",
+      ask: "A base model’s pretraining text ends in December 2023. Deskly made its return time longer in 2025. You ask it for the return time, with no page in the prompt. What do you expect?",
+      options: ["It always says that it can’t know, because its text ends before 2025", "It can write an old or a usual time, and sound sure", "It writes the new time, because it learns from each question"], ok: 1,
+      miss: { 0: "A base model writes likely tokens. An assistant may warn you that it can’t know, but you can’t rely on that.", 2: "Asking is not training. The model is stateless, and its parameters stay as they are." },
+      hint: "What does a model write when it never read the fact?",
       then: ["The new time is not in its text. So it can write an older or a common one, which is a hallucination. Put the page into the prompt."],
     },
     {
@@ -193,7 +205,7 @@ export const lesson: Lesson = {
         { say: "Follow one exercise through. The model starts with random parameters.\nThe training text gives it “Your lamp will”, and hides the next token.", pic: "The first of five boxes, the text, is marked: “Your lamp will ?”.", panel: scene("trainingStart", 39) },
         { say: "The model gives each possible next token a probability.\nThe text says “arrive”, and the loss turns its probability into one number.", pic: "The boxes “probabilities” and “loss” are marked in turn.", panel: scene("trainingStart", 40) },
         { say: "One training step changes the parameters that played a part, a little.\nThen comes the next place, very many times.", pic: "The box “step” is marked, and an arrow leads back to the text.", panel: scene("trainingStart", 41) },
-        { say: "From time to time, you measure the validation loss on the kept-aside text.\nWhen it stops falling, you stop.", pic: "A pile of kept-aside pages next to the circle, with its loss.", panel: scene("trainingStart", 42) },
+        { say: "With little text, or in fine-tuning, you stop when the validation loss rises.\nA large pretraining plans its steps before the start, and reads its text about once.", pic: "A pile of kept-aside pages next to the circle, with its loss. Under it, a plan with a fixed number of steps.", panel: scene("trainingStart", 42) },
         { say: "What comes out is a base model.\nAll that it learned came from these guesses, and its text ends at the cut-off.", pic: "An arrow leaves the circle to the finished base model.", panel: scene("trainingStart", 43) },
       ],
     },
@@ -206,9 +218,9 @@ export const lesson: Lesson = {
         { say: "Say after “your”, you counted “order” 6 times and “lamp” 2 times.\nDivide each count by the total, 8: “order” gets 75%, and “lamp” 25%.", pic: "One row of the table: order 6, lamp 2, then the same as 75% and 25%.", panel: scene("trainingStart", 45) },
         { say: "It works. But one token before is very little.\nAfter “the”, a great many words can come.", pic: "The word “the”, with a long list of possible next words.", panel: scene("trainingStart", 46) },
         { say: "So look at more tokens before. Now the table needs a row for each group of tokens.\nHow many of these groups has your text ever shown?", pic: "The rows of the table now start with two and more tokens, and there are far more rows.", panel: scene("trainingStart", 47) },
-        { say: `We kept one of our lessons aside, “Document parsing”, and counted the rest, about ${text} tokens.\nThen we looked at every place in the lesson.`, pic: `A pile of counted text, and the lesson “Document parsing” next to it, with one place marked.`, panel: scene("trainingStart", 48) },
-        { say: `Take the token before a place, and the token that stands there.\nAt ${share(near)} of the places, these two never stand together in the counted text.`, pic: `A bar: for ${share(near)} of the places, the count is 0.`, panel: scene("trainingStart", 49) },
-        { say: `Now take ${far.before} tokens before the place, and the one that stands there.\nFor ${share(far)} of the places, the counted text never has this group.`, pic: `A second, much longer bar: ${share(far)}.`, panel: scene("trainingStart", 50) },
+        { say: `We kept one of our lessons aside, “Document parsing”, and counted the rest, about ${text} tokens.\nThen we looked at every position in the lesson.`, pic: `A pile of counted text, and the lesson “Document parsing” next to it, with one position marked.`, panel: scene("trainingStart", 48) },
+        { say: `Take the token before a position, and the token that stands there.\nAt ${share(near)} of the positions, these two never stand together in the counted text.`, pic: `A bar: for ${share(near)} of the positions, the count is 0.`, panel: scene("trainingStart", 49) },
+        { say: `Now take ${far.before} tokens before the position, and the one that stands there.\nFor ${share(far)} of the positions, the counted text never has this group.`, pic: `A second, much longer bar: ${share(far)}.`, panel: scene("trainingStart", 50) },
         { say: "Then the count is 0, so the probability is 0.\nThat means “impossible”, but the lesson shows that it happens.", pic: "A row with the count 0 and the probability 0%, next to the same group in the lesson, with a cross.", panel: scene("trainingStart", 51) },
       ],
     },
@@ -216,13 +228,15 @@ export const lesson: Lesson = {
       id: "share", kind: "show", title: "Better counting, and why it is not enough",
       keep: "Back-off makes counting strong. A model with shared parameters can also learn from similar sentences.",
       beats: [
-        { say: "People fixed this long ago. When a long group was never seen, you fall back to a shorter one.\nThis is [[back-off|back-off]].", pic: "A long group with the count 0, then a shorter group below it with a count.", panel: scene("trainingStart", 52) },
-        { say: `We counted like this, with up to 2 tokens before. On the lesson “Document parsing”, the validation loss is ${one(build.backoff)}.\nMore tokens before did not lower it, and a blind guess has ${one(build.blind)}.`, pic: `Two bars: blind guess ${one(build.blind)}, and counting with back-off ${one(build.backoff)}.`, panel: scene("trainingStart", 53) },
-        { say: `Our small transformer reaches ${one(lmBest)} on the same lesson, at its best.\nSo on a text this small, counting wins.`, pic: `A third bar, the small transformer: ${one(lmBest)}, a little longer than the bar of counting.`, panel: scene("trainingStart", 54) },
-        { say: "Why then a model with parameters? Counting only knows the groups that it has seen.\nAnd a new sentence is likely to differ from all sentences in the training text.", pic: "A new sentence next to the training text. No line there is the same.", panel: scene("trainingStart", 55) },
-        { say: "Bengio and others showed a way in 2003: parameters that all words share.\nSuch a model, they argue, also learns from similar sentences.", pic: "Two similar sentences use the same parameters.", panel: scene("trainingStart", 56) },
-        { say: "Say it read “The parcel is late”. That can help it with “The package is late”.\nA count table has one row for each, and they share nothing.", pic: "A table with two separate rows, and a model in which both sentences meet.", panel: scene("trainingStart", 57) },
-        { say: "Our text is far too small to show this.\nThe large language models that you use are models with shared parameters.", pic: "A small pile of our text next to a huge one.", panel: scene("trainingStart", 58) },
+        { say: "People fixed this long ago. When a long group was never seen, use a shorter one too.\nThis idea is called [[back-off|back-off]].", pic: "A long group with the count 0, and a shorter group below it with a count.", panel: scene("trainingStart", 0) },
+        { say: `We did something close: at each position, we mixed the counts of the long group and the shorter ones.\nWith up to 2 tokens before, the validation loss on “Document parsing” was ${one(build.backoff)}.`, pic: `Counts for 2 tokens, 1 token and no token before flow into one probability. Next to it: ${one(build.backoff)}.`, panel: scene("trainingStart", 0) },
+        { say: `Counted this way, more tokens before did not help.\nA blind guess has ${one(build.blind)}, so counting learned a lot.`, pic: `Two bars: blind guess ${one(build.blind)}, and counting ${one(build.backoff)}.`, panel: scene("trainingStart", 0) },
+        { say: `Our small transformer reaches ${one(lmBest)} on the same lesson, at its best.\nWith other settings it came to ${one(better)}.`, pic: `Two more bars: the small transformer ${one(lmBest)}, and with other settings ${one(better)}.`, panel: scene("trainingStart", 0) },
+        { say: `A better way of counting reached ${one(build.kneser_ney)} in the same test.\nOn a text this small, counting stayed ahead.`, pic: `A last bar, better counting: ${one(build.kneser_ney)}, the shortest.`, panel: scene("trainingStart", 0) },
+        { say: "Why then a model with parameters? Counting only knows the groups that it has seen.\nAnd a new sentence is likely to differ from all sentences in the training text.", pic: "A new sentence next to the training text. No line there is the same.", panel: scene("trainingStart", 0) },
+        { say: "Bengio and others showed a way in 2003: parameters that all words share.\nSuch a model, they argue, also learns from similar sentences.", pic: "Two similar sentences use the same parameters.", panel: scene("trainingStart", 0) },
+        { say: "In a transformer, “parcel” and “package” can get vectors that are near each other.\nSo what it learns about one helps with the other. A count table shares nothing, and yours neither.", pic: "The vectors of “parcel” and “package” close together, and a count table with two separate rows.", panel: scene("trainingStart", 0) },
+        { say: "Our text is far too small to show this.\nThe large language models that you use are models with shared parameters.", pic: "A small pile of our text next to a huge one.", panel: scene("trainingStart", 0) },
       ],
     },
     {
@@ -237,15 +251,16 @@ export const lesson: Lesson = {
         { say: "Why not take 1 − p? Then even a very bad guess costs at most 1.\nWith −ln p, 100% costs 0, 50% costs 0.69, and 1% costs 4.6.", pic: "Two curves: 1 − p stays under 1. −ln p is 0 at 100%, and climbs steeply towards 0%.", panel: scene("trainingStart", 64) },
         { say: "This is the [[cross-entropy|cross-entropy loss]].\nIn short: loss = −ln p, where p is the probability of the right token.", pic: "The formula, with the numbers of “arrive” under it.", panel: scene("trainingStart", 65) },
         { say: "And a blind guess among V tokens? Each one has the probability 1 ÷ V.\nSo its loss is −ln(1 ÷ V), which is the same as ln V.", pic: "V bars of the same height, and the loss ln V.", panel: scene("trainingStart", 66) },
+        { say: `People often report [[perplexity|perplexity]], which is e to the loss. For a loss of ${one(lmBest)}, it is about ${Math.round(Math.exp(Number(one(lmBest))))}.\nThe model is as unsure as with a choice between ${Math.round(Math.exp(Number(one(lmBest))))} equally likely tokens.`, pic: `The loss ${one(lmBest)}, then e to ${one(lmBest)}, then ${Math.round(Math.exp(Number(one(lmBest))))} bars of the same height.`, panel: scene("trainingStart", 0) },
       ],
     },
     {
       id: "byhand-ask", kind: "number",
-      teach: [`The vocabulary of the small model in the lesson on tokens has ${count(tokens.vocabulary.qwen.entries)} entries.`],
-      ask: "What is the loss of a blind guess among all of them?",
-      value: Number(two(Math.log(tokens.vocabulary.qwen.entries))), tolerance: 0.02,
-      hint: "It is ln V. A calculator has a key with the name ln.",
-      then: [`ln ${count(tokens.vocabulary.qwen.entries)} = ${two(Math.log(tokens.vocabulary.qwen.entries))}. With ${build.vocabulary} tokens it is ${two(build.blind)}. The loss of our new transformer started there, at ${one(lmStart.train)}: before training, its guess is almost blind.`],
+      teach: ["A new model starts with a loss of 6.9, and that is a blind guess."],
+      ask: "About how many tokens does its vocabulary have?",
+      value: 1000, tolerance: 50,
+      hint: "For a blind guess, the loss is ln V. So V is e to the loss.",
+      then: ["e to 6.9 is about 990, so it has about 1,000 tokens."],
     },
     {
       id: "nudge", kind: "show", title: "Which way should each logit go?",
@@ -301,7 +316,7 @@ export const lesson: Lesson = {
       ask: `After the step with learning rate ${rateTen.rate}, what is the loss where the text says “be”?`,
       options: [`About ${two(hand.other_loss)}, as before, because the step used the other sentence`, "About 1, a little worse than before", `About ${Math.round(rateTen.other_loss)}, many times worse than before`], ok: 2, miss: {},
       hint: "“Arrive” now has almost all of the probability. What is left for “be”?",
-      then: [`It is ${one(rateTen.other_loss)}. With rate 1 it is ${two(rateOne.other_loss)}. “Arrive” took almost all of the probability, so “be” has almost none.`, `We also trained the table for ${count(STEPS)} steps with each rate. On the kept-aside lesson, the validation loss ended at ${one(slow.end)} with rate ${slow.rate}, ${one(usual.end)} with rate ${usual.rate}, and ${one(fast.end)} with rate ${fast.rate}. A blind guess has ${one(build.blind)}.`, `Too small is slow, and too large does damage. Rate 1 is easy to calculate, and not the best. Over ${longer.epochs} epochs of the same text, so far more steps, rate 0.3 reached ${two(longer.lowest)} at its lowest, and rate 1 ${two(usually.lowest)}.`],
+      then: [`It is ${one(rateTen.other_loss)}. With rate 1 it is ${two(rateOne.other_loss)}. “Arrive” took almost all of the probability, so “be” has almost none.`, `We also trained the table for ${count(STEPS)} steps with each rate. On the kept-aside lesson, the validation loss ended at ${one(slow.end)} with rate ${slow.rate}, ${one(usual.end)} with rate ${usual.rate}, and ${one(fast.end)} with rate ${fast.rate}. A blind guess has ${one(build.blind)}.`, "Too small is slow, and too large does damage, so try some. Rate 1 is easy to calculate with, and it fits only this table."],
     },
     {
       id: "layers", kind: "show", title: "From logits to all parameters",
@@ -311,18 +326,18 @@ export const lesson: Lesson = {
         { say: "A transformer stores no logits. They come out of its layers, so a step must change the parameters.\nThen the logits come out different.", pic: "A stack of layers with the logits at its end. The numbers in the layers are lit.", panel: scene("trainingStart", 83) },
         { say: "So each parameter needs a gradient of its own.\n[[backpropagation|Backpropagation]] calculates them all, from the loss back through the layers.", pic: "An arrow runs from the loss back through each layer.", panel: scene("trainingStart", 84) },
         { say: "Then each parameter moves by the same rule, or by a finer form of it:\nold − learning rate × gradient.", pic: "The rule next to one parameter in one layer.", panel: scene("trainingStart", 85) },
-        { say: "One guess alone pulls only its own way. So real training takes many guesses at once, a [[batch|batch]].\nThe step uses the mean of their gradients.", pic: "Several guesses with arrows in different ways, and one mean arrow.", panel: scene("trainingStart", 86) },
+        { say: "One guess alone pulls only its own way. That is why a step takes a whole batch.\nIt uses the mean of their gradients.", pic: "Several guesses with arrows in different ways, and one mean arrow.", panel: scene("trainingStart", 86) },
         { say: "In real work, you write none of this. PyTorch calculates the gradients.\nThe library Transformers from Hugging Face has a ready training loop.", pic: "Two names with their jobs: PyTorch for the gradients, and Transformers for the loop.", panel: scene("trainingStart", 87) },
+        { say: `And which learning rate? Our small transformer uses 0.003. With the table’s rate 1, its loss went above ${Math.floor(rateOneLoss / 100) * 100}.\nSo start with the default of your library or model card.`, pic: `Two loss curves of the transformer: with 0.003 it falls, and with rate 1 it jumps above ${Math.floor(rateOneLoss / 100) * 100}.`, panel: scene("trainingStart", 0) },
       ],
     },
     {
       id: "size", kind: "show", title: "How large real pretraining is",
       keep: "Real pretraining uses trillions of tokens and thousands of chips. The loss and the steps stay the same idea.",
       beats: [
-        { say: `The table that you build learns from about ${text} tokens. One real model, DeepSeek-V3, was pretrained on 14.8 trillion.\nThat is about ${times} million times as many.`, pic: `Two bars: ${text} tokens, and 14.8 trillion tokens. The first one can’t be seen.`, panel: scene("trainingStart", 88) },
-        { say: `That model has ${big.parameters} parameters.\nOur small transformer has about ${parameters}.`, pic: "The two numbers of parameters next to each other.", panel: scene("trainingStart", 89) },
-        { say: `Its pretraining ran on ${big.chips} H800 graphics processors, chips that do many multiplications at once.\nIt took less than two months.`, pic: `${big.chips} chips, and a calendar with two months.`, panel: scene("trainingStart", 90) },
-        { say: "So you rarely pretrain a large model yourself. You take one that is pretrained already.\nBut loss, steps and validation loss matter again when you fine-tune one.", pic: "A finished base model, and an arrow to fine-tuning with a loss curve.", panel: scene("trainingStart", 91) },
+        { say: `Our small transformer learned from about ${text} tokens. DeepSeek-V3 was pretrained on 14.8 trillion, about ${times} million times as many.\nIt has ${big.parameters} parameters, about 37 billion of them for each token.`, pic: `Two bars: ${text} tokens, and 14.8 trillion tokens. The first one can’t be seen.`, panel: scene("trainingStart", 0) },
+        { say: `It ran on ${big.chips} H800 graphics processors, chips that do many multiplications at once, for less than two months.\nThe loop is the one you know: guess, loss, step.`, pic: `${big.chips} chips around the loop: guess, loss, step.`, panel: scene("trainingStart", 0) },
+        { say: "So you rarely pretrain a large model yourself. You take a finished one.\nBut loss, steps and validation loss matter again when you fine-tune it.", pic: "A finished base model, and an arrow to fine-tuning with a loss curve.", panel: scene("trainingStart", 0) },
       ],
     },
     {
@@ -332,6 +347,7 @@ export const lesson: Lesson = {
         "`loss(logits, right)` gives −ln of the probability of the right token. `gradient(logits, right)` gives one gradient for each logit.",
         "`step(logits, gradients, rate)` gives the new logits. `train(table, pairs, rate)` takes one step for each pair, and returns the table.",
         "The table holds one row of logits for each token: its guess for the next token. Each pair is a token and the token after it.",
+        `The run below takes ${count(STEPS)} steps of the ${count(build.pairs)} pairs. That is less than one epoch, so the table does not overfit yet.`,
       ],
       given: `import random, re
 from math import exp, log
@@ -475,7 +491,7 @@ def write(table, start, number=30, seed=1):
         },
         {
           title: "The training loop",
-          say: "The table has one row of logits for each token: its guess for the next token. `pairs` holds each token of the text, `now`, with the token `after` it. One step uses one pair. Which row do you change, and which token is the right one?",
+          say: "The table has one row of logits for each token: its guess for the next token. `pairs` holds each token of the text, `now`, with the token `after` it. One step uses one pair. In the tests, `train(zeros(3), [(0, 1)], 1)` has 3 tokens and one pair, token 0 followed by token 1. A `[1]` after it gives the row of token 1. Which row do you change, and which token is the right one?",
           code: `def train(table, pairs, rate):
     for now, after in pairs:
         logits = table[___]
@@ -567,17 +583,18 @@ def train(table, pairs, rate):
 `,
       then: [
         `On the kept-aside lesson, the validation loss falls from ${two(build.blind)} to ${two(usual.end)}, and the text is still nonsense. The table sees only one token before, and a transformer sees many.`,
-        `On the training text, no table of this kind can get below ${two(build.floor)}, the loss of the plain counts. Yours stays above it, as it must. A loss below it would show a mistake in the code.`,
+        `On the training text, no table of this kind can get below ${two(build.floor)}: the plain counts of this text are already the best numbers that it can have. A loss below it would show a mistake in the code.`,
+        `You took ${count(STEPS)} steps, less than one epoch of ${count(build.pairs)} pairs. So this table does not overfit yet, and its validation loss still falls.`,
       ],
       own: {
-        say: "Here, the model is one table. On your own computer, you can train a small transformer on the same text. It is free, and nothing is sent away.",
+        say: "Here, the model is one table. On your own computer, you can train a small transformer on the same text. It is free, and nothing is sent away. It keeps a copy of the model with the lowest validation loss.",
         steps: [
           { say: "Install Python, and then PyTorch with the command pip install torch numpy.", links: [{ title: "Python", url: "https://www.python.org/downloads/" }, { title: "PyTorch", url: "https://pytorch.org/get-started/locally/" }] },
           { say: "Download the text of the build.", links: [{ title: "tiny_text.json", url: "/data/tiny_text.json" }] },
           { say: "Save this program as tiny_lm.py, next to the text.", code: { text: OWN_LM, name: "tiny_lm.py", python: true } },
           { say: "Run it with python3 tiny_lm.py. It needs no graphics card, and about a minute on a recent laptop." },
         ],
-        then: `Watch the two losses. In our runs, the validation loss was lowest near ${one(lmBest)} and then rose, while the training loss fell to ${one(lmEnd.train)}. It overfits too.`,
+        then: `Watch the losses. In our runs, the validation loss was lowest near ${one(lmBest)} and then rose, while the training loss fell to ${one(lmEnd.train)}. It overfits too, so the program writes its text from the kept copy.`,
       },
     },
   ],
@@ -589,9 +606,9 @@ def train(table, pairs, rate):
   sources: [
     { title: "The Llama 3 Herd of Models", from: "Grattafiori and others, Meta", url: "https://arxiv.org/abs/2407.21783", year: 2024, backs: "Pretraining is next-token prediction on a large text, measured on held-out text, and the text has a cut-off." },
     { title: "Speech and Language Processing, chapter 7", from: "Jurafsky and Martin", url: "https://web.stanford.edu/~jurafsky/slp3/7.pdf", year: 2026, backs: "Nobody labels the text, the loss uses the probability of the right next token, and training uses batches." },
-    { title: "Speech and Language Processing, chapter 4", from: "Jurafsky and Martin", url: "https://web.stanford.edu/~jurafsky/slp3/4.pdf", year: 2026, backs: "A step goes against the gradient, a learning rate can be too large, and you stop when the held-out loss rises." },
     { title: "Machine Learning Glossary", from: "Google", url: "https://developers.google.com/machine-learning/glossary", year: 2026, backs: "Overfitting, more text as a repair, and the base model." },
     { title: "A Neural Probabilistic Language Model", from: "Bengio and others", url: "https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf", year: 2003, backs: "New sentences differ from training sentences, and shared parameters can learn from similar ones." },
+    { title: "Memorization Without Overfitting", from: "Tirumala and others", url: "https://arxiv.org/abs/2205.10770", year: 2022, backs: "A model can learn parts of its text by heart before it overfits." },
     { title: "DeepSeek-V3 Technical Report", from: "DeepSeek-AI", url: "https://arxiv.org/abs/2412.19437", year: 2024, backs: "The tokens, parameters, chips and time of one real pretraining." },
   ],
 };

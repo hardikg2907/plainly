@@ -3,7 +3,7 @@
 # public/data/tiny_text.json, the text of the build, stays as it is, so the numbers hold when a lesson changes.
 # With --text, it is cut again from the lessons and help pages (needs node).
 # The runs of the small transformer stay as they are in training.json. With --train, they run again (needs uv).
-import ast, collections, json, math, pathlib, random, re, subprocess, sys, tempfile
+import collections, json, math, os, pathlib, random, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEXT = ROOT / "public/data/tiny_text.json"
@@ -185,6 +185,38 @@ def backoff_loss(train_docs, held_docs, size, V):
     return total / number
 
 
+def kneser_ney_loss(train_docs, held_docs, size, V, discount=0.75):
+    """A better way of counting: a shorter group counts after how many different tokens a token was seen (Kneser-Ney)."""
+    counts = [collections.defaultdict(collections.Counter) for _ in range(size)]
+    for d in train_docs:
+        for i, w in enumerate(d):
+            if i >= size - 1:
+                counts[size - 1][tuple(d[i - size + 1:i])][w] += 1
+    full = [collections.defaultdict(collections.Counter) for _ in range(size)]
+    for d in train_docs:
+        for i, w in enumerate(d):
+            for k in range(size):
+                if i >= k:
+                    full[k][tuple(d[i - k:i])][w] += 1
+    for k in range(size - 1):
+        for context, row in full[k + 1].items():
+            for w in row:
+                counts[k][context[1:]][w] += 1
+    total, number = 0.0, 0
+    for d in held_docs:
+        for i in range(1, len(d)):
+            p = 1 / V
+            for k in range(min(size, i + 1)):
+                row = counts[k].get(tuple(d[i - k:i]))
+                if not row:
+                    break
+                n = sum(row.values())
+                p = max(row[d[i]] - discount, 0) / n + discount * len(row) / n * p
+            total -= math.log(p)
+            number += 1
+    return total / number
+
+
 # ---- by hand ----
 
 def hand():
@@ -253,36 +285,34 @@ def build_numbers(data):
     def lowest_on_kept_pages(a):
         return [min(r["kept"] for r in epochs(a, kept_pages, V, 6, seed)) for seed in (1, 2, 3)]
 
-    def lowest_at_rate(rate):
-        table, lows = zeros(V), []
-        for _ in range(5):
-            train(table, every, rate)
-            lows.append(text_loss(table, kept_lesson))
-        return {"rate": rate, "lowest": min(lows), "epochs": len(lows)}
-
     lengths = {name: sum(map(len, data[name])) for name in ("pages", "lessons", "kept_lesson")}
     return {"vocabulary": V, "blind": math.log(V), "pairs": len(every), "few_pairs": len(few), "kept_pairs": len(kept_lesson),
             "lessons": len(data["lessons"]), "pages": len(data["pages"]), "tokens": lengths, "floor": floor(every),
             "rates": [curve(rate) for rate in (0.1, 1, 10)],
-            "longer": [lowest_at_rate(rate) for rate in (0.3, 1)],
             "never_seen": [never_seen(docs, data["kept_lesson"], size) for size in (2, 3, 4, 5)],
             "backoff": backoff_loss(docs, data["kept_lesson"], 3, V),
+            "kneser_ney": kneser_ney_loss(docs, data["kept_lesson"], 3, V),
             "longer_backoff": [{"before": size - 1, "loss": backoff_loss(docs, data["kept_lesson"], size, V)} for size in (4, 5)],
             "more_text": {"few": lowest_on_kept_pages(few), "many": lowest_on_kept_pages(every)}}
 
 
 # ---- the small transformer, the program that the lesson offers ----
 
-def transformer():
+def transformer(changes, seeds):
+    """Runs the program of the lesson, as it is or with some lines changed."""
     program = OWN.read_text().split("`", 1)[1].rsplit("`", 1)[0].replace("\\\\", "\\")
+    for old, new in changes:
+        assert old in program, old
+        program = program.replace(old, new)
     runs = []
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         (folder / "tiny_lm.py").write_text(program)
         (folder / "tiny_text.json").write_bytes(TEXT.read_bytes())
-        for seed in (1, 2, 3):
+        for seed in seeds:
             subprocess.run(["uv", "run", "--python", "3.13", "--with", "torch", "--with", "numpy", "python", "-I", "tiny_lm.py",
-                            "tiny_text.json", "--seed", str(seed), "--out", "run.json"], check=True, cwd=folder)
+                            "tiny_text.json", "--seed", str(seed), "--out", "run.json"], check=True, cwd=folder,
+                           env={**os.environ, "OMP_NUM_THREADS": "4"})
             run = json.loads((folder / "run.json").read_text())
             for row in run["curve"]:
                 row.pop("seconds")
@@ -290,15 +320,26 @@ def transformer():
     return runs
 
 
+# Other settings, tried to see whether the small transformer can pass the counts.
+BETTER = [("DROPOUT = 0.1", "DROPOUT = 0.3"),
+          ("model = TinyLM(len(vocab))\n", "model = TinyLM(len(vocab))\n    model.logits.weight = model.token.weight\n")]
+# The learning rate of the table, on the transformer.
+RATE_ONE = [("RATE = 0.003 ", "RATE = 1.0   "), ("STEPS = 1500", "STEPS = 300")]
+
+
 def main():
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     if "--text" in sys.argv:
         cut_text()
     data = json.loads(TEXT.read_text())
-    runs = transformer() if "--train" in sys.argv else old.get("transformer")
-    if runs is None:
+    if "--train" in sys.argv:
+        runs = {"transformer": transformer([], (1, 2, 3)), "better": transformer(BETTER, (1, 2, 3)),
+                "rate_one": transformer(RATE_ONE, (1,))}
+    else:
+        runs = {name: old.get(name) for name in ("transformer", "better", "rate_one")}
+    if not all(runs.values()):
         raise SystemExit("There are no runs of the transformer yet. Run it once with --train.")
-    out = {"hand": hand(), "build": build_numbers(data), "little": little(), "transformer": runs}
+    out = {"hand": hand(), "build": build_numbers(data), "little": little(), **runs}
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 
 
