@@ -2,17 +2,12 @@ import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BOX, BOX_WEIGHTS, EARLY, FFN_IN, FFN_NEW, FFN_OUT, LIGHT_ID, OWN, ROOM, ROOM_WEIGHTS } from "./inside.data";
-import { Ask, Bars, Frame, Mark, now, Note, Title, wait } from "./shapes";
+import { Ask, Frame, Mark, now, Note, Title, wait } from "./shapes";
 import { Tok } from "./tokens";
+import { ARROW, BOXED, Down, Logits, Named, Part, Table } from "./parts";
 import { Fan, type FanItem, thick, Vec } from "./vector";
 
 export const WIDE = "mx-auto w-full max-w-[30em] min-[900px]:text-[1.15em]";
-export const BOXED = "rounded-md border bg-card px-[0.6em] py-[0.3em]";
-export const ARROW = "size-[1.2em] shrink-0 text-muted-foreground";
-
-export const Named = ({ name, children, className }: { name: ReactNode; children: ReactNode; className?: string }) => (
-  <span className={cn("flex flex-col items-center gap-[0.3em] text-center", className)}>{children}<span className="t-small text-muted-foreground">{name}</span></span>
-);
 
 export const BOXMSG = ["The", "box", "is", "light"], ROOMMSG = ["The", "room", "is", "light"];
 
@@ -202,10 +197,6 @@ export function InBack({ at }: { at: number }) {
   );
 }
 
-/** A box of the diagram of one layer. */
-export const Part = ({ children, on, className, ms }: { children: ReactNode; on?: boolean; className?: string; ms?: number }) => (
-  <p className={cn("rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.9em] py-[0.45em] text-center font-semibold", on && "border-foreground bg-accent", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</p>
-);
 /** The layers, from the first at the bottom to the last on top. */
 export const Stack = ({ title }: { title?: string }) => (
   <div className="mx-auto flex w-full max-w-[18em] items-stretch gap-[0.7em]">
@@ -217,12 +208,8 @@ export const Stack = ({ title }: { title?: string }) => (
     </div>
   </div>
 );
-const Down = ({ ms = 0 }: { ms?: number }) => <ArrowDownIcon aria-hidden="true" className={cn(ARROW, "sc-fade mx-auto")} style={wait(ms)} />;
 const Row4 = ({ children }: { children: (t: string, i: number) => ReactNode }) => <div className="grid grid-cols-4 gap-[0.4em]">{BOXMSG.map((t, i) => <div key={t} className="flex flex-col items-center gap-[0.25em]">{children(t, i)}</div>)}</div>;
 const Numbers = ({ list, on }: { list: (string | number)[]; on?: boolean }) => <span className={cn(BOXED, "font-semibold whitespace-nowrap tabular-nums", on && "border-foreground bg-accent")}>[{list.join(", ")}]</span>;
-const SHADE = ["bg-foreground/10", "bg-foreground/30", "bg-foreground/55", "bg-foreground/80"];
-/** Each table of a model has its own numbers, so each gets its own `seed`. */
-const Table = ({ seed = 1 }: { seed?: number }) => <span aria-label="a table of numbers" role="img" className="grid grid-cols-3 gap-[0.15em] rounded-md border bg-card p-[0.35em]">{Array.from({ length: 9 }, (_, i) => <i key={i} className={cn("block size-[0.8em] rounded-[0.1em]", SHADE[(i * (seed + 1) * 3 + seed * 5 + (i >> (seed % 3))) % 4])} />)}</span>;
 
 export function InLayer({ at }: { at: number }) {
   if (at <= 1) {
@@ -281,14 +268,6 @@ export function InLayer({ at }: { at: number }) {
   }
   return <Stack title="Many layers" />;
 }
-
-const NEXT = [["be", 2, 66.5], ["arrive", 1, 24.5], ["ship", 0, 9]] as const;
-const Logits = ({ probs }: { probs?: boolean }) => (
-  <div className="w-full">
-    {probs ? null : <Title className="!mb-[0.3em]">Say these are next tokens</Title>}
-    <Bars label="4em" room={probs ? "3.4em" : "5.5em"} thick="1.2em" gap="0.35em" step={90} rows={NEXT.map(([w, logit, p], i) => ({ label: w, value: probs ? p / 100 : logit / 3, text: probs ? `${p}%` : `logit ${logit}`, tone: probs && !i ? "ink" : "quiet", strong: probs && !i }))} />
-  </div>
-);
 
 export function InModel({ at }: { at: number }) {
   if (at === 0) {

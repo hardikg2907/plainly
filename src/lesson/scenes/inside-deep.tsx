@@ -1,7 +1,8 @@
 import { ArrowDownIcon, ArrowRightIcon, ClockIcon, SearchIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ARROW, BOXED, BOXMSG, Grid, Legend, Named, Part, ROOMMSG, WIDE } from "./inside";
+import { BOXMSG, Grid, Legend, ROOMMSG, WIDE } from "./inside";
+import { ARROW, BOXED, Named, Part } from "./parts";
 import { AVERAGE_OF_ALL, BOX, CHANCE, GROWTH, HEAD_RESULTS, HEADS, HEADS_JOINED, HEADS_NEW, HELLO, LAYER, LAYERS, LEFT, LONG, MEAN, MISS, MODEL, MONEY_WEIGHTS, MOST, NEAREST, NEW_KIND, OF, ONE_HEAD, ONE_VECTOR, OWN, PLACED, QUERIES, QUERY_ROW, ROOM, SAME_FORM, SAME_KIND, SCORES, SENTENCES, SHARE, SHOP, SHORT } from "./inside.data";
 import { Bars, Formula, now, Say, Title, wait } from "./shapes";
 import { Tok } from "./tokens";

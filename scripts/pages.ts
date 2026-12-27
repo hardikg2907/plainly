@@ -19,15 +19,16 @@ const SRC = `${ROOT}src/`;
 const PER_LESSON = 0.35, PER_WORD = 0.1;
 const LIMITS: Record<string, { js: number; html: number }> = {
   course: { js: 112, html: 11 },
-  // 24, because a lesson page repeats all its words for a reader without scripts, and the longest takes 23 KB.
-  lesson: { js: 180, html: 24 },
+  // 26, because a lesson page repeats all its words for a reader without scripts, and the longest takes 25 KB.
+  lesson: { js: 180, html: 26 },
   round: { js: 132, html: 11 },
   practice: { js: 108, html: 11 },
   interview: { js: 107, html: 11 },
   question: { js: 106, html: 11 },
   drill: { js: 111, html: 11 },
   project: { js: 117, html: 11 },
-  words: { js: 103, html: 3 },
+  // 106, because the words page loads the text of every word, and the chapter on models has many.
+  words: { js: 106, html: 3 },
   other: { js: 127, html: 11 },
 };
 export function kindOf(path: string) {
