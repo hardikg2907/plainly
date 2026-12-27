@@ -29,10 +29,10 @@ export const round: Round = [
     ask: "Counting which token follows which is cheaper. Why train a model at all?",
     options: [
       { text: "Counting can’t give probabilities, and only a trained model can", why: "A count divided by the total of its row is a probability." },
-      { text: "A model always has a smaller loss than counting, on any text", why: "On our small text, counting with back-off had the smaller loss." },
+      { text: "A model always has a smaller loss than counting, on any text", why: "On our small text, the better way of counting had a smaller loss than our transformer." },
       { text: "Most long groups are never seen, and shared parameters can help", why: "Counts know only what they saw. A model with shared parameters can learn from similar sentences." },
     ],
     ok: 2,
-    strong: `With 1 token before, ${share(near)} of the positions in our test had a group never seen, and with 4 tokens, ${share(far)}. Back-off helps a lot. The hope of shared parameters is to use similar sentences, and that pays off with a lot of text.`,
+    strong: `With 1 token before, ${share(near)} of the positions in our test had a group never seen, and with 4 tokens, ${share(far)}. Shorter groups make counting strong. The hope of shared parameters is to use similar sentences, and that pays off with a lot of text.`,
   },
 ];
