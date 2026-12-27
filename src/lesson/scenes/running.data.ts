@@ -81,3 +81,14 @@ export const batches = ["s1", "s2", "s3"].map((series) => {
   };
 });
 export const total = span(batches.map((b) => b.total), 1);
+
+// Say these are the vectors of the small example, four numbers each. The query of “be” matches the key of “lamp” best, and will, the prompt, “be” and “Your” follow.
+export const TOKENS = ["prompt", "Your", "lamp", "will", "be"] as const;
+export const KEYS = { prompt: [1, 2, 0, 1], Your: [0, 4, 1, 0], lamp: [4, 0, 3, 1], will: [2, 1, 0, 3], be: [1, 0, 0, 4] };
+export const VALUES = { prompt: [0, 1, 3, 0], Your: [3, 0, 0, 2], lamp: [1, 4, 0, 2], will: [0, 2, 1, 4], be: [2, 0, 4, 1] };
+export const QUERY = [3, 0, 2, 0];
+/** Attention weights of “be”, in percent, in the order of the tokens. */
+export const WEIGHTS = [10, 5, 55, 20, 10];
+export const TAKEN = [0, 1, 2, 3].map((i) => TOKENS.reduce((sum, t, n) => sum + (WEIGHTS[n]! / 100) * VALUES[t][i]!, 0));
+/** The keys and values of “will” in three more heads. */
+export const OTHER_HEADS = [[[0, 3, 1, 2], [4, 1, 0, 0]], [[1, 0, 4, 0], [0, 0, 2, 3]], [[3, 2, 0, 0], [1, 3, 3, 0]]];

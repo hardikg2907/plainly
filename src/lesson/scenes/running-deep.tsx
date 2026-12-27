@@ -2,9 +2,10 @@ import { CpuIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Arrow, Asked, Box, Cardlet, Label, Store, STORED } from "./running";
-import { asked, bandwidth, batches, ceiling, CHANGED, CHAT, FASTER, bitsOfFile, fileBytes, firstFile, gpuBytes, gpuChats, log, long, longCache, measured, oneChat, oneKey, oneLayer, oneToken, parameters, places, PREFILL, RAM, restBytes, right, room, short, small, SPARE, total } from "./running.data";
+import { asked, bandwidth, batches, ceiling, CHANGED, CHAT, FASTER, KEYS, OTHER_HEADS, QUERY, TAKEN, TOKENS, VALUES, WEIGHTS, bitsOfFile, fileBytes, firstFile, gpuBytes, gpuChats, log, long, longCache, measured, oneChat, oneKey, oneLayer, oneToken, parameters, places, PREFILL, RAM, restBytes, right, room, short, small, SPARE, total } from "./running.data";
 import { Bars, Note, now, Title, wait } from "./shapes";
 import { count, Down, Row, Tok } from "./tokens";
+import { Fan, thick, Vec } from "./vector";
 
 const gb = (bytes: number, digits = 2) => (bytes / 1e9).toFixed(digits);
 const span = (list: number[], digits = 0) => `${Math.min(...list).toFixed(digits)} to ${Math.max(...list).toFixed(digits)}`;
@@ -14,7 +15,16 @@ const Cells = ({ n, columns, className, ms = 0 }: { n: number; columns: number; 
     {Array.from({ length: n }, (_, i) => <i key={i} className={cn("sc-fade block size-[0.55em] rounded-[1px] bg-foreground/60", className)} style={wait(ms + Math.min(i * 4, 500))} />)}
   </span>
 );
-const HEADS = 4;
+const Held = ({ name, of }: { name: string; of: number[] }) => <span className="flex flex-col items-center"><span className="t-small text-muted-foreground">{name}</span><Vec of={of} small /></span>;
+/** Attention of “be” to the prompt, the tokens before it and itself. */
+const Attention = ({ at }: { at: number }) => (
+  <Fan to={4} tall="3.6em" items={TOKENS.map((t, i) => ({
+    t, on: t === "be",
+    line: at === 2 ? undefined : thick(WEIGHTS[i]! / 100),
+    label: at >= 3 ? `${WEIGHTS[i]}%` : undefined,
+    under: at === 1 ? undefined : <>{<Held name="key" of={KEYS[t]} />}{at >= 3 ? <Held name="value" of={VALUES[t]} /> : null}</>,
+  }))} target={at === 1 ? undefined : <span className="sc-in" style={wait(400)}>{at === 4 ? <Held name="“be” takes" of={TAKEN} /> : <Held name="query" of={QUERY} />}</span>} />
+);
 
 export function RunningKept({ at }: { at: number }) {
   if (at === 0) return (
@@ -25,42 +35,13 @@ export function RunningKept({ at }: { at: number }) {
       <Label>What must the new token “be” get from the older ones?</Label>
     </Box>
   );
-  if (at === 1) return (
-    <Box className="max-w-[22em] text-center">
+  if (at >= 1 && at <= 4) return (
+    <Box className="max-w-[28em] text-center">
       <Asked />
-      <svg viewBox="0 0 300 96" className="w-full" role="img" aria-label="Lines from the new token back to the earlier tokens. The line to “lamp” is the thickest.">
-        {[[37.5, 2, 4], [112.5, 7, 28], [187.5, 3.5, 52]].map(([x, w, top], i) => <path key={x} pathLength="1" d={`M262.5 92 C 262.5 ${top}, ${x} ${top}, ${x} 92`} fill="none" stroke="currentColor" strokeWidth={w} className="sc-line" style={wait(i * 250)} />)}
-      </svg>
-      <div className="grid grid-cols-4 gap-[0.3em]">{["Your", "lamp", "will", "be"].map((t, i) => <span key={t} className="flex justify-center"><Tok t={t} on={i === 3} /></span>)}</div>
-      <Label>Attention. A thicker line: “be” takes more from that token.</Label>
+      <div {...now(true)}><Attention at={at} /></div>
+      <Label>{at === 1 ? "Attention. A thicker line: “be” takes more from that token. It looks at itself too." : at === 2 ? "“be” has a query: what it looks for" : at === 3 ? "Attention weights: they add up to 100%. “lamp” has the most." : "“be” takes a weighted average of the values"}</Label>
     </Box>
   );
-  if (at >= 2 && at <= 4) {
-    const weight = [0.2, 1, 0.45];
-    return (
-      <Box className="max-w-[26em]">
-        <Asked />
-        <div {...now(true)} className="grid grid-cols-3 gap-[0.4em] text-center">
-          {["Your", "lamp", "will"].map((t, i) => (
-            <div key={t} className="flex flex-col items-center gap-[0.3em]">
-              <Tok t={t} />
-              <Cardlet className="t-small w-full">key</Cardlet>
-              {at >= 3 ? <Cardlet ms={i * 120} className="t-small w-full">value</Cardlet> : null}
-              {at >= 3 ? (
-                <span aria-hidden="true" className="flex h-[2.6em] w-full items-end justify-center"><i className="sc-rise block w-[1.6em] rounded-[2px] bg-foreground" style={{ height: `${weight[i]! * 100}%`, ...wait(400 + i * 150) }} /></span>
-              ) : null}
-            </div>
-          ))}
-        </div>
-        {at >= 3 ? <Label>Bars: the attention weight of each earlier token</Label> : null}
-        {at === 4 ? <p aria-hidden="true" className="sc-fade text-center text-muted-foreground">↓ that much of each value ↓</p> : null}
-        <div className="flex items-center justify-center gap-[0.5em]">
-          <Tok t="be" on />
-          <span className="t-small">{at === 2 ? "has a query: what it looks for" : at === 3 ? "its query matches “lamp” best" : "takes most from “lamp”"}</span>
-        </div>
-      </Box>
-    );
-  }
   if (at === 5) return (
     <Box className="max-w-[26em] items-center">
       <Asked />
@@ -71,13 +52,13 @@ export function RunningKept({ at }: { at: number }) {
   );
   if (at === 6) return (
     <Box className="max-w-[26em] text-center">
-      <Title className="!mb-0">One layer</Title>
+      <Title className="!mb-0">One layer, four heads</Title>
       <div {...now(true)} className="grid grid-cols-4 gap-[0.4em]">
-        {Array.from({ length: HEADS }, (_, i) => (
-          <Cardlet key={i} ms={i * 150} className="!px-[0.3em]"><b className="font-semibold">head {i + 1}</b><span className="t-small block">key</span><span className="t-small block">value</span></Cardlet>
+        {[[KEYS.will, VALUES.will], ...OTHER_HEADS].map(([key, value], i) => (
+          <Cardlet key={i} ms={i * 150} className="flex flex-col items-center !px-[0.2em]"><b className="font-semibold">head {i + 1}</b><Held name="key" of={key!} /><Held name="value" of={value!} /></Cardlet>
         ))}
       </div>
-      <Label>Each head has its own keys and values</Label>
+      <Label>The key and value of “will” in each head: other numbers each time</Label>
     </Box>
   );
   if (at === 7) return (

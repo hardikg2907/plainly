@@ -1,9 +1,10 @@
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ANSWER, PROMPT, atEnd, atStart, fresh, long, same, short, speedUp, without, withCache } from "./running.data";
+import { ANSWER, KEYS, PROMPT, VALUES, atEnd, atStart, fresh, long, same, short, speedUp, without, withCache } from "./running.data";
 import { Bars, Frame, now, Title, wait } from "./shapes";
 import { count, Down, Row, Tok, WIDE } from "./tokens";
+import { Vec } from "./vector";
 
 export const Box = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn("mx-auto flex flex-col gap-[0.9em] max-[899px]:gap-[0.6em]", WIDE, className)}>{children}</div>;
 export const Label = ({ children, className }: { children: ReactNode; className?: string }) => <p className={cn("t-small text-center text-muted-foreground", className)}>{children}</p>;
@@ -125,16 +126,16 @@ export function RunningWait({ at }: { at: number }) {
   );
 }
 
-export const STORED = ["the prompt", "Your", "lamp", "will"];
+export const STORED = ["prompt", "Your", "lamp", "will"] as const;
 /** The store beside the layers. It has this form each time that it comes back. */
-export const Store = ({ rows, fresh: added, className }: { rows: string[]; fresh?: boolean; className?: string }) => (
+export const Store = ({ rows, fresh: added, className }: { rows: typeof STORED; fresh?: boolean; className?: string }) => (
   <Frame name="KV cache" className={cn("!py-[0.4em] [&>p]:mb-[0.3em] [&>p]:justify-center", className)}>
     <div className="mx-auto grid w-fit grid-cols-[auto_auto_auto] items-center gap-x-[0.35em] gap-y-[0.2em] text-center">
       <span /><span className="t-small text-muted-foreground">key</span><span className="t-small text-muted-foreground">value</span>
       {rows.map((r, i) => (
         <Fragment key={r}>
-          <span className={cn("pr-[0.2em] text-right font-medium", added && "sc-in")} style={wait(i * 150)}>{r}</span>
-          {[0, 1].map((k) => <span key={k} aria-label="a list of numbers" className={cn("rounded border bg-card px-[0.5em] tracking-[0.15em] text-muted-foreground", added && "sc-in")} style={wait(i * 150)}>▮▮▮</span>)}
+          <span className={cn("pr-[0.2em] text-right font-medium", added && "sc-in")} style={wait(i * 150)}>{r === "prompt" ? "the prompt" : r}</span>
+          {[KEYS[r], VALUES[r]].map((of, k) => <span key={k} className={cn(added && "sc-in")} style={wait(i * 150)}><Vec of={of} small /></span>)}
         </Fragment>
       ))}
     </div>
@@ -215,12 +216,13 @@ export function RunningCache({ at }: { at: number }) {
   if (at === 5) return (
     <Box className="max-w-[22em] items-center text-center">
       <Tok t="will" on />
-      {[["Key", "to be found by"], ["Value", "what is taken"]].map(([name, use], i) => (
+      {([["Key", "to be found by", KEYS.will], ["Value", "what is taken", VALUES.will]] as const).map(([name, use, of], i) => (
         <Cardlet key={name} ms={i * 350} className="w-full">
           <p><b className="font-semibold">{name}</b>: {use}</p>
-          <p aria-label="a list of numbers" className="tracking-[0.2em] text-muted-foreground">▮▮▮▮▮▮ …</p>
+          <Vec of={[...of]} />
         </Cardlet>
       ))}
+      <Label>A square is one number. A stronger square is a larger number.</Label>
     </Box>
   );
   if (at === 6) return (
