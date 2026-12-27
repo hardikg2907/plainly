@@ -147,7 +147,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "The simplest program takes the likeliest token each time. This is called [[greedy-decoding|greedy decoding]].\nIt is what temperature 0 does. So why not always do that?", pic: "Three bars for the first gap. “be” is marked as taken every time.", panel: scene("why", 0) },
         { say: "Then every customer gets the same words. That is good for a delivery time, but not for a gift idea.\nAnd in long texts, such a program often starts to repeat itself.", pic: "Two customers get the same words. Under them, a long answer in which one sentence comes again and again.", panel: scene("why", 1) },
-        { say: "So you often sample, and you set the temperature as a number in your call to the model.\nSome newer models ignore this number.", pic: "A call with a prompt and a temperature of 0.5.", panel: scene("why", 2) },
+        { say: "So you often sample, and you set the temperature as a number in your call to the model.\nSome newer models ignore this number, and others refuse the call.", pic: "A call with a prompt and a temperature of 0.5.", panel: scene("why", 2) },
         { say: "A tool such as Ollama or Hugging Face Transformers runs the model and does the sampling for you.\nBut when answers turn bad, you must know what the number does.", pic: "The call goes to a tool, and the tool runs the model.", panel: scene("why", 3) },
       ],
     },
