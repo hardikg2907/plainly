@@ -144,7 +144,10 @@ def cost(c):
         pairs = n * (n + 1) // 2  # each token with itself and each token before it
         attention = layers * 2 * heads * size * pairs
         rest = per_token * n + d * vocabulary
-        rows.append({"tokens": n, "pairs": pairs, "for_pairs": attention, "for_rest": rest, "percent": round(100 * attention / (attention + rest), 1)})
+        # A program that computes all n × n pairs and then hides the later ones does more work.
+        square = layers * 2 * heads * size * n * n
+        rows.append({"tokens": n, "pairs": pairs, "for_pairs": attention, "for_rest": rest, "percent": round(100 * attention / (attention + rest), 1),
+                     "percent_all_pairs": round(100 * square / (square + rest), 1)})
     a = layers * heads * size
     b = a - per_token
     return {"rows": rows, "half_at": round((-b + sqrt(b * b + 4 * a * d * vocabulary)) / (2 * a))}
@@ -193,7 +196,7 @@ def measure():
                 gaps.append((c[sm & off].mean() - c[~sm].mean()).item())
                 hits.append(int((other[nearest] == other).sum()))
             result["shuffled"] = {"runs": shuffles, "largest_gap": round(max(gaps), 3), "real_gap": round(within - between, 3),
-                                  "best_nearest": max(hits)}
+                                  "best_nearest": max(hits), "mean_nearest": round(sum(hits) / len(hits), 1)}
         return result, nearest
 
     out = {"torch": torch.__version__, "transformers": transformers.__version__}

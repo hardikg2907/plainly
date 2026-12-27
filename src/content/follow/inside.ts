@@ -2,44 +2,38 @@ import data from "../../data/inside.json";
 import type { Round } from "../types";
 
 const { box } = data.toy;
-const [boxShare, isShare] = box.percent_without_division as [number, number, number];
+const boxShare = box.percent_without_division[0]!;
 const [short, long] = data.real.cost.rows as [(typeof data.real.cost.rows)[number], (typeof data.real.cost.rows)[number]];
-const times = Math.round(long.pairs / short.pairs);
 
 export const round: Round = [
   {
-    ask: "You said the dot product is divided by a square root. Why?",
-    fact: {
-      say: `Without the division, the scores of our example are ${box.products.join(", ")}.\nThen “box” gets ${boxShare}% and “is” only ${isShare}%.`,
-      pic: `A table: without the division, “box” gets ${boxShare}%, and with it ${box.percent[0]}%.`,
-      panel: { p: "table", title: "The same three tokens", head: ["Token", "Divided", "Not divided"], rows: box.words.map((word, i) => [word, `${box.percent[i]}%`, `${box.percent_without_division[i]}%`]) },
-    },
+    ask: "A teammate takes the square root out of the scores, to save work. The keys have many numbers. What do you expect?",
     options: [
-      { text: "So that the weights of all tokens add up to 100% again", why: "Softmax does that, with or without the division." },
-      { text: "Large dot products give one token nearly all the weight", why: "Long vectors make large dot products, and softmax then puts almost everything on the largest." },
-      { text: "Because the computer can’t store numbers above 1", why: "Computers store large numbers well. The problem is what softmax makes of them." },
+      { text: "The weights of a token no longer add up to 100%", why: "Softmax makes them add up to 100%, with or without the square root." },
+      { text: "The weights get sharp, with one token far above the rest", why: "The dot products get large, and softmax spreads large scores far apart." },
+      { text: "Nothing changes, as the order of the scores stays the same", why: "The largest stays the largest. But the gaps grow, and softmax turns gaps into weights." },
     ],
     ok: 1,
-    strong: "With long keys, dot products get large, and softmax then gives nearly all the weight to one token. The authors suspect that this makes training slow, so they divide by the square root of the key size.",
+    strong: `A key with many numbers gives large dot products, and softmax then gives nearly all the weight to one token. In our small example, “box” would get ${boxShare}% and not ${box.percent[0]}%. The authors suspect that this makes training slow.`,
   },
   {
-    ask: "Why does a layer have several heads, and not one large one?",
+    ask: "A teammate wants one head with a query four times as long, and not four heads. What do they lose?",
     options: [
-      { text: "Each head can look for another thing at the same time", why: "Each has its own query table, so one layer can look in several ways." },
-      { text: "Each head reads its own part of the prompt, so they share the work", why: "Every head reads the same tokens. They differ in what they look for." },
-      { text: "Several heads give the same result, so a fault in one does not matter", why: "Heads are not copies. In our test, they put their weight in very different places." },
+      { text: "Four separate sets of weights, so four kinds of link at once", why: "One head gives each token one set of weights, however long its query is." },
+      { text: "The chance to work on several tokens of the prompt at the same time", why: "Tokens are still worked on at the same time. That does not depend on the heads." },
+      { text: "Nothing, because four heads always end with the same weights", why: "Heads are not copies. In our test, one gave 93% to “box”, and most gave their largest weight to the first token." },
     ],
     ok: 0,
-    strong: "Each head has its own query table, and often its own or a shared key and value table. So one layer can follow several kinds of link at once. Their results are joined by one more table.",
+    strong: "Each head has its own query table, and so its own weights. One layer can follow several kinds of link at once. The results are joined by one more table.",
   },
   {
-    ask: "Your prompts are ten times longer now. What happens to the work inside the model?",
+    ask: "Your prompts are four times longer now. What happens to the work inside the model?",
     options: [
-      { text: "It grows ten times, because the model reads ten times more tokens", why: "Most work is done once for each token, but the pairs of attention grow much faster." },
-      { text: "Nothing changes much, because a model reads the whole prompt at once", why: "Working on tokens at the same time does not remove the work." },
-      { text: `The pairs of attention grow about ${times} times, and the other work about 10`, why: "Each token looks at all before it, so pairs grow with the square of the length." },
+      { text: "All of it grows four times, like the length of the prompt", why: "Most work is done once for each token, but the pairs of attention grow faster." },
+      { text: "Nothing much, as the tokens are worked on at the same time", why: "Working at the same time does not remove any of the work." },
+      { text: "The pairs grow about 16 times, and the other work about 4", why: "Each token looks at all before it, so pairs grow with the square of the length." },
     ],
     ok: 2,
-    strong: `The pairs grow about ${times} times, and the rest about 10 times. So in our model, the pairs are ${short.percent}% of the multiplications at ${short.tokens.toLocaleString("en-US")} tokens and ${long.percent}% at ${long.tokens.toLocaleString("en-US")}. I send what the question needs.`,
+    strong: `The pairs grow about 16 times, and the rest about 4 times. Counting only pairs that a token may see, they are ${short.percent}% of the multiplications at ${short.tokens.toLocaleString("en-US")} tokens and ${Math.round(long.percent)}% at ${long.tokens.toLocaleString("en-US")}. So I send what the question needs.`,
   },
 ];

@@ -6,7 +6,7 @@ export const PLANNED: Record<string, PlannedChapter> = {
     text: "Look inside a language model: how it cuts text, how words influence each other, how it learns, and what it does while it writes. At the end, you build a tiny language model yourself.",
     lessons: [
       { id: "tokens", title: "Tokens and tokenization", line: "How text is cut into the units that a model reads", question: "Why do models read tokens and not words, and where do you notice it in an app?" },
-      { id: "inside", title: "Attention and transformers", line: "How each word gets its meaning from the words around it", question: "What is attention, and why did it change what language models can do?" },
+      { id: "inside", title: "Attention and transformers", line: "How each word takes in the words before it", question: "What is attention, and why did it change what language models can do?" },
       { id: "training", title: "How LLMs are trained", line: "From guessing the next word to a helpful assistant", question: "How does a program that guesses the next word become a helpful assistant?" },
       { id: "running", title: "Inference and the KV cache", line: "What a model computes and stores while it answers", question: "Why does the first word of an answer take longer than the next one, and what fills the memory?" },
     ],

@@ -22,20 +22,20 @@ export const cases: Check[] = [
     o("No, a token takes in only itself and the tokens before it", "“because” comes after “refund”, so the mask blocks it."),
     o("Yes, but only when the prompt is short enough to be read at once", "The mask does not depend on the length."),
   ] },
-  { id: "inside-5", ask: "A teammate plots one head and sees “it” look mostly at the first token. They say attention can’t find what “it” means. What do you say?", ok: 2, options: [
-    o("Right, so the model ignores every other word in the sentence", "One head says nothing about what all others do."),
-    o("Right, because every head gives the same weights", "Heads differ. Each has its own query table."),
-    o("Look at other heads too, as this is one of many", "A real model has many heads, and the first token often takes much weight."),
+  { id: "inside-5", ask: "To save work, a teammate keeps one head in each layer and removes the others. What do you expect the model to lose?", ok: 2, options: [
+    o("Nothing, because all heads of a layer find the same thing", "Each head has its own query table, so they can find other things."),
+    o("The order of the words, which the other heads hold", "Order comes from positions and the mask, not from the number of heads."),
+    o("Ways to look, as each head can follow another link", "With one head, a token gets only one set of weights in a layer."),
   ] },
   { id: "inside-6", ask: "A candidate says: “Transformers were new because they were the first to use attention.” What is wrong?", ok: 0, options: [
     o("Attention came before, added to an RNN", "The new step was to drop the RNN and keep attention."),
     o("Nothing, because attention was invented in 2017 with the transformer", "Attention was added to translation networks in 2014."),
     o("Transformers replaced attention with feed-forward networks", "A transformer has both, in every layer."),
   ] },
-  { id: "inside-7", ask: "In one head, the word “not” gets 0% of the weight from “paid”. What does “not” add to the new vector of “paid” from this head?", ok: 2, options: [
-    o("Its key, but not its value", "Keys only decide the weights. They never go into the average."),
-    o("Its whole vector, because it stands before “paid”", "Only values go into the average, and each counts by its weight."),
-    o("Nothing, because its value counts 0 times", "The average takes each value times its weight."),
+  { id: "inside-7", ask: "A bug makes attention give every earlier token the same weight. What can a token no longer do?", ok: 2, options: [
+    o("Take anything at all from the tokens before it", "It still gets their average. Only the choice between them is gone."),
+    o("Keep its own vector, as the average replaces it", "The own vector is still added after the average."),
+    o("Take more from one of them than from another", "Equal weights count each token the same, whatever it says."),
   ] },
   { id: "inside-8", ask: "A teammate wants to save the attention weights of one chat and use them for every new chat, like the weights of the model. What do you say?", ok: 1, options: [
     o("Fine, because weights never change after training", "That is true for parameters, and not for attention weights."),

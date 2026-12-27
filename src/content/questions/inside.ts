@@ -6,8 +6,8 @@ export const question: Question = {
   followUp: { from: 1, more: [0, 1] },
   parts: [
     { name: "What it does", text: "Each token takes a weighted average of values from itself and the tokens before it, and adds it to its own vector. So a word gets another vector in another sentence." },
-    { name: "How", text: "A query is compared with each key, by a dot product divided by a square root. Softmax turns these scores into weights. A layer has several heads, each with its own query table." },
-    { name: "Why it changed things", text: "Older networks read one token after the other. Attention alone lets a token look straight at any earlier one, and a whole prompt can be worked on at once." },
+    { name: "How", text: "A query is compared with each key, by a dot product divided by the square root of how many numbers a key has. Softmax turns these scores into weights. A layer has several heads, each with its own query table." },
+    { name: "Why it changed things", text: "Older networks read one token after the other. Attention alone lets a token look straight at any earlier one. A whole prompt can be worked on at once, so training takes much less time." },
     { name: "Where it needs care", text: "Attention alone does not know the order, so the model gets the positions. The work for pairs grows with the square of the length." },
   ],
   more: [

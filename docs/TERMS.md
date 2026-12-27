@@ -96,4 +96,5 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | residual connection | `inside`: the input of a step is added to its result |  |
 | attention head, multi-head attention | `inside` |  |
 | positional encoding, RoPE | `inside` |  |
+| forward pass | `inside`: one run through all layers |  |
 | attention sink | `inside`: the first token often takes much weight |  |
