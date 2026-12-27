@@ -1,2 +1,17 @@
-export const small = <rect x="8" y="8" width="32" height="32" strokeDasharray="3 4" />;
-export const large = <rect x="12" y="8" width="306" height="168" strokeDasharray="3 4" />;
+import { box, line, mark } from "../figure-frames";
+
+// A question, a reply, and the mark where the reply ends.
+export const small = <><rect x="4" y="8" width="28" height="12" rx="4" /><rect x="14" y="28" width="22" height="12" rx="4" /><rect x="40" y="28" width="5" height="12" rx="1" className={mark} /></>;
+
+// A text that only runs on, and after training a reply with its end.
+export const large = (
+  <>
+    <rect x="24" y="24" width="150" height="34" rx="12" />
+    <path d="M36 41h104" />
+    <path d="M148 41h42" strokeDasharray="3 5" />
+    <path d="M165 76v28M159 98l6 7 6-7" />
+    <rect x="70" y="124" width="190" height="42" rx="12" strokeWidth="2" className={box} />
+    <path d="M86 145h132" strokeWidth="3" className={line} />
+    <rect x="276" y="128" width="30" height="34" rx="4" className={mark} />
+  </>
+);
