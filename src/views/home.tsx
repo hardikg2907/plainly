@@ -49,13 +49,15 @@ function PracticeRow({ p, chapter, here }: { p: Progress; chapter: string; here:
 function Written({ p, chapter }: { p: Progress; chapter: Chapter }) {
   const next = lessonsLeft(p).find((l) => l.chapter === chapter.id), lesson = next && lineOf(next.id);
   const due = dueIds(p), step = nextStep(p).kind, fresh = freshLesson(p, useSeen());
+  // A new reader starts with the first chapter, whichever chapter is open.
+  const here = step === "welcome" ? lessonsLeft(p)[0]!.id : lesson?.id;
   return (
     <>
       <NextPanel p={p} lesson={lesson} />
       <div className="grid items-start gap-x-7 gap-y-6 min-[1044px]:grid-cols-[minmax(0,1fr)_19.75rem]">
         <section aria-label="Lessons">
           <List>
-            {lessonsIn(chapter.id).map((l) => <LessonRow key={l.id} p={p} lesson={lineOf(l.id)} here={l.id === lesson?.id} due={due.includes(l.question)} fresh={l === fresh} />)}
+            {lessonsIn(chapter.id).map((l) => <LessonRow key={l.id} p={p} lesson={lineOf(l.id)} here={l.id === here} due={due.includes(l.question)} fresh={l === fresh} />)}
             <PracticeRow p={p} chapter={chapter.id} here={step === "drill" || step === "project"} />
           </List>
         </section>

@@ -39,13 +39,11 @@ function Suggested({ p }: { p: Progress }) {
 function ProjectRow({ p, project }: { p: Progress; project: ProjectLine }) {
   const ticks = ticksOf(p, project), of = project.must.length, lessons = chapterCount(p, project.chapter), ready = lessons.done === lessons.of;
   return (
-    <Row to={`/build/${project.id}`} art={<Figure lesson={ART[project.id] ?? "rag"} />} title={project.title} line={project.line} later={!ready && !ticks}
+    <Row to={`/build/${project.id}`} art={<Figure lesson={project.art} />} title={project.title} line={project.line} later={!ready && !ticks}
       state={ticks === of ? "finished" : ticks ? "started" : ready ? "next" : "open"} value={ticks / of} strong={ready && !ticks}
       note={<><span>{ticks ? `${ticks} of ${of} done` : ready ? "Ready" : `After all ${count(lessons.of, "lesson")}`}</span><Minutes className="min-[700px]:w-[9.375rem]">{project.time}</Minutes></>} />
   );
 }
-/** The drawing of the idea that each project is about. */
-const ART: Record<string, string> = { "help-centre": "rag", "prove-it": "measure", "your-docs": "chunk", "tiny-lm": "training" };
 
 const button = "type-label inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 font-medium transition-colors";
 

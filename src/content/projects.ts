@@ -9,7 +9,7 @@ const count = data.sets.section.chunks.length;
 
 export const PROJECTS: Project[] = [
   {
-    id: "help-centre", chapter: "search", title: "Ask the help centre", size: "Small", time: "An evening",
+    id: "help-centre", chapter: "search", art: "rag", title: "Ask the help centre", size: "Small", time: "An evening",
     line: `Build the assistant from the lessons as a small program that answers from ${data.pages.length} help pages.`,
     builds: ["You type a question. The program finds the top chunks, sends them to a model, and prints a short answer with its source. When no page has the answer, it says so."],
     example: "$ python ask.py \"I opened the earbuds. How many days do I have?\"\n\nYou have 14 days to return opened earbuds.\nSource: Refund policy, Opened items\n\n$ python ask.py \"Do you sell bicycles?\"\n\nI can’t find this in our help pages.",
@@ -22,7 +22,7 @@ export const PROJECTS: Project[] = [
     links: [{ title: "Code a simple RAG from scratch", from: "Hugging Face", url: "https://huggingface.co/blog/ngxson/make-your-own-rag", type: "Article", length: "10 min", why: "A small RAG in Python with a local model and no framework." }],
   },
   {
-    id: "prove-it", chapter: "search", title: "Make it better, and prove it", size: "Medium", time: "A weekend",
+    id: "prove-it", chapter: "search", art: "measure", title: "Make it better, and prove it", size: "Medium", time: "A weekend",
     line: "Improve the search in three steps, and write a one-page report that a team could trust.",
     builds: ["You start with your first project or any simple search over the same pages. You change one thing at a time, measure each change, and keep only what helps. The report is as important as the code."],
     example: `change                    plain   code    all\n${row("vector search only", "meaning")}\n${row("+ keyword, fused (RRF)", "position")}\n+ your next idea          ?       ?       ?\n\nDecision: ...\nBecause: ...\nWhat got worse: ...`,
@@ -35,7 +35,7 @@ export const PROJECTS: Project[] = [
     links: [{ title: "Your AI Product Needs Evals", from: "Hamel Husain", url: "https://hamel.dev/blog/posts/evals/", type: "Article", length: "17 min", why: "How real teams test AI features, in three levels." }],
   },
   {
-    id: "your-docs", chapter: "search", title: "Ask your own documents", size: "Large", time: "One to two weeks",
+    id: "your-docs", chapter: "search", art: "chunk", title: "Ask your own documents", size: "Large", time: "One to two weeks",
     line: "Ship a small web app that other people can use, over documents that you care about.",
     builds: ["Pick documents you know well: your study notes, the docs of a tool you use, or public rules. People open a link, ask a question, and get an answer with sources they can click."],
     example: "Ideas\n  Your study notes, as a tutor that quotes you\n  The docs of one library, for one version\n  Public tax or visa rules, with links to each rule\n  A game’s rule book, for arguments at the table",
@@ -48,8 +48,8 @@ export const PROJECTS: Project[] = [
     links: [],
   },
   {
-    id: "tiny-lm", chapter: "internals", title: "Train a tiny language model", size: "Medium", time: "A weekend",
-    line: "Join the parts of this chapter into one small model, train it on a text that you choose, and explain what it writes.",
+    id: "tiny-lm", chapter: "internals", art: "training", title: "Train a tiny language model", size: "Medium", time: "A weekend",
+    line: "Join the parts of this chapter into one small model, and train it on a text that you choose.",
     builds: ["One program learns a tokenizer from your text, trains a small [[transformer]], and shows two losses while it runs: on the training text, and on text that it kept aside. A second one loads the best model and writes.", "Start with our text, so you can compare your losses with ours. Then take your own: notes, a free book, or the docs of a tool. It runs on a laptop without a GPU. Our run took about two minutes."],
     example: "$ python train.py tiny_text.json\n\nstep 300: training loss 2.92, validation loss 3.50\nstep 600: training loss 2.44, validation loss 3.38\nstep 900: training loss 2.14, validation loss 3.47\nSaved: the model of step 600\n\n$ python write.py \"Your lamp\"\n\nYour lamp pages to writtod “Pyrike”, and exactly without it.",
     must: ["The tokenizer, the attention and the training loop are your own code. A library such as PyTorch may calculate the gradients.", "A test shows that no token sees a later one: change the last token, and the logits of all tokens before it stay the same.", "The program prints the training loss and the validation loss, and saves the model with the lowest validation loss.", "It compares the model with a blind guess and with counting pairs of tokens, on the same text that was kept aside.", "The README shows three things that the model wrote badly, and says for each one what you think is the reason."],

@@ -13,13 +13,13 @@ const Go = ({ to, children }: { to: string; children: string }) => (
 );
 
 const minutes = LESSONS.reduce((sum, l) => sum + l.minutes, 0);
-/** Rounded to five, because nobody reads at exactly this speed. */
-const ABOUT = 5 * Math.round(minutes / 5);
+/** Whole hours, because nobody reads at exactly this speed. */
+const HOURS = Math.round(minutes / 60);
 
 const Welcome = (
   <Hero lesson={LESSONS[0]!.id} title="Learn how AI apps work, from zero" text="Short lessons with pictures and plain words, for developers who have never worked with AI and want to build with it.">
     <Go to={`/lesson/${LESSONS[0]!.id}`}>Start the first lesson</Go>
-    <HeroTime>{count(LESSONS.length, "lesson")}, about {ABOUT} minutes</HeroTime>
+    <HeroTime>{count(LESSONS.length, "lesson")}, about {HOURS} hours</HeroTime>
     <Fact>Free, no account</Fact>
   </Hero>
 );
@@ -52,7 +52,7 @@ export function NextPanel({ p, lesson }: { p: Progress; lesson?: LessonLine }) {
     }
     case "project": {
       const project = PROJECT_LINES.find((x) => x.id === next.project.id)!;
-      return <Hero lesson="rag" title={project.title} text={project.line}><Go to={`/build/${project.id}`}>Open the project</Go><HeroTime>{project.time}</HeroTime></Hero>;
+      return <Hero lesson={project.art} title={project.title} text={project.line}><Go to={`/build/${project.id}`}>Open the project</Go><HeroTime>{project.time}</HeroTime></Hero>;
     }
     default: {
       const day = next.kind === "wait" ? next.day : null;

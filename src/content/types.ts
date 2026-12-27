@@ -166,8 +166,9 @@ export type Drill =
   | (DrillBase & { kind: "talk"; seconds: number; ask: string; points: string[] })
   | (DrillBase & { kind: "design"; seconds: number; ask: string; parts: { name: string; ask: string; points: string[] }[] });
 
+/** `art` is the lesson whose drawing stands next to the project. */
 export interface Project {
-  id: string; chapter: string; title: string; size: "Small" | "Medium" | "Large"; time: string; line: string;
+  id: string; chapter: string; art: string; title: string; size: "Small" | "Medium" | "Large"; time: string; line: string;
   builds: string[]; example: string; must: string[]; more: string[];
   withAI: string[]; byHand: string[]; review: string[]; talk: string[]; links: Link[];
 }

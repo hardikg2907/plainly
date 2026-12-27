@@ -51,7 +51,7 @@ describe("the interview page", () => {
     render(<Interview />);
     expect(rows().map((a) => a.getAttribute("href"))).toEqual(LESSONS.map((l) => `/interview/${l.question}`));
     expect(screen.getAllByText("Not tried")).toHaveLength(LESSONS.length);
-    const drills = within(screen.getByRole("list", { name: /^Talk, choose and design/ })).getAllByRole("link");
+    const drills = screen.getAllByRole("list", { name: /^Talk, choose and design/ }).flatMap((list) => within(list).getAllByRole("link"));
     expect(drills.map((a) => a.getAttribute("href")).sort()).toEqual(drillsOf("interview").map((d) => `/drills/${d.id}`).sort());
     expect(drills.length).toBe(DRILLS.filter((d) => ["talk", "choose", "design"].includes(d.kind)).length);
     expect(screen.getByRole("link", { name: "Start the lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);

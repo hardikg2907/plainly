@@ -31,6 +31,8 @@ export const NEEDS: Record<string, string> = {
   "two-languages": "A model reads [[token|tokens]]. The same text can need more of them in another language. Prompt and answer share the [[context-window|context window]].",
   "which-model": "The [[validation-loss|validation loss]] is measured on text that training never uses. In [[overfitting]], a model gets better on its training text and worse on new text.",
   "leaky-check": "In [[rlvr|RLVR]], the model tries a task many times and code checks each try. A try that passes gets the [[reward]] and becomes more likely.",
+  "examples-or-training": "[[few-shot|Few-shot prompting]] puts solved examples into the prompt. [[sft|Supervised fine-tuning]] trains the model on good conversations.",
+  "first-word": "A model reads [[token|tokens]], and gives each possible next token a score. The wait until the first token of an answer is the [[ttft|TTFT]].",
   "how-many-gpus": "The memory of a [[gpu|GPU]] holds the [[parameters|parameters]] once, and one [[kv-cache|KV cache]] for each chat that runs.",
   "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
 };
@@ -132,6 +134,22 @@ export const DRILLS: Drill[] = [
     notes: { 1: "It gets the reply and the right number of days. That is enough for this check.", 2: "This makes a list of all numbers in the reply. The list shows that there are six. What does the code do with it?", 3: "A reply with no number can’t be right, so this test is fine.", 4: "No reward for a reply with no number. That is what you want.", 6: "The reward itself is fine. Which replies get to this line?", 7: "All other replies get nothing. That is right." },
     hint: "Say the right number is 5. Go through the code with “5 days”, and then with the reply that you read.",
     then: ["`in` only asks whether the right number is somewhere in the list. A reply that names many numbers passes for many orders, so training makes such replies more likely. This is reward hacking.", "Ask the model to end with one line such as “Answer: 5 days”. Give the reward only when there is exactly one such line, and its number is right.", "Before you train, try to cheat your own check: with no reply, with all numbers, with the question repeated. During training, read some of the tries that pass. A rising reward alone does not show better replies."],
+  },
+  {
+    id: "examples-or-training", kind: "choose", title: "Show it in the prompt, or train it?", minutes: 6, lesson: "post",
+    intro: ["Your support assistant runs an open instruct model on your own server. Its answers are right. But 4 of 10 replies are not in the form that your team wants: two short sentences, and then the ticket number.", "Clear rules in the prompt did not repair it. You have 3,000 old replies that people wrote, and nobody has checked them."],
+    ask: "What do you try first, and why? Start with “because”.",
+    options: [
+      { name: "Examples in the prompt", text: "Put three solved examples in the right form before each question.", points: ["You can test it today, and change an example in a minute.", "The model stays as it is. When a newer one comes out, you only test the prompt again.", "The cost: each call carries the examples. The model also copies what you did not want to show, such as the length of the examples.", "I would count the wrong forms on the same 100 questions, before and after."] },
+      { name: "Fine-tuning", text: "Train the model on good replies, so that it learns the form.", points: ["A form is a behaviour, and training can teach a behaviour. Then the calls need no examples.", "3,000 replies are a start, but I would check them first. The model learns the bad ones too.", "The cost: the training itself, and the same work again for the next model.", "After it, I would test everything that worked before, also what the model must refuse."] },
+    ],
+    closing: ["Examples are the faster test, so they often come first. A strong answer names the number that would make you change to training.", "Look at the task too. Code can add the ticket number after the reply, and then no model has to learn it."],
+  },
+  {
+    id: "first-word", kind: "talk", title: "From a question to the first word", minutes: 3, lesson: "running", seconds: 60,
+    intro: ["Say it out loud. A minute is about 130 words, so take one short question and follow it through the model."],
+    ask: "“I send a question to a language model. What happens until the first word of the answer appears?”",
+    points: ["Into tokens: the chat template joins the messages into one text, and each token of it gets an ID.", "Through the layers: each ID picks a vector. In each layer, attention takes in the tokens before it, and a feed-forward network works on the result.", "Out comes a token: the last vector gives each possible next token a score, softmax turns the scores into probabilities, and one token is picked.", "Why you wait: the whole prompt goes through the layers first. This is prefill, so a longer prompt means a longer wait.", "A good last sentence: then the same goes on, one pass for each token, and the KV cache saves the work that is already done."],
   },
   {
     id: "how-many-gpus", kind: "numbers", title: "How many GPUs do you order?", minutes: 6, lesson: "running",
