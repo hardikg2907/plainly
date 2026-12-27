@@ -553,6 +553,59 @@ Conditions of these measurements:
 - The letter counts are from `qwen3.5:2b` (id `dfaf2605162e`) on Ollama 0.40.23, with thinking off, temperature 0, seed 1, top_k 0, top_p 1 and no system prompt, on 40 words with 1 to 4 of the letter, 10 of each. They say nothing about larger models.
 - The count with typed marks is from the same model and program, with our system prompt. It is one test, with one message. The tokenizer alone gives the same count.
 
+## Inference and the KV cache
+
+The lesson `running` of the chapter “LLM internals”. Checked on 27 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | Using a trained model to answer a prompt is inference. | fact | supported | [Google ML glossary](https://developers.google.com/machine-learning/glossary): “inference is the process of using a trained model to generate a response to an input prompt” |
+| beat | A request has a prefill phase for the prompt and a decode phase for the answer. Decode needs one run for each token. | fact | supported | [Sarathi-Serve](https://arxiv.org/abs/2403.02310): “a prefill phase followed by a decode phase”. [Leviathan and others](https://arxiv.org/abs/2211.17192): “decoding K tokens takes K serial runs of the model” |
+| beat | TTFT holds the queue, prefill and more, and grows with the prompt. | fact | supported | [NVIDIA NIM metrics](https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html): “generally includes request queuing time, prefill time, and network latency. Longer prompts increase TTFT” |
+| beat | A model that thinks first writes tokens that you do not see. | fact | supported | [OpenAI, reasoning](https://developers.openai.com/api/docs/guides/reasoning): “Reasoning models use internal reasoning tokens before producing a response.” |
+| beat, case | A model that was unloaded must be loaded again, and this adds to TTFT. | fact | follows from | [Ollama FAQ](https://docs.ollama.com/faq): “models are kept in memory for 5 minutes before being unloaded” |
+| beat | The first token after 0.09 s for 91 tokens and after 2.4 s for 3,948 tokens. Later tokens every 12 and 17 ms. | measured | supported | `running.json`: `ttft`, the middle of 5 runs. |
+| beat | The KV cache keeps the keys and values of earlier tokens, so they are not computed again. | fact | supported | [Hugging Face, caching](https://huggingface.co/docs/transformers/cache_explanation): “storing kv pairs derived from the attention layers of previously processed tokens” |
+| beat | A token looks only back, so its key and value stay the same when more tokens come. | fact | follows from | The causal mask of attention. No source says “never change” in these words. The same token IDs with and without a cache agree with it. |
+| number | 104,950 and 1,099 tokens through the layers. | number | supported | Counted again by the program that ran the model: `running.json`: `nocache`, `runs[].read`. |
+| beat | With and without a cache, the answer had the same tokens. The time was 9 to 16 times less at 1,000 tokens. | measured | supported | `running.json`: `nocache`, three series of 10 runs. |
+| beat | A run with one token is not much cheaper, because it reads all parameters. | fact | follows from | [Sarathi-Serve](https://arxiv.org/abs/2403.02310): the decode phase is “memory-bound because it processes only one token per-request at a time”. We did not take the time apart. |
+| beat | Our program keeps the KV cache after a request and reuses the unchanged start: 1 token for the same prompt, 15 for a change at the end, 3,953 for a change in the first line. | measured | supported | `running.json`: `cache`, 6 rounds. Ollama 0.40.23. |
+| beat | The 15 tokens after a change at the end are the new time and the marks of the chat template after it. | fact | follows from | The prompt of `measure_running.py`: the time ends the question. We did not list the 15 tokens. |
+| beat | A provider reuses only an exact start, above a minimum length. | fact | supported | [OpenAI, prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching): “Cache reuse requires the entire rendered prefix to match.” [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching): “Cache hits require 100 percent identical prompt segments” |
+| beat | A new token compares its query with the keys of earlier tokens, and takes from their values. An old query is not needed again. | fact | supported | [Hugging Face, caching](https://huggingface.co/docs/transformers/cache_explanation): the step with the current query and all earlier keys and values. |
+| beat | Several query heads can share one key and one value head. | fact | supported | [Ainslie and others](https://arxiv.org/abs/2305.13245): “an intermediate (more than one, less than number of query heads) number of key-value heads” |
+| beat | Ollama, llama.cpp and vLLM keep a KV cache for you. | fact | supported | `running.json`: `kv_log`, and [Kwon and others](https://arxiv.org/abs/2309.06180): vLLM manages the KV cache of many requests. |
+| beat, build | KV cache bytes = 2 × layers × key-value heads × head size × bytes × tokens. | number | supported | [NVIDIA blog](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/): “2 * (num_layers) * (num_heads * dim_head) * precision_in_bytes”. For shared heads, the key-value heads count, as `kv_log` shows: 448 MiB for 4,096 tokens. |
+| beat, question | Qwen3-1.7B has 28 layers, 16 heads, 8 key-value heads and 128 numbers in a head. Qwen3-8B has 36 layers and 8 key-value heads. | fact | supported | `running.json`: `models`, from the configs at fixed revisions. |
+| beat | llama.cpp reserves 448 MiB for 4,096 tokens. | measured | supported | `running.json`: `kv_log`, with a 16-bit cache. With a cache of 8 bits (`q8_0`), which Ollama from Homebrew sets by default, it took 238 MiB. |
+| beat | Some machines give the GPU less than all memory. | fact | supported | [Apple, Metal](https://developer.apple.com/documentation/metal/mtldevice/recommendedmaxworkingsetsize): “how much memory … this GPU device can allocate”. A log of llama.cpp on our 16 GB Mac shows the limit, below 16 GB. |
+| beat | A mixture of experts uses a few experts for each token, and all of them are in memory. | fact | supported | [Mixtral](https://arxiv.org/abs/2401.04088): “only uses 13B active parameters”, “memory costs … are proportional to its sparse parameter count” |
+| beat | Decode is limited by memory bandwidth, and prefill by calculation. | fact | supported | [Sarathi-Serve](https://arxiv.org/abs/2403.02310): “The prefill phase is compute-bound … the decode phase is memory-bound” |
+| beat | The M5 reads 153 GB a second, so 14 GB for each token is at most about 11 tokens a second. | number | supported | [Apple](https://www.apple.com/newsroom/2025/10/apple-unleashes-m5-the-next-big-leap-in-ai-performance-for-apple-silicon/): “unified memory bandwidth of 153GB/s”. A ceiling, and not a forecast. |
+| beat | The 16-bit file had a ceiling of 38 tokens a second, and wrote 25. | measured | supported | `running.json`: `files`, `speed` series s2. |
+| beat | Each new token also reads the KV cache, so a long chat can write more slowly. | fact | follows from | [NVIDIA blog](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/): “The speed at which the data (weights, keys, values, activations) is transferred … dominates”. We saw 12 and 17 ms, and did not test the cause. |
+| beat | Speculative decoding checks guesses of a small model in one run. | fact | supported | [Leviathan and others](https://arxiv.org/abs/2211.17192): “without changing the distribution”, “a 2X-3X acceleration” on their model |
+| beat | File sizes, bits for each parameter, decode speeds and right answers of the three formats. | measured | supported | `running.json`: `files`, `speed`, `answers`. |
+| beat | With 4 bits, the top token changed at 131 of 1,500 places, and with 8 bits at 22. The real token was less likely with 4 bits. | measured | supported | `running.json`: `next`. Perplexity 3.60, 3.60 and 3.72; for 4 bits the change is +1.2% to +6.2% in 95% of resamples. |
+| beat, round | Quantization can make a model worse. | fact | supported | [llama.cpp, quantize](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md): “may introduce some accuracy loss”. [AWQ](https://arxiv.org/abs/2306.00978), table 5, shows a small loss too. |
+| beat | Static batching waits for the longest answer. Continuous batching fills the place at once. One read of the parameters serves a batch. | fact | supported | [Anyscale](https://www.anyscale.com/blog/continuous-batching-llm-inference): “the GPU will be underutilized until the last sequence in the batch finishes”, “you can load the model parameters once” |
+| beat, guess | With 4 chats in a batch: 1.6 to 2.0 times as many tokens a second in total, each chat about half as fast, and the last first token after 1.4 to 2.8 s. In a queue: 8 to 10 s. | measured | supported | `running.json`: `batch`, three series of 5 runs, on llama-server. |
+| beat | When the memory for caches is full, a server makes requests wait, or pauses one and computes or swaps its cache later. | fact | supported | [Kwon and others](https://arxiv.org/abs/2309.06180), section 4.5: “stops accepting new requests until all preempted sequences are completed”, “we simply recompute the KV cache” |
+| question | At 16 bits, 70 billion parameters take 140 GB, and at 4 bits 35 GB plus more in a real file. | number | follows from | Parameters × bytes. Real files: `running.json`: `files`. |
+| advice | Put fixed text first, and count memory before you choose a model. | advice | our own advice | It follows from the counts above. |
+
+Conditions of these measurements:
+- A MacBook Air (M5, 16 GB) on battery, with other programs open. One speed is rough, so the lesson gives rounded values and ranges.
+- Ollama 0.40.23 with its llama-server (build 13269). `qwen3:1.7b` (Q4_K_M, Q8_0 and FP16), thinking off, temperature 0, a context of 8,192, a 16-bit KV cache. The longest prompt had 3,963 tokens, so nothing was cut. The model was loaded before each timing.
+- The time to the first token is the clock of the measuring program. The time of a later token is `eval_duration` ÷ `eval_count` of Ollama.
+- Without and with a cache: Transformers 5.27.1 with Qwen3-0.6B on the GPU of the Mac, 16 bits, greedy, 100 new tokens. Its KV cache has the same size for each token as that of the 1.7B model. llama.cpp can't switch the cache off inside one answer.
+- The answers: 24 questions of `search.json` with the whole right page in the prompt (“You are the support assistant of Deskly. Answer from this page, in one or two sentences.”), and 40 facts with no page. A program looks for the needed words, so a correct answer in other words counts as wrong. All three formats missed almost the same questions.
+- The next-token test uses one text, our help pages. It is not general text. Qwen3-1.7B only.
+- The batches: about 700 prompt tokens and 128 answer tokens for each chat, no reuse of a cache. We did not compare the speed of the server with 1 slot with the server with 4 slots: the second server of a series was slower, and we do not know why.
+- Not tested: another machine or GPU, vLLM, a provider’s prompt caching with a real call, speculative decoding, a mixture of experts, grouped-query attention against none, and a KV cache with 8 bits against 16.
+- Results that do not fit a simple story: later tokens were slower with a long prompt (cause not tested). 64 questions could not tell 4 bits from 16. The speedup by the cache was far less than the count of tokens.
+
 ## Drills and projects
 
 | Where | Claim | Kind | Verdict | Evidence |
