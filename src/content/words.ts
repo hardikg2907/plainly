@@ -206,5 +206,10 @@ export const WORDS: Word[] = [
   { id: "p95-latency", name: "p95 latency", text: "The time that 95 of 100 calls take or less. It shows the slow calls, which an average hides." },
   { id: "cascade", name: "Cascade", text: "One model answers first, and a second one gets only the cases where something shows doubt." },
   { id: "model-routing", name: "Model routing", text: "Something decides before the call which model gets a request, such as code or a small model." },
+  { id: "document-extraction", name: "Document extraction", text: "Turning a document, such as a PDF or a scan, into named fields that a program can check and save." },
+  { id: "multimodal", name: "Multimodal model", text: "A model that takes more than text as input, such as pictures or sound." },
+  { id: "human-review", name: "Human review (human in the loop)", text: "A person checks a case that the program is not sure of, before anything acts on it. The share of cases that no person touches is often called straight-through processing." },
+  { id: "threshold", name: "Threshold", text: "A limit that you set on a score. Cases above it are treated one way, and cases below it another way." },
+  { id: "batch-api", name: "Batch API", text: "A way to send many requests together, to be answered later. It usually costs less than single calls." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

@@ -181,3 +181,10 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | p95 latency | `choose`: the time that 95 of 100 calls take or less | average (for this time) |
 | cascade | `choose`: one model first, and a second one for the doubtful cases | |
 | model routing | `choose`: something decides before the call which model gets a request | |
+| document extraction | `fields`: turn a document into named fields that code can check | data extraction, parsing (that is the text of the file) |
+| multimodal model | `fields`: a model that also takes a picture as input | vision model |
+| image read, text read | `fields`: the fields that a model reads from the picture of a page, or from its text | image way, text way |
+| human review, human in the loop | `fields`: a person looks before anything acts on the case | manual review |
+| threshold | `fields`: a limit on a score, set by you | cut-off |
+| batch API | `fields`: many requests sent together, answered later, at a lower price | |
+| straight-through processing | `fields`, in the popover of human review: the share of cases that no person touches | |

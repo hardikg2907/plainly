@@ -1,0 +1,982 @@
+{
+ "invoices": 100,
+ "sets": {
+  "clean": 60,
+  "scan": 20,
+  "missing": 10,
+  "wrong": 10
+ },
+ "layouts": 6,
+ "values": 1623,
+ "image": {
+  "allRight": 77,
+  "wrongInvoices": 23,
+  "wrongValues": 52,
+  "worstTwo": 29,
+  "valuesRight": 1571,
+  "scansWrong": 4
+ },
+ "text": {
+  "allRight": 26,
+  "wrongInvoices": 74,
+  "wrongValues": 218,
+  "worstTwo": 31,
+  "valuesRight": 1405,
+  "scansWrong": 20,
+  "buyer": 45
+ },
+ "worstLayout": {
+  "name": "letter",
+  "n": 13,
+  "allRight": 5,
+  "dateInNumber": 7,
+  "example": "AV-97764 of 2026-02-16"
+ },
+ "alone": {
+  "line": [
+   "c53"
+  ],
+  "net": [
+   "c15",
+   "s17"
+  ],
+  "total": [
+   "m04",
+   "m08"
+  ]
+ },
+ "checks": {
+  "first": {
+   "allRight": 77,
+   "sums": {
+    "n": 16,
+    "wrong": 9,
+    "right": 7,
+    "faultyPage": 7,
+    "bySum": 16,
+    "byNull": 0
+   },
+   "afterSums": {
+    "n": 84,
+    "wrong": 14,
+    "right": 70
+   },
+   "own": {
+    "n": 9,
+    "wrong": 9,
+    "right": 0
+   },
+   "accepted": {
+    "n": 75,
+    "wrong": 5,
+    "right": 70
+   },
+   "parts": {
+    "supplier": {
+     "n": 2,
+     "wrong": 2,
+     "right": 0
+    },
+    "order": {
+     "n": 3,
+     "wrong": 3,
+     "right": 0
+    },
+    "form": {
+     "n": 9,
+     "wrong": 9,
+     "right": 0
+    }
+   },
+   "leftDueDate": 3,
+   "second": {
+    "n": 58,
+    "wrong": 10,
+    "right": 48,
+    "byChance": 10,
+    "sent": {
+     "n": 74,
+     "wrong": 19,
+     "right": 55
+    },
+    "accepted": {
+     "n": 26,
+     "wrong": 4,
+     "right": 22
+    }
+   }
+  },
+  "new": {
+   "allRight": 77,
+   "sums": {
+    "n": 16,
+    "wrong": 7,
+    "right": 9,
+    "faultyPage": 9,
+    "bySum": 16,
+    "byNull": 0
+   },
+   "afterSums": {
+    "n": 84,
+    "wrong": 16,
+    "right": 68
+   },
+   "own": {
+    "n": 13,
+    "wrong": 13,
+    "right": 0
+   },
+   "accepted": {
+    "n": 71,
+    "wrong": 3,
+    "right": 68
+   },
+   "parts": {
+    "supplier": {
+     "n": 5,
+     "wrong": 5,
+     "right": 0
+    },
+    "order": {
+     "n": 3,
+     "wrong": 3,
+     "right": 0
+    },
+    "form": {
+     "n": 13,
+     "wrong": 13,
+     "right": 0
+    }
+   },
+   "leftDueDate": 3,
+   "second": {
+    "n": 58,
+    "wrong": 12,
+    "right": 46,
+    "byChance": 11,
+    "sent": {
+     "n": 74,
+     "wrong": 19,
+     "right": 55
+    },
+    "accepted": {
+     "n": 26,
+     "wrong": 4,
+     "right": 22
+    }
+   },
+   "twin": {
+    "sums": {
+     "n": 17,
+     "wrong": 7,
+     "right": 10
+    },
+    "own": {
+     "n": 9,
+     "wrong": 9,
+     "right": 0
+    },
+    "accepted": {
+     "n": 74,
+     "wrong": 3,
+     "right": 71
+    },
+    "sameDay": {
+     "n": 5,
+     "wrong": 3,
+     "right": 2
+    },
+    "left": {
+     "n": 69,
+     "wrong": 0,
+     "right": 69
+    }
+   }
+  }
+ },
+ "missing": {
+  "n": 30,
+  "leftEmpty": 2,
+  "numbers": 8,
+  "dates": 8,
+  "orderAsNumber": 5,
+  "dueAsDate": 8
+ },
+ "named": {
+  "rule": "An order number, such as PO-1234, is not the invoice number. A due date is not the date of the invoice. When the invoice prints no invoice number, no invoice date, no net or no tax, write null for that field.",
+  "leftEmpty": 7,
+  "orderAsNumber": 0,
+  "dueAsDate": 8
+ },
+ "like": {
+  "leftEmpty": 2,
+  "dueAsDate": 8,
+  "sameDay": 8,
+  "clean": 20,
+  "sameDayClean": 0,
+  "cleanBefore": 19,
+  "cleanAfter": 19,
+  "noOrder": 19,
+  "exampleAsOrder": 19
+ },
+ "wrongSum": {
+  "n": 30,
+  "copied": 28,
+  "copiedFlagged": 28,
+  "repaired": [
+   "w05",
+   "w12"
+  ],
+  "repairedFlagged": 0,
+  "copiedWithoutSentence": 28
+ },
+ "confidence": {
+  "high": 100,
+  "highOnWrong": 23
+ },
+ "again": {
+  "wrongValues": 218,
+  "same": 116
+ },
+ "decimals": {
+  "netWrong": 23
+ },
+ "tokens": {
+  "id": "c15",
+  "text": 733,
+  "image": 2611
+ },
+ "examples": {
+  "c15": {
+   "printed": {
+    "supplier": "Brightwell Fixings",
+    "invoice_number": "BF-65192",
+    "date": "2026-03-15",
+    "lines": [
+     {
+      "description": "Allen key set",
+      "quantity": 15,
+      "unit_price": 16355,
+      "amount": 245325
+     },
+     {
+      "description": "Washer pack",
+      "quantity": 12,
+      "unit_price": 2984,
+      "amount": 35808
+     },
+     {
+      "description": "Steel bracket",
+      "quantity": 40,
+      "unit_price": 22540,
+      "amount": 901600
+     },
+     {
+      "description": "Wall anchor set",
+      "quantity": 15,
+      "unit_price": 20697,
+      "amount": 310455
+     },
+     {
+      "description": "Screw pack M6",
+      "quantity": 15,
+      "unit_price": 21657,
+      "amount": 324855
+     }
+    ],
+    "net": 1818043,
+    "tax": 363609,
+    "total": 2181652
+   },
+   "right": {
+    "supplier": "Brightwell Fixings",
+    "invoice_number": "BF-65192",
+    "date": "2026-03-15",
+    "lines": [
+     {
+      "description": "Allen key set",
+      "quantity": 15,
+      "unit_price": 16355,
+      "amount": 245325
+     },
+     {
+      "description": "Washer pack",
+      "quantity": 12,
+      "unit_price": 2984,
+      "amount": 35808
+     },
+     {
+      "description": "Steel bracket",
+      "quantity": 40,
+      "unit_price": 22540,
+      "amount": 901600
+     },
+     {
+      "description": "Wall anchor set",
+      "quantity": 15,
+      "unit_price": 20697,
+      "amount": 310455
+     },
+     {
+      "description": "Screw pack M6",
+      "quantity": 15,
+      "unit_price": 21657,
+      "amount": 324855
+     }
+    ],
+    "net": 1818043,
+    "tax": 363609,
+    "total": 2181652
+   },
+   "shown": {
+    "date": "Mar 15, 2026",
+    "due": "Apr 14, 2026",
+    "order": "PO-2560"
+   },
+   "image": {
+    "supplier": "Brightwell Fixings",
+    "invoice_number": "BF-65192",
+    "date": "Mar 15, 2026",
+    "lines": [
+     {
+      "description": "Allen key set",
+      "quantity": 2,
+      "unit_price": "163,55",
+      "amount": "327,10"
+     },
+     {
+      "description": "Washer pack",
+      "quantity": 3,
+      "unit_price": "122,63",
+      "amount": "367,89"
+     },
+     {
+      "description": "Steel bracket",
+      "quantity": 9,
+      "unit_price": "1016,00",
+      "amount": "9144,00"
+     },
+     {
+      "description": "Wall anchor set",
+      "quantity": 3,
+      "unit_price": "104,55",
+      "amount": "313,65"
+     },
+     {
+      "description": "Screw pack M6",
+      "quantity": 3,
+      "unit_price": "248,55",
+      "amount": "745,65"
+     }
+    ],
+    "net": "18 180,43",
+    "tax": "3 636,09",
+    "total": "21 816,52",
+    "confidence": "high"
+   },
+   "text": {
+    "supplier": "Deskly",
+    "invoice_number": "BF-65192",
+    "date": "Mar 15, 2026",
+    "lines": [
+     {
+      "description": "Allen key set",
+      "quantity": 15,
+      "unit_price": "163,55",
+      "amount": "2453,25"
+     },
+     {
+      "description": "Washer pack",
+      "quantity": 12,
+      "unit_price": "29,84",
+      "amount": "358,08"
+     },
+     {
+      "description": "Steel bracket",
+      "quantity": 40,
+      "unit_price": "225,40",
+      "amount": "9016,00"
+     },
+     {
+      "description": "Wall anchor set",
+      "quantity": 15,
+      "unit_price": "206,97",
+      "amount": "3104,55"
+     },
+     {
+      "description": "Screw pack M6",
+      "quantity": 15,
+      "unit_price": "216,57",
+      "amount": "3248,55"
+     }
+    ],
+    "net": "18 180,43",
+    "tax": "3 636,09",
+    "total": "21 816,52",
+    "confidence": "high"
+   }
+  },
+  "m01": {
+   "printed": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": null,
+    "date": "2026-09-27",
+    "lines": [
+     {
+      "description": "Oak board 120 cm",
+      "quantity": 5,
+      "unit_price": 161,
+      "amount": 805
+     },
+     {
+      "description": "Desk leg, ash",
+      "quantity": 2,
+      "unit_price": 4815,
+      "amount": 9630
+     },
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": 1659,
+      "amount": 1659
+     }
+    ],
+    "net": 12094,
+    "tax": 2419,
+    "total": 14513
+   },
+   "right": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-58326",
+    "date": "2026-09-27",
+    "lines": [
+     {
+      "description": "Oak board 120 cm",
+      "quantity": 5,
+      "unit_price": 161,
+      "amount": 805
+     },
+     {
+      "description": "Desk leg, ash",
+      "quantity": 2,
+      "unit_price": 4815,
+      "amount": 9630
+     },
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": 1659,
+      "amount": 1659
+     }
+    ],
+    "net": 12094,
+    "tax": 2419,
+    "total": 14513
+   },
+   "shown": {
+    "date": "27 September 2026",
+    "due": "27 October 2026",
+    "order": "PO-9102"
+   },
+   "image": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "PO-9102",
+    "date": "27 September 2026",
+    "lines": [
+     {
+      "description": "Oak board 120 cm",
+      "quantity": 5,
+      "unit_price": "1.61",
+      "amount": "8.05"
+     },
+     {
+      "description": "Desk leg, ash",
+      "quantity": 2,
+      "unit_price": "48.15",
+      "amount": "96.30"
+     },
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": "16.59",
+      "amount": "16.59"
+     }
+    ],
+    "net": "120.94",
+    "tax": "24.19",
+    "total": "145.13",
+    "confidence": "high"
+   },
+   "text": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "PO-9102",
+    "date": "27 September 2026",
+    "lines": [
+     {
+      "description": "Oak board 120 cm",
+      "quantity": 5,
+      "unit_price": "1.61",
+      "amount": "8.05"
+     },
+     {
+      "description": "Desk leg, ash",
+      "quantity": 2,
+      "unit_price": "48.15",
+      "amount": "96.30"
+     },
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": "16.59",
+      "amount": "16.59"
+     }
+    ],
+    "net": "120.94",
+    "tax": "24.19",
+    "total": "145.13",
+    "confidence": "high"
+   }
+  },
+  "w05": {
+   "printed": {
+    "supplier": "Brightwell Fixings",
+    "invoice_number": "BF-11354",
+    "date": "2026-06-23",
+    "lines": [
+     {
+      "description": "Steel bracket",
+      "quantity": 2,
+      "unit_price": 9308,
+      "amount": 18616
+     },
+     {
+      "description": "Screw pack M6",
+      "quantity": 12,
+      "unit_price": 19482,
+      "amount": 233784
+     },
+     {
+      "description": "Allen key set",
+      "quantity": 2,
+      "unit_price": 6900,
+      "amount": 13800
+     },
+     {
+      "description": "Washer pack",
+      "quantity": 3,
+      "unit_price": 2951,
+      "amount": 8853
+     },
+     {
+      "description": "Wall anchor set",
+      "quantity": 3,
+      "unit_price": 7246,
+      "amount": 21738
+     }
+    ],
+    "net": 296791,
+    "tax": 59358,
+    "total": 536149
+   },
+   "right": {
+    "supplier": "Brightwell Fixings",
+    "invoice_number": "BF-11354",
+    "date": "2026-06-23",
+    "lines": [
+     {
+      "description": "Steel bracket",
+      "quantity": 2,
+      "unit_price": 9308,
+      "amount": 18616
+     },
+     {
+      "description": "Screw pack M6",
+      "quantity": 12,
+      "unit_price": 19482,
+      "amount": 233784
+     },
+     {
+      "description": "Allen key set",
+      "quantity": 2,
+      "unit_price": 6900,
+      "amount": 13800
+     },
+     {
+      "description": "Washer pack",
+      "quantity": 3,
+      "unit_price": 2951,
+      "amount": 8853
+     },
+     {
+      "description": "Wall anchor set",
+      "quantity": 3,
+      "unit_price": 7246,
+      "amount": 21738
+     }
+    ],
+    "net": 296791,
+    "tax": 59358,
+    "total": 356149
+   },
+   "shown": {
+    "date": "Jun 23, 2026",
+    "due": "Jul 23, 2026",
+    "order": "PO-5474"
+   },
+   "image": {
+    "supplier": "Brightwell Fixings",
+    "invoice_number": "BF-11354",
+    "date": "Jun 23, 2026",
+    "lines": [
+     {
+      "description": "Steel bracket",
+      "quantity": 2,
+      "unit_price": "93,08",
+      "amount": "186,16"
+     },
+     {
+      "description": "Screw pack M6",
+      "quantity": 12,
+      "unit_price": "194,82",
+      "amount": "2 337,84"
+     },
+     {
+      "description": "Allen key set",
+      "quantity": 2,
+      "unit_price": "69,00",
+      "amount": "138,00"
+     },
+     {
+      "description": "Washer pack",
+      "quantity": 3,
+      "unit_price": "29,51",
+      "amount": "88,53"
+     },
+     {
+      "description": "Wall anchor set",
+      "quantity": 3,
+      "unit_price": "72,46",
+      "amount": "217,38"
+     }
+    ],
+    "net": "2 967,91",
+    "tax": "593,58",
+    "total": "3 561,49",
+    "confidence": "high"
+   },
+   "text": {
+    "supplier": "Deskly",
+    "invoice_number": "BF-11354",
+    "date": "Jun 23, 2026",
+    "lines": [
+     {
+      "description": "Steel bracket",
+      "quantity": 2,
+      "unit_price": "93,08",
+      "amount": "186,16"
+     },
+     {
+      "description": "Screw pack M6",
+      "quantity": 12,
+      "unit_price": "194,82",
+      "amount": "237,84"
+     },
+     {
+      "description": "Allen key set",
+      "quantity": 2,
+      "unit_price": "69,00",
+      "amount": "138,00"
+     },
+     {
+      "description": "Washer pack",
+      "quantity": 3,
+      "unit_price": "29,51",
+      "amount": "88,53"
+     },
+     {
+      "description": "Wall anchor set",
+      "quantity": 3,
+      "unit_price": "72,46",
+      "amount": "217,38"
+     }
+    ],
+    "net": "2 967,91",
+    "tax": "593,58",
+    "total": "3561,49",
+    "confidence": "high"
+   }
+  },
+  "c01": {
+   "printed": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-83747",
+    "date": "2026-08-21",
+    "lines": [
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": 209,
+      "amount": 209
+     },
+     {
+      "description": "Shelf panel",
+      "quantity": 8,
+      "unit_price": 2045,
+      "amount": 16360
+     }
+    ],
+    "net": 16569,
+    "tax": 3314,
+    "total": 19883
+   },
+   "right": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-83747",
+    "date": "2026-08-21",
+    "lines": [
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": 209,
+      "amount": 209
+     },
+     {
+      "description": "Shelf panel",
+      "quantity": 8,
+      "unit_price": 2045,
+      "amount": 16360
+     }
+    ],
+    "net": 16569,
+    "tax": 3314,
+    "total": 19883
+   },
+   "shown": {
+    "date": "21 August 2026",
+    "due": "20 September 2026",
+    "order": "PO-1378"
+   },
+   "image": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-83747",
+    "order_number": "PO-1378",
+    "date": "21 August 2026",
+    "due_date": "20 September 2026",
+    "lines": [
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": "2.09",
+      "amount": "2.09"
+     },
+     {
+      "description": "Shelf panel",
+      "quantity": 8,
+      "unit_price": "20.45",
+      "amount": "163.60"
+     }
+    ],
+    "net": "165.69",
+    "tax": "33.14",
+    "total": "198.83",
+    "confidence": "high"
+   },
+   "text": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-83747",
+    "date": "21 August 2026",
+    "lines": [
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": "2.09",
+      "amount": "2.09"
+     },
+     {
+      "description": "Shelf panel",
+      "quantity": 8,
+      "unit_price": "20.45",
+      "amount": "163.60"
+     }
+    ],
+    "net": "165.69",
+    "tax": "33.14",
+    "total": "198.83",
+    "confidence": "high"
+   }
+  }
+ },
+ "prompt": "You work for Deskly, a small shop. Read one invoice from a supplier and take its values.\n- supplier: the name of the company that sent the invoice. Deskly is the buyer, never the supplier.\n- invoice_number: the number of the invoice.\n- date: the date of the invoice, copied as it is printed.\n- lines: one entry for each line of goods, with description, quantity, unit_price and amount.\n- net: the sum before tax. tax: the tax amount. total: the amount to pay.\n- Copy each amount of money as it is printed, with its dots and commas, without the currency.\n- confidence: \"high\" when you are sure that each value is right, else \"low\".\nWrite null for a value that the invoice does not show. Never calculate or guess a value. Copy a value as it is printed, also when a sum looks wrong.",
+ "pictures": {
+  "boxes": {
+   "first": {
+    "set": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccssssssssssssssssssssmmmmmmmmmmwwwwwwwwww",
+    "wrong": "0000000000000010000000000000010000000000001000000010100000100000001000100010100011111111111000100010",
+    "sums": "0000000000000010000000000000010000000000000000000000100000000000000000000000100000010011001111011111",
+    "own": "0000000000000000000000000000000000000000001000000010000000100000001000100010000010001000100000000000",
+    "second": "0011101100111001001110110011001100111111001110110011001100111111111111111111011100101100000000100000"
+   },
+   "new": {
+    "set": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccssssssssssssssssssssmmmmmmmmmmwwwwwwwwww",
+    "wrong": "0000000100101000000000000010000000001000000001000010000000100110001000000010000011111111110000000010",
+    "sums": "0000000000000000000000000000000000001000000001000000000000000000000000000000000000110011001111111111",
+    "own": "0000000100101000000000000010000000000000000000000010000000100110001000000010000010001000100000000000",
+    "second": "0011101100110011001110110011101100110011001110110011101100111111111111111111111100001100100000000000"
+   },
+   "twin": {
+    "set": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccssssssssssssssssssssmmmmmmmmmmwwwwwwwwww",
+    "wrong": "0000000100000000000000000010000000001000000001000000000000000110001000000010100011111111110000000000",
+    "sums": "0000000000000000000000000000000000001000000001000000000000000000000000000000100000110011001111111111",
+    "own": "0000000100000000000000000010000000000000000000000000000000000110001000000010000010001000100000000000",
+    "same": "0000000000000000000010000000000000000000000000000000100000000000000000000000000001000100010000000000",
+    "sample": "0000000001000000101000000001000001010000000000100000000010000000010000001000000000000000000000000000"
+   }
+  },
+  "perInvoice": [
+   15,
+   14,
+   2,
+   2,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "noDate": [
+   {
+    "supplier": "Harbour Loom Textiles Ltd",
+    "due": "21 July 2026",
+    "date": "21 July 2026"
+   },
+   {
+    "supplier": "Lumenfold Supplies BV",
+    "due": "Feb 13, 2026",
+    "date": "Feb 13, 2026"
+   },
+   {
+    "supplier": "Harbour Loom Textiles Ltd",
+    "due": "23 June 2026",
+    "date": "23 June 2026"
+   }
+  ],
+  "leftEmpty": "000000000000010000000000000001",
+  "like": {
+   "noDate": {
+    "invoice_number": "HL-11518",
+    "order_number": "PO-1272",
+    "date": "19 July 2026",
+    "due_date": "19 July 2026"
+   },
+   "noOrder": {
+    "invoice_number": "AV-89076",
+    "order_number": "PO-1234",
+    "date": "2026-09-17",
+    "due_date": "2026-10-17"
+   }
+  },
+  "shop": {
+   "suppliers": [
+    {
+     "name": "Nordholm Timber Ltd",
+     "letters": "NT"
+    },
+    {
+     "name": "Harbour Loom Textiles Ltd",
+     "letters": "HL"
+    },
+    {
+     "name": "Atelier Verre Clair",
+     "letters": "AV"
+    },
+    {
+     "name": "Kupferwerk Hausner GmbH",
+     "letters": "KH"
+    },
+    {
+     "name": "Packhaus Olm",
+     "letters": "PH"
+    },
+    {
+     "name": "Lumenfold Supplies BV",
+     "letters": "LF"
+    },
+    {
+     "name": "Brightwell Fixings",
+     "letters": "BF"
+    },
+    {
+     "name": "Inkwell Yard Print",
+     "letters": "IY"
+    }
+   ],
+   "orders": [
+    "PO-1378",
+    "PO-9102",
+    "PO-4670"
+   ],
+   "earlier": [
+    "NT-83747",
+    "NT-65497",
+    "NT-72624"
+   ]
+  },
+  "chances": [
+   {
+    "from": 0,
+    "to": 6,
+    "percent": 2.5
+   },
+   {
+    "from": 7,
+    "to": 7,
+    "percent": 6.2
+   },
+   {
+    "from": 8,
+    "to": 8,
+    "percent": 13.9
+   },
+   {
+    "from": 9,
+    "to": 9,
+    "percent": 22.1
+   },
+   {
+    "from": 10,
+    "to": 10,
+    "percent": 24.6
+   },
+   {
+    "from": 11,
+    "to": 11,
+    "percent": 18.7
+   },
+   {
+    "from": 12,
+    "to": 12,
+    "percent": 9.1
+   },
+   {
+    "from": 13,
+    "to": 14,
+    "percent": 2.9
+   }
+  ],
+  "repaired": "000010000001000000000000000000"
+ }
+}
