@@ -135,7 +135,7 @@ def train(model, pairs, seed, steps=STEPS, watch=False):
         free()
         if watch and (step % 20 == 0 or step == 1):
             seen = pairs if len(pairs) <= 100 else random.Random(0).sample(pairs, 100)
-            notes.append([step, round(loss_on(model, VAL), 3), round(loss_on(model, seen), 4)])
+            notes.append([step, round(loss_on(model, VAL), 4), round(loss_on(model, seen), 4)])
             model.train()
     model.eval()
     return notes
@@ -166,10 +166,18 @@ def facts(model):
     return generate(model, [[{"role": "user", "content": q}] for q, _ in data["facts"]], 160)
 
 
-def with_furniture(model):
-    """The short prompt with a seventh team, on messages that only this team fits."""
-    system = chat("", order=TEAMS + ["furniture"])[0]
-    return generate(model, [[system, {"role": "user", "content": text}] for text in data["assembly"]], 40)
+def with_teams(model, names, texts):
+    """The short prompt with another list of teams."""
+    system = chat("", order=names)[0]
+    return generate(model, [[system, {"role": "user", "content": text}] for text in texts], 40)
+
+
+def other_lists(model, key, kept):
+    """A seventh team, on messages that only it fits and on the test messages. Then four names that are all new."""
+    seven = TEAMS + ["furniture"]
+    kept["assembly"][key] = with_teams(model, seven, data["assembly"])
+    kept["furniture_test"][key] = with_teams(model, seven, [r["text"] for r in TEST])
+    kept["new_list"][key] = with_teams(model, ["sales", "support", "billing", "legal"], [r["text"] for r in TEST[:30]])
 
 
 def trained_numbers(model):
@@ -191,7 +199,7 @@ def base(kept):
         lengths = sorted(len(prompt_ids(c)) for c in chats)
         kept["base"][name] = {"input_tokens": lengths[len(lengths) // 2], "test": generate(model, chats, new, batch=8)}
     kept["facts"]["base"] = facts(model)
-    kept["assembly"]["base"] = with_furniture(model)
+    other_lists(model, "base", kept)
 
 
 def one_run(rows, seed):
@@ -207,7 +215,7 @@ def main():
     kept = {"meta": {"model": MODEL, "revision": REVISION, "device": DEVICE, "torch": torch.__version__,
                      "transformers": transformers.__version__, "peft": peft.__version__, "rank": RANK, "alpha": ALPHA,
                      "batch": BATCH, "targets": TARGETS, "steps": STEPS, "rate": RATE, "model_bytes": model_file.stat().st_size},
-            "base": {}, "runs": {}, "wrong_labels": {}, "leak": {}, "long": {}, "assembly": {}, "facts": {}}
+            "base": {}, "runs": {}, "wrong_labels": {}, "leak": {}, "long": {}, "assembly": {}, "furniture_test": {}, "new_list": {}, "facts": {}}
 
     def keep():
         ANSWERS.write_text(json.dumps(kept, ensure_ascii=False, separators=(",", ":")) + "\n")
@@ -220,7 +228,7 @@ def main():
             kept["runs"][f"{n}-{seed}"] = {"test": test_answers(model), "seconds": seconds}
             if n == 400:
                 kept["facts"][str(seed)] = facts(model)
-                kept["assembly"][str(seed)] = with_furniture(model)
+                other_lists(model, str(seed), kept)
                 if seed == 0:
                     kept["meta"]["adapter"] = trained_numbers(model)
             keep()
@@ -250,8 +258,8 @@ def main():
     # One run of 100 rows that goes on four times as long.
     model = add_lora(load(), 0)
     notes = train(model, pairs_of(ordered(0)[:100]), 0, LONG, watch=True)
-    right = sum(read_team(a) == r["team"] for a, r in zip(test_answers(model), TEST))
-    kept["long"] = {"right": right, "steps": LONG, "notes": notes}
+    wall = "".join("1" if read_team(a) == r["team"] else "0" for a, r in zip(test_answers(model), TEST))
+    kept["long"] = {"right": wall.count("1"), "wall": wall, "steps": LONG, "notes": notes}
     keep()
 
 

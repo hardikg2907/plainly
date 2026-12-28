@@ -15,6 +15,7 @@ SHOWN = ROOT / "src/data/tune.json"
 SIZES = [25, 50, 100, 200, 400]
 SEEDS = [0, 1, 2]
 SEVEN = TEAMS + ["furniture"]
+NEW_LIST = ["sales", "support", "billing", "legal"]
 # Test messages where the safety report is the second thing that the customer asks about.
 SECOND = ["two-25", "two-26", "two-27", "two-28", "two-37", "two-38"]
 # A pair of messages is a near copy when one of these measures reaches its limit.
@@ -94,7 +95,10 @@ def summary(data, kept, sorted_):
 
     replies = [kept["facts"]["base"]] + [kept["facts"][str(s)] for s in SEEDS]
     accepted = [w for _, w in data["facts"]]
-    italy = [q for q, _ in data["facts"]].index("What is the capital of Italy?")
+    asked = [q for q, _ in data["facts"]]
+    capital = lambda country: {"ask": f"What is the capital of {country}?", "answers": [row[asked.index(f"What is the capital of {country}?")] for row in replies]}
+    listed_new = lambda answers, names: sum(named(a, names) is not None for a in answers)
+    versions = ["base"] + [str(s) for s in SEEDS]
     example = ids.index("two-25")
     copy_of = "plain-33"
     meta = kept["meta"]
@@ -113,22 +117,28 @@ def summary(data, kept, sorted_):
         "withWords": {"safety": [found(checked(runs[k]["test"])) for k in full], "alarms": sum(alarms(checked(runs[k]["test"])) for k in full),
                       "right": [sum(t == m[2] for t, m in zip(checked(runs[k]["test"]), messages)) for k in full]},
         "missed": {"all": len(missed), "safety": sum(messages[n][2] == "safety" for n in missed)},
-        "second": {"of": len(second), "missed": sum(n in missed for n in second), "train": len(second_rows),
+        # We read every training message with two wishes: the first one gives the team, except where a danger stands second.
+        "two": {"train": sum(r[1] == "two" for r in data["train"]), "danger": len(second_rows)},
+        "second": {"of": len(second), "missed": sum(n in missed for n in second),
                    "example": {"text": messages[example][3], "said": [said(runs[k]["test"])[example] for k in full]}},
         "wrongLabels": {"changed": len(kept["wrong_labels"]["400-0"]["labels"]), "right": [right(kept["wrong_labels"][k]["test"]) for k in full]},
         "leak": {**leaked, "example": {"test": messages[ids.index(copy_of)][3], "copy": dict(data["copies"])[copy_of]}},
-        "long": {"right": [right(runs["100-0"]["test"]), kept["long"]["right"]], "steps": [meta["steps"], kept["long"]["steps"]],
-                 "trainLoss": kept["long"]["notes"][-1][2]},
+        # Of the long run we kept which test messages it got right, and not its answers.
+        "long": {"right": [right(runs["100-0"]["test"]), kept["long"]["wall"].count("1")], "steps": [meta["steps"], kept["long"]["steps"]],
+                 "loss": kept["long"]["notes"]},
         "furniture": {"of": len(data["assembly"]), "base": sum(named(a, SEVEN) == "furniture" for a in kept["assembly"]["base"]),
-                      "tuned": [sum(named(a, SEVEN) == "furniture" for a in kept["assembly"][str(s)]) for s in SEEDS]},
+                      "tuned": [sum(named(a, SEVEN) == "furniture" for a in kept["assembly"][str(s)]) for s in SEEDS],
+                      "onTest": [sum(named(a, SEVEN) == "furniture" for a in kept["furniture_test"][v]) for v in versions]},
+        "newList": {"of": len(kept["new_list"]["base"]), "used": [listed_new(kept["new_list"][v], NEW_LIST) for v in versions]},
         "facts": {"of": len(data["facts"]), "right": [sum(fact_right(a, w) for a, w in zip(row, accepted)) for row in replies],
                   "words": [round(statistics.mean(len(a.split()) for a in row), 1) for row in replies],
-                  "italy": {"ask": data["facts"][italy][0], "answers": [row[italy] for row in replies]}},
+                  "italy": capital("Italy"), "japan": capital("Japan")},
         "adapter": {"trained": adapter["trained_numbers"], "model": meta["numbers_in_model"], "tables": adapter["tables"],
                     "inTables": adapter["numbers_in_those_tables"], "bytes": adapter["files"]["adapter_model.safetensors"],
                     "modelBytes": meta["model_bytes"], "rank": meta["rank"]},
         "seconds": [round(runs[k]["seconds"]) for k in full],
         "steps": meta["steps"],
+        "batch": meta["batch"],
     }
 
 
