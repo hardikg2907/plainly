@@ -100,7 +100,8 @@ def summary(data, kept, sorted_):
     replies = [kept["facts"]["base"]] + [kept["facts"][s] for s in SEEDS]
     accepted = [w for _, w in data["facts"]]
     asked = [q for q, _ in data["facts"]]
-    reply = lambda question: {"ask": question, "answers": [row[asked.index(question)] for row in replies]}
+    reply = lambda question: {"ask": question, "answers": [row[asked.index(question)] for row in replies],
+                              "ok": [fact_right(row[asked.index(question)], accepted[asked.index(question)]) for row in replies]}
 
     of_furniture = lambda answers: seven(answers).count("furniture")
     meta = kept["meta"]
