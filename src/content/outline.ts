@@ -11,7 +11,9 @@ const base = ({ id, chapter, title, minutes, question, steps }: (typeof LESSONS)
 
 export const LESSON_LIST = LESSONS.filter(isListed).map(base);
 export const HIDDEN_LESSONS = LESSONS.filter((l) => !isListed(l)).map(base);
-export const DRILL_LIST = DRILLS.filter((d) => LESSONS.some((l) => l.id === d.lesson && isListed(l))).map(({ id, kind, lesson }) => ({ id, kind, lesson }));
+const drills = (listed: boolean) => DRILLS.filter((d) => LESSONS.some((l) => l.id === d.lesson && isListed(l) === listed)).map(({ id, kind, lesson }) => ({ id, kind, lesson }));
+export const DRILL_LIST = drills(true);
+export const HIDDEN_DRILLS = drills(false);
 /** `must` holds the place of each must-have, without its text. */
 export const PROJECT_LIST = PROJECTS.filter(isListed).map(({ id, chapter, must }) => ({ id, chapter, must: must.map((_, i) => i) }));
 export const CHAPTER_LIST = CHAPTERS.map((c) => ({ ...c }));
