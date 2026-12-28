@@ -1,8 +1,8 @@
-import { box, dots, line, soft } from "../figure-frames";
+import { box, dots, line, mark, soft } from "../figure-frames";
 import { IN_OUT, type Move } from "../move";
 
 // Three models as bars, and the limit that one of them passes.
-export const small = <><path d="M5 42h38" /><rect x="9" y="28" width="7" height="14" /><rect x="21" y="14" width="7" height="28" className={box} /><rect x="33" y="24" width="7" height="18" /><path d="M5 20h38" {...dots} /></>;
+export const small = <><path d="M5 42h38" /><rect x="9" y="28" width="7" height="14" /><rect x="21" y="14" width="7" height="28" className={mark} /><rect x="33" y="24" width="7" height="18" /><path d="M5 20h38" {...dots} /></>;
 
 // One test set goes to each model, and a line marks what is good enough.
 export const large = (
