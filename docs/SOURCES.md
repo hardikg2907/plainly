@@ -17,6 +17,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/model.json`: 50 answers from `qwen3.5:2b` for each question. Record them with `scripts/record_model.mjs`.
 - `src/data/search.json`: 40 made-up help pages and 38 questions with `embeddinggemma`. Build it with `scripts/build_search_data.mjs`.
 - `src/data/model-deep.json`: high temperatures, and the chance of right and wrong answers, with `qwen3.5:2b`. Record it with `scripts/measure_model.mjs`, which also writes `public/data/model_logits.json`.
+- `src/data/json.json`: 115 return messages and their answers from `qwen3.5:2b` and `qwen3:1.7b`, with and without a schema. `scripts/measure_json.py` counts them, and asks again with `--ask`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
@@ -861,6 +862,59 @@ Conditions of these measurements:
 - The bill in the lesson gives the whole input of a call. Ollama reports the part that it had in its cache apart.
 - The answer that was cut was picked from 12 questions of customers, each with its help page, fixed before the first answer. `call.json` holds their answers at 40 tokens in `cuts`: 11 were cut, and 1 of them ends with a full stop. This is the one.
 - Not tested: a paid API, another model, a real refusal, a real error of status 400, the program for your own computer on another machine. On this machine, it gave `max_tokens` at 40 and `end_turn` at 500, with 128 input tokens. Its cut answer ended in the middle of a sentence, unlike the one in the lesson.
+
+## Structured output
+
+The lesson `json` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | An answer can have a code fence, a number as text, or the same JSON twice. | measured | supported | `json.json`: `runs.askedSampled`. |
+| beat | With the schema, the program removes each next token that would break the form, before a token is taken. | fact | supported | [OpenAI, introducing structured outputs](https://openai.com/index/introducing-structured-outputs-in-the-api/): “mask the next sampling step, which effectively lowers the probability of invalid tokens to 0.” |
+| beat, build | The tokens that stay keep their ratios. | fact | supported | [XGrammar](https://arxiv.org/abs/2411.15100): “preserving the relative probabilities of other valid tokens.” |
+| beat | A schema lists fields, types, allowed values and required fields. | fact | supported | [JSON Schema, first steps](https://json-schema.org/learn/getting-started-step-by-step): “Define required properties”. |
+| beat | The form holds while the answer ends normally. | fact | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): “constrains completed, non-refusal model output”. [Anthropic, troubleshooting](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting): “In rare cases, a response might not match your schema.” So the lesson says neither “always” nor “guaranteed”. |
+| beat | A form does not make a value right. | fact | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): “Structured Outputs can still contain mistakes.” |
+| beat | A required field with nothing in the message gets an invented value. | measured | supported | `json.json`: `counts.invented`. [Anthropic, troubleshooting](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting): “Otherwise, Claude might make up a value.” |
+| beat | The invented order number stands in no message and in no prompt. | measured | supported | `counts.invented.inText` is 0. |
+| beat | Allow null, and say when to write it. | advice | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): “Tell the model when to return `null`”. [Anthropic, troubleshooting](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting): “allow `null` if your input might lack a value for it.” |
+| beat | JSON mode keeps the answer valid JSON, with any fields. | fact | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): “only Structured Outputs ensure schema adherence.” |
+| beat | The APIs of OpenAI, Claude and Gemini take a schema, and Ollama has `format`. | fact | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs). [Anthropic, structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs): “JSON outputs”. [Gemini](https://ai.google.dev/gemini-api/docs/structured-output): “compiles your JSON Schema into a state machine”. [Ollama, structured outputs](https://docs.ollama.com/capabilities/structured-outputs): “Provide a JSON schema to the `format` field.” |
+| beat | XGrammar and Outlines do this for open models. | fact | supported | [XGrammar](https://arxiv.org/abs/2411.15100). [Outlines](https://arxiv.org/abs/2307.09702): “transitions between the states of a finite-state machine.” |
+| beat | Pydantic and Zod make a schema from types. Pydantic turns `"2"` into 2 without strict mode. | fact | supported | [Pydantic, models](https://docs.pydantic.dev/latest/concepts/models/): “Pydantic may cast input data”, “strict mode”. [Zod](https://zod.dev/json-schema): “To convert a Zod schema to JSON Schema”. |
+| beat | A token is often several characters, and can cross a border of the form. | fact | supported | [XGrammar](https://arxiv.org/abs/2411.15100): “multiple characters, which may cross the boundaries of grammar elements”. |
+| beat | The program looks at each token of the vocabulary, and libraries prepare lists in advance. | fact | supported | [XGrammar](https://arxiv.org/abs/2411.15100): “first scans the entire vocabulary to identify invalid tokens”. [Outlines](https://arxiv.org/abs/2307.09702) makes an index before. |
+| beat | In Ollama the model does not see the schema. | measured | supported | `counts.sameInput`: the same count of input tokens with and without `format`, for all 115 messages and both models. |
+| beat | Anthropic adds its own system prompt about the format. | fact | supported | [Anthropic, structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs): “Claude automatically receives an additional system prompt that explains the output format.” |
+| beat | Ollama advises to write the schema into the prompt too. | fact | supported | [Ollama, structured outputs](https://docs.ollama.com/capabilities/structured-outputs): “It is ideal to also pass the JSON schema as a string in the prompt”. |
+| beat | A cut or refused answer may not be JSON of the schema. Read the stop reason first. | fact | supported | [Anthropic, troubleshooting](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting): “Parse JSON output only when `stop_reason` is `end_turn`”. |
+| beat | A cut number can read as a smaller number after a repair. | fact | follows from | The text is cut between two tokens, and a closing bracket makes it valid JSON. |
+| beat | OpenAI writes the fields in the order of the schema. Anthropic does so for required fields of a JSON answer, and not for tool inputs. | fact | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): “emits keys in the order they appear in the schema”. [Anthropic, schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules): “they keep the order of your schema’s `properties`” and “Properties can appear in any order.” |
+| beat | A study found that a schema can make answers worse on tasks that need thinking. | fact | supported | [Tam and others](https://arxiv.org/abs/2408.02442): “a significant decline in LLMs’ reasoning abilities under format restrictions.” |
+| beat | Another team repeated some of its tests with better prompts and found no loss. It sells tools for schemas. | fact | supported | [.txt](https://blog.dottxt.ai/say-what-you-mean.html): “our results did not match those found in the paper”. [.txt, the company](https://dottxt.ai): it offers products for JSON and tool calls. |
+| beat | Allow null for a new field, and change the code that reads first. | advice | follows from | Old records do not have the field. No source was opened for this. |
+| beat | A request to Anthropic takes the schema in `output_config.format`. | fact | supported | [Anthropic, structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs): “Send your schema in `output_config.format` with `type: "json_schema"`”. |
+| beat | An enum needs a way out, such as `other`. | advice | follows from | A required field with an enum takes one of its values, also when none fits. |
+| beat | Some APIs take a pattern. Each API supports only a part of JSON Schema. | fact | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): “`pattern` specifies a regular expression that the string must match.” [Anthropic, schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules): “The `pattern` keyword supports these regex features”. |
+| beat | Some providers give the `description` of a field to the model. | fact | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): “Create clear titles and descriptions for important keys in your structure”. |
+| beat | A model that thinks first can do a sum before the JSON starts. | fact | follows from | Thinking is text before the answer. Not tested here: thinking was off. |
+| beat | On the messages that give every value, the schema did not change how many answers were right. Retries fixed some invented and some shortened order numbers. No null stood where a value was given. | measured | supported | `json.json`: `counts.allGiven`, `counts.retry.order`, `counts.nullWhenGiven`, `counts.priceZero`, `counts.toldPenalty`. |
+| beat | `null` itself had almost no probability at the place of the order number, with and without `null` allowed. | measured | supported | `json.json`: `probabilities.order`. |
+| beat | The checks sent back most of the wrong answers. | measured | supported | `json.json`: `counts.checks.ask` of `counts.messages` less `counts.told.values`. |
+| beat | In our test, each order holds one item, and mostly all of them go back. | measured | supported | `json.json`: `orders` and the labels in `messages`. |
+| picture | The stop reasons of Anthropic’s API are `end_turn`, `max_tokens` and `refusal`. | fact | supported | [Anthropic, stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons). |
+
+Conditions of these measurements:
+- `qwen3.5:2b` (our model) and, where said, `qwen3:1.7b` (the second small model), in Ollama 0.40.23 at `/api/chat`.
+- Thinking off, `temperature` 0, `seed` 1, `num_ctx` 4096, `num_predict` 300, `presence_penalty` 0 and `repeat_penalty` 1. The default of our model in Ollama has a `presence_penalty` of 1.5. With it, the sentence about null gave `null` for only 17 of 30 order numbers, and 6 answers held the text `"null"`.
+- The sampled runs: `temperature` 1, `top_k` 20, `top_p` 0.95, `seed` 7. One run each.
+- 115 return messages, written for the test before any model ran, each with one right value for each field: 40 with all four fields, 30 without an order number, 30 without a price, 15 where a value must be calculated. A program checks each label against its text.
+- “Parsed at once” is `json.loads` on the whole answer. “Right types” and “right values” come after the usual repair: no code fence, then the first `{` to the last `}`. For right values, a number in quotes counts as the number.
+- The probabilities of the first token are the runner’s `logprobs`, which it gives after the schema removed tokens. Over the 40 full messages, the schema removed 76% to 95% of the probability at the first token. The lesson shows one.
+- The 120 yes-or-no cases were fixed before the runs. The order of the fields changed both in the schema and in the prompt. The date cases show no difference that we could tell from luck.
+- The check of the values uses a table of orders that the script makes from the right answers. Each message has its own customer.
+- One retry adds: “A check of this answer failed: … Read the message again and answer with only the JSON.”
+- Not tested: a paid API, a model of another maker, thinking switched on, messages of real customers, a schema with patterns, limits or nested objects, JSON mode on our messages, a real refusal.
 
 ## Errors, retries and fallbacks
 

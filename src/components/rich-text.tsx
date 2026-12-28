@@ -11,7 +11,7 @@ const MEANINGS = { load: loadWords, here: () => words !== undefined };
 const signsAt = (p?: Part) => (p?.t === "text" ? /^[^\s\w]+/.exec(p.v)?.[0] : undefined) ?? "";
 
 /** A browser breaks a line after the hyphen of a code such as E-781, or of a name such as Qwen3-0.6B. */
-const whole = (text: string): ReactNode => /[A-Z]\w*-\d/.test(text) ? text.split(/([A-Z]\w*-\d+(?:\.\d+)?B?)/).map((s, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{s}</span> : s)) : text;
+export const whole = (text: string): ReactNode => /[A-Z]\w*-\d/.test(text) ? text.split(/([A-Z]\w*-\d+(?:\.\d+)?B?)/).map((s, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{s}</span> : s)) : text;
 
 /** A short formula stays on one line: 3 × 2.2 ÷ (3 + 1.2). A long one can still break at an outer + or =. */
 export const unbroken = (text: string) => text
@@ -31,7 +31,7 @@ function render(parts: Part[], marked: boolean): ReactNode {
   return parts.map((p, i) => {
     if (p.t === "text") return isTerm(parts[i - 1]) ? <Fragment key={i}>{whole(unbroken(p.v.slice(signsAt(p).length)))}</Fragment> : <Fragment key={i}>{whole(unbroken(p.v))}</Fragment>;
     if (p.t === "bold") return <strong key={i} className="font-semibold">{render(p.parts, marked)}</strong>;
-    if (p.t === "code") return <code key={i} className="rounded bg-muted box-decoration-clone px-1 py-px font-mono wrap-anywhere text-[0.85em] min-[900px]:text-[max(0.85em,13px)]">{p.v}</code>;
+    if (p.t === "code") return <code key={i} className="rounded bg-muted box-decoration-clone px-1 py-px font-mono wrap-anywhere text-[0.85em] min-[900px]:text-[max(0.85em,13px)]">{whole(p.v)}</code>;
     if (!marked) return p.v;
     const term = <Term key={i} id={p.id}>{p.v}</Term>, signs = signsAt(parts[i + 1]);
     return signs ? <span key={i} className="whitespace-nowrap">{term}{signs}</span> : term;
