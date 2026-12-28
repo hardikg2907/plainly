@@ -120,6 +120,14 @@ describe("bug and log", () => {
     expect(screen.getByText(/The problem is in line 2/)).toBeTruthy();
     expect(done("earbuds-log")).toBe(true);
   });
+  it("takes either of the two lines that make the leak", async () => {
+    await open("tune-log");
+    await userEvent.click(button(/adapter of step 600/));
+    expect(screen.getByText(/lowest validation loss is the usual rule/)).toBeTruthy();
+    await userEvent.click(button(/at random: 1,600 train/));
+    expect(screen.getByText(/Lines 4 and 5/)).toBeTruthy();
+    expect(done("tune-log")).toBe(true);
+  });
 });
 
 it("numbers: tolerance, a way out after two wrong tries, and the calculation", async () => {
