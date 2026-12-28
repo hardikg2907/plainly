@@ -37,6 +37,7 @@ export const NEEDS: Record<string, string> = {
   "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
   "review-tags": "A [[prompt-template|prompt template]] can hold rules and solved [[few-shot|examples]]. The model reads both with each input.",
   "pickup-dates": "A [[json-schema|schema]] keeps the form of an answer. It does not say if a value is right.",
+  "double-refund": "After a [[timeout]], you don’t know if the work was done. An [[idempotency-key|idempotency key]] names one action, and all its tries send it.",
 };
 
 export const DRILLS: Drill[] = [
@@ -203,6 +204,26 @@ export const DRILLS: Drill[] = [
     },
     hint: "“Friday” has no date in it. From which day did the model count?",
     then: ["The [[system-prompt|system prompt]] says that today is 2 March, but it was 9 March. So the model gave the Friday after 2 March. The form was right, and the day was a week too early.", "This can happen when a program builds its prompt once, at its start, and keeps it. To repair it, put today’s date into the prompt at each call.", "To notice it next time, check the values in code, with your own clock: a pickup can’t be before today. That check misses a wrong day in the future, so show the customer the date before you book."],
+  },
+  {
+    id: "double-refund", kind: "bug", title: "Paid back twice", minutes: 5, lesson: "fail",
+    intro: ["Say Deskly’s job queue runs this code for each return. An AI tool wrote it, with a loop of tries and a key.", "One customer got the money twice. The log shows a timeout between the two payments."],
+    ask: "Click a line that causes the second payment.",
+    lines: ["# refund.py: a job queue runs this", "def pay_back(job):", "    for tried in range(3):", "        key = db.load_key(job.id) or str(uuid4())", "        try:", "            payments.refund(job, key)", "            db.save_key(job.id, key)", "            return \"paid\"", "        except TimeoutError:", "            time.sleep(2 ** tried + random())", "    return \"not known\""],
+    bad: [3, 6],
+    notes: {
+      0: "This is a comment. It says who calls the code, but it does not run.",
+      1: "One function for one return is fine, and `job.id` names this return.",
+      2: "Three tries are a fair limit, as a timeout can pass. Look at what each try sends.",
+      4: "`try` only catches the error. It does not change what is sent.",
+      5: "This line pays, and it sends a key, as it should. Which key does it send on the second try?",
+      7: "This runs only when the service answered, and it ends the loop. A success is not sent again.",
+      8: "After a timeout you may try again, when each try sends the same key.",
+      9: "The wait doubles and has a random part. That is right, but no wait says if the first try paid.",
+      10: "After three timeouts, your code does not know if money moved. So “not known” is the honest answer.",
+    },
+    hint: "Say the service pays, and its answer gets lost. Which lines run next, and which key goes out?",
+    then: ["Line 7 saves the key only after an answer. After a timeout nothing is saved, so line 4 makes a new key. For the service that is a new refund, and it pays again.", "To repair it, make the key and save it before the first try. Then each try, and each new run of the job, sends the same key.", "Two programs may run one job at once. So save the key in a step that only one can win, such as with a unique column.", "To notice it next time, test with a pretend service that pays and then does not answer. Count the payments: there must be one."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
