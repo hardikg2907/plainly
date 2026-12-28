@@ -10,7 +10,7 @@ const percent = (x: number) => `${(x * 100).toFixed(x > 0.99 ? 2 : 0)}%`;
 const tenth = (x: number) => `${(x * 100).toFixed(1)}%`;
 const N = COUNTS.messages;
 const MISSING = COUNTS.sets.no_order;
-const { asked, askedSampled, onlySampled, typedSampled, told, otherTold, toldTyped, toldPenalty, inPrompt, cut, allGiven, nullWhenGiven } = COUNTS;
+const { asked, askedSampled, onlySampled, typedSampled, told, otherTold, toldTyped, inPrompt, cut, allGiven, nullWhenGiven } = COUNTS;
 const { cost, days } = COUNTS.decide;
 /** The shop's table and the stored answers come from a file. */
 const GIVEN = `import json
@@ -83,7 +83,7 @@ export const lesson: Lesson = {
         { say: "At each step, the model gives each next [[token|token]] a [[probability|probability]], and one of them is taken.\nThe program that runs the model sees all of them first.", pic: "A start of an answer, a list of next tokens with their probabilities, and the program between the list and the choice.", panel: scene("jsonSchema", 0) },
         { say: "So give the program the form that you need, as data.\nThis is a [[json-schema|JSON Schema]], or schema for short: it lists each field and its type.", pic: "A schema as a short list: order is a string, item is a string, quantity is an integer, price is a number.", panel: scene("jsonSchema", 1) },
         { say: "`properties` holds the fields, and `additionalProperties: false` forbids all others.\n`required` lists the fields that must be there.", pic: `The schema in JSON: ${JSON.stringify(PROMPTS.schema)}. The "properties", "required" and "additionalProperties" are marked.`, panel: scene("jsonSchema", 2) },
-        { say: "`item` also gets its allowed values, an [[enum|enum]]: lamp, chair, desk and five others.\nGive an enum a way out too, such as `other`.", pic: "The field item with its enum of eight things. Next to it, one more value: other.", panel: scene("jsonSchema", 3) },
+        { say: "`item` also gets its allowed values, an [[enum|enum]]: lamp, chair, desk and five others.", pic: "The field item with its enum of eight things.", panel: scene("jsonSchema", 3) },
         { say: "In Anthropic’s request, the schema stands in a field of its own, `output_config.format`.\nIn Ollama, which runs our model, the field is `format`.", pic: "A request to Anthropic as JSON: model, max_tokens, messages, and output_config, marked, with format: type json_schema and the schema. Next to it, the field format of Ollama.", panel: scene("jsonSchema", 4) },
         { say: `Take the lamp message with our first prompt, “answer as JSON”.\nFor the first token, our model wants a code fence, with ${percent(FIRST.fence)}. The \`{\` has only ${percent(FIRST.brace)}.`, pic: `“${FENCED.message}” The first token of the answer: a bar for \`\`\` with ${percent(FIRST.fence)}, and a bar for { with ${percent(FIRST.brace)}.`, panel: scene("jsonSchema", 5) },
         { say: "JSON of this form can’t start with a code fence.\nSo before a token is taken, the program removes that one: its probability becomes 0.", pic: "The bar of ``` is crossed out, and shows 0%.", panel: scene("jsonSchema", 6) },
@@ -95,14 +95,14 @@ export const lesson: Lesson = {
     },
     {
       id: "askschema", kind: "choice",
-      ask: "A message has no order number, and your schema says that `order` is a text. What stands in `order`?",
-      options: ["`null`, for no value", "A made-up order number", "No answer at all"], ok: 1,
+      ask: "At one step, the model gives `maybe` 60%, `true` 30% and `false` 10%. The schema allows only `true` and `false` there. What happens?",
+      options: ["The model writes `maybe`, and the program repairs the answer after the end", "`maybe` is removed, and one of `true` or `false` is taken", "The call fails, as the likeliest token is not allowed"], ok: 1,
       miss: {
-        0: "`null` is not a text, so the program removes it.",
-        2: "The program only removes tokens. Others stay, so an answer still comes.",
+        0: "Nothing is repaired after the end. The program acts before a token is taken.",
+        2: "No error comes. The program removes the tokens that do not fit, and goes on with the rest.",
       },
-      hint: "What does the schema allow at that place?",
-      then: ["Only a text is allowed there, so the model writes one, even with no number to read."],
+      hint: "When does the program remove a token: before it is taken, or after?",
+      then: ["The program removes `maybe` before a token is taken. `true` and `false` stay, three times as likely `true` as `false`."],
     },
     {
       id: "wrong", kind: "show", title: "The right form, a wrong value",
@@ -133,21 +133,20 @@ export const lesson: Lesson = {
         { say: `Look at the place of the order number, for the lamp message without one.\nThe token that opens a text had ${tenth(OPENS.free)} without a schema, and ${tenth(OPENS.nullable)} with \`null\` allowed. So allowing \`null\` did not make the model want it.`, pic: `At the place of the order number, the token that opens a text has ${tenth(OPENS.free)} without a schema and ${tenth(OPENS.nullable)} with the schema that allows null.`, panel: scene("jsonTold", 2) },
         { say: `Before we allowed \`null\`, the model wrote 0 for each of the ${COUNTS.priceZero.n} missing prices.\nA 0 has the right type, and looks like a real price.`, pic: `${COUNTS.priceZero.zero} of ${COUNTS.priceZero.n} answers with "price": 0, each with a check mark for the type.`, panel: scene("jsonTold", 3) },
         { say: `And nobody told the model when to write \`null\`. So say it in the prompt:\n“${PROMPTS.sayNull}”`, pic: `The system prompt, with a new sentence at its end, marked: “${PROMPTS.sayNull}”`, panel: scene("jsonTold", 4) },
-        { say: `With this sentence and the schema, \`order\` was \`null\` for ${told.order!.null} of those ${MISSING} messages.\nFor ${COUNTS.sets.no_price} messages without a price, \`price\` was \`null\` for all ${told.price!.null}.`, pic: `Two counts: order null for ${told.order!.null} of ${MISSING}, and price null for ${told.price!.null} of ${COUNTS.sets.no_price}. Before the sentence, both were 0.`, panel: scene("jsonTold", 5) },
+        { say: `With this sentence and the schema, \`order\` was \`null\` for ${told.order!.null} of those ${MISSING} messages.\nFor ${COUNTS.sets.no_price} messages without a price, \`price\` was \`null\` for all ${told.price!.null}.`, pic: `Two counts: order null for ${told.order!.null} of ${MISSING}, and price null for ${told.price!.null} of ${COUNTS.sets.no_price}. Before the sentence, both were 0. Setting: presence_penalty 0.`, panel: scene("jsonTold", 5) },
         { say: `For the other ${MISSING - told.order!.null} messages, \`order\` was \`D-12345\` again.\nAnd no \`null\` stood where the message gave the value: 0 of ${nullWhenGiven.order.n} for \`order\`, and 0 of ${nullWhenGiven.price.n} for \`price\`.`, pic: `Two kinds of error. A null is missing: ${MISSING - told.order!.null} of ${MISSING}. A null where the value was given: none of ${nullWhenGiven.order.n}.`, panel: scene("jsonTold", 6) },
-        { say: `We had the setting \`presence_penalty\` at 0.\nWith 1.5, the default of this model in Ollama, \`order\` was \`null\` for only ${toldPenalty.order!.null} of the ${MISSING}.`, pic: `Two bars out of ${MISSING}: presence_penalty 0 gives ${told.order!.null}, presence_penalty 1.5 gives ${toldPenalty.order!.null}.`, panel: scene("jsonTold", 7) },
-        { say: "You have seen this before: an output format needs words for “I don’t know”.\nHere the word is `null`, and the schema must allow it too.", pic: "Next to “I don’t know” stands null. It has a place in the prompt and a place in the schema.", panel: scene("jsonTold", 8) },
-        { say: `It is still not sure. A second small model got the same sentence and schema.\nIt wrote \`null\` for only ${otherTold.order!.null} of the ${MISSING} missing order numbers.`, pic: `Two bars out of ${MISSING}: our model ${told.order!.null}, a second small model ${otherTold.order!.null}.`, panel: scene("jsonTold", 9) },
-        { say: "So allow `null`, say in the prompt when to write it, and test that with your model.", pic: "Three steps: null in the schema, a sentence in the prompt, and a test with your model.", panel: scene("jsonTold", 10) },
+        { say: "You have seen this before: an output format needs words for “I don’t know”.\nHere the word is `null`, and the schema must allow it too.", pic: "Next to “I don’t know” stands null. It has a place in the prompt and a place in the schema.", panel: scene("jsonTold", 7) },
+        { say: `It is still not sure. A second small model got the same sentence and schema.\nIt wrote \`null\` for only ${otherTold.order!.null} of the ${MISSING} missing order numbers.`, pic: `Two bars out of ${MISSING}: our model ${told.order!.null}, a second small model ${otherTold.order!.null}.`, panel: scene("jsonTold", 8) },
+        { say: "So allow `null`, say in the prompt when to write it, and test that with your model.\nAn enum needs such a way out too, such as `other`.", pic: "Three steps: null in the schema, a sentence in the prompt, and a test with your model. Under them, the enum of item gets one more value: other.", panel: scene("jsonTold", 9) },
       ],
     },
     {
       id: "asktold", kind: "choice",
-      ask: "Your prompt says to write `null` when there is no order number. But your schema says that `order` is a text. What can such a message get?",
-      options: ["`null`, as the prompt asks for it and is clear", "A text, as the program removes `null`", "An error, as the prompt and the schema do not agree"], ok: 1,
+      ask: "Your prompt says to write `null` when there is no order number. But your schema says that `order` is a text. A message has none. What stands in `order`?",
+      options: ["`null`", "Nothing, as the call fails", "A text that is not a real number"], ok: 2,
       miss: {
         0: "The program removes each token that breaks the schema, and `null` breaks it here.",
-        2: "Nothing compares the prompt with the schema. The program only follows the schema.",
+        1: "Nothing compares the prompt with the schema, and no error comes. The program only follows the schema.",
       },
       hint: "Which of the two decides which tokens are allowed?",
       then: [`The schema decides, as it removes tokens. In our test, ${toldTyped.order!.invented} of ${MISSING} got an invented number, and ${toldTyped.order!.placeholder} got the text \`"null"\`.`],
@@ -227,9 +226,8 @@ export const lesson: Lesson = {
         { say: "How does the program know which tokens fit? It reads what is written so far.\nTake the value of `quantity`, which is a whole number.", pic: "Three states of a whole number in a row: start, inside and done.", panel: scene("jsonStates", 0) },
         { say: "At its start, a digit or a minus sign fits.\nAfter a minus sign, a digit must come. So only a digit leads to a number that can end.", pic: "The arrows between the states: a digit leads to a number that can end. A minus sign leads to a state that only a digit leaves.", panel: scene("jsonStates", 1) },
         { say: "After a 5, more digits or a `,` fit.\nA `}` does not fit yet, as `price` is required and still missing.", pic: "After quantity 5: more digits stay inside, a comma leads to done, and } is crossed out.", panel: scene("jsonStates", 2) },
-        { say: "A 0 at the start takes no more digits, so `05` does not fit.\nThe rule for a whole number in llama.cpp, a program that runs models, says so.", pic: "After a 0, the digit 5 is crossed out.", panel: scene("jsonStates", 3) },
-        { say: "A token is often several characters, so the program checks them one after the other.\nThe token stays only when all of them fit.", pic: "Three tokens at the start of the number: “12” stays, “12,” stays, “5}” is crossed out.", panel: scene("jsonStates", 4) },
-        { say: "This check is needed for each token in the [[vocabulary|vocabulary]], at each step.\nSo libraries prepare lists for each place in advance, to save time.", pic: "A long vocabulary, and next to each state a ready list of its allowed tokens.", panel: scene("jsonStates", 5) },
+        { say: "A token is often several characters, so the program checks them one after the other.\nThe token stays only when all of them fit.", pic: "Three tokens at the start of the number: “12” stays, “12,” stays, “5}” is crossed out.", panel: scene("jsonStates", 3) },
+        { say: "This check is needed for each token in the [[vocabulary|vocabulary]], at each step.\nSo libraries prepare lists for each place in advance, to save time.", pic: "A long vocabulary, and next to each state a ready list of its allowed tokens.", panel: scene("jsonStates", 4) },
       ],
     },
     {
@@ -301,7 +299,7 @@ export const lesson: Lesson = {
         { say: "So put the field that does the work before the field that decides.\nOpenAI writes the fields in the order of your schema.", pic: "Two schemas: decision and then reason, with a cross. Reason and then decision, with a check mark.", panel: scene("jsonReason", 1) },
         { say: "Anthropic does so for the required fields of a JSON answer.\nIn its tool calls, where the model asks your code to run a function, the order can change.", pic: "A JSON answer keeps the order of its required fields. The arguments of a tool call can come in any order.", panel: scene("jsonReason", 2) },
         { say: "We tested one small model, with thinking off. A model that thinks first can do the sum before the JSON starts.\nThe order costs nothing, so keep it, and test.", pic: "Two answers: ours starts with the JSON. A model that thinks writes its sum first, and then the JSON.", panel: scene("jsonReason", 3) },
-        { say: `The order helps only when the model can do the step. We also asked ${days.n} questions: do two dates lie at most 30 days apart?\nReason first got ${days.reasonFirst.right} right, and the other order ${days.allowedFirst.right}.`, pic: `Two pairs of bars out of ${days.n}. Cost cases: ${cost.allowedFirst.right} with the decision first, ${cost.reasonFirst.right} with the reason first. Date cases: ${days.allowedFirst.right} and ${days.reasonFirst.right}.`, panel: scene("jsonReason", 4) },
+        { say: `The order helps only when the model can do the step. We also asked ${days.n} questions of the shop: was this delivered at most 30 days ago?\nReason first got ${days.reasonFirst.right} right, and the other order ${days.allowedFirst.right}.`, pic: `Two pairs of bars out of ${days.n}. Cost cases: ${cost.allowedFirst.right} with the decision first, ${cost.reasonFirst.right} with the reason first. Date cases: ${days.allowedFirst.right} and ${days.reasonFirst.right}.`, panel: scene("jsonReason", 4) },
         { say: `There, only ${days.reasonFirst.number} of ${days.n} reasons named the right number of days. One said “${DATES.said} days ago” where it was ${DATES.days} days, and then \`false\`.\nThe decision follows a wrong count.`, pic: `The answer to “${DATES.message}”: ${line(DATES.answer)}. The ${DATES.said} is marked, and the right number is ${DATES.days}.`, panel: scene("jsonReason", 5) },
         { say: "Can a schema make answers worse? A study found that it can, on tasks that need thinking.\nIt can happen when the schema leaves no room to write first.", pic: "A schema with only the field allowed, next to one with reason and then allowed.", panel: scene("jsonReason", 6) },
         { say: "Another team repeated some of its tests with better prompts, and found no loss.\nThat team sells tools for schemas.", pic: "The study and the reply to it, next to each other, with what each found.", panel: scene("jsonReason", 7) },
