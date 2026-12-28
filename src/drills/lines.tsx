@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { finishDrill } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
-import { Ask, DrillEnd, Hint, Prose, Sides, Verdict } from "./parts";
+import { Ask, EndAfterReading, Hint, Prose, Sides, Verdict } from "./parts";
 
 type LinesDrill = OfKind<"bug" | "log">;
 
@@ -59,7 +59,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
         {drill.lines.map((line, i) => {
           const right = !open && drill.bad.includes(i);
           const wrong = tried.includes(i);
-          const row = cn("grid w-full min-w-max grid-cols-[2rem_1.25rem_1fr] px-2 py-1.5 text-left", log && "min-w-0", right ? "bg-good-soft" : wrong ? "bg-bad-soft" : null);
+          const row = cn("grid w-full min-w-max grid-cols-[2rem_1.25rem_1fr] px-2 py-1.5 text-left", (log || drill.wrap) && "min-w-0", right ? "bg-good-soft" : wrong ? "bg-bad-soft" : null);
           const number = <span className="pr-2 text-right text-muted-foreground select-none">{i + 1}</span>;
           if (!line.trim()) return <li key={i} className={row}>{number}</li>;
           return (
@@ -70,7 +70,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
                   <span aria-hidden="true">{right ? "✓" : wrong ? "✕" : ""}</span>
                   <span className="sr-only">{right ? "The problem: " : wrong ? "Not the problem: " : ""}</span>
                 </span>
-                {log ? <LogText line={line} /> : <span className={cn("pr-3 whitespace-pre", line.trimStart().startsWith("#") && "text-muted-foreground")}>{line}</span>}
+                {log ? <LogText line={line} /> : drill.wrap ? <Wrapped line={line} /> : <span className={cn("pr-3 whitespace-pre", look(line))}>{line}</span>}
               </button>
             </li>
           );
@@ -82,10 +82,16 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
         {open && last !== null ? <Verdict key={last} right={false} title={`Not line ${last + 1}.`}><RichText text={noteFor(drill, last)} /></Verdict> : null}
         {open ? null : <Prose lines={drill.then} className="[&_p]:text-[1.0625rem]" />}
       </div>
-      {open ? null : <DrillEnd drill={drill} />}
+      {open ? null : <EndAfterReading drill={drill} />}
     </Sides>
   );
 }
+
+const look = (line: string) => line.trimStart().startsWith("#") && "text-muted-foreground";
+/** The start of the line becomes free space at the left, so the rest of a long line stands under its own text. A phone has room for half of it. */
+const Wrapped = ({ line }: { line: string }) => (
+  <span className={cn("pr-3 pl-[calc(var(--in)*0.5ch)] [overflow-wrap:anywhere] sm:pl-[calc(var(--in)*1ch)]", look(line))} style={{ "--in": line.length - line.trimStart().length } as CSSProperties}>{line.trimStart()}</span>
+);
 
 /** "search     1  0.71  Refund policy": a name in the first 11 letters, then the text. */
 function LogText({ line }: { line: string }) {

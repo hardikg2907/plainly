@@ -29,6 +29,8 @@ export const Logits = ({ probs }: { probs?: boolean }) => (
   </div>
 );
 
+/** The text size on a laptop, for a picture that is read row by row. */
+export const LARGE = "min-[900px]:!text-[1.35em]";
 export const WIDE = "mx-auto w-full max-w-[26em] min-[900px]:text-[1.15em]";
 /** For a picture with little in it, so that it does not look lost in a large panel. */
 export const BIG = "min-[900px]:!text-[1.5em]";
@@ -37,7 +39,7 @@ export const Col = ({ children, className }: { children: ReactNode; className?: 
 
 /** A table with one column of names at the left. `lit` marks one row. */
 /** `even` is for a table with no column of names, so that all columns stand the same way. */
-export const Sheet = ({ head, rows, lit, even }: { head: string[]; rows: (string | number)[][]; lit?: number; even?: boolean }) => (
+export const Sheet = ({ head, rows, lit, even }: { head: string[]; rows: ReactNode[][]; lit?: number; even?: boolean }) => (
   <table className="border-separate text-center tabular-nums" style={{ borderSpacing: "0.2em" }}>
     <thead><tr>{head.map((h, i) => <th key={i} className="t-small px-[0.3em] align-bottom font-medium text-muted-foreground">{h}</th>)}</tr></thead>
     <tbody>
@@ -76,4 +78,14 @@ export const Cycle = ({ parts, side, name = "and again" }: { parts: string[]; si
       <p className={cn("sc-fade font-semibold", side && "ml-[2em] w-[11em]")} style={wait(600)}>{name}</p>
     </div>
   </Col>
+);
+
+export const Chip = ({ children, on, className, ms }: { children: ReactNode; on?: boolean; className?: string; ms?: number }) => (
+  <span className={cn("t-small rounded border bg-card px-[0.45em] py-[0.05em] whitespace-nowrap", on && "border-[1.5px] border-foreground bg-accent font-semibold", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</span>
+);
+/** A message of a customer with its team. */
+export const Labelled = ({ text, team, ms }: { text: string; team: string; ms?: number }) => (
+  <div className={cn("flex w-full items-center justify-between gap-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.25em] text-left", ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>
+    <span className="t-small min-w-0">{text}</span><Chip on>{team}</Chip>
+  </div>
 );

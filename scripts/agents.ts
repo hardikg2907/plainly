@@ -158,7 +158,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
     }
     case "code": {
       const marked = (panel.mark ?? []).map((i) => i + 1);
-      return join([fence(panel.text), marked.length > 0 && `Marked lines: ${marked.join(", ")}.`, panel.note && md(panel.note)]).trim();
+      return join([panel.parts && `In its order: ${md([...panel.parts.fixed, panel.parts.last].join(", "))}.`, fence(panel.text), marked.length > 0 && `Marked lines: ${marked.join(", ")}.`, panel.note && md(panel.note)]).trim();
     }
     case "piece": return join([`**${md(panel.label)}**`, quote(panel.text), panel.note && md(panel.note)]).trim();
     case "results": {
@@ -367,7 +367,14 @@ function drillBlocks(drill: Drill): { question: (string | false)[]; solution: (s
       question: drill.parts.flatMap((p, i) => [`### Part ${i + 1}`, md(p.ask), `Answer in: ${md(p.unit)}.`, `**Hint:** ${md(p.hint)}`]),
       solution: drill.parts.flatMap((p, i) => [`### Answer ${i + 1}`, `${p.value} ${md(p.unit)}`, md(p.work), md(p.then)]),
     };
-    case "choose": return {
+    case "choose": return drill.jobs ? {
+      question: [md(drill.ask), "The same ways for each job:", numbered(drill.ways.map(md)), ...drill.jobs.flatMap((j) => [`### ${md(j.title)}`, ...j.facts.map(md)])],
+      solution: [
+        ...drill.jobs.flatMap((j) => [`### ${md(j.title)}`, `**Right:** ${md(drill.ways[j.ok]!)}.`, bullets(drill.ways.map((w, i) => `**${md(w)}.** ${md(j.why[i]!)}`))]),
+        "### All jobs", table(["Job", "Way", "In one sentence"], drill.jobs.map((j) => [j.title, drill.ways[j.ok]!, j.gist])),
+        ...drill.closing.map(md),
+      ],
+    } : {
       question: [md(drill.ask), ...drill.options.flatMap((o) => [`### ${md(o.name)}`, md(o.text)])],
       solution: [...drill.options.flatMap((o) => [`### ${md(o.name)}`, bullets(o.points.map(md))]), ...drill.closing.map(md)],
     };
@@ -408,7 +415,7 @@ export function projectMarkdown(id: string, site: string): string {
     `${p.size} project. Time: ${p.time.toLowerCase()}. ${link(site, "Open the interactive page", `/build/${p.id}`)}.`,
     md(p.line),
     "## What you build", ...p.builds.map(md), fence(p.example),
-    pack && `The data you need: ${link(site, `download ${pack.name}`, pack.url)}.`,
+    pack && `${pack.title}: ${link(site, `download ${pack.name}`, pack.url)}.`,
     pack && bullets(pack.files.map((f) => `\`${f.name}\`: ${f.text}`)),
     "## Must have", bullets(p.must.map(md)),
     "## Go further", "Only when the must-haves work.", bullets(p.more.map(md)),

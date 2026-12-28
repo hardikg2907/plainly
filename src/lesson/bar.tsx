@@ -8,6 +8,7 @@ import { useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { go } from "@/lib/router";
 import { groupsOf, type LessonPart, reached } from "./parts";
+import { usedBoxes } from "./picture";
 import type { Place } from "./place";
 import { useOver } from "./use-over";
 
@@ -34,11 +35,13 @@ export function LessonBar({ lesson, place, onJump, closed, pipe, read, onRead }:
   const built = useSelect((p) => p.builds[lesson.id]);
   const over = useOver(), groups = groupsOf(lesson), named = groups.length > 1;
   const group = named ? groups.findLast((g) => place.part > g.from)!.name : "";
-  useEscape(() => go("/course"));
+  // The chapter of this lesson, because the reader most often comes from there.
+  const home = `/chapter/${lesson.chapter}`;
+  useEscape(() => go(home));
   return (
     <header className="lesson-bar">
       <div className="flex min-w-0 items-center gap-2">
-        <IconButton asChild label="Close the lesson" keys="Esc" aria-keyshortcuts="Escape"><Link to="/course"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
+        <IconButton asChild label="Close the lesson" keys="Esc" aria-keyshortcuts="Escape"><Link to={home}><XIcon className="!size-[1.375rem]" /></Link></IconButton>
         <h1 tabIndex={-1} className="type-row min-[600px]:truncate max-[599px]:line-clamp-2 max-[599px]:text-[0.9375rem] max-[599px]:leading-[1.15] max-[599px]:text-balance">{lesson.title}</h1>
       </div>
       <div className="lesson-count flex items-center gap-4">
@@ -70,7 +73,7 @@ export function LessonBar({ lesson, place, onJump, closed, pipe, read, onRead }:
       </div>
       <div className="flex items-center justify-end gap-1">
         {/* On the day when the question is back, the diagram would give the answer away. */}
-        {closed ? null : <IconButton label="The whole system" aria-haspopup="dialog" onClick={() => over.show({ kind: "system", lesson, pipe })}><WorkflowIcon /></IconButton>}
+        {closed || !usedBoxes(lesson).length ? null : <IconButton label="The whole system" aria-haspopup="dialog" onClick={() => over.show({ kind: "system", lesson, pipe })}><WorkflowIcon /></IconButton>}
         <IconButton label="What you have read" aria-haspopup="dialog" onClick={() => over.show({ kind: "read", lesson, here: done ? 0 : place.part, seen, why: closed ?? LATER, read, onJump, onRead })}><ScrollTextIcon /></IconButton>
         <ThemeButton className="max-[599px]:hidden" />
       </div>

@@ -8,6 +8,7 @@ import { backOn, dayKey } from "@/lib/dates";
 import { type Progress, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { lessonsLeft, stateOf } from "@/progress/logic";
+import { Closed } from "./closed";
 
 /* The parts that the done screen and the finished page share, so that they look the same. */
 
@@ -21,17 +22,6 @@ export const Top = ({ children, side, moment }: { children: ReactNode; side?: Re
     <div className="lesson-top-text"><div className="flex flex-col gap-5">{children}</div></div>
     {moment ? <div className="lesson-top-stage">{moment}</div> : side ? <div className="lesson-top-picture"><div className="lesson-inner">{side}</div></div> : null}
   </div>
-);
-
-/** A section that opens on a press. The arrow turns, so it looks like something to open. One can stand inside another, so the arrow looks only at its own. */
-export const Closed = ({ title, children, quiet }: { title: ReactNode; children: ReactNode; quiet?: boolean }) => (
-  <details className="border-b">
-    <summary className={cn("flex list-none items-center gap-3 rounded-md py-4 hover:text-primary-ink [&::-webkit-details-marker]:hidden", quiet ? "type-label text-muted-foreground" : "type-row")}>
-      <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground transition-transform duration-150 [[open]>summary>&]:rotate-90" />
-      <span>{title}</span>
-    </summary>
-    <div className="pb-6 pl-8 max-[599px]:pl-0">{children}</div>
-  </details>
 );
 
 export const CasesResult = ({ right, of }: { right: number; of: number }) => <p className="type-section">You got {right} of {of} cases right.</p>;

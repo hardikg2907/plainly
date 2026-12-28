@@ -113,7 +113,7 @@ describe("the two counts", () => {
     expect(stateOf(at({ lessons: done(TODAY) }), LESSONS[0]!.question)).toBe("learned");
     expect(stateOf(at({ marks: { rag: [mark(TODAY, 2, "cold")] } }), "rag")).toBe("learned");
     expect(stateOf(p, "rag")).toBe("remembered");
-    expect(stateOf(at({}), "json")).toBe("unwritten");
+    expect(stateOf(at({}), "testset")).toBe("unwritten");
   });
 });
 
@@ -155,6 +155,14 @@ describe("the course page", () => {
     expect(rows[0]!.getAttribute("href")).toBe("/check");
     expect(rows[1]!.getAttribute("aria-current")).toBe("step");
     expect(rows[1]!.textContent).toContain("You are here");
+  });
+  it("leads on to the next lesson of the course when this chapter is finished", () => {
+    const [first] = LESSONS, last = LESSONS.filter((l) => l.chapter === "basics");
+    store.replaceAll(at({ lessons: Object.fromEntries(last.map((l) => [l.id, { step: "", done: TODAY }])) }));
+    render(<Course id="basics" />);
+    expect(screen.queryByText("You have finished everything here")).toBeNull();
+    expect(screen.getByRole("link", { name: "Start" }).getAttribute("href")).toBe(`/lesson/${first!.id}`);
+    expect(screen.getByText("Search and RAG. Lesson 1 of 10")).toBeTruthy();
   });
   it("sends a new reader to the first chapter, also from a later one", () => {
     render(<Course id="internals" />);

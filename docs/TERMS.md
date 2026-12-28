@@ -123,7 +123,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | reward, reinforcement learning | `post` |  |
 | RLHF, DPO | `post` |  |
 | RLVR | `post` |  |
-| reasoning model | `post`, one thought |  |
+| reasoning model | `post`, one thought. `think`: a model that writes its steps before its answer, by itself | |
 | few-shot prompting | `post`, in “How it works” |  |
 | reward hacking | `post`, in “How it works” | cheating (as the only name) |
 | sycophancy | `post`, in “How it works” |  |
@@ -140,3 +140,61 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | speculative decoding | `running`, one thought |  |
 | batching, static batching, continuous batching | `running` | grouping |
 | throughput | `running` | total speed (once explained) |
+| model API | `call`: the HTTP interface of a provider, with a request and a reply | |
+| provider | `call`: the company that runs the model for you | maker (for this) |
+| role | `call`: `user` or `assistant`, who wrote a message. `tokens` shows roles inside a chat template | speaker |
+| stop reason | `call`: why the model stopped. OpenAI's Chat Completions calls it `finish_reason` | |
+| refusal | `call`: the model declines the request. `grounded` has the wrong refusal | |
+| usage, input token, output token | `call` | |
+| API key | `call` | password |
+| streaming | `call`, one thought. A later lesson has the details | |
+| prompt engineering | `prompts`: writing a prompt and testing it on many inputs | |
+| prompt template | `prompts`: the fixed text of a prompt, with a gap for what changes | |
+| classification, label, classifier | `prompts`: one name from a fixed list for each input. The label is the right one of a test input | category (for the right answer) |
+| zero-shot, few-shot prompting | `prompts`: a prompt without and with solved examples | |
+| delimiter | `prompts`: a mark around a part of a prompt, such as `<message>`. “Mark” may stand next to it | |
+| recall, precision (of one class) | `prompts`, after the calculation. Not the recall@k and precision@k of a search | accuracy (for either one) |
+| prompt chaining | `prompts`: one job as several calls in a row | |
+| structured output | `json`: an answer in a form that code can read, such as JSON that fits a schema | |
+| JSON Schema, schema, required | `json`: the fields, their types, the allowed values and which fields must be there. `required` is its own word | |
+| enum | `json`: a list of the only values that a field may have. Explained as “allowed values” | |
+| null | `json`: stands for no value. Allow it in the schema, and say in the prompt when to write it | |
+| constrained decoding | `json`: before the model samples, the program removes each token that would break the form | guarantee (for what it does) |
+| validation | `json`: the check in code of the form and the values | |
+| code fence, JSON mode | `json`, popovers | |
+| try | `fail`: one sending of a request. The first call is a try too: 3 tries are 1 call and 2 retries | attempt |
+| rate limit | `fail`: the most that a provider lets you send in a span of time, in requests or tokens | quota (that is what is used up) |
+| error code | `fail`, plain words: the short name of an error in the reply | |
+| timeout | `fail`: the limit on the wait for one try | deadline (that one holds all tries) |
+| thundering herd | `fail`, a popover | |
+| exponential backoff | `fail`: each wait is twice the one before. Always the full name, as `training` has back-off for another thing | back-off |
+| jitter | `fail`: the random part of a wait | |
+| idempotency key | `fail`: an id for one action, the same for all its tries | request id |
+| deadline | `fail`: the one time limit for all tries and waits of a request | timeout |
+| fallback | `fail`: the second way, when the first one fails | backup |
+| circuit breaker | `fail`, a popover | |
+| benchmark | `choose`: a public set of questions with right answers, and a way to count a score | |
+| leaderboard | `choose`: a table that ranks models by their scores | list (once it is explained) |
+| contamination | `choose`: the test questions were in the training text | |
+| model version, snapshot | `choose`: a fixed version of a model under its own name | |
+| deprecation | `choose`: the notice that a version will end. Then it is retired | |
+| p95 latency | `choose`: the time that 95 of 100 calls take or less | average (for this time) |
+| cascade | `choose`: one model first, and a second one for the doubtful cases | |
+| model routing | `choose`: something decides before the call which model gets a request | |
+| logprobs | `choose`: the probability of each token of an answer, which some APIs return | |
+| chain of thought | `think`: the steps that a model writes before its answer | scratchpad |
+| thinking tokens | `think`: the output tokens of the steps of a reasoning model. Some APIs say reasoning tokens | |
+| reasoning effort | `think`: the setting for how much a model thinks | thinking budget (that is an older setting, a count of tokens) |
+| document extraction | `fields`: turn a document into named fields that code can check | data extraction, parsing (that is the text of the file) |
+| multimodal model | `fields`: a model that also takes a picture as input | vision model |
+| image read, text read | `fields`: the fields that a model reads from the picture of a page, or from its text | image way, text way |
+| human review, human in the loop | `fields`: a person looks before anything acts on the case | manual review |
+| threshold | `fields`: a limit on a score, set by you | cut-off |
+| batch API | `fields`: many requests sent together, answered later, at a lower price | |
+| straight-through processing | `fields`, in the popover of human review: the share of cases that no person touches | |
+| fine-tuning | `tune`: more training of a finished model on your own examples. `post` has supervised fine-tuning (SFT) | |
+| LoRA, frozen, adapter | `tune`: two thin tables are trained next to each large table, which stays frozen. The adapter is the file of the thin tables | |
+| rank (of LoRA) | `tune`, in “How it works”: the width of the thin tables. The rank of a search result is another word | width (once explained) |
+| full fine-tuning, QLoRA, PEFT | `tune`, popovers | |
+| validation set, data leakage | `tune`: examples for choosing settings; test data that reaches the training | |
+| catastrophic forgetting | `tune`: a model loses much of what it could do before, through more training. A small loss is “forgetting” | |

@@ -1,6 +1,6 @@
 # The syllabus
 
-Seven chapters, 42 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
+Seven chapters, 43 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
 
 The Interview section trains the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
 
@@ -46,13 +46,14 @@ Proof: repair a broken function that calls a model.
 
 | Id | Title and plain line | Interview question | The idea that the pictures carry | Follow-up round |
 |---|---|---|---|---|
+| `call` | **LLM API calls**<br>What you send to a model, what comes back, and what it costs | You add a model to an app through its API. What do you send, what comes back, and what do you check before a user sees it? | A request goes out, a reply comes back. The reply says why it stopped, and what it used. | The answer stops in the middle of a sentence: why? The tenth message of a chat costs more than the first: why? Why not call the model from the page in the browser? |
 | `prompts` | **Prompt engineering**<br>Write prompts that work for thousands of inputs | How do you write a prompt that still works for 1,000 different inputs? | Task, rules, examples and data have their own places. Each change runs against the same inputs. | Rule or example, which first? The prompt has 60 rules now, so what do you do? Write a prompt for this messy case. |
 | `json` | **Structured output**<br>Get JSON that your code can trust | Your model must return JSON, but sometimes it breaks your app. What do you do? | The form can be guaranteed. The values can’t. | The JSON is valid and the price is wrong: what now? The answer stopped in the middle: why? A new field is needed: what breaks? |
 | `fail` | **Errors, retries and fallbacks**<br>What your app does when a call fails | The model API times out in the middle of a request. What does your app do? | Some errors get better when you wait, and some never do. | How do you retry without doing the action twice? Everyone retries at the same second: what happens? When do you change to another model? |
 | `think` | **Reasoning models**<br>When it helps to let a model think first | When do you use a model that thinks before it answers, and when not? | More steps before the answer help with hard questions, and cost time and money. | Can you trust the thoughts that it shows? It thinks for a minute about an easy question: what do you do? How do you test if it is worth the price? |
-| `choose` | **Model choice**<br>Pick a model with your own test | How do you choose a model for a task? | Start with your test set, not with a leaderboard. | A small model is right 92% of the time and costs a tenth: do you take it? How do you send easy and hard questions to different models? The provider retires your model: what do you do? |
+| `choose` | **Model choice**<br>Pick a model with your own test | How do you choose which model to use for a new task in your app? | Start with your test set, not with a leaderboard. | A small model is right 92% of the time and costs a tenth: do you take it? How do you send easy and hard questions to different models? The provider retires your model: what do you do? |
 | `fields` | **Document extraction**<br>Turn files into rows, and find the doubtful ones | How do you turn 10,000 invoices into rows, and know which ones are wrong? | Read, extract, check, and send the doubtful ones to a person. | The scan is bad: what now? A field is missing on the page: what does the model write? How many do people have to check? |
-| `tune` | **Fine-tuning and LoRA**<br>Teach a model with your own examples | You decided to fine-tune. What do you prepare, and how do you check the result? | Small tables next to the large ones learn, and the large ones stay. | How many examples do you need? The tuned model got worse at other things: why? A better base model comes out: what now? |
+| `tune` | **Fine-tuning and LoRA**<br>Teach a small model one job, and see what it loses | You decided to fine-tune. What do you prepare, and how do you check the result? | Small tables next to the large ones learn, and the large ones stay. | It gets more right in total and costs less: do you ship it? One rare group misses its limit: what do you do? A better base model comes out: what now? |
 
 ## 4. Evaluation (evals) (`evals`)
 Find out if the answers are good, and if they stay good.

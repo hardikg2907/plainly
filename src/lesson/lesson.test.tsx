@@ -382,7 +382,7 @@ describe("drawing", () => {
     expect([readNumber("1,000", { value: 1000 }), readNumber("0,375", { value: 0.375 }), readNumber("−0,755", { value: -0.755 })]).toEqual([1000, 0.375, -0.755]);
   });
   it("reads a number with its unit", () => {
-    expect([readNumber("42.2%", { value: 42.2, unit: "%" }), readNumber("88.1 %", { value: 88.1 }), readNumber("9 Chunks", { value: 9, unit: "chunks" }), readNumber("%")]).toEqual([42.2, 88.1, 9, null]);
+    expect([readNumber("42.2%", { value: 42.2, unit: "%" }), readNumber("88.1 %", { value: 88.1 }), readNumber("9 Chunks", { value: 9, unit: "chunks" }), readNumber("1 chunk", { value: 9, unit: "chunks" }), readNumber("€3", { value: 3 }), readNumber("%")]).toEqual([42.2, 88.1, 9, 1, 3, null]);
   });
   it.each([[343, false], [660, true], [724, false], [880, false]])("the boxes of every lesson fit side by side at %i wide", (width, short) => {
     for (const l of LESSONS) {

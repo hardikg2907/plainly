@@ -2,10 +2,12 @@ import { loadPyodide } from "pyodide";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { LESSONS } from "../content/lessons";
+import { lesson as fail } from "../content/lessons/fail";
 import { lesson as hybrid } from "../content/lessons/hybrid";
 import { assemble, fillIn, gapsIn, isEmpty } from "../lesson/gaps";
 import { build, inParts, POINTS } from "../lesson/deep.fixture";
 import { data, tokens } from "../lib/search";
+import herd from "../data/fail.json";
 import runner from "./run.py?raw";
 import type { RunResult, Test } from "./types";
 
@@ -90,6 +92,18 @@ describe("what is there before the reader's code", () => {
     expect(run(assemble(parts, fills), step.tests).tests.filter((t) => !t.ok)).toEqual([]);
     if (step.play) { const out = run(`${assemble(parts, fills)}\n${step.play}`); expect(out.error).toBeNull(); expect(out.printed).not.toBe(""); }
     for (const t of step.tries?.lines ?? []) expect(run(`${assemble(parts, fills)}\n${t.code}`).error, t.name).toBeNull();
+  }, 60_000);
+  it("runs the server of the lesson on failed calls as the script behind its numbers does", () => {
+    const build = fail.steps.find((s) => s.kind === "build")!;
+    prepare(build.given!, "{}");
+    const { printed, error } = run(`${build.solution}\n${build.play}`);
+    expect(error).toBeNull();
+    const blocks = printed.split("\n\n");
+    Object.values(herd.ways).forEach(({ served, calls, load }, i) => {
+      expect(blocks[i]).toContain(`${served} of ${herd.apps} got an answer, ${calls} calls`);
+      const rows = blocks[i]!.split("\n").flatMap((row) => / s .* (\d+)$/.exec(row)?.[1] ?? []).map(Number);
+      expect(rows).toEqual(Array.from({ length: rows.length }, (_, second) => load[second] ?? 0));
+    });
   });
   it("cuts a question into words in Python as the search of the lessons does", () => {
     prepare(hybrid.steps.find((s) => s.kind === "build")!.given!, "{}");

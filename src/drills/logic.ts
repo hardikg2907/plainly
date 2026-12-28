@@ -1,4 +1,4 @@
-import { DRILL_LIST as DRILLS, type DrillBase as Drill } from "@/content/outline";
+import { DRILL_LIST as DRILLS, type DrillBase as Drill, HIDDEN_DRILLS } from "@/content/outline";
 import type { Progress } from "@/lib/store";
 
 type State = Pick<Progress, "drills" | "lessons">;
@@ -8,7 +8,8 @@ export type Section = "practice" | "interview";
 export const sectionOf = (d: Pick<Drill, "kind">): Section => (d.kind === "talk" || d.kind === "choose" || d.kind === "design" ? "interview" : "practice");
 export const SECTIONS = { practice: { to: "/practice", name: "Practice" }, interview: { to: "/interview", name: "Interview" } };
 export const drillsOf = <D extends Drill>(section: Section, drills = DRILLS as D[]) => drills.filter((d) => sectionOf(d) === section);
-export const sectionOfId = (id: string) => sectionOf(DRILLS.find((d) => d.id === id) ?? { kind: "bug" });
+/** A drill of a chapter that is not ready opens by its address, so it needs its section too. */
+export const sectionOfId = (id: string) => sectionOf([...DRILLS, ...HIDDEN_DRILLS].find((d) => d.id === id) ?? { kind: "bug" });
 
 /** The drill to do now: a new one from a finished lesson, or else the one that was done longest ago. */
 export function suggest(p: State, section: Section = "practice", not?: string): Drill | null {
@@ -23,11 +24,11 @@ export function nextDrill(p: State, id: string): Drill {
   return later.find((d) => !p.drills[d.id]) ?? fresh ?? all.find((d) => d.id !== id)!;
 }
 
-/** Reads "1,650", "1 650", "3.1", "3,1", "27%" and "3.1 GB". */
+/** Reads "1,650", "1 650", "3.1", "3,1", "27%", "3.1 GB", "€0.40" and "1 cent". */
 export function readAmount(text: string, unit = "") {
   let s = text.trim().toLowerCase();
-  for (const end of [unit.toLowerCase(), "%"]) if (end && s.endsWith(end)) s = s.slice(0, -end.length);
-  s = s.replace(/\s/g, "");
+  for (const end of [unit.toLowerCase(), unit.toLowerCase().replace(/s$/, ""), "%"]) if (end && s.endsWith(end)) s = s.slice(0, -end.length);
+  s = s.replace(/^[€$£]/, "").replace(/\s/g, "");
   s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replaceAll(",", "") : s.replace(",", ".");
   return /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : null;
 }

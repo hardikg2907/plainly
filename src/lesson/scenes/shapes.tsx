@@ -105,6 +105,8 @@ export interface BarRow {
   tone?: "ink" | "quiet" | "bad" | "meaning" | "keyword";
   strong?: boolean;
   id?: string;
+  /** A pattern instead of the tone, where the look of a bar says what it counts. */
+  fill?: CSSProperties;
 }
 const BAR = { ink: "bg-foreground", quiet: "bg-foreground/35", bad: "bg-bad", meaning: "bg-meaning", keyword: "bg-keyword" };
 /**
@@ -121,7 +123,7 @@ export function Bars({ rows, label = "6.5em", room = "4em", ms = 0, step = 250, 
             <span className={cn("font-medium", r.strong && "font-semibold")}>{r.label}</span>
             <span className="flex items-center gap-[0.7em]">
               <span className="relative block w-[12em] shrink-0 rounded-[3px] border border-muted-foreground" style={{ height: thick }}>
-                <span aria-hidden="true" className={cn("sc-bar absolute inset-y-0 left-0 min-w-[0.1875rem] rounded-[2px]", BAR[r.tone ?? "ink"])} style={{ width: `${100 * r.value}%`, ...wait(ms + i * step + 100) }} />
+                <span aria-hidden="true" className={cn("sc-bar absolute inset-y-0 left-0 min-w-[0.1875rem] rounded-[2px]", r.fill ? "border border-foreground" : BAR[r.tone ?? "ink"])} style={{ width: `${100 * r.value}%`, ...r.fill, ...wait(ms + i * step + 100) }} />
               </span>
               <b className="sc-fade font-semibold whitespace-nowrap" style={wait(ms + i * step + 350)}>{r.text}</b>
             </span>
@@ -130,7 +132,7 @@ export function Bars({ rows, label = "6.5em", room = "4em", ms = 0, step = 250, 
           <li key={r.id ?? i} className="sc-in grid grid-cols-[var(--label)_1fr] items-center gap-[1em]" style={wait(ms + i * step)}>
             <span className={cn("font-medium", r.strong && "font-semibold")}>{r.label}</span>
             <span className="relative block" style={{ height: thick, marginRight: "var(--room)" }}>
-              <span aria-hidden="true" className={cn("sc-bar absolute inset-y-0 left-0 min-w-[0.1875rem] rounded-[2px]", glide && "sc-soft", BAR[r.tone ?? "ink"])} style={{ width: glide ? "100%" : `${100 * r.value}%`, transform: glide ? `scaleX(${r.value})` : undefined, ...wait(ms + i * step + 100) }} />
+              <span aria-hidden="true" className={cn("sc-bar absolute inset-y-0 left-0 min-w-[0.1875rem] rounded-[2px]", glide && "sc-soft", r.fill ? "border border-foreground" : BAR[r.tone ?? "ink"])} style={{ width: glide ? "100%" : `${100 * r.value}%`, transform: glide ? `scaleX(${r.value})` : undefined, ...r.fill, ...wait(ms + i * step + 100) }} />
               <span className="absolute inset-y-0 flex items-center" style={{ left: `calc(${100 * r.value}% + 0.7em)` }}>
                 <b data-flip={r.id ? `v-${r.id}` : undefined} className={cn("sc-fade font-semibold whitespace-nowrap", r.tone === "bad" && "text-bad")} style={wait(ms + i * step + 350)}>{r.text}</b>
               </span>

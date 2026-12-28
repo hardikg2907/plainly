@@ -5,13 +5,13 @@ import { Page } from "@/components/page";
 import { KINDS, drillOf } from "@/content/drills";
 import type { Drill } from "@/content/types";
 import { useWarmMoment } from "@/streak/use-moment";
-import { type Kind, loadKind } from "@/drills/kinds";
+import { loadKind, viewOf } from "@/drills/kinds";
 import { SECTIONS, sectionOf } from "@/drills/logic";
 
 
-export const prepare = async (id: string) => { const drill = drillOf(id); if (drill) await loadKind(drill.kind); };
-function Kinds({ kind, drill }: { kind: Kind; drill: Drill }) {
-  const View = use(loadKind(kind));
+export const prepare = async (id: string) => { const drill = drillOf(id); if (drill) await loadKind(viewOf(drill)); };
+function Kinds({ drill }: { drill: Drill }) {
+  const View = use(loadKind(viewOf(drill)));
   return <View drill={drill} />;
 }
 
@@ -27,7 +27,7 @@ export default function DrillView({ id }: { id: string }) {
     <Page wide back={SECTIONS[sectionOf(drill)]} title={drill.title} className="[&>div:last-child]:mt-5" stats={
       <p className="type-label flex flex-wrap items-center gap-x-5 text-muted-foreground"><span>{KINDS[drill.kind].name}</span><span className="flex items-center gap-1.5"><ClockIcon aria-hidden="true" className="size-4" />{drill.minutes} min</span></p>
     }>
-      <Kinds key={drill.id} kind={drill.kind} drill={drill} />
+      <Kinds key={drill.id} drill={drill} />
     </Page>
   );
 }

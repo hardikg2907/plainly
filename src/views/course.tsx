@@ -34,7 +34,7 @@ interface PlateProps { to: string; art: ReactNode; play: (root: Element) => void
 /** One lesson as a drawing with its name. The whole plate is the link, and the drawing plays its idea under the pointer. */
 function Plate({ to, art, play, title, line, note, strong, done, fresh, here, className }: PlateProps) {
   return (
-    <li className={className}>
+    <li className={cn("plate-box", className)}>
       <Link to={to} aria-current={here ? "step" : undefined} data-done={done || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && play(e.currentTarget)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && play(e.currentTarget)} className="plate block h-full rounded-xl">
         <span aria-hidden="true" className="plate-art">{art}{done ? <span className="plate-check"><CheckIcon strokeWidth={3} className={cn(fresh && "new-check")} /></span> : null}</span>
         <span className="plate-top mt-3.5 flex items-start justify-between gap-4 text-[1.1875rem] leading-[1.3]">

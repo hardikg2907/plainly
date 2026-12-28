@@ -10,7 +10,8 @@ import { longDay } from "@/progress/logic";
 import { LessonBar } from "./bar";
 import { placeAtEnd } from "./place";
 import { Screen } from "./screen";
-import { Builds, CasesResult, Closed, Further, isDue, MainPoints, nextAfter, Practise, ReturnDay, Saved, Top, useDue } from "./what-you-have";
+import { Closed } from "./closed";
+import { Builds, CasesResult, Further, isDue, MainPoints, nextAfter, Practise, ReturnDay, Saved, Top, useDue } from "./what-you-have";
 
 /** What the reader has after a lesson. `play` opens the player at a step, or where a replay stopped. */
 export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: number) => void }) {

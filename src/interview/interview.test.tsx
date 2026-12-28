@@ -53,7 +53,7 @@ describe("the interview page", () => {
     expect(screen.getAllByText("Not tried")).toHaveLength(LESSONS.length);
     const drills = screen.getAllByRole("list", { name: /^Talk, choose and design/ }).flatMap((list) => within(list).getAllByRole("link"));
     expect(drills.map((a) => a.getAttribute("href")).sort()).toEqual(drillsOf("interview").map((d) => `/drills/${d.id}`).sort());
-    expect(drills.length).toBe(DRILLS.filter((d) => ["talk", "choose", "design"].includes(d.kind)).length);
+    expect(drills.length).toBe(DRILLS.filter((d) => ["talk", "choose", "design"].includes(d.kind) && LESSONS.some((l) => l.id === d.lesson)).length);
     expect(screen.getByRole("link", { name: "Start the lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
   });
 

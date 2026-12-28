@@ -7,11 +7,11 @@ import { finishDrill } from "@/lib/store";
 import { useDraft } from "./draft";
 import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
-import { Ask, DrillEnd, Points, Prose, Sides } from "./parts";
+import { Ask, EndAfterReading, Points, Prose, Sides } from "./parts";
 
 const FIRST = "Because ";
 
-export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
+export default function Choose({ drill }: { drill: Extract<OfKind<"choose">, { options: unknown[] }> }) {
   const [pick, setPick] = useState<number | null>(null);
   const [why, setWhy] = useDraft(drill.id, FIRST);
   const [phase, setPhase] = useState<"write" | "mine" | "both">("write");
@@ -54,7 +54,7 @@ export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
             </section>
           ))}
           <Prose lines={drill.closing} />
-          <DrillEnd drill={drill} />
+          <EndAfterReading drill={drill} />
         </>
       )}
     </Sides>

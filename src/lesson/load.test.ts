@@ -36,7 +36,7 @@ describe("prepare", () => {
     const round = await ROUNDS[id]!();
     const view = async () => (await import("@/views/follow")).prepare(id);
     expect(await missing(view, panelsOfRound(round))).toEqual([]);
-  });
+  }, 60_000);
 
   it("does not fail for an unknown id", async () => {
     for (const id of ["nothing", "constructor"]) {

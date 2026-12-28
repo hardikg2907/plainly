@@ -20,7 +20,8 @@ export type Panel =
   | { p: "map"; q?: number }
   /** The reader chooses a question and sees how far the pages are. */
   | { p: "try"; q: number }
-  | { p: "code"; text: string; mark?: number[]; note?: string }
+  /** `parts` names what a long text holds, in its order. `last` is what follows it. */
+  | { p: "code"; text: string; mark?: number[]; note?: string; wrap?: boolean; copy?: string; parts?: { fixed: string[]; last: string } }
   | { p: "piece"; label: string; text: string; note?: string }
   | { p: "results"; q: number; methods: Method[]; k?: number; simple?: boolean }
   | { p: "points" }
@@ -158,11 +159,16 @@ export interface Chapter { id: string; title: string; line: string; ready: boole
 export interface Word { id: string; name: string; text: string }
 
 interface DrillBase { id: string; title: string; minutes: number; lesson: string; intro: string[] }
+type ChooseBase = DrillBase & { kind: "choose"; ask: string; closing: string[] };
+/** `ok` is the place of the right way, and `why` holds one reason for each way. `gist` is its line in the table of the solution. */
+export interface Job { title: string; facts: string[]; ok: number; why: string[]; gist: string }
 export type Drill =
-  /** Click the line where the problem starts. `bad` lines are right. `notes` answers a click on another line. */
-  | (DrillBase & { kind: "bug" | "log"; ask: string; lines: string[]; bad: number[]; notes: Record<number, string>; hint: string; then: string[] })
+  /** Click the line where the problem starts. `bad` lines are right. `notes` answers a click on another line. With `wrap`, a long line of a `bug` breaks, for text such as a prompt. */
+  | (DrillBase & { kind: "bug" | "log"; ask: string; lines: string[]; bad: number[]; notes: Record<number, string>; hint: string; then: string[]; wrap?: boolean })
   | (DrillBase & { kind: "numbers"; parts: { ask: string; unit: string; value: number; tolerance: number; hint: string; work: string; then: string }[] })
-  | (DrillBase & { kind: "choose"; ask: string; options: { name: string; text: string; points: string[] }[]; closing: string[] })
+  | (ChooseBase & { options: { name: string; text: string; points: string[] }[]; jobs?: undefined })
+  /** Several jobs that are decided one by one, each with the same ways to do it. */
+  | (ChooseBase & { ways: string[]; jobs: Job[] })
   | (DrillBase & { kind: "talk"; seconds: number; ask: string; points: string[] })
   | (DrillBase & { kind: "design"; seconds: number; ask: string; parts: { name: string; ask: string; points: string[] }[] });
 

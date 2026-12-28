@@ -34,6 +34,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("logic", () => {
   it("reads amounts the way people type them", () => {
     expect(["1,650", "1 650", "3.1", "3,1", "27%", "3.1 GB", ".5"].map((t) => readAmount(t, "GB"))).toEqual([1650, 1650, 3.1, 3.1, 27, 3.1, 0.5]);
+    expect(["€0.40", "6 cent", "6 cents"].map((t) => readAmount(t, "cents"))).toEqual([0.4, 6, 6]);
     expect(["", "abc", "1,2,3", "-4", "1e3"].map((t) => readAmount(t))).toEqual([null, null, null, null, null]);
     expect(close(3.22, { value: 3.07, tolerance: 0.15 })).toBe(true);
     expect(close(3.3, { value: 3.07, tolerance: 0.15 })).toBe(false);
@@ -107,6 +108,9 @@ describe("bug and log", () => {
     await userEvent.click(button(/vector = embed\(query/));
     expect(screen.getByText(/Lines 3 and 8/)).toBeTruthy();
     expect(done("two-models")).toBe(true);
+    // The end scrolls to itself, so it waits until the reader has read the answer.
+    expect(screen.queryByRole("link", { name: /^Next:/ })).toBeNull();
+    await userEvent.click(button("Finish the drill"));
     expect(screen.getByRole("link", { name: /^Next:/ })).toBeTruthy();
   });
   it("plays the log, with a hint and a way out after two tries", async () => {
@@ -119,6 +123,14 @@ describe("bug and log", () => {
     await userEvent.click(button("Show me"));
     expect(screen.getByText(/The problem is in line 2/)).toBeTruthy();
     expect(done("earbuds-log")).toBe(true);
+  });
+  it("takes either of the two lines that make the leak", async () => {
+    await open("tune-log");
+    await userEvent.click(button(/adapter of step 600/));
+    expect(screen.getByText(/lowest validation loss is the usual rule/)).toBeTruthy();
+    await userEvent.click(button(/at random: 1,600 train/));
+    expect(screen.getByText(/Lines 4 and 5/)).toBeTruthy();
+    expect(done("tune-log")).toBe(true);
   });
 });
 
@@ -155,6 +167,43 @@ it("choose: own points first, then the other side", async () => {
   expect(screen.getByText(/It scores best on our test set/)).toBeTruthy();
   expect(screen.getByRole("link", { name: /Open in Claude/ }).getAttribute("href")).toContain(encodeURIComponent("codes vary"));
   expect(done("router-or-rrf")).toBe(true);
+});
+
+/** A result ignores a press that comes faster than a reader can see it. */
+const later = () => new Promise((r) => setTimeout(r, 650));
+
+it("choose with jobs: one job at a time, then the solution", async () => {
+  await open("four-jobs");
+  await userEvent.click(button("Thinking"));
+  expect(screen.getByText("Not quite.")).toBeTruthy();
+  expect(screen.getByText(/1 more right in 100/)).toBeTruthy();
+  expect(screen.getByText(/It is right on 96/)).toBeTruthy();
+  expect(screen.queryByText(/does not say which team/)).toBeNull();
+  await userEvent.click(button("Show the other reasons"));
+  expect(screen.getByText(/does not say which team/)).toBeTruthy();
+  for (const key of ["4", "1", "3"]) {
+    await later();
+    await userEvent.click(button("Next job"));
+    await userEvent.keyboard(key);
+  }
+  expect(done("four-jobs")).toBe(true);
+  await later();
+  await userEvent.click(button("See the solution"));
+  expect(screen.getByRole("table")).toBeTruthy();
+  await userEvent.click(button("Finish the drill"));
+  expect(screen.getByRole("heading", { name: /Drill done/ })).toBeTruthy();
+});
+
+it("choose with jobs: a reload comes back to the same job with the earlier choices", async () => {
+  await open("four-jobs");
+  await userEvent.click(button("Only the answer"));
+  await later();
+  await userEvent.click(button("Next job"));
+  cleanup();
+  await open("four-jobs");
+  expect(screen.getByRole("heading", { name: "Permission for a change" })).toBeTruthy();
+  await userEvent.click(button(/Letters from tenants.*You chose “Only the answer”, which is right/));
+  expect(screen.getByText("Yes, that is right.")).toBeTruthy();
 });
 
 it("talk: the timer waits for a click, counts by the clock and ends calmly", async () => {

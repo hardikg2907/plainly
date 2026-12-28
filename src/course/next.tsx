@@ -2,28 +2,30 @@ import { PlayIcon } from "lucide-react";
 import { Fact, Hero, HeroTime, Place } from "@/components/hero";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
-import { drillLine, type LessonLine, LESSON_LINES as LESSONS, PROJECT_LINES, questionOf } from "@/content/lines";
+import { drillLine, type LessonLine, LESSON_LINES as LESSONS, lineOf, PROJECT_LINES, questionOf } from "@/content/lines";
+import { CHAPTER_LIST } from "@/content/outline";
 import { sayDay } from "@/lib/dates";
 import { placeIn } from "@/lesson/place";
 import type { Progress } from "@/lib/store";
 import { CHECK_MINUTES, isHalf, isNew, lessonsIn, nextStep } from "@/progress/logic";
 
 const Go = ({ to, children }: { to: string; children: string }) => (
-  <Button asChild variant="hero" size="lg"><Link to={to}><PlayIcon aria-hidden="true" strokeWidth={2.4} className="fill-current" />{children}</Link></Button>
+  <Button asChild variant="hero" size="lg" className="max-w-full shrink"><Link to={to}><PlayIcon aria-hidden="true" strokeWidth={2.4} className="fill-current" />{children}</Link></Button>
 );
 
-/** The one thing to do now. `lesson` is the next one of the chapter on screen, when it has one left. */
-export function NextPanel({ p, lesson }: { p: Progress; lesson?: LessonLine }) {
+/** The one thing to do now. `left` is the next lesson of the chapter on screen, when it has one left. After that comes the next one of the course. */
+export function NextPanel({ p, lesson: left }: { p: Progress; lesson?: LessonLine }) {
+  const next = nextStep(p), lesson = left ?? (next.kind === "lesson" ? lineOf(next.lesson.id) : undefined);
   if (lesson) {
     const half = isHalf(p, lesson), all = lessonsIn(lesson.chapter), { state, part, parts, share, minutesLeft } = placeIn(lesson, p);
+    const place = `Lesson ${all.findIndex((l) => l.id === lesson.id) + 1} of ${all.length}`;
     return (
-      <Hero lesson={lesson.id} over={`Lesson ${all.findIndex((l) => l.id === lesson.id) + 1} of ${all.length}`} title={lesson.title} text={questionOf(lesson.question).text}>
+      <Hero lesson={lesson.id} over={left ? place : `${CHAPTER_LIST.find((c) => c.id === lesson.chapter)!.title}. ${place}`} title={lesson.title} text={questionOf(lesson.question).text}>
         <Go to={`/lesson/${lesson.id}`}>{half ? "Continue" : isNew(p) ? "Start the first lesson" : "Start"}</Go>
         {half ? <><Place part={part} parts={parts} share={share} /><HeroTime>{minutesLeft} min left</HeroTime>{state === "idea" ? <Fact>Idea done</Fact> : null}</> : <HeroTime>{lesson.minutes} min</HeroTime>}
       </Hero>
     );
   }
-  const next = nextStep(p);
   switch (next.kind) {
     case "check": {
       const n = next.ids.length;

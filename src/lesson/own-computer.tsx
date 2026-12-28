@@ -1,21 +1,10 @@
-import { CheckIcon, CopyIcon, DownloadIcon } from "lucide-react";
-import { useState } from "react";
+import { DownloadIcon } from "lucide-react";
 import { RichText } from "@/components/rich-text";
-import { Button } from "@/components/ui/button";
 import type { OwnComputer as Own } from "@/content/types";
+import { Closed } from "./closed";
 import Code, { python } from "./panels/code";
-import { Closed, Outside } from "./what-you-have";
-
-function Copy({ text, name }: { text: string; name: string }) {
-  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
-  const copy = () => { Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => setCopied("yes"), () => setCopied("no")); };
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Button variant="outline" size="sm" onClick={copy}>{copied === "yes" ? <CheckIcon /> : <CopyIcon />}Copy {name}</Button>
-      <span aria-live="polite" className="type-label text-muted-foreground">{copied === "yes" ? "Copied." : copied === "no" ? "Your browser did not allow the copy. Select the text instead." : ""}</span>
-    </div>
-  );
-}
+import Copy from "./panels/copy";
+import { Outside } from "./what-you-have";
 
 /** The same code with the real tools. It is closed, because nobody needs it to go on. */
 export const OwnComputer = ({ own }: { own: Own }) => (

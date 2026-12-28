@@ -10,7 +10,7 @@ interface Group { name: string; keys: { keys: string[]; text: string }[] }
 const key = (text: string, ...keys: string[]) => ({ keys, text });
 
 /** Only the keys that work here. A finished lesson has no steps, so the page itself says what is open. */
-export function keysFor(path: string, open: { steps: boolean; wide: boolean; code?: boolean }): Group[] {
+export function keysFor(path: string, open: { steps: boolean; wide: boolean; code?: boolean; answers?: boolean }): Group[] {
   const [, page, id] = path.split("/");
   const groups: Group[] = [];
   const below = page === "check" || ((page === "drills" || page === "build") && id);
@@ -37,6 +37,7 @@ export function keysFor(path: string, open: { steps: boolean; wide: boolean; cod
     groups.push({ name: page === "check" ? "In this check" : page === "build" ? "In this project" : "In this drill", keys: [
       ...(page === "check" ? [key("Go to the cases, from the answer box", keysOf("Enter")), key("Choose an answer to a case", "1", "to", "4"), key("Go on after a case", "Enter")] : []),
       ...(drill?.kind === "numbers" ? [key("Check your number", "Enter")] : []),
+      ...(open.answers ? [key("Choose an answer", "1", "to", "4"), key("Go on after an answer", "Enter")] : []),
       key(page === "check" ? "Go to the course" : `Go to ${page === "drills" ? SECTIONS[sectionOfId(id!)].name : "Practice"}`, "Esc"),
     ] });
   }
@@ -51,7 +52,7 @@ export function keysFor(path: string, open: { steps: boolean; wide: boolean; cod
 }
 
 export default function Keys({ path, open, onOpenChange, onClosed }: PanelProps) {
-  const groups = keysFor(path, { steps: document.querySelector(".lesson-foot") !== null, wide: isWide(), code: document.querySelector("[data-keeps-escape]") !== null });
+  const groups = keysFor(path, { steps: document.querySelector(".lesson-foot") !== null, wide: isWide(), code: document.querySelector("[data-keeps-escape]") !== null, answers: document.querySelector("[data-number-keys]") !== null });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onCloseAutoFocus={onClosed} className="max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto sm:max-w-[35rem]">
