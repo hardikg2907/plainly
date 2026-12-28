@@ -117,6 +117,9 @@ def summary(data, kept, sorted_):
         "safety": len(safety),
         "prompt": chat("")[0]["content"],
         "row": {"team": data["train"][0][0], "text": data["train"][0][2]},
+        # A few more examples of the training pile, one of each of these teams, for the pictures.
+        "shown": [next([t, text] for t, kind, text in data["train"] if t == team and kind == "plain") for team in ("returns", "safety", "payments")],
+        "assembly": data["assembly"][2],
         "data": {"train": len(data["train"]), "val": len(data["val"]), "used": 400},
         "tokens": {name: kept["base"][name]["input_tokens"] for name in ("short", "full")},
         "base": {name: right(kept["base"][name]["test"]) for name in ("short", "full")},
@@ -136,7 +139,7 @@ def summary(data, kept, sorted_):
         },
         "wrongLabels": {"changed": len(kept["wrong_labels"]["400-0"]["labels"]),
                         "right": [right(kept["wrong_labels"][f"400-{s}"]["test"]) for s in SEEDS]},
-        "leak": {"copied": [[at(a, copied), at(b, copied)] for a, b in pairs], "others": [[at(a, other), at(b, other)] for a, b in pairs],
+        "leak": {"of": len(data["copies"]), "copied": [[at(a, copied), at(b, copied)] for a, b in pairs], "others": [[at(a, other), at(b, other)] for a, b in pairs],
                  "total": [[sum(a), sum(b)] for a, b in pairs],
                  "example": {"test": messages[ids.index("plain-33")][3], "copy": dict(data["copies"])["plain-33"]}},
         "long": {"right": [right(kept["long"]["test_at_100"]), right(kept["long"]["test"])], "steps": [meta["steps"], kept["long"]["steps"]],
