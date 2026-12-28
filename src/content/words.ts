@@ -172,5 +172,15 @@ export const WORDS: Word[] = [
   { id: "input-output-tokens", name: "Input and output tokens", text: "Input tokens are what the model reads: the system prompt, the messages and the marks of the chat template. Output tokens are what it writes, hidden thinking included. Each kind has its own price." },
   { id: "api-key", name: "API key", text: "A secret text that your code sends with each call. It says who pays, so it stays on your server." },
   { id: "streaming", name: "Streaming", text: "The reply comes in small parts while the model writes, so the user can start to read. The stop reason comes near the end." },
+  { id: "prompt-engineering", name: "Prompt engineering", text: "Writing the instructions for a model, and testing them on many inputs until the answers are good enough." },
+  { id: "prompt-template", name: "Prompt template", text: "The fixed text of a prompt, with a gap that your code fills for each call, such as the message of a customer." },
+  { id: "classification", name: "Classification", text: "To pick one name from a fixed list for each input, such as the team for a message." },
+  { id: "label", name: "Label (of a test input)", text: "The right answer of a test input, written down before you see what the model says." },
+  { id: "zero-shot", name: "Zero-shot prompting", text: "A prompt that says what to do, and holds no solved example." },
+  { id: "delimiter", name: "Delimiter", text: "A mark that shows where one part of a prompt starts and ends, such as <message> and </message>." },
+  { id: "classifier", name: "Classifier", text: "A program that learns from labelled examples to give a new input one of the labels." },
+  { id: "class-recall", name: "Recall of one class", text: "Of all the inputs that belong to a class, such as safety, the share that the answers found." },
+  { id: "class-precision", name: "Precision of one class", text: "Of all the answers that name a class, such as safety, the share that are right." },
+  { id: "prompt-chaining", name: "Prompt chaining", text: "A job split into several calls in a row, where each one gets the result of the one before." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

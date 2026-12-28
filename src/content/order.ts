@@ -16,4 +16,5 @@ export const LESSON_IDS = [
   "post",
   "running",
   "call",
+  "prompts",
 ];
