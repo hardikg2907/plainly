@@ -10,7 +10,7 @@ export const PLANNED: Record<string, PlannedChapter> = {
       { id: "json", title: "Structured output", line: "Get JSON that your code can trust", question: "Your model must return JSON, but sometimes it breaks your app. What do you do?" },
       { id: "fail", title: "Errors, retries and fallbacks", line: "What your app does when a call fails", question: "The model API times out in the middle of a request. What does your app do?" },
       { id: "think", title: "Reasoning models", line: "When it helps to let a model think first", question: "When do you use a model that thinks before it answers, and when not?" },
-      { id: "choose", title: "Model choice", line: "Pick a model with your own test", question: "How do you choose a model for a task?" },
+      { id: "choose", title: "Model choice", line: "Pick a model with your own test", question: "How do you choose which model to use for a new task in your app?" },
       { id: "fields", title: "Document extraction", line: "Turn files into rows, and find the doubtful ones", question: "How do you turn 10,000 invoices into rows, and know which ones are wrong?" },
       { id: "tune", title: "Fine-tuning and LoRA", line: "Teach a model with your own examples", question: "You decided to fine-tune. What do you prepare, and how do you check the result?" },
     ],
