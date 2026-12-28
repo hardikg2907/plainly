@@ -137,7 +137,7 @@ export const lesson: Lesson = {
         { say: `With steps first, it wrote: “${STEPS_SLIP}”\nThat is one day early, and it ended at ${STEPS_END}.`, pic: `The answer with steps first. The line “${STEPS_SLIP}” is marked. The end is ${STEPS_END}, with a cross.`, panel: scene("thinkChecks", 2) },
         { say: "With thinking, it first had the same day, and then counted again, several times.\nIt ended at September 15, which is right.", pic: `A long block of thoughts. One line is marked: “${THOUGHT_CHECK}” The answer is “${THOUGHT_END}”.`, panel: scene("thinkChecks", 3) },
         { say: `Words such as “wait” or “let me check” stand in all ${CHECKED} answers with thinking to questions with several steps.\nWith steps first, in ${CHECKED_STEPS === 0 ? "none" : CHECKED_STEPS}.`, pic: `Two counts of answers with such words: ${CHECKED} of ${ASKED.several} with thinking, ${CHECKED_STEPS} of ${ASKED.several} with steps first.`, panel: scene("thinkChecks", 4) },
-        { say: "Checks help, and they are no proof.\nOn another date question, it checked many times and was still wrong.", pic: `Thoughts that check again and again, and end at ${DATE_WRONG}. The right date is ${DATE_WRONG_RIGHT}.`, panel: scene("thinkChecks", 5) },
+        { say: "Checks can help, and they are no proof.\nOn another date question, it checked many times and was still wrong.", pic: `Thoughts that check again and again, and end at ${DATE_WRONG}. The right date is ${DATE_WRONG_RIGHT}.`, panel: scene("thinkChecks", 5) },
       ],
     },
     {
