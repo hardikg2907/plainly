@@ -43,8 +43,7 @@ def book_refund(order, amount, services):
 def handle(message, customer, services):
     data = json.loads(ask_model(message, services))
     amount = data["quantity"] * data["price"]
-    if not services.confirm(data["order"], amount):
-        return {"result": "ask", "text": "Nothing was booked. What should we change?"}
+    services.confirm(data["order"], amount)
     book_refund(data["order"], amount, services)
     return {"result": "refunded", "text": f"We refunded {amount} euros for order {data['order']}."}
 

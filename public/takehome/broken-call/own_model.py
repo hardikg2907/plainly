@@ -66,8 +66,9 @@ def load_the_model():
         raise SystemExit(f"Ollama answers {reply.status}: {reply.body.get('error')}. Run: ollama pull {MODEL}")
 
 
-def one(message):
-    print(f"The customer writes: “{message}”")
+def one(number, message):
+    label = f"Situation {number}. " if number else ""
+    print(f"{label}The customer writes: “{message}”")
     services = pretend.Services(pretend.SITUATIONS[0])
     services.model, services.clock = Ollama(), Clock()
     try:
@@ -83,13 +84,13 @@ def one(message):
 def main(args):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    messages = [s["message"] for s in pretend.SITUATIONS]
+    messages = [(number, s["message"]) for number, s in enumerate(pretend.SITUATIONS, 1)]
     if args:
         number = int(args[0]) if args[0].isdigit() else 0
-        messages = [messages[number - 1]] if 1 <= number <= len(messages) else [args[0]]
+        messages = [messages[number - 1]] if 1 <= number <= len(messages) else [(0, args[0])]
     load_the_model()
-    for message in messages:
-        one(message)
+    for number, message in messages:
+        one(number, message)
 
 
 if __name__ == "__main__":

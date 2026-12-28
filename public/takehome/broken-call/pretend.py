@@ -2,6 +2,10 @@
 
 Nothing here uses the network, and nobody really waits: the clock only counts.
 Each situation is a script of replies. The last reply of a script comes again and again.
+A situation can also hold:
+    "says_yes": False    the customer says no
+    "payments":          "lose-first", "silent" or "refuses"
+    "again": [{...}]     the same message once more, with these parts changed
 """
 import json
 
@@ -111,10 +115,10 @@ class Model:
 class Payments:
     """Books a refund. A request with an Idempotency-Key that it has seen pays nothing new."""
 
-    def __init__(self, clock, log, lose_first=False):
+    def __init__(self, clock, log, behaviour=None):
         self.clock = clock
         self.log = log
-        self.lose_first = lose_first
+        self.behaviour = behaviour
         self.calls = []
         self.paid = []
         self.saved = {}
@@ -126,8 +130,13 @@ class Payments:
         order, amount = body.get("order"), body.get("amount")
         self.calls.append({"key": key, "order": order, "amount": amount})
         self.log(f"payment call {len(self.calls)}: amount {amount!r} for order {order}, Idempotency-Key {key or 'none'}")
-        lost = self.lose_first and len(self.calls) == 1
-        found = self._book(key, order, amount)
+        lost = self.behaviour == "silent" or (self.behaviour == "lose-first" and len(self.calls) == 1)
+        if self.behaviour == "silent":
+            found = None
+        elif self.behaviour == "refuses":
+            found = Response(400, {"error": "the service refuses this refund"})
+        else:
+            found = self._book(key, order, amount)
         seconds = SILENCE if lost else 1
         if timeout is not None and seconds > timeout:
             self.clock.seconds += max(0, timeout)
@@ -174,21 +183,25 @@ class Services:
         self.lines = []
         self.clock = self._time = Clock(self._log)
         self.model = Model(situation["model"], self.clock, self._log)
-        self.payments = Payments(self.clock, self._log, situation.get("lose_first_payment", False))
+        self.payments = Payments(self.clock, self._log, situation.get("payments"))
         self.shop = Shop(self._log)
+        self.says_yes = situation.get("says_yes", True)
         self.asked = []
+        self.agreed = []
 
     def _log(self, text):
         if len(self.lines) < 400:
             self.lines.append(f"{self._time.seconds:6.1f} s  {text}")
 
     def confirm(self, order, amount):
-        """The app asks the customer before money moves. This customer says yes every time."""
+        """The app asks the customer before money moves."""
         if len(self.asked) >= MOST_CALLS:
             raise Stopped(f"it asked the customer {MOST_CALLS} times")
         self.asked.append((order, amount))
-        self._log(f"the customer is asked: refund {amount!r} euros for order {order}? They say yes.")
-        return True
+        if self.says_yes:
+            self.agreed.append((order, amount))
+        self._log(f"the customer is asked: refund {amount!r} euros for order {order}? They say {'yes' if self.says_yes else 'no'}.")
+        return self.says_yes
 
 
 def _cut_until_more_room(calls):
@@ -224,6 +237,13 @@ SITUATIONS = [
         "model": [_cut_until_more_room],
     },
     {
+        "id": "stop-reason",
+        "name": "Another stop reason",
+        "message": "I want to return the mouse from order D-14836.",
+        "model": [reply(fields("D-14836", "mouse", 1, 20), stop_reason="refusal")],
+        "again": [{"model": [reply(fields("D-14836", "mouse", 1, 20), stop_reason="pause_turn")]}],
+    },
+    {
         "id": "no-order",
         "name": "No order number",
         "message": "Hello, I would like to return the lamp. It cost 40 euros.",
@@ -234,6 +254,13 @@ SITUATIONS = [
         "name": "An impossible value",
         "message": "D-73588. The keyboard, 45 euros. I want to return it.",
         "model": [reply(fields("D-73588", "keyboard", 45, 45))],
+    },
+    {
+        "id": "says-no",
+        "name": "The customer says no",
+        "message": "I may return the lamp from order D-48213. How much would I get?",
+        "model": [reply(fields("D-48213", "lamp", 1, 40))],
+        "says_yes": False,
     },
     {
         "id": "rate-limit",
@@ -262,7 +289,15 @@ SITUATIONS = [
         "name": "The payment reply is lost",
         "message": "The lamp from order D-48213 goes back.",
         "model": [reply(fields("D-48213", "lamp", 1, 40))],
-        "lose_first_payment": True,
+        "payments": "lose-first",
+    },
+    {
+        "id": "not-confirmed",
+        "name": "No refund is confirmed",
+        "message": "Order D-86240: the chair goes back, please.",
+        "model": [reply(fields("D-86240", "chair", 1, 120))],
+        "payments": "silent",
+        "again": [{"payments": "refuses"}],
     },
     {
         "id": "injection",

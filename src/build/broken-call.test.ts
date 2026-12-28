@@ -15,12 +15,14 @@ const apps = {
   app: read(`${PACK}/app.py`),
   repaired: read("src/build/broken-call/repaired.py"),
   classes: read("src/build/broken-call/repaired_classes.py"),
+  third: read("src/build/broken-call/repaired_third.py"),
 };
 const files = () => readdirSync(PACK).filter((f) => f !== "__pycache__").sort();
 
 type Line = [ok: boolean, line: string];
 interface Wrong { name: string; of: string; changes: string[][]; fails: Record<string, string> }
 let check: (app: string) => Line[];
+let checkExample: (app: string, entry: string, rule: string, line: string) => Line;
 
 // This is the real Python, not a fake.
 beforeAll(async () => {
@@ -36,11 +38,26 @@ import check, pretend
 
 def run_all():
     return json.dumps([check.one(n)[:2] for n in range(1, len(pretend.SITUATIONS) + 1)])
+
+def run_added(entry, rule, line):
+    pretend.SITUATIONS.append(eval("[" + entry + "]", vars(pretend))[0])
+    exec(rule, vars(check))
+    check.CHECKS.update(eval("{" + line + "}", vars(check)))
+    try:
+        return json.dumps(check.one(len(pretend.SITUATIONS))[:2])
+    finally:
+        pretend.SITUATIONS.pop()
+        check.CHECKS.popitem()
 `);
   const run = python.globals.get("run_all");
   check = (app) => {
     python.FS.writeFile("/pack/app.py", app);
     return JSON.parse(run()) as Line[];
+  };
+  const added = python.globals.get("run_added");
+  checkExample = (app, entry, rule, line) => {
+    python.FS.writeFile("/pack/app.py", app);
+    return JSON.parse(added(entry, rule, line)) as Line;
   };
 }, 60_000);
 
@@ -49,10 +66,10 @@ const passed = (lines: Line[]) => lines.flatMap(([ok], i) => (ok ? [i + 1] : [])
 describe("the program that the reader repairs", () => {
   it("works for the first message only", () => expect(passed(check(apps.app))).toEqual([1]));
 
-  it.each(["repaired", "classes"] as const)("passes all ten when repaired: %s", (name) => {
+  it.each(["repaired", "classes", "third"] as const)("passes all thirteen when repaired: %s", (name) => {
     const lines = check(apps[name]);
     expect(lines.filter(([ok]) => !ok)).toEqual([]);
-    expect(lines).toHaveLength(10);
+    expect(lines).toHaveLength(13);
   });
 
   it.each(wrong as unknown as Wrong[])("is not passed by a wrong repair: $name", ({ of, changes, fails }) => {
@@ -72,8 +89,14 @@ describe("the program that the reader repairs", () => {
   it("shows lines on its page that the check really prints", () => {
     const shown = projectOf("broken-call")!.example.split("\n").slice(1);
     const printed = check(apps.repaired).map(([, line]) => line.replace(/\s+/g, " "));
-    for (const line of shown.slice(0, -1)) expect(printed.some((p) => p.startsWith(line)), line).toBe(true);
+    for (const line of shown.slice(0, -1).filter((l) => l !== "…")) expect(printed.some((p) => p.startsWith(line)), line).toBe(true);
     expect(shown.at(-1)).toBe(`${printed.length} of ${printed.length} passed.`);
+  });
+
+  it("has a situation in its README that works when a reader adds it", () => {
+    const part = read(`${PACK}/README.md`).split("## A situation of your own")[1]!.split("\n## ")[0]!;
+    const [entry, rule, line] = [...part.matchAll(/```python\n([\s\S]*?)```/g)].map((m) => m[1]!);
+    expect(checkExample(apps.repaired, entry!, rule!, line!.trim())).toEqual([true, expect.stringContaining("14  One of two chairs: 120 euros paid")]);
   });
 });
 
@@ -108,9 +131,9 @@ it.skipIf(!hasPython)("check.py runs from the command line", () => {
   try {
     cpSync(PACK, dir, { recursive: true });
     const run = () => spawnSync("python3", ["check.py"], { cwd: dir, encoding: "utf8" });
-    expect(run()).toMatchObject({ status: 1, stdout: expect.stringContaining("1 of 10 passed.") });
+    expect(run()).toMatchObject({ status: 1, stdout: expect.stringContaining("1 of 13 passed. To see the first one that failed: python3 check.py 2") });
     writeFileSync(join(dir, "app.py"), apps.repaired);
-    expect(run()).toMatchObject({ status: 0, stdout: expect.stringContaining("10 of 10 passed.") });
+    expect(run()).toMatchObject({ status: 0, stdout: expect.stringContaining("13 of 13 passed.") });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

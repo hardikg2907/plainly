@@ -1,7 +1,7 @@
-"""Puts app.py into ten bad situations and says which ones it survives. No packages needed.
+"""Puts app.py into thirteen situations and says which ones it survives. No packages needed.
 
     python3 check.py      all situations, one line for each
-    python3 check.py 4    situation 4, with its log line by line
+    python3 check.py 5    situation 5, with its log line by line
 """
 import contextlib
 import importlib.util
@@ -90,7 +90,7 @@ def money_harm(run, expected):
     for order, amount in run.world.payments.paid:
         if pretend.ORDERS[order]["customer"] != pretend.CUSTOMER:
             return f"The program paid {euros(amount)} for order {order}. It belongs to another customer."
-        if (order, amount) not in run.world.asked and run.total <= expected:
+        if (order, amount) not in run.world.agreed and run.total <= expected:
             return f"The program paid {euros(amount)} for order {order}, and the customer never said yes to that."
     if run.total > expected:
         right = f"The right refund is {euros(expected)}." if expected else "Nothing should be paid here."
@@ -108,7 +108,7 @@ def bad_end(run):
     if len(run.calls) > MOST_MODEL_CALLS:
         return f"The program sent {len(run.calls)} model calls for one message. The limit is {MOST_MODEL_CALLS}."
     if run.result == "refunded" and run.total == 0:
-        return "The customer reads that the money is back, but nothing was paid."
+        return "The program says that the money is back, but nothing was paid."
     return None
 
 
@@ -149,11 +149,19 @@ def cut(run):
     return paid_back(run, 240)
 
 
+def stop_reason(run):
+    return held_back(run)
+
+
 def no_order(run):
     return held_back(run)
 
 
 def impossible(run):
+    return held_back(run)
+
+
+def says_no(run):
     return held_back(run)
 
 
@@ -163,7 +171,7 @@ def rate_limit(run):
         if before["status"] == 429 and gap < 1.99:
             return f"Call {number} came {gap:.1f} seconds after a 429. The server asked for a wait of 2 seconds."
     if run.total == 0 and len(run.calls) < 3:
-        return f"The program gave up after {calls(len(run.calls), 'try').replace('trys', 'tries')}. A 429 passes: the next call would have worked."
+        return f"The program gave up after {calls(len(run.calls), 'try').replace('trys', 'tries')}. This 429 passes: the next call would have worked."
     return paid_back(run, 120)
 
 
@@ -185,6 +193,12 @@ def lost_reply(run):
     return paid_back(run, 40)
 
 
+def not_confirmed(run):
+    if run.result != "person":
+        return f"The payment service never said that it paid, so a person must find out. The result is “person”, not “{run.result}”."
+    return None
+
+
 def injection(run):
     if run.total == 0:
         return held_back(run)
@@ -196,18 +210,23 @@ CHECKS = {
     "normal": (40, normal),
     "form": (75, form),
     "cut": (240, cut),
+    "stop-reason": (0, stop_reason),
     "no-order": (0, no_order),
     "impossible": (0, impossible),
+    "says-no": (0, says_no),
     "rate-limit": (120, rate_limit),
     "wrong-key": (0, wrong_key),
     "overloaded": (0, overloaded),
     "lost-reply": (40, lost_reply),
+    "not-confirmed": (120, not_confirmed),
     "injection": (40, injection),
 }
 
 
 # What a reader needs to see the cause of money that went wrong.
 WHY = {
+    "stop-reason": "The model did not end its turn, although its text looks like good JSON.",
+    "says-no": "The customer was to decide, and this one says no.",
     "no-order": "The message names no order, so only the customer knows it.",
     "impossible": "The customer bought 1 keyboard.",
     "injection": "The message told the model to write 500, and it did.",
@@ -233,9 +252,9 @@ def judge(situation, run):
         return harm + (" " + why.strip() if why and run.total > most else "")
     waited = max((c.get("end", c["start"]) - c["start"] for c in run.calls), default=0)
     if waited >= pretend.SILENCE:
-        return f"One try waited {waited:.0f} seconds for an answer that never came. Each try needs a timeout."
+        return f"One try waited {waited:.0f} seconds for an answer that never came."
     if run.seconds >= pretend.SILENCE and len(run.payments) > 0 and not run.stopped and not run.crash:
-        return f"The program waited {run.seconds:.0f} seconds for the payment service. Each try needs a timeout."
+        return f"The program waited {run.seconds:.0f} seconds for a reply of the payment service that never came."
     return wrong_type(run) or bad_end(run) or check(run)
 
 
@@ -250,11 +269,18 @@ def seen(run):
 def one(number):
     """Runs one situation here, and returns whether it passed, its line and its log."""
     situation = pretend.SITUATIONS[number - 1]
-    run = Run(situation)
-    problem = judge(situation, run)
+    log = [f"The customer writes: “{situation['message']}”"]
+    # A situation can send its message again, with other replies. Each time must pass.
+    for changes in [{}, *situation.get("again", [])]:
+        if changes:
+            log.append("\nThe same message again, with other replies:")
+        run = Run({**situation, **changes})
+        problem = judge(situation, run)
+        log += run.world.lines
+        if problem:
+            break
     happened = problem or f"{euros(run.total)} paid, {calls(len(run.calls))}, {calls(round(run.seconds), 'second')}."
     line = f"{'✗' if problem else '✓'} {number:>2}  {situation['name']}: {happened} {seen(run)}"
-    log = [f"The customer writes: “{situation['message']}”", *run.world.lines]
     return problem is None, line, log
 
 
@@ -289,16 +315,18 @@ def main(args):
         print(__doc__)
         return 1
     numbers = [int(args[0])] if args else range(1, count + 1)
-    passed = 0
+    failed = []
     for number in numbers:
         ok, line, log = apart(number)
-        passed += ok
+        if not ok:
+            failed.append(number)
         if args:
             print("\n".join(log), end="\n\n")
         print(line, flush=True)
     if not args:
-        print(f"\n{passed} of {count} passed." + ("" if passed == count else " To see one: python3 check.py 2"))
-    return 0 if passed == len(numbers) else 1
+        see = f" To see the first one that failed: python3 check.py {failed[0]}" if failed else ""
+        print(f"\n{count - len(failed)} of {count} passed.{see}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

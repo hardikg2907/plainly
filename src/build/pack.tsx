@@ -25,7 +25,7 @@ const BROKEN: PackData = {
   url: "/takehome/broken-call.zip", name: "the program", title: "The program you repair",
   files: [
     { name: "app.py", text: "The broken program. You change this one." },
-    { name: "check.py", text: "Puts it into ten bad situations, and says which ones it survives." },
+    { name: "check.py", text: "Puts it into thirteen situations, and says which ones it survives." },
     { name: "pretend.py", text: "The model, the payment service and the shop, all pretend." },
     { name: "own_model.py", text: "Connects your program to a model in Ollama." },
     { name: "README.md", text: "How to run it, and what the check calls." },
