@@ -172,5 +172,14 @@ export const WORDS: Word[] = [
   { id: "input-output-tokens", name: "Input and output tokens", text: "Input tokens are what the model reads: the system prompt, the messages and the marks of the chat template. Output tokens are what it writes, hidden thinking included. Each kind has its own price." },
   { id: "api-key", name: "API key", text: "A secret text that your code sends with each call. It says who pays, so it stays on your server." },
   { id: "streaming", name: "Streaming", text: "The reply comes in small parts while the model writes, so the user can start to read. The stop reason comes near the end." },
+  { id: "rate-limit", name: "Rate limit", text: "The most that a provider lets you send in a span of time, such as requests or tokens a minute. Above it, a call is rejected, often with status 429. Output tokens can have a limit of their own, and a sharp rise in calls can bring a 429 too." },
+  { id: "timeout", name: "Timeout", text: "The time after which your side stops waiting for one try. The server may still be working on it." },
+  { id: "thundering-herd", name: "Thundering herd", text: "Many clients that act at the same moment, such as all rejected apps that try again together. Each time, the server gets more calls than it can take." },
+  { id: "exponential-backoff", name: "Exponential backoff", text: "A wait before each new try that doubles each time, such as 1, 2, 4 and 8 seconds. It is usually held under a longest wait." },
+  { id: "jitter", name: "Jitter", text: "A random part in a wait, so that clients which failed together do not all come back together." },
+  { id: "idempotency-key", name: "Idempotency key", text: "An id for one action, made before the first try and sent with each try. The other side saves it before it acts, in one step that only one try can win, such as with a unique key in its database. So it does not act twice. The saved result can also be an error, which then comes back again. Some services forget a key after a day or more." },
+  { id: "deadline", name: "Deadline", text: "One time limit for a whole request, with all its tries and waits. A timeout limits only one try." },
+  { id: "fallback", name: "Fallback", text: "What the app does when the usual way fails, such as another model, the found pages, or a person." },
+  { id: "circuit-breaker", name: "Circuit breaker", text: "A switch in your code that stops calls to a service for a while, when most of them fail, so that nobody waits for a call that will probably fail. After a pause, it lets a few through to test." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
