@@ -35,6 +35,7 @@ export const NEEDS: Record<string, string> = {
   "first-word": "A model reads [[token|tokens]], and gives each possible next token a [[logit]]. The wait until the first token of an answer is the [[ttft|TTFT]].",
   "how-many-gpus": "The memory of a [[gpu|GPU]] holds the [[parameters|parameters]] once, and one [[kv-cache|KV cache]] for each chat that runs.",
   "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
+  "review-tags": "A [[prompt-template|prompt template]] can hold rules and solved [[few-shot|examples]]. The model reads both with each input.",
 };
 
 export const DRILLS: Drill[] = [
@@ -160,6 +161,28 @@ export const DRILLS: Drill[] = [
       { ask: "How many such GPUs do you need for 60 chats at once?", unit: "GPUs", value: 3, tolerance: 0, hint: "You can’t order a part of a GPU.", work: "60 ÷ 25 = 2.4, so 3 GPUs", then: "This only says that the memory is enough. Measure on one GPU how fast each of 25 chats writes, before you order three." },
       { ask: "A teammate says: “With the 4-bit file of 7 GB, two GPUs are enough.” How many do you need with that file?", unit: "GPUs", value: 3, tolerance: 0, hint: "How many whole chats fit on one GPU now?", work: "48 − 7 − 3 = 38 GB. 38 ÷ 1.28 = 29.7, so 29 chats. 60 ÷ 29 = 2.1, so still 3 GPUs", then: "The smaller file saves no GPU here, and its answers may be worse. A limit of 6,000 tokens for each chat does: 0.96 GB for a chat, 33 chats on one GPU with the 8-bit file, and 66 on two." },
     ],
+  },
+  {
+    id: "review-tags", kind: "bug", title: "Good product, wrong tag", minutes: 4, lesson: "prompts",
+    intro: ["Say Deskly shows a tag on each product review: good, bad or mixed. An AI tool wrote this prompt for it.", "“Solid desk. The box was torn.” “Soft chair, but a rude courier.” “Nice lamp. It came a week late.” All three got mixed, and all three should be good."],
+    ask: "Click the line that causes the wrong tags.", wrap: true,
+    lines: ["Tag this product review: good, bad or mixed.", "The tag is about the product, not the delivery.", "Use mixed when it has a good and a bad side.", "A product that broke is bad, even if praised.", "Answer with the tag and nothing else.", "", "Examples:", "\"Bright lamp, and it looks great.\" → good", "\"Nice colour, but the seat is hard.\" → mixed", "\"Great shelf. The parcel came late.\" → mixed", "\"Nice stand. It broke in a week.\" → bad", "\"Wobbly legs. The courier was kind.\" → bad", "", "Review: {review}"],
+    bad: [9],
+    notes: {
+      0: "The task names the three tags. Each wrong answer is one of them, so the model read this line.",
+      1: "This line says what Deskly wants, and the three answers break it. Which line shows the model something else?",
+      2: "“It” is the product, so this is about two sides of the product. A torn box is not a side of the desk.",
+      3: "This is about a product that broke. None of the three reviews says that something broke.",
+      4: "Each answer was a single tag, so the form is right. The problem is which tag.",
+      6: "This is only the heading. Read the examples under it, one by one.",
+      7: "It praises the lamp and nothing else, so good is right.",
+      8: "The colour and the seat are both the product. So mixed is right.",
+      10: "The stand broke, so bad is right, even with the praise. That is what line 4 says.",
+      11: "This one names the courier too, and it tags only the product. So it follows line 2.",
+      13: "This is the gap for the review. Each review goes in here, also those that get the right tag.",
+    },
+    hint: "Tag each example yourself, with only the rules. Do you get the same tags?",
+    then: ["Line 2 says that the delivery does not count. The example on line 10 counts it: a great shelf and a late parcel give mixed.", "A rule and an example disagree, and the model can follow the example. So give that example the tag good. Then run your test reviews again.", "To notice this next time, tag each example by the rules alone before you ship. Keep reviews about the delivery in the [[test-set|test set]], each with its right tag."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
