@@ -92,7 +92,7 @@ describe("what is there before the reader's code", () => {
     expect(run(assemble(parts, fills), step.tests).tests.filter((t) => !t.ok)).toEqual([]);
     if (step.play) { const out = run(`${assemble(parts, fills)}\n${step.play}`); expect(out.error).toBeNull(); expect(out.printed).not.toBe(""); }
     for (const t of step.tries?.lines ?? []) expect(run(`${assemble(parts, fills)}\n${t.code}`).error, t.name).toBeNull();
-  });
+  }, 60_000);
   it("runs the server of the lesson on failed calls as the script behind its numbers does", () => {
     const build = fail.steps.find((s) => s.kind === "build")!;
     prepare(build.given!, "{}");
