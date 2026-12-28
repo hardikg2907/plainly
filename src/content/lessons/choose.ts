@@ -323,7 +323,7 @@ export const lesson: Lesson = {
         2: "A cut call ends sooner, so its time falls. The problem is what is left of the answer.",
       },
       hint: "Where in the answer does the team stand?",
-      then: ["The limit cuts what comes last, here the team. So keep it above a full answer. With the team first, the model decides before it writes its reason: test what that costs."],
+      then: ["The limit cuts what comes last, here the team. So keep it above a full answer. With the team first, the model decides before its reason: test the cost."],
     },
     {
       id: "together", kind: "show", title: "A model and its prompt",
