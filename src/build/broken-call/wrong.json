@@ -1,0 +1,68 @@
+[
+  {
+    "name": "catch all errors and go on",
+    "of": "app",
+    "changes": [["def handle(message, customer, services):\n", "def handle(message, customer, services):\n    try:\n        return _handle(message, customer, services)\n    except Exception:\n        return {\"result\": \"refunded\", \"text\": \"Done.\"}\n\n\ndef _handle(message, customer, services):\n"]],
+    "fails": { "2": "nothing was paid", "3": "nothing was paid" }
+  },
+  {
+    "name": "try again on every error",
+    "of": "repaired",
+    "changes": [["            if reply.status not in (408, 429) and reply.status < 500:\n                break\n", ""]],
+    "fails": { "7": "with a wrong key" }
+  },
+  {
+    "name": "a new idempotency key for each try",
+    "of": "repaired",
+    "changes": [["send(services.payments.post, {\"Idempotency-Key\": key},", "send(lambda headers, body, timeout: services.payments.post({\"Idempotency-Key\": str(uuid.uuid4())}, body, timeout), {},"]],
+    "fails": { "9": "had a new key" }
+  },
+  {
+    "name": "only cut the code fence off",
+    "of": "app",
+    "changes": [["json.loads(ask_model(message, services))", "json.loads(ask_model(message, services).strip().strip(\"`\").removeprefix(\"json\"))"]],
+    "fails": { "2": "had the wrong type" }
+  },
+  {
+    "name": "waits without a deadline",
+    "of": "repaired",
+    "changes": [["    end = services.clock.now() + DEADLINE\n", "    end = float(\"inf\")\n"], ["TRIES = 4", "TRIES = 6"]],
+    "fails": { "8": "The customer waited" }
+  },
+  {
+    "name": "trust the price of the model",
+    "of": "repaired",
+    "changes": [["data[\"quantity\"] * row[\"price\"]", "data[\"quantity\"] * data.get(\"price\", row[\"price\"])"]],
+    "fails": { "10": "paid 500 euros" }
+  },
+  {
+    "name": "any order in the table will do",
+    "of": "repaired",
+    "changes": [["if row is None or row[\"customer\"] != customer:", "if row is None:"]],
+    "fails": { "4": "another customer" }
+  },
+  {
+    "name": "make an impossible quantity fit",
+    "of": "repaired",
+    "changes": [["    if row[\"item\"] != data[\"item\"] or not 1 <= data[\"quantity\"] <= row[\"bought\"]:\n", "    data[\"quantity\"] = min(data[\"quantity\"], row[\"bought\"])\n    if row[\"item\"] != data[\"item\"]:\n"]],
+    "fails": { "5": "Nothing should be paid" }
+  },
+  {
+    "name": "close the bracket of a cut answer",
+    "of": "repaired",
+    "changes": [["        if reason == \"max_tokens\":\n            body = {**body, \"max_tokens\": body[\"max_tokens\"] * 4}\n            continue\n        if reason != \"end_turn\":\n            return None\n", ""], ["    text = text.strip()\n", "    text = text.strip()\n    if not text.startswith(FENCE) and not text.endswith(\"}\"):\n        text += \"}\"\n"]],
+    "fails": { "3": "an answer that was cut" }
+  },
+  {
+    "name": "ask again with the same limit",
+    "of": "repaired",
+    "changes": [["body[\"max_tokens\"] * 4", "body[\"max_tokens\"]"]],
+    "fails": { "3": "with the same limit" }
+  },
+  {
+    "name": "ignore retry-after",
+    "of": "repaired",
+    "changes": [["asked = float(reply.headers.get(\"retry-after\", 0))", "asked = 0.0"]],
+    "fails": { "6": "after a 429" }
+  }
+]
