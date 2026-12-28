@@ -9,6 +9,7 @@ import type { Drill } from "@/content/types";
 import { STILL } from "@/lib/media";
 import { get, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { sound } from "@/sound/play";
 import { useStudyMoment } from "@/streak/use-moment";
 import { preloadKind, viewOf } from "./kinds";
 import { clock, drillsOf, nextDrill, SECTIONS, sectionOf } from "./logic";
@@ -79,6 +80,12 @@ export function DrillEnd({ drill, children }: { drill: Drill; children?: ReactNo
       {moment ? <><div className="moment-panel">{moment}</div>{children}</> : null}
     </section>
   );
+}
+
+/** The end of a drill can scroll to itself, so under an answer that the reader still has to read, it waits for a press. */
+export function EndAfterReading({ drill }: { drill: Drill }) {
+  const [finished, setFinished] = useState(false);
+  return finished ? <DrillEnd drill={drill} /> : <div><Button onClick={() => { sound("next"); setFinished(true); }}>Finish the drill</Button></div>;
 }
 
 /** Counts down from the click. It uses the clock, because a hidden tab slows timers down. */

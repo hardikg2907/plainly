@@ -107,6 +107,9 @@ describe("bug and log", () => {
     await userEvent.click(button(/vector = embed\(query/));
     expect(screen.getByText(/Lines 3 and 8/)).toBeTruthy();
     expect(done("two-models")).toBe(true);
+    // The end scrolls to itself, so it waits until the reader has read the answer.
+    expect(screen.queryByRole("link", { name: /^Next:/ })).toBeNull();
+    await userEvent.click(button("Finish the drill"));
     expect(screen.getByRole("link", { name: /^Next:/ })).toBeTruthy();
   });
   it("plays the log, with a hint and a way out after two tries", async () => {

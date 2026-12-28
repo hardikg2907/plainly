@@ -7,7 +7,7 @@ import { finishDrill } from "@/lib/store";
 import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
 import { close, readAmount } from "./logic";
-import { Ask, DrillEnd, Hint, Prose, Sides, Verdict } from "./parts";
+import { Ask, EndAfterReading, Hint, Prose, Sides, Verdict } from "./parts";
 
 type NumbersDrill = OfKind<"numbers">;
 
@@ -17,7 +17,7 @@ export default function Numbers({ drill }: { drill: NumbersDrill }) {
   const last = index === drill.parts.length - 1;
   return (
     <Part key={index} drill={drill} index={index} onAnswer={() => { if (last) { finishDrill(drill.id); setFinished(true); } }} onNext={last ? undefined : () => { sound("part"); setIndex(index + 1); }}>
-      {finished ? <DrillEnd drill={drill} /> : null}
+      {finished ? <EndAfterReading drill={drill} /> : null}
     </Part>
   );
 }

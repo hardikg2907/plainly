@@ -5,7 +5,7 @@ import { finishDrill } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { sound } from "@/sound/play";
 import type { OfKind } from "./kinds";
-import { Ask, DrillEnd, Hint, Prose, Sides, Verdict } from "./parts";
+import { Ask, EndAfterReading, Hint, Prose, Sides, Verdict } from "./parts";
 
 type LinesDrill = OfKind<"bug" | "log">;
 
@@ -82,7 +82,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
         {open && last !== null ? <Verdict key={last} right={false} title={`Not line ${last + 1}.`}><RichText text={noteFor(drill, last)} /></Verdict> : null}
         {open ? null : <Prose lines={drill.then} className="[&_p]:text-[1.0625rem]" />}
       </div>
-      {open ? null : <DrillEnd drill={drill} />}
+      {open ? null : <EndAfterReading drill={drill} />}
     </Sides>
   );
 }
