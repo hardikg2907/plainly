@@ -148,3 +148,10 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | usage, input token, output token | `call` | |
 | API key | `call` | password |
 | streaming | `call`, one thought. A later lesson has the details | |
+| structured output | `json`: an answer in a form that code can read, such as JSON that fits a schema | |
+| JSON Schema, schema, required | `json`: the fields, their types, the allowed values and which fields must be there. `required` is its own word | |
+| enum | `json`: a list of the only values that a field may have. Explained as “allowed values” | |
+| null | `json`: stands for no value. Allow it in the schema, and say in the prompt when to write it | |
+| constrained decoding | `json`: before the model samples, the program removes each token that would break the form | guarantee (for what it does) |
+| validation | `json`: the check in code of the form and the values | |
+| code fence, JSON mode | `json`, popovers | |

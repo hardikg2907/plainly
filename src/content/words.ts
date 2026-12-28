@@ -172,5 +172,12 @@ export const WORDS: Word[] = [
   { id: "input-output-tokens", name: "Input and output tokens", text: "Input tokens are what the model reads: the system prompt, the messages and the marks of the chat template. Output tokens are what it writes, hidden thinking included. Each kind has its own price." },
   { id: "api-key", name: "API key", text: "A secret text that your code sends with each call. It says who pays, so it stays on your server." },
   { id: "streaming", name: "Streaming", text: "The reply comes in small parts while the model writes, so the user can start to read. The stop reason comes near the end." },
+  { id: "code-fence", name: "Code fence", text: "Three backticks in a line before and after a block of text. A chat tool shows the block as code. A JSON parser fails on them." },
+  { id: "json-schema", name: "JSON Schema", text: "A description of a form of JSON: its fields, their types, the allowed values and which fields are required. Often just called a schema." },
+  { id: "enum", name: "Enum", text: "A list of the only values that a field may have, such as the items that a shop sells." },
+  { id: "constrained-decoding", name: "Constrained decoding", text: "Before a token is taken, the program removes each one that would break a set form, such as a schema." },
+  { id: "structured-output", name: "Structured output", text: "An answer in a form that a program can read, such as JSON that fits a schema. Many model APIs offer it by this name." },
+  { id: "validation", name: "Validation (of an answer)", text: "Checking in code that an answer has the right form, and that its values are possible." },
+  { id: "json-mode", name: "JSON mode", text: "A setting that keeps the answer valid JSON. It does not say which fields there are. Some APIs also need the word JSON in the prompt." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
