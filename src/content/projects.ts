@@ -60,5 +60,25 @@ export const PROJECTS: Project[] = [
     talk: ["Walk me through one training step, from the text to the changed parameters.", "Your training loss falls and the validation loss rises. What happens, and what do you do?", "Why does your model write words, and still no sense?"],
     links: [{ title: "Let’s build GPT: from scratch, in code, spelled out", from: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=kCc8FmEb1nY", type: "Video", length: "1 h 56 min", why: "Builds a small transformer line by line, and trains it on Shakespeare." }],
   },
+  {
+    id: "broken-call", chapter: "basics", art: "fail", title: "Repair a broken model call", size: "Small", time: "An evening",
+    line: "A small program books a refund from what a model answers. It believes each answer, and you repair that.",
+    builds: [
+      "You get a short Python program. It reads a customer’s message, asks a model for JSON, and books a refund. It works for the first message.",
+      "Then `check.py` puts it into ten bad situations. Repair the program until it survives all ten.",
+      "The model and the payment service are pretend, so there is no cost and no key. You need Python 3.10 or newer, and no packages.",
+    ],
+    example: "$ python3 check.py\n✓ 1 A normal message\n✓ 9 The payment reply is lost\n✓ 10 Prompt injection\n10 of 10 passed.",
+    must: ["`check.py` passes all ten situations.", "You added an eleventh situation, from a real mistake or a new idea, and your program passes it.", "A README says for one fault how you found it."],
+    more: ["Run your program with a model on your own computer, through `own_model.py`. Report which situations really happen.", "Use [[streaming|streaming]], and treat a stream without its closing event as cut.", "Keep a log that can explain each failed call later: what you sent, what came back, and what you did."],
+    withAI: ["Run `check.py` first, and read the log of one situation yourself. Then tell the tool what you saw.", "Repair one situation at a time, and run all ten after each change.", "Ask the tool what its change does not stop. Then try that yourself."],
+    byHand: ["Go in the order of the numbers. `python3 check.py 2` shows the log of situation 2, line by line.", "Before you change a line, write down what the program knows at that point, and what it only believes."],
+    review: ["Can the program pay twice, or pay money that no customer said yes to?", "Does each way out tell the customer something true?", "What happens with a stop reason that your code has never seen?"],
+    talk: ["The payment service did not reply. What does your program know, and what does it do?", "Why can’t a better prompt stop the refund of 500 euros?", "Which errors do you try again, which not, and why?"],
+    links: [
+      { title: "Idempotent requests", from: "Stripe docs", url: "https://docs.stripe.com/api/idempotent_requests", type: "Docs", length: "one short page", why: "How a real payment service treats a key that comes back." },
+      { title: "Exponential Backoff and Jitter", from: "Marc Brooker, AWS", url: "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/", type: "Article", length: "about 5 minutes", why: "Graphs of the calls with and without jitter. Its example is a database, not a model." },
+    ],
+  },
 ];
 export const projectOf = (id: string) => PROJECTS.find((p) => p.id === id);
