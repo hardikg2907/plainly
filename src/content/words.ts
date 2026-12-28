@@ -218,5 +218,15 @@ export const WORDS: Word[] = [
   { id: "human-review", name: "Human review (human in the loop)", text: "A person checks a case that the program is not sure of, before anything acts on it. The share of cases that no person touches is often called straight-through processing." },
   { id: "threshold", name: "Threshold", text: "A limit that you set on a score. Cases above it are treated one way, and cases below it another way." },
   { id: "batch-api", name: "Batch API", text: "A way to send many requests together, to be answered later. It usually costs less than single calls." },
+  { id: "lora", name: "LoRA", text: "Fine-tuning that leaves the large tables of a model as they are, and trains two thin ones next to each." },
+  { id: "full-fine-tuning", name: "Full fine-tuning", text: "Fine-tuning that changes every parameter, so each job needs a copy of the model." },
+  { id: "frozen", name: "Frozen", text: "A table or a part of a model that training does not write to." },
+  { id: "adapter", name: "Adapter", text: "The thin tables that LoRA trained, saved as one small file for one model." },
+  { id: "lora-rank", name: "Rank (of LoRA)", text: "The width of the thin tables of LoRA. A larger one trains more numbers." },
+  { id: "validation-set", name: "Validation set", text: "Examples that training does not see, used to choose settings." },
+  { id: "data-leakage", name: "Data leakage", text: "Test data, or a near copy of it, reaches the training, so the score is too high." },
+  { id: "catastrophic-forgetting", name: "Catastrophic forgetting", text: "A model loses much of what it could do, because it was trained on something else." },
+  { id: "qlora", name: "QLoRA", text: "LoRA over a frozen model that is stored in 4 bits, to save memory." },
+  { id: "peft", name: "PEFT", text: "A library of Hugging Face that adds adapters to a model." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

@@ -6,6 +6,7 @@ import { BOXED, Col as Column, Down, LARGE } from "./parts";
 import { CHANGES, COUNT, KIND_OF, NAMES, PER_KIND, PROMPT } from "./prompts.data";
 import { Ask, Bars, Mark, now, range, Reply, Say, Title, wait } from "./shapes";
 
+export { Chip, Labelled } from "./parts";
 export const n = (x: number) => x.toLocaleString("en-US");
 export const TEAMS = NAMES[0]!.order;
 export const KINDS = ["plain", "rule", "two", "messy", "command"];
@@ -30,9 +31,6 @@ export const Answer = ({ text, tone, label, className }: { text: string; tone?: 
     <Reply tone={tone} className="t-small text-left whitespace-pre-line"><Said text={text} /></Reply>
     {tone ? <Say tone={tone} className="t-small">{tone === "ok" ? "right" : "wrong"}</Say> : null}
   </div>
-);
-export const Chip = ({ children, on, className, ms }: { children: ReactNode; on?: boolean; className?: string; ms?: number }) => (
-  <span className={cn("t-small rounded border bg-card px-[0.45em] py-[0.05em] whitespace-nowrap", on && "border-[1.5px] border-foreground bg-accent font-semibold", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</span>
 );
 
 /* ---------- the wall: one box for each message ---------- */
@@ -229,9 +227,3 @@ export const Through = ({ from, code = "your code", to, tone }: { from: ReactNod
 );
 export const marked = (text: string) => <span className="block font-mono whitespace-pre-line">&lt;message&gt;{"\n"}<span className="font-sans">{text}</span>{"\n"}&lt;/message&gt;</span>;
 export const Marked = ({ text, className }: { text: string; className?: string }) => <div className={cn("t-small w-full rounded-lg border bg-card px-[0.8em] py-[0.4em] text-left", className)}>{marked(text)}</div>;
-
-export const Labelled = ({ text, team, ms }: { text: string; team: string; ms?: number }) => (
-  <div className={cn("flex w-full items-center justify-between gap-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.25em] text-left", ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>
-    <span className="t-small min-w-0">{text}</span><Chip on>{team}</Chip>
-  </div>
-);

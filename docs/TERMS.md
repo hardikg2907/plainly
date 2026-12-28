@@ -192,3 +192,9 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | threshold | `fields`: a limit on a score, set by you | cut-off |
 | batch API | `fields`: many requests sent together, answered later, at a lower price | |
 | straight-through processing | `fields`, in the popover of human review: the share of cases that no person touches | |
+| fine-tuning | `tune`: more training of a finished model on your own examples. `post` has supervised fine-tuning (SFT) | |
+| LoRA, frozen, adapter | `tune`: two thin tables are trained next to each large table, which stays frozen. The adapter is the file of the thin tables | |
+| rank (of LoRA) | `tune`, in “How it works”: the width of the thin tables. The rank of a search result is another word | width (once explained) |
+| full fine-tuning, QLoRA, PEFT | `tune`, popovers | |
+| validation set, data leakage | `tune`: examples for choosing settings; test data that reaches the training | |
+| catastrophic forgetting | `tune`: a model loses much of what it could do before, through more training. A small loss is “forgetting” | |

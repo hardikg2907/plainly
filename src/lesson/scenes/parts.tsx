@@ -79,3 +79,13 @@ export const Cycle = ({ parts, side, name = "and again" }: { parts: string[]; si
     </div>
   </Col>
 );
+
+export const Chip = ({ children, on, className, ms }: { children: ReactNode; on?: boolean; className?: string; ms?: number }) => (
+  <span className={cn("t-small rounded border bg-card px-[0.45em] py-[0.05em] whitespace-nowrap", on && "border-[1.5px] border-foreground bg-accent font-semibold", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</span>
+);
+/** A message of a customer with its team. */
+export const Labelled = ({ text, team, ms }: { text: string; team: string; ms?: number }) => (
+  <div className={cn("flex w-full items-center justify-between gap-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.25em] text-left", ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>
+    <span className="t-small min-w-0">{text}</span><Chip on>{team}</Chip>
+  </div>
+);

@@ -22,4 +22,5 @@ export const LESSON_IDS = [
   "think",
   "choose",
   "fields",
+  "tune",
 ];
