@@ -1,12 +1,13 @@
 # One job, six small models: the 150 messages of customers, and what each model answers.
-# Keeps the answers of the models in src/data/choose-answers.json: for each message the answer, the input
-# and output tokens, and the seconds. Writes src/data/choose.json (what the lesson reads) and
+# The messages are the ones of src/data/prompts-answers.json. Keeps the answers of the models in
+# src/data/choose-answers.json: for each message the answer, the input and output tokens, and the seconds. Writes src/data/choose.json (what the lesson reads) and
 # public/data/model_runs.json (what the build reads).
 # Run: python3 scripts/measure_choose.py
 # The answers stay as they are in the file. With --ask, it asks the models in Ollama again, which takes hours.
 import json, math, os, pathlib, random, re, statistics, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+MESSAGES = ROOT / "src/data/prompts-answers.json"
 KEPT = ROOT / "src/data/choose-answers.json"
 SHOWN = ROOT / "src/data/choose.json"
 BUILD = ROOT / "public/data/model_runs.json"
@@ -53,13 +54,13 @@ def call(model, prompt, text, limit):
     return [r["message"]["content"], r["prompt_eval_count"], r["eval_count"], round(time.perf_counter() - start, 3)]
 
 
-def ask(kept):
+def ask(kept, messages):
     for name, runs in kept["runs"].items():
         prompt, limit = kept["prompts"]["full" if name == "limit10" else name], SHORT_LIMIT if name == "limit10" else LIMIT
         for model in runs:
             # One call that does not count, so that the model is loaded before the first timed one.
-            call(model, prompt, kept["messages"][0][3], limit)
-            runs[model] = [call(model, prompt, m[3], limit) for m in kept["messages"]]
+            call(model, prompt, messages[0][3], limit)
+            runs[model] = [call(model, prompt, m[3], limit) for m in messages]
             KEPT.write_text(json.dumps(kept, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
             print(name, model, "done", flush=True)
 
@@ -130,8 +131,18 @@ def summary(messages, rows, price):
             "passes": sum(right) >= LEAST_RIGHT and sum(safety) >= LEAST_SAFETY}, said, right
 
 
-def analyse(kept):
-    messages = kept["messages"]
+def paired(right, a, b):
+    """How many messages only one of two models got right, and the sign test on them."""
+    only_a, only_b = better_worse(right[b], right[a])
+    return {"a": a, "b": b, "only_a": only_a, "only_b": only_b, "p": float(f"{sign_p(only_a, only_b):.2g}")}
+
+
+def euros(rows, price):
+    """The calls of each message in euros, at the example prices."""
+    return [(r[1] * price[0] + r[2] * price[1]) / 1_000_000 for r in rows]
+
+
+def analyse(kept, messages):
     full, said, right = {}, {}, {}
     for model in MODELS:
         full[model], said[model], right[model] = summary(messages, kept["runs"]["full"][model], PRICES[model])
@@ -155,14 +166,18 @@ def analyse(kept):
         first, second = said[small], bare[small][1]
         differ = [a is None or a != b for a, b in zip(first, second)]
         final = [(said[LARGE][i] if differ[i] else first[i]) == messages[i][2] for i in range(len(messages))]
-        times = [2 * a[3] + (b[3] if d else 0) for a, b, d in zip(kept["runs"]["full"][small], kept["runs"]["full"][LARGE], differ)]
+        rows = [kept["runs"]["full"][small], kept["runs"]["rules-marks"][small], kept["runs"]["full"][LARGE]]
+        times = [a[3] + c[3] + (b[3] if d else 0) for a, c, b, d in zip(*rows, differ)]
+        costs = [a + c + (b if d else 0) for a, c, b, d in zip(euros(rows[0], PRICES[small]), euros(rows[1], PRICES[small]), euros(rows[2], PRICES[LARGE]), differ)]
         wins, losses = better_worse(right[LARGE], final)
         return {"small": small, "large": LARGE, "mistakes_of_small": right[small].count(False),
                 "found": sum(d and not ok for d, ok in zip(differ, right[small])), "sent": sum(differ),
                 "sent_though_right": sum(d and ok for d, ok in zip(differ, right[small])),
                 "right": sum(final), "safety": sum(ok for ok, m in zip(final, messages) if m[2] == "safety"),
                 "large_alone": full[LARGE]["right"], "better": wins, "worse": losses, "p": round(sign_p(wins, losses), 3),
-                "median": round(statistics.median(times), 3), "large_median": full[LARGE]["median"]}
+                "median": round(statistics.median(times), 3), "large_median": full[LARGE]["median"],
+                "p95": round(p95(times), 3), "large_p95": full[LARGE]["p95"],
+                "calls_euros": round(1000 * statistics.mean(costs), 3), "large_calls_euros": full[LARGE]["calls_euros"]}
 
     all_wrong = [{"id": m[0], "team": m[2], "text": m[3], "said": [said[model][i] for model in MODELS]}
                  for i, m in enumerate(messages) if not any(right[model][i] for model in MODELS)]
@@ -185,6 +200,10 @@ def analyse(kept):
                  "seconds": [r[3] for r in long_rows]},
         "short": {"model": SHORT, "limit": SHORT_LIMIT, **short, "better": better, "worse": worse,
                   "cut": sum(r[2] >= SHORT_LIMIT for r in short_rows), "seconds": [r[3] for r in short_rows]},
+        # Two models close with the examples and far apart without them.
+        "pair": {"full": paired(right, "llama3.2:3b", "phi4-mini:3.8b"),
+                 "bare": paired({m: bare[m][2] for m in MODELS}, "llama3.2:3b", "phi4-mini:3.8b")},
+        "safety_pair": paired({m: [ok for ok, x in zip(right[m], messages) if x[2] == "safety"] for m in MODELS}, SMALL, "llama3.2:3b"),
         "cascade": cascade(SMALL),
         "weak_cascade": cascade("gemma3:1b"),
     }
@@ -202,15 +221,16 @@ def write(path, value):
 
 
 if __name__ == "__main__":
+    messages = json.loads(MESSAGES.read_text(encoding="utf-8"))["messages"]
     kept = json.loads(KEPT.read_text(encoding="utf-8"))
     if "--ask" in sys.argv[1:]:
-        ask(kept)
-    shown, build = analyse(kept)
+        ask(kept, messages)
+    shown, build = analyse(kept, messages)
     write(SHOWN, shown)
     write(BUILD, build)
     for m in shown["models"]:
         print(f"{m['name']:16} {m['right']:3} right {m['safety']:2} safety  p95 {m['p95']:6.2f} s  total {m['total_euros']:6.2f}  other prompt {m['bare_prompt']}")
-    for name in ("short", "halves", "cascade", "weak_cascade"):
+    for name in ("short", "halves", "pair", "safety_pair", "cascade", "weak_cascade"):
         print(name, {k: v for k, v in shown[name].items() if k != "seconds"})
     print("cut at the limit:", shown["long"]["count"], "of them with two requests:", shown["long"]["two_requests"])
     print("lowest p among the close five:", shown["lowest_p_of_the_close"], "| right for all:", shown["right_for_all"], "| wrong for all:", len(shown["all_wrong"]))
