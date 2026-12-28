@@ -34,11 +34,20 @@ RUNS = {
 }
 # The questions with several steps ran twice with these three.
 TWICE = ["only", "steps", "thinking"]
+# The questions with several steps are of four kinds, by their number.
+FOUR = {"refunds": range(1, 13), "shipping": range(13, 19), "dates": range(19, 26), "parcels": range(26, 33)}
+# Words with which a model goes back over its own work.
+CHECKS = re.compile(r"\b(wait|hmm|alternatively|let me check|let me verify|double-check|check again)\b", re.I)
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 DATE = re.compile(rf"(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({MONTHS})|({MONTHS})\s+(\d{{1,2}})", re.I)
 NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
 # The questions whose whole answer a screen shows, by run.
-SHOWN = {"sum-only": "sum3-00", "sum-steps": "sum3-00", "only": "several-01", "thinking": "several-01"}
+SHOWN = {
+    "sum-only": ("sum-only", "sum3-00", 1), "sum-steps": ("sum-steps", "sum3-00", 1),
+    "only": ("only", "several-01", 1), "thinking": ("thinking", "several-01", 1),
+    "date-steps": ("steps", "several-24", 1), "date-thinking": ("thinking", "several-24", 2),
+    "date-wrong": ("thinking", "several-20", 1),
+}
 
 
 def last_line(text, want):
@@ -118,9 +127,11 @@ def ask(data):
     for number, (name, row, run, model, way, think, options, page) in enumerate(calls, 1):
         thinking, content, counts = ask_model(model, f"{page}Question: {row['question']}\n\n{way}", think, options)
         data["runs"].setdefault(name, []).append(
-            {"id": row["id"], "run": run, "end": last_line(content, row["answer"]), "sign": "=" in content, "blank": not content.strip(), **counts})
-        if SHOWN.get(name) == row["id"] and run == 1:
-            data["shown"][name] = {"thinking": thinking, "content": content}
+            {"id": row["id"], "run": run, "end": last_line(content, row["answer"]), "sign": "=" in content, "blank": not content.strip(),
+             "checks": bool(CHECKS.search(f"{thinking} {content}")), **counts})
+        for key, wanted in SHOWN.items():
+            if wanted == (name, row["id"], run):
+                data["shown"][key] = {"thinking": thinking, "content": content}
         print(number, "of", len(calls), name, row["id"], flush=True)
 
 
@@ -134,8 +145,16 @@ def write(data):
     OUT.write_text("{\n" + ",\n".join(parts) + "\n}\n")
 
 
+def kind_of(question):
+    """The kind that a row of the build stands under."""
+    if question["group"] != "several":
+        return {"read": "help page", "one": "one step"}[question["group"]]
+    number = int(question["id"].split("-")[1])
+    return next(kind for kind, numbers in FOUR.items() if number in numbers)
+
+
 def build_rows(data):
-    """For each group, one row for each question: the share of its runs that were right, and the tokens,
+    """For each kind, one row for each question: the share of its runs that were right, and the tokens,
     for only the answer, steps first and thinking."""
     groups = {}
     for question in data["questions"]:
@@ -143,7 +162,7 @@ def build_rows(data):
         for name in TWICE:
             mine = [a for a in data["runs"][name] if a["id"] == question["id"]]
             row += [sum(a["ok"] for a in mine) / len(mine), sum(a["tokens"] for a in mine) / len(mine)]
-        groups.setdefault(question["group"], []).append(row)
+        groups.setdefault(kind_of(question), []).append(row)
     return groups
 
 
@@ -152,6 +171,8 @@ data.update(models={"ours": OURS, "other": OTHER}, ways={"only": ONLY, "steps": 
             settings={**SETTINGS, "sums": SUM_SETTINGS}, sums=sums())
 if "--ask" in sys.argv:
     ask(data)
+for question in data["questions"]:
+    question["kind"] = kind_of(question)
 keys = {row["id"]: row for row in data["questions"] + data["sums"]}
 for rows in data["runs"].values():
     for answer in rows:
@@ -160,8 +181,9 @@ write(data)
 BUILD.write_text(json.dumps(build_rows(data), separators=(",", ":")) + "\n")
 
 for name, rows in data["runs"].items():
-    for group in dict.fromkeys(r["id"].split("-")[0] for r in rows):
-        mine = [r for r in rows if r["id"].startswith(group)]
+    for kind in dict.fromkeys(keys[r["id"]].get("kind", r["id"].split("-")[0]) for r in rows):
+        mine = [r for r in rows if keys[r["id"]].get("kind", r["id"].split("-")[0]) == kind]
         runs = sorted({r["run"] for r in mine})
-        print(f"{name:21} {group:8}", "right", " and ".join(f"{sum(r['ok'] for r in mine if r['run'] == k)} of {sum(r['run'] == k for r in mine)}" for k in runs),
-              "| tokens", statistics.median(r["tokens"] for r in mine), "| empty", sum(r["blank"] for r in mine))
+        print(f"{name:21} {kind:9}", "right", " and ".join(f"{sum(r['ok'] for r in mine if r['run'] == k)} of {sum(r['run'] == k for r in mine)}" for k in runs),
+              "| tokens", statistics.median(r["tokens"] for r in mine), "| empty", sum(r["blank"] for r in mine),
+              "| checks", sum(r["checks"] for r in mine), "of", len(mine))
