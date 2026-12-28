@@ -14,3 +14,6 @@ export function TuneSafety() {
 export function TuneLong() {
   return <svg />;
 }
+export function TuneReal() {
+  return <svg />;
+}

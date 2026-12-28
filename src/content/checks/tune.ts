@@ -7,20 +7,20 @@ export const cases: Check[] = [
     o("Score the best prompt on a labelled test set", "This gives the number to beat, and shows if a prompt is already good enough."),
     o("Train a small adapter and read some answers", "A few answers that look right are no score, and you have nothing to compare them with."),
   ] },
-  { id: "tune-2", ask: "Your app sends each ticket with its subject line first. A teammate builds training rows from the ticket text only. What do you change?", ok: 0, options: [
-    o("Build each row in the form that the app sends", "The model learns the form that it sees in training, so it should be the form that it gets later."),
+  { id: "tune-2", ask: "Your app sends each ticket with its subject line first. A teammate builds training examples from the ticket text only. What do you change?", ok: 0, options: [
+    o("Build each example as the app sends it", "The model learns the form that it sees in training, so it should be the form that it gets later."),
     o("Train more steps, so that the form matters less", "More steps fit the wrong form more closely. They do not teach the form of the app."),
     o("Add subject lines to the test tickets only", "Then the test asks a form that the training never showed, and the app sends subjects anyway."),
   ] },
-  { id: "tune-3", ask: "A tuned model passes your total: 91 of 100, up from 82. 8 of the 100 are reports of billing fraud. What do you put in your report?", ok: 2, options: [
-    o("The total of 91, as it passed your limit", "A total can pass while most of the 8 fraud reports are missed."),
-    o("The training loss, which is close to 0", "It is about rows that the model trained on, not about new tickets or one group."),
-    o("How many of the 8 fraud reports it found", "The group that matters has its own count. The total can’t show it."),
+  { id: "tune-3", ask: "Your limit is to find 9 in 10 fraud reports. The test set holds 5 of them, and the tuned model found all 5. What do you report?", ok: 1, options: [
+    o("It passes, as 5 of 5 is over 9 in 10", "A model that finds 8 in 10 still finds all 5 about one time in three."),
+    o("Too few to tell, so add more to the test", "Five cases can’t tell 9 in 10 from 8 in 10. More real fraud reports in the test can."),
+    o("It passes, and the total shows it too", "The total says nothing about one small group."),
   ] },
   { id: "tune-4", ask: "To get more training data, a teammate rewords each test review a little and adds it. The score jumps. What do you say?", ok: 2, options: [
-    o("Keep it, as more training data gives a better model", "These rows are the test in other words. The score counts answers that the model has seen."),
+    o("Keep it, as more training data gives a better model", "These examples are the test in other words. The score counts answers that the model has seen."),
     o("Keep it, as no review is copied word for word", "A near copy still shows the model the answer to a test case."),
-    o("Take those rows out, and train once more", "Then the test measures new reviews again, which is what the score is for."),
+    o("Take them out, and train once more", "Then the test measures new reviews again, which is what the score is for."),
   ] },
   { id: "tune-5", ask: "One model sorts German tickets and French tickets. You fine-tune it with LoRA, once for each language. What do you store?", ok: 1, options: [
     o("Two full copies of the model, one for each", "LoRA leaves the large tables alone, so one copy of them serves both."),
