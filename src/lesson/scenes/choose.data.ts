@@ -13,6 +13,13 @@ export const GEMMA = model("gemma3:1b");
 /** By right answers of the test, the most first. */
 export const BY_RIGHT = [...data.models].sort((a, b) => b.right - a.right);
 
+/** By score on the list. Every picture of the six keeps this order. */
+export const ROWS = [...data.models].sort((a, b) => b.public - a.public);
+/** Each name without its size, so that it fits a row on a phone. */
+export const CALLED: Record<string, string> = Object.fromEntries(data.models.map((m) => [m.name, m.name.split(":")[0]!]));
+export const TEAMS = data.teams;
+export const COUNTED = data.counted;
+export const SAFETY_RULE = data.safety_rule;
 export const TESTED = data.messages;
 export const SAFETY_N = data.safety_messages;
 export const BAR = data.limits;

@@ -199,6 +199,7 @@ def analyse(kept, messages):
 
     shown = {
         "month": "December 2026",
+        "teams": TEAMS,
         # One message with the answer of our model, for the picture of what counts.
         "counted": {"text": messages[0][3], "team": messages[0][2], "answer": kept["runs"]["full"][OURS][0][0]},
         "safety_rule": next(line for line in kept["prompts"]["full"]["system"].split("\n") if "melting" in line).split(". ", 1)[1],
