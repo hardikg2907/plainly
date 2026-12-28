@@ -19,6 +19,8 @@ export interface Draft {
   set: number;
   /** The chosen option of each marked case, as its place in the content. */
   picks: number[];
+  /** The points of an interview answer that the reader ticked, by their place. */
+  said?: number[];
   /** The case on screen. */
   at: number;
 }
@@ -112,7 +114,8 @@ export function clean(x: unknown): Progress | null {
     drafts: entries(x.drafts, (v) => {
       if (!isObj(v) || !isDay(v.day) || !STAGES.includes(v.stage as Draft["stage"])) return null;
       const picks = list(v.picks, (n) => int(n, 0, 9), 3);
-      return { day: v.day, stage: v.stage as Draft["stage"], text: text(v.text), set: int(v.set, 0, 2) ?? 0, picks, at: Math.min(int(v.at, 0, 2) ?? 0, picks.length) };
+      const said = [...new Set(list(v.said, (n) => int(n, 0, 19), 20))];
+      return { day: v.day, stage: v.stage as Draft["stage"], text: text(v.text), set: int(v.set, 0, 2) ?? 0, picks, at: Math.min(int(v.at, 0, 2) ?? 0, picks.length), ...(said.length ? { said } : {}) };
     }),
     rounds: entries(x.rounds, (v) => {
       if (!isObj(v)) return null;

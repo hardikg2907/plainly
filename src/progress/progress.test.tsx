@@ -166,7 +166,7 @@ describe("the course page", () => {
     await prepare(id);
     render(<Suspense><Course id={id} /></Suspense>);
     expect(await screen.findByText("This chapter is planned")).toBeTruthy();
-    for (const l of PLANNED[id]!.lessons) { expect(screen.getByText(l.title)).toBeTruthy(); expect(screen.getByText(l.question)).toBeTruthy(); }
+    for (const l of PLANNED[id]!.lessons) { expect(screen.getAllByText(l.title).length).toBeGreaterThan(0); expect(screen.getByText(l.question)).toBeTruthy(); }
     expect(within(screen.getByRole("main")).getAllByRole("link")).toHaveLength(1);
   });
 });

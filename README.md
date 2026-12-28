@@ -7,13 +7,13 @@ Learn how AI apps work, in plain words, and how to build them.
 Plainly is a free site for developers with 1 to 4 years of experience who are new to AI. Each lesson shows one idea at a time with pictures and checks it with a question. A section of its own practises the answers for a job interview.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lesson-dark.png">
-  <img alt="A lesson: the text at the left, and a map of help pages at the right" src="docs/images/lesson-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
+  <img alt="The first page: seven steps, one for each chapter, with an object on each step that shows its topic" src="docs/images/home-light.png">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/course-dark.png">
-  <img alt="The course page: the next lesson, the list of lessons, and the study week" src="docs/images/course-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lesson-dark.png">
+  <img alt="A lesson: the text at the left, and a map of help pages at the right" src="docs/images/lesson-light.png">
 </picture>
 
 ## What is in it
