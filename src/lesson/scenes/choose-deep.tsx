@@ -2,8 +2,8 @@ import { ArrowRightIcon, MessageSquareIcon, PlusIcon, ThumbsUpIcon } from "lucid
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Json, Said } from "./api-parts";
-import { CALLS, Col, Look, Meter, MISTAKES, Six, TimeLine, Totals } from "./choose-parts";
-import { ALL_WRONG, BAR, CASCADE, GRANITE, HALVES, HAND, LLAMA, LONG, LONG_START, MISSED, MODELS, OURS, PAIR, PAIR_TEST, PHI, QWEN, SAFETY_RULE, SHORT, CALLED, TEAMS, TESTED, TIMES, TIMES_MEAN, TIMES_MIDDLE, TIMES_P95, UNDER_MEAN, WEAK } from "./choose.data";
+import { CALLS, Col, Gate, Look, Meter, MISTAKES, Six, TimeLine, Totals } from "./choose-parts";
+import { ALL_WRONG, BAR, CASCADE, GRANITE, HALVES, HAND, LLAMA, LONG, LONG_START, MISSED, MISTAKE, MODELS, OURS, PAIR, PAIR_TEST, PHI, QWEN, SAFETY_N, SAFETY_RULE, SHORT, CALLED, TEAMS, TESTED, TIMES, TIMES_MEAN, TIMES_MIDDLE, TIMES_P95, UNDER_MEAN, WEAK } from "./choose.data";
 import { Down, Part, Sheet } from "./parts";
 import { LOOK, Moves, Prompt, RIGHT_LOOK } from "./prompts-parts";
 import { Ask, Mark, Note, range, Reply, Say, Title, wait } from "./shapes";
@@ -98,6 +98,7 @@ export function ChooseHand({ at }: { at: number }) {
   if (at === 4) return (
     <Col>
       <Title className="!mb-0">A wrong team costs {HAND.cheap} euros</Title>
+      <Note>new scale</Note>
       <Totals most={2.4} rows={handRows(HAND.cheap)} />
     </Col>
   );
@@ -123,6 +124,7 @@ export function ChooseHand({ at }: { at: number }) {
   return (
     <Col>
       <Title className="!mb-0">{CALLED[GRANITE.name]}, 1,000 messages</Title>
+      <Note>a million tokens: {euros(GRANITE.price_in)} euros in, {euros(GRANITE.price_out)} out</Note>
       <Totals most={170} rows={[{ name: <>calls {euros(GRANITE.calls_euros)} + mistakes {GRANITE.mistakes}</>, calls: GRANITE.calls_euros, mistakes: GRANITE.mistakes, text: `${euros(GRANITE.total_euros)} euros` }]} />
       <Note ms={600}>the calls, {euros(GRANITE.calls_euros)} euros, are too small to see</Note>
     </Col>
@@ -178,6 +180,24 @@ export function ChooseSlow({ at }: { at: number }) {
 }
 
 /* ---------- slow calls and their repair ---------- */
+/** A value before a change in grey, and after it in black. */
+const Change = ({ name, before, after, max, text, ms = 0 }: { name: string; before: number; after: number; max: number; text?: [string, string]; ms?: number }) => (
+  <div className="w-full text-left">
+    <p className="t-small font-semibold">{name}</p>
+    {[[LONG.limit, before, text?.[0]], [SHORT.limit, after, text?.[1]]].map(([limit, value, shown], i) => (
+      <div key={i} className="grid grid-cols-[2.4em_1fr] items-center gap-x-[0.4em]">
+        <span className="t-small tabular-nums">{limit}</span>
+        <Meter quiet={!i} value={value as number} max={max} text={shown} ms={ms + i * 300} room="3.2em" />
+      </div>
+    ))}
+  </div>
+);
+const counts = (right: number, safety: number) => (
+  <span className="t-small mt-[0.2em] flex gap-[1.2em]">
+    <span className="flex items-center gap-[0.35em]">right <Gate value={right} least={BAR.right} ms={600} /></span>
+    <span className="flex items-center gap-[0.35em]">safety <Gate value={safety} least={BAR.safety} ms={600} /></span>
+  </span>
+);
 /** The calls that the limit of tokens cut, which are also the slow ones. */
 const SLOW_FROM = [...LONG.seconds].sort((a, b) => b - a)[LONG.count - 1]!;
 const UNDER_HALF = LONG.seconds.filter((s) => s < 0.5).length;
@@ -190,17 +210,26 @@ const Granite = () => (
     <p className="t-small sc-in font-semibold" style={wait(800)}>open circles: {LONG.count} calls of {Math.floor(SLOW_FROM)} s or more</p>
   </Col>
 );
+const SLOWEST = Math.max(...LONG.seconds);
 const Sorted = () => (
-  <div className="w-full">
-    <div role="img" aria-label={`The times of ${TESTED} calls in order. The last ${LONG.count} are far longer than the others.`} className="flex h-[6em] w-full items-end gap-px border-b-[1.5px] border-muted-foreground">
-      {[...LONG.seconds].sort((a, b) => a - b).map((s, i) => <i key={i} className={cn("sc-rise block min-h-px flex-1", s >= SLOW_FROM ? "bg-foreground" : "bg-foreground/45")} style={{ height: `${(100 * s) / 27}%`, ...wait(Math.min(i * 4, 500)) }} />)}
+  <div className="w-full text-left">
+    <p className="t-small text-muted-foreground">height: seconds, up to {SLOWEST.toFixed(1)}</p>
+    <div role="img" aria-label={`The times of ${TESTED} calls in order. The last ${LONG.count} are far longer than the others.`} className="flex h-[5.5em] w-full items-end gap-px border-b-[1.5px] border-muted-foreground">
+      {[...LONG.seconds].sort((a, b) => a - b).map((s, i) => <i key={i} className={cn("sc-rise block min-h-px flex-1", s >= SLOW_FROM ? "bg-foreground" : "bg-foreground/45")} style={{ height: `${(100 * s) / SLOWEST}%`, ...wait(Math.min(i * 4, 500)) }} />)}
     </div>
-    <p className="t-small flex justify-between gap-[0.6em]"><span className="text-muted-foreground">{TESTED} calls, fast to slow</span><b>p95: call {Math.ceil((TESTED * 95) / 100)}, first of the {LONG.count}</b></p>
+    <p className="t-small flex justify-between gap-[0.6em]"><span className="text-muted-foreground">{TESTED} calls, fast to slow</span><b>p95: call {Math.ceil((TESTED * 95) / 100)}</b></p>
+    <p className="t-small flex items-center gap-[0.35em]"><Look of="bg-foreground" />the {LONG.count} long calls</p>
   </div>
 );
 export function ChooseLimit({ at }: { at: number }) {
-  if (at === 0) return <Granite />;
-  if (at === 1) return (
+  if (at === 0) return (
+    <Col className="!gap-[0.4em]">
+      <Title className="!mb-0">p95 of the six, in seconds</Title>
+      <Six cols="1fr" lit={[GRANITE.name]} cells={(m, i) => [<Meter value={m.p95} max={GRANITE.p95} text={m.p95.toFixed(2)} ms={i * 80} room="3.2em" />]} />
+    </Col>
+  );
+  if (at === 1) return <Granite />;
+  if (at === 2) return (
     <Col className="!gap-[0.5em]">
       <Ask className="t-small self-start text-left">{LONG.example.text}</Ask>
       <div className="sc-in flex w-full flex-col items-end gap-[0.2em]" style={wait(300)}>
@@ -213,7 +242,7 @@ export function ChooseLimit({ at }: { at: number }) {
       <p className="sc-in font-semibold" style={wait(1500)}>… on to {LONG.limit} tokens</p>
     </Col>
   );
-  if (at === 2) return (
+  if (at === 3) return (
     <Col className="!gap-[0.5em]">
       <Sorted />
       <Card ms={500}>
@@ -223,7 +252,7 @@ export function ChooseLimit({ at }: { at: number }) {
       </Card>
     </Col>
   );
-  if (at === 3) return (
+  if (at === 4) return (
     <Col>
       <Json title="the request" fields={[
         { name: "model", value: `"${GRANITE.name}"` },
@@ -234,17 +263,15 @@ export function ChooseLimit({ at }: { at: number }) {
       <Note ms={400}>the team comes first, so {SHORT.limit} tokens are enough to hold it</Note>
     </Col>
   );
-  if (at === 4) return (
-    <Col className="!gap-[0.4em]">
-      <Title className="!mb-0">Right answers, of {TESTED}</Title>
-      <Bar name={`limit ${LONG.limit} tokens`} value={GRANITE.right} max={TESTED} quiet />
-      <Bar name={`limit ${SHORT.limit} tokens`} value={SHORT.right} max={TESTED} ms={300} />
-      <Title className="!mt-[0.5em] !mb-0">p95, in seconds</Title>
-      <Bar name={`limit ${LONG.limit} tokens`} value={GRANITE.p95} max={GRANITE.p95} text={GRANITE.p95.toFixed(1)} quiet />
-      <Bar name={`limit ${SHORT.limit} tokens`} value={SHORT.p95} max={GRANITE.p95} text={SHORT.p95.toFixed(2)} ms={300} />
+  if (at === 5) return (
+    <Col className="!gap-[0.35em]">
+      <p className="t-small text-muted-foreground">at a limit of {LONG.limit} tokens and of {SHORT.limit}</p>
+      <Change name={`right answers, of ${TESTED}`} before={GRANITE.right} after={SHORT.right} max={TESTED} />
+      <Change name={`safety messages found, of ${SAFETY_N}`} before={GRANITE.safety} after={SHORT.safety} max={SAFETY_N} ms={200} />
+      <Change name="p95, in seconds" before={GRANITE.p95} after={SHORT.p95} max={GRANITE.p95} text={[GRANITE.p95.toFixed(1), SHORT.p95.toFixed(2)]} ms={400} />
     </Col>
   );
-  if (at === 5) return (
+  if (at === 6) return (
     <Col className="!gap-[0.5em]">
       <Card>
         <p className="t-small text-muted-foreground">the reply</p>
@@ -255,7 +282,7 @@ export function ChooseLimit({ at }: { at: number }) {
       <Part ms={600} on>your code takes the team: {SHORT.example.split("\n")[0]}</Part>
     </Col>
   );
-  if (at === 6) return (
+  if (at === 7) return (
     <Col>
       <Card>
         <p className="t-small">the {TESTED} test messages: the limit was found here</p>
@@ -267,7 +294,7 @@ export function ChooseLimit({ at }: { at: number }) {
       </div>
     </Col>
   );
-  if (at === 7) return (
+  if (at === 8) return (
     <Col className="!gap-[0.5em]">
       <Card>
         <p className="t-small text-muted-foreground">the schema of the answer</p>
@@ -281,9 +308,10 @@ export function ChooseLimit({ at }: { at: number }) {
   return (
     <Col>
       <Title className="!mb-0">1,000 messages, in euros</Title>
+      <Note>a wrong team: {MISTAKE} euro</Note>
       <Totals most={200} rows={[
-        { name: <>{CALLED[GRANITE.name]}, limit {SHORT.limit}</>, calls: SHORT.calls_euros, mistakes: SHORT.mistakes, text: Math.round(SHORT.total_euros) },
-        { name: CALLED[QWEN.name], calls: QWEN.calls_euros, mistakes: QWEN.mistakes, text: Math.round(QWEN.total_euros) },
+        { name: <>{CALLED[GRANITE.name]}, limit {SHORT.limit}</>, calls: SHORT.calls_euros, mistakes: SHORT.mistakes, text: Math.round(SHORT.total_euros), under: counts(SHORT.right, SHORT.safety) },
+        { name: CALLED[QWEN.name], calls: QWEN.calls_euros, mistakes: QWEN.mistakes, text: Math.round(QWEN.total_euros), under: counts(QWEN.right, QWEN.safety) },
       ]} />
       <Note ms={600}>the calls are too small to see</Note>
     </Col>
@@ -334,8 +362,8 @@ export function ChooseTogether({ at }: { at: number }) {
       {[LLAMA, PHI].map((m, k) => (
         <div key={m.name} className="w-full">
           <p className="text-left font-semibold">{CALLED[m.name]}, of {TESTED}</p>
-          <Bar name={PROMPTS[0]} value={m.right} max={TESTED} ms={k * 200} />
-          <Bar name={PROMPTS[1]} value={m.bare_prompt} max={TESTED} quiet ms={400 + k * 200} />
+          <Bar name={PROMPTS[0]} value={m.right} max={TESTED} quiet ms={k * 200} />
+          <Bar name={PROMPTS[1]} value={m.bare_prompt} max={TESTED} ms={400 + k * 200} />
         </div>
       ))}
       <Card ms={700}>
@@ -410,18 +438,23 @@ export function ChooseCascade({ at }: { at: number }) {
     <Col className="!gap-[0.45em]">
       <Ask className="t-small self-start text-left">{CASCADE.example.text}</Ask>
       <div className="grid w-full grid-cols-2 gap-[0.5em]">
-        {[["prompt 1", CASCADE.example.full], ["prompt 2", CASCADE.example.bare]].map(([name, answer], i) => (
-          <div key={name} className="sc-in flex flex-col items-center gap-[0.2em]" style={wait(300 + i * 200)}>
-            <span className="t-small text-muted-foreground">first model, {name}</span>
-            <Reply className="t-small">{answer!.trim()}</Reply>
-          </div>
-        ))}
+        {[["prompt 1", CASCADE.example.full], ["prompt 2", CASCADE.example.bare]].map(([name, answer], i) => {
+          const tone = answer!.includes(CASCADE.example.team) ? "ok" : "bad";
+          return (
+            <div key={name} className="sc-in flex flex-col items-center gap-[0.2em]" style={wait(300 + i * 200)}>
+              <span className="t-small text-muted-foreground">first model, {name}</span>
+              <Reply className="t-small" tone={tone}>{answer!.trim()}</Reply>
+              <Say tone={tone} className="t-small">{tone === "ok" ? "right" : "wrong"}</Say>
+            </div>
+          );
+        })}
       </div>
       <p className="sc-in font-semibold" style={wait(900)}>they differ, so it goes on</p>
       <Down ms={1000} />
       <div className="sc-in flex flex-col items-center gap-[0.2em]" style={wait(1100)}>
         <span className="t-small text-muted-foreground">second model</span>
         <Reply className="t-small" tone="ok">{CASCADE.example.second}</Reply>
+        <Say tone="ok" className="t-small">right</Say>
       </div>
     </Col>
   );
@@ -506,27 +539,23 @@ export function ChooseCascade({ at }: { at: number }) {
 
 /* ---------- what none of the six gets right ---------- */
 const saidBy = (name: string) => MISSED.answers[MODELS.findIndex((m) => m.name === name)]!.trim();
-const Answers = ({ wrong }: { wrong?: boolean }) => (
-  <Six gap="0.05em" cols={wrong ? "1fr auto" : "1fr"} cells={(m, i) => [
+const Answers = () => (
+  <Six gap="0.05em" cols="1fr auto" cells={(m, i) => [
     <span className="t-small sc-fade" style={wait(i * 100)}>{saidBy(m.name)}</span>,
-    ...(wrong ? [<Say tone="bad" className="t-small" ms={300 + i * 100}>wrong</Say>] : []),
+    <Say tone="bad" className="t-small" ms={300 + i * 100}>wrong</Say>,
   ]} />
 );
 export function ChooseNone({ at }: { at: number }) {
-  if (at === 0) return (
+  if (at < 2) return (
     <Col className="!gap-[0.4em]">
       <Ask className="t-small text-left">{MISSED.text}</Ask>
-      <Note>the six answers, to 1 of {ALL_WRONG} messages that all miss</Note>
+      {at ? (
+        <Card className="border-[1.5px] border-foreground">
+          <p className="t-small text-muted-foreground">a rule of the prompt</p>
+          <p className="t-small">{SAFETY_RULE.split(". ")[0]}.</p>
+        </Card>
+      ) : <Note>the six answers, to 1 of {ALL_WRONG} messages that all miss</Note>}
       <Answers />
-    </Col>
-  );
-  if (at === 1) return (
-    <Col className="!gap-[0.4em]">
-      <Card className="border-[1.5px] border-foreground">
-        <p className="t-small text-muted-foreground">a rule of the prompt</p>
-        <p className="t-small">{SAFETY_RULE.split(". ")[0]}.</p>
-      </Card>
-      <Answers wrong />
     </Col>
   );
   const [before, after] = MISSED.text.split("melted");
