@@ -49,7 +49,7 @@ const LOOK: Record<Look, string> = {
 const SIGN = { gain: PlusIcon, loss: MinusIcon, moved: EqualNotIcon, movedOn: EqualNotIcon };
 const Cell = ({ look, ms, flat }: { look: Look; ms?: number; flat?: boolean }) => {
   const Icon = look in SIGN ? SIGN[look as keyof typeof SIGN] : null;
-  return <i className={cn("grid aspect-square w-full place-items-center rounded-[2px]", flat && "max-[767px]:aspect-[2/1]", LOOK[look], ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>{Icon ? <Icon aria-hidden="true" strokeWidth={4} className="size-[85%]" /> : null}</i>;
+  return <i className={cn("grid aspect-square w-full place-items-center rounded-[2px]", flat && "max-[767px]:aspect-[5/2]", LOOK[look], ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>{Icon ? <Icon aria-hidden="true" strokeWidth={4} className="size-[85%]" /> : null}</i>;
 };
 /** The messages of one kind. Each keeps its place in every picture. */
 const placesOf = (kind: string) => range(KIND_OF.length).filter((i) => KIND_OF[i] === kind[0]);
@@ -111,7 +111,7 @@ const Group = ({ kind, rows }: { kind: string; rows: { name: ReactNode; wall: st
 /* ---------- the template: one sheet that grows ---------- */
 type Part = "task" | "teams" | "rules" | "form" | "examples" | "marks" | "message";
 const Row = ({ name, lit, children }: { name: string; lit?: boolean; children: ReactNode }) => (
-  <div {...now(!!lit)} className={cn("flex gap-[0.6em] rounded border-[1.5px] border-transparent px-[0.5em] py-[0.1em]", lit && "border-foreground bg-accent")}>
+  <div {...now(!!lit)} className={cn("flex gap-[0.6em] rounded border-[1.5px] border-transparent px-[0.5em] py-[0.1em] max-[767px]:py-0", lit && "border-foreground bg-accent")}>
     <span className="t-small w-[5em] shrink-0 pt-[0.1em] text-muted-foreground">{name}</span>
     <div className="t-small min-w-0 flex-1">{children}</div>
   </div>
@@ -657,7 +657,7 @@ export function PromptsWhy({ at }: { at: number }) {
   );
   if (at === 5) return (
     <Col>
-      <div aria-hidden="true" className="grid w-full grid-cols-4 gap-[0.3em]">{range(32).map((i) => <span key={i} className="sc-in flex flex-col gap-[0.15em] rounded border bg-card p-[0.25em]" style={wait(i * 20)}><i className="block h-[2px] bg-track" /><i className="block h-[2px] w-2/3 bg-track" /><b className="t-small leading-none font-semibold">{TEAMS[(i * 5 + (i >> 2)) % 6]}</b></span>)}</div>
+      <div aria-hidden="true" className="grid w-full grid-cols-4 gap-[0.3em]">{range(28).map((i) => <span key={i} className="sc-in flex flex-col gap-[0.15em] rounded border bg-card p-[0.25em]" style={wait(i * 20)}><i className="block h-[2px] bg-track" /><i className="block h-[2px] w-2/3 bg-track" /><b className="t-small leading-none font-semibold">{TEAMS[(i * 5 + (i >> 2)) % 6]}</b></span>)}</div>
       <Small>a person wrote each label</Small>
     </Col>
   );
