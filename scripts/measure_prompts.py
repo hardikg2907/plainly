@@ -145,6 +145,13 @@ def call(messages, temperature=0, seed=1, num_predict=600):
         return json.load(reply)
 
 
+def sample(kept, full):
+    """Five runs at temperature 1. Each message has its own seed: with one seed for all, their random draws and so their mistakes come together."""
+    for run in range(1, 6):
+        kept["sampled"][str(run)] = [call(chat(m[3], **full), temperature=1, seed=1000 * run + n)["message"]["content"] for n, m in enumerate(kept["messages"])]
+        print("temperature 1, run", run, flush=True)
+
+
 def ask(kept):
     messages, ids = kept["messages"], [m[0] for m in kept["messages"]]
     text = {m[0]: m[3] for m in messages}
@@ -155,9 +162,7 @@ def ask(kept):
             kept["input_tokens"][name] = [r["prompt_eval_count"] for r in replies]
         print(name, flush=True)
     full = specs(kept["examples"])["full"]
-    for seed in range(1, 6):
-        kept["sampled"][str(seed)] = [call(chat(m[3], **full), temperature=1, seed=seed)["message"]["content"] for m in messages]
-        print("temperature 1, seed", seed, flush=True)
+    sample(kept, full)
     kept["replies"] = []
     for n, name, mid, rules in form_jobs(ids):
         system = REPLY_TASK
@@ -297,7 +302,7 @@ def summary(kept):
         "tenKept": wall(all(FORM_RULES[i][1](reply) for i in rules) for n, _, _, rules, reply in kept["replies"] if n == 10),
         "tenReply": one_reply(10, "plain-03"),
         "threeReply": one_reply(3, "rule-10"),
-        "twice": {"message": messages[ids.index("rule-16")][3], "answers": [kept["sampled"][seed][ids.index("rule-16")] for seed in ["1", "2"]]},
+        "twice": {"message": messages[ids.index("rule-10")][3], "answers": [kept["sampled"][seed][ids.index("rule-10")] for seed in ["1", "2"]]},
         "own": {"messages": [[m[2], m[3]] for m in own], "right": sum(right["full"][ids.index(i)] for i in OWN)},
     }
 

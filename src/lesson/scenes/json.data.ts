@@ -10,11 +10,12 @@ const shown = (run: Run, id: string) => ({ message: text(id), answer: answer(run
 export const COUNTS = data.counts;
 export const PROMPTS = data.prompts;
 
-/** Four answers to "answer as JSON", all with sampling: one that parses, a code fence, a price as text, and the JSON twice. */
-export const PARSES = shown("askedSampled", "full-06");
-export const FENCED = shown("askedSampled", "full-01");
-export const AS_TEXT = shown("askedSampled", "full-07");
-export const TWICE = shown("askedSampled", "noprice-26");
+/** Four answers to "answer as JSON" from an earlier sampled run, which the counts leave out: one that parses, a code fence, a price as text, and the JSON twice. */
+const seen = (id: keyof typeof data.seen) => ({ message: text(id), answer: data.seen[id] });
+export const PARSES = seen("full-06");
+export const FENCED = seen("full-01");
+export const AS_TEXT = seen("full-07");
+export const TWICE = seen("noprice-26");
 
 /** The first token of the lamp message, asked for JSON, without and with the schema. */
 const first = data.probabilities.first["full-01"];
