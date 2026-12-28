@@ -406,7 +406,7 @@ export function projectMarkdown(id: string, site: string): string {
     `${p.size} project. Time: ${p.time.toLowerCase()}. ${link(site, "Open the interactive page", `/build/${p.id}`)}.`,
     md(p.line),
     "## What you build", ...p.builds.map(md), fence(p.example),
-    pack && `The data you need: ${link(site, `download ${pack.name}`, pack.url)}.`,
+    pack && `${pack.title}: ${link(site, `download ${pack.name}`, pack.url)}.`,
     pack && bullets(pack.files.map((f) => `\`${f.name}\`: ${f.text}`)),
     "## Must have", bullets(p.must.map(md)),
     "## Go further", "Only when the must-haves work.", bullets(p.more.map(md)),
