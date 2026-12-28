@@ -4,9 +4,9 @@ export const question: Question = {
   id: "think", topic: "Reasoning models", text: "When do you use a model that thinks before it answers, and when not?",
   followUp: { from: 0, more: [] },
   parts: [
-    { name: "What it does", text: "A reasoning model writes its steps before its answer. Later tokens read them, so the answer has more calculation behind it." },
-    { name: "When I use it", text: "For work with several steps, where my test shows more right answers, such as a refund with several rules." },
-    { name: "When not", text: "Where the answer stands in the text that I send, or where a short line of steps does as well. There thinking only adds tokens and time." },
+    { name: "What it does", text: "A reasoning model writes its steps before its answer. Each written result is text that later passes can read, and the model can check its own steps." },
+    { name: "When I use it", text: "Where my cheaper way fails in a test, and thinking then gets more right. In our test that was work with dates and parcels, where asked steps often went wrong." },
+    { name: "When not", text: "Where the answer stands in the text that I send, or asked steps are right already. There thinking only adds tokens and time. What code can calculate, such as a total or a date, code does." },
     { name: "What I watch", text: "Thinking is output: I pay for it, it counts toward the limit, and a limit that is too low gives an empty answer. I set the effort for each kind of work and read the stop reason." },
   ],
   more: [
