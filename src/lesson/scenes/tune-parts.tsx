@@ -1,4 +1,4 @@
-import { LockIcon } from "lucide-react";
+import { LockIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Col as Column, LARGE } from "./parts";
@@ -28,25 +28,32 @@ export interface Column3 {
   lit?: boolean;
   /** The numbers stand at the marks, unless this is false. */
   numbers?: boolean;
+  /** A word under each mark, such as a change. */
+  under?: string[];
 }
-/** Counts of three runs on one scale from 0. Each column has its three runs side by side. `line` joins one value of each column. */
-export function Runs({ of, cols, limit, line, high = "9em", title, foot }: { of: number; cols: Column3[]; limit?: number; line?: number[]; high?: string; title?: ReactNode; foot?: ReactNode }) {
+/** Where a run stands in its column: in its third, or close to the middle, so that columns stand apart. */
+const across = (run: number, close?: boolean) => (close ? `calc(50% + ${(run - 1) * 0.9}em)` : `${((2 * run + 1) * 100) / 6}%`);
+/** Counts of three runs on one scale from 0. Each column has its three runs side by side. `line` joins one value of each column, and `frame` goes around columns from one to another. */
+export function Runs({ of, cols, limit, line, frame, close, high = "9em", title, tight, foot }: { of: number; cols: Column3[]; limit?: number; line?: number[]; frame?: [from: number, to: number]; close?: boolean; high?: string; title?: ReactNode; /** For a chart with no column in a frame: the title stands closer. */ tight?: boolean; foot?: ReactNode }) {
   const at = (v: number) => `${(100 * v) / of}%`;
+  // The frames reach above the chart, so that a number at the top does not touch them.
+  const framed = "absolute -top-[1.8em] bottom-0 rounded-t-md border-x-[1.5px] border-t-[1.5px] border-foreground bg-accent";
   return (
     <div className="w-full">
-      {title ? <p className="t-small mb-[2.7em] text-muted-foreground">{title}</p> : null}
+      {title ? <p className={cn("t-small text-muted-foreground", tight ? "mb-[1.7em]" : "mb-[2.7em]")}>{title}</p> : null}
       <div className="flex gap-[0.35em]">
-        <div className="t-small relative w-[2.1em] shrink-0 text-right text-muted-foreground tabular-nums" style={{ height: high }}>
-          <span className="absolute top-0 right-0 -translate-y-1/2">{of}</span>
-          <span className="absolute right-0 bottom-0 translate-y-1/2">0</span>
+        {/* this column has the text size of the chart, so that a label stands at the height of its value */}
+        <div className="relative w-[1.8em] shrink-0 text-right text-muted-foreground tabular-nums" style={{ height: high }}>
+          <span data-axis={of} className="t-small absolute top-0 right-0 -translate-y-1/2">{of}</span>
+          <span data-axis={0} className="t-small absolute right-0 bottom-0 translate-y-1/2">0</span>
         </div>
-        <div className="relative flex min-w-0 flex-1 border-b-[1.5px] border-l-[1.5px] border-muted-foreground" style={{ height: high }}>
+        <div data-plot className="relative flex min-w-0 flex-1 border-b-[1.5px] border-l-[1.5px] border-muted-foreground" style={{ height: high }}>
           {cols.map((c, k) => (
             <div key={k} className="relative min-w-0 flex-1" {...now(!!c.lit)}>
-              {/* the frame reaches above the chart, so that a number at the top does not touch it */}
-              {c.lit ? <span aria-hidden="true" className="absolute inset-x-0 -top-[1.8em] bottom-0 rounded-t-md border-x-[1.5px] border-t-[1.5px] border-foreground bg-accent" /> : null}
+              {c.lit && !frame ? <span aria-hidden="true" className={cn(framed, "inset-x-0")} /> : null}
             </div>
           ))}
+          {frame ? <span aria-hidden="true" className={framed} style={{ left: `${(100 * frame[0]) / cols.length}%`, width: `${(100 * (frame[1] - frame[0] + 1)) / cols.length}%` }} /> : null}
           {limit === undefined ? null : <span aria-hidden="true" className="absolute inset-x-0 border-t-[2px] border-dashed border-foreground" style={{ bottom: at(limit) }} />}
           {line ? (
             <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
@@ -57,9 +64,10 @@ export function Runs({ of, cols, limit, line, high = "9em", title, foot }: { of:
             {cols.map((c, k) => (
               <div key={k} className="relative min-w-0 flex-1">
                 {c.values?.map((v, i) => (
-                  <span key={i} className="sc-fade absolute flex -translate-x-1/2 translate-y-1/2 justify-center" style={{ left: `${((2 * i + 1) * 100) / 6}%`, bottom: at(v), ...wait(150 + i * 150) }}>
+                  <span key={i} data-value={v} className="sc-fade absolute flex -translate-x-1/2 translate-y-1/2 justify-center" style={{ left: across(i, close), bottom: at(v), ...wait(150 + i * 150) }}>
                     <RunMark run={i} />
                     {c.numbers === false ? null : <b className={cn("t-small absolute font-semibold tabular-nums", limit !== undefined && v < limit ? "top-full" : "bottom-full")}>{v}</b>}
+                    {c.under ? <span className="t-small absolute top-full font-semibold whitespace-nowrap tabular-nums">{c.under[i]}</span> : null}
                   </span>
                 ))}
               </div>
@@ -67,7 +75,7 @@ export function Runs({ of, cols, limit, line, high = "9em", title, foot }: { of:
           </div>
         </div>
       </div>
-      <div className="t-small mt-[0.6em] flex pl-[2.6em] text-center leading-tight">{cols.map((c, k) => <div key={k} className={cn("min-w-0 flex-1 px-[0.15em]", c.lit && "font-semibold")}>{c.name}</div>)}</div>
+      <div className="t-small mt-[0.6em] flex pl-[2.15em] text-center leading-tight">{cols.map((c, k) => <div key={k} className={cn("min-w-0 flex-1 px-[0.15em]", c.lit && "font-semibold")}>{c.name}</div>)}</div>
       {foot}
     </div>
   );
@@ -76,12 +84,14 @@ export function Runs({ of, cols, limit, line, high = "9em", title, foot }: { of:
 export const LimitKey = ({ at }: { at: ReactNode }) => <p className="t-small flex items-center justify-center gap-[0.4em] text-muted-foreground"><span aria-hidden="true" className="inline-block w-[1.8em] border-t-[2px] border-dashed border-foreground" />limit: {at}</p>;
 
 /* ---------- one small box for each message ---------- */
-export type Box = "full" | "empty" | "framed";
-const BOX: Record<Box, string> = { full: "border-foreground bg-foreground", empty: "border-muted-foreground", framed: "border-[1.5px] border-foreground [background-image:repeating-linear-gradient(45deg,transparent_0_2px,var(--foreground)_2px_3.5px)]" };
-export const One = ({ look, size = "0.85em" }: { look: Box; size?: string }) => <i aria-hidden="true" className={cn("inline-block shrink-0 rounded-[1.5px] border", BOX[look])} style={{ width: size, height: size }} />;
+/** `wrong` has a cross, so that a wrong answer does not look like a right one. */
+export type Box = "full" | "empty" | "framed" | "wrong";
+const BOX: Record<Box, string> = { full: "border-foreground bg-foreground", empty: "border-muted-foreground", wrong: "border-bad bg-bad-soft text-bad", framed: "border-[1.5px] border-foreground [background-image:repeating-linear-gradient(45deg,transparent_0_2px,var(--foreground)_2px_3.5px)]" };
+const Cross = () => <XIcon aria-hidden="true" strokeWidth={4} className="size-full" />;
+export const One = ({ look, size = "0.85em" }: { look: Box; size?: string }) => <i aria-hidden="true" className={cn("inline-block shrink-0 rounded-[1.5px] border", BOX[look])} style={{ width: size, height: size }}>{look === "wrong" ? <Cross /> : null}</i>;
 export const Boxes = ({ looks, cols, cell = "0.62em", label, ms = 0 }: { looks: Box[]; cols: number; cell?: string; label: string; ms?: number }) => (
   <span role="img" aria-label={label} className="sc-fade grid w-fit shrink-0 gap-[0.16em]" style={{ gridTemplateColumns: `repeat(${cols}, ${cell})`, gridAutoRows: cell, ...wait(ms) }}>
-    {looks.map((look, i) => <i key={i} className={cn("rounded-[1.5px] border", BOX[look])} />)}
+    {looks.map((look, i) => <i key={i} className={cn("grid place-items-center overflow-hidden rounded-[1.5px] border", BOX[look])}>{look === "wrong" ? <Cross /> : null}</i>)}
   </span>
 );
 
@@ -128,6 +138,6 @@ export const Falk = ({ tall, wide, middle }: { tall: ReactNode; wide: ReactNode;
 /** The drawn large table has this many rows and columns. It stands for a table of any size. */
 export const SIDE = 8;
 export const Large = ({ cell = "1em", label = "a large table, frozen" }: { cell?: string; label?: string }) => <Frozen><Grid rows={SIDE} cols={SIDE} cell={cell} label={label} /></Frozen>;
-/** A thin table is half as thick as one place of the large one. */
-export const Tall = ({ cell = "1em" }: { cell?: string }) => <Grid rows={SIDE} cols={1} kind="trained" cell={cell} across={`calc(${cell} / 2)`} label="a tall thin table, trained" />;
-export const Wide = ({ cell = "1em" }: { cell?: string }) => <Grid rows={1} cols={SIDE} kind="trained" cell={cell} down={`calc(${cell} / 2)`} label="a wide thin table, trained" />;
+/** A thin table is half as thick as one place of the large one. More than one `rank` makes its width something that a reader can count. */
+export const Tall = ({ cell = "1em", rank = 1 }: { cell?: string; rank?: number }) => <Grid rows={SIDE} cols={rank} kind="trained" cell={cell} across={`calc(${cell} / 2)`} label="a tall thin table, trained" />;
+export const Wide = ({ cell = "1em", rank = 1 }: { cell?: string; rank?: number }) => <Grid rows={rank} cols={SIDE} kind="trained" cell={cell} down={`calc(${cell} / 2)`} label="a wide thin table, trained" />;

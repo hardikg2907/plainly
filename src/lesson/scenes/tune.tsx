@@ -1,8 +1,7 @@
-import { ClockIcon, UserRoundIcon } from "lucide-react";
+import { CheckIcon, ClockIcon, UserRoundIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import data from "../../data/tune.json";
-import { Said } from "./api-parts";
 import { BAR, OURS } from "./choose.data";
 import { BIG, Down, Labelled, Part } from "./parts";
 import { Card, End, Gap } from "./post-parts";
@@ -90,7 +89,7 @@ export function TunePrompt({ at }: { at: number }) {
 const PILES: [name: string, count: number, look: string][] = [
   ["training", data.data.train, "bg-foreground"],
   ["validation set", data.data.val, "bg-foreground/35"],
-  ["test set", COUNT, "border-[1.5px] border-foreground [background-image:repeating-linear-gradient(45deg,transparent_0_3px,var(--foreground)_3px_5px)]"],
+  ["test set", COUNT, "border-[2.5px] border-foreground bg-card"],
 ];
 
 const COPY = "border border-foreground [background-image:repeating-linear-gradient(45deg,transparent_0_2px,var(--foreground)_2px_3.5px)]";
@@ -100,6 +99,8 @@ const Track = ({ parts, of, ms }: { parts: [count: number, look: string][]; of: 
     {parts.map(([count, look], i) => <i key={i} className={cn("sc-bar block h-full", look)} style={{ width: `${(100 * count) / of}%`, ...wait(ms) }} />)}
   </span>
 );
+/** The size of the training pile of the runs with and without copies. */
+const PILE = 100;
 const WAYS = ["clean", "with copies"];
 function Leak({ total }: { total?: boolean }) {
   const copied = leak.of, others = COUNT - copied;
@@ -107,6 +108,7 @@ function Leak({ total }: { total?: boolean }) {
   return (
     <Col className="!gap-[0.45em]">
       <Title className="!mb-0">{total ? `Right, of all ${COUNT}` : "Right answers"}</Title>
+      <Small>three runs, each trained on {PILE} messages</Small>
       {total ? (
         <p className="t-small flex flex-wrap items-center justify-center gap-x-[1.2em]">
           <span className="inline-flex items-center gap-[0.35em]"><i aria-hidden="true" className="inline-block size-[0.85em] bg-foreground/35" />of the {others} others</span>
@@ -260,7 +262,7 @@ export function TuneLora({ at }: { at: number }) {
 /* ---------- a new team ---------- */
 const TEAMS = ["delivery", "returns", "repairs", "payments", "safety", "other"];
 const Team = ({ children, on, ms }: { children: ReactNode; on?: boolean; ms?: number }) => <span className={cn("rounded-md border bg-card px-[0.55em] py-[0.15em] font-medium", on && "border-[2px] border-foreground bg-accent font-semibold", ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>{children}</span>;
-const sent = (count: number, of: number): Box[] => range(of).map((i) => (i < count ? "full" : "empty"));
+const sent = (count: number, of: number, look: Box): Box[] => range(of).map((i) => (i < count ? look : "empty"));
 
 export function TuneCost({ at }: { at: number }) {
   if (at === 0) return (
@@ -293,10 +295,13 @@ export function TuneCost({ at }: { at: number }) {
     <Col className="!gap-[0.5em]">
       <Title className="!mb-0">Before the training</Title>
       <p className="t-small">{furniture.of} messages about assembly: <b>{furniture.base}</b> go to furniture</p>
-      <Boxes looks={sent(furniture.base, furniture.of)} cols={12} cell="0.8em" label={`${furniture.base} of ${furniture.of} answered furniture`} />
+      <Boxes looks={sent(furniture.base, furniture.of, "full")} cols={12} cell="0.8em" label={`${furniture.base} of ${furniture.of} answered furniture, which is right`} />
       <p className="t-small mt-[0.6em]">{COUNT} test messages: <b>{furniture.onTest}</b> go to furniture</p>
-      <Boxes looks={sent(furniture.onTest, COUNT)} cols={15} cell="0.8em" label={`${furniture.onTest} of ${COUNT} answered furniture`} ms={300} />
-      <p className="t-small flex items-center justify-center gap-[0.4em] text-muted-foreground"><One look="full" />answered “furniture”</p>
+      <Boxes looks={sent(furniture.onTest, COUNT, "wrong")} cols={15} cell="0.8em" label={`${furniture.onTest} of ${COUNT} answered furniture, which is wrong`} ms={300} />
+      <p className="t-small flex flex-wrap justify-center gap-x-[1.2em] text-muted-foreground">
+        <span className="inline-flex items-center gap-[0.4em]"><One look="full" />right: “furniture”</span>
+        <span className="inline-flex items-center gap-[0.4em]"><One look="wrong" />wrong: “furniture”</span>
+      </p>
     </Col>
   );
 }
@@ -309,13 +314,23 @@ const Runwise = ({ rows }: { rows: [before: ReactNode, value: number, text: stri
 );
 const RunName = ({ run }: { run: number }) => <span className="inline-flex items-center gap-[0.4em]"><RunMark run={run} />run {run + 1}</span>;
 
-const Fact = ({ ask, before, after, ms }: { ask: string; before: string; after: string[]; ms: number }) => (
+/** An answer as the model wrote it, without the marks for bold, with a sign for right or wrong. */
+const Judged = ({ text, ok }: { text: string; ok: boolean }) => {
+  const Icon = ok ? CheckIcon : XIcon;
+  return (
+    <span className="inline-flex items-center gap-[0.15em]">
+      <Icon role="img" aria-label={ok ? "right" : "wrong"} strokeWidth={3} className={cn("size-[1em] shrink-0", ok ? "text-good" : "text-bad")} />
+      <span>{text.replaceAll("**", "")}</span>
+    </span>
+  );
+};
+const Fact = ({ ask, answers, ok, ms }: { ask: string; answers: string[]; ok: boolean[]; ms: number }) => (
   <div className="sc-in w-full rounded-lg border bg-card px-[0.7em] py-[0.3em] text-left" style={wait(ms)}>
     <p className="t-small font-semibold">{ask}</p>
-    <p className="t-small"><span className="text-muted-foreground">before: </span><Said text={before} /></p>
+    <p className="t-small"><span className="text-muted-foreground">before: </span><Judged text={answers[0]!} ok={ok[0]!} /></p>
     <p className="t-small flex flex-wrap items-center gap-x-[0.9em]">
       <span className="text-muted-foreground">after:</span>
-      {after.map((answer, run) => <span key={run} className="inline-flex items-center gap-[0.3em]"><RunMark run={run} /><Said text={answer} /></span>)}
+      {answers.slice(1).map((answer, run) => <span key={run} className="inline-flex items-center gap-[0.3em]"><RunMark run={run} /><Judged text={answer} ok={ok[run + 1]!} /></span>)}
     </p>
   </div>
 );
@@ -333,8 +348,8 @@ export function TuneForget({ at }: { at: number }) {
   if (at === 1) return (
     <Col className="!gap-[0.5em]">
       <Runs of={SAFETY} limit={BAR.safety} high="10em" title={`safety messages found, of ${SAFETY}`} cols={[
-        { name: "before the new team", values: furniture.safetyBefore },
-        { name: "with the new team", values: furniture.safetyAfter, lit: true },
+        { name: "without new examples", values: furniture.safetyBefore },
+        { name: `with ${furniture.added} new examples`, values: furniture.safetyAfter, lit: true },
       ]} />
       <LimitKey at={`${BAR.safety}, from model choice`} />
       <RunKey />
@@ -343,38 +358,43 @@ export function TuneForget({ at }: { at: number }) {
   if (at === 2) return (
     <Col>
       <Title className="!mb-0">{facts.of} easy questions, answered right</Title>
-      <Runwise rows={facts.right.map((right, i) => [i ? <RunName run={i - 1} /> : "before", right / facts.of, `${right}`])} />
+      <Runwise rows={facts.right.map((right, i) => [i ? <RunName run={i - 1} /> : "no training", right / facts.of, `${right}`])} />
     </Col>
   );
   if (at === 3) {
-    const [italyBefore, ...italy] = facts.italy.answers, [mouseBefore, ...mouse] = facts.mouse.answers, [japanBefore, ...japan] = facts.japan.answers;
+    const { italy, mouse, japan } = facts;
     return (
       <Col className="!gap-[0.45em]">
-        <Fact ask={facts.italy.ask} before={italyBefore!} after={italy} ms={0} />
-        <Fact ask={facts.mouse.ask} before={`${mouseBefore!.split("\n")[0]!.trim()} …`} after={mouse.map((a) => a.replace(/\s+/g, " "))} ms={300} />
-        <Fact ask={facts.japan.ask} before={japanBefore!} after={japan.map((a) => `… ${a.slice(a.indexOf("capital is"))}`)} ms={600} />
+        <Fact ask={italy.ask} ok={italy.ok} ms={0} answers={italy.answers} />
+        <Fact ask={mouse.ask} ok={mouse.ok} ms={300} answers={mouse.answers.map((a, i) => (i ? a.replace(/\s+/g, " ") : `${a.split("\n")[0]!.trim()} …`))} />
+        <Fact ask={japan.ask} ok={japan.ok} ms={600} answers={japan.answers.map((a, i) => (i ? `… ${a.slice(a.indexOf("capital is"))}` : a))} />
       </Col>
     );
   }
   if (at === 4) return (
     <Col>
       <Title className="!mb-0">Words in a reply, on average</Title>
-      <Runwise rows={facts.words.map((words, i) => [i ? <RunName run={i - 1} /> : "before", words / facts.words[0]!, `${Math.round(words)}`])} />
+      <Runwise rows={facts.words.map((words, i) => [i ? <RunName run={i - 1} /> : "no training", words / facts.words[0]!, `${Math.round(words)}`])} />
     </Col>
   );
   return (
     <Col className={cn(BIG, "!gap-[0.5em]")}>
-      <div className="flex w-full flex-col items-start gap-[0.35em] rounded-lg border-[1.5px] border-muted-foreground px-[0.9em] py-[0.6em] text-left">
-        <p className="font-semibold">the model, after the new training</p>
-        <Say tone="ok">sorts into the new team</Say>
-        {["some safety messages", "the capital of Italy", "longer replies"].map((lost, i) => (
-          <p key={lost} className="sc-in flex w-full items-center gap-[0.4em] rounded border-[1.5px] border-dashed border-muted-foreground px-[0.5em] text-muted-foreground" style={wait(300 + i * 200)}><span aria-hidden="true">✕</span>lost: {lost}</p>
-        ))}
-      </div>
+      <Cost name="the training on six teams" learned="sorts into six teams" lost={["the capital of Italy", "longer replies"]} ms={0} />
+      <Cost name={`${furniture.added} new examples`} learned="sorts into the new team" lost={["some safety messages"]} ms={400} />
       <p className="sc-fade font-semibold" style={wait(900)}>test these again</p>
     </Col>
   );
 }
+/** What one training taught, and what it took away. */
+const Cost = ({ name, learned, lost, ms }: { name: string; learned: string; lost: string[]; ms: number }) => (
+  <div className="sc-in flex w-full flex-col items-start gap-[0.25em] rounded-lg border-[1.5px] border-muted-foreground px-[0.8em] py-[0.45em] text-left" style={wait(ms)}>
+    <p className="font-semibold">after {name}</p>
+    <Say tone="ok">{learned}</Say>
+    {lost.map((thing) => (
+      <p key={thing} className="flex w-full items-center gap-[0.4em] rounded border-[1.5px] border-dashed border-muted-foreground px-[0.5em] text-muted-foreground"><span aria-hidden="true">✕</span>lost: {thing}</p>
+    ))}
+  </div>
+);
 
 /* ---------- the whole picture ---------- */
 const WHOLE: [box: string, card: string][] = [

@@ -1,5 +1,5 @@
-import { CloudIcon, CoinsIcon, MonitorIcon, PencilIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { CloudIcon, CoinsIcon, MonitorIcon, PencilIcon, XIcon } from "lucide-react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import data from "../../data/tune.json";
 import { Chart } from "./chart";
@@ -23,7 +23,42 @@ const Place = ({ icon: Icon, name, children, ms }: { icon: typeof MonitorIcon; n
   </div>
 );
 
+const { classifier } = data;
+const COUNTS: [name: string, right: number[], safety: number[]][] = [
+  ["classifier", classifier.right, classifier.safety],
+  ["tuned model", TUNED.right, safetyFound],
+  ["classifier + word check", classifier.checked.right, classifier.checked.safety],
+];
+/** A count under its limit has a cross, a shade and a frame. */
+const Count = ({ n, least }: { n: number; least: number }) => (
+  <td className={cn("px-[0.3em] text-right whitespace-nowrap tabular-nums", n < least && "rounded-[0.25em] border-[1.5px] border-bad bg-bad-soft font-bold text-bad")}>
+    {n < least ? <XIcon role="img" aria-label="under the limit" strokeWidth={4} className="mr-[0.1em] inline size-[0.7em]" /> : null}{n}
+  </td>
+);
+const Scores = () => (
+  <div className="flex w-full flex-col items-center gap-[0.3em]">
+    <table className="t-small border-separate text-center" style={{ borderSpacing: "0.1em" }}>
+      <thead className="text-muted-foreground">
+        <tr><th /><th colSpan={3} className="font-medium">right of {COUNT}</th><th className="w-[0.6em]" /><th colSpan={3} className="font-medium">safety of {SAFETY}</th></tr>
+        <tr><th />{[0, 1].map((half) => <Fragment key={half}>{half ? <th /> : null}{range(3).map((run) => <th key={run}><RunMark run={run} className="mx-auto" /><span className="sr-only">run {run + 1}</span></th>)}</Fragment>)}</tr>
+      </thead>
+      <tbody>
+        {COUNTS.map(([name, right, safety]) => (
+          <tr key={name}>
+            <th className="pr-[0.4em] text-left font-semibold">{name}</th>
+            {right.map((n, run) => <Count key={run} n={n} least={BAR.right} />)}
+            <td />
+            {safety.map((n, run) => <Count key={run} n={n} least={BAR.safety} />)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p className="t-small text-muted-foreground">limits: {BAR.right} right, {BAR.safety} safety</p>
+  </div>
+);
+
 export function TuneWhy({ at }: { at: number }) {
+  if (at === 3) return <Col><Scores /></Col>;
   if (at === 0) return (
     <Col>
       <Card tag="a prompt" className="w-full" on>
@@ -43,7 +78,7 @@ export function TuneWhy({ at }: { at: number }) {
       <Down ms={400} />
       <Small>a place for the model and its adapter</Small>
       <div className="flex w-full items-stretch gap-[0.6em]">
-        <Place icon={MonitorIcon} name="your machine" ms={500}>a price</Place>
+        <Place icon={MonitorIcon} name="your machine" ms={500}>you run it</Place>
         <Place icon={CloudIcon} name="a service" ms={700}>can cost more</Place>
       </div>
     </Col>
@@ -63,12 +98,25 @@ export function TuneWhy({ at }: { at: number }) {
 }
 
 /* ---------- count, and the product by hand ---------- */
-/** The locked large table between its two thin ones, with the size of each. */
-const Sized = ({ tall, wide, large, tallSize, wideSize, largeSize }: { tall: ReactNode; wide: ReactNode; large: ReactNode; tallSize: ReactNode; wideSize: ReactNode; largeSize: ReactNode }) => (
-  <div className="grid w-fit grid-cols-[auto_auto] items-start justify-items-center gap-x-[0.6em] gap-y-[0.3em]">
+/** The locked large table between its two thin ones, with the size of each. `across` is a bracket on the width of each thin table. */
+const Sized = ({ tall, wide, large, tallSize, wideSize, largeSize, across }: { tall: ReactNode; wide: ReactNode; large: ReactNode; tallSize: ReactNode; wideSize: ReactNode; largeSize: ReactNode; across?: ReactNode }) => (
+  <div className="grid w-fit grid-cols-[auto_auto] items-start justify-items-center gap-x-[0.5em] gap-y-[0.3em]">
     <span /><p className="t-small">{wideSize}</p>
-    <span />{wide}
+    {across ? (
+      <span className="t-small flex items-stretch gap-[0.25em] ml-auto self-stretch">
+        <b className="self-center">{across}</b><i aria-hidden="true" className="w-[0.5em] rounded-l-[3px] border-y-[1.5px] border-l-[1.5px] border-foreground" />
+      </span>
+    ) : <span />}
+    {wide}
     {tall}{large}
+    {across ? (
+      <>
+        <span className="t-small flex flex-col items-center">
+          <i aria-hidden="true" className="h-[0.5em] w-[2em] rounded-b-[3px] border-x-[1.5px] border-b-[1.5px] border-foreground" /><b>{across}</b>
+        </span>
+        <span />
+      </>
+    ) : null}
     <p className="t-small">{tallSize}</p><p className="t-small">{largeSize}</p>
   </div>
 );
@@ -76,14 +124,14 @@ const Num = ({ children }: { children: ReactNode }) => <Mark>{children}</Mark>;
 const VALUE = "2.2em";
 const Vals = ({ rows, cols, values, kind = "plain", marked, label }: { rows: number; cols: number; values: (string | number)[]; kind?: "plain" | "trained" | "frozen"; marked?: number[]; label: string }) => <Grid rows={rows} cols={cols} values={values.some((v) => v !== "") ? values : undefined} kind={kind} marked={marked} cell={VALUE} gap="0.2em" label={label} />;
 /** The tall table at the left, the wide one above, and their product where row and column meet. */
-const Product = ({ tall, wide, product, mark }: { tall: (string | number)[]; wide: (string | number)[]; product: (string | number)[]; mark?: [tall: number, wide: number, product: number] }) => (
+const Product = ({ tall, wide, product, mark }: { tall: (string | number)[]; wide: (string | number)[]; product: (string | number)[]; mark?: [tall: number[], wide: number[], product: number[]] }) => (
   <Falk
-    tall={<Vals rows={2} cols={tall.length / 2} values={tall} kind="trained" marked={mark && [mark[0]]} label={`the tall table: ${tall.join(", ")}`} />}
-    wide={<Vals rows={wide.length / 2} cols={2} values={wide} kind="trained" marked={mark && [mark[1]]} label={`the wide table: ${wide.join(", ")}`} />}
-    middle={<Vals rows={2} cols={2} values={product} marked={mark && [mark[2]]} label={`the product: ${product.join(", ")}`} />}
+    tall={<Vals rows={2} cols={tall.length / 2} values={tall} kind="trained" marked={mark?.[0]} label={`the tall table: ${tall.join(", ")}`} />}
+    wide={<Vals rows={wide.length / 2} cols={2} values={wide} kind="trained" marked={mark?.[1]} label={`the wide table: ${wide.join(", ")}`} />}
+    middle={<Vals rows={2} cols={2} values={product} marked={mark?.[2]} label={`the product: ${product.join(", ")}`} />}
   />
 );
-const Term = ({ name, children }: { name: string; children: ReactNode }) => <span className="flex flex-col items-center gap-[0.3em]">{children}<span className="t-small text-muted-foreground">{name}</span></span>;
+const Term = ({ name, children }: { name: string; children: ReactNode }) => <span className="flex w-min min-w-fit flex-col items-center gap-[0.3em]">{children}<span className="t-small leading-tight text-muted-foreground">{name}</span></span>;
 const Op = ({ children }: { children: ReactNode }) => <b className="text-[1.4em] leading-[2.9]">{children}</b>;
 const ONES = [1, 1, 1, 1], PRODUCT = [3, 0, 6, 0];
 const Added = ({ plus, sum, name }: { plus: number[]; sum: number[]; name: string }) => (
@@ -92,7 +140,7 @@ const Added = ({ plus, sum, name }: { plus: number[]; sum: number[]; name: strin
     <Op>+</Op>
     <Term name={name}><Vals rows={2} cols={2} values={plus} label={`${name}: ${plus.join(", ")}`} /></Term>
     <Op>=</Op>
-    <Term name="used"><Vals rows={2} cols={2} values={sum} label={`the sum: ${sum.join(", ")}`} /></Term>
+    <Term name="the sum: the model uses it"><Vals rows={2} cols={2} values={sum} label={`the sum: ${sum.join(", ")}`} /></Term>
   </div>
 );
 
@@ -111,7 +159,7 @@ export function TuneHand({ at }: { at: number }) {
     const rank = at === 2 ? <Num>8</Num> : "8";
     return (
       <Col className={BIG}>
-        <Sized tall={<Tall cell="1.1em" />} wide={<Wide cell="1.1em" />} large={<Large cell="1.1em" />}
+        <Sized tall={<Tall cell="1.1em" rank={3} />} wide={<Wide cell="1.1em" rank={3} />} large={<Large cell="1.1em" />} across={rank}
           tallSize={<>1,000 × {rank}</>} wideSize={<>{rank} × 1,000</>} largeSize="1,000 × 1,000" />
         {at === 2 ? <p className="font-semibold">8 is the rank</p> : <Looks />}
       </Col>
@@ -146,7 +194,7 @@ export function TuneHand({ at }: { at: number }) {
   );
   if (at === 6) return (
     <Col className={BIG}>
-      <Product tall={[1, 2]} wide={[3, 0]} product={["", "", 6, ""]} mark={[1, 0, 2]} />
+      <Product tall={[1, 2]} wide={[3, 0]} product={["", "", 6, ""]} mark={[[1], [0], [2]]} />
       <p className="sc-fade font-semibold" style={wait(400)}>row 2, column 1: 2 × 3 = 6</p>
     </Col>
   );
@@ -159,7 +207,7 @@ export function TuneHand({ at }: { at: number }) {
   if (at === 8) return (
     <Col>
       <Title className="!mb-0">Rank 2</Title>
-      <Product tall={["a", "b", "c", "d"]} wide={["e", "f", "g", "h"]} product={["", "", "", ""]} />
+      <Product tall={["a", "b", "c", "d"]} wide={["e", "f", "g", "h"]} product={["", "", "", ""]} mark={[[2, 3], [0, 2], [2]]} />
       <p className="sc-fade font-semibold" style={wait(400)}>row 2, column 1: c × e + d × g</p>
     </Col>
   );
@@ -186,7 +234,7 @@ export function TuneHand({ at }: { at: number }) {
 const PASSES = sizes.map((s) => (data.steps * data.batch) / s.n);
 const Foot = ({ name, values }: { name: string; values: ReactNode[] }) => (
   <div className="mt-[0.5em] w-full">
-    <div className="t-small flex pl-[2.6em] text-center font-semibold tabular-nums">{values.map((v, i) => <span key={i} className="flex-1">{v}</span>)}</div>
+    <div className="t-small flex pl-[2.15em] text-center font-semibold tabular-nums">{values.map((v, i) => <span key={i} className="flex-1">{v}</span>)}</div>
     <p className="t-small text-center text-muted-foreground">{name}</p>
   </div>
 );
@@ -211,13 +259,13 @@ export function TuneMany({ at }: { at: number }) {
   const lit = at === 2 ? [3, 4] : at === 3 ? [0, 2] : [];
   return (
     <Col className="!gap-[0.3em]">
-      <Runs of={COUNT} high="9.5em" line={sizes.map((s) => s.median)} title={`right answers of ${COUNT}, by training messages`}
+      <Runs of={COUNT} close high="8.5em" line={sizes.map((s) => s.median)} frame={at === 2 ? [3, 4] : undefined} title={`right answers of ${COUNT}, by training messages`}
         cols={sizes.map((s, i) => ({ name: s.n, values: s.right, numbers: false, lit: lit.includes(i) }))}
         foot={at === 3
           ? <div className="t-small mt-[0.5em] text-center"><p>25 messages: <b>{sizes[0]!.right.join(", ")}</b></p><p>100 messages: <b>{sizes[2]!.right.join(", ")}</b></p></div>
           : <Foot name="the middle result of each size" values={sizes.map((s) => s.median)} />} />
-      {at === 1 ? <Foot name="times each message was seen" values={PASSES.map((p) => `${p}×`)} /> : null}
-      {at === 2 ? <p className="font-semibold">framed: 200 and 400, little more gain</p> : null}
+      {at === 2 ? <p className="font-semibold">after 200: no gain</p> : null}
+      {at === 3 ? <div className="w-full"><Foot name="times each message was seen" values={PASSES.map((p) => `${p}×`)} /></div> : null}
       {at === 3 ? <p className="t-small">one run: {data.steps} steps × {data.batch} = {data.steps * data.batch} messages</p> : null}
       <RunKey />
     </Col>
@@ -263,11 +311,10 @@ const Second = () => (
       <div className="w-[11em] shrink-0"><Runs of={missed.of} high="8em" title={`found, of ${missed.of}`} cols={[{ name: "in the test", values: missed.found }]} /></div>
       <div className="flex flex-col items-center gap-[0.5em]">
         <Boxes looks={range(fresh.of).map((): Box => "framed")} cols={5} cell="0.95em" ms={400} label={`${fresh.of} new messages with the danger second`} />
-        <p className="t-small font-semibold">{fresh.of} new ones</p>
+        <p className="t-small font-semibold">{fresh.of} new,<br />the danger comes second</p>
       </div>
     </div>
     <RunKey />
-    <Small>a danger that comes second</Small>
   </Col>
 );
 
@@ -295,6 +342,14 @@ function Repair({ all }: { all: boolean }) {
   );
 }
 
+/** The answer of the guess on the new messages: the same three dots that the repair is compared with. */
+const Before = () => (
+  <Col className="!gap-[0.4em]">
+    <div className="w-3/5"><Runs of={fresh.of} tight high="4em" title={`new messages found, of ${fresh.of}`} cols={[{ name: "", values: fresh.before }]} /></div>
+    <RunKey />
+  </Col>
+);
+
 const Price = () => (
   <Col className="!gap-[0.5em]">
     <Runs of={fresh.calm} high="7em" title={`false alarms on ${fresh.calm} calm messages`} cols={[
@@ -317,6 +372,7 @@ export function TuneSafety({ at }: { at: number }) {
   if (at === 3) return <Second />;
   if (at === 4) return <Two />;
   if (at === 5 || at === 6) return <Repair all={at === 6} />;
+  if (at === 8) return <Before />;
   return <Price />;
 }
 
@@ -338,7 +394,7 @@ function Losses({ at }: { at: number }) {
           ? [{ x: 110, y: 1.4, text: `step ${long.steps[0]}` }]
           : [
               { x: 250, y: 0.16, text: "training" },
-              { x: 250, y: 1.06, text: "validation, broken line" },
+              { x: 250, y: 1.06, text: "validation" },
               { x: 58, y: 0.36, text: `${lossAt(BEST!).toFixed(2)} at step ${BEST}` },
               { x: 108, y: 0.66, text: `${lossAt(long.steps[0]!).toFixed(2)} at step ${long.steps[0]}` },
             ]} />
@@ -358,7 +414,7 @@ export function TuneLong({ at }: { at: number }) {
     <Col className="!gap-[0.5em]">
       <Runs of={COUNT} high="11em" title={`right answers of ${COUNT}, after ${TUNED.n} examples`} cols={[
         { name: "right labels", values: TUNED.right },
-        { name: `${wrongLabels.changed} with a wrong team`, values: wrongLabels.right, lit: true },
+        { name: `${wrongLabels.changed} with a wrong team`, values: wrongLabels.right, under: wrongLabels.right.map((right, run) => `−${TUNED.right[run]! - right}`), lit: true },
       ]} />
       <RunKey />
     </Col>
@@ -368,13 +424,15 @@ export function TuneLong({ at }: { at: number }) {
 /* ---------- what the build puts together ---------- */
 export function TuneReal() {
   return (
-    <Col className="!gap-[0.45em]">
-      <Part ms={0}>Deskly’s help pages</Part>
-      <Down ms={200} />
-      <Part ms={300}>1. drop near copies of test messages</Part>
-      <Down ms={500} />
-      <Falk tall={<Tall cell="0.9em" />} wide={<Wide cell="0.9em" />} middle={<Large cell="0.9em" label="a small model of our lessons, frozen" />} />
-      <Looks trained="thin: learn the pages" frozen="our small model" />
+    <Col className="!gap-[0.4em]">
+      <div className="sc-in w-full rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.8em] py-[0.3em]">
+        <p className="t-small text-muted-foreground">apart, on customer messages</p>
+        <p className="font-semibold">1. drop near copies of test messages</p>
+      </div>
+      <Part ms={200} className="mt-[0.5em]">Deskly’s help pages</Part>
+      <Down ms={400} />
+      <Falk tall={<Tall cell="0.85em" />} wide={<Wide cell="0.85em" />} middle={<Large cell="0.85em" label="the tiny model, frozen" />} />
+      <Looks trained="thin: learn the pages" frozen="the tiny model" />
       <div className="t-small w-fit text-left">
         <p>2. count the thin numbers</p>
         <p>3. one place: large + product</p>
@@ -383,4 +441,3 @@ export function TuneReal() {
     </Col>
   );
 }
-
