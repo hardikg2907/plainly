@@ -29,7 +29,7 @@ it("Escape closes the lesson, and with an open list it closes only the list", as
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(location.pathname).toBe("/lesson/rag");
   await user.keyboard("{Escape}");
-  expect(location.pathname).toBe("/");
+  expect(location.pathname).toBe("/course");
 });
 
 it("opens a part that the reader has seen, and keeps the furthest place", async () => {

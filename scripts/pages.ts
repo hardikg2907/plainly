@@ -18,12 +18,15 @@ const SRC = `${ROOT}src/`;
  */
 const PER_LESSON = 0.35, PER_WORD = 0.1;
 const LIMITS: Record<string, { js: number; html: number }> = {
-  course: { js: 112, html: 11 },
+  // The HTML holds the whole picture of the course, so that it shows before any script runs.
+  home: { js: 107, html: 10 },
+  // Course, Practice and Interview load the drawings of all lessons, with their movements.
+  course: { js: 115, html: 11 },
   // 26, because a lesson page repeats all its words for a reader without scripts, and the longest takes 25 KB.
   lesson: { js: 180, html: 26 },
   round: { js: 132, html: 11 },
-  practice: { js: 108, html: 11 },
-  interview: { js: 107, html: 11 },
+  practice: { js: 110, html: 11 },
+  interview: { js: 110, html: 11 },
   question: { js: 106, html: 11 },
   // 115, because one file holds the text of all drills, about 0.6 KB for each.
   drill: { js: 115, html: 11 },
@@ -33,7 +36,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   other: { js: 127, html: 11 },
 };
 export function kindOf(path: string) {
-  if (path === "/" || path.startsWith("/chapter/")) return "course";
+  if (path === "/") return "home";
+  if (path === "/course" || path.startsWith("/chapter/")) return "course";
   if (/^\/(practice|drills|build)$/.test(path)) return "practice";
   if (path === "/interview") return "interview";
   return Object.entries({ interview: "question", lesson: "lesson", follow: "round", drills: "drill", build: "project", words: "words" }).find(([start]) => path.split("/")[1] === start)?.[1] ?? "other";
@@ -87,8 +91,8 @@ const watchImports = (): Plugin => ({
  */
 export function waits(path: string) {
   if (/^\/(progress|readiness)$/.test(path)) return "date";
-  if (/^\/($|check$|(chapter|lesson|follow|interview)\/)/.test(path)) return "main";
-  return path.startsWith("/words") ? "same" : "text";
+  if (/^\/((course|check)$|(chapter|lesson|follow|interview)\/)/.test(path)) return "main";
+  return path === "/" || path.startsWith("/words") ? "same" : "text";
 }
 
 const attr = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
@@ -140,7 +144,7 @@ export const pages = (site: string): PluginOption => ({
     if (!isRunnableDevEnvironment(ssr)) return this.error("Vite can't run the pages in this process.");
     const agents: typeof Agents = await ssr.runner.import(`${ROOT}scripts/agents.ts`);
     const all = chunksOf(bundle), main = new Set(needs(all.filter((c) => c.isEntry), all));
-    const font = Object.keys(bundle).find((f) => /geist-latin-wght-normal/.test(f)) ?? this.error("The font of the first paint is not in the build.");
+    const font = Object.keys(bundle).find((f) => /hyperlegible-next-latin-wght-normal/.test(f)) ?? this.error("The font of the first paint is not in the build.");
     const source = readFileSync(`${ROOT}public/early.js`, "utf8").replace(/^\s*\/\/.*\n/gm, "");
     // Under a name with a hash, the browser keeps it, and a second visit does not wait for it.
     const early = this.getFileName(this.emitFile({ type: "asset", name: "early.js", source }));

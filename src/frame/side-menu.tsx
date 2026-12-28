@@ -1,4 +1,4 @@
-import { BookAIcon, ChartLineIcon, CircleCheckIcon, CircleDashedIcon, FlameIcon, type LucideIcon, MapIcon, MessagesSquareIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, TargetIcon } from "lucide-react";
+import { BookAIcon, ChartLineIcon, CircleCheckIcon, FlameIcon, type LucideIcon, MapIcon, MessagesSquareIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, TargetIcon } from "lucide-react";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { IconButton } from "@/components/icon-button";
@@ -22,7 +22,7 @@ import { toggleMenu } from "./menu";
 import { SettingsButton } from "./settings-button";
 
 const PAGES: { to: string; name: string; icon: LucideIcon; also: string[] }[] = [
-  { to: "/", name: "Course", icon: MapIcon, also: ["/chapter", "/check"] },
+  { to: "/course", name: "Course", icon: MapIcon, also: ["/chapter", "/check"] },
   { to: "/practice", name: "Practice", icon: TargetIcon, also: ["/drills", "/build"] },
   { to: "/interview", name: "Interview", icon: MessagesSquareIcon, also: [] },
   { to: "/words", name: "Words", icon: BookAIcon, also: [] },
@@ -40,7 +40,7 @@ export const Name = () => (
 const placeOf = (path: string) => { const id = /^\/drills\/([a-z0-9-]+)/.exec(path)?.[1]; return id ? SECTIONS[sectionOfId(id)].to : path; };
 function isHere(path: string, { to, also }: (typeof PAGES)[number]) {
   const at = placeOf(path);
-  return at === to || also.some((a) => at === a || at.startsWith(`${a}/`)) || (to !== "/" && at.startsWith(`${to}/`));
+  return at === to || also.some((a) => at === a || at.startsWith(`${a}/`)) || at.startsWith(`${to}/`);
 }
 
 /** Makes the menu small or large. The other menu has its own button, and that one takes the focus. */
@@ -52,7 +52,7 @@ function SizeButton({ small }: { small: boolean }) {
 
 /** `fresh`: a lesson of this chapter was just finished, so the new part of the ring fills once. */
 function ChapterSign({ ready, done, of, fresh }: { ready: boolean; done: number; of: number; fresh: boolean }) {
-  if (!ready || done === 0) return <CircleDashedIcon aria-hidden="true" strokeWidth={1.6} />;
+  if (!ready || done === 0) return null;
   return done === of ? <CircleCheckIcon aria-hidden="true" className={cn("text-good", fresh && "new-check [--wait:680ms]")} /> : <Ring value={done / of} before={fresh ? (done - 1) / of : undefined} />;
 }
 
@@ -106,9 +106,8 @@ export function SideMenu({ path }: { path: string }) {
                 <SidebarMenuItem key={c.id}>
                   <SidebarMenuButton asChild size="sm" isActive={c.id === open} className="press">
                     <Link to={`/chapter/${c.id}`} aria-current={path === `/chapter/${c.id}` ? "page" : undefined} {...(c.ready ? {} : { "data-tip": "Planned", "data-tip-side": "right" })}>
-                      <ChapterSign ready={c.ready} done={done} of={of} fresh={course && fresh?.chapter === c.id} />
                       {c.title}
-                      {c.ready ? <span className="type-small ml-auto font-medium text-muted-foreground"><span aria-hidden="true">{done}/{of}</span><span className="sr-only">, {done} of {count(of, "lesson")} finished</span></span> : <span className="sr-only">, planned</span>}
+                      {c.ready ? <span className="type-small ml-auto flex items-center gap-2 font-medium text-muted-foreground"><ChapterSign ready={c.ready} done={done} of={of} fresh={course && fresh?.chapter === c.id} /><span aria-hidden="true">{done}/{of}</span><span className="sr-only">, {done} of {count(of, "lesson")} finished</span></span> : <span className="sr-only">, planned</span>}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

@@ -194,7 +194,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
     <Screen bar={bar} foot={
       <Foot onBack={back} two>
         <MainButton onClick={() => go(index + 1)}>Continue: how it works</MainButton>
-        <Button asChild variant="ghost" size="lg"><Link to="/">Stop here for today</Link></Button>
+        <Button asChild variant="ghost" size="lg"><Link to="/course">Stop here for today</Link></Button>
       </Foot>
     }><Rest key={index} step={step} /></Screen>
   ) : (

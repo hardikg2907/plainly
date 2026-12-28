@@ -7,7 +7,7 @@ import { head, kindOf, waits, weigh, withText } from "./pages";
 const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const SITE = "https://example.com";
 
-it.each(["/", "/chapter/basics", "/lesson/rag", "/follow/rag", "/check", "/progress", "/practice", "/interview", "/interview/rag", "/drills/two-models", "/build/help-centre", "/words"])("writes %s with its heading, and without a script", async (path) => {
+it.each(["/", "/course", "/chapter/basics", "/lesson/rag", "/follow/rag", "/check", "/progress", "/practice", "/interview", "/interview/rag", "/drills/two-models", "/build/help-centre", "/words"])("writes %s with its heading, and without a script", async (path) => {
   const html = await write(path);
   expect(html).toMatch(/<h1/);
   expect(html).not.toMatch(/<script|<template/);
@@ -34,7 +34,7 @@ it("writes signs in a title as text", () => {
 });
 
 it("hides what depends on progress or on the day", () => {
-  expect(["/", "/chapter/basics", "/check", "/lesson/rag", "/follow/rag", "/progress", "/practice", "/drills/two-models", "/words", "/words/rag", "/interview", "/interview/rag"].map(waits)).toEqual(["main", "main", "main", "main", "main", "date", "text", "text", "same", "same", "text", "main"]);
+  expect(["/", "/course", "/chapter/basics", "/check", "/lesson/rag", "/follow/rag", "/progress", "/practice", "/drills/two-models", "/words", "/words/rag", "/interview", "/interview/rag"].map(waits)).toEqual(["same", "main", "main", "main", "main", "main", "date", "text", "text", "same", "same", "text", "main"]);
 });
 
 it("puts the whole text into a lesson page, for a browser without scripts", () => {
@@ -47,12 +47,12 @@ it("puts the whole text into a lesson page, for a browser without scripts", () =
 });
 
 it("knows the kind of each page", () => {
-  expect(["/", "/chapter/basics", "/lesson/rag", "/follow/rag", "/practice", "/drills", "/drills/two-models", "/build/help-centre", "/words/rag", "/404", "/interview", "/interview/rag"].map(kindOf)).toEqual(["course", "course", "lesson", "round", "practice", "practice", "drill", "project", "words", "other", "interview", "question"]);
+  expect(["/", "/course", "/chapter/basics", "/lesson/rag", "/follow/rag", "/practice", "/drills", "/drills/two-models", "/build/help-centre", "/words/rag", "/404", "/interview", "/interview/rag"].map(kindOf)).toEqual(["home", "course", "course", "lesson", "round", "practice", "practice", "drill", "project", "words", "other", "interview", "question"]);
 });
 
 it("stops the build for the largest page of a kind, and names its files", () => {
   const size = (path: string, js: number, html = 1) => ({ path, js, html, files: ["rag.js"] });
-  const sizes = [size("/", 90), size("/lesson/rag", 120), size("/lesson/embed", 90, 9)];
+  const sizes = [size("/course", 90), size("/lesson/rag", 120), size("/lesson/embed", 90, 9)];
   const limits = { course: { js: 100, html: 5 }, lesson: { js: 100, html: 5 } };
   const { faults, lines } = weigh(sizes, limits);
   expect(lines).toHaveLength(4);

@@ -1,5 +1,5 @@
 /* The moment of a study day. It is dark in both themes, and its sizes follow the height of its place. */
-.moment { position: relative; overflow: hidden; container-type: size; height: 100%; background: var(--hero); color: var(--hero-foreground); --warm: 0; --shake: none; }
+.moment { --hero: light-dark(#0f1830, #141d35); --hero-muted: #a9b6d4; position: relative; overflow: hidden; container-type: size; height: 100%; background: var(--hero); color: var(--hero-foreground); --warm: 0; --shake: none; }
 .moment-in { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; transform: var(--shake); }
 .moment-in > * { position: relative; }
 /* It is larger than the panel, so that the shake never shows an edge. */

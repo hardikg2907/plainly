@@ -50,7 +50,7 @@ export const bakeContent = (): Plugin => ({
   apply: "build",
   enforce: "pre",
   async load(id) {
-    const tables = /\/src\/(lesson|build|search)\/[\w/-]+\.data\.ts$/.test(id);
+    const tables = /\/src\/(lesson|build|search|home)\/[\w/-]+\.data\.ts$/.test(id);
     if (!tables && (!/\/src\/content\/[\w/-]+\.ts$/.test(id) || id.endsWith(".test.ts"))) return null;
     const source = readFileSync(id, "utf8");
     if (!tables && !/^import (?!type\b).*(lib\/(search|measured)|data\/[\w-]+\.json)"/m.test(source) && !/\/content\/(outline|lines)\.ts$/.test(id)) return null;

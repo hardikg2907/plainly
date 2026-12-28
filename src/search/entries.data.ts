@@ -13,7 +13,8 @@ import type { Entry } from "./match";
 
 export const ROUND_GROUP = "Follow-up rounds";
 export const PAGES: Entry[] = [
-  { id: "course", title: "Course", detail: "Your next step, and all chapters and lessons", to: "/", more: "home today plan week streak syllabus" },
+  { id: "home", title: "Home", detail: "What this site is, and the whole course in one picture", to: "/", more: "start front first about" },
+  { id: "course", title: "Course", detail: "Your next step, and all chapters and lessons", to: "/course", more: "today plan week streak syllabus" },
   { id: "practice", title: "Practice", detail: "Short drills, and projects to build", to: "/practice", more: "practise exercises drills build projects take-home portfolio" },
   { id: "interview", title: "Interview", detail: "Interview questions, follow-up rounds, and drills for talking and design", to: "/interview", more: "job questions answer explain defend design mock practise" },
   { id: "words", title: "Words", detail: "Every term on this site, in plain words", to: "/words", more: "glossary dictionary terms meaning" },

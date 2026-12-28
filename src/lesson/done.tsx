@@ -26,7 +26,7 @@ export function Done({ lesson, right, of, onJump }: Props) {
         <Builds lesson={lesson} onOpen={(step) => onJump(partList(lesson).find((x) => x.step === step)!)} />
         <div className="flex flex-wrap items-center gap-3">
           {next ? <Button asChild size="lg" className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}<ArrowRightIcon /></Link></Button> : null}
-          <Button asChild size="lg" variant={next ? "ghost" : "default"}><Link to="/">Back to the course</Link></Button>
+          <Button asChild size="lg" variant={next ? "ghost" : "default"}><Link to="/course">Back to the course</Link></Button>
         </div>
         <ReturnDay question={lesson.question} />
       </Top>

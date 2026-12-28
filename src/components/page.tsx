@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { type BackTo, BackLink } from "@/components/back";
+import { EDGES, Field } from "@/components/field";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,8 @@ interface Props {
   back?: BackTo;
   /** Counts at the right of the heading. */
   stats?: ReactNode;
+  /** The next step. It stands on the blue panel under the heading. */
+  next?: ReactNode;
   /** For pages with two columns, a list or a table. */
   wide?: boolean;
   className?: string;
@@ -20,10 +23,10 @@ interface Props {
 }
 
 /** Heading, counts and spacing for every page that has the side menu. */
-export function Page({ title, heading, intro, back, stats, wide, className, children }: Props) {
+export function Page({ title, heading, intro, back, stats, next, wide, className, children }: Props) {
   useTitle(title);
   return (
-    <main className={cn("mx-auto w-full max-w-[77.5rem] px-5 pt-6 pb-16 min-[900px]:px-10 min-[900px]:pt-[1.875rem]", className)}>
+    <main className={cn(EDGES, "pt-6 pb-16 min-[900px]:pt-[1.875rem]", className)}>
       {back ? <BackLink {...back} /> : null}
       <div className="flex items-start justify-between gap-x-6 gap-y-2 max-[699px]:flex-col">
         <h1 tabIndex={-1} className={cn("type-page min-w-0 text-balance max-[699px]:text-[1.75rem]", !wide && "max-w-2xl")}>{heading ?? title}</h1>
@@ -32,7 +35,8 @@ export function Page({ title, heading, intro, back, stats, wide, className, chil
         </div>
       </div>
       {intro ? <div className="mt-2 max-w-[65ch] text-[1.0625rem] leading-normal text-muted-foreground">{intro}</div> : null}
-      {children ? <div className={cn("mt-6 flex flex-col gap-8", !wide && "max-w-2xl")}>{children}</div> : null}
+      {next ? <div className="mt-6"><Field>{next}</Field></div> : null}
+      {children ? <div className={cn("flex flex-col gap-8", next ? "mt-9" : "mt-6", !wide && "max-w-2xl")}>{children}</div> : null}
     </main>
   );
 }

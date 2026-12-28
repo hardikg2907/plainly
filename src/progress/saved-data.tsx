@@ -46,7 +46,7 @@ export function SavedData({ clearing: asked = false, onCleared }: Props) {
     forgetShown();
     setClearing(false);
     onCleared?.();
-    go("/");
+    go("/course");
     notify("Your progress is deleted.", () => { replaceAll(before); writeSeen(seen); }, true);
   };
   const now = contents(get()), then = file ? contents(file) : now;

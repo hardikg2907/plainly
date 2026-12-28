@@ -14,7 +14,7 @@ let Drawer: ComponentType<DrawerProps> | null = null;
 const load = () => import("./drawer").then((m) => { Drawer = m.default; });
 const preload = () => void load().catch(() => {});
 
-interface FrameProps { path: string; /** The page that the menu marks. It changes at the click, before `path` does. */ marked: string }
+interface FrameProps { path: string; /** The page that the menu marks. It changes at the click, before `path` does. */ marked: string; /** The first page has its own menu on a wide screen. */ front?: boolean }
 
 /** Below 900 px: the name in a top bar, and the menu behind a button. */
 function NarrowBar({ path, marked }: FrameProps) {
@@ -64,16 +64,15 @@ const MenuBox = ({ path, small, className }: { path: string; small: boolean; cla
 );
 
 /** The written page does not know the screen or the reader's choice, so it holds each form, and index.css shows the right one. */
-const EveryMenu = ({ path }: { path: string }) => (
+const EveryMenu = ({ path, front }: { path: string; front?: boolean }) => (
   <>
     <div className="contents min-[900px]:hidden"><NarrowBar path={path} marked={path} /></div>
-    <MenuBox path={path} small={false} className="on-large-menu max-[899px]:hidden" />
-    <MenuBox path={path} small className="on-small-menu max-[899px]:hidden" />
+    {front ? null : <><MenuBox path={path} small={false} className="on-large-menu max-[899px]:hidden" /><MenuBox path={path} small className="on-small-menu max-[899px]:hidden" /></>}
   </>
 );
 
-export function Frame({ path, marked }: FrameProps) {
+export function Frame({ path, marked, front }: FrameProps) {
   const wide = useMedia(WIDE);
-  if (STATIC) return <EveryMenu path={path} />;
-  return wide ? <WideMenu path={marked} /> : <NarrowBar path={path} marked={marked} />;
+  if (STATIC) return <EveryMenu path={path} front={front} />;
+  return wide ? front ? null : <WideMenu path={marked} /> : <NarrowBar path={path} marked={marked} />;
 }
