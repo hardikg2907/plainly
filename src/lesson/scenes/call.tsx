@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { End, type Field, Json, Line, Route, Said } from "./api-parts";
-import { ALONE, ALONE_SUM, CUT, CUT_ENDS, CUT_TOKENS, FIRST_TURN, FULL, FULL_TOKENS, HISTORY, IN_TOKENS, INSTRUCTION, LIMITS, MODEL, PAGE_START, PAGE_TITLE, PAGED, PAGED_ALONE_SUM, PAGED_SUM, PRICE_IN, PRICE_OUT, QUESTION, SHORT_SYSTEM, THOUGHT_ANSWER, THOUGHT_START, THOUGHT_TOKENS } from "./call.data";
+import { ADDED_HIGH, ADDED_LOW, ALONE, ALONE_SUM, CUT, CUT_ENDS, CUT_TOKENS, FIRST_TURN, FULL, FULL_TOKENS, HISTORY, IN_TOKENS, INSTRUCTION, LIMITS, MODEL, PAGE_START, PAGE_TITLE, PAGED, PAGED_ALONE_SUM, PAGED_SUM, PRICE_IN, PRICE_OUT, QUESTION, SHORT_SYSTEM, THOUGHT_ANSWER, THOUGHT_START, THOUGHT_TOKENS } from "./call.data";
 import { BIG, BOXED, Col, Sheet } from "./parts";
 import { Ask, Bars, Formula, Mark, now, Paper, range, Reply, Say, Title, wait } from "./shapes";
 
@@ -13,6 +13,9 @@ const FULL_SHORT = `Hello! … ${lastSentence(FULL)}`;
 const REST = FULL.slice(CUT.length).trim().replace(/\n+/g, " ");
 const NEW_MESSAGE = "I waited. What now?";
 
+const C = ({ children }: { children: ReactNode }) => <code className="font-mono">{children}</code>;
+/** A long field name breaks after its underscore on a phone only. */
+const Long = ({ a, b }: { a: string; b: string }) => <code className="font-mono min-[900px]:whitespace-nowrap">{a}<wbr className="min-[900px]:hidden" />{b}</code>;
 const PROVIDER = <>Provider<span className="t-small block font-normal text-muted-foreground">model</span></>;
 const Small = ({ children, className }: { children: ReactNode; className?: string }) => <p className={cn("t-small text-muted-foreground", className)}>{children}</p>;
 const Stop = ({ reason }: { reason: string }) => <span className="t-small inline-block rounded border-[1.5px] border-foreground bg-accent px-[0.4em] font-mono font-semibold">"stop_reason": "{reason}"</span>;
@@ -23,7 +26,7 @@ const message = (role: string, content: string, strong?: boolean) => <>{"{"}<spa
 type Name = "model" | "system" | "messages" | "max_tokens" | "thinking";
 const request = (lit: Name[] = [], limit: ReactNode = LIMITS.cut): Field[] => ([
   { name: "model", value: `"${MODEL}"` },
-  { name: "system", less: `"You are …"`, value: <>"{INSTRUCTION}<br /># {PAGE_TITLE}<br />{PAGE_START.split(",")[0]} …"</> },
+  { name: "system", less: `"You are …"`, value: <>"{INSTRUCTION}\n\n# {PAGE_TITLE}\n{PAGE_START.split(",")[0]} …"</> },
   { name: "messages", less: "[ … ]", value: <>[{message("user", QUESTION, true)}]</> },
   { name: "max_tokens", value: limit },
   { name: "thinking", less: "{ … }", value: `{"type": "disabled"}` },
@@ -173,11 +176,11 @@ export function CallReasons({ at }: { at: number }) {
     </Col>
   );
   if (at === 3) return (
-    <Col>
-      <Route way="left" from="Customer" to={PROVIDER} />
-      <Reply className="self-end text-left">Say “I can’t help with that.”</Reply>
+    <Col className={BIG}>
+      <Between left="Customer" back="reply" out="answer" />
       <span className="self-end"><Stop reason="end_turn" /></span>
-      <p className="sc-in self-start rounded-md border-[1.5px] border-control-border bg-card px-[0.9em] py-[0.4em] font-semibold" style={wait(450)}>Talk to a person</p>
+      <Reply className="self-start text-left">Say “I can’t help with that.”</Reply>
+      <p className="sc-in self-start rounded-md border-[1.5px] border-control-border bg-card px-[0.9em] py-[0.4em] font-semibold" style={wait(900)}>Talk to a person</p>
     </Col>
   );
   if (at === 4) return (
@@ -270,7 +273,7 @@ export function CallBill({ at }: { at: number }) {
   if (at === 1) return (
     <Col>
       <Route way="right" to={PROVIDER} />
-      <Json title="the request" fields={request().map((f) => (f.name === "system" || f.name === "messages" ? { ...f, value: f.less, lit: true } : f))} />
+      <Json title="the request" fields={request([], LIMITS.full).map((f) => (f.name === "system" || f.name === "messages" ? { ...f, value: f.less, lit: true } : f))} />
       <p {...now(true)} className="sc-stamp text-[1.3em] font-semibold" style={wait(300)}>{IN_TOKENS} input tokens</p>
     </Col>
   );
@@ -339,7 +342,7 @@ export function CallWhy({ at }: { at: number }) {
         <End className="t-small">your code</End>
         <Line way="right" />
         <End className="t-small" on>library</End>
-        <Line way="right" label="request" ms={300} />
+        <Line way="right" label="OpenAI’s request form" ms={300} />
         <span className="flex flex-col gap-[0.4em]">{["service A", "service B", "service C"].map((name, i) => <span key={name} className={cn(BOXED, "sc-in t-small text-center font-semibold")} style={wait(500 + i * 150)}>{name}</span>)}</span>
       </div>
       <Small>Say three services that take the same request form</Small>
@@ -435,10 +438,10 @@ export function CallGrows({ at }: { at: number }) {
       {range(3).map((i) => (
         <div key={i} className="sc-in flex w-full items-center gap-[0.6em]" style={wait(i * 300)} {...now(i === 2)}>
           <span className="t-small w-[3.5em] shrink-0 text-muted-foreground">call {i + 1}</span>
-          {range(3).map((t) => <span key={t} className={cn("t-small flex-1 rounded-[0.25em] border py-[0.5em] text-center font-semibold", t > i ? "invisible" : t < i ? "border-foreground bg-foreground/15" : "border-[1.5px] border-foreground bg-card")}>turn {t + 1}</span>)}
+          {range(3).map((t) => <span key={t} className={cn("t-small flex-1 rounded-[0.25em] border py-[0.5em] text-center font-semibold", t > i ? "invisible" : t < i ? "border-foreground bg-foreground/15" : "border-[1.5px] border-foreground bg-card")}>{t < i ? "turn" : "message"} {t + 1}</span>)}
         </div>
       ))}
-      <Small className="text-center">a turn: a message and its answer</Small>
+      <Small className="text-center">a turn: a message and its answer<br />filled: sent again</Small>
     </Col>
   );
   if (at === 1) return (
@@ -468,7 +471,7 @@ export function CallAdded({ at }: { at: number }) {
   return (
     <Calls title="Our chat of ten messages" tags={ends(HISTORY)}
       calls={HISTORY.map((value, i) => [[{ value: HISTORY[0]!, tone: "first" }, ...(at === 3 ? HISTORY.slice(1, i + 1).map((v, k) => ({ value: v - HISTORY[k]!, tone: "added" as const })) : [{ value: value - HISTORY[0]!, tone: "added" as const }])]])}
-      keys={<><Key tone="first">as large as call 1: {HISTORY[0]}</Key><Key tone="added">{at === 3 ? "one part for each later turn" : `old turns in call 10: ${n(HISTORY[LAST]! - HISTORY[0]!)}`}</Key></>} />
+      keys={<><Key tone="first">as large as call 1: {HISTORY[0]}</Key><Key tone="added">{at === 3 ? `one part for each later turn: ${ADDED_LOW} to ${ADDED_HIGH} tokens` : `old turns in call 10: ${n(HISTORY[LAST]! - HISTORY[0]!)}`}</Key></>} />
   );
 }
 
@@ -481,14 +484,18 @@ const Strip = ({ parts, name }: { name?: string; parts: { value: number; name: s
     </div>
   </div>
 );
-const PART = { fixed: "border-foreground bg-foreground/15", old: "border-foreground bg-foreground/35", mark: "border-2 border-foreground bg-accent", gone: "border-dashed border-muted-foreground bg-card text-muted-foreground line-through" };
+const PART = { pages: "border-foreground bg-foreground/35", old: "border-foreground bg-foreground text-background", same: "border-foreground bg-foreground/15", page: "border-foreground bg-accent", gone: "border-dashed border-muted-foreground bg-card text-muted-foreground line-through" };
+const FRAME = "outline-2 outline-offset-2 outline-foreground";
+
+const Box = ({ children, className }: { children: ReactNode; className: string }) => <span className={cn("sc-fade t-small flex flex-1 items-center justify-center rounded-[2px] border px-[0.2em] py-[0.5em] text-center leading-tight font-semibold", className)}>{children}</span>;
 
 export function CallPaged({ at }: { at: number }) {
   const first = PAGED[0]!, last = PAGED[LAST]!;
   if (at === 0) return (
     <Calls title="The same chat, with six help pages" tags={ends(PAGED)}
       calls={PAGED.map((value) => [[{ value: first, tone: "first" }, { value: value - first, tone: "added" }]])}
-      keys={<><Key tone="first">as large as call 1, with the pages</Key><Key tone="added">old turns</Key></>} />
+      keys={<><Key tone="first">as large as call 1, with the pages</Key><Key tone="added">old turns</Key></>}
+      foot={<p {...now(true)} className="sc-stamp font-semibold" style={wait(900)}>together: {n(PAGED_SUM)}</p>} />
   );
   if (at === 1) return (
     <Col className="text-left">
@@ -504,31 +511,44 @@ export function CallPaged({ at }: { at: number }) {
       <Title className="!mb-0">Call 10, part by part</Title>
       <div {...now(true)} className="w-full">
         <Strip parts={at === 2
-          ? [{ value: first, name: "pages: send fewer", className: PART.mark }, { value: old, name: "old turns", className: PART.old }]
-          : [{ value: first, name: "pages", className: PART.fixed }, { value: old / 2, name: "left out", className: PART.gone }, { value: old / 2, name: "turns", className: PART.mark }]} />
+          ? [{ value: first, name: "mostly pages: send fewer", className: cn(PART.pages, FRAME) }, { value: old, name: "old turns", className: PART.old }]
+          : [{ value: first, name: "mostly pages", className: PART.pages }, { value: old / 2, name: "left out", className: cn(PART.gone, FRAME) }, { value: old / 2, name: "turns", className: PART.old }]} />
       </div>
       {at === 3 ? <p className="sc-in font-semibold" style={wait(500)}>model: what did they say ?</p> : null}
     </Col>
   );
   if (at === 4) return (
     <Col>
-      {[9, 10].map((k) => (
-        <Strip key={k} name={`call ${k}`} parts={[{ value: PAGED[8]!, name: "reused", className: PART.mark }, ...(k === 10 ? [{ value: last - PAGED[8]!, name: "", className: PART.old }] : [])]} />
-      ))}
-      <Small>the same start in both calls, and a short new end in call 10</Small>
+      <Strip name="call 9" parts={[{ value: PAGED[8]!, name: "the text of call 9", className: PART.same }]} />
+      <Strip name="call 10" parts={[{ value: PAGED[8]!, name: "the same start", className: cn(PART.same, FRAME) }, { value: last - PAGED[8]!, name: "", className: PART.old }]} />
+      <Small>call 10 has a short new end</Small>
     </Col>
   );
+  const moved = at === 6;
   return (
     <Col>
       {["A", "B"].map((k) => (
         <div key={k} className="w-full text-left">
           <Small>question {k}</Small>
-          <div className="mt-[0.2em] flex gap-[0.3em]">
-            {["fixed text", "old turns", `page ${k} + question`].map((part, i) => <span key={part} className={cn("sc-fade t-small flex-1 rounded-[2px] border px-[0.3em] py-[0.5em] text-center leading-tight font-semibold", i < 2 ? PART.mark : PART.old)} style={wait(i * 150)}>{part}</span>)}
+          <div className="mt-[0.3em] flex items-stretch gap-[0.3em]">
+            {moved ? (
+              <>
+                <span className={cn("flex flex-[2] gap-[0.3em] rounded-[2px]", FRAME)}><Box className={PART.pages}>fixed text</Box><Box className={PART.old}>old turns</Box></span>
+                <Box className={PART.page}>page {k} + question</Box>
+              </>
+            ) : (
+              <>
+                <span className={cn("flex flex-1 rounded-[2px]", FRAME)}><Box className={PART.pages}>fixed text</Box></span>
+                <span className="mx-[0.15em] self-center font-semibold text-bad" aria-hidden="true">✕</span>
+                <Box className={PART.page}>page {k}</Box>
+                <Box className={PART.old}>old turns</Box>
+                <Box className={PART.page}>question</Box>
+              </>
+            )}
           </div>
         </div>
       ))}
-      <Small>the framed start is the same for both questions</Small>
+      {moved ? <Small>the framed start is the same for both questions</Small> : <Say tone="bad" ms={400}>the texts differ from the page on</Say>}
     </Col>
   );
 }
@@ -544,7 +564,7 @@ export function CallParts({ at }: { at: number }) {
   if (at === 1) return (
     <Col>
       <Route way="right" to={PROVIDER} />
-      <Json title="asked again" fields={request(["max_tokens"], n(LIMITS.thinking)).map((f) => (f.name === "thinking" ? { ...f, value: `{"type": "disabled"}`, less: `{"type": "disabled"}`, gone: true } : f))} />
+      <Json title="asked again" fields={request(["max_tokens"], LIMITS.thinking).map((f) => (f.name === "thinking" ? { ...f, value: `{"type": "disabled"}`, less: `{"type": "disabled"}`, gone: true } : f))} />
     </Col>
   );
   if (at === 4) return (
@@ -557,10 +577,11 @@ export function CallParts({ at }: { at: number }) {
   );
   return (
     <Col className="text-left">
-      <Title className="!mb-0">"content": two parts</Title>
+      <Title className="!mb-0"><C>"content"</C>: two parts</Title>
       <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.5em]">
         <p className="font-mono font-semibold">"type": "thinking"</p>
         <p className="t-small text-muted-foreground">{THOUGHT_START} …</p>
+        {at === 3 ? <p className="sc-fade font-semibold">✕ not the answer</p> : null}
       </div>
       <div {...now(at === 3)} className={cn("sc-in w-full rounded-lg border bg-card px-[0.8em] py-[0.5em]", at === 3 && "border-2 border-foreground bg-accent")} style={wait(300)}>
         <p className="font-mono font-semibold">"type": "text"</p>
@@ -584,7 +605,7 @@ export function CallNames({ at }: { at: number }) {
   );
   if (at <= 2) return (
     <Col className={BIG}>
-      <Sheet even head={["Anthropic", "Chat Completions"]} rows={[["stop_reason", "finish_reason"], ...(at === 2 ? [["max_tokens", "length"], ["end_turn", "stop"]] : [])]} />
+      <Sheet even head={["Anthropic", "Chat Completions"]} rows={[["stop_reason", "finish_reason"], ...(at === 2 ? [["max_tokens", "length"], ["end_turn", "stop"]] : [])].map((row) => row.map((name) => <C key={name}>{name}</C>))} />
     </Col>
   );
   if (at === 3) return (
@@ -595,7 +616,10 @@ export function CallNames({ at }: { at: number }) {
   );
   if (at === 4) return (
     <Col>
-      <Sheet head={["", "Anthropic", "Chat Compl.", "Responses"]} rows={[["system prompt", "system", "a message", "instructions"], ["the chat", "messages", "messages", "input"], ["the answer", "content", "message", "output"]]} />
+      <div className="max-[899px]:text-[length:var(--smallest)]">
+        <Sheet head={["", "Anthropic", "Chat Compl.", "Responses"]} rows={[["system prompt", <C>system</C>, "a message", <C>instructions</C>], ["the chat", <C>messages</C>, <C>messages</C>, <C>input</C>], ["the answer", <C>content</C>, <C>message</C>, <C>output</C>], ["stop reason", <Long a="stop_" b="reason" />, <Long a="finish_" b="reason" />, <C>status</C>]]} />
+      </div>
+      <Small>With <C>status</C> <C>incomplete</C>, the field <C>incomplete_details</C> says why</Small>
     </Col>
   );
   return (
@@ -609,38 +633,51 @@ export function CallNames({ at }: { at: number }) {
 }
 
 /* ---------- the key ---------- */
+const Holder = ({ name, children, on }: { name: string; children?: ReactNode; on?: boolean }) => (
+  <div className={cn(BOXED, "t-small min-w-0 text-center font-semibold", on && "shrink-0 border-[1.5px] border-foreground bg-accent")}>
+    <p>{name}</p>
+    {children ? <div className="mt-[0.4em]">{children}</div> : null}
+  </div>
+);
+const KEY = <span className="block whitespace-nowrap"><span className="block font-mono">x-api-key:</span><Mark>Deskly’s key</Mark></span>;
+/** The arrows keep a length on a phone, where the boxes would take all the room. */
+const Hop = ({ ms }: { ms?: number }) => <span className="flex min-w-[2em] flex-1"><Line way="right" ms={ms} /></span>;
+
 export function CallKey({ at }: { at: number }) {
   if (at === 0) return (
-    <Col>
-      <Route way="right" to={PROVIDER} />
-      <Paper tag="header of the request" className="sc-in self-start text-left"><p className="font-mono">x-api-key: <Mark>Deskly’s key</Mark></p></Paper>
+    <Col className={BIG}>
+      <div className="flex w-full items-center gap-[0.4em]">
+        <Holder name="Deskly’s web page" on>{KEY}</Holder>
+        <Hop />
+        <Holder name="Provider" />
+      </div>
       <Paper tag="bill" className="sc-in self-end text-left"><p className="font-semibold">to pay: Deskly</p></Paper>
     </Col>
   );
   return (
     <Col className={BIG}>
       <div className="flex w-full items-center gap-[0.3em]">
-        <End className="t-small">web page</End>
-        <Line way="right" />
-        <End className="t-small" on>your server</End>
-        <Line way="right" ms={400} />
-        <End className="t-small">Provider</End>
-      </div>
-      <div className="t-small grid w-full grid-cols-3 gap-[0.5em] font-semibold">
-        <span><Say tone="bad">no key</Say></span>
-        <span className="text-center"><Say tone="ok">holds the key</Say></span>
+        <Holder name="Deskly’s web page"><p className="font-normal text-muted-foreground">no key</p></Holder>
+        <Hop />
+        <Holder name="your server" on>{KEY}</Holder>
+        <Hop ms={400} />
+        <Holder name="Provider" />
       </div>
     </Col>
   );
 }
 
 /* ---------- the stream ---------- */
-const CHUNKS = CUT.replace(/\*\*/g, "").match(/(\S+\s*){1,5}/g)!;
+/** The start of the longer answer in small parts, up to a place inside its second sentence. */
+const PARTS = FULL.replace(/\*\*/g, "").match(/(\S+\s*){1,3}/g)!.slice(0, 9);
 export function CallStream({ at }: { at: number }) {
   if (at === 0) return (
     <Col>
       <Ask className="self-start text-left">{QUESTION}</Ask>
-      <Reply className="self-end text-left">{CHUNKS.map((chunk, i) => <span key={i} className="sc-fade" style={wait(i * 200)}>{chunk}</span>)}…</Reply>
+      <Reply className="self-end text-left leading-loose">
+        {PARTS.map((part, i) => <Fragment key={i}><span className="sc-in rounded-[0.25em] border border-control-border bg-accent px-[0.25em] py-[0.1em] whitespace-nowrap" style={wait(i * 200)}>{part.trim()}</span> </Fragment>)}
+        <span aria-hidden="true" className="sc-fade" style={wait(PARTS.length * 200)}>▍</span>
+      </Reply>
     </Col>
   );
   return (
