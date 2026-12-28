@@ -91,13 +91,17 @@ def chat(text, order=TEAMS, described=False, rules=False, form=True, examples=()
     return [{"role": "system", "content": "\n\n".join(parts)}, {"role": "user", "content": body}]
 
 
+def example_orders(examples):
+    """The twelve orders of the examples. Each example stands last twice."""
+    back = examples[::-1]
+    return [examples[k:] + examples[:k] for k in range(6)] + [back[k:] + back[:k] for k in range(6)]
+
+
 def specs(examples):
     """Each run of the model on the 150 messages, by its name."""
     described = dict(described=True, rules=True)
     full = dict(described, examples=examples, marks=True)
-    # Each example stands last twice.
-    back = examples[::-1]
-    orders = [examples[k:] + examples[:k] for k in range(6)] + [back[k:] + back[:k] for k in range(6)]
+    orders = example_orders(examples)
     out = {
         "task": dict(form=False),
         "form": {},
@@ -246,7 +250,9 @@ def summary(kept):
             "rule-03": ["form", "rules", "examples", "full"], "rule-10": ["form", "full"], "rule-16": ["form", "rules", "full"], "rule-23": [],
             "messy-21": [], "messy-33": [], "order-01": [], "order-08": ["form", "full"], "order-11": ["form", "rules"], "order-29": ["full"]}
     shown = {m[0]: {"kind": m[1], "team": m[2], "text": m[3], "answers": {name: runs[name][ids.index(m[0])] for name in show[m[0]]}} for m in messages if m[0] in show}
-    shown["rule-10"]["names"] = [runs[f"names-{k}"][ids.index("rule-10")] for k in range(6)]
+    # The first order of the names is the short prompt itself, so one run stands for both.
+    name_runs = ["form"] + [f"names-{k}" for k in range(1, 6)]
+    shown["rule-10"]["names"] = [runs[name][ids.index("rule-10")] for name in name_runs]
 
     own = [messages[ids.index(i)] for i in OWN]
     moved = lambda names: [n for n in range(len(messages)) if len({read_team(runs[name][n]) for name in names}) > 1]
@@ -271,9 +277,10 @@ def summary(kept):
         "teamColon": sum(a.startswith("Team:") for a in runs["full"]),
         "again": {"form": differ(["form", "form-again"]), "full": differ(FULL_RUNS), "fullRuns": len(FULL_RUNS)},
         "noExamples": {"right": count("no-examples"), "tokens": round(statistics.median(kept["input_tokens"]["no-examples"])), **change("no-examples", "full")},
-        "names": [{"order": TEAMS[k:] + TEAMS[:k], "right": count(f"names-{k}"), "returns": sum(read_team(a) == "returns" for a in runs[f"names-{k}"])} for k in range(6)],
+        "names": [{"order": TEAMS[k:] + TEAMS[:k], "right": count(name), "returns": sum(read_team(a) == "returns" for a in runs[name])} for k, name in enumerate(name_runs)],
         "orders": {"right": totals, "changed": len(changed), "low": low, "high": high, "between": change(low, high),
-                   "walls": {name: "".join("1" if r else "0" for r in right[name]) for name in (low, high)}},
+                   "walls": {name: "".join("1" if r else "0" for r in right[name]) for name in (low, high)},
+                   "teams": {name: [team for team, _ in example_orders(kept["examples"])[orders.index(name)]] for name in (low, high)}},
         "sampled": [sum(read_team(a) == m[2] for a, m in zip(kept["sampled"][str(seed)], messages)) for seed in range(1, 6)],
         "keywords": {"right": sum(keyword), "cable": by_keywords(dict((m[0], m[3]) for m in messages)["messy-21"]), "safety": KEYWORDS[0][1]},
         "secondLook": {"about": sum(about), "said": sum(either), "both": sum(a and b for a, b in zip(either, about)),

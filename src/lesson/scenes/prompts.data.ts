@@ -16,6 +16,7 @@ export const REPLIES = data.replies;
 export const KIND_OF = data.kindOf;
 export const WALLS = { task: data.ladder.task.wall, form: data.ladder.form.wall, teams: data.ladder.teams.wall, rules: data.ladder.rules.wall, examples: data.ladder.examples.wall, full: data.ladder.full.wall, only: data.walls["examples-only"], same: data.walls["same-words"], none: data.walls["no-examples"] };
 export const ORDER_WALLS = { low: Object.entries(data.orders.walls).find(([name]) => name === data.orders.low)![1], high: Object.entries(data.orders.walls).find(([name]) => name === data.orders.high)![1] };
+export const ORDER_TEAMS = { low: Object.entries(data.orders.teams).find(([name]) => name === data.orders.low)![1], high: Object.entries(data.orders.teams).find(([name]) => name === data.orders.high)![1] };
 export const SAFETY = data.safety;
 export const MOVED = data.moved;
 export const WRONG = data.wrong;
