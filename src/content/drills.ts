@@ -41,6 +41,7 @@ export const NEEDS: Record<string, string> = {
   "product-categories": "The total cost of a model is the cost of its calls and of its wrong answers. A [[test-set|test set]] shows how often it is wrong.",
   "expense-receipts": "A [[multimodal|multimodal model]] can fill a [[json-schema|schema]] from a photo of a document. [[validation|Validation]] checks the values in code.",
   "four-jobs": "A [[reasoning-model|reasoning model]] writes its steps before its answer. Its [[thinking-tokens|thinking tokens]] cost money and time.",
+  "tune-log": "A [[validation-loss|validation loss]] is the loss on examples that the training does not learn from.",
   "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
 };
 
@@ -283,6 +284,25 @@ export const DRILLS: Drill[] = [
         gist: "Thinking gains right answers that are worth less than it costs." },
     ],
     closing: ["Work that sounds hard can need no thinking, and a one-word answer can need it. Look where the cheaper way fails, and ask what a right answer is worth. What code can calculate, code does."],
+  },
+  {
+    id: "tune-log", kind: "log", title: "A good log, a bad app", minutes: 4, lesson: "tune",
+    intro: ["A college help desk gets messages from students. You fine-tune a small model with LoRA to send each message to one of four desks: exams, fees, housing or IT. You have 400 real messages, and staff gave each one its desk.", "The test says 97%, so the model goes into the app. Later, staff check 500 new messages there. Only 350 went to the right desk: 70%."],
+    ask: "Click a line that explains why the test score is so much higher than the score in the app.",
+    lines: ["load       400 messages with a desk, 3 lines skipped", "model      Qwen3-0.6B, LoRA with rank 8", "settings   learning rate 0.0002, batch of 8, 3 epochs", "rewrite    4 new versions of each message: 2,000 examples", "split      at random: 1,600 train, 200 validation, 200 test", "step 200   training loss 0.48, validation loss 0.52", "step 400   training loss 0.17, validation loss 0.21", "step 600   training loss 0.09, validation loss 0.13", "saved      adapter of step 600, lowest validation loss", "test       194 of 200 right: 97%"],
+    bad: [3, 4],
+    notes: {
+      0: "3 of 403 lines is under 1%. So few lines cannot make a gap of 27 points.",
+      1: "With a rank that is too small, the training loss would stay high. It ends at 0.09.",
+      2: "With a poor learning rate or too few steps, the losses would stay high. Both end low.",
+      5: "Both losses fall together. A run that learns looks like this.",
+      6: "Both losses still fall, so the training has not gone on too long here.",
+      7: "A validation loss does not have to rise. The number is printed right, but ask how it can be this low.",
+      8: "To keep the adapter with the lowest validation loss is the usual rule. No other step here looks better.",
+      9: "97% is the true score for these 200 examples. Why are new messages so much harder?",
+    },
+    hint: "Take one message of a student and follow it through the log. How many times is it in the data?",
+    then: ["After the rewrite, each message is in the data 5 times: once as it was, and 4 times in other words. The split came after that, at random. So nearly every test example has another version of its message in training.", "This is [[data-leakage|data leakage]]. The [[validation-set|validation set]] has it too, so the validation loss falls with the training loss and gives no warning. A model that only remembers the 400 messages can score well on both sets.", "Split the 400 messages first, and add versions to the training part only. Say 300 go to training, 50 to the validation set and 50 to the test set. Rewrite only the 300: 1,500 examples.", "A check for shared words can miss a rewrite in other words. So the order is the safe way: split, then rewrite.", "Expect a lower test score now, and trust it more. If the app is still much worse, its messages may differ from your file. Then take test messages from the app."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
