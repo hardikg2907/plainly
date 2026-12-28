@@ -113,6 +113,15 @@ describe("a question", () => {
     expect(store.get().drafts).toEqual({});
   });
 
+  it("keeps the ticked points after a reload", async () => {
+    render(<Question id="rag" />);
+    await userEvent.setup().click(screen.getAllByRole("checkbox")[1]!);
+    store.replaceAll(store.clean(JSON.parse(JSON.stringify(store.get())))!);
+    cleanup();
+    render(<Question id="rag" />);
+    expect(screen.getAllByRole("checkbox").map((c) => c.getAttribute("aria-checked"))).toEqual(rag.parts.map((_, i) => String(i === 1)));
+  });
+
   it("does not name the lesson when it is finished", () => {
     start({ lessons: { rag: done } });
     render(<Question id="rag" />);

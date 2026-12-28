@@ -59,10 +59,10 @@ it("leaves other keys alone while it is closed", async () => {
 it("the word list filters, links to the lesson and marks the word from the address", async () => {
   render(<Words id="chunk" />);
   await waitFor(() => expect(document.activeElement?.textContent).toBe("Chunk"));
-  const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!);
+  const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent!);
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
   await userEvent.setup().type(screen.getByLabelText("Find a word"), "overlap");
-  await waitFor(() => expect(screen.getAllByRole("heading", { level: 2 })[0]?.textContent).toBe("Overlap"));
+  await waitFor(() => expect(screen.getAllByRole("heading", { level: 3 })[0]?.textContent).toBe("Overlap"));
   expect(document.querySelector('a[href="/lesson/chunk"]')).toBeTruthy();
 });
 
