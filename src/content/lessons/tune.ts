@@ -37,27 +37,40 @@ const thin = HAND.rows * HAND.rank + HAND.rank * HAND.columns;
 
 /** The same job with PEFT and TRL, with their default settings where we name none. */
 const REAL = {
-  examples: `from datasets import Dataset
-from peft import LoraConfig
-from trl import SFTConfig, SFTTrainer
-
+  examples: `def turn(r, c):
+  return {"role": r, "content": c}
 def example(team, text):
-    return {"prompt": [{"role": "system", "content": PROMPT},
-                       {"role": "user", "content": text}],
-            "completion": [{"role": "assistant", "content": team}],
-            "chat_template_kwargs": {"enable_thinking": False}}
-
-train = Dataset.from_list([example(*row) for row in training])
-val = Dataset.from_list([example(*row) for row in validation])`,
-  tables: `lora = LoraConfig(r=8, lora_alpha=16, task_type="CAUSAL_LM",
-    target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
-                    "gate_proj", "up_proj", "down_proj"])`,
-  settings: `config = SFTConfig(output_dir="sorter", max_steps=100,
-    per_device_train_batch_size=8, learning_rate=2e-4,
-    lr_scheduler_type="constant", seed=0,
-    eval_strategy="steps", eval_steps=20, save_steps=20)`,
-  train: `trainer = SFTTrainer(model="Qwen/Qwen3-0.6B", args=config,
-    train_dataset=train, eval_dataset=val, peft_config=lora)
+  return {
+    "prompt": [turn("system", PROMPT),
+               turn("user", text)],
+    "completion": [
+      turn("assistant", team)],
+    "chat_template_kwargs":
+      {"enable_thinking": False}}`,
+  tables: `from peft import LoraConfig
+lora = LoraConfig(r=8, lora_alpha=16,
+    task_type="CAUSAL_LM",
+    target_modules=["q_proj", "k_proj",
+      "v_proj", "o_proj", "gate_proj",
+      "up_proj", "down_proj"])`,
+  settings: `from trl import SFTConfig
+config = SFTConfig(output_dir="sorter",
+    max_steps=100,
+    per_device_train_batch_size=8,
+    learning_rate=2e-4, seed=0,
+    lr_scheduler_type="constant",
+    eval_strategy="steps",
+    eval_steps=20, save_steps=20)`,
+  train: `from datasets import Dataset as D
+from trl import SFTTrainer
+train = D.from_list(
+  [example(*r) for r in training])
+val = D.from_list(
+  [example(*r) for r in validation])
+trainer = SFTTrainer(args=config,
+  model="Qwen/Qwen3-0.6B",
+  train_dataset=train,
+  eval_dataset=val, peft_config=lora)
 trainer.train()
 trainer.save_model()`,
 };
@@ -173,14 +186,14 @@ export const lesson: Lesson = {
     },
     {
       id: "forget-ask", kind: "choice",
-      ask: "Your app sorts messages and writes replies with one model. Since you added a sorting adapter, the replies are very short. A teammate says the adapter can’t be the cause, as the large tables did not change. What do you check?",
+      ask: "One model sorts messages and writes replies. With your sorting adapter, the replies are very short. A teammate says the adapter is not the cause, as the large tables did not change. What do you check?",
       options: ["If training wrote to the large tables after all", "If the calls for replies also use the adapter", "If somebody cut a line from the reply prompt"], ok: 1,
       miss: {
-        0: "Frozen tables are not written to. But a call with the adapter uses their sum with the thin tables.",
-        2: "Look there too. But the adapter can be the cause: each call with it uses the sum, and the sum changed.",
+        0: "Frozen tables stay. But the adapter adds to them.",
+        2: "Look there too. But the adapter can be the cause.",
       },
       hint: "What does a frozen table protect, and what does it not?",
-      then: ["Frozen tables keep the old model safe. A call with the adapter uses the sum, so it can behave in another way."],
+      then: ["The old model is safe. With the adapter, the model uses the sum, and can act in another way."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture",
@@ -211,11 +224,9 @@ export const lesson: Lesson = {
       miss: {},
       hint: "An embedding already holds much of what a message means. What is left to learn?",
       then: [
-        `${listed(classifier.right)} in three runs, and our tuned models got ${listed(TUNED.right)}. The test shows no clear difference.`,
-        `It trained in under ${FIT} seconds. \`${classifier.model.split(":")[0]}\` made the embeddings in ${Math.round(classifier.embedSeconds)} seconds.`,
-        `It found ${listed(classifier.safety)} safety messages, under our limit of ${BAR.safety} in each run. With the word check from the lesson on prompts, it finds ${listed(classifier.checked.safety)}, and passes.`,
-        "So try it first for a few fixed labels. A text, or a form with fields, needs a language model.",
-        "Our sorting job did not need LoRA. We use it because it is easy to score.",
+        `${listed(classifier.right)}, and our tuned models got ${listed(TUNED.right)}: no clear difference. It trained in under ${FIT} seconds.`,
+        `Alone, it misses the limit of ${BAR.safety} for safety in each run. With the word check of the lesson on prompts, it finds ${listed(classifier.checked.safety)}, and passes.`,
+        "So try it first for a few fixed labels. Our job did not need LoRA. We use it because the job is easy to score.",
       ],
     },
     {
@@ -312,14 +323,14 @@ export const lesson: Lesson = {
     },
     {
       id: "missed-ask", kind: "choice",
-      ask: "Each training message with two wishes takes the team of the first one. Now your app must send each message with a legal threat to legal, also when the threat comes second. What do you do before you train again?",
+      ask: "Your examples with two wishes take the team of the first one. Now a legal threat must go to legal, also when it comes second. What do you do before you train again?",
       options: ["Add more messages of each team, in the same mix", "Train more steps, so that the model learns legal", "Add examples where the threat comes second and wins"], ok: 2,
       miss: {
-        0: "The mix stays the same, so the examples still teach the first wish. In our test, more of the same mix did not repair it.",
-        1: "More steps fit the examples more closely, and the examples teach the first wish.",
+        0: "The same mix still teaches the first wish.",
+        1: "More steps fit the same examples more closely.",
       },
       hint: "What do your examples teach about a second wish?",
-      then: ["The model learns what the examples show. So some must show a threat that comes second and wins, and the test set needs such messages too."],
+      then: ["Add such threats to the examples, and to the test set."],
     },
     {
       id: "long", kind: "show", title: "Longer training and wrong labels",
@@ -327,8 +338,8 @@ export const lesson: Lesson = {
       beats: [
         { say: `Would more steps help? We let one run with ${at(100).n} examples go on to ${long.steps[1]} steps, not ${long.steps[0]}.\nIts training loss fell to almost 0.`, pic: `The training loss over ${long.steps[1]} steps, falling to almost 0. A line marks step ${long.steps[0]}.`, panel: scene("tuneLong", 0) },
         { say: `The [[validation-loss|validation loss]] was lowest at step ${BEST}, at ${lossAt(BEST!)}. It rose to ${lossAt(long.steps[0]!)} at step ${long.steps[0]}, and then stayed between ${Math.min(...later).toFixed(2)} and ${Math.max(...later).toFixed(2)}.\nTraining loss down and validation loss up: this is overfitting.`, pic: `The training loss and the validation loss over ${long.steps[1]} steps, at step 1 and every 20 steps. The training loss falls to almost 0. The validation loss: ${long.loss.map((p) => p[1]!.toFixed(2)).join(", ")}.`, panel: scene("tuneLong", 1) },
-        { say: `But the test score did not fall: ${long.right[0]} of ${TESTED} after ${long.steps[0]} steps, and ${long.right[1]} after ${long.steps[1]}. The loss also counts how sure a wrong answer is, and the score does not.\nSo watch both. Usually keep the adapter with the lowest validation loss.`, pic: `Right answers of ${TESTED} in this one run: ${long.right[0]} after ${long.steps[0]} steps, ${long.right[1]} after ${long.steps[1]}. Below, saved adapters along the steps, and the one with the lowest validation loss framed.`, panel: scene("tuneLong", 2) },
-        { say: `And a wrong label? We gave ${wrongLabels.changed} of ${data.data.used} examples a wrong team, and the three runs got ${listed(labelCost)} fewer right.\nThe smallest gap could be chance, but all three point the same way.`, pic: `Three pairs of bars, with right labels and with ${wrongLabels.changed} wrong ones: ${TUNED.right.map((r, i) => `${r} and ${wrongLabels.right[i]}`).join(", ")}.`, panel: scene("tuneLong", 3) },
+        { say: `But the test score did not fall: ${long.right[0]} of ${TESTED} after ${long.steps[0]} steps, and ${long.right[1]} after ${long.steps[1]}. The loss also counts how sure a wrong answer is, and the score does not.\nSo watch both. Usually keep the adapter with the lowest validation loss.`, pic: `Right answers of ${TESTED} in this one run: ${long.right[0]} after ${long.steps[0]} steps, ${long.right[1]} after ${long.steps[1]}. Next to it, the two losses, with step ${BEST} marked, where the validation loss was lowest.`, panel: scene("tuneLong", 2) },
+        { say: `And a wrong label? We gave ${wrongLabels.changed} of ${data.data.used} examples a wrong team, and the three runs got ${listed(labelCost)} fewer right.\nThe smallest gap could be chance, but all three point the same way.`, pic: `The three runs on one scale, with right labels and with ${wrongLabels.changed} wrong ones: ${TUNED.right.map((r, i) => `${r} and ${wrongLabels.right[i]}`).join(", ")}.`, panel: scene("tuneLong", 3) },
       ],
     },
     {
@@ -346,10 +357,10 @@ export const lesson: Lesson = {
       id: "real", kind: "show", title: "In real work",
       keep: "A library runs the loop. You give it examples, a rank, the tables to add to, and the number of steps.",
       beats: [
-        { say: "In real work, TRL from post-training runs the loop.\nEach message becomes an example, with its team as the answer.", pic: "Code that turns each message and its team into one training example.", panel: { p: "code", text: REAL.examples, wrap: true, note: "`PROMPT` is the short prompt. `training` and `validation` are lists of pairs: a team and a message." } },
-        { say: `Then the thin tables, with [[peft|PEFT]]: rank ${adapter.rank}, next to the seven kinds of large tables in each block.\nPEFT also multiplies the product by \`lora_alpha\` ÷ rank, and ours was 16 ÷ ${adapter.rank} = 2.`, pic: "Code for the thin tables: the rank, lora_alpha and the names of the tables.", panel: { p: "code", text: REAL.tables, wrap: true } },
-        { say: `Then the settings: ${data.steps} steps of ${data.batch} messages. Every 20 steps, it saves the adapter and measures the validation loss.\nOur numbers are from step ${data.steps}. Run it a few times, each with another \`seed\`.`, pic: "Code for the settings: steps, messages in each step, learning rate, seed, and saving every 20 steps.", panel: { p: "code", text: REAL.settings, wrap: true, note: "The loss that it prints also counts the line break after the team, so it is lower than in our chart." } },
-        { say: "Last, the trainer gets the model, the examples and the thin tables.\nIf the model does not fit on your [[gpu|GPU]], [[qlora|QLoRA]] keeps the frozen tables in 4 bits.", pic: "Code that trains and saves the adapter.", panel: { p: "code", text: REAL.train, wrap: true } },
+        { say: "In real work, TRL from post-training runs the loop.\nEach message becomes an example, with its team as the answer.", pic: "Code that turns each message and its team into one training example.", panel: { p: "code", text: REAL.examples, mark: [4, 5, 6, 7], wrap: true, note: "PROMPT is the short prompt. A row is a team and its message." } },
+        { say: `Then the thin tables, with [[peft|PEFT]]: rank ${adapter.rank}, next to the seven kinds of large tables in each block.\nPEFT also multiplies the product by \`lora_alpha\` ÷ rank, and ours was 16 ÷ ${adapter.rank} = 2.`, pic: "Code for the thin tables: the rank, lora_alpha and the names of the tables.", panel: { p: "code", text: REAL.tables, mark: [1], wrap: true } },
+        { say: `Then the settings: ${data.steps} steps of ${data.batch} messages. Every 20 steps, it saves the adapter and measures the validation loss.\nOur numbers are from step ${data.steps}. Run it a few times, each with another \`seed\`.`, pic: "Code for the settings: steps, messages in each step, learning rate, seed, and saving every 20 steps.", panel: { p: "code", text: REAL.settings, mark: [2, 3, 7], wrap: true, note: "The loss that it prints also counts the line break after the team, so it is lower than in our chart." } },
+        { say: "Last, the trainer gets the model, the examples and the thin tables.\nIf the model does not fit on your [[gpu|GPU]], [[qlora|QLoRA]] keeps the frozen tables in 4 bits.", pic: "Code that trains and saves the adapter.", panel: { p: "code", text: REAL.train, mark: [6, 7, 8, 9], wrap: true } },
         { say: "Now build the thin tables yourself, on a tiny model that was trained on the text of our lessons.\nYour tables teach it the help pages of Deskly.", pic: "A small model that was trained on our lessons, and next to it two thin tables with the help pages of Deskly.", panel: scene("tuneReal", 0) },
       ],
     },
