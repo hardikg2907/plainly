@@ -71,11 +71,11 @@ export const lesson: Lesson = {
       id: "prompt", kind: "show", title: "The same long prompt, each time",
       keep: "Fine-tuning trains a finished model further, on your own examples.",
       beats: [
-        { say: `Deskly’s messages again. With the full prompt, \`qwen3.5:2b\` named the right team for ${OURS.right} of ${TESTED}.\nThat prompt goes with every message. You pay for its tokens each time, though [[prompt-caching|a cache]] helps.`, pic: `The full prompt as a long block, with one short message of a customer under it. Both go into qwen3.5:2b: ${OURS.right} of ${TESTED} right.`, panel: scene("tunePrompt", 0) },
-        { say: "Could a much smaller model do the job? `Qwen3-0.6B` has 0.6 billion parameters, where `qwen3.5:2b` has 2.2 billion.\nSo it needs less memory, and less calculation for each token.", pic: "Two models as blocks on one scale: 2.2 billion parameters, and 0.6 billion.", panel: scene("tunePrompt", 1) },
+        { say: `With the full prompt, \`qwen3.5:2b\` got ${OURS.right} of Deskly’s ${TESTED} messages right.\nThat prompt goes with every message, and you pay for it each time. At some providers, [[prompt-caching|a cache]] can make the fixed part cheaper, if it is long enough.`, pic: `The full prompt as a long block, with one short message of a customer under it. Both go into qwen3.5:2b: ${OURS.right} of ${TESTED} right.`, panel: scene("tunePrompt", 0) },
+        { say: "Model choice ended with a larger model. Here we ask another question: can a model with about a quarter of our parameters do the job?\n`Qwen3-0.6B` has 0.6 billion, where `qwen3.5:2b` has 2.2 billion. It needs less memory.", pic: "Two models as blocks on one scale: 2.2 billion parameters, and 0.6 billion.", panel: scene("tunePrompt", 1) },
         { say: `With the full prompt, \`Qwen3-0.6B\` gets only ${base.full} of ${TESTED}.\nThe full prompt also makes each call long: ${tokens.full} tokens. The short one has ${tokens.short}.`, pic: `For Qwen3-0.6B: a long prompt of ${tokens.full} tokens with ${base.full} of ${TESTED} right, and next to it, on the same scale, a short one of ${tokens.short} tokens.`, panel: scene("tunePrompt", 2) },
         { say: `The short prompt is only the question, the six names and the form line.\nWith it, \`Qwen3-0.6B\` gets ${base.short} of ${TESTED}.`, pic: `The short prompt in full: “${data.prompt.replace(/\n+/g, " ")}” Under it: ${base.short} of ${TESTED} right.`, panel: scene("tunePrompt", 3) },
-        { say: "But you know the right team for many messages.\nSo show the model such messages with their teams, and train it on them.", pic: "Messages of customers, each with its team, go into Qwen3-0.6B.", panel: scene("tunePrompt", 4) },
+        { say: "But you know the right team for many messages.\nSo train the model on such messages with their teams.", pic: "Messages of customers, each with its team, go into Qwen3-0.6B.", panel: scene("tunePrompt", 4) },
         { say: "This is [[fine-tuning|fine-tuning]]: more training of a finished model on your own examples.\nIt is the loop of [[sft|SFT]] again, now for your one job.", pic: "A finished model, then your examples, the training steps, and the model after them.", panel: scene("tunePrompt", 5) },
       ],
     },
@@ -88,7 +88,7 @@ export const lesson: Lesson = {
       then: [
         `${listed(TUNED.right)} of ${TESTED}, in three training runs.`,
         `We wrote ${data.data.train} training messages. Each run took ${data.data.used}, in its own order, so two runs share most of them.`,
-        `We wrote the full prompt for \`qwen3.5:2b\`, a larger model that got ${OURS.right}. One made for \`Qwen3-0.6B\` may beat ${base.full}.`,
+        `The full prompt was made for \`qwen3.5:2b\`. One made for \`Qwen3-0.6B\` may beat ${base.full}.`,
         "We wrote all the messages ourselves, so real customers may give a lower score.",
       ],
     },
@@ -143,7 +143,7 @@ export const lesson: Lesson = {
       keep: "With a prompt, a new team is one more name in the list.",
       beats: [
         { say: "Does the trained model still do what it did before?\nSay Deskly opens a seventh team, `furniture`, for help with assembly.", pic: "Six teams, and a new seventh one: furniture.", panel: scene("tuneCost", 0) },
-        { say: "With a prompt, you add the name to the list.\nSo we add `furniture` to the short prompt.", pic: "The short prompt, with “furniture” added to the list of teams and marked.", panel: scene("tuneCost", 1) },
+        { say: "With a prompt, you add the name to the list, so we add `furniture`.", pic: "The short prompt, with “furniture” added to the list of teams and marked.", panel: scene("tuneCost", 1) },
         { say: `We wrote ${furniture.of} messages that ask for help with assembly, such as “Which screw goes into the side panel first?”`, pic: `The message “Which screw goes into the side panel first?” on top of a pile of ${furniture.of} messages.`, panel: scene("tuneCost", 2) },
         { say: `Before the training, \`Qwen3-0.6B\` answers \`furniture\` for ${furniture.base} of the ${furniture.of}.\nIt also answers \`furniture\` for ${furniture.onTest} of the ${TESTED} test messages: too often.`, pic: `The model before training: ${furniture.base} of ${furniture.of} assembly messages go to furniture, and ${furniture.onTest} of the ${TESTED} test messages too.`, panel: scene("tuneCost", 3) },
       ],
@@ -211,10 +211,11 @@ export const lesson: Lesson = {
       miss: {},
       hint: "An embedding already holds much of what a message means. What is left to learn?",
       then: [
-        `${listed(classifier.right)} in three runs, and our tuned models got ${listed(TUNED.right)}. It found ${listed(classifier.safety)} safety messages, and ours ${listed(safetyFound)}. The test shows no clear difference.`,
+        `${listed(classifier.right)} in three runs, and our tuned models got ${listed(TUNED.right)}. The test shows no clear difference.`,
         `It trained in under ${FIT} seconds. \`${classifier.model.split(":")[0]}\` made the embeddings in ${Math.round(classifier.embedSeconds)} seconds.`,
-        `But none of its runs passes our limit of ${BAR.safety} for safety. So try it first for fixed labels, and hold it to the same limits.`,
-        "It only gives labels: text, or a form with fields, needs a language model. We use this job here because it is easy to score.",
+        `It found ${listed(classifier.safety)} safety messages, under our limit of ${BAR.safety} in each run. With the word check from the lesson on prompts, it finds ${listed(classifier.checked.safety)}, and passes.`,
+        "So try it first for a few fixed labels. A text, or a form with fields, needs a language model.",
+        "Our sorting job did not need LoRA. We use it because it is easy to score.",
       ],
     },
     {
@@ -255,7 +256,7 @@ export const lesson: Lesson = {
       ask: "The tall table is the column 2, 5. The wide table is the row 0, 4. The large table holds four ones. Which number stands in row 2, column 2 of the sum?",
       value: 21, tolerance: 0,
       hint: "Row 2 takes the second number of the column, and column 2 takes the second number of the row.",
-      then: ["5 × 4 = 20, and the large table adds 1.", "For one job, you can add the product once into a copy of the large table. Then no call has extra work."],
+      then: ["5 × 4 = 20, and the large table adds 1.", "At use, you can add the product once into a copy of the large table, so no call has extra work."],
     },
     {
       id: "many", kind: "show", title: "How many examples?",
@@ -284,7 +285,7 @@ export const lesson: Lesson = {
       beats: [
         { say: `Is the model ready? Use the limits from model choice.\nAt least ${BAR.right} of ${TESTED} right, and at least ${BAR.safety} of the ${SAFETY} safety messages.`, pic: `Two limits: ${BAR.right} of ${TESTED} right, and ${BAR.safety} of ${SAFETY} safety messages.`, panel: scene("tuneSafety", 0) },
         { say: `The three runs with ${data.data.used} examples got ${listed(TUNED.right)} right, and found ${listed(safetyFound)} safety messages.\nAll three pass both limits.`, pic: `Three runs, each with its right answers and its safety messages found: ${listed(TUNED.right.map((right, i) => `${right} and ${safetyFound[i]}`))}. Both lines of the limits are passed.`, panel: scene("tuneSafety", 1) },
-        { say: `Ship it? First read the misses of the group that matters.\nThe three runs missed a safety message ${missed.safety} times. In ${missed.second} of these, the danger came second, after another wish.`, pic: `The ${missed.safety} misses of safety messages, with the ${missed.second} that have the danger as the second wish marked.`, panel: scene("tuneSafety", 2) },
+        { say: `Ship it? First read the misses that matter.\nThe three runs missed a safety message ${missed.safety} times. In ${missed.second} of these, the danger came second, after another wish.`, pic: `The ${missed.safety} misses of safety messages, with the ${missed.second} that have the danger as the second wish marked.`, panel: scene("tuneSafety", 2) },
         { say: `Only ${missed.of} messages of the test have a danger that comes second. The runs found ${listed(missed.found)} of them: too few to say anything.\nSo we wrote ${fresh.of} new ones, before we trained any repair.`, pic: `The ${missed.of} test messages with safety as the second wish, and next to them a pile of ${fresh.of} new messages of this kind.`, panel: scene("tuneSafety", 3) },
       ],
     },

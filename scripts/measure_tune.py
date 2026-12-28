@@ -5,7 +5,7 @@
 # Run: python3 scripts/measure_tune.py
 import collections, difflib, json, pathlib, re, statistics
 
-from measure_prompts import TEAMS, chat, read_team
+from measure_prompts import KEYWORDS, TEAMS, chat, read_team
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MESSAGES = ROOT / "src/data/tune-messages.json"
@@ -107,6 +107,9 @@ def summary(data, kept, sorted_):
     adapter = meta["adapter"]
     clf = kept["classifier"]
     clf_runs = [clf["runs"][s] for s in SEEDS]
+    # The word check of the sorter in code: a message with one of its safety words goes to safety.
+    flags = KEYWORDS[0][1]
+    checked = [["safety" if any(w in m[3].lower() for w in flags) else team for m, team in zip(messages, r["test"])] for r in clf_runs]
     sizes = [{"n": n, "right": (row := [right(runs[f"{n}-{s}"]["test"]) for s in SEEDS]),
               "median": statistics.median(row), "gap": max(row) - min(row)} for n in SIZES]
     return {
@@ -151,6 +154,7 @@ def summary(data, kept, sorted_):
                   "italy": reply("What is the capital of Italy?"), "japan": reply("What is the capital of Japan?"),
                   "mouse": reply("What is the plural of the word mouse, the animal?")},
         "classifier": {"model": clf["model"], "right": [sum(wall(r["test"])) for r in clf_runs], "safety": [found(r["test"]) for r in clf_runs],
+                       "checked": {"right": [sum(wall(a)) for a in checked], "safety": [found(a) for a in checked]},
                        "fitSeconds": max(r["fit_seconds"] for r in clf_runs), "embedSeconds": clf["embed_seconds"], "texts": clf["texts"]},
         "adapter": {"trained": adapter["trained_numbers"], "model": meta["numbers_in_model"], "tables": adapter["tables"],
                     "inTables": adapter["numbers_in_those_tables"], "bytes": adapter["files"]["adapter_model.safetensors"],
