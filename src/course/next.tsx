@@ -6,32 +6,19 @@ import { drillLine, type LessonLine, LESSON_LINES as LESSONS, PROJECT_LINES, que
 import { sayDay } from "@/lib/dates";
 import { placeIn } from "@/lesson/place";
 import type { Progress } from "@/lib/store";
-import { CHECK_MINUTES, count, isHalf, isNew, nextStep } from "@/progress/logic";
+import { CHECK_MINUTES, isHalf, isNew, lessonsIn, nextStep } from "@/progress/logic";
 
 const Go = ({ to, children }: { to: string; children: string }) => (
-  <Button asChild variant="hero" size="lg"><Link to={to}><PlayIcon aria-hidden="true" strokeWidth={2.4} />{children}</Link></Button>
-);
-
-const minutes = LESSONS.reduce((sum, l) => sum + l.minutes, 0);
-/** Whole hours, because nobody reads at exactly this speed. */
-const HOURS = Math.round(minutes / 60);
-
-const Welcome = (
-  <Hero lesson={LESSONS[0]!.id} title="Learn how AI apps work, from zero" text="Short lessons with pictures and plain words, for developers who have never worked with AI and want to build with it.">
-    <Go to={`/lesson/${LESSONS[0]!.id}`}>Start the first lesson</Go>
-    <HeroTime>{count(LESSONS.length, "lesson")}, about {HOURS} hours</HeroTime>
-    <Fact>Free, no account</Fact>
-  </Hero>
+  <Button asChild variant="hero" size="lg"><Link to={to}><PlayIcon aria-hidden="true" strokeWidth={2.4} className="fill-current" />{children}</Link></Button>
 );
 
 /** The one thing to do now. `lesson` is the next one of the chapter on screen, when it has one left. */
 export function NextPanel({ p, lesson }: { p: Progress; lesson?: LessonLine }) {
-  if (isNew(p)) return Welcome;
   if (lesson) {
-    const half = isHalf(p, lesson), { state, part, parts, share, minutesLeft } = placeIn(lesson, p);
+    const half = isHalf(p, lesson), all = lessonsIn(lesson.chapter), { state, part, parts, share, minutesLeft } = placeIn(lesson, p);
     return (
-      <Hero lesson={lesson.id} title={lesson.title} text={lesson.line}>
-        <Go to={`/lesson/${lesson.id}`}>{half ? "Continue" : "Start"}</Go>
+      <Hero lesson={lesson.id} over={`Lesson ${all.findIndex((l) => l.id === lesson.id) + 1} of ${all.length}`} title={lesson.title} text={questionOf(lesson.question).text}>
+        <Go to={`/lesson/${lesson.id}`}>{half ? "Continue" : isNew(p) ? "Start the first lesson" : "Start"}</Go>
         {half ? <><Place part={part} parts={parts} share={share} /><HeroTime>{minutesLeft} min left</HeroTime>{state === "idea" ? <Fact>Idea done</Fact> : null}</> : <HeroTime>{lesson.minutes} min</HeroTime>}
       </Hero>
     );

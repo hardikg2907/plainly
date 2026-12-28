@@ -16,7 +16,7 @@ export default function Planned({ chapter }: { chapter: string }) {
           <h2 id="planned" className="type-section flex items-center gap-2.5"><CircleDashedIcon aria-hidden="true" className="size-[1.375rem] shrink-0 text-muted-foreground" />This chapter is planned</h2>
           <p className="mt-1.5 max-w-[65ch] text-[1.0625rem] text-pretty text-muted-foreground">{plan.text} The lessons are not written yet.</p>
         </div>
-        <Button asChild variant="outline" className="max-w-full shrink"><Link to="/">Go to “{now.title}”</Link></Button>
+        <Button asChild variant="outline" className="max-w-full shrink"><Link to="/course">Go to “{now.title}”</Link></Button>
       </section>
       <section aria-labelledby="will">
         <h2 id="will" className="type-section mb-3">What you will learn, and be able to answer</h2>

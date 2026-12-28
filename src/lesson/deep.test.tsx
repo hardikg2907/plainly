@@ -93,7 +93,7 @@ describe("the place to stop", () => {
     const user = userEvent.setup();
     await arrive(user);
     await user.click(screen.getByRole("link", { name: "Stop here for today" }));
-    expect(location.pathname).toBe("/");
+    expect(location.pathname).toBe("/course");
     expect(saved()).toBe("two");
   });
 });
@@ -275,7 +275,7 @@ describe("the build", () => {
     expect(location.pathname).toBe("/lesson/embed");
     act(() => (document.activeElement as HTMLElement).blur());
     await user.keyboard("{Escape}");
-    expect(location.pathname).toBe("/");
+    expect(location.pathname).toBe("/course");
   });
   it("what comes back while the reader is on the step before makes no sound and moves nothing", async () => {
     const user = userEvent.setup();
@@ -367,7 +367,7 @@ describe("with less movement", () => {
 
 describe("the course page and the text files", () => {
   it("shows a lesson with a finished idea in words, and with its time", async () => {
-    const { default: Course } = await import("@/views/home");
+    const { default: Course } = await import("@/views/course");
     const row = (step: string) => {
       cleanup();
       store.replaceAll({ ...store.empty(), started: "2026-12-24", lessons: { embed: { step, done: null } } });

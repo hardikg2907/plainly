@@ -42,7 +42,7 @@ export default function LessonView({ id }: { id: string }) {
   if (lesson) return <Opened key={id} lesson={lesson} />;
   return (
     <Page title="Lesson not found" intro="There is no lesson at this address.">
-      <div><Button asChild><Link to="/">Go to the course</Link></Button></div>
+      <div><Button asChild><Link to="/course">Go to the course</Link></Button></div>
     </Page>
   );
 }

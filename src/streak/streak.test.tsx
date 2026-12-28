@@ -8,7 +8,7 @@ import * as store from "@/lib/store";
 import type { Progress } from "@/lib/store";
 import { nextPlanned, planned, runs } from "@/lib/streak";
 import { readBackup } from "@/progress/backup";
-import Course from "@/views/home";
+import Course from "@/views/course";
 import LessonView from "@/views/lesson";
 import ProgressPage from "@/views/progress";
 import { doneOn } from "./done-on";
