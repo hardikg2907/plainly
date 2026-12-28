@@ -47,19 +47,19 @@ const LOOK: Record<Look, string> = {
   movedOn: "border border-foreground bg-foreground text-background",
 };
 const SIGN = { gain: PlusIcon, loss: MinusIcon, moved: EqualNotIcon, movedOn: EqualNotIcon };
-const Cell = ({ look, ms }: { look: Look; ms?: number }) => {
+const Cell = ({ look, ms, flat }: { look: Look; ms?: number; flat?: boolean }) => {
   const Icon = look in SIGN ? SIGN[look as keyof typeof SIGN] : null;
-  return <i className={cn("grid aspect-square w-full place-items-center rounded-[2px]", LOOK[look], ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>{Icon ? <Icon aria-hidden="true" strokeWidth={4} className="size-[85%]" /> : null}</i>;
+  return <i className={cn("grid aspect-square w-full place-items-center rounded-[2px]", flat && "max-[767px]:aspect-[2/1]", LOOK[look], ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>{Icon ? <Icon aria-hidden="true" strokeWidth={4} className="size-[85%]" /> : null}</i>;
 };
 /** The messages of one kind. Each keeps its place in every picture. */
 const placesOf = (kind: string) => range(KIND_OF.length).filter((i) => KIND_OF[i] === kind[0]);
-const Cells = ({ kind, wall, before, moved, columns = 15 }: { kind: string; wall?: string; before?: string; moved?: number[]; columns?: number }) => (
-  <span aria-hidden="true" className="grid flex-1 gap-[2px]" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+const Cells = ({ kind, wall, before, moved, flat }: { kind: string; wall?: string; before?: string; moved?: number[]; flat?: boolean }) => (
+  <span aria-hidden="true" className="grid flex-1 gap-[2px]" style={{ gridTemplateColumns: "repeat(15, minmax(0, 1fr))" }}>
     {placesOf(kind).map((i, k) => {
       const right = wall?.[i] === "1", was = before?.[i] === "1";
       const look: Look = moved ? (moved.includes(i) ? (right ? "movedOn" : "moved") : right ? "still" : "off")
         : before ? (right === was ? (right ? "still" : "off") : right ? "gain" : "loss") : right ? "on" : "off";
-      return <Cell key={i} look={look} ms={look in SIGN ? 300 + k * 15 : undefined} />;
+      return <Cell key={i} look={look} flat={flat} ms={look in SIGN ? 300 + k * 15 : undefined} />;
     })}
   </span>
 );
@@ -91,8 +91,8 @@ function Wall({ wall, before, moved, title, lit, legend = true, foot }: { wall?:
 }
 /** A small wall without names, to stand next to another one. */
 const MiniWall = ({ wall, name }: { wall?: string; name: ReactNode }) => (
-  <div className="flex min-w-0 flex-1 flex-col gap-[0.35em]">
-    <div className="flex flex-col gap-[0.3em]">{KINDS.map((kind) => <div key={kind} className="flex"><Cells kind={kind} wall={wall} /></div>)}</div>
+  <div className="flex w-full min-w-0 flex-col gap-[0.35em] min-[768px]:flex-1">
+    <div className="flex flex-col gap-[0.3em]">{KINDS.map((kind) => <div key={kind} className="flex"><Cells kind={kind} wall={wall} flat /></div>)}</div>
     <p className="font-semibold">{name}</p>
   </div>
 );
@@ -137,7 +137,7 @@ function Prompt({ parts, lit, lines, content = {}, title = "the prompt" }: { par
     </div>
   );
 }
-const TeamLines = ({ marked }: { marked?: number }) => <ul className="flex flex-col">{PROMPT.teams.map((line, i) => <li key={line}>{i === marked ? <Mark>{line}</Mark> : line}</li>)}</ul>;
+const TeamLines = ({ marked }: { marked?: number }) => <ul className="flex flex-col leading-tight">{PROMPT.teams.map((line, i) => <li key={line}>{i === marked ? <Mark>{line}</Mark> : line}</li>)}</ul>;
 const Example = ({ team, text, marks }: { team: string; text: string; marks?: boolean }) => (
   <p className="font-mono whitespace-pre-line">{marks ? `<message>\n${text}\n</message>` : `Message: ${text}`}{"\n"}<b>Team: {team}</b></p>
 );
@@ -192,10 +192,10 @@ const Moves = ({ rows, most }: { rows: { name: ReactNode; better: number; worse:
         <div className="grid grid-cols-2">
           <span className="flex items-center justify-end gap-[0.4em] border-r-[1.5px] border-foreground py-[0.15em]">
             <b className="font-semibold whitespace-nowrap">−{r.worse}</b>
-            <span aria-hidden="true" className="relative block h-[1.3em] w-[70%]"><span className="sc-bar absolute inset-y-0 right-0 min-w-[2px] !origin-right rounded-l-[2px] border-[1.5px] border-foreground" style={{ width: `${(100 * r.worse) / most}%` }} /></span>
+            <span aria-hidden="true" className="sc-bar block h-[1.3em] min-w-[2px] !origin-right rounded-l-[2px] border-[1.5px] border-foreground" style={{ width: `${(75 * r.worse) / most}%` }} />
           </span>
           <span className="flex items-center gap-[0.4em] py-[0.15em]">
-            <span aria-hidden="true" className="relative block h-[1.3em] w-[70%]"><span className="sc-bar absolute inset-y-0 left-0 min-w-[2px] rounded-r-[2px] bg-foreground" style={{ width: `${(100 * r.better) / most}%` }} /></span>
+            <span aria-hidden="true" className="sc-bar block h-[1.3em] min-w-[2px] rounded-r-[2px] bg-foreground" style={{ width: `${(75 * r.better) / most}%` }} />
             <b className="font-semibold whitespace-nowrap">+{r.better}</b>
           </span>
         </div>
@@ -206,10 +206,10 @@ const Moves = ({ rows, most }: { rows: { name: ReactNode; better: number; worse:
 const move = (name: keyof typeof CHANGES) => ({ better: CHANGES[name].better.length, worse: CHANGES[name].worse.length });
 
 /** Counts of right answers, all on one scale from 0 to all messages. */
-const Totals = ({ rows }: { rows: [name: ReactNode, right: number, strong?: boolean][] }) => (
+const Totals = ({ rows, note = `right answers, of ${COUNT}` }: { rows: [name: ReactNode, right: number, strong?: boolean][]; note?: string }) => (
   <div className="w-full text-left">
     <Bars track label="9.5em" thick="1.2em" gap="0.5em" step={150} rows={rows.map(([name, right, strong]) => ({ label: name, value: right / COUNT, text: n(right), tone: strong ? "ink" : "quiet", strong }))} />
-    <Small className="mt-[0.4em]">right answers, of {COUNT}</Small>
+    <Small className="mt-[0.4em]">{note}</Small>
   </div>
 );
 /** From a message through your code to the next place. */
@@ -269,14 +269,14 @@ const APP = [9, 8, 6, 7, 2, 4];
 const Piles = ({ more }: { more?: boolean }) => (
   <Col>
     <Title className="!mb-0">Say these come from your app</Title>
-    <div className="grid w-full grid-cols-6 items-end gap-[0.4em]">
+    <div className="grid w-full grid-cols-3 items-end gap-[0.4em] min-[768px]:grid-cols-6">
       {TEAMS.map((team, t) => (
         <div key={team} className="flex min-w-0 flex-col items-center gap-[0.25em]">
           <span aria-hidden="true" className="flex w-[2.6em] flex-wrap-reverse content-start justify-center gap-[0.2em]">
             {range(APP[t]!).map((i) => <i key={i} className="sc-fade block size-[1.1em] rounded-[2px] bg-foreground/55" style={wait(i * 60)} />)}
             {more && team === "repairs" ? <i className="sc-drop grid size-[1.1em] place-items-center rounded-[2px] border-[1.5px] border-foreground" style={wait(900)}><PlusIcon strokeWidth={4} className="size-[80%]" /></i> : null}
           </span>
-          <span className="t-small w-full truncate border-t-[1.5px] border-muted-foreground text-muted-foreground">{team}</span>
+          <span className="t-small w-full border-t-[1.5px] border-muted-foreground text-muted-foreground">{team}</span>
         </div>
       ))}
     </div>
@@ -285,7 +285,7 @@ const Piles = ({ more }: { more?: boolean }) => (
 );
 export function PromptsTest({ at }: { at: number }) {
   if (at === 0) return (
-    <Col className="!gap-[0.45em]">
+    <Col className="!gap-[0.3em]">
       {TRIED.map((m, i) => (
         <div key={m.text} className="sc-in flex w-full flex-col gap-[0.2em]" style={wait(i * 300)}>
           <Message text={m.text} />
@@ -404,9 +404,10 @@ export function PromptsClose({ at }: { at: number }) {
   );
   if (at === 3) return (
     <Col>
-      <Box dashed>open: what does each team do?</Box>
-      <Fork to={["returns", "repairs", "payments"].map((team) => team)} />
-      <Message text={SCREWS.text} />
+      <Message text={SCREWS.text} className="!self-center" />
+      <Down />
+      <Box dashed ms={200}>open: what does each team do?</Box>
+      <Fork to={["returns", "repairs", "payments"]} />
     </Col>
   );
   if (at === 4) return <Col><Prompt lines parts={["task", "teams", "form", "message"]} lit="teams" content={{ teams: <TeamLines marked={1} /> }} /></Col>;
@@ -458,7 +459,7 @@ export function PromptsShots({ at }: { at: number }) {
   if (at === 6) return (
     <Col>
       <Small>{PROMPT.rules.length} rules</Small>
-      <div className="flex flex-wrap justify-center gap-[0.35em]">{["danger", "arrived broken", "broke later", "no parcel", "money", "two requests", "other", "orders in a message"].map((rule, i) => <Chip key={rule} on ms={i * 80}>{i + 1}. {rule}</Chip>)}</div>
+      <div className="flex flex-wrap justify-center gap-[0.35em]">{["danger", "arrived broken", "broke later", "not arrived", "money", "two requests", "other", "orders in a message"].map((rule, i) => <Chip key={rule} on ms={i * 80}>{i + 1}. {rule}</Chip>)}</div>
       <Small className="mt-[0.6em]">{PROMPT.examples.length} examples, each one case</Small>
       <div className="flex flex-wrap justify-center gap-[0.35em]">{PROMPT.examples.map(([team], i) => <Chip key={team} ms={700 + i * 80}>{team}</Chip>)}</div>
     </Col>
@@ -549,7 +550,7 @@ export function PromptsMarks({ at }: { at: number }) {
     <Col>
       <Paper tag="the form line" className="w-full text-left"><p className="t-small">{PROMPT.form}</p></Paper>
       <Paper tag="an example" className="w-full text-left"><p className="t-small font-mono"><Mark>Team:</Mark> {PROMPT.examples[0]![0]}</p></Paper>
-      <Totals rows={[["answers with “Team:”", TEAM_COLON, true]]} />
+      <Totals rows={[["with “Team:”", TEAM_COLON, true]]} note={`answers, of ${COUNT}`} />
     </Col>
   );
   return (
@@ -656,7 +657,7 @@ export function PromptsWhy({ at }: { at: number }) {
   );
   if (at === 5) return (
     <Col>
-      <div aria-hidden="true" className="grid w-full grid-cols-6 gap-[0.3em]">{range(48).map((i) => <span key={i} className="sc-in flex flex-col gap-[0.15em] rounded border bg-card p-[0.25em]" style={wait(i * 20)}><i className="block h-[2px] bg-track" /><i className="block h-[2px] w-2/3 bg-track" /><b className="t-small truncate leading-none font-semibold">{TEAMS[(i * 5 + (i >> 2)) % 6]}</b></span>)}</div>
+      <div aria-hidden="true" className="grid w-full grid-cols-4 gap-[0.3em]">{range(32).map((i) => <span key={i} className="sc-in flex flex-col gap-[0.15em] rounded border bg-card p-[0.25em]" style={wait(i * 20)}><i className="block h-[2px] bg-track" /><i className="block h-[2px] w-2/3 bg-track" /><b className="t-small leading-none font-semibold">{TEAMS[(i * 5 + (i >> 2)) % 6]}</b></span>)}</div>
       <Small>a person wrote each label</Small>
     </Col>
   );
@@ -688,9 +689,9 @@ export function PromptsTotal({ at }: { at: number }) {
         <Moves most={better} rows={[{ name: "adding the examples", better, worse }]} />
         <Small className="mt-[0.5em]">the {worse} that got worse</Small>
         <div className="flex w-full justify-center gap-[0.25em]">
-          {range(worse).map((i) => <span key={i} className={cn("sc-in grid size-[2em] place-items-center rounded-[3px] border-[1.5px] border-foreground", i < CHANGES["rules examples"].safetyWorse && "bg-accent")} style={wait(400 + i * 80)}><MinusIcon aria-hidden="true" strokeWidth={4} className="size-[60%]" /></span>)}
+          {range(worse).map((i) => <span key={i} className={cn("sc-in grid size-[2em] place-items-center rounded-[3px] border-[1.5px] border-foreground", i < CHANGES["rules examples"].safetyWorse && "bg-foreground text-background")} style={wait(400 + i * 80)}><MinusIcon aria-hidden="true" strokeWidth={4} className="size-[60%]" /></span>)}
         </div>
-        <Strong ms={900}>{CHANGES["rules examples"].safetyWorse} of them, the marked ones, are about safety</Strong>
+        <Strong ms={900}>{CHANGES["rules examples"].safetyWorse} of them, the filled ones, are about safety</Strong>
       </Col>
     );
   }
@@ -737,7 +738,7 @@ export function PromptsTotal({ at }: { at: number }) {
 /* ---------- one team, by hand ---------- */
 const HAND = { about: 10, said: 12, both: 8 };
 const Grid = ({ right }: { right: number }) => (
-  <div aria-hidden="true" className="grid w-[18em] max-w-full grid-cols-10 gap-[2px]">
+  <div aria-hidden="true" className="grid w-[17em] max-w-full grid-cols-10 gap-[2px]">
     {range(100).map((i) => <i key={i} className={cn("sc-fade grid aspect-square place-items-center rounded-[2px] border border-foreground", i < right && "bg-foreground text-background")} style={wait(i * 6)}>{i < right ? <CheckIcon strokeWidth={4} className="size-[85%]" /> : <XIcon strokeWidth={2.5} className="size-[70%]" />}</i>)}
   </div>
 );
@@ -876,7 +877,7 @@ export function PromptsShuffled({ at }: { at: number }) {
   if (at === 0) return <Wall wall={WALLS.full} moved={MOVED.orders} title={`${ORDER_RIGHT.low} to ${ORDER_RIGHT.high} right, ${ORDERS.changed} change`} />;
   if (at === 1) return (
     <Col>
-      <div className="flex w-full gap-[1em]">
+      <div className="flex w-full flex-col gap-[0.6em] min-[768px]:flex-row min-[768px]:gap-[1em]">
         <MiniWall wall={ORDER_WALLS.low} name={`lowest: ${ORDER_RIGHT.low}`} />
         <MiniWall wall={ORDER_WALLS.high} name={`highest: ${ORDER_RIGHT.high}`} />
       </div>
@@ -981,7 +982,7 @@ export function PromptsAgain({ at }: { at: number }) {
       <Small>full prompt, temperature 1</Small>
     </Col>
   );
-  if (at === 1) return <Col><Totals rows={SAMPLED.map((right, i) => [`run ${i + 1}`, right])} /><Small>full prompt, temperature 1</Small></Col>;
+  if (at === 1) return <Col><Totals rows={SAMPLED.map((right, i) => [`run ${i + 1}`, right])} note={`right answers, of ${COUNT}: full prompt, temperature 1`} /></Col>;
   return (
     <Col>
       <Box dashed><BanIcon aria-hidden="true" className="mr-[0.3em] inline size-[1.1em] align-[-0.15em]" />a model that takes no temperature</Box>
@@ -994,11 +995,11 @@ export function PromptsAgain({ at }: { at: number }) {
 
 /* ---------- where the prompt lives ---------- */
 const Versus = () => {
-  const rows = [SHOWN["rule-10"], SHOWN["rule-16"], SHOWN["rule-03"], SHOWN["order-08"]];
+  const rows = [["the screws", SHOWN["rule-10"]], ["the loose leg", SHOWN["rule-16"]], ["the charger", SHOWN["rule-03"]], ["the “7”", SHOWN["order-08"]]] as const;
   const mark = (answer: string, team: string) => <Say tone={teamIn(answer) === team ? "ok" : "bad"} className="t-small">{teamIn(answer) ?? answer}</Say>;
   return (
     <Col>
-      <Sheet head={["message", "short", "full"]} rows={rows.map((m) => [<span key="t" className="t-small block max-w-[11em] truncate text-left">{m.text}</span>, mark(m.answers.form, m.team), mark(m.answers.full, m.team)])} />
+      <Sheet head={["message", "short", "full"]} rows={rows.map(([name, m]) => [<span key="t" className="t-small">{name}</span>, mark(m.answers.form, m.team), mark(m.answers.full, m.team)])} />
     </Col>
   );
 };
@@ -1015,7 +1016,7 @@ export function PromptsHome({ at }: { at: number }) {
   if (at === 2) return (
     <Col>
       <Box>the same prompt</Box>
-      <div className="flex w-full gap-[1em]">
+      <div className="flex w-full flex-col gap-[0.6em] min-[768px]:flex-row min-[768px]:gap-[1em]">
         <MiniWall wall={WALLS.full} name={`our model: ${LADDER.full.right}`} />
         <MiniWall name="another model: run it" />
       </div>
