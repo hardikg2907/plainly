@@ -151,7 +151,7 @@ Each measured number comes from a file that a script in `scripts/` made, and nev
 - **One right answer.** Each test question has exactly one answer that its page allows. Read the whole page.
 - **All errors.** Count every kind of error, also the ones that do not fit the point. Read the raw answers behind the main number.
 - **Ours or everybody’s.** “A program does this” needs a source. Without one, write “our program” or “our model”. Say once that it is a small model, where it first answers. Its exact name and version stand in `docs/SOURCES.md`, not in the lesson.
-- **Luck.** Several answers to one question are one test. When fewer than about 30 cases stand behind a difference, do not write that one way is better. Say what to do next, or teach the calculation with example numbers. Two results that are nearly the same do not prove that a change has no effect: write “does not show a difference”, and never “shows no difference”.
+- **Luck.** Several answers to one question are one test. When a model samples, give each question its own seed: with one seed for all, their mistakes come together, and the totals of the runs differ far too much. When fewer than about 30 cases stand behind a difference, do not write that one way is better. Say what to do next, or teach the calculation with example numbers. Two results that are nearly the same do not prove that a change has no effect: write “does not show a difference”, and never “shows no difference”.
 - **The reason.** When a tool made a result worse, say why anybody still uses it. When nobody knows the cause, say that.
 
 The conditions of each test (how many cases, who wrote them, what was not tested) stand in `docs/SOURCES.md`. The lesson says only what changes a decision of the reader.

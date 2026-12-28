@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createServer, isRunnableDevEnvironment, type Plugin, type PluginOption, type Rollup } from "vite";
+import type { EvaluatedModules } from "vite/module-runner";
 import { LESSON_IDS } from "../src/content/order.ts";
 import type * as Agents from "./agents.ts";
 import { toHtml } from "./html.ts";
@@ -22,19 +23,20 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   home: { js: 107, html: 10 },
   // Course, Practice and Interview load the drawings of all lessons, with their movements. A planned chapter also loads the objects of the first page. 120, because the drawings with a movement are longer.
   course: { js: 120, html: 11 },
-  // 182, because the shared code holds the line of every lesson, and the start of a lesson plays its drawing.
+  // 184, because the shared code holds the line of every lesson, and the start of a lesson plays its drawing.
   // 27, because a lesson page repeats all its words for a reader without scripts, and the longest takes 26 KB.
-  lesson: { js: 182, html: 27 },
-  // 134, for the same shared code.
-  round: { js: 134, html: 11 },
-  practice: { js: 110, html: 11 },
-  interview: { js: 110, html: 11 },
+  lesson: { js: 184, html: 27 },
+  // 136, for the same shared code.
+  round: { js: 136, html: 11 },
+  // 112 for both, because they draw every lesson.
+  practice: { js: 112, html: 11 },
+  interview: { js: 112, html: 11 },
   question: { js: 106, html: 11 },
-  // 115, because one file holds the text of all drills, about 0.6 KB for each.
-  drill: { js: 115, html: 11 },
+  // 119, because one file holds the text of all drills, about 0.6 KB for each, and 1.5 KB for one with several jobs.
+  drill: { js: 119, html: 11 },
   project: { js: 117, html: 11 },
-  // 116, because the words page loads the text of every word and the small drawing of every lesson.
-  words: { js: 116, html: 4 },
+  // 118, because the words page loads the text of every word and the small drawing of every lesson.
+  words: { js: 118, html: 4 },
   // Progress shows the course as a picture.
   other: { js: 130, html: 11 },
 };
@@ -72,6 +74,22 @@ function needs(start: Chunk[], all: Chunk[]) {
   return [...out];
 }
 
+/** Files that hold only data, so every page can share one copy. The search results behind them take most of the time of a page. */
+const DATA = /\/src\/(?:content\/|data\/|lib\/(?:search|measured)\.ts|[\w/-]+\.data\.ts)/;
+/** Forgets every module that can remember an earlier page. Data stays, but only when all that it imports is data too. */
+export function forget(modules: EvaluatedModules) {
+  const all = modules.idToModuleMap, kept = new Map<string, boolean>();
+  const keep = (id: string): boolean => {
+    const old = kept.get(id);
+    if (old !== undefined) return old;
+    // Set before the imports are read, so that two files that import each other do not loop.
+    kept.set(id, DATA.test(id));
+    const ok = DATA.test(id) && [...(all.get(id)?.imports ?? [])].every(keep);
+    kept.set(id, ok);
+    return ok;
+  };
+  for (const [id, node] of [...all]) if (!keep(id)) modules.removeModule(node);
+}
 /** The files that import() asked for since the last page. They tell which files a page loads, so nobody keeps a list. */
 const asked = new Set<string>();
 const watchImports = (): Plugin => ({
@@ -159,10 +177,11 @@ export const pages = (site: string): PluginOption => ({
 
     (globalThis as { askedFor?: (file: string) => void }).askedFor = (file) => asked.add(file);
     const sizes: Size[] = [];
+    const weights = new Map(all.map((c) => [c, zipped(c.code)]));
     for (const path of [...agents.PATHS, ...Object.keys(agents.SAME)]) {
-      // A fresh copy for each page, because a part that an earlier page loaded would not be asked for again.
+      // A fresh copy of the app for each page, because a part that an earlier page loaded would not be asked for again.
       asked.clear();
-      ssr.runner.clearCache();
+      forget(ssr.runner.evaluatedModules);
       const { write }: typeof Written = await ssr.runner.import(`${SRC}written.tsx`);
       const html = await write(path);
       if (/<script|<template|<!--\$[?!]-->/.test(html)) this.error(`${path} is not complete without a script.`);
@@ -177,7 +196,7 @@ export const pages = (site: string): PluginOption => ({
       if (path === "/") index.source = page;
       else this.emitFile({ type: "asset", fileName: `${path.slice(1)}.html`, source: page });
       const code = [...main, ...own];
-      const weighed = code.map((c) => ({ name: c.fileName, kb: zipped(c.code) })).sort((a, b) => b.kb - a.kb);
+      const weighed = code.map((c) => ({ name: c.fileName, kb: weights.get(c)! })).sort((a, b) => b.kb - a.kb);
       sizes.push({ path, js: weighed.reduce((sum, c) => sum + c.kb, 0), html: zipped(page), files: weighed.map((c) => `${c.kb.toFixed(1).padStart(6)} KB  ${c.name}`) });
     }
     await server.close();

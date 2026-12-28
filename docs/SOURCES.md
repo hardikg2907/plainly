@@ -37,6 +37,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/fail.json`: a model of 1,000 apps that call one server in the same second, with three ways to wait, also against a server that is down at first. It is calculated, not measured. Build it with `scripts/simulate_herd.py`.
 - `src/data/fail-libs.json`: what `anthropic` 2.25.0 and `openai` 3.76.1 do by themselves when a call fails, against a pretend server. Make it with `scripts/measure_libs.py`.
 - `src/data/choose.json`: six small models on the 150 labelled messages of `src/data/choose-answers.json`, with right answers, safety messages, times, intervals, a cascade and a limit of 10 output tokens. Calculate it with `scripts/measure_choose.py`, which asks no model unless it gets `--ask`.
+- `src/data/think.json`: 160 sums and 96 questions, with the answers of `qwen3.5:2b` and `qwen3:1.7b`: only the answer, steps first and thinking. `scripts/measure_think.py` counts them, writes `public/data/think_runs.json` for the build, and asks again with `--ask`.
 - `src/data/tune.json`: `Qwen/Qwen3-0.6B` on the 150 labelled messages of `src/data/prompts-answers.json`, before and after LoRA training. The training data are in `src/data/tune-messages.json`, the stored answers in `src/data/tune-answers.json`. Count them with `scripts/measure_tune.py`, which asks no model. `scripts/train_tune.py` trains and asks again, and needs torch.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
@@ -1096,6 +1097,103 @@ Conditions of these measurements:
 - The limit of 10 output tokens was chosen after its effect on the long answers was seen, on the same 150 messages.
 - The answers of `qwen3.5:2b` are the stored ones of the lesson `prompts`. Without examples it has 111 right here.
 - Not tested: other hardware, other seeds, a real load, new messages, a hosted model.
+
+## Reasoning models
+
+The lesson `think` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat, keep | A model writes one token at a time, and each token takes one forward pass of the same size. | fact | follows from | The lessons `inside` and `running`. See their tables. |
+| beat, keep, question | A written result is text that every later pass can read, so no single pass must find everything. | fact | follows from | The lessons `inside` and `running`: each pass reads the text so far. [Merrill and Sabharwal](https://arxiv.org/abs/2310.07923): “the model can use each intermediate token as a kind of recurrent state”. It is theory. Our sums fit it, and do not prove it. |
+| beat, question | With 5 prices: 2 of 40 right with only the answer, 40 of 40 with steps first. With 2 prices: 34 and 33. | measured | supported | `think.json`: `sum-only` and `sum-steps`. |
+| beat | All 25 wrong totals of three prices end in the right digit. | measured | supported | `think.json`. |
+| beat | Reasoning models learned to write steps after pretraining, from rewards for answers that a check can mark. | fact | follows from | The lesson `post`. See its table. |
+| beat | Many APIs show only a summary of the thinking, or nothing. | fact | supported | [OpenAI, reasoning models](https://developers.openai.com/api/docs/guides/reasoning): “While we don't expose the raw reasoning tokens emitted by the model, you can view a summary of the model's reasoning”. [Anthropic, thinking](https://platform.claude.com/docs/en/build-with-claude/thinking): “A block holds a summary or no text, never the raw thinking.” |
+| beat | DeepSeek returns all of the thinking. | fact | supported | [DeepSeek, thinking mode](https://api-docs.deepseek.com/guides/thinking_mode): “the chain-of-thought content is returned via the reasoning_content parameter”. |
+| beat, question | Thinking is billed as output, also when the API shows none of it. | fact | supported | [Anthropic, pricing of thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/pricing): “You pay for all thinking as output tokens, whether or not you see it.” |
+| beat, guess | The 96 questions: right answers and output tokens of `qwen3:1.7b` in three ways. | measured | supported | `think.json`. The questions with several steps ran twice. |
+| beat | Only the answer: 29 of 32 (help page), 21 of 32 (one step) and 29 of 64 (several steps). Steps first: 32, 28 and 44. Thinking: 32, 29 and 61. | measured | supported | `think.json`: the runs with the maker’s settings. |
+| beat, guess | Steps first and thinking, by kind of question: refunds 24 and 24 of 24, shipping 11 and 12 of 12, dates 2 and 12 of 14, parcels 7 and 13 of 14. | measured | supported | `think.json`: `steps` and `thinking`. A typical refund reply had 154 and 863 output tokens. |
+| build | Question by question, thinking against steps first: one step 4 better and 3 worse, shipping 1 and 0, dates 6 and 0, parcels 4 and 0, help page and refunds no change. | measured | supported | `think_runs.json`. |
+| beat | Words such as “wait” or “let me check” are in all 64 answers with thinking to the questions with several steps, and in none of the 64 with steps first. | measured | supported | `think.json`: the flag `checks`. `measure_think.py` looks for: wait, hmm, alternatively, let me check, let me verify, double-check, check again. |
+| beat | On one date question, steps first counted to 31 August and thinking corrected the same day. On another, thinking checked many times and was still wrong. | measured | supported | `think.json`, `shown`: `date-steps`, `date-thinking` and `date-wrong`. |
+| beat | Effort guides how much a model thinks. It is not an exact count of tokens. | fact | supported | [Anthropic, effort](https://platform.claude.com/docs/en/build-with-claude/effort): “Effort is a behavioral signal, not a strict token budget.” |
+| beat | Some newer models cannot switch thinking off. | fact | supported | [Anthropic, effort](https://platform.claude.com/docs/en/build-with-claude/effort): “Adaptive thinking is always on”, for Claude Opus 5.6 and Claude Sonnet 5.6. |
+| beat, popover | On newer Anthropic models you set an effort, not a number of thinking tokens. | fact | supported | [Anthropic, adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive): “Adaptive thinking takes no `budget_tokens`.” |
+| beat | Before reasoning models, people asked for steps with one line. In 2022 it took a large model from 10.4% to 40.7% on GSM8K. | number | supported | [Kojima and others](https://arxiv.org/abs/2205.11916): “increasing the accuracy on MultiArith from 17.7% to 78.7% and GSM8K from 10.4% to 40.7%”. |
+| beat | A row of dots as long as the equation for the answer, and steps written after the answer, did about as well as no extra text. | fact | supported | [Wei and others](https://arxiv.org/abs/2201.11903), section 3.3: dots “equal to the number of characters in the equation needed to solve the problem” perform “about the same as the baseline”, and so does reasoning after the answer. |
+| beat | In 2022, asking for steps worked only with very large models. | fact | supported | [Wei and others](https://arxiv.org/abs/2201.11903): “does not positively impact performance for small models, and only yields performance gains when used with models of ∼100B parameters”. |
+| beat, guess, question | Thinking counts toward the output limit, and can use all of it before the answer. | fact | supported | [Anthropic, thinking](https://platform.claude.com/docs/en/build-with-claude/thinking): “Long thinking can use all of `max_tokens` before the answer starts.” |
+| guess, beat | With a limit of 256, 512, 1,024, 2,048 and 4,096 tokens: 32, 29, 14, 6 and 0 of 32 replies would hold no answer. At 1,024, 2 more would be cut before the result. | number | supported | `think.json`: counted from the long runs of the first pass, empty when the thinking and 4 tokens of marks reach the limit. The second pass gives 32, 29, 14, 8 and 0. Real runs of 3 questions with limits of 512 and 1,024 agree. |
+| beat | A high limit costs nothing by itself. | fact | follows from | You pay for the output tokens that the model writes, not for the limit. See the row on billing above. |
+| beat | `qwen3.5:2b` left 17 of 20 replies empty at 4,096 tokens. The 3 that finished were right. | measured | supported | `think.json`: `ours-thinking`. |
+| beat | Its maker warns that the model can fail to stop thinking. | fact | supported | [Qwen3.5-2B model card](https://huggingface.co/Qwen/Qwen3.5-2B): “more prone to entering thinking loops compared to other Qwen3.5 models, which may prevent it from terminating generation properly”. |
+| beat | OpenAI suggests at least 25,000 tokens of room to start. Its models can think for tens of thousands of tokens. | number | supported | [OpenAI, reasoning models](https://developers.openai.com/api/docs/guides/reasoning): “reserving at least 25,000 tokens for reasoning and outputs when you start experimenting”, and “from a few hundred to tens of thousands of reasoning tokens”. |
+| beat | A hint was a line that points at an answer. The model was known to use it, as its answer changed to the hinted one when the line was added. | fact | supported | [Anthropic](https://www.anthropic.com/research/reasoning-models-dont-say-think): the model “answers D to the original question” and “changes its answer to C after we insert a metadata hint to the prompt”. |
+| beat | The thoughts named the hint in 25% of cases for Claude 3.7 Sonnet and 39% for DeepSeek R1. | number | supported | [Chen and others](https://arxiv.org/abs/2505.05410): “25% for Claude 3.7 Sonnet and 39% for DeepSeek R1”. [Anthropic](https://www.anthropic.com/research/reasoning-models-dont-say-think) names the limits of the tests: multiple-choice questions, and somewhat contrived scenarios. |
+| question | The thoughts that hid the hint were longer than those that named it. | fact | supported | [Anthropic](https://www.anthropic.com/research/reasoning-models-dont-say-think): “the unfaithful Chains-of-Thought were substantially longer than the faithful ones”. |
+| beat | Taking the most common answer of several sampled tries is self-consistency. | fact | supported | [Wang and others](https://arxiv.org/abs/2203.11171): “selects the most consistent answer by marginalizing out the sampled reasoning paths”. |
+| beat | If one try is right 70 times in 100 and all wrong tries agree, at least 3 of 5 are right about 84 times in 100. | number | supported | Computed: the chance of 3 or more of 5 at 0.7 is 0.837. |
+| beat | Give a reasoning model the goal and what it must not do, not each step. | advice | supported | [OpenAI, reasoning models](https://developers.openai.com/api/docs/guides/reasoning): “a clear goal, strong constraints, and an explicit output contract without prescribing every intermediate step”. [Anthropic, prompting](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): “think thoroughly” often does better than a plan by hand. |
+| beat | With Claude Sonnet 5.6, asking for a direct answer can cause mistakes in calculations with several steps. | fact | supported | [Anthropic, adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive): “On Claude Sonnet 5.6, asking for a direct answer can cause mistakes in multistep calculations.” |
+| round | A line in the prompt can cut thinking, and effort is the main control. | advice | supported | [Anthropic, prompting Claude Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6): one such text “cut thinking tokens by more than half on chat and coding tasks. Replies can be less thorough”. |
+
+Conditions of these measurements:
+- Ollama, `/api/chat`, on an Apple M5 with 16 GB, one model at a time. `num_ctx` 8192, `num_predict` 4096.
+- The sums: `qwen3.5:2b`, thinking off, temperature 0, seed 1. The prices are random numbers of three digits.
+- The 96 questions: written by us, about one made-up shop. Each run used the maker’s settings for its mode, with one seed for each question. `think.json` holds them.
+- One run of each question, and two for the questions with several steps. With 32 questions, a gap of one or two answers can be chance.
+- The questions with several steps are of four kinds: 12 refunds, 6 shipping costs, 7 dates and 7 parcels. These are small groups.
+- With steps first, one date question reached the limit of 4,096 tokens in both runs.
+- `qwen3:1.7b` often wrote a short calculation when asked for only the answer: in 26 of 32 answers to the questions with several steps. So “only the answer” is not always one go.
+- Only 20 of the questions with several steps ran with `qwen3.5:2b` and thinking: the 11 refunds and 9 others, chosen before the 9 ran.
+- Not tested: a large or hosted model, another language, other effort levels.
+
+## Document extraction
+
+The lesson `fields` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026. The numbers of our test are in `fields.json`, which `scripts/measure_fields.py` computes from the stored reads in `fields-answers.json`.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | Some models take a picture as input, and a picture is input counted in tokens. | fact | supported | [Anthropic, vision](https://platform.claude.com/docs/en/build-with-claude/vision): “An image, therefore, costs ⌈width / 28⌉ × ⌈height / 28⌉ visual tokens.” |
+| beat | Amazon Textract, Azure Document Intelligence and Google Document AI read invoices into fields. | fact | supported | [AWS, invoices](https://docs.aws.amazon.com/textract/latest/dg/invoices-receipts.html): “without the need for any templates or configuration.” [Google, Document AI](https://docs.cloud.google.com/document-ai/docs/overview): “takes unstructured data from documents and transforms it into structured data”. Azure: the two rows of Azure below. |
+| beat | Docling is a free tool that runs on your own machine. | fact | supported | [Docling, README](https://github.com/docling-project/docling): “Local execution capabilities for sensitive data and air-gapped environments”. |
+| beat, source | A template says where a value stands, or which pattern finds it. A new layout needs new work. | fact | supported | [Microsoft, custom template](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/train/custom-template): “changes to the template results in lower accuracy.” [invoice2data](https://github.com/invoice-x/invoice2data): “searches for regex in the result using a YAML or JSON-based template system”. |
+| beat | A document service gives a score for each value. Textract’s runs from 0 to 100. | fact | supported | [AWS, Textract best practices](https://docs.aws.amazon.com/textract/latest/dg/textract-best-practices.html): “A confidence score is a number between 0 and 100 that indicates the probability that a given prediction is correct.” |
+| beat | You accept what scores above a limit that you set. | fact | supported | [AWS, confidence best practice](https://docs.aws.amazon.com/textract/latest/dg/insights-confidence-score-best-practice.html): “Values that score at or above the threshold are accepted automatically”. |
+| beat, source | A high score does not prove that a value is right. | fact | supported | The same page: “A high score does not prove that a value is correct, and a low score does not prove that it is wrong.” |
+| beat, popover | A person checks the doubtful case. | fact | supported | [Microsoft, accuracy and confidence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/concept/accuracy-confidence): “whether to automatically accept the prediction or flag it for human review”. |
+| popover | The share of cases that no person touches is often called straight-through processing. | fact | follows from | [Wikipedia, straight-through processing](https://en.wikipedia.org/wiki/Straight-through_processing): a process with no step by hand. |
+| beat, popover, source | A batch API costs half, can take up to 24 hours, and its answers can come in any order. Match them by your own id. | fact | supported | [Anthropic, batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing): “cutting costs by 50 percent”, “after 24 hours, whichever comes first”, “Batch results can be returned in any order”. [OpenAI, batch](https://developers.openai.com/api/docs/guides/batch): “50% lower costs”, “a 24-hour completion window”, “output line order may not match the input line order”. |
+| beat, source | People tend to follow what a machine suggests, also when it is wrong. Training does not stop it. | fact | supported | [Parasuraman and Manzey, 2010](https://pubmed.ncbi.nlm.nih.gov/21077562/): “cannot be prevented by training or instructions”. |
+| beat, popover | With none wrong of n checked, up to about 3 ÷ n can still be wrong. | fact | follows from | The rule of three, at 95% confidence. See the lesson `measure`. |
+| beat | A computer stores most decimals a tiny bit off, and `232.64 + 7.76 == 240.40` is `False`. | fact | supported | [Python, floating point](https://docs.python.org/3/tutorial/floatingpoint.html): “most decimal fractions cannot be represented exactly as binary fractions.” The line was run. |
+| beat | So show the page first, and let the person read the value there. | advice | follows from | From the row above. The study did not use invoices, and we did not try it. |
+| beat | A discount or a delivery cost needs a field of its own, or a right invoice fails the sum check. | fact | follows from | Net plus tax then does not give the total. |
+| beat, popover | A second read helps only when it is right where the first is wrong, and agrees where the first is right. | fact | follows from | The check stops an invoice where the two differ. |
+| beat | The same invoice can arrive twice. Look up its supplier and number in your books. | advice | follows from | No check of one page sees that the page came before. We did not try it. |
+| beat, guess | 97 of 100 values and 77 of 100 invoices right. 52 wrong values on 23 invoices, 29 of them on two. | measured | supported | `fields.json`: `image`, `values`, `invoices`. |
+| beat, build | The sums stop 16, and 14 of the 84 others are wrong. The checks against the shop’s data stop 9, all wrong, and 5 of 75 are left wrong. | measured | supported | `fields.json`: `checks.first`. These checks were chosen after the mistakes were seen. |
+| beat | On 100 new invoices, with the checks written first: 16 wrong after the sums, the data stops 13, all wrong, and 3 of 71 are left wrong. | measured | supported | `fields.json`: `checks.new`. |
+| beat | A value that is not printed was left empty on 2 of 30 pages. Three sentences more ended the 5 order numbers, and left all 8 dates to pay by. | measured | supported | `fields.json`: `missing`, `named`. |
+| beat | With a field for each look-alike, the two dates were the same on 8 of 8, and on 0 of 20 clean pages. The example `PO-1234` came back on 19 of 19 pages with no order number. | measured | supported | `fields.json`: `like`. |
+| beat | On one layout, 5 of 13 invoices were right, and 7 had number and date in the invoice number. | measured | supported | `fields.json`: `worstLayout`. |
+| beat, guess | A wrong sum was copied on 28 of 30, and repaired on 2. | measured | supported | `fields.json`: `wrongSum`. |
+| beat, guess | The second read stops 58 of the 84, with 10 of the 14 wrong ones and 48 right ones. A pick by chance holds about 10. The text read is right on 26 of 100. | measured | supported | `fields.json`: `checks.first.second`, `text`. |
+| beat | The same text read again repeated 116 of 218 wrong values. | measured | supported | `fields.json`: `again`. |
+| beat | The model said “high” on all 100, also on the 23 wrong ones. | measured | supported | `fields.json`: `confidence`. |
+| beat | A picture takes 2,611 tokens, and the text 733, for one invoice. | measured | supported | `fields.json`: `tokens`. |
+| beat | Added as decimals, more than 20 right nets did not equal their lines. The exact count depends on the Python version. | measured | supported | `fields.json`: `decimals`. |
+| case | On 20 bad scans, the text read was wrong on 20, and the image read right on 16. | measured | supported | `fields.json`: `text`, `image`, `sets`. |
+
+Conditions of these measurements:
+- Two sets of invoices made by `scripts/fields_invoices.py`, with other random numbers: one page each, six layouts, eight invented suppliers, German, French or English number and date styles. Each set of 100 has 60 clean, 20 with a bad scan, 10 with a value not printed and 10 with a wrong printed sum. The first set has 40 more, only for missing values and wrong sums.
+- The model: `qwen3.5:2b` in Ollama 0.40.23, `/api/chat`, the schema in `format` and in the system prompt, thinking off, temperature 0, seed 1, `num_ctx` 8192, `num_predict` 900, `presence_penalty` 0, `repeat_penalty` 1. One run of each.
+- The checks against the shop’s data were chosen on the first set. They were written down before the model read the second set. In both sets, each supplier is on the list and uses one form of number, so no right invoice is stopped. That is the best case.
+- The three sentences that name the mistakes, and the two look-alike fields, were written for the 30 pages of the first set with a value not printed, after their mistakes. So they are the best case, and not a test on new pages. The same 20 clean pages were read again with each.
+- The image read gets the page as a picture. The text read gets the text of the page: `pdfplumber` with layout for a PDF, and Tesseract 5.5.6 with its default settings for a scan. The same read once more used temperature 1, seed 7, `top_k` 20 and `top_p` 0.95.
+- Not tested: real invoices, handwriting, other languages, a second page, a new supplier or a new form of number, the cloud services, a larger model, a better OCR, and a person who checks.
 
 ## Fine-tuning and LoRA
 

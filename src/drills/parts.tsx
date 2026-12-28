@@ -10,7 +10,7 @@ import { STILL } from "@/lib/media";
 import { get, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { useStudyMoment } from "@/streak/use-moment";
-import { preloadKind } from "./kinds";
+import { preloadKind, viewOf } from "./kinds";
 import { clock, drillsOf, nextDrill, SECTIONS, sectionOf } from "./logic";
 
 // They stand in their own file, because a lesson uses them too and must not load the texts of all drills.
@@ -73,7 +73,7 @@ export function DrillEnd({ drill, children }: { drill: Drill; children?: ReactNo
       </div>
       {moment ? null : children}
       <div className="flex flex-wrap items-center gap-3">
-        <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(next.kind)}>Next: {drillOf(next.id)!.title}</Link></Button>
+        <Button asChild><Link to={`/drills/${next.id}`} onMouseEnter={() => preloadKind(viewOf(drillOf(next.id)!))}>Next: {drillOf(next.id)!.title}</Link></Button>
         <Button asChild variant="ghost"><Link to={SECTIONS[section].to}>{section === "interview" ? "Back to Interview" : "All drills"}</Link></Button>
       </div>
       {moment ? <><div className="moment-panel">{moment}</div>{children}</> : null}

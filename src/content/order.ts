@@ -19,6 +19,8 @@ export const LESSON_IDS = [
   "prompts",
   "json",
   "fail",
+  "think",
   "choose",
+  "fields",
   "tune",
 ];

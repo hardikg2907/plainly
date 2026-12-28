@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isListed, LESSONS } from "@/content/lessons";
 import { ideaMinutes } from "@/content/minutes";
 import { lineOf } from "@/content/lines";
-import type { Draft } from "@/lib/store";
+import type { Draft, Progress } from "@/lib/store";
 import { deep } from "./deep.fixture";
 import { lessonState, nameAt, partsOf, placeAtEnd, placeIn } from "./place";
 
@@ -23,9 +23,14 @@ describe("the place in a lesson", () => {
   });
   it("counts the same with a full lesson and with its line on the course page", () => {
     LESSONS.filter(isListed).forEach((l) => {
-      const line = lineOf(l.id);
-      const p = { lessons: { [l.id]: { step: nameAt(l, 4), done: null } }, drafts: {}, gaps: {} };
-      expect(placeIn(line, p)).toEqual(placeIn({ ...l, idea: ideaMinutes(l) }, p));
+      const line = lineOf(l.id), end = l.steps.length + 1;
+      const same = (step: number, draft?: Partial<Draft>, gaps: Progress["gaps"] = {}) => {
+        const p = { lessons: { [l.id]: { step: nameAt(l, step), done: null } }, drafts: draft ? { [`l-${l.question}`]: { day: "2026-12-24", stage: "write" as const, text: "", set: 0, picks: [], at: 0, ...draft } } : {}, gaps };
+        expect(placeIn(line, p), `${l.id}, step ${step}`).toEqual(placeIn({ ...l, idea: ideaMinutes(l) }, p));
+      };
+      for (let step = 0; step <= end; step++) same(step);
+      for (const draft of [{}, { stage: "compare" }, { stage: "cases" }, { stage: "cases", picks: [0, 0], at: 1 }] satisfies Partial<Draft>[]) same(end, draft);
+      l.steps.forEach((s, i) => { if (s.kind === "build") same(i + 1, undefined, { [l.id]: { [s.id]: { at: 1, typed: [], right: [["x"]], shown: [] } } }); });
     });
   });
   it("only grows, and is full only after the last case", () => {

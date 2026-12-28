@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down, Right, Sheet } from "./parts";
 import { Answer, Box, CHANGED_LOOK, Chip, Col, CountBar, Division, Group, Key, Labelled, Legend, LOOK, Message, MiniWall, move, Moves, percent, Prompt, RIGHT_LOOK, Shared, Small, Strong, teamIn, TEAMS, Totals, Wall } from "./prompts-parts";
-import { AGAIN, CABLE, CHANGES, CHARGER, COUNT, KEYWORDS, LADDER, LOOSE_LEG, MOVED, ORDER_RIGHT, ORDER_TEAMS, ORDER_WALLS, ORDERS, PER_KIND, PROMPT, REPLIES, SAFETY, SAID, SAMPLED, SAMPLED_RIGHT, SCREWS, SECOND_LOOK, SEVEN, SHOWN, SORTER, TEN_KEPT, TEN_REPLY, THREE_REPLY, TRIED, TWICE, WALLS } from "./prompts.data";
+import { AGAIN, CABLE, CHANGES, CHARGER, COUNT, KEYWORDS, LADDER, MOVED, ORDER_RIGHT, ORDER_TEAMS, ORDER_WALLS, ORDERS, PER_KIND, PROMPT, REPLIES, SAFETY, SAID, SAMPLED, SAMPLED_RIGHT, SCREWS, SECOND_LOOK, SEVEN, SHOWN, SORTER, TEN_KEPT, TEN_REPLY, THREE_REPLY, TRIED, TWICE, WALLS } from "./prompts.data";
 import { Bars, Formula, Mark, now, Paper, range, Say, Title, wait } from "./shapes";
 
 /* ---------- the older ways ---------- */
@@ -366,7 +366,7 @@ export function PromptsAgain({ at }: { at: number }) {
     <Col>
       <Message text={TWICE.message} />
       <div className="grid w-full grid-cols-2 gap-[0.8em]">
-        {TWICE.answers.map((answer, i) => <Answer key={i} text={answer} label={`run ${i + 1}`} tone={teamIn(answer) === LOOSE_LEG.team ? "ok" : "bad"} className="!items-center !self-start" />)}
+        {TWICE.answers.map((answer, i) => <Answer key={i} text={answer} label={`run ${i + 1}`} tone={teamIn(answer) === SCREWS.team ? "ok" : "bad"} className="!items-center !self-start" />)}
       </div>
       <Small>full prompt, temperature 1</Small>
     </Col>

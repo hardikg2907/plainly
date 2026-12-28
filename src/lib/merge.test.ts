@@ -17,12 +17,22 @@ const wrongIn = (both: string) => {
 /** What stands before the last colon outside of brackets, such as `hover:`. */
 const modifier = (c: string) => c.match(/^(?:(?:\[[^\]]*\]|\([^)]*\)|[^:[(])*:)*/)![0];
 
-// Two classes can only replace each other when their modifiers are the same, so these are all the pairs that matter.
+/** The full tailwind-merge drops the first of two equal classes, but only when it knows the class. */
+const known = (c: string) => full(`${c} ${c}`) === c;
+/** One class of each kind. Two classes are the same kind when each replaces the other. */
+const kindsOf = (classes: string[]) => classes.reduce<string[]>((kinds, c) => (kinds.some((k) => full(`${k} ${c}`) === c && full(`${c} ${k}`) === k) ? kinds : [...kinds, c]), []);
+/** All pairs are over two million. So each class meets one class of each kind, in both orders, and names that are not from Tailwind also meet each other. */
+const pairsOf = (classes: string[]) => {
+  const names = classes.filter((c) => !known(c));
+  return [...kindsOf(classes.filter(known)).flatMap((kind) => classes.flatMap((c) => [[c, kind], [kind, c]])), ...names.flatMap((a) => names.map((b) => [a, b]))];
+};
+
+// Two classes can only replace each other when their modifiers are the same.
 it("merges the classes of this site as the full tailwind-merge does", () => {
-  const all = [...new Set(files.flatMap(lists))], classes = [...new Set(all.flatMap((l) => l.split(" ")))].map((c) => [c, modifier(c)] as const);
+  const all = [...new Set(files.flatMap(lists))], classes = [...new Set(all.flatMap((l) => l.split(" ")))];
   expect(all.length).toBeGreaterThan(500);
   const wrong = all.flatMap((a, i) => wrongIn(`${a} ${all[(i + 1) % all.length]}`));
-  for (const [a, when] of classes) for (const [b, then] of classes) if (when === then) wrong.push(...wrongIn(`${a} ${b}`));
+  for (const when of new Set(classes.map(modifier))) for (const pair of pairsOf(classes.filter((c) => modifier(c) === when))) wrong.push(...wrongIn(pair.join(" ")));
   expect([...new Set(wrong)].slice(0, 5)).toEqual([]);
 }, 60_000);
 

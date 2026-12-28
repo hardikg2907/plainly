@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { EvaluatedModules } from "vite/module-runner";
 import { expect, it } from "vitest";
 import { write } from "../src/written";
 import { lessonMarkdown, metaOf } from "./agents";
-import { head, kindOf, waits, weigh, withText } from "./pages";
+import { forget, head, kindOf, waits, weigh, withText } from "./pages";
 
 const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const SITE = "https://example.com";
@@ -57,4 +58,12 @@ it("stops the build for the largest page of a kind, and names its files", () => 
   const { faults, lines } = weigh(sizes, limits);
   expect(lines).toHaveLength(4);
   expect(faults).toEqual(["lesson: 120.0 of 100 KB JavaScript (/lesson/rag)\n    rag.js", "lesson: 9.0 of 5 KB HTML (/lesson/embed)"]);
+});
+
+it("keeps only data between two pages, and no data that imports a part of the app", () => {
+  const modules = new EvaluatedModules(), imports = { "/src/content/a.ts": ["/src/lib/search.ts"], "/src/lib/search.ts": [], "/src/lesson/scenes/a.data.ts": ["/src/content/a.ts"], "/src/content/b.ts": ["/src/lib/store.ts"], "/src/content/c.ts": ["/src/content/b.ts"], "/src/lib/store.ts": [], "/src/routes.ts": ["/src/content/a.ts"] };
+  for (const [id, own] of Object.entries(imports)) own.forEach((i) => modules.ensureModule(id, id).imports.add(i));
+  for (const id of Object.keys(imports)) modules.ensureModule(id, id);
+  forget(modules);
+  expect([...modules.idToModuleMap.keys()].sort()).toEqual(["/src/content/a.ts", "/src/lesson/scenes/a.data.ts", "/src/lib/search.ts"]);
 });

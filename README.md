@@ -47,7 +47,7 @@ npm run dev        # http://localhost:4801
 
 ### Publish it
 
-A push to `main` publishes the site. Vercel runs the tests and the build first, and when one of them fails, the old version stays online. A push to another branch makes a private preview with its own address.
+A push to `main` publishes the site. Vercel builds it while GitHub Actions runs the tests in four parts. When the build fails, the old version stays online. When a test fails, it stays online only if the check `Tests` is on under Deployment Checks in the Vercel project. A push to another branch makes a private preview with its own address.
 
 To go back to an earlier version, choose it in the Vercel project `learnplainly` and press Promote, or run `vercel rollback`.
 
