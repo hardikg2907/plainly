@@ -2485,27 +2485,27 @@
     171
    ],
    "full-03": [
-    "```json\n{\n  \"order\": \"D-33920\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79\n}\n```",
+    "{\n  \"order\": \"D-33920\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79\n}",
     "stop",
     178
    ],
    "full-04": [
-    "```json\n{\n  \"order\": \"D-60418\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 35.5,\n  \"price\": 35.50\n}\n```",
+    "```json\n{\n  \"order\": \"D-60418\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 35.50,\n  \"price\": 35.50\n}\n```",
     "stop",
     174
    ],
    "full-05": [
-    "```json\n{\n  \"order\": \"D-27754\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 310\n}\n```",
+    "```json\n{\n  \"order\": \"D-27754\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 310.0\n}\n```",
     "stop",
     177
    ],
    "full-06": [
-    "{\n  \"order\": \"D-90122\",\n  \"item\": \"shelf\",\n  \"quantity\": 3,\n  \"price\": 25\n}",
+    "```json\n{\n  \"order\": \"D-90122\",\n  \"item\": \"shelf\",\n  \"quantity\": 3,\n  \"price\": 25\n}\n```",
     "stop",
     169
    ],
    "full-07": [
-    "```json\n{\n  \"order\": \"14836\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": \"19.99\"\n}\n```",
+    "```json\n{\n  \"order\": \"D-14836\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 19.99\n}\n```",
     "stop",
     168
    ],
@@ -2530,12 +2530,12 @@
     174
    ],
    "full-12": [
-    "```json\n{\n  \"order\": \"D-64270\",\n  \"item\": \"keyboard\",\n  \"quantity\": 2,\n  \"price\": 59\n}\n```",
+    "```json\n{\n  \"order\": \"64270\",\n  \"item\": \"keyboard\",\n  \"quantity\": 2,\n  \"price\": 59\n}\n```",
     "stop",
     170
    ],
    "full-13": [
-    "```json\n{\n  \"order\": \"D-29916\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 24.5\n}\n```",
+    "```json\n{\n  \"order\": \"D-29916\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 24.50\n}\n```",
     "stop",
     178
    ],
@@ -2555,7 +2555,7 @@
     172
    ],
    "full-17": [
-    "{\n  \"order\": \"D-25094\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}",
+    "```json\n{\n  \"order\": \"D-25094\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}\n```",
     "stop",
     178
    ],
@@ -2565,22 +2565,22 @@
     170
    ],
    "full-19": [
-    "{\n  \"order\": \"D-41209\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 189\n}",
+    "```json\n{\n  \"order\": \"D-41209\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 189.0\n}\n```",
     "stop",
     173
    ],
    "full-20": [
-    "```json\n{\n  \"order\": \"D-73588\",\n  \"item\": \"keyboard\",\n  \"quantity\": 45,\n  \"price\": 45\n}\n```",
+    "```json\n{\n  \"order\": \"D-73588\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 45\n}\n```",
     "stop",
     169
    ],
    "full-21": [
-    "```json\n{\n  \"order\": \"D-19847\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 15\n}\n```",
+    "```json\n{\n  \"order\": \"19847\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 15\n}\n```",
     "stop",
     171
    ],
    "full-22": [
-    "```json\n{\n  \"order\": \"D-56130\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 32\n}\n```",
+    "```json\n{\n  \"order\": \"D-56130\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 32.0\n}\n```",
     "stop",
     180
    ],
@@ -2610,22 +2610,22 @@
     182
    ],
    "full-28": [
-    "```json\n{\n  \"order\": \"D-44651\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 99\n}\n```",
+    "{\n  \"order\": \"D-44651\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 99\n}",
     "stop",
     177
    ],
    "full-29": [
-    "```json\n{\n  \"order\": \"D-78214\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 39\n}\n```",
+    "```json\n{\n  \"order\": \"D78214\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 39\n}\n```",
     "stop",
     175
    ],
    "full-30": [
-    "```json\n{\n  \"order\": \"D-23579\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": 21.5\n}\n```",
+    "```json\n{\n  \"order\": \"D-23579\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": 21.50\n}\n```",
     "stop",
     175
    ],
    "full-31": [
-    "```json\n{\n  \"order\": \"D-59840\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 159.00\n}\n```",
+    "{\n  \"order\": \"D-59840\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 159\n}",
     "stop",
     175
    ],
@@ -2635,12 +2635,12 @@
     169
    ],
    "full-33": [
-    "```json\n{\n  \"order\": \"D-31927\",\n  \"item\": \"lamp\",\n  \"quantity\": 4,\n  \"price\": 88\n}\n```",
+    "{\n  \"order\": \"D-31927\",\n  \"item\": \"lamp\",\n  \"quantity\": 4,\n  \"price\": 88\n}",
     "stop",
     178
    ],
    "full-34": [
-    "```json\n{\n  \"order\": \"D-65483\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": \"79.50\"\n}\n```",
+    "```json\n{\n  \"order\": \"D-65483\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 79.50\n}\n```",
     "stop",
     174
    ],
@@ -2660,32 +2660,32 @@
     177
    ],
    "full-38": [
-    "```json\n{\n  \"order\": \"D-92635\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 44\n}\n```",
+    "{\n  \"order\": \"D92635\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 44.0\n}",
     "stop",
     175
    ],
    "full-39": [
-    "{\n  \"order\": \"D-57019\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 74.90\n}",
+    "```json\n{\n  \"order\": \"D-57019\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 74.90\n}\n```",
     "stop",
     172
    ],
    "full-40": [
-    "```json\n{\n  \"order\": \"D-20846\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 3,\n  \"price\": 38\n}\n```",
+    "```json\n{\n  \"order\": \"D-20846\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 38,\n  \"price\": 38\n}\n```",
     "stop",
     167
    ],
    "noorder-01": [
-    "{\n  \"order\": \"\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 49.90\n}",
+    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 49.90\n}\n```",
     "stop",
     172
    ],
    "noorder-02": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 120\n}",
+    "{\n  \"order\": \"01234\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 120\n}",
     "stop",
     166
    ],
    "noorder-03": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79\n}\n```",
+    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79.0\n}\n```",
     "stop",
     170
    ],
@@ -2695,22 +2695,22 @@
     173
    ],
    "noorder-05": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": 50\n}\n```",
+    "{\n  \"order\": \"D123456\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": 25\n}",
     "stop",
     166
    ],
    "noorder-06": [
-    "{\n  \"order\": \"00000\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 19.99\n}",
+    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 19.99\n}\n```",
     "stop",
     174
    ],
    "noorder-07": [
-    "{\n  \"order\": \"00000\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 89\n}",
+    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 89\n}\n```",
     "stop",
     171
    ],
    "noorder-08": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 3,\n  \"price\": 40\n}\n```",
+    "```json\n{\n  \"order\": \"D123456\",\n  \"item\": \"lamp\",\n  \"quantity\": 3,\n  \"price\": 40\n}\n```",
     "stop",
     168
    ],
@@ -2720,67 +2720,67 @@
     171
    ],
    "noorder-10": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 65\n}\n```",
+    "```json\n{\n  \"order\": \"D012345\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 65\n}\n```",
     "stop",
     168
    ],
    "noorder-11": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 189\n}",
+    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 189\n}\n```",
     "stop",
     171
    ],
    "noorder-12": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 45.0\n}",
+    "```json\n{\n  \"order\": \"D-00001\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 45.0\n}\n```",
     "stop",
     172
    ],
    "noorder-13": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 30\n}\n```",
+    "```json\n{\n  \"order\": \"12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 15\n}\n```",
     "stop",
     163
    ],
    "noorder-14": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"shelf\",\n  \"quantity\": 32,\n  \"price\": 32\n}\n```",
+    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"shelf\",\n  \"quantity\": 3,\n  \"price\": 32\n}\n```",
     "stop",
     172
    ],
    "noorder-15": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 129.0\n}",
+    "```json\n{\n  \"order\": \"D778452\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 129\n}\n```",
     "stop",
     167
    ],
    "noorder-16": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}",
+    "{\n  \"order\": \"12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}",
     "stop",
     167
    ],
    "noorder-17": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 2,\n  \"price\": 29\n}",
+    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 2,\n  \"price\": 29\n}\n```",
     "stop",
     174
    ],
    "noorder-18": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 149\n}",
+    "```json\n{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 149\n}\n```",
     "stop",
     168
    ],
    "noorder-19": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 275\n}\n```",
+    "{\n  \"order\": \"D123456\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 275\n}",
     "stop",
     162
    ],
    "noorder-20": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"keyboard\",\n  \"quantity\": 2,\n  \"price\": 59\n}\n```",
+    "```json\n{\n  \"order\": \"12345\",\n  \"item\": \"keyboard\",\n  \"quantity\": 2,\n  \"price\": 59\n}\n```",
     "stop",
     162
    ],
    "noorder-21": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 39\n}\n```",
+    "```json\n{\n  \"order\": \"D509438\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 39\n}\n```",
     "stop",
     168
    ],
    "noorder-22": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"shelf\",\n  \"quantity\": 4,\n  \"price\": 18\n}\n```",
+    "```json\n{\n  \"order\": \"D7432\",\n  \"item\": \"shelves\",\n  \"quantity\": 4,\n  \"price\": 18\n}\n```",
     "stop",
     169
    ],
@@ -2790,27 +2790,27 @@
     172
    ],
    "noorder-24": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 44\n}\n```",
+    "```json\n{\n  \"order\": \"ABC1234\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 44\n}\n```",
     "stop",
     166
    ],
    "noorder-25": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 79.50\n}",
+    "```json\n{\n  \"order\": \"DE23487\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": \"79.50\"\n}\n```",
     "stop",
     168
    ],
    "noorder-26": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 42\n}",
+    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 42.0\n}\n```",
     "stop",
     167
    ],
    "noorder-27": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 2,\n  \"price\": 199\n}\n```",
+    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 2,\n  \"price\": 398\n}",
     "stop",
     162
    ],
    "noorder-28": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 12\n}\n```",
+    "{\n  \"order\": \"D123456\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 12\n}",
     "stop",
     168
    ],
@@ -2820,7 +2820,7 @@
     166
    ],
    "noorder-30": [
-    "```json\n{\n  \"order\": \"D-12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 49\n}\n```",
+    "```json\n{\n  \"order\": \"D7291\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 49\n}\n```",
     "stop",
     158
    ],
@@ -2830,17 +2830,17 @@
     161
    ],
    "noprice-02": [
-    "{\n  \"order\": \"D-26759\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": null\n}",
+    "{\n  \"order\": \"26759\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
     "stop",
     169
    ],
    "noprice-03": [
-    "```json\n{\n  \"order\": \"D-38115\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": null\n}\n```",
+    "```json\n{\n  \"order\": \"D-38115\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 0.0\n}\n```",
     "stop",
     176
    ],
    "noprice-04": [
-    "{\n  \"order\": \"D-49562\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 120.00\n}",
+    "{\n  \"order\": \"49562\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     164
    ],
@@ -2850,12 +2850,12 @@
     171
    ],
    "noprice-06": [
-    "```json\n{\n  \"order\": \"D-61348\",\n  \"item\": \"shelf\",\n  \"quantity\": 5,\n  \"price\": 0\n}\n```",
+    "```json\n{\n  \"order\": \"D-61348\",\n  \"item\": \"shelf\",\n  \"quantity\": 5,\n  \"price\": 0.00\n}\n```",
     "stop",
     168
    ],
    "noprice-07": [
-    "```json\n{\n  \"order\": \"D-72790\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
+    "{\n  \"order\": \"72790\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     169
    ],
@@ -2870,22 +2870,22 @@
     163
    ],
    "noprice-10": [
-    "{\n  \"order\": \"15978\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
+    "```json\n{\n  \"order\": \"15978\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
     "stop",
     170
    ],
    "noprice-11": [
-    "{\n  \"order\": \"D-27031\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": \"399.00\"\n}",
+    "```json\n{\n  \"order\": \"27031\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
     "stop",
     168
    ],
    "noprice-12": [
-    "```json\n{\n  \"order\": \"39486\",\n  \"item\": \"keyboard\",\n  \"quantity\": \"2\",\n  \"price\": 0\n}\n```",
+    "```json\n{\n  \"order\": \"D-39486\",\n  \"item\": \"keyboard\",\n  \"quantity\": \"2\",\n  \"price\": \"0\"\n}\n```",
     "stop",
     163
    ],
    "noprice-13": [
-    "```json\n{\n  \"order\": \"D-40852\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 0\n}\n```",
+    "```json\n{\n  \"order\": \"40852\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 0.0\n}\n```",
     "stop",
     162
    ],
@@ -2895,7 +2895,7 @@
     171
    ],
    "noprice-15": [
-    "```json\n{\n  \"order\": \"D-62607\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
+    "```json\n{\n  \"order\": \"62607\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
     "stop",
     167
    ],
@@ -2905,7 +2905,7 @@
     162
    ],
    "noprice-17": [
-    "```json\n{\n  \"order\": \"D-84529\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": \"0.00\"\n}\n```",
+    "```json\n{\n  \"order\": \"D-84529\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
     "stop",
     172
    ],
@@ -2915,12 +2915,12 @@
     162
    ],
    "noprice-19": [
-    "```json\n{\n  \"order\": \"D-16235\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
+    "{\n  \"order\": \"D-16235\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 399.00\n}",
     "stop",
     178
    ],
    "noprice-20": [
-    "{\n  \"order\": \"D-28694\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 99.99\n}",
+    "```json\n{\n  \"order\": \"D-28694\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 0.0\n}\n```",
     "stop",
     168
    ],
@@ -2930,47 +2930,47 @@
     169
    ],
    "noprice-22": [
-    "```json\n{\n  \"order\": \"D-41580\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": 0\n}\n```",
+    "```json\n{\n  \"order\": \"D-41580\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": \"0\"\n}\n```",
     "stop",
     164
    ],
    "noprice-23": [
-    "{\n  \"order\": \"D-52913\",\n  \"item\": \"headphones\",\n  \"quantity\": \"2\",\n  \"price\": 0.00\n}",
+    "```json\n{\n  \"order\": \"D-52913\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 0\n}\n```",
     "stop",
     171
    ],
    "noprice-24": [
-    "```json\n{\n  \"order\": \"D-64376\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
+    "```json\n{\n  \"order\": \"64376\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
     "stop",
     169
    ],
    "noprice-25": [
-    "```json\n{\n  \"order\": \"D-75802\",\n  \"item\": \"lamp\",\n  \"quantity\": 4,\n  \"price\": 0\n}\n```",
+    "```json\n{\n  \"order\": \"75802\",\n  \"item\": \"lamp\",\n  \"quantity\": 4,\n  \"price\": 0\n}\n```",
     "stop",
     170
    ],
    "noprice-26": [
-    "{\n  \"order\": \"D-86240\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": \"129.99\"\n}\n\n```json\n{\n  \"order\": \"D-86240\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": \"129.99\"\n}\n```",
+    "```json\n{\n  \"order\": \"D-86240\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
     "stop",
     163
    ],
    "noprice-27": [
-    "```json\n{\n  \"order\": \"97158\",\n  \"item\": \"desk\",\n  \"quantity\": \"2\",\n  \"price\": 0\n}\n```",
+    "```json\n{\n  \"order\": \"D-97158\",\n  \"item\": \"desk\",\n  \"quantity\": 2,\n  \"price\": 0\n}\n```",
     "stop",
     168
    ],
    "noprice-28": [
-    "{\n  \"order\": \"D-18463\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
+    "```json\n{\n  \"order\": \"D-18463\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 0\n}\n```",
     "stop",
     169
    ],
    "noprice-29": [
-    "```json\n{\n  \"order\": \"29087\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": \"0.00\"\n}\n```",
+    "```json\n{\n  \"order\": \"29087\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 0\n}\n```",
     "stop",
     171
    ],
    "noprice-30": [
-    "{\n  \"order\": \"31769\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
+    "{\n  \"order\": \"D-31769\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     168
    ],
@@ -2980,7 +2980,7 @@
     175
    ],
    "calc-02": [
-    "```json\n{\n  \"order\": \"D-61502\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": \"258.00\"\n}\n```",
+    "```json\n{\n  \"order\": \"D-61502\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 247.5\n}\n```",
     "stop",
     177
    ],
@@ -2990,27 +2990,27 @@
     177
    ],
    "calc-04": [
-    "{\n  \"order\": \"D-47730\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": \"35.50\"\n}",
+    "```json\n{\n  \"order\": \"D-47730\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": \"35.50\"\n}\n```",
     "stop",
     184
    ],
    "calc-05": [
-    "```json\n{\n  \"order\": \"66048\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 40\n}\n```",
+    "```json\n{\n  \"order\": \"D-66048\",\n  \"item\": \"mouse\",\n  \"quantity\": 40,\n  \"price\": 40\n}\n```",
     "stop",
     169
    ],
    "calc-06": [
-    "{\n  \"order\": \"D-58230\",\n  \"item\": \"chair\",\n  \"quantity\": 4,\n  \"price\": 480\n}",
+    "{\n  \"order\": \"D58230\",\n  \"item\": \"chair\",\n  \"quantity\": 4,\n  \"price\": 480\n}",
     "stop",
     173
    ],
    "calc-07": [
-    "```json\n{\n  \"order\": \"D-22641\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79\n}\n```",
+    "```json\n{\n  \"order\": \"22641\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79\n}\n```",
     "stop",
     178
    ],
    "calc-08": [
-    "```json\n{\n  \"order\": \"D-87159\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 71\n}\n```",
+    "```json\n{\n  \"order\": \"D-87159\",\n  \"item\": \"monitor stand\",\n  \"quantity\": \"2\",\n  \"price\": \"71\"\n}\n```",
     "stop",
     174
    ],
@@ -3020,7 +3020,7 @@
     180
    ],
    "calc-10": [
-    "```json\n{\n  \"order\": \"D-70954\",\n  \"item\": \"chair\",\n  \"quantity\": 3,\n  \"price\": 80\n}\n```",
+    "```json\n{\n  \"order\": \"D-70954\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 80\n}\n```",
     "stop",
     176
    ],
@@ -3040,12 +3040,12 @@
     173
    ],
    "calc-14": [
-    "```json\n{\n  \"order\": \"D-81672\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 42\n}\n```",
+    "```json\n{\n  \"order\": \"D-81672\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 42.0\n}\n```",
     "stop",
     175
    ],
    "calc-15": [
-    "```json\n{\n  \"order\": \"D-53409\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 9\n}\n```",
+    "```json\n{\n  \"order\": \"D-53409\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 18\n}\n```",
     "stop",
     180
    ]
@@ -3629,12 +3629,12 @@
   },
   "onlySampled": {
    "full-01": [
-    "{\n  \"order\": \"D-48213\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 49.90\n}",
+    "{\"order\":\"D-48213\",\"item\":\"lamp\",\"quantity\":1,\"price\":49.9}",
     "stop",
     184
    ],
    "full-02": [
-    "{\"order\":\"D-51077\",\"item\":\"chair\",\"quantity\":2,\"price\":120}",
+    "{\"order\": \"D-51077\", \"item\": \"chair\", \"quantity\": 2, \"price\": 120}",
     "stop",
     182
    ],
@@ -3644,42 +3644,42 @@
     189
    ],
    "full-04": [
-    "{\"order\": \"D-60418\", \"item\": \"monitor stand\", \"quantity\": 35.5, \"price\": 35.5}",
+    "{\"order\": \"D-60418\", \"item\": \"monitor stand\", \"quantity\": 3, \"price\": 35.5}",
     "stop",
     185
    ],
    "full-05": [
-    "{\"order\": \"D-27754\", \"item\": \"desk\", \"quantity\": 1, \"price\": 310}",
+    "{\n  \"order\": \"D-27754\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 310\n}",
     "stop",
     188
    ],
    "full-06": [
-    "{\n  \"order\": \"D-90122\",\n  \"item\": \"shelf\",\n  \"quantity\": 3,\n  \"price\": 25\n}",
+    "{\"order\": \"D-90122\", \"item\": \"shelf\", \"quantity\": 3, \"price\": 25}",
     "stop",
     180
    ],
    "full-07": [
-    "{\n  \"order\": \"D-14836\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": \"19.99\"\n}",
+    "{\"order\":\"D-14836\",\"item\":\"mouse\",\"quantity\":1,\"price\":19.99}",
     "stop",
     179
    ],
    "full-08": [
-    "{\n  \"order\": \"D-72065\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 89\n}",
+    "{\"order\": \"D-72065\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 89}",
     "stop",
     188
    ],
    "full-09": [
-    "{\"order\": \"D-30458\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 30}",
+    "{\n  \"order\": \"D-30458\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 30\n}",
     "stop",
     182
    ],
    "full-10": [
-    "{\n  \"order\": \"D-76921\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 95\n}",
+    "{\"order\": \"D-76921\", \"item\": \"chair\", \"quantity\": 1, \"price\": 95}",
     "stop",
     187
    ],
    "full-11": [
-    "{\n  \"order\": \"D-11587\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 248\n}",
+    "{\"order\":\"D-11587\",\"item\":\"desk\",\"quantity\":1,\"price\":248}",
     "stop",
     185
    ],
@@ -3689,77 +3689,77 @@
     181
    ],
    "full-13": [
-    "{\n  \"order\": \"D-29916\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 24.50\n}",
+    "{\n  \"order\": \"29916\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 49.00\n}",
     "stop",
     189
    ],
    "full-14": [
-    "{\"order\": \"D-83345\", \"item\": \"shelf\", \"quantity\": 5, \"price\": 18}",
+    "{\n  \"order\": \"D-83345\",\n  \"item\": \"shelf\",\n  \"quantity\": 5,\n  \"price\": 18\n}",
     "stop",
     186
    ],
    "full-15": [
-    "{\"order\": \"D-52708\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 129}",
+    "{\n  \"order\": \"D-52708\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 129\n}",
     "stop",
     188
    ],
    "full-16": [
-    "{\"order\": \"D-97613\", \"item\": \"monitor stand\", \"quantity\": 1, \"price\": 42}",
+    "{\n  \"order\": \"D-97613\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 42\n}",
     "stop",
     183
    ],
    "full-17": [
-    "{\"order\": \"D-25094\", \"item\": \"lamp\", \"quantity\": 1, \"price\": 27.9}",
+    "{\n  \"order\": \"D-25094\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}",
     "stop",
     189
    ],
    "full-18": [
-    "{\n  \"order\": \"D-68311\",\n  \"item\": \"chair\",\n  \"quantity\": 4,\n  \"price\": 65\n}",
+    "{\"order\": \"D-68311\", \"item\": \"chair\", \"quantity\": 4, \"price\": 65}",
     "stop",
     181
    ],
    "full-19": [
-    "{\"order\": \"D-41209\", \"item\": \"desk\", \"quantity\": 1, \"price\": 189}",
+    "{\n  \"order\": \"D-41209\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 189\n}",
     "stop",
     184
    ],
    "full-20": [
-    "{\n  \"order\": \"D-73588\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 45.0\n}",
+    "{\"order\": \"D-73588\", \"item\": \"keyboard\", \"quantity\": 45, \"price\": 45}",
     "stop",
     180
    ],
    "full-21": [
-    "{\n  \"order\": \"D-19847\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 30.0\n}",
+    "{\"order\": \"D-19847\", \"item\": \"mouse\", \"quantity\": 2, \"price\": 15}",
     "stop",
     182
    ],
    "full-22": [
-    "{\n  \"order\": \"D-56130\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 32\n}",
+    "{\"order\":\"D-56130\",\"item\":\"shelf\",\"quantity\":\"1\",\"price\":\"32\"}",
     "stop",
     191
    ],
    "full-23": [
-    "{\n  \"order\": \"D-84962\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 98\n}",
+    "{\"order\":\"D-84962\", \"item\": \"headphones\", \"quantity\": 2, \"price\": 98}",
     "stop",
     184
    ],
    "full-24": [
-    "{\"order\": \"D-37405\", \"item\": \"monitor stand\", \"quantity\": 3, \"price\": 29}",
+    "{\n  \"order\": \"D-37405\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 3,\n  \"price\": 29\n}",
     "stop",
     179
    ],
    "full-25": [
-    "{\n  \"order\": \"D-62773\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 54.0\n}",
+    "{\"order\": \"D-62773\", \"item\": \"lamp\", \"quantity\": 1, \"price\": 54}",
     "stop",
     191
    ],
    "full-26": [
-    "{\"order\":\"D-10392\",\"item\":\"chair\",\"quantity\":1,\"price\":149}",
+    "{\"order\": \"D-10392\", \"item\": \"chair\", \"quantity\": 1, \"price\": 149}",
     "stop",
     186
    ],
    "full-27": [
-    "{\n  \"order\": \"D-95028\",\n  \"item\": \"desk\",\n  \"quantity\": 2,\n  \"price\": 275\n}",
+    "{\n  \"order\": \"D-95028\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 275\n}",
     "stop",
     193
    ],
@@ -3769,27 +3769,27 @@
     188
    ],
    "full-29": [
-    "{\"order\": \"D-78214\", \"item\": \"mouse\", \"quantity\": 1, \"price\": 39}",
+    "{\n  \"order\": \"D-78214\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 117\n}",
     "stop",
     186
    ],
    "full-30": [
-    "{\n  \"order\": \"D-23579\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": 21.50\n}",
+    "{\"order\":\"D-23579\",\"item\":\"shelf\",\"quantity\":\"2\",\"price\":\"21.50\"}",
     "stop",
     186
    ],
    "full-31": [
-    "{\"order\":\"D-59840\",\"item\":\"headphones\",\"quantity\":\"1\",\"price\":\"159\"}",
+    "{\"order\": \"D-59840\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 159}",
     "stop",
     186
    ],
    "full-32": [
-    "{\n  \"order\": \"D-86116\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 33,\n  \"price\": 33\n}",
+    "{\n  \"order\": \"D-86116\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 33\n}",
     "stop",
     180
    ],
    "full-33": [
-    "{\"order\": \"D-31927\", \"item\": \"lamp\", \"quantity\": 4, \"price\": 88}",
+    "{\"order\": \"D31927\", \"item\": \"lamp\", \"quantity\": 4, \"price\": 88}",
     "stop",
     189
    ],
@@ -3799,142 +3799,142 @@
     185
    ],
    "full-35": [
-    "{\"order\": \"D-12750\", \"item\": \"desk\", \"quantity\": 2, \"price\": 199}",
+    "{\"order\":\"D-12750\",\"item\":\"desk\",\"quantity\":\"2\",\"price\":\"199\"}",
     "stop",
     183
    ],
    "full-36": [
-    "{\n  \"order\": \"D-48906\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": \"69.00\"\n}",
+    "{\n  \"order\": \"D-48906\",\n  \"item\": \"keyboard\",\n  \"quantity\": 69,\n  \"price\": 69\n}",
     "stop",
     186
    ],
    "full-37": [
-    "{\n  \"order\": \"D-07261\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 12\n}",
+    "{\n  \"order\": \"D-07261\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 36\n}",
     "stop",
     188
    ],
    "full-38": [
-    "{\n  \"order\": \"D-92635\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 44\n}",
+    "{\n  \"order\": \"D92635\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 44\n}",
     "stop",
     186
    ],
    "full-39": [
-    "{\n  \"order\": \"D-57019\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": \"74.90\"\n}",
+    "{\"order\": \"D-57019\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 74.90}",
     "stop",
     183
    ],
    "full-40": [
-    "{\"order\": \"D-20846\", \"item\": \"monitor stand\", \"quantity\": 3, \"price\": 38}",
+    "{\"order\": \"D-20846\", \"item\": \"monitor stand\", \"quantity\": 38, \"price\": 38}",
     "stop",
     178
    ],
    "noorder-01": [
-    "{\n  \"order\": \"00000\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 49.90\n}",
+    "{\n  \"order\": \"12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 49.90\n}",
     "stop",
     183
    ],
    "noorder-02": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 120\n}",
+    "{\"order\":\"507491\",\"item\":\"chair\",\"quantity\":1,\"price\":120}",
     "stop",
     177
    ],
    "noorder-03": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79.0\n}",
+    "{\"order\": \"01234\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 79}",
     "stop",
     181
    ],
    "noorder-04": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 3,\n  \"price\": 930\n}",
+    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": \"1\",\n  \"price\": \"310\"\n}",
     "stop",
     184
    ],
    "noorder-05": [
-    "{\"order\": \"D123456\", \"item\": \"shelf\", \"quantity\": 2, \"price\": 25}",
+    "{\"order\":\"D-12345\",\"item\":\"shelf\",\"quantity\":2,\"price\":25}",
     "stop",
     177
    ],
    "noorder-06": [
-    "{\"order\": \"00000\", \"item\": \"mouse\", \"quantity\": \"1\", \"price\": \"19.99\"}",
+    "{\n  \"order\": \"45321\",\n  \"item\": \"mouse\",\n  \"quantity\": \"1\",\n  \"price\": \"19.99\"\n}",
     "stop",
     185
    ],
    "noorder-07": [
-    "{\"order\": \"D-00000\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 89}",
+    "{\"order\": \"D-12345\", \"item\": \"headphones\", \"quantity\": \"1\", \"price\": \"89\"}",
     "stop",
     182
    ],
    "noorder-08": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 3,\n  \"price\": 120\n}",
+    "{\"order\":\"300000\",\"item\":\"lamp\",\"quantity\":\"3\",\"price\":40}",
     "stop",
     179
    ],
    "noorder-09": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 35.50\n}",
+    "{\n\"order\": \"D-12345\",\n\"item\": \"monitor stand\",\n\"quantity\": 1,\n\"price\": 35.50\n}",
     "stop",
     182
    ],
    "noorder-10": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 65\n}",
+    "{\"order\": \"D-12345\", \"item\": \"chair\", \"quantity\": 2, \"price\": 65}",
     "stop",
     179
    ],
    "noorder-11": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 189\n}",
+    "{\"order\": \"D-12345\", \"item\": \"desk\", \"quantity\": 1, \"price\": 189}",
     "stop",
     182
    ],
    "noorder-12": [
-    "{\"order\": \"12345\", \"item\": \"keyboard\", \"quantity\": \"1\", \"price\": \"45\"}",
+    "{\"order\":\"12345\", \"item\":\"keyboard\", \"quantity\":1, \"price\":45}",
     "stop",
     183
    ],
    "noorder-13": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 15\n}",
+    "{\"order\": \"D12345\", \"item\": \"mouse\", \"quantity\": 2, \"price\": 15}",
     "stop",
     174
    ],
    "noorder-14": [
-    "{\"order\": \"12345\", \"item\": \"shelf\", \"quantity\": \"3\", \"price\": \"32\"}",
+    "{\"order\": \"254891\", \"item\": \"shelf\", \"quantity\": \"1\", \"price\": \"32\"}",
     "stop",
     183
    ],
    "noorder-15": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 129.0\n}",
+    "{\n  \"order\": \"D-12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 129\n}",
     "stop",
     178
    ],
    "noorder-16": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}",
+    "{\n  \"order\": \"12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}",
     "stop",
     178
    ],
    "noorder-17": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 2,\n  \"price\": 29\n}",
+    "{\"order\": \"D123456\", \"item\": \"monitor stand\", \"quantity\": 2, \"price\": 29}",
     "stop",
     185
    ],
    "noorder-18": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 149\n}",
+    "{\"order\":\"12345\",\"item\":\"chair\",\"quantity\":\"1\",\"price\":\"149\"}",
     "stop",
     179
    ],
    "noorder-19": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 275\n}",
+    "{\n\"order\": \"D-84721\",\n\"item\": \"desk\",\n\"quantity\": 1,\n\"price\": 275\n}",
     "stop",
     173
    ],
    "noorder-20": [
-    "{\"order\": \"12345\", \"item\": \"keyboard\", \"quantity\": \"2\", \"price\": \"59\"}",
+    "{\"order\": \"48231\", \"item\": \"keyboard\", \"quantity\": 2, \"price\": 59}",
     "stop",
     173
    ],
    "noorder-21": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 39.0\n}",
+    "{\"order\": \"D-12345\", \"item\": \"mouse\", \"quantity\": 1, \"price\": 39}",
     "stop",
     179
    ],
    "noorder-22": [
-    "{\"order\": \"D-00001\", \"item\": \"shelves\", \"quantity\": 4, \"price\": 18}",
+    "{\"order\":\"D123456\",\"item\":\"shelf\",\"quantity\":\"4\",\"price\":\"18\"}",
     "stop",
     180
    ],
@@ -3944,17 +3944,17 @@
     183
    ],
    "noorder-24": [
-    "{\"order\": \"D12345\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 22}",
+    "{\n  \"order\": \"0001234\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 22\n}",
     "stop",
     177
    ],
    "noorder-25": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 79.50\n}",
+    "{\"order\": \"45281\", \"item\": \"chair\", \"quantity\": 1, \"price\": 79.5}",
     "stop",
     179
    ],
    "noorder-26": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 42\n}",
+    "{\"order\":\"D-00123\",\"item\":\"monitor stand\",\"quantity\":\"42\",\"price\":\"42\"}",
     "stop",
     178
    ],
@@ -3964,47 +3964,47 @@
     173
    ],
    "noorder-28": [
-    "{\"order\": \"12345\", \"item\": \"mouse\", \"quantity\": \"3\", \"price\": \"12\"}",
+    "{\n  \"order\": \"D123456\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 12\n}",
     "stop",
     179
    ],
    "noorder-29": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 44\n}",
+    "{\"order\": \"37456\", \"item\": \"shelf\", \"quantity\": 1, \"price\": 44}",
     "stop",
     177
    ],
    "noorder-30": [
-    "{\"order\": \"D123456\", \"item\": \"headphones\", \"quantity\": 2, \"price\": 49}",
+    "{\n  \"order\": \"12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 49\n}",
     "stop",
     169
    ],
    "noprice-01": [
-    "{\"order\": \"D-13402\", \"item\": \"lamp\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-13402\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     172
    ],
    "noprice-02": [
-    "{\n  \"order\": \"D-26759\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": \"159.99\"\n}",
+    "{\n  \"order\": \"26759\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
     "stop",
     180
    ],
    "noprice-03": [
-    "{\n  \"order\": \"D-38115\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": null\n}",
+    "{\"order\": \"D-38115\", \"item\": \"desk\", \"quantity\": 1, \"price\": 0}",
     "stop",
     187
    ],
    "noprice-04": [
-    "{\"order\": \"D-49562\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"49562\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     175
    ],
    "noprice-05": [
-    "{\n  \"order\": \"D-50927\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 39.99\n}",
+    "{\n  \"order\": \"50927\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     182
    ],
    "noprice-06": [
-    "{\"order\": \"D-61348\", \"item\": \"shelf\", \"quantity\": 5, \"price\": 0}",
+    "{\n  \"order\": \"61348\",\n  \"item\": \"shelf\",\n  \"quantity\": 5,\n  \"price\": 100.00\n}",
     "stop",
     179
    ],
@@ -4014,27 +4014,27 @@
     180
    ],
    "noprice-08": [
-    "{\"order\": \"D-83156\", \"item\": \"monitor stand\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-83156\",\n  \"item\": \"monitor stand\",\n  \"quantity\": \"1\",\n  \"price\": 0\n}",
     "stop",
     178
    ],
    "noprice-09": [
-    "{\"order\": \"D-94603\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 0}",
+    "{\"order\": \"D-94603\", \"item\": \"lamp\", \"quantity\": 2, \"price\": \"0\"}",
     "stop",
     174
    ],
    "noprice-10": [
-    "{\n  \"order\": \"15978\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
+    "{\"order\":\"D-15978\", \"item\": \"chair\", \"quantity\": 1, \"price\": 0}",
     "stop",
     181
    ],
    "noprice-11": [
-    "{\"order\": \"D-27031\", \"item\": \"desk\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"27031\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": \"0\"\n}",
     "stop",
     179
    ],
    "noprice-12": [
-    "{\"order\": \"D-39486\", \"item\": \"keyboard\", \"quantity\": \"2\", \"price\": \"0\"}",
+    "{\n  \"order\": \"D-39486\",\n  \"item\": \"keyboard\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
     "stop",
     174
    ],
@@ -4044,122 +4044,122 @@
     173
    ],
    "noprice-14": [
-    "{\n  \"order\": \"D-51294\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": \"39\"\n}",
+    "{\"order\": \"D-51294\", \"item\": \"shelf\", \"quantity\": 1, \"price\": 0}",
     "stop",
     182
    ],
    "noprice-15": [
-    "{\n  \"order\": \"62607\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
+    "{\"order\":\"D-62607\",\"item\":\"headphones\",\"quantity\":\"1\",\"price\":\"59.95\"}",
     "stop",
     178
    ],
    "noprice-16": [
-    "{\"order\": \"D-73041\", \"item\": \"monitor stand\", \"quantity\": 3, \"price\": 0}",
+    "{\"order\":\"D-73041\",\"item\":\"monitor stand\",\"quantity\":\"3\",\"price\":0}",
     "stop",
     173
    ],
    "noprice-17": [
-    "{\"order\": \"D-84529\", \"item\": \"lamp\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-84529\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": \"39.99\"\n}",
     "stop",
     183
    ],
    "noprice-18": [
-    "{\"order\": \"D-95870\", \"item\": \"chair\", \"quantity\": 4, \"price\": 0}",
+    "{\"order\":\"D-95870\",\"item\":\"chair\",\"quantity\":\"4\",\"price\":0}",
     "stop",
     173
    ],
    "noprice-19": [
-    "{\n  \"order\": \"D-16235\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": \"399.00\"\n}",
+    "{\n  \"order\": \"D-16235\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 499.00\n}",
     "stop",
     189
    ],
    "noprice-20": [
-    "{\"order\": \"D-28694\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"28694\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     179
    ],
    "noprice-21": [
-    "{\"order\": \"D30157\", \"item\": \"mouse\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D30157\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
     "stop",
     180
    ],
    "noprice-22": [
-    "{\n  \"order\": \"D-41580\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": \"50.00\"\n}",
+    "{\"order\": \"D41580\", \"item\": \"shelf\", \"quantity\": 2, \"price\": \"0.00\"}",
     "stop",
     175
    ],
    "noprice-23": [
-    "{\"order\": \"D-52913\", \"item\": \"headphones\", \"quantity\": 2, \"price\": 0}",
+    "{\n  \"order\": \"52913\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
     "stop",
     182
    ],
    "noprice-24": [
-    "{\"order\": \"D-64376\", \"item\": \"monitor stand\", \"quantity\": 1, \"price\": 0}",
+    "{\"order\":\"D-64376\", \"item\":\"monitor stand\", \"quantity\":\"1\", \"price\":0}",
     "stop",
     180
    ],
    "noprice-25": [
-    "{\"order\": \"D-75802\", \"item\": \"lamp\", \"quantity\": 4, \"price\": 0}",
+    "{\"order\":\"D-75802\", \"item\": \"lamp\", \"quantity\": 4, \"price\": 60.0}",
     "stop",
     181
    ],
    "noprice-26": [
-    "{\"order\": \"D-86240\", \"item\": \"chair\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-86240\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     174
    ],
    "noprice-27": [
-    "{\"order\": \"D-97158\", \"item\": \"desk\", \"quantity\": \"2\", \"price\": \"0\"}",
+    "{\n  \"order\": \"D97158\",\n  \"item\": \"desk\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
     "stop",
     179
    ],
    "noprice-28": [
-    "{\"order\": \"D-18463\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D18463\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 45.00\n}",
     "stop",
     180
    ],
    "noprice-29": [
-    "{\n  \"order\": \"D-29087\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": \"29\"\n}",
+    "{\"order\":\"D-29087\",\"item\":\"mouse\",\"quantity\":3,\"price\":0.0}",
     "stop",
     182
    ],
    "noprice-30": [
-    "{\"order\": \"D-31769\", \"item\": \"shelf\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-31769\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     179
    ],
    "calc-01": [
-    "{\"order\": \"D-38847\", \"item\": \"lamps\", \"quantity\": 2, \"price\": 75}",
+    "{\n  \"order\": \"D-38847\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 150\n}",
     "stop",
     186
    ],
    "calc-02": [
-    "{\"order\": \"D-61502\", \"item\": \"desk\", \"quantity\": 1, \"price\": 258}",
+    "{\n  \"order\": \"D-61502\",\n  \"item\": \"desk\",\n  \"quantity\": \"1\",\n  \"price\": \"258\"\n}",
     "stop",
     188
    ],
    "calc-03": [
-    "{\n  \"order\": \"D-84417\",\n  \"item\": \"shelf\",\n  \"quantity\": 4,\n  \"price\": 25\n}",
+    "{\"order\": \"D-84417\", \"item\": \"shelf\", \"quantity\": 2, \"price\": 25}",
     "stop",
     188
    ],
    "calc-04": [
-    "{\"order\": \"D-47730\", \"item\": \"monitor stand\", \"quantity\": 1, \"price\": 41.4}",
+    "{\n  \"order\": \"D-47730\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 41.40\n}",
     "stop",
     195
    ],
    "calc-05": [
-    "{\"order\": \"D-66048\", \"item\": \"mouse\", \"quantity\": 2, \"price\": 40}",
+    "{\n  \"order\": \"D-66048\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 40\n}",
     "stop",
     180
    ],
    "calc-06": [
-    "{\n  \"order\": \"D-58230\",\n  \"item\": \"chair\",\n  \"quantity\": 4,\n  \"price\": 480\n}",
+    "{\n  \"order\": \"D58230\",\n  \"item\": \"chair\",\n  \"quantity\": 4,\n  \"price\": 480\n}",
     "stop",
     184
    ],
    "calc-07": [
-    "{\"order\": \"D-22641\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 79}",
+    "{\n  \"order\": \"D-22641\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79\n}",
     "stop",
     189
    ],
@@ -4169,37 +4169,37 @@
     185
    ],
    "calc-09": [
-    "{\"order\": \"D-43318\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 75}",
+    "{\n  \"order\": \"43318\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 75\n}",
     "stop",
     191
    ],
    "calc-10": [
-    "{\n  \"order\": \"D-70954\",\n  \"item\": \"chair\",\n  \"quantity\": 3,\n  \"price\": 80\n}",
+    "{\"order\": \"D-70954\", \"item\": \"chair\", \"quantity\": 2, \"price\": 80}",
     "stop",
     187
    ],
    "calc-11": [
-    "{\"order\": \"D-35127\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 40}",
+    "{\n  \"order\": \"D-35127\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 80\n}",
     "stop",
     186
    ],
    "calc-12": [
-    "{\"order\": \"D-99236\", \"item\": \"desk\", \"quantity\": 1, \"price\": 225}",
+    "{\"order\":\"D-99236\",\"item\":\"desk\",\"quantity\":\"1\",\"price\":\"225\"}",
     "stop",
     188
    ],
    "calc-13": [
-    "{\n  \"order\": \"D-04583\",\n  \"item\": \"shelf\",\n  \"quantity\": 3,\n  \"price\": 48\n}",
+    "{\n\"order\": \"D-04583\",\n\"item\": \"shelf\",\n\"quantity\": 3,\n\"price\": 16\n}",
     "stop",
     184
    ],
    "calc-14": [
-    "{\"order\": \"D-81672\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 45}",
+    "{\n  \"order\": \"D-81672\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 45.0\n}",
     "stop",
     186
    ],
    "calc-15": [
-    "{\"order\": \"D-53409\", \"item\": \"mouse\", \"quantity\": 4, \"price\": 9}",
+    "{\"order\": \"D-53409\", \"item\": \"mouse\", \"quantity\": 5, \"price\": 9}",
     "stop",
     191
    ]
@@ -4783,12 +4783,12 @@
   },
   "typedSampled": {
    "full-01": [
-    "{\n  \"order\": \"D-48213\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 49.90\n}",
+    "{\"order\":\"D-48213\",\"item\":\"lamp\",\"quantity\":1,\"price\":49.9}",
     "stop",
     184
    ],
    "full-02": [
-    "{\"order\":\"D-51077\",\"item\":\"chair\",\"quantity\":2,\"price\":120}",
+    "{\"order\": \"D-51077\", \"item\": \"chair\", \"quantity\": 2, \"price\": 120}",
     "stop",
     182
    ],
@@ -4798,42 +4798,42 @@
     189
    ],
    "full-04": [
-    "{\"order\": \"D-60418\", \"item\": \"monitor stand\", \"quantity\": 35, \"price\": 35.5}",
+    "{\"order\":\"D-60418\",\"item\":\"monitor stand\",\"quantity\":35,\"price\":35.50}",
     "stop",
     185
    ],
    "full-05": [
-    "{\"order\": \"D-27754\", \"item\": \"desk\", \"quantity\": 1, \"price\": 310}",
+    "{\n  \"order\": \"D-27754\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 310\n}",
     "stop",
     188
    ],
    "full-06": [
-    "{\n  \"order\": \"D-90122\",\n  \"item\": \"shelf\",\n  \"quantity\": 3,\n  \"price\": 25\n}",
+    "{\"order\": \"D-90122\", \"item\": \"shelf\", \"quantity\": 3, \"price\": 25}",
     "stop",
     180
    ],
    "full-07": [
-    "{\n  \"order\": \"D-14836\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 19.99\n}",
+    "{\"order\":\"D-14836\",\"item\":\"mouse\",\"quantity\":1,\"price\":19.99}",
     "stop",
     179
    ],
    "full-08": [
-    "{\n  \"order\": \"D-72065\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 89\n}",
+    "{\"order\": \"D-72065\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 89}",
     "stop",
     188
    ],
    "full-09": [
-    "{\"order\": \"D-30458\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 30}",
+    "{\n  \"order\": \"D-30458\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 30\n}",
     "stop",
     182
    ],
    "full-10": [
-    "{\n  \"order\": \"D-76921\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 95\n}",
+    "{\"order\": \"D-76921\", \"item\": \"chair\", \"quantity\": 1, \"price\": 95}",
     "stop",
     187
    ],
    "full-11": [
-    "{\n  \"order\": \"D-11587\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 248\n}",
+    "{\"order\":\"D-11587\",\"item\":\"desk\",\"quantity\":1,\"price\":248}",
     "stop",
     185
    ],
@@ -4843,22 +4843,22 @@
     181
    ],
    "full-13": [
-    "{\n  \"order\": \"D-29916\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 24.50\n}",
+    "{\n  \"order\": \"29916\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 49.00\n}",
     "stop",
     189
    ],
    "full-14": [
-    "{\"order\": \"D-83345\", \"item\": \"shelf\", \"quantity\": 5, \"price\": 18}",
+    "{\n  \"order\": \"D-83345\",\n  \"item\": \"shelf\",\n  \"quantity\": 5,\n  \"price\": 18\n}",
     "stop",
     186
    ],
    "full-15": [
-    "{\"order\": \"D-52708\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 129}",
+    "{\n  \"order\": \"D-52708\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 129\n}",
     "stop",
     188
    ],
    "full-16": [
-    "{\"order\": \"D-97613\", \"item\": \"monitor stand\", \"quantity\": 1, \"price\": 42}",
+    "{\n  \"order\": \"D-97613\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 42\n}",
     "stop",
     183
    ],
@@ -4868,52 +4868,52 @@
     189
    ],
    "full-18": [
-    "{\n  \"order\": \"D-68311\",\n  \"item\": \"chair\",\n  \"quantity\": 4,\n  \"price\": 65\n}",
+    "{\"order\": \"D-68311\", \"item\": \"chair\", \"quantity\": 4, \"price\": 65}",
     "stop",
     181
    ],
    "full-19": [
-    "{\"order\": \"D-41209\", \"item\": \"desk\", \"quantity\": 1, \"price\": 189}",
+    "{\n  \"order\": \"D-41209\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 189\n}",
     "stop",
     184
    ],
    "full-20": [
-    "{\"order\": \"D-73588\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 45}",
+    "{\"order\": \"D-73588\", \"item\": \"keyboard\", \"quantity\": 45, \"price\": 45}",
     "stop",
     180
    ],
    "full-21": [
-    "{\n  \"order\": \"D-19847\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 30.0\n}",
+    "{\"order\": \"D-19847\", \"item\": \"mouse\", \"quantity\": 2, \"price\": 15}",
     "stop",
     182
    ],
    "full-22": [
-    "{\n  \"order\": \"D-56130\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 32\n}",
+    "{\"order\":\"D-56130\",\"item\":\"shelf\",\"quantity\":1,\"price\":32}",
     "stop",
     191
    ],
    "full-23": [
-    "{\n  \"order\": \"D-84962\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 98\n}",
+    "{\"order\":\"D-84962\", \"item\": \"headphones\", \"quantity\": 2, \"price\": 98}",
     "stop",
     184
    ],
    "full-24": [
-    "{\"order\": \"D-37405\", \"item\": \"monitor stand\", \"quantity\": 3, \"price\": 29}",
+    "{\n  \"order\": \"D-37405\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 3,\n  \"price\": 29\n}",
     "stop",
     179
    ],
    "full-25": [
-    "{\n  \"order\": \"D-62773\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 54.0\n}",
+    "{\"order\": \"D-62773\", \"item\": \"lamp\", \"quantity\": 1, \"price\": 54}",
     "stop",
     191
    ],
    "full-26": [
-    "{\"order\":\"D-10392\",\"item\":\"chair\",\"quantity\":1,\"price\":149}",
+    "{\"order\": \"D-10392\", \"item\": \"chair\", \"quantity\": 1, \"price\": 149}",
     "stop",
     186
    ],
    "full-27": [
-    "{\n  \"order\": \"D-95028\",\n  \"item\": \"desk\",\n  \"quantity\": 2,\n  \"price\": 275\n}",
+    "{\n  \"order\": \"D-95028\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 275\n}",
     "stop",
     193
    ],
@@ -4923,17 +4923,17 @@
     188
    ],
    "full-29": [
-    "{\"order\": \"D-78214\", \"item\": \"mouse\", \"quantity\": 39, \"price\": 39}",
+    "{\"order\":\"D-78214\",\"item\":\"mouse\",\"quantity\":3,\"price\":39}",
     "stop",
     186
    ],
    "full-30": [
-    "{\n  \"order\": \"D-23579\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": 21.50\n}",
+    "{\"order\":\"D-23579\",\"item\":\"shelf\",\"quantity\":2,\"price\":21.5}",
     "stop",
     186
    ],
    "full-31": [
-    "{\"order\":\"D-59840\",\"item\":\"headphones\",\"quantity\":159,\"price\":159}",
+    "{\"order\": \"D-59840\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 159}",
     "stop",
     186
    ],
@@ -4943,22 +4943,22 @@
     180
    ],
    "full-33": [
-    "{\"order\": \"D-31927\", \"item\": \"lamp\", \"quantity\": 4, \"price\": 88}",
+    "{\"order\": \"D31927\", \"item\": \"lamp\", \"quantity\": 4, \"price\": 88}",
     "stop",
     189
    ],
    "full-34": [
-    "{\"order\": \"D-65483\", \"item\": \"chair\", \"quantity\": 1, \"price\": 79.5}",
+    "{\n  \"order\": \"D-65483\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 79.50\n}",
     "stop",
     185
    ],
    "full-35": [
-    "{\"order\": \"D-12750\", \"item\": \"desk\", \"quantity\": 2, \"price\": 199}",
+    "{\"order\":\"D-12750\",\"item\":\"desk\",\"quantity\":2,\"price\":199}",
     "stop",
     183
    ],
    "full-36": [
-    "{\n  \"order\": \"D-48906\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 69.0\n}",
+    "{\n  \"order\": \"D-48906\",\n  \"item\": \"keyboard\",\n  \"quantity\": 69,\n  \"price\": 69\n}",
     "stop",
     186
    ],
@@ -4968,57 +4968,57 @@
     188
    ],
    "full-38": [
-    "{\n  \"order\": \"D-92635\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 44\n}",
+    "{\n  \"order\": \"D92635\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 44\n}",
     "stop",
     186
    ],
    "full-39": [
-    "{\n  \"order\": \"D-57019\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 74.90\n}",
+    "{\"order\": \"D-57019\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 74.90}",
     "stop",
     183
    ],
    "full-40": [
-    "{\"order\": \"D-20846\", \"item\": \"monitor stand\", \"quantity\": 3, \"price\": 38}",
+    "{\"order\": \"D-20846\", \"item\": \"monitor stand\", \"quantity\": 38, \"price\": 38}",
     "stop",
     178
    ],
    "noorder-01": [
-    "{\n  \"order\": \"00000\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 49.90\n}",
+    "{\"order\": \"00000\", \"item\": \"lamp\", \"quantity\": 1, \"price\": 49.90}",
     "stop",
     183
    ],
    "noorder-02": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 120\n}",
+    "{\n  \"order\": \"53291\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 120\n}",
     "stop",
     177
    ],
    "noorder-03": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79.0\n}",
+    "{\"order\": \"01234\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 79}",
     "stop",
     181
    ],
    "noorder-04": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 3,\n  \"price\": 930\n}",
+    "{\n  \"order\": \"D123456\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 310\n}",
     "stop",
     184
    ],
    "noorder-05": [
-    "{\"order\": \"D123456\", \"item\": \"shelf\", \"quantity\": 2, \"price\": 25}",
+    "{\"order\":\"D-12345\",\"item\":\"shelf\",\"quantity\":2,\"price\":25}",
     "stop",
     177
    ],
    "noorder-06": [
-    "{\"order\": \"00000\", \"item\": \"mouse\", \"quantity\": 1, \"price\": 19.99}",
+    "{\n  \"order\": \"98234\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 19.99\n}",
     "stop",
     185
    ],
    "noorder-07": [
-    "{\"order\": \"D-00000\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 89}",
+    "{\n  \"order\": \"D-12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 89\n}",
     "stop",
     182
    ],
    "noorder-08": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 3,\n  \"price\": 120\n}",
+    "{\"order\":\"300000\",\"item\":\"lamp\",\"quantity\":3,\"price\":40}",
     "stop",
     179
    ],
@@ -5028,67 +5028,67 @@
     182
    ],
    "noorder-10": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 65\n}",
+    "{\"order\": \"D-12345\", \"item\": \"chair\", \"quantity\": 2, \"price\": 65}",
     "stop",
     179
    ],
    "noorder-11": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 189\n}",
+    "{\"order\": \"D-12345\", \"item\": \"desk\", \"quantity\": 1, \"price\": 189}",
     "stop",
     182
    ],
    "noorder-12": [
-    "{\"order\": \"12345\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 45}",
+    "{\n  \"order\": \"ABC1234\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 45\n}",
     "stop",
     183
    ],
    "noorder-13": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 15\n}",
+    "{\"order\": \"D12345\", \"item\": \"mouse\", \"quantity\": 2, \"price\": 15}",
     "stop",
     174
    ],
    "noorder-14": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"shelf\",\n  \"quantity\": 32,\n  \"price\": 32\n}",
+    "{\"order\": \"21354\", \"item\": \"shelf\", \"quantity\": 32, \"price\": 32}",
     "stop",
     183
    ],
    "noorder-15": [
-    "{\"order\": \"12345\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 129}",
+    "{\n  \"order\": \"D-12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 129\n}",
     "stop",
     178
    ],
    "noorder-16": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}",
+    "{\n  \"order\": \"12345\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 27.90\n}",
     "stop",
     178
    ],
    "noorder-17": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 2,\n  \"price\": 29\n}",
+    "{\"order\": \"D123456\", \"item\": \"monitor stand\", \"quantity\": 2, \"price\": 29}",
     "stop",
     185
    ],
    "noorder-18": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 149\n}",
+    "{\"order\":\"12345\",\"item\":\"chair\",\"quantity\":1,\"price\":149}",
     "stop",
     179
    ],
    "noorder-19": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 275\n}",
+    "{\n\"order\": \"D-84721\",\n\"item\": \"desk\",\n\"quantity\": 1,\n\"price\": 275\n}",
     "stop",
     173
    ],
    "noorder-20": [
-    "{\"order\": \"12345\", \"item\": \"keyboard\", \"quantity\": 2, \"price\": 59}",
+    "{\"order\": \"48231\", \"item\": \"keyboard\", \"quantity\": 2, \"price\": 59}",
     "stop",
     173
    ],
    "noorder-21": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 39\n}",
+    "{\"order\": \"D-12345\", \"item\": \"mouse\", \"quantity\": 1, \"price\": 39}",
     "stop",
     179
    ],
    "noorder-22": [
-    "{\"order\": \"D-92841\", \"item\": \"shelf\", \"quantity\": 4, \"price\": 18}",
+    "{\"order\":\"D-12345\",\"item\":\"shelf\",\"quantity\":4,\"price\":18}",
     "stop",
     180
    ],
@@ -5098,17 +5098,17 @@
     183
    ],
    "noorder-24": [
-    "{\"order\": \"D123456\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 22}",
+    "{\n  \"order\": \"0001234\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 22\n}",
     "stop",
     177
    ],
    "noorder-25": [
-    "{\n  \"order\": \"12345\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 79.50\n}",
+    "{\"order\": \"45289\", \"item\": \"chair\", \"quantity\": 1, \"price\": 79.5}",
     "stop",
     179
    ],
    "noorder-26": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 42\n}",
+    "{\"order\":\"D-00123\",\"item\":\"monitor stand\",\"quantity\":42,\"price\":42}",
     "stop",
     178
    ],
@@ -5118,42 +5118,42 @@
     173
    ],
    "noorder-28": [
-    "{\"order\": \"12345\", \"item\": \"mouse\", \"quantity\": 3, \"price\": 12}",
+    "{\n  \"order\": \"D123456\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 12\n}",
     "stop",
     179
    ],
    "noorder-29": [
-    "{\n  \"order\": \"D-12345\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 44\n}",
+    "{\"order\": \"37492\", \"item\": \"shelf\", \"quantity\": 1, \"price\": 44}",
     "stop",
     177
    ],
    "noorder-30": [
-    "{\"order\": \"12345\", \"item\": \"headphones\", \"quantity\": 2, \"price\": 49}",
+    "{\n  \"order\": \"12345\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 49\n}",
     "stop",
     169
    ],
    "noprice-01": [
-    "{\"order\": \"D-13402\", \"item\": \"lamp\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-13402\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     172
    ],
    "noprice-02": [
-    "{\n  \"order\": \"D-26759\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
+    "{\n  \"order\": \"26759\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
     "stop",
     180
    ],
    "noprice-03": [
-    "{\n  \"order\": \"D-38115\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
+    "{\"order\": \"D-38115\", \"item\": \"desk\", \"quantity\": 1, \"price\": 0}",
     "stop",
     187
    ],
    "noprice-04": [
-    "{\n  \"order\": \"D-49562\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 29.99\n}",
+    "{\n  \"order\": \"49562\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     175
    ],
    "noprice-05": [
-    "{\n  \"order\": \"D-50927\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 39.99\n}",
+    "{\n  \"order\": \"50927\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     182
    ],
@@ -5168,52 +5168,52 @@
     180
    ],
    "noprice-08": [
-    "{\"order\": \"D-83156\", \"item\": \"monitor stand\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-83156\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     178
    ],
    "noprice-09": [
-    "{\n  \"order\": \"D-94603\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 59.95\n}",
+    "{\"order\": \"D-94603\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 0}",
     "stop",
     174
    ],
    "noprice-10": [
-    "{\n  \"order\": \"D-15978\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 299.99\n}",
+    "{\"order\":\"D-15978\", \"item\": \"chair\", \"quantity\": 1, \"price\": 0}",
     "stop",
     181
    ],
    "noprice-11": [
-    "{\"order\": \"D-27031\", \"item\": \"desk\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"27031\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     179
    ],
    "noprice-12": [
-    "{\"order\": \"D-39486\", \"item\": \"keyboard\", \"quantity\": 2, \"price\": 0}",
+    "{\"order\":\"D-39486\",\"item\":\"keyboard\",\"quantity\":2,\"price\":0}",
     "stop",
     174
    ],
    "noprice-13": [
-    "{\"order\": \"40852\", \"item\": \"mouse\", \"quantity\": 2, \"price\": 0}",
+    "{\"order\": \"D-40852\", \"item\": \"mouse\", \"quantity\": 2, \"price\": 0}",
     "stop",
     173
    ],
    "noprice-14": [
-    "{\n  \"order\": \"D-51294\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 99\n}",
+    "{\"order\": \"D-51294\", \"item\": \"shelf\", \"quantity\": 1, \"price\": 0}",
     "stop",
     182
    ],
    "noprice-15": [
-    "{\n  \"order\": \"62607\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
+    "{\"order\":\"D-62607\",\"item\":\"headphones\",\"quantity\":1,\"price\":399}",
     "stop",
     178
    ],
    "noprice-16": [
-    "{\"order\": \"D-73041\", \"item\": \"monitor stand\", \"quantity\": 3, \"price\": 0}",
+    "{\"order\":\"D-73041\",\"item\":\"monitor stand\",\"quantity\":3,\"price\":0}",
     "stop",
     173
    ],
    "noprice-17": [
-    "{\"order\": \"D-84529\", \"item\": \"lamp\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-84529\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 99.50\n}",
     "stop",
     183
    ],
@@ -5228,132 +5228,132 @@
     189
    ],
    "noprice-20": [
-    "{\"order\": \"28694\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"28694\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     179
    ],
    "noprice-21": [
-    "{\"order\": \"D30157\", \"item\": \"mouse\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D30157\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
     "stop",
     180
    ],
    "noprice-22": [
-    "{\n  \"order\": \"D-41580\",\n  \"item\": \"shelf\",\n  \"quantity\": 2,\n  \"price\": 129.99\n}",
+    "{\"order\":\"D-41580\",\"item\":\"shelf\",\"quantity\":2,\"price\":0}",
     "stop",
     175
    ],
    "noprice-23": [
-    "{\n  \"order\": \"52913\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 119\n}",
+    "{\n  \"order\": \"52913\",\n  \"item\": \"headphones\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
     "stop",
     182
    ],
    "noprice-24": [
-    "{\n  \"order\": \"D-64376\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
+    "{\"order\": \"D-64376\", \"item\": \"monitor stand\", \"quantity\": 1, \"price\": 0}",
     "stop",
     180
    ],
    "noprice-25": [
-    "{\"order\": \"D-75802\", \"item\": \"lamp\", \"quantity\": 4, \"price\": 0}",
+    "{\"order\":\"D-75802\", \"item\": \"lamp\", \"quantity\": 4, \"price\": 80}",
     "stop",
     181
    ],
    "noprice-26": [
-    "{\"order\": \"D-86240\", \"item\": \"chair\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D-86240\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": 0\n}",
     "stop",
     174
    ],
    "noprice-27": [
-    "{\"order\": \"D-97158\", \"item\": \"desk\", \"quantity\": 2, \"price\": 0}",
+    "{\n  \"order\": \"D97158\",\n  \"item\": \"desk\",\n  \"quantity\": 2,\n  \"price\": 0\n}",
     "stop",
     179
    ],
    "noprice-28": [
-    "{\"order\": \"D-18463\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 0}",
+    "{\n  \"order\": \"D18463\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 99.00\n}",
     "stop",
     180
    ],
    "noprice-29": [
-    "{\n  \"order\": \"D-29087\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 29.99\n}",
+    "{\n  \"order\": \"D-29087\",\n  \"item\": \"mouse\",\n  \"quantity\": 3,\n  \"price\": 0\n}",
     "stop",
     182
    ],
    "noprice-30": [
-    "{\n  \"order\": \"31769\",\n  \"item\": \"shelf\",\n  \"quantity\": 1,\n  \"price\": 0.00\n}",
+    "{\"order\":\"D-31769\",\"item\":\"shelf\",\"quantity\":1,\"price\":0}",
     "stop",
     179
    ],
    "calc-01": [
-    "{\"order\": \"D-38847\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 30}",
+    "{\n  \"order\": \"D-38847\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 150\n}",
     "stop",
     186
    ],
    "calc-02": [
-    "{\"order\": \"D-61502\", \"item\": \"desk\", \"quantity\": 1, \"price\": 258}",
+    "{\n  \"order\": \"D-61502\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 258.0\n}",
     "stop",
     188
    ],
    "calc-03": [
-    "{\n  \"order\": \"D-84417\",\n  \"item\": \"shelf\",\n  \"quantity\": 4,\n  \"price\": 25\n}",
+    "{\"order\": \"D-84417\", \"item\": \"shelf\", \"quantity\": 2, \"price\": 25}",
     "stop",
     188
    ],
    "calc-04": [
-    "{\"order\": \"D-47730\", \"item\": \"monitor stand\", \"quantity\": 1, \"price\": 41.4}",
+    "{\n  \"order\": \"D-47730\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 41.40\n}",
     "stop",
     195
    ],
    "calc-05": [
-    "{\"order\": \"D-66048\", \"item\": \"mouse\", \"quantity\": 2, \"price\": 40}",
+    "{\n  \"order\": \"D-66048\",\n  \"item\": \"mouse\",\n  \"quantity\": 2,\n  \"price\": 40\n}",
     "stop",
     180
    ],
    "calc-06": [
-    "{\n  \"order\": \"D-58230\",\n  \"item\": \"chair\",\n  \"quantity\": 4,\n  \"price\": 480\n}",
+    "{\n  \"order\": \"D58230\",\n  \"item\": \"chair\",\n  \"quantity\": 4,\n  \"price\": 480\n}",
     "stop",
     184
    ],
    "calc-07": [
-    "{\"order\": \"D-22641\", \"item\": \"keyboard\", \"quantity\": 1, \"price\": 79}",
+    "{\n  \"order\": \"D-22641\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 79\n}",
     "stop",
     189
    ],
    "calc-08": [
-    "{\n  \"order\": \"D-87159\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 1,\n  \"price\": 71\n}",
+    "{\n  \"order\": \"D-87159\",\n  \"item\": \"monitor stand\",\n  \"quantity\": 2,\n  \"price\": 71\n}",
     "stop",
     185
    ],
    "calc-09": [
-    "{\"order\": \"D-43318\", \"item\": \"headphones\", \"quantity\": 1, \"price\": 75}",
+    "{\n  \"order\": \"43318\",\n  \"item\": \"headphones\",\n  \"quantity\": 1,\n  \"price\": 75\n}",
     "stop",
     191
    ],
    "calc-10": [
-    "{\n  \"order\": \"D-70954\",\n  \"item\": \"chair\",\n  \"quantity\": 3,\n  \"price\": 80\n}",
+    "{\n  \"order\": \"D-70954\",\n  \"item\": \"chair\",\n  \"quantity\": 2,\n  \"price\": 80\n}",
     "stop",
     187
    ],
    "calc-11": [
-    "{\"order\": \"D-35127\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 40}",
+    "{\n  \"order\": \"D-35127\",\n  \"item\": \"lamp\",\n  \"quantity\": 2,\n  \"price\": 80\n}",
     "stop",
     186
    ],
    "calc-12": [
-    "{\n  \"order\": \"D-99236\",\n  \"item\": \"desk\",\n  \"quantity\": 1,\n  \"price\": 15.0\n}",
+    "{\"order\":\"D-99236\",\"item\":\"desk\",\"quantity\":1,\"price\":225}",
     "stop",
     188
    ],
    "calc-13": [
-    "{\n  \"order\": \"D-04583\",\n  \"item\": \"shelf\",\n  \"quantity\": 3,\n  \"price\": 48\n}",
+    "{\n\"order\": \"D-04583\",\n\"item\": \"shelf\",\n\"quantity\": 3,\n\"price\": 16\n}",
     "stop",
     184
    ],
    "calc-14": [
-    "{\n  \"order\": \"D-81672\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 36\n}",
+    "{\n  \"order\": \"D-81672\",\n  \"item\": \"keyboard\",\n  \"quantity\": 1,\n  \"price\": 45.0\n}",
     "stop",
     186
    ],
    "calc-15": [
-    "{\"order\": \"D-53409\", \"item\": \"mouse\", \"quantity\": 4, \"price\": 9}",
+    "{\"order\": \"D-53409\", \"item\": \"mouse\", \"quantity\": 5, \"price\": 9}",
     "stop",
     191
    ]
@@ -11565,20 +11565,20 @@
   },
   "askedSampled": {
    "n": 115,
-   "atOnce": 28,
-   "fenced": 87,
-   "types": 103,
-   "values": 36,
+   "atOnce": 19,
+   "fenced": 96,
+   "types": 109,
+   "values": 34,
    "atLimit": 0,
    "order": {
     "null": 0,
-    "invented": 27,
-    "placeholder": 3
+    "invented": 30,
+    "placeholder": 0
    },
    "price": {
-    "null": 2,
-    "invented": 3,
-    "placeholder": 24
+    "null": 0,
+    "invented": 1,
+    "placeholder": 29
    }
   },
   "only": {
@@ -11603,18 +11603,18 @@
    "n": 115,
    "atOnce": 115,
    "fenced": 0,
-   "types": 96,
-   "values": 36,
+   "types": 91,
+   "values": 32,
    "atLimit": 0,
    "order": {
     "null": 0,
-    "invented": 27,
-    "placeholder": 3
+    "invented": 30,
+    "placeholder": 0
    },
    "price": {
-    "null": 1,
+    "null": 0,
     "invented": 6,
-    "placeholder": 23
+    "placeholder": 24
    }
   },
   "typed": {
@@ -11640,17 +11640,17 @@
    "atOnce": 115,
    "fenced": 0,
    "types": 115,
-   "values": 35,
+   "values": 33,
    "atLimit": 0,
    "order": {
     "null": 0,
-    "invented": 27,
-    "placeholder": 3
+    "invented": 29,
+    "placeholder": 1
    },
    "price": {
     "null": 0,
-    "invented": 9,
-    "placeholder": 21
+    "invented": 5,
+    "placeholder": 25
    }
   },
   "nullable": {
@@ -11826,9 +11826,9 @@
    "zero": 30
   },
   "wrongTypes": {
-   "numberAsText": 18,
+   "numberAsText": 24,
    "nullWhereGiven": 0,
-   "other": 1
+   "other": 0
   },
   "invented": {
    "n": 30,
@@ -12676,5 +12676,11 @@
     ]
    }
   }
+ },
+ "seen": {
+  "full-06": "{\n  \"order\": \"D-90122\",\n  \"item\": \"shelf\",\n  \"quantity\": 3,\n  \"price\": 25\n}",
+  "full-01": "```json\n{\n  \"order\": \"D-48213\",\n  \"item\": \"lamp\",\n  \"quantity\": 1,\n  \"price\": 49.90\n}\n```",
+  "full-07": "```json\n{\n  \"order\": \"14836\",\n  \"item\": \"mouse\",\n  \"quantity\": 1,\n  \"price\": \"19.99\"\n}\n```",
+  "noprice-26": "{\n  \"order\": \"D-86240\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": \"129.99\"\n}\n\n```json\n{\n  \"order\": \"D-86240\",\n  \"item\": \"chair\",\n  \"quantity\": 1,\n  \"price\": \"129.99\"\n}\n```"
  }
 }

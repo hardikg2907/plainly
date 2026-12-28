@@ -212,5 +212,10 @@ export const WORDS: Word[] = [
   { id: "reasoning-effort", name: "Reasoning effort", text: "A setting for how much a model thinks, such as low, medium or high. It guides the model, and is not an exact count of tokens." },
   { id: "thinking-budget", name: "Thinking budget", text: "An older setting that gives the thinking a number of tokens. Newer models mostly take a reasoning effort instead." },
   { id: "self-consistency", name: "Self-consistency", text: "Asking the same question several times with sampling, and taking the most common answer. It costs each try." },
+  { id: "document-extraction", name: "Document extraction", text: "Turning a document, such as a PDF or a scan, into named fields that a program can check and save." },
+  { id: "multimodal", name: "Multimodal model", text: "A model that takes more than text as input, such as pictures or sound." },
+  { id: "human-review", name: "Human review (human in the loop)", text: "A person checks a case that the program is not sure of, before anything acts on it. The share of cases that no person touches is often called straight-through processing." },
+  { id: "threshold", name: "Threshold", text: "A limit that you set on a score. Cases above it are treated one way, and cases below it another way." },
+  { id: "batch-api", name: "Batch API", text: "A way to send many requests together, to be answered later. It usually costs less than single calls." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

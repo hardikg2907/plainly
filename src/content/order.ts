@@ -21,4 +21,5 @@ export const LESSON_IDS = [
   "fail",
   "think",
   "choose",
+  "fields",
 ];

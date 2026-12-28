@@ -38,6 +38,8 @@ export const NEEDS: Record<string, string> = {
   "review-tags": "A [[prompt-template|prompt template]] can hold rules and solved [[few-shot|examples]]. The model reads both with each input.",
   "pickup-dates": "A [[json-schema|schema]] keeps the form of an answer. It does not say if a value is right.",
   "double-refund": "After a [[timeout]], you don’t know if the work was done. An [[idempotency-key|idempotency key]] names one action, and all its tries send it.",
+  "product-categories": "The total cost of a model is the cost of its calls and of its wrong answers. A [[test-set|test set]] shows how often it is wrong.",
+  "expense-receipts": "A [[multimodal|multimodal model]] can fill a [[json-schema|schema]] from a photo of a document. [[validation|Validation]] checks the values in code.",
   "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
 };
 
@@ -231,6 +233,30 @@ export const DRILLS: Drill[] = [
     intro: ["Say it out loud, to a product manager who does not read code. A minute is about 130 words."],
     ask: "“Calls to the model fail now and then. Why doesn’t the app just keep trying until it works?”",
     points: ["Some calls can never work: a wrong key, a request that is too long, or money that is used up. That is like a wrong phone number.", "Trying again at once can make it worse. The provider is busy or limits us. So the app waits longer before each try ([[exponential-backoff|exponential backoff]]), with a random part ([[jitter]]).", "The customer is waiting. So all tries share one time limit, the [[deadline]]. Then comes a [[fallback]]: a help page or a person, and an honest message.", "No answer does not mean that nothing happened. A refund may be paid already. So all its tries send the same [[idempotency-key|idempotency key]], and the money moves once.", "A good last sentence asks for a decision: “How long may a customer wait, and what do we show after that?”"],
+  },
+  {
+    id: "product-categories", kind: "numbers", title: "Which model for the product list?", minutes: 6, lesson: "choose",
+    intro: ["Say Deskly must give each of 30,000 product listings a category. You ran two models on a [[test-set|test set]] of 200 listings with the right category.", "The small model gets 14 of the 200 wrong, and the large one 5. For all 30,000 listings, the calls cost 9 euros with the small one and 90 with the large one."],
+    parts: [
+      { ask: "A person fixes each wrong category by hand, in 1 minute. An hour of that work costs 24 euros. What does one mistake cost?", unit: "euros", value: 0.4, tolerance: 0.001, hint: "An hour has 60 minutes.", work: "24 ÷ 60 = 0.40 euros", then: "Without this price, you can’t weigh a wrong answer against a call. A rough price from the time that a repair takes is enough." },
+      { ask: "The small model gets 14 of 200 wrong, and its calls cost 9 euros. At 0.40 euros a mistake, what does it cost in all for 30,000 listings?", unit: "euros", value: 849, tolerance: 1, hint: "First find how many of the 30,000 are likely wrong.", work: "14 of 200 is 7 in 100, so 2,100 wrong. 9 + 2,100 × 0.40 = 849 euros", then: "The calls are only 9 of the 849 euros. The mistakes are almost the whole cost." },
+      { ask: "The large model gets 5 of 200 wrong, and its calls cost 90 euros. At 0.40 euros a mistake, what does it cost in all?", unit: "euros", value: 390, tolerance: 1, hint: "Make the same sum as for the small model, with its own two numbers.", work: "5 of 200 is 2.5 in 100, so 750 wrong. 90 + 750 × 0.40 = 390 euros", then: "Its calls cost ten times as much, and in all it costs less than half. A choice by the price of the calls would cost 459 euros more." },
+      { ask: "The calls cost 9 and 90 euros, with about 2,100 and 750 wrong listings. At which price of one mistake do both models cost the same in all?", unit: "cents", value: 6, tolerance: 0, hint: "The large model costs more to call. How many mistakes does it save for that money?", work: "90 − 9 = 81 euros more, for 2,100 − 750 = 1,350 fewer mistakes. 81 ÷ 1,350 = 0.06 euros, so 6 cents", then: "Above 6 cents a mistake, take the large model, and below it the small one. Say a category only feeds a rough report, and a wrong one costs 1 cent. Then the small one costs 30 euros in all, and the large one 97.50." },
+    ],
+  },
+  {
+    id: "expense-receipts", kind: "design", title: "4,000 receipts a month", minutes: 10, lesson: "fields", seconds: 600,
+    intro: ["Draw boxes on paper or in any tool, and talk while you draw. Then compare your design part by part."],
+    ask: "“Our staff send in about 4,000 receipts a month, as photos or PDFs. Turn each one into a row that we can pay back. Tell us which rows are wrong.”",
+    parts: [
+      { name: "Ask first", ask: "What do you ask before you design?", points: ["Which values does a row need: only the total and date, or also each item?", "What does a wrong row cost, and who finds it today?", "What do you already know about a receipt, such as card payments and trips?"] },
+      { name: "Read", ask: "How does a photo become a row?", points: ["Give the picture to a multimodal model, or take out the text first with OCR. Try both.", "A schema names each field. The instructions say to copy each value as printed."] },
+      { name: "A value that is not there", ask: "A receipt shows no date. What happens?", points: ["The model may write null. Expect that it often takes a look-alike, such as a “return by” date.", "Give the look-alike its own field. When both fields hold the same day, code can see it.", "Your own data may hold the value, such as the day of the card payment. Mark where it came from."] },
+      { name: "Check the receipt", ask: "Which checks need only the receipt?", points: ["First put each value into one form, with money in whole cents.", "The items, tax and tip give the total. A discount needs a field too.", "A sum can’t see a wrong shop or a wrong date."] },
+      { name: "Check your own data", ask: "What do you know that the model does not?", points: ["Is there a card payment by this person, with this total, near this day? Cash leaves none.", "Was this receipt paid before?", "Build these checks before a second read by a model. They need no model call, and can catch what both reads get wrong."] },
+      { name: "Human review", ask: "Which receipts go to a person, and what does the person see?", points: ["A receipt goes to a person when a check fails or a needed value is null.", "Show the photo first, then the model’s value. People tend to accept what a machine fills in.", "A person also checks a random sample of the accepted ones. None wrong in 100 still allows up to about 3 in 100."] },
+      { name: "Prove it", ask: "How do you know which rows are wrong, and how many?", points: ["A test set of real receipts with each value typed by a person, bad photos among them.", "Count the receipts with every value right, not the right values.", "Fix your checks before you try them on new receipts. Checks made from old mistakes may fit only those.", "For each new check, count the wrong and the right rows that it stops. Compare with as many picked by chance."] },
+    ],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);

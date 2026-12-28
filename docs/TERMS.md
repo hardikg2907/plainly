@@ -184,3 +184,10 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | chain of thought | `think`: the steps that a model writes before its answer | scratchpad |
 | thinking tokens | `think`: the output tokens of the steps of a reasoning model. Some APIs say reasoning tokens | |
 | reasoning effort | `think`: the setting for how much a model thinks | thinking budget (that is an older setting, a count of tokens) |
+| document extraction | `fields`: turn a document into named fields that code can check | data extraction, parsing (that is the text of the file) |
+| multimodal model | `fields`: a model that also takes a picture as input | vision model |
+| image read, text read | `fields`: the fields that a model reads from the picture of a page, or from its text | image way, text way |
+| human review, human in the loop | `fields`: a person looks before anything acts on the case | manual review |
+| threshold | `fields`: a limit on a score, set by you | cut-off |
+| batch API | `fields`: many requests sent together, answered later, at a lower price | |
+| straight-through processing | `fields`, in the popover of human review: the share of cases that no person touches | |

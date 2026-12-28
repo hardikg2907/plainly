@@ -5,6 +5,7 @@
 # public/data/returns.json.
 # Run: python3 scripts/measure_json.py
 # The answers of the models stay as they are in the file. With --ask, it asks them again in Ollama.
+# "seen" holds four answers of an earlier sampled run, which the lesson shows as examples. No count uses them.
 import json, math, pathlib, re, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -35,7 +36,8 @@ def schema(nullable):
 
 # name: (model, last lines of the system prompt, schema, sets of messages, extra settings)
 ALL, FULL, MISSING = ["full", "no_order", "no_price", "calc"], ["full"], ["no_order", "no_price"]
-SAMPLED = {"temperature": 1, "seed": 7, "top_k": 20, "top_p": 0.95}
+# Each message gets its own seed. With one seed for all, their random draws and so their mistakes come together.
+SAMPLED = {"temperature": 1, "top_k": 20, "top_p": 0.95}
 IN_PROMPT = ONLY_JSON + "\nThe JSON must follow this JSON Schema: " + json.dumps(schema(True), separators=(",", ":"))
 RUNS = {
     "asked": (OURS, ASK_JSON, None, ALL, {}),
@@ -103,12 +105,18 @@ def first_tokens(body, place):
     raise ValueError("the answer has no order number")
 
 
+def run(name, messages):
+    model, last, nullable, sets, extra = RUNS[name]
+    form = None if nullable is None else schema(nullable)
+    return {m["id"]: chat(request(model, f"{RULES}\n\n{last}", m["text"], form, {**extra, "seed": 7000 + n} if extra is SAMPLED else extra))
+            for n, m in enumerate(messages) if m["set"] in sets}
+
+
 def ask(data):
     messages = data["messages"]
     data["runs"] = {}
-    for name, (model, last, nullable, sets, extra) in RUNS.items():
-        form = None if nullable is None else schema(nullable)
-        data["runs"][name] = {m["id"]: chat(request(model, f"{RULES}\n\n{last}", m["text"], form, extra)) for m in messages if m["set"] in sets}
+    for name in RUNS:
+        data["runs"][name] = run(name, messages)
         print(name, len(data["runs"][name]), flush=True)
     by_id = {m["id"]: m for m in messages}
     free = lambda i, last, nullable: request(OURS, f"{RULES}\n\n{last}", by_id[i]["text"], None if nullable is None else schema(nullable), {})
