@@ -36,6 +36,7 @@ export const NEEDS: Record<string, string> = {
   "how-many-gpus": "The memory of a [[gpu|GPU]] holds the [[parameters|parameters]] once, and one [[kv-cache|KV cache]] for each chat that runs.",
   "sees-ahead": "In [[attention]], each token takes in other tokens. In a model that writes, the [[causal-mask|causal mask]] blocks all later ones.",
   "review-tags": "A [[prompt-template|prompt template]] can hold rules and solved [[few-shot|examples]]. The model reads both with each input.",
+  "pickup-dates": "A [[json-schema|schema]] keeps the form of an answer. It does not say if a value is right.",
 };
 
 export const DRILLS: Drill[] = [
@@ -183,6 +184,25 @@ export const DRILLS: Drill[] = [
     },
     hint: "Tag each example yourself, with only the rules. Do you get the same tags?",
     then: ["Line 2 says that the delivery does not count. The example on line 10 counts it: a great shelf and a late parcel give mixed.", "A rule and an example disagree, and the model can follow the example. So give that example the tag good. Then run your test reviews again.", "To notice this next time, tag each example by the rules alone before you ship. Keep reviews about the delivery in the [[test-set|test set]], each with its right tag."],
+  },
+  {
+    id: "pickup-dates", kind: "log", title: "Every row passed", minutes: 4, lesson: "json",
+    intro: ["Say customers ask Deskly to collect returns. A model turns each message into a row with a date and a quantity.", "All rows passed the check of the form. Still, one pickup is booked for the wrong day."],
+    ask: "Click the line where it went wrong first.",
+    lines: ["job        3 messages of Monday, 9 March 2026", "system     Today is 2026-03-02. Give date and quantity.", "message 1  Please collect the desk on 12 March.", "row 1      {\"date\": \"2026-03-12\", \"quantity\": 1}", "message 2  Can you get both chairs on Friday?", "row 2      {\"date\": \"2026-03-06\", \"quantity\": 2}", "message 3  Take the lamp and the shelf on 16 March.", "row 3      {\"date\": \"2026-03-16\", \"quantity\": 2}", "check      3 of 3 rows have the right form"],
+    bad: [1],
+    notes: {
+      0: "This is the day of the run, and of all three messages. Keep it in mind while you read down.",
+      2: "The message is clear: one desk, on 12 March.",
+      3: "12 March is after the day of the run, and one desk is a quantity of 1. This row is right.",
+      4: "“Friday” is a normal way to name a day. With today’s date, anyone can work it out. Which date did the model get?",
+      5: "Here you can see it: 6 March was over before the run. But the model counted to Friday from the date that it got. Look higher.",
+      6: "Two things and a full date. Nothing here is hard to read.",
+      7: "Both values agree with message 3.",
+      8: "The check is right: each row has a date and a whole number. A check of the form can’t know that a day is over.",
+    },
+    hint: "“Friday” has no date in it. From which day did the model count?",
+    then: ["The [[system-prompt|system prompt]] says that today is 2 March, but it was 9 March. So the model gave the Friday after 2 March. The form was right, and the day was a week too early.", "This can happen when a program builds its prompt once, at its start, and keeps it. To repair it, put today’s date into the prompt at each call.", "To notice it next time, check the values in code, with your own clock: a pickup can’t be before today. That check misses a wrong day in the future, so show the customer the date before you book."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
