@@ -206,6 +206,10 @@ const Moves = ({ rows, most }: { rows: { name: ReactNode; better: number; worse:
 );
 const move = (name: keyof typeof CHANGES) => ({ better: CHANGES[name].better.length, worse: CHANGES[name].worse.length });
 
+/** A count out of all messages, as a bar that shares its line with its name and its number. */
+const CountBar = ({ share, ms, quiet }: { share: number; ms: number; quiet?: boolean }) => (
+  <span aria-hidden="true" className="relative block h-[1.1em] rounded-[3px] border border-muted-foreground"><i className={cn("sc-bar absolute inset-y-0 left-0 rounded-[2px]", quiet ? "bg-foreground/35" : "bg-foreground")} style={{ width: `${100 * share}%`, ...wait(ms) }} /></span>
+);
 /** Counts of right answers, all on one scale from 0 to all messages. */
 const Totals = ({ rows, note = `right answers, of ${COUNT}` }: { rows: [name: ReactNode, right: number, strong?: boolean][]; note?: string }) => (
   <div className="w-full text-left">
@@ -405,7 +409,7 @@ export function PromptsClose({ at }: { at: number }) {
         {NAMES.map((run, k) => (
           <Fragment key={k}>
             <span className="t-small font-medium">{run.order[0]} first</span>
-            <span aria-hidden="true" className="relative block h-[1.1em] rounded-[3px] border border-muted-foreground"><i className="sc-bar absolute inset-y-0 left-0 rounded-[2px] bg-foreground" style={{ width: `${percent(run.returns, COUNT)}%`, ...wait(k * 150) }} /></span>
+            <CountBar share={run.returns / COUNT} ms={k * 150} />
             <b className="text-right font-semibold tabular-nums">{run.returns}</b>
             <span className="border-l pl-[0.6em] text-right tabular-nums">{run.right}</span>
           </Fragment>
@@ -811,10 +815,15 @@ export function PromptsReal({ at }: { at: number }) {
   if (at === 0) return (
     <Col>
       <Title className="!mb-0">What the {COUNT} answers say</Title>
-      <div className="w-full text-left"><Bars track label="8em" thick="1.1em" gap="0.35em" step={150} rows={[
-        ...TEAMS.map((team) => ({ label: team, value: SAID[team as "returns"] / COUNT, text: SAID[team as "returns"], tone: team === "returns" ? ("ink" as const) : ("quiet" as const), strong: team === "returns" })),
-        { label: "none or several", value: (LADDER.form.none + LADDER.form.several) / COUNT, text: LADDER.form.none + LADDER.form.several, tone: "quiet" as const, strong: false },
-      ]} /></div>
+      <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[0.6em] gap-y-[0.35em] text-left">
+        {[...TEAMS.map((team) => [team, SAID[team as "returns"]] as const), ["none or several", LADDER.form.none + LADDER.form.several] as const].map(([name, count], i) => (
+          <Fragment key={name}>
+            <span className={cn("t-small font-medium", name === "returns" && "font-semibold")}>{name}</span>
+            <CountBar share={count / COUNT} ms={i * 150} quiet={name !== "returns"} />
+            <b className="text-right font-semibold tabular-nums">{count}</b>
+          </Fragment>
+        ))}
+      </div>
       <Small>short prompt</Small>
     </Col>
   );
@@ -1052,7 +1061,7 @@ export function PromptsHome({ at }: { at: number }) {
   if (at === 2) return (
     <Col>
       <Box>the same prompt</Box>
-      <div className="flex w-full flex-col gap-[0.6em] min-[768px]:flex-row min-[768px]:gap-[1em]">
+      <div className="flex w-full items-start gap-[0.8em]">
         <MiniWall wall={WALLS.full} name={`our model: ${LADDER.full.right}`} />
         <MiniWall name="another model: run it" />
       </div>
