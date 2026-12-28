@@ -11,7 +11,7 @@ export const LESSONS: Lesson[] = LESSON_IDS.map((id) => {
 export const CHAPTERS: Chapter[] = [
   { id: "search", title: "Search and RAG", line: "Find the right page and give it to the model", ready: true },
   { id: "internals", title: "LLM internals", line: "What happens inside a model when it reads, learns and writes", ready: true },
-  { id: "basics", title: "LLM APIs and prompting", line: "Write good prompts, and handle a call that fails", ready: false },
+  { id: "basics", title: "LLM APIs and prompting", line: "Write good prompts, and handle a call that fails", ready: true },
   { id: "evals", title: "Evaluation (evals)", line: "Find out if the answers are good, and if they stay good", ready: false },
   { id: "agents", title: "Agents", line: "Let a model use tools, inside safe limits", ready: false },
   { id: "run", title: "LLMs in production", line: "Find mistakes, costs and delays in a real app", ready: false },

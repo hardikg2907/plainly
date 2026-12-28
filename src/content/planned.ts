@@ -2,19 +2,6 @@ import type { PlannedChapter } from "./types";
 
 /** The chapters that are not written yet, as they stand in docs/SYLLABUS.md. Only the pages that show them load this file. */
 export const PLANNED: Record<string, PlannedChapter> = {
-  basics: {
-    text: "Write prompts that hold up, get JSON that you can trust, and handle a call that fails. At the end, you repair a broken function that calls a model.",
-    lessons: [
-      { id: "call", title: "LLM API calls", line: "What you send to a model, what comes back, and what it costs", question: "You add a model to an app through its API. What do you send, what comes back, and what do you check before a user sees it?" },
-      { id: "prompts", title: "Prompt engineering", line: "Write prompts that work for thousands of inputs", question: "How do you write a prompt that still works for 1,000 different inputs?" },
-      { id: "json", title: "Structured output", line: "Get JSON that your code can trust", question: "Your model must return JSON, but sometimes it breaks your app. What do you do?" },
-      { id: "fail", title: "Errors, retries and fallbacks", line: "What your app does when a call fails", question: "The model API times out in the middle of a request. What does your app do?" },
-      { id: "think", title: "Reasoning models", line: "When it helps to let a model think first", question: "When do you use a model that thinks before it answers, and when not?" },
-      { id: "choose", title: "Model choice", line: "Pick a model with your own test", question: "How do you choose which model to use for a new task in your app?" },
-      { id: "fields", title: "Document extraction", line: "Turn files into rows, and find the doubtful ones", question: "How do you turn 10,000 invoices into rows, and know which ones are wrong?" },
-      { id: "tune", title: "Fine-tuning and LoRA", line: "Teach a small model one job, and see what it loses", question: "You decided to fine-tune. What do you prepare, and how do you check the result?" },
-    ],
-  },
   evals: {
     text: "Build a test set from real failures, and find out which scores you can trust. At the end, you label 50 answers and measure how often a model that grades disagrees with you.",
     lessons: [
