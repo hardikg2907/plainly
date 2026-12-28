@@ -215,6 +215,7 @@ export const DRILLS: Drill[] = [
     intro: ["Say Deskly’s job queue runs this code for each return. An AI tool wrote it, with a loop of tries and a key.", "One customer got the money twice. The log shows a timeout between the two payments."],
     ask: "Click a line that causes the second payment.",
     lines: ["# refund.py: a job queue runs this", "def pay_back(job):", "    for tried in range(3):", "        key = db.load_key(job.id) or str(uuid4())", "        try:", "            payments.refund(job, key)", "            db.save_key(job.id, key)", "            return \"paid\"", "        except TimeoutError:", "            time.sleep(2 ** tried + random())", "    return \"not known\""],
+    wrap: true,
     bad: [3, 6],
     notes: {
       0: "This is a comment. It says who calls the code, but it does not run.",

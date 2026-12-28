@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { finishDrill } from "@/lib/store";
@@ -70,7 +70,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
                   <span aria-hidden="true">{right ? "✓" : wrong ? "✕" : ""}</span>
                   <span className="sr-only">{right ? "The problem: " : wrong ? "Not the problem: " : ""}</span>
                 </span>
-                {log ? <LogText line={line} /> : <span className={cn("pr-3", drill.wrap ? "whitespace-pre-wrap" : "whitespace-pre", line.trimStart().startsWith("#") && "text-muted-foreground")}>{line}</span>}
+                {log ? <LogText line={line} /> : drill.wrap ? <Wrapped line={line} /> : <span className={cn("pr-3 whitespace-pre", look(line))}>{line}</span>}
               </button>
             </li>
           );
@@ -86,6 +86,12 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
     </Sides>
   );
 }
+
+const look = (line: string) => line.trimStart().startsWith("#") && "text-muted-foreground";
+/** The start of the line becomes free space at the left, so the rest of a long line stands under its own text. A phone has room for half of it. */
+const Wrapped = ({ line }: { line: string }) => (
+  <span className={cn("pr-3 pl-[calc(var(--in)*0.5ch)] [overflow-wrap:anywhere] sm:pl-[calc(var(--in)*1ch)]", look(line))} style={{ "--in": line.length - line.trimStart().length } as CSSProperties}>{line.trimStart()}</span>
+);
 
 /** "search     1  0.71  Refund policy": a name in the first 11 letters, then the text. */
 function LogText({ line }: { line: string }) {

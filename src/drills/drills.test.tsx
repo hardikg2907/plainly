@@ -34,6 +34,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("logic", () => {
   it("reads amounts the way people type them", () => {
     expect(["1,650", "1 650", "3.1", "3,1", "27%", "3.1 GB", ".5"].map((t) => readAmount(t, "GB"))).toEqual([1650, 1650, 3.1, 3.1, 27, 3.1, 0.5]);
+    expect(["€0.40", "6 cent", "6 cents"].map((t) => readAmount(t, "cents"))).toEqual([0.4, 6, 6]);
     expect(["", "abc", "1,2,3", "-4", "1e3"].map((t) => readAmount(t))).toEqual([null, null, null, null, null]);
     expect(close(3.22, { value: 3.07, tolerance: 0.15 })).toBe(true);
     expect(close(3.3, { value: 3.07, tolerance: 0.15 })).toBe(false);

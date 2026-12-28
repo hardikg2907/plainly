@@ -24,11 +24,11 @@ export function nextDrill(p: State, id: string): Drill {
   return later.find((d) => !p.drills[d.id]) ?? fresh ?? all.find((d) => d.id !== id)!;
 }
 
-/** Reads "1,650", "1 650", "3.1", "3,1", "27%" and "3.1 GB". */
+/** Reads "1,650", "1 650", "3.1", "3,1", "27%", "3.1 GB", "€0.40" and "1 cent". */
 export function readAmount(text: string, unit = "") {
   let s = text.trim().toLowerCase();
-  for (const end of [unit.toLowerCase(), "%"]) if (end && s.endsWith(end)) s = s.slice(0, -end.length);
-  s = s.replace(/\s/g, "");
+  for (const end of [unit.toLowerCase(), unit.toLowerCase().replace(/s$/, ""), "%"]) if (end && s.endsWith(end)) s = s.slice(0, -end.length);
+  s = s.replace(/^[€$£]/, "").replace(/\s/g, "");
   s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replaceAll(",", "") : s.replace(",", ".");
   return /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : null;
 }
