@@ -203,8 +203,8 @@ export const WORDS: Word[] = [
   { id: "contamination", name: "Contamination", text: "When the questions of a test were in the training text of a model, so that it can score high because it has seen the answers." },
   { id: "model-version", name: "Snapshot", text: "A fixed version of a model under its own name, which stays the same while it is offered. Other names move to newer versions." },
   { id: "deprecation", name: "Deprecation", text: "The notice that a model version will end. On a later date it is retired, and then calls to its name can fail." },
-  { id: "p95-latency", name: "p95 latency", text: "The time that 95 of 100 calls do not pass. It shows the slow calls, which an average hides." },
-  { id: "cascade", name: "Cascade", text: "A small model answers first, and a larger one gets only the cases where something shows doubt." },
+  { id: "p95-latency", name: "p95 latency", text: "The time that 95 of 100 calls take or less. It shows the slow calls, which an average hides." },
+  { id: "cascade", name: "Cascade", text: "One model answers first, and a second one gets only the cases where something shows doubt." },
   { id: "model-routing", name: "Model routing", text: "Something decides before the call which model gets a request, such as code or a small model." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

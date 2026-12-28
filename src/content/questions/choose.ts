@@ -11,6 +11,6 @@ export const question: Question = {
   ],
   more: [
     { q: "Why not take the first model on a leaderboard?", a: "It was scored on other questions, and public questions can be in the training text. It tells me what to try, and my own test decides." },
-    { q: "Does a cascade always save money?", a: "No. Each message pays for the small model, and some pay for the large one too. It helps only when code can see which answers are doubtful, so I test the pair as one system." },
+    { q: "Does a cascade always save money?", a: "No. Each message pays for the first model, and some pay for a second one too. It helps only when code can see which answers are doubtful, so I test the pair as one system." },
   ],
 };

@@ -23,9 +23,9 @@ export const cases: Check[] = [
       o("The urgent group needed a limit of its own", "A total hides a small group that matters. Set a limit for that group before you look."),
     ] },
     { id: "choose-5", ask: "A model costs 2 euros for 1,000 calls and makes 40 mistakes. Another costs 20 euros and makes 15. A mistake costs 1 euro. Which is cheaper in all?", ok: 0, options: [
-      o("The second, with 35 euros against 42", "20 + 15 × 1 is 35, and 2 + 40 × 1 is 42. The mistakes outweigh the calls."),
-      o("The first, as its calls cost a tenth", "The calls are one part. Its 40 mistakes cost more than the second model’s calls and mistakes."),
-      o("The first, as 40 mistakes cost less than 20 euros", "40 mistakes cost 40 euros at 1 euro each, not less than 20."),
+      o("The second, as 35 euros is less than 42", "20 + 15 × 1 is 35, and 2 + 40 × 1 is 42. The mistakes outweigh the calls."),
+      o("The first, as its calls cost 18 euros less", "It saves 18 euros on calls, and makes 25 more mistakes, which cost 25 euros."),
+      o("The first, as its calls cost only a tenth", "A tenth is about the calls alone. In all it is 42 euros, and the other is 35."),
     ] },
     { id: "choose-6", ask: "Your dashboard shows a mean latency of 0.8 seconds, but customers complain that some answers take very long. What do you look at?", ok: 1, options: [
       o("The mean over a longer time, as it is more stable", "A mean hides the slow calls, however long you measure."),

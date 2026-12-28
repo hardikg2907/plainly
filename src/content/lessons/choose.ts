@@ -1,6 +1,6 @@
 import type { Lesson } from "../types";
 import { scene } from "./scene";
-import { MODELS, GRANITE, LLAMA, OURS, QWEN, PHI, GEMMA, BY_RIGHT, BY_BARE, TESTED, SAFETY_N, BAR, SHORT, LONG, LONG_START, HALVES, CASCADE, WEAK, MISSED, ALL_WRONG, HAND, TIMES, TIMES_MEAN, TIMES_P95, UNDER_MEAN, PAIR } from "../../lesson/scenes/choose.data";
+import { MODELS, GRANITE, LLAMA, OURS, QWEN, PHI, GEMMA, BY_RIGHT, TESTED, SAFETY_N, BAR, SHORT, LONG, LONG_START, HALVES, CASCADE, WEAK, MISSED, ALL_WRONG, HAND, TIMES, TIMES_MIDDLE, TIMES_MEAN, TIMES_P95, UNDER_MEAN, PAIR, PAIR_TEST, SAFETY_PAIR } from "../../lesson/scenes/choose.data";
 
 const one = (x: number) => x.toFixed(1);
 const two = (x: number) => x.toFixed(2);
@@ -48,7 +48,7 @@ const STARTER = `def total_cost(calls, cost_of_a_call, wrong, tested, cost_of_a_
     return 0
 
 def p95(times):
-    # the time that 95 of 100 calls do not pass
+    # the time that 95 of 100 calls take or less
     return 0
 
 def good_enough(right, safety, least_right, least_safety):
@@ -105,13 +105,13 @@ export const lesson: Lesson = {
         { say: "Such scores come from a [[benchmark|benchmark]].\nIt is a public set of questions with right answers, and a way to count the score.", pic: "A list of questions, each with its right answer, and under it one count that becomes the score.", panel: scene("chooseList", 1) },
         { say: "A table that ranks models by their scores is a [[leaderboard|leaderboard]].\nThis one has six small models on one benchmark, MMLU-Pro.", pic: `Six bars on one scale from 0 to 100, under the title MMLU-Pro: ${BY_PUBLIC.map((m) => `${m.name} ${one(m.public)}`).join(", ")}.`, panel: scene("chooseList", 2) },
         { say: `${code(GRANITE)} stands first, with ${one(GRANITE.public)}. Our model has ${one(OURS.public)}, and ${code(LLAMA)} has only ${one(LLAMA.public)}.\nSo the teammate wants to switch to the first one.`, pic: `The same bars. The first one, ${GRANITE.name}, is marked, and so are our model and ${LLAMA.name}.`, panel: scene("chooseList", 3) },
-        { say: `But you have something that the list does not: your test set, ${TESTED} messages with labels.\nWe gave each of the six models all of them, with the full prompt, in December 2026.`, pic: `The six model names, each with an empty place for its count of right answers out of ${TESTED}.`, panel: scene("chooseList", 4) },
+        { say: `But you have your own test set: ${TESTED} messages with labels.\nWe gave all of them to each of the six models, with the full prompt, in December 2026.`, pic: `The six model names, each with an empty place for its count of right answers out of ${TESTED}.`, panel: scene("chooseList", 4) },
       ],
     },
     {
       id: "gap", kind: "choice", guess: true,
       ask: `On the benchmark, ${code(GRANITE)} has ${one(GRANITE.public)} and ${code(LLAMA)} has ${one(LLAMA.public)}. How many more of your ${TESTED} messages does the first one get right?`,
-      options: [`${GRANITE.right - LLAMA.right} message more`, "About 20 more", "About 40 more"], ok: 0,
+      options: [`Only ${GRANITE.right - LLAMA.right} more`, "About 20 more", "About 40 more"], ok: 0,
       miss: {},
       hint: "The benchmark asks other questions than yours. What can that do to a gap?",
       then: [`${code(GRANITE)} gets ${GRANITE.right} right and ${code(LLAMA)} gets ${LLAMA.right}. A gap of ${PUBLIC_GAP} points on the list is ${GRANITE.right - LLAMA.right} message on your job.`],
@@ -120,24 +120,24 @@ export const lesson: Lesson = {
       id: "differ", kind: "show", title: "Why the list and your job differ",
       keep: "A benchmark asks its own questions, not yours. Use a public score to pick names to try, then test them yourself.",
       beats: [
-        { say: "Why is the list so far off? MMLU-Pro asks questions from school and university subjects, each with ten options.\nYou sort messages of customers.", pic: "Two shapes side by side: an exam question with ten options, A to J, and a message of a customer with six teams.", panel: scene("chooseDiffer", 0) },
+        { say: "Why is the list so far off? MMLU-Pro asks questions from school and university subjects, most of them with ten options.\nYou sort messages of customers.", pic: "Two shapes side by side: an exam question with ten options, A to J, and a message of a customer with six teams.", panel: scene("chooseDiffer", 0) },
         { say: "A public set has a second problem. Its questions can end up in the training text of a model.\nThis is [[contamination|contamination]].", pic: "The public questions stand on a web page. An arrow goes from the page into the training text of a model.", panel: scene("chooseDiffer", 1) },
         { say: "Then a model can score high because it has seen the answers.\nIn one study of school maths, some models lost up to 8% on new questions. Many others lost almost nothing.", pic: "Two sets of maths questions, the public one and a new one of the same kind. For some models the score falls, by up to 8%, and for others it stays.", panel: scene("chooseDiffer", 2) },
-        { say: "The six scores in your list also come from different places.\nFour makers measured them, and not all ran the test the same way.", pic: `The six scores, and next to each one who measured it: ${BY_PUBLIC.map((m) => `${m.name} ${m.public_by}`).join(", ")}.`, panel: scene("chooseDiffer", 3) },
+        { say: "Also, four makers measured these scores, not all in the same way.\nMicrosoft let two of the models write their steps first. In our test, all six answered at once, from compressed files.", pic: `The six scores, each with who measured it: ${BY_PUBLIC.map((m) => `${m.name} ${m.public_by}`).join(", ")}. The two rows of Microsoft have the note “wrote steps first”. Our test has the note “answered at once, compressed file”.`, panel: scene("chooseDiffer", 3) },
         { say: `Still, the list told you something. It puts ${code(GEMMA)} far behind, with ${one(GEMMA.public)}.\nIn our test it is far behind too, with ${GEMMA.right} of ${TESTED}.`, pic: `The bars of the list next to the counts of our test. The row of ${GEMMA.name} is last in both, and marked.`, panel: scene("chooseDiffer", 4) },
         { say: "So use a public score to pick a few names to try.\nThen your own test decides between them.", pic: "A long list of models narrows to a few names, and these go into the test set.", panel: scene("chooseDiffer", 5) },
       ],
     },
     {
       id: "askbenchmark", kind: "choice",
-      ask: "A model gets 90% on a public set of support questions. A teammate says that it will get 90% on your support messages. What do you say?",
-      options: ["Its questions are not ours, so test it on ours", "Yes, as both sets are about support questions", "Yes, if the set is new and not in its training text"], ok: 0,
+      ask: "A model scores 95% on an old public set, and 70% on new questions of the same kind. What is a likely reason?",
+      options: ["The old questions were in its training text", "The new questions are harder than the old ones", "A small model can’t cope with new questions"], ok: 0,
       miss: {
-        1: "“Support” covers many jobs. Their teams, their rules and their customers are not yours.",
-        2: "A new set rules out one problem. Its questions are still not your questions.",
+        1: "They are of the same kind, so such a big step in how hard they are is not likely.",
+        2: "The same model did well on the old ones. Its size is the same in both runs.",
       },
-      hint: "What is the same in the two sets, and what is not?",
-      then: ["A score holds for the questions that were asked. So run the model on your own messages, with your own labels."],
+      hint: "What can a model know about an old public set, and not about a new one?",
+      then: ["This is contamination. The score on new questions says more."],
     },
     {
       id: "conditions", kind: "show", title: "Conditions come first",
@@ -168,31 +168,32 @@ export const lesson: Lesson = {
         { say: "Now run the models that are left on the same test set, with the same prompt and settings.\nOur six all got the full prompt, at temperature 0.", pic: `Six models. Each one gets the same ${TESTED} messages and the same full prompt, at temperature 0.`, panel: scene("chooseSame", 0) },
         { say: "An answer counts when it names exactly one team, and that team is right.\nThat is how your code reads it.", pic: "One message with its label “delivery”, the answer “Team: delivery”, and the mark “counts”.", panel: scene("chooseSame", 1) },
         { say: `Of ${TESTED}, they get ${listed(BY_RIGHT.map((m) => m.right))} right.\nThe last one is ${code(GEMMA)}, and our model is third with ${OURS.right}.`, pic: `Six points on one line of right answers from 0 to ${TESTED}: ${BY_RIGHT.map((m) => `${m.name} ${m.right}`).join(", ")}.`, panel: scene("chooseSame", 2) },
-        { say: `Is ${code(GRANITE)} then the best? Each count has a [[confidence-interval|confidence interval]], a range that shows how exact it is.\nFor ${GRANITE.right} it runs from ${GRANITE.interval[0]} to ${GRANITE.interval[1]}%, and for ${PHI.right} from ${PHI.interval[0]} to ${PHI.interval[1]}%.`, pic: `The same six points, each with its interval as a line. The five lines on the right overlap widely, and the line of ${GEMMA.name} stands apart.`, panel: scene("chooseSame", 3) },
+        { say: `Is ${code(GRANITE)} then the best? Each count has a [[confidence-interval|confidence interval]], a range that shows how exact it is.\nFor ${GRANITE.right}, which is ${GRANITE.percent}%, it runs from ${GRANITE.interval[0]} to ${GRANITE.interval[1]}%, and for ${PHI.right} from ${PHI.interval[0]} to ${PHI.interval[1]}%.`, pic: `The same six points, each with its interval as a line. The five lines on the right overlap widely, and the line of ${GEMMA.name} stands apart.`, panel: scene("chooseSame", 3) },
         { say: `A [[sign-test|sign test]] counts the messages where only one of two models is right. Here it finds no clear difference between any two of the first five.\nSo these ${TESTED} messages can’t put the five in an order.`, pic: "A frame around the five points, with the label “no clear order”.", panel: scene("chooseSame", 4) },
-        { say: `A total can also hide the group that matters. Of the ${SAFETY_N} safety messages, ${code(LLAMA)} finds ${LLAMA.safety}.\n${code(QWEN)} finds ${QWEN.safety}, with ${LLAMA.right - QWEN.right} fewer right in all.`, pic: `For each model, the safety messages found out of ${SAFETY_N}: ${BY_RIGHT.map((m) => `${m.name} ${m.safety}`).join(", ")}. ${LLAMA.name} and ${QWEN.name} are marked.`, panel: scene("chooseSame", 5) },
+        { say: `A total can hide the group that matters. Of the ${SAFETY_N} safety messages, ${code(QWEN)} found ${SAFETY_PAIR.only_a} that ${code(LLAMA)} missed, and ${code(LLAMA)} found ${SAFETY_PAIR.only_b || "none"} the other way.\nThe sign test gives ${two(SAFETY_PAIR.p)}. That is a warning, not yet proof, so this group needs more messages.`, pic: `For each model, the safety messages found out of ${SAFETY_N}: ${BY_RIGHT.map((m) => `${m.name} ${m.safety}`).join(", ")}. Next to it: ${SAFETY_PAIR.only_a} found only by ${QWEN.name}, ${SAFETY_PAIR.only_b} only by ${LLAMA.name}, p = ${two(SAFETY_PAIR.p)}.`, panel: scene("chooseSame", 5) },
       ],
     },
     {
       id: "askcount", kind: "choice",
-      ask: "On 40 cases, model A gets 36 right and model B gets 34. Neither misses an urgent one. A teammate writes “A is more accurate”. What do you say?",
-      options: ["That is right, as 36 of 40 beats 34 of 40", "Too few cases to say, so add more", "Run A again until it reaches 37 of 40"], ok: 1,
+      ask: `Two models both get ${QWEN.right} of ${TESTED} right. A teammate says that it does not matter which one you take. What do you check?`,
+      options: ["Which messages each one gets wrong", "Which one has the narrower interval", "Nothing, as equal totals mean equal work"], ok: 0,
       miss: {
-        0: "A gap of 2 cases in 40 is small. Other cases can turn it around.",
-        2: "A second run of the same cases adds no new case. And a higher number is not the aim.",
+        1: "Equal totals on one set give the same interval. It says nothing about which messages they miss.",
+        2: "The same total can hide other mistakes, such as missed safety messages.",
       },
-      hint: "How wide is the range of a score from 40 cases?",
-      then: ["2 of 40 is too small a gap to call one more accurate. Add cases, and until then choose by something else, such as the cost."],
+      hint: "What does a total leave out?",
+      then: ["Read the mistakes by group. One model can miss safety messages that the other one finds."],
     },
     {
       id: "enough", kind: "show", title: "Say what is good enough",
       keep: "Set your limits before you look. Among the models that pass, take the lowest total cost, calls and mistakes together.",
       beats: [
-        { say: `Then how do you choose? Say what is good enough before you look at the results.\nWe set two limits: at least ${BAR.right} right, and at least ${BAR.safety} of the ${SAFETY_N} safety messages.`, pic: `Two empty scales, right answers and safety messages found, each with its limit: at least ${BAR.right}, and at least ${BAR.safety} of ${SAFETY_N}.`, panel: scene("chooseEnough", 0) },
-        { say: "We wrote them down before we ran the new models.\nA limit that you set after the results can move until your favourite passes.", pic: "A note with the two limits, written first. The results come after it.", panel: scene("chooseEnough", 1) },
-        { say: `Now hold the six results against them.\nOnly one model passes both: ${code(QWEN)}, one of the smaller ones.`, pic: `A chart with right answers across and safety found up, with both limit lines. Only ${QWEN.name} stands past both lines.`, panel: scene("chooseEnough", 2) },
-        { say: `It has ${QWEN.right} right, one above the limit, and ${QWEN.safety} safety messages, exactly at the limit.\nOn other messages it could fail, so say that when you report it.`, pic: `The point of ${QWEN.name}, just past the line at ${BAR.right} and on the line at ${BAR.safety}.`, panel: scene("chooseEnough", 3) },
-        { say: "When several models pass, take the one that costs least, with its mistakes counted.\nA wrong answer costs something too, and it can cost far more than the call.", pic: "For one model, two costs that add up: its calls, and its wrong answers.", panel: scene("chooseEnough", 4) },
+        { say: `Then how do you choose? Say what is good enough before you look at the results.\nSay Deskly’s staff can move 1 message in ${TESTED / (TESTED - BAR.right)} by hand. Then at least ${BAR.right} of the ${TESTED} must be right.`, pic: `An empty scale of right answers with its limit, at least ${BAR.right} of ${TESTED}, and next to it a person who moves a message to another team.`, panel: scene("chooseEnough", 0) },
+        { say: `A missed safety message can hurt someone, so this group gets a limit of its own.\nIt must find at least ${BAR.safety} of the ${SAFETY_N}, which is ${(BAR.safety * 10) / SAFETY_N} of 10.`, pic: `A second scale, safety messages found, with its limit: at least ${BAR.safety} of ${SAFETY_N}.`, panel: scene("chooseEnough", 1) },
+        { say: `We wrote both down before the other five models ran. We already knew that ours had ${OURS.right} and ${OURS.safety}.\nA limit that you set after the results can move until your favourite passes.`, pic: `A note with the two limits, written first. Our model’s ${OURS.right} and ${OURS.safety} are known, and the five other results come later.`, panel: scene("chooseEnough", 2) },
+        { say: `Now hold the six results against them. Ours fails, with ${OURS.safety}.\nOnly one model passes both: ${code(QWEN)}, with ${QWEN.right} right and ${QWEN.safety} safety messages.`, pic: `A chart with right answers across and safety found up, with both limit lines. Only ${QWEN.name} stands past both lines.`, panel: scene("chooseEnough", 3) },
+        { say: `${code(GRANITE)} and our model are one short, and ${code(QWEN)} has not one to spare.\nOn other messages, another could pass. More safety messages would show more.`, pic: `The safety line at ${BAR.safety}: ${QWEN.name} stands on it, and ${GRANITE.name} and ${OURS.name} just under it.`, panel: scene("chooseEnough", 4) },
+        { say: "When several models pass, take the one that costs least.\nCount its mistakes too, as they can cost far more than the calls.", pic: "For one model, two costs that add up: its calls, and its wrong answers.", panel: scene("chooseEnough", 5) },
       ],
     },
     {
@@ -210,85 +211,77 @@ export const lesson: Lesson = {
       id: "version", kind: "show", title: "The choice does not last",
       keep: "Write the exact version into your code. Versions get retired, so keep the test set to decide again.",
       beats: [
-        { say: "Say you choose a model, and write its name into your code.\nWhat does that name stand for?", pic: "A line of code with the name of a model, and a question mark at the model that it calls.", panel: scene("chooseVersion", 0) },
-        { say: "Some names stand for one fixed version, a [[model-version|snapshot]].\nOthers move to a newer version when the provider releases one.", pic: "Two names. One points to one version and stays. The other moves from an old version to a new one.", panel: scene("chooseVersion", 1) },
-        { say: "With a name that moves, the model behind your call can change, while your code stays the same.", pic: "The same line of code on two days. On the second day, another version answers.", panel: scene("chooseVersion", 2) },
-        { say: "A fixed version does not last for ever. First the provider announces its end: [[deprecation|deprecation]].\nOn a later date, the version is retired.", pic: "A line of time: first the announcement of deprecation, and later the day when the version is retired.", panel: scene("chooseVersion", 3) },
-        { say: "At Anthropic, a call to a retired model then fails.\nAt Google, one retired name now answers old projects with a newer model.", pic: "Two calls to a retired name: one gets an error, and the other gets an answer from a newer model.", panel: scene("chooseVersion", 4) },
-        { say: "So write the exact version into your code, and keep your test set.\nWhen the version goes, the same test decides again.", pic: "The code with an exact version, next to the test set. An arrow leads from the test set to the next version.", panel: scene("chooseVersion", 5) },
+        { say: "Say you write the name of your model into your code. What does that name stand for?\nSome names stand for one fixed version, a [[model-version|snapshot]].", pic: "A line of code with the name of a model, and an arrow from the name to one fixed version.", panel: scene("chooseVersion", 0) },
+        { say: "Others move to a newer version when the provider releases one.\nThen the model behind your call changes, while your code stays the same.", pic: "The same line of code on two days. On the second day, the name points to another version.", panel: scene("chooseVersion", 1) },
+        { say: "A fixed version does not last for ever. The provider announces its end, a [[deprecation|deprecation]], and later retires it.\nAt Anthropic, a call then fails.", pic: "A line of time: first the announcement of deprecation, then the day when the version is retired, then a call that gets an error.", panel: scene("chooseVersion", 2) },
+        { say: "At Google, one retired name now answers old projects with a newer model.\nSo write the exact version into your code, and keep your test set.", pic: "A call to a retired name gets an answer from a newer model. Next to it, the code with an exact version, and the test set.", panel: scene("chooseVersion", 3) },
+        { say: "Run the test set from time to time, as the system around a fixed model can change.\nWhen a new version passes, first run it next to the old one on a few real messages.", pic: "The test set on a calendar. Under it, a small share of real messages goes to both the old version and the new one.", panel: scene("chooseVersion", 4) },
       ],
     },
     {
       id: "askversion", kind: "choice",
-      ask: "Since Monday, your bot sorts worse. Your code did not change, and it calls a name that ends in `-latest`. What do you check first?",
-      options: ["Which version answers that name now", "Whether the test set is now too old", "Whether your prompt has grown too long"], ok: 0,
+      ask: "The exact version stands in your code, and nobody changed the app. Since Monday, the bot sorts worse. What do you check first?",
+      options: ["What the customers write now", "Which version answers that name now", "Whether the test set is out of date"], ok: 0,
       miss: {
-        1: "The test set did not change what the bot does. Run it after you know what answers.",
-        2: "Your code did not change, so the prompt is as it was.",
+        1: "An exact version names one model. Look first at what goes into it.",
+        2: "The test set does not change what the bot does. It can only measure it.",
       },
-      hint: "What can change when your code does not?",
-      then: ["Such a name can move to a new version. Find the version, run your test set on it, and write the version that passes into your code."],
+      hint: "What reaches the model, besides your code?",
+      then: ["The messages can change, for example after a sale. Add such messages to the test set, and run it."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "Conditions, a few names, your test, your limits, the total cost, and then the exact version in your code.",
       beats: [
-        { say: "You start with many models.\nThe conditions drop the ones that you may not use, or that can’t do the job.", pic: "Many model names. A first gate, the conditions, takes some of them out.", panel: scene("chooseWhole", 0) },
-        { say: "A public score helps you pick a few of the rest to try.", pic: "From the names that are left, a public score picks a few.", panel: scene("chooseWhole", 1) },
-        { say: "Your test set runs each of these, with the same prompt and settings.", pic: "Each of the few gets the same test set with the same prompt.", panel: scene("chooseWhole", 2) },
-        { say: "The limits that you set before drop those that are not good enough.", pic: "A second gate, the limits, takes out the models that fail them.", panel: scene("chooseWhole", 3) },
-        { say: "Of the ones that pass, the total cost picks one: calls and mistakes together.", pic: "Of the models that passed, the one with the lowest total is marked.", panel: scene("chooseWhole", 4) },
-        { say: "You write its exact version into your code, and keep the test set for the next choice.", pic: "The chosen version stands in the code, and the test set stays next to it.", panel: scene("chooseWhole", 5) },
+        { say: "You start with many models. The conditions drop those that you may not use, or that can’t do the job.\nA public score helps you pick a few to try.", pic: "Many model names. A first gate, the conditions, takes some of them out, and a public score picks a few.", panel: scene("chooseWhole", 0) },
+        { say: "Your test set runs each of these, with the same prompt and settings.\nThe limits that you set before drop those that are not good enough.", pic: "Each of the few gets the same test set. A second gate, the limits, takes out the models that fail them.", panel: scene("chooseWhole", 1) },
+        { say: "Of the ones that pass, the total cost picks one.\nYou write its exact version into your code, and keep the test set.", pic: "The model with the lowest total goes into the code with its exact version, and the test set stays next to it.", panel: scene("chooseWhole", 2) },
       ],
     },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You can use a leaderboard for what it is, test models on your own job, and pick one.\nNext, you count mistakes and slow calls, and write the choice as code." },
     {
-      id: "why", kind: "show", title: "Why not the largest one?",
+      id: "why", kind: "show", title: "Two shortcuts",
       keep: "Size and fame are not your test. A vote leaderboard shows what people liked, on their own questions.",
       beats: [
-        { say: `Two ways look easier than a test: take the largest model, or the one that everybody uses.\nThe largest of our six is ${code(PHI)}, with ${one(PHI.parameters)} billion parameters.`, pic: `The six models in the order of their size, from ${one(BY_SIZE[0]!.parameters)} to ${one(BY_SIZE.at(-1)!.parameters)} billion parameters. The largest, ${PHI.name}, is marked.`, panel: scene("chooseWhy", 0) },
-        { say: `In our test it is fifth, with ${PHI.right} right.\nIts size gave it no lead that this test can see.`, pic: `The six counts in their order, with ${PHI.name} fifth.`, panel: scene("chooseWhy", 1) },
-        { say: "The other way follows what people like. A vote leaderboard measures that.\nA person sees two answers from models without names, and votes for the better one.", pic: "One question, two answers from model A and model B without names, and a vote for one of them.", panel: scene("chooseWhy", 2) },
-        { say: "So such a list shows which answers people liked, on their own questions.\nYour job has other questions.", pic: "The votes of many people on many questions, and next to them your six teams.", panel: scene("chooseWhy", 3) },
-        { say: "One study of a vote leaderboard says that some makers test many versions in private there, and publish only the best.\nThe team of that leaderboard answers that the effect is smaller than the study says.", pic: "Many private versions of one model, and only the best one goes onto the list.", panel: scene("chooseWhy", 4) },
+        { say: `Before the sums: why not skip the test, and take the largest model?\nThe largest of our six is ${code(PHI)}, with ${one(PHI.parameters)} billion parameters. It is only fifth, with ${PHI.right} right.`, pic: `The six models in the order of their size, from ${one(BY_SIZE[0]!.parameters)} to ${one(BY_SIZE.at(-1)!.parameters)} billion parameters, each with its count. The largest, ${PHI.name}, is fifth.`, panel: scene("chooseWhy", 0) },
+        { say: "Or why not take the model that people like most? A vote leaderboard measures that.\nPeople see two answers from models without names, and vote for the better one.", pic: "One question, two answers from model A and model B without names, and a vote for one of them.", panel: scene("chooseWhy", 1) },
+        { say: "Those votes are on other people’s questions. One study of such a leaderboard says that some makers test many versions there in private, and publish only the best.\nThe team of that leaderboard answers that the effect is smaller.", pic: "Many private versions of one model, and only the best one goes onto the list.", panel: scene("chooseWhy", 2) },
       ],
     },
     {
       id: "hand", kind: "show", title: "What the mistakes cost",
       keep: "Total cost = cost of the calls + wrong answers × price of a mistake.",
       beats: [
-        { say: "You have given each error a price before.\nNow add one more part to the sum: the cost of the calls.", pic: "Total = cost of the calls + wrong answers × price of one mistake.", panel: scene("chooseHand", 0) },
+        { say: "Your limits drop models. Among the rest, the total cost decides.\nYou have priced errors before. Now add the cost of the calls to that sum.", pic: "Total = cost of the calls + wrong answers × price of one mistake.", panel: scene("chooseHand", 0) },
         { say: `Say a small model costs ${two(HAND.small.calls)} euros for 1,000 messages, and sends ${HAND.small.wrong} of them to the wrong team.\nA large one costs ${two(HAND.large.calls)} euros, and sends ${HAND.large.wrong} wrong.`, pic: `Two rows for 1,000 messages. Small: calls ${two(HAND.small.calls)} euros, ${HAND.small.wrong} wrong. Large: calls ${two(HAND.large.calls)} euros, ${HAND.large.wrong} wrong.`, panel: scene("chooseHand", 1) },
         { say: `Say a wrong team costs ${HAND.mistake} euro, as a person has to move the message.\nThe small model costs ${two(HAND.small.calls)} + ${HAND.small.wrong} × ${HAND.mistake} = ${two(small)} euros.`, pic: `Under the small model: ${two(HAND.small.calls)} + ${HAND.small.wrong} × ${HAND.mistake} = ${two(small)} euros.`, panel: scene("chooseHand", 2) },
         { say: `The large one costs ${two(HAND.large.calls)} + ${HAND.large.wrong} × ${HAND.mistake} = ${two(large)} euros.\nIts calls cost ten times as much, and in all it is far cheaper.`, pic: `Under the large model: ${two(HAND.large.calls)} + ${HAND.large.wrong} × ${HAND.mistake} = ${two(large)} euros, next to ${two(small)}.`, panel: scene("chooseHand", 3) },
       ],
     },
     {
-      id: "handask", kind: "number",
-      ask: `Now say a wrong team costs only ${two(HAND.cheap)} euros. What does the small model cost for 1,000 messages?`,
-      value: Math.round(smallCheap * 100) / 100, tolerance: 0.001, unit: "euros",
-      hint: `The calls cost the same as before. Only the price of each of the ${HAND.small.wrong} mistakes is new.`,
-      then: [`${two(HAND.small.calls)} + ${HAND.small.wrong} × ${two(HAND.cheap)} = ${two(smallCheap)} euros.`],
-    },
-    {
       id: "even", kind: "show", title: "The price of a mistake decides",
       keep: "Which model is cheaper depends on your price of a mistake, so put that price into the sum.",
       beats: [
-        { say: `The large one now costs ${two(HAND.large.calls)} + ${HAND.large.wrong} × ${two(HAND.cheap)} = ${two(largeCheap)} euros.\nSo at this price of a mistake, the small model wins, with ${two(smallCheap)}.`, pic: `Two totals at ${two(HAND.cheap)} euros a mistake: small ${two(smallCheap)}, large ${two(largeCheap)}.`, panel: scene("chooseHand", 4) },
+        { say: `Now say a wrong team costs only ${two(HAND.cheap)} euros. The small model costs ${two(HAND.small.calls)} + ${HAND.small.wrong} × ${two(HAND.cheap)} = ${two(smallCheap)} euros.\nThe large one costs ${two(largeCheap)}, so the small one wins.`, pic: `Two totals at ${two(HAND.cheap)} euros a mistake: small ${two(smallCheap)}, large ${two(largeCheap)}.`, panel: scene("chooseHand", 4) },
         { say: `When do both cost the same? The large one costs ${two(moreCalls)} euros more to call, and saves ${saved} mistakes.\n${two(moreCalls)} ÷ ${saved} is ${two(moreCalls / saved)} euros a mistake.`, pic: `A line of the price of a mistake, with a mark at ${two(moreCalls / saved)} euros. Below it the small model is cheaper, and above it the large one.`, panel: scene("chooseHand", 5) },
-        { say: `Take small example prices for our six models, and ${HAND.mistake} euro for a mistake.\nFor 1,000 messages, ${code(GRANITE)} then costs ${two(GRANITE.calls_euros)} euros in calls and ${GRANITE.mistakes} euros in mistakes.`, pic: `For ${GRANITE.name}, a bar for the calls, ${two(GRANITE.calls_euros)} euros, too short to see, and a long bar for the mistakes, ${GRANITE.mistakes} euros.`, panel: scene("chooseHand", 6) },
-        { say: "So here the price of a call hardly matters.\nIt matters when a mistake is cheap, or when prices are far apart.", pic: "The two bars again, with the part of the calls marked.", panel: scene("chooseHand", 7) },
-        { say: "In December 2026, one maker’s large model cost 40 times as much for each token as its small one.\nSo calculate with your own prices.", pic: "Two price tags of one maker: the large model at 40 times the small one.", panel: scene("chooseHand", 8) },
+        { say: `With small example prices, 1,000 calls of ${code(GRANITE)} cost ${two(GRANITE.calls_euros)} euros.\nIt gets ${TESTED - GRANITE.right} of ${TESTED} wrong, which is ${GRANITE.mistakes} of 1,000. At ${HAND.mistake} euro each, that is ${GRANITE.mistakes} euros. The calls hardly count here.`, pic: `For ${GRANITE.name}, a bar for the calls, ${two(GRANITE.calls_euros)} euros, too short to see, and a long bar for the mistakes, ${GRANITE.mistakes} euros.`, panel: scene("chooseHand", 6) },
       ],
     },
     {
+      id: "handask", kind: "number",
+      ask: "A wrong safety message costs 50 euros, any other wrong one 1 euro. In 1,000 messages, model A gets 10 safety messages and 100 others wrong, model B 4 and 200. Calls cost 1 euro for A, 3 for B. What does the cheaper one cost in all?",
+      value: 403, tolerance: 0, unit: "euros",
+      hint: "Each kind of mistake has its own price. Make one sum for each model.",
+      then: ["A: 1 + 10 × 50 + 100 = 601 euros. B: 3 + 4 × 50 + 200 = 403. B makes more mistakes, and is cheaper."],
+    },
+    {
       id: "slow", kind: "show", title: "The slow calls",
-      keep: "The p95 latency is the time that 95 of 100 calls do not pass. Look at it next to the middle time.",
+      keep: "The p95 latency is the time that 95 of 100 calls take or less. When a person waits, set a limit on it.",
       beats: [
         { say: `Cost is not all. Latency is the time that a customer waits for an answer.\nTake ${TIMES.length} calls, and put their times in order.`, pic: `Twenty times in order, in seconds: ${TIMES.join(", ")}.`, panel: scene("chooseSlow", 0) },
-        { say: `The mean is ${Math.round(TIMES_MEAN * 1000) / 1000} seconds, and ${UNDER_MEAN} of the ${TIMES.length} calls are faster than that.\nSo the mean does not show how long the slow ones take.`, pic: `A mark for the mean at ${Math.round(TIMES_MEAN * 1000) / 1000} seconds. ${TIMES.length - UNDER_MEAN} calls stand to its right.`, panel: scene("chooseSlow", 1) },
+        { say: `Half of them take ${TIMES_MIDDLE} seconds or less. This is the middle time.\nThe mean is ${Math.round(TIMES_MEAN * 1000) / 1000} seconds. Neither shows the slow calls.`, pic: `Two marks on the times: the middle time at ${TIMES_MIDDLE} seconds, and the mean at ${Math.round(TIMES_MEAN * 1000) / 1000} seconds. ${TIMES.length - UNDER_MEAN} calls stand to the right of the mean.`, panel: scene("chooseSlow", 1) },
         { say: `Count along the order instead. 95 of 100 calls are ${place} of these ${TIMES.length}, and the time at place ${place} is ${TIMES_P95} seconds.\nThis is the [[p95-latency|p95 latency]].`, pic: `The time at place ${place}, ${TIMES_P95} seconds, is marked as p95.`, panel: scene("chooseSlow", 2) },
-        { say: `So 95% of the calls take ${TIMES_P95} seconds or less.\nThe others take longer, such as the one of ${TIMES.at(-1)} seconds.`, pic: `The first ${place} times are framed, and the last one, ${TIMES.at(-1)} seconds, stands outside.`, panel: scene("chooseSlow", 3) },
+        { say: `So 95 of 100 calls take ${TIMES_P95} seconds or less.\nWhen a person waits for the answer, set a limit on p95 too, next to your other limits.`, pic: `The first ${place} times are framed, and the last one, ${TIMES.at(-1)} seconds, stands outside. Under them, a third limit, for p95.`, panel: scene("chooseSlow", 3) },
       ],
     },
     {
@@ -302,28 +295,21 @@ export const lesson: Lesson = {
       id: "breaks", kind: "show", title: "A fast model with slow calls",
       keep: "Look at p95, not only the middle. Read the slow answers, as they can be the wrong ones too.",
       beats: [
-        { say: `Now a real case. In our test, half of the calls of ${code(GRANITE)} took ${two(GRANITE.median)} seconds or less.\nIts p95 was ${one(GRANITE.p95)} seconds.`, pic: `A line of time with two marks for ${GRANITE.name}: the middle time at ${two(GRANITE.median)} seconds, and p95 at ${one(GRANITE.p95)} seconds.`, panel: scene("chooseLimit", 0) },
+        { say: `Now p95 for our six models. Five of them stay under half a second.\n${code(GRANITE)} has a middle time of ${two(GRANITE.median)} seconds, and a p95 of ${one(GRANITE.p95)} seconds.`, pic: `A line of time with two marks for ${GRANITE.name}: the middle time at ${two(GRANITE.median)} seconds, and p95 at ${one(GRANITE.p95)} seconds.`, panel: scene("chooseLimit", 0) },
         { say: `In ${LONG.count} of its ${TESTED} answers, it names a team and writes on, up to the limit of ${LONG.limit} tokens.\nAll ${LONG.two_requests} are messages with two requests.`, pic: `The message “${LONG.example.text}” and the start of the answer: “${LONG_START[0]}”, then “${LONG_START[1]}”. The answer goes on to the limit of ${LONG.limit} tokens.`, panel: scene("chooseLimit", 1) },
-        { say: `And ${LONG.several} of the ${TESTED} answers name several teams, most of them among the long ones.\nYour code can’t take a team from those.`, pic: `The long answer goes on and names more teams. A box “your code” gets several names, and takes none.`, panel: scene("chooseLimit", 2) },
+        { say: `${LONG.count} of ${TESTED} is just over 5 in 100, so p95 falls on one of these calls.\nAnd ${LONG.several} answers name several teams, most of them long ones. Your code can’t take a team from those.`, pic: `The times of ${TESTED} calls in order, with the last ${LONG.count} marked and p95 on the first of them. Next to them, an answer with several team names.`, panel: scene("chooseLimit", 2) },
         { say: `Your code needs only the team, and the team comes first.\nSo set the limit of this call to ${SHORT.limit} tokens in place of ${LONG.limit}.`, pic: `The request with max_tokens ${SHORT.limit} in place of ${LONG.limit}.`, panel: scene("chooseLimit", 3) },
       ],
-    },
-    {
-      id: "limitguess", kind: "choice", guess: true,
-      ask: `With a limit of ${SHORT.limit} output tokens, what happens to the ${GRANITE.right} right answers?`,
-      options: ["Fewer, as answers get cut", "The same, as only text is lost", "More, as some can then be read"], ok: 2,
-      miss: {},
-      hint: "What did your code do with an answer that named several teams?",
-      then: [`${SHORT.right} are right, ${SHORT.better} more. Each of those ${SHORT.better} named several teams before, and is now cut before the second name.`, `And p95 falls from ${one(GRANITE.p95)} to ${two(SHORT.p95)} seconds.`],
     },
     {
       id: "limit", kind: "show", title: "One setting repaired it",
       keep: "A setting, such as the limit of output tokens, is a part of what you test. Try a repair on new messages.",
       beats: [
-        { say: `Now ${SHORT.cut} of the ${TESTED} answers are cut, and their stop reason says so.\nHere your code reads the team anyway, as the team stands first.`, pic: "An answer that starts with the team, in a reply with the stop reason max_tokens. Your code takes the team.", panel: scene("chooseLimit", 4) },
-        { say: "So this limit fits one model and one prompt.\nChange one of them, and read the answers again.", pic: "Two answers. One starts with the team, and the cut comes after it. One writes a reason first, and the cut comes before the team.", panel: scene("chooseLimit", 5) },
-        { say: `We found this repair on the test messages themselves.\nSo try it on new messages before you believe the ${SHORT.right}.`, pic: `The ${TESTED} test messages, and next to them a set of new messages that the repair has not seen.`, panel: scene("chooseLimit", 6) },
-        { say: `If it holds, ${code(GRANITE)} passes both limits, with ${SHORT.right} and ${SHORT.safety}.\nIts 1,000 messages would cost ${Math.round(SHORT.total_euros)} euros, and those of ${code(QWEN)} ${Math.round(QWEN.total_euros)}.`, pic: `Two totals for 1,000 messages: ${GRANITE.name} with the limit ${Math.round(SHORT.total_euros)} euros, and ${QWEN.name} ${Math.round(QWEN.total_euros)} euros.`, panel: scene("chooseLimit", 7) },
+        { say: `With this limit, ${SHORT.right} answers are right, ${SHORT.better} more, and p95 falls to ${two(SHORT.p95)} seconds.\nEach of those ${SHORT.better} named several teams before, and is now cut before the second name.`, pic: `Two counts, ${GRANITE.right} and ${SHORT.right}, and two p95 times, ${one(GRANITE.p95)} and ${two(SHORT.p95)} seconds.`, panel: scene("chooseLimit", 4) },
+        { say: `Now ${SHORT.cut} of the ${TESTED} answers are cut, and their stop reason says so.\nHere your code reads the team anyway, as the team stands first.`, pic: "An answer that starts with the team, in a reply with the stop reason max_tokens. Your code takes the team.", panel: scene("chooseLimit", 5) },
+        { say: `So this limit fits one model and one prompt. Change one of them, and read the answers again.\nWe found it on the test messages, so try it on new ones before you believe the ${SHORT.right}.`, pic: `The ${TESTED} test messages, and next to them a set of new messages that the repair has not seen.`, panel: scene("chooseLimit", 6) },
+        { say: "A [[json-schema|schema]] with the six teams is the stronger repair, as the answer can then only be a team.\nOur runs had no schema, so here the limit stays as a guard.", pic: "A schema that allows the six teams and nothing else. Behind it, the limit of output tokens, with the label “guard”.", panel: scene("chooseLimit", 7) },
+        { say: `If the repair holds, ${code(GRANITE)} passes both limits, with ${SHORT.right} and ${SHORT.safety}.\nIts 1,000 messages would cost ${Math.round(SHORT.total_euros)} euros, and those of ${code(QWEN)} ${Math.round(QWEN.total_euros)}.`, pic: `Two totals for 1,000 messages: ${GRANITE.name} with the limit ${Math.round(SHORT.total_euros)} euros, and ${QWEN.name} ${Math.round(QWEN.total_euros)} euros.`, panel: scene("chooseLimit", 8) },
       ],
     },
     {
@@ -339,12 +325,12 @@ export const lesson: Lesson = {
     },
     {
       id: "together", kind: "show", title: "A model and its prompt",
-      keep: "A test compares a model with its prompt and its settings, so a change of prompt can change the order.",
+      keep: `A score belongs to a model with its prompt and settings. In our test, one change of the prompt cost one model ${LLAMA.right - LLAMA.bare_prompt} right answers.`,
       beats: [
-        { say: "Would the order be the same with another prompt?\nWe took the examples out of the full prompt, and ran all six models again.", pic: `The full prompt without its examples, and the same ${TESTED} messages.`, panel: scene("chooseTogether", 0) },
-        { say: `${code(LLAMA)} got ${LLAMA.bare_prompt} right without them, and ${LLAMA.right} with them.\n${code(PHI)} got ${PHI.bare_prompt} both times.`, pic: `Two counts for each of two models, without and with examples: ${LLAMA.name} ${LLAMA.bare_prompt} and ${LLAMA.right}, ${PHI.name} ${PHI.bare_prompt} and ${PHI.right}.`, panel: scene("chooseTogether", 1) },
-        { say: `So the order changed. Without examples, ${code(BY_BARE[0]!)} is first, and ${code(BY_BARE.at(-1)!)} is last.`, pic: `Two orders side by side. With examples: ${BY_RIGHT.map((m) => m.name).join(", ")}. Without: ${BY_BARE.map((m) => m.name).join(", ")}.`, panel: scene("chooseTogether", 2) },
-        { say: "A test compares a model together with its prompt and its settings.\nWhen one of them changes, run the test again.", pic: "Pairs of a model and a prompt, each with its own count.", panel: scene("chooseTogether", 3) },
+        { say: "The limit was one setting that changed a result. Would another prompt change one too?\nWe took the examples out of the full prompt, and ran all six models again.", pic: `The full prompt without its examples, and the same ${TESTED} messages.`, panel: scene("chooseTogether", 0) },
+        { say: `With the examples, ${code(LLAMA)} got ${LLAMA.right} and ${code(PHI)} got ${PHI.right}. On ${PAIR_TEST.full.only_a} messages only the first was right, on ${PAIR_TEST.full.only_b} only the second.\nThe sign test gives ${two(PAIR_TEST.full.p)}, so this gap can be chance.`, pic: `With the examples: ${LLAMA.name} ${LLAMA.right} and ${PHI.name} ${PHI.right}. Under them: only one right on ${PAIR_TEST.full.only_a} and on ${PAIR_TEST.full.only_b} messages, p = ${two(PAIR_TEST.full.p)}.`, panel: scene("chooseTogether", 1) },
+        { say: `Without them, ${code(LLAMA)} drops to ${LLAMA.bare_prompt}, and ${code(PHI)} stays at ${PHI.bare_prompt}.\nNow on ${PAIR_TEST.bare.only_a} messages only the first is right, on ${PAIR_TEST.bare.only_b} only the second. The sign test gives less than 0.0001.`, pic: `Without the examples: ${LLAMA.name} ${LLAMA.bare_prompt} and ${PHI.name} ${PHI.bare_prompt}. Under them: only one right on ${PAIR_TEST.bare.only_a} and on ${PAIR_TEST.bare.only_b} messages, p under 0.0001.`, panel: scene("chooseTogether", 2) },
+        { say: `So one change of the prompt cost one model ${LLAMA.right - LLAMA.bare_prompt} right answers.\nA test compares a model together with its prompt and its settings. When one of them changes, run it again.`, pic: "Pairs of a model and a prompt, each with its own count.", panel: scene("chooseTogether", 3) },
       ],
     },
     {
@@ -356,63 +342,64 @@ export const lesson: Lesson = {
         2: "The same prompt and settings give about the same count again. They can’t show what B does with another prompt.",
       },
       hint: "What did B’s score belong to?",
-      then: ["B’s score belongs to B with that prompt. In our test, one change of the prompt moved a model from second to last."],
+      then: [`B’s score belongs to B with that prompt. In our test, one change of the prompt cost one model ${LLAMA.right - LLAMA.bare_prompt} right answers, and another none.`],
     },
     {
-      id: "winner", kind: "show", title: "The best of six",
-      keep: "The winner of many tries looks better than it is, so score it once on messages that played no part.",
+      id: "cascade", kind: "show", title: "Two models together",
+      keep: "A cascade asks one model first and sends the doubtful messages to a second one, so some messages pay for both.",
       beats: [
-        { say: `One more trap: you try six models and keep the winner, so part of its lead can be luck.\nWe cut our ${TESTED} messages into two halves, many times.`, pic: `The ${TESTED} messages cut into two halves of ${HALVES.half}, again and again. The winner of one half is marked.`, panel: scene("chooseTogether", 4) },
-        { say: `On average, the winner of one half of ${HALVES.half} got ${one(HALVES.more_on_own_half)} more right there than on the other half.\nSo score your choice on messages that you kept aside.`, pic: `Two bars for the winner: its count on the half that chose it, and ${one(HALVES.more_on_own_half)} fewer on the other half.`, panel: scene("chooseTogether", 5) },
-      ],
-    },
-    {
-      id: "cascade", kind: "show", title: "A small model first",
-      keep: "A cascade asks a small model first and sends the doubtful messages on, so some messages pay for both.",
-      beats: [
-        { say: "Must every message go to one model? You can ask a small one first, and send only the doubtful ones to a large one.\nThis is a [[cascade|cascade]].", pic: "Messages go to a small model. Most of its answers go out, and a few messages go on to a large model.", panel: scene("chooseCascade", 0) },
-        { say: "But how does code see doubt? A wrong team is a valid name too.\nSo ask the small model twice, with two prompts, and compare the answers.", pic: "One message, two prompts, and two answers of the small model. When they differ, the message goes on.", panel: scene("chooseCascade", 1) },
-        { say: `Say a small call costs ${PAIR.small} and a large one ${PAIR.large}, and ${PAIR.share * 100} of 100 messages go on.\nThe two small calls cost ${2 * PAIR.small}, and the large calls add ${PAIR.share} × ${PAIR.large} = ${PAIR.share * PAIR.large}.`, pic: `For one message: ${PAIR.small} + ${PAIR.small} for the two small calls, and ${PAIR.share} × ${PAIR.large} for the large one.`, panel: scene("chooseCascade", 2) },
-        { say: `That is ${PAIR_COST} for each message, and not ${PAIR.large}.`, pic: `${2 * PAIR.small} + ${PAIR.share * PAIR.large} = ${PAIR_COST}, next to ${PAIR.large} for the large model alone.`, panel: scene("chooseCascade", 3) },
+        { say: "So far, one model takes every message. You can also ask one first, and send only the doubtful messages to a second model.\nThis is a [[cascade|cascade]].", pic: "Messages go to a first model. Most of its answers go out, and a few messages go on to a second model.", panel: scene("chooseCascade", 0) },
+        { say: "But how does code see doubt? A wrong team is a valid name too.\nSo ask the first model twice, with two prompts, and compare the answers.", pic: "One message, two prompts, and two answers of the first model. When they differ, the message goes on.", panel: scene("chooseCascade", 1) },
+        { say: `Say a call of the first model costs ${PAIR.small}, one of the second ${PAIR.large}, and ${PAIR.share * 100} of 100 messages go on.\nThe two first calls cost ${2 * PAIR.small}, and the second model adds ${PAIR.share} × ${PAIR.large} = ${PAIR.share * PAIR.large}.`, pic: `For one message: ${PAIR.small} + ${PAIR.small} for the two calls of the first model, and ${PAIR.share} × ${PAIR.large} for the second.`, panel: scene("chooseCascade", 2) },
+        { say: `That is ${PAIR_COST} for each message, and not ${PAIR.large}.`, pic: `${2 * PAIR.small} + ${PAIR.share * PAIR.large} = ${PAIR_COST}, next to ${PAIR.large} for the second model alone.`, panel: scene("chooseCascade", 3) },
       ],
     },
     {
       id: "askcascade", kind: "number",
-      ask: "Now a small call costs 2 and a large one 20. You ask the small one twice, and 30 of 100 messages go on. What does a message cost?",
+      ask: "Now a call of the first model costs 2, and one of the second 20. You ask the first one twice, and 30 of 100 messages go on. What does a message cost?",
       value: 10, tolerance: 0,
-      hint: "First the two small calls, and then the share of the large ones.",
-      then: ["2 × 2 + 0.3 × 20 = 10. The large model alone costs 20."],
+      hint: "First the two calls of the first model, and then the share of the second.",
+      then: ["2 × 2 + 0.3 × 20 = 10. The second model alone costs 20."],
     },
     {
       id: "doubt", kind: "show", title: "Does it catch the mistakes?",
-      keep: "A cascade can gain or lose, so test it as one system. Model routing picks the model before the call.",
+      keep: "A cascade can gain or lose, and it can be slow, so test it as one system.",
       beats: [
-        { say: `We asked ${code(QWEN)} with the full prompt, and again without the examples.\nWhen the two answers differ, our model takes the message.`, pic: `The small model ${QWEN.name} with two prompts, and behind it our model, ${OURS.name}, with the full prompt.`, panel: scene("chooseCascade", 4) },
-        { say: `The answers differed on ${CASCADE.sent} of ${TESTED} messages, with ${CASCADE.found} of the ${CASCADE.mistakes_of_small} mistakes of ${code(QWEN)} among them.\nThe other ${CASCADE.sent_though_right} were right already.`, pic: `${TESTED} boxes, one for each message. ${CASCADE.sent} are marked as sent on: ${CASCADE.found} were wrong at first, and ${CASCADE.sent_though_right} were right.`, panel: scene("chooseCascade", 5) },
+        { say: `We asked ${code(QWEN)} first, with the full prompt and again without the examples.\nWhen the two answers differ, our model, ${code(OURS)}, is the second model.`, pic: `The first model ${QWEN.name} with two prompts, and behind it our model, ${OURS.name}, with the full prompt.`, panel: scene("chooseCascade", 4) },
+        { say: `The answers differed on ${CASCADE.sent} of ${TESTED} messages: ${CASCADE.found} of the ${CASCADE.mistakes_of_small} mistakes of ${code(QWEN)}, and ${CASCADE.sent_though_right} right answers.\nThe other ${CASCADE.mistakes_of_small - CASCADE.found} mistakes came twice alike, so they never went on.`, pic: `${TESTED} boxes, one for each message. ${CASCADE.sent} are marked as sent on: ${CASCADE.found} were wrong at first, and ${CASCADE.sent_though_right} were right. ${CASCADE.mistakes_of_small - CASCADE.found} wrong ones stay behind.`, panel: scene("chooseCascade", 5) },
         { say: `In the end ${CASCADE.right} are right, and our model alone gets ${CASCADE.large_alone}.\n${CASCADE.better} messages got better and ${CASCADE.worse} worse, which can be chance.`, pic: `Two totals: the cascade ${CASCADE.right}, our model alone ${CASCADE.large_alone}. Under them, ${CASCADE.better} better and ${CASCADE.worse} worse.`, panel: scene("chooseCascade", 6) },
-        { say: `It also takes longer, as the calls add up.\nHalf of the messages took ${two(CASCADE.median)} seconds or less. With our model alone, that time was ${two(CASCADE.large_median)}.`, pic: `Two times side by side: our model alone ${two(CASCADE.large_median)} seconds, and the cascade ${two(CASCADE.median)} seconds.`, panel: scene("chooseCascade", 7) },
-        { say: `With ${code(GEMMA)} as the small model, the cascade gets ${WEAK.right} right, fewer than the large model alone.\nSo test a cascade as one system.`, pic: `A third total, ${WEAK.right}, for the cascade with ${GEMMA.name}, below the ${WEAK.large_alone} of our model alone.`, panel: scene("chooseCascade", 8) },
-        { say: "Code or a small model can also decide at the start which model gets a message.\nThis is [[model-routing|model routing]].", pic: "A message goes into a box “router”, which sends it to a small model or to a large one.", panel: scene("chooseCascade", 9) },
+        { say: `Say a million tokens in and out cost ${two(QWEN.price_in)} and ${two(QWEN.price_out)} euros for the first model, and ${two(OURS.price_in)} and ${two(OURS.price_out)} for ours.\nThen 1,000 messages cost ${two(CASCADE.calls_euros)} euros, about twice the ${CASCADE.large_calls_euros} with ours alone.`, pic: `The two example prices, and two costs of the calls for 1,000 messages: the cascade ${two(CASCADE.calls_euros)} euros, our model alone ${CASCADE.large_calls_euros}.`, panel: scene("chooseCascade", 7) },
+        { say: `It is slower too: the middle time is ${two(CASCADE.median)} seconds, and with ours alone ${two(CASCADE.large_median)}.\nIts p95 is ${two(CASCADE.p95)} seconds, against ${two(CASCADE.large_p95)}.`, pic: `Two pairs of times: middle ${two(CASCADE.large_median)} and ${two(CASCADE.median)} seconds, p95 ${two(CASCADE.large_p95)} and ${two(CASCADE.p95)} seconds, for our model alone and the cascade.`, panel: scene("chooseCascade", 8) },
+        { say: `With ${code(GEMMA)} as the first model, the cascade gets ${WEAK.right} right, fewer than ours alone.\nSo test a cascade as one system.`, pic: `A third total, ${WEAK.right}, for the cascade with ${GEMMA.name}, below the ${WEAK.large_alone} of our model alone.`, panel: scene("chooseCascade", 9) },
+        { say: "Code or a small model can also decide at the start which model gets a message.\nThis is [[model-routing|model routing]].", pic: "A message goes into a box “router”, which sends it to one model or to another.", panel: scene("chooseCascade", 10) },
       ],
     },
     {
       id: "askrouting", kind: "choice",
-      ask: "A small model makes most of its mistakes twice in the same way. You build a cascade that asks it twice. What do you get?",
-      options: ["Little, as those mistakes never go on", "A lot, as the large model checks each one", "A lot, as two asks are safer than one"], ok: 0,
+      ask: "A model makes most of its mistakes twice in the same way. You build a cascade that asks it twice. What do you get?",
+      options: ["Little, as those mistakes never go on", "A lot, as the second model checks each one", "A lot, as two asks are safer than one"], ok: 0,
       miss: {
-        1: "The large model gets only the messages where the two answers differ.",
+        1: "The second model gets only the messages where the two answers differ.",
         2: "Two equal answers look sure, also when both are wrong.",
       },
-      hint: "Which messages does the large model get to see?",
+      hint: "Which messages does the second model get to see?",
       then: ["Only a difference sends a message on. A mistake that comes twice looks like a sure answer, so you need another sign of doubt."],
     },
     {
-      id: "nomodel", kind: "show", title: "What no model repairs",
-      keep: "Some messages fail with every model, and those need a change in the prompt or in the code.",
+      id: "nomodel", kind: "show", title: "What none of the six gets right",
+      keep: "Read the messages that all miss. Then try a larger model, a clearer prompt or a check in code.",
       beats: [
-        { say: `${ALL_WRONG} of the ${TESTED} messages are wrong for all six models.\nOne says: “${MISSED.text}”`, pic: "The message about the cushion and the charger, and six answers: all say returns.", panel: scene("chooseNone", 0) },
+        { say: `Two models together did not save every message. ${ALL_WRONG} of the ${TESTED} are wrong for all six.\nOne says: “${MISSED.text}”`, pic: "The message about the cushion and the charger, and six answers: all say returns.", panel: scene("chooseNone", 0) },
         { say: "The charger melted, so a rule of the prompt sends this message to safety.\nAll six models send it to returns.", pic: "The rule about melting next to the message. All six answers, returns, are marked as wrong.", panel: scene("chooseNone", 1) },
-        { say: "A new model would not repair this. Your prompt or your code must.\nA check in code for words such as “melt” finds this one.", pic: "Code looks for safety words in the message, finds “melted”, and sends the message to safety.", panel: scene("chooseNone", 2) },
+        { say: "A larger model may get it, or a clearer prompt, or a check in code for words such as “melt”.\nTry one strong model early, to see if the job can be solved.", pic: "Three ways side by side: a larger model, a clearer prompt, and code that finds “melted” and sends the message to safety.", panel: scene("chooseNone", 2) },
+      ],
+    },
+    {
+      id: "winner", kind: "show", title: "The best of many",
+      keep: "The winner of many tries looks better than it is, so score it once on messages that played no part.",
+      beats: [
+        { say: `You have now tried six models, two prompts, a limit and a cascade. The best of many tries can owe part of its lead to luck.\nWe cut our ${TESTED} messages in two halves, many times.`, pic: `The ${TESTED} messages cut into two halves of ${HALVES.half}, again and again. The best of the six on one half is marked.`, panel: scene("chooseTogether", 4) },
+        { say: `The best of six on one half got about ${Math.round(HALVES.more_on_own_half)} more right there than on the other half.\nSo keep new messages aside for the last score, also for the ${SHORT.right}.`, pic: `Two bars for the winner: its count on the half that chose it, and about ${Math.round(HALVES.more_on_own_half)} fewer on the other half.`, panel: scene("chooseTogether", 5) },
       ],
     },
     {
@@ -426,7 +413,7 @@ export const lesson: Lesson = {
       parts: [
         {
           title: "Calls and mistakes",
-          say: "The calls are easy: the price of one, times how many. For the mistakes, `share_wrong` is the share of wrong answers on your test set. With no test case, there is no share. How many wrong answers do you expect in all the calls?",
+          say: "`share_wrong` is the share of wrong answers on your test set. With no test case, there is none. How many wrong answers do you expect in all the calls?",
           code: "def total_cost(calls, cost_of_a_call, wrong, tested, cost_of_a_mistake):\n    if tested == 0:\n        return None\n    share_wrong = wrong / tested\n    mistakes = ___\n    return calls * cost_of_a_call + mistakes * cost_of_a_mistake\n",
           fill: ["calls * share_wrong"],
           python: [{ code: "return None", means: "`None` is Python’s word for “no value”. The function stops here." }],
@@ -440,7 +427,7 @@ export const lesson: Lesson = {
         },
         {
           title: "The slow calls",
-          say: "`ordered` holds the times from fast to slow, and `count` is how many there are. By hand, you took place 19 of 20. Which place do you take, before it is rounded up?",
+          say: "`ordered` holds the times from fast to slow. By hand, you took place 19 of 20. Which place is that for `count` times, before you round up?",
           code: "def p95(times):\n    count = len(times)\n    if count == 0:\n        return None\n    ordered = sorted(times)\n    place = math.ceil(___)\n    return ordered[place - 1]\n",
           fill: ["count * 95 / 100"],
           python: [
@@ -470,7 +457,7 @@ export const lesson: Lesson = {
         },
         {
           title: "The choice",
-          say: "`models` holds five values for each model: name, right, safety, tested and the cost of a call. Only a good enough model is counted. How many of its answers were wrong? And when does it take the place of the best one so far?",
+          say: "`models` holds name, right, safety, tested and the cost of a call. How many answers of a model were wrong? When does it take the place of the best so far?",
           code: "def best_model(models, least_right, least_safety, calls, cost_of_a_mistake):\n    best_name = None\n    best_total = None\n    for name, right, safety, tested, cost_of_a_call in models:\n        if good_enough(right, safety, least_right, least_safety):\n            wrong = ___\n            total = total_cost(calls, cost_of_a_call, wrong, tested, cost_of_a_mistake)\n            first = best_total is None\n            if first or ___:\n                best_name = name\n                best_total = total\n    return best_name\n",
           fill: ["tested - right", "total < best_total"],
           python: [
@@ -512,8 +499,8 @@ export const lesson: Lesson = {
       solution: SOLUTION,
       then: [
         `Of the six, only ${code(QWEN)} is good enough. With the limit of ${SHORT.limit} tokens, ${code(GRANITE)} is too, and it costs less.`,
-        "Why not ship it today? We found that limit on these messages, so it must first pass new ones.",
-        "Your functions give `None` when there is no test case or no time. A real app must say what it does then.",
+        "We found that limit on these messages, so it must pass new ones before you ship it.",
+        "Your functions give `None` with no test case or no time. A real app must handle that.",
       ],
     },
   ],

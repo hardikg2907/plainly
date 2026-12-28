@@ -12,8 +12,6 @@ export const PHI = model("phi4-mini:3.8b");
 export const GEMMA = model("gemma3:1b");
 /** By right answers of the test, the most first. */
 export const BY_RIGHT = [...data.models].sort((a, b) => b.right - a.right);
-/** By right answers with the prompt that has no examples. */
-export const BY_BARE = [...data.models].sort((a, b) => b.bare_prompt - a.bare_prompt);
 
 export const TESTED = data.messages;
 export const SAFETY_N = data.safety_messages;
@@ -23,6 +21,9 @@ export const LONG = data.long;
 /** The first line and the second one of the long answer that the lesson shows. */
 export const LONG_START = data.long.example.answer.split("\n").filter(Boolean).slice(0, 2);
 export const HALVES = data.halves;
+/** Two models on the same messages, with the examples and without them. */
+export const PAIR_TEST = data.pair;
+export const SAFETY_PAIR = data.safety_pair;
 export const CASCADE = data.cascade;
 export const WEAK = data.weak_cascade;
 /** A safety message that all six send to another team. */
@@ -30,9 +31,10 @@ export const MISSED = data.all_wrong.find((m) => m.team === "safety")!;
 export const ALL_WRONG = data.all_wrong.length;
 
 /** Cost and mistakes by hand, for 1,000 messages. The numbers are an example. */
-export const HAND = { small: { calls: 0.2, wrong: 80 }, large: { calls: 2, wrong: 20 }, mistake: 1, cheap: 0.02 };
+export const HAND = { small: { calls: 0.2, wrong: 80 }, large: { calls: 2, wrong: 20 }, mistake: 1, cheap: 0.01 };
 /** Twenty times in seconds, for p95 by hand. */
 export const TIMES = [0.3, 0.3, 0.3, 0.3, 0.3, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.5, 0.5, 0.5, 0.5, 0.6, 0.6, 0.7, 1.8, 2.9];
+export const TIMES_MIDDLE = (TIMES[TIMES.length / 2 - 1]! + TIMES[TIMES.length / 2]!) / 2;
 export const TIMES_MEAN = TIMES.reduce((a, b) => a + b, 0) / TIMES.length;
 export const TIMES_P95 = TIMES[Math.ceil((TIMES.length * 95) / 100) - 1]!;
 export const UNDER_MEAN = TIMES.filter((t) => t < TIMES_MEAN).length;

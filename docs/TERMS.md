@@ -178,6 +178,6 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | contamination | `choose`: the test questions were in the training text | |
 | model version, snapshot | `choose`: a fixed version of a model under its own name | |
 | deprecation | `choose`: the notice that a version will end. Then it is retired | |
-| p95 latency | `choose`: the time that 95 of 100 calls do not pass | average (for this time) |
-| cascade | `choose`: a small model first, and a larger one for the doubtful cases | |
+| p95 latency | `choose`: the time that 95 of 100 calls take or less | average (for this time) |
+| cascade | `choose`: one model first, and a second one for the doubtful cases | |
 | model routing | `choose`: something decides before the call which model gets a request | |
