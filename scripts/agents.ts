@@ -156,7 +156,7 @@ function panelMarkdown(panel: Panel, answered = false): string {
     }
     case "code": {
       const marked = (panel.mark ?? []).map((i) => i + 1);
-      return join([fence(panel.text), marked.length > 0 && `Marked lines: ${marked.join(", ")}.`, panel.note && md(panel.note)]).trim();
+      return join([panel.parts && `In its order: ${md([...panel.parts.fixed, panel.parts.last].join(", "))}.`, fence(panel.text), marked.length > 0 && `Marked lines: ${marked.join(", ")}.`, panel.note && md(panel.note)]).trim();
     }
     case "piece": return join([`**${md(panel.label)}**`, quote(panel.text), panel.note && md(panel.note)]).trim();
     case "results": {
