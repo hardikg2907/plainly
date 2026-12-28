@@ -131,10 +131,10 @@ export const lesson: Lesson = {
     {
       id: "askbenchmark", kind: "choice",
       ask: "A model scores 95% on an old public set, and 70% on new questions of the same kind. What is a likely reason?",
-      options: ["The old questions were in its training text", "The new questions are harder than the old ones", "A small model can’t cope with new questions"], ok: 0,
+      options: ["The old questions were in its training text", "The new questions are harder than the old ones", "The old set has more questions, so its score is higher"], ok: 0,
       miss: {
         1: "They are of the same kind, so such a big step in how hard they are is not likely.",
-        2: "The same model did well on the old ones. Its size is the same in both runs.",
+        2: "More questions make a score more exact, and not higher.",
       },
       hint: "What can a model know about an old public set, and not about a new one?",
       then: ["This is contamination. The score on new questions says more."],
@@ -234,7 +234,7 @@ export const lesson: Lesson = {
       keep: "Conditions, a few names, your test, your limits, the total cost, and then the exact version in your code.",
       beats: [
         { say: "You start with many models. The conditions drop those that you may not use, or that can’t do the job.\nA public score helps you pick a few to try.", pic: "Many model names. A first gate, the conditions, takes some of them out, and a public score picks a few.", panel: scene("chooseWhole", 0) },
-        { say: "Your test set runs each of these, with the same prompt and settings.\nThe limits that you set before drop those that are not good enough.", pic: "Each of the few gets the same test set. A second gate, the limits, takes out the models that fail them.", panel: scene("chooseWhole", 1) },
+        { say: "Your test set runs each of these, with the same prompt and settings.\nThe limits that you set before, on right answers, safety and slow calls, drop those that fail.", pic: "Each of the few gets the same test set. A second gate, the limits, takes out the models that fail them.", panel: scene("chooseWhole", 1) },
         { say: "Of the ones that pass, the total cost picks one.\nYou write its exact version into your code, and keep the test set.", pic: "The model with the lowest total goes into the code with its exact version, and the test set stays next to it.", panel: scene("chooseWhole", 2) },
       ],
     },
@@ -269,7 +269,7 @@ export const lesson: Lesson = {
     },
     {
       id: "handask", kind: "number",
-      ask: "A wrong safety message costs 50 euros, any other wrong one 1 euro. In 1,000 messages, model A gets 10 safety messages and 100 others wrong, model B 4 and 200. Calls cost 1 euro for A, 3 for B. What does the cheaper one cost in all?",
+      ask: "A wrong safety message costs 50 euros, any other 1 euro. Of 1,000 messages, model A gets 10 safety messages and 100 others wrong. Model B gets 4 and 200 wrong. The calls cost 1 euro for A and 3 for B. What does the cheaper one cost in all?",
       value: 403, tolerance: 0, unit: "euros",
       hint: "Each kind of mistake has its own price. Make one sum for each model.",
       then: ["A: 1 + 10 × 50 + 100 = 601 euros. B: 3 + 4 × 50 + 200 = 403. B makes more mistakes, and is cheaper."],
