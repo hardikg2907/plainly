@@ -223,6 +223,8 @@ def analyse(kept, messages):
         # Two models close with the examples and far apart without them.
         "pair": {"full": paired(right, "llama3.2:3b", "phi4-mini:3.8b"),
                  "bare": paired({m: bare[m][2] for m in MODELS}, "llama3.2:3b", "phi4-mini:3.8b")},
+        # The pair that the picture of the intervals shows.
+        "close_pair": paired(right, "granite4.2:3b", "phi4-mini:3.8b"),
         "safety_pair": paired({m: [ok for ok, x in zip(right[m], messages) if x[2] == "safety"] for m in MODELS}, SMALL, "llama3.2:3b"),
         "cascade": cascade(SMALL),
         "weak_cascade": cascade("gemma3:1b"),
