@@ -9,6 +9,8 @@ export interface Route {
   load: (id: string) => Promise<View>;
   /** No side menu, so nothing distracts from a lesson. */
   bare?: boolean;
+  /** The first page has its own menu on a wide screen, and the top bar of the site on a narrow one. */
+  front?: boolean;
 }
 
 const route = (path: string, load: () => Promise<Module>, bare?: boolean): Route => ({
@@ -21,11 +23,12 @@ const route = (path: string, load: () => Promise<Module>, bare?: boolean): Route
 });
 
 export const ROUTES: Route[] = [
-  route("/", () => import("./views/home")),
+  { ...route("/", () => import("./views/home")), front: true },
+  route("/course", () => import("./views/course")),
   route("/lesson/:id", () => import("./views/lesson"), true),
   route("/follow/:id", () => import("./views/follow"), true),
   route("/check", () => import("./views/check")),
-  route("/chapter/:id", () => import("./views/home")),
+  route("/chapter/:id", () => import("./views/course")),
   route("/progress", () => import("./views/progress")),
   route("/readiness", () => import("./views/progress")),
   route("/practice", () => import("./views/practice")),

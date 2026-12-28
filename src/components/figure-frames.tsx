@@ -18,10 +18,10 @@ export function SmallFrame({ className, children }: { className?: string; childr
   );
 }
 
-/** The same idea with more detail, on 330 by 184, for the dark panel of the next step. Thin lines, and one marked part. */
-export function LargeFrame({ className, children }: { className?: string; children: ReactNode }) {
+/** The same idea with more detail, on 330 by 184, for the blue panel of the next step. Thin lines, and one marked part. */
+export function LargeFrame({ viewBox = "0 0 330 184", className, children }: { viewBox?: string; className?: string; children: ReactNode }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 330 184" fill="none" strokeWidth="1.4" className={cn("h-46 w-82.5 shrink-0 stroke-hero-line", className)}>
+    <svg aria-hidden="true" viewBox={viewBox} fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={cn("h-46 w-82.5 shrink-0 stroke-hero-line", className)}>
       {children}
     </svg>
   );

@@ -16,7 +16,7 @@ import { plain } from "@/lib/markup";
 import * as store from "@/lib/store";
 import type { Progress } from "@/lib/store";
 import Check from "@/views/check";
-import Course, { prepare } from "@/views/home";
+import Course, { prepare } from "@/views/course";
 import LessonView from "@/views/lesson";
 import ProgressPage from "@/views/progress";
 import { MAX_BYTES, readBackup } from "./backup";
@@ -118,12 +118,12 @@ describe("the two counts", () => {
 });
 
 describe("the course page", () => {
-  it("shows a first visitor every lesson, the total time and one way to start", () => {
+  it("shows a first visitor every lesson and one way to start", () => {
     render(<Course id="" />);
     expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
     const first = LESSONS.filter((l) => l.chapter === LESSONS[0]!.chapter);
-    for (const l of first) expect(screen.getByText(l.title)).toBeTruthy();
-    expect(screen.getByText(`${LESSONS.length} lessons, about ${Math.round(LESSONS.reduce((sum, l) => sum + l.minutes, 0) / 60)} hours`)).toBeTruthy();
+    const list = within(screen.getByRole("region", { name: "Lessons" }));
+    for (const l of first) expect(list.getByText(l.title)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
   it("shows the same place as the lesson itself, for every saved step and every stage of the ending", () => {
@@ -246,13 +246,13 @@ describe("the check", () => {
     const page = render(<Check />);
     await user.type(screen.getByRole("textbox"), "my answer");
     await user.click(screen.getByRole("link", { name: "Later" }));
-    expect(location.pathname).toBe("/");
+    expect(location.pathname).toBe("/course");
     page.unmount();
     history.replaceState(null, "", "/check");
     render(<Check />);
     expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("my answer");
     await user.keyboard("{Escape}");
-    expect(location.pathname).toBe("/");
+    expect(location.pathname).toBe("/course");
     expect([store.get().due.rag, store.get().marks.rag]).toEqual([due, undefined]);
   });
   it("gives no second try after a reload, and keeps the words", async () => {

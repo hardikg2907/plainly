@@ -9,8 +9,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/85",
-        /* The main button on the dark panel of the next step. */
-        hero: "bg-hero-primary text-hero-foreground hover:bg-hero-primary/90 active:bg-hero-primary/85",
+        /* The main button on the blue field of the next step. */
+        hero: "bg-hero-primary text-hero-primary-foreground hover:bg-hero-primary/90 active:bg-hero-primary/80",
         outline: "border bg-background hover:border-control-border hover:bg-accent active:bg-foreground/10",
         ghost: "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-foreground/10",
         link: "font-medium text-primary-ink underline underline-offset-4 hover:text-foreground",

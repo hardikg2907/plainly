@@ -94,8 +94,7 @@ export default function Practice() {
   const chapters = CHAPTERS.map((c) => ({ ...c, drills: showDrills(p, DRILL_LINES.filter((d) => drillsIn(c.id).some((x) => x.id === d.id)), filter), projects: showProjects(p, PROJECT_LINES.filter((x) => x.chapter === c.id), filter) })).filter((c) => c.drills.length || c.projects.length);
   const drills = drillsOf("practice");
   return (
-    <Page wide title="Practice" intro="Build things and find their faults: broken code, logs, numbers, short functions and projects." stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{drills.filter((d) => p.drills[d.id]).length}</b> of {count(drills.length, "drill")} done</p>} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-6">
-      <Suggested p={p} />
+    <Page wide title="Practice" next={<Suggested p={p} />} intro="Build things and find their faults: broken code, logs, numbers, short functions and projects." stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{drills.filter((d) => p.drills[d.id]).length}</b> of {count(drills.length, "drill")} done</p>}>
       <Filters p={p} now={filter} onPick={pick} />
       {/* A new list arrives as a whole, also when its first row is the same. The first one comes with the page. */}
       <div key={filter} className={cn("flex flex-col gap-6", picked && "animate-quick")}>

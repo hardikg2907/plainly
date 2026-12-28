@@ -22,7 +22,7 @@ import { answered, sound } from "@/sound/play";
 import { useStudyMoment, useWarmMoment } from "@/streak/use-moment";
 
 const TITLE = "Check";
-const BACK = { to: "/", name: "Course" };
+const BACK = { to: "/course", name: "Course" };
 const upper = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** A finished attempt stays on screen for the rest of its day, so a reload shows the result again. */
@@ -90,7 +90,7 @@ function Outcome({ id, early, right, before, text, buttons }: { id: string; earl
 }
 
 /** Leaves the question for another time. The words and the answered cases stay, and nothing counts. */
-const Later = () => <Button asChild variant="ghost" size="lg" data-tip="The question stays here, and your results do not change"><Link to="/">Later</Link></Button>;
+const Later = () => <Button asChild variant="ghost" size="lg" data-tip="The question stays here, and your results do not change"><Link to="/course">Later</Link></Button>;
 
 /** One question: say or write or skip, three cases, result. `early` rounds are practice and are never scored. */
 function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean; over: string; onLeave: () => void; leave: string | null }) {
@@ -141,7 +141,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
         <Outcome id={id} early={early} right={right} before={earlier()} text={text} buttons={
           <div className="flex flex-wrap gap-3">
             {leave ? <Button onClick={onLeave}>{leave}</Button> : null}
-            <Button asChild variant={leave ? "outline" : "default"}><Link to="/">Back to the course</Link></Button>
+            <Button asChild variant={leave ? "outline" : "default"}><Link to="/course">Back to the course</Link></Button>
           </div>
         } />
       </Page>
@@ -188,7 +188,7 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
     const next = nextStep(p);
     return (
       <Page title={TITLE} back={BACK} heading="No questions are waiting yet" intro="A question comes here two days after you finish its lesson. You answer three other cases about it. When all three are right, the question counts as remembered.">
-        <div><Button asChild>{next.kind === "lesson" ? <Link to={`/lesson/${next.lesson.id}`}>{next.half ? "Continue" : "Start"}: {next.lesson.title}</Link> : <Link to="/">Go to the course</Link>}</Button></div>
+        <div><Button asChild>{next.kind === "lesson" ? <Link to={`/lesson/${next.lesson.id}`}>{next.half ? "Continue" : "Start"}: {next.lesson.title}</Link> : <Link to="/course">Go to the course</Link>}</Button></div>
       </Page>
     );
   }
@@ -209,7 +209,7 @@ function Nothing({ onPractise }: { onPractise: (id: string) => void }) {
           ))}
         </ul>
       </section>
-      <div><Button asChild variant="outline"><Link to="/">Back to the course</Link></Button></div>
+      <div><Button asChild variant="outline"><Link to="/course">Back to the course</Link></Button></div>
     </Page>
   );
 }

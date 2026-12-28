@@ -1,12 +1,14 @@
 # Design
 
-The reader is a developer on a laptop, often tired, after work. The site must look like a professional tool that they trust: classic, calm and exact. It gets its character from good drawings and clear type, not from decoration.
+The reader is a developer on a laptop, often tired, after work. The site must look like a professional tool that they trust: classic, calm and exact. It gets its character from two things, and both mean something: the strong blue, which holds the first page and the next step, and the drawings, which show and move the idea of each lesson.
 
-The pictures in `docs/reference/` are the approved look: `course-light.png`, `course-dark.png`, `lesson-light.png`, `lesson-dark.png`. The HTML files next to them hold the measurements at the full size, 100%. The text in them is an example.
+The pictures in `docs/reference/` show the approved look of a lesson: `lesson-light.png`, `lesson-dark.png`. The HTML files next to them hold the measurements at the full size, 100%. The text in them is an example, and their typeface is an older one.
+
+**Leave out what every generated page has:** a small label over a heading, one coloured or italic word in a title, a row of equal cards with an icon in a tinted square, a coloured edge at the left of a box, a clock or a sparkle next to plain text, gradients, glows and glass, parts that fade in while the reader scrolls, cards that lift under the pointer, and numbers such as “01” where nothing has an order. A sign, a line or a box stays only when the page is less clear without it.
 
 ## Three rules above all others
-1. **One thing stands out on each screen.** The accent colour marks the next step and the reader's place. Nothing else is filled with it.
-2. **The reader always knows where they are.** The whole course, the finished part and the current lesson are visible on every page outside a lesson. Inside a lesson, the part and the number of parts are visible.
+1. **One thing stands out on each screen.** Blue marks the next step and the reader's place. Green with a check mark means finished. Nothing else is filled with either.
+2. **The reader always knows where they are.** The whole course, the finished part and the current lesson are visible on every page outside a lesson, in the side menu. The first page shows them in its picture. Inside a lesson, the part and the number of parts are visible.
 3. **Nobody has to guess.** A control looks like a control. A place to write looks like a box. A button says what happens when you press it.
 
 ## Colour
@@ -23,7 +25,7 @@ The pictures in `docs/reference/` are the approved look: `course-light.png`, `co
 | primary | `#1f4fe6` | `#3a66f5` | the main button, with white text |
 | primary-ink | `#1b45cc` | `#8fadff` | accent text, links, active icons |
 | primary-soft | `#eef3ff` | `#172342` | the current row, the chosen option |
-| hero | `#0f1830` | `#141d35` | the panel with the next step. Text `#ffffff`, second line `#a9b6d4`, button `#3a66f5`, thin lines `#6f8fdc`, marked part `#4a78ff` |
+| hero | `#1f4fe6` | `#1c41c8` | the first page and the field with the next step: the blue of the logo. Text `#ffffff`, second line `#dbe4ff` / `#ccd8ff`, a white button with the text `#1b45cc`, thin lines `#a8bdff` / `#93abfa`, marked part white |
 | meaning / meaning-soft | `#0c6f78` / `#dcf0f1` | `#58c4cb` / `#11343a` | always vector search |
 | keyword / keyword-soft | `#865008` / `#f8e8cc` | `#e9b25f` / `#46320f` | always keyword search |
 | good / good-soft | `#177a4c` / `#e2f3ea` | `#5fd09a` / `#15352a` | right, finished |
@@ -45,13 +47,14 @@ One line at the top of `src/index.css` sets the size of the whole site: the root
 - The px values below are the sizes on a laptop.
 
 ## Type
-Geist for everything, JetBrains Mono for code only. Numbers use tabular figures.
+Atkinson Hyperlegible Next for everything, JetBrains Mono for code only. Atkinson was made so that no letter looks like another one: the I of “AI” has its bars, and the zero has a slash. Its weights go from 200 to 800. Numbers that stand under each other use tabular figures.
 
 | Role | rem | On a laptop | Weight |
 |---|---|---|---|
+| First words of the site | 4.25 | 61.2 px | 700, tracking -0.035em, line 1 |
 | Result of a lesson | 2.75 | 39.6 px | 700, tracking -0.028em, line 1.12 |
 | Title over a thought | 1.25 | 18 px | 600, muted |
-| Next step title | 2.125 | 30.6 px | 700 |
+| Next step title | 3.25 | 46.8 px | 700. In a lesson 2.125 |
 | Page title | 2 | 28.8 px | 700 |
 | Section title | 1.375 | 19.8 px | 600 |
 | Row title | 1.0625 | 15.3 px | 600 |
@@ -79,10 +82,9 @@ Lucide, 1.125 to 1.375 rem (16 to 20 px), line width about 1.8. An icon replaces
 | Icon | Meaning | Text next to it |
 |---|---|---|
 | `map`, `target`, `messages-square`, `book-a`, `chart-line` | Course, Practice, Interview, Words, Progress | yes, always |
-| `circle-check`, `circle-dashed`, progress ring | finished, not started, started | no |
+| `circle-check`, progress ring | finished, started. What is not started has no sign | no |
 | `rotate-ccw` | a question is back | "Back today" in lists |
 | `brain` | remembered | the number |
-| `clock` | time | "9 min" |
 | `flame` | study days in a row | "3 days" |
 | `play` | start or continue | "Continue" |
 | `lightbulb`, `list`, `x`, `arrow-left` | hint, parts of the lesson, close, back | no |
@@ -93,39 +95,52 @@ Lucide, 1.125 to 1.375 rem (16 to 20 px), line width about 1.8. An icon replaces
 - Never use an icon alone for something that the reader meets only once.
 
 ## Drawings
-Each lesson has one small line drawing of its own idea, in `src/components/figures/<id>.tsx`: bars for the next word, a page that feeds an answer, points on a map, a page in pieces, two lists that join, a line that rises. One line width, one marked part in the accent colour. It is 2.75 rem (40 px) in lists. The next step shows a large and more detailed one, about 20.6 × 11.5 rem (297 × 166 px). Drawings are technical and quiet: no faces, no mascots, no scenes.
+Each lesson has one small line drawing of its own idea, in `src/components/figures/<id>.tsx`: bars for the next word, a page that feeds an answer, points on a map, a page in pieces, two lists that join, a line that rises. One line width, one marked part in the accent colour. It is 2.75 rem (40 px) in lists. The course page and the next step show a large and more detailed one. It takes its colours from where it stands: `.on-hero` on the blue field, `.on-paper` on the page. Drawings are technical and quiet: no faces, no mascots, no scenes.
+
+**A drawing moves once, and the movement is the idea of the lesson:** a page falls apart into chunks, two lists join, a slider moves until the right bar is the highest. A figure exports its `moves` next to `large`, as data: a selector, the keyframes and a time (`src/components/move.ts`). No two lessons move in the same way. A figure without `moves` stands still. It plays under the pointer and on keyboard focus. With reduced motion nothing plays, so the still drawing must be clear alone.
 
 ## The frame
-A side menu, 18 rem (259 px) wide, on every page outside a lesson:
+A side menu, 18 rem (259 px) wide, on every page outside a lesson, except the first page:
 - The name.
 - **Course, Practice, Interview, Words, Progress**, with an icon and a word. Practice shows a badge with the number of drills that are ready.
-- **Chapters:** every chapter of the course, with a progress ring and "3/6". A chapter that is not written yet has the dashed circle, and its tooltip says "Planned".
+- **Chapters:** every chapter of the course. A written one has "3/6", and a ring when it is started. A chapter that is not written yet has only its name, and its tooltip says "Planned".
 - At the bottom: study days in a row, theme, settings. The flame is grey until today counts, and then it is lit. A click opens the calendar on Progress.
 
 The search box stands under the name and shows its keys, and ⌘K opens it from everywhere. A button next to the name closes the side menu to a strip of icons, 4.25 rem (61 px) wide, ⌘B does the same, and the site remembers it. Below 900 px the side menu becomes a drawer behind a menu button, with the name and a search icon in a top bar. Use the shadcn parts for the side menu, drawer, tooltip and dialogs.
 
-## Course page (home)
+## First page
+`/` is the same page for everyone, on the blue field, with its own menu at the top and no side menu. It says what the site is, shows the whole course as one picture, and has **one button**. Only two things depend on the reader: the text of the button ("Start the first lesson", "Continue with Chunking", "Open the course") and the finished layers in the picture.
+
+- **The picture** has one step for each chapter of the course, also for the planned ones. Each step stands on the one before it, and one thin layer is one lesson. Layers of written lessons are lighter, and finished ones are white. The counts come from the content, so a new chapter shows by itself.
+- **On each step stands one object that shows what the chapter is about:** a lens over pages for search, a network in a glass cube for the internals of a model, a prompt and its JSON reply, a checklist with marks for evaluation, a model that goes around its tools for agents, servers with a monitor for production, and the parts joined for the complete system. They stand in `src/home/pictures.tsx`. A new chapter needs a new object, and its movement must show what the chapter teaches.
+- **The ball** goes up the steps once and each object plays as it arrives. The tour stops as soon as the reader points at a step or moves the focus to one, and it never starts again. After that, the reader chooses a step, and its name, lessons and link show at the left.
+- **Below 1100 px** the picture becomes a list of the chapters.
+- **How a lesson works** shows four real screens of a lesson. **Why does an AI app give a wrong answer?** is a switch: 50 recorded answers move to other columns when the model gets the right page. The numbers come from `src/data/model.json`.
+
+## Course page
+`/course`, and `/chapter/` with an id for each other chapter.
 ```
 ┌───────────────┬──────────────────────────────────────────────────────┐
-│ Plainly    ◧  │ Search and RAG                   ✓ 3 of 6   ◎ 2     │
-│ ⌕ Search  ⌘K  │                                                      │
-│ ▣ Course      │ ┌──────────────────────────────────────────────────┐ │
-│   Practice  2 │ │ Chunking                             [ drawing ] │ │
-│   Words       │ │ [▷ Continue]  ━━━──  3 of 7    ◷ 4 min left      │ │
-│   Progress    │ └──────────────────────────────────────────────────┘ │
-│ Chapters      │ ┌ lesson rows ──────────────────┐ ┌ Back today ────┐ │
-│ ◑ Search  3/6 │ │ ▤ How LLMs work              ✓│ │ the question   │ │
-│ ◌ Talking …   │ │ ▤ …                           │ │ [Answer, 2 min]│ │
-│ ◌ …           │ │ ▤ Chunking        You are here│ └────────────────┘ │
-│ ♨ 3 days  ☾ ⚙ │ │ ▤ Drills and a project        │ ┌ 3 study days ──┐ │
+│ Plainly    ◧  │ ┌──────────────────────────────────────────────────┐ │
+│ ⌕ Search  ⌘K  │ │ Chunking                       large drawing     │ │
+│ ▣ Course      │ │ Cut pages into chunks …                          │ │
+│   Practice  2 │ │ [Continue]   Lesson 4 of 10                      │ │
+│   Words       │ └──────────────────────────────────────────────────┘ │
+│   Progress    │  Back today: the question         3 study days       │
+│ Chapters      │  [Answer, 2 min]                  ✓ ○ ○ ○ ○ ○ ○      │
+│ Search   4/10 │                                                      │
+│ LLM …     0/5 │  ┌──────────┐  ┌──────────┐  ┌──────────┐            │
+│ Agents        │  │ finished✓│  │ finished✓│  │ drawing  │            │
+│ ♨ 3 days  ☾ ⚙ │  How LLMs …    RAG           Embeddings              │
 └───────────────┴──────────────────────────────────────────────────────┘
 ```
-- **The next step** is the only filled panel: the next or half-finished lesson, its plain line, one button, the place in the lesson and the minutes left. When all lessons are finished, it is the question that is back, then a drill, then the project.
-- **Lesson rows:** drawing, title, the plain line, time or state, state icon. The states are not started, started, "Idea done" and finished, each with its own sign. The whole row is a link. The current row has the soft accent and "You are here". The last row leads to the drills and the project of the chapter, because practice belongs to a chapter.
+- **The blue panel** stands at the top of Course, Practice and Interview, and holds only the next step, with one button. On the course page this is the next or half-finished lesson. When all lessons are finished, it is the question that is back, then a drill, then the project. Use `next` of `Page`.
+- **The lessons** stand as drawings, three in a row, with the title, the time or the state, and the plain line. The whole plate is a link. **A finished lesson turns green** and has a large check mark. The current one is blue. The last plate leads to the drills and the project of the chapter, because practice belongs to a chapter. On a phone the drawings are small and stand at the side.
+- **Under the pointer** a drawing plays its movement once. Nothing lifts or glows.
 - **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
 - **Study days:** the seven days of this week, the finished ones ticked and today marked. The card is a link to the calendar on Progress. A due question always stands on its real day. The page never says "free day" when something is due.
 - **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
-- **The first visit** shows the same frame, so the whole course is visible at once. The panel says what the site is and for whom, in one sentence, with "Start the first lesson", the number of lessons and minutes and "Free, no account". It is never a page without a syllabus.
+- **A new reader** sees the same page. The panel holds the first lesson, also on the page of a later chapter. The parts "Back today" and "Your week" come with the first lesson.
 
 ## The two counts
 There is no score from 0 to 100, and no goal that the reader can't reach today.

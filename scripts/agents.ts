@@ -26,6 +26,7 @@ export const SAME: Record<string, string> = { "/readiness": "/progress", "/drill
 
 export const PATHS: string[] = [
   "/",
+  "/course",
   ...CHAPTERS.map((c) => `/chapter/${c.id}`),
   ...LESSONS.map((l) => `/lesson/${l.id}`),
   ...LESSONS.filter((l) => ROUNDS[l.id]).map((l) => `/follow/${l.id}`),
@@ -71,9 +72,10 @@ export function metaOf(path: string): Meta {
   if (main) return { ...metaOf(main), same: main };
   const [, kind = "", id = ""] = path.split("/");
   switch (kind) {
-    // A new reader sees the first chapter at "/", so that chapter's own address is a copy of it.
-    case "": return chapterMeta(LESSONS[0]!.chapter);
-    case "chapter": return { ...chapterMeta(id), ...(id === LESSONS[0]!.chapter ? { same: "/" } : {}) };
+    case "": return { title: "Plainly", description: "Learn how AI apps work, and how to build them. Free lessons in plain words, for developers who are new to AI." };
+    // A new reader sees the first chapter at "/course", so it is a copy of that chapter's own page.
+    case "course": return { ...chapterMeta(LESSONS[0]!.chapter), same: `/chapter/${LESSONS[0]!.chapter}` };
+    case "chapter": return chapterMeta(id);
     case "lesson": {
       const l = lessonOf(id)!;
       return unlisted({ title: l.title, description: short(`${l.line}. ${l.see}`) }, !isListed(l));

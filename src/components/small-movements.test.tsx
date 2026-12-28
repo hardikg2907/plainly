@@ -5,7 +5,7 @@ import { LESSON_LIST } from "@/content/outline";
 import { dismiss, notify } from "@/lib/notice";
 import { empty, get, replaceAll } from "@/lib/store";
 import { freshLesson, readSeen, writeSeen } from "@/progress/seen";
-import Home from "@/views/home";
+import Home from "@/views/course";
 import Practice from "@/views/practice";
 import { Notices } from "./notices";
 import Tips from "./tips";

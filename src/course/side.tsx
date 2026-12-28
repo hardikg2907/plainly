@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronRightIcon, FlameIcon, RotateCcwIcon } from "lucide-react";
+import { CheckIcon, FlameIcon, RotateCcwIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,10 @@ import { runs } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 import { CHECK_MINUTES, count, dueIds, waitingIds, week, type WeekDay } from "@/progress/logic";
 
+/** A small part of the page with a title. It needs no box, because the space around it is enough. */
 const Card = ({ icon, title, id, to, children }: { icon: ReactNode; title: string; id: string; to?: string; children: ReactNode }) => {
-  const inner = <><h2 id={id} className="flex items-center gap-[0.5625rem] text-[1rem] leading-[1.4] font-semibold [&_svg]:size-[1.1875rem] [&_svg]:text-primary-ink">{icon}{title}{to ? <ChevronRightIcon aria-hidden="true" className="ml-auto text-muted-foreground!" /> : null}</h2>{children}</>;
-  return <section aria-labelledby={id} className="rounded-[0.625rem] border">{to ? <Link to={to} aria-labelledby={id} className="block rounded-[0.625rem] press p-[1.125rem] transition-colors hover:bg-muted">{inner}</Link> : <div className="p-[1.125rem]">{inner}</div>}</section>;
+  const inner = <><h2 id={id} className="type-row flex items-center gap-2 [&_svg]:size-[1.1875rem]">{title}{icon}</h2>{children}</>;
+  return <section aria-labelledby={id}>{to ? <Link to={to} aria-labelledby={id} className="press -m-3 block rounded-lg p-3 transition-colors hover:bg-muted">{inner}</Link> : inner}</section>;
 };
 
 /** The question that is due, or the day when the next one comes. */
@@ -19,14 +20,14 @@ export function Back({ p }: { p: Progress }) {
   const due = dueIds(p), next = waitingIds(p)[0];
   if (!due.length) {
     return (
-      <Card id="back" icon={<RotateCcwIcon aria-hidden="true" />} title="Questions that come back">
-        <p className="mt-2.5 text-muted-foreground">{next ? `The next question comes back ${sayDay(p.due[next]!.day)}.` : "Two days after a lesson, its question comes back, to check what you remember."}</p>
+      <Card id="back" icon={null} title="Questions that come back">
+        <p className="mt-1.5 max-w-[60ch] text-muted-foreground">{next ? `The next question comes back ${sayDay(p.due[next]!.day)}.` : "Two days after a lesson, its question comes back, to check what you remember."}</p>
       </Card>
     );
   }
   return (
-    <Card id="back" icon={<RotateCcwIcon aria-hidden="true" />} title={due.length === 1 ? "Back today" : `${due.length} questions back today`}>
-      <p className="mt-2.5 mb-3.5 leading-[1.45]">{questionOf(due[0]!).text}</p>
+    <Card id="back" icon={<RotateCcwIcon aria-hidden="true" className="text-primary-ink" />} title={due.length === 1 ? "Back today" : `${due.length} questions back today`}>
+      <p className="mt-1.5 mb-3.5 max-w-[60ch] text-[1.0625rem] leading-[1.45]">{questionOf(due[0]!).text}</p>
       <Button asChild variant="outline" size="sm"><Link to="/check">Answer, {due.length * CHECK_MINUTES} min</Link></Button>
     </Card>
   );
@@ -39,7 +40,7 @@ const say = (d: WeekDay, today: string) => [`${name(d.day, "long")}${d.day === t
 export function StudyWeek({ p }: { p: Progress }) {
   const today = dayKey(), days = week(p, today), run = runs(p, today).now;
   return (
-    <Card id="week" to="/progress" icon={<FlameIcon aria-hidden="true" className={cn(days.some((d) => d.day === today && d.done) && "fill-flame text-flame!")} />} title={run ? run === 1 ? "1 study day" : `${run} study days in a row` : "Your week"}>
+    <Card id="week" to="/progress" icon={days.some((d) => d.day === today && d.done) ? <FlameIcon aria-hidden="true" className="fill-flame text-flame" /> : null} title={run ? run === 1 ? "1 study day" : `${run} study days in a row` : "Your week"}>
       <ol data-today="" className="type-small mt-3.5 grid grid-cols-7 text-center text-muted-foreground">
         {days.map((d) => (
           <li key={d.day} aria-current={d.day === today ? "date" : undefined} data-tip={d.due ? `${count(d.due, "question comes", "questions come")} back` : undefined}>
