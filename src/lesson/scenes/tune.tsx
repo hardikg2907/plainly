@@ -62,7 +62,7 @@ export function TunePrompt({ at }: { at: number }) {
     <Col>
       <Card tag="the short prompt, in full" className="w-full" on><p className="whitespace-pre-line">{data.prompt}</p></Card>
       <Small>right answers of Qwen3-0.6B</Small>
-      <Right rows={[["full prompt", base.full], ["short prompt", base.short, true]]} />
+      <div data-now="" className="w-full"><Right rows={[["full prompt", base.full], ["short prompt", base.short, true]]} /></div>
     </Col>
   );
   if (at === 4) return (

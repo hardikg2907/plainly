@@ -148,8 +148,8 @@ const LOOKS: Record<Look, string> = {
   wrong: "border-bad bg-bad-soft text-bad",
   gone: "border-dashed border-border",
 };
-export const Cell = ({ look, id, ms, className }: { look: Look; id?: string; ms?: number; className?: string }) => (
-  <i data-flip={look === "gone" ? undefined : id} data-wait={ms} className={cn("grid size-[var(--cell)] place-items-center rounded-[2px] border", LOOKS[look], ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)}>
+export const Cell = ({ look, id, ms, now, className }: { look: Look; id?: string; ms?: number; /** The words are about it, so it comes into view on a low screen. */ now?: boolean; className?: string }) => (
+  <i data-now={now ? "" : undefined} data-flip={look === "gone" ? undefined : id} data-wait={ms} className={cn("grid size-[var(--cell)] place-items-center rounded-[2px] border", LOOKS[look], ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)}>
     {look === "wrong" ? <XIcon aria-hidden="true" strokeWidth={4} className="size-[85%]" /> : null}
   </i>
 );
@@ -173,7 +173,7 @@ export function Invoices({ box, look, sent = [], empty, prefix, stays, person = 
     <div className={cn("flex w-full items-start justify-center gap-[1.2em] max-[899px]:gap-[0.7em]", stack && "min-[900px]:flex-col min-[900px]:items-center min-[900px]:gap-[0.5em]")} style={{ "--cell": cell } as React.CSSProperties}>
       <div className="flex flex-col gap-[0.3em]">
         {stays ? <p className="t-small text-left font-semibold">{stays}</p> : null}
-        <Grid>{[...box.wrong].map((_, i) => <Cell key={i} id={`${prefix}-${i}`} look={out.has(i) || empty?.(i) ? "gone" : look(i)} />)}</Grid>
+        <Grid>{[...box.wrong].map((_, i) => <Cell key={i} id={`${prefix}-${i}`} look={out.has(i) || empty?.(i) ? "gone" : look(i)} now={!out.has(i) && look(i) === "wrong"} />)}</Grid>
       </div>
       {sent.length ? (
         <div className="flex flex-col gap-[0.4em] rounded-lg border-[1.5px] border-dashed border-muted-foreground p-[0.45em] text-left">
