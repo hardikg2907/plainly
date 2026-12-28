@@ -148,6 +148,13 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | usage, input token, output token | `call` | |
 | API key | `call` | password |
 | streaming | `call`, one thought. A later lesson has the details | |
+| prompt engineering | `prompts`: writing a prompt and testing it on many inputs | |
+| prompt template | `prompts`: the fixed text of a prompt, with a gap for what changes | |
+| classification, label, classifier | `prompts`: one name from a fixed list for each input. The label is the right one of a test input | category (for the right answer) |
+| zero-shot, few-shot prompting | `prompts`: a prompt without and with solved examples | |
+| delimiter | `prompts`: a mark around a part of a prompt, such as `<message>`. “Mark” may stand next to it | |
+| recall, precision (of one class) | `prompts`, after the calculation. Not the recall@k and precision@k of a search | accuracy (for either one) |
+| prompt chaining | `prompts`: one job as several calls in a row | |
 | structured output | `json`: an answer in a form that code can read, such as JSON that fits a schema | |
 | JSON Schema, schema, required | `json`: the fields, their types, the allowed values and which fields must be there. `required` is its own word | |
 | enum | `json`: a list of the only values that a field may have. Explained as “allowed values” | |

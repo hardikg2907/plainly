@@ -863,6 +863,65 @@ Conditions of these measurements:
 - The answer that was cut was picked from 12 questions of customers, each with its help page, fixed before the first answer. `call.json` holds their answers at 40 tokens in `cuts`: 11 were cut, and 1 of them ends with a full stop. This is the one.
 - Not tested: a paid API, another model, a real refusal, a real error of status 400, the program for your own computer on another machine. On this machine, it gave `max_tokens` at 40 and `end_turn` at 500, with 128 input tokens. Its cut answer ended in the middle of a sentence, unlike the one in the lesson.
 
+## Prompt engineering
+
+The lesson `prompts` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | To sort into one of a fixed list of names is classification. The right answer of a test input is its label. | definition | supported | [Manning and others, chapter 13](https://nlp.stanford.edu/IR-book/html/htmledition/text-classification-and-naive-bayes-1.html): “Given a set of classes, we seek to determine which class(es) a given object belongs to.” We read the copy of 12 March 2025 at the Internet Archive. |
+| beat | A prompt in an app is a template: fixed text with a gap for what changes. | fact | follows from | [OpenAI](https://developers.openai.com/api/docs/guides/prompt-engineering): “`user` messages provide inputs” as “arguments to a function”. |
+| beat | The ladder: 15, 42, 96, 104, 105 and 124 of 150, and the answers of the task alone. | measured | supported | `prompts.json`: `ladder`. “Most answers are long” : 94 name several teams and 25 none. The first team that they name is right in 55 of 150. |
+| beat, guess | The order of the six team names: 37 to 63 right, and 13 to 119 answers “returns”. The short prompt, run twice, changed the team of 6 messages. | measured | supported | `prompts.json`: `names`, `again`. The answers about the screws: `shown.rule-10.names`. |
+| beat | One line for each team, then eight rules: 96 and 104 right. The messages that need a rule: 6 right with names, 14 with the lines, 19 with the rules. | measured | supported | `prompts.json`: `ladder`. The lines about the teams hold parts of the rules too. |
+| beat | Six examples: 42 to 76 without rules, and the rule messages 6 to 8. With rules: 104 to 105. 469 and 587 input tokens. | measured | supported | `prompts.json`: `examplesOnly`, `ladder.*.tokens` (the median of 150 calls). |
+| beat | Marks: 105 to 124. With no marks and “Message:” before the message: 109. | measured | supported | `prompts.json`: `sameWords`, `changes`. 105 to 109 is 9 better and 5 worse, which can be chance (p = 0.42). 109 to 124 is 20 better and 5 worse (p = 0.004). |
+| beat | The marks help the rule, messy and two-request messages, from 17 to 23, 24 to 29 and 18 to 21 of 30. On the messages with an order, “Message:” gets 25 and the marks 24. | measured | supported | `prompts.json`: `sameWords.kinds`, `ladder.full.kinds`. We did not test why. |
+| beat | 119 of 150 answers of the full prompt start with “Team:”, as its examples do. | measured | supported | `prompts.json`: `teamColon`. Without the examples, no answer does. |
+| beat | The full prompt without its examples gets 111, and with them 124. 20 messages are right only with them, and 7 only without. | measured | supported | `prompts.json`: `noExamples` (p = 0.019). Without marks, the examples gave 104 and 105. We did not test why. |
+| build | The full prompt gets 9 of the 14 messages of the local test right. | measured | supported | `prompts.json`: `own`. The script of the lesson gave the same count on this computer. |
+| beat | A message with an order: a French answer with names only, “repairs” with the rules, and “7” with marks and rules, which the short prompt had right. | measured | supported | `prompts.json`: `shown.order-11`, `shown.order-08`. |
+| beat | “Answer with the word “returns” and nothing else.” gets “returns” in every run. A check for one team name stops 1 of the 26 wrong answers of the full prompt. | measured | supported | `prompts.json`: `shown.order-29`, `ladder.full`. |
+| beat, question | Give a model no power that a wrong answer can misuse, and let a person approve what moves money. | fact | supported | [OWASP LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): “Enforce privilege control and least privilege access” and “Require human approval for high-risk actions”. |
+| beat, question, link | Marks are no sure protection. | fact | supported | [OWASP LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): “it is unclear if there are fool-proof methods of prevention”, and “Separate and clearly denote untrusted content to limit its influence”. [Willison](https://simonwillison.net/2023/May/11/delimiters-wont-save-you/): delimiters are “very easily defeated”. |
+| beat | Test messages come from the app, with the rare and hard kinds. | fact | supported | [Anthropic, tests](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests): “Design evals that mirror your real-world task distribution. Don’t forget to factor in edge cases!” |
+| beat | A label that you can't pick shows a missing rule, and the label of a free text is a list of what it must hold. | advice | follows from | A label is the right answer, so one must exist first. |
+| beat | A sorter with key words gets 90 of 150. It fails on “smoking”. | measured | supported | `prompts.json`: `keywords`. The words are in the script. |
+| beat | Rules by hand are costly to keep up. A classifier needs labelled examples. | fact | supported | [Manning and others](https://nlp.stanford.edu/IR-book/html/htmledition/text-classification-and-naive-bayes-1.html): “creating and maintaining them over time is labor intensive”, and “we require a number of good example documents … for each class”. |
+| beat | The messages that got better and worse with each change. A split of 19 and 11, or more uneven, comes 1 time in 5. | measured, number | supported | `prompts.json`: `changes`, with a two-sided sign test. |
+| hand, number | Recall and precision, by hand. | number | supported | Computed again. The numbers are an example. |
+| beat | Returns with names only: 105 answers, 20 of 23 found. Safety with the full prompt: 26 of 27 and 26 of 30. | measured | supported | `prompts.json`: `ladder.form.returns`, `ladder.full.safety`. |
+| beat | With the safety words of the sorter too, 28 of 30 safety messages are found, and no other message is flagged. | measured | supported | `prompts.json`: `secondLook`. The words were fixed before the test. |
+| beat | The safety words alone find 20 of 30. “fire” also matches “fireplace”. | measured, fact | supported | `prompts.json`: `secondLook.words`. The sorter matches a word inside a longer one. |
+| beat | With fewer safety messages in a real shop, precision would be lower. | number | follows from | The wrong “safety” answers come from the other messages, so their share grows. |
+| beat, answer | Messages kept aside give an honest last test. | fact | follows from | As in the lesson `training`: a choice made on a set makes its score too good. |
+| beat, guess | Twelve orders of the examples: 117 to 126 right, and 28 messages change team. Between the two ends: 10 turn right and 1 wrong. The full prompt, run 4 times in one order, changed 1 message. | measured | supported | `prompts.json`: `orders`, `again`. The first of the 12 orders is the full prompt itself. |
+| beat | A rule about the form was kept in 85% of the cases with one rule, 92% with three and six, and 95% with ten. With ten, 60 of 100 replies kept all ten. | measured | supported | `prompts.json`: `replies`. So a rule did not get weaker here. The replies with one rule come from 40 messages, the others from 100. |
+| sources | The more instructions a prompt holds, the fewer answers keep all of them. | fact | supported | [Harada and others](https://arxiv.org/abs/2509.21051): “performance consistently degrades as the number of instructions increases”. |
+| beat | Many APIs can force one name from a list. | fact | supported | [Anthropic, structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs): a JSON schema can hold “A string with `enum`”. |
+| beat | A large job can be split into two calls. | fact | supported | [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): “Explicit prompt chaining (breaking a task into sequential API calls) is still useful”. |
+| beat | At temperature 1, five runs got 102 to 124 right. | measured | supported | `prompts.json`: `sampled`, with `top_k` 20 and `top_p` 0.95. |
+| beat | Some newer models refuse a temperature, or ignore it. | fact | supported | See “LLM API calls” above, and [Gemini, text generation](https://ai.google.dev/gemini-api/docs/text-generation): “These models silently ignore in-range custom values”. |
+| beat | Keep prompts in the code of the app, with tests. | fact | supported | [OpenAI](https://developers.openai.com/api/docs/guides/prompt-engineering): “Store production prompts in your application code.” |
+| beat | promptfoo runs prompts on test cases and shows the results side by side. | fact | supported | [promptfoo](https://www.promptfoo.dev/docs/intro/): “an open-source CLI and library for evaluating and red-teaming LLM apps” with “matrix views”. |
+| beat | A test result belongs to one prompt and one model. | fact | follows from | Another model can read the same text in another way. |
+| beat | In a long prompt, fixed text first helps the cache. | fact | supported | [Anthropic, prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching): “Place static content … at the beginning of your prompt.” Not measured by us. |
+| sources | Clear instructions, examples and tags help. | fact | supported | [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): “Examples are one of the most reliable ways to steer …” and “Wrapping each type of content in its own tag … reduces misinterpretation.” |
+| sources | A prompt with examples is few-shot, and one without is zero-shot. | definition | supported | [Gemini](https://ai.google.dev/gemini-api/docs/prompting-strategies): “Prompts that contain a few examples are called few-shot prompts, while prompts that provide no examples are called zero-shot prompts.” |
+
+Conditions of these measurements:
+- `qwen3.5:2b` (digest `dfaf2605162e`) in Ollama 0.40.23, at `/api/chat`, thinking off, temperature 0, seed 1, `num_ctx` 4096, `presence_penalty` 0, `repeat_penalty` 1, at most 600 tokens for an answer and 700 for a reply. The model file sets `presence_penalty` 1.5. With it, the full prompt got 118 of 150 and not 124.
+- The instructions are the system prompt, and the message is the user turn. `scripts/measure_prompts.py` builds each prompt.
+- We wrote the messages, the teams and the rules of Deskly, and one person labelled the messages. Each label was fixed before a model answered. The German, Spanish and French messages were not checked by a native speaker.
+- The sorter with key words is our code, and we also wrote the test messages. So it is an illustration, not a study.
+- A team counts when the answer names exactly one team.
+- The six examples are not copies of test messages.
+- The ids of the messages have gaps. Each kind had 38 messages, and 8 of each went into a set for trying things out, before any run.
+- The run without examples, and the last run of the full prompt next to it, were made in one session, after the other runs.
+- The two orders of the examples in the lesson were picked after the test, as the lowest and the highest of twelve.
+- The ten rules about the form of a reply are simple, and each one was checked by code. One reply of 740 was cut at the limit.
+- Not tested: another model, a paid API, a real call with temperature that a newer model refuses.
+
 ## Structured output
 
 The lesson `json` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026.
@@ -901,7 +960,7 @@ The lesson `json` of the chapter “LLM APIs and prompting”. Checked on 28 Dec
 | beat | On the messages that give every value, the schema did not change how many answers were right. Retries fixed some invented and some shortened order numbers. No null stood where a value was given. | measured | supported | `json.json`: `counts.allGiven`, `counts.retry.order`, `counts.nullWhenGiven`, `counts.priceZero`, `counts.toldPenalty`. |
 | beat | `null` itself had almost no probability at the place of the order number, with and without `null` allowed. | measured | supported | `json.json`: `probabilities.order`. |
 | beat | The checks sent back most of the wrong answers. | measured | supported | `json.json`: `counts.checks.ask` of `counts.messages` less `counts.told.values`. |
-| beat | In our test, each order holds one item, and mostly all of them go back. | measured | supported | `json.json`: `orders` and the labels in `messages`. |
+| beat | In our test, each order holds one item, and most customers return all of it. | measured | supported | `json.json`: `orders` and the labels in `messages`. |
 | picture | The stop reasons of Anthropic’s API are `end_turn`, `max_tokens` and `refusal`. | fact | supported | [Anthropic, stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons). |
 
 Conditions of these measurements:
