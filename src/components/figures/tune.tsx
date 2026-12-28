@@ -1,8 +1,8 @@
-import { box, soft } from "../figure-frames";
+import { box, mark, soft } from "../figure-frames";
 import { OUT, SETTLE, type Move } from "../move";
 
 // A large table that stays, and two thin ones next to it.
-export const small = <><rect x="5" y="14" width="22" height="22" /><rect x="31" y="14" width="5" height="22" className={box} /><rect x="39" y="14" width="5" height="22" className={box} /></>;
+export const small = <><rect x="5" y="14" width="22" height="22" /><rect x="31" y="14" width="5" height="22" className={mark} /><rect x="39" y="14" width="5" height="22" className={mark} /></>;
 
 const PLACES = [0, 1, 2, 3];
 // The thin tables fill with numbers, and then their product lies on the large one as a thin layer. The large one does not move.
