@@ -37,7 +37,7 @@ const HAND = { rows: 1000, columns: 1000, rank: 8 };
 const whole = HAND.rows * HAND.columns;
 const thin = HAND.rows * HAND.rank + HAND.rank * HAND.columns;
 
-/** The lines of PEFT and TRL that do what our script did. */
+/** The same job with PEFT and TRL, with their default settings where we name none. */
 const REAL = {
   examples: `from datasets import Dataset
 from peft import LoraConfig
