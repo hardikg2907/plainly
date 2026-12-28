@@ -241,10 +241,12 @@ def summary(kept):
             row["held"] += sum(held)
             row["cases"] += len(held)
 
-    # The messages that the lesson shows, each with what the model wrote.
-    show = ["plain-03", "plain-10", "plain-19", "plain-35", "two-04", "rule-03", "rule-10", "rule-16", "rule-23", "messy-21", "messy-33", "order-01", "order-08", "order-11", "order-29"]
-    shown = {m[0]: {"kind": m[1], "team": m[2], "text": m[3], "answers": {name: runs[name][ids.index(m[0])] for name in ladder},
-                    "names": [runs[f"names-{k}"][ids.index(m[0])] for k in range(6)]} for m in messages if m[0] in show}
+    # The messages that the lesson shows, each with only the answers that it quotes: the page loads them all.
+    show = {"plain-03": ["task"], "plain-10": [], "plain-19": ["task"], "plain-35": ["task"], "two-04": ["task"],
+            "rule-03": ["form", "rules", "examples", "full"], "rule-10": ["form", "full"], "rule-16": ["form", "rules", "full"], "rule-23": [],
+            "messy-21": [], "messy-33": [], "order-01": [], "order-08": ["form", "full"], "order-11": ["form", "rules"], "order-29": ["full"]}
+    shown = {m[0]: {"kind": m[1], "team": m[2], "text": m[3], "answers": {name: runs[name][ids.index(m[0])] for name in show[m[0]]}} for m in messages if m[0] in show}
+    shown["rule-10"]["names"] = [runs[f"names-{k}"][ids.index("rule-10")] for k in range(6)]
 
     own = [messages[ids.index(i)] for i in OWN]
     moved = lambda names: [n for n in range(len(messages)) if len({read_team(runs[name][n]) for name in names}) > 1]
