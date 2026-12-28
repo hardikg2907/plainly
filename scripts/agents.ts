@@ -371,7 +371,7 @@ function drillBlocks(drill: Drill): { question: (string | false)[]; solution: (s
       question: [md(drill.ask), "The same ways for each job:", numbered(drill.ways.map(md)), ...drill.jobs.flatMap((j) => [`### ${md(j.title)}`, ...j.facts.map(md)])],
       solution: [
         ...drill.jobs.flatMap((j) => [`### ${md(j.title)}`, `**Right:** ${md(drill.ways[j.ok]!)}.`, bullets(drill.ways.map((w, i) => `**${md(w)}.** ${md(j.why[i]!)}`))]),
-        "### The four together", table(["Job", "Way", "In one sentence"], drill.jobs.map((j) => [j.title, drill.ways[j.ok]!, j.gist])),
+        "### All jobs", table(["Job", "Way", "In one sentence"], drill.jobs.map((j) => [j.title, drill.ways[j.ok]!, j.gist])),
         ...drill.closing.map(md),
       ],
     } : {
