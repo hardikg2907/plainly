@@ -32,8 +32,8 @@ export default function Code({ text, mark = [], note, wrap, copy, parts, paint =
   return (
     <>
       {parts ? (
-        <ol className="mb-3 flex flex-col gap-1">
-          {[...parts.fixed, parts.last].map((part, i) => <li key={part} className={cn("rounded border px-3 py-0.5 text-sm", i === parts.fixed.length ? "border-dashed border-foreground font-semibold" : "bg-card")}>{part}</li>)}
+        <ol className="mb-3 flex max-w-md flex-col gap-1">
+          {[...parts.fixed, parts.last].map((part, i) => <li key={part} className={cn("rounded border px-3 py-0.5 text-sm min-[900px]:text-lg", i === parts.fixed.length ? "border-dashed border-foreground font-semibold" : "bg-card")}>{part}</li>)}
         </ol>
       ) : null}
       {copy ? <><Copy text={text} name={copy} /><Closed title={`Read ${copy}`} quiet>{shown}</Closed></> : shown}

@@ -985,7 +985,7 @@ export function PromptsMany({ at }: { at: number }) {
   );
   if (at === 6) return (
     <Col className="!gap-[0.3em]">
-      <RuleLine gone>Use the word “today”.</RuleLine>
+      <RuleLine gone>Do not name other shops.</RuleLine>
       <Small>say no test needs it, so it goes</Small>
       <RuleLine>Never promise a date.</RuleLine>
       <RuleLine>Do not use any digits.</RuleLine>
