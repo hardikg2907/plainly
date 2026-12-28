@@ -160,8 +160,8 @@ export interface Word { id: string; name: string; text: string }
 
 interface DrillBase { id: string; title: string; minutes: number; lesson: string; intro: string[] }
 export type Drill =
-  /** Click the line where the problem starts. `bad` lines are right. `notes` answers a click on another line. */
-  | (DrillBase & { kind: "bug" | "log"; ask: string; lines: string[]; bad: number[]; notes: Record<number, string>; hint: string; then: string[] })
+  /** Click the line where the problem starts. `bad` lines are right. `notes` answers a click on another line. With `wrap`, a long line of a `bug` breaks, for text such as a prompt. */
+  | (DrillBase & { kind: "bug" | "log"; ask: string; lines: string[]; bad: number[]; notes: Record<number, string>; hint: string; then: string[]; wrap?: boolean })
   | (DrillBase & { kind: "numbers"; parts: { ask: string; unit: string; value: number; tolerance: number; hint: string; work: string; then: string }[] })
   | (DrillBase & { kind: "choose"; ask: string; options: { name: string; text: string; points: string[] }[]; closing: string[] })
   | (DrillBase & { kind: "talk"; seconds: number; ask: string; points: string[] })

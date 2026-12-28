@@ -1,4 +1,4 @@
-import { DRILL_LIST as DRILLS, type DrillBase as Drill } from "@/content/outline";
+import { DRILL_LIST as DRILLS, type DrillBase as Drill, HIDDEN_DRILLS } from "@/content/outline";
 import type { Progress } from "@/lib/store";
 
 type State = Pick<Progress, "drills" | "lessons">;
@@ -8,7 +8,8 @@ export type Section = "practice" | "interview";
 export const sectionOf = (d: Pick<Drill, "kind">): Section => (d.kind === "talk" || d.kind === "choose" || d.kind === "design" ? "interview" : "practice");
 export const SECTIONS = { practice: { to: "/practice", name: "Practice" }, interview: { to: "/interview", name: "Interview" } };
 export const drillsOf = <D extends Drill>(section: Section, drills = DRILLS as D[]) => drills.filter((d) => sectionOf(d) === section);
-export const sectionOfId = (id: string) => sectionOf(DRILLS.find((d) => d.id === id) ?? { kind: "bug" });
+/** A drill of a chapter that is not ready opens by its address, so it needs its section too. */
+export const sectionOfId = (id: string) => sectionOf([...DRILLS, ...HIDDEN_DRILLS].find((d) => d.id === id) ?? { kind: "bug" });
 
 /** The drill to do now: a new one from a finished lesson, or else the one that was done longest ago. */
 export function suggest(p: State, section: Section = "practice", not?: string): Drill | null {
