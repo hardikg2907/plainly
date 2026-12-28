@@ -61,6 +61,9 @@ FORM_RULES = [
 ]
 REPLY_TASK = "Write a reply to this customer message."
 
+# The messages that the reader scores on their own computer: a few plain ones, and most of them hard.
+OWN = ["plain-03", "plain-10", "plain-19", "plain-35", "two-04", "rule-03", "rule-10", "rule-16", "rule-23", "messy-21", "messy-33", "order-08", "order-11", "order-29"]
+
 
 # ---------- the prompts ----------
 
@@ -104,8 +107,10 @@ def specs(examples):
         "full": full,
         "examples-only": dict(examples=examples),
         "same-words": dict(described, examples=examples, same_words=True),
+        "no-examples": dict(described, marks=True),
         "form-again": {},
         "full-again": full,
+        "full-check": full,
     }
     out.update({f"names-{k}": dict(order=TEAMS[k:] + TEAMS[:k]) for k in range(6)})
     out.update({f"order-{i:02d}": dict(full, examples=order) for i, order in enumerate(orders)})
@@ -160,6 +165,9 @@ def ask(kept):
 
 # ---------- reading ----------
 
+# The first order of the examples is the order of the full prompt, so this run counts too.
+FULL_RUNS = ["full", "full-again", "full-check", "order-00"]
+
 def read_team(answer):
     """The one team that the answer names. None when it names no team, or two."""
     found = {w for w in words_of(answer) if w in TEAMS}
@@ -206,7 +214,9 @@ def summary(kept):
         safety = sum(m[2] == "safety" and m[0] in worse for m in messages)
         return {"better": better, "worse": worse, "safetyWorse": safety, "p": round(sign_test(len(better), len(worse)), 3)}
 
-    changes = {f"{a} {b}": change(a, b) for a, b in [("form", "teams"), ("teams", "rules"), ("rules", "examples"), ("examples", "full"), ("form", "rules")]}
+    changes = {f"{a} {b}": change(a, b) for a, b in [("form", "teams"), ("teams", "rules"), ("rules", "examples"), ("examples", "full"), ("form", "rules"), ("examples", "same-words"), ("same-words", "full")]}
+
+    differ = lambda names: sum(len({read_team(runs[name][n]) for name in names}) > 1 for n in range(len(messages)))
 
     orders = [f"order-{i:02d}" for i in range(12)]
     totals = [count(name) for name in orders]
@@ -220,16 +230,23 @@ def summary(kept):
     about = [m[2] == "safety" for m in messages]
     either = [a or b for a, b in zip(said, flagged)]
 
-    kept_all = {}
+    # Two measures for each number of rules: the replies that kept all of them, and the times that a rule was kept.
+    kept_rules = {}
     for n, _, _, rules, reply in kept["replies"]:
         if n:
-            yes, of = kept_all.get(str(n), (0, 0))
-            kept_all[str(n)] = (yes + all(FORM_RULES[i][1](reply) for i in rules), of + 1)
+            row = kept_rules.setdefault(str(n), {"all": 0, "of": 0, "held": 0, "cases": 0})
+            held = [bool(FORM_RULES[i][1](reply)) for i in rules]
+            row["all"] += all(held)
+            row["of"] += 1
+            row["held"] += sum(held)
+            row["cases"] += len(held)
 
     # The messages that the lesson shows, each with what the model wrote.
-    show = ["plain-03", "plain-10", "plain-19", "plain-35", "two-04", "rule-03", "rule-10", "rule-16", "rule-23", "messy-21", "messy-33", "order-08", "order-11"]
+    show = ["plain-03", "plain-10", "plain-19", "plain-35", "two-04", "rule-03", "rule-10", "rule-16", "rule-23", "messy-21", "messy-33", "order-08", "order-11", "order-29"]
     shown = {m[0]: {"kind": m[1], "team": m[2], "text": m[3], "answers": {name: runs[name][ids.index(m[0])] for name in ladder},
                     "names": [runs[f"names-{k}"][ids.index(m[0])] for k in range(6)]} for m in messages if m[0] in show}
+
+    own = [messages[ids.index(i)] for i in OWN]
 
     return {
         "model": MODEL,
@@ -240,16 +257,19 @@ def summary(kept):
         "changes": changes,
         "shown": shown,
         "examplesOnly": {"right": count("examples-only"), "rule": count("examples-only", "rule")},
-        "sameWords": {"right": count("same-words"), "command": count("same-words", "command")},
-        "again": {name: sum(a != b for a, b in zip(map(read_team, runs[name]), map(read_team, runs[f"{name}-again"]))) for name in ["form", "full"]},
+        "sameWords": {"right": count("same-words"), "command": count("same-words", "command"), "kinds": {k: count("same-words", k) for k in KINDS}},
+        "teamColon": sum(a.startswith("Team:") for a in runs["full"]),
+        "again": {"form": differ(["form", "form-again"]), "full": differ(FULL_RUNS), "fullRuns": len(FULL_RUNS)},
+        "noExamples": {"right": count("no-examples"), "tokens": round(statistics.median(kept["input_tokens"]["no-examples"])), **change("no-examples", "full")},
         "names": [{"order": TEAMS[k:] + TEAMS[:k], "right": count(f"names-{k}"), "returns": sum(read_team(a) == "returns" for a in runs[f"names-{k}"])} for k in range(6)],
         "orders": {"right": totals, "changed": len(changed), "low": low, "high": high, "between": change(low, high),
                    "walls": {name: "".join("1" if r else "0" for r in right[name]) for name in (low, high)}},
         "sampled": [sum(read_team(a) == m[2] for a, m in zip(kept["sampled"][str(seed)], messages)) for seed in range(1, 6)],
         "keywords": {"right": sum(keyword), "cable": by_keywords(dict((m[0], m[3]) for m in messages)["messy-21"]), "safety": KEYWORDS[0][1]},
         "secondLook": {"about": sum(about), "said": sum(either), "both": sum(a and b for a, b in zip(either, about)),
-                       "flagged_others": sum(a and not b for a, b in zip(flagged, about))},
-        "replies": {n: {"all": yes, "of": of} for n, (yes, of) in kept_all.items()},
+                       "words": sum(a and b for a, b in zip(flagged, about)), "flagged_others": sum(a and not b for a, b in zip(flagged, about))},
+        "replies": kept_rules,
+        "own": {"messages": [[m[2], m[3]] for m in own], "right": sum(right["full"][ids.index(i)] for i in OWN)},
     }
 
 
