@@ -899,6 +899,10 @@ The lesson `json` of the chapter “LLM APIs and prompting”. Checked on 28 Dec
 | beat | Some providers give the `description` of a field to the model. | fact | supported | [OpenAI, structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): “Create clear titles and descriptions for important keys in your structure”. |
 | beat | A model that thinks first can do a sum before the JSON starts. | fact | follows from | Thinking is text before the answer. Not tested here: thinking was off. |
 | beat | On the messages that give every value, the schema did not change how many answers were right. Retries fixed some invented and some shortened order numbers. No null stood where a value was given. | measured | supported | `json.json`: `counts.allGiven`, `counts.retry.order`, `counts.nullWhenGiven`, `counts.priceZero`, `counts.toldPenalty`. |
+| beat | `null` itself had almost no probability at the place of the order number, with and without `null` allowed. | measured | supported | `json.json`: `probabilities.order`. |
+| beat | The checks sent back most of the wrong answers. | measured | supported | `json.json`: `counts.checks.ask` of `counts.messages` less `counts.told.values`. |
+| beat | In our test, each order holds one item, and mostly all of them go back. | measured | supported | `json.json`: `orders` and the labels in `messages`. |
+| picture | The stop reasons of Anthropic’s API are `end_turn`, `max_tokens` and `refusal`. | fact | supported | [Anthropic, stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons). |
 
 Conditions of these measurements:
 - `qwen3.5:2b` (our model) and, where said, `qwen3:1.7b` (the second small model), in Ollama 0.40.23 at `/api/chat`.
