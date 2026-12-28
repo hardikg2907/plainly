@@ -29,6 +29,8 @@ export const Logits = ({ probs }: { probs?: boolean }) => (
   </div>
 );
 
+/** The text size on a laptop, for a picture that is read row by row. */
+export const LARGE = "min-[900px]:!text-[1.35em]";
 export const WIDE = "mx-auto w-full max-w-[26em] min-[900px]:text-[1.15em]";
 /** For a picture with little in it, so that it does not look lost in a large panel. */
 export const BIG = "min-[900px]:!text-[1.5em]";
