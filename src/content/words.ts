@@ -198,5 +198,10 @@ export const WORDS: Word[] = [
   { id: "deadline", name: "Deadline", text: "One time limit for a whole request, with all its tries and waits. A timeout limits only one try." },
   { id: "fallback", name: "Fallback", text: "What the app does when the usual way fails, such as another model, the found pages, or a person." },
   { id: "circuit-breaker", name: "Circuit breaker", text: "A switch in your code that stops calls to a service for a while, when most of them fail, so that nobody waits for a call that will probably fail. After a pause, it lets a few through to test." },
+  { id: "document-extraction", name: "Document extraction", text: "Turning a document, such as a PDF or a scan, into named fields that a program can check and save." },
+  { id: "multimodal", name: "Multimodal model", text: "A model that takes more than text as input, such as pictures or sound." },
+  { id: "human-review", name: "Human review (human in the loop)", text: "A person checks a case that the program is not sure of, before anything acts on it. The share of cases that no person touches is often called straight-through processing." },
+  { id: "threshold", name: "Threshold", text: "A limit that you set on a score. Cases above it are treated one way, and cases below it another way." },
+  { id: "batch-api", name: "Batch API", text: "A way to send many requests together, to be answered later. It usually costs less than single calls." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

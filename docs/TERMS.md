@@ -173,3 +173,10 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | deadline | `fail`: the one time limit for all tries and waits of a request | timeout |
 | fallback | `fail`: the second way, when the first one fails | backup |
 | circuit breaker | `fail`, a popover | |
+| document extraction | `fields`: turn a document into named fields that code can check | data extraction, parsing (that is the text of the file) |
+| multimodal model | `fields`: a model that also takes a picture as input | vision model |
+| image read, text read | `fields`: the fields that a model reads from the picture of a page, or from its text | image way, text way |
+| human review, human in the loop | `fields`: a person looks before anything acts on the case | manual review |
+| threshold | `fields`: a limit on a score, set by you | cut-off |
+| batch API | `fields`: many requests sent together, answered later, at a lower price | |
+| straight-through processing | `fields`, in the popover of human review: the share of cases that no person touches | |

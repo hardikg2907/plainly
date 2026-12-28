@@ -1043,6 +1043,44 @@ Conditions of the model and of the test:
 - The test of the libraries: Python 3.13.18, `anthropic` 2.25.0 and `openai` 3.76.1, default settings, against a pretend server on the same machine, with a pretend key. `time.sleep` only recorded the wait. The late answer had a timeout of 0.3 seconds. The slow answer came as one space each 0.2 seconds, 12 in all, and then the reply. The pretend server closed the stream that ended too early in an orderly way. A cut connection in real use may raise an error.
 - Not tested: a real provider, other libraries and languages, a gateway, a queue, a circuit breaker, a real fallback.
 
+## Document extraction
+
+The lesson `fields` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026. The numbers of our test are in `fields.json`, which `scripts/measure_fields.py` computes from the stored reads in `fields-answers.json`.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | Some models take a picture as input, and a picture is input counted in tokens. | fact | supported | [Anthropic, vision](https://platform.claude.com/docs/en/build-with-claude/vision): “An image, therefore, costs ⌈width / 28⌉ × ⌈height / 28⌉ visual tokens.” |
+| beat | Amazon Textract, Azure Document Intelligence and Google Document AI read invoices into fields. | fact | supported | [AWS, invoices](https://docs.aws.amazon.com/textract/latest/dg/invoices-receipts.html): “without the need for any templates or configuration.” [Google, Document AI](https://docs.cloud.google.com/document-ai/docs/overview): “takes unstructured data from documents and transforms it into structured data”. Azure: the two rows of Azure below. |
+| beat | Docling is a free tool that runs on your own machine. | fact | supported | [Docling, README](https://github.com/docling-project/docling): “Local execution capabilities for sensitive data and air-gapped environments”. |
+| beat, source | A template says where a value stands, or which pattern finds it. A new layout needs new work. | fact | supported | [Microsoft, custom template](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/train/custom-template): “changes to the template results in lower accuracy.” [invoice2data](https://github.com/invoice-x/invoice2data): “searches for regex in the result using a YAML or JSON-based template system”. |
+| beat | A document service gives a score for each value. Textract’s runs from 0 to 100. | fact | supported | [AWS, Textract best practices](https://docs.aws.amazon.com/textract/latest/dg/textract-best-practices.html): “A confidence score is a number between 0 and 100 that indicates the probability that a given prediction is correct.” |
+| beat | You accept what scores above a limit that you set. | fact | supported | [AWS, confidence best practice](https://docs.aws.amazon.com/textract/latest/dg/insights-confidence-score-best-practice.html): “Values that score at or above the threshold are accepted automatically”. |
+| beat, source | A high score does not prove that a value is right. | fact | supported | The same page: “A high score does not prove that a value is correct, and a low score does not prove that it is wrong.” |
+| beat, popover | A person checks the doubtful case. | fact | supported | [Microsoft, accuracy and confidence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/concept/accuracy-confidence): “whether to automatically accept the prediction or flag it for human review”. |
+| popover | The share of cases that no person touches is often called straight-through processing. | fact | follows from | [Wikipedia, straight-through processing](https://en.wikipedia.org/wiki/Straight-through_processing): a process with no step by hand. |
+| beat, popover, source | A batch API costs half, can take up to 24 hours, and its answers can come in any order. Match them by your own id. | fact | supported | [Anthropic, batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing): “cutting costs by 50 percent”, “after 24 hours, whichever comes first”, “Batch results can be returned in any order”. [OpenAI, batch](https://developers.openai.com/api/docs/guides/batch): “50% lower costs”, “a 24-hour completion window”, “output line order may not match the input line order”. |
+| beat, source | Checking by eye made about 30 times as many errors as typing twice, and was not clearly better than typing once. | number | supported | [Barchard and Pace, 2011](https://doi.org/10.1016/j.chb.2011.04.004): “Visual checking resulted in 2958% more errors than double entry, and was not significantly better than single entry.” 195 students typed data sheets. |
+| beat, source | People tend to follow what a machine suggests, also when it is wrong. Training does not stop it. | fact | supported | [Parasuraman and Manzey, 2010](https://pubmed.ncbi.nlm.nih.gov/21077562/): “cannot be prevented by training or instructions”. |
+| beat | So let the person read the page before they see the model’s value. | advice | follows from | From the two rows above. Neither study used invoices, and we did not try it. |
+| beat, popover | With none wrong of n checked, up to about 3 ÷ n can still be wrong. | fact | follows from | The rule of three, at 95% confidence. See the lesson `measure`. |
+| beat | A computer stores most decimals a tiny bit off, and `232.64 + 7.76 == 240.40` is `False`. | fact | supported | [Python, floating point](https://docs.python.org/3/tutorial/floatingpoint.html): “most decimal fractions cannot be represented exactly as binary fractions.” The line was run. |
+| beat, guess | The image read got 97 of 100 values and 77 of 100 invoices right. The text read took the buyer for the supplier 45 times, and no invoice was right in three layouts. | measured | supported | `fields.json`: `image`, `text`, `values`, `invoices`, `sets`. |
+| beat, build | The counts of the three rules, and what each accepted wrong. | measured | supported | `fields.json`: `rules`, `second`. |
+| beat | A missing field was left empty 2 of 30 times. | measured | supported | `fields.json`: `missing`. |
+| beat | A rule that names the fields left 7 of the same 30 empty. The rule was written after the mistakes were seen. | measured | supported | `fields.json`: `named`. 23 pages still had a value that is not printed. |
+| beat, guess | A wrong sum was copied on 28 of 30, and repaired on 2, and copied on 28 without the last three sentences. | measured | supported | `fields.json`: `wrongSum`. |
+| beat | The model said “high” on all 100, also on the 23 wrong ones. | measured | supported | `fields.json`: `confidence`. |
+| beat | The list of suppliers marks 62 wrong text reads and no right one. The order numbers find 2 of 4. | measured | supported | `fields.json`: `supplierCheck`, `orderCheck`. |
+| beat | A picture takes 2,611 tokens, and the text 733, for one invoice. | measured | supported | `fields.json`: `tokens`. |
+| beat | Added as decimals, 23 right nets did not equal their lines. | measured | supported | `fields.json`: `decimals`. |
+
+Conditions of these measurements:
+- 100 invoices made by `scripts/fields_invoices.py`: one page each, six layouts, invented suppliers, printed in English with German, French or English number and date styles. 60 clean, 20 with a bad scan, 10 with a value not printed, 10 with a wrong printed sum. 40 more invoices, not among the 100, test missing values and wrong sums.
+- The model: `qwen3.5:2b` in Ollama 0.40.23, `/api/chat`, the schema in `format` and in the system prompt, thinking off, temperature 0, seed 1, `num_ctx` 8192, `num_predict` 900, `presence_penalty` 0, `repeat_penalty` 1. One run of each.
+- The rule that names the fields was written for the 30 pages with a value not printed, after their mistakes. So it is the best case for such a rule, and not a test on new pages. On 20 clean pages, 19 were all right before and after it.
+- The image read gets the page as a picture. The text read gets the text of the page: `pdfplumber` with layout for a PDF, and Tesseract 5.5.6 with its default settings for a scan. The sampled second read used temperature 1, seed 7, `top_k` 20 and `top_p` 0.95.
+- Not tested: real invoices, handwriting, other languages, a second page, the cloud services, a larger model, a better OCR, and a person who checks.
+
 ## Drills and projects
 
 | Where | Claim | Kind | Verdict | Evidence |
