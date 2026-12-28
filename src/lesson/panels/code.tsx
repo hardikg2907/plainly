@@ -19,7 +19,7 @@ export const python = (line: string) =>
 /** `paint` gives the colours of another language. `wrap` is for prose, such as a prompt. A text with a `copy` name is too long for a screen, so it opens on a press. */
 export default function Code({ text, mark = [], note, wrap, copy, paint = colour }: Extract<Panel, { p: "code" }> & { paint?: typeof colour }) {
   const shown = (
-    <pre tabIndex={0} aria-label="Code example" className={cn("overflow-x-auto rounded-lg border bg-card py-3 font-mono text-sm leading-7", wrap && "whitespace-pre-wrap")}>
+    <pre tabIndex={0} aria-label="Code example" className={cn("overflow-x-auto rounded-lg border bg-card py-3 font-mono text-sm leading-7", wrap && "whitespace-pre-wrap", copy && "max-h-[55dvh] overflow-y-auto max-[767px]:max-h-[30dvh]")}>
       <code>
         {text.split("\n").map((line, i) => (
           <span key={i} className={cn("block border-l-[0.1875rem] px-4", mark.includes(i) ? "border-foreground bg-muted font-semibold" : "border-transparent")}>
