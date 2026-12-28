@@ -13,6 +13,8 @@ import anthropic, openai
 OUT = pathlib.Path(__file__).resolve().parent.parent / "src/data/fail-libs.json"
 PORTS = (5421, 5422, 5423)
 APP_TRIES = 3
+# A slow answer that never stops for long: one byte after each pause, with a timeout that is longer than the pause.
+TIMEOUT, BETWEEN, TRICKLES = 0.5, 0.2, 12
 # A setting from the outside could send a call somewhere else.
 for name in list(os.environ):
     if name.upper().endswith("_PROXY") or name.startswith(("ANTHROPIC_", "OPENAI_")):
@@ -32,6 +34,17 @@ class Pretend(BaseHTTPRequestHandler):
     def do_POST(self):
         self.rfile.read(int(self.headers.get("content-length", 0)))
         seen.append(self.path)
+        if "trickle" in answer:
+            body = b" " * TRICKLES + json.dumps(answer["trickle"]).encode()  # JSON may start with spaces
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            for at in range(TRICKLES):
+                real_sleep(BETWEEN)
+                self.wfile.write(body[at:at + 1])
+            self.wfile.write(body[TRICKLES:])
+            return
         if "late" in answer:
             real_sleep(answer["late"])
         try:
@@ -204,6 +217,15 @@ for library, row in result["libraries"].items():
         answer.clear()
         answer.update({"stream": stream})
         row["streams"][name] = read_stream(library)
+
+WHOLE = {"anthropic": {**MESSAGE, "stop_reason": "end_turn"}, "openai": {**RESPONSE, "status": "completed"}}
+for library, row in result["libraries"].items():
+    answer.clear()
+    answer.update({"trickle": WHOLE[library]})
+    seen.clear()
+    started = time.monotonic()
+    CALLS[library](timeout=TIMEOUT, max_retries=0)  # raises when the timeout ends the call
+    row["slow_bytes"] = {"timeout": TIMEOUT, "seconds_between_bytes": BETWEEN, "answered": True, "lasted_over_4_timeouts": time.monotonic() - started > 4 * TIMEOUT}
 
 server.shutdown()
 OUT.write_text(json.dumps(result, indent=1) + "\n")

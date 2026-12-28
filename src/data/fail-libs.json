@@ -36,6 +36,12 @@
      "raised": null,
      "text_kept": "Your refund is on the "
     }
+   },
+   "slow_bytes": {
+    "timeout": 0.5,
+    "seconds_between_bytes": 0.2,
+    "answered": true,
+    "lasted_over_4_timeouts": true
    }
   },
   "openai": {
@@ -81,6 +87,12 @@
       "response.output_text.delta"
      ]
     }
+   },
+   "slow_bytes": {
+    "timeout": 0.5,
+    "seconds_between_bytes": 0.2,
+    "answered": true,
+    "lasted_over_4_timeouts": true
    }
   }
  }
