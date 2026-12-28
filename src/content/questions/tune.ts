@@ -11,7 +11,7 @@ export const question: Question = {
   ],
   more: [
     { q: "The job gets a new class. What now?", a: "I write examples of it, add it to the test set, train again, and test the old classes too. I don’t expect a new name in the prompt to be enough." },
-    { q: "Six fixed labels and 400 examples. Do you fine-tune a language model?", a: "Not first. I try a small classifier on embeddings, which trains fast. I fine-tune when the answer must be text or a form, or when a test shows that it does better." },
+    { q: "Six fixed labels and 400 examples. Do you fine-tune a language model?", a: "Not first. I try a small classifier on embeddings, which trains fast, and hold it to the same limits. I fine-tune when the answer must be text or a form, or when a test shows that it does better." },
     { q: "How many examples do you need?", a: "I measure it. I train with more and more, a few runs for each size, and stop when the middle result stops climbing." },
   ],
 };
