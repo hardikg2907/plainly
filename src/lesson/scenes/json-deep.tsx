@@ -141,21 +141,25 @@ export function JsonStates({ at }: { at: number }) {
   if (at === 2) return (
     <Col>
       <Raw tag="say the answer so far">{"\"quantity\": 5"}</Raw>
-      <ul className="flex w-full flex-col gap-[0.35em]">
-        <Next token="a digit" ok ms={0}>the number goes on</Next>
-        <Next token="," ok ms={300}>on to <C>price</C></Next>
-        <Next token="}" ok={false} ms={600}><C>price</C> is still missing</Next>
-      </ul>
+      <Program on rule="allows: a whole number">
+        <ul className="flex w-full flex-col gap-[0.35em]">
+          <Next token="a digit" ok ms={0}>the number goes on</Next>
+          <Next token="," ok ms={300}>on to <C>price</C></Next>
+          <Next token="}" ok={false} ms={600}><C>price</C> is still missing</Next>
+        </ul>
+      </Program>
     </Col>
   );
   if (at === 3) return (
     <Col>
       <Raw tag="say the answer so far">{"\"quantity\":"}</Raw>
-      <ul className="flex w-full flex-col gap-[0.35em]">
-        <Next token="12" ok ms={0}><C>1</C> fits, then <C>2</C> fits</Next>
-        <Next token="12," ok ms={300}>all three characters fit</Next>
-        <Next token="5}" ok={false} ms={600}><C>5</C> fits, and <C>{"}"}</C> does not</Next>
-      </ul>
+      <Program on rule="allows: a whole number">
+        <ul className="flex w-full flex-col gap-[0.35em]">
+          <Next token="12" ok ms={0}><C>1</C> fits, then <C>2</C> fits</Next>
+          <Next token="12," ok ms={300}>all three characters fit</Next>
+          <Next token="5}" ok={false} ms={600}><C>5</C> fits, and <C>{"}"}</C> does not</Next>
+        </ul>
+      </Program>
     </Col>
   );
   return (
@@ -184,7 +188,7 @@ export function JsonSees({ at }: { at: number }) {
           <Card key={name} tag={name} ms={i * 400}><p className="text-[1.6em] leading-tight font-semibold tabular-nums">{tokens}</p><p className="t-small">input tokens</p></Card>
         ))}
       </div>
-      <p className="sc-in font-semibold" style={wait(900)}>the same: {sameInput.ours} of {N} messages</p>
+      <Counts rows={[{ label: "messages with the same count both times", value: sameInput.ours, all: N, lit: true }]} />
     </Col>
   );
   if (at === 1) return (
