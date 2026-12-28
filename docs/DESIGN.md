@@ -134,12 +134,12 @@ The search box stands under the name and shows its keys, and ⌘K opens it from 
 │ ♨ 3 days  ☾ ⚙ │  How LLMs …    RAG           Embeddings              │
 └───────────────┴──────────────────────────────────────────────────────┘
 ```
-- **The blue panel** stands at the top of Course, Practice and Interview, and holds only the next step, with one button. On the course page this is the next or half-finished lesson. When all lessons are finished, it is the question that is back, then a drill, then the project. Use `next` of `Page`.
+- **The blue panel** stands at the top of Course, Practice and Interview, and holds only the next step, with one button. Two other pages use it: a planned chapter and Progress. On the course page this is the next or half-finished lesson. When all lessons are finished, it is the question that is back, then a drill, then the project. Use `next` of `Page`.
 - **The lessons** stand as drawings, three in a row, with the title, the time or the state, and the plain line. The whole plate is a link. **A finished lesson turns green** and has a large check mark. The current one is blue. The last plate leads to the drills and the project of the chapter, because practice belongs to a chapter. On a phone the drawings are small and stand at the side.
 - **Under the pointer** a drawing plays its movement once. Nothing lifts or glows.
 - **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
 - **Study days:** the seven days of this week, the finished ones ticked and today marked. The card is a link to the calendar on Progress. A due question always stands on its real day. The page never says "free day" when something is due.
-- **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
+- **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. On the blue panel stands the object of the chapter from the first page, on one thick layer for each lesson (`src/home/stack.tsx`). Pointing at a lesson in the list lights its layer. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
 - **A new reader** sees the same page. The panel holds the first lesson, also on the page of a later chapter. The parts "Back today" and "Your week" come with the first lesson.
 
 ## The two counts
@@ -154,17 +154,20 @@ One page, `/practice`, holds the hands-on work: the drills that find a bug, read
 Talking about the work is one section of its own, not the frame of the course.
 
 - **`/interview`** lists for each chapter one question for each lesson, with "Not tried", "Tried" or "Follow-up done", and then the drills for talking, choosing and design. The panel at the top offers one next step. These drills keep their address under `/drills`, and the menu and the way back lead to Interview.
-- **`/interview/` and the id of a question** has no side menu, like a lesson. First the question and the answer box, with "Cover these points" at the right. Then the reader's words next to the strong answer, with the chat links, and the main button to the follow-up round. It is open without a finished lesson, and then one line names the lesson that explains it. On the day when the question is back, the strong answer stays hidden. The words are saved in `drafts` under `i-` and the id.
+- **`/interview/` and the id of a question** has no side menu, like a lesson. First the question and a large answer box, with "Cover these points" at the right. The reader ticks a point when they have said it. The site never ticks one by itself, because it does not judge the answer. The ticks are saved with the words. Then the reader's words next to the strong answer, with the chat links, and the main button to the follow-up round. It is open without a finished lesson, and then one line names the lesson that explains it. On the day when the question is back, the strong answer stays hidden. The words are saved in `drafts` under `i-` and the id.
 - A held or a second Enter never compares and goes on at once.
 
 ## Progress
 One page, `/progress`, answers one question: am I getting better?
-1. The two counts, large.
-2. A line that shows the remembered questions day by day. With no return day yet, it says when the first one comes.
+1. The course on the blue panel: the two counts, and each written chapter with one layer for each lesson. A pale layer is finished, and a white one is remembered. The colours stand next to the counts, and the list below says the same in words.
+2. The study days, and next to them the questions that come back, with their day. From the first return day, a line shows the remembered questions day by day.
 3. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
 4. Saved progress: export, import, start over.
 
 The old address `/readiness` still works.
+
+## Words
+One page, `/words`, holds every term, in groups by their first letter. A row of letters jumps to a group and stays in view on a laptop. Each word shows the small drawing and the name of the lesson that first uses it.
 
 ## The basics
 A reader knows these from every good app, so they must never have to ask for them. Try each one in a browser before a change is finished.
@@ -208,7 +211,7 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 - **The system** opens the diagram at any time, with the box that this part is about.
 - **Words:** `[[id|text]]` has a dotted underline and opens a small popover below the word. When there is no room below, it opens above the text, straight over its word. It never covers the title or the close button.
 - **Keyboard:** 1 to 4 choose, A to D put in order, Enter continues, Backspace or the left arrow goes back, H shows the hint. In a gap, Enter checks the answer and Tab goes to the next gap. In the editor, Enter writes a line and Cmd or Ctrl with Enter runs the tests. Do not catch other keys while the reader types. In a number question, a digit goes into the field, also when the field has no focus.
-- **The start:** the title, the line, "You will understand", "You will build" when the lesson has a build, and the time. A lesson with a place to stop gives the time for each half.
+- **The start:** the drawing of the lesson plays its movement once. Next to it stand the title, the line, "You will understand", "You will build" when the lesson has a build, and the time. A lesson with a place to stop gives the time for each half.
 - **A place to stop** is a calm screen with a check mark, a title and a few sentences. "Continue: how it works" is the main button, and "Stop here for today" leads to the course. The lesson already counts from the next step, so a reader who comes back starts there.
 - **A guess** has one line under the question: "Make a guess. There is no wrong answer here." After it stand "You guessed" and "The result", also when both are the same. The signs and the sound are neutral.
 - **A build** has 3 to 5 small parts, for a reader who has never seen Python. Each part is one screen with real code, and only the idea is missing. The reader fills a gap and never starts with an empty editor.

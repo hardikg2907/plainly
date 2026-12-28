@@ -1,4 +1,5 @@
 import { type ReactNode, use, useEffect, useEffectEvent, useRef, useState } from "react";
+import { CheckIcon } from "lucide-react";
 import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { plain } from "@/lib/markup";
 import { go } from "@/lib/router";
 import { dueNow, useSelect } from "@/lib/store";
 import { useTitle } from "@/lib/title";
+import { cn } from "@/lib/utils";
 import { sound } from "@/sound/play";
 import { QuestionBar } from "./bar";
 import { draftKey, questionAfter } from "./logic";
@@ -24,7 +26,7 @@ const lessonLink = "font-medium text-primary-ink underline underline-offset-4";
 export function Answer({ lesson }: { lesson: LessonBase }) {
   const question = use(loadQuestion(lesson.question))!;
   const [draft, change] = useAttempt(draftKey(question.id), 0);
-  const { stage, text } = draft, comparing = stage === "compare";
+  const { stage, text, said = [] } = draft, comparing = stage === "compare";
   const [typing, setTyping] = useState(false);
   const finished = useSelect((p) => Boolean(p.lessons[lesson.id]?.done));
   // On the day when the question is back, the strong answer would give the cases away.
@@ -90,14 +92,14 @@ export function Answer({ lesson }: { lesson: LessonBase }) {
   }
   return (
     <Screen bar={bar} foot={<Foot><MainButton enter={!typing} onClick={next}>Compare with a strong answer</MainButton></Foot>}>
-      <main ref={page} className="lesson-sides lesson-ask-first">
+      <main ref={page} className="lesson-sides lesson-ask-first min-[900px]:!grid-cols-[minmax(0,1.5fr)_minmax(22rem,1fr)]">
         <section aria-label="The question" className="lesson-text">
           <div className="flex animate-fade flex-col gap-5">
             <h2 tabIndex={-1} id="ask" className="lesson-ask">{question.text}</h2>
             {finished ? null : <Note>The lesson {source} explains it.</Note>}
             <div>
               <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>
-              <textarea id="mine" className="field min-h-48" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text}
+              <textarea id="mine" className="field min-h-48 min-[900px]:min-h-[42dvh]" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text}
                 onChange={(e) => change({ text: e.target.value })} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); compare(); } }} />
             </div>
@@ -105,10 +107,21 @@ export function Answer({ lesson }: { lesson: LessonBase }) {
         </section>
         <div className="lesson-picture lesson-middle">
           <div className="lesson-inner look-size">
-            <h3 className="t-title">Cover these points</h3>
-            <ol aria-label="The parts of a strong answer" className="flex flex-col">
-              {question.parts.map((part, i) => <li key={part.name} className="flex gap-[0.9em] border-b py-[0.7em] text-[1.1em] font-medium last:border-b-0"><span aria-hidden="true" className="w-[1em] text-muted-foreground">{i + 1}</span>{part.name}</li>)}
-            </ol>
+            <div className="flex items-baseline justify-between gap-4"><h3 className="t-title">Cover these points</h3><p role="status" className="text-[0.95em] text-muted-foreground">{said.length} of {question.parts.length}<span className="sr-only"> points said</span></p></div>
+            <p className="mt-1 mb-[0.9em] text-[0.95em] text-muted-foreground">Tick a point when you have said it.</p>
+            <ul aria-label="The parts of a strong answer" className="flex flex-col gap-[0.6em]">
+              {question.parts.map(({ name }, i) => {
+                const on = said.includes(i);
+                return (
+                  <li key={name}>
+                    <button type="button" role="checkbox" aria-checked={on} onClick={() => change({ said: on ? said.filter((n) => n !== i) : [...said, i] })}
+                      className={cn("press flex w-full items-center gap-[0.9em] rounded-lg border px-[1em] py-[0.8em] text-left text-[1.1em] font-medium transition-colors", on ? "border-good bg-good-soft" : "border-control-border bg-background hover:border-ring")}>
+                      <span aria-hidden="true" className={cn("grid size-[1.4em] shrink-0 place-items-center rounded-md border-[1.5px]", on ? "border-good bg-good text-background" : "border-control-border")}>{on ? <CheckIcon strokeWidth={3} className="size-[1em]" /> : null}</span>{name}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
       </main>
