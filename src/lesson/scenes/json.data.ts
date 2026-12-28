@@ -31,3 +31,7 @@ export const CASE = { message: data.cases[0]!.text, allowedFirst: data.decide.al
 /** A total that the model took as the price of one, at the first try and at the second. */
 export const TOTAL = { ...shown("told", "calc-01"), again: data.retries.told["calc-01"][1] };
 export const WRONG_BUT_POSSIBLE = text("calc-03");
+/** A question on dates whose reason counts the days wrong. */
+const dates = data.cases.find((c) => c.id === "days-28")!;
+const dated = data.decide.reasonFirst["days-28"];
+export const DATES = { message: dates.text, answer: dated, days: dates.n, said: Number(/(\d+) days ago/.exec(dated)![1]) };
