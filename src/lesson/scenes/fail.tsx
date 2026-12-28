@@ -1,8 +1,8 @@
-import { ArrowRightIcon, BanIcon, CheckIcon, ClockIcon, RotateCwIcon, UserRoundIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, BanIcon, CheckIcon, ClockIcon, RotateCwIcon, Undo2Icon, UserRoundIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { End, Json, Line, Route } from "./api-parts";
-import { APP_TRIES, APPS, CAPACITY, CALL_TOKENS, DOUBLED, DOUBLED_BUSY, DOWN, FIXED, HAND, HAND_FIT, HAND_LATE, JITTER, LAYERED, LIB_MINUTES, LIB_MONEY_TRIES, LIB_TRIES, REQUEST_LIMIT, SEEDS, SHARED_SERVED, TOKEN_LIMIT, TRIES } from "./fail.data";
+import { APP_TRIES, APPS, CAPACITY, CALL_TOKENS, DOUBLED, DOUBLED_BUSY, DOWN, FIXED, HAND, HAND_FIT, HAND_LATE, JITTER, LAYERED, LIB_MINUTES, LIB_MONEY_TRIES, LIB_TRIES, ONE_LAYER, REQUEST_LIMIT, SEEDS, SHARED_SERVED, TOKEN_LIMIT, TRIES } from "./fail.data";
 import { BOXED, Col as Column, Down } from "./parts";
 import { Ask, Bars, now, Paper, range, Reply, Title, wait } from "./shapes";
 
@@ -19,8 +19,14 @@ const Box = ({ children, className, on, ms }: { children: ReactNode; className?:
 const Key = ({ children = "key r-17" }: { children?: ReactNode }) => <span className="inline-block rounded border-[1.5px] border-foreground bg-accent px-[0.35em] font-mono text-[max(var(--smallest),0.85em)] font-semibold whitespace-nowrap">{children}</span>;
 
 /* ---------- which errors pass ---------- */
-type Kind = "pass" | "never" | "short" | "other";
-const ICON = { pass: RotateCwIcon, never: BanIcon, short: ClockIcon, other: ArrowRightIcon };
+type Kind = "pass" | "never" | "short" | "other" | "back";
+/** A box that is only half full, for an answer that is not whole. */
+const HalfIcon = ({ className }: { className?: string }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className={className}>
+    <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 12h18v9H3z" fill="currentColor" />
+  </svg>
+);
+const ICON = { pass: RotateCwIcon, never: BanIcon, short: HalfIcon, other: ArrowRightIcon, back: Undo2Icon };
 /** A group of errors. What never passes has a broken frame and its own sign. */
 const Group = ({ kind, name, rows, on, gone }: { kind: Kind; name: ReactNode; rows?: ReactNode[]; on?: boolean; gone?: boolean }) => {
   const Icon = ICON[kind];
@@ -67,6 +73,7 @@ export function FailKinds({ at }: { at: number }) {
       <Route way="right" to="Provider" />
       <Route way="left" label="429" to="Provider" />
       <Small ms={500}>a little later</Small>
+      <div className="sc-fade w-full" style={wait(600)}><Route way="right" label="the same call" to="Provider" /></div>
       <div className="sc-fade w-full" style={wait(700)} {...now(true)}><Route way="left" label="200 OK" to="Provider" /></div>
     </Col>
   );
@@ -183,8 +190,8 @@ const Bar = ({ row, tall, down = 0 }: { row: Row; tall: string; down?: number })
         </div>
         <span aria-hidden="true" className="absolute inset-x-0 border-t-[1.5px] border-dashed border-foreground" style={{ bottom: share(CAPACITY, MOST) }} />
         {row.values?.map(([second, text, bars = 1]) => (
-          // A label for two bars starts at the first one and runs to the right, where the bars are low.
-          <b key={second} className={cn("sc-fade t-small absolute flex font-semibold whitespace-nowrap tabular-nums", bars === 1 && "-translate-x-1/2")} style={{ left: share(second + (bars === 1 ? 0.5 : 0), SECONDS.length), bottom: share(Math.max(CAPACITY + 10, ...row.load.slice(second, second + bars)), MOST), ...wait(600) }}>{text}</b>
+          // A number starts at its bar and runs to the right, where the bars are low. At the right edge it runs to the left.
+          <b key={second} className={cn("sc-fade t-small absolute flex bg-panel font-semibold whitespace-nowrap tabular-nums", text === "→" ? "-translate-x-1/2" : second === SECONDS.length - 1 && "-translate-x-full")} style={{ left: share(second + (text === "→" ? 0.5 : second === SECONDS.length - 1 ? 1 : 0), SECONDS.length), bottom: share(Math.max(CAPACITY + 10, ...row.load.slice(second, second + bars)), MOST), ...wait(600) }}>{text}</b>
         ))}
       </div>
     </div>
@@ -275,7 +282,7 @@ export function FailHerd({ at }: { at: number }) {
       <div className="flex w-full items-center gap-[0.4em]">
         <Box>try 1</Box>
         <span aria-hidden="true" className="h-0 flex-1 border-t-2 border-dashed border-foreground" />
-        <Box on>wait ?</Box>
+        <Box on>wait?</Box>
         <span aria-hidden="true" className="h-0 flex-1 border-t-2 border-dashed border-foreground" />
         <Box ms={400}>try 2</Box>
       </div>
@@ -301,7 +308,7 @@ export function FailHerd({ at }: { at: number }) {
         <span className="flex flex-1 flex-col gap-[0.7em]">{range(4).map((i) => <Line key={i} way="right" ms={i * 200} />)}</span>
         <Box on><p className="mb-[0.3em]">Server: full</p><Places full /></Box>
       </div>
-      <Small>more calls, and more work for each</Small>
+      <Small>each new call is more work</Small>
     </Col>
   );
   return <TriesStack />;
@@ -346,7 +353,7 @@ export function FailJitter({ at }: { at: number }) {
       <Title className="!mb-0">Answered, of {n(APPS)} apps</Title>
       <div className="w-full">
         <Bars label="7em" room="2.6em" thick="1.4em" gap="0.5em" rows={[
-          ...["1, 1, 2, 4 s", "1, 2, 3, 4 s", "1, 2, 4, 8 s"].map((label) => ({ label, value: SHARED_SERVED / APPS, text: SHARED_SERVED, tone: "quiet" as const })),
+          ...([["1, 1, 1, 1 s", FIXED.served], ["1, 1, 2, 4 s", SHARED_SERVED], ["1, 2, 4, 8 s", DOUBLED.served]] as const).map(([label, served]) => ({ label, value: served / APPS, text: served, tone: "quiet" as const })),
           { label: "by chance", value: JITTER.served / APPS, text: JITTER.served, strong: true },
         ]} />
       </div>
@@ -364,9 +371,10 @@ export function FailJitter({ at }: { at: number }) {
 }
 
 /* ---------- a line of time ---------- */
-interface Seg { from: number; to: number; kind: "try" | "wait" | "late" | "kept"; text?: ReactNode }
+interface Seg { from: number; to: number; kind: "try" | "failed" | "wait" | "late" | "kept"; text?: ReactNode }
 const SEG = {
   try: "rounded-[2px] bg-foreground text-background",
+  failed: "rounded-[2px] border border-foreground bg-foreground/15 text-foreground",
   wait: "border-b-2 border-dotted border-foreground text-foreground",
   late: "rounded-[2px] border-[1.5px] border-dashed border-foreground bg-card text-foreground",
   kept: "rounded-[2px] border border-foreground [background-image:repeating-linear-gradient(45deg,transparent_0_5px,var(--border)_5px_8px)] text-foreground",
@@ -416,8 +424,9 @@ const Money = ({ times }: { times: number }) => (
   </div>
 );
 /** The app at the left, the payment service at the right, and what passes between them. */
-const Shop = ({ app, lines, kept, money, to = "Payment service" }: { app?: ReactNode; lines?: ReactNode; kept?: ReactNode; money?: number; to?: ReactNode }) => (
+const Shop = ({ app, lines, kept, money, above, to = "Payment service" }: { app?: ReactNode; lines?: ReactNode; kept?: ReactNode; money?: number; above?: ReactNode; to?: ReactNode }) => (
   <Col className="!gap-[0.7em]">
+    {above ? <div className="flex w-full"><div className="flex w-[6.5em] shrink-0 flex-col items-center gap-[0.3em]">{above}</div></div> : null}
     <div className="flex w-full items-stretch gap-[0.4em]">
       <div className="flex w-[6.5em] shrink-0 flex-col items-center justify-center gap-[0.3em] rounded-md border bg-card px-[0.3em] py-[0.4em] text-center"><b className="font-semibold">Deskly</b>{app}</div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-[0.8em]">{lines}</div>
@@ -427,6 +436,9 @@ const Shop = ({ app, lines, kept, money, to = "Payment service" }: { app?: React
   </Col>
 );
 const Paid = ({ ms = 0 }: { ms?: number }) => <p className="sc-in t-small rounded border bg-accent px-[0.4em] font-semibold" style={wait(ms)}>paid 40 €</p>;
+/** What happens at the service between two lines. It stands at the side of the service. */
+const There = ({ children, ms = 0 }: { children: ReactNode; ms?: number }) => <p className="sc-in t-small w-fit self-end rounded border border-dashed border-foreground bg-card px-[0.35em] text-right font-semibold" style={wait(ms)}>{children}</p>;
+const Stopped = ({ children }: { children: ReactNode }) => <span className="t-small flex items-center gap-[0.3em]"><ClockIcon aria-hidden="true" className="size-[1em] shrink-0" />{children}</span>;
 const Lost = () => (
   <span className="flex flex-col items-center">
     <span className="t-small font-semibold">reply lost</span>
@@ -438,9 +450,9 @@ const Entry = ({ state, ms = 0 }: { state: ReactNode; ms?: number }) => (
 );
 
 export function FailTwice({ at }: { at: number }) {
-  if (at === 0) return <Shop to="Server" app={<span className="t-small flex items-center gap-[0.3em]"><ClockIcon aria-hidden="true" className="size-[1em] shrink-0" />stopped waiting</span>} lines={<Line way="right" label="request" />} kept={<><p className="sc-stamp text-[1.8em] leading-none font-semibold" style={wait(600)}>?</p><p className="t-small">done or not</p></>} />;
-  if (at === 1) return <Shop to="Model" lines={<><Line way="right" label="try 1" /><Line way="right" label="try 2" ms={500} /></>} kept={[0, 1].map((i) => <p key={i} className="sc-in t-small rounded border bg-accent px-[0.4em] font-semibold" style={wait(400 + i * 500)}>try {i + 1}: charged</p>)} />;
-  if (at === 2) return <Shop lines={<><Line way="right" label="refund 40 €" /><Lost /></>} kept={<Paid ms={400} />} money={1} />;
+  if (at === 0) return <Shop to="Server" app={<Stopped>stopped waiting</Stopped>} lines={<Line way="right" label="request" />} kept={<><p className="sc-stamp text-[1.8em] leading-none font-semibold" style={wait(600)}>?</p><p className="t-small">done or not</p></>} />;
+  if (at === 1) return <Shop to="Model" lines={<><Line way="right" label="try 1" /><p className="sc-fade self-start text-left" style={wait(400)} {...now(true)}><Stopped>stopped waiting</Stopped></p><Line way="right" label="try 2" ms={700} /></>} kept={["writes on, charged", "charged"].map((what, i) => <p key={what} className="sc-in t-small rounded border bg-accent px-[0.4em] font-semibold" style={wait(400 + i * 500)}>try {i + 1}: {what}</p>)} />;
+  if (at === 2) return <Shop app={<span className="sc-in" style={wait(900)} {...now(true)}><Stopped>timeout</Stopped></span>} lines={<><Line way="right" label="refund 40 €" /><Lost /></>} kept={<Paid ms={400} />} money={1} />;
   if (at === 3) return <Shop lines={<><Line way="right" label="refund 40 €" /><Line way="right" label="again" ms={300} /></>} kept={<><Paid /><Paid ms={700} /></>} money={2} />;
   if (at === 4) return (
     <Col>
@@ -453,24 +465,23 @@ export function FailTwice({ at }: { at: number }) {
   );
   if (at === 5) return <Shop app={<span className="sc-stamp" style={wait(300)} {...now(true)}><Key /></span>} lines={<p className="t-small text-muted-foreground">made before the first try</p>} />;
   if (at === 6) return <Shop lines={<><Line way="right" label={<Key />} /><Line way="right" label={<><Key /> again</>} ms={400} /><Line way="left" label="saved result" ms={900} /></>} kept={<Entry state="paid 40 €" ms={200} />} money={1} />;
+  const tried = (name: string) => <>{name} <Key>r-17</Key></>;
   if (at === 7) return (
-    <Shop lines={<><Line way="right" label={<>try 1 <Key>r-17</Key></>} /><Line way="right" label={<>try 2 <Key>r-17</Key></>} ms={600} /></>} money={0}
+    <Shop lines={<><Line way="right" label={tried("try 1")} /><Line way="right" label={tried("try 2")} ms={600} /><There ms={1300}>would pay 40 € too</There></>} money={0}
       kept={(
-        <div className="w-full" {...now(true)}>
+        <div className="w-full">
           <p className="t-small">try 1: not finished</p>
           <div className="relative h-[0.8em] w-full rounded-[2px] border border-foreground"><span aria-hidden="true" className="sc-bar absolute inset-y-0 left-0 w-1/2 bg-foreground" style={wait(300)} /></div>
           <p className="sc-fade t-small mt-[0.4em] font-semibold" style={wait(900)}>no saved result</p>
         </div>
       )} />
   );
-  if (at === 8) return <Shop lines={<Line way="right" label={<Key>r-17</Key>} />} kept={<><Entry state="1. running" ms={300} /><p className="sc-in t-small w-full rounded border border-dashed border-foreground" style={wait(1000)}>2. then pay</p></>} money={0} />;
-  if (at === 9) return <Shop lines={<><Line way="right" label="try 2" /><Line way="left" label="still running" ms={300} /><Line way="right" label="later, again" ms={800} /><Line way="left" label="paid 40 €" ms={1200} /></>} kept={<Entry state={<><s className="text-muted-foreground">running</s> paid</>} ms={800} />} money={1} />;
+  if (at === 8) return <Shop money={0} lines={<><Line way="right" label={tried("try 1")} /><Line way="right" label={tried("try 2")} ms={1100} /><There ms={1600}>finds r-17: no payment</There></>} kept={<><Entry state="try 1: running" ms={500} /><p className="sc-in t-small w-full rounded border border-dashed border-foreground" style={wait(800)}>then try 1 pays</p></>} />;
+  if (at === 9) return <Shop money={1} lines={<><Line way="right" label={tried("try 2")} /><Line way="left" label="still running" ms={300} /><There ms={700}>try 1 pays 40 €</There><Line way="right" label={tried("later, again")} ms={1000} /><Line way="left" label="paid 40 €" ms={1400} /></>} kept={<Entry state="running, then paid" ms={800} />} />;
   return (
-    <Col>
-      <div className="w-full rounded-lg border border-dashed border-muted-foreground px-[0.7em] py-[0.35em] text-center text-muted-foreground">model: “book the refund”</div>
-      <Down ms={200} />
-      <Shop app={<><span className="t-small">refund 40 €, saved with</span><Key>r-17</Key></>} lines={<Line way="right" label={<Key>r-17</Key>} ms={500} />} />
-    </Col>
+    <Shop
+      above={<><p className="w-full rounded-lg border border-dashed border-muted-foreground px-[0.3em] py-[0.35em] text-center text-muted-foreground">model: “book the refund”</p><Down ms={200} /></>}
+      app={<><span className="t-small">refund 40 €, saved with</span><Key>r-17</Key></>} lines={<Line way="right" label={<Key>r-17</Key>} ms={500} />} />
   );
 }
 
@@ -498,11 +509,11 @@ const Switch = ({ open }: { open: boolean }) => (
 
 export function FailLadder({ at }: { at: number }) {
   if (at === 0) return <Col><Time end={30} ticks={[0, HAND.deadline, 30]} limit={[HAND.deadline, `the customer stops: ${HAND.deadline} s`]} segs={[{ from: 0, to: 30, kind: "try", text: "first try: 30 s" }]} /></Col>;
-  if (at === 1) return <Col><Time end={HAND.deadline} ticks={[0, HAND.deadline]} segs={BY_HAND} spans={[[0, T, "timeout"], [0, HAND.deadline, "deadline: all of it", true]]} /></Col>;
+  if (at === 1) return <Col><Time end={HAND.deadline} ticks={[0, HAND.deadline]} segs={BY_HAND} spans={[[0, T, "timeout"], [0, HAND.deadline, "deadline: all of it", true]]} /><Small>solid: a try; dotted: a wait</Small></Col>;
   if (at === 2) return (
     <Col>
       <Time end={HAND.deadline} ticks={[0, HAND.deadline]} segs={BY_HAND} limit={[HAND.deadline, "deadline"]} />
-      <Ask className="sc-in self-end text-left">still no answer ?</Ask>
+      <Ask className="sc-in self-end text-left">still no answer?</Ask>
     </Col>
   );
   if (at <= 5) return (
@@ -514,35 +525,39 @@ export function FailLadder({ at }: { at: number }) {
       <Step on={at === 5} gone={at < 5}>a form: a person replies<span className="t-small block font-normal">“We can’t answer this right now. A person will reply.”</span></Step>
     </Col>
   );
-  if (at === 6) return <Shop app={<p className="t-small rounded border-[1.5px] border-dashed border-foreground px-[0.3em] font-semibold" {...now(true)}><span className="block whitespace-nowrap">40&nbsp;€</span><span className="block whitespace-nowrap">not known</span></p>} lines={<><Line way="right" label="look it up" ms={300} /><p className="sc-fade t-small font-semibold" style={wait(800)}>before anybody pays again</p></>} kept={<p className="t-small">paid or not ?</p>} />;
+  if (at === 6) return <Shop app={<p className="t-small rounded border-[1.5px] border-dashed border-foreground px-[0.3em] font-semibold" {...now(true)}><span className="block whitespace-nowrap">40&nbsp;€</span><span className="block whitespace-nowrap">not known</span></p>} lines={<><Line way="right" label="look it up" ms={300} /><p className="sc-fade t-small font-semibold" style={wait(800)}>before anybody pays again</p></>} kept={<p className="t-small">paid or not?</p>} />;
   const open = at === 7;
-  return (
+  const breaker = (
+    <div className="flex w-full items-center gap-[0.3em]">
+      <End>Deskly</End>
+      <span className="flex min-w-0 flex-1 justify-center"><Switch open={open} /></span>
+      <End>Model</End>
+    </div>
+  );
+  return open ? (
     <Col>
-      <div className="flex w-full items-center gap-[0.3em]">
-        <End>Deskly</End>
-        <span className="flex min-w-0 flex-1 justify-center"><Switch open={open} /></span>
-        <End>Model</End>
-      </div>
-      {open ? (
-        <>
-          <Down ms={300} />
-          <Step on>fallback</Step>
-          <Small>the switch is open: no call waits for the model</Small>
-        </>
-      ) : (
-        <>
-          <div className="w-full" {...now(true)}><Route way="right" label="a test call" to="Model" /></div>
-          <div className="w-full"><Route way="left" label="an answer" to="Model" /></div>
-          <Small>it works: the switch closes, and all calls go again</Small>
-        </>
-      )}
+      {breaker}
+      <Down ms={300} />
+      <Step on>fallback</Step>
+      <Small>the switch is open: no call waits for the model</Small>
+    </Col>
+  ) : (
+    <Col>
+      <div className="w-full"><Route way="right" label="a test call" to="Model" /></div>
+      <div className="w-full"><Route way="left" label="an answer" to="Model" /></div>
+      <div className="sc-fade w-full" style={wait(700)} {...now(true)}>{breaker}</div>
+      <Small>it works: the switch closes, and all calls go again</Small>
     </Col>
   );
 }
 
 /* ---------- the tries of a library ---------- */
-const Try = ({ children, ms = 0 }: { children: ReactNode; ms?: number }) => <span className="sc-in t-small rounded border border-foreground bg-card px-[0.5em] py-[0.2em] font-semibold whitespace-nowrap" style={wait(ms)}>{children}</span>;
-const Chain = ({ parts, lit }: { parts: ReactNode[]; lit?: number }) => (
+const Try = ({ children, ms = 0, wasted }: { children: ReactNode; ms?: number; wasted?: boolean }) => (
+  <span className={cn("sc-in t-small inline-flex items-center gap-[0.25em] rounded border border-foreground bg-card px-[0.5em] py-[0.2em] font-semibold whitespace-nowrap", wasted && "border-dashed")} style={wait(ms)}>
+    {children}{wasted ? <XIcon aria-label="wasted" className="size-[1.1em] text-bad" /> : null}
+  </span>
+);
+const Chain = ({ parts, lit, below }: { parts: ReactNode[]; lit?: number; below?: ReactNode }) => (
   <Col className="!gap-[0.3em]">
     {parts.map((part, i) => (
       <div key={i} className="flex w-full flex-col items-center gap-[0.3em]">
@@ -550,6 +565,7 @@ const Chain = ({ parts, lit }: { parts: ReactNode[]; lit?: number }) => (
         <Box on={lit === i} className="w-[13em]" ms={i * 150}>{part}</Box>
       </div>
     ))}
+    {below}
   </Col>
 );
 
@@ -572,7 +588,7 @@ export function FailWhy({ at }: { at: number }) {
     <Col className="text-left">
       <div className="w-full">
         <Small>429, the money is used up</Small>
-        <div className="mt-[0.3em] flex gap-[0.4em]">{range(LIB_MONEY_TRIES).map((i) => <Try key={i} ms={i * 200}>try {i + 1}</Try>)}</div>
+        <div className="mt-[0.3em] flex gap-[0.4em]">{range(LIB_MONEY_TRIES).map((i) => <Try key={i} ms={i * 200} wasted={i > 0}>try {i + 1}</Try>)}</div>
       </div>
       <div className="w-full" {...now(true)}>
         <Small>the same, with <Code>x-should-retry: false</Code></Small>
@@ -617,7 +633,13 @@ export function FailWhy({ at }: { at: number }) {
     </Col>
   );
   if (at === 8) return <Chain parts={["your code", "library", "gateway", "provider"]} lit={2} />;
-  return <Chain parts={[<>your loop<span className="t-small block">tries again</span></>, <>library<span className="t-small block font-mono font-normal">max_retries=0</span></>, <>gateway<span className="t-small block font-normal">no tries</span></>, "provider"]} lit={0} />;
+  return <Chain parts={[<>your loop<span className="t-small block">tries again</span></>, <>library<span className="t-small block font-mono font-normal">max_retries=0</span></>, <>gateway<span className="t-small block font-normal">no extra tries</span></>, "provider"]} lit={0}
+    below={(
+      <div className="mt-[0.4em] flex items-center justify-center gap-[0.6em]">
+        <span aria-hidden="true" className="flex gap-[0.25em]">{range(ONE_LAYER).map((i) => <i key={i} className="sc-in block size-[1em] rounded-[0.15em] bg-foreground" style={wait(700 + i * 80)} />)}</span>
+        <Foot>{ONE_LAYER} requests arrived</Foot>
+      </div>
+    )} />;
 }
 
 /* ---------- the deadline by hand ---------- */
@@ -635,7 +657,7 @@ export function FailDeadline({ at }: { at: number }) {
     </Col>
   );
   if (at === 1) return <Col><HandLine segs={BY_HAND.slice(0, 1)} ticks={[0, HAND_FIT[0]!, HAND.deadline]} /></Col>;
-  if (at === 2) return <Col><HandLine segs={BY_HAND} ticks={[0, ...HAND_FIT, HAND.deadline]} /><Small>solid: a try; dotted: a wait</Small></Col>;
+  if (at === 2) return <Col><HandLine segs={BY_HAND} ticks={[0, ...HAND_FIT, HAND.deadline]} /></Col>;
   if (at <= 4) return (
     <Col>
       <HandLine segs={FOURTH} ticks={[0, HAND_FIT.at(-1)!, HAND.deadline, HAND_LATE]} />
@@ -650,7 +672,7 @@ export function FailDeadline({ at }: { at: number }) {
   );
   if (at === 5) return (
     <Col>
-      <HandLine segs={[{ from: 0, to: HAND.deadline, kind: "try", text: "try 1" }, { from: HAND.deadline, to: LINE_END, kind: "late", text: "cut off" }]} ticks={[0, HAND.deadline]} />
+      <HandLine segs={[{ from: 0, to: HAND.deadline, kind: "try", text: "30 s" }, { from: HAND.deadline, to: LINE_END, kind: "late", text: "cut off" }]} ticks={[0, HAND.deadline]} />
     </Col>
   );
   if (at === 6) return (
@@ -747,16 +769,16 @@ export function FailSeconds({ at }: { at: number }) {
   const down = DOWN.seconds;
   if (at === 3) return <Herd rows={[{ load: [] }]} down={down} seconds={[0, down - 1, 15]} keys={false} foot={<Foot>{n(APPS)} apps, {TRIES} tries each</Foot>} />;
   if (at === 4) return <Herd title="Fixed wait" rows={[{ load: DOWN.ways.fixed.load }]} down={down} seconds={[0, TRIES - 1, 15]} foot={<Foot>{DOWN.ways.fixed.served} answered</Foot>} />;
-  if (at === 5) return <Herd rows={[{ name: "exponential backoff", load: DOWN.ways.doubled.load, foot: `${DOWN.ways.doubled.served} answered` }, { name: "with jitter", load: DOWN.ways.jitter.load, foot: `${DOWN.ways.jitter.served} answered` }]} down={down} seconds={[0, down - 1, 15]} />;
+  if (at === 5) return <Herd rows={[{ name: "exponential backoff", load: DOWN.ways.doubled.load, foot: `${DOWN.ways.doubled.served} answered` }, { name: "with jitter", load: DOWN.ways.jitter.load, foot: <>{DOWN.ways.jitter.served} answered <span className="t-small font-normal whitespace-nowrap text-muted-foreground">({SEEDS.runs} runs: {DOWN.seeds.low} to {DOWN.seeds.high})</span></> }]} down={down} seconds={[0, down - 1, 15]} />;
   if (at === 6) {
     const end = DOWN.ways.doubled.load.length;
     return (
       <Col>
         <Title className="!mb-0">The last try of an app</Title>
         <Time end={end} ticks={[0, TRIES - 1, DOWN.ways.doubled.last]} spans={[[0, down, "server down"]]}
-          segs={[TRIES - 1, DOWN.ways.doubled.last].map((s): Seg => ({ from: s, to: s + 1, kind: "try" }))} />
-        <p>second {TRIES - 1}: fixed wait</p>
-        <p className="font-semibold">second {DOWN.ways.doubled.last}: exponential backoff</p>
+          segs={[{ from: TRIES - 1, to: TRIES, kind: "failed", text: <XIcon aria-label="got an error" className="size-[1em]" /> }, { from: DOWN.ways.doubled.last, to: DOWN.ways.doubled.last + 1, kind: "try" }]} />
+        <p>second {TRIES - 1}, fixed wait: {DOWN.ways.fixed.served} answered</p>
+        <p className="font-semibold">second {DOWN.ways.doubled.last}, exponential backoff: {DOWN.ways.doubled.served} answered</p>
       </Col>
     );
   }
@@ -765,7 +787,7 @@ export function FailSeconds({ at }: { at: number }) {
       <div className="flex w-full items-center gap-[0.4em]">
         <div className="grid grid-cols-4 gap-[0.3em]">{range(20).map((i) => <Dash key={i} />)}</div>
         <span className="flex flex-1 flex-col gap-[0.8em]">{range(4).map((i) => <Line key={i} way="right" />)}</span>
-        <Box on>service</Box>
+        <Box on>service<span className="t-small block font-normal">API unstable</span></Box>
       </div>
       <Small>open dashboards, all at the same moment</Small>
     </Col>
@@ -844,6 +866,7 @@ export function FailBroken({ at }: { at: number }) {
       <Name ok ms={0}>response.completed</Name>
       <Name ok={false} ms={300}>response.failed</Name>
       <Name ok={false} ms={600}>response.incomplete</Name>
+      <p className="sc-fade mt-[0.5em] font-semibold" style={wait(900)}>Anthropic: check <Code>stop_reason</Code></p>
     </Col>
   );
 }
@@ -869,9 +892,9 @@ export function FailUntested({ at }: { at: number }) {
     <Col>
       <Json title="model 1: Anthropic" fields={[{ name: "system", value: `"You are …"`, lit: true }, { name: "messages", value: "[ … ]", lit: true }]} />
       <Json title="model 2: OpenAI" fields={[{ name: "instructions", value: `"You are …"`, lit: true }, { name: "input", value: "[ … ]", lit: true }]} />
-      <div className="flex w-full items-start justify-between gap-[0.5em]">
-        <Reply className="t-small">Yes, you get a refund.</Reply>
-        <Reply className="t-small font-mono">{'{"refund": true}'}</Reply>
+      <div className="grid w-full grid-cols-2 items-start gap-[0.5em]">
+        <div><Small>model 1 answers</Small><Reply className="t-small mx-auto">Yes, you get a refund.</Reply></div>
+        <div><Small>model 2 answers</Small><Reply className="t-small mx-auto font-mono">{'{"refund": true}'}</Reply></div>
       </div>
     </Col>
   );
@@ -884,14 +907,16 @@ export function FailUntested({ at }: { at: number }) {
   );
   if (at === 3) return <TwoModels first={<Line way="right" label="most calls" />} second={<Line way="right" label="a few" ms={500} />} note={<Small>a fault shows while model 1 still works</Small>} />;
   if (at === 4) return (
-    <Col>
-      <TwoModels first={<p className="flex w-full items-center justify-center gap-[0.3em] font-semibold"><XIcon aria-hidden="true" className="size-[1.1em] text-bad" />down</p>} second={<Line way="right" label="all calls" />} />
-      <div className="w-full text-left">
-        <p className="t-small">rate limit of model 2</p>
-        <p className="h-[1.6em] rounded-[3px] border-[1.5px] border-dashed border-foreground text-center font-semibold">room for all calls ?</p>
-      </div>
-      <Time end={HAND.deadline} ticks={[]} name="your deadline" segs={[...BY_HAND.slice(0, 3), { from: BY_HAND[2]!.to, to: HAND.deadline, kind: "kept", text: "model 2" }]} />
-    </Col>
+    <TwoModels first={<p className="flex w-full items-center justify-center gap-[0.3em] font-semibold"><XIcon aria-hidden="true" className="size-[1.1em] text-bad" />down</p>} second={<Line way="right" label="all calls" />}
+      note={(
+        <div className="flex w-full flex-col gap-[0.8em]">
+          <div className="w-full text-left">
+            <p className="t-small">rate limit of model 2</p>
+            <p className="h-[1.6em] rounded-[3px] border-[1.5px] border-dashed border-foreground text-center font-semibold">room for all calls?</p>
+          </div>
+          <Time end={HAND.deadline} ticks={[]} name="your deadline" segs={[...BY_HAND.slice(0, 3), { from: BY_HAND[2]!.to, to: HAND.deadline, kind: "kept", text: "model 2" }]} />
+        </div>
+      )} />
   );
   if (at === 5) return (
     <Col>
@@ -899,7 +924,7 @@ export function FailUntested({ at }: { at: number }) {
         <End>Deskly</End>
         <Line way="right" />
         <End on>gateway</End>
-        <span className="flex min-w-[3em] flex-1 flex-col gap-[2em]"><p className="flex justify-center"><XIcon aria-label="fails" className="size-[1.3em] text-bad" /></p><Line way="right" ms={500} /></span>
+        <span className="flex min-w-[3em] flex-1 flex-col gap-[2em]"><Line way="right" label={<span className="inline-flex items-center gap-[0.2em]"><XIcon aria-hidden="true" className="size-[1.1em] text-bad" />fails</span>} /><Line way="right" ms={500} /></span>
         <span className="flex flex-col gap-[1em]"><Box>model 1</Box><Box>model 2</Box></span>
       </div>
       <Small>test where it switches to</Small>
@@ -908,8 +933,8 @@ export function FailUntested({ at }: { at: number }) {
   return (
     <Col className="text-left">
       <Verdict status="200" code="refusal" kind="other">another model</Verdict>
-      <Verdict status="429" code="rate_limit_error" kind="never">back to your app</Verdict>
-      <Verdict status="529" code="overloaded_error" kind="never">back to your app</Verdict>
+      <Verdict status="429" code="rate_limit_error" kind="back">back to your app</Verdict>
+      <Verdict status="529" code="overloaded_error" kind="back">back to your app</Verdict>
       <Small>Anthropic’s own fallback setting</Small>
     </Col>
   );
