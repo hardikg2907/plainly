@@ -1,6 +1,6 @@
 import type { Lesson } from "../types";
 import { scene } from "./scene";
-import { MODELS, GRANITE, LLAMA, OURS, QWEN, PHI, GEMMA, BY_RIGHT, TESTED, SAFETY_N, BAR, SHORT, LONG, LONG_START, HALVES, CASCADE, WEAK, MISSED, ALL_WRONG, HAND, TIMES, TIMES_MIDDLE, TIMES_MEAN, TIMES_P95, UNDER_MEAN, PAIR, PAIR_TEST, SAFETY_PAIR, CALLED, COUNTED, CLOSE_PAIR, MISTAKE } from "../../lesson/scenes/choose.data";
+import { MODELS, GRANITE, LLAMA, OURS, QWEN, PHI, GEMMA, BY_RIGHT, TESTED, SAFETY_N, BAR, SHORT, LONG, LONG_START, HALVES, CASCADE, WEAK, MISSED, STILL_MISSED, ALL_WRONG, HAND, TIMES, TIMES_MIDDLE, TIMES_MEAN, TIMES_P95, UNDER_MEAN, PAIR, PAIR_TEST, SAFETY_PAIR, CALLED, COUNTED, CLOSE_PAIR, MISTAKE } from "../../lesson/scenes/choose.data";
 
 const one = (x: number) => x.toFixed(1);
 const two = (x: number) => x.toFixed(2);
@@ -323,7 +323,7 @@ export const lesson: Lesson = {
         2: "A cut call ends sooner, so its time falls. The problem is what is left of the answer.",
       },
       hint: "Where in the answer does the team stand?",
-      then: ["The limit cuts what comes last, here the team. Keep the limit above a full answer. You can ask for the team first, but then the model decides before it writes its reason. Test what that costs."],
+      then: ["The limit cuts what comes last, here the team. So keep it above a full answer. With the team first, the model decides before it writes its reason: test what that costs."],
     },
     {
       id: "together", kind: "show", title: "A model and its prompt",
@@ -391,9 +391,9 @@ export const lesson: Lesson = {
         { say: `Two models together did not save every message. ${ALL_WRONG} of the ${TESTED} are wrong for all six.\nOne says: “${MISSED.text}”`, pic: "The message about the cushion and the charger, and in the six rows what each model answered: each says returns, and each is marked as wrong.", panel: scene("chooseNone", 0) },
         { say: "The charger melted, so a rule of the prompt sends this message to safety.\nAll six models send it to returns.", pic: "The rule about melting comes between the message and the six wrong answers.", panel: scene("chooseNone", 1) },
         { say: "The word check from the lesson on prompts catches it, as it finds “melt” in “melted”.", pic: "The word “melted” marked in the message. A check in code sends a message with “melt” to safety.", panel: scene("chooseNone", 2) },
-        { say: `With this check, ${["none", "one", "two", "three", "four", "five", "all six"][PASSING]} of the six pass both limits, and not one.\nOnly ${code(GEMMA)} stays out, with ${GEMMA.checked.right} right.`, pic: `The six rows, each count alone and with the word check. Right answers and safety messages: ${BY_PUBLIC.map((m) => `${CALLED[m.name]} ${m.right} and ${m.safety}, with the check ${m.checked.right} and ${m.checked.safety}`).join("; ")}.`, panel: scene("chooseNone", 3) },
+        { say: `With this check, ${["none", "one", "two", "three", "four", "five", "all six"][PASSING]} of the six pass both limits, and not only one.\nOnly ${code(GEMMA)} stays out, with ${GEMMA.checked.right} right.`, pic: `The six rows, each count alone and with the word check. Right answers and safety messages: ${BY_PUBLIC.map((m) => `${CALLED[m.name]} ${m.right} and ${m.safety}, with the check ${m.checked.right} and ${m.checked.safety}`).join("; ")}.`, panel: scene("chooseNone", 3) },
         { say: "So test the whole of it: the model, its prompt, its settings and the code around it.\nWe wrote both the words and the messages, so expect less on real ones.", pic: "The model, its prompt, its settings and the code around it, inside one frame.", panel: scene("chooseNone", 4) },
-        { say: "For the messages that all still miss, try a larger model, a clearer prompt or thinking.\nThinking was off in all our runs. Try one strong model early, to see if the job can be solved.", pic: "Three things to try: a larger model, a clearer prompt, and thinking, which was off in our runs.", panel: scene("chooseNone", 5) },
+        { say: "For the messages that all still miss, try a larger model, a clearer prompt or thinking.\nThinking was off in all our runs. Try one strong model early, to see if the job can be solved.", pic: `One message that the word check can’t catch: “${STILL_MISSED.text}” All six say returns, and other is right. Three things to try: a larger model, a clearer prompt, and thinking, which was off in our runs.`, panel: scene("chooseNone", 5) },
       ],
     },
     {

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Json, Said } from "./api-parts";
 import { CALLS, Col, Gate, LIMIT_HEADS, Look, Meter, MISTAKES, Six, TimeLine, Totals } from "./choose-parts";
-import { ALL_WRONG, BAR, CASCADE, GRANITE, HALVES, HAND, LLAMA, LONG, LONG_START, MISSED, MISTAKE, MODELS, OURS, PAIR, PAIR_TEST, PHI, QWEN, SAFETY_N, SAFETY_RULE, SHORT, CALLED, TEAMS, TESTED, TIMES, TIMES_MEAN, TIMES_MIDDLE, TIMES_P95, UNDER_MEAN, WEAK } from "./choose.data";
+import { ALL_WRONG, BAR, CASCADE, GRANITE, HALVES, HAND, LLAMA, LONG, LONG_START, MISSED, MISTAKE, MODELS, STILL_MISSED, OURS, PAIR, PAIR_TEST, PHI, QWEN, SAFETY_N, SAFETY_RULE, SHORT, CALLED, TEAMS, TESTED, TIMES, TIMES_MEAN, TIMES_MIDDLE, TIMES_P95, UNDER_MEAN, WEAK } from "./choose.data";
 import { Down, Part, Sheet } from "./parts";
 import { LOOK, Moves, Prompt, RIGHT_LOOK } from "./prompts-parts";
 import { Ask, Mark, Note, range, Reply, Say, Title, wait } from "./shapes";
@@ -581,10 +581,9 @@ export function ChooseNone({ at }: { at: number }) {
     </Col>
   );
   const [before, after] = MISSED.text.split("melted");
-  const marked = <Ask className="t-small text-left">{before}<Mark>melted</Mark>{after}</Ask>;
   if (at === 2) return (
     <Col className="!gap-[0.5em]">
-      {marked}
+      <Ask className="t-small text-left">{before}<Mark>melted</Mark>{after}</Ask>
       <Down ms={200} />
       <Card ms={400} className="border-[1.5px] border-foreground">
         <p className="font-semibold">the word check, in code</p>
@@ -615,7 +614,8 @@ export function ChooseNone({ at }: { at: number }) {
   );
   return (
     <Col className="!gap-[0.4em]">
-      {marked}
+      <Ask className="t-small text-left">{STILL_MISSED.text}</Ask>
+      <Note>no word to catch: all six say returns, right is other</Note>
       <Part className="w-full">a larger model</Part>
       <Part ms={300} className="w-full">a clearer prompt</Part>
       <Part ms={600} className="w-full">thinking: off in all our runs</Part>

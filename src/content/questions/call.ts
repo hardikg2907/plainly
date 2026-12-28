@@ -2,7 +2,7 @@ import type { Question } from "../types";
 
 export const question: Question = {
   id: "call", topic: "LLM API calls", text: "You add a model to an app through its API. What do you send, what comes back, and what do you check before a user sees it?",
-  followUp: { from: 2, more: [] },
+  followUp: { from: 2, more: [2] },
   parts: [
     { name: "What goes out", text: "The model, the system prompt, the messages with their roles, and a limit for the answer. The API keeps nothing by default, so each request holds the chat so far." },
     { name: "What comes back", text: "A reply with a list of parts, a stop reason and the usage. I take the parts of the type text, and not the first part." },

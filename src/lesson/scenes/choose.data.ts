@@ -37,6 +37,8 @@ export const CASCADE = data.cascade;
 export const WEAK = data.weak_cascade;
 /** A safety message that all six send to another team. */
 export const MISSED = data.all_wrong.find((m) => m.team === "safety")!;
+/** One that the word check can’t catch: all six say returns. */
+export const STILL_MISSED = data.all_wrong.find((m) => m.text.includes("another store"))!;
 export const ALL_WRONG = data.all_wrong.length;
 
 /** Cost and mistakes by hand, for 1,000 messages. The numbers are an example. */

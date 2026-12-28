@@ -2,7 +2,7 @@ import type { Question } from "../types";
 
 export const question: Question = {
   id: "fields", topic: "Document extraction", text: "How do you turn 10,000 invoices into rows, and know which ones are wrong?",
-  followUp: { from: 0, more: [] },
+  followUp: { from: 0, more: [3] },
   parts: [
     { name: "Read and extract", text: "Give a multimodal model a picture of each page, or take out the text first with parsing or OCR. The model fills a schema with the fields. Its instructions say to copy each value as it is printed, and to write null when there is none. Give a value that looks like a wanted one, such as the due date, a field of its own." },
     { name: "Check the sums", text: "Bring each value into one form, and count money in whole cents. Check each line, the lines against the net, and net plus tax against the total. Give each cost, such as a discount, a field of its own. Let a person look when the two dates are the same day." },

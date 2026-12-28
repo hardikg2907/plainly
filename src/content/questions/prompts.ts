@@ -2,7 +2,7 @@ import type { Question } from "../types";
 
 export const question: Question = {
   id: "prompts", topic: "Prompt engineering", text: "How do you write a prompt that still works for 1,000 different inputs?",
-  followUp: { from: 1, more: [] },
+  followUp: { from: 1, more: [2] },
   parts: [
     { name: "Template and test set", text: "A prompt in an app is a template: fixed text with a gap. So before I tune it, I collect many real inputs with their right answers, and I score the template on all of them." },
     { name: "Close the decisions", text: "I say what each choice means, and I write down the rules of the business. The model can’t know these facts. What the prompt leaves open, small things decide, such as the order of a list." },
