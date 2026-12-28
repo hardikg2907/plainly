@@ -5,8 +5,8 @@ import { wait } from "./shapes";
 interface Line { points: number[][]; dashed?: boolean; quiet?: boolean }
 interface Tag { x: number; y: number; text: ReactNode; end?: boolean }
 /** Curves over two axes. The names stand at the lines, at a place in the units of the two axes. */
-export function Chart({ xMax, yMax = 6.5, lines, blind, tags, ticks, xName, yName = "loss", dots, level, steps = yMax > 20 ? [0, 50, 100, 150] : [0, 2, 4, 6] }: { steps?: number[]; xMax: number; yMax?: number; lines: Line[]; blind?: number; tags: Tag[]; ticks: number[]; xName: string; yName?: string; dots?: number[][]; level?: number[] }) {
-  const x = (v: number) => (100 * v) / xMax, y = (v: number) => 100 - (100 * v) / yMax;
+export function Chart({ xMax, yMax = 6.5, yMin = 0, lines, blind, tags, ticks, xName, yName = "loss", dots, level, steps = yMax > 20 ? [0, 50, 100, 150] : [0, 2, 4, 6] }: { steps?: number[]; xMax: number; yMax?: number; /** Below 0, so that a curve on the line of 0 does not lie on the axis. */ yMin?: number; lines: Line[]; blind?: number; tags: Tag[]; ticks: number[]; xName: string; yName?: string; dots?: number[][]; level?: number[] }) {
+  const x = (v: number) => (100 * v) / xMax, y = (v: number) => 100 - (100 * (v - yMin)) / (yMax - yMin);
   return (
     <div className="t-small w-full text-left tabular-nums">
       <p className="mb-[0.5em] text-muted-foreground">{yName}</p>
