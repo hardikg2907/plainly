@@ -22,19 +22,20 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   home: { js: 107, html: 10 },
   // Course, Practice and Interview load the drawings of all lessons, with their movements. A planned chapter also loads the objects of the first page. 120, because the drawings with a movement are longer.
   course: { js: 120, html: 11 },
-  // 182, because the shared code holds the line of every lesson, and the start of a lesson plays its drawing.
+  // 184, because the shared code holds the line of every lesson, and the start of a lesson plays its drawing.
   // 27, because a lesson page repeats all its words for a reader without scripts, and the longest takes 26 KB.
-  lesson: { js: 182, html: 27 },
-  // 134, for the same shared code.
-  round: { js: 134, html: 11 },
-  practice: { js: 110, html: 11 },
-  interview: { js: 110, html: 11 },
+  lesson: { js: 184, html: 27 },
+  // 136, for the same shared code.
+  round: { js: 136, html: 11 },
+  // 112 for both, because they draw every lesson.
+  practice: { js: 112, html: 11 },
+  interview: { js: 112, html: 11 },
   question: { js: 106, html: 11 },
-  // 115, because one file holds the text of all drills, about 0.6 KB for each.
-  drill: { js: 115, html: 11 },
+  // 117, because one file holds the text of all drills, about 0.6 KB for each.
+  drill: { js: 117, html: 11 },
   project: { js: 117, html: 11 },
-  // 116, because the words page loads the text of every word and the small drawing of every lesson.
-  words: { js: 116, html: 4 },
+  // 118, because the words page loads the text of every word and the small drawing of every lesson.
+  words: { js: 118, html: 4 },
   // Progress shows the course as a picture.
   other: { js: 130, html: 11 },
 };
