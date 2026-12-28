@@ -157,6 +157,43 @@ it("choose: own points first, then the other side", async () => {
   expect(done("router-or-rrf")).toBe(true);
 });
 
+/** A result ignores a press that comes faster than a reader can see it. */
+const later = () => new Promise((r) => setTimeout(r, 650));
+
+it("choose with jobs: one job at a time, then the solution", async () => {
+  await open("four-jobs");
+  await userEvent.click(button("Thinking"));
+  expect(screen.getByText("Not quite.")).toBeTruthy();
+  expect(screen.getByText(/1 more right in 100/)).toBeTruthy();
+  expect(screen.getByText(/It is right on 96/)).toBeTruthy();
+  expect(screen.queryByText(/does not say which team/)).toBeNull();
+  await userEvent.click(button("Show the other reasons"));
+  expect(screen.getByText(/does not say which team/)).toBeTruthy();
+  for (const key of ["4", "1", "3"]) {
+    await later();
+    await userEvent.click(button("Next job"));
+    await userEvent.keyboard(key);
+  }
+  expect(done("four-jobs")).toBe(true);
+  await later();
+  await userEvent.click(button("See the solution"));
+  expect(screen.getByRole("table")).toBeTruthy();
+  await userEvent.click(button("Finish the drill"));
+  expect(screen.getByRole("heading", { name: /Drill done/ })).toBeTruthy();
+});
+
+it("choose with jobs: a reload comes back to the same job with the earlier choices", async () => {
+  await open("four-jobs");
+  await userEvent.click(button("Only the answer"));
+  await later();
+  await userEvent.click(button("Next job"));
+  cleanup();
+  await open("four-jobs");
+  expect(screen.getByRole("heading", { name: "Permission for a change" })).toBeTruthy();
+  await userEvent.click(button(/Letters from tenants.*You chose “Only the answer”, which is right/));
+  expect(screen.getByText("Yes, that is right.")).toBeTruthy();
+});
+
 it("talk: the timer waits for a click, counts by the clock and ends calmly", async () => {
   await open("explain-rag");
   vi.useFakeTimers();
