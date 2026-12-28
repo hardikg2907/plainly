@@ -5,7 +5,7 @@ export const cases: Check[] = [
     { id: "json-1", ask: "Your app asks for JSON in words only. About once a week, `JSON.parse` fails at night. What do you change first?", ok: 1, options: [
       o("Call the model again and again until the text parses", "It hides the fault and pays for each call. A message that fails once can fail each time."),
       o("Send a schema as the structured output of your API", "The program then removes the tokens that would break the form. You still read the stop reason."),
-      o("Set the temperature to 0, so that answers stay the same", "The same message gives the same answer. A new message can still give a code fence."),
+      o("Set the temperature to 0, so that answers stay the same", "The same message mostly gives the same answer. A new message can still give a code fence."),
     ] },
     { id: "json-2", ask: "A delivery address passes your schema. The parcel comes back, as the house number does not exist. What was missing?", ok: 0, options: [
       o("A check of the values against a list of real addresses", "A schema knows types, and not your data. Code has to compare the value with what exists."),

@@ -31,9 +31,11 @@ export function JsonParse({ at }: { at: number }) {
       <Step>Model</Step>
       <Down />
       <Card><p className="text-center font-semibold">the answer</p></Card>
-      <div className="grid w-full grid-cols-2 items-start gap-[0.8em]">
-        <div className="flex flex-col items-center gap-[0.4em]"><Down ms={200} /><p className="w-full rounded-md border border-dashed border-muted-foreground px-[0.5em] py-[0.3em] text-muted-foreground">Customer<span className="t-small block">until now</span></p></div>
-        <div className="flex flex-col items-center gap-[0.4em]"><Down ms={500} /><Step on ms={700}>Your code<span className="t-small block font-normal">now</span></Step></div>
+      <Down ms={200} />
+      <Step on ms={400}>Your code</Step>
+      <div className="grid w-full grid-cols-2 items-stretch gap-[0.8em]">
+        <p className="w-full rounded-md border border-dashed border-muted-foreground px-[0.5em] py-[0.3em] text-center text-muted-foreground">1 value: the team<span className="t-small block">last lesson</span></p>
+        <p className="sc-in w-full rounded-md border-[1.5px] border-foreground bg-accent px-[0.5em] py-[0.3em] text-center font-semibold" style={wait(700)}>4 values<span className="t-small block font-normal">now</span></p>
       </div>
     </Col>
   );
@@ -205,6 +207,7 @@ export function JsonSchema({ at }: { at: number }) {
         {ITEMS.map((item, i) => <span key={item} className="sc-in rounded border-[1.5px] border-foreground bg-card px-[0.5em] font-mono" style={wait(i * 70)}>"{item}"</span>)}
       </div>
       <Small>the only values that <C>item</C> may have</Small>
+      <Small ms={900}>a field <C>team</C> can take an enum of the six teams</Small>
     </Col>
   );
   if (at === 4) return (
