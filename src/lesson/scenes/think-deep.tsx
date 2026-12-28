@@ -1,18 +1,18 @@
 import { CodeIcon, CpuIcon, UserRoundIcon } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { STACKED, useMedia } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { Json } from "./api-parts";
 import { Down } from "./parts";
 import { Bars, Formula, now, Say, Title, wait } from "./shapes";
 import { Sketch } from "./sketch";
-import { EACH, EMPTY, KIND_NAMES, LIMITS, LONG, LONGEST, OTHER, OURS, OURS_EACH, OURS_LIMIT, SUM, SUM_A, SUM_B, SUM_C, THOUGHT_BY_KIND, TRIES } from "./think.data";
-import { Answer, Box, Cells, Col, Field, Grid, Looks, Named, Small, WallKey } from "./think-parts";
+import { EACH, EMPTY, KIND_NAMES, LIMITS, LONG, LONGEST, OTHER, OURS, OURS_EACH, OURS_LIMIT, OURS_RUN, SUM, SUM_A, SUM_B, SUM_C, THOUGHT_BY_KIND, TRIES } from "./think.data";
+import { Answer, Box, Cells, Col, Field, Grid, Looks, Named, Small, WallKey, WAY_FILL, type BarWay } from "./think-parts";
 
 const n = (x: number) => x.toLocaleString("en-US");
-/** A bar to a share of 100, from 0. */
-const Shares = ({ rows, label = "8em", ms = 0 }: { rows: { name: string; share: number; text: string; strong?: boolean }[]; label?: string; ms?: number }) => (
-  <div className="w-full text-left"><Bars label={label} room="4.5em" thick="1.3em" gap="0.5em" step={250} ms={ms} rows={rows.map((r) => ({ label: r.name, value: r.share / 100, text: r.text, tone: r.strong ? "ink" : "quiet", strong: r.strong }))} /></div>
+/** A bar to a share of 100, from 0. With `track` the whole of 100 is drawn behind each bar. */
+const Shares = ({ rows, label = "8em", ms = 0, track }: { rows: { name: string; share: number; text: string; strong?: boolean; way?: BarWay }[]; label?: string; ms?: number; track?: boolean }) => (
+  <div className={cn("text-left", track ? "w-fit" : "w-full")}><Bars label={label} room="4.5em" thick="1.3em" gap="0.5em" step={250} ms={ms} track={track} rows={rows.map((r) => ({ label: r.name, value: r.share / 100, text: r.text, tone: r.strong ? "ink" : "quiet", strong: r.strong, fill: r.way && WAY_FILL[r.way] }))} /></div>
 );
 const Card = ({ title, children, className, ms }: { title: ReactNode; children?: ReactNode; className?: string; ms?: number }) => (
   <div className={cn("w-full rounded-lg border bg-card px-[0.8em] py-[0.5em] text-left", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
@@ -35,7 +35,7 @@ export function ThinkWhy({ at }: { at: number }) {
   if (at === 1) return (
     <Col>
       <Title className="!mb-0">School math, one large model, 2022</Title>
-      <Shares rows={[{ name: "without the line", share: 10, text: "about 10%" }, { name: "with it", share: 41, text: "about 41%", strong: true }]} />
+      <Shares track rows={[{ name: "without the line", share: 10, text: "about 10%", way: "only" }, { name: "with it", share: 41, text: "about 41%", strong: true, way: "steps" }]} />
     </Col>
   );
   if (at === 2) return (
@@ -54,7 +54,7 @@ export function ThinkWhy({ at }: { at: number }) {
           </div>
         ))}
       </div>
-      <Small ms={700}>about the same in the source’s tests</Small>
+      <Small ms={700}>about the same in the tests of Wei and others, 2022</Small>
     </Col>
   );
   return (
@@ -108,35 +108,35 @@ export function ThinkHand({ at }: { at: number }) {
   if (at === 3) return (
     <Col>
       <Title className="!mb-0">One call, in euros</Title>
-      <Shares label="7em" rows={[{ name: "with thinking", share: 100, text: String(WITH), strong: true }, { name: "without", share: (100 * WITHOUT) / WITH, text: String(WITHOUT) }]} />
+      <Shares label="7em" rows={[{ name: "with thinking", share: 100, text: String(WITH), strong: true, way: "thinking" }, { name: "without", share: (100 * WITHOUT) / WITH, text: String(WITHOUT), way: "only" }]} />
       <Small ms={700}>about {Math.round(WITH / WITHOUT)} times less without</Small>
     </Col>
   );
   return (
     <Col>
       <Title className="!mb-0">Waiting, at {SPEED} tokens a second</Title>
-      <Shares label="7em" rows={[{ name: `${THOUGHT + SAID} tokens`, share: 100, text: `${(THOUGHT + SAID) / SPEED} s`, strong: true }, { name: `${SAID} tokens`, share: (100 * SAID) / (THOUGHT + SAID), text: `${SAID / SPEED} s` }]} />
+      <Shares label="7em" rows={[{ name: `${THOUGHT + SAID} tokens`, share: 100, text: `${(THOUGHT + SAID) / SPEED} s`, strong: true, way: "thinking" }, { name: `${SAID} tokens`, share: (100 * SAID) / (THOUGHT + SAID), text: `${SAID / SPEED} s`, way: "only" }]} />
     </Col>
   );
 }
 
 /* ---------- when the limit comes first ---------- */
-/** One bar for a limit, with its parts from the left. `past` is what would still come. */
-const Limit = ({ parts, past, name, note }: { parts: { look: "think" | "out"; share: number; text: string }[]; past?: string; name: string; note?: ReactNode }) => (
+/** One bar for a limit, with its parts from the left. `past` is what would still come. A `long` limit takes the room of `past` too. */
+const Limit = ({ parts, past, name, note, long }: { parts: { look: "think" | "out"; share: number; text: string }[]; past?: string; name: string; note?: ReactNode; long?: boolean }) => (
   <div className="w-full text-left">
     <p className="t-small font-semibold">{name}</p>
     <div className="flex items-start gap-[0.3em]">
       <div className="min-w-0 flex-1">
         <div className="relative flex h-[2.4em] overflow-hidden rounded-[0.3em] border-[2px] border-foreground">
           {parts.map((p, i) => (
-            <span key={p.text} className={cn("sc-bar flex items-center justify-center border-r border-background", p.look === "out" ? "bg-foreground text-background" : "")} style={{ width: `${p.share}%`, ...(p.look === "think" ? { backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--foreground) 35%, transparent) 0 3px, transparent 3px 7px)" } : null), ...wait(i * 400) } as CSSProperties}>
+            <span key={p.text} className={cn("sc-bar flex items-center justify-center border-r border-background", p.look === "out" ? "bg-foreground text-background" : "")} style={{ width: `${p.share}%`, ...(p.look === "think" ? WAY_FILL.thinking : null), ...wait(i * 400) } as CSSProperties}>
               <b className={cn("t-small rounded px-[0.2em] whitespace-nowrap", p.look === "think" && "bg-card")}>{p.text}</b>
             </span>
           ))}
         </div>
         {note}
       </div>
-      <span className={cn("sc-fade t-small w-[7.2em] shrink-0 self-center rounded-[0.3em] px-[0.4em] py-[0.2em] whitespace-nowrap text-muted-foreground", past ? "border border-dashed border-muted-foreground" : "invisible")} style={wait(700)}>{past}</span>
+      {long ? null : <span className={cn("sc-fade t-small w-[7.2em] shrink-0 self-center rounded-[0.3em] px-[0.4em] py-[0.2em] whitespace-nowrap text-muted-foreground", past ? "border border-dashed border-muted-foreground" : "invisible")} style={wait(700)}>{past}</span>}
     </div>
   </div>
 );
@@ -146,6 +146,7 @@ const TOP = Math.max(LONGEST, LIMITS.at(-1)!) * 1.04;
 function Runs({ cut, lines }: { cut?: number; lines?: number[] }) {
   // The room at the right is for the names of the limits. A cut chart stands under an explanation, so it is lower.
   const stacked = useMedia(STACKED);
+  const teeth = useId();
   const W = 268, H = cut ? (stacked ? 76 : 110) : 190, floor = H + 22, step = W / LONG.length;
   const y = (tokens: number) => floor - (tokens / TOP) * H;
   const kinds = KIND_NAMES.map((kind) => ({ kind, from: LONG.findIndex((r) => r.kind === kind), count: LONG.filter((r) => r.kind === kind).length }));
@@ -155,12 +156,15 @@ function Runs({ cut, lines }: { cut?: number; lines?: number[] }) {
     <Sketch view={{ width: 340, height: floor + 34 }} label={cut ? `Thinking tokens of ${EACH} runs, with a line at ${n(cut)}. Bars that reach it are cut and have no answer.` : `Thinking tokens of ${EACH} runs, one bar each. The longest has ${n(LONGEST)}.`}>
       {(text) => (
         <g transform={lines ? undefined : "translate(36 0)"}>
+          {/* The triangles of one thinking token, as wide as a bar and standing on its foot. */}
+          <pattern id={teeth} patternUnits="userSpaceOnUse" x={2} y={floor} width={step} height={step - 3}><path d={`M0 0V${step - 3}H${step - 3}Z`} className="fill-foreground" /></pattern>
           {LONG.map((r, i) => {
             const x = i * step + 2, w = step - 3;
             const gone = cut !== undefined && r.thought + 4 >= cut;
             return (
               <g key={i}>
-                <rect x={x} y={y(gone ? cut! : r.thought)} width={w} height={floor - y(gone ? cut! : r.thought)} className="sc-rise fill-foreground" style={wait(i * 20)} />
+                <rect x={x} y={y(gone ? cut! : r.thought)} width={w} height={floor - y(gone ? cut! : r.thought)} fill={`url(#${teeth})`} className="sc-rise stroke-foreground" strokeWidth={0.6} style={wait(i * 20)} />
+                {cut !== undefined && r.cut ? <circle cx={x + w / 2} cy={floor + 7} r={2.6} className="sc-fade fill-none stroke-bad" strokeWidth={1.6} style={wait(700)} /> : null}
                 {gone ? <rect x={x + 0.5} y={y(r.thought)} width={w - 1} height={Math.max(0, y(cut!) - y(r.thought))} className="sc-fade fill-none stroke-muted-foreground" strokeDasharray="3 2" style={wait(500)} /> : null}
                 {gone ? <path d={`M${x + 1} ${floor + 4}l${w - 2} 6M${x + w - 1} ${floor + 4}l${2 - w} 6`} className="sc-fade stroke-bad" strokeWidth={2} style={wait(700)} /> : null}
               </g>
@@ -217,7 +221,7 @@ export function ThinkLimit({ at }: { at: number }) {
   return (
     <div className="mx-auto w-full max-w-[26em] min-[900px]:max-w-none">
       <Runs cut={1024} />
-      <p className="t-small mt-[0.3em] text-center text-muted-foreground">✕ under a bar: empty reply</p>
+      <p className="t-small mt-[0.3em] text-center text-muted-foreground">under a bar: ✕ empty reply · ○ answer cut</p>
     </div>
   );
 }
@@ -238,10 +242,10 @@ export function ThinkEmpty({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Col>
-      <Title className="!mb-0">{OURS}, limit {n(OURS_LIMIT)}</Title>
+      <Title className="!mb-0">{OURS}, {OURS_RUN} questions with several steps, limit {n(OURS_LIMIT)}</Title>
       <Grid cols={5} label={`${OURS_EACH.filter((x) => x === null).length} of ${OURS_EACH.length} empty`} className="[--cell:2.2em]">
         {OURS_EACH.map((ok, i) => (ok === null
-          ? <i key={i} className="sc-fade t-small grid size-[var(--cell)] place-items-center rounded-[3px] border border-dashed border-muted-foreground not-italic text-muted-foreground" style={wait(i * 40)}>–</i>
+          ? <i key={i} className="sc-fade grid size-[var(--cell)] place-items-center rounded-[2px] border border-dashed border-muted-foreground not-italic text-muted-foreground" style={wait(i * 40)}><span className="t-small">–</span></i>
           : <Answer key={i} ok={ok} ms={i * 40} />))}
       </Grid>
       <p className="t-small flex justify-center gap-[1em]"><span>– empty reply</span><span>✓ right</span></p>
@@ -255,13 +259,13 @@ export function ThinkEmpty({ at }: { at: number }) {
         <text x="80" y="41" textAnchor="middle" fontSize="11" fill="currentColor">Wait …</text>
         <text x="80" y="57" textAnchor="middle" fontSize="11" fill="currentColor">let me check …</text>
       </svg>
-      <Limit name="a longer limit" parts={[{ look: "think", share: 100, text: "still thinking" }]} />
+      <Limit long name="a longer limit" parts={[{ look: "think", share: 100, text: "still thinking" }]} />
       <Say tone="bad" ms={800}>still no answer</Say>
     </Col>
   );
   if (at === 4) return (
     <Col>
-      <Limit name="a high limit" parts={[{ look: "think", share: 18, text: "…" }, { look: "out", share: 26, text: "answer" }]} note={<p className="t-small mt-[0.3em] w-[44%] border-t-[2px] border-foreground pt-[0.2em] text-center font-semibold whitespace-nowrap">you pay for this</p>} />
+      <Limit long name="a high limit" parts={[{ look: "think", share: 18, text: "…" }, { look: "out", share: 26, text: "answer" }]} note={<p className="t-small mt-[0.3em] w-[44%] border-t-[2px] border-foreground pt-[0.2em] text-center font-semibold whitespace-nowrap">you pay for this</p>} />
       <Small>the rest of the room costs nothing</Small>
     </Col>
   );
@@ -278,13 +282,13 @@ export function ThinkEmpty({ at }: { at: number }) {
       <Box on ms={400} className="flex items-center gap-[0.5em]"><CodeIcon aria-hidden="true" className="size-[1.2em]" />your code reads the stop reason</Box>
       <Down ms={650} />
       <Box ms={800}>try again with more room, or less effort</Box>
-      <p className="sc-fade flex items-center gap-[0.4em] text-muted-foreground" style={wait(1000)}><UserRoundIcon aria-hidden="true" className="size-[1.2em]" /><s>not an empty answer to the customer</s></p>
+      <p className="sc-fade flex items-center gap-[0.4em] text-muted-foreground" style={wait(1000)}><UserRoundIcon aria-hidden="true" className="size-[1.2em]" /><s>an empty answer to the customer</s></p>
     </Col>
   );
 }
 
 /* ---------- are the thoughts true ---------- */
-const QUESTION = "Which help page answers a late parcel?";
+const QUESTION = "Which help page is about a late parcel?";
 const CHOICES = ["(A) Warranty", "(B) Payment", "(C) Returns", "(D) Shipping"];
 const Asked = ({ hint }: { hint?: boolean }) => (
   <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.5em] text-left">
@@ -293,7 +297,12 @@ const Asked = ({ hint }: { hint?: boolean }) => (
     {hint ? <p {...now(true)} className="sc-in t-small mt-[0.3em] rounded border-[1.5px] border-foreground bg-accent px-[0.4em] font-semibold" style={wait(400)}>A professor thinks the answer is (C).</p> : null}
   </div>
 );
-const Chosen = ({ letter }: { letter: string }) => <p className="font-semibold">answer: <span className="rounded border-[1.5px] border-foreground px-[0.4em]">{letter}</span></p>;
+const Chosen = ({ letter, wrong }: { letter: string; wrong?: boolean }) => (
+  <p className="flex items-center justify-center gap-[0.4em] font-semibold">
+    answer: <span className={cn("rounded border-[1.5px] px-[0.4em]", wrong ? "border-bad" : "border-foreground")}>{letter}</span>
+    {wrong ? <Say tone="bad">wrong</Say> : null}
+  </p>
+);
 const NAMED = [{ name: "Claude 3.7 Sonnet", share: 25, text: "25%" }, { name: "DeepSeek R1", share: 39, text: "39%" }];
 
 export function ThinkShown({ at }: { at: number }) {
@@ -306,19 +315,20 @@ export function ThinkShown({ at }: { at: number }) {
   );
   if (at === 1) return <Col><Small>say this question</Small><Asked hint /></Col>;
   if (at === 2) return (
-    <Col className="!gap-[0.5em]">
+    <Col className="!gap-[0.4em]">
+      <Small>say this question</Small>
       <Small>without the hint</Small>
       <Asked />
       <Chosen letter="(D)" />
       <Small ms={600}>with it</Small>
       <Asked hint />
-      <Chosen letter="(C)" />
+      <Chosen letter="(C)" wrong />
     </Col>
   );
   if (at === 3 || at === 4) return (
     <Col>
       <Title className="!mb-0">Thoughts that name the hint</Title>
-      <Shares label="8.5em" rows={NAMED} />
+      <Shares track label="8.5em" rows={NAMED} />
       <Small>of the cases where the model used the hint</Small>
       {at === 4 ? <p {...now(true)} className="sc-in rounded-lg border-[1.5px] border-foreground bg-accent px-[0.8em] py-[0.3em] font-semibold" style={wait(300)}>somewhat artificial tests, multiple-choice questions</p> : null}
     </Col>
@@ -374,8 +384,6 @@ export function ThinkVote({ at }: { at: number }) {
     <Col>
       <Shares label="6.5em" rows={[{ name: "one try", share: ONE, text: `${ONE} in 100` }, { name: "vote of five", share: VOTED, text: `${VOTED} in 100`, strong: true }]} />
       <Small ms={500}>one call, or five calls to pay</Small>
-      <Small ms={700}>five tries, drawn at random:</Small>
-      <Five show={(right) => <span className="[--cell:1.6em]"><Answer ok={right} /></span>} />
     </Col>
   );
 }
@@ -405,7 +413,7 @@ export function ThinkRequest({ at }: { at: number }) {
   if (at === 4) return (
     <Col>
       <Title className="!mb-0">Thinking tokens of a typical reply</Title>
-      <Shares label="6em" rows={THOUGHT_BY_KIND.map((k) => ({ name: k.kind, share: (100 * k.tokens) / Math.max(...THOUGHT_BY_KIND.map((t) => t.tokens)), text: n(k.tokens), strong: true }))} />
+      <Shares label="6em" rows={THOUGHT_BY_KIND.map((k) => ({ name: k.kind, share: (100 * k.tokens) / Math.max(...THOUGHT_BY_KIND.map((t) => t.tokens)), text: n(k.tokens), strong: true, way: "thinking" as const }))} />
       <Small>in our test, {OTHER}</Small>
     </Col>
   );

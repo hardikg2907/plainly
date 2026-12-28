@@ -1,12 +1,12 @@
 import { ArrowDownIcon, ArrowRightIcon, CodeIcon, CpuIcon, FileTextIcon, ListTreeIcon, MessageSquareIcon } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Json } from "./api-parts";
 import { Down } from "./parts";
 import { Ask, Bars, now, Say, Title, wait } from "./shapes";
 import { Sketch } from "./sketch";
-import { ASKED, CAL, CHECKED, CHECKED_STEPS, COUNTS, DATE, DATE_STEPS, DATE_THOUGHT, DATE_WRONG, DATE_WRONG_RIGHT, EACH, EXAMPLES, KIND_NAMES, LAMP, LAMP_ANSWER, LAMP_ONLY, LAMP_ONLY_TOKENS, LAMP_SECONDS, LAMP_THOUGHT_TOKENS, LAMP_TOKENS, ONLY, ONLY_RIGHT, ONLY_SUMS, OTHER, OURS, RIGHT, STEPS, STEPS_END, STEPS_RIGHT, STEPS_SLIP, SUM, SUM_A, SUM_B, SUM_C, SUM_STEPS_TOKENS, SUM_TOKENS, SUM_WRONG, SUMS2, SUMS3, SUMS_EACH, THOUGHT_CHECK, THOUGHT_DOUBT, THOUGHT_END, THOUGHT_FIRST, THOUGHT_SUM, TOKENS, WALL, WRONG_CHECKS, type Kind } from "./think.data";
-import { Answer, Box, Calendar, Cells, Col, Digits, Field, Grid, Lines, Looks, Named, One, rightIn, Small, Wall, WallKey } from "./think-parts";
+import { ASKED, CAL, CHECKED, CHECKED_STEPS, COUNTS, DATE, DATE_STEPS, DATE_THOUGHT, DATE_WRONG, DATE_WRONG_RIGHT, EACH, EXAMPLES, KIND_NAMES, LAMP, LAMP_ANSWER, LAMP_ONLY, LAMP_ONLY_TOKENS, LAMP_SECONDS, LAMP_THOUGHT_TOKENS, LAMP_TOKENS, ONLY, ONLY_RIGHT, OTHER, OURS, READ_ANSWER_TOKENS, RIGHT, STEPS, STEPS_END, STEPS_RIGHT, STEPS_SLIP, SUM, SUM_A, SUM_B, SUM_C, SUM_STEPS_TOKENS, SUM_TOKENS, SUM_WRONG, SUMS2, SUMS3, SUMS_EACH, THOUGHT_CHECK, THOUGHT_DOUBT, THOUGHT_END, THOUGHT_FIRST, THOUGHT_SUM, TOKENS, WALL, WRONG_CHECKS, type Kind } from "./think.data";
+import { Answer, BarKey, Box, Calendar, Cells, Col, Digits, Field, Grid, Lines, Looks, Named, One, rightIn, Small, Wall, WallKey, WAY_FILL, type BarWay, type Day } from "./think-parts";
 
 const n = (x: number) => x.toLocaleString("en-US");
 const SUMS = `${SUM_A} + ${SUM_B} + ${SUM_C}`;
@@ -35,15 +35,16 @@ export function ThinkSum({ at }: { at: number }) {
   if (at === 3) return (
     <Col className="!gap-[0.6em]">
       <Title className="!mb-0">{SUMS_EACH} sums of three prices</Title>
-      <span role="img" aria-label={`${ONLY_RIGHT[1]} right, ${SUMS3.length - ONLY_RIGHT[1]!} wrong with the right last digit`} className="grid grid-cols-8 gap-[0.25em] [--cell:1em]">
+      <Grid cols={8} label={`${ONLY_RIGHT[1]} of ${SUMS_EACH} right, and the last digit of each wrong sum`} className="[--cell:1.7em]">
         {SUMS3.map((s, i) => (
-          <span key={i} className={cn("sc-fade flex min-w-[2.6em] items-center justify-center gap-[0.15em] rounded-[0.25em] border px-[0.15em] py-[0.2em]", s.ok ? "border-good bg-good-soft" : "border-bad bg-bad-soft")} style={wait(i * 18)}>
+          <span key={i} className="sc-fade flex flex-col items-center" style={wait(i * 18)}>
             <Answer ok={s.ok} />
-            <b className={cn("t-small tabular-nums", s.ok ? "invisible" : "underline decoration-2 underline-offset-2")}>{s.last}</b>
+            <b className={cn("t-small leading-tight tabular-nums", s.ok ? "invisible" : s.same && "underline decoration-2 underline-offset-2")}>{s.last}</b>
           </span>
         ))}
-      </span>
-      <Small ms={800}>each wrong sum: its last digit, underlined where it is right</Small>
+      </Grid>
+      <p className="sc-fade font-semibold" style={wait(800)}>{ONLY_RIGHT[1]} of {SUMS_EACH} right</p>
+      <Small ms={900}>under a wrong sum: its last digit, underlined where it is right</Small>
     </Col>
   );
   if (at === 4) return (
@@ -76,7 +77,7 @@ const Layers = ({ ms = 0 }: { ms?: number }) => (
 
 interface Read { t: string; w: number; x: number; marked?: boolean }
 /** What one forward pass can read, with an arrow from each thing that it needs, and what comes out. */
-function Pass({ read, arrows, out, note, caption, label }: { read: Read[]; arrows: number[]; out: string; note?: string; caption: string; label: string }) {
+function Pass({ read, arrows, out, note, caption, label, children }: { read: Read[]; arrows: number[]; out: string; note?: string; caption: string; label: string; children?: ReactNode }) {
   return (
     <Col className="!max-w-[26em]">
       <div className="w-full">
@@ -112,12 +113,18 @@ function Pass({ read, arrows, out, note, caption, label }: { read: Read[]; arrow
         )}
       </Sketch>
       </div>
+      {children}
     </Col>
   );
 }
 
 const THREE: Read[] = [{ t: "…", w: 26, x: 8 }, { t: String(SUM_A), w: 46, x: 40, marked: true }, { t: String(SUM_B), w: 46, x: 92, marked: true }, { t: String(SUM_C), w: 46, x: 144, marked: true }, { t: "…", w: 26, x: 196 }];
 const WRITTEN = `${SUM_A} + ${SUM_B} = ${SUM_A + SUM_B}`;
+/** The digits of the three prices at one place, such as the tens. */
+const digitsAt = (place: number) => [SUM_A, SUM_B, SUM_C].map((x) => Math.floor(x / place) % 10);
+const total = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
+const HUNDREDS = digitsAt(100), TENS = digitsAt(10);
+const CARRY = Math.floor((total(TENS) + Math.floor(total(digitsAt(1)) / 10)) / 10);
 
 export function ThinkPass({ at }: { at: number }) {
   if (at === 0) return (
@@ -131,21 +138,34 @@ export function ThinkPass({ at }: { at: number }) {
     </Col>
   );
   if (at === 1) return (
-    <Pass read={[...THREE, { t: SUM_WRONG[0]!, w: 26, x: 240 }]} arrows={[1, 2, 3]} out={SUM_WRONG[1]!} note="should be 6"
+    <Pass read={[...THREE, { t: SUM_WRONG[0]!, w: 26, x: 240 }]} arrows={[1, 2, 3]} out={SUM_WRONG[1]!} note={`should be ${SUM.answer[1]}`}
       caption="Left of the 5: the question and a 1, and no sum."
-      label={`The pass that writes the second digit of ${SUM_WRONG} reads the three prices and the digit 1`} />
+      label={`The pass that writes the second digit of ${SUM_WRONG} reads the three prices and the digit 1`}>
+      <div className="sc-fade t-small border-t pt-[0.3em] text-center tabular-nums" style={wait(1400)}>
+        <p>hundreds: {HUNDREDS.join(" + ")} = {total(HUNDREDS)}</p>
+        <p>tens: {TENS.join(" + ")} = {total(TENS)}, so {CARRY} more</p>
+        <p className="font-semibold">{total(HUNDREDS)} + {CARRY} = {total(HUNDREDS) + CARRY}: the digit is {(total(HUNDREDS) + CARRY) % 10}</p>
+      </div>
+    </Pass>
   );
   if (at === 2) return (
     <Col>
       {[3, 4, 5].map((count, r) => (
-        <div key={count} className="sc-in grid w-full grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-[0.5em]" style={wait(r * 250)}>
+        <div key={count} className="sc-in grid w-full grid-cols-[minmax(0,1fr)_7em_7em] items-center gap-[0.3em]" style={wait(r * 250)}>
           <span className="flex flex-col gap-[0.2em] text-left">
             <span className="t-small font-semibold">{count} prices</span>
-            <span className="flex gap-[0.2em]">{Array.from({ length: count }, (_, i) => <i key={i} className="h-[1.1em] w-[2.2em] rounded-[0.2em] border border-muted-foreground bg-card" />)}</span>
+            <span className="flex gap-[0.15em]">{Array.from({ length: count }, (_, i) => <i key={i} className="h-[1em] w-[1.15em] rounded-[0.2em] border border-muted-foreground bg-card" />)}</span>
           </span>
-          <ArrowRightIcon aria-hidden="true" className="size-[1.1em] text-muted-foreground" />
-          <span role="img" aria-label="two forward passes" className="flex gap-[0.25em]">{[0, 1].map((i) => <CpuIcon key={i} aria-hidden="true" className="size-[1.8em] rounded border border-foreground p-[0.25em]" />)}</span>
-          <span className="flex gap-[0.15em]">{[0, 1].map((i) => <i key={i} className="h-[1.6em] w-[1.1em] rounded-[0.2em] bg-foreground" />)}</span>
+          {["first", "second"].map((which, i) => (
+            <span key={which} className="flex flex-col items-center gap-[0.2em]">
+              <span className="flex items-center gap-[0.25em]">
+                <CpuIcon role="img" aria-label="one forward pass" className="size-[1.8em] rounded border border-foreground p-[0.25em]" />
+                <ArrowRightIcon aria-hidden="true" className="size-[0.9em] text-muted-foreground" />
+                <b className="grid h-[1.6em] w-[1.2em] place-items-center rounded-[0.2em] bg-foreground text-background">{count === 3 ? SUM_WRONG[i] : ""}</b>
+              </span>
+              <span className="t-small whitespace-nowrap text-muted-foreground">{count === 3 ? `pass for the ${SUM_WRONG[i]}` : `${which} digit`}</span>
+            </span>
+          ))}
         </div>
       ))}
       <Small ms={900}>more work, the same few passes</Small>
@@ -172,7 +192,7 @@ export function ThinkPass({ at }: { at: number }) {
     </Col>
   );
   if (at === 5) return (
-    <Pass read={[{ t: "…", w: 24, x: 8 }, { t: WRITTEN, w: 160, x: 38, marked: true }, { t: "…", w: 24, x: 204 }, { t: `${SUM_A + SUM_B} +`, w: 62, x: 234 }]} arrows={[1]} out={SUM.answer[0]!}
+    <Pass read={[{ t: "…", w: 24, x: 6 }, { t: WRITTEN, w: 150, x: 34, marked: true }, { t: "…", w: 24, x: 188 }, { t: `${SUM_A + SUM_B} + ${SUM_C} =`, w: 118, x: 216 }]} arrows={[1]} out={SUM.answer[0]!}
       caption={`A later pass reads ${SUM_A + SUM_B}. It need not find it again.`}
       label={`A later pass reads the written line ${WRITTEN}`} />
   );
@@ -186,7 +206,7 @@ export function ThinkPass({ at }: { at: number }) {
             {([["only", ONLY_RIGHT[i]!], ["steps", STEPS_RIGHT[i]!]] as const).map(([way, right]) => (
               <span key={way} className="flex items-center gap-[0.5em]">
                 <span className="relative block h-[0.85em] flex-1">
-                  <i className={cn("sc-bar absolute inset-y-0 left-0 block rounded-[2px] border border-foreground", way === "only" ? "bg-foreground" : "")} style={{ width: `${(100 * right) / SUMS_EACH}%`, ...(way === "steps" ? { backgroundImage: "repeating-linear-gradient(45deg, var(--foreground) 0 2px, transparent 2px 5px)" } : null), ...wait(i * 150 + (way === "only" ? 0 : 250)) } as CSSProperties} />
+                  <i className="sc-bar absolute inset-y-0 left-0 block rounded-[2px] border border-foreground" style={{ width: `${(100 * right) / SUMS_EACH}%`, ...WAY_FILL[way], ...wait(i * 150 + (way === "only" ? 0 : 250)) }} />
                 </span>
                 <b className="t-small w-[1.8em] tabular-nums">{right}</b>
               </span>
@@ -194,17 +214,14 @@ export function ThinkPass({ at }: { at: number }) {
           </span>
         </div>
       ))}
-      <p className="t-small flex justify-center gap-[1em]">
-        <span className="inline-flex items-center gap-[0.35em]"><i className="h-[0.8em] w-[1.4em] rounded-[2px] border border-foreground bg-foreground" />only the answer</span>
-        <span className="inline-flex items-center gap-[0.35em]"><i className="h-[0.8em] w-[1.4em] rounded-[2px] border border-foreground" style={{ backgroundImage: "repeating-linear-gradient(45deg, var(--foreground) 0 2px, transparent 2px 5px)" }} />steps first</span>
-      </p>
+      <BarKey ways={[["only", "only the answer"], ["steps", "steps first"]]} />
     </Col>
   );
   return (
     <Col className="!max-w-[30em]">
       <Named name={`only the answer: ${SUM_TOKENS} output tokens`}><Cells runs={[{ look: "out", n: SUM_TOKENS }]} columns={30} cell={0.55} label={`${SUM_TOKENS} tokens`} /></Named>
       <Named name={`steps first: ${SUM_STEPS_TOKENS}`}><Cells runs={[{ look: "think", n: SUM_STEPS_TOKENS }]} columns={30} cell={0.55} label={`${SUM_STEPS_TOKENS} tokens`} ms={300} /></Named>
-      <Looks names={{ out: "answer", think: "written steps" }} />
+      <Looks names={{ out: "answer", think: "written steps, with the answer in the last line" }} />
       <Small>one box for each token of a typical reply</Small>
     </Col>
   );
@@ -308,9 +325,10 @@ const Pile = ({ n: count, ms = 0 }: { n: number; ms?: number }) => (
   </span>
 );
 /** Right answers of one way, as bars to the number of answers. */
-const Scores = ({ rows, ms = 0 }: { rows: { name: string; right: number; of: number; strong?: boolean }[]; ms?: number }) => (
+const WAY_NAMES: Record<BarWay, string> = { only: "only the answer", steps: "steps first", thinking: "thinking" };
+const Scores = ({ rows, ms = 0 }: { rows: { name: string; way: BarWay; right: number; of: number }[]; ms?: number }) => (
   <div className="w-full text-left">
-    <Bars label="6.6em" room="5em" thick="1.2em" gap="0.45em" step={200} ms={ms} rows={rows.map((r) => ({ label: r.name, value: r.right / r.of, text: `${r.right} of ${r.of}`, tone: r.strong ? "ink" : "quiet", strong: r.strong }))} />
+    <Bars label="6.6em" room="5em" thick="1.2em" gap="0.45em" step={200} ms={ms} rows={rows.map((r) => ({ label: r.name, value: r.right / r.of, text: `${r.right} of ${r.of}`, fill: WAY_FILL[r.way], strong: r.way === "thinking" }))} />
   </div>
 );
 
@@ -334,29 +352,31 @@ export function ThinkKinds({ at }: { at: number }) {
           </span>
         </div>
       ))}
-      <Small ms={900}>several steps: {ASKED.several} answers</Small>
+      <Small ms={900}>one box: one question<br />several steps: {ASKED.several} answers</Small>
     </Col>
   );
   if (at === 2) return (
     <Col>
       <Title className="!mb-0">Right, when asked for only the answer</Title>
-      <Scores rows={[{ name: "help page", right: RIGHT.only.read, of: ASKED.read }, { name: "one step", right: RIGHT.only.one, of: ASKED.one }, { name: "several steps", right: RIGHT.only.several, of: ASKED.several }]} />
-      <Small ms={900}>it still calculated in {ONLY_SUMS[0]} and {ONLY_SUMS[1]} of the {EACH} answers of the two runs with several steps</Small>
+      <Scores rows={[{ name: "help page", way: "only", right: RIGHT.only.read, of: ASKED.read }, { name: "one step", way: "only", right: RIGHT.only.one, of: ASKED.one }, { name: "several steps", way: "only", right: RIGHT.only.several, of: ASKED.several }]} />
+      <BarKey ways={[["only", WAY_NAMES.only]]} />
     </Col>
   );
   if (at === 3) return (
     <Col>
       <Title className="!mb-0">Help page</Title>
-      <Scores rows={[{ name: "steps first", right: RIGHT.steps.read, of: ASKED.read }, { name: "thinking", right: RIGHT.thinking.read, of: ASKED.read, strong: true }]} />
+      <Scores rows={[{ name: WAY_NAMES.steps, way: "steps", right: RIGHT.steps.read, of: ASKED.read }, { name: WAY_NAMES.thinking, way: "thinking", right: RIGHT.thinking.read, of: ASKED.read }]} />
       <Small>a typical reply</Small>
       <Named name={`steps first: ${TOKENS.steps.read} tokens`}><Cells runs={[{ look: "think", n: TOKENS.steps.read }]} columns={33} cell={0.55} label={`${TOKENS.steps.read} tokens`} ms={400} /></Named>
-      <Named name={`thinking: ${TOKENS.thinking.read}`}><Cells runs={[{ look: "think", n: TOKENS.thinking.read }]} columns={33} cell={0.55} label={`${TOKENS.thinking.read} tokens`} ms={600} /></Named>
+      <Named name={`thinking: ${TOKENS.thinking.read}`}><Cells runs={[{ look: "think", n: TOKENS.thinking.read - READ_ANSWER_TOKENS }, { look: "out", n: READ_ANSWER_TOKENS }]} columns={33} cell={0.55} label={`${TOKENS.thinking.read} tokens, of them ${READ_ANSWER_TOKENS} of the answer`} ms={600} /></Named>
+      <Looks names={{ think: "steps, asked for or by itself", out: "answer" }} />
+      <Small>with steps first, the answer is in the last line</Small>
     </Col>
   );
   if (at === 4) return (
     <Col>
       <Title className="!mb-0">One step</Title>
-      <Scores rows={[{ name: "steps first", right: RIGHT.steps.one, of: ASKED.one }, { name: "thinking", right: RIGHT.thinking.one, of: ASKED.one, strong: true }]} />
+      <Scores rows={[{ name: WAY_NAMES.steps, way: "steps", right: RIGHT.steps.one, of: ASKED.one }, { name: WAY_NAMES.thinking, way: "thinking", right: RIGHT.thinking.one, of: ASKED.one }]} />
       <Small ms={700}>one question more</Small>
     </Col>
   );
@@ -402,7 +422,7 @@ export function ThinkFour({ at }: { at: number }) {
   if (at === 0) return (
     <Col className="!gap-[0.35em]">
       {KIND_NAMES.map((kind, i) => (
-        <Card key={kind} title={kind} ms={i * 200} className="!py-[0.3em]">
+        <Card key={kind} title={`${kind}: ${WALL.filter((w) => w.kind === kind).length} answers`} ms={i * 200} className="!py-[0.3em]">
           <p className="t-small text-muted-foreground">“{ends(KIND_EXAMPLE[kind])}”</p>
         </Card>
       ))}
@@ -428,7 +448,11 @@ const Marked = ({ all }: { all: boolean }) => (
   </Grid>
 );
 const ARRIVES = CAL.arrives, LAST = CAL.last;
-const COUNTED = Object.fromEntries(Array.from({ length: ARRIVES - CAL.shipped }, (_, i) => [CAL.shipped + i + 1, { count: i + 1 }]));
+/** Four weeks from the day of the order. All three pictures show them, so that only the marks change. */
+const END = CAL.ordered + 27;
+const GIVEN: Partial<Record<number, Day>> = { [CAL.ordered]: { text: "order", tone: "plain" }, [CAL.shipped]: { text: "ship", tone: "plain" } };
+/** The days after the parcel was shipped, counted up to one day. */
+const counted = (to: number): Partial<Record<number, Day>> => Object.fromEntries(Array.from({ length: to - CAL.shipped }, (_, i) => [CAL.shipped + i + 1, { count: i + 1 }]));
 
 export function ThinkChecks({ at }: { at: number }) {
   if (at === 0) return (
@@ -440,7 +464,7 @@ export function ThinkChecks({ at }: { at: number }) {
   if (at === 1) return (
     <Col className="!max-w-[28em] !gap-[0.5em]">
       <Ask className="t-small text-left">{DATE.question}</Ask>
-      <Calendar from={CAL.ordered} to={CAL.last + 1} days={{ [CAL.ordered]: { text: "ordered", tone: "plain" }, [CAL.shipped]: { text: "shipped", tone: "plain" }, [ARRIVES]: { text: "arrives", tone: "plain" }, [LAST]: { text: "last day", tone: "good" } }} />
+      <Calendar from={CAL.ordered} to={END} days={{ ...GIVEN, [ARRIVES]: { text: "arrive", tone: "plain" }, [LAST]: { text: "last day", tone: "good" } }} />
       <Say tone="ok" ms={500}>{DATE.answer}</Say>
     </Col>
   );
@@ -448,7 +472,7 @@ export function ThinkChecks({ at }: { at: number }) {
     <Col className="!max-w-[28em] !gap-[0.5em]">
       <Small>steps first</Small>
       <Quote tone="bad">{STEPS_SLIP}</Quote>
-      <Calendar from={CAL.shipped} to={CAL.last + 4} days={{ [CAL.shipped]: { text: "shipped", tone: "plain" }, [CAL.slip]: { text: "arrives?", tone: "bad" }, [CAL.slipEnd]: { text: "its end", tone: "bad" } }} />
+      <Calendar from={CAL.ordered} to={END} days={{ ...GIVEN, ...counted(CAL.slip), [CAL.slip]: { count: CAL.slip - CAL.shipped, text: "arrive?", tone: "bad" }, [CAL.slipEnd]: { text: "end?", tone: "bad" } }} />
       <Say tone="bad" ms={600}>{STEPS_END}: one day early</Say>
     </Col>
   );
@@ -456,7 +480,7 @@ export function ThinkChecks({ at }: { at: number }) {
     <Col className="!max-w-[28em] !gap-[0.5em]">
       <Small>thinking</Small>
       <Quote tone="good">{THOUGHT_CHECK}</Quote>
-      <Calendar from={CAL.shipped} to={CAL.last + 4} days={{ ...COUNTED, [CAL.shipped]: { text: "shipped", tone: "plain" }, [ARRIVES]: { count: ARRIVES - CAL.shipped, text: "arrives", tone: "good" }, [LAST]: { text: "last day", tone: "good" } }} />
+      <Calendar from={CAL.ordered} to={END} days={{ ...GIVEN, ...counted(ARRIVES), [ARRIVES]: { count: ARRIVES - CAL.shipped, text: "arrive", tone: "good" }, [LAST]: { text: "last day", tone: "good" } }} />
       <Say tone="ok" ms={1600}>{THOUGHT_END}</Say>
     </Col>
   );
@@ -556,10 +580,10 @@ const Arrow = () => (
     <ArrowDownIcon aria-hidden="true" className="size-[0.9em] shrink-0 self-center text-muted-foreground min-[900px]:hidden" />
   </>
 );
-const Stage = ({ name, icon: Icon, at, from, to, children }: { name: string; icon: typeof CpuIcon; at: number; from: number; to: number; children?: ReactNode }) => (
-  <div {...now(at >= from && at <= to)} className={cn("flex w-full flex-col gap-[0.25em] rounded-lg border bg-card px-[0.6em] py-[0.3em] text-left max-[899px]:flex-row max-[899px]:flex-wrap max-[899px]:items-baseline max-[899px]:gap-x-[0.8em] min-[900px]:min-h-[14em] min-[900px]:flex-1", at >= from && at <= to && "border-[1.5px] border-foreground bg-accent", at < from && "border-dashed")}>
+const Stage = ({ name, icon: Icon, at, from, to, lines, children }: { name: string; icon: typeof CpuIcon; at: number; from: number; to: number; /** Keep one line under the other on a phone too. */ lines?: boolean; children?: ReactNode }) => (
+  <div {...now(at >= from && at <= to)} className={cn("flex w-full flex-col gap-[0.25em] rounded-lg border bg-card px-[0.6em] py-[0.3em] text-left max-[899px]:py-[0.15em] max-[899px]:flex-row max-[899px]:flex-wrap max-[899px]:items-baseline max-[899px]:gap-x-[0.8em] min-[900px]:min-h-[14em] min-[900px]:flex-1", at >= from && at <= to && "border-[1.5px] border-foreground bg-accent", at < from && "border-dashed")}>
     <p className="t-small flex items-center gap-[0.35em] font-semibold"><Icon aria-hidden="true" className="size-[1.1em] shrink-0" />{name}</p>
-    {at >= from ? <div className="t-small flex flex-col gap-[0.2em] max-[899px]:flex-row max-[899px]:flex-wrap max-[899px]:items-baseline max-[899px]:gap-x-[0.8em]">{children}</div> : null}
+    {at >= from ? <div className={cn("t-small flex flex-col gap-[0.2em]", lines ? "max-[899px]:w-full max-[899px]:gap-0" : "max-[899px]:flex-row max-[899px]:flex-wrap max-[899px]:items-baseline max-[899px]:gap-x-[0.8em]")}>{children}</div> : null}
   </div>
 );
 
@@ -570,18 +594,19 @@ export function ThinkWhole({ at }: { at: number }) {
         <p>“I ordered the desk three weeks ago. Can it still go back?”</p>
       </Stage>
       <Arrow />
-      <Stage name="a short first call" icon={ListTreeIcon} at={at} from={1} to={1}>
+      <Stage name="a first call" icon={ListTreeIcon} at={at} from={1} to={1}>
         <p className="sc-in font-mono">{'{"kind": "dates"}'}</p>
       </Stage>
       <Arrow />
-      <Stage name="the request" icon={FileTextIcon} at={at} from={2} to={3}>
-        <p className="max-[899px]:hidden">return page, message, order date</p>
+      <Stage name="the request" icon={FileTextIcon} at={at} from={2} to={3} lines>
+        <p>return page, message, order date</p>
         <p className="sc-in font-mono">effort: high</p>
-        {at >= 3 ? <p className="sc-in font-mono">a high max_tokens</p> : null}
+        {at >= 3 ? <p className="sc-in font-mono">max_tokens: high</p> : null}
       </Stage>
       <Arrow />
       <Stage name="the model" icon={CpuIcon} at={at} from={4} to={4}>
         <Cells runs={[{ look: "think", n: 40 }, { look: "out", n: 8 }]} columns={16} cell={0.55} label="thinking, then the answer" />
+        <Looks names={{ think: "thinking", out: "answer" }} />
         <p className="sc-in">say: “Yes, until 15 September.”</p>
       </Stage>
       <Arrow />

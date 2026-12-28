@@ -77,11 +77,11 @@ export const RIGHT = table(both, (name, k) => answersTo(name, k).filter((a) => a
 export const ASKED = table(both, (name, k) => answersTo(name, k).length).steps;
 /** The output tokens of a typical answer: the middle one. */
 export const TOKENS = table(both, (name, k) => median(answersTo(name, k).map((a) => a.tokens)));
+/** The tokens of the answer itself, after the thinking, in a typical reply about a help page. */
+export const READ_ANSWER_TOKENS = median(answersTo("thinking", "read").map((a) => a.tokens - a.thought));
 /** Answers that hold a word such as “wait” or “let me check”. */
 export const CHECKED = answersTo("thinking", "several").filter((a) => a.checks).length;
 export const CHECKED_STEPS = answersTo("steps", "several").filter((a) => a.checks).length;
-/** Answers to the questions with several steps that hold a calculation, though the prompt asked for the answer only. */
-export const ONLY_SUMS = [1, 2].map((run) => answersTo("only", "several").filter((a) => a.run === run && a.sign).length);
 
 /* One question about dates, and what was written on the way to each answer. */
 export const DATE = questions.find((q) => q.id === "several-24")!;

@@ -59,6 +59,20 @@ export const Digits = ({ text, under, className, ms = 0 }: { text: string; under
   </span>
 );
 
+/* ---------- the three ways, as bars ---------- */
+export type BarWay = "only" | "steps" | "thinking";
+/** One pattern for each way in the whole lesson. The triangles are those of one thinking token. */
+export const WAY_FILL: Record<BarWay, CSSProperties> = {
+  only: { backgroundColor: "var(--foreground)" },
+  steps: { backgroundImage: "repeating-linear-gradient(45deg, var(--foreground) 0 2px, transparent 2px 5px)" },
+  thinking: { backgroundImage: "linear-gradient(45deg, var(--foreground) 50%, transparent 0)", backgroundSize: "0.45em 0.45em", backgroundPosition: "left bottom" },
+};
+export const BarKey = ({ ways }: { ways: [BarWay, string][] }) => (
+  <p className="t-small flex flex-wrap justify-center gap-x-[1em] gap-y-[0.2em]">
+    {ways.map(([way, name]) => <span key={way} className="inline-flex items-center gap-[0.35em]"><i aria-hidden="true" className="h-[0.9em] w-[1.4em] rounded-[2px] border border-foreground" style={WAY_FILL[way]} />{name}</span>)}
+  </p>
+);
+
 /* ---------- the wall of answers ---------- */
 export type Way = "steps" | "thinking";
 /** Right is a solid box with a tick, and wrong is a framed box with a cross. */
@@ -101,12 +115,12 @@ export interface Day { text?: ReactNode; tone?: "plain" | "good" | "bad"; count?
 /** A strip of days, seven in a row. Days are days of August, so 1 September is day 32. */
 export function Calendar({ from, to, days }: { from: number; to: number; days: Partial<Record<number, Day>> }) {
   return (
-    <div className="grid w-full grid-cols-7 gap-[0.2em] text-center">
+    <div className="grid w-full grid-cols-7 gap-[0.15em] text-center">
       {Array.from({ length: to - from + 1 }, (_, i) => {
         const at = from + i, mark = days[at];
         const date = at > 31 ? at - 31 : at;
         return (
-          <div key={at} className={cn("flex min-h-[2.9em] flex-col items-center justify-start rounded-[0.3em] border bg-card px-[0.1em] py-[0.1em] leading-tight", mark?.tone === "plain" && "border-[1.5px] border-foreground bg-accent", mark?.tone === "good" && "border-[2px] border-good bg-good-soft", mark?.tone === "bad" && "border-[2px] border-bad bg-bad-soft")}>
+          <div key={at} className={cn("flex min-h-[2.9em] flex-col items-center justify-start rounded-[0.3em] border bg-card py-[0.1em] leading-tight", mark?.tone === "plain" && "border-[1.5px] border-foreground bg-accent", mark?.tone === "good" && "border-[2px] border-good bg-good-soft", mark?.tone === "bad" && "border-[2px] border-bad bg-bad-soft")}>
             <span className="t-small tabular-nums">{date}{i === 0 || date === 1 ? ` ${at > 31 ? "Sep" : "Aug"}` : ""}</span>
             {mark?.count ? <b className="sc-stamp t-small rounded-full border border-foreground px-[0.35em] leading-[1.3]" style={wait(300 + mark.count * 140)}>+{mark.count}</b> : null}
             {mark?.text ? <b className="sc-fade text-[max(var(--smallest),0.68em)] font-semibold" style={wait(250)}>{mark.text}</b> : null}
