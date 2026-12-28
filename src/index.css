@@ -232,7 +232,7 @@
 
 /* A finished lesson is green and has a large check mark. Blue marks only the place where the reader is. */
 .plate-art { position: relative; display: block; border-radius: 0.875rem; background: var(--hero); }
-.plate[data-done] .plate-art { --hero: var(--good-soft); --hero-line: light-dark(#5d8a74, #6f9c86); --hero-mark: var(--good); }
+.plate[data-done] .plate-art { --primary-ink: var(--good); --figure-soft: color-mix(in srgb, var(--good) 28%, transparent); --hero: var(--good-soft); --hero-line: light-dark(#5d8a74, #6f9c86); --hero-mark: var(--good); }
 .plate[aria-current] .plate-art { box-shadow: 0 0 0 3px var(--primary); }
 .plate-art > svg { padding: 0.75rem; }
 .plate-check { position: absolute; top: -0.5rem; right: -0.5rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--good); color: var(--background); box-shadow: 0 0 0 4px var(--background); }
@@ -245,6 +245,13 @@
   .plate-art > svg { padding: 0.375rem; }
   .plate > .plate-top { margin-top: 0; }
   .plate-check { width: 1.75rem; height: 1.75rem; } .plate-check svg { width: 1rem; height: 1rem; }
+}
+/* With very large text, a card has no room for two things side by side. */
+.plate-box { container-type: inline-size; }
+@container (max-width: 16rem) {
+  .plate { grid-template-columns: minmax(0, 1fr); }
+  .plate-top { flex-wrap: wrap; column-gap: 1rem; row-gap: 0; }
+  .plate > .plate-top { margin-top: 0.875rem; }
 }
 
 /* A pressed row gets darker at once, over any colour that it has. */
