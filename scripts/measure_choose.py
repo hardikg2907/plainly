@@ -6,6 +6,8 @@
 # The answers stay as they are in the file. With --ask, it asks the models in Ollama again, which takes hours.
 import json, math, os, pathlib, random, re, statistics, sys, time, urllib.request
 
+from measure_prompts import KEYWORDS
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MESSAGES = ROOT / "src/data/prompts-answers.json"
 KEPT = ROOT / "src/data/choose-answers.json"
@@ -139,6 +141,14 @@ def summary(messages, rows, price):
             "passes": sum(right) >= LEAST_RIGHT and sum(safety) >= LEAST_SAFETY}, said, right
 
 
+def word_check(messages, said):
+    """The check in code of the lesson on prompts: a message with one of these words goes to safety, whatever the model says."""
+    words = dict(KEYWORDS)["safety"]
+    right = [("safety" if any(w in m[3].lower() for w in words) else got) == m[2] for got, m in zip(said, messages)]
+    safety = sum(ok for ok, m in zip(right, messages) if m[2] == "safety")
+    return {"right": sum(right), "safety": safety, "passes": sum(right) >= LEAST_RIGHT and safety >= LEAST_SAFETY}
+
+
 def paired(right, a, b):
     """How many messages only one of two models got right, and the sign test on them."""
     only_a, only_b = better_worse(right[b], right[a])
@@ -164,7 +174,8 @@ def analyse(kept, messages):
 
     long_example = next(({"text": messages[i][3], "answer": long_rows[i][0]} for i in cut if len(teams_in(long_rows[i][0])) > 1), None)
     models = [{"name": m, "parameters": PARAMETERS[m], "public": PUBLIC[m][0], "public_by": PUBLIC[m][1],
-               "price_in": PRICES[m][0], "price_out": PRICES[m][1], **full[m], "bare_prompt": bare[m][0]["right"]} for m in MODELS]
+               "price_in": PRICES[m][0], "price_out": PRICES[m][1], **full[m], "bare_prompt": bare[m][0]["right"],
+               "checked": word_check(messages, said[m])} for m in MODELS]
 
     # The five that are close, against each other on the same messages.
     close = [m for m in MODELS if m != "gemma3:1b"]
@@ -251,7 +262,7 @@ if __name__ == "__main__":
     write(SHOWN, shown)
     write(BUILD, build)
     for m in shown["models"]:
-        print(f"{m['name']:16} {m['right']:3} right {m['safety']:2} safety  p95 {m['p95']:6.2f} s  total {m['total_euros']:6.2f}  other prompt {m['bare_prompt']}")
+        print(f"{m['name']:16} {m['right']:3} right {m['safety']:2} safety  p95 {m['p95']:6.2f} s  total {m['total_euros']:6.2f}  other prompt {m['bare_prompt']}  with the word check {m['checked']}")
     for name in ("short", "halves", "pair", "safety_pair", "cascade", "weak_cascade"):
         print(name, {k: v for k, v in shown[name].items() if k != "seconds"})
     print("cut at the limit:", shown["long"]["count"], "of them with two requests:", shown["long"]["two_requests"])
