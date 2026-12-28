@@ -103,16 +103,24 @@ def halves(right, splits=10000):
     """Choose the model that is best on a random half, and count it again on the other half."""
     rng = random.Random(1)
     n = len(next(iter(right.values())))
-    gaps = []
+    gaps, cuts, means = [], [], []
     for _ in range(splits):
         order = list(range(n))
         rng.shuffle(order)
         a, b = order[: n // 2], order[n // 2:]
         first = {m: sum(ok[i] for i in a) for m, ok in right.items()}
         best = rng.choice([m for m in right if first[m] == max(first.values())])
-        gaps.append(first[best] - sum(right[best][i] for i in b))
+        other = sum(right[best][i] for i in b)
+        gaps.append(first[best] - other)
+        means.append((first[best], other))
+        cuts.append((best, set(a)))
+    # One round to draw: the first one whose gap is the middle one. A capital is right, A and B are the halves.
+    best, a = cuts[gaps.index(statistics.median_low(gaps))]
+    marks = "".join(("A" if right[best][i] else "a") if i in a else ("B" if right[best][i] else "b") for i in range(n))
     return {"splits": splits, "half": n // 2, "more_on_own_half": round(statistics.mean(gaps), 2),
-            "share_above_zero": round(100 * sum(g > 0 for g in gaps) / splits)}
+            "share_above_zero": round(100 * sum(g > 0 for g in gaps) / splits),
+            "own_half": round(statistics.mean(m[0] for m in means), 1), "other_half": round(statistics.mean(m[1] for m in means), 1),
+            "round": {"model": best, "marks": marks}}
 
 
 def summary(messages, rows, price):
@@ -154,6 +162,7 @@ def analyse(kept, messages):
     cut = [i for i, r in enumerate(long_rows) if r[2] >= LIMIT]
     better, worse = better_worse(right[SHORT], short_right)
 
+    long_example = next(({"text": messages[i][3], "answer": long_rows[i][0]} for i in cut if len(teams_in(long_rows[i][0])) > 1), None)
     models = [{"name": m, "parameters": PARAMETERS[m], "public": PUBLIC[m][0], "public_by": PUBLIC[m][1],
                "price_in": PRICES[m][0], "price_out": PRICES[m][1], **full[m], "bare_prompt": bare[m][0]["right"]} for m in MODELS]
 
@@ -170,6 +179,11 @@ def analyse(kept, messages):
         times = [a[3] + c[3] + (b[3] if d else 0) for a, c, b, d in zip(*rows, differ)]
         costs = [a + c + (b if d else 0) for a, c, b, d in zip(euros(rows[0], PRICES[small]), euros(rows[1], PRICES[small]), euros(rows[2], PRICES[LARGE]), differ)]
         wins, losses = better_worse(right[LARGE], final)
+        # One digit for each message: 0 right and kept, 1 wrong and kept, 2 right and sent on, 3 wrong and sent on.
+        boxes = "".join(str(2 * d + (not ok)) for d, ok in zip(differ, right[small]))
+        # A message that went on because the two answers differ, and that the second model got right.
+        example = next(({"text": m[3], "team": m[2], "full": kept["runs"]["full"][small][i][0], "bare": kept["runs"]["rules-marks"][small][i][0], "second": kept["runs"]["full"][LARGE][i][0]}
+                        for i, m in enumerate(messages) if differ[i] and not right[small][i] and final[i] and len(m[3]) < 90), None)
         return {"small": small, "large": LARGE, "mistakes_of_small": right[small].count(False),
                 "found": sum(d and not ok for d, ok in zip(differ, right[small])), "sent": sum(differ),
                 "sent_though_right": sum(d and ok for d, ok in zip(differ, right[small])),
@@ -177,13 +191,17 @@ def analyse(kept, messages):
                 "large_alone": full[LARGE]["right"], "better": wins, "worse": losses, "p": round(sign_p(wins, losses), 3),
                 "median": round(statistics.median(times), 3), "large_median": full[LARGE]["median"],
                 "p95": round(p95(times), 3), "large_p95": full[LARGE]["p95"],
-                "calls_euros": round(1000 * statistics.mean(costs), 3), "large_calls_euros": full[LARGE]["calls_euros"]}
+                "calls_euros": round(1000 * statistics.mean(costs), 3), "large_calls_euros": full[LARGE]["calls_euros"],
+                "boxes": boxes, "example": example}
 
-    all_wrong = [{"id": m[0], "team": m[2], "text": m[3], "said": [said[model][i] for model in MODELS]}
+    all_wrong = [{"id": m[0], "team": m[2], "text": m[3], "said": [said[model][i] for model in MODELS], "answers": [kept["runs"]["full"][model][i][0] for model in MODELS]}
                  for i, m in enumerate(messages) if not any(right[model][i] for model in MODELS)]
 
     shown = {
         "month": "December 2026",
+        # One message with the answer of our model, for the picture of what counts.
+        "counted": {"text": messages[0][3], "team": messages[0][2], "answer": kept["runs"]["full"][OURS][0][0]},
+        "safety_rule": next(line for line in kept["prompts"]["full"]["system"].split("\n") if "melting" in line).split(". ", 1)[1],
         "messages": len(messages),
         "safety_messages": sum(m[2] == "safety" for m in messages),
         "models": models,
@@ -196,9 +214,10 @@ def analyse(kept, messages):
         "long": {"model": SHORT, "limit": LIMIT, "count": len(cut),
                  "two_requests": sum(messages[i][1] == "two" for i in cut),
                  "several": sum(len(teams_in(r[0])) > 1 for r in long_rows),
-                 "example": next(({"text": messages[i][3], "answer": long_rows[i][0]} for i in cut if len(teams_in(long_rows[i][0])) > 1), None),
+                 "example": long_example, "teams_in_example": [w for w in re.findall(r"[a-z]+", long_example["answer"].lower()) if w in TEAMS],
                  "seconds": [r[3] for r in long_rows]},
         "short": {"model": SHORT, "limit": SHORT_LIMIT, **short, "better": better, "worse": worse,
+                  "example": next(r[0] for r, x in zip(short_rows, messages) if x[3] == long_example["text"]),
                   "cut": sum(r[2] >= SHORT_LIMIT for r in short_rows), "seconds": [r[3] for r in short_rows]},
         # Two models close with the examples and far apart without them.
         "pair": {"full": paired(right, "llama3.2:3b", "phi4-mini:3.8b"),
