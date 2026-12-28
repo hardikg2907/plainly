@@ -28,8 +28,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   // 115, because one file holds the text of all drills, about 0.6 KB for each.
   drill: { js: 115, html: 11 },
   project: { js: 117, html: 11 },
-  // 106, because the words page loads the text of every word, and the chapter on models has many.
-  words: { js: 106, html: 3 },
+  // 111, because the words page loads the text of every word, about 0.06 KB for each.
+  words: { js: 111, html: 3 },
   other: { js: 127, html: 11 },
 };
 export function kindOf(path: string) {
