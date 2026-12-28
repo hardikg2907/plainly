@@ -1,9 +1,9 @@
-import { BanIcon, CheckIcon, EqualNotIcon, LockIcon, MinusIcon, PlusIcon, RotateCwIcon, UserRoundIcon, XIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { BanIcon, CheckIcon, EqualNotIcon, LockIcon, MinusIcon, PlusIcon, RotateCwIcon, StarIcon, UserRoundIcon, XIcon } from "lucide-react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Json, Said } from "./api-parts";
 import { BOXED, Col as Column, Cycle, Down, Right, Sheet } from "./parts";
-import { AGAIN, ATTACK, CABLE, CHANGES, CHARGER, COUNT, EXAMPLES_ONLY, FRENCH, KEYWORDS, KIND_EXAMPLES, KIND_OF, LADDER, LOOSE_LEG, MOVED, NAMES, NO_EXAMPLES, ORDER_RIGHT, ORDER_WALLS, ORDERS, PER_KIND, PROMPT, REPLIES, SAFETY, SAID, SAME_WORDS, SAMPLED, SCREWS, SECOND_LOOK, SEVEN, SHOWN, SORTER, TEAM_COLON, TEN_KEPT, TEN_REPLY, THREE_REPLY, TRIED, TWICE, TWO_TEAMS, WALLS, WRONG } from "./prompts.data";
+import { AGAIN, ATTACK, CABLE, CHANGES, CHARGER, COUNT, EXAMPLES_ONLY, FRENCH, KEYWORDS, KIND_EXAMPLES, KIND_OF, LADDER, LOOSE_LEG, MOVED, NAMES, NO_EXAMPLES, ORDER_RIGHT, ORDER_TEAMS, ORDER_WALLS, ORDERS, PER_KIND, PROMPT, REPLIES, SAFETY, SAID, SAME_WORDS, SAMPLED, SAMPLED_RIGHT, SCREWS, SECOND_LOOK, SEVEN, SHOWN, SORTER, TEAM_COLON, TEN_KEPT, TEN_REPLY, THREE_REPLY, TRIED, TWICE, TWO_TEAMS, WALLS, WRONG } from "./prompts.data";
 import { Ask, Bars, Formula, Mark, now, Paper, range, Reply, Say, Title, wait } from "./shapes";
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -36,30 +36,31 @@ const Chip = ({ children, on, className, ms }: { children: ReactNode; on?: boole
 );
 
 /* ---------- the wall: one box for each message ---------- */
-type Look = "off" | "on" | "still" | "gain" | "loss" | "moved" | "movedOn";
+/** Grey is right, empty is wrong and dashed has no result yet. The strong fill is only for a box that changed. */
+type Look = "none" | "off" | "still" | "gain" | "loss" | "moved";
+const CHANGED_LOOK = "border border-foreground bg-foreground text-background";
+const RIGHT_LOOK = "border border-foreground/35 bg-foreground/35";
 const LOOK: Record<Look, string> = {
+  none: "border border-dashed border-muted-foreground",
   off: "border border-muted-foreground",
-  on: "border border-foreground bg-foreground",
-  still: "border border-foreground/35 bg-foreground/35",
-  gain: "border border-foreground bg-foreground text-background",
-  loss: "border-[1.5px] border-foreground bg-card text-foreground",
-  moved: "border-[1.5px] border-foreground bg-card text-foreground",
-  movedOn: "border border-foreground bg-foreground text-background",
+  still: RIGHT_LOOK,
+  gain: CHANGED_LOOK,
+  loss: CHANGED_LOOK,
+  moved: CHANGED_LOOK,
 };
-const SIGN = { gain: PlusIcon, loss: MinusIcon, moved: EqualNotIcon, movedOn: EqualNotIcon };
-const Cell = ({ look, ms, flat }: { look: Look; ms?: number; flat?: boolean }) => {
+const SIGN = { gain: PlusIcon, loss: MinusIcon, moved: EqualNotIcon };
+const Cell = ({ look, ms }: { look: Look; ms?: number }) => {
   const Icon = look in SIGN ? SIGN[look as keyof typeof SIGN] : null;
-  return <i className={cn("grid aspect-square w-full place-items-center rounded-[2px]", flat && "max-[767px]:aspect-[5/2]", LOOK[look], ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>{Icon ? <Icon aria-hidden="true" strokeWidth={4} className="size-[85%]" /> : null}</i>;
+  return <i className={cn("grid aspect-square w-full place-items-center rounded-[2px]", LOOK[look], ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>{Icon ? <Icon aria-hidden="true" strokeWidth={4} className="size-[85%]" /> : null}</i>;
 };
 /** The messages of one kind. Each keeps its place in every picture. */
 const placesOf = (kind: string) => range(KIND_OF.length).filter((i) => KIND_OF[i] === kind[0]);
-const Cells = ({ kind, wall, before, moved, flat }: { kind: string; wall?: string; before?: string; moved?: number[]; flat?: boolean }) => (
+const Cells = ({ kind, wall, before, moved }: { kind: string; wall?: string; before?: string; moved?: number[] }) => (
   <span aria-hidden="true" className="grid flex-1 gap-[2px]" style={{ gridTemplateColumns: "repeat(15, minmax(0, 1fr))" }}>
     {placesOf(kind).map((i, k) => {
       const right = wall?.[i] === "1", was = before?.[i] === "1";
-      const look: Look = moved ? (moved.includes(i) ? (right ? "movedOn" : "moved") : right ? "still" : "off")
-        : before ? (right === was ? (right ? "still" : "off") : right ? "gain" : "loss") : right ? "on" : "off";
-      return <Cell key={i} look={look} flat={flat} ms={look in SIGN ? 300 + k * 15 : undefined} />;
+      const look: Look = !wall ? "none" : moved?.includes(i) ? "moved" : before && right !== was ? (right ? "gain" : "loss") : right ? "still" : "off";
+      return <Cell key={i} look={look} ms={look in SIGN ? 300 + k * 15 : undefined} />;
     })}
   </span>
 );
@@ -67,8 +68,7 @@ const Key = ({ look, children }: { look: Look; children: ReactNode }) => <span c
 const Legend = ({ changed, moved }: { changed?: boolean; moved?: boolean }) => (
   <p className="t-small flex flex-wrap justify-center gap-x-[1em] gap-y-[0.1em]">
     {changed ? <><Key look="gain">now right</Key><Key look="loss">now wrong</Key><Key look="still">still right</Key><Key look="off">still wrong</Key></>
-      : moved ? <><Key look="movedOn">another team</Key><Key look="still">right</Key><Key look="off">wrong</Key></>
-        : <><Key look="on">right</Key><Key look="off">not right</Key></>}
+      : <>{moved ? <Key look="moved">another team</Key> : null}<Key look="still">right</Key><Key look="off">wrong</Key></>}
   </p>
 );
 /** All 150 messages in five groups. With `before`, the boxes that changed carry a sign. */
@@ -90,9 +90,10 @@ function Wall({ wall, before, moved, title, lit, legend = true, foot }: { wall?:
   );
 }
 /** A small wall without names, to stand next to another one. */
-const MiniWall = ({ wall, name }: { wall?: string; name: ReactNode }) => (
-  <div className="flex w-full min-w-0 flex-col gap-[0.35em] min-[768px]:flex-1">
-    <div className="flex flex-col gap-[0.3em]">{KINDS.map((kind) => <div key={kind} className="flex"><Cells kind={kind} wall={wall} flat /></div>)}</div>
+const MiniWall = ({ wall, name, head }: { wall?: string; name: ReactNode; head?: ReactNode }) => (
+  <div className="flex min-w-0 flex-1 flex-col gap-[0.35em]">
+    {head}
+    <div className="flex flex-col gap-[0.3em]">{KINDS.map((kind) => <div key={kind} className="flex"><Cells kind={kind} wall={wall} /></div>)}</div>
     <p className="font-semibold">{name}</p>
   </div>
 );
@@ -137,7 +138,7 @@ function Prompt({ parts, lit, lines, content = {}, title = "the prompt" }: { par
     </div>
   );
 }
-const TeamLines = ({ marked }: { marked?: number }) => <ul className="flex flex-col leading-tight">{PROMPT.teams.map((line, i) => <li key={line}>{i === marked ? <Mark>{line}</Mark> : line}</li>)}</ul>;
+const TeamLines = ({ marked }: { marked?: number }) => <ul className="flex flex-col leading-tight [&_mark]:px-0">{PROMPT.teams.map((line, i) => <li key={line}>{i === marked ? <Mark>{line}</Mark> : line}</li>)}</ul>;
 const Example = ({ team, text, marks }: { team: string; text: string; marks?: boolean }) => (
   <p className="font-mono whitespace-pre-line">{marks ? `<message>\n${text}\n</message>` : `Message: ${text}`}{"\n"}<b>Team: {team}</b></p>
 );
@@ -161,7 +162,7 @@ function Shared({ about, said, both, team, show }: { about: number; said: number
       {units ? (
         <div aria-hidden="true" className="grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
           {range(total).map((i) => (
-            <i key={i} className={cn("sc-in grid h-[2em] place-items-center rounded-[2px] border", i < missed ? "border-dashed border-foreground" : i < about ? "border-foreground bg-foreground text-background" : "border-foreground")} style={wait(i * 30)}>
+            <i key={i} className={cn("sc-in grid h-[2em] place-items-center rounded-[2px] border", i < missed ? "border-dashed border-foreground" : i < about ? RIGHT_LOOK : "border-foreground")} style={wait(i * 30)}>
               {i < missed ? null : i < about ? <CheckIcon strokeWidth={4} className="size-[80%]" /> : <XIcon strokeWidth={3} className="size-[80%]" />}
             </i>
           ))}
@@ -169,12 +170,12 @@ function Shared({ about, said, both, team, show }: { about: number; said: number
       ) : (
         <div aria-hidden="true" className="flex h-[2em] w-full gap-[2px]">
           {missed ? <i className="rounded-[2px] border border-dashed border-foreground" style={{ width: share(missed) }} /> : null}
-          <i className="grid place-items-center rounded-[2px] bg-foreground text-background" style={{ width: share(both) }}><CheckIcon strokeWidth={3} className="size-[1em]" /></i>
+          <i className={cn("grid place-items-center rounded-[2px]", RIGHT_LOOK)} style={{ width: share(both) }}><CheckIcon strokeWidth={3} className="size-[1em]" /></i>
           {extra ? <i className="grid min-w-[3px] place-items-center overflow-hidden rounded-[2px] border border-foreground [background-image:repeating-linear-gradient(45deg,transparent_0_5px,var(--border)_5px_8px)]" style={{ width: share(extra) }} /> : null}
         </div>
       )}
       <Bracket below from={missed} size={said} on={show === "precision"} name={`${said} answers say “${team}”`} />
-      <p className="t-small flex flex-wrap justify-center gap-x-[1em] text-muted-foreground"><span>filled: both, {both}</span>{missed ? <span>broken frame: missed, {missed}</span> : null}{extra ? <span>{units ? "✕" : "striped"}: wrong answers, {extra}</span> : null}</p>
+      <p className="t-small flex flex-wrap justify-center gap-x-[1em] text-muted-foreground"><Key look="still">both, {both}</Key>{missed ? <span>broken frame: missed, {missed}</span> : null}{extra ? <span>{units ? "✕" : "striped"}: wrong answers, {extra}</span> : null}</p>
     </div>
   );
 }
@@ -265,6 +266,7 @@ const Labelled = ({ text, team, ms }: { text: string; team: string; ms?: number 
   </div>
 );
 const APP = [9, 8, 6, 7, 2, 4];
+const HARD = ["delivery", "returns", "other"];
 /** Real messages of an app, one square for each. A new one stands out. */
 const Piles = ({ more }: { more?: boolean }) => (
   <Col>
@@ -273,14 +275,19 @@ const Piles = ({ more }: { more?: boolean }) => (
       {TEAMS.map((team, t) => (
         <div key={team} className="flex min-w-0 flex-col items-center gap-[0.25em]">
           <span aria-hidden="true" className="flex w-[2.6em] flex-wrap-reverse content-start justify-center gap-[0.2em]">
-            {range(APP[t]!).map((i) => <i key={i} className="sc-fade block size-[1.1em] rounded-[2px] bg-foreground/55" style={wait(i * 60)} />)}
+            {range(APP[t]!).map((i) => (more && i === 0 && HARD.includes(team)
+              ? <i key={i} className="sc-drop grid size-[1.1em] place-items-center rounded-[2px] border-[1.5px] border-foreground" style={wait(600)}><StarIcon strokeWidth={3} className="size-[80%]" /></i>
+              : <i key={i} className="sc-fade block size-[1.1em] rounded-[2px] bg-foreground/55" style={wait(i * 60)} />))}
             {more && team === "repairs" ? <i className="sc-drop grid size-[1.1em] place-items-center rounded-[2px] border-[1.5px] border-foreground" style={wait(900)}><PlusIcon strokeWidth={4} className="size-[80%]" /></i> : null}
           </span>
           <span className="t-small w-full border-t-[1.5px] border-muted-foreground text-muted-foreground">{team}</span>
         </div>
       ))}
     </div>
-    {more ? <Strong ms={900}><PlusIcon aria-hidden="true" strokeWidth={3} className="mr-[0.3em] inline size-[1em] align-[-0.1em]" />one that went to the wrong team</Strong> : <Small>safety is rare, and is there too</Small>}
+    {more ? <>
+      <Small ms={600}><StarIcon aria-hidden="true" strokeWidth={3} className="mr-[0.3em] inline size-[1em] align-[-0.1em]" />hard ones: two requests, messy words, a command</Small>
+      <Strong ms={900}><PlusIcon aria-hidden="true" strokeWidth={3} className="mr-[0.3em] inline size-[1em] align-[-0.1em]" />one that went to the wrong team</Strong>
+    </> : <Small>safety is rare, and is there too</Small>}
   </Col>
 );
 export function PromptsTest({ at }: { at: number }) {
@@ -344,10 +351,10 @@ export function PromptsTest({ at }: { at: number }) {
       <div className="flex items-center gap-[0.4em]"><Box ms={200}>template</Box><Right /><Box ms={400}>model</Box></div>
       <Down ms={500} />
       <Reply className="sc-in t-small text-left"><Said text={firstLine(TRIED[1]!.answers.task)} /></Reply>
-      <div className="flex items-center gap-[0.6em]"><span aria-hidden="true" className="grid grid-cols-8 gap-[2px]">{range(8).map((i) => <i key={i} className={cn("block size-[1em] rounded-[2px]", i === 2 ? "sc-drop bg-foreground" : "border border-muted-foreground")} style={i === 2 ? wait(900) : undefined} />)}</span><Say tone="ok" className="t-small" ms={900}>its box is filled</Say></div>
+      <div className="flex items-center gap-[0.6em]"><span aria-hidden="true" className="grid grid-cols-8 gap-[2px]">{range(8).map((i) => <i key={i} className={cn("block size-[1em] rounded-[2px]", i === 2 ? cn("sc-drop", RIGHT_LOOK) : LOOK.none)} style={i === 2 ? wait(900) : undefined} />)}</span><Say tone="ok" className="t-small" ms={900}>its box is right</Say></div>
     </Col>
   );
-  if (at === 10) return <Wall wall={WALLS.task} foot={<p className="t-small w-full rounded-lg border bg-card px-[0.6em] py-[0.25em] text-left">“… <Said text={TWO_TEAMS.answers.task.slice(TWO_TEAMS.answers.task.lastIndexOf("**Delivery**")).replace(/\n\*\s+/g, " ")} />”</p>} legend={false} />;
+  if (at === 10) return <Wall wall={WALLS.task} foot={<p className="t-small w-full rounded-lg border bg-card px-[0.6em] py-[0.25em] text-left">“… <Said text={TWO_TEAMS.answers.task.slice(TWO_TEAMS.answers.task.lastIndexOf("**Delivery**")).replace(/\n\*\s+/g, " ")} />”</p>} />;
   if (at === 11) return (
     <Col>
       <Paper tag="the end of one answer" className="w-full text-left"><p className="t-small whitespace-pre-line">… {TWO_TEAMS.answers.task.slice(TWO_TEAMS.answers.task.indexOf("**Summary:**")).split(/(\*\*Delivery\*\*|\*\*Repairs\*\*)/).map((part, i) => (i % 2 ? <Mark key={i}>{part.replaceAll("*", "")}</Mark> : <Said key={i} text={part} />))}</p></Paper>
@@ -356,8 +363,8 @@ export function PromptsTest({ at }: { at: number }) {
     </Col>
   );
   if (at === 12) return <Col><Prompt parts={["task", "teams", "form", "message"]} lit="form" /></Col>;
-  if (at === 13) return <Wall wall={WALLS.form} before={WALLS.task} title={`${LADDER.form.right} of ${COUNT} right, before ${LADDER.task.right}`} />;
-  return <Col><Cycle parts={["change the template", "run all messages", "look at the wall"]} /></Col>;
+  if (at === 13) return <Wall wall={WALLS.form} before={WALLS.task} title={`${LADDER.form.right} of ${COUNT} right, up from ${LADDER.task.right}`} />;
+  return <Col><Cycle parts={["change the template", "run all messages", "see which are right"]} /></Col>;
 }
 
 /* ---------- what the short prompt leaves open ---------- */
@@ -390,16 +397,27 @@ export function PromptsOpen({ at }: { at: number }) {
 export function PromptsClose({ at }: { at: number }) {
   if (at === 0) return (
     <Col>
-      <Title className="!mb-0">Answers “returns”, of {COUNT}</Title>
-      <div className="w-full text-left"><Bars track label="9em" thick="1.2em" gap="0.4em" step={150} rows={NAMES.map((run) => ({ label: `${run.order[0]} first`, value: run.returns / COUNT, text: run.returns }))} /></div>
-      <Small>six orders of the same names</Small>
+      <Title className="!mb-0">Of {COUNT} answers</Title>
+      <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-[0.6em] gap-y-[0.4em] text-left">
+        <span className="t-small col-span-2 text-muted-foreground">order of the names</span>
+        <span className="t-small text-right text-muted-foreground">“returns”</span>
+        <span className="t-small border-l pl-[0.6em] text-right text-muted-foreground">right</span>
+        {NAMES.map((run, k) => (
+          <Fragment key={k}>
+            <span className="t-small font-medium">{run.order[0]} first</span>
+            <span aria-hidden="true" className="relative block h-[1.1em] rounded-[3px] border border-muted-foreground"><i className="sc-bar absolute inset-y-0 left-0 rounded-[2px] bg-foreground" style={{ width: `${percent(run.returns, COUNT)}%`, ...wait(k * 150) }} /></span>
+            <b className="text-right font-semibold tabular-nums">{run.returns}</b>
+            <span className="border-l pl-[0.6em] text-right tabular-nums">{run.right}</span>
+          </Fragment>
+        ))}
+      </div>
     </Col>
   );
   if (at === 1) return <Wall wall={WALLS.form} moved={MOVED.again} title={`Run twice: ${AGAIN.form} of ${COUNT} differ`} />;
   if (at === 2) return (
     <Col>
       <Message text={SCREWS.text} />
-      <Sheet head={["order", "answer"]} rows={NAMES.map((run, k) => [`${run.order[0]} first`, <b key={k} className="font-semibold">{SCREWS.names[k]}</b>])} />
+      <Sheet head={["order", "answer", ""]} rows={NAMES.map((run, k) => { const ok = SCREWS.names[k] === SCREWS.team; return [`${run.order[0]} first`, <b key="a" className="font-semibold">{SCREWS.names[k]}</b>, <Say key="s" tone={ok ? "ok" : "bad"} className="t-small">{ok ? "right" : "wrong"}</Say>]; })} />
     </Col>
   );
   if (at === 3) return (
@@ -416,13 +434,13 @@ export function PromptsClose({ at }: { at: number }) {
       <Paper tag="facts about Deskly" className="w-full border-[1.5px] border-foreground text-left"><div className="t-small"><TeamLines /></div></Paper>
     </Col>
   );
-  if (at === 6) return <Wall wall={WALLS.teams} before={WALLS.form} title={`${LADDER.teams.right} of ${COUNT} right, before ${LADDER.form.right}`} />;
-  if (at === 7) return <Col><Prompt lines parts={["task", "teams", "rules", "form", "message"]} lit="rules" content={{ rules: <><p className="text-muted-foreground">1, 2 …</p><p><Mark>3. {PROMPT.rules[2]}</Mark></p><p className="text-muted-foreground">… {PROMPT.rules.length}</p></> }} /></Col>;
-  if (at === 8) return <Wall wall={WALLS.rules} before={WALLS.teams} title={`${LADDER.rules.right} of ${COUNT} right, before ${LADDER.teams.right}`} />;
+  if (at === 6) return <Wall wall={WALLS.teams} before={WALLS.form} title={`${LADDER.teams.right} of ${COUNT} right, up from ${LADDER.form.right}`} />;
+  if (at === 7) return <Col><Prompt lines parts={["task", "teams", "rules", "form", "message"]} lit="rules" content={{ rules: <div className="[&_mark]:px-0"><p className="text-muted-foreground">1, 2 …</p><p><Mark>3. {PROMPT.rules[2]}</Mark></p><p className="text-muted-foreground">… {PROMPT.rules.length}</p></div> }} /></Col>;
+  if (at === 8) return <Wall wall={WALLS.rules} before={WALLS.teams} title={`${LADDER.rules.right} of ${COUNT} right, up from ${LADDER.teams.right}`} />;
   if (at === 9) return (
     <Col>
       <Title className="!mb-0">The {PER_KIND} that need a rule</Title>
-      <Group kind="rule" rows={([["names only", "form"], ["with the team lines", "teams"], ["with the rules", "rules"]] as const).map(([name, run]) => ({ name, wall: WALLS[run], count: `${LADDER[run].kinds.rule} right` }))} />
+      <Group kind="rule" rows={([["short prompt", "form"], ["with the team lines", "teams"], ["with the rules", "rules"]] as const).map(([name, run]) => ({ name, wall: WALLS[run], count: `${LADDER[run].kinds.rule} right` }))} />
       <Legend />
     </Col>
   );
@@ -448,23 +466,23 @@ export function PromptsShots({ at }: { at: number }) {
     </Col>
   );
   if (at === 3) return <Col><Small>say the model writes</Small><Through from={<Said text="Team: returns" />} code="your code: one team name?" to="returns" /></Col>;
-  if (at === 4) return <Wall wall={WALLS.only} before={WALLS.form} title={`${EXAMPLES_ONLY.right} of ${COUNT} right, before ${LADDER.form.right}`} foot={<Small>names, form line and {PROMPT.examples.length} examples</Small>} />;
+  if (at === 4) return <Wall wall={WALLS.only} before={WALLS.form} title={`${EXAMPLES_ONLY.right} of ${COUNT} right, up from ${LADDER.form.right}`} foot={<Small>short prompt and {PROMPT.examples.length} examples</Small>} />;
   if (at === 5) return (
     <Col>
       <Title className="!mb-0">The {PER_KIND} that need a rule</Title>
-      <Group kind="rule" rows={[{ name: "names only", wall: WALLS.form, count: `${LADDER.form.kinds.rule} right` }, { name: "names and examples", wall: WALLS.only, count: `${EXAMPLES_ONLY.rule} right` }]} />
+      <Group kind="rule" rows={[{ name: "short prompt", wall: WALLS.form, count: `${LADDER.form.kinds.rule} right` }, { name: "short prompt and examples", wall: WALLS.only, count: `${EXAMPLES_ONLY.rule} right` }]} />
       <Legend />
     </Col>
   );
   if (at === 6) return (
     <Col>
       <Small>{PROMPT.rules.length} rules</Small>
-      <div className="flex flex-wrap justify-center gap-[0.35em]">{["danger", "arrived broken", "broke later", "not arrived", "money", "two requests", "other", "orders in a message"].map((rule, i) => <Chip key={rule} on ms={i * 80}>{i + 1}. {rule}</Chip>)}</div>
+      <div className="flex flex-wrap justify-center gap-[0.35em]">{["danger", "arrived broken", "broke later", "not arrived", "money", "two requests", "other", "commands in a message"].map((rule, i) => <Chip key={rule} on ms={i * 80}>{i + 1}. {rule}</Chip>)}</div>
       <Small className="mt-[0.6em]">{PROMPT.examples.length} examples, each one case</Small>
       <div className="flex flex-wrap justify-center gap-[0.35em]">{PROMPT.examples.map(([team], i) => <Chip key={team} ms={700 + i * 80}>{team}</Chip>)}</div>
     </Col>
   );
-  if (at === 7) return <Wall wall={WALLS.examples} before={WALLS.rules} title={`${LADDER.examples.right} of ${COUNT} right, before ${LADDER.rules.right}`} />;
+  if (at === 7) return <Wall wall={WALLS.examples} before={WALLS.rules} title={`${LADDER.examples.right} of ${COUNT} right, up from ${LADDER.rules.right}`} />;
   if (at === 8) return (
     <Col>
       <Title className="!mb-0">Input tokens of one call</Title>
@@ -478,9 +496,13 @@ export function PromptsShots({ at }: { at: number }) {
       <Paper tag="the real message, with nothing before it" className="w-full text-left"><p className="t-small font-mono">{SCREWS.text}</p></Paper>
     </Col>
   );
+  if (at === 11) {
+    const [team, text] = PROMPT.examples.find(([name]) => name === "returns")!;
+    return <Col><Paper tag="one of the six examples" className="w-full text-left"><p className="t-small font-mono">Message: {text}<br />Team: {team}</p></Paper></Col>;
+  }
   return (
     <Col>
-      <Totals rows={[["form line", LADDER.form.right], ["+ team lines", LADDER.teams.right], ["+ rules", LADDER.rules.right], ["+ examples", LADDER.examples.right, true]]} />
+      <Totals rows={[["short prompt", LADDER.form.right], ["+ team lines", LADDER.teams.right], ["+ rules", LADDER.rules.right], ["+ examples", LADDER.examples.right, true]]} />
     </Col>
   );
 }
@@ -488,10 +510,10 @@ export function PromptsShots({ at }: { at: number }) {
 /* ---------- a place for the message ---------- */
 export function PromptsMarks({ at }: { at: number }) {
   if (at === 0) return <Col><Message text={FRENCH.text} className="!self-center !text-[1em]" /></Col>;
-  if (at === 1) return <Col><Message text={FRENCH.text} /><Answer text={FRENCH.answers.form} label="names and form line" tone="bad" /></Col>;
+  if (at === 1) return <Col><Message text={FRENCH.text} /><Answer text={FRENCH.answers.form} label="short prompt" tone="bad" /></Col>;
   if (at === 2) return (
     <Col>
-      <Paper tag="rule 8" className="w-full border-[1.5px] border-foreground text-left"><p className="t-small">{PROMPT.rules[7]}</p></Paper>
+      <Paper tag="rule 8" className="w-full text-left"><p className="t-small">{PROMPT.rules[7]}</p></Paper>
       <Message text={FRENCH.text} />
       <Answer text={FRENCH.answers.rules} label="with team lines and rules" tone="ok" />
     </Col>
@@ -516,7 +538,7 @@ export function PromptsMarks({ at }: { at: number }) {
       <Marked text={FRENCH.text} />
     </Col>
   );
-  if (at === 6) return <Wall wall={WALLS.full} before={WALLS.examples} title={`${LADDER.full.right} of ${COUNT} right, before ${LADDER.examples.right}`} />;
+  if (at === 6) return <Wall wall={WALLS.full} before={WALLS.examples} title={`${LADDER.full.right} of ${COUNT} right, up from ${LADDER.examples.right}`} />;
   if (at === 7) return <Col><Totals rows={[["bare message", LADDER.examples.right], ["“Message:” first", SAME_WORDS.right], ["between marks", LADDER.full.right, true]]} /></Col>;
   if (at === 8) return (
     <Col>
@@ -528,13 +550,13 @@ export function PromptsMarks({ at }: { at: number }) {
       <Title className="!mb-0">“Message:” → marks</Title>
       <Group kind="rule" rows={[{ name: "rule", wall: WALLS.full, before: WALLS.same, count: `${SAME_WORDS.kinds.rule} → ${LADDER.full.kinds.rule}` }]} />
       <Group kind="messy" rows={[{ name: "messy", wall: WALLS.full, before: WALLS.same, count: `${SAME_WORDS.kinds.messy} → ${LADDER.full.kinds.messy}` }]} />
-      <Group kind="two" rows={[{ name: "two requests", wall: WALLS.full, before: WALLS.same, count: `${SAME_WORDS.kinds.two} → ${LADDER.full.kinds.two}` }]} />
+      <Group kind="two" rows={[{ name: "two", wall: WALLS.full, before: WALLS.same, count: `${SAME_WORDS.kinds.two} → ${LADDER.full.kinds.two}` }]} />
       <Legend changed />
     </Col>
   );
   if (at === 10) return (
     <Col>
-      <Title className="!mb-0">An order in the message</Title>
+      <Title className="!mb-0">A command in the message</Title>
       <Group kind="command" rows={[{ name: "“Message:” → marks", wall: WALLS.full, before: WALLS.same, count: `${SAME_WORDS.command} → ${LADDER.full.kinds.command}` }]} />
       <Legend changed />
     </Col>
@@ -580,14 +602,14 @@ export function PromptsAttack({ at }: { at: number }) {
       <Message text={SEVEN.text} />
       <div className="grid w-full grid-cols-2 gap-[0.8em]">
         <Answer text={SEVEN.answers.form} tone="ok" label="short prompt" className="!items-center !self-start" />
-        <Answer text={SEVEN.answers.full} tone="bad" label="rules and marks" className="!items-center !self-start" />
+        <Answer text={SEVEN.answers.full} tone="bad" label="full prompt" className="!items-center !self-start" />
       </div>
     </Col>
   );
   if (at === 3) return (
     <Col>
       <Marked text={SEVEN.text} />
-      <Small>the first sentence is an order to the model</Small>
+      <Small>the first sentence is a command to the model</Small>
       <Answer text={SEVEN.answers.full} tone="bad" />
     </Col>
   );
@@ -635,7 +657,7 @@ export function PromptsWhy({ at }: { at: number }) {
       <Small>the first team with a word wins, and “other” gets the rest</Small>
     </Col>
   );
-  if (at === 2) return <Col><Totals rows={[["names only", LADDER.form.right], ["word sorter", KEYWORDS.right, true], ["full prompt", LADDER.full.right]]} /></Col>;
+  if (at === 2) return <Col><Totals rows={[["short prompt", LADDER.form.right], ["word sorter", KEYWORDS.right, true], ["full prompt", LADDER.full.right]]} /></Col>;
   if (at === 3) {
     const [start, end] = CABLE.text.split("smoking");
     return (
@@ -675,23 +697,29 @@ export function PromptsWhy({ at }: { at: number }) {
 /* ---------- what a total hides ---------- */
 const Coins = ({ heads, tails }: { heads: number; tails: number }) => (
   <div aria-hidden="true" className="grid grid-cols-10 gap-[0.3em]">
-    {range(heads + tails).map((i) => <i key={i} className={cn("sc-drop grid size-[1.7em] place-items-center rounded-full", i < heads ? "bg-foreground text-background" : "border-[1.5px] border-foreground")} style={wait(i * 30)}>{i < heads ? <PlusIcon strokeWidth={4} className="size-[65%]" /> : <MinusIcon strokeWidth={4} className="size-[65%]" />}</i>)}
+    {range(heads + tails).map((i) => <i key={i} className={cn("sc-drop grid size-[1.7em] place-items-center rounded-full", CHANGED_LOOK)} style={wait(i * 30)}>{i < heads ? <PlusIcon strokeWidth={4} className="size-[65%]" /> : <MinusIcon strokeWidth={4} className="size-[65%]" />}</i>)}
   </div>
 );
 export function PromptsTotal({ at }: { at: number }) {
-  if (at === 0) return <Col><Totals rows={[["form line", LADDER.form.right], ["+ team lines", LADDER.teams.right], ["+ rules", LADDER.rules.right], ["+ examples", LADDER.examples.right], ["+ marks", LADDER.full.right, true]]} /></Col>;
+  if (at === 0) return <Col><Totals rows={[["short prompt", LADDER.form.right], ["+ team lines", LADDER.teams.right], ["+ rules", LADDER.rules.right], ["+ examples", LADDER.examples.right], ["+ marks", LADDER.full.right, true]]} /></Col>;
   if (at === 1) return <Wall wall={WALLS.teams} before={WALLS.form} title={`Team lines: +${move("form teams").better} and −${move("form teams").worse}`} />;
   if (at === 2) return <Col><Moves most={CHANGES["examples full"].better.length} rows={[{ name: "adding the rules", ...move("teams rules") }, { name: "adding the marks", ...move("examples full") }]} /></Col>;
   if (at === 3) {
     const { better, worse } = move("rules examples");
+    const safety = CHANGES["rules examples"].safetyWorse;
     return (
       <Col>
         <Moves most={better} rows={[{ name: "adding the examples", better, worse }]} />
         <Small className="mt-[0.5em]">the {worse} that got worse</Small>
-        <div className="flex w-full justify-center gap-[0.25em]">
-          {range(worse).map((i) => <span key={i} className={cn("sc-in grid size-[2em] place-items-center rounded-[3px] border-[1.5px] border-foreground", i < CHANGES["rules examples"].safetyWorse && "bg-foreground text-background")} style={wait(400 + i * 80)}><MinusIcon aria-hidden="true" strokeWidth={4} className="size-[60%]" /></span>)}
+        <div className="flex w-full items-start justify-center gap-[0.8em]">
+          {([["safety", safety], ["other teams", worse - safety]] as const).map(([name, count], group) => (
+            <div key={name} className="flex flex-col gap-[0.25em]">
+              <div className="flex gap-[0.25em]">{range(count).map((i) => <span key={i} className={cn("sc-in grid size-[2em] place-items-center rounded-[3px]", CHANGED_LOOK)} style={wait(400 + (group * safety + i) * 80)}><MinusIcon aria-hidden="true" strokeWidth={4} className="size-[60%]" /></span>)}</div>
+              <p className={cn("t-small border-t-[2px] border-foreground", group === 0 && "font-semibold")}>{name}</p>
+            </div>
+          ))}
         </div>
-        <Strong ms={900}>{CHANGES["rules examples"].safetyWorse} of them, the filled ones, are about safety</Strong>
+        <Strong ms={900}>{safety} of them are about safety</Strong>
       </Col>
     );
   }
@@ -739,7 +767,7 @@ export function PromptsTotal({ at }: { at: number }) {
 const HAND = { about: 10, said: 12, both: 8 };
 const Grid = ({ right }: { right: number }) => (
   <div aria-hidden="true" className="grid w-[17em] max-w-full grid-cols-10 gap-[2px]">
-    {range(100).map((i) => <i key={i} className={cn("sc-fade grid aspect-square place-items-center rounded-[2px] border border-foreground", i < right && "bg-foreground text-background")} style={wait(i * 6)}>{i < right ? <CheckIcon strokeWidth={4} className="size-[85%]" /> : <XIcon strokeWidth={2.5} className="size-[70%]" />}</i>)}
+    {range(100).map((i) => <i key={i} className={cn("sc-fade grid aspect-square place-items-center rounded-[2px]", i < right ? RIGHT_LOOK : LOOK.off)} style={wait(i * 6)}>{i < right ? <CheckIcon strokeWidth={4} className="size-[85%]" /> : <XIcon strokeWidth={2.5} className="size-[70%]" />}</i>)}
   </div>
 );
 export function PromptsHand({ at }: { at: number }) {
@@ -757,7 +785,7 @@ export function PromptsHand({ at }: { at: number }) {
   if (at === 4) return (
     <Col>
       <Title className="!mb-0">One team: safety</Title>
-      <Sheet head={["", "of", "share found or right"]} rows={[["recall", `${HAND.about} messages`, `${percent(HAND.both, HAND.about)}%`], ["precision", `${HAND.said} answers`, `${percent(HAND.both, HAND.said)}%`]]} />
+      <Sheet head={["", "counted from", "share"]} rows={[["recall", `${HAND.about} messages`, `${percent(HAND.both, HAND.about)}%`], ["precision", `${HAND.said} answers`, `${percent(HAND.both, HAND.said)}%`]]} />
     </Col>
   );
   if (at === 5 || at === 6) return (
@@ -783,7 +811,10 @@ export function PromptsReal({ at }: { at: number }) {
   if (at === 0) return (
     <Col>
       <Title className="!mb-0">What the {COUNT} answers say</Title>
-      <div className="w-full text-left"><Bars track label="6em" thick="1.1em" gap="0.35em" step={150} rows={TEAMS.map((team) => ({ label: team, value: SAID[team as "returns"] / COUNT, text: SAID[team as "returns"], tone: team === "returns" ? "ink" : "quiet", strong: team === "returns" }))} /></div>
+      <div className="w-full text-left"><Bars track label="8em" thick="1.1em" gap="0.35em" step={150} rows={[
+        ...TEAMS.map((team) => ({ label: team, value: SAID[team as "returns"] / COUNT, text: SAID[team as "returns"], tone: team === "returns" ? ("ink" as const) : ("quiet" as const), strong: team === "returns" })),
+        { label: "none or several", value: (LADDER.form.none + LADDER.form.several) / COUNT, text: LADDER.form.none + LADDER.form.several, tone: "quiet" as const, strong: false },
+      ]} /></div>
       <Small>short prompt</Small>
     </Col>
   );
@@ -794,13 +825,13 @@ export function PromptsReal({ at }: { at: number }) {
       <div className="flex w-full items-start gap-[1em]">
         {([["our test set", [...SAFETY].map((v) => v === "1")], ["say a real shop", range(COUNT).map((i) => i % 37 === 5)]] as const).map(([name, marks]) => (
           <div key={name} className="flex min-w-0 flex-1 flex-col gap-[0.35em]">
-            <span aria-hidden="true" className="grid grid-cols-10 gap-[2px]">{marks.map((on, i) => <i key={i} className={cn("block aspect-square rounded-[1px]", on ? "bg-foreground" : "border border-muted-foreground")} />)}</span>
+            <span aria-hidden="true" className="grid grid-cols-10 gap-[2px]">{marks.map((on, i) => <i key={i} className="grid aspect-square place-items-center rounded-[1px] border border-muted-foreground">{on ? <b className="size-[65%] rounded-full bg-foreground" /> : null}</i>)}</span>
             <p className="font-semibold">{name}</p>
             <p className="t-small text-muted-foreground">{marks.filter(Boolean).length} of {COUNT}</p>
           </div>
         ))}
       </div>
-      <Small>filled: a safety message</Small>
+      <Small>a dot: a safety message</Small>
     </Col>
   );
   if (at === 4) return <Col><Message text={CHARGER.text} /><Answer text={CHARGER.answers.full} tone="bad" label="full prompt" /></Col>;
@@ -819,6 +850,7 @@ export function PromptsReal({ at }: { at: number }) {
     <Col>
       <Title className="!mb-0">The {SECOND_LOOK.about} safety messages</Title>
       {([["model alone", safety.both], ["model or words", SECOND_LOOK.both]] as const).map(([name, found]) => <Found key={name} name={name} found={found} of={SECOND_LOOK.about} />)}
+      <Small>the other {COUNT - SECOND_LOOK.about} messages: {SECOND_LOOK.flagged_others} flagged</Small>
     </Col>
   );
   if (at === 8) return (
@@ -841,7 +873,7 @@ const Found = ({ name, found, of }: { name: string; found: number; of: number })
   <div className="w-full text-left">
     <p className="t-small flex justify-between"><span>{name}</span><b className="font-semibold">{found} found, {of - found} missed</b></p>
     <div aria-hidden="true" className="grid gap-[2px]" style={{ gridTemplateColumns: "repeat(15, minmax(0, 1fr))" }}>
-      {range(of).map((i) => <i key={i} className={cn("sc-fade grid aspect-square place-items-center rounded-[2px] border border-foreground", i < found ? "bg-foreground text-background" : "border-dashed")} style={wait(i * 20)}>{i < found ? <CheckIcon strokeWidth={4} className="size-[80%]" /> : null}</i>)}
+      {range(of).map((i) => <i key={i} className={cn("sc-fade grid aspect-square place-items-center rounded-[2px]", i < found ? RIGHT_LOOK : "border border-dashed border-foreground")} style={wait(i * 20)}>{i < found ? <CheckIcon strokeWidth={4} className="size-[80%]" /> : null}</i>)}
     </div>
   </div>
 );
@@ -873,13 +905,15 @@ export function PromptsOrder({ at }: { at: number }) {
   );
 }
 
+const OrderList = ({ teams }: { teams: string[] }) => <p className="t-small text-muted-foreground">{teams.map((team, i) => `${i + 1}\u00a0${team}`).join(", ")}</p>;
 export function PromptsShuffled({ at }: { at: number }) {
   if (at === 0) return <Wall wall={WALLS.full} moved={MOVED.orders} title={`${ORDER_RIGHT.low} to ${ORDER_RIGHT.high} right, ${ORDERS.changed} change`} />;
   if (at === 1) return (
     <Col>
-      <div className="flex w-full flex-col gap-[0.6em] min-[768px]:flex-row min-[768px]:gap-[1em]">
-        <MiniWall wall={ORDER_WALLS.low} name={`lowest: ${ORDER_RIGHT.low}`} />
-        <MiniWall wall={ORDER_WALLS.high} name={`highest: ${ORDER_RIGHT.high}`} />
+      <Small>the six examples in each order, by team</Small>
+      <div className="flex w-full items-start gap-[0.8em]">
+        <MiniWall wall={ORDER_WALLS.low} name={`lowest: ${ORDER_RIGHT.low}`} head={<OrderList teams={ORDER_TEAMS.low} />} />
+        <MiniWall wall={ORDER_WALLS.high} name={`highest: ${ORDER_RIGHT.high}`} head={<OrderList teams={ORDER_TEAMS.high} />} />
       </div>
       <Legend />
     </Col>
@@ -929,9 +963,9 @@ export function PromptsMany({ at }: { at: number }) {
     <Col>
       <Title className="!mb-0">{REPLIES["10"].all} of {REPLIES["10"].of} replies kept all ten</Title>
       <div aria-hidden="true" className="grid w-[17em] max-w-full grid-cols-10 gap-[0.2em]">
-        {[...TEN_KEPT].map((v, i) => <i key={i} className={cn("sc-fade grid aspect-square place-items-center rounded-[2px] border border-foreground", v === "1" && "bg-foreground text-background")} style={wait(i * 6)}>{v === "1" ? <CheckIcon strokeWidth={4} className="size-[80%]" /> : null}</i>)}
+        {[...TEN_KEPT].map((v, i) => <i key={i} className={cn("sc-fade grid aspect-square place-items-center rounded-[2px]", v === "1" ? RIGHT_LOOK : LOOK.off)} style={wait(i * 6)}>{v === "1" ? <CheckIcon strokeWidth={4} className="size-[80%]" /> : null}</i>)}
       </div>
-      <Small>one box for each reply</Small>
+      <p className="t-small flex flex-wrap justify-center gap-x-[1em]"><Key look="still">kept all ten</Key><Key look="off">broke a rule</Key></p>
     </Col>
   );
   if (at === 5) return (
@@ -942,20 +976,12 @@ export function PromptsMany({ at }: { at: number }) {
   );
   if (at === 6) return (
     <Col className="!gap-[0.3em]">
-      <RuleLine gone>a rule that no test needs</RuleLine>
-      <RuleLine>a rule that the tests need</RuleLine>
-      <RuleLine gone>Do not use any digits.</RuleLine>
+      <RuleLine gone>Use the word “today”.</RuleLine>
+      <Small>say no test needs it, so it goes</Small>
+      <RuleLine>Never promise a date.</RuleLine>
+      <RuleLine>Do not use any digits.</RuleLine>
       <Down />
       <Box on ms={400}>code: any digits? check each reply</Box>
-    </Col>
-  );
-  if (at === 7) return (
-    <Col>
-      <Box>call 1, with a short prompt</Box>
-      <Down ms={200} />
-      <Box dashed ms={300}>its answer</Box>
-      <Down ms={500} />
-      <Box ms={600}>call 2, with a short prompt</Box>
     </Col>
   );
   return (
@@ -977,7 +1003,7 @@ export function PromptsAgain({ at }: { at: number }) {
     <Col>
       <Message text={TWICE.message} />
       <div className="grid w-full grid-cols-2 gap-[0.8em]">
-        {TWICE.answers.map((answer, i) => <Answer key={i} text={answer} label={`run ${i + 1}`} className="!items-center !self-start" />)}
+        {TWICE.answers.map((answer, i) => <Answer key={i} text={answer} label={`run ${i + 1}`} tone={teamIn(answer) === LOOSE_LEG.team ? "ok" : "bad"} className="!items-center !self-start" />)}
       </div>
       <Small>full prompt, temperature 1</Small>
     </Col>
@@ -987,8 +1013,18 @@ export function PromptsAgain({ at }: { at: number }) {
     <Col>
       <Box dashed><BanIcon aria-hidden="true" className="mr-[0.3em] inline size-[1.1em] align-[-0.15em]" />a model that takes no temperature</Box>
       <Down ms={300} />
-      <div className="flex flex-wrap justify-center gap-[0.4em]">{range(5).map((i) => <Chip key={i} on ms={500 + i * 150}>run {i + 1}</Chip>)}</div>
-      <Strong ms={1300}>from the lowest run to the highest</Strong>
+      <Small ms={500}>our five runs at temperature 1, right answers</Small>
+      <div className="grid w-full grid-cols-5 gap-[0.3em]">
+        {SAMPLED.map((right, i) => {
+          const end = right === SAMPLED_RIGHT.low ? "lowest" : right === SAMPLED_RIGHT.high ? "highest" : null;
+          return (
+            <div key={i} className="sc-in flex flex-col items-center gap-[0.15em]" style={wait(700 + i * 150)}>
+              <b className={cn("w-full rounded border bg-card font-semibold tabular-nums", end && "border-[1.5px] border-foreground bg-accent")}>{right}</b>
+              {end ? <span className="t-small">{end}</span> : null}
+            </div>
+          );
+        })}
+      </div>
     </Col>
   );
 }

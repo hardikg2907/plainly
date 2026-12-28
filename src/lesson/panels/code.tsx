@@ -17,7 +17,7 @@ export const python = (line: string) =>
   );
 
 /** `paint` gives the colours of another language. `wrap` is for prose, such as a prompt. A text with a `copy` name is too long for a screen, so it opens on a press. */
-export default function Code({ text, mark = [], note, wrap, copy, paint = colour }: Extract<Panel, { p: "code" }> & { paint?: typeof colour }) {
+export default function Code({ text, mark = [], note, wrap, copy, parts, paint = colour }: Extract<Panel, { p: "code" }> & { paint?: typeof colour }) {
   const shown = (
     <pre tabIndex={0} aria-label="Code example" className={cn("overflow-x-auto rounded-lg border bg-card py-3 font-mono text-sm leading-7", wrap && "whitespace-pre-wrap", copy && "overflow-y-auto [[open]_&]:max-h-[55dvh] max-[767px]:[[open]_&]:max-h-[30dvh]")}>
       <code>
@@ -31,6 +31,11 @@ export default function Code({ text, mark = [], note, wrap, copy, paint = colour
   );
   return (
     <>
+      {parts ? (
+        <ol className="mb-3 flex flex-col gap-1">
+          {[...parts.fixed, parts.last].map((part, i) => <li key={part} className={cn("rounded border px-3 py-0.5 text-sm", i === parts.fixed.length ? "border-dashed border-foreground font-semibold" : "bg-card")}>{part}</li>)}
+        </ol>
+      ) : null}
       {copy ? <><Copy text={text} name={copy} /><Closed title={`Read ${copy}`} quiet>{shown}</Closed></> : shown}
       {note ? <Label className="mt-2">{note}</Label> : null}
     </>
