@@ -37,6 +37,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/fail.json`: a model of 1,000 apps that call one server in the same second, with three ways to wait, also against a server that is down at first. It is calculated, not measured. Build it with `scripts/simulate_herd.py`.
 - `src/data/fail-libs.json`: what `anthropic` 2.25.0 and `openai` 3.76.1 do by themselves when a call fails, against a pretend server. Make it with `scripts/measure_libs.py`.
 - `src/data/choose.json`: six small models on the 150 labelled messages of `src/data/choose-answers.json`, with right answers, safety messages, times, intervals, a cascade and a limit of 10 output tokens. Calculate it with `scripts/measure_choose.py`, which asks no model unless it gets `--ask`.
+- `src/data/think.json`: 160 sums and 96 questions, with the answers of `qwen3.5:2b` and `qwen3:1.7b`: only the answer, steps first and thinking. `scripts/measure_think.py` counts them, writes `public/data/think_runs.json` for the build, and asks again with `--ask`.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
 These are one small model, one embedding model and 40 short pages. They show what can happen. They prove nothing about all models.
@@ -1095,6 +1096,48 @@ Conditions of these measurements:
 - The limit of 10 output tokens was chosen after its effect on the long answers was seen, on the same 150 messages.
 - The answers of `qwen3.5:2b` are the stored ones of the lesson `prompts`. Without examples it has 111 right here.
 - Not tested: other hardware, other seeds, a real load, new messages, a hosted model.
+
+## Reasoning models
+
+The lesson `think` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat, keep | A model writes one token at a time, and each token takes one forward pass of the same size. | fact | follows from | The lessons `inside` and `running`. See their tables. |
+| beat | A written result is text that later passes read, so steps first give the answer more calculation. | fact | supported | [Merrill and Sabharwal](https://arxiv.org/abs/2310.07923): “the model can use each intermediate token as a kind of recurrent state”. It is theory. Our sums fit it, and do not prove it. |
+| beat, question | With 5 prices: 2 of 40 right with only the answer, 40 of 40 with steps first. With 2 prices: 34 and 33. | measured | supported | `think.json`: `sum-only` and `sum-steps`. |
+| beat | All 25 wrong totals of three prices end in the right digit. | measured | supported | `think.json`. |
+| beat | Reasoning models learned to write steps after pretraining, from rewards for answers that a check can mark. | fact | follows from | The lesson `post`. See its table. |
+| beat | Many APIs show only a summary of the thinking, or nothing. | fact | supported | [OpenAI, reasoning models](https://developers.openai.com/api/docs/guides/reasoning): “While we don't expose the raw reasoning tokens emitted by the model, you can view a summary of the model's reasoning”. [Anthropic, thinking](https://platform.claude.com/docs/en/build-with-claude/thinking): “A block holds a summary or no text, never the raw thinking.” |
+| beat | DeepSeek returns all of the thinking. | fact | supported | [DeepSeek, thinking mode](https://api-docs.deepseek.com/guides/thinking_mode): “the chain-of-thought content is returned via the reasoning_content parameter”. |
+| beat, question | Thinking is billed as output, also when the API shows none of it. | fact | supported | [Anthropic, pricing of thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/pricing): “You pay for all thinking as output tokens, whether or not you see it.” |
+| beat, guess | The 96 questions: right answers and output tokens of `qwen3:1.7b` in three ways. | measured | supported | `think.json`. The questions with several steps ran twice. |
+| beat | Thinking got 4 questions with one step better and 3 worse, and 11 with several steps better and none worse, compared with steps first. | measured | supported | `think.json`, question by question. |
+| beat | Effort guides how much a model thinks. It is not an exact count of tokens. | fact | supported | [Anthropic, effort](https://platform.claude.com/docs/en/build-with-claude/effort): “Effort is a behavioral signal, not a strict token budget.” |
+| beat | Some newer models cannot switch thinking off. | fact | supported | [Anthropic, effort](https://platform.claude.com/docs/en/build-with-claude/effort): “Adaptive thinking is always on”, for Claude Opus 5.6 and Claude Sonnet 5.6. |
+| beat, popover | On newer Anthropic models you set an effort, not a number of thinking tokens. | fact | supported | [Anthropic, adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive): “Adaptive thinking takes no `budget_tokens`.” |
+| beat | Before reasoning models, people asked for steps with one line. In 2022 it took a large model from 10.4% to 40.7% on GSM8K. | number | supported | [Kojima and others](https://arxiv.org/abs/2205.11916): “increasing the accuracy on MultiArith from 17.7% to 78.7% and GSM8K from 10.4% to 40.7%”. |
+| beat | A row of dots, and steps written after the answer, did about as well as no extra text. | fact | supported | [Wei and others](https://arxiv.org/abs/2201.11903), section 3.3: the dots perform “about the same as the baseline”, and so does reasoning after the answer. |
+| beat | In 2022, asking for steps worked only with very large models. | fact | supported | [Wei and others](https://arxiv.org/abs/2201.11903): “does not positively impact performance for small models, and only yields performance gains when used with models of ∼100B parameters”. |
+| beat, guess, question | Thinking counts toward the output limit, and can use all of it before the answer. | fact | supported | [Anthropic, thinking](https://platform.claude.com/docs/en/build-with-claude/thinking): “Long thinking can use all of `max_tokens` before the answer starts.” |
+| guess, beat | With a limit of 256, 512, 1,024, 2,048 and 4,096 tokens: 32, 29, 13, 6 and 0 of 32 replies would hold no answer. | number | supported | `think.json`: counted from the long runs of the first pass. The second gives 14 at 1,024. |
+| beat | `qwen3.5:2b` left 17 of 20 replies empty at 4,096 tokens. The 3 that finished were right. | measured | supported | `think.json`: `ours-thinking`. |
+| beat | Its maker warns that the model can fail to stop thinking. | fact | supported | [Qwen3.5-2B model card](https://huggingface.co/Qwen/Qwen3.5-2B): “more prone to entering thinking loops compared to other Qwen3.5 models, which may prevent it from terminating generation properly”. |
+| beat | OpenAI suggests at least 25,000 tokens of room to start. | number | supported | [OpenAI, reasoning models](https://developers.openai.com/api/docs/guides/reasoning): “reserving at least 25,000 tokens for reasoning and outputs when you start experimenting”. |
+| beat, case | When the model used a hint, its thoughts named it in 25% of cases for Claude 3.7 Sonnet and 39% for DeepSeek R1. | number | supported | [Chen and others](https://arxiv.org/abs/2505.05410): “25% for Claude 3.7 Sonnet and 39% for DeepSeek R1”. [Anthropic](https://www.anthropic.com/research/reasoning-models-dont-say-think) names the limits of the tests: multiple-choice questions, and somewhat contrived scenarios. |
+| beat | Taking the most common answer of several sampled tries is self-consistency. | fact | supported | [Wang and others](https://arxiv.org/abs/2203.11171): “selects the most consistent answer by marginalizing out the sampled reasoning paths”. |
+| beat | If one try is right 70 times in 100 and all wrong tries agree, at least 3 of 5 are right about 84 times in 100. | number | supported | Computed: the chance of 3 or more of 5 at 0.7 is 0.837. |
+| beat | Give a reasoning model the goal and the limits, not each step. | advice | supported | [OpenAI, reasoning models](https://developers.openai.com/api/docs/guides/reasoning): “a clear goal, strong constraints, and an explicit output contract without prescribing every intermediate step”. [Anthropic, prompting](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): “think thoroughly” often does better than a plan by hand. |
+| beat | With Claude Sonnet 5.6, asking for a direct answer can cause mistakes in calculations with several steps. | fact | supported | [Anthropic, adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive): “On Claude Sonnet 5.6, asking for a direct answer can cause mistakes in multistep calculations.” |
+
+Conditions of these measurements:
+- Ollama, `/api/chat`, on an Apple M5 with 16 GB, one model at a time. `num_ctx` 8192, `num_predict` 4096.
+- The sums: `qwen3.5:2b`, thinking off, temperature 0, seed 1. The prices are random numbers of three digits.
+- The 96 questions: written by us, about one made-up shop. Each run used the maker’s settings for its mode, with one seed for each question. `think.json` holds them.
+- One run of each question, and two for the questions with several steps. With 32 questions, a gap of one or two answers can be chance.
+- `qwen3:1.7b` often wrote a short calculation when asked for only the answer: in 26 of 32 answers to the questions with several steps. So “only the answer” is not always one go.
+- Only 20 of the questions with several steps ran with `qwen3.5:2b` and thinking: the 11 refunds and 9 others, chosen before the 9 ran.
+- Not tested: a large or hosted model, another language, other effort levels.
 
 ## Drills and projects
 

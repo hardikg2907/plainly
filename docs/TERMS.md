@@ -123,7 +123,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | reward, reinforcement learning | `post` |  |
 | RLHF, DPO | `post` |  |
 | RLVR | `post` |  |
-| reasoning model | `post`, one thought |  |
+| reasoning model | `post`, one thought. `think`: a model that writes its steps before its answer, by itself | |
 | few-shot prompting | `post`, in “How it works” |  |
 | reward hacking | `post`, in “How it works” | cheating (as the only name) |
 | sycophancy | `post`, in “How it works” |  |
@@ -181,3 +181,6 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | p95 latency | `choose`: the time that 95 of 100 calls take or less | average (for this time) |
 | cascade | `choose`: one model first, and a second one for the doubtful cases | |
 | model routing | `choose`: something decides before the call which model gets a request | |
+| chain of thought | `think`: the steps that a model writes before its answer | scratchpad |
+| thinking tokens | `think`: the output tokens of the steps of a reasoning model. Some APIs say reasoning tokens | |
+| reasoning effort | `think`: the setting for how much a model thinks | thinking budget (that is an older setting, a count of tokens) |
