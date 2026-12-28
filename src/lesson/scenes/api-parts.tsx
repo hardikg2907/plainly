@@ -51,7 +51,7 @@ export const Json = ({ title, fields, className }: { title?: ReactNode; fields: 
       <div className="font-mono text-[max(var(--smallest),0.85em)] leading-snug">
         <p className="px-[0.9em]">{"{"}</p>
         {fields.map((f, i) => (
-          <div key={f.name} {...now(!!f.lit)} className={cn("mx-[0.3em] rounded border-[1.5px] border-transparent py-[0.1em] pr-[0.4em] pl-[3ch] -indent-[2ch]", f.lit && "border-foreground bg-accent", f.gone && "text-muted-foreground line-through")}>
+          <div key={f.name} {...now(!!f.lit)} className={cn("mx-[0.3em] rounded border-[1.5px] border-transparent py-[0.1em] pr-[0.4em] pl-[3ch] -indent-[2ch]", f.lit && "border-foreground bg-accent", f.lit && fields[i - 1]?.lit && "mt-[0.2em]", f.gone && "text-muted-foreground line-through")}>
             <span className={cn(f.lit && "font-bold")}>"{f.name}"</span>: {f.lit ? f.value : (f.less ?? f.value)}{i < last ? "," : null}
           </div>
         ))}
