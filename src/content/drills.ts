@@ -38,6 +38,7 @@ export const NEEDS: Record<string, string> = {
   "review-tags": "A [[prompt-template|prompt template]] can hold rules and solved [[few-shot|examples]]. The model reads both with each input.",
   "pickup-dates": "A [[json-schema|schema]] keeps the form of an answer. It does not say if a value is right.",
   "double-refund": "After a [[timeout]], you don’t know if the work was done. An [[idempotency-key|idempotency key]] names one action, and all its tries send it.",
+  "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
 };
 
 export const DRILLS: Drill[] = [
@@ -224,6 +225,12 @@ export const DRILLS: Drill[] = [
     },
     hint: "Say the service pays, and its answer gets lost. Which lines run next, and which key goes out?",
     then: ["Line 7 saves the key only after an answer. After a timeout nothing is saved, so line 4 makes a new key. For the service that is a new refund, and it pays again.", "To repair it, make the key and save it before the first try. Then each try, and each new run of the job, sends the same key.", "Two programs may run one job at once. So save the key in a step that only one can win, such as with a unique column.", "To notice it next time, test with a pretend service that pays and then does not answer. Count the payments: there must be one."],
+  },
+  {
+    id: "why-not-retry", kind: "talk", title: "Why not try until it works?", minutes: 3, lesson: "fail", seconds: 60,
+    intro: ["Say it out loud, to a product manager who does not read code. A minute is about 130 words."],
+    ask: "“Calls to the model fail now and then. Why doesn’t the app just keep trying until it works?”",
+    points: ["Some calls can never work: a wrong key, a request that is too long, or money that is used up. That is like a wrong phone number.", "Trying again at once can make it worse. The provider is busy or limits us. So the app waits longer before each try ([[exponential-backoff|exponential backoff]]), with a random part ([[jitter]]).", "The customer is waiting. So all tries share one time limit, the [[deadline]]. Then comes a [[fallback]]: a help page or a person, and an honest message.", "No answer does not mean that nothing happened. A refund may be paid already. So all its tries send the same [[idempotency-key|idempotency key]], and the money moves once.", "A good last sentence asks for a decision: “How long may a customer wait, and what do we show after that?”"],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
