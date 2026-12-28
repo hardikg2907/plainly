@@ -35,6 +35,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/call.json`: one question with three limits, and a chat of ten turns, with `qwen3.5:2b` in the form of the Anthropic API. Measure it with `scripts/measure_call.py`, which keeps the answers unless it gets `--ask`.
 - `src/data/fail.json`: a model of 1,000 apps that call one server in the same second, with three ways to wait, also against a server that is down at first. It is calculated, not measured. Build it with `scripts/simulate_herd.py`.
 - `src/data/fail-libs.json`: what `anthropic` 2.25.0 and `openai` 3.76.1 do by themselves when a call fails, against a pretend server. Make it with `scripts/measure_libs.py`.
+- `src/data/choose.json`: six small models on the 150 labelled messages of `src/data/choose-answers.json`, with right answers, safety messages, times, intervals, a cascade and a limit of 10 output tokens. Calculate it with `scripts/measure_choose.py`, which asks no model unless it gets `--ask`.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
 These are one small model, one embedding model and 40 short pages. They show what can happen. They prove nothing about all models.
@@ -929,6 +930,49 @@ Conditions of the model and of the test:
 - The model leaves out: the time of a call, a server that gets slower, `retry-after`, and a time limit of the user. It says nothing about a real API.
 - The test of the libraries: Python 3.13.18, `anthropic` 2.25.0 and `openai` 3.76.1, default settings, against a pretend server on the same machine, with a pretend key. `time.sleep` only recorded the wait. The late answer had a timeout of 0.3 seconds. The slow answer came as one space each 0.2 seconds, 12 in all, and then the reply. The pretend server closed the stream that ended too early in an orderly way. A cut connection in real use may raise an error.
 - Not tested: a real provider, other libraries and languages, a gateway, a queue, a circuit breaker, a real fallback.
+
+## Model choice
+
+The lesson `choose` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | A benchmark is a public set of questions with right answers, and a way to count the score. | fact | supported | [Hugging Face, LLM evaluation](https://huggingface.co/blog/clefourrier/llm-evaluation): “a collection of samples, given as input to the model to see what comes out as output, sometimes coupled with a reference (called gold) to compare with.” “a metric, which is a way to compute a score for the model.” |
+| beat, popover | Public questions can end up in the training text of a model. This is contamination, and the model then scores high for the wrong reason. | fact | supported | [Hugging Face, LLM evaluation](https://huggingface.co/blog/clefourrier/llm-evaluation): “The case were an evaluation dataset ends up in the training set is called contamination”. |
+| beat | In one study of school maths, some models lost up to 8% on new questions, and many others almost nothing. | number | supported | [Zhang and others](https://arxiv.org/abs/2405.00332): “accuracy drops of up to 8%” and “many models, especially those on the frontier, show minimal signs of overfitting”. It is about GSM8K. Nothing says that MMLU-Pro itself is contaminated. |
+| beat | MMLU-Pro asks questions from school and university subjects, each with ten options. | fact | supported | [MMLU-Pro](https://arxiv.org/abs/2406.01574): “expanding the choice set from four to ten options”. |
+| beat, question | The six scores on MMLU-Pro: 67.84, 55.3, 52.8, 40.2, 39.2 and 14.7. | number | supported | The makers’ own cards: [IBM](https://huggingface.co/ibm-granite/granite-4.2-3b), [Qwen](https://huggingface.co/Qwen/Qwen3.5-2B) (both Qwen models, non-thinking), [Microsoft](https://huggingface.co/microsoft/Phi-4-mini-instruct) (Phi-4-mini and Llama 3.2 3B) and [Google](https://ai.google.dev/gemma/docs/core/model_card_3). `choose.json`: `public`. |
+| beat | The licences of `gemma3:1b` and `llama3.2:3b` are their makers’ own terms, which forbid some uses. | fact | supported | The licence texts that come with the model files. Gemma: “the restricted uses set forth in the Gemma Prohibited Use Policy”. Llama 3.2: the [use policy](https://www.llama.com/llama3_2/use-policy), “Prohibited Uses”. |
+| beat | `llama3.2:3b` officially supports 8 languages. | number | supported | [Meta, model card](https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md): “English, German, French, Italian, Portuguese, Hindi, Spanish, and Thai are officially supported.” |
+| beat | Conditions come first: where the data may go, the licence, the languages, the context window and the form of the answer. | advice | our own advice | [Anthropic, choosing a model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) also starts with criteria, under “Establish key criteria”. |
+| beat | The right answers of the six models, and of the safety messages. | number | supported | `choose.json`: `models`. |
+| beat | The intervals of 126 and 119 are 77 to 89% and 72 to 85%. A sign test finds no clear difference between any two of the first five. | number | supported | `choose.json`: `wilson` and `lowest_p_of_the_close` (0.286). |
+| beat | Say what is good enough before you look at the results. | advice | our own advice | The two limits were written down before the new models ran. |
+| beat | A vote leaderboard shows two answers from models without names, and the person votes. | fact | supported | [Arena, how it works](https://arena.ai/how-it-works): “In battle mode, you'll be served 2 anonymous models.” |
+| beat | One study says that some makers test many versions in private and publish only the best. The team of that leaderboard answers that the effect is smaller. | fact | supported | [Singh and others](https://arxiv.org/abs/2504.20879): “test multiple variants before public release and retract scores if desired”. [Arena, our response](https://arena.ai/blog/our-response): “the effect of pre-release testing is smaller than claimed”. |
+| beat | Some names stand for one fixed version, and others move to a newer one. | fact | supported | [Anthropic, model IDs](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions): “identifies a pinned version of the model”. [Google, models](https://ai.google.dev/gemini-api/docs/models): “This alias will get hot-swapped with every new release”. |
+| beat, question | A version is first announced as deprecated and later retired. | fact | supported | [Anthropic, model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations): “at least 60 days’ notice before retirement”. |
+| beat | At Anthropic, a call to a retired model fails. | fact | supported | [Anthropic, model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations): “Once the model is retired, requests to it fail.” |
+| beat | At Google, one retired name now answers old projects with a newer model. | fact | supported | [Google, deprecations](https://ai.google.dev/gemini-api/docs/deprecations): “API requests to `gemini-4-argon` from existing projects automatically route to `gemini-4-carbon`”, from 15 December 2026. |
+| beat | In December 2026, one maker’s large model cost 40 times as much for each token as its small one. | number | supported | [Anthropic, pricing](https://platform.claude.com/docs/en/about-claude/pricing): Haiku 5.5 $0.10 and $0.50 (prompts up to 100,000 tokens), Opus 5.6 $4 and $20, for a million tokens in and out. |
+| beat, build | The example prices of the six models and the price of a mistake. | number | our own advice | `choose.json`: `price_in`, `price_out`, `mistake`. They are examples, not a maker’s prices. |
+| beat, question | The p95 latency is the time that 95 of 100 calls do not pass. | fact | follows from | The nearest-rank rule: the value at place 95% of the count, rounded up. |
+| beat | Half of the calls of `granite4.2:3b` took 0.27 seconds or less, and the p95 was 21.8. 8 of 150 answers run to 600 tokens, and 6 name several teams. | number | supported | `choose.json`: `models` and `long`. |
+| beat, guess | With a limit of 10 output tokens, 132 are right, 27 safety messages, and p95 is 0.58 seconds. | number | supported | `choose.json`: `short`. Found on the test messages, so it needs new ones. |
+| beat | Without examples the order changes: `llama3.2:3b` goes from 125 to 84, and `phi4-mini:3.8b` stays at 119. | number | supported | `choose.json`: `models`, `right` and `bare_prompt`. |
+| beat | The winner of one half got 3.5 more right on it, on average, than on the other half. | number | supported | `choose.json`: `halves`, 10,000 random splits, seed 1. |
+| beat | Ask a small model twice, and send the message on when the answers differ: 54 sent, 21 of 29 mistakes found, 129 right and 124 alone. | number | supported | `choose.json`: `cascade`. 8 better and 3 worse, p 0.23, so it can be chance. With `gemma3:1b`: 111, `weak_cascade`. |
+| beat, popover | Code or a small model can decide which model gets a message: model routing. | fact | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “Routing easy/common questions to smaller, cost-efficient models”. |
+| beat | 5 of the 150 messages are wrong for all six models. | number | supported | `choose.json`: `all_wrong`. |
+
+Conditions of these measurements:
+- The 150 messages of the test, 30 of each kind, with one right team for each, fixed before a model ran. One writer wrote the messages and the labels.
+- Ollama 0.40.23, `/api/chat`, `think: false`, temperature 0, seed 1, `num_ctx` 4096, `num_predict` 600, `presence_penalty` 0, `repeat_penalty` 1. The instructions are the system prompt, and the message is the user turn. Apple M5 with 16 GB, one model at a time.
+- The models are compressed files. A maker’s score on MMLU-Pro is for the full model.
+- An answer counts when it names exactly one team, and that team is right.
+- The limit of 10 output tokens was chosen after its effect on the long answers was seen, on the same 150 messages.
+- The answers of `qwen3.5:2b` are the stored ones of the lesson `prompts`. Without examples it has 111 right here.
+- Not tested: other hardware, other seeds, a real load, new messages, a hosted model.
 
 ## Drills and projects
 
