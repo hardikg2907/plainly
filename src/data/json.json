@@ -11805,6 +11805,26 @@
     "placeholder": 0
    }
   },
+  "allGiven": {
+   "n": 55,
+   "only": 38,
+   "typed": 37
+  },
+  "nullWhenGiven": {
+   "order": {
+    "n": 85,
+    "null": 0
+   },
+   "price": {
+    "n": 85,
+    "null": 0
+   }
+  },
+  "toldUsual": 6,
+  "priceZero": {
+   "n": 30,
+   "zero": 30
+  },
   "wrongTypes": {
    "numberAsText": 18,
    "nullWhereGiven": 0,
@@ -11874,6 +11894,14 @@
     "n": 9,
     "right": 1,
     "calculated": 8
+   },
+   "order": {
+    "n": 13,
+    "right": 5,
+    "invented": 6,
+    "inventedNull": 6,
+    "noPrefix": 7,
+    "noPrefixRight": 5
    },
    "n": 27
   },

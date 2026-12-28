@@ -254,6 +254,17 @@ def count(data):
                 row[key] = {kind: kinds.count(kind) for kind in ("null", "invented", "placeholder")}
         out[name] = row
 
+    # The messages that give every value, and those that lack one.
+    full = [i for i, m in by_id.items() if m["order"] is not None and m["price"] is not None]
+    out["allGiven"] = {"n": len(full), **{name: sum(right_values(parse(run[name][i][0]), by_id[i]) for i in full) for name in ("only", "typed")}}
+    # What "told" writes for a field that the message does not give, and whether it writes null for one that it does.
+    out["nullWhenGiven"] = {}
+    for key in ("order", "price"):
+        given = [i for i, m in by_id.items() if m[key] is not None]
+        out["nullWhenGiven"][key] = {"n": len(given), "null": sum(parse(run["told"][i][0])[key] is None for i in given)}
+    out["toldUsual"] = sum(parse(run["told"][i][0])["order"] == "D-12345" for i in ids("no_order"))
+    out["priceZero"] = {"n": len(ids("no_price")), "zero": sum(parse(run["typed"][i][0])["price"] == 0 for i in ids("no_price"))}
+
     # Which wrong types the answers have, when only words ask for the right ones.
     wrong = {"numberAsText": 0, "nullWhereGiven": 0, "other": 0}
     for i, a in run["onlySampled"].items():
@@ -289,6 +300,7 @@ def count(data):
     orders = orders_of(data["messages"])
     steps = {"use": 0, "ask": 0, "customer": 0}
     used_wrong, retried, calculated = 0, {}, 0
+    numbers = {"invented": 0, "inventedNull": 0, "noPrefix": 0, "noPrefixRight": 0}
     for i, a in run["told"].items():
         answer = parse(a[0])
         step, problem = first_step(answer, by_id[i], orders)
@@ -300,9 +312,17 @@ def count(data):
             passes = first_step(again, by_id[i], orders)[0] == "use"
             row = retried.setdefault(problem, {"n": 0, "right": 0})
             row["n"] += 1
-            row["right"] += passes and right_values(again, by_id[i])
+            right = passes and right_values(again, by_id[i])
+            row["right"] += right
+            if problem == "there is no such order":
+                if by_id[i]["order"] is None:
+                    numbers["invented"] += 1
+                    numbers["inventedNull"] += again["order"] is None
+                elif "D-" + str(answer["order"]) == by_id[i]["order"]:
+                    numbers["noPrefix"] += 1
+                    numbers["noPrefixRight"] += right
     out["checks"] = {**steps, "usedWrong": used_wrong}
-    out["retry"] = {"quantity": retried["this quantity is not possible"], "price": {**retried["the price is not the price in the order"], "calculated": calculated}, "n": steps["ask"]}
+    out["retry"] = {"quantity": retried["this quantity is not possible"], "price": {**retried["the price is not the price in the order"], "calculated": calculated}, "order": {**retried["there is no such order"], **numbers}, "n": steps["ask"]}
     # The retries of the schema without null, for a message that has no order number.
     again = [(i, a) for i, (_, a) in data["retries"]["typed"].items() if by_id[i]["set"] == "no_order"]
     out["sameNumber"] = {"n": len(again), "same": sum(parse(a)["order"] == parse(run["typed"][i][0])["order"] for i, a in again)}
