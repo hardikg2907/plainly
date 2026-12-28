@@ -112,6 +112,7 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] The words, the pictures and the code of the reader use the same data in the same form: whole pages or chunks, one row or five. Run the build, and compare its first results with the pictures.
 - [ ] Read the files of the measurements again when the text is ready. A result that weakens the story, or a control test, stands in the lesson and not only in the file.
 - [ ] Advice for a service of others follows the page of that service to its end, also the part about common mistakes.
+- [ ] Advice fits the app that the lesson itself builds. Prompt caching does not help when each question puts another page at the start. Compare each piece of advice with what earlier lessons said about the same thing.
 - [ ] A repair that the lesson recommends was tried on our own data. When it does not help there, the lesson says so.
 - [ ] Each question that a thought asks gets its answer, and each decision that a number prepares is made. “Is that enough to ship it?” needs a yes or a no.
 - [ ] A calculation belongs to the method that it explains. After a count of shared words, a reader believes that vector search counts words.

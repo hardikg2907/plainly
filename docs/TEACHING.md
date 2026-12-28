@@ -147,7 +147,7 @@ Collect the sources first, and write the lesson from them. Open each source, not
 
 Each measured number comes from a file that a script in `scripts/` made, and never from your keyboard. Before you write “so” after a number, check:
 - **Another cause.** Could the prompt, the form of the answer or a setting explain the result? Change that one thing and measure again.
-- **The whole prompt.** The picture of a prompt shows every sentence that the test sent, also “You are the support assistant of …”. When one is left out, `docs/SOURCES.md` says which one, and why it can’t change the result. On a phone, a long prompt uses the smallest text size and the full width, and marks one part at a time.
+- **The whole prompt.** The picture of a prompt shows every sentence that the test sent, also “You are the support assistant of …”. The picture of a request also shows each setting that changes the answer, such as thinking that is switched off. A reader who copies the request must get what we got. When one is left out, `docs/SOURCES.md` says which one, and why it can’t change the result. On a phone, a long prompt uses the smallest text size and the full width, and marks one part at a time.
 - **One right answer.** Each test question has exactly one answer that its page allows. Read the whole page.
 - **All errors.** Count every kind of error, also the ones that do not fit the point. Read the raw answers behind the main number.
 - **Ours or everybody’s.** “A program does this” needs a source. Without one, write “our program” or “our model”. Say once that it is a small model, where it first answers. Its exact name and version stand in `docs/SOURCES.md`, not in the lesson.
