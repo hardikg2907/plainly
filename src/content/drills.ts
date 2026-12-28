@@ -39,7 +39,7 @@ export const NEEDS: Record<string, string> = {
   "pickup-dates": "A [[json-schema|schema]] keeps the form of an answer. It does not say if a value is right.",
   "double-refund": "After a [[timeout]], you don’t know if the work was done. An [[idempotency-key|idempotency key]] names one action, and all its tries send it.",
   "product-categories": "The total cost of a model is the cost of its calls and of its wrong answers. A [[test-set|test set]] shows how often it is wrong.",
-  "expense-receipts": "A model can fill a [[json-schema|schema]] from a document. [[validation|Validation]] checks the values in code.",
+  "expense-receipts": "A [[multimodal|multimodal model]] can fill a [[json-schema|schema]] from a photo of a document. [[validation|Validation]] checks the values in code.",
   "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
 };
 
@@ -254,7 +254,7 @@ export const DRILLS: Drill[] = [
       { name: "A value that is not there", ask: "A receipt shows no date. What happens?", points: ["The model may write null. Expect that it often takes a look-alike, such as a “return by” date.", "Give the look-alike its own field. When both fields hold the same day, code can see it.", "Your own data may hold the value, such as the day of the card payment. Mark where it came from."] },
       { name: "Check the receipt", ask: "Which checks need only the receipt?", points: ["First put each value into one form, with money in whole cents.", "The items, tax and tip give the total. A discount needs a field too.", "A sum can’t see a wrong shop or a wrong date."] },
       { name: "Check your own data", ask: "What do you know that the model does not?", points: ["Is there a card payment by this person, with this total, near this day? Cash leaves none.", "Was this receipt paid before?", "Build these checks before a second read by a model. They need no model call, and can catch what both reads get wrong."] },
-      { name: "Human review", ask: "Which receipts go to a person, and what does the person see?", points: ["A receipt goes to a person when a check fails or a needed value is null.", "Show the photo first, then the model’s value. People tend to accept what a machine fills in.", "A person also checks a random sample of the accepted ones, picked by chance."] },
+      { name: "Human review", ask: "Which receipts go to a person, and what does the person see?", points: ["A receipt goes to a person when a check fails or a needed value is null.", "Show the photo first, then the model’s value. People tend to accept what a machine fills in.", "A person also checks a random sample of the accepted ones. None wrong in 100 still allows up to about 3 in 100."] },
       { name: "Prove it", ask: "How do you know which rows are wrong, and how many?", points: ["A test set of real receipts with each value typed by a person, bad photos among them.", "Count the receipts with every value right, not the right values.", "Fix your checks before you try them on new receipts. Checks made from old mistakes may fit only those.", "For each new check, count the wrong and the right rows that it stops. Compare with as many picked by chance."] },
     ],
   },
