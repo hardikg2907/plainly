@@ -344,6 +344,8 @@ if "--ask" in sys.argv:
 # What was sent, for the pictures of the requests.
 data["prompts"] = {"rules": RULES, "ask": ASK_JSON, "only": ONLY_JSON, "sayNull": SAY_NULL, "schema": schema(False), "nullable": schema(True)}
 data["counts"] = count(data)
+# The shop's table that the checks use, for the pictures of the lesson.
+data["orders"] = orders_of(data["messages"])
 OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
 BUILD_DATA.write_text(json.dumps(build_data(data), ensure_ascii=False, separators=(",", ":")) + "\n")
 print(json.dumps(data["counts"], indent=1))

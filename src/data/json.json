@@ -11909,5 +11909,772 @@
    "n": 30,
    "same": 28
   }
+ },
+ "orders": {
+  "D-48213": {
+   "customer": "C-101",
+   "things": {
+    "lamp": [
+     1,
+     49.9
+    ]
+   }
+  },
+  "D-51077": {
+   "customer": "C-102",
+   "things": {
+    "chair": [
+     2,
+     120
+    ]
+   }
+  },
+  "D-33920": {
+   "customer": "C-103",
+   "things": {
+    "keyboard": [
+     1,
+     79
+    ]
+   }
+  },
+  "D-60418": {
+   "customer": "C-104",
+   "things": {
+    "monitor stand": [
+     1,
+     35.5
+    ]
+   }
+  },
+  "D-27754": {
+   "customer": "C-105",
+   "things": {
+    "desk": [
+     1,
+     310
+    ]
+   }
+  },
+  "D-90122": {
+   "customer": "C-106",
+   "things": {
+    "shelf": [
+     3,
+     25
+    ]
+   }
+  },
+  "D-14836": {
+   "customer": "C-107",
+   "things": {
+    "mouse": [
+     1,
+     19.99
+    ]
+   }
+  },
+  "D-72065": {
+   "customer": "C-108",
+   "things": {
+    "headphones": [
+     1,
+     89
+    ]
+   }
+  },
+  "D-30458": {
+   "customer": "C-109",
+   "things": {
+    "lamp": [
+     2,
+     30
+    ]
+   }
+  },
+  "D-76921": {
+   "customer": "C-110",
+   "things": {
+    "chair": [
+     1,
+     95
+    ]
+   }
+  },
+  "D-11587": {
+   "customer": "C-111",
+   "things": {
+    "desk": [
+     1,
+     248
+    ]
+   }
+  },
+  "D-64270": {
+   "customer": "C-112",
+   "things": {
+    "keyboard": [
+     2,
+     59
+    ]
+   }
+  },
+  "D-29916": {
+   "customer": "C-113",
+   "things": {
+    "mouse": [
+     1,
+     24.5
+    ]
+   }
+  },
+  "D-83345": {
+   "customer": "C-114",
+   "things": {
+    "shelf": [
+     5,
+     18
+    ]
+   }
+  },
+  "D-52708": {
+   "customer": "C-115",
+   "things": {
+    "headphones": [
+     1,
+     129
+    ]
+   }
+  },
+  "D-97613": {
+   "customer": "C-116",
+   "things": {
+    "monitor stand": [
+     1,
+     42
+    ]
+   }
+  },
+  "D-25094": {
+   "customer": "C-117",
+   "things": {
+    "lamp": [
+     1,
+     27.9
+    ]
+   }
+  },
+  "D-68311": {
+   "customer": "C-118",
+   "things": {
+    "chair": [
+     4,
+     65
+    ]
+   }
+  },
+  "D-41209": {
+   "customer": "C-119",
+   "things": {
+    "desk": [
+     1,
+     189
+    ]
+   }
+  },
+  "D-73588": {
+   "customer": "C-120",
+   "things": {
+    "keyboard": [
+     1,
+     45
+    ]
+   }
+  },
+  "D-19847": {
+   "customer": "C-121",
+   "things": {
+    "mouse": [
+     2,
+     15
+    ]
+   }
+  },
+  "D-56130": {
+   "customer": "C-122",
+   "things": {
+    "shelf": [
+     1,
+     32
+    ]
+   }
+  },
+  "D-84962": {
+   "customer": "C-123",
+   "things": {
+    "headphones": [
+     2,
+     49
+    ]
+   }
+  },
+  "D-37405": {
+   "customer": "C-124",
+   "things": {
+    "monitor stand": [
+     3,
+     29
+    ]
+   }
+  },
+  "D-62773": {
+   "customer": "C-125",
+   "things": {
+    "lamp": [
+     1,
+     54
+    ]
+   }
+  },
+  "D-10392": {
+   "customer": "C-126",
+   "things": {
+    "chair": [
+     1,
+     149
+    ]
+   }
+  },
+  "D-95028": {
+   "customer": "C-127",
+   "things": {
+    "desk": [
+     1,
+     275
+    ]
+   }
+  },
+  "D-44651": {
+   "customer": "C-128",
+   "things": {
+    "keyboard": [
+     1,
+     99
+    ]
+   }
+  },
+  "D-78214": {
+   "customer": "C-129",
+   "things": {
+    "mouse": [
+     1,
+     39
+    ]
+   }
+  },
+  "D-23579": {
+   "customer": "C-130",
+   "things": {
+    "shelf": [
+     2,
+     21.5
+    ]
+   }
+  },
+  "D-59840": {
+   "customer": "C-131",
+   "things": {
+    "headphones": [
+     1,
+     159
+    ]
+   }
+  },
+  "D-86116": {
+   "customer": "C-132",
+   "things": {
+    "monitor stand": [
+     1,
+     33
+    ]
+   }
+  },
+  "D-31927": {
+   "customer": "C-133",
+   "things": {
+    "lamp": [
+     4,
+     22
+    ]
+   }
+  },
+  "D-65483": {
+   "customer": "C-134",
+   "things": {
+    "chair": [
+     1,
+     79.5
+    ]
+   }
+  },
+  "D-12750": {
+   "customer": "C-135",
+   "things": {
+    "desk": [
+     2,
+     199
+    ]
+   }
+  },
+  "D-48906": {
+   "customer": "C-136",
+   "things": {
+    "keyboard": [
+     1,
+     69
+    ]
+   }
+  },
+  "D-07261": {
+   "customer": "C-137",
+   "things": {
+    "mouse": [
+     3,
+     12
+    ]
+   }
+  },
+  "D-92635": {
+   "customer": "C-138",
+   "things": {
+    "shelf": [
+     1,
+     44
+    ]
+   }
+  },
+  "D-57019": {
+   "customer": "C-139",
+   "things": {
+    "headphones": [
+     1,
+     74.9
+    ]
+   }
+  },
+  "D-20846": {
+   "customer": "C-140",
+   "things": {
+    "monitor stand": [
+     2,
+     38
+    ]
+   }
+  },
+  "D-13402": {
+   "customer": "C-171",
+   "things": {
+    "lamp": [
+     1,
+     30
+    ]
+   }
+  },
+  "D-26759": {
+   "customer": "C-172",
+   "things": {
+    "chair": [
+     2,
+     120
+    ]
+   }
+  },
+  "D-38115": {
+   "customer": "C-173",
+   "things": {
+    "desk": [
+     1,
+     250
+    ]
+   }
+  },
+  "D-49562": {
+   "customer": "C-174",
+   "things": {
+    "keyboard": [
+     1,
+     70
+    ]
+   }
+  },
+  "D-50927": {
+   "customer": "C-175",
+   "things": {
+    "mouse": [
+     1,
+     20
+    ]
+   }
+  },
+  "D-61348": {
+   "customer": "C-176",
+   "things": {
+    "shelf": [
+     5,
+     25
+    ]
+   }
+  },
+  "D-72790": {
+   "customer": "C-177",
+   "things": {
+    "headphones": [
+     1,
+     90
+    ]
+   }
+  },
+  "D-83156": {
+   "customer": "C-178",
+   "things": {
+    "monitor stand": [
+     1,
+     35
+    ]
+   }
+  },
+  "D-94603": {
+   "customer": "C-179",
+   "things": {
+    "lamp": [
+     2,
+     30
+    ]
+   }
+  },
+  "D-15978": {
+   "customer": "C-180",
+   "things": {
+    "chair": [
+     1,
+     120
+    ]
+   }
+  },
+  "D-27031": {
+   "customer": "C-181",
+   "things": {
+    "desk": [
+     1,
+     250
+    ]
+   }
+  },
+  "D-39486": {
+   "customer": "C-182",
+   "things": {
+    "keyboard": [
+     2,
+     70
+    ]
+   }
+  },
+  "D-40852": {
+   "customer": "C-183",
+   "things": {
+    "mouse": [
+     2,
+     20
+    ]
+   }
+  },
+  "D-51294": {
+   "customer": "C-184",
+   "things": {
+    "shelf": [
+     1,
+     25
+    ]
+   }
+  },
+  "D-62607": {
+   "customer": "C-185",
+   "things": {
+    "headphones": [
+     1,
+     90
+    ]
+   }
+  },
+  "D-73041": {
+   "customer": "C-186",
+   "things": {
+    "monitor stand": [
+     3,
+     35
+    ]
+   }
+  },
+  "D-84529": {
+   "customer": "C-187",
+   "things": {
+    "lamp": [
+     1,
+     30
+    ]
+   }
+  },
+  "D-95870": {
+   "customer": "C-188",
+   "things": {
+    "chair": [
+     4,
+     120
+    ]
+   }
+  },
+  "D-16235": {
+   "customer": "C-189",
+   "things": {
+    "desk": [
+     1,
+     250
+    ]
+   }
+  },
+  "D-28694": {
+   "customer": "C-190",
+   "things": {
+    "keyboard": [
+     1,
+     70
+    ]
+   }
+  },
+  "D-30157": {
+   "customer": "C-191",
+   "things": {
+    "mouse": [
+     1,
+     20
+    ]
+   }
+  },
+  "D-41580": {
+   "customer": "C-192",
+   "things": {
+    "shelf": [
+     2,
+     25
+    ]
+   }
+  },
+  "D-52913": {
+   "customer": "C-193",
+   "things": {
+    "headphones": [
+     2,
+     90
+    ]
+   }
+  },
+  "D-64376": {
+   "customer": "C-194",
+   "things": {
+    "monitor stand": [
+     1,
+     35
+    ]
+   }
+  },
+  "D-75802": {
+   "customer": "C-195",
+   "things": {
+    "lamp": [
+     4,
+     30
+    ]
+   }
+  },
+  "D-86240": {
+   "customer": "C-196",
+   "things": {
+    "chair": [
+     1,
+     120
+    ]
+   }
+  },
+  "D-97158": {
+   "customer": "C-197",
+   "things": {
+    "desk": [
+     2,
+     250
+    ]
+   }
+  },
+  "D-18463": {
+   "customer": "C-198",
+   "things": {
+    "keyboard": [
+     1,
+     70
+    ]
+   }
+  },
+  "D-29087": {
+   "customer": "C-199",
+   "things": {
+    "mouse": [
+     3,
+     20
+    ]
+   }
+  },
+  "D-31769": {
+   "customer": "C-200",
+   "things": {
+    "shelf": [
+     1,
+     25
+    ]
+   }
+  },
+  "D-38847": {
+   "customer": "C-201",
+   "things": {
+    "lamp": [
+     5,
+     30
+    ]
+   }
+  },
+  "D-61502": {
+   "customer": "C-202",
+   "things": {
+    "desk": [
+     1,
+     248
+    ]
+   }
+  },
+  "D-84417": {
+   "customer": "C-203",
+   "things": {
+    "shelf": [
+     6,
+     25
+    ]
+   }
+  },
+  "D-47730": {
+   "customer": "C-204",
+   "things": {
+    "monitor stand": [
+     1,
+     35.5
+    ]
+   }
+  },
+  "D-66048": {
+   "customer": "C-205",
+   "things": {
+    "mouse": [
+     2,
+     20
+    ]
+   }
+  },
+  "D-58230": {
+   "customer": "C-206",
+   "things": {
+    "chair": [
+     4,
+     120
+    ]
+   }
+  },
+  "D-22641": {
+   "customer": "C-207",
+   "things": {
+    "keyboard": [
+     1,
+     69
+    ]
+   }
+  },
+  "D-87159": {
+   "customer": "C-208",
+   "things": {
+    "monitor stand": [
+     2,
+     35.5
+    ]
+   }
+  },
+  "D-43318": {
+   "customer": "C-209",
+   "things": {
+    "headphones": [
+     1,
+     67.5
+    ]
+   }
+  },
+  "D-70954": {
+   "customer": "C-210",
+   "things": {
+    "chair": [
+     3,
+     80
+    ]
+   }
+  },
+  "D-35127": {
+   "customer": "C-211",
+   "things": {
+    "lamp": [
+     5,
+     40
+    ]
+   }
+  },
+  "D-99236": {
+   "customer": "C-212",
+   "things": {
+    "desk": [
+     1,
+     210
+    ]
+   }
+  },
+  "D-04583": {
+   "customer": "C-213",
+   "things": {
+    "shelf": [
+     3,
+     16
+    ]
+   }
+  },
+  "D-81672": {
+   "customer": "C-214",
+   "things": {
+    "keyboard": [
+     1,
+     42
+    ]
+   }
+  },
+  "D-53409": {
+   "customer": "C-215",
+   "things": {
+    "mouse": [
+     6,
+     9
+    ]
+   }
+  }
  }
 }

@@ -35,3 +35,18 @@ export const WRONG_BUT_POSSIBLE = text("calc-03");
 const dates = data.cases.find((c) => c.id === "days-28")!;
 const dated = data.decide.reasonFirst["days-28"];
 export const DATES = { message: dates.text, answer: dated, days: dates.n, said: Number(/(\d+) days ago/.exec(dated)![1]) };
+/** The model's second answer for the keyboard, with what the check had found. */
+export const AGAIN = { problem: data.retries.told["full-20"][0]!, answer: data.retries.told["full-20"][1]! };
+/** An answer that passes both checks, and still does not say what the message says. */
+export const WRONG_BUT_POSSIBLE_ANSWER = answer("told", "calc-03");
+/** The input tokens of one message, without and with the schema. */
+const input = (run: Run) => (data.runs[run] as unknown as Record<string, [string, string, number]>)["full-01"]![2];
+export const SEEN = { without: input("only"), with: input("typed") };
+
+/** The rows of the shop's table that the pictures show. */
+const orders = data.orders as unknown as Record<string, { customer: string; things: Record<string, [number, number]> }>;
+export const ROWS = ["D-51077", "D-73588", "D-38847", "D-84417"].map((order) => {
+  const { customer, things } = orders[order]!;
+  const [item, [bought, price]] = Object.entries(things)[0]!;
+  return { order, customer, item, bought, price };
+});
