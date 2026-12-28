@@ -37,6 +37,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/fail.json`: a model of 1,000 apps that call one server in the same second, with three ways to wait, also against a server that is down at first. It is calculated, not measured. Build it with `scripts/simulate_herd.py`.
 - `src/data/fail-libs.json`: what `anthropic` 2.25.0 and `openai` 3.76.1 do by themselves when a call fails, against a pretend server. Make it with `scripts/measure_libs.py`.
 - `src/data/choose.json`: six small models on the 150 labelled messages of `src/data/choose-answers.json`, with right answers, safety messages, times, intervals, a cascade and a limit of 10 output tokens. Calculate it with `scripts/measure_choose.py`, which asks no model unless it gets `--ask`.
+- `src/data/tune.json`: `Qwen/Qwen3-0.6B` on the 150 labelled messages of `src/data/prompts-answers.json`, before and after LoRA training. The training data are in `src/data/tune-messages.json`, the stored answers in `src/data/tune-answers.json`. Count them with `scripts/measure_tune.py`, which asks no model. `scripts/train_tune.py` trains and asks again, and needs torch.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
 These are one small model, one embedding model and 40 short pages. They show what can happen. They prove nothing about all models.
@@ -1095,6 +1096,49 @@ Conditions of these measurements:
 - The limit of 10 output tokens was chosen after its effect on the long answers was seen, on the same 150 messages.
 - The answers of `qwen3.5:2b` are the stored ones of the lesson `prompts`. Without examples it has 111 right here.
 - Not tested: other hardware, other seeds, a real load, new messages, a hosted model.
+
+## Fine-tuning and LoRA
+
+The lesson `tune` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | Full fine-tuning makes a model as large as the first one, for each job. | fact | supported | [LoRA paper](https://arxiv.org/html/2106.09685v2): “the new model contains as many parameters as in the original model”. |
+| beat, question | LoRA keeps the large tables frozen and trains two thin ones next to each. Their product is added. | fact | supported | [LoRA paper](https://arxiv.org/html/2106.09685v2): “freezes the pre-trained model weights and injects trainable rank decomposition matrices”. [PEFT, LoRA guide](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora): “The original weight matrix remains frozen”. |
+| beat | One thin table starts at zero, so nothing changes at the start. | fact | supported | [LoRA paper](https://arxiv.org/html/2106.09685v2): “We use a random Gaussian initialization for A”, and zero for B. [PEFT](https://huggingface.co/docs/peft/main/en/package_reference/lora): “zeros for weight B”. |
+| question | The product can be added into the large table, so a call is no slower. | fact | supported | [LoRA paper](https://arxiv.org/html/2106.09685v2): “merge the trainable matrices with the frozen weights when deployed, introducing no inference latency”. |
+| beat | QLoRA trains the thin tables over a frozen model in 4 bits. | fact | supported | [Dettmers and others](https://arxiv.org/abs/2305.14314): “a frozen, 4-bit quantized pretrained language model into Low Rank Adapters”. |
+| beat | One model can serve several jobs, each with its own adapter. | fact | follows from | The adapter is a file of its own, and the model stays frozen. |
+| beat | Further training can take away what a model could do before. | fact | supported | [Luo and others](https://arxiv.org/abs/2308.08747): “catastrophic forgetting is generally observed in LLMs ranging from 1b to 7b parameters”. Their training is longer than ours. |
+| beat | Start with a prompt, and tune after. Train on rows in the form that the app sends. | advice | supported | [Google, introduction to tuning](https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning): “Start with prompting to find the optimal prompt. Then, move on to fine-tuning (if required)” and “should reflect the prompt distribution, format, and context that the model encounters in production”. |
+| beat | Keep validation and test examples out of the training. | advice | supported | [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning): “Keep validation and final test examples out of the training set.” |
+| beat | Do not train for facts that change. | advice | supported | [Microsoft](https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview): “doesn't replace retrieval for current information”. [Gekhman and others](https://arxiv.org/abs/2405.05904): new facts are learned slowly, and then raise hallucinations. |
+| beat | A tuned model needs its own place to run, and that can cost more. | advice | follows from | [Together](https://docs.together.ai/docs/fine-tuning/overview): “hosting, and inference on a dedicated endpoint”. |
+| beat | OpenAI shut down its self-serve fine-tuning on 15 December 2026. | fact | supported | [OpenAI, deprecations](https://developers.openai.com/api/docs/deprecations): “The self-serve fine-tuning API and the Fine-tuning tab in the dashboard shut down on December 15, 2026”. |
+| beat | Google Cloud, Together, Amazon and Microsoft still offered fine-tuning in December 2026. | fact | supported | [Google Cloud](https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning/supervised-tuning): “Supervised fine-tuning is a good option”. [Together](https://docs.together.ai/docs/fine-tuning/overview): “currently supports two fine-tuning approaches”. [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html): “Provide labeled data to train a model”. [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning): “supervised fine-tuning (SFT) job”. |
+| beat | PEFT adds the thin tables to a model, and TRL has the training loop. | fact | supported | [PEFT](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora), and TRL as in “Post-training”. Our own runs used PEFT with our own loop, not TRL. |
+| beat, question | The full prompt gives 77 of 150 with `Qwen3-0.6B`, the short one 22. A typical call has 600 and 66 tokens. | measured | supported | `tune.json`: `base`, `tokens`. |
+| beat, question | After 400 examples: 126, 117 and 125 of 150 with the short prompt. `qwen3.5:2b` has 124 with the full prompt. | measured | supported | `tune.json`: `sizes`. `choose.json`: `models`. |
+| beat | One training run took about 90 seconds. | measured | supported | `tune.json`: `seconds`. |
+| beat | 30 near copies among 100 training messages: all 30 copies right in three runs, the other 120 no better, totals up by 5 to 8. With 400, the effect was much smaller. | measured | supported | `tune.json`: `leak`. |
+| beat | The adapter is 20 MB and the model file 1.5 GB. 196 tables got thin ones, 5 million trained numbers next to 596 million. | number | supported | `tune.json`: `adapter`. |
+| beat, question | The base model names the new team `furniture` for 17 of 24 messages, each tuned model for 1. | measured | supported | `tune.json`: `furniture`. That the old names in the training rows are the reason was not tested. |
+| beat | On 60 easy facts, 49 right before and 48 to 51 after. Replies of about 21 words before, 7 to 12 after. All three say a wrong capital of Italy. | measured | supported | `tune.json`: `facts`. The facts are read by code. |
+| beat | Sizes 25 to 400 at 100 steps: middle results 87, 104, 121, 126, 125. Runs of one size differ by up to 18. | measured | supported | `tune.json`: `sizes`. |
+| beat, question | The three runs find 22, 17 and 21 of 30 safety messages, with no false alarm. 13 messages are wrong in all three, 7 of them safety. | measured | supported | `tune.json`: `safetyFound`, `missed`. |
+| beat | Of 6 test messages with safety as the second wish, all three runs miss 5. 13 of 468 training messages are like that. | measured | supported | `tune.json`: `second`. We marked the 6 by reading them. |
+| beat | With the word check of “Prompt engineering”, the three runs find 28, 25 and 28. | measured | supported | `tune.json`: `withWords`. The words and the messages have one writer. |
+| beat | 100 examples for 400 steps: 113 right, and 122 after 100 steps. The validation loss rose. | measured | supported | `tune.json`: `long`, `tune-answers.json`: `long.notes`. One run. |
+| beat | 40 wrong labels of 400: 6 or 7 fewer right in each run. | measured | supported | `tune.json`: `wrongLabels`. |
+| build | One pass over 13 help pages: the loss on the kept help pages falls from 4.68 to 4.33, and on the kept lesson rises from 3.69 to 3.81. | measured | supported | The build prints it. The rate 0.3 and one pass were chosen with the kept pages in view. |
+
+Conditions of these measurements:
+- `Qwen/Qwen3-0.6B`, revision `c1899de289a04d12100db370d81485cdf75e47ca`, thinking off, greedy. LoRA of rank 8 and alpha 16 on the seven kinds of linear tables in each block. AdamW, rate 2e-4, batch 8, 100 steps. torch 2.16.0, transformers 5.27.1, peft 0.22.0, on the Mac GPU.
+- Steps and rate were chosen on the 60 validation messages.
+- One writer wrote the 468 training and 60 validation messages, after some test messages were seen. So real customers likely give lower scores.
+- The three runs of a size differ in which messages they take, in the order, and in the start of the thin tables.
+- A program compared each training and validation message with each test message: none is above the limits of `scripts/measure_tune.py`.
+- Not tested: full fine-tuning, QLoRA, another base model or rank, the tuned model with the long prompt, real customers, more than 100 steps at 400 examples, new examples for the new team or for safety second, a hosted service.
 
 ## Drills and projects
 

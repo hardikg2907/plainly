@@ -181,3 +181,9 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | p95 latency | `choose`: the time that 95 of 100 calls take or less | average (for this time) |
 | cascade | `choose`: one model first, and a second one for the doubtful cases | |
 | model routing | `choose`: something decides before the call which model gets a request | |
+| fine-tuning | `tune`: more training of a finished model on your own examples. `post` has supervised fine-tuning (SFT) | |
+| LoRA, frozen, adapter | `tune`: two thin tables are trained next to each large table, which stays frozen. The adapter is the file of the thin tables | |
+| rank (of LoRA) | `tune`, in “How it works”: the width of the thin tables. The rank of a search result is another word | width (once explained) |
+| full fine-tuning, QLoRA, PEFT | `tune`, popovers | |
+| validation set, data leakage | `tune`: examples for choosing settings; test data that reaches the training | |
+| catastrophic forgetting | `tune`: a model loses much of what it could do before, through more training. A small loss is “forgetting” | |

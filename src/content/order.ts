@@ -20,4 +20,5 @@ export const LESSON_IDS = [
   "json",
   "fail",
   "choose",
+  "tune",
 ];

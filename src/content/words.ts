@@ -206,5 +206,15 @@ export const WORDS: Word[] = [
   { id: "p95-latency", name: "p95 latency", text: "The time that 95 of 100 calls take or less. It shows the slow calls, which an average hides." },
   { id: "cascade", name: "Cascade", text: "One model answers first, and a second one gets only the cases where something shows doubt." },
   { id: "model-routing", name: "Model routing", text: "Something decides before the call which model gets a request, such as code or a small model." },
+  { id: "lora", name: "LoRA", text: "Fine-tuning that leaves the large tables of a model as they are, and trains two thin ones next to each." },
+  { id: "full-fine-tuning", name: "Full fine-tuning", text: "Fine-tuning that changes every parameter, so each job needs a copy of the model." },
+  { id: "frozen", name: "Frozen", text: "A table or a part of a model that training does not write to." },
+  { id: "adapter", name: "Adapter", text: "The thin tables that LoRA trained, saved as one small file for one model." },
+  { id: "lora-rank", name: "Rank (of LoRA)", text: "The width of the thin tables of LoRA. A larger one trains more numbers." },
+  { id: "validation-set", name: "Validation set", text: "Examples that training does not see, used to choose settings." },
+  { id: "data-leakage", name: "Data leakage", text: "Test data, or a near copy of it, reaches the training, so the score is too high." },
+  { id: "catastrophic-forgetting", name: "Catastrophic forgetting", text: "A model loses much of what it could do, because it was trained on something else." },
+  { id: "qlora", name: "QLoRA", text: "LoRA over a frozen model that is stored in 4 bits, to save memory." },
+  { id: "peft", name: "PEFT", text: "A library of Hugging Face that adds adapters to a model." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
