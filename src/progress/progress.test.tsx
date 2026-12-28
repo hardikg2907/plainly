@@ -127,8 +127,8 @@ describe("the course page", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
   });
   it("shows the same place as the lesson itself, for every saved step and every stage of the ending", () => {
-    // A chapter that is not ready shows its plan, and no saved place.
-    for (const l of LESSONS.filter((l) => CHAPTERS.find((c) => c.id === l.chapter)!.ready)) {
+    // Drawing both pages is slow, so one lesson of each chapter stands for all. place.test.ts compares the numbers of every lesson. A chapter that is not ready shows its plan, and no saved place.
+    for (const l of CHAPTERS.filter((c) => c.ready).map((c) => LESSONS.find((l) => l.chapter === c.id)!)) {
       const taught = l.steps.length;
       const states = [...l.steps.map((_, i) => ({ step: nameAt(l, i + 1), draft: undefined })), ...([["write", []], ["compare", []], ["cases", []], ["cases", [0, 0]]] as const).map(([stage, picks]) => ({ step: nameAt(l, taught + 1), draft: { day: TODAY, stage, text: "", set: 0, picks: [...picks], at: picks.length ? 1 : 0 } }))];
       for (const { step, draft } of states) {
@@ -147,7 +147,6 @@ describe("the course page", () => {
         cleanup();
       }
     }
-    // It opens every step of every lesson, so it takes longer with each new lesson.
   }, 60_000);
   it("marks the place of the reader, and sends a due row to its question", () => {
     store.replaceAll(at({ lessons: done("2026-12-22"), due: { [LESSONS[0]!.question]: { day: TODAY, gap: 0 } } }));

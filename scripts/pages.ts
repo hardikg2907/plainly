@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createServer, isRunnableDevEnvironment, type Plugin, type PluginOption, type Rollup } from "vite";
+import type { EvaluatedModules } from "vite/module-runner";
 import { LESSON_IDS } from "../src/content/order.ts";
 import type * as Agents from "./agents.ts";
 import { toHtml } from "./html.ts";
@@ -73,6 +74,22 @@ function needs(start: Chunk[], all: Chunk[]) {
   return [...out];
 }
 
+/** Files that hold only data, so every page can share one copy. The search results behind them take most of the time of a page. */
+const DATA = /\/src\/(?:content\/|data\/|lib\/(?:search|measured)\.ts|[\w/-]+\.data\.ts)/;
+/** Forgets every module that can remember an earlier page. Data stays, but only when all that it imports is data too. */
+export function forget(modules: EvaluatedModules) {
+  const all = modules.idToModuleMap, kept = new Map<string, boolean>();
+  const keep = (id: string): boolean => {
+    const old = kept.get(id);
+    if (old !== undefined) return old;
+    // Set before the imports are read, so that two files that import each other do not loop.
+    kept.set(id, DATA.test(id));
+    const ok = DATA.test(id) && [...(all.get(id)?.imports ?? [])].every(keep);
+    kept.set(id, ok);
+    return ok;
+  };
+  for (const [id, node] of [...all]) if (!keep(id)) modules.removeModule(node);
+}
 /** The files that import() asked for since the last page. They tell which files a page loads, so nobody keeps a list. */
 const asked = new Set<string>();
 const watchImports = (): Plugin => ({
@@ -160,10 +177,11 @@ export const pages = (site: string): PluginOption => ({
 
     (globalThis as { askedFor?: (file: string) => void }).askedFor = (file) => asked.add(file);
     const sizes: Size[] = [];
+    const weights = new Map(all.map((c) => [c, zipped(c.code)]));
     for (const path of [...agents.PATHS, ...Object.keys(agents.SAME)]) {
-      // A fresh copy for each page, because a part that an earlier page loaded would not be asked for again.
+      // A fresh copy of the app for each page, because a part that an earlier page loaded would not be asked for again.
       asked.clear();
-      ssr.runner.clearCache();
+      forget(ssr.runner.evaluatedModules);
       const { write }: typeof Written = await ssr.runner.import(`${SRC}written.tsx`);
       const html = await write(path);
       if (/<script|<template|<!--\$[?!]-->/.test(html)) this.error(`${path} is not complete without a script.`);
@@ -178,7 +196,7 @@ export const pages = (site: string): PluginOption => ({
       if (path === "/") index.source = page;
       else this.emitFile({ type: "asset", fileName: `${path.slice(1)}.html`, source: page });
       const code = [...main, ...own];
-      const weighed = code.map((c) => ({ name: c.fileName, kb: zipped(c.code) })).sort((a, b) => b.kb - a.kb);
+      const weighed = code.map((c) => ({ name: c.fileName, kb: weights.get(c)! })).sort((a, b) => b.kb - a.kb);
       sizes.push({ path, js: weighed.reduce((sum, c) => sum + c.kb, 0), html: zipped(page), files: weighed.map((c) => `${c.kb.toFixed(1).padStart(6)} KB  ${c.name}`) });
     }
     await server.close();

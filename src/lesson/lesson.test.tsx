@@ -15,7 +15,6 @@ import { usedBoxes } from "./picture";
 import { edges, layoutOf, line, missing, pointsOn } from "./pipe-layout";
 import { Player } from "./player";
 import { partsOf } from "./show";
-import { loadFile, SCENE_FILES, sceneName } from "./load";
 import { loadAll } from "./load-all";
 import { piles } from "./scenes/piles";
 import { ORDERED } from "./ordered.fixture";
@@ -103,7 +102,10 @@ describe("a lesson", () => {
     for (const [at, step] of lesson.steps.entries()) {
       if (step.kind === "show") {
         expect(ask()).toBe(step.title);
-        for (const _beat of step.beats) await user.click(button("Continue"));
+        for (const { panel, say } of step.beats) {
+          if (panel?.p === "scene") expect(document.querySelector(".lesson-stage")!.childElementCount, `${panel.id} ${panel.at} draws nothing: ${say}`).toBeGreaterThan(0);
+          await user.click(button("Continue"));
+        }
         continue;
       }
       if (step.kind === "rest") { expect(ask()).toBe(step.title); await user.click(button("Continue: how it works")); continue; }
@@ -215,11 +217,10 @@ describe("teach before asking", () => {
     }
   });
 
-  it("every beat of a show step has a picture that exists, in order", async () => {
+  it("every beat of a show step has a picture, in words too", () => {
     for (const l of LESSONS) for (const s of l.steps) if (s.kind === "show") for (const b of s.beats) {
       expect(b.pic.length, b.say).toBeGreaterThan(10);
       expect(b.panel ?? b.pipe, b.say).toBeTruthy();
-      if (b.panel?.p === "scene") expect(SCENE_FILES[b.panel.id] === "embed" ? await vi.importActual<Record<string, unknown>>("./scenes/embed") : await loadFile(SCENE_FILES[b.panel.id]), b.panel.id).toHaveProperty(sceneName(b.panel.id));
     }
   });
 
