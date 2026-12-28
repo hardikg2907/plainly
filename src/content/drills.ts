@@ -15,7 +15,7 @@ export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   bug: { name: "Find the bug", text: "Read code that an AI wrote and find the line that breaks it." },
   log: { name: "Read the log", text: "Follow one request and find where it went wrong first." },
   numbers: { name: "Do the numbers", text: "Work out storage and cost before you build." },
-  choose: { name: "Pick and defend", text: "Choose between two good options and say why." },
+  choose: { name: "Pick and defend", text: "Choose between good options and say why." },
   talk: { name: "60-second answer", text: "Explain one idea out loud, against a timer." },
   design: { name: "Mini design", text: "Sketch a whole system in ten minutes." },
 };
@@ -40,6 +40,7 @@ export const NEEDS: Record<string, string> = {
   "double-refund": "After a [[timeout]], you don’t know if the work was done. An [[idempotency-key|idempotency key]] names one action, and all its tries send it.",
   "product-categories": "The total cost of a model is the cost of its calls and of its wrong answers. A [[test-set|test set]] shows how often it is wrong.",
   "expense-receipts": "A [[multimodal|multimodal model]] can fill a [[json-schema|schema]] from a photo of a document. [[validation|Validation]] checks the values in code.",
+  "four-jobs": "A [[reasoning-model|reasoning model]] writes its steps before its answer. Its [[thinking-tokens|thinking tokens]] cost money and time.",
   "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
 };
 
@@ -257,6 +258,31 @@ export const DRILLS: Drill[] = [
       { name: "Human review", ask: "Which receipts go to a person, and what does the person see?", points: ["A receipt goes to a person when a check fails or a needed value is null.", "Show the photo first, then the model’s value. People tend to accept what a machine fills in.", "A person also checks a random sample of the accepted ones. None wrong in 100 still allows up to about 3 in 100."] },
       { name: "Prove it", ask: "How do you know which rows are wrong, and how many?", points: ["A test set of real receipts with each value typed by a person, bad photos among them.", "Count the receipts with every value right, not the right values.", "Fix your checks before you try them on new receipts. Checks made from old mistakes may fit only those.", "For each new check, count the wrong and the right rows that it stops. Compare with as many picked by chance."] },
     ],
+  },
+  {
+    id: "four-jobs", kind: "choose", title: "3,000 flats, four jobs", minutes: 6, lesson: "think",
+    intro: ["Say a company rents out 3,000 flats. A teammate wants a reasoning model with thinking for four jobs, as all four sound serious.", "You tested each job on old cases. The same way can fit more than one job."],
+    ask: "How do you do each job? Say why in one sentence.",
+    ways: ["Code, no model", "Only the answer", "Steps first", "Thinking"],
+    jobs: [
+      { title: "Letters from tenants", ok: 1,
+        facts: ["Many letters are long, quote the law and name a lawyer. The model only names the team that takes the letter: repairs, rent, contract or neighbours. A wrong team costs a colleague 1 minute.", "On 100 old letters: only the answer 96 right, steps first 96, thinking 97. Thinking was better on 2 letters and worse on 1."],
+        why: ["A word such as “lawyer” does not say which team must act. Code can’t tell that from free text.", "It is right on 96, and steps first gain nothing. Long, legal letters do not make the choice of a team hard.", "The same 96 right answers, with more output for each letter.", "1 more right in 100, with 2 better and 1 worse, can be chance. You would pay for thinking on every letter."],
+        gist: "The cheapest way is right already, and more steps gain nothing sure." },
+      { title: "Permission for a change", ok: 3,
+        facts: ["A tenant writes what they want to change, such as a door or a wall. The model reads the message, the lease and the house rules. It answers one word: does this need your written permission, yes or no?", "A wrong “no” can mean that a wall is gone. There are 50 requests a month.", "On 80 old requests, checked by your legal team: only the answer 55 right, steps first 61, thinking 76. Against steps first, thinking was better on 17 and worse on 2. Thinking costs about 2 cents more for each request."],
+        why: ["The request and the rules are free text, with exceptions. Code can’t decide from them.", "The answer is one word, but the work before it is not. It is wrong on 25 of 80.", "Better, and still wrong on 19 of 80. Each mistake can be expensive.", "It is wrong on 4 of 80. 17 better against 2 worse is very unlikely to be chance. It costs about 1 euro more a month."],
+        gist: "The cheaper ways often fail, and one mistake costs far more than the thinking." },
+      { title: "The new rent", ok: 0,
+        facts: ["Once a year, each of the 3,000 flats gets a new rent. The old rent rises as much as prices rose, and by 5% at most. The old rents and the rise in prices are in your database.", "On 100 flats: only the answer 40 right, steps first 91, thinking 98."],
+        why: ["The rule is fixed and each number is stored. Code gets each rent right, with no model call.", "It is wrong on 60 of 100.", "9 wrong in 100 are about 270 wrong rents of 3,000.", "98 of 100 sounds high. But 2 wrong in 100 are about 60 wrong rents, and you pay for each call."],
+        gist: "Code can calculate it, and no run with a model was right every time." },
+      { title: "Faults that came back", ok: 2,
+        facts: ["Each month, a model reads 3,000 repair reports. For each one, it says if this flat had the same fault before. The list goes to a monthly meeting. A wrong line costs about 5 cents of somebody’s time.", "On 100 old reports: only the answer 62 right, steps first 80, thinking 92. Against steps first, thinking was better on 14 and worse on 2.", "For each report, steps first cost about 0.1 cents more than only the answer. Thinking costs about 2 cents more than steps first."],
+        why: ["Code can find the old reports of a flat. It can’t say if two texts describe the same fault.", "It is wrong on 38 of 100. Steps first save about 27 euros of time a month, for about 3 euros.", "It is far better than only the answer, for a small price. Thinking would cost more than it saves.", "It is clearly better, with 12 more right in 100. That saves about 18 euros a month, and costs about 60 euros more."],
+        gist: "Thinking gains right answers that are worth less than it costs." },
+    ],
+    closing: ["Work that sounds hard can need no thinking, and a one-word answer can need it. Look where the cheaper way fails, and ask what a right answer is worth. What code can calculate, code does."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);

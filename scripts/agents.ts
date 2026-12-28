@@ -367,7 +367,14 @@ function drillBlocks(drill: Drill): { question: (string | false)[]; solution: (s
       question: drill.parts.flatMap((p, i) => [`### Part ${i + 1}`, md(p.ask), `Answer in: ${md(p.unit)}.`, `**Hint:** ${md(p.hint)}`]),
       solution: drill.parts.flatMap((p, i) => [`### Answer ${i + 1}`, `${p.value} ${md(p.unit)}`, md(p.work), md(p.then)]),
     };
-    case "choose": return {
+    case "choose": return drill.jobs ? {
+      question: [md(drill.ask), "The same ways for each job:", numbered(drill.ways.map(md)), ...drill.jobs.flatMap((j) => [`### ${md(j.title)}`, ...j.facts.map(md)])],
+      solution: [
+        ...drill.jobs.flatMap((j) => [`### ${md(j.title)}`, `**Right:** ${md(drill.ways[j.ok]!)}.`, bullets(drill.ways.map((w, i) => `**${md(w)}.** ${md(j.why[i]!)}`))]),
+        "### The four together", table(["Job", "Way", "In one sentence"], drill.jobs.map((j) => [j.title, drill.ways[j.ok]!, j.gist])),
+        ...drill.closing.map(md),
+      ],
+    } : {
       question: [md(drill.ask), ...drill.options.flatMap((o) => [`### ${md(o.name)}`, md(o.text)])],
       solution: [...drill.options.flatMap((o) => [`### ${md(o.name)}`, bullets(o.points.map(md))]), ...drill.closing.map(md)],
     };

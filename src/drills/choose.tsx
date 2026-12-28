@@ -11,7 +11,7 @@ import { Ask, DrillEnd, Points, Prose, Sides } from "./parts";
 
 const FIRST = "Because ";
 
-export default function Choose({ drill }: { drill: OfKind<"choose"> }) {
+export default function Choose({ drill }: { drill: Extract<OfKind<"choose">, { options: unknown[] }> }) {
   const [pick, setPick] = useState<number | null>(null);
   const [why, setWhy] = useDraft(drill.id, FIRST);
   const [phase, setPhase] = useState<"write" | "mine" | "both">("write");
