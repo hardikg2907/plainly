@@ -238,6 +238,10 @@
   "wrongValues": 218,
   "same": 116
  },
+ "otherJob": {
+  "null": 24,
+  "of": 30
+ },
  "decimals": {
   "netWrong": 23
  },

@@ -1189,6 +1189,9 @@ The lesson `fields` of the chapter “LLM APIs and prompting”. Checked on 28 D
 | beat, guess | A wrong sum was copied on 28 of 30, and repaired on 2. | measured | supported | `fields.json`: `wrongSum`. |
 | beat, guess | The second read stops 58 of the 84, with 10 of the 14 wrong ones and 48 right ones. A pick by chance holds about 10. The text read is right on 26 of 100. | measured | supported | `fields.json`: `checks.first.second`, `text`. |
 | beat | The same text read again repeated 116 of 218 wrong values. | measured | supported | `fields.json`: `again`. |
+| beat | The check for the same day was written down before the model read the 100 new invoices, with the other checks. The same 100 were then read again, with the two fields. | fact | supported | The rules of the test, written before the first read of the new invoices. |
+| beat | In the lesson on structured output, one sentence brought `null` for 24 of 30. | measured | supported | `fields.json`: `otherJob`, copied from `json.json`. |
+| beat | Likely, a page brings fewer `null` than a message, as it is full of values that look alike. | advice | our own advice | We did not test the reason. |
 | beat | The model said “high” on all 100, also on the 23 wrong ones. | measured | supported | `fields.json`: `confidence`. |
 | beat | A picture takes 2,611 tokens, and the text 733, for one invoice. | measured | supported | `fields.json`: `tokens`. |
 | beat | Added as decimals, more than 20 right nets did not equal their lines. The exact count depends on the Python version. | measured | supported | `fields.json`: `decimals`. |

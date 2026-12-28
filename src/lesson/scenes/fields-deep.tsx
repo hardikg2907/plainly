@@ -2,7 +2,7 @@ import { ArrowRightIcon, BookOpenIcon, InboxIcon, UserRoundIcon } from "lucide-r
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down } from "./parts";
-import { AGAIN, BATCH, BOXES, CHANCES, CHECKS, CONFIDENCE, DECIMALS, IMAGE, LAYOUTS, LEFT_EMPTY, LIKE, LOOK_ALIKE, MISSING, N, NAMED, ONE, PER_INVOICE, PROMPT, REPAIRED, SCORES, SETS, TEXT, THRESHOLD, TOKENS, WORST, WRONG_SUM } from "./fields.data";
+import { AGAIN, BATCH, BOXES, CHANCES, CHECKS, CONFIDENCE, DECIMALS, IMAGE, LAYOUTS, LEFT_EMPTY, LIKE, LOOK_ALIKE, MISSING, N, NAMED, ONE, PER_INVOICE, PROMPT, REPAIRED, SCORES, SETS, TEXT, THRESHOLD, TOKENS, WORST, WRONG_SUM, OTHER_JOB } from "./fields.data";
 import { Bad, Box, Cell, Code, Col, Count, Field, Grid, ids, Invoices, judged, Key, Layouts, MARKED, money, Page, Person, Sheet, Sign, Small, Sum, Two } from "./fields-parts";
 import { now, Title, wait } from "./shapes";
 
@@ -222,6 +222,14 @@ export function FieldsFilled({ at }: { at: number }) {
           <Grid cols={MISSING.dates}>{Array.from({ length: MISSING.dates }, (_, i) => <Cell key={i} look={i < n ? "wrong" : "right"} ms={k * 400 + i * 40} />)}</Grid>
         </div>
       ))}
+    </Col>
+  );
+  if (at === 4) return (
+    <Col className="!gap-[0.6em]">
+      <Title className="!mb-0">Fields left empty</Title>
+      <Count name="a message of a customer" n={OTHER_JOB.null} of={OTHER_JOB.of} ms={300} />
+      <Count name="a page of an invoice" n={MISSING.leftEmpty} of={MISSING.n} ms={600} />
+      <Small ms={900}>a page holds values that look alike: likely the reason</Small>
     </Col>
   );
   const r = LOOK_ALIKE.noOrder;

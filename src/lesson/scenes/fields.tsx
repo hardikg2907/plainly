@@ -2,7 +2,7 @@ import { ArrowDownIcon, ArrowRightIcon, BookOpenIcon, UserRoundIcon } from "luci
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down } from "./parts";
-import { ALONE, BOXES, CHECKS, DELIVERY, LAYOUTS, LIKE, LOOK_ALIKE, MISSING, N, NO_DATE, NO_NUMBER, ONE, PROMPT, SETS, SHOP, THROUGH } from "./fields.data";
+import { AGAIN, ALONE, BOXES, CHECKS, DELIVERY, LAYOUTS, LIKE, LOOK_ALIKE, MISSING, N, NO_DATE, NO_NUMBER, ONE, PROMPT, SETS, SHOP, THROUGH } from "./fields.data";
 import { Bad, Box, Cell, Code, Col, Count, Field, Grid, ids, Invoices, judged, Key, Layouts, MARKED, money, Page, Person, Row, Sheet, Sign, Small, Sum, Two, Way, type Entry, type Spot } from "./fields-parts";
 import { now, Title, wait } from "./shapes";
 
@@ -240,6 +240,12 @@ export function FieldsNosum({ at }: { at: number }) {
       <p className="t-small flex justify-center gap-[1em]"><Key look="right">read right</Key><Key look="wrong">a wrong value</Key></p>
     </Col>
   );
+  if (at === 3) return (
+    <Col className="!gap-[0.6em]">
+      <Title className="!mb-0">The same page, read again</Title>
+      <Count name="wrong values that came back" n={AGAIN.same} of={AGAIN.wrongValues} ms={300} />
+    </Col>
+  );
   return (
     <Two>
       <Plain />
@@ -266,6 +272,13 @@ const Ask3 = ({ q, value, against, answer, ms }: { q: string; value: string; aga
   </div>
 );
 const QUESTIONS = ["Is the supplier on our list?", "Is the number one of our order numbers?", "Does it have this supplier’s form?"];
+const Written = ({ second }: { second?: boolean }) => (
+  <div className="w-full rounded-sm border border-control-border bg-card px-[0.8em] py-[0.35em] text-left">
+    <p className="t-small font-semibold">set 1, written down first</p>
+    {QUESTIONS.map((q) => <p key={q} className="t-small">{q}</p>)}
+    <p className={cn("t-small mt-[0.2em] border-t pt-[0.2em] font-semibold", second && MARKED)}>set 2: two more fields, and the same day</p>
+  </div>
+);
 const newSent = (fresh: boolean) => [
   { name: <>a sum fails: <b>{B.sums.n}</b></>, flags: NEW.sums, fresh },
   { name: <>our data: <b>{B.own.n}</b></>, flags: NEW.own, fresh },
@@ -332,10 +345,7 @@ export function FieldsOwn({ at }: { at: number }) {
 export function FieldsMissing({ at }: { at: number }) {
   if (at === 0) return (
     <Col className="!gap-[0.4em] [--cell:0.62em]">
-      <div className="w-full rounded-sm border border-control-border bg-card px-[0.8em] py-[0.35em] text-left">
-        <p className="t-small font-semibold">written down first</p>
-        {QUESTIONS.map((q) => <p key={q} className="t-small">{q}</p>)}
-      </div>
+      <Written />
       <Down ms={300} />
       <p className="t-small sc-fade font-semibold" style={wait(400)}>then 100 new invoices</p>
       <Grid cols={20}>{[...NEW.set].map((_, i) => <Cell key={i} id={`new-${i}`} look="page" ms={500 + i * 6} />)}</Grid>
@@ -366,6 +376,16 @@ export function FieldsMissing({ at }: { at: number }) {
         </div>
       ))}
       <Small>left: the page · right: what the model wrote</Small>
+    </Col>
+  );
+  if (at === 6) return (
+    <Col className="!gap-[0.4em] [--cell:0.62em]">
+      <Written second />
+      <Down ms={300} />
+      <p className="t-small sc-fade font-semibold" style={wait(400)}>the same 100, read again</p>
+      <Grid cols={20}>{[...NEW.set].map((_, i) => <Cell key={i} look="page" ms={500 + i * 6} />)}</Grid>
+      <Down ms={1100} />
+      <Box ms={1200}>model, with two more fields</Box>
     </Col>
   );
   if (at === 5) return (
