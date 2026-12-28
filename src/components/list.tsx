@@ -1,4 +1,4 @@
-import { ChevronRightIcon, CircleCheckIcon, CircleDashedIcon, ClockIcon, ContrastIcon, RotateCcwIcon } from "lucide-react";
+import { ChevronRightIcon, CircleCheckIcon, ContrastIcon, RotateCcwIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Link } from "@/components/link";
 import { Ring } from "@/components/ring";
@@ -14,11 +14,11 @@ function StateIcon({ state, value = 0, fresh }: { state: RowState; value?: numbe
   if (state === "next") return <ChevronRightIcon aria-hidden="true" className="size-[1.375rem] text-primary-ink" strokeWidth={2.2} />;
   if (state === "idea") return <ContrastIcon aria-hidden="true" className="size-[1.375rem] text-primary-ink" />;
   if (state === "started") return <Ring value={value} />;
-  return <CircleDashedIcon aria-hidden="true" className="size-[1.375rem] text-muted-foreground opacity-60" />;
+  return null;
 }
 
 export const Minutes = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <span className={cn("flex items-center gap-1.5 font-normal text-muted-foreground", className)}><ClockIcon aria-hidden="true" className="size-4 shrink-0" />{children}</span>
+  <span className={cn("font-normal text-muted-foreground", className)}>{children}</span>
 );
 
 export const List = ({ className, ...props }: ComponentProps<"ul">) => <ul className={cn("divide-y overflow-hidden rounded-[0.625rem] border", className)} {...props} />;

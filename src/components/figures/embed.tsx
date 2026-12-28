@@ -1,18 +1,28 @@
-import { box, line, mark } from "../figure-frames";
+import { box, mark, soft } from "../figure-frames";
+import { SETTLE, type Move } from "../move";
 
 export const small = <><path d="M8 6v34h34" /><circle cx="17" cy="15" r="2.6" className={mark} /><circle cx="23" cy="20" r="2.6" className={mark} /><circle cx="16" cy="23" r="2.6" className={mark} /><circle cx="34" cy="31" r="2.6" /><circle cx="37" cy="14" r="2.6" /></>;
 
 // A map of texts. The question stands between the texts that mean nearly the same.
 export const large = (
   <>
-    <path d="M24 8v152h294" />
-    <path d="M24 122h294M24 84h294M24 46h294M83 8v152M142 8v152M201 8v152M260 8v152" strokeDasharray="1 5" opacity="0.6" />
-    <path d="M20 122h4M20 84h4M20 46h4M83 160v4M142 160v4M201 160v4M260 160v4" />
-    <circle cx="108" cy="62" r="42" strokeWidth="2" className={box} />
-    <path d="M108 62L84 48M108 62L128 42M108 62L98 88M108 62L134 74" strokeDasharray="3 4" className={line} />
-    <g className="fill-hero-mark stroke-hero-mark"><circle cx="84" cy="48" r="4.5" /><circle cx="128" cy="42" r="4.5" /><circle cx="98" cy="88" r="4.5" /><circle cx="134" cy="74" r="4.5" /></g>
-    <circle cx="108" cy="62" r="6" strokeWidth="2" className="fill-hero stroke-hero-foreground" />
-    <circle cx="238" cy="38" r="4.5" /><circle cx="262" cy="28" r="4.5" /><circle cx="272" cy="54" r="4.5" /><circle cx="248" cy="62" r="4.5" /><circle cx="292" cy="38" r="4.5" />
-    <circle cx="206" cy="122" r="4.5" /><circle cx="230" cy="136" r="4.5" /><circle cx="236" cy="112" r="4.5" /><circle cx="188" cy="140" r="4.5" /><circle cx="52" cy="142" r="4.5" /><circle cx="66" cy="126" r="4.5" /><circle cx="298" cy="128" r="4.5" />
+    <path d="M22 8v154h298"/><path {...soft} strokeDasharray="1 6" d="M22 122h298M22 82h298M22 42h298M92 8v154M162 8v154M232 8v154"/>
+    <g data-n="ring"><circle strokeWidth="2" className={box} cx="108" cy="64" r="44"/></g>
+    <g data-n="n0"><circle className="fill-hero-mark stroke-hero-mark" cx="82" cy="48" r="5"/></g>
+    <g data-n="n1"><circle className="fill-hero-mark stroke-hero-mark" cx="130" cy="42" r="5"/></g>
+    <g data-n="n2"><circle className="fill-hero-mark stroke-hero-mark" cx="98" cy="92" r="5"/></g>
+    <g data-n="n3"><circle className="fill-hero-mark stroke-hero-mark" cx="136" cy="82" r="5"/></g>
+    <g data-n="far"><circle className="fill-hero" cx="242" cy="40" r="4.5"/><circle className="fill-hero" cx="268" cy="28" r="4.5"/><circle className="fill-hero" cx="298" cy="40" r="4.5"/><circle className="fill-hero" cx="252" cy="64" r="4.5"/><circle className="fill-hero" cx="276" cy="58" r="4.5"/><circle className="fill-hero" cx="206" cy="126" r="4.5"/><circle className="fill-hero" cx="230" cy="140" r="4.5"/><circle className="fill-hero" cx="238" cy="114" r="4.5"/><circle className="fill-hero" cx="52" cy="142" r="4.5"/><circle className="fill-hero" cx="66" cy="126" r="4.5"/><circle className="fill-hero" cx="300" cy="130" r="4.5"/></g>
+    <g data-n="q"><circle className="fill-hero" cx="108" cy="64" r="6.5"/></g>
   </>
 );
+
+export const moves: Move[] = [
+  { n: "q", k: [{ transform: "translate(150px,-90px)", opacity: 0 }, { transform: "none", opacity: 1 }], ms: 560, ease: "cubic-bezier(.5,0,.6,1)" },
+  { n: "ring", k: [{ transform: "scale(0)" }, { transform: "none" }], ms: 800, at: 540, ease: SETTLE, from: "108px 64px" },
+  { n: "n0", k: [{ transform: "scale(1)" }, { transform: "scale(2)", offset: 0.35 }, { transform: "scale(1)" }], ms: 420, at: 760, ease: "ease-out", from: "box" },
+  { n: "n3", k: [{ transform: "scale(1)" }, { transform: "scale(2)", offset: 0.35 }, { transform: "scale(1)" }], ms: 420, at: 820, ease: "ease-out", from: "box" },
+  { n: "n1", k: [{ transform: "scale(1)" }, { transform: "scale(2)", offset: 0.35 }, { transform: "scale(1)" }], ms: 420, at: 880, ease: "ease-out", from: "box" },
+  { n: "n2", k: [{ transform: "scale(1)" }, { transform: "scale(2)", offset: 0.35 }, { transform: "scale(1)" }], ms: 420, at: 940, ease: "ease-out", from: "box" },
+  { n: "far", k: [{ opacity: 1 }, { opacity: 0.3, offset: 0.6 }, { opacity: 1 }], ms: 1300, at: 540, ease: "ease" },
+];

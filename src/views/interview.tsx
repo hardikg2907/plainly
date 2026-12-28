@@ -67,9 +67,8 @@ export default function Interview() {
   const tried = LESSONS.filter((l) => triedOf(p, l) !== "new").length;
   const chapters = CHAPTERS.map((c) => ({ ...c, lessons: lessonsIn(c.id), drills: drillsOf("interview", drillsIn(c.id)) })).filter((c) => c.lessons.length);
   return (
-    <Page wide title="Interview" intro="Practise for a job interview: explain an idea, defend a choice, design a system."
-      stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{tried}</b> of {count(LESSONS.length, "question")} tried</p>} className="[&>div:last-child]:mt-5 [&>div:last-child]:gap-6">
-      <Next p={p} />
+    <Page wide title="Interview" next={<Next p={p} />} intro="Practise for a job interview: explain an idea, defend a choice, design a system."
+      stats={<p className="type-label text-muted-foreground"><b className="text-[1.1875rem] leading-6 font-bold text-foreground">{tried}</b> of {count(LESSONS.length, "question")} tried</p>}>
       {chapters.map((c) => (
         <section key={c.id} aria-labelledby={`c-${c.id}`} className="flex flex-col gap-3">
           <h2 id={`c-${c.id}`} className="type-section">{c.title}</h2>

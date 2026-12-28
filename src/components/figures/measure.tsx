@@ -1,19 +1,32 @@
 import { line, mark, soft } from "../figure-frames";
+import { IN_OUT, SETTLE, type Move } from "../move";
 
 export const small = <><path d="M8 6v34h34" /><path d="M12 33l8-7 7 3 12-15" /><circle cx="39" cy="14" r="2.8" className={mark} /></>;
 
 // The same test after each change. The marked part is what the last change brought.
 export const large = (
   <>
-    <path d="M24 8v152h294" />
-    <path d="M24 122h294M24 84h294M24 46h294" strokeDasharray="1 5" opacity="0.6" />
-    <path d="M20 122h4M20 84h4M20 46h4M48 160v4M98 160v4M148 160v4M198 160v4M248 160v4M298 160v4" />
-    <path d="M48 134L98 122 148 126 198 104" />
-    <path d="M198 104L248 66 298 34V160H198z" stroke="none" className="fill-hero-mark/18" />
-    <path d="M198 104L248 66 298 34" strokeWidth="3" className={line} />
-    <path d="M198 14v146" strokeDasharray="3 4" opacity="0.8" />
-    <g className="fill-hero"><circle cx="48" cy="134" r="4.5" /><circle cx="98" cy="122" r="4.5" /><circle cx="148" cy="126" r="4.5" /><circle cx="198" cy="104" r="4.5" /></g>
-    <circle cx="248" cy="66" r="4.5" className="fill-hero stroke-hero-mark" strokeWidth="2" /><circle cx="298" cy="34" r="6" className="fill-hero-mark stroke-hero-mark" />
-    <path d="M48 174h16M98 174h16M148 174h16M198 174h16M248 174h16" transform="translate(-8 0)" {...soft} /><path d="M290 174h16" strokeWidth="3" className={line} />
+    <path d="M22 8v154h298"/><path {...soft} strokeDasharray="1 6" d="M22 122h298M22 82h298M22 42h298"/>
+    <g data-n="area"><path className="fill-hero-mark/18" stroke="none" d="M198 106L248 68 298 34V162H198z"/></g>
+    <g data-n="line"><path pathLength={1} d="M48 136L98 124 148 128 198 106"/></g>
+    <g data-n="up"><path strokeWidth="3" className={line} pathLength={1} d="M198 106L248 68 298 34"/></g>
+    <g data-n="d0"><circle className="fill-hero" cx="48" cy="136" r="4.5"/></g>
+    <g data-n="d1"><circle className="fill-hero" cx="98" cy="124" r="4.5"/></g>
+    <g data-n="d2"><circle className="fill-hero" cx="148" cy="128" r="4.5"/></g>
+    <g data-n="d3"><circle className="fill-hero" cx="198" cy="106" r="4.5"/></g>
+    <g data-n="d4"><circle className="fill-hero" cx="248" cy="68" r="5"/></g>
+    <g data-n="d5"><circle className="fill-hero-mark stroke-hero-mark" cx="298" cy="34" r="7"/></g>
   </>
 );
+
+export const moves: Move[] = [
+  { n: "line", k: "draw", ms: 620, ease: "linear" },
+  { n: "up", k: "draw", ms: 460, at: 640, ease: IN_OUT },
+  { n: "d0", k: [{ transform: "scale(0)" }, { transform: "none" }], ms: 420, ease: SETTLE, from: "box" },
+  { n: "d1", k: [{ transform: "scale(0)" }, { transform: "none" }], ms: 420, at: 190, ease: SETTLE, from: "box" },
+  { n: "d2", k: [{ transform: "scale(0)" }, { transform: "none" }], ms: 420, at: 390, ease: SETTLE, from: "box" },
+  { n: "d3", k: [{ transform: "scale(0)" }, { transform: "none" }], ms: 420, at: 600, ease: SETTLE, from: "box" },
+  { n: "d4", k: [{ transform: "scale(0)" }, { transform: "none" }], ms: 420, at: 800, ease: SETTLE, from: "box" },
+  { n: "d5", k: [{ transform: "scale(0)" }, { transform: "none" }], ms: 420, at: 1040, ease: SETTLE, from: "box" },
+  { n: "area", k: [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], ms: 620, at: 700 },
+];

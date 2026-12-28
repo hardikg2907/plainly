@@ -49,7 +49,7 @@ function NotFound() {
       <h1 tabIndex={-1} className="type-page">Page not found</h1>
       <p className="mt-3 max-w-xl text-[1.0625rem] text-muted-foreground">There is no page at this address. The link may be old, or a letter may be wrong.</p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Button asChild><Link to="/">Go to the course</Link></Button>
+        <Button asChild><Link to="/course">Go to the course</Link></Button>
         <Button asChild variant="outline"><Link to="/words">Look up a word</Link></Button>
       </div>
     </main>
@@ -64,7 +64,7 @@ function Found({ route, id }: { route: Route; id: string }) {
 export function App({ first }: { first?: string }) {
   const { shown: path, wanted } = usePath(first);
   const found = match(path);
-  const bare = found?.route.bare;
+  const bare = found?.route.bare, front = found?.route.front;
   // The menu marks the new page at the click. A lesson has no place in the menu, so the old mark stays until it is there.
   const marked = match(wanted)?.route.bare ? path : wanted;
   return (
@@ -82,8 +82,8 @@ export function App({ first }: { first?: string }) {
           </button>
         </>
       )}
-      <div className={bare ? undefined : "min-[900px]:grid min-[900px]:grid-cols-[auto_minmax(0,1fr)]"}>
-      {bare ? null : <Frame path={path} marked={marked} />}
+      <div className={bare || front ? undefined : "min-[900px]:grid min-[900px]:grid-cols-[auto_minmax(0,1fr)]"}>
+      {bare ? null : <Frame path={path} marked={marked} front={front} />}
       <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
         <ViewTransition key={path} default="none" enter={ARRIVE} exit={ARRIVE}>
           <div>

@@ -45,7 +45,7 @@ export function Finished({ lesson, play }: { lesson: Lesson; play: (step?: numbe
           <div className="flex flex-wrap items-center gap-3">
             {due ? <Button asChild size="lg"><Link to="/check">Answer it now<ArrowRightIcon /></Link></Button>
               : next ? <Button asChild size="lg" className="h-auto min-h-12 max-w-full shrink py-2 whitespace-normal"><Link to={`/lesson/${next.id}`}>Next: {next.title}<ArrowRightIcon /></Link></Button>
-                : <Button asChild size="lg"><Link to="/">Back to the course</Link></Button>}
+                : <Button asChild size="lg"><Link to="/course">Back to the course</Link></Button>}
             {stopped ? <Button variant="outline" size="lg" onClick={() => play()}>Continue where you stopped</Button> : null}
             <Button variant="ghost" size="lg" onClick={() => play(1)}>Play the lesson again</Button>
           </div>

@@ -34,11 +34,11 @@ export function LessonBar({ lesson, place, onJump, closed, pipe, read, onRead }:
   const built = useSelect((p) => p.builds[lesson.id]);
   const over = useOver(), groups = groupsOf(lesson), named = groups.length > 1;
   const group = named ? groups.findLast((g) => place.part > g.from)!.name : "";
-  useEscape(() => go("/"));
+  useEscape(() => go("/course"));
   return (
     <header className="lesson-bar">
       <div className="flex min-w-0 items-center gap-2">
-        <IconButton asChild label="Close the lesson" keys="Esc" aria-keyshortcuts="Escape"><Link to="/"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
+        <IconButton asChild label="Close the lesson" keys="Esc" aria-keyshortcuts="Escape"><Link to="/course"><XIcon className="!size-[1.375rem]" /></Link></IconButton>
         <h1 tabIndex={-1} className="type-row min-[600px]:truncate max-[599px]:line-clamp-2 max-[599px]:text-[0.9375rem] max-[599px]:leading-[1.15] max-[599px]:text-balance">{lesson.title}</h1>
       </div>
       <div className="lesson-count flex items-center gap-4">
