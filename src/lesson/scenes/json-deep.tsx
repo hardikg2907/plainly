@@ -24,7 +24,7 @@ export function JsonWhy({ at }: { at: number }) {
   if (at === 1) return (
     <Col className="!gap-[0.3em]">
       <Msg>a message in free words</Msg>
-      {["model", "JSON in the answer", "repair code", "your program"].map((part, i) => (
+      {["model", "JSON in the answer", "repair code", "your code"].map((part, i) => (
         <div key={part} className="flex w-full flex-col items-center gap-[0.3em]"><Down ms={i * 250} /><Step on={part === "repair code"} ms={i * 250 + 100}>{part}</Step></div>
       ))}
     </Col>
@@ -108,34 +108,45 @@ export function JsonHand({ at }: { at: number }) {
 }
 
 /* ---------- what is allowed next ---------- */
-const State = ({ children, on }: { children: ReactNode; on?: boolean }) => <span className={cn("rounded-md border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.3em] text-center font-semibold", on && "border-foreground bg-accent")}>{children}</span>;
-const Way = ({ label, ms = 0 }: { label: ReactNode; ms?: number }) => (
-  <span className="sc-fade flex min-w-[3.2em] flex-1 flex-col items-center" style={wait(ms)}>
-    <span className="t-small font-semibold whitespace-nowrap">{label}</span>
-    <span aria-hidden="true" className="flex w-full items-center"><span className="h-[2px] flex-1 bg-foreground" /><span className="size-0 border-y-[0.3em] border-l-[0.5em] border-y-transparent border-l-foreground" /></span>
+const State = ({ children, on }: { children: ReactNode; on?: boolean }) => <span className={cn("block w-full rounded-md border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.2em] text-center font-semibold whitespace-nowrap", on && "border-foreground bg-accent")}>{children}</span>;
+/** An arrow down, from one box to the next. Its name stands above the line, not on it. */
+const Fall = ({ label, ms = 0, long }: { label?: ReactNode; ms?: number; long?: boolean }) => (
+  <span className={cn("sc-fade flex flex-col items-center", long && "flex-1")} style={wait(ms)}>
+    {label ? <span className="t-small font-semibold whitespace-nowrap">{label}</span> : null}
+    <span aria-hidden="true" className={cn("min-h-[0.9em] w-[2px] bg-foreground", long && "flex-1")} />
+    <span aria-hidden="true" className="size-0 rotate-90 border-y-[0.3em] border-l-[0.5em] border-y-transparent border-l-foreground" />
   </span>
+);
+/** The places inside a whole number. The first screen shows the three main ones, and the next adds the way over a minus sign. */
+const Places = ({ minus }: { minus?: boolean }) => (
+  <div className="flex w-full flex-col items-center gap-[0.15em]">
+    <State on>start</State>
+    <div className="grid min-h-[7em] w-full grid-cols-2 gap-[0.6em]">
+      {minus ? (
+        <>
+          <div className="flex flex-col items-center gap-[0.15em]"><Fall label={<C>-</C>} /><State>after <C>-</C></State><Fall label="a digit" ms={700} long /></div>
+          <div className="flex flex-col items-center"><Fall label="a digit" ms={300} long /></div>
+        </>
+      ) : <div className="col-span-2 flex flex-col items-center"><Fall long /></div>}
+    </div>
+    <State>inside</State>
+    <Fall label={minus ? <C>,</C> : undefined} ms={minus ? 1000 : 400} />
+    <State>done</State>
+  </div>
 );
 const Next = ({ token, ok, children, ms }: { token: string; ok: boolean; children: ReactNode; ms: number }) => (
   <li className={cn("sc-in grid grid-cols-[5em_1.2em_minmax(0,1fr)] items-center gap-[0.6em] rounded border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.25em]", !ok && "border-dashed")} style={wait(ms)}>
-    <code className={cn("text-right font-mono font-semibold", !ok && "line-through")}>{token}</code>
+    <code className="text-right font-mono font-semibold">{token}</code>
     {ok ? <CheckIcon aria-label="fits" className="size-[1.1em] text-good" /> : <XIcon aria-label="does not fit" className="size-[1.1em] text-bad" />}
     <span className="text-left">{children}</span>
   </li>
 );
 
 export function JsonStates({ at }: { at: number }) {
-  if (at === 0) return (
+  if (at <= 1) return (
     <Col>
       <Raw tag="say the answer so far">{"\"quantity\":"}</Raw>
-      <div className="flex w-full items-center gap-[0.3em]">
-        <State on>start</State><Way label=" " ms={200} /><State>inside</State><Way label=" " ms={500} /><State>done</State>
-      </div>
-    </Col>
-  );
-  if (at === 1) return (
-    <Col className="!gap-[0.9em]">
-      <div className="flex w-full items-center gap-[0.3em]"><State on>start</State><Way label="a digit" /><State>a number that can end</State></div>
-      <div className="flex w-full items-center gap-[0.3em]"><State on>start</State><Way label={<C>-</C>} ms={400} /><State>after <C>-</C></State><Way label="a digit" ms={700} /><State>can end</State></div>
+      <Places minus={at === 1} />
     </Col>
   );
   if (at === 2) return (
@@ -143,8 +154,8 @@ export function JsonStates({ at }: { at: number }) {
       <Raw tag="say the answer so far">{"\"quantity\": 5"}</Raw>
       <Program on rule="allows: a whole number">
         <ul className="flex w-full flex-col gap-[0.35em]">
-          <Next token="a digit" ok ms={0}>the number goes on</Next>
-          <Next token="," ok ms={300}>on to <C>price</C></Next>
+          <Next token="a digit" ok ms={0}>stays inside</Next>
+          <Next token="," ok ms={300}>done: on to <C>price</C></Next>
           <Next token="}" ok={false} ms={600}><C>price</C> is still missing</Next>
         </ul>
       </Program>
@@ -168,8 +179,8 @@ export function JsonStates({ at }: { at: number }) {
         <div aria-hidden="true" className="grid grid-cols-[repeat(24,minmax(0,1fr))] gap-[2px]">{range(120).map((i) => <i key={i} className="sc-in block aspect-square rounded-[1px] bg-foreground/35" style={wait(i * 4)} />)}</div>
       </Card>
       <Small>lists that are ready for each place</Small>
-      {([["start", "0 1 2 … 9 -"], ["inside", "0 1 2 … 9 ,"]] as const).map(([place, tokens], i) => (
-        <div key={place} className="flex w-full items-center gap-[0.6em]">
+      {([["start", "0 1 2 … 9 -"], [<>after <C>-</C></>, "0 1 2 … 9"], ["inside", "0 1 2 … 9 ,"]] as const).map(([place, tokens], i) => (
+        <div key={tokens} className="flex w-full items-center gap-[0.6em]">
           <span className="w-[4.5em] shrink-0"><State>{place}</State></span>
           <span className="sc-in flex-1 rounded-md border bg-card px-[0.6em] py-[0.25em] text-left font-mono font-semibold" style={wait(500 + i * 300)}>{tokens}</span>
         </div>
@@ -212,16 +223,10 @@ export function JsonSees({ at }: { at: number }) {
         { label: <>no price, and <C>price</C> was <C>null</C></>, value: inPrompt.price!.null, all: COUNTS.sets.no_price },
         { label: <>no order number, and <C>order</C> was <C>null</C></>, value: inPrompt.order!.null, all: MISSING, lit: true },
       ]} />
-      <Small>without the sentence about <C>null</C></Small>
+      <Small>“only the JSON” and the schema in the prompt, without the sentence about <C>null</C> · schema with <C>null</C> · temperature 0</Small>
     </Col>
   );
-  return (
-    <Col>
-      <Card tag="in the prompt" ms={0}><p className="font-semibold">the schema</p><p className="t-small">can help</p></Card>
-      <p className="text-[1.4em] leading-none font-semibold">+</p>
-      <Card tag="in the prompt" ms={300} on><p className="font-semibold">the rule in words</p><p className="t-small">still needed</p></Card>
-    </Col>
-  );
+  return null;
 }
 
 /* ---------- the answer can end early ---------- */
@@ -243,11 +248,12 @@ export function JsonCut({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Col>
-      {([["a whole answer", "stop", true, "to the parser"], ["a cut answer", "max_tokens", false, "not parsed"], ["a refusal", "refusal", false, "not parsed"]] as const).map(([name, reason, ok, then], i) => (
+      {([["a whole answer", "end_turn", true, "to the parser"], ["a cut answer", "max_tokens", false, "not parsed"], ["a refusal", "refusal", false, "not parsed"]] as const).map(([name, reason, ok, then], i) => (
         <Card key={name} tag={name} ms={i * 300}>
           <p className="flex flex-wrap items-center justify-between gap-[0.4em]"><span className="t-small rounded border bg-accent px-[0.4em] font-mono font-semibold">{reason}</span><Say tone={ok ? "ok" : "bad"}>{then}</Say></p>
         </Card>
       ))}
+      <Small>stop reasons of Anthropic’s API</Small>
     </Col>
   );
   return (
@@ -331,7 +337,7 @@ export function JsonReason({ at }: { at: number }) {
   if (at === 3) return (
     <Col>
       <Raw tag="our model, thinking off: the JSON starts at once">{"{\"reason\": \"…"}</Raw>
-      <Raw tag="say a model that thinks first" on>{"thinking: 2 × 32 = 64, more than 50 …\n{\"allowed\": true, …"}</Raw>
+      <Raw tag="say a model that thinks first" on>{"thinking: 2 × 32 = 64, more than 50 …\n{\"reason\": \"…\", \"allowed\": true}"}</Raw>
     </Col>
   );
   if (at === 4) return (
@@ -351,6 +357,7 @@ export function JsonReason({ at }: { at: number }) {
       <Msg>{DATES.message}</Msg>
       <Raw on>{marked(DATES.answer, `${DATES.said} days`, "false")}</Raw>
       <Wrong ms={600}>wrong: it is {DATES.days} days</Wrong>
+      <Counts rows={[{ label: "date questions: reasons with the right number of days", value: days.reasonFirst.number, all: days.n }]} />
     </Col>
   );
   if (at === 6) return (
@@ -362,16 +369,16 @@ export function JsonReason({ at }: { at: number }) {
   if (at === 7) return (
     <Col>
       <Card tag="the study, Tam and others"><p>a format rule made answers <b>worse</b> on tasks that need thinking</p></Card>
-      <Card tag="the reply of the company .txt" ms={500} on><p>three of those tasks again, with better prompts: <b>no loss</b></p><p className="t-small mt-[0.2em] text-muted-foreground">they sell tools for schemas</p></Card>
+      <Card tag="the reply of a company with the name .txt" ms={500} on><p>three of those tasks again, with better prompts: <b>no loss</b></p><p className="t-small mt-[0.2em] text-muted-foreground">they sell tools for schemas</p></Card>
     </Col>
   );
   return (
     <Col>
       <Counts title={`All four values right, of ${allGiven.n} messages that give each one`} rows={[
-        { label: "“only the JSON”", value: allGiven.only, all: allGiven.n },
-        { label: "“only the JSON” and the schema", value: allGiven.typed, all: allGiven.n, lit: true },
+        { label: "without the schema", value: allGiven.only, all: allGiven.n },
+        { label: "with the schema", value: allGiven.typed, all: allGiven.n, lit: true },
       ]} />
-      <Small>temperature 0 · before <C>null</C> was allowed</Small>
+      <Small>prompt “only the JSON” · schema without <C>null</C> · temperature 0</Small>
     </Col>
   );
 }
@@ -428,11 +435,11 @@ export function JsonAgain({ at }: { at: number }) {
     <Col className="!gap-[0.3em]">
       <Step ms={0}>first answer: a check fails</Step>
       <Down ms={150} />
-      <Step ms={300}>one more try: it fails again</Step>
+      <Step ms={300}>ask the model once more</Step>
       <Down ms={450} />
-      <Step on ms={600}>a person</Step>
+      <Step ms={600}>a check fails again</Step>
       <Down ms={750} />
-      <Step ms={900}>asks the customer</Step>
+      <Step on ms={900}>give it to a person, who can ask the customer</Step>
     </Col>
   );
   if (at === 5) {
@@ -445,6 +452,7 @@ export function JsonAgain({ at }: { at: number }) {
         <Gate n={2} state="pass" />
         <Wrong ms={600}>wrong: 4 go back, not {String(answer.quantity)}</Wrong>
         <p className="t-small font-semibold">{checks.usedWrong} of {checks.use} answers that passed</p>
+        <Small>prompt with the sentence about <C>null</C> · schema with <C>null</C> · temperature 0</Small>
       </Col>
     );
   }

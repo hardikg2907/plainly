@@ -1,5 +1,6 @@
 import { CheckIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
 import { BOXED, Col as Column } from "./parts";
 import { Ask, Mark, now, wait } from "./shapes";
@@ -7,9 +8,11 @@ import { Ask, Mark, now, wait } from "./shapes";
 // The shapes of the lesson on structured output: the next tokens and the program that removes some, the two checks, and what a model wrote.
 
 export const Col = ({ children, className }: { children: ReactNode; className?: string }) => <Column className={cn("!gap-[0.6em] min-[900px]:!text-[1.3em]", className)}>{children}</Column>;
-export const C = ({ children }: { children: ReactNode }) => <code className="font-mono">{children}</code>;
+export const C = ({ children }: { children: ReactNode }) => <code className="font-mono whitespace-nowrap">{children}</code>;
 export const Small = ({ children, className, ms }: { children: ReactNode; className?: string; ms?: number }) => <p className={cn("t-small text-muted-foreground", ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</p>;
-export const Msg = ({ children }: { children: ReactNode }) => <Ask className="t-small self-start text-left">{children}</Ask>;
+export const Msg = ({ children }: { children: string }) => <Ask className="t-small self-start text-left">{whole(children)}</Ask>;
+/** A crossed-out token. A line through three backticks is too small to read, so a code fence is crossed out by its name. */
+export const Struck = ({ children }: { children: string }) => <s>{children.startsWith("```") ? "fence" : children}</s>;
 
 export const Card = ({ tag, children, className, on, ms }: { tag?: ReactNode; children?: ReactNode; className?: string; on?: boolean; ms?: number }) => (
   <div className={cn("w-full rounded-lg border bg-card px-[0.7em] py-[0.4em] text-left", on && "border-[1.5px] border-foreground", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)} {...now(!!on)}>
@@ -55,7 +58,7 @@ export const Tokens = ({ rows, signs = true }: { rows: Token[]; signs?: boolean 
   <ul className="flex w-full flex-col gap-[0.25em]">
     {rows.map((r, i) => (
       <li key={r.token} className={cn("sc-fade grid grid-cols-[5em_minmax(0,1fr)_4.2em_1.1em] items-center gap-[0.5em] rounded border-[1.5px] border-transparent px-[0.2em] py-[0.1em]", r.lit && "border-foreground bg-accent")} style={wait(i * 90)} {...now(!!r.lit)}>
-        <code className={cn("overflow-hidden text-right font-mono whitespace-pre", r.out && "text-muted-foreground line-through")}>{r.token}</code>
+        <code className={cn("overflow-hidden text-right font-mono whitespace-pre", r.out && "text-muted-foreground")}>{r.out ? <Struck>{r.token}</Struck> : r.token}</code>
         <span className={cn("relative block h-[1em] rounded-[3px] border border-muted-foreground", r.out && "border-dashed")}>
           {r.out ? null : <span aria-hidden="true" className="sc-bar absolute inset-y-0 left-0 min-w-[2px] rounded-[2px] bg-foreground" style={{ width: `${100 * r.p}%`, ...wait(i * 90 + 150) }} />}
         </span>

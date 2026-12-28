@@ -24,7 +24,7 @@ export const KEYBOARD = shown("typed", "full-20");
 export const NO_NUMBER = { ...shown("typed", "noorder-16"), nullable: answer("nullable", "noorder-16"), told: answer("told", "noorder-16") };
 /** The start of the order number, for that message: a text, without and with null allowed. */
 const order = data.probabilities.order;
-export const OPENS = { free: order.free[" \""], nullable: order.schema[" \""] };
+export const OPENS = { free: order.free[" \""], nullable: order.schema[" \""], nullFree: order.free[" null"], nullNullable: order.schema[" null"] };
 export const WHOLE = shown("told", "full-02");
 export const CUT = shown("cut", "full-02");
 export const CASE = { message: data.cases[0]!.text, allowedFirst: data.decide.allowedFirst["cost-01"], reasonFirst: data.decide.reasonFirst["cost-01"] };

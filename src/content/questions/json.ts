@@ -7,7 +7,7 @@ export const question: Question = {
     { name: "Fix the form", text: "I send a schema with the structured output of the API, so tokens that would break the form are removed. I also say the rules in the prompt, as the model may not see the schema." },
     { name: "Read the reply first", text: "I read the stop reason, and parse only a whole answer. A cut answer goes again with a higher limit." },
     { name: "Check the values", text: "My code checks the form, and then the values against our data: does the order exist, is it this customer’s, is the quantity possible. A schema can’t know that." },
-    { name: "Missing values and retries", text: "A value that can be missing may be `null`, and the prompt says when. I try once more, and then I ask the customer or a person." },
+    { name: "Missing values and retries", text: "A value that can be missing may be `null`, and the prompt says when. For a `null`, I ask the customer. A failed check goes to the model once more, and then to a person." },
   ],
   more: [
     { q: "Does JSON mode solve this?", a: "Only a part of it. It keeps the answer valid JSON, with any fields and any types. I use a schema where the API takes one." },

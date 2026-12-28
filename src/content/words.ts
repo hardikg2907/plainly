@@ -176,7 +176,7 @@ export const WORDS: Word[] = [
   { id: "json-schema", name: "JSON Schema", text: "A description of a form of JSON: its fields, their types, the allowed values and which fields are required. Often just called a schema." },
   { id: "enum", name: "Enum", text: "A list of the only values that a field may have, such as the items that a shop sells." },
   { id: "constrained-decoding", name: "Constrained decoding", text: "Before a token is taken, the program removes each one that would break a set form, such as a schema." },
-  { id: "structured-output", name: "Structured output", text: "An answer in a form that a program can read, such as JSON that fits a schema. Many model APIs offer it by this name." },
+  { id: "structured-output", name: "Structured output", text: "An answer in a form that your code can read, such as JSON that fits a schema. Many model APIs offer it by this name." },
   { id: "validation", name: "Validation (of an answer)", text: "Checking in code that an answer has the right form, and that its values are possible." },
   { id: "json-mode", name: "JSON mode", text: "A setting that keeps the answer valid JSON. It does not say which fields there are. Some APIs also need the word JSON in the prompt." },
   { id: "rate-limit", name: "Rate limit", text: "The most that a provider lets you send in a span of time, such as requests or tokens a minute. Above it, a call is rejected, often with status 429. Output tokens can have a limit of their own, and a sharp rise in calls can bring a 429 too." },

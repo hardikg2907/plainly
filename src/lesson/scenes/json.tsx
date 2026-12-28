@@ -1,17 +1,23 @@
 import { CheckIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
 import { Json } from "./api-parts";
-import { AS_TEXT, AGAIN, COUNTS, FENCED, FIRST, KEYBOARD, NO_NUMBER, OPENS, PARSES, PROMPTS, ROWS, TWICE } from "./json.data";
-import { Answer, C, Card, Col, Counts, Gate, Lines, marked, Msg, Program, Raw, Small, Step, Tokens, Wrong } from "./json-parts";
+import { AS_TEXT, AGAIN, COUNTS, FENCED, FIRST, KEYBOARD, NO_NUMBER, OPENS, PARSES, PROMPTS, ROWS, TWICE, WHOLE } from "./json.data";
+import { Answer, C, Card, Col, Counts, Gate, Lines, marked, Msg, Program, Raw, Small, Step, Struck, Tokens, Wrong } from "./json-parts";
 import { BOXED, Down, Sheet } from "./parts";
-import { now, Say, wait } from "./shapes";
+import { Mark, now, Say, wait } from "./shapes";
 
 const N = COUNTS.messages;
 const MISSING = COUNTS.sets.no_order;
-const { asked, askedSampled, onlySampled, typedSampled, told, otherTold, nullWhenGiven, priceZero } = COUNTS;
+const { asked, askedSampled, onlySampled, typedSampled, told, otherTold, nullWhenGiven, priceZero, allGiven } = COUNTS;
 const percent = (x: number) => `${(x * 100).toFixed(x > 0.99 ? 2 : 0)}%`;
 const tenth = (x: number) => `${(x * 100).toFixed(1)}%`;
+const hundredth = (x: number) => `${(x * 100).toFixed(2)}%`;
+const BEFORE_NULL = <>prompt “only the JSON” · schema without <C>null</C> · temperature 0</>;
+/** The price that the model wrote twice for the chair. Its message gives no price. */
+const NOT_GIVEN = "\"129.99\"";
+const priced = (text: string) => text.split(NOT_GIVEN).flatMap((part, i) => (i ? [<Mark key={i}>{NOT_GIVEN}</Mark>, part] : [part]));
 const lines = (text: string) => text.split("\n");
 
 const Parser = ({ ok, children }: { ok: boolean; children: string }) => (
@@ -27,7 +33,7 @@ export function JsonParse({ at }: { at: number }) {
       <Card><p className="text-center font-semibold">the answer</p></Card>
       <div className="grid w-full grid-cols-2 items-start gap-[0.8em]">
         <div className="flex flex-col items-center gap-[0.4em]"><Down ms={200} /><p className="w-full rounded-md border border-dashed border-muted-foreground px-[0.5em] py-[0.3em] text-muted-foreground">Customer<span className="t-small block">until now</span></p></div>
-        <div className="flex flex-col items-center gap-[0.4em]"><Down ms={500} /><Step on ms={700}>Return program<span className="t-small block font-normal">now</span></Step></div>
+        <div className="flex flex-col items-center gap-[0.4em]"><Down ms={500} /><Step on ms={700}>Your code<span className="t-small block font-normal">now</span></Step></div>
       </div>
     </Col>
   );
@@ -44,7 +50,7 @@ export function JsonParse({ at }: { at: number }) {
       <Msg>{PARSES.message}</Msg>
       <Raw>{PARSES.answer}</Raw>
       <Parser ok>reads it</Parser>
-      <Small>thinking off · temperature 1 · <C>presence_penalty</C> 0</Small>
+      <Small>thinking off · temperature 1</Small>
     </Col>
   );
   if (at === 3) return (
@@ -60,7 +66,7 @@ export function JsonParse({ at }: { at: number }) {
       <Raw tag="without the fence">
         {lines(AS_TEXT.answer).map((line, i) => (
           <span key={i} className="block">
-            {line.startsWith("```") ? <s className="text-muted-foreground">{line}</s> : marked(line, "\"19.99\"", "\"14836\"")}
+            {line.startsWith("```") ? <span className="text-muted-foreground">{line} ← <s>fence</s></span> : marked(line, "\"19.99\"", "\"14836\"")}
             {line.includes("14836") ? <b className="font-semibold"> ← no D-</b> : line.includes("19.99") ? <b className="font-semibold"> ← a text</b> : null}
           </span>
         ))}
@@ -73,12 +79,12 @@ export function JsonParse({ at }: { at: number }) {
     return (
       <Col className="!gap-[0.35em]">
         <Msg>{TWICE.message}</Msg>
-        <Raw>
+        <Raw tag="the model wrote · marked: not in the message">
           <span className="relative -mx-[0.3em] block rounded border-[1.5px] border-dashed border-foreground px-[0.3em] leading-[1.15]" {...now(true)}>
             <span className="t-small absolute top-[0.1em] right-[0.3em] text-right font-sans font-semibold">first {"{"}<br />to last {"}"}</span>
-            {TWICE.answer.slice(from, to)}
+            {priced(TWICE.answer.slice(from, to))}
           </span>
-          <span className="mt-[0.3em] block leading-[1.15]">{TWICE.answer.slice(to).trim()}</span>
+          <span className="mt-[0.3em] block leading-[1.15]">{priced(TWICE.answer.slice(to).trim())}</span>
         </Raw>
         <Parser ok={false}>fails</Parser>
       </Col>
@@ -90,7 +96,7 @@ export function JsonParse({ at }: { at: number }) {
         { label: "“answer as JSON”, temperature 1", value: askedSampled.atOnce, all: N, lit: at === 6 },
         ...(at === 7 ? [{ label: "the same, temperature 0", value: asked.atOnce, all: N, lit: true }] : []),
       ]} />
-      {at === 7 ? <Small ms={500}>at temperature 0, {asked.fenced} of {N} had a code fence</Small> : <Small>thinking off · <C>presence_penalty</C> 0</Small>}
+      {at === 7 ? <Small ms={500}>at temperature 0, {asked.fenced} of {N} had a code fence</Small> : <Small>thinking off</Small>}
     </Col>
   );
 }
@@ -218,7 +224,7 @@ export function JsonSchema({ at }: { at: number }) {
       <Program on={at > 5} rule={at === 5 ? "the first token" : "allows: JSON of the schema"}>
         <Tokens rows={first(at > 5, at === 7)} />
       </Program>
-      {at === 7 ? <Small ms={500}>the rest is divided by its new total</Small> : at === 5 ? <Small>the first prompt: “answer as JSON”</Small> : <Small>a code fence can’t start JSON</Small>}
+      {at === 7 ? <Small ms={500}>the rest is divided by its new total. <C>{"{\""}</C> is one token that also fits.</Small> : at === 5 ? <Small>the first prompt: “answer as JSON”</Small> : <Small>a code fence can’t start JSON</Small>}
     </Col>
   );
   if (at === 8) return (
@@ -228,7 +234,7 @@ export function JsonSchema({ at }: { at: number }) {
         {([["{", FENCE], ["\"", "Here"], ["order", "total"]] as const).map(([taken, out], i) => (
           <div key={taken} className="sc-in flex flex-col gap-[0.3em] rounded-lg border-[1.5px] border-muted-foreground p-[0.35em]" style={wait(i * 300)}>
             <p className="t-small">step {i + 1}</p>
-            <p className="flex items-center justify-center gap-[0.3em] rounded border bg-card font-mono text-muted-foreground"><s>{out}</s><XIcon aria-label="removed" className="size-[1em] text-bad" /></p>
+            <p className="flex items-center justify-center gap-[0.3em] rounded border bg-card font-mono text-muted-foreground"><Struck>{out}</Struck><XIcon aria-label="removed" className="size-[1em] text-bad" /></p>
             <p className="rounded border-[1.5px] border-foreground bg-accent font-mono font-semibold">{taken}</p>
           </div>
         ))}
@@ -246,17 +252,29 @@ export function JsonSchema({ at }: { at: number }) {
   );
   return (
     <Col>
-      <Program on rule="holds the schema" />
-      <div className="flex w-full flex-col gap-[0.35em] text-left">
-        {([[true, "the answer ends normally: the form holds"], [false, "cut at the limit"], [false, "a refusal"]] as const).map(([ok, text], i) => (
-          <p key={text} className={cn(BOXED, "sc-in")} style={wait(200 + i * 300)}><Say tone={ok ? "ok" : "bad"}>{text}</Say></p>
-        ))}
-      </div>
+      <Program on rule="holds the schema">
+        <div className="flex w-full flex-col gap-[0.35em] text-left">
+          {([[true, "the answer ends normally: the form holds"], [false, "cut at the limit"], [false, "a refusal"]] as const).map(([ok, text], i) => (
+            <p key={text} className={cn(BOXED, "sc-in")} style={wait(200 + i * 300)}><Say tone={ok ? "ok" : "bad"}>{text}</Say></p>
+          ))}
+        </div>
+      </Program>
     </Col>
   );
 }
 
 /* ---------- the right form, a wrong value ---------- */
+/** All the messages in one bar, so that a later count of some of them is clear. */
+const Sets = () => (
+  <div className="w-full text-left">
+    <p className="t-small">our {N} messages</p>
+    <div className="grid gap-[2px]" style={{ gridTemplateColumns: [MISSING, COUNTS.sets.no_price, allGiven.n].map((n) => `minmax(0,${n}fr)`).join(" ") }}>
+      {([[MISSING, "no order number", true], [COUNTS.sets.no_price, "no price", false], [allGiven.n, "all values", false]] as const).map(([n, name, lit]) => (
+        <p key={name} className={cn("t-small rounded-[3px] border border-muted-foreground px-[0.3em] leading-tight", lit && "border-[1.5px] border-foreground bg-accent font-semibold")}><b>{n}</b> {name}</p>
+      ))}
+    </div>
+  </div>
+);
 export function JsonWrong({ at }: { at: number }) {
   if (at <= 1) return (
     <Col>
@@ -266,6 +284,7 @@ export function JsonWrong({ at }: { at: number }) {
           <Raw on>{marked(KEYBOARD.answer, "45")}</Raw>
           <Gate n={1} state="pass">45 is a whole number</Gate>
           <Wrong ms={700}>wrong: the customer has one keyboard</Wrong>
+          <Small>temperature 0</Small>
         </>
       )}
     </Col>
@@ -284,11 +303,13 @@ export function JsonWrong({ at }: { at: number }) {
   );
   if (at === 4) return (
     <Col>
+      <Sets />
       <Counts title="Messages without an order number" rows={[
         { label: <>the model wrote <C>D-12345</C></>, value: COUNTS.invented.usual, all: MISSING, lit: true },
         { label: <>the model wrote <C>12345</C></>, value: MISSING - COUNTS.invented.usual, all: MISSING },
       ]} />
       <Wrong ms={600}>all of them invented, and all in a valid form</Wrong>
+      <Small>{BEFORE_NULL}</Small>
     </Col>
   );
   return (
@@ -335,8 +356,8 @@ export function JsonTold({ at }: { at: number }) {
   if (at === 2) return (
     <Col>
       <Small>at the place of the order number</Small>
-      <Program rule="no schema"><Tokens rows={[{ token: " \"", p: OPENS.free, text: tenth(OPENS.free) }]} /></Program>
-      <Program on rule={<>the schema allows <C>null</C></>}><Tokens rows={[{ token: " \"", p: OPENS.nullable, text: tenth(OPENS.nullable), lit: true }]} /></Program>
+      <Program rule="no schema"><Tokens rows={[{ token: " \"", p: OPENS.free, text: tenth(OPENS.free) }, { token: " null", p: OPENS.nullFree, text: hundredth(OPENS.nullFree) }]} /></Program>
+      <Program on rule={<>the schema allows <C>null</C></>}><Tokens rows={[{ token: " \"", p: OPENS.nullable, text: tenth(OPENS.nullable), lit: true }, { token: " null", p: OPENS.nullNullable, text: hundredth(OPENS.nullNullable), lit: true }]} /></Program>
       <Small ms={500}><C>"</C> opens a text</Small>
     </Col>
   );
@@ -345,6 +366,7 @@ export function JsonTold({ at }: { at: number }) {
       <Counts title={<>Messages without a price, before <C>null</C> was allowed</>} rows={[{ label: <>the model wrote <C>"price": 0</C></>, value: priceZero.zero, all: priceZero.n, lit: true }]} />
       <p className={cn(BOXED, "sc-in")} style={wait(400)}><Say tone="ok">0 is a number</Say></p>
       <Wrong ms={800}>invented, and it looks like a real price</Wrong>
+      <Small>{BEFORE_NULL}</Small>
     </Col>
   );
   if (at === 4) return <Col><Prompt /></Col>;
@@ -356,13 +378,13 @@ export function JsonTold({ at }: { at: number }) {
             { label: <>no order number, and <C>order</C> was <C>null</C></>, value: told.order!.null, all: MISSING, lit: true },
             { label: <>no price, and <C>price</C> was <C>null</C></>, value: told.price!.null, all: COUNTS.sets.no_price },
           ]} />
-          <Small>temperature 0 · <C>presence_penalty</C> 0</Small>
+          <Small>temperature 0 · <C>presence_penalty</C> 0: no lower chance for a token that was used before</Small>
         </>
       ) : (
         <Counts title={<>The two errors of <C>null</C></>} rows={[
           { label: <>no order number, and no <C>null</C></>, value: MISSING - told.order!.null, all: MISSING, lit: true },
-          { label: <><C>order</C> in the message, and still <C>null</C></>, value: nullWhenGiven.order.null, all: nullWhenGiven.order.n },
-          { label: <><C>price</C> in the message, and still <C>null</C></>, value: nullWhenGiven.price.null, all: nullWhenGiven.price.n },
+          { label: <><C>order</C> in the other {nullWhenGiven.order.n} messages, and still <C>null</C></>, value: nullWhenGiven.order.null, all: nullWhenGiven.order.n },
+          { label: <><C>price</C> in the other {nullWhenGiven.price.n} messages, and still <C>null</C></>, value: nullWhenGiven.price.null, all: nullWhenGiven.price.n },
         ]} />
       )}
     </Col>
@@ -404,31 +426,44 @@ const Orders = ({ lit }: { lit?: number }) => (
   <div className="t-small"><Sheet even head={["order", "customer", "item", "bought", "price"]} rows={ROWS.slice(0, 3).map((r) => [r.order, r.customer, r.item, r.bought, r.price])} lit={lit} /></div>
 );
 const KEYBOARD_ROW = ROWS.findIndex((r) => r.order === KEYBOARD_ANSWER.order);
+const CHAIRS = ROWS.find((r) => r.order === (JSON.parse(WHOLE.answer) as { order: string }).order)!;
 const Tick = ({ ok = true, children }: { ok?: boolean; children: ReactNode }) => (
   <p className="flex items-center gap-[0.4em]">{ok ? <CheckIcon aria-label="passes" className="size-[1.1em] shrink-0 text-good" /> : <XIcon aria-label="does not pass" className="size-[1.1em] shrink-0 text-bad" />}<span>{children}</span></p>
 );
 
 export function JsonChecks({ at }: { at: number }) {
   if (at === 5) return (
-    <Col>
-      <Answer fields={{ ...KEYBOARD_ANSWER, order: null }} lit="order" tag="say the message had no order number" />
+    <Col className="!gap-[0.35em]">
+      <Msg>{WHOLE.message}</Msg>
+      <Answer fields={{ ...(JSON.parse(WHOLE.answer) as Record<string, unknown>), quantity: 1 }} lit="quantity" tag="say the answer" />
+      <Down />
+      <Gate n={1} state="pass" />
+      <Down />
+      <Gate n={2} state="pass"><Tick>1 of {CHAIRS.bought} chairs can go back</Tick></Gate>
+      <Wrong ms={600}>wrong: the message says both chairs</Wrong>
+    </Col>
+  );
+  if (at === 6) return (
+    <Col className="!gap-[0.35em]">
+      <Msg>{NO_NUMBER.message}</Msg>
+      <Raw>{marked(NO_NUMBER.told, "null")}</Raw>
       <Gate n={1} state="pass" />
       <Down />
       <Step on ms={400}>ask the customer: “What is your order number?”</Step>
     </Col>
   );
-  if (at === 6) return (
+  if (at === 7) return (
     <Col>
       <Gate n={2} state="fail">{AGAIN.problem}</Gate>
       <Down />
       <Step ms={300}>ask the model once more, with the error</Step>
       <Down ms={600} />
-      <Step ms={700}>the same answer again?</Step>
+      <Step ms={700}>a check fails again</Step>
       <Down ms={900} />
-      <Step on ms={1000}>ask the customer</Step>
+      <Step on ms={1000}>give it to a person, who can ask the customer</Step>
     </Col>
   );
-  if (at === 7) return (
+  if (at === 8) return (
     <Col>
       <Answer fields={KEYBOARD_ANSWER} struck="price" />
       <Orders lit={KEYBOARD_ROW} />
@@ -444,11 +479,24 @@ export function JsonChecks({ at }: { at: number }) {
       </Gate>
       <Down />
       <Gate n={2} on={at >= 2} state={at === 4 ? "fail" : undefined}>
-        {at === 3 ? <><Tick>the order exists</Tick><Tick>its customer, C-120, sent the message</Tick></> : at === 4 ? <Tick ok={false}>45 go back, and 1 was bought</Tick> : null}
+        {at === 3 ? <><Tick>the order exists</Tick><Tick>its customer, C-120, sent the message</Tick></> : at === 4 ? <><Tick>a keyboard was bought</Tick><Tick ok={false}>45 go back, and 1 was bought</Tick></> : null}
       </Gate>
       {at >= 2 ? <Orders lit={at >= 3 ? KEYBOARD_ROW : undefined} /> : null}
       {at === 0 ? <Small>twice: form, then values</Small> : null}
       {at === 2 ? <Small>the shop’s table of orders</Small> : null}
     </Col>
+  );
+}
+
+/* ---------- the two checks in the card of the whole diagram ---------- */
+export function JsonWhole({ at }: { at: number }) {
+  return (
+    <div className="flex w-full flex-col gap-[0.4em] text-left">
+      <Gate n={1} state="pass" on={at === 0}>{at === 0 ? "four fields, each with an allowed type" : null}</Gate>
+      <Gate n={2} state={at ? "pass" : undefined} on={at === 1}>
+        {at ? <><Tick>the order exists, and it is theirs</Tick><Tick>{CHAIRS.bought} chairs bought, {CHAIRS.bought} go back</Tick><Tick>the price is the one in the table</Tick></> : null}
+      </Gate>
+      {at ? <div className="t-small flex justify-center"><Sheet even head={["order", "customer", "item", "bought", "price"]} rows={[[whole(CHAIRS.order), CHAIRS.customer, CHAIRS.item, CHAIRS.bought, CHAIRS.price]]} /></div> : null}
+    </div>
   );
 }
