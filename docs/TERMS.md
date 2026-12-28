@@ -155,3 +155,14 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | constrained decoding | `json`: before the model samples, the program removes each token that would break the form | guarantee (for what it does) |
 | validation | `json`: the check in code of the form and the values | |
 | code fence, JSON mode | `json`, popovers | |
+| try | `fail`: one sending of a request. The first call is a try too: 3 tries are 1 call and 2 retries | attempt |
+| rate limit | `fail`: the most that a provider lets you send in a span of time, in requests or tokens | quota (that is what is used up) |
+| error code | `fail`, plain words: the short name of an error in the reply | |
+| timeout | `fail`: the limit on the wait for one try | deadline (that one holds all tries) |
+| thundering herd | `fail`, a popover | |
+| exponential backoff | `fail`: each wait is twice the one before. Always the full name, as `training` has back-off for another thing | back-off |
+| jitter | `fail`: the random part of a wait | |
+| idempotency key | `fail`: an id for one action, the same for all its tries | request id |
+| deadline | `fail`: the one time limit for all tries and waits of a request | timeout |
+| fallback | `fail`: the second way, when the first one fails | backup |
+| circuit breaker | `fail`, a popover | |
