@@ -17,4 +17,5 @@ export const LESSON_IDS = [
   "running",
   "call",
   "fail",
+  "choose",
 ];
