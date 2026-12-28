@@ -945,6 +945,7 @@ Conditions of the model and of the test:
 | which-model | A training loss of 0.65 is about 52% for the right token, so whole chats do not come back word for word. Before: “almost word for word”. | number | too strong, fixed | e to −0.65 = 0.52. |
 | leaky-check | The check gives 1 to “It takes 2, 3, 4, 5, 6 or 7 days.”, and 0 to the right reply “It takes five days.” | number | supported | We ran the code. |
 | examples-or-training, first-word | The points repeat the lessons `post`, `inside` and `running`. | fact | supported | See their tables. |
+| broken-call | In our test, a small model wrote `D-4821` with a digit missing, `D90122` without its hyphen, “shelves” for “shelf”, and a price as text. | measured | supported | One run of `own_model.py` with `qwen3.5:2b` in Ollama on 28 December 2026, with one repaired version of the program. Its prompt asked for JSON with four fields, and did not forbid a code fence. The output is not kept here. One run gives no rate. |
 | tiny-lm | The losses, the steps and the text of the example. | measured | supported | `training.json`, and one more run of the program in the lesson `training`. |
 | tiny-lm | Joining the entries of `vocab` gives the text back, and learning 300 merges from it gives the same merges. | number | supported | We did both with `tiny_text.json`. |
 | tiny-lm | Pair counts alone give an infinite loss: 612 of the 4,859 pairs of the kept lesson never stand in the training text. Mixed with single tokens, the loss is 3.63. | number | supported | Counted with `tiny_text.json`. |
