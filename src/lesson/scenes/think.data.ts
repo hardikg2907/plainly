@@ -1,7 +1,7 @@
 /** What the lesson on reasoning models reads from the recorded answers. */
 import data from "../../data/think.json";
 
-type Answer = { id: string; run: number; ok: boolean; end: string; sign: boolean; blank: boolean; tokens: number; thought: number; stop: string; seconds: number };
+type Answer = { id: string; run: number; ok: boolean; end: string; sign: boolean; blank: boolean; checks: boolean; tokens: number; thought: number; stop: string; seconds: number };
 const runs = data.runs as Record<string, Answer[]>;
 
 const median = (numbers: number[]) => {
@@ -43,51 +43,71 @@ const lamp = (name: string) => runs[name]!.find((a) => a.id === LAMP.id && a.run
 export const LAMP_TOKENS = lamp("thinking").tokens;
 export const LAMP_SECONDS = Math.round(lamp("thinking").seconds);
 export const LAMP_ONLY_TOKENS = lamp("only").tokens;
+export const LAMP_THOUGHT_TOKENS = lamp("thinking").thought;
 /** One line of the thoughts, as the model wrote it. */
 const line = (start: string) => LAMP_THOUGHT.match(new RegExp(`${start}[^.\\n]*\\.`))![0];
 export const THOUGHT_FIRST = line("First, 10% of");
 export const THOUGHT_SUM = line("So 36 \\* 2");
 export const THOUGHT_DOUBT = line("Hmm, but maybe");
 
-/* Three kinds of question, with the answer alone, with steps first and with thinking. */
-export type Kind = "read" | "one" | "several";
-export const KINDS: Kind[] = ["read", "one", "several"];
-export const EACH = data.questions.filter((q) => q.group === "read").length;
-const ofKind = (name: string, kind: Kind) => runs[name]!.filter((a) => a.id.startsWith(`${kind}-`));
-const runsOf = (name: string, kind: Kind) => [...new Set(ofKind(name, kind).map((a) => a.run))];
-/** Right answers of 32. The questions with several steps ran twice, so this is the mean of both runs. */
-const right = (name: string, kind: Kind) => ofKind(name, kind).filter((a) => a.ok).length / runsOf(name, kind).length;
-const tokens = (name: string, kind: Kind) => median(ofKind(name, kind).map((a) => a.tokens));
-const table = (f: (name: string, kind: Kind) => number) => ({
-  only: Object.fromEntries(KINDS.map((k) => [k, f("only", k)])) as Record<Kind, number>,
-  steps: Object.fromEntries(KINDS.map((k) => [k, f("steps", k)])) as Record<Kind, number>,
-  thinking: Object.fromEntries(KINDS.map((k) => [k, f("thinking", k)])) as Record<Kind, number>,
+/* Three groups of question, with the answer alone, with steps first and with thinking. */
+export type Group = "read" | "one" | "several";
+/** The four kinds of question with several steps. */
+export type Kind = "refunds" | "shipping" | "dates" | "parcels";
+const GROUPS: Group[] = ["read", "one", "several"];
+const KINDS: Kind[] = ["refunds", "shipping", "dates", "parcels"];
+const questions = data.questions as { id: string; group: Group; kind: string; question: string; answer: string }[];
+export const EACH = questions.filter((q) => q.group === "read").length;
+/** One real question of each group and of each kind, for the pictures. */
+const first = (id: string) => questions.find((q) => q.id === id)!.question;
+export const EXAMPLES = { read: first("read-01"), one: first("one-01"), refunds: first("several-07"), shipping: first("several-13"), dates: first("several-24"), parcels: first("several-26") };
+const inGroup = (group: Group | Kind) => new Set(questions.filter((q) => q.group === group || q.kind === group).map((q) => q.id));
+const answersTo = (name: string, group: Group | Kind) => {
+  const ids = inGroup(group);
+  return runs[name]!.filter((a) => ids.has(a.id));
+};
+const table = <K extends string>(keys: K[], f: (name: string, key: K) => number) => ({
+  only: Object.fromEntries(keys.map((k) => [k, f("only", k)])) as Record<K, number>,
+  steps: Object.fromEntries(keys.map((k) => [k, f("steps", k)])) as Record<K, number>,
+  thinking: Object.fromEntries(keys.map((k) => [k, f("thinking", k)])) as Record<K, number>,
 });
-export const RIGHT = table(right);
-export const TOKENS = table(tokens);
-/** Questions that thinking got right in a larger share of runs than steps first did, and in a smaller share. */
-const paired = (kind: Kind, sign: 1 | -1) =>
-  data.questions.filter((q) => q.group === kind).filter((q) => {
-    const share = (name: string) => {
-      const mine = runs[name]!.filter((a) => a.id === q.id);
-      return mine.filter((a) => a.ok).length / mine.length;
-    };
-    return sign * (share("thinking") - share("steps")) > 0;
-  }).length;
-export const BETTER = { one: paired("one", 1), several: paired("several", 1) };
-export const WORSE = { one: paired("one", -1), several: paired("several", -1) };
+const both = [...GROUPS, ...KINDS];
+/** Right answers, and answers in all. The questions with several steps ran twice, so they have two answers each. */
+export const RIGHT = table(both, (name, k) => answersTo(name, k).filter((a) => a.ok).length);
+export const ASKED = table(both, (name, k) => answersTo(name, k).length).steps;
+/** The output tokens of a typical answer: the middle one. */
+export const TOKENS = table(both, (name, k) => median(answersTo(name, k).map((a) => a.tokens)));
+/** Answers that hold a word such as “wait” or “let me check”. */
+export const CHECKED = answersTo("thinking", "several").filter((a) => a.checks).length;
+export const CHECKED_STEPS = answersTo("steps", "several").filter((a) => a.checks).length;
 /** Answers to the questions with several steps that hold a calculation, though the prompt asked for the answer only. */
-export const ONLY_SUMS = ofKind("only", "several").filter((a) => a.run === 1 && a.sign).length;
+export const ONLY_SUMS = [1, 2].map((run) => answersTo("only", "several").filter((a) => a.run === run && a.sign).length);
+
+/* One question about dates, and what was written on the way to each answer. */
+export const DATE = questions.find((q) => q.id === "several-24")!;
+export const DATE_STEPS = data.shown["date-steps"].content;
+export const DATE_THOUGHT = data.shown["date-thinking"].thinking;
+export const DATE_THOUGHT_ANSWER = data.shown["date-thinking"].content;
+export const DATE_WRONG = data.shown["date-wrong"].content;
+export const DATE_WRONG_RIGHT = questions.find((q) => q.id === "several-20")!.answer;
+/** Lines as the models wrote them. */
+const quote = (text: string, pattern: RegExp) => pattern.exec(text)![0];
+export const STEPS_SLIP = quote(DATE_STEPS, /It arrives 8 days after[^.]*\./);
+export const STEPS_END = quote(DATE_STEPS, /September \d+/);
+export const THOUGHT_CHECK = quote(DATE_THOUGHT, /24 \+ 7 days is August 31st, then 8 days is September 1st/);
+export const THOUGHT_END = DATE_THOUGHT_ANSWER.trim();
 
 /* What a lower limit would have left of the long thinking runs. */
 export const LIMITS = [256, 512, 1024, 2048, 4096];
-/** The two marks that close the thinking and the answer take about this many tokens. */
-const MARKS = 3;
-/** A reply with this limit holds no answer: the thinking reached the limit first. */
-const empty = (a: Answer, limit: number) => a.thought + MARKS > limit || (a.thought + MARKS === limit && a.tokens > limit);
-const several = (run: number) => ofKind("thinking", "several").filter((a) => a.run === run);
+/** The marks around the thinking take about this many tokens, and they count toward the limit too. */
+const MARKS = 4;
+/** A reply with this limit holds no answer: the thinking and its marks fill the limit. */
+const empty = (a: Answer, limit: number) => a.thought + MARKS >= limit;
+const several = (run: number) => answersTo("thinking", "several").filter((a) => a.run === run);
 export const EMPTY = LIMITS.map((limit) => several(1).filter((a) => empty(a, limit)).length);
 export const EMPTY_AGAIN = LIMITS.map((limit) => several(2).filter((a) => empty(a, limit)).length);
+/** Replies that hold the start of an answer and not its end. */
+export const CUT = LIMITS.map((limit) => several(1).filter((a) => !empty(a, limit) && (a.tokens > limit || a.stop === "length")).length);
 
 const ours = runs["ours-thinking"]!;
 export const OURS_RUN = ours.length;

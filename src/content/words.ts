@@ -207,7 +207,7 @@ export const WORDS: Word[] = [
   { id: "cascade", name: "Cascade", text: "One model answers first, and a second one gets only the cases where something shows doubt." },
   { id: "model-routing", name: "Model routing", text: "Something decides before the call which model gets a request, such as code or a small model." },
   { id: "reasoning-model", name: "Reasoning model", text: "A model that writes its steps before its answer, without being asked. Also called a thinking model." },
-  { id: "chain-of-thought", name: "Chain of thought", text: "Steps that a model writes before its answer. Later tokens read them, so the answer has more calculation behind it." },
+  { id: "chain-of-thought", name: "Chain of thought", text: "Steps that a model writes before its answer. Each written result is text that later passes can read, so no single pass must find everything." },
   { id: "thinking-tokens", name: "Thinking tokens", text: "The output tokens that a reasoning model writes before its answer. You pay for them, also when the API shows none of them. Some APIs call them reasoning tokens." },
   { id: "reasoning-effort", name: "Reasoning effort", text: "A setting for how much a model thinks, such as low, medium or high. It guides the model, and is not an exact count of tokens." },
   { id: "thinking-budget", name: "Thinking budget", text: "An older setting that gives the thinking a number of tokens. Newer models mostly take a reasoning effort instead." },

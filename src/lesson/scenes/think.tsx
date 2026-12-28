@@ -11,6 +11,12 @@ export function ThinkModel() {
 export function ThinkKinds() {
   return <svg />;
 }
+export function ThinkFour() {
+  return <svg />;
+}
+export function ThinkChecks() {
+  return <svg />;
+}
 export function ThinkEffort() {
   return <svg />;
 }
