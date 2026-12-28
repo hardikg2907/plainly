@@ -1,6 +1,8 @@
 /* Lesson pictures. Each class shows the end state by itself, so a reader without motion loses nothing. `--d` delays a part. */
 .sc-in { animation: sc-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
 .sc-fade { animation: sc-fade 350ms ease-out var(--d, 0ms) both; }
+/* For a mark that leaves. It shows until its time, and is gone at the end. */
+.sc-gone { opacity: 0; animation: sc-gone 350ms ease-out var(--d, 0ms) both; }
 .sc-drop { animation: sc-drop 420ms cubic-bezier(0.3, 0.6, 0.3, 1) var(--d, 0ms) both; }
 .sc-left { animation: sc-left 480ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
 .sc-bar { transform-origin: left; animation: sc-bar 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both; }
@@ -20,6 +22,7 @@
 
 @keyframes sc-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes sc-fade { from { opacity: 0; } }
+@keyframes sc-gone { from { opacity: 1; } }
 @keyframes sc-drop { from { opacity: 0; transform: translateY(-70px); } }
 @keyframes sc-left { from { opacity: 0; transform: translateX(-36px); } }
 @keyframes sc-bar { from { transform: scaleX(0); } }

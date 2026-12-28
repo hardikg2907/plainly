@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 import { Route } from "./api-parts";
 import { BOXED, Down, LARGE, Part } from "./parts";
 import { CALLS, Col, Gate, LIMIT_HEADS, Look, Meter, MISTAKES, Six } from "./choose-parts";
-import { BAR, COUNTED, GEMMA, GRANITE, LLAMA, OURS, QWEN, ROWS, SAFETY_N, SAFETY_PAIR, CALLED, TEAMS, TESTED } from "./choose.data";
-import { Ask, Frame, Note, range, Reply, Say, Title, wait } from "./shapes";
+import { BAR, CLOSE_PAIR, COUNTED, GEMMA, GRANITE, LLAMA, OURS, PHI, QWEN, ROWS, SAFETY_N, SAFETY_PAIR, CALLED, TEAMS, TESTED } from "./choose.data";
+import { Ask, Frame, Note, now, range, Reply, Say, Title, wait } from "./shapes";
 
 const Chip = ({ children, dashed, className, ms }: { children: ReactNode; dashed?: boolean; className?: string; ms?: number }) => (
   <span className={cn("t-small rounded border bg-card px-[0.45em] py-[0.05em] text-center whitespace-nowrap", dashed && "border-dashed border-muted-foreground text-muted-foreground", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</span>
@@ -23,7 +23,7 @@ const Lines = ({ n }: { n: number }) => <span aria-hidden="true" className="my-[
 const listScores = (lit?: string[]) => (
   <Col className="!gap-[0.4em]">
     <Title className="!mb-0">MMLU-Pro, scores from 0 to 100</Title>
-    <Six cols="1fr" lit={lit} cells={(m, i) => [<Meter value={m.public} max={100} text={m.public.toFixed(1)} ms={i * 80} />]} />
+    <Six cols="1fr" lit={lit} cells={(m, i) => [<Meter quiet={lit && !lit.includes(m.name)} value={m.public} max={100} text={m.public.toFixed(1)} ms={i * 80} />]} />
   </Col>
 );
 export function ChooseList({ at }: { at: number }) {
@@ -110,8 +110,8 @@ export function ChooseDiffer({ at }: { at: number }) {
   if (at === 4) return (
     <Col className="!gap-[0.5em]">
       <Six head={["on the list, 0 to 100", `in our test, of ${TESTED}`]} cols="1fr 1fr" lit={[GEMMA.name]} cells={(m, i) => [
-        <Meter quiet value={m.public} max={100} text={m.public.toFixed(1)} ms={i * 60} />,
-        <Meter value={m.right} max={TESTED} ms={300 + i * 60} />,
+        <Meter quiet={m.name !== GEMMA.name} value={m.public} max={100} text={m.public.toFixed(1)} ms={i * 60} />,
+        <Meter quiet={m.name !== GEMMA.name} value={m.right} max={TESTED} ms={300 + i * 60} />,
       ]} />
     </Col>
   );
@@ -194,21 +194,27 @@ const onPercent = (v: number) => `${(100 * (v - PERCENT_FROM)) / (100 - PERCENT_
 const PERCENT_HEAD = (
   <span className="flex gap-[0.4em]">
     <span className="relative block h-[1.3em] flex-1">{[50, 75, 100].map((t, i) => <span key={t} className={cn("absolute bottom-0", i === 1 ? "-translate-x-1/2" : i === 2 && "-translate-x-full")} style={{ left: onPercent(t) }}>{t}%</span>)}</span>
-    <span className="w-[3.6em] shrink-0" />
+    <span className="w-[4.4em] shrink-0" />
   </span>
 );
 const intervals = (group?: boolean) => (
-  <Col className="!gap-[0.4em]">
-    <Title className="!mb-0">Right answers in percent, with intervals</Title>
-    <Six head={[PERCENT_HEAD]} cols="1fr" group={group ? [5, "no clear order among these five"] : undefined} cells={(m, i) => [
+  <Col className="!gap-[0.35em]">
+    <Title className="!mb-0">Right answers, with intervals</Title>
+    <Six head={[PERCENT_HEAD]} cols="1fr" lit={group ? undefined : [GRANITE.name, PHI.name]} group={group ? [5, "no clear order among these five"] : undefined} cells={(m, i) => [
       <span className="flex items-center gap-[0.4em]">
         <span aria-hidden="true" className="relative block h-[1em] flex-1">
           <i className="sc-bar absolute top-[0.4em] h-[0.2em] border-x-0 bg-foreground" style={{ left: onPercent(m.interval[0]!), width: `${(100 * (m.interval[1]! - m.interval[0]!)) / (100 - PERCENT_FROM)}%`, ...wait(i * 80) }} />
           <i className="sc-fade absolute top-[0.2em] size-[0.6em] -translate-x-1/2 rounded-full bg-foreground" style={{ left: onPercent(m.percent), ...wait(300) }} />
         </span>
-        <span className="w-[3.6em] shrink-0 text-right font-semibold tabular-nums">{m.interval[0]}–{m.interval[1]}</span>
+        <span className="w-[4.4em] shrink-0 text-right font-semibold tabular-nums">{m.interval[0]}–{m.interval[1]}%</span>
       </span>,
     ]} />
+    {group ? (
+      <div className="sc-in w-full rounded-lg border bg-card px-[0.8em] py-[0.25em] text-left" style={wait(600)}>
+        <p className="t-small">only {CALLED[GRANITE.name]} right: <b>{CLOSE_PAIR.only_a}</b>, only {CALLED[PHI.name]}: <b>{CLOSE_PAIR.only_b}</b></p>
+        <p className="t-small">sign test: p = {CLOSE_PAIR.p.toFixed(2)}, so this can be chance</p>
+      </div>
+    ) : <p className="t-small text-muted-foreground">dot: our result · line: its interval</p>}
   </Col>
 );
 export function ChooseSame({ at }: { at: number }) {
@@ -270,13 +276,15 @@ const across = (v: number) => `${(100 * (v - RIGHT_FROM)) / (RIGHT_TO - RIGHT_FR
 const up = (v: number) => `${(100 * (SAFE_TO - v)) / (SAFE_TO - SAFE_FROM)}%`;
 /** Where each name stands next to its point, so that no name touches a line or another name. */
 const BESIDE: Record<string, string> = {
-  "qwen3:1.7b": "-ml-[0.2em] -mt-[1.95em]",
+  "qwen3:1.7b": "-ml-[0.2em] -translate-y-full -mt-[1.15em]",
   "phi4-mini:3.8b": "-translate-x-full -translate-y-1/2 -ml-[0.7em]",
-  "qwen3.5:2b": "-ml-[0.2em] mt-[0.55em]",
+  "qwen3.5:2b": "-ml-[0.6em] mt-[1.35em]",
   "granite4.2:3b": "-translate-y-1/2 ml-[0.65em]",
   "llama3.2:3b": "-translate-y-1/2 ml-[0.65em]",
   "gemma3:1b": "-translate-y-1/2 ml-[0.65em]",
 };
+/** A thin line from a mark to a name that stands a step away. */
+const TIES: Record<string, string> = { "qwen3:1.7b": "bottom-[0.45em]", "qwen3.5:2b": "top-[0.45em]" };
 const Chart = ({ lit, foot }: { lit?: string[]; foot?: ReactNode }) => (
   <Col className="!gap-[0.3em]">
     <p className="t-small self-start text-muted-foreground">safety messages found, of {SAFETY_N}</p>
@@ -291,7 +299,8 @@ const Chart = ({ lit, foot }: { lit?: string[]; foot?: ReactNode }) => (
           return (
             <span key={m.name} className="sc-fade absolute" style={{ left: across(m.right), top: up(m.safety), ...wait(i * 120) }}>
               <span className="absolute grid size-[0.85em] -translate-1/2 place-items-center rounded-full bg-panel"><Icon aria-hidden="true" strokeWidth={4} className={cn("size-[0.75em]", pass ? "text-good" : "text-bad")} /></span>
-              <span className={cn("absolute whitespace-nowrap", BESIDE[m.name])}><span className={cn("t-small", lit?.includes(m.name) && "font-bold underline underline-offset-2")}>{CALLED[m.name]}</span></span>
+              {TIES[m.name] ? <i aria-hidden="true" className={cn("absolute left-0 h-[0.9em] border-l border-foreground", TIES[m.name])} /> : null}
+              <span className={cn("absolute whitespace-nowrap", BESIDE[m.name])}><span className={cn("t-small", lit?.includes(m.name) && "font-bold")}>{CALLED[m.name]}</span></span>
             </span>
           );
         })}
@@ -422,15 +431,30 @@ const STAGES = [
   ["total cost", "calls and mistakes: the lowest wins", CoinsIcon],
   ["your code", "its exact version, and keep the test set", CodeIcon],
 ] as const;
+/** The limits are the only stage that drops one of our six. */
+const LIMITS_AT = 3;
+const PASS = ROWS.filter((m) => m.passes);
+/** The wait before the models go from the first stage of a thought to the second. */
+const STEP = 900;
+/** One dot for each of the six, in the order of the rows. An empty one has been dropped. */
+const Left = ({ all, ms }: { all: boolean; ms: number }) => (
+  <span className="sc-drop flex items-center justify-end gap-[0.5em]" style={wait(ms)}>
+    <span aria-hidden="true" className="flex gap-[0.2em]">{ROWS.map((m) => <i key={m.name} className={cn("size-[0.55em] rounded-full border-[1.5px]", all || m.passes ? "border-foreground bg-foreground" : "border-muted-foreground")} />)}</span>
+    <span className="t-small whitespace-nowrap tabular-nums">{all ? `${ROWS.length} left` : `${PASS.length} left: ${PASS.map((m) => CALLED[m.name]).join(", ")}`}</span>
+  </span>
+);
 export function ChooseWhole({ at }: { at: number }) {
   return (
-    <ol className={cn("mx-auto flex w-full max-w-[30em] flex-col gap-[0.3em] text-left", LARGE)}>
+    <ol key={at} className={cn("mx-auto flex w-full max-w-[30em] flex-col gap-[0.3em] text-left", LARGE)}>
       {STAGES.map(([name, what, Icon], i) => {
-        const lit = Math.floor(i / 2) === at;
+        const first = i === 2 * at, last = i === 2 * at + 1, reached = i <= 2 * at + 1;
+        const ms = last ? STEP : 0;
         return (
-          <li key={name} className={cn("grid grid-cols-[9em_1fr] items-center gap-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.3em]", lit && "border-[1.5px] border-foreground bg-accent")}>
+          <li key={name} {...now(last)} className="relative grid grid-cols-[1fr_auto] items-center gap-x-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.25em]">
+            {first || last ? <span aria-hidden="true" className={cn("pointer-events-none absolute -inset-px rounded-lg border-[2px] border-foreground", first ? "sc-gone" : "sc-fade")} style={wait(STEP)} /> : null}
             <span className="flex items-center gap-[0.45em] font-semibold"><Icon aria-hidden="true" strokeWidth={1.8} className="size-[1.1em] shrink-0" /><span>{name}</span></span>
-            {lit ? <span key={at} className="t-small sc-fade">{what}</span> : null}
+            {reached ? <Left all={i < LIMITS_AT} ms={ms} /> : null}
+            {first || last ? <span className="t-small sc-fade col-span-2" style={wait(ms)}>{what}</span> : null}
           </li>
         );
       })}

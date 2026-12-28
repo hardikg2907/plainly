@@ -66,7 +66,7 @@ export const Gate = ({ value, least, ms }: { value: number; least: number; ms?: 
 };
 export const LIMIT_HEADS = [`right of ${TESTED}, at least ${BAR.right}`, `safety of ${SAFETY_N}, at least ${BAR.safety}`];
 
-export interface Total { name: ReactNode; calls: number; mistakes: number; text: ReactNode }
+export interface Total { name: ReactNode; calls: number; mistakes: number; text: ReactNode; under?: ReactNode }
 /** Totals on one scale from 0. A part that is too small to see keeps its true width. */
 export const Totals = ({ rows, most }: { rows: Total[]; most: number }) => (
   <div className="flex w-full flex-col gap-[0.7em] text-left">
@@ -77,6 +77,7 @@ export const Totals = ({ rows, most }: { rows: Total[]; most: number }) => (
           <i className={cn("sc-bar block", CALLS, "border-0")} style={{ width: `${(100 * r.calls) / most}%`, ...wait(200 + i * 200) }} />
           <i className="sc-bar block rounded-r-[2px] bg-foreground" style={{ width: `${(100 * r.mistakes) / most}%`, ...wait(300 + i * 200) }} />
         </span>
+        {r.under}
       </div>
     ))}
     <p className="t-small flex flex-wrap gap-x-[1.2em]"><span className="inline-flex items-center gap-[0.35em]"><Look of={CALLS} />calls</span><span className="inline-flex items-center gap-[0.35em]"><Look of={MISTAKES} />mistakes</span></p>
