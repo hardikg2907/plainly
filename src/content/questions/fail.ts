@@ -2,6 +2,7 @@ import type { Question } from "../types";
 
 export const question: Question = {
   id: "fail", topic: "Errors, retries and fallbacks", text: "The model API times out in the middle of a request. What does your app do?",
+  short: "The model API times out. What does your app do?",
   followUp: { from: 2, more: [] },
   parts: [
     { name: "What I know", text: "A timeout says only that my side stopped waiting. The server may still be working, I may pay for the call, and I don’t know if anything was done." },

@@ -2,6 +2,7 @@ import type { Question } from "../types";
 
 export const question: Question = {
   id: "choose", topic: "Model choice", text: "How do you choose which model to use for a new task in your app?",
+  short: "How do you choose the model for a new task?",
   followUp: { from: 1, more: [] },
   parts: [
     { name: "Conditions first", text: "I drop each model that fails a condition: where the data may go, the licence, the languages, the context window and the form of the answer. A public score only helps me pick a few names to try." },

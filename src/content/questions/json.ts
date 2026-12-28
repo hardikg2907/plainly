@@ -2,6 +2,7 @@ import type { Question } from "../types";
 
 export const question: Question = {
   id: "json", topic: "Structured output", text: "Your model must return JSON, but sometimes it breaks your app. What do you do?",
+  short: "The model’s JSON sometimes breaks your app. What do you do?",
   followUp: { from: 2, more: [] },
   parts: [
     { name: "Fix the form", text: "I send a schema with the structured output of the API, so tokens that would break the form are removed. I also say the rules in the prompt, as the model may not see the schema." },

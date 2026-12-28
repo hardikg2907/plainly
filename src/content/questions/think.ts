@@ -2,6 +2,7 @@ import type { Question } from "../types";
 
 export const question: Question = {
   id: "think", topic: "Reasoning models", text: "When do you use a model that thinks before it answers, and when not?",
+  short: "When do you use a model that thinks before it answers?",
   followUp: { from: 0, more: [] },
   parts: [
     { name: "What it does", text: "A reasoning model writes its steps before its answer. Each written result is text that later passes can read, and the model can check its own steps." },
