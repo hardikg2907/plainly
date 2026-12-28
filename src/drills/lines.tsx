@@ -59,7 +59,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
         {drill.lines.map((line, i) => {
           const right = !open && drill.bad.includes(i);
           const wrong = tried.includes(i);
-          const row = cn("grid w-full min-w-max grid-cols-[2rem_1.25rem_1fr] px-2 py-1.5 text-left", log && "min-w-0", right ? "bg-good-soft" : wrong ? "bg-bad-soft" : null);
+          const row = cn("grid w-full min-w-max grid-cols-[2rem_1.25rem_1fr] px-2 py-1.5 text-left", (log || drill.wrap) && "min-w-0", right ? "bg-good-soft" : wrong ? "bg-bad-soft" : null);
           const number = <span className="pr-2 text-right text-muted-foreground select-none">{i + 1}</span>;
           if (!line.trim()) return <li key={i} className={row}>{number}</li>;
           return (
@@ -70,7 +70,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
                   <span aria-hidden="true">{right ? "✓" : wrong ? "✕" : ""}</span>
                   <span className="sr-only">{right ? "The problem: " : wrong ? "Not the problem: " : ""}</span>
                 </span>
-                {log ? <LogText line={line} /> : <span className={cn("pr-3 whitespace-pre", line.trimStart().startsWith("#") && "text-muted-foreground")}>{line}</span>}
+                {log ? <LogText line={line} /> : <span className={cn("pr-3", drill.wrap ? "whitespace-pre-wrap" : "whitespace-pre", line.trimStart().startsWith("#") && "text-muted-foreground")}>{line}</span>}
               </button>
             </li>
           );
