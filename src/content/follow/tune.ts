@@ -17,7 +17,7 @@ export const round: Round = [
       { text: "Copy its test messages into the training data", why: "The score would rise because the model has seen the answers, and not because it learned the group." },
       { text: "Train many more steps on the same examples", why: "More passes over a few examples can overfit, and they add nothing new about the group." },
     ],
-    strong: "I add real examples of that group, never copies of test messages, then train and run the test again. Until it passes, code or a person catches that group.",
+    strong: "I add examples of the case that fails, never copies of test messages, train again, and test with new messages. I also check what got worse. Until the group passes, code or a person catches it.",
   },
   {
     ask: "A year later, a better small model comes out. You have your data and your adapter. What do you do?", ok: 2,

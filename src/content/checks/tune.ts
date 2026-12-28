@@ -27,20 +27,20 @@ export const cases: Check[] = [
     o("One model and two adapters, one for each", "The model stays frozen, and each language has its own thin tables."),
     o("One adapter, trained on French after German", "The French training can take away what the German training added."),
   ] },
-  { id: "tune-6", ask: "You fine-tuned a model to answer with one label. Now a teammate also wants it to write summaries, with the adapter. What do you expect?", ok: 0, options: [
-    o("The summaries may change, so test them first", "The adapter changes each call that uses it. Frozen tables do not keep the behaviour."),
-    o("Summaries stay as before, as the tables are frozen", "The large tables stay, and the model still works with their sum with the thin ones."),
-    o("It can only write labels now, so summaries fail", "Training changed it, and did not remove its language. A test says how much changed."),
+  { id: "tune-6", ask: "An app must turn each complaint into the product, the date and a one-line summary. A teammate plans a classifier on embeddings, since it did well at sorting. What do you say?", ok: 0, options: [
+    o("It can’t write that, so use a language model", "A classifier only picks one of its labels. A date and a summary have to be written."),
+    o("Train one classifier for all three of these fields", "Products may be a fixed list, but each summary is new text, and no list holds it."),
+    o("A classifier works, if it gets enough examples", "More examples give it no way to write. Its answers stay the labels that it learned."),
   ] },
   { id: "tune-7", ask: "Your tuned sorter knows five departments. The company adds a sixth. What do you plan?", ok: 2, options: [
     o("Add its name to the prompt, and ship it", "A trained model may not take up a new name from the list. Test before you rely on it."),
     o("Nothing, since the model reads the whole list", "Reading a name is not the same as choosing it. Test tickets for the new department."),
-    o("New examples of it, a new run and a new test", "The training data defines what the model learned to do, and it has nothing about the sixth."),
+    o("New examples of it, then test all six again", "Training on the sixth can also change how the model sorts the five that it knows."),
   ] },
-  { id: "tune-8", ask: "One run with 150 examples gets 83 of 100, and one with 300 gets 86. Can you say that 300 is better?", ok: 0, options: [
-    o("No, not from one run of each size", "Two runs of one size can differ by more than 3. Run each a few times."),
-    o("Yes, since 86 is more than 83", "A gap of 3 in 100 can come from the order of the data or the random start."),
-    o("No, since more data stops helping at 100", "That point depends on the job and the steps. Measure it for yours."),
+  { id: "tune-8", ask: "Two people label your training messages. For “the drawer sticks, can I send it back?”, one writes returns and the other repairs. What do you do before you train?", ok: 0, options: [
+    o("Agree on one rule, and label such messages again", "The model learns what the labels show, so the same case must get the same team."),
+    o("Train on both labels, so that it learns both views", "Two answers for one case teach no rule, and the test still has to pick one of them."),
+    o("Drop each message where the two labels differ", "Then training never shows the hard cases, and customers will keep sending them."),
   ] },
   { id: "tune-9", ask: "A shop wants to fine-tune a model so that it knows today’s stock. What do you tell them?", ok: 1, options: [
     o("Fine-tune each night on the new stock", "New facts are learned slowly, and the stock changes again before the model knows it."),
