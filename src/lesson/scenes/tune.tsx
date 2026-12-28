@@ -10,6 +10,8 @@ import { Ask, Bars, type BarRow, Mark, now, range, Say, Title, wait } from "./sh
 import { type Box, Boxes, Col, Falk, Grid, Large, Lock, Looks, n, One, RunKey, RunMark, Runs, LimitKey, Small, Tall, Wide } from "./tune-parts";
 
 const { count: COUNT, safety: SAFETY, base, tokens, row, shown, adapter, leak, furniture, facts } = data;
+/** The longest of the three timed runs, in whole minutes rounded up. */
+const MINUTES = Math.ceil(Math.max(...data.seconds) / 60);
 const EXAMPLES: [team: string, text: string][] = [[row.team, row.text], ...(shown as [string, string][])];
 const billion = (x: number) => `${(x / 1e9).toFixed(1)} billion`;
 
@@ -150,7 +152,7 @@ export function TuneData({ at }: { at: number }) {
       <p className="flex items-center gap-[0.4em] font-semibold"><UserRoundIcon aria-hidden="true" className="size-[1.2em] shrink-0" />a person writes or checks each team</p>
       {(shown as [string, string][]).map(([team, text], i) => <Labelled key={text} team={team} text={text} ms={i * 200} />)}
       <Down ms={700} />
-      <p className="sc-in flex items-center gap-[0.5em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.9em] py-[0.4em] font-semibold" style={wait(800)}><ClockIcon aria-hidden="true" className="size-[1.2em] shrink-0" />one training run: just under 4 minutes</p>
+      <p className="sc-in flex items-center gap-[0.5em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.9em] py-[0.4em] font-semibold" style={wait(800)}><ClockIcon aria-hidden="true" className="size-[1.2em] shrink-0" />one training run: just under {MINUTES} minutes</p>
       <Small ms={1000}>writing the examples: longer</Small>
     </Col>
   );

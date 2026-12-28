@@ -217,7 +217,7 @@ export function TuneMany({ at }: { at: number }) {
           ? <div className="t-small mt-[0.5em] text-center"><p>25 messages: <b>{sizes[0]!.right.join(", ")}</b></p><p>100 messages: <b>{sizes[2]!.right.join(", ")}</b></p></div>
           : <Foot name="the middle result of each size" values={sizes.map((s) => s.median)} />} />
       {at === 1 ? <Foot name="times each message was seen" values={PASSES.map((p) => `${p}×`)} /> : null}
-      {at === 2 ? <p className="font-semibold">framed: after about 100, little gain</p> : null}
+      {at === 2 ? <p className="font-semibold">framed: 200 and 400, little more gain</p> : null}
       {at === 3 ? <p className="t-small">one run: {data.steps} steps × {data.batch} = {data.steps * data.batch} messages</p> : null}
       <RunKey />
     </Col>
