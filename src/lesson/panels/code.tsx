@@ -1,5 +1,7 @@
 import type { Panel } from "@/content/types";
 import { cn } from "@/lib/utils";
+import { Closed } from "../what-you-have";
+import Copy from "./copy";
 import { Label } from "./parts";
 
 /** Colours only comments and strings, which is enough for short examples. */
@@ -14,19 +16,22 @@ export const python = (line: string) =>
     i % 2 ? <span key={i} className={/^["']/.test(part) ? "text-good" : part[0] === "#" ? "text-muted-foreground" : "text-primary-ink"}>{part}</span> : part,
   );
 
-/** `paint` gives the colours of another language. */
-export default function Code({ text, mark = [], note, paint = colour }: Extract<Panel, { p: "code" }> & { paint?: typeof colour }) {
+/** `paint` gives the colours of another language. `wrap` is for prose, such as a prompt. A text with a `copy` name is too long for a screen, so it opens on a press. */
+export default function Code({ text, mark = [], note, wrap, copy, paint = colour }: Extract<Panel, { p: "code" }> & { paint?: typeof colour }) {
+  const shown = (
+    <pre tabIndex={0} aria-label="Code example" className={cn("overflow-x-auto rounded-lg border bg-card py-3 font-mono text-sm leading-7", wrap && "whitespace-pre-wrap")}>
+      <code>
+        {text.split("\n").map((line, i) => (
+          <span key={i} className={cn("block border-l-[0.1875rem] px-4", mark.includes(i) ? "border-foreground bg-muted font-semibold" : "border-transparent")}>
+            {line ? (wrap ? line : paint(line)) : " "}
+          </span>
+        ))}
+      </code>
+    </pre>
+  );
   return (
     <>
-      <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-lg border bg-card py-3 font-mono text-sm leading-7">
-        <code>
-          {text.split("\n").map((line, i) => (
-            <span key={i} className={cn("block border-l-[0.1875rem] px-4", mark.includes(i) ? "border-foreground bg-muted font-semibold" : "border-transparent")}>
-              {line ? paint(line) : " "}
-            </span>
-          ))}
-        </code>
-      </pre>
+      {copy ? <><Copy text={text} name={copy} /><Closed title={`Read ${copy}`} quiet>{shown}</Closed></> : shown}
       {note ? <Label className="mt-2">{note}</Label> : null}
     </>
   );

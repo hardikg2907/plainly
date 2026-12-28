@@ -20,7 +20,7 @@ export type Panel =
   | { p: "map"; q?: number }
   /** The reader chooses a question and sees how far the pages are. */
   | { p: "try"; q: number }
-  | { p: "code"; text: string; mark?: number[]; note?: string }
+  | { p: "code"; text: string; mark?: number[]; note?: string; wrap?: boolean; copy?: string }
   | { p: "piece"; label: string; text: string; note?: string }
   | { p: "results"; q: number; methods: Method[]; k?: number; simple?: boolean }
   | { p: "points" }
