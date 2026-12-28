@@ -318,6 +318,7 @@ const Both = ({ first }: { first?: boolean }) => (
     <Six head={LIMIT_HEADS} cols="1fr 1fr" lit={[first ? OURS.name : QWEN.name]} cells={(m, i) => (first
       ? [m.right, m.safety].map((v) => (m.name === OURS.name ? <b className="font-semibold tabular-nums">{v}</b> : <span className="text-muted-foreground">?</span>))
       : [<Gate value={m.right} least={BAR.right} ms={i * 100} />, <Gate value={m.safety} least={BAR.safety} ms={300 + i * 100} />])} />
+    {first ? null : <Note ms={900}>each model alone, without the word check</Note>}
   </Col>
 );
 export function ChooseEnough({ at }: { at: number }) {

@@ -30,7 +30,7 @@ def pairs(kind, before, after):
 `;
 
 export const lesson: Lesson = {
-  id: "think", chapter: "basics", title: "Reasoning models", line: "When it helps to let a model think first", minutes: 29, question: "think",
+  id: "think", chapter: "basics", title: "Reasoning models", line: "When it helps to let a model think first", minutes: 30, question: "think",
   see: "Why a model gets more right when it writes its steps first, what a model that thinks costs, and when it is worth it.",
   builds: "Code in Python that counts what thinking gained on your questions, and decides where to switch it on.",
   steps: [
@@ -58,6 +58,7 @@ export const lesson: Lesson = {
       id: "onepass", kind: "show", title: "Why longer sums fail",
       keep: "A written result is text that every later pass can read, so no single pass must find everything.",
       beats: [
+        { say: "In the lesson on structured output, you put `reason` before `allowed`, and a written sum helped.\nNow you see why.", pic: "The fields reason and then allowed. The written sum in reason stands before the decision, and a later forward pass reads it.", panel: scene("thinkPass", 8) },
         { say: "Why does each further price hurt?\nFor each token, a model runs all its layers once: one [[forward-pass|forward pass]], always the same work.", pic: "The three prices go down through the layers, and one token comes out below.", panel: scene("thinkPass", 0) },
         { say: `In ${SUM_WRONG}, the 5 is wrong: it should be 6, as the tens give 1 more.\nThe model wrote 1 and then 5 before any sum stood in the text.`, pic: `The answer ${SUM_WRONG}. A box stands around its second digit, with arrows from all three prices. Under it: the hundreds give 8 + 2 + 5 = 15, and the tens give 1 more, as 8 + 1 + 1 = 10. So the second digit is 6.`, panel: scene("thinkPass", 1) },
         { say: "So all the adding had to fit into the few passes before that digit.\nEach further price adds work, but no pass.", pic: "Three, four and five prices, each with one forward pass for the first digit of the total and one for the second. With three prices, they write 1 and 5.", panel: scene("thinkPass", 2) },
@@ -70,14 +71,14 @@ export const lesson: Lesson = {
     },
     {
       id: "askwindow", kind: "choice",
-      ask: "Deskly asks a model: “Can this customer still return the desk?” It must answer with one word, and is often wrong. Which change do you try?",
-      options: ["Add “Think very carefully” and keep one word", "Let it write the dates first, then the word", "Raise the output limit from 5 to 500 tokens"], ok: 1,
+      ask: "Deskly pastes 20 orders with their dates into a prompt, and asks for only the answer. Which task do you expect to go wrong most often?",
+      options: ["Copy the order numbers, one to a line", "Give the count of the late orders", "Give the number of the last order"], ok: 1,
       miss: {
-        0: "The model still picks the word before anything is written down. Being careful writes no result for a later pass to read.",
-        2: "A limit only allows more. The prompt still asks for one word, so the model stops after it.",
+        0: "It is the longest answer, but each token has a pass of its own, and each number stands in the text already.",
+        2: "That number stands in the text. No pass has to work it out.",
       },
-      hint: "Which change puts results into the text before the word?",
-      then: ["What counts is a written result that later passes can read. Here the model writes the day of arrival and the last day, and then decides."],
+      hint: "Which answer does not stand anywhere in the text yet?",
+      then: ["To count, the model must check all 20 orders before its first digit, and no text holds the result yet. Let it write the late orders first."],
     },
     {
       id: "reasoning", kind: "show", title: "A model that writes its steps itself",
@@ -85,7 +86,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "So far you asked for the steps.\nA [[reasoning-model|reasoning model]] writes them by itself: it learned that in post-training.", pic: "A model that writes a block of steps, and then the answer, with no line in the prompt that asks for it.", panel: scene("thinkModel", 0) },
         { say: `Our small model often thought until the limit and never gave an answer.\nSo we now use a second one, ${OTHER}. The sums before are not from it.`, pic: `Two models: ${OURS}, and next to it ${OTHER}.`, panel: scene("thinkModel", 1) },
-        { say: "With this model, your request can switch thinking on or off.", pic: "A request with a switch for thinking: on or off.", panel: scene("thinkModel", 2) },
+        { say: "With this model, thinking also ends.\nSo we can ask the same questions with thinking off and on.", pic: "A request with a switch for thinking: on or off.", panel: scene("thinkModel", 2) },
         { say: `A lamp has a list price of 40 euros. It was sold 10% below that.\nA customer bought 3, keeps 1 and sends the rest back. What does Deskly pay back?`, pic: `The question as we sent it: “${LAMP.question}”`, panel: scene("thinkModel", 3) },
         { say: `With thinking off, it wrote “${LAMP_ONLY}”.\nThe right answer is ${LAMP.answer}: two lamps at 36.`, pic: `The answer “${LAMP_ONLY}” with a cross, next to ${LAMP.answer} = 2 × 36.`, panel: scene("thinkModel", 4) },
         { say: `With thinking on, it answered ${LAMP.answer}.\nBefore that, it wrote lines such as “${THOUGHT_FIRST}”`, pic: `A long block of thoughts above the answer ${LAMP.answer}. Three lines are marked: “${THOUGHT_FIRST}”, “${THOUGHT_SUM}” and “${THOUGHT_DOUBT}”`, panel: scene("thinkModel", 5) },
@@ -162,15 +163,15 @@ export const lesson: Lesson = {
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
-      keep: "Sort the message, give thinking to the work that needs it, leave room, read the stop reason, and let code check the answer.",
+      keep: "Sort the message, give thinking to the work that needs it, leave room, read the stop reason, and let code check what it can.",
       beats: [
-        { say: "A customer writes: “I ordered the desk three weeks ago. Can it still go back?”", pic: "Five boxes in a row. The first one is marked and holds the message of the customer.", panel: scene("thinkWhole", 0) },
-        { say: "Your code can’t tell the kind of a free text.\nSo a first short call sorts the message, as in the lesson on prompts.", pic: "The second box, a first call, gives the message a kind: dates.", panel: scene("thinkWhole", 1) },
-        { say: "Dates were where steps first failed in our test.\nSo your code sets a higher effort.", pic: "The third box, the request, holds the return page, the message, the order date and a high effort.", panel: scene("thinkWhole", 2) },
+        { say: "A customer writes: “My desk and my lamp came 25 days ago. Can both go back, and what does it cost?”", pic: "Five boxes in a row. The first one is marked and holds the message of the customer.", panel: scene("thinkWhole", 0) },
+        { say: "Your code can’t tell the kind of a free text.\nSo a first short call sorts the message, as in the lesson on prompts.", pic: "The second box, a first call, gives the message a kind: returns.", panel: scene("thinkWhole", 1) },
+        { say: "Several rules of the return page meet here, and one is about days, where steps first failed in our test.\nSo your code sets a higher effort.", pic: "The third box, the request, holds the return page, the message, the delivery date and a high effort.", panel: scene("thinkWhole", 2) },
         { say: "It also sets an output limit with room, as thinking counts toward it.", pic: "The request now holds a high output limit too.", panel: scene("thinkWhole", 3) },
-        { say: "The model thinks and then answers.\nYou pay for both, and the customer waits.", pic: "The fourth box, the model, holds thinking and then an answer: say “Yes, until 15 September.”", panel: scene("thinkWhole", 4) },
+        { say: "The model thinks and then answers.\nYou pay for both, and the customer waits.", pic: "The fourth box, the model, holds thinking and then an answer: say “Only the lamp. A label costs 5 euros.”", panel: scene("thinkWhole", 4) },
         { say: "Your code reads the stop reason first, as before.", pic: "The fifth box, your code, reads the stop reason.", panel: scene("thinkWhole", 5) },
-        { say: "Last, your code works out the date from the order data, and compares it with the answer.", pic: "Your code takes 15 September from the order data, and the answer has that date.", panel: scene("thinkWhole", 6) },
+        { say: "Last, your code checks what it can, such as the days.\nThe order data says 25: within 30 for a lamp, over 21 for a desk.", pic: "Your code takes 25 days from the order data: the lamp can go back and the desk can’t. The answer says the same.", panel: scene("thinkWhole", 6) },
       ],
     },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You know why written steps help, what thinking costs, and where it paid.\nNext: the price by hand, where it breaks, and code that decides." },
@@ -207,10 +208,9 @@ export const lesson: Lesson = {
       id: "limit", kind: "show", title: "When the limit comes first",
       keep: "Thinking counts toward the output limit, so the limit can end a reply before the answer begins.",
       beats: [
-        { say: "Thinking and answer share one limit, the max output tokens of your request.", pic: "One bar, the limit, that holds first the thinking and then the answer.", panel: scene("thinkLimit", 0) },
-        { say: "Say the limit is 1,000 and the model thinks for 800.\nThen 200 tokens are left for the answer.", pic: "A bar of 1,000: 800 of thinking and 200 for the answer.", panel: scene("thinkLimit", 1) },
-        { say: "If it needs 1,200 to think, the limit ends it in the middle of its thoughts.\nNo answer begins.", pic: "The bar of 1,000 is full of thinking, which goes on past its end. There is no answer.", panel: scene("thinkLimit", 2) },
-        { say: `${OTHER} thought about our ${EACH} questions with several steps, with a large limit.\nSo we can count what a smaller one would leave.`, pic: `The ${EACH} long runs, each with its count of thinking tokens.`, panel: scene("thinkLimit", 3) },
+        { say: "In the lesson on API calls, thinking used a whole limit, and no answer came.\nHow often does that happen?", pic: "One bar, the limit, that is full of thinking. No answer begins.", panel: scene("thinkLimit", 0) },
+        { say: "Say the limit is 1,000. A model that thinks for 800 has 200 left for the answer.\nOne that needs 1,200 ends in the middle of its thoughts.", pic: "Two bars of 1,000. One holds 800 of thinking and 200 for the answer. The other is full of thinking, which goes on past its end.", panel: scene("thinkLimit", 1) },
+        { say: `${OTHER} thought about our ${EACH} questions with several steps, with a large limit.\nSo we can count what a smaller one would leave.`, pic: `The ${EACH} long runs, each with its count of thinking tokens.`, panel: scene("thinkLimit", 2) },
       ],
     },
     {
@@ -219,7 +219,7 @@ export const lesson: Lesson = {
       options: ["About 2, as most need only a few steps", `About ${EMPTY[AT]}`, "None, as the model answers shorter instead"], ok: 1,
       miss: {},
       hint: "A question about dates or parcels took far more thinking than a refund.",
-      panelAfter: scene("thinkLimit", 4),
+      panelAfter: scene("thinkLimit", 3),
       then: [`${EMPTY[AT] === EMPTY_AGAIN[AT] ? "In both runs" : "In the first run"}, ${EMPTY[AT]} of ${EACH} are empty. In the first run, ${CUT[AT]} more begin an answer and are cut before its result. The model does not know the limit, so it does not think less to fit it.`],
     },
     {
@@ -227,10 +227,10 @@ export const lesson: Lesson = {
       keep: "A reply that the limit ends while thinking is paid in full and holds no answer. Give room, and read the stop reason.",
       beats: [
         { say: `Here is the same count for other limits, in the first run.\nAt ${n(LIMITS[0]!)} all would be empty, and at ${n(LIMITS.at(-1)!)} none.`, pic: `Replies that would be empty, of ${EACH}, for the limits ${list(LIMITS)}: ${list(EMPTY)}.`, panel: scene("thinkEmpty", 0) },
-        { say: "You pay for every token of an empty reply.\nIts stop reason says that the limit was reached.", pic: "A reply with no answer: its usage is full, and its stop reason is length.", panel: scene("thinkEmpty", 1) },
+        { say: "You still pay for every token of an empty reply.", pic: "A reply with no answer: its usage is full, and its stop reason is length.", panel: scene("thinkEmpty", 1) },
         { say: `Our usual model, ${OURS}, left ${OURS_EMPTY} of ${OURS_RUN} replies empty, even at ${n(OURS_LIMIT)}.\nThe ${OURS_RIGHT} that finished were right.`, pic: `${OURS_RUN} questions with several steps: ${OURS_EMPTY} empty replies and ${OURS_RIGHT} right ones.`, panel: scene("thinkEmpty", 2) },
-        { say: "Its maker warns that it can fail to stop thinking.\nSo a higher limit alone may not save you.", pic: "Thoughts that go round in circles, with a longer limit under them that they still reach.", panel: scene("thinkEmpty", 3) },
-        { say: "So leave a lot of room.\nA high limit costs nothing by itself: you pay for what the model writes.", pic: "A very long limit bar, with a short reply at its start. Only the reply has a price.", panel: scene("thinkEmpty", 4) },
+        { say: "Its maker warns that it can fail to stop thinking.\nSo a higher limit may not save you: raise it once, and then hand the case on.", pic: "Thoughts that go round in circles, with a longer limit under them that they still reach. Then the case is handed on.", panel: scene("thinkEmpty", 3) },
+        { say: "So leave a lot of room. A high limit adds nothing to the bill, as you pay for what the model writes.\nAt OpenAI, one that is far too high can bring a 429.", pic: "A very long limit bar, with a short reply at its start. Only the reply has a price. Under it: a limit far too high can bring a 429.", panel: scene("thinkEmpty", 4) },
         { say: "OpenAI suggests at least 25,000 tokens to start.\nIts models can think for tens of thousands of tokens on hard problems.", pic: "A bar of 25,000 tokens, far longer than our limit of 4,096.", panel: scene("thinkEmpty", 5) },
         { say: "If replies still run long, lower the effort.\nAnd never read an empty text as “nothing found”.", pic: "An empty reply goes to your code, which reads the stop reason and does not show it to the customer.", panel: scene("thinkEmpty", 6) },
       ],
@@ -299,6 +299,7 @@ export const lesson: Lesson = {
         { say: "`effort` moves this up or down.\n`max_tokens` leaves room for the thinking and the answer.", pic: "The fields output_config and max_tokens are marked.", panel: scene("thinkRequest", 2) },
         { say: `Say the reply counts ${n(THOUGHT + SAID)} output tokens.\nUnder \`output_tokens_details\`, \`thinking_tokens\` says that ${THOUGHT} of them were thinking.`, pic: `The usage of the reply: input_tokens ${IN}, output_tokens ${THOUGHT + SAID}, and inside output_tokens_details the thinking_tokens ${THOUGHT}. The stop reason is end_turn.`, panel: scene("thinkRequest", 3) },
         { say: "Log the thinking tokens for each kind of question.\nThen you see where the money goes.", pic: "A list of kinds of question, each with its thinking tokens.", panel: scene("thinkRequest", 4) },
+        { say: `In our test, the lamp question took ${LAMP_SECONDS} seconds. At a timeout of 10, such a call fails, is tried again, and may be paid again.\nSet the timeout for each kind of work, or stream.`, pic: `A call of ${LAMP_SECONDS} seconds, and a timeout that ends it at 10. The same call starts again.`, panel: scene("thinkRequest", 7) },
         { say: "Give such a model the goal and what it must not do, not each step.\nAnthropic says the model’s own plan is often better than yours.", pic: "A prompt with a goal and two things that the model must not do, next to a long list of steps that is struck out.", panel: scene("thinkRequest", 5) },
         { say: "It also says that with Claude Sonnet 5.6, asking for a direct answer can cause mistakes in calculations with several steps.", pic: "A request that asks for a direct answer, and a wrong number as the answer.", panel: scene("thinkRequest", 6) },
       ],

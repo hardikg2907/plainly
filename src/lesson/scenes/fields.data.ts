@@ -14,6 +14,8 @@ export const LIKE = data.like;
 export const WRONG_SUM = data.wrongSum;
 export const CONFIDENCE = data.confidence;
 export const AGAIN = data.again;
+/** The same kind of sentence in the lesson on structured output. */
+export const OTHER_JOB = data.otherJob;
 export const TOKENS = data.tokens;
 export const DECIMALS = data.decimals;
 export const PROMPT = data.prompt;

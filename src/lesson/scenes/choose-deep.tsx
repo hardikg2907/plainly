@@ -2,8 +2,8 @@ import { ArrowRightIcon, MessageSquareIcon, PlusIcon, ThumbsUpIcon } from "lucid
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Json, Said } from "./api-parts";
-import { CALLS, Col, Gate, Look, Meter, MISTAKES, Six, TimeLine, Totals } from "./choose-parts";
-import { ALL_WRONG, BAR, CASCADE, GRANITE, HALVES, HAND, LLAMA, LONG, LONG_START, MISSED, MISTAKE, MODELS, OURS, PAIR, PAIR_TEST, PHI, QWEN, SAFETY_N, SAFETY_RULE, SHORT, CALLED, TEAMS, TESTED, TIMES, TIMES_MEAN, TIMES_MIDDLE, TIMES_P95, UNDER_MEAN, WEAK } from "./choose.data";
+import { CALLS, Col, Gate, LIMIT_HEADS, Look, Meter, MISTAKES, Six, TimeLine, Totals } from "./choose-parts";
+import { ALL_WRONG, BAR, CASCADE, GRANITE, HALVES, HAND, LLAMA, LONG, LONG_START, MISSED, MISTAKE, MODELS, STILL_MISSED, OURS, PAIR, PAIR_TEST, PHI, QWEN, SAFETY_N, SAFETY_RULE, SHORT, CALLED, TEAMS, TESTED, TIMES, TIMES_MEAN, TIMES_MIDDLE, TIMES_P95, UNDER_MEAN, WEAK } from "./choose.data";
 import { Down, Part, Sheet } from "./parts";
 import { LOOK, Moves, Prompt, RIGHT_LOOK } from "./prompts-parts";
 import { Ask, Mark, Note, range, Reply, Say, Title, wait } from "./shapes";
@@ -221,6 +221,12 @@ const Sorted = () => (
     <p className="t-small flex items-center gap-[0.35em]"><Look of="bg-foreground" />the {LONG.count} long calls</p>
   </div>
 );
+const Schema = ({ teams }: { teams: string[] }) => (
+  <Card>
+    <p className="t-small text-muted-foreground">the schema of the answer</p>
+    <code className="block font-mono text-[max(var(--smallest),0.85em)]">"team": {"{"} "enum": [{teams.map((t) => `"${t}"`).join(", ")}] {"}"}</code>
+  </Card>
+);
 export function ChooseLimit({ at }: { at: number }) {
   if (at === 0) return (
     <Col className="!gap-[0.4em]">
@@ -296,12 +302,19 @@ export function ChooseLimit({ at }: { at: number }) {
   );
   if (at === 8) return (
     <Col className="!gap-[0.5em]">
-      <Card>
-        <p className="t-small text-muted-foreground">the schema of the answer</p>
-        <code className="block font-mono text-[max(var(--smallest),0.85em)]">"team": {"{"} "enum": [{TEAMS.map((t) => `"${t}"`).join(", ")}] {"}"}</code>
-      </Card>
-      <Note ms={300}>the answer can only be a team</Note>
-      <Part ms={600} className="w-full border-dashed !font-medium">behind it, as a guard: max_tokens {SHORT.limit}</Part>
+      <Schema teams={TEAMS} />
+      <Ask className="t-small text-left">{LONG.example.text}</Ask>
+      <Down ms={300} />
+      <Part ms={400}>two requests, one team</Part>
+      <Say tone="bad" ms={700}>nothing goes to a person</Say>
+    </Col>
+  );
+  if (at === 10) return (
+    <Col className="!gap-[0.5em]">
+      <Schema teams={[...TEAMS, "unclear"]} />
+      <Part ms={300} on>unclear goes to a person</Part>
+      <Note ms={500}>the prompt says when to write it</Note>
+      <Part ms={700} className="w-full border-dashed !font-medium">behind it, as a guard: max_tokens {SHORT.limit}</Part>
       <Note ms={900}>our runs had the guard, and no schema</Note>
     </Col>
   );
@@ -423,6 +436,15 @@ const Cost = ({ n, what, ms }: { n: ReactNode; what: string; ms?: number }) => (
 const prices = (m: { name: string; price_in: number; price_out: number }) => [CALLED[m.name], m.price_in.toFixed(2), m.price_out.toFixed(2)];
 const ALONE = `${CALLED[OURS.name]} alone`;
 export function ChooseCascade({ at }: { at: number }) {
+  if (at === 11) return (
+    <Col className="!gap-[0.5em]">
+      <Note>say: one answer with its logprobs</Note>
+      <Reply className="t-small">Team: returns</Reply>
+      <Bar name="returns" value={55} max={100} text="55%" ms={300} />
+      <Bar name="repairs, the next best" value={41} max={100} text="41%" quiet ms={500} />
+      <Part ms={800} on>close, so perhaps doubt: test it</Part>
+    </Col>
+  );
   if (at === 0) return (
     <Col className="!gap-[0.5em]">
       <Part>messages</Part>
@@ -559,15 +581,44 @@ export function ChooseNone({ at }: { at: number }) {
     </Col>
   );
   const [before, after] = MISSED.text.split("melted");
-  return (
-    <Col className="!gap-[0.4em]">
+  if (at === 2) return (
+    <Col className="!gap-[0.5em]">
       <Ask className="t-small text-left">{before}<Mark>melted</Mark>{after}</Ask>
-      <Part className="w-full">a larger model</Part>
-      <Part ms={300} className="w-full">a clearer prompt</Part>
-      <Card ms={600}>
-        <p className="font-semibold">a check in code</p>
+      <Down ms={200} />
+      <Card ms={400} className="border-[1.5px] border-foreground">
+        <p className="font-semibold">the word check, in code</p>
         <p className="t-small flex flex-wrap items-center gap-[0.4em]">the message says “melt” <ArrowRightIcon aria-label="so it goes to" className="size-[1em]" /> safety</p>
       </Card>
+    </Col>
+  );
+  if (at === 3) return (
+    <Col className="!gap-[0.4em]">
+      <Title className="!mb-0">Alone, and with the word check</Title>
+      <Six head={LIMIT_HEADS} cols="1fr 1fr" cells={(m, i) => ([[m.right, m.checked.right, BAR.right], [m.safety, m.checked.safety, BAR.safety]] as const).map(([alone, checked, least]) => (
+        <span className="flex items-center gap-[0.3em] tabular-nums">
+          <span className="text-muted-foreground">{alone}</span>
+          <ArrowRightIcon aria-label="with the check" className="size-[0.8em] shrink-0 text-muted-foreground" />
+          <Gate value={checked} least={least} ms={i * 100} />
+        </span>
+      ))} />
+    </Col>
+  );
+  if (at === 4) return (
+    <Col className="!gap-[0.5em]">
+      <div className="flex w-full flex-col gap-[0.3em] rounded-lg border-[1.5px] border-dashed border-foreground p-[0.5em]">
+        {["the model", "its prompt", "its settings", "the code around it"].map((part, i) => <Part key={part} ms={i * 200} className="w-full">{part}</Part>)}
+      </div>
+      <p className="font-semibold">test them as one</p>
+      <Note ms={900}>our words and our messages</Note>
+    </Col>
+  );
+  return (
+    <Col className="!gap-[0.4em]">
+      <Ask className="t-small text-left">{STILL_MISSED.text}</Ask>
+      <Note>no word to catch: all six say returns, right is other</Note>
+      <Part className="w-full">a larger model</Part>
+      <Part ms={300} className="w-full">a clearer prompt</Part>
+      <Part ms={600} className="w-full">thinking: off in all our runs</Part>
       <Note ms={900}>try one strong model early</Note>
     </Col>
   );

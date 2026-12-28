@@ -127,6 +127,14 @@ const HUNDREDS = digitsAt(100), TENS = digitsAt(10);
 const CARRY = Math.floor((total(TENS) + Math.floor(total(digitsAt(1)) / 10)) / 10);
 
 export function ThinkPass({ at }: { at: number }) {
+  if (at === 8) return (
+    <Col className="!gap-[0.45em]">
+      <Box ms={0} className="w-full text-left"><Field>reason</Field>: the things cost 64 euros</Box>
+      <Down ms={300} />
+      <Box on ms={450} className="w-full text-left"><Field>allowed</Field>: true</Box>
+      <Small ms={800}>the sum is written before the decision</Small>
+    </Col>
+  );
   if (at === 0) return (
     <Col className="!gap-[0.45em]">
       <Box>{SUM_A} · {SUM_B} · {SUM_C}</Box>
@@ -580,10 +588,10 @@ const Arrow = () => (
     <ArrowDownIcon aria-hidden="true" className="size-[0.9em] shrink-0 self-center text-muted-foreground min-[900px]:hidden" />
   </>
 );
-const Stage = ({ name, icon: Icon, at, from, to, lines, children }: { name: string; icon: typeof CpuIcon; at: number; from: number; to: number; /** Keep one line under the other on a phone too. */ lines?: boolean; children?: ReactNode }) => (
+const Stage = ({ name, icon: Icon, at, from, to, children }: { name: string; icon: typeof CpuIcon; at: number; from: number; to: number; children?: ReactNode }) => (
   <div {...now(at >= from && at <= to)} className={cn("flex w-full flex-col gap-[0.25em] rounded-lg border bg-card px-[0.6em] py-[0.3em] text-left max-[899px]:py-[0.15em] max-[899px]:flex-row max-[899px]:flex-wrap max-[899px]:items-baseline max-[899px]:gap-x-[0.8em] min-[900px]:min-h-[14em] min-[900px]:flex-1", at >= from && at <= to && "border-[1.5px] border-foreground bg-accent", at < from && "border-dashed")}>
     <p className="t-small flex items-center gap-[0.35em] font-semibold"><Icon aria-hidden="true" className="size-[1.1em] shrink-0" />{name}</p>
-    {at >= from ? <div className={cn("t-small flex flex-col gap-[0.2em]", lines ? "max-[899px]:w-full max-[899px]:gap-0" : "max-[899px]:flex-row max-[899px]:flex-wrap max-[899px]:items-baseline max-[899px]:gap-x-[0.8em]")}>{children}</div> : null}
+    {at >= from ? <div className={"t-small flex flex-col gap-[0.2em] max-[899px]:flex-row max-[899px]:flex-wrap max-[899px]:items-baseline max-[899px]:gap-x-[0.8em]"}>{children}</div> : null}
   </div>
 );
 
@@ -591,15 +599,15 @@ export function ThinkWhole({ at }: { at: number }) {
   return (
     <div className="mx-auto flex w-full max-w-[70em] flex-col items-stretch gap-[0.15em] min-[900px]:flex-row min-[900px]:items-stretch min-[900px]:gap-[0.4em] min-[900px]:text-[1.25em]">
       <Stage name="the message" icon={MessageSquareIcon} at={at} from={0} to={0}>
-        <p>“I ordered the desk three weeks ago. Can it still go back?”</p>
+        <p>“My desk and my lamp came 25 days ago. Can both go back, and what does it cost?”</p>
       </Stage>
       <Arrow />
       <Stage name="a first call" icon={ListTreeIcon} at={at} from={1} to={1}>
-        <p className="sc-in font-mono">{'{"kind": "dates"}'}</p>
+        <p className="sc-in font-mono">{'{"kind": "returns"}'}</p>
       </Stage>
       <Arrow />
-      <Stage name="the request" icon={FileTextIcon} at={at} from={2} to={3} lines>
-        <p>return page, message, order date</p>
+      <Stage name="the request" icon={FileTextIcon} at={at} from={2} to={3}>
+        <p>return page, message, delivery date</p>
         <p className="sc-in font-mono">effort: high</p>
         {at >= 3 ? <p className="sc-in font-mono">max_tokens: high</p> : null}
       </Stage>
@@ -607,12 +615,12 @@ export function ThinkWhole({ at }: { at: number }) {
       <Stage name="the model" icon={CpuIcon} at={at} from={4} to={4}>
         <Cells runs={[{ look: "think", n: 40 }, { look: "out", n: 8 }]} columns={16} cell={0.55} label="thinking, then the answer" />
         <Looks names={{ think: "thinking", out: "answer" }} />
-        <p className="sc-in">say: “Yes, until 15 September.”</p>
+        <p className="sc-in">say: “Only the lamp. A label costs 5 euros.”</p>
       </Stage>
       <Arrow />
       <Stage name="your code" icon={CodeIcon} at={at} from={5} to={6}>
         <Say tone="ok">stop reason: end_turn</Say>
-        {at >= 6 ? <><p className="sc-in">from the order data: 15 September</p><Say tone="ok" ms={350}>the answer has that date</Say></> : null}
+        {at >= 6 ? <><p className="sc-in">25 days: lamp ≤ 30, desk &gt; 21</p><Say tone="ok" ms={350}>agrees</Say></> : null}
       </Stage>
     </div>
   );

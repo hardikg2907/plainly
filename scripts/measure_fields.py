@@ -469,6 +469,10 @@ def counts(data):
     out["again"] = {"wrongValues": len(bad_values),
                     "same": sum(dict(values(reads["text"][i])).get(k) == dict(values(reads["sampled"][i])).get(k) for i, k in bad_values)}
 
+    # From the lesson on structured output: how often one sentence brought `null` for a missing order number.
+    other = json.loads((ROOT / "src/data/json.json").read_text())["counts"]
+    out["otherJob"] = {"null": other["told"]["order"]["null"], "of": other["sets"]["no_order"]}
+
     # A net as a sum of decimals, on values that are all right.
     right = [rows[i]["right"] for i in mix]
     out["decimals"] = {"netWrong": sum(sum(x["amount"] / 100 for x in v["lines"]) != v["net"] / 100 for v in right)}

@@ -17,7 +17,7 @@ export const round: Round = [
       { text: "It reached the limit of output tokens", why: "The limit stops the answer wherever it is, and the stop reason says so." },
       { text: "The parser stopped at the first character that it did not know", why: "The parser only reads what arrived. The text was short before it got there." },
     ],
-    strong: "The answer reached the limit of output tokens, and the stop reason shows it. I don’t repair the text. I send it again with a higher limit.",
+    strong: "The answer reached the limit of output tokens, and the stop reason shows it. I don’t repair the text. I send it once more with a higher limit, and then hand it on.",
   },
   {
     ask: "You need a new field in the answer. What can break?", ok: 0,
