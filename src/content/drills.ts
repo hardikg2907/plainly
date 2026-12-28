@@ -38,6 +38,7 @@ export const NEEDS: Record<string, string> = {
   "review-tags": "A [[prompt-template|prompt template]] can hold rules and solved [[few-shot|examples]]. The model reads both with each input.",
   "pickup-dates": "A [[json-schema|schema]] keeps the form of an answer. It does not say if a value is right.",
   "double-refund": "After a [[timeout]], you don’t know if the work was done. An [[idempotency-key|idempotency key]] names one action, and all its tries send it.",
+  "product-categories": "The total cost of a model is the cost of its calls and of its wrong answers. A [[test-set|test set]] shows how often it is wrong.",
   "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
 };
 
@@ -231,6 +232,16 @@ export const DRILLS: Drill[] = [
     intro: ["Say it out loud, to a product manager who does not read code. A minute is about 130 words."],
     ask: "“Calls to the model fail now and then. Why doesn’t the app just keep trying until it works?”",
     points: ["Some calls can never work: a wrong key, a request that is too long, or money that is used up. That is like a wrong phone number.", "Trying again at once can make it worse. The provider is busy or limits us. So the app waits longer before each try ([[exponential-backoff|exponential backoff]]), with a random part ([[jitter]]).", "The customer is waiting. So all tries share one time limit, the [[deadline]]. Then comes a [[fallback]]: a help page or a person, and an honest message.", "No answer does not mean that nothing happened. A refund may be paid already. So all its tries send the same [[idempotency-key|idempotency key]], and the money moves once.", "A good last sentence asks for a decision: “How long may a customer wait, and what do we show after that?”"],
+  },
+  {
+    id: "product-categories", kind: "numbers", title: "Which model for the product list?", minutes: 6, lesson: "choose",
+    intro: ["Say Deskly must give each of 30,000 product listings a category. You ran two models on a [[test-set|test set]] of 200 listings with the right category.", "The small model gets 14 of the 200 wrong, and the large one 5. For all 30,000 listings, the calls cost 9 euros with the small one and 90 with the large one."],
+    parts: [
+      { ask: "A person fixes each wrong category by hand, in 1 minute. An hour of that work costs 24 euros. What does one mistake cost?", unit: "euros", value: 0.4, tolerance: 0.001, hint: "An hour has 60 minutes.", work: "24 ÷ 60 = 0.40 euros", then: "Without this price, you can’t weigh a wrong answer against a call. A rough price from the time that a repair takes is enough." },
+      { ask: "The small model gets 14 of 200 wrong, and its calls cost 9 euros. At 0.40 euros a mistake, what does it cost in all for 30,000 listings?", unit: "euros", value: 849, tolerance: 1, hint: "First find how many of the 30,000 are likely wrong.", work: "14 of 200 is 7 in 100, so 2,100 wrong. 9 + 2,100 × 0.40 = 849 euros", then: "The calls are only 9 of the 849 euros. The mistakes are almost the whole cost." },
+      { ask: "The large model gets 5 of 200 wrong, and its calls cost 90 euros. At 0.40 euros a mistake, what does it cost in all?", unit: "euros", value: 390, tolerance: 1, hint: "Make the same sum as for the small model, with its own two numbers.", work: "5 of 200 is 2.5 in 100, so 750 wrong. 90 + 750 × 0.40 = 390 euros", then: "Its calls cost ten times as much, and in all it costs less than half. A choice by the price of the calls would cost 459 euros more." },
+      { ask: "The calls cost 9 and 90 euros, with about 2,100 and 750 wrong listings. At which price of one mistake do both models cost the same in all?", unit: "cents", value: 6, tolerance: 0, hint: "The large model costs more to call. How many mistakes does it save for that money?", work: "90 − 9 = 81 euros more, for 2,100 − 750 = 1,350 fewer mistakes. 81 ÷ 1,350 = 0.06 euros, so 6 cents", then: "Above 6 cents a mistake, take the large model, and below it the small one. Say a category only feeds a rough report, and a wrong one costs 1 cent. Then the small one costs 30 euros in all, and the large one 97.50." },
+    ],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
