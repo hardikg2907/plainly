@@ -22,10 +22,10 @@ export const cases: Check[] = [
       o("A random delay before each window connects", "The windows then arrive over some seconds, and the server can answer in each of them."),
       o("A longer timeout for the request to connect", "The server still gets all of them in the same moment."),
     ] },
-    { id: "fail-5", ask: "A nightly job saves each streamed product text to the shop. One stream ends after three paragraphs, with no error and no last event. What should the job do?", ok: 2, options: [
+    { id: "fail-5", ask: "A nightly job saves each streamed product text to the shop. One stream ends after three paragraphs, with no error and no closing event. What should the job do?", ok: 2, options: [
       o("Publish the text, as the call returned status 200", "The status came before the text. It says nothing about the end of the stream."),
-      o("Publish the text, as no error was raised", "A stream can end too early without any error. The missing last event is the sign."),
-      o("Hold the text back, and ask for it again", "Without the last event, the text is not complete, whatever it looks like."),
+      o("Publish the text, as no error was raised", "A stream can end too early without any error. The missing closing event is the sign."),
+      o("Hold the text back, and ask for it again", "Without the closing event, the text is not complete, whatever it looks like."),
     ] },
     { id: "fail-6", ask: "A call returns status 429 with the code `project_spend_limit_exceeded`. There is no `retry-after` header. What do you do?", ok: 0, options: [
       o("Stop, and tell the person who sets the limits", "The code says that money is the problem. It stays so until somebody changes the limit."),
@@ -33,7 +33,7 @@ export const cases: Check[] = [
       o("Try again soon, as no header asks you to wait", "A missing header does not mean that the call can work. Read the code."),
     ] },
     { id: "fail-7", ask: "Your code books a courier, and makes a new idempotency key for each try. The first try times out. What can happen?", ok: 1, options: [
-      o("The courier service refuses the second key", "The key is new to the service, so it has no reason to refuse it."),
+      o("The courier service rejects the second key", "The key is new to the service, so it has no reason to reject it."),
       o("Two couriers come, as each try looks new", "The service compares keys. With a new one, it can’t know that this is the same booking."),
       o("One courier comes, as the order is the same", "The service does not guess from the order. It knows a repeat by its key."),
     ] },
@@ -43,8 +43,8 @@ export const cases: Check[] = [
       o("Turn off the tries of one of the two layers", "Each job sends up to 15 requests now. One layer is enough to try again."),
     ] },
     { id: "fail-9", ask: "A job sends 10,000 calls each night and gets many 429s for its speed. Nobody waits for a single result. What helps most?", ok: 0, options: [
-      o("A queue that sends at a pace under the limit", "Calls that never pass the limit are not refused. Nobody waits, so the queue can take its time."),
-      o("A shorter timeout for each call of the job", "A refusal comes back at once. A shorter wait for the reply changes nothing."),
-      o("Sending each refused call again right away", "The limit is still full, so these calls are refused too, and can count toward it."),
+      o("A queue that sends at a pace under the limit", "Calls that never pass the limit are not rejected. Nobody waits, so the queue can take its time."),
+      o("A shorter timeout for each call of the job", "A 429 comes back at once. A shorter wait for the reply changes nothing."),
+      o("Sending each rejected call again right away", "The limit is still full, so these calls are rejected too, and can count toward it."),
     ] },
 ];

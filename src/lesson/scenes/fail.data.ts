@@ -7,10 +7,13 @@ export const CAPACITY = herd.capacity;
 export const TRIES = herd.tries;
 export const { fixed: FIXED, doubled: DOUBLED, jitter: JITTER } = herd.ways;
 export const SEEDS = herd.seeds;
-export const UNLIMITED = herd.unlimited;
+/** The same apps, against a server that answers nothing in the first seconds. */
+export const DOWN = herd.down;
 /** The seconds in which at least one app calls, and the ones in which none does. */
 export const DOUBLED_BUSY = herd.ways.doubled.load.flatMap((calls, second) => (calls ? [second] : []));
 export const DOUBLED_IDLE = herd.ways.doubled.load.length - DOUBLED_BUSY.length;
+/** What all apps that wait the same times get, however long the waits are. */
+export const SHARED_SERVED = herd.shared_waits[0]!.served;
 export const JITTER_BUSY = herd.ways.jitter.load.filter((calls) => calls).length;
 
 const { anthropic, openai } = libs.libraries;
