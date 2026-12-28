@@ -1,10 +1,13 @@
 # Makes the invoices of the lesson `fields`: one page each, from eight invented suppliers to Deskly, in six layouts.
-# Sets: c 60 clean PDFs, s 20 bad scans, m 30 with one field not printed, w 30 with one printed sum off.
-# The mix of 100 is c, s, m01 to m10 and w01 to w10. The other 40 are only for the two special cases.
-# The same id gives the same invoice on each run. No file of an invoice stands in this repository.
-# Run: uv run --python 3.13 --with reportlab==4.4.4 --with pypdfium2 --with pillow python scripts/fields_invoices.py
-# Writes the pages and truth.json into ~/.cache/plainly-measure/fields/.
-import datetime, io, json, pathlib, random
+# Kinds: c clean PDFs, s bad scans, m with one field not printed, w with one printed sum off.
+# Two sets. "first": the mix of 100 is c, s, m01 to m10 and w01 to w10, and 40 more are only for the two special cases.
+# "new": 100 other invoices, made to try the checks that were written down before a model read them.
+# The same set and id give the same invoice on each run. No file of an invoice stands in this repository.
+# Run: uv run --python 3.13 --with reportlab==4.4.4 --with pypdfium2 --with pillow python scripts/fields_invoices.py first
+# One set for each run: the noise of the scans comes from one hidden random state of the process, so a second set
+# in the same run would get other scans.
+# Writes the pages and the truth of each set into ~/.cache/plainly-measure/fields/.
+import datetime, io, json, pathlib, random, sys
 
 import pypdfium2 as pdfium
 from PIL import Image, ImageFilter
@@ -13,6 +16,11 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfgen import canvas
 
 OUT = pathlib.Path.home() / ".cache/plainly-measure/fields"
+# name: (start of each seed, how many of each kind, the folder of the pages)
+SETS = {
+    "first": ("fields", {"clean": 60, "scan": 20, "missing": 30, "wrong": 30}, "invoices"),
+    "new": ("fields-new", {"clean": 60, "scan": 20, "missing": 10, "wrong": 10}, "invoices-new"),
+}
 
 BUYER = ["Deskly", "4 Pennyfold Lane", "Wexmouth"]
 # name, layout, street, town, number prefix, items
@@ -392,8 +400,8 @@ def scan(png, rng):
     return im, {"dpi": dpi, "angle": round(angle, 2), "blur": round(blur, 2), "jpeg": 40}
 
 
-def make(iid, kind, k, out):
-    rng = random.Random(f"fields-{iid}")
+def make(iid, kind, k, out, seed):
+    rng = random.Random(f"{seed}-{iid}")
     sup = SUPPLIERS[k % len(SUPPLIERS)]
     right = make_values(rng, sup)
     printed = json.loads(json.dumps(right))
@@ -426,7 +434,7 @@ def make(iid, kind, k, out):
             "image": file if kind == "scan" else f"{iid}.png", "note": note,
             "main": kind in ("clean", "scan") or int(iid[1:]) <= 10,
             "printed": printed, "right": right,
-            "shown": {"date": g.date, "due": g.due}}
+            "shown": {"date": g.date, "due": g.due, "order": g.order}}
 
 
 def note_k(iid):
@@ -436,17 +444,18 @@ def note_k(iid):
     return first[n - 1] if n <= 10 else (n - 11) % 4
 
 
-def main():
-    """Writes each invoice, and gives back what is printed on it and what would be right."""
-    out = OUT / "invoices"
+def main(name="first"):
+    """Writes each invoice of a set, and gives back what is printed on it and what would be right."""
+    seed, counts, folder = SETS[name]
+    out = OUT / folder
     out.mkdir(parents=True, exist_ok=True)
     rows = []
-    for kind, letter_, count, offset in [("clean", "c", 60, 0), ("scan", "s", 20, 4), ("missing", "m", 30, 0), ("wrong", "w", 30, 2)]:
-        for i in range(count):
-            rows.append(make(f"{letter_}{i + 1:02d}", kind, i + offset, out))
-    (OUT / "truth.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    for kind, letter_, offset in [("clean", "c", 0), ("scan", "s", 4), ("missing", "m", 0), ("wrong", "w", 2)]:
+        for i in range(counts[kind]):
+            rows.append(make(f"{letter_}{i + 1:02d}", kind, i + offset, out, seed))
+    (OUT / f"truth-{name}.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
     return rows
 
 
 if __name__ == "__main__":
-    print(len(main()), "invoices")
+    print(len(main(*sys.argv[1:2])), "invoices")
