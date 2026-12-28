@@ -6,7 +6,7 @@ import { Json } from "./api-parts";
 import { Down } from "./parts";
 import { Bars, Formula, now, Say, Title, wait } from "./shapes";
 import { Sketch } from "./sketch";
-import { EACH, EMPTY, KIND_NAMES, LIMITS, LONG, LONGEST, OTHER, OURS, OURS_EACH, OURS_LIMIT, OURS_RUN, SUM, SUM_A, SUM_B, SUM_C, THOUGHT_BY_KIND, TRIES } from "./think.data";
+import { EACH, EMPTY, KIND_NAMES, LAMP_SECONDS, LIMITS, LONG, LONGEST, OTHER, OURS, OURS_EACH, OURS_LIMIT, OURS_RUN, SUM, SUM_A, SUM_B, SUM_C, THOUGHT_BY_KIND, TRIES } from "./think.data";
 import { Answer, Box, Cells, Col, Field, Grid, Looks, Named, Small, WallKey, WAY_FILL, type BarWay } from "./think-parts";
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -196,22 +196,18 @@ function Runs({ cut, lines }: { cut?: number; lines?: number[] }) {
 export function ThinkLimit({ at }: { at: number }) {
   if (at === 0) return (
     <Col>
-      <Limit name="max output tokens" parts={[{ look: "think", share: 65, text: "thinking" }, { look: "out", share: 25, text: "answer" }]} />
+      <Limit long name="max output tokens" parts={[{ look: "think", share: 100, text: "all thinking" }]} />
+      <Say tone="bad" ms={600}>no answer</Say>
     </Col>
   );
   if (at === 1) return (
     <Col>
-      <Limit name="limit 1,000" parts={[{ look: "think", share: 80, text: "800 thinking" }, { look: "out", share: 20, text: "200" }]} />
-      <Small ms={700}>200 are left for the answer</Small>
-    </Col>
-  );
-  if (at === 2) return (
-    <Col>
-      <Limit name="limit 1,000" parts={[{ look: "think", share: 100, text: "1,000 of thinking" }]} past="200 more, cut" />
+      <Limit name="limit 1,000, thinks for 800" parts={[{ look: "think", share: 80, text: "800 thinking" }, { look: "out", share: 20, text: "200" }]} />
+      <Limit name="limit 1,000, needs 1,200" parts={[{ look: "think", share: 100, text: "1,000 of thinking" }]} past="200 more, cut" />
       <Say tone="bad" ms={900}>no answer begins</Say>
     </Col>
   );
-  if (at === 3) return (
+  if (at === 2) return (
     <Col className="!max-w-[30em]">
       <Title className="!mb-0">Thinking tokens, one bar for each question</Title>
       <Runs />
@@ -260,13 +256,14 @@ export function ThinkEmpty({ at }: { at: number }) {
         <text x="80" y="57" textAnchor="middle" fontSize="11" fill="currentColor">let me check …</text>
       </svg>
       <Limit long name="a longer limit" parts={[{ look: "think", share: 100, text: "still thinking" }]} />
-      <Say tone="bad" ms={800}>still no answer</Say>
+      <Say tone="bad" ms={800}>still no answer: hand it on</Say>
     </Col>
   );
   if (at === 4) return (
     <Col>
       <Limit long name="a high limit" parts={[{ look: "think", share: 18, text: "…" }, { look: "out", share: 26, text: "answer" }]} note={<p className="t-small mt-[0.3em] w-[44%] border-t-[2px] border-foreground pt-[0.2em] text-center font-semibold whitespace-nowrap">you pay for this</p>} />
-      <Small>the rest of the room costs nothing</Small>
+      <Small>the rest of the room adds nothing to the bill</Small>
+      <Small ms={700}>far too high, at OpenAI: it can bring a 429</Small>
     </Col>
   );
   if (at === 5) return (
@@ -427,6 +424,18 @@ export function ThinkRequest({ at }: { at: number }) {
       <Card title={<s>a long list of steps</s>} ms={400} className="text-muted-foreground">
         {["Read the order date.", "Add the days for shipping.", "Add the days for delivery.", "…"].map((s) => <p key={s} className="t-small"><s>{s}</s></p>)}
       </Card>
+    </Col>
+  );
+  if (at === 7) return (
+    <Col className="!gap-[0.5em]">
+      <Named name={`one call: ${LAMP_SECONDS} seconds`}>
+        <div role="img" aria-label={`A timeout of 10 seconds ends a call of ${LAMP_SECONDS} seconds`} className="relative h-[1.6em] w-full rounded-[0.3em] border border-dashed border-muted-foreground">
+          <i className="sc-bar absolute inset-y-0 left-0 block border-r-[3px] border-bad bg-foreground/60" style={{ width: `${1000 / LAMP_SECONDS}%` }} />
+        </div>
+      </Named>
+      <Say tone="bad" ms={500}>a timeout of 10 ends it</Say>
+      <Down ms={700} />
+      <Box ms={850}>the same call again, perhaps paid again</Box>
     </Col>
   );
   return (
