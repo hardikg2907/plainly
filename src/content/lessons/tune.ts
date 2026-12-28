@@ -3,35 +3,33 @@ import { BAR, OURS } from "../../lesson/scenes/choose.data";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
-const { base, sizes, tokens, safetyFound, withWords, missed, two, second, wrongLabels, leak, long, furniture, newList, facts, adapter, seconds } = data;
+const { base, sizes, tokens, safetyFound, missed, two, new: fresh, wrongLabels, leak, long, furniture, facts, classifier, adapter, seconds } = data;
 const { count: TESTED, safety: SAFETY } = data;
-/** The time of one training run, to the nearest ten seconds. */
-const TRAINED = Math.round(seconds[0]! / 10) * 10;
+/** The longest of the three timed runs, in whole minutes rounded up. */
+const MINUTES = Math.ceil(Math.max(...seconds) / 60);
 const n = (x: number) => x.toLocaleString("en-US");
 /** "a, b and c" */
 const listed = (items: (string | number)[]) => `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
-const signed = (x: number) => (x < 0 ? `−${-x}` : `+${x}`);
+const quoted = (items: string[]) => listed(items.map((item) => `“${item}”`));
 /** How often a run saw each example of a pile of this size. */
 const passes = (size: number) => (data.steps * data.batch) / size;
 const times = (n: number) => (n === 2 ? "twice" : `${n} times`);
 const pairs = (runs: number[][]) => listed(runs.map(([clean, leaked]) => `${clean} → ${leaked}`));
-const range = (items: number[]) => [Math.min(...items), Math.max(...items)] as const;
 const TUNED = sizes.at(-1)!;
 const at = (size: number) => sizes.find((s) => s.n === size)!;
 const SHARE = adapter.trained / adapter.model;
 const MB = Math.round(adapter.bytes / 1e6);
 const GB = (adapter.modelBytes / 1e9).toFixed(1);
-const [leakLow, leakHigh] = range(leak["100"].total.map(([before, after]) => after! - before!));
-const gained = leak["400"].copied.map(([clean, leaked]) => leaked! - clean!);
-const moved = leak["400"].total.map(([clean, leaked]) => leaked! - clean!);
-const [factLow, factHigh] = range(facts.right.slice(1));
+/** In how many runs the copies raised the total. */
+const ROSE = leak.total.filter(([clean, leaked]) => leaked! > clean!).length;
+const WORDS = facts.words.map(Math.round);
 const lossAt = (step: number) => long.loss.find((p) => p[0] === step)![1]!.toFixed(2);
-const [shortLow, shortHigh] = range(facts.words.slice(1).map(Math.round));
-const [labelLow, labelHigh] = range(wrongLabels.right.map((right, i) => TUNED.right[i]! - right));
-/** The seeds of one size that differ the most. */
-const WIDE = at(50);
-const [wideLow, wideHigh] = range(WIDE.right);
-const gap = Math.max(...sizes.map((s) => Math.max(...s.right) - Math.min(...s.right)));
+/** The step with the lowest validation loss. */
+const [BEST] = long.loss.reduce((a, b) => (b[1]! < a[1]! ? b : a));
+const later = long.loss.filter((p) => p[0]! > long.steps[0]!).map((p) => p[1]!);
+/** The classifier's training time, rounded up to a tenth of a second. */
+const FIT = Math.ceil(classifier.fitSeconds * 10) / 10;
+const labelCost = wrongLabels.right.map((right, i) => TUNED.right[i]! - right);
 /** A large table and the rank by hand. The sizes are an example. */
 const HAND = { rows: 1000, columns: 1000, rank: 8 };
 const whole = HAND.rows * HAND.columns;
@@ -56,9 +54,8 @@ val = Dataset.from_list([example(*row) for row in validation])`,
                     "gate_proj", "up_proj", "down_proj"])`,
   settings: `config = SFTConfig(output_dir="sorter", max_steps=100,
     per_device_train_batch_size=8, learning_rate=2e-4,
-    lr_scheduler_type="constant",
-    eval_strategy="steps", eval_steps=20, save_steps=20,
-    load_best_model_at_end=True)`,
+    lr_scheduler_type="constant", seed=0,
+    eval_strategy="steps", eval_steps=20, save_steps=20)`,
   train: `trainer = SFTTrainer(model="Qwen/Qwen3-0.6B", args=config,
     train_dataset=train, eval_dataset=val, peft_config=lora)
 trainer.train()
@@ -99,14 +96,12 @@ export const lesson: Lesson = {
       id: "data", kind: "show", title: "The examples are the work",
       keep: "Write each example as your app sends it, and keep the test set apart from the training.",
       beats: [
-        { say: `Somebody writes or checks each example, with its right team.\nOne training run took about ${TRAINED} seconds. The examples take longer.`, pic: `A pile of messages, a person who writes the team next to each one, and a clock at about ${TRAINED} seconds next to the training.`, panel: scene("tuneData", 0) },
-        { say: "One training example looks like one call of your app.\nIt has the short prompt, a message, and the team as the answer.", pic: `One example in three parts: the short prompt, the message “${data.row.text}”, and the answer “${data.row.team}” with the end token.`, panel: scene("tuneData", 1) },
-        { say: "As in SFT, only the answer counts for the loss: the team and the end token.\nWrite each example exactly as your app will send it.", pic: "The same example, with only the answer and the end token marked as counted.", panel: scene("tuneData", 2) },
-        { say: `Split them: a training pile, and a [[validation-set|validation set]] to choose settings such as the learning rate.\nThe ${TESTED} test messages stay apart, for the score.`, pic: `Three piles: training, ${data.data.train} messages; validation set, ${data.data.val}; test set, ${TESTED}.`, panel: scene("tuneData", 3) },
-        { say: "No test message may be in the training pile, and no near copy of one.\nTo see why, we put near copies of 30 test messages among 100 training messages.", pic: `A test message, “${leak.example.test}”, and its copy in the training pile, “${leak.example.copy}”, with the changed word marked.`, panel: scene("tuneData", 4) },
-        { say: `In all three runs, the model then got all 30 copied messages right.\nOn the other ${TESTED - 30}, it was no better than with a clean pile.`, pic: `Three runs, each clean → with the copies. Of the 30 copied messages, right: ${pairs(leak["100"].copied)}. Of the other ${TESTED - 30}: ${pairs(leak["100"].others)}.`, panel: scene("tuneData", 5) },
-        { say: `So the total rose by ${leakLow} to ${leakHigh} messages, and the model had not learned more.\nThis is [[data-leakage|data leakage]]: something of the test reaches the training.`, pic: `The totals of the three runs, clean and with the copies: ${leak["100"].total.map(([a, b]) => `${a} and ${b}`).join(", ")}. The part that comes from the copies is framed.`, panel: scene("tuneData", 6) },
-        { say: `With ${data.data.used} training messages, the copies gained only ${listed(gained)}, and the totals moved by ${listed(moved.map(signed))}.\nEach copy was a smaller part of the data, and the model saw it about ${times(passes(data.data.used))}, not ${passes(100)} times.`, pic: `The runs with ${data.data.used} messages, each clean → with the copies. Of the 30 copied: ${pairs(leak["400"].copied)}. Of the other ${TESTED - 30}: ${pairs(leak["400"].others)}. Totals: ${pairs(leak["400"].total)}.`, panel: scene("tuneData", 7) },
+        { say: `Somebody writes or checks each example, with its right team.\nOne training run took just under ${MINUTES} minutes. The examples take longer.`, pic: `A pile of messages, a person who writes the team next to each one, and a clock at just under ${MINUTES} minutes next to the training.`, panel: scene("tuneData", 0) },
+        { say: "One training example is one call of your app: the short prompt, a message, and the team as the answer.\nAs in SFT, only the answer and its end token count for the loss.", pic: `One example in three parts: the short prompt, the message “${data.row.text}”, and the answer “${data.row.team}” with the end token. Only the answer and the end token are marked as counted.`, panel: scene("tuneData", 1) },
+        { say: `Split them: a training pile, and a [[validation-set|validation set]] to choose settings such as the learning rate.\nThe ${TESTED} test messages stay apart, for the score.`, pic: `Three piles: training, ${data.data.train} messages; validation set, ${data.data.val}; test set, ${TESTED}.`, panel: scene("tuneData", 2) },
+        { say: "No test message may be in the training pile, and no near copy of one.\nTo see why, we put near copies of 30 test messages into a pile of 100.", pic: `A test message, “${leak.example.test}”, and its copy in the training pile, “${leak.example.copy}”, with the changed word marked.`, panel: scene("tuneData", 3) },
+        { say: `In all three runs, the model then got nearly all of the 30 copied messages right.\nOn the other ${TESTED - 30}, we saw no gain.`, pic: `Three runs, each clean → with the copies. Of the 30 copied messages, right: ${pairs(leak.copied)}. Of the other ${TESTED - 30}: ${pairs(leak.others)}.`, panel: scene("tuneData", 4) },
+        { say: `So the total rose in ${ROSE} of the 3 runs, but not because the model sorts better.\nThis is [[data-leakage|data leakage]]: something of the test reaches the training. So check the data, not only the score.`, pic: `The totals of the three runs, clean and with the copies: ${leak.total.map(([a, b]) => `${a} and ${b}`).join(", ")}. The part that comes from the copies is framed.`, panel: scene("tuneData", 5) },
       ],
     },
     {
@@ -129,8 +124,7 @@ export const lesson: Lesson = {
         { say: "There is a smaller way. Keep the large tables as they are, and never write to them.\nSuch a table is [[frozen|frozen]].", pic: "One large table with a lock: training does not write to it.", panel: scene("tuneLora", 2) },
         { say: "Next to it, put two thin tables, one tall and one wide. Together they hold far fewer numbers than the large one.\nOnly these two are trained. This is [[lora|LoRA]].", pic: "The locked large table, and next to it a tall thin table and a wide one, both marked as trained.", panel: scene("tuneLora", 3) },
         { say: "Multiply the two thin tables, and you still get a number for each place of the large one.\nThe model works with the sum of the two.", pic: "The tall table times the wide table gives a large table, and it is added to the locked one.", panel: scene("tuneLora", 4) },
-        { say: `After training, you save only the thin tables, as one small file: the [[adapter|adapter]].\nOurs is ${MB} MB, next to a model file of ${GB} GB.`, pic: `Two files on one scale: the model, ${GB} GB, and the adapter, ${MB} MB.`, panel: scene("tuneLora", 5) },
-        { say: "So one model can serve several jobs.\nYour code loads the model once, and adds the adapter of the job.", pic: "One locked model, and next to it two small adapters, one for sorting and one for another job.", panel: scene("tuneLora", 6) },
+        { say: `You save only the thin tables, as one small file: the [[adapter|adapter]]. Ours is ${MB} MB, next to a model of ${GB} GB.\nSo your code loads the model once, and adds the adapter of each job.`, pic: `The model, ${GB} GB, and next to it on the same scale two small adapters of ${MB} MB, one for sorting and one for another job.`, panel: scene("tuneLora", 5) },
       ],
     },
     {
@@ -151,31 +145,30 @@ export const lesson: Lesson = {
         { say: "Does the trained model still do what it did before?\nSay Deskly opens a seventh team, `furniture`, for help with assembly.", pic: "Six teams, and a new seventh one: furniture.", panel: scene("tuneCost", 0) },
         { say: "With a prompt, you add the name to the list.\nSo we add `furniture` to the short prompt.", pic: "The short prompt, with “furniture” added to the list of teams and marked.", panel: scene("tuneCost", 1) },
         { say: `We wrote ${furniture.of} messages that ask for help with assembly, such as “Which screw goes into the side panel first?”`, pic: `The message “Which screw goes into the side panel first?” on top of a pile of ${furniture.of} messages.`, panel: scene("tuneCost", 2) },
-        { say: `Before the training, \`Qwen3-0.6B\` answers \`furniture\` for ${furniture.base} of the ${furniture.of}.\nIt also answers \`furniture\` for ${furniture.onTest[0]} of the ${TESTED} test messages: too often.`, pic: `The model before training: ${furniture.base} of ${furniture.of} assembly messages go to furniture, and ${furniture.onTest[0]} of the ${TESTED} test messages too.`, panel: scene("tuneCost", 3) },
+        { say: `Before the training, \`Qwen3-0.6B\` answers \`furniture\` for ${furniture.base} of the ${furniture.of}.\nIt also answers \`furniture\` for ${furniture.onTest} of the ${TESTED} test messages: too often.`, pic: `The model before training: ${furniture.base} of ${furniture.of} assembly messages go to furniture, and ${furniture.onTest} of the ${TESTED} test messages too.`, panel: scene("tuneCost", 3) },
       ],
     },
     {
       id: "team-ask", kind: "choice", guess: true,
       ask: `The same ${furniture.of} messages go to a trained model, with \`furniture\` in the list. For how many does it answer \`furniture\`?`,
-      options: [`About ${furniture.base}, as before`, "About 9, half as many", `About ${furniture.tuned[0]}`], ok: 2,
+      options: ["Only 5 or fewer of them", `About ${furniture.base}, as before`, "More than 20, as it now sorts better"], ok: 0,
       miss: {},
       hint: "What answers did the training examples hold?",
       then: [
-        `${furniture.tuned[0]} of ${furniture.of}, in all three runs.`,
-        `It still reads the list. Given four new names, such as \`sales\`, two trained models used them on all ${newList.of} messages, and one on ${newList.used.at(-1)}.`,
-        "Likely it learned where messages go among its six names, and passes over a new one next to them.",
+        `${listed(furniture.tuned)} of ${furniture.of}, in the three runs. A likely reason: each training answer was one of the six old names.`,
+        `One run, stopped 20 steps earlier, still named it ${furniture.earlier} times. So don’t count on a new name in the list, in either direction.`,
       ],
     },
     {
       id: "forget", kind: "show", title: "What training can take away",
-      keep: "A new job needs new examples. Training for one job can change how the model does others.",
+      keep: "A new job needs new examples. Training for one job can change the others, so test them again.",
       beats: [
-        { say: "So for the new team, you write examples of it, and train again.\nWith a prompt, you change a line and test.", pic: "Two ways to add furniture: a line in a prompt, or new examples and a new training run.", panel: scene("tuneForget", 0) },
-        { say: `Did it lose other things? We asked ${facts.of} easy questions, without the sorter’s prompt.\nBefore training: ${facts.right[0]} right. The three trained models: ${factLow} to ${factHigh}, about the same.`, pic: `Right answers of ${facts.of}: before ${facts.right[0]}, and the three trained models ${listed(facts.right.slice(1))}.`, panel: scene("tuneForget", 1) },
-        { say: `But the total hides changes. All three lost Italy: Rome before, and then a wrong place, such as “${facts.italy.answers[1]}”.\nAnd all three gained Japan: “Osaka City” before, and Tokyo after.`, pic: `Two questions. “${facts.italy.ask}”: before “${facts.italy.answers[0]}”, after ${listed(facts.italy.answers.slice(1).map((a) => `“${a}”`))}. “${facts.japan.ask}”: before “The capital of Japan is Osaka City.”, after three answers with Tokyo.`, panel: scene("tuneForget", 2) },
-        { say: `And the replies got short: about ${Math.round(facts.words[0]!)} words before, and ${shortLow} to ${shortHigh} after.\nEach training answer was one team name, so that is a likely reason.`, pic: `The mean length of a reply: ${Math.round(facts.words[0]!)} words before, and ${listed(facts.words.slice(1).map(Math.round))} words in the three trained models.`, panel: scene("tuneForget", 3) },
-        { say: "When new training takes away something that a model could do, that is [[catastrophic-forgetting|forgetting]].\nWhen it takes much, people call it catastrophic forgetting.", pic: "A model learns a new job, and a part of what it could do before fades.", panel: scene("tuneForget", 4) },
-        { say: "So test the other things that your app asks of the model.\nOr use the adapter only for that job.", pic: "Two ways through one model: sorting goes with the adapter, and replies go without it.", panel: scene("tuneForget", 5) },
+        { say: `So for the new team, you write examples, and train again.\nWe added ${furniture.added} examples. Then the three runs answered \`furniture\` for ${listed(furniture.more)} of the ${furniture.of}.`, pic: `The assembly messages that go to furniture, of ${furniture.of}, in three runs, without and with the new examples: ${listed(furniture.tuned.map((before, i) => `${before} → ${furniture.more[i]}`))}.`, panel: scene("tuneForget", 0) },
+        { say: `It had a price. Of the ${SAFETY} safety messages, the runs found ${listed(furniture.safetyBefore)} before the new examples, and ${listed(furniture.safetyAfter)} after.\nEach gap could be chance. But all three fell, below the limit of ${BAR.safety} from model choice.`, pic: `Safety messages found of ${SAFETY}, in three runs, without and with the new team: ${listed(furniture.safetyBefore.map((before, i) => `${before} → ${furniture.safetyAfter[i]}`))}. The line of the limit is at ${BAR.safety}.`, panel: scene("tuneForget", 1) },
+        { say: `What else changed? We asked the first three trained models ${facts.of} easy questions, without the sorter’s prompt.\nBefore training: ${facts.right[0]} right. After it: ${listed(facts.right.slice(1))}.`, pic: `Right answers of ${facts.of}: before ${facts.right[0]}, and the three trained models ${listed(facts.right.slice(1))}.`, panel: scene("tuneForget", 2) },
+        { say: "The total hides changes. All three lost the capital of Italy, and the plural of mouse: “mice” before, “mouse” after.\nAll three also gained one: Japan’s capital was “Osaka City” before, and Tokyo after.", pic: `Three questions. “${facts.italy.ask}”: before “${facts.italy.answers[0]}”, after ${quoted(facts.italy.answers.slice(1))}. “${facts.mouse.ask}”: before “mice”, after “mouse”. “${facts.japan.ask}”: before “Osaka City”, after Tokyo.`, panel: scene("tuneForget", 3) },
+        { say: `And the replies got short: about ${WORDS[0]} words before, and ${listed(WORDS.slice(1))} after.\nA likely reason: each training answer was one team name.`, pic: `The mean length of a reply: ${WORDS[0]} words before, and ${listed(WORDS.slice(1))} words in the three trained models.`, panel: scene("tuneForget", 4) },
+        { say: "When new training takes away something that a model could do, that is [[catastrophic-forgetting|forgetting]], or catastrophic forgetting when it takes much.\nSo test the old teams again, and the other things that your app asks of the model.", pic: "A model learns a new job, and a part of what it could do before fades.", panel: scene("tuneForget", 5) },
       ],
     },
     {
@@ -191,29 +184,37 @@ export const lesson: Lesson = {
     },
     {
       id: "whole", kind: "show", title: "The whole picture",
-      keep: "Prompt, examples, training, test, app. When the job changes, go back to the examples.",
+      keep: "Training learns what your examples show, also what you did not mean. So test the rare cases that matter.",
       beats: [
         { say: "Start with your best prompt and a test set.\nTrain only when that is not enough.", pic: "A prompt and a test set, the first box of a row.", panel: scene("tuneWhole", 0) },
-        { say: "Write examples in the form of your app, and keep a validation set.\nNo copy of a test message goes in.", pic: "Second box: the examples, split into training and validation. The test set stands apart.", panel: scene("tuneWhole", 1) },
-        { say: "Train an adapter. The large tables stay frozen.", pic: "Third box: the locked model and the adapter that is trained.", panel: scene("tuneWhole", 2) },
-        { say: "Score it on the test set: the total, and each group that matters.", pic: "Fourth box: the test set, with a total and a score for each group.", panel: scene("tuneWhole", 3) },
-        { say: "When it passes, your app loads the model with the adapter.", pic: "Fifth box: the app, with the model and the adapter.", panel: scene("tuneWhole", 4) },
-        { say: "When the job changes, go back.\nNew examples, a new run, a new test.", pic: "An arrow from the app back to the examples.", panel: scene("tuneWhole", 5) },
+        { say: "Write examples in the form of your app, and keep a validation set.\nThen train an adapter. The large tables stay frozen.", pic: "The examples, split into training and validation, then the locked model and the adapter that is trained.", panel: scene("tuneWhole", 1) },
+        { say: "Score the total and each group that matters, with enough messages for a rare case.\nThen your app loads the adapter. When the job changes, go back to the examples.", pic: "A test set with a total and a score for each group, then the app, and an arrow back to the examples.", panel: scene("tuneWhole", 2) },
       ],
     },
     {
       id: "rest", kind: "rest", title: "You have the idea",
-      say: "You can say what LoRA changes, what you prepare, and what a model can lose.\nNext: when not to train, two sums by hand, a group that a total hides, and the build.",
+      say: "You can say what LoRA changes, what you prepare, and what a model can lose.\nNext: when not to train, two sums by hand, a test that passes, and the build.",
     },
     {
       id: "why", kind: "show", title: "When not to train",
       keep: "Try a prompt first. Training needs facts that hold, labelled messages and a place to run the model.",
       beats: [
-        { say: "Why not always train? A prompt changes in a minute, and you can read it.\nSo first write the best prompt that you can, and score it.", pic: "A prompt that a person edits and reads, next to a training run that takes data and time.", panel: scene("tuneWhy", 0) },
-        { say: "Next, what must the model know? A price changes.\nPut such facts into the prompt, as in [[rag|RAG]], and do not train them in.", pic: "A price list goes into the prompt, and not into training.", panel: scene("tuneWhy", 1) },
-        { say: "Then, do you have enough labelled messages?\nWith only a few, keep them for the test.", pic: "A small pile of labelled messages, most of it in the test set.", panel: scene("tuneWhy", 2) },
-        { say: "Last, who runs the model with its adapter? Your own machine, or a service that hosts it.\nThat can cost more than your calls now.", pic: "A model with its adapter needs a machine: your own, or a hosted one, each with a price.", panel: scene("tuneWhy", 3) },
-        { say: "Some providers train for you.\nOpenAI closed its self-serve fine-tuning in December 2026, and others still offer it.", pic: "One door of a training service is closed, with the date December 2026. Other doors are open.", panel: scene("tuneWhy", 4) },
+        { say: "Why not always train? A prompt changes in a minute, and you can read it.\nSo first write the best prompt that you can. Facts that change go there, as in [[rag|RAG]].", pic: "A prompt that a person edits and reads, with a price list in it, next to a training run that takes data and time.", panel: scene("tuneWhy", 0) },
+        { say: "You also need enough labelled messages, and a place to run the model: your own machine, or a service that can cost more than your calls.\nServices change: OpenAI closed its self-serve fine-tuning in December 2026.", pic: "A pile of labelled messages, and a model with its adapter on your own machine or a hosted one, each with a price.", panel: scene("tuneWhy", 1) },
+        { say: "And for a few fixed labels, there is a smaller tool: the [[classifier|classifier]] from prompt engineering.\nWe gave it the same job.", pic: "Messages go into a small classifier, which gives one of six labels.", panel: scene("tuneWhy", 2) },
+      ],
+    },
+    {
+      id: "small-ask", kind: "choice", guess: true,
+      ask: `A small classifier gets the embeddings of the same ${data.data.used} messages, with their teams, and learns the six teams. How many of the ${TESTED} test messages does it get right?`,
+      options: ["About 100", "About 135", "About 148"], ok: 1,
+      miss: {},
+      hint: "An embedding already holds much of what a message means. What is left to learn?",
+      then: [
+        `${listed(classifier.right)} in three runs, and our tuned models got ${listed(TUNED.right)}. It found ${listed(classifier.safety)} safety messages, and ours ${listed(safetyFound)}. The test shows no clear difference.`,
+        `It trained in under ${FIT} seconds, on \`${classifier.model.split(":")[0]}\` embeddings that took ${Math.round(classifier.embedSeconds)} seconds to make.`,
+        "So for a few fixed labels, try that first. It can only give one of those labels: for text, or a form with fields, a language model has to write it.",
+        "Our sorting job did not need LoRA. We use it because it is easy to score.",
       ],
     },
     {
@@ -223,8 +224,7 @@ export const lesson: Lesson = {
         { say: `How much smaller is LoRA? Take one large table with ${n(HAND.rows)} rows and ${n(HAND.columns)} columns.\nIt holds ${n(HAND.rows)} × ${n(HAND.columns)} = ${n(whole)} numbers.`, pic: `One large table, ${n(HAND.rows)} by ${n(HAND.columns)}: ${n(whole)} numbers.`, panel: scene("tuneHand", 0) },
         { say: `The tall thin table has the same ${n(HAND.rows)} rows, and ${HAND.rank} columns.\nThe wide one has ${HAND.rank} rows, and the same ${n(HAND.columns)} columns.`, pic: `A table of ${n(HAND.rows)} by ${HAND.rank}, and a table of ${HAND.rank} by ${n(HAND.columns)}.`, panel: scene("tuneHand", 1) },
         { say: `The ${HAND.rank} is a width that you choose.\nIt is the [[lora-rank|rank]] of the thin tables.`, pic: `The same two thin tables, with the width ${HAND.rank} marked in both.`, panel: scene("tuneHand", 2) },
-        { say: `Each thin table holds ${n(HAND.rows)} × ${HAND.rank} = ${n(HAND.rows * HAND.rank)} numbers.\nTogether that is ${n(thin)}, which is ${((thin / whole) * 100).toFixed(1)}% of the large table.`, pic: `Two bars on one scale: ${n(whole)} numbers, and ${n(thin)}.`, panel: scene("tuneHand", 3) },
-        { say: "In short: trained numbers = rows × rank + rank × columns.\nA larger rank can hold a larger change, and costs more numbers.", pic: "The formula under the two thin tables.", panel: scene("tuneHand", 4) },
+        { say: `Each thin table holds ${n(HAND.rows)} × ${HAND.rank} = ${n(HAND.rows * HAND.rank)} numbers, together ${n(thin)}: ${((thin / whole) * 100).toFixed(1)}% of the large table.\nSo trained numbers = rows × rank + rank × columns.`, pic: `Two bars on one scale: ${n(whole)} numbers, and ${n(thin)}. The formula stands under them.`, panel: scene("tuneHand", 3) },
       ],
     },
     {
@@ -241,13 +241,13 @@ export const lesson: Lesson = {
       id: "product", kind: "show", title: "The product, by hand",
       keep: "The product of the thin tables is added to the frozen table. It starts at zero, and only the thin tables train.",
       beats: [
-        { say: "How do two thin tables make a large one?\nTake the smallest case: a large table with 2 rows and 2 columns, and rank 1.", pic: "A large table of 2 by 2, a tall table of 2 by 1, and a wide table of 1 by 2.", panel: scene("tuneHand", 5) },
-        { say: "The tall table is one column, with 1 above 2.\nThe wide table is one row, with 3 and then 0.", pic: "The column 1, 2 and the row 3, 0.", panel: scene("tuneHand", 6) },
-        { say: "Each place of the product takes one number of the column and one of the row.\nRow 2, column 1 takes the second of the column and the first of the row: 2 × 3 = 6.", pic: "The column times the row, with 2 and 3 marked, and 6 in row 2, column 1.", panel: scene("tuneHand", 7) },
-        { say: "So the product is 3 and 0, then 6 and 0. Add it to four ones: row 1 is 4 and 1, and row 2 is 7 and 1.\nThe large table itself stays as it was.", pic: "Four ones plus the product gives 4 and 1 in row 1, and 7 and 1 in row 2. The table of ones stays.", panel: scene("tuneHand", 8) },
-        { say: "With rank 2, there are two columns and two rows.\nEach place then adds up two such products.", pic: "A tall table of two columns and a wide table of two rows. One place of the product is a sum of two products.", panel: scene("tuneHand", 9) },
-        { say: "Before training, the tall table holds only zeros, and the wide one small random numbers.\nSo the product is zero, and the model is exactly the old one.", pic: "A tall table of zeros and a wide table of small numbers give a product of zeros. The sum equals the large table.", panel: scene("tuneHand", 10) },
-        { say: "Training moves only the thin tables, with the step that you know:\nnew = old − learning rate × gradient.", pic: "The locked large table, and arrows of a step on the two thin tables.", panel: scene("tuneHand", 11) },
+        { say: "How do two thin tables make a large one?\nTake the smallest case: a large table with 2 rows and 2 columns, and rank 1.", pic: "A large table of 2 by 2, a tall table of 2 by 1, and a wide table of 1 by 2.", panel: scene("tuneHand", 4) },
+        { say: "The tall table is one column, with 1 above 2.\nThe wide table is one row, with 3 and then 0.", pic: "The column 1, 2 and the row 3, 0.", panel: scene("tuneHand", 5) },
+        { say: "Each place of the product takes one number of the column and one of the row.\nRow 2, column 1 takes the second of the column and the first of the row: 2 × 3 = 6.", pic: "The column times the row, with 2 and 3 marked, and 6 in row 2, column 1.", panel: scene("tuneHand", 6) },
+        { say: "So the product is 3 and 0, then 6 and 0. Add it to four ones: row 1 is 4 and 1, and row 2 is 7 and 1.\nThe large table itself stays as it was.", pic: "Four ones plus the product gives 4 and 1 in row 1, and 7 and 1 in row 2. The table of ones stays.", panel: scene("tuneHand", 7) },
+        { say: "With rank 2, there are two columns and two rows.\nEach place then adds up two such products.", pic: "A tall table of two columns and a wide table of two rows. One place of the product is a sum of two products.", panel: scene("tuneHand", 8) },
+        { say: "Before training, the tall table holds only zeros, and the wide one small random numbers.\nSo the product is zero, and the model is exactly the old one.", pic: "A tall table of zeros and a wide table of small numbers give a product of zeros. The sum equals the large table.", panel: scene("tuneHand", 9) },
+        { say: "Training moves only the thin tables, with the step that you know:\nnew = old − learning rate × gradient.", pic: "The locked large table, and arrows of a step on the two thin tables.", panel: scene("tuneHand", 10) },
       ],
     },
     {
@@ -255,17 +255,16 @@ export const lesson: Lesson = {
       ask: "The tall table is the column 2, 5. The wide table is the row 0, 4. The large table holds four ones. Which number stands in row 2, column 2 of the sum?",
       value: 21, tolerance: 0,
       hint: "Row 2 takes the second number of the column, and column 2 takes the second number of the row.",
-      then: ["5 × 4 = 20, and the large table adds 1.", "With the adapter, each call calculates a little more. For one job, you can add the product once into a copy of the large table, and that copy has no extra work."],
+      then: ["5 × 4 = 20, and the large table adds 1.", "For one job, you can add the product once into a copy of the large table. Then a call does no extra work."],
     },
     {
       id: "many", kind: "show", title: "How many examples?",
-      keep: "After about 100 examples, our test does not show a difference. Runs of one size differ a lot.",
+      keep: "After 200 examples, our test shows no gain. Runs of one size differ, so train each size more than once.",
       beats: [
         { say: `How many messages do you have to write? We trained with ${listed(sizes.map((s) => s.n))} of them, three times each.`, pic: `Five sizes of the training pile: ${listed(sizes.map((s) => s.n))}.`, panel: scene("tuneMany", 0) },
         { say: `Every run had the same ${data.steps} training steps, of ${data.batch} messages each.\nThe middle results are ${listed(sizes.map((s) => s.median))} of ${TESTED}.`, pic: `A chart of right answers of ${TESTED} by size, from 0. Three dots for each size: ${sizes.map((s) => `${s.n}: ${listed(s.right)}`).join("; ")}. A line joins the middle ones. Under each size, how often a run saw each message: ${listed(sizes.map((s) => passes(s.n)))} times.`, panel: scene("tuneMany", 1) },
-        { say: "The count climbs fast up to about 100 examples.\nAfter that, our test does not show a difference.", pic: "The same chart, with the part after 100 framed.", panel: scene("tuneMany", 2) },
-        { say: `Look at the single runs too. Two runs with ${WIDE.n} examples got ${wideLow} and ${wideHigh}.\nSo one run of each size can’t say which size is better.`, pic: `The dots of ${WIDE.n} examples, ${listed(WIDE.right)}, far apart and framed.`, panel: scene("tuneMany", 3) },
-        { say: `Also, with more examples a run sees each one less often: ${passes(25)} times with 25, and ${times(passes(data.data.used))} with ${data.data.used}.\nSo this does not say that more data never helps.`, pic: `${data.steps} steps of ${data.batch} are ${n(data.steps * data.batch)} messages: 25 examples ${passes(25)} times each, or ${data.data.used} examples ${times(passes(data.data.used))} each.`, panel: scene("tuneMany", 4) },
+        { say: "The count climbs fast up to about 100 examples. From there to 200 or 400, the gain is small.\nAfter 200, our test shows no gain.", pic: "The same chart, with the part after 200 framed.", panel: scene("tuneMany", 2) },
+        { say: `Runs of one size differ too: by up to ${at(25).gap} messages with 25 examples, and ${at(100).gap} with 100.\nA run sees each example ${passes(25)} times with 25, and ${times(passes(data.data.used))} with ${data.data.used}. So this does not say that more data never helps.`, pic: `The dots of 25 examples, ${listed(at(25).right)}, and of 100, ${listed(at(100).right)}, framed. ${data.steps} steps of ${data.batch} are ${n(data.steps * data.batch)} messages.`, panel: scene("tuneMany", 3) },
       ],
     },
     {
@@ -273,43 +272,41 @@ export const lesson: Lesson = {
       ask: "You trained once with 100 examples and got 118 of 150, and once with 200 and got 126. Your manager asks if more data pays off. What do you say?",
       options: ["Not yet: train each size a few times first", "Yes: 8 more right shows that the data helps", "No: nothing changes after 100 examples"], ok: 0,
       miss: {
-        1: `Two runs of one size differed by up to ${gap} messages in our test. A gap of 8 can be chance.`,
-        2: "That was our job and our steps. Your job may still climb after 100.",
+        1: `With 100 examples, two of our runs differed by up to ${at(100).gap} messages. A gap of 8 can be chance.`,
+        2: "In our test the gain after 100 was small, for our job and our steps. Your job may still climb.",
       },
       hint: "How far apart can two runs of one size be?",
       then: ["Train each size a few times, and compare the middle results."],
     },
     {
-      id: "safety", kind: "show", title: "A total hides a group",
-      keep: "Before you ship, set a limit for the total, and one for each group that matters.",
+      id: "safety", kind: "show", title: "A test that passes",
+      keep: "Before you ship, read the misses of the group that matters, and count the test messages of each kind.",
       beats: [
         { say: `Is the model ready? Use the limits from model choice.\nAt least ${BAR.right} of ${TESTED} right, and at least ${BAR.safety} of the ${SAFETY} safety messages.`, pic: `Two limits: ${BAR.right} of ${TESTED} right, and ${BAR.safety} of ${SAFETY} safety messages.`, panel: scene("tuneSafety", 0) },
-        { say: `The three runs with ${data.data.used} examples got ${listed(TUNED.right)} right.\nSo two pass the first limit, and one misses it by ${BAR.right - Math.min(...TUNED.right)}.`, pic: `Three bars of right answers, ${listed(TUNED.right)}, and the line of the limit at ${BAR.right}.`, panel: scene("tuneSafety", 1) },
+        { say: `The three runs with ${data.data.used} examples got ${listed(TUNED.right)} right, and found ${listed(safetyFound)} safety messages.\nAll three pass both limits.`, pic: `Three runs, each with its right answers and its safety messages found: ${listed(TUNED.right.map((right, i) => `${right} and ${safetyFound[i]}`))}. Both lines of the limits are passed.`, panel: scene("tuneSafety", 1) },
+        { say: `Ship it? First read the misses of the group that matters.\nThe three runs missed a safety message ${missed.safety} times. In ${missed.second} of these, the danger came second, after another wish.`, pic: `The ${missed.safety} misses of safety messages, with the ${missed.second} that have the danger as the second wish marked.`, panel: scene("tuneSafety", 2) },
+        { say: `The test has only ${missed.of} messages with a second danger. The runs found ${listed(missed.found)} of them: too few to say anything.\nSo we wrote ${fresh.of} new ones, before we trained any repair.`, pic: `The ${missed.of} test messages with safety as the second wish, and next to them a pile of ${fresh.of} new messages of this kind.`, panel: scene("tuneSafety", 3) },
       ],
     },
     {
       id: "safety-ask", kind: "choice", guess: true,
-      ask: `How many of the ${SAFETY} safety messages do these three runs find?`,
-      options: ["About 29, as their totals are high", `About ${OURS.safety}, as \`qwen3.5:2b\` found`, "About 20"], ok: 2,
+      ask: `The same three runs now get the ${fresh.of} new messages. How many does each run find?`,
+      options: ["28, 29 and 28: as good as on the test", `${listed(fresh.before)}: it depends on the run`, "6, 9 and 7: few, in each of the runs"], ok: 1,
       miss: {},
-      hint: "A total counts every message alike. Where can the misses be?",
+      hint: `How much can ${missed.of} test messages say about a case?`,
       then: [
-        `${listed(safetyFound)}. The limit is ${BAR.safety}, so this model may not go into the app as it is.`,
-        "They raised no false alarm, and missed many.",
+        `One of the messages: “${fresh.example.text}” The three runs answered ${quoted(fresh.example.said)}.`,
+        "So a group that matters needs enough test messages of each kind, and more than one run.",
       ],
     },
     {
-      id: "missed", kind: "show", title: "Read what it misses",
-      keep: "Read the misses of the group that matters, and look for their like in your training examples.",
+      id: "missed", kind: "show", title: "Why, and the repair",
+      keep: "Write more examples of the case that fails, test with new messages, and check the price.",
       beats: [
-        { say: `Why so many? Read the misses.\n${missed.all} messages were wrong in all three runs, and ${missed.safety} of them are safety messages.`, pic: `The ${TESTED} test messages, with the ${missed.all} that all three runs get wrong marked. ${missed.safety} of them are safety messages.`, panel: scene("tuneSafety", 2) },
-        { say: `“${second.example.text}”\nAll three runs answered “${second.example.said[0]}”.`, pic: `The message, with the smoke part marked, and three answers: ${second.example.said.join(", ")}. Each is marked as wrong.`, panel: scene("tuneSafety", 3) },
-        { say: `In ${second.missed} of those ${missed.safety}, the danger comes second, after another wish.\nThe test has only ${second.of} like that.`, pic: `The ${second.of} test messages with safety as the second wish. ${second.missed} of them are marked as wrong in all three runs.`, panel: scene("tuneSafety", 4) },
-        { say: `Of our ${data.data.train} training messages, ${two.train} hold two wishes. In ${two.train - two.danger}, the first wish gives the team.\nOnly in ${two.danger} does a danger stand second, and decide the team.`, pic: `The ${two.train} training messages with two wishes: ${two.train - two.danger} go to the team of the first wish, and ${two.danger} to safety for the second.`, panel: scene("tuneSafety", 5) },
-        { say: "So most of these examples teach “take the first wish”, and that is likely the reason.\nThe examples are the rules now, also the ones that you did not mean.", pic: "Many examples point at the first wish of a message, and few at the second. The model follows the many.", panel: scene("tuneSafety", 6) },
-        { say: "So write more such messages, train again, and test again.\nOnly the test can tell if that repairs it.", pic: "More messages of this kind go into the training pile, then a new run and the same test.", panel: scene("tuneSafety", 7) },
-        { say: "One repair needs no training: the word check from prompt engineering.\nCode sends a message to safety when it holds a word such as “smoke” or “melt”.", pic: "A message with “smoke” marked goes to safety by code, next to the answer of the model.", panel: scene("tuneSafety", 8) },
-        { say: `With it, the three runs find ${listed(withWords.safety)}, so one still misses the limit.\nWe wrote both the words and the messages, so expect less on real ones.`, pic: `Safety messages found of ${SAFETY}, without and with the word check: ${safetyFound.map((f, i) => `${f} and ${withWords.safety[i]}`).join(", ")}. The line of the limit is at ${BAR.safety}. No message of another team is flagged.`, panel: scene("tuneSafety", 9) },
+        { say: `Of our ${data.data.train} training messages, ${two.train} hold two wishes. In ${two.train - two.danger} the first wish gives the team, and only in ${two.danger} a danger that stands second.\nSo most teach “take the first wish”, likely the reason. Examples also teach what you did not mean.`, pic: `The ${two.train} training messages with two wishes: ${two.train - two.danger} go to the team of the first wish, and ${two.danger} to safety for the second.`, panel: scene("tuneSafety", 4) },
+        { say: `We tested two ways, each with ${fresh.added} more examples. First: messages with a danger as the second wish.\nThen the three runs found ${listed(fresh.safety)} of the ${fresh.of}.`, pic: `New messages found of ${fresh.of}, before ${listed(fresh.before)}, and with the ${fresh.added} examples of this case ${listed(fresh.safety)}.`, panel: scene("tuneSafety", 5) },
+        { say: `Second: ${fresh.added} ordinary messages, in the same mix as before. Then they found ${listed(fresh.ordinary)}.\nSo it was not “more data” that helped. It was examples of the case that failed.`, pic: `Three columns of three dots on one scale from 0 to ${fresh.of}. Before: ${listed(fresh.before)}. With ${fresh.added} ordinary messages: ${listed(fresh.ordinary)}. With ${fresh.added} messages with a danger second: ${listed(fresh.safety)}.`, panel: scene("tuneSafety", 6) },
+        { say: `The repair had a price. On ${fresh.calm} new calm messages, the false alarms went from ${listed(fresh.alarms.before)} to ${listed(fresh.alarms.safety)}.\nAll three now send “${fresh.mistaken.text.split(",")[0]} …” to safety.`, pic: `A calm message, “${fresh.mistaken.text}”, goes to safety in all three runs.`, panel: scene("tuneSafety", 7) },
       ],
     },
     {
@@ -317,7 +314,7 @@ export const lesson: Lesson = {
       ask: "Each training message with two wishes takes the team of the first one. Now your app must send each message with a legal threat to legal, also when the threat comes second. What do you do before you train again?",
       options: ["Add more messages of each team, in the same mix", "Train more steps, so that the model learns legal", "Add examples where the threat comes second and wins"], ok: 2,
       miss: {
-        0: "The mix stays the same, so the examples still teach the model to take the first wish.",
+        0: "The mix stays the same, so the examples still teach the first wish. In our test, more of the same mix did not repair it.",
         1: "More steps fit the examples more closely, and the examples teach the first wish.",
       },
       hint: "What do your examples teach about a second wish?",
@@ -325,13 +322,12 @@ export const lesson: Lesson = {
     },
     {
       id: "long", kind: "show", title: "Longer training and wrong labels",
-      keep: "More steps are not better by themselves, and wrong labels cost right answers.",
+      keep: "Watch the validation loss and the score, and check the labels: wrong ones cost right answers.",
       beats: [
         { say: `Would more steps help? We let one run with ${at(100).n} examples go on to ${long.steps[1]} steps, not ${long.steps[0]}.\nIts training loss fell to almost 0.`, pic: `The training loss over ${long.steps[1]} steps, falling to almost 0. A line marks step ${long.steps[0]}.`, panel: scene("tuneLong", 0) },
-        { say: `The [[validation-loss|validation loss]] did not follow it. It was ${lossAt(60)} at step 60, ${lossAt(100)} at step 100, ${lossAt(160)} at step 160 and ${lossAt(400)} at step 400.\nIt jumped up and down, and ended higher.`, pic: `The training loss and the validation loss over ${long.steps[1]} steps, one point every 20 steps. The training loss falls to almost 0. The validation loss jumps: ${long.loss.map((p) => p[1]!.toFixed(2)).join(", ")}.`, panel: scene("tuneLong", 1) },
-        { say: `On the test set, the run got ${long.right[1]} of ${TESTED} right after ${long.steps[1]} steps, and ${long.right[0]} after ${long.steps[0]}.\nThis is one run.`, pic: `Right answers of ${TESTED} in one run: ${long.right[0]} after ${long.steps[0]} steps, ${long.right[1]} after ${long.steps[1]}.`, panel: scene("tuneLong", 2) },
-        { say: "So save the adapter every few steps, and keep the one that is best on the validation set.\nThe test set stays for the final score.", pic: "Small adapters saved along the steps, and the one with the lowest validation loss is framed.", panel: scene("tuneLong", 3) },
-        { say: `And a wrong label? We gave ${wrongLabels.changed} of ${data.data.used} examples a wrong team, and all three runs got ${labelLow} or ${labelHigh} fewer right.\nEach gap alone could be chance, but all three point the same way.`, pic: `Three pairs of bars, with right labels and with ${wrongLabels.changed} wrong ones: ${TUNED.right.map((r, i) => `${r} and ${wrongLabels.right[i]}`).join(", ")}.`, panel: scene("tuneLong", 4) },
+        { say: `The [[validation-loss|validation loss]] was lowest at step ${BEST}, at ${lossAt(BEST!)}. It rose to ${lossAt(long.steps[0]!)} at step ${long.steps[0]}, and then stayed between ${Math.min(...later).toFixed(2)} and ${Math.max(...later).toFixed(2)}.\nTraining loss down and validation loss up: this is overfitting.`, pic: `The training loss and the validation loss over ${long.steps[1]} steps, at step 1 and every 20 steps. The training loss falls to almost 0. The validation loss: ${long.loss.map((p) => p[1]!.toFixed(2)).join(", ")}.`, panel: scene("tuneLong", 1) },
+        { say: `But the test score did not fall: ${long.right[0]} of ${TESTED} after ${long.steps[0]} steps, and ${long.right[1]} after ${long.steps[1]}. Unlike the score, the loss counts how sure a wrong answer is.\nSo watch both. Usually keep the adapter with the lowest validation loss.`, pic: `Right answers of ${TESTED} in this one run: ${long.right[0]} after ${long.steps[0]} steps, ${long.right[1]} after ${long.steps[1]}. Below, saved adapters along the steps, and the one with the lowest validation loss framed.`, panel: scene("tuneLong", 2) },
+        { say: `And a wrong label? We gave ${wrongLabels.changed} of ${data.data.used} examples a wrong team, and the three runs got ${listed(labelCost)} fewer right.\nThe smallest gap could be chance, but all three point the same way.`, pic: `Three pairs of bars, with right labels and with ${wrongLabels.changed} wrong ones: ${TUNED.right.map((r, i) => `${r} and ${wrongLabels.right[i]}`).join(", ")}.`, panel: scene("tuneLong", 3) },
       ],
     },
     {
@@ -349,11 +345,11 @@ export const lesson: Lesson = {
       id: "real", kind: "show", title: "In real work",
       keep: "A library runs the loop. You give it examples, a rank, the tables to add to, and the number of steps.",
       beats: [
-        { say: "In real work, TRL, which you know from post-training, runs the training loop.\nEach message becomes an example: the prompt and the message, then the team as the answer.", pic: "Code that turns each message and its team into one training example.", panel: { p: "code", text: REAL.examples, wrap: true, note: "`PROMPT` is the short prompt. `training` and `validation` are lists of pairs: a team and a message." } },
+        { say: "In real work, TRL from post-training runs the loop.\nEach message becomes an example, with its team as the answer.", pic: "Code that turns each message and its team into one training example.", panel: { p: "code", text: REAL.examples, wrap: true, note: "`PROMPT` is the short prompt. `training` and `validation` are lists of pairs: a team and a message." } },
         { say: `Then the thin tables, with [[peft|PEFT]]: rank ${adapter.rank}, next to the seven kinds of large tables in each block.\nPEFT also multiplies the product by \`lora_alpha\` ÷ rank, and ours was 16 ÷ ${adapter.rank} = 2.`, pic: "Code for the thin tables: the rank, lora_alpha and the names of the tables.", panel: { p: "code", text: REAL.tables, wrap: true } },
-        { say: `Then the settings: ${data.steps} steps of ${data.batch} messages, at one learning rate.\nEvery 20 steps, it saves the adapter, and at the end it keeps the best one on validation.`, pic: "Code for the settings: steps, messages in each step, learning rate, and saving every 20 steps.", panel: { p: "code", text: REAL.settings, wrap: true } },
+        { say: `Then the settings: ${data.steps} steps of ${data.batch} messages. Every 20 steps, it saves the adapter and measures the validation loss.\nOur numbers are from step ${data.steps}. Run it a few times, each with another \`seed\`.`, pic: "Code for the settings: steps, messages in each step, learning rate, seed, and saving every 20 steps.", panel: { p: "code", text: REAL.settings, wrap: true } },
         { say: "Last, the trainer gets the model, the examples and the thin tables.\nIf the model does not fit on your [[gpu|GPU]], [[qlora|QLoRA]] keeps the frozen tables in 4 bits.", pic: "Code that trains and saves the adapter.", panel: { p: "code", text: REAL.train, wrap: true } },
-        { say: "Now build the thin tables yourself, on a much smaller model that guesses the next token.\nIt learned the text of our lessons, and your tables teach it the help pages of Deskly.", pic: "A small model that learned our lessons, and next to it two thin tables with the help pages of Deskly.", panel: scene("tuneReal", 0) },
+        { say: "Now build the thin tables yourself, on a tiny model that learned our lessons.\nYour tables teach it the help pages of Deskly.", pic: "A small model that learned our lessons, and next to it two thin tables with the help pages of Deskly.", panel: scene("tuneReal", 0) },
       ],
     },
     {
