@@ -6,8 +6,8 @@ export const question: Question = {
   parts: [
     { name: "Template and test set", text: "A prompt in an app is a template: fixed text with a gap. So before I tune it, I collect many real inputs with their right answers, and I score the template on all of them." },
     { name: "Close the decisions", text: "I say what each choice means, and I write down the rules of the business. The model can’t know these facts. What the prompt leaves open, small things decide, such as the order of a list." },
-    { name: "Form and place", text: "I fix the form of the answer, so that code can read it. I add examples where they help, and I mark where the input starts and ends. Marks are no protection, so code checks the answer." },
-    { name: "Change and check", text: "I change one thing, and run the same set again. I read what got worse, and I count recall and precision of the class that matters. A small change of the total can be chance." },
+    { name: "Form and place", text: "I fix the form of the answer, and give examples in that same form. I mark where the input starts and ends. A check in code stops only some attacks, so a wrong answer must not be able to do harm." },
+    { name: "Change and check", text: "I change one thing, and run the same set again. I read what got worse, and I count recall and precision of the class that matters. A small change of the total can be chance. I keep some inputs aside for the end." },
   ],
   more: [
     { q: "Does an example replace a rule?", a: "No. An example shows one decision and the form of the answer. It can’t give a fact that it does not contain, so I write the fact down." },

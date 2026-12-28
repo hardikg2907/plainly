@@ -17,6 +17,9 @@ export function PromptsShots() {
 export function PromptsMarks() {
   return <svg />;
 }
+export function PromptsAttack() {
+  return <svg />;
+}
 export function PromptsWhy() {
   return <svg />;
 }

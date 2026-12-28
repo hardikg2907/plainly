@@ -2,7 +2,7 @@ import type { Round } from "../types";
 
 export const round: Round = [
   {
-    ask: "Your sorter sends refunds to the wrong team. Which do you add first, a rule or examples?", ok: 1,
+    ask: "Your prompt sends refunds to the wrong team. Which do you add first, a rule or examples?", ok: 1,
     options: [
       { text: "Examples, as a model learns more from them than from rules", why: "An example shows only what it contains. The fact about refunds may not be in it." },
       { text: "A rule that states the fact, and then a test on refunds", why: "The model can’t know how your shop works. A rule says it in words, and the test says if it holds." },
@@ -14,7 +14,7 @@ export const round: Round = [
     ask: "A year later, the prompt has 60 rules. What do you do?", ok: 2,
     options: [
       { text: "Number them, and ask the model to check each one", why: "That is one more rule in the same prompt. It does not tell you which rules hold." },
-      { text: "Keep them all, as each one was added for a mistake", why: "A rule that no test needs still takes room, and can change what other rules do." },
+      { text: "Keep them all, as each one was added for a mistake", why: "A rule that no test needs costs tokens on each call, and is one more to keep right." },
       { text: "Remove what no test needs, and move checks into code", why: "Fewer rules are easier to keep, and code is sure about what it can check." },
     ],
     strong: "I test which rules the set needs, and I remove the others. Code takes what code can check, such as a form. If the job still needs many rules, I split it into two calls.",
