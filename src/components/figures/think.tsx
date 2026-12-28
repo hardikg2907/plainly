@@ -22,13 +22,16 @@ export const large = (
 
 const write = (n: string, at: number): Move => ({ n, k: [{ transform: "scaleX(0)" }, { transform: "none" }], ms: 340, at, ease: "linear", from: "0 50%" });
 
+// A line of length 0 still shows its round end as a dot, so it stays hidden until it starts.
+const draw = (n: string, at: number, ms: number): Move => ({ n, k: [{ strokeDasharray: "0 1", opacity: 0 }, { opacity: 1, offset: 0.06 }, { strokeDasharray: "1 0", opacity: 1 }], ms, at, ease: IN_OUT });
+
 export const moves: Move[] = [
   write("s0", 0),
   write("old", 340),
-  { n: "strike", k: "draw", ms: 260, at: 860, ease: IN_OUT },
+  draw("strike", 860, 260),
   { n: "old", k: [{ opacity: 1 }, { opacity: 0.5 }], ms: 260, at: 1000 },
   write("new", 1220),
   write("s3", 1560),
-  { n: "way", k: "draw", ms: 220, at: 1960, ease: IN_OUT },
+  draw("way", 1960, 220),
   { n: "answer", k: [{ transform: "scale(0)", opacity: 0 }, { transform: "none", opacity: 1 }], ms: 520, at: 2140, ease: SETTLE, from: "box" },
 ];
