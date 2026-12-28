@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npx vitest run --testTimeout=30000 && npm run build",
+  "buildCommand": "npx vitest run --maxWorkers=100% --testTimeout=30000 && npm run build",
   "redirects": [{ "source": "/start", "destination": "/", "permanent": false }],
   "trailingSlash": false,
   "cleanUrls": true,
