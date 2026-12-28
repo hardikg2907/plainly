@@ -1,15 +1,18 @@
-import { BrainIcon, ChevronDownIcon, CircleCheckIcon, CircleDashedIcon, CircleDotDashedIcon, CircleDotIcon, type LucideIcon, RotateCcwIcon } from "lucide-react";
+import { BrainIcon, ChevronDownIcon, CircleDashedIcon, CircleDotDashedIcon, CircleDotIcon, type LucideIcon, RotateCcwIcon } from "lucide-react";
 import { useState } from "react";
+import { Field } from "@/components/field";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { QUESTION_LINES as QUESTIONS } from "@/content/lines";
-import { LESSON_LIST as LESSONS, PLANNED_QUESTIONS } from "@/content/outline";
+import { CHAPTER_LIST as CHAPTERS, LESSON_LIST as LESSONS, PLANNED_QUESTIONS } from "@/content/outline";
+import type { Look } from "@/home/iso";
+import { type Layer, Stack } from "@/home/stack";
 import { dayKey, sayDay } from "@/lib/dates";
 import { get, lastCold, type Progress as Saved, useProgress } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/progress/before-after";
-import { answersOf, count, finished, READY_IDS, remembered, rememberedLine, type State, STATE_NAMES, stateOf } from "@/progress/logic";
+import { answersOf, chapterCount, CHECK_MINUTES, count, dueIds, finished, lessonsIn, lessonsLeft, READY_IDS, remembered, rememberedLine, type State, STATE_NAMES, stateOf, waitingIds } from "@/progress/logic";
 import { Right, SaveWarning } from "@/progress/parts";
 import { RememberedLine } from "@/progress/remembered-line";
 import { SavedData } from "@/progress/saved-data";
@@ -28,15 +31,36 @@ const SIGNS: Record<State, { icon: LucideIcon; look: string }> = {
   unwritten: { icon: CircleDashedIcon, look: "text-muted-foreground" },
 };
 
-function Big({ icon: Icon, n, of, name, text }: { icon: LucideIcon; n: number; of: number; name: string; text: string }) {
+/** A count, and the colour that it has in the picture. */
+function Big({ look, n, of, name, text }: { look: string; n: number; of: number; name: string; text: string }) {
   return (
-    <div className="flex gap-4">
-      <Icon aria-hidden="true" className="mt-2 size-7 shrink-0 text-primary-ink" />
-      <div>
-        <p className="flex items-baseline gap-2.5"><b className="text-[2.75rem] leading-none font-bold tracking-[-0.028em]">{n}</b><span className="type-row">of {of} {name}</span></p>
-        <p className="type-label mt-1.5 text-muted-foreground">{text}</p>
-      </div>
+    <div>
+      <p className="flex items-baseline gap-2.5"><b className="text-[4rem] leading-none font-bold tracking-[-0.04em]">{n}</b><span className="type-row">of {of} {name}</span></p>
+      <p className="mt-2 flex gap-2.5 text-hero-muted"><span aria-hidden="true" className={cn("mt-1 size-4 shrink-0 rounded-[0.25rem]", look)} />{text}</p>
     </div>
+  );
+}
+
+const LOOKS: Record<State, Look> = { unwritten: "plan", new: "plan", started: "ready", learned: "done", remembered: "white" };
+/** Every written chapter, with the lessons in the colour of their state. */
+function Course({ p }: { p: Saved }) {
+  const { n, of } = finished(p), back = dueIds(p);
+  return (
+    <Field>
+      <section aria-label="Your course" className="grid items-end gap-x-12 gap-y-10 min-[1100px]:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="grid gap-8 self-center min-[600px]:max-[1099px]:grid-cols-2">
+          <Big look="bg-[#c3d1ff]" n={n} of={of} name="finished" text="Lessons that you have done." />
+          <Big look="bg-white" n={remembered(p)} of={READY_IDS.length} name="remembered" text="Questions with all three cases right on the last return day." />
+        </div>
+        <div className="grid items-end gap-x-6 gap-y-10 min-[700px]:grid-cols-2">
+          {CHAPTERS.filter((c) => c.ready).map((c) => {
+            const layers: Layer[] = lessonsIn(c.id).map((l) => { const s = stateOf(p, l.question); return { id: l.id, title: l.title, look: LOOKS[s], note: back.includes(l.question) ? "back today" : s === "started" ? "started" : undefined }; });
+            const { done, of } = chapterCount(p, c.id);
+            return <div key={c.id}><Stack chapter={c.id} layers={layers} /><p className="mt-2"><Link to={`/chapter/${c.id}`} className="field-link type-row">{c.title}</Link> <span className="ml-2 text-hero-muted">{done} of {of}</span></p></div>;
+          })}
+        </div>
+      </section>
+    </Field>
   );
 }
 
@@ -67,36 +91,38 @@ function Row({ q, p, open }: { q: Question; p: Saved; open: boolean }) {
   );
 }
 
-function When({ p }: { p: Saved }) {
-  const due = Object.keys(p.due).filter((q) => READY_IDS.includes(q)).sort((a, b) => p.due[a]!.day.localeCompare(p.due[b]!.day))[0];
+/** The questions that come back, the soonest first. */
+function Coming({ p }: { p: Saved }) {
+  const now = dueIds(p), list = [...now, ...waitingIds(p)].slice(0, 5);
   return (
-    <div className="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-[0.625rem] border border-dashed border-control-border px-6 py-8 text-center">
-      <RotateCcwIcon aria-hidden="true" className="size-6 text-primary-ink" />
-      <p className="type-row">{due ? (p.due[due]!.day <= dayKey() ? "Your first question is back today" : `Your first question comes back ${sayDay(p.due[due]!.day)}`) : "Your line starts after the first lesson"}</p>
-      <p className="max-w-[44ch] text-muted-foreground">{due ? "From that day, this place shows how many questions you remember." : "Two days after a lesson, its question comes back. From then on, this place shows how many you remember."}</p>
-    </div>
+    <section aria-labelledby="coming">
+      <h2 id="coming" className="type-row">Questions that come back</h2>
+      {list.length ? (
+        <>
+          <ul className="mt-3 divide-y border-y">
+            {list.map((q) => <li key={q} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 py-3"><span className="font-medium">{QUESTIONS.find((x) => x.id === q)!.text}</span><span className={cn("type-label inline-flex items-center gap-1.5 self-start pt-0.5", now.includes(q) ? "font-semibold text-primary-ink" : "text-muted-foreground")}><RotateCcwIcon aria-hidden="true" className="size-4" />{sayDay(p.due[q]!.day)}</span></li>)}
+          </ul>
+          {now.length ? <Button asChild className="mt-5"><Link to="/check">Answer {count(now.length, "question")}, {count(CHECK_MINUTES * now.length, "minute")}</Link></Button> : null}
+        </>
+      ) : <><p className="mt-1 max-w-[44ch] text-muted-foreground">Two days after a lesson, its question comes back and stands here.</p>{lessonsLeft(p)[0] ? <Button asChild variant="outline" className="mt-4"><Link to={`/lesson/${lessonsLeft(p)[0]!.id}`}>Open “{lessonsLeft(p)[0]!.title}”</Link></Button> : null}</>}
+    </section>
   );
 }
 
 export default function Progress() {
   const p = useProgress();
   const [open] = useState(() => freshest(get()));
-  const { n, of } = finished(p), points = rememberedLine(p);
+  const points = rememberedLine(p);
   const later = PLANNED_QUESTIONS;
   return (
     <Page wide title="Progress" className="[&>div:last-child]:gap-10">
       <SaveWarning />
-      <div className="grid gap-6 min-[900px]:grid-cols-[27rem_minmax(0,1fr)]">
+      <Course p={p} />
+      <div className="grid items-start gap-6 min-[900px]:grid-cols-[27rem_minmax(0,1fr)]">
         <StudyCalendar p={p} />
-        <div className="flex flex-col gap-7 rounded-xl border px-5 py-6 min-[900px]:p-6">
-          <div className="grid gap-6 min-[600px]:grid-cols-2">
-            <Big icon={CircleCheckIcon} n={n} of={of} name="finished" text="Lessons that you have done." />
-            <Big icon={BrainIcon} n={remembered(p)} of={READY_IDS.length} name="remembered" text="Questions with all three cases right on the last return day." />
-          </div>
-          <section aria-labelledby="line" className="flex flex-1 flex-col">
-            <h2 id="line" className="type-row mb-4">Remembered questions, day by day</h2>
-            <div className="flex-1">{points.length ? <RememberedLine points={points} top={READY_IDS.length} /> : <When p={p} />}</div>
-          </section>
+        <div className="flex flex-col gap-8 rounded-xl border px-5 py-6 min-[900px]:p-6">
+          <Coming p={p} />
+          {points.length ? <section aria-labelledby="line" className="flex flex-1 flex-col"><h2 id="line" className="type-row mb-4">Remembered questions, day by day</h2><div className="flex-1"><RememberedLine points={points} top={READY_IDS.length} /></div></section> : null}
         </div>
       </div>
       <section aria-labelledby="answers">
