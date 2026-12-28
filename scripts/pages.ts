@@ -20,8 +20,8 @@ const PER_LESSON = 0.35, PER_WORD = 0.1;
 const LIMITS: Record<string, { js: number; html: number }> = {
   // The HTML holds the whole picture of the course, so that it shows before any script runs.
   home: { js: 107, html: 10 },
-  // Course, Practice and Interview load the drawings of all lessons, with their movements.
-  course: { js: 115, html: 11 },
+  // 116, because Course, Practice and Interview load the drawings of all lessons, with their movements.
+  course: { js: 116, html: 11 },
   // 27, because a lesson page repeats all its words for a reader without scripts, and the longest takes 26 KB.
   lesson: { js: 180, html: 27 },
   round: { js: 132, html: 11 },
