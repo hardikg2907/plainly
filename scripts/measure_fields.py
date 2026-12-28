@@ -6,7 +6,7 @@
 # With --ask, it makes the invoices again (scripts/fields_invoices.py) and asks qwen3.5:2b in Ollama, which takes
 # about two hours. That needs Tesseract:
 # Run: uv run --python 3.13 --with reportlab==4.4.4 --with pypdfium2 --with pillow --with pdfplumber python scripts/measure_fields.py --ask
-import base64, datetime, json, pathlib, re, subprocess, sys, urllib.request
+import base64, datetime, json, pathlib, random, re, subprocess, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KEPT = ROOT / "src/data/fields-answers.json"
@@ -246,16 +246,13 @@ def differ(a, b):
 
 # ---- the counts ----
 
-def checks(block):
-    """What each check stops on the 100 invoices of one set. The image read is booked."""
+def stops(block):
+    """Which invoices of one set each check stops. The image read is booked."""
     rows = {r["id"]: r for r in block["invoices"]}
     mix = [i for i, r in rows.items() if r["main"]]
     reads = {name: {i: read(answer) for i, (answer, _, _) in block["runs"][name].items()} for name in ("image", "text") if name in block["runs"]}
     first = reads["image"]
-    want = {i: printed(r["printed"]) for i, r in rows.items()}
-    bad = {i for i in mix if wrong_values(first[i], want[i])}
-    faulty = {i for i in mix if rows[i]["set"] in ("missing", "wrong")}
-    count = lambda ids: {"n": len(ids), "wrong": len(bad & set(ids)), "right": len(set(ids) - bad)}
+    bad = {i for i in mix if wrong_values(first[i], printed(rows[i]["printed"]))}
 
     failed = [i for i in mix if sum_fails(first[i])]
     null = [i for i in mix if has_null(first[i])]
@@ -272,20 +269,82 @@ def checks(block):
     }
     own = [i for i in after_sums if any(sign(first[i]) for sign in signs.values())]
     accepted = [i for i in after_sums if i not in own]
+    second = [i for i in after_sums if differ(first[i], reads["text"][i])] if "text" in reads else None
+    return {"rows": rows, "mix": mix, "first": first, "bad": bad, "failed": failed, "null": null, "stopped": stopped,
+            "afterSums": after_sums, "signs": signs, "own": own, "accepted": accepted, "second": second}
+
+
+def checks(block):
+    """What each check stops on the 100 invoices of one set."""
+    s = stops(block)
+    rows, mix, first, bad = s["rows"], s["mix"], s["first"], s["bad"]
+    stopped, after_sums, own, accepted, second = s["stopped"], s["afterSums"], s["own"], s["accepted"], s["second"]
+    faulty = {i for i in mix if rows[i]["set"] in ("missing", "wrong")}
+    count = lambda ids: {"n": len(ids), "wrong": len(bad & set(ids)), "right": len(set(ids) - bad)}
     left = [i for i in accepted if i in bad]
 
     out = {
         "allRight": len(mix) - len(bad),
-        "sums": {**count(stopped), "faultyPage": len(set(stopped) - bad & faulty), "bySum": len(failed), "byNull": len(null)},
+        "sums": {**count(stopped), "faultyPage": len(set(stopped) - bad & faulty), "bySum": len(s["failed"]), "byNull": len(s["null"])},
         "afterSums": count(after_sums), "own": count(own), "accepted": count(accepted),
         # What each of the three questions stops on its own, among those that passed the sums.
-        "parts": {name: count([i for i in after_sums if sign(first[i])]) for name, sign in signs.items()},
+        "parts": {name: count([i for i in after_sums if sign(first[i])]) for name, sign in s["signs"].items()},
         "leftDueDate": sum(rows[i]["set"] == "missing" and first[i]["date"] == date(rows[i]["shown"]["due"]) for i in left),
     }
-    if "text" in reads:
-        second = [i for i in after_sums if differ(first[i], reads["text"][i])]
+    if second is not None:
         out["second"] = {**count(second), "byChance": round(len(second) * len(bad & set(after_sums)) / len(after_sums)),
                          "sent": count(stopped + second), "accepted": count([i for i in after_sums if i not in second])}
+    return out
+
+
+# The seeds of the two draws that the pictures show. Fixed before the draws were seen.
+CHANCE_SEED = SAMPLE_SEED = 1
+PICKED = 10
+
+
+def pictures(data):
+    """One mark for each invoice and check, in the order of the files, and the few reads that a picture shows."""
+    flags = lambda ids, chosen: "".join("1" if i in chosen else "0" for i in ids)
+    out = {"boxes": {}}
+    for name, block in data["sets"].items():
+        s = stops(block)
+        mix = s["mix"]
+        box = {"set": "".join(s["rows"][i]["set"][0] for i in mix), "wrong": flags(mix, s["bad"]),
+               "sums": flags(mix, set(s["stopped"])), "own": flags(mix, set(s["own"]))}
+        if s["second"] is not None:
+            box["second"] = flags(mix, set(s["second"]))
+            box["chance"] = flags(mix, set(random.Random(CHANCE_SEED).sample(s["afterSums"], len(s["second"]))))
+            box["sample"] = flags(mix, set(random.Random(SAMPLE_SEED).sample(s["accepted"], PICKED)))
+        out["boxes"][name] = box
+
+    first, new = stops(data["sets"]["first"]), stops(data["sets"]["new"])
+    rows = first["rows"]
+    out["perInvoice"] = sorted((len(wrong_values(first["first"][i], printed(rows[i]["printed"]))) for i in first["mix"] if i in first["bad"]), reverse=True)
+
+    # The new invoices with no date of their own that our data let pass.
+    raw = lambda s, run, i, block: json.loads(data["sets"][block]["runs"][run][i][0])
+    out["noDate"] = [{"supplier": new["rows"][i]["supplier"], "due": new["rows"][i]["shown"]["due"], "date": raw(new, "image", i, "new")["date"]}
+                     for i in new["accepted"] if new["rows"][i]["set"] == "missing" and new["first"][i]["date"] == date(new["rows"][i]["shown"]["due"])]
+
+    gone = [i for i, r in rows.items() if r["set"] == "missing"]
+    out["leftEmpty"] = flags(gone, {i for i in gone if first["first"][i][rows[i]["note"]["missing"]] is None})
+
+    like = data["sets"]["first"]["runs"]["like"]
+    no_date = next(i for i in gone if rows[i]["note"]["missing"] == "date" and json.loads(like[i][0])["due_date"] == json.loads(like[i][0])["date"])
+    no_order = next(i for i in like if rows[i]["layout"] in NO_ORDER and json.loads(like[i][0])["order_number"] == EXAMPLE_ORDER)
+    out["like"] = {"noDate": {k: json.loads(like[no_date][0])[k] for k in ("invoice_number", "order_number", "date", "due_date")},
+                   "noOrder": {k: json.loads(like[no_order][0])[k] for k in ("invoice_number", "order_number", "date", "due_date")}}
+
+    # The shop's lists, as far as a picture needs them.
+    names = {r["supplier"]: r["right"]["invoice_number"][:2] for r in rows.values()}
+    nt = next(i for i, r in rows.items() if r["right"]["invoice_number"].startswith("NT-"))
+    letters = rows[nt]["right"]["invoice_number"][:2]
+    out["shop"] = {"suppliers": [{"name": k, "letters": v} for k, v in names.items()],
+                   "orders": [rows[i]["shown"]["order"] for i in ("c01", "m01", "c02")],
+                   "earlier": [r["right"]["invoice_number"] for r in rows.values() if r["right"]["invoice_number"].startswith(letters + "-")][:3]}
+
+    broken = [i for i, r in rows.items() if r["set"] == "wrong"]
+    out["repaired"] = flags(broken, {i for i in broken if first["first"][i][rows[i]["note"]["wrong"]] == rows[i]["right"][rows[i]["note"]["wrong"]]})
     return out
 
 
@@ -383,6 +442,7 @@ def counts(data):
     out["examples"] = {i: shown(i) for i in ("c15", "m01", "w05")}
     # Without the schema, which the lesson shows in a form of its own.
     out["prompt"] = PROMPT + "\n" + LAST
+    out["pictures"] = pictures(data)
     return out
 
 

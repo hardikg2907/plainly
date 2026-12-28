@@ -150,7 +150,23 @@
      "right": 0
     }
    },
-   "leftDueDate": 3
+   "leftDueDate": 3,
+   "second": {
+    "n": 58,
+    "wrong": 12,
+    "right": 46,
+    "byChance": 11,
+    "sent": {
+     "n": 74,
+     "wrong": 19,
+     "right": 55
+    },
+    "accepted": {
+     "n": 26,
+     "wrong": 4,
+     "right": 22
+    }
+   }
   }
  },
  "missing": {
@@ -666,5 +682,131 @@
    }
   }
  },
- "prompt": "You work for Deskly, a small shop. Read one invoice from a supplier and take its values.\n- supplier: the name of the company that sent the invoice. Deskly is the buyer, never the supplier.\n- invoice_number: the number of the invoice.\n- date: the date of the invoice, copied as it is printed.\n- lines: one entry for each line of goods, with description, quantity, unit_price and amount.\n- net: the sum before tax. tax: the tax amount. total: the amount to pay.\n- Copy each amount of money as it is printed, with its dots and commas, without the currency.\n- confidence: \"high\" when you are sure that each value is right, else \"low\".\nWrite null for a value that the invoice does not show. Never calculate or guess a value. Copy a value as it is printed, also when a sum looks wrong."
+ "prompt": "You work for Deskly, a small shop. Read one invoice from a supplier and take its values.\n- supplier: the name of the company that sent the invoice. Deskly is the buyer, never the supplier.\n- invoice_number: the number of the invoice.\n- date: the date of the invoice, copied as it is printed.\n- lines: one entry for each line of goods, with description, quantity, unit_price and amount.\n- net: the sum before tax. tax: the tax amount. total: the amount to pay.\n- Copy each amount of money as it is printed, with its dots and commas, without the currency.\n- confidence: \"high\" when you are sure that each value is right, else \"low\".\nWrite null for a value that the invoice does not show. Never calculate or guess a value. Copy a value as it is printed, also when a sum looks wrong.",
+ "pictures": {
+  "boxes": {
+   "first": {
+    "set": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccssssssssssssssssssssmmmmmmmmmmwwwwwwwwww",
+    "wrong": "0000000000000010000000000000010000000000001000000010100000100000001000100010100011111111111000100010",
+    "sums": "0000000000000010000000000000010000000000000000000000100000000000000000000000100000010011001111011111",
+    "own": "0000000000000000000000000000000000000000001000000010000000100000001000100010000010001000100000000000",
+    "second": "0011101100111001001110110011001100111111001110110011001100111111111111111111011100101100000000100000",
+    "chance": "1101001110011101111100111101101101111100011111111111010011111001111111010001001111000000010000000000",
+    "sample": "0000000010000000101000000001000000100000000000000000010000000001000100010000000000000100000000000000"
+   },
+   "new": {
+    "set": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccssssssssssssssssssssmmmmmmmmmmwwwwwwwwww",
+    "wrong": "0000000100101000000000000010000000001000000001000010000000100110001000000010000011111111110000000010",
+    "sums": "0000000000000000000000000000000000001000000001000000000000000000000000000000000000110011001111111111",
+    "own": "0000000100101000000000000010000000000000000000000010000000100110001000000010000010001000100000000000",
+    "second": "0011101100110011001110110011101100110011001110110011101100111111111111111111111100001100100000000000",
+    "chance": "1101001110011111111001111011110111110000111110111111100111110011111110100010111100000000100000000000",
+    "sample": "0000000001000000101010000000000000000100000000000000000101000000000010010001000000000000000000000000"
+   }
+  },
+  "perInvoice": [
+   15,
+   14,
+   2,
+   2,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "noDate": [
+   {
+    "supplier": "Harbour Loom Textiles Ltd",
+    "due": "21 July 2026",
+    "date": "21 July 2026"
+   },
+   {
+    "supplier": "Lumenfold Supplies BV",
+    "due": "Feb 13, 2026",
+    "date": "Feb 13, 2026"
+   },
+   {
+    "supplier": "Harbour Loom Textiles Ltd",
+    "due": "23 June 2026",
+    "date": "23 June 2026"
+   }
+  ],
+  "leftEmpty": "000000000000010000000000000001",
+  "like": {
+   "noDate": {
+    "invoice_number": "HL-11518",
+    "order_number": "PO-1272",
+    "date": "19 July 2026",
+    "due_date": "19 July 2026"
+   },
+   "noOrder": {
+    "invoice_number": "AV-89076",
+    "order_number": "PO-1234",
+    "date": "2026-09-17",
+    "due_date": "2026-10-17"
+   }
+  },
+  "shop": {
+   "suppliers": [
+    {
+     "name": "Nordholm Timber Ltd",
+     "letters": "NT"
+    },
+    {
+     "name": "Harbour Loom Textiles Ltd",
+     "letters": "HL"
+    },
+    {
+     "name": "Atelier Verre Clair",
+     "letters": "AV"
+    },
+    {
+     "name": "Kupferwerk Hausner GmbH",
+     "letters": "KH"
+    },
+    {
+     "name": "Packhaus Olm",
+     "letters": "PH"
+    },
+    {
+     "name": "Lumenfold Supplies BV",
+     "letters": "LF"
+    },
+    {
+     "name": "Brightwell Fixings",
+     "letters": "BF"
+    },
+    {
+     "name": "Inkwell Yard Print",
+     "letters": "IY"
+    }
+   ],
+   "orders": [
+    "PO-1378",
+    "PO-9102",
+    "PO-4670"
+   ],
+   "earlier": [
+    "NT-83747",
+    "NT-65497",
+    "NT-72624"
+   ]
+  },
+  "repaired": "000010000001000000000000000000"
+ }
 }
