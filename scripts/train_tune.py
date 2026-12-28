@@ -1,52 +1,72 @@
-# Fine-tunes Qwen3-0.6B with LoRA to sort the messages of customers, and keeps what each model answers.
+# Fine-tunes Qwen3-0.6B with LoRA to sort the messages of customers, with the lines of TRL and PEFT that the lesson shows,
+# once for every run that the lesson counts. Also trains a small classifier on embeddings of the same messages.
 # Writes src/data/tune-answers.json. scripts/measure_tune.py counts it, and needs none of this.
-# Run: uv run --python 3.13 --with torch --with transformers --with peft python scripts/train_tune.py
-# It downloads the model (1.5 GB), and takes about an hour on a Mac with 16 GB. The kept answers came from torch 2.16.0,
-# transformers 5.27.1 and peft 0.22.0 on the Mac GPU. Another machine can give other answers.
-import json, pathlib, random, time
+# Run: uv run --python 3.13 --with torch==2.16.0 --with transformers==5.27.1 --with peft==0.22.0 --with trl==1.20.0
+#      --with datasets==5.2.0 --with scikit-learn==1.10.0 python scripts/train_tune.py
+# It downloads the model (1.5 GB), needs Ollama with `embeddinggemma`, and takes about three hours on a Mac with 16 GB.
+# Every answer is the model's own. Another machine can give other answers.
+import json, pathlib, random, tempfile, time, urllib.request
 
-import peft, torch, transformers
-from peft import LoraConfig, get_peft_model
-from transformers import AutoModelForCausalLM, AutoTokenizer
+import peft, torch, transformers, trl
+from datasets import Dataset
+from peft import LoraConfig, PeftModel
+from sklearn.linear_model import LogisticRegression
+from transformers import AutoModelForCausalLM, AutoTokenizer, TrainerCallback
+from trl import SFTConfig, SFTTrainer
 
-from measure_prompts import TEAMS, chat, read_team
+from measure_prompts import TEAMS, chat
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MESSAGES = ROOT / "src/data/tune-messages.json"
 ANSWERS = ROOT / "src/data/tune-answers.json"
 SORTED = ROOT / "src/data/prompts-answers.json"
+# The adapters are large, so they stay outside the repo.
+WORK = pathlib.Path(tempfile.gettempdir()) / "tune-adapters"
 
 MODEL, REVISION = "Qwen/Qwen3-0.6B", "c1899de289a04d12100db370d81485cdf75e47ca"
 DEVICE = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
 RANK, ALPHA, BATCH = 8, 16, 8
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
-# Steps and learning rate were chosen on the validation messages, before the first run on the test.
 STEPS, RATE, LONG = 100, 2e-4, 400
 SIZES, SEEDS = [25, 50, 100, 200, 400], [0, 1, 2]
-ASSIST = "You are a helpful assistant."
+SEVEN = TEAMS + ["furniture"]
+EMBEDDER = "embeddinggemma:latest"
+# The maker's page gives this form for classification. The other setting is the message alone.
+PREFIX = {"bare": "", "classification": "task: classification | query: "}
+CS = [0.3, 1, 3, 10, 30, 100, 300]
 
 data = json.loads(MESSAGES.read_text())
 sorted_ = json.loads(SORTED.read_text())
-TRAIN = [{"id": f"tr-{i:03d}", "team": team, "text": text} for i, (team, _, text) in enumerate(data["train"])]
-VAL = [(text, team) for team, _, text in data["val"]]
+TRAIN = [{"id": f"tr-{i:03d}", "team": team, "kind": kind, "text": text} for i, (team, kind, text) in enumerate(data["train"])]
+VAL = [{"team": team, "text": text} for team, _, text in data["val"]]
 TEST = [{"id": m[0], "team": m[2], "text": m[3]} for m in sorted_["messages"]]
-
-tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
-END = tok.eos_token_id
-
-
-def prompt_ids(messages):
-    text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
-    return tok(text, add_special_tokens=False)["input_ids"]
+NEW = [{"text": r[3]} for r in data["new60"]]
+MORE_SAFETY = [{"team": team, "text": text} for team, text in data["train_h"]]
+FURNITURE = [{"team": "furniture", "text": text} for text in data["train_i"]]
+ASSEMBLY = [{"text": text} for text in data["assembly"]]
 
 
-def width_of(n):
-    """Few different widths: the Mac GPU builds its graph again for each new shape, which is slow."""
-    return (n + 31) // 32 * 32 if n <= 128 else (n + 127) // 128 * 128
+def ordered(seed):
+    """All training examples in one order, so that each first N holds the six teams in equal parts."""
+    rng = random.Random(seed)
+    piles = {t: rng.sample([r for r in TRAIN if r["team"] == t], sum(r["team"] == t for r in TRAIN)) for t in TEAMS}
+    out = []
+    while any(piles.values()):
+        for t in rng.sample(TEAMS, len(TEAMS)):
+            if piles[t]:
+                out.append(piles[t].pop())
+    return out
 
 
-# Every training batch has one width, unless a message is longer. Padding is masked, so it changes no result.
-WIDTH = width_of(max(len(prompt_ids(chat(text))) for text in [r["text"] for r in TRAIN] + [t for t, _ in VAL]) + 4)
+def wrong_labels(seed):
+    """400 examples of which 40 get a random other team."""
+    rows = [dict(r) for r in ordered(seed)[:400]]
+    rng = random.Random(100 + seed)
+    labels = {}
+    for i in rng.sample(range(400), 40):
+        rows[i]["team"] = rng.choice([t for t in TEAMS if t != rows[i]["team"]])
+        labels[rows[i]["id"]] = rows[i]["team"]
+    return rows, labels
 
 
 def free():
@@ -59,25 +79,61 @@ def free():
         raise SystemExit("stopped: more than 7 GB of GPU memory")
 
 
+class Guard(TrainerCallback):
+    def on_step_end(self, *args, **kwargs):
+        free()
+
+
+tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+END = tok.eos_token_id
+
+
+def prompt_ids(messages):
+    text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+    return tok(text, add_special_tokens=False)["input_ids"]
+
+
+def example(row, names):
+    return {"prompt": chat(row["text"], order=names), "completion": [{"role": "assistant", "content": row["team"]}],
+            "chat_template_kwargs": {"enable_thinking": False}}
+
+
+def train(rows, seed, names=TEAMS, steps=STEPS, watch=(), save=None):
+    """The lines that the lesson shows. The last adapter is kept, and saved where the returned path says."""
+    lora = LoraConfig(r=RANK, lora_alpha=ALPHA, task_type="CAUSAL_LM", target_modules=TARGETS)
+    # Padding is masked, so `pad_to_multiple_of` changes no result. It keeps the number of shapes on the GPU small.
+    config = SFTConfig(output_dir=str(WORK / "run"), max_steps=steps, per_device_train_batch_size=BATCH, learning_rate=RATE,
+                       lr_scheduler_type="constant", eval_strategy="steps", eval_steps=20, seed=seed, report_to="none",
+                       save_strategy="steps" if save else "no", save_steps=save or 500, disable_tqdm=True, pad_to_multiple_of=32)
+    trainer = SFTTrainer(model=MODEL, args=config, train_dataset=Dataset.from_list([example(r, names) for r in rows]),
+                         eval_dataset=Dataset.from_list([example(r, names) for r in VAL]), peft_config=lora, callbacks=[Guard(), *watch])
+    trainer.train()
+    path = WORK / "last"
+    trainer.save_model(str(path))
+    del trainer
+    if DEVICE == "mps":
+        torch.mps.empty_cache()
+    return path
+
+
 def load():
     return AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.bfloat16).to(DEVICE).eval()
 
 
-def add_lora(model, seed):
-    torch.manual_seed(seed)
-    return get_peft_model(model, LoraConfig(r=RANK, lora_alpha=ALPHA, target_modules=TARGETS, task_type="CAUSAL_LM"))
+def tuned(path):
+    """Every adapter is scored in the same way: the model in bf16, with the adapter on it."""
+    return PeftModel.from_pretrained(load(), str(path)).eval()
 
 
 @torch.no_grad()
-def generate(model, chats, new, batch=16):
+def generate(model, chats, new=40, batch=16):
     """The greedy answer to each chat."""
-    model.eval()
     ids = [prompt_ids(c) for c in chats]
     out = [None] * len(ids)
     order = sorted(range(len(ids)), key=lambda i: len(ids[i]))
     for k in range(0, len(order), batch):
         part = order[k:k + batch]
-        width = width_of(max(len(ids[i]) for i in part))
+        width = (max(len(ids[i]) for i in part) + 31) // 32 * 32
         x = torch.tensor([[END] * (width - len(ids[i])) + ids[i] for i in part], device=DEVICE)
         m = torch.tensor([[0] * (width - len(ids[i])) + [1] * len(ids[i]) for i in part], device=DEVICE)
         y = model.generate(input_ids=x, attention_mask=m, max_new_tokens=new, do_sample=False, temperature=None,
@@ -85,80 +141,12 @@ def generate(model, chats, new, batch=16):
         for row, i in enumerate(part):
             got = y[row, width:].tolist()
             out[i] = tok.decode(got[:got.index(END)] if END in got else got, skip_special_tokens=True).strip()
-        del y, x, m
         free()
     return out
 
 
-def batch_of(pairs):
-    """A training row is the short prompt, the message, and the team with the end token. Only the answer counts."""
-    seqs = [(prompt_ids(chat(text)), tok(team, add_special_tokens=False)["input_ids"] + [END]) for text, team in pairs]
-    width = max(WIDTH, width_of(max(len(a) + len(b) for a, b in seqs)))
-    x = torch.full((len(seqs), width), END)
-    y = torch.full((len(seqs), width), -100)
-    m = torch.zeros((len(seqs), width), dtype=torch.long)
-    for i, (a, b) in enumerate(seqs):
-        n = len(a) + len(b)
-        x[i, :n] = torch.tensor(a + b)
-        y[i, len(a):n] = torch.tensor(b)
-        m[i, :n] = 1
-    return x.to(DEVICE), m.to(DEVICE), y.to(DEVICE)
-
-
-@torch.no_grad()
-def loss_on(model, pairs):
-    model.eval()
-    total, count = 0.0, 0
-    for k in range(0, len(pairs), 16):
-        x, m, y = batch_of(pairs[k:k + 16])
-        n = int((y[:, 1:] != -100).sum())
-        total += float(model(input_ids=x, attention_mask=m, labels=y, use_cache=False).loss) * n
-        count += n
-        free()
-    return total / count
-
-
-def train(model, pairs, seed, steps=STEPS, watch=False):
-    """Trains the adapter. With `watch`, it notes the validation and training loss every 20 steps."""
-    model.train()
-    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=RATE)
-    rng = random.Random(seed)
-    queue, notes = [], []
-    for step in range(1, steps + 1):
-        while len(queue) < BATCH:
-            queue += rng.sample(pairs, len(pairs))
-        part, queue = queue[:BATCH], queue[BATCH:]
-        x, m, y = batch_of(part)
-        model(input_ids=x, attention_mask=m, labels=y, use_cache=False).loss.backward()
-        opt.step()
-        opt.zero_grad()
-        free()
-        if watch and (step % 20 == 0 or step == 1):
-            seen = pairs if len(pairs) <= 100 else random.Random(0).sample(pairs, 100)
-            notes.append([step, round(loss_on(model, VAL), 4), round(loss_on(model, seen), 4)])
-            model.train()
-    model.eval()
-    return notes
-
-
-def ordered(seed):
-    """All training rows in one order, so that each first N holds the six teams in equal parts."""
-    rng = random.Random(seed)
-    piles = {t: rng.sample([r for r in TRAIN if r["team"] == t], sum(r["team"] == t for r in TRAIN)) for t in TEAMS}
-    out = []
-    while any(piles.values()):
-        for t in rng.sample(TEAMS, len(TEAMS)):
-            if piles[t]:
-                out.append(piles[t].pop())
-    return out
-
-
-def pairs_of(rows):
-    return [(r["text"], r["team"]) for r in rows]
-
-
-def test_answers(model):
-    return generate(model, [chat(r["text"]) for r in TEST], 40)
+def sorts(model, rows, names=TEAMS):
+    return generate(model, [chat(r["text"], order=names) for r in rows])
 
 
 def facts(model):
@@ -166,100 +154,163 @@ def facts(model):
     return generate(model, [[{"role": "user", "content": q}] for q, _ in data["facts"]], 160)
 
 
-def with_teams(model, names, texts):
-    """The short prompt with another list of teams."""
-    system = chat("", order=names)[0]
-    return generate(model, [[system, {"role": "user", "content": text}] for text in texts], 40)
+@torch.no_grad()
+def loss_on(model, rows):
+    """The mean loss on the answer alone: the team and the end token."""
+    total, count = 0.0, 0
+    for k in range(0, len(rows), 16):
+        seqs = [(prompt_ids(chat(r["text"])), tok(r["team"], add_special_tokens=False)["input_ids"] + [END]) for r in rows[k:k + 16]]
+        width = (max(len(a) + len(b) for a, b in seqs) + 31) // 32 * 32
+        x, y, m = (torch.full((len(seqs), width), fill, dtype=torch.long) for fill in (END, -100, 0))
+        for i, (a, b) in enumerate(seqs):
+            n = len(a) + len(b)
+            x[i, :n] = torch.tensor(a + b)
+            y[i, len(a):n] = torch.tensor(b)
+            m[i, :n] = 1
+        counted = int((y[:, 1:] != -100).sum())
+        total += float(model(input_ids=x.to(DEVICE), attention_mask=m.to(DEVICE), labels=y.to(DEVICE), use_cache=False).loss) * counted
+        count += counted
+        free()
+    return total / count
 
 
-def other_lists(model, key, kept):
-    """A seventh team, on messages that only it fits and on the test messages. Then four names that are all new."""
-    seven = TEAMS + ["furniture"]
-    kept["assembly"][key] = with_teams(model, seven, data["assembly"])
-    kept["furniture_test"][key] = with_teams(model, seven, [r["text"] for r in TEST])
-    kept["new_list"][key] = with_teams(model, ["sales", "support", "billing", "legal"], [r["text"] for r in TEST[:30]])
+class Watch(TrainerCallback):
+    """Notes the validation and training loss at step 1 and every 20 steps."""
+
+    def __init__(self, rows):
+        self.rows, self.notes = rows, []
+
+    def on_step_end(self, args, state, control, model=None, **kwargs):
+        step = state.global_step
+        if step % 20 == 0 or step == 1:
+            model.eval()
+            self.notes.append([step, round(loss_on(model, VAL), 4), round(loss_on(model, self.rows), 4)])
+            model.train()
 
 
-def trained_numbers(model):
-    """The size of the adapter, counted and saved."""
+def adapter_numbers(model, path):
     shapes = [[m.get_base_layer().in_features, m.get_base_layer().out_features] for _, m in model.named_modules() if hasattr(m, "lora_A") and len(m.lora_A)]
-    folder = ROOT / "tune-adapter"
-    model.save_pretrained(folder)
     return {"trained_numbers": sum(p.numel() for name, p in model.named_parameters() if "lora_" in name), "tables": len(shapes),
-            "numbers_in_those_tables": sum(i * o for i, o in shapes),
-            "files": {f.name: f.stat().st_size for f in folder.iterdir()}}
+            "numbers_in_those_tables": sum(i * o for i, o in shapes), "files": {f.name: f.stat().st_size for f in path.iterdir() if f.is_file()}}
 
 
 def base(kept):
     model = load()
     kept["meta"]["numbers_in_model"] = sum(p.numel() for p in model.parameters())
     described = dict(described=True, rules=True, examples=sorted_["examples"], marks=True)
-    for name, spec, new in (("short", {}, 300), ("full", described, 300)):
+    for name, spec in (("short", {}), ("full", described)):
         chats = [chat(r["text"], **spec) for r in TEST]
         lengths = sorted(len(prompt_ids(c)) for c in chats)
-        kept["base"][name] = {"input_tokens": lengths[len(lengths) // 2], "test": generate(model, chats, new, batch=8)}
+        kept["base"][name] = {"input_tokens": lengths[len(lengths) // 2], "test": generate(model, chats, 300, batch=8)}
     kept["facts"]["base"] = facts(model)
-    other_lists(model, "base", kept)
+    kept["assembly"]["base"] = sorts(model, ASSEMBLY, SEVEN)
+    kept["seven_on_test"]["base"] = sorts(model, TEST, SEVEN)
 
 
-def one_run(rows, seed):
-    """A fresh model, trained on these rows."""
-    model = add_lora(load(), seed)
+def sizes(kept, seed, n):
     start = time.time()
-    train(model, pairs_of(rows), seed)
-    return model, round(time.time() - start, 1)
+    path = train(ordered(seed)[:n], seed)
+    seconds = round(time.time() - start, 1)
+    model = tuned(path)
+    kept["runs"][f"{n}-{seed}"] = {"test": sorts(model, TEST), "seconds": seconds}
+    if n == 400:
+        key = str(seed)
+        kept["facts"][key] = facts(model)
+        kept["assembly"][key] = sorts(model, ASSEMBLY, SEVEN)
+        kept["seven_on_test"][key] = sorts(model, TEST, SEVEN)
+        kept["new60"][key] = sorts(model, NEW)
+        if seed == 0:
+            kept["meta"]["adapter"] = adapter_numbers(model, path)
+
+
+def variations(kept, seed):
+    """Runs with something changed: wrong labels, copies of test messages, more examples of one case, or a new team."""
+    key = str(seed)
+    rows, labels = wrong_labels(seed)
+    kept["wrong_labels"][f"400-{seed}"] = {"test": sorts(tuned(train(rows, seed)), TEST), "labels": labels}
+    teams = {r["id"]: r["team"] for r in TEST}
+    copies = [{"team": teams[i], "text": text} for i, text in data["copies"]]
+    kept["leak"][f"100-{seed}"] = {"test": sorts(tuned(train(ordered(seed)[:100 - len(copies)] + copies, seed)), TEST)}
+    for name, rows in (("more_safety", ordered(seed)[:400] + MORE_SAFETY), ("more_ordinary", ordered(seed)[:440])):
+        model = tuned(train(rows, seed))
+        kept[name][key] = {"new60": sorts(model, NEW), "test": sorts(model, TEST)}
+    # With a new team, every example and every question lists seven teams.
+    model = tuned(train(ordered(seed)[:400] + FURNITURE, seed, SEVEN))
+    kept["more_furniture"][key] = {"assembly": sorts(model, ASSEMBLY, SEVEN), "test": sorts(model, TEST, SEVEN)}
+
+
+def long_run(kept):
+    """100 examples for four times as many steps, and the run of 400 examples stopped 20 steps early."""
+    rows = ordered(0)[:100]
+    watch = Watch(rows)
+    train(rows, 0, steps=LONG, watch=[watch], save=STEPS)
+    kept["long"] = {"steps": LONG, "test_at_100": sorts(tuned(WORK / "run" / f"checkpoint-{STEPS}"), TEST),
+                    "test": sorts(tuned(WORK / "run" / f"checkpoint-{LONG}"), TEST), "notes": watch.notes}
+    kept["step80"] = {"assembly": sorts(tuned(train(ordered(0)[:400], 0, steps=80)), ASSEMBLY, SEVEN)}
+
+
+def embed(texts):
+    body = json.dumps({"model": EMBEDDER, "input": texts}).encode()
+    request = urllib.request.Request("http://127.0.0.1:11434/api/embed", body, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=600) as reply:
+        return json.loads(reply.read())["embeddings"]
+
+
+def classifier():
+    """Logistic regression on the embeddings, with its two settings chosen on the validation examples."""
+    texts = [r["text"] for r in TRAIN + VAL + TEST]
+    embed(["warm up"])
+    vectors, seconds = {}, {}
+    for kind, prefix in PREFIX.items():
+        start = time.time()
+        got = [v for k in range(0, len(texts), 32) for v in embed([prefix + x for x in texts[k:k + 32]])]
+        seconds[kind], vectors[kind] = round(time.time() - start, 2), dict(zip(texts, got))
+
+    def fit(kind, c, rows):
+        return LogisticRegression(C=c, max_iter=5000).fit([vectors[kind][r["text"]] for r in rows], [r["team"] for r in rows])
+
+    def predict(model, kind, rows):
+        return [str(team) for team in model.predict([vectors[kind][r["text"]] for r in rows])]
+
+    sets = [ordered(seed)[:400] for seed in SEEDS]
+
+    def right_on_val(setting):
+        return sum(p == r["team"] for rows in sets for p, r in zip(predict(fit(*setting, rows), setting[0], VAL), VAL))
+
+    kind, c = max(((kind, c) for kind in PREFIX for c in CS), key=right_on_val)
+    runs = {}
+    for seed, rows in zip(SEEDS, sets):
+        start = time.perf_counter()
+        model = fit(kind, c, rows)
+        took = round(time.perf_counter() - start, 3)
+        runs[str(seed)] = {"test": predict(model, kind, TEST), "fit_seconds": took}
+    return {"model": EMBEDDER, "chosen": {"kind": kind, "C": c}, "texts": len(texts), "embed_seconds": seconds[kind], "runs": runs}
 
 
 def main():
     model_file = pathlib.Path(transformers.utils.cached_file(MODEL, "model.safetensors", revision=REVISION))
-    kept = {"meta": {"model": MODEL, "revision": REVISION, "device": DEVICE, "torch": torch.__version__,
-                     "transformers": transformers.__version__, "peft": peft.__version__, "rank": RANK, "alpha": ALPHA,
-                     "batch": BATCH, "targets": TARGETS, "steps": STEPS, "rate": RATE, "model_bytes": model_file.stat().st_size},
-            "base": {}, "runs": {}, "wrong_labels": {}, "leak": {}, "long": {}, "assembly": {}, "furniture_test": {}, "new_list": {}, "facts": {}}
+    meta = {"model": MODEL, "revision": REVISION, "device": DEVICE, "torch": torch.__version__, "transformers": transformers.__version__,
+            "peft": peft.__version__, "trl": trl.__version__, "rank": RANK, "alpha": ALPHA, "batch": BATCH, "targets": TARGETS,
+            "steps": STEPS, "rate": RATE, "model_bytes": model_file.stat().st_size}
+    parts = ("base", "runs", "wrong_labels", "leak", "long", "assembly", "seven_on_test", "step80", "facts", "new60",
+             "more_safety", "more_ordinary", "more_furniture", "classifier")
+    kept = {"meta": meta, **{name: {} for name in parts}}
 
     def keep():
         ANSWERS.write_text(json.dumps(kept, ensure_ascii=False, separators=(",", ":")) + "\n")
 
+    kept["classifier"] = classifier()
     base(kept)
     keep()
     for seed in SEEDS:
         for n in SIZES:
-            model, seconds = one_run(ordered(seed)[:n], seed)
-            kept["runs"][f"{n}-{seed}"] = {"test": test_answers(model), "seconds": seconds}
-            if n == 400:
-                kept["facts"][str(seed)] = facts(model)
-                other_lists(model, str(seed), kept)
-                if seed == 0:
-                    kept["meta"]["adapter"] = trained_numbers(model)
+            sizes(kept, seed, n)
             keep()
-            print(n, seed, sum(read_team(a) == r["team"] for a, r in zip(kept["runs"][f"{n}-{seed}"]["test"], TEST)), flush=True)
-
-    # 40 of 400 rows get a random other team.
-    for seed in SEEDS:
-        rows = [dict(r) for r in ordered(seed)[:400]]
-        rng = random.Random(100 + seed)
-        labels = {}
-        for i in rng.sample(range(400), 40):
-            rows[i]["team"] = rng.choice([t for t in TEAMS if t != rows[i]["team"]])
-            labels[rows[i]["id"]] = rows[i]["team"]
-        model, _ = one_run(rows, seed)
-        kept["wrong_labels"][f"400-{seed}"] = {"test": test_answers(model), "labels": labels}
+            print("size", n, seed, flush=True)
+        variations(kept, seed)
         keep()
-
-    # Near copies of 30 test messages take the place of 30 training rows.
-    teams = {r["id"]: r["team"] for r in TEST}
-    copies = [{"text": text, "team": teams[i]} for i, text in data["copies"]]
-    for n in (400, 100):
-        for seed in SEEDS:
-            model, _ = one_run(ordered(seed)[:n - len(copies)] + copies, seed)
-            kept["leak"][f"{n}-{seed}"] = {"test": test_answers(model)}
-            keep()
-
-    # One run of 100 rows that goes on four times as long.
-    model = add_lora(load(), 0)
-    notes = train(model, pairs_of(ordered(0)[:100]), 0, LONG, watch=True)
-    wall = "".join("1" if read_team(a) == r["team"] else "0" for a, r in zip(test_answers(model), TEST))
-    kept["long"] = {"right": wall.count("1"), "wall": wall, "steps": LONG, "notes": notes}
+        print("variations", seed, flush=True)
+    long_run(kept)
     keep()
 
 
