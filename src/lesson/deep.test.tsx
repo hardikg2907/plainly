@@ -275,7 +275,7 @@ describe("the build", () => {
     expect(location.pathname).toBe("/lesson/embed");
     act(() => (document.activeElement as HTMLElement).blur());
     await user.keyboard("{Escape}");
-    expect(location.pathname).toBe("/course");
+    expect(location.pathname).toBe("/chapter/search");
   });
   it("what comes back while the reader is on the step before makes no sound and moves nothing", async () => {
     const user = userEvent.setup();

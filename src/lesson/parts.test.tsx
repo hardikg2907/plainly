@@ -29,7 +29,7 @@ it("Escape closes the lesson, and with an open list it closes only the list", as
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(location.pathname).toBe("/lesson/rag");
   await user.keyboard("{Escape}");
-  expect(location.pathname).toBe("/course");
+  expect(location.pathname).toBe("/chapter/search");
 });
 
 it("opens a part that the reader has seen, and keeps the furthest place", async () => {
@@ -113,6 +113,10 @@ it("shows the thoughts of this part that the reader has read, and opens one of t
   expect(await thoughts()).toHaveLength(1);
 });
 
+it("has no button for the whole system in a lesson that never draws it", () => {
+  render(<LessonView id="tune" />);
+  expect(screen.queryByRole("button", { name: "The whole system" })).toBeNull();
+});
 it("shows the whole system over the lesson, and gives the focus back", async () => {
   const user = userEvent.setup();
   saved(parts[1]!.step);
