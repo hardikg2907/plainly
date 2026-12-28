@@ -1,10 +1,8 @@
-import type { Lesson, NodeId, Pipe } from "../types";
+import type { Lesson } from "../types";
 import { scene } from "./scene";
 import { ASKED, CHECKED, CHECKED_STEPS, COUNTS, CUT, DATE, DATE_WRONG, DATE_WRONG_RIGHT, EACH, EMPTY, EMPTY_AGAIN, EXAMPLES, LAMP, LAMP_ONLY, LAMP_ONLY_TOKENS, LAMP_SECONDS, LAMP_THOUGHT_TOKENS, LAMP_TOKENS, LIMITS, ONLY, ONLY_RIGHT, ONLY_SUMS, OTHER, OURS, OURS_EMPTY, OURS_LIMIT, OURS_RIGHT, OURS_RUN, RIGHT, STEPS, STEPS_END, STEPS_RIGHT, STEPS_SLIP, SUM, SUM_A, SUM_B, SUM_C, SUM_STEPS_TOKENS, SUM_TOKENS, SUM_WRONG, SUM3_WRONG, SUM3_WRONG_LAST, SUMS_EACH, THOUGHT_CHECK, THOUGHT_DOUBT, THOUGHT_END, THOUGHT_FIRST, THOUGHT_SUM, TOKENS } from "../../lesson/scenes/think.data";
 
 const n = (x: number) => x.toLocaleString("en-US");
-const base: NodeId[] = ["question", "prompt", "model", "answer"];
-const stop = (at: NodeId): Pipe => ({ show: base, focus: at, past: base.slice(0, base.indexOf(at)) });
 const list = (numbers: number[]) => `${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)}`;
 
 /** The example of the calculation by hand, and of the request. */
@@ -42,7 +40,7 @@ export const lesson: Lesson = {
       beats: [
         { say: `A customer of Deskly asks for the total of an order: items for ${SUM_A}, ${SUM_B} and ${SUM_C} euros.`, pic: `The chat of Deskly with the question: “${SUM.question}”`, panel: scene("thinkSum", 0) },
         { say: `We asked ${OURS}, our small model, and added: “${ONLY}”\nIt wrote ${SUM_WRONG}.`, pic: `Under the question, the line “${ONLY}” and the answer of the model: ${SUM_WRONG}.`, panel: scene("thinkSum", 1) },
-        { say: `The right total is ${SUM.answer}.\nThe wrong one looks like a total, and even ends in the right digit.`, pic: `${SUM_WRONG} with a cross, next to ${SUM.answer}. Their last digits are marked.`, panel: scene("thinkSum", 2) },
+        { say: `The right total is ${SUM.answer}.\nThe wrong one looks like a total, and even ends in the right digit.`, pic: `${SUM_WRONG} with a cross, next to ${SUM.answer}. A line stands under the last digit of each.`, panel: scene("thinkSum", 2) },
         { say: `We tried ${SUMS_EACH} sums of three prices, at temperature 0: ${SUM3_WRONG} were wrong.\nAnd ${SUM3_WRONG_LAST === SUM3_WRONG ? "all of those" : SUM3_WRONG_LAST} still ended in the right digit.`, pic: `${SUMS_EACH} sums of three prices: ${ONLY_RIGHT[1]} right and ${SUM3_WRONG} wrong. Every wrong one ends in the right digit.`, panel: scene("thinkSum", 3) },
         { say: `With two prices, the model was right in ${ONLY_RIGHT[0]} of ${SUMS_EACH} sums.`, pic: `Sums of two prices: ${ONLY_RIGHT[0]} of ${SUMS_EACH} right.`, panel: scene("thinkSum", 4) },
         { say: "In a real app, your code adds prices.\nWe use a sum here because it shows this weakness so clearly.", pic: "The order goes to your code, and the code gives the total.", panel: scene("thinkSum", 5) },
@@ -53,19 +51,19 @@ export const lesson: Lesson = {
       ask: `Now the order has five prices. How many of ${SUMS_EACH} sums do you think the model gets right?`,
       options: ["About 12, as each price adds some risk", `About ${ONLY_RIGHT[3]}`, "None, as five prices are too many"], ok: 1,
       miss: {},
-      hint: `With two prices it was ${ONLY_RIGHT[0]}. What changes with each price more?`,
+      hint: `With two prices it was ${ONLY_RIGHT[0]}. What changes with each further price?`,
       then: [`The right answers fell with each price: ${list(ONLY_RIGHT)} of ${SUMS_EACH}, for ${list(COUNTS)} prices.`],
     },
     {
       id: "onepass", kind: "show", title: "Why longer sums fail",
       keep: "A written result is text that every later pass can read, so no single pass must find everything.",
       beats: [
-        { say: "Why does each further price hurt?\nFor each token, a model runs all its layers once: one [[forward-pass|forward pass]], always the same work.", pic: "The question goes up through the layers, and one token comes out at the top.", panel: scene("thinkPass", 0) },
-        { say: `In ${SUM_WRONG}, the 5 is wrong: it should be 6.\nThe model wrote 1 and then 5 before any sum stood in the text.`, pic: `The answer ${SUM_WRONG}. Its second digit is marked, with arrows from all three prices.`, panel: scene("thinkPass", 1) },
+        { say: "Why does each further price hurt?\nFor each token, a model runs all its layers once: one [[forward-pass|forward pass]], always the same work.", pic: "The three prices go down through the layers, and one token comes out below.", panel: scene("thinkPass", 0) },
+        { say: `In ${SUM_WRONG}, the 5 is wrong: it should be 6.\nThe model wrote 1 and then 5 before any sum stood in the text.`, pic: `The answer ${SUM_WRONG}. A box stands around its second digit, with arrows from all three prices.`, panel: scene("thinkPass", 1) },
         { say: "So all the adding had to fit into the few passes before that digit.\nEach further price adds work, but no pass.", pic: "Three, four and five prices, each with the same few passes before the first digits of the total.", panel: scene("thinkPass", 2) },
         { say: `So we changed the last line of the prompt to: “${STEPS}”`, pic: `The prompt with its new last line: “${STEPS}”`, panel: scene("thinkPass", 3) },
         { say: `Now it wrote ${SUM_A} + ${SUM_B} = ${SUM_A + SUM_B}.\nThat ${SUM_A + SUM_B} is text, and every later pass can read it.`, pic: `The answer of the model, line by line: ${SUM_A} + ${SUM_B} = ${SUM_A + SUM_B}, then ${SUM_A + SUM_B} + ${SUM_C} = ${SUM.answer}.`, panel: scene("thinkPass", 4) },
-        { say: "So no single pass must find everything.\nSuch written steps are a [[chain-of-thought|chain of thought]].", pic: `The written ${SUM_A + SUM_B} goes back into the model, with the question.`, panel: scene("thinkPass", 5) },
+        { say: "So no single pass must find everything.\nSuch written steps are a [[chain-of-thought|chain of thought]].", pic: `A later forward pass reads the written ${SUM_A + SUM_B} and the sum, and writes the next digit.`, panel: scene("thinkPass", 5) },
         { say: `With five prices, steps first got ${STEPS_RIGHT[3]} of ${SUMS_EACH} right, not ${ONLY_RIGHT[3]}.\nOur sums fit this explanation, and do not prove it.`, pic: `Right of ${SUMS_EACH}, for 2 to 5 prices. Only the answer: ${ONLY_RIGHT.join(", ")}. Steps first: ${STEPS_RIGHT.join(", ")}. With two prices, steps first gained nothing.`, panel: scene("thinkPass", 6) },
         { say: `You pay for it: a typical reply had ${SUM_STEPS_TOKENS} output tokens, not ${SUM_TOKENS}.\nTypical means the middle one: half were shorter.`, pic: `Two bars of output tokens: ${SUM_TOKENS} for only the answer, ${SUM_STEPS_TOKENS} for steps first.`, panel: scene("thinkPass", 7) },
       ],
@@ -110,13 +108,12 @@ export const lesson: Lesson = {
       id: "kinds", kind: "show", title: "Three groups of question",
       keep: "To find where thinking pays, ask the same questions in each way, and count the right answers.",
       beats: [
-        { say: "Thinking costs time and money.\nSo for which work does it pay?", pic: "A clock and a price next to the thoughts of the model.", panel: scene("thinkKinds", 0) },
-        { say: `We wrote ${3 * EACH} questions about Deskly. Some need only a help page, some one step, such as one sum, and some several steps in a row.`, pic: `Three groups of ${EACH}, with one question of each: “${EXAMPLES.read}” “${EXAMPLES.one}” “${EXAMPLES.refunds}”`, panel: scene("thinkKinds", 1) },
-        { say: "Sampling was on, so two runs can differ.\nWe ran the group with several steps twice, and the others once.", pic: "The pile of several steps with two runs: 64 answers.", panel: scene("thinkKinds", 2) },
-        { say: `With only the answer asked, it got ${RIGHT.only.read} of ${ASKED.read} help page questions right, and ${RIGHT.only.one} of ${ASKED.one} with one step.\nWith several steps, ${RIGHT.only.several} of ${ASKED.several}.`, pic: `Right, only the answer, with the maker’s settings. Help page ${RIGHT.only.read} of ${ASKED.read}, one step ${RIGHT.only.one} of ${ASKED.one}, several steps ${RIGHT.only.several} of ${ASKED.several}. For several steps it still often wrote a short calculation: in ${ONLY_SUMS[0]} of ${EACH} answers in one run, ${ONLY_SUMS[1]} in the other.`, panel: scene("thinkKinds", 3) },
-        { say: `For the help page, steps first and thinking both got ${RIGHT.thinking.read} of ${ASKED.read}.\nA typical reply took ${TOKENS.steps.read} tokens with steps first, and ${TOKENS.thinking.read} with thinking.`, pic: `Help page: ${RIGHT.steps.read} and ${RIGHT.thinking.read} of ${ASKED.read} right. Output tokens: ${TOKENS.steps.read} and ${TOKENS.thinking.read}.`, panel: scene("thinkKinds", 4) },
-        { say: `With one step, steps first got ${RIGHT.steps.one} of ${ASKED.one}, and thinking ${RIGHT.thinking.one}.\nA gain of one question can be chance.`, pic: `One step: steps first ${RIGHT.steps.one}, thinking ${RIGHT.thinking.one} of ${ASKED.one}.`, panel: scene("thinkKinds", 5) },
-        { say: `With several steps, steps first got ${RIGHT.steps.several} of ${ASKED.several}, and thinking ${RIGHT.thinking.several}.\nThat is a large gain.`, pic: `Several steps: steps first ${RIGHT.steps.several}, thinking ${RIGHT.thinking.several} of ${ASKED.several}.`, panel: scene("thinkKinds", 6) },
+        { say: `Thinking costs time and money, so for which work does it pay?\nWe wrote ${3 * EACH} questions about Deskly. Some need only a help page, some one step, such as one sum, and some several steps in a row.`, pic: `Three groups of ${EACH}, with one question of each: “${EXAMPLES.read}” “${EXAMPLES.one}” “${EXAMPLES.refunds}”`, panel: scene("thinkKinds", 0) },
+        { say: "Sampling was on, so two runs can differ.\nWe ran the group with several steps twice, and the others once.", pic: "The pile of several steps with two runs: 64 answers.", panel: scene("thinkKinds", 1) },
+        { say: `With only the answer asked, it got ${RIGHT.only.read} of ${ASKED.read} help page questions right, and ${RIGHT.only.one} of ${ASKED.one} with one step.\nWith several steps, ${RIGHT.only.several} of ${ASKED.several}.`, pic: `Right, only the answer, with the maker’s settings. Help page ${RIGHT.only.read} of ${ASKED.read}, one step ${RIGHT.only.one} of ${ASKED.one}, several steps ${RIGHT.only.several} of ${ASKED.several}. For several steps it still often wrote a short calculation: in ${ONLY_SUMS[0]} of ${EACH} answers in one run, ${ONLY_SUMS[1]} in the other.`, panel: scene("thinkKinds", 2) },
+        { say: `For the help page, steps first and thinking both got ${RIGHT.thinking.read} of ${ASKED.read}.\nA typical reply took ${TOKENS.steps.read} tokens with steps first, and ${TOKENS.thinking.read} with thinking.`, pic: `Help page: ${RIGHT.steps.read} and ${RIGHT.thinking.read} of ${ASKED.read} right. Output tokens: ${TOKENS.steps.read} and ${TOKENS.thinking.read}.`, panel: scene("thinkKinds", 3) },
+        { say: `With one step, steps first got ${RIGHT.steps.one} of ${ASKED.one}, and thinking ${RIGHT.thinking.one}.\nA gain of one question can be chance.`, pic: `One step: steps first ${RIGHT.steps.one}, thinking ${RIGHT.thinking.one} of ${ASKED.one}.`, panel: scene("thinkKinds", 4) },
+        { say: `With several steps, steps first got ${RIGHT.steps.several} of ${ASKED.several}, and thinking ${RIGHT.thinking.several}.\nThat is a large gain.`, pic: `Several steps: steps first ${RIGHT.steps.several}, thinking ${RIGHT.thinking.several} of ${ASKED.several}.`, panel: scene("thinkKinds", 5) },
         { say: "Those with several steps are of four kinds: refunds, shipping, dates and parcels.", pic: `One question of each kind. Refunds: “${EXAMPLES.refunds}” Shipping: “${EXAMPLES.shipping}” Dates: “${EXAMPLES.dates}” Parcels: “${EXAMPLES.parcels}”`, panel: scene("thinkFour", 0) },
       ],
     },
@@ -126,6 +123,7 @@ export const lesson: Lesson = {
       options: ["About the same from each kind", "Mostly from two of the kinds", "Mostly from the refunds"], ok: 1,
       miss: {},
       hint: "In which kinds can a model slip, although it writes each step?",
+      panelAfter: scene("thinkFour", 2, true),
       then: [`With thinking, dates went from ${RIGHT.steps.dates} to ${RIGHT.thinking.dates} of ${ASKED.dates}, and parcels from ${RIGHT.steps.parcels} to ${RIGHT.thinking.parcels} of ${ASKED.parcels}. Shipping went from ${RIGHT.steps.shipping} to ${RIGHT.thinking.shipping} of ${ASKED.shipping}.`, `Refunds were right ${RIGHT.steps.refunds} of ${ASKED.refunds} times with steps first already. Thinking gave the same, for ${TOKENS.thinking.refunds} tokens in a typical reply, not ${TOKENS.steps.refunds}.`],
     },
     {
@@ -136,8 +134,8 @@ export const lesson: Lesson = {
         { say: "A desk is ordered on 21 August, shipped 3 days later, and arrives 8 days after that.\nThere are 14 days to return it.", pic: `The question: “${DATE.question}” The right answer is ${DATE.answer}.`, panel: scene("thinkChecks", 1) },
         { say: `With steps first, it wrote: “${STEPS_SLIP}”\nThat is one day early, and it ended at ${STEPS_END}.`, pic: `The answer with steps first. The line “${STEPS_SLIP}” is marked. The end is ${STEPS_END}, with a cross.`, panel: scene("thinkChecks", 2) },
         { say: "With thinking, it first had the same day, and then counted again, several times.\nIt ended at September 15, which is right.", pic: `A long block of thoughts. One line is marked: “${THOUGHT_CHECK}” The answer is “${THOUGHT_END}”.`, panel: scene("thinkChecks", 3) },
-        { say: `Words such as “wait” or “let me check” stand in all ${CHECKED} answers with thinking to questions with several steps.\nWith steps first, in ${CHECKED_STEPS === 0 ? "none" : CHECKED_STEPS}.`, pic: `Two counts of answers with such words: ${CHECKED} of ${ASKED.several} with thinking, ${CHECKED_STEPS} of ${ASKED.several} with steps first.`, panel: scene("thinkChecks", 4) },
-        { say: "Checks can help, and they are no proof.\nOn another date question, it checked many times and was still wrong.", pic: `Thoughts that check again and again, and end at ${DATE_WRONG}. The right date is ${DATE_WRONG_RIGHT}.`, panel: scene("thinkChecks", 5) },
+        { say: `We looked for words such as “wait” or “let me check”.\nIn the ${CHECKED} answers with thinking, all have one. With steps first, ${CHECKED_STEPS === 0 ? "none" : CHECKED_STEPS} has.`, pic: `Two counts of answers with such words: ${CHECKED} of ${ASKED.several} with thinking, ${CHECKED_STEPS} of ${ASKED.several} with steps first.`, panel: scene("thinkChecks", 4) },
+        { say: "A check helps only where a step went wrong, and it is no proof.\nOn another date question, it checked many times and was still wrong.", pic: `Thoughts that check again and again, and end at ${DATE_WRONG}. The right date is ${DATE_WRONG_RIGHT}.`, panel: scene("thinkChecks", 5) },
       ],
     },
     {
@@ -166,13 +164,13 @@ export const lesson: Lesson = {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "Sort the message, give thinking to the work that needs it, leave room, read the stop reason, and let code check the answer.",
       beats: [
-        { say: "A customer writes: “I ordered the desk three weeks ago. Can it still go back?”", pic: "The diagram. The box “Question” is marked, with the message of the customer.", pipe: stop("question"), panel: { p: "stop", lines: ["I ordered the desk three weeks ago. Can it still go back?"] } },
-        { say: "Your code can’t tell the kind of a free text.\nSo a first short call sorts the message, as in the lesson on prompts.", pic: "The box “Question” stays marked. A first call gives the message a kind: a question about dates.", pipe: stop("question"), panel: { p: "stop", title: "A first call sorts it", lines: ["Kind: a question about dates"] } },
-        { say: "Dates were where steps first failed in our test.\nSo your code sets a higher effort.", pic: "The box “Prompt” is marked: the request with a higher effort.", pipe: stop("prompt"), panel: { p: "stop", title: "The request", lines: ["The return page", "The message and the order date", "More effort"] } },
-        { say: "It also sets an output limit with room, as thinking counts toward it.", pic: "The box “Prompt” stays marked. The request now holds a high limit too.", pipe: stop("prompt"), panel: { p: "stop", title: "The request", lines: ["More effort", "A high output limit"] } },
-        { say: "The model thinks and then answers.\nYou pay for both, and the customer waits.", pic: "The box “Model” is marked. Its reply holds thinking and then the answer.", pipe: stop("model"), panel: { p: "stop", title: "The reply", lines: ["Thinking", "The answer", "The usage"] } },
-        { say: "Your code reads the stop reason first, as before.", pic: "The box “Answer” is marked, and next to it the stop reason.", pipe: stop("answer"), panel: { p: "stop", title: "Your code reads the stop reason", lines: ["The model ended its turn"] } },
-        { say: "Last, your code works out the date from the order data, and compares it with the answer.", pic: "The box “Answer” stays marked. A date from the order data stands next to the date in the answer.", pipe: stop("answer"), panel: { p: "stop", title: "A check by your code", lines: ["The last day, from the order date", "The date in the answer"] } },
+        { say: "A customer writes: “I ordered the desk three weeks ago. Can it still go back?”", pic: "Five boxes in a row. The first one is marked and holds the message of the customer.", panel: scene("thinkWhole", 0) },
+        { say: "Your code can’t tell the kind of a free text.\nSo a first short call sorts the message, as in the lesson on prompts.", pic: "The second box, a short first call, gives the message a kind: dates.", panel: scene("thinkWhole", 1) },
+        { say: "Dates were where steps first failed in our test.\nSo your code sets a higher effort.", pic: "The third box, the request, holds the return page, the message, the order date and a high effort.", panel: scene("thinkWhole", 2) },
+        { say: "It also sets an output limit with room, as thinking counts toward it.", pic: "The request now holds a high output limit too.", panel: scene("thinkWhole", 3) },
+        { say: "The model thinks and then answers.\nYou pay for both, and the customer waits.", pic: "The fourth box, the model, holds thinking and then an answer: say “Yes, until 15 September.”", panel: scene("thinkWhole", 4) },
+        { say: "Your code reads the stop reason first, as before.", pic: "The fifth box, your code, reads the stop reason.", panel: scene("thinkWhole", 5) },
+        { say: "Last, your code works out the date from the order data, and compares it with the answer.", pic: "Your code takes 15 September from the order data, and the answer has that date.", panel: scene("thinkWhole", 6) },
       ],
     },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You know why written steps help, what thinking costs, and where it paid.\nNext: the price by hand, where it breaks, and code that decides." },
@@ -193,7 +191,7 @@ export const lesson: Lesson = {
       beats: [
         { say: `Take a call with ${IN} input tokens, ${THOUGHT} thinking tokens and ${SAID} answer tokens.`, pic: `Three blocks: ${IN} input, ${THOUGHT} thinking, ${SAID} answer.`, panel: scene("thinkHand", 0) },
         { say: `Say a million input tokens cost ${PRICE_IN} euro, and a million output tokens ${PRICE_OUT}.\nThinking is output, so all ${THOUGHT + SAID} get the output price.`, pic: `The thinking and the answer together form one block of ${THOUGHT + SAID} output tokens.`, panel: scene("thinkHand", 1) },
-        { say: `That is (${IN} × ${PRICE_IN} + ${THOUGHT + SAID} × ${PRICE_OUT}) ÷ 1,000,000 = ${euros(IN, THOUGHT + SAID)} euros.`, pic: `The sum of the call with thinking: ${euros(IN, THOUGHT + SAID)} euros.`, panel: scene("thinkHand", 2) },
+        { say: `That is (${IN} × ${PRICE_IN} + ${THOUGHT + SAID} × ${PRICE_OUT}) ÷ 1,000,000.\nSo one call costs ${euros(IN, THOUGHT + SAID)} euros.`, pic: `The sum of the call with thinking: ${euros(IN, THOUGHT + SAID)} euros.`, panel: scene("thinkHand", 2) },
         { say: `Without thinking, it is (${IN} × ${PRICE_IN} + ${SAID} × ${PRICE_OUT}) ÷ 1,000,000 = ${euros(IN, SAID)} euros, about ${Math.round(euros(IN, THOUGHT + SAID) / euros(IN, SAID))} times less.`, pic: `Two costs: ${euros(IN, THOUGHT + SAID)} and ${euros(IN, SAID)} euros.`, panel: scene("thinkHand", 3) },
         { say: `At ${SPEED} tokens a second, ${THOUGHT + SAID} tokens take ${(THOUGHT + SAID) / SPEED} seconds, and ${SAID} take ${SAID / SPEED} second.`, pic: `Two waits: ${(THOUGHT + SAID) / SPEED} seconds and ${SAID / SPEED} second.`, panel: scene("thinkHand", 4) },
       ],
@@ -221,6 +219,7 @@ export const lesson: Lesson = {
       options: ["About 2, as most need only a few steps", `About ${EMPTY[AT]}`, "None, as the model answers shorter instead"], ok: 1,
       miss: {},
       hint: "A question about dates or parcels took far more thinking than a refund.",
+      panelAfter: scene("thinkLimit", 4),
       then: [`${EMPTY[AT] === EMPTY_AGAIN[AT] ? "In both runs" : "In the first run"}, ${EMPTY[AT]} of ${EACH} are empty. In the first run, ${CUT[AT]} more begin an answer and are cut before its result. The model does not know the limit, so it does not think less to fit it.`],
     },
     {
@@ -464,7 +463,7 @@ def use_thinking(gained, extra, price_out, worth):
   ],
   sources: [
     { title: "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", from: "Wei and others", url: "https://arxiv.org/abs/2201.11903", year: 2022, backs: "Dots and steps after the answer did not help, and prompted steps helped only very large models then." },
-    { title: "Large Language Models are Zero-Shot Reasoners", from: "Kojima et al.", url: "https://arxiv.org/abs/2205.11916", year: 2022, backs: "One line in the prompt raised a large model from about 10% to 41% on school math." },
+    { title: "Large Language Models are Zero-Shot Reasoners", from: "Kojima and others", url: "https://arxiv.org/abs/2205.11916", year: 2022, backs: "One line in the prompt raised a large model from about 10% to 41% on school math." },
     { title: "Reasoning models don’t always say what they think", from: "Anthropic", url: "https://www.anthropic.com/research/reasoning-models-dont-say-think", year: 2025, backs: "Shown thoughts often leave out a hint that changed the answer." },
     { title: "Reasoning models", from: "OpenAI", url: "https://developers.openai.com/api/docs/guides/reasoning", year: 2026, backs: "Raw thinking is not shown, the effort setting, and room of at least 25,000 tokens to start." },
     { title: "Thinking", from: "Anthropic", url: "https://platform.claude.com/docs/en/build-with-claude/thinking", year: 2026, backs: "Thinking is billed as output, shares max_tokens, and can use all of it before the answer." },
