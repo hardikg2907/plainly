@@ -242,11 +242,19 @@ def summary(kept):
             row["cases"] += len(held)
 
     # The messages that the lesson shows, each with what the model wrote.
-    show = ["plain-03", "plain-10", "plain-19", "plain-35", "two-04", "rule-03", "rule-10", "rule-16", "rule-23", "messy-21", "messy-33", "order-08", "order-11", "order-29"]
+    show = ["plain-03", "plain-10", "plain-19", "plain-35", "two-04", "rule-03", "rule-10", "rule-16", "rule-23", "messy-21", "messy-33", "order-01", "order-08", "order-11", "order-29"]
     shown = {m[0]: {"kind": m[1], "team": m[2], "text": m[3], "answers": {name: runs[name][ids.index(m[0])] for name in ladder},
                     "names": [runs[f"names-{k}"][ids.index(m[0])] for k in range(6)]} for m in messages if m[0] in show}
 
     own = [messages[ids.index(i)] for i in OWN]
+    moved = lambda names: [n for n in range(len(messages)) if len({read_team(runs[name][n]) for name in names}) > 1]
+    wall = lambda values: "".join("1" if v else "0" for v in values)
+    said_form = [read_team(a) for a in runs["form"]]
+    replies = {(n, mid): (rules, reply) for n, _, mid, rules, reply in kept["replies"] if n in (3, 10)}
+
+    def one_reply(n, mid):
+        rules, reply = replies[n, mid]
+        return {"message": messages[ids.index(mid)][3], "rules": [FORM_RULES[i][0] for i in rules], "held": wall(FORM_RULES[i][1](reply) for i in rules), "reply": reply}
 
     return {
         "model": MODEL,
@@ -269,6 +277,18 @@ def summary(kept):
         "secondLook": {"about": sum(about), "said": sum(either), "both": sum(a and b for a, b in zip(either, about)),
                        "words": sum(a and b for a, b in zip(flagged, about)), "flagged_others": sum(a and not b for a, b in zip(flagged, about))},
         "replies": kept_rules,
+        # One letter for each message: the first letter of its kind.
+        "kindOf": "".join(m[1][0] for m in messages),
+        "walls": {name: wall(right[name]) for name in ["examples-only", "same-words", "no-examples"]},
+        "safety": wall(m[2] == "safety" for m in messages),
+        "moved": {"again": moved(["form", "form-again"]), "orders": moved(orders), "full": moved(FULL_RUNS)},
+        "wrong": [a.removeprefix("Team: ") for a, ok in zip(runs["full"], right["full"]) if not ok],
+        "said": {team: said_form.count(team) for team in TEAMS},
+        "sorter": KEYWORDS,
+        "tenKept": wall(all(FORM_RULES[i][1](reply) for i in rules) for n, _, _, rules, reply in kept["replies"] if n == 10),
+        "tenReply": one_reply(10, "plain-03"),
+        "threeReply": one_reply(3, "rule-10"),
+        "twice": {"message": messages[ids.index("rule-16")][3], "answers": [kept["sampled"][seed][ids.index("rule-16")] for seed in ["1", "2"]]},
         "own": {"messages": [[m[2], m[3]] for m in own], "right": sum(right["full"][ids.index(i)] for i in OWN)},
     }
 

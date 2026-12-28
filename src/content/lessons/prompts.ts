@@ -421,7 +421,7 @@ export const lesson: Lesson = {
         },
         {
           title: "The team in an answer",
-          say: "`words` are the words of an answer in small letters, and `found` holds each team among them. `count` says how many there are. No team, or two, is no decision. When does your code take the team?",
+          say: "`words` are the words of an answer in small letters, and `found` holds each team among them. `count` says how many there are. No team, or two, is no decision. A word can fool it: “Try some other shop.” gives `other`. When does your code take the team?",
           code: "def read_team(answer):\n    words = findall(\"[a-z]+\", answer.lower())\n    found = []\n    for team in TEAMS:\n        if team in words:\n            found.append(team)\n    count = len(found)\n    if ___:\n        return found[0]\n    return None\n",
           fill: ["count == 1"],
           python: [
@@ -433,6 +433,7 @@ export const lesson: Lesson = {
             { why: "A word before the team does no harm", call: "read_team('Team: safety')", want: "'safety'" },
             { why: "Two teams are no decision", call: "read_team('This is for returns or for repairs.')", want: "None" },
             { why: "No team is not the team “other”", call: "read_team('I am sorry to hear that!')", want: "None" },
+            { why: "A limit: the word “other” counts, although no team is meant", call: "read_team('Try some other shop.')", want: "'other'" },
           ],
           hint: "There must be exactly one team. `==` asks whether two things are the same.",
         },
