@@ -138,6 +138,6 @@ export const Falk = ({ tall, wide, middle }: { tall: ReactNode; wide: ReactNode;
 /** The drawn large table has this many rows and columns. It stands for a table of any size. */
 export const SIDE = 8;
 export const Large = ({ cell = "1em", label = "a large table, frozen" }: { cell?: string; label?: string }) => <Frozen><Grid rows={SIDE} cols={SIDE} cell={cell} label={label} /></Frozen>;
-/** A thin table is half as thick as one place of the large one. More than one `rank` makes its width something that a reader can count. */
-export const Tall = ({ cell = "1em", rank = 1 }: { cell?: string; rank?: number }) => <Grid rows={SIDE} cols={rank} kind="trained" cell={cell} across={`calc(${cell} / 2)`} label="a tall thin table, trained" />;
-export const Wide = ({ cell = "1em", rank = 1 }: { cell?: string; rank?: number }) => <Grid rows={rank} cols={SIDE} kind="trained" cell={cell} down={`calc(${cell} / 2)`} label="a wide thin table, trained" />;
+/** A thin table is half as thick as one place of the large one. With more than one `rank`, `thin` sets each of its columns, so that a reader can count them. */
+export const Tall = ({ cell = "1em", rank = 1, thin = `calc(${cell} / 2)` }: { cell?: string; rank?: number; thin?: string }) => <Grid rows={SIDE} cols={rank} kind="trained" cell={cell} across={thin} label="a tall thin table, trained" />;
+export const Wide = ({ cell = "1em", rank = 1, thin = `calc(${cell} / 2)` }: { cell?: string; rank?: number; thin?: string }) => <Grid rows={rank} cols={SIDE} kind="trained" cell={cell} down={thin} label="a wide thin table, trained" />;

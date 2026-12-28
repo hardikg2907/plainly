@@ -222,7 +222,7 @@ export const lesson: Lesson = {
       hint: "An embedding already holds much of what a message means. What is left to learn?",
       panelAfter: scene("tuneWhy", 3),
       then: [
-        "No clear gap in right answers. It only gives labels: a text or a form needs a language model. Our job did not need LoRA.",
+        "No clear gap in right answers. But a classifier only gives labels: a text or a form needs a language model. Our job did not need LoRA.",
       ],
     },
     {

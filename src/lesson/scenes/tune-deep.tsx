@@ -111,8 +111,8 @@ const Sized = ({ tall, wide, large, tallSize, wideSize, largeSize, across }: { t
     {tall}{large}
     {across ? (
       <>
-        <span className="t-small flex flex-col items-center">
-          <i aria-hidden="true" className="h-[0.5em] w-[2em] rounded-b-[3px] border-x-[1.5px] border-b-[1.5px] border-foreground" /><b>{across}</b>
+        <span className="t-small flex w-full flex-col items-center">
+          <i aria-hidden="true" className="h-[0.5em] w-full rounded-b-[3px] border-x-[1.5px] border-b-[1.5px] border-foreground" /><b>{across}</b>
         </span>
         <span />
       </>
@@ -159,7 +159,7 @@ export function TuneHand({ at }: { at: number }) {
     const rank = at === 2 ? <Num>8</Num> : "8";
     return (
       <Col className={BIG}>
-        <Sized tall={<Tall cell="1.1em" rank={3} />} wide={<Wide cell="1.1em" rank={3} />} large={<Large cell="1.1em" />} across={rank}
+        <Sized tall={<Tall cell="1.1em" rank={8} thin="0.32em" />} wide={<Wide cell="1.1em" rank={8} thin="0.32em" />} large={<Large cell="1.1em" />} across={rank}
           tallSize={<>1,000 × {rank}</>} wideSize={<>{rank} × 1,000</>} largeSize="1,000 × 1,000" />
         {at === 2 ? <p className="font-semibold">8 is the rank</p> : <Looks />}
       </Col>
