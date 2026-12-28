@@ -156,6 +156,14 @@ describe("the course page", () => {
     expect(rows[1]!.getAttribute("aria-current")).toBe("step");
     expect(rows[1]!.textContent).toContain("You are here");
   });
+  it("leads on to the next lesson of the course when this chapter is finished", () => {
+    const [first] = LESSONS, last = LESSONS.filter((l) => l.chapter === "basics");
+    store.replaceAll(at({ lessons: Object.fromEntries(last.map((l) => [l.id, { step: "", done: TODAY }])) }));
+    render(<Course id="basics" />);
+    expect(screen.queryByText("You have finished everything here")).toBeNull();
+    expect(screen.getByRole("link", { name: "Start" }).getAttribute("href")).toBe(`/lesson/${first!.id}`);
+    expect(screen.getByText("Search and RAG. Lesson 1 of 10")).toBeTruthy();
+  });
   it("sends a new reader to the first chapter, also from a later one", () => {
     render(<Course id="internals" />);
     expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
