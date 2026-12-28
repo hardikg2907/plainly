@@ -173,3 +173,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | deadline | `fail`: the one time limit for all tries and waits of a request | timeout |
 | fallback | `fail`: the second way, when the first one fails | backup |
 | circuit breaker | `fail`, a popover | |
+| benchmark | `choose`: a public set of questions with right answers, and a way to count a score | |
+| leaderboard | `choose`: a table that ranks models by their scores | list (once it is explained) |
+| contamination | `choose`: the test questions were in the training text | |
+| model version, snapshot | `choose`: a fixed version of a model under its own name | |
+| deprecation | `choose`: the notice that a version will end. Then it is retired | |
+| p95 latency | `choose`: the time that 95 of 100 calls take or less | average (for this time) |
+| cascade | `choose`: one model first, and a second one for the doubtful cases | |
+| model routing | `choose`: something decides before the call which model gets a request | |

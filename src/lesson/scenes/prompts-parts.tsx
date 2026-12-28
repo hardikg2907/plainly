@@ -2,7 +2,7 @@ import { CheckIcon, EqualNotIcon, MinusIcon, PlusIcon, XIcon } from "lucide-reac
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Said } from "./api-parts";
-import { BOXED, Col as Column, Down } from "./parts";
+import { BOXED, Col as Column, Down, LARGE } from "./parts";
 import { CHANGES, COUNT, KIND_OF, NAMES, PER_KIND, PROMPT } from "./prompts.data";
 import { Ask, Bars, Mark, now, range, Reply, Say, Title, wait } from "./shapes";
 
@@ -15,7 +15,7 @@ export const ones = (wall: string) => [...wall].filter((v) => v === "1").length;
 /** The one team that an answer names, as the lesson counts it. */
 export const teamIn = (answer: string) => { const found = [...new Set(answer.toLowerCase().match(/[a-z]+/g))].filter((w) => TEAMS.includes(w)); return found.length === 1 ? found[0] : undefined; };
 
-export const Col = ({ children, className }: { children: ReactNode; className?: string }) => <Column className={cn("min-[900px]:!text-[1.35em]", className)}>{children}</Column>;
+export const Col = ({ children, className }: { children: ReactNode; className?: string }) => <Column className={cn(LARGE, className)}>{children}</Column>;
 export const Small = ({ children, className, ms }: { children: ReactNode; className?: string; ms?: number }) => <p className={cn("t-small text-muted-foreground", ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</p>;
 export const Strong = ({ children, className, ms }: { children: ReactNode; className?: string; ms?: number }) => <p className={cn("font-semibold", ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)} {...now(true)}>{children}</p>;
 export const Box = ({ children, className, on, ms, dashed }: { children: ReactNode; className?: string; on?: boolean; ms?: number; dashed?: boolean }) => (
