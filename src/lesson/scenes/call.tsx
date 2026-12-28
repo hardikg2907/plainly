@@ -511,7 +511,7 @@ export function CallPaged({ at }: { at: number }) {
       <Title className="!mb-0">Call 10, part by part</Title>
       <div {...now(true)} className="w-full">
         <Strip parts={at === 2
-          ? [{ value: first, name: "mostly pages: send fewer", className: cn(PART.pages, FRAME) }, { value: old, name: "old turns", className: PART.old }]
+          ? [{ value: first, name: "mostly pages", className: cn(PART.pages, FRAME) }, { value: old, name: "old turns", className: PART.old }]
           : [{ value: first, name: "mostly pages", className: PART.pages }, { value: old / 2, name: "left out", className: cn(PART.gone, FRAME) }, { value: old / 2, name: "turns", className: PART.old }]} />
       </div>
       {at === 3 ? <p className="sc-in font-semibold" style={wait(500)}>model: what did they say ?</p> : null}
@@ -649,7 +649,7 @@ export function CallKey({ at }: { at: number }) {
       <div className="flex w-full items-center gap-[0.4em]">
         <Holder name="Deskly’s web page" on>{KEY}</Holder>
         <Hop />
-        <Holder name="Provider" />
+        <End className="t-small">Provider</End>
       </div>
       <Paper tag="bill" className="sc-in self-end text-left"><p className="font-semibold">to pay: Deskly</p></Paper>
     </Col>
@@ -661,7 +661,7 @@ export function CallKey({ at }: { at: number }) {
         <Hop />
         <Holder name="your server" on>{KEY}</Holder>
         <Hop ms={400} />
-        <Holder name="Provider" />
+        <End className="t-small">Provider</End>
       </div>
     </Col>
   );
