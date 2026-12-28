@@ -152,6 +152,7 @@ for library, call in CALLS.items():
     answer.clear()
     answer.update({"status": 503})
     row["requests"]["with_a_loop_of_the_app"] = requests_for(lambda: app_loop(call))
+    row["requests"]["with_a_loop_and_no_retries"] = requests_for(lambda: app_loop(lambda: call(max_retries=0)))
     result["libraries"][library] = row
 
 

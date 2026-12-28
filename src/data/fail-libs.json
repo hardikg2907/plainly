@@ -17,7 +17,8 @@
     "status_503": 3,
     "status_529": 3,
     "late": 3,
-    "with_a_loop_of_the_app": 9
+    "with_a_loop_of_the_app": 9,
+    "with_a_loop_and_no_retries": 3
    },
    "own_waits_grow": true,
    "waits_when_told_2": [
@@ -52,7 +53,8 @@
     "status_503": 3,
     "status_529": 3,
     "late": 3,
-    "with_a_loop_of_the_app": 9
+    "with_a_loop_of_the_app": 9,
+    "with_a_loop_and_no_retries": 3
    },
    "own_waits_grow": true,
    "waits_when_told_2": [
