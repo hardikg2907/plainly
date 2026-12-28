@@ -5,6 +5,10 @@ import { scene } from "./scene";
 const { invoices: N, sets, image, text, checks, missing, named, like, worstLayout, again, wrongSum, confidence, tokens, decimals, examples } = data;
 /** The 100 invoices on which the checks were chosen, and 100 more that came after the checks were written. */
 const A = checks.first, B = checks.new;
+/** The new invoices once more, with the look-alike fields and the check for the same day. */
+const T = B.twin;
+/** The rule of three on those that every check accepts: the share in 100 that can still be wrong. */
+const UP = Math.round(300 / T.left.n);
 
 const count = (x: number) => x.toLocaleString("en-US");
 /** Cents as the invoices of our one example print them: a space for thousands, and a comma before the cents. */
@@ -26,6 +30,8 @@ const LINE = ONE.printed.lines[0]!, WROTE = ONE.image.lines[0]!, READ_AGAIN = ON
 const MODEL_SUM = money(ONE.image.lines.reduce((sum, l) => sum + cents(l.amount), 0));
 const NET = money(ONE.printed.net);
 const ORDER = examples.m01.image.invoice_number;
+/** The invoice of the whole picture: read right, and accepted by every check. */
+const THROUGH = examples.c01;
 const REPAIRED = examples.w05;
 const PRINTED_TOTAL = money(REPAIRED.printed.total), RIGHT_TOTAL = money(REPAIRED.right.total);
 
@@ -136,7 +142,7 @@ def upper(wrong, checked):
 `;
 
 export const lesson: Lesson = {
-  id: "fields", chapter: "basics", title: "Document extraction", line: "Turn files into rows, and find the doubtful ones", minutes: 31, question: "fields",
+  id: "fields", chapter: "basics", title: "Document extraction", line: "Turn files into rows, and find the doubtful ones", minutes: 33, question: "fields",
   see: "How a model reads invoices into fields, which checks find its mistakes, and which mistakes no check finds.",
   builds: "The checks of an invoice in Python: the sums, your own data, the decision and the sample.",
   steps: [
@@ -168,7 +174,7 @@ export const lesson: Lesson = {
         { say: `Nobody has told your code which ${image.wrongInvoices} are wrong. How could it find them?\nTake one of them, invoice ${NUMBER}.`, pic: `The invoice ${NUMBER} of ${ONE.printed.supplier} as a sheet: five lines of goods, then net, tax and total.`, panel: scene("fieldsSums", 0) },
         { say: "An invoice brings its own check: sums. On each line, quantity × price must give the amount.\nThe amounts must give the net, before tax. Net plus tax must give the total.", pic: `The sheet with its three sums marked: each line, the five amounts against the net ${NET}, and net plus tax against the total ${money(ONE.printed.total)}.`, panel: scene("fieldsSums", 1) },
         { say: `On line 1, the page says ${LINE.quantity} × ${money(LINE.unit_price)} = ${money(LINE.amount)}.\nThe model wrote ${WROTE.quantity} × ${WROTE.unit_price} = ${WROTE.amount}.`, pic: `Line 1 of the sheet, and under it the line of the model. The ${WROTE.quantity} and the ${WROTE.amount} are marked as wrong.`, panel: scene("fieldsSums", 2) },
-        { say: `But ${WROTE.quantity} × ${WROTE.unit_price} is ${WROTE.amount}, so the model’s line passes its check.\nIt wrote amounts that fit its own wrong quantities, on all five lines.`, pic: "All five lines of the model. Each is marked as wrong on the page, and each has a check mark for quantity × price.", panel: scene("fieldsSums", 3) },
+        { say: `But ${WROTE.quantity} × ${WROTE.unit_price} is ${WROTE.amount}, so the model’s line passes its check.\nIt wrote numbers that fit each other, on all five lines.`, pic: "All five lines of the model. Each is marked as wrong on the page, and each has a check mark for quantity × price.", panel: scene("fieldsSums", 3) },
         { say: `It read the net right: ${NET}. Its five amounts add up to only ${MODEL_SUM}.\nThe second check fails, so code knows that something is wrong.`, pic: `The five amounts of the model add up to ${MODEL_SUM}. Next to it, the net ${NET}, and a cross.`, panel: scene("fieldsSums", 4) },
         { say: "So keep all three checks. In our test, each one caught an invoice that the other two let pass.\nThis is [[validation|validation]] again, with sums.", pic: "The three checks, one under the other: each line, the lines against the net, and net plus tax against the total.", panel: scene("fieldsSums", 5) },
       ],
@@ -205,59 +211,78 @@ export const lesson: Lesson = {
       id: "own", kind: "show", title: "Ask your own data",
       keep: "Compare each read with your own data: your suppliers, your order numbers and the form of their invoice numbers.",
       beats: [
-        { say: "No sum can see this. But the shop knows things that the model does not.\nCode can ask the shop’s own data, as you did with the price of a returned item.", pic: "The read of an invoice next to the shop’s own lists: suppliers, order numbers, and earlier invoice numbers.", panel: scene("fieldsOwn", 0) },
-        { say: `Ask three things. Is the supplier on our list? Is the number one of our own order numbers?\nDoes it look like this supplier’s earlier numbers, such as ${NUMBER}?`, pic: `Three questions, each with its list: the supplier in the list of suppliers, the number in the list of our orders, and the form of ${NUMBER}: two letters, a hyphen and five digits.`, panel: scene("fieldsOwn", 1) },
-        { say: `On our ${N}, these questions send ${A.own.n} more to a person, and all ${A.own.wrong} are wrong.\nNow ${A.accepted.wrong} of the ${A.accepted.n} accepted are wrong, not ${A.afterSums.wrong} of ${A.afterSums.n}.`, pic: `Of the ${A.afterSums.n} that passed the sums, ${A.own.n} go to a person, all marked wrong. ${A.accepted.n} stay accepted, ${A.accepted.wrong} of them wrong.`, panel: scene("fieldsOwn", 2) },
-        { say: "But we chose these questions after we saw the mistakes, so they may fit only those pages.\nSo, like the limits for a model, we wrote them down before the model read 100 new invoices.", pic: "First a sheet with the three questions written down. Then a new pile of 100 invoices goes to the model.", panel: scene("fieldsOwn", 3) },
-        { say: `Of the new ones, ${B.afterSums.n} passed the sums, and ${B.afterSums.wrong} of these were wrong.\nOur data stopped ${B.own.n}, all wrong. Then ${B.accepted.wrong} of the ${B.accepted.n} accepted were wrong.`, pic: `The new invoices: of ${B.afterSums.n} that passed the sums, ${B.afterSums.wrong} wrong. Our data stops ${B.own.n}, all wrong. ${B.accepted.n} accepted, ${B.accepted.wrong} of them wrong.`, panel: scene("fieldsOwn", 4) },
-        { say: `${B.leftDueDate === B.accepted.wrong ? `All ${B.leftDueDate}` : B.leftDueDate} have no invoice date printed. The model wrote the date to pay by.\nNo name or number on a list can show that.`, pic: "Three invoices with no date of the invoice. In each read, the date to pay by stands in the date field.", panel: scene("fieldsOwn", 5) },
-        { say: `The questions stopped no right invoice, since each of our suppliers is listed and keeps one form. A new supplier goes to a person.\nIn our test, the form alone found all ${A.own.n} wrong ones, and all ${B.own.n} on the new 100.`, pic: `A known supplier with its form passes. A new one goes to a person. A table: the wrong invoices that each question found, first ${N} and new 100. The form alone found ${A.parts.form.n} and ${B.parts.form.n}.`, panel: scene("fieldsOwn", 6) },
-        { say: "No sum and no list of suppliers sees the same invoice sent twice.\nLook up its supplier and number in your books before you book it.", pic: "Two copies of one invoice. The books already hold its supplier and number, so the second copy is stopped.", panel: scene("fieldsOwn", 7) },
+        { say: "No sum can see this. But the shop knows things that the model does not.\nCode can ask the shop’s own data, as you did with the price of a returned item.", pic: `The read of an invoice next to the shop’s own lists. The invoice number ${ORDER} has a cross, and the same number is marked in the list of our orders.`, panel: scene("fieldsOwn", 0) },
+        { say: `Ask three things. Is the supplier on our list? Is the number one of our own order numbers?\nDoes it look like this supplier’s earlier numbers, such as ${NUMBER}?`, pic: `Three questions, each with its answer for ${NUMBER}: the supplier is listed, yes. It is one of our order numbers, no. It has the form of this supplier, two letters, a hyphen and five digits, yes.`, panel: scene("fieldsOwn", 1) },
+        { say: `On our ${N}, these questions send ${A.own.n} more to a person, and all ${A.own.wrong} are wrong.\nNow ${A.accepted.wrong} of the ${A.accepted.n} accepted are wrong, not ${A.afterSums.wrong} of ${A.afterSums.n}.`, pic: `Passed the sums: ${A.afterSums.n}, ${A.afterSums.wrong} of them wrong. ${A.own.n} of these go to a person. Accepted: ${A.accepted.n}, ${A.accepted.wrong} of them wrong.`, panel: scene("fieldsOwn", 2) },
+        { say: "No sum and no list of suppliers sees the same invoice sent twice.\nLook up its supplier and number in your books before you book it.", pic: "Two copies of one invoice. The books already hold its supplier and number, so the second copy is stopped.", panel: scene("fieldsOwn", 3) },
+        { say: "The three questions stopped no right invoice, since each of our suppliers is listed and keeps one form.\nA new supplier goes to a person.", pic: `A known supplier with its form passes. A new one goes to a person. Right invoices that the questions stopped: ${A.own.right}.`, panel: scene("fieldsOwn", 4) },
       ],
+    },
+    {
+      id: "askown", kind: "choice",
+      ask: "Say Nordholm’s page shows NT-90214, and the model wrote NT-90274. All sums fit. Do your three questions send this invoice to a person?",
+      options: ["Yes, as it is none of Nordholm’s earlier numbers", "Yes, as the wrong digit makes a sum fail", "No, as the wrong number has the right form"], ok: 2,
+      miss: {
+        0: "Each new invoice has a new number, so code can’t ask for an earlier one. It asks for the form.",
+        1: "No sum uses the invoice number, so all of them still fit.",
+      },
+      hint: "What does each question ask about the number?",
+      then: ["The supplier is listed, NT-90274 is no order number, and it has two letters, a hyphen and five digits. The checks accept it, although it is wrong."],
     },
     {
       id: "missing", kind: "show", title: "What still gets through",
-      keep: "A value that is not printed often gets filled. A field for each look-alike lets code see it.",
+      keep: "Try your checks on invoices that you did not use to choose them. A field for each look-alike lets code see a filled-in value.",
       beats: [
-        { say: `The hard case is a value that is not printed. We had ${missing.n} such pages: ${sets.missing} of the ${N}, and ${missing.n - sets.missing} more.\nThe model left only ${missing.leftEmpty} of those fields empty.`, pic: `${missing.n} pages, each with one value not printed. ${missing.leftEmpty} fields are empty, the others are filled.`, panel: scene("fieldsMissing", 0) },
-        { say: `We added three sentences to the instructions that name the mistake.\nThen no page got an order number as invoice number. Before, ${missing.orderAsNumber} did.`, pic: `The three sentences: “${named.rule}” Order numbers written as invoice numbers: ${missing.orderAsNumber} before, ${named.orderAsNumber} after.`, panel: scene("fieldsMissing", 1) },
-        { say: `But all ${named.dueAsDate} dates to pay by were still written as the date.\nA sentence can fix one mistake, and not the next.`, pic: `${missing.dates} pages with no date of the invoice. With the three sentences, ${named.dueAsDate} still have the date to pay by as the date.`, panel: scene("fieldsMissing", 2) },
-        { say: `So we gave each look-alike a field of its own: \`order_number\` and \`due_date\`.\nThe model still wrote the date to pay by into \`date\`, on all ${like.dueAsDate} pages.`, pic: "The schema with two more fields, order_number next to invoice_number, and due_date next to date. The read has the date to pay by in date.", panel: scene("fieldsMissing", 3) },
-        { say: `But now both fields hold the same day, and code can see that: on ${like.sameDay} of ${missing.dates}.\nOn ${like.clean} clean pages, it never happened.`, pic: `date and due_date side by side with the same day, and a mark. ${like.sameDay} of ${missing.dates} pages with no date, ${like.sameDayClean} of ${like.clean} clean pages.`, panel: scene("fieldsMissing", 4) },
-        { say: `One surprise: with no order number on the page, it wrote \`PO-1234\`, on all ${like.noOrder} such pages.\nThat came from our instructions. So use no example that could pass as a value.`, pic: `A read with PO-1234 in order_number. Next to it, the line of the instructions with PO-1234 as the example, and a page with no order number.`, panel: scene("fieldsMissing", 5) },
+        { say: "We chose the three questions after we saw the mistakes, so they may fit only those pages.\nSo we wrote them down first. Only then did the model read 100 new invoices.", pic: "First a sheet with the three questions written down. Then a new pile of 100 invoices goes to the model.", panel: scene("fieldsMissing", 0) },
+        { say: `A sum stopped ${B.sums.n} of the new ones. Of the ${B.afterSums.n} that passed, another ${B.afterSums.wrong} were wrong.\nOur data stopped ${B.own.wrong} of these, ${B.parts.form.n === B.own.n ? "all" : B.parts.form.n} by the form of the number. ${B.accepted.wrong} of the ${B.accepted.n} accepted were wrong.`, pic: `The new invoices. A sum stopped ${B.sums.n}. Passed the sums: ${B.afterSums.n}, ${B.afterSums.wrong} of them wrong. Our data stops ${B.own.n}. Accepted: ${B.accepted.n}, ${B.accepted.wrong} of them wrong.`, panel: scene("fieldsMissing", 1) },
+        { say: `${B.leftDueDate === B.accepted.wrong ? `All ${B.leftDueDate}` : B.leftDueDate} have no invoice date printed. The model wrote the date to pay by.\nNo name or number on a list can show that.`, pic: "Three invoices with no date of the invoice. In each read, the date to pay by stands in the date field.", panel: scene("fieldsMissing", 2) },
+        { say: `So we gave each look-alike a field of its own: \`order_number\` and \`due_date\`.\nWe had ${missing.dates} pages with no invoice date. On ${like.dueAsDate === missing.dates ? "all " : ""}${like.dueAsDate}, the model still wrote the date to pay by into \`date\`.`, pic: "The schema with two more fields, order_number next to invoice_number, and due_date next to date. The read has the date to pay by in date.", panel: scene("fieldsMissing", 3) },
+        { say: `But now both fields hold the same day, and code can see that: on ${like.sameDay} of ${missing.dates}.\nSo a person looks when the two are the same day.`, pic: `date and due_date side by side with the same day, and a mark: ${like.sameDay} of ${missing.dates} pages with no date.`, panel: scene("fieldsMissing", 4) },
+        { say: `We read the ${N} new invoices again, with the two fields. Of the ${T.accepted.n} that our checks passed, ${T.accepted.wrong} were wrong.\nThe same day sent ${T.sameDay.n} more to a person: ${T.sameDay.wrong === T.accepted.wrong ? "those " : ""}${T.sameDay.wrong}, and ${T.sameDay.right} right ones. Now ${T.left.wrong === 0 ? "none" : T.left.wrong} of the ${T.left.n} accepted is wrong.`, pic: `The new invoices, read with the two fields. To a person: ${T.sums.n} for a sum, ${T.own.n} for our data, ${T.sameDay.n} for the same day, ${T.sameDay.wrong} of them wrong. Accepted: ${T.left.n}, ${T.left.wrong} of them wrong.`, panel: scene("fieldsMissing", 5) },
       ],
     },
     {
+      id: "asklike", kind: "choice",
+      ask: "Say a contract prints a signing date and no start date, and the model fills `start_date`. What lets code see that?",
+      options: ["A check that `start_date` is a real date", "A field `signing_date`, and a check for the same day", "A check that `start_date` is not in the past"], ok: 1,
+      miss: {
+        0: "A signing date is a real date, so it passes.",
+        2: "A start date can well be in the past, and a copied date looks like any other.",
+      },
+      hint: "What did code need to see the date to pay by in `date`?",
+      then: ["A filled-in start date then shows as the same day twice. A contract can start on the day it is signed, so send it to a person. Don’t reject it."],
+    },
+    {
       id: "sample", kind: "show", title: "Check some of the accepted",
-      keep: "A person checks a random part of the accepted invoices. 0 wrong of 100 still allows up to about 3 in 100.",
+      keep: `A person checks a random part of the accepted invoices. 0 wrong of ${T.left.n} still allows up to about ${UP} in 100.`,
       beats: [
-        { say: "So some accepted invoices are wrong, and no check says which.\nTo know how many, a person must also look at some that passed.", pic: "The pile of accepted invoices, and a person next to it.", panel: scene("fieldsSample", 0) },
+        { say: `None of the ${T.left.n} accepted new invoices is wrong. Is none of the next 10,000 wrong?\nNobody can say that, as nobody has seen them. So a person keeps looking at some that passed.`, pic: `The ${T.left.n} accepted new invoices, and no person has seen them yet.`, panel: scene("fieldsSample", 0) },
         { say: "Take a random part of the accepted ones: let chance pick them, not you.\nThen they are like the rest. This part is your sample.", pic: "Some invoices are picked from all over the accepted pile, and go to the person.", panel: scene("fieldsSample", 1) },
-        { say: "Say a person checks 100 and finds none wrong. Is every other one right?\nNo. With 95% confidence, up to about 3 in 100 can still be wrong.", pic: "100 checked invoices, none wrong. Next to them, the rest of the pile, with: up to about 3 in 100 wrong.", panel: scene("fieldsSample", 2) },
-        { say: "This is the [[rule-of-three|rule of three]]. When none of n checked is wrong, up to about 3 ÷ n can still be.\nHere that is 3 ÷ 100.", pic: "None wrong of n checked, so up to about 3 ÷ n can still be wrong. With n = 100, that is 3 in 100.", panel: scene("fieldsSample", 3) },
+        { say: `What does “none wrong” allow you to say? Here, ${T.left.n} accepted invoices hold no wrong one.\nWith 95% confidence, up to about ${UP} in 100 of invoices like these can still be wrong.`, pic: `${T.left.n} invoices, none wrong. Under them, the next invoices that nobody has seen: up to about ${UP} in 100 wrong.`, panel: scene("fieldsSample", 2) },
+        { say: `This is the [[rule-of-three|rule of three]]. When none of n checked is wrong, up to about 3 ÷ n can still be.\nHere that is 3 ÷ ${T.left.n}.`, pic: `None wrong of n checked, so up to about 3 ÷ n can still be wrong. With n = ${T.left.n}, that is about ${UP} in 100.`, panel: scene("fieldsSample", 3) },
         { say: "When the sample shows more wrong ones than you can accept, make the checks stricter.\nAlso check the first few invoices of each new supplier.", pic: "A sample with several wrong ones, and an arrow back to the checks. A new supplier’s first invoices go to a person.", panel: scene("fieldsSample", 4) },
       ],
     },
     {
       id: "asksample", kind: "choice",
       ask: "A person checks 30 accepted invoices and finds none wrong. A teammate writes “no errors” in the report. What do you write?",
-      options: ["None wrong, as the 30 were picked by chance", "Up to about 10 in 100 may still be wrong", "Up to about 3 in 100 may still be wrong"], ok: 1,
+      options: ["None wrong, as the 30 were picked by chance", "Up to about 10 in 100 may still be wrong", `Up to about ${UP} in 100 may still be wrong`], ok: 1,
       miss: {
         0: "A random pick makes the sample fair. It does not show the invoices that nobody saw.",
-        2: "That is the limit after 100 checks. With 30, you know less.",
+        2: `That is the limit after ${T.left.n} checks. With 30, you know less.`,
       },
       hint: "Put the number that was checked into 3 ÷ n.",
       then: ["3 ÷ 30 is 10 in 100, with 95% confidence. To promise less, check more."],
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
-      keep: "Read, check the sums, ask your own data, and send the doubtful ones to a person. Check a random part of the rest.",
+      keep: "Read, check the row, ask your own data, and send the doubtful ones to a person. Check a random part of the rest.",
       beats: [
-        { say: "A supplier’s invoice comes in.\nThe model reads a picture of the page, and fills the schema.", pic: "One box: the invoice goes to the model, which gives a row of fields.", panel: scene("fieldsWhole", 0) },
-        { say: "Code checks the sums.\nNo model is needed for that.", pic: "A second box after the fields: the three sums.", panel: scene("fieldsWhole", 1) },
-        { say: "Then code asks your own data.\nIs the supplier known, and does the number fit?", pic: "A third box: your suppliers, your orders and the form of their numbers.", panel: scene("fieldsWhole", 2) },
-        { say: "When all pass, the invoice is booked.\nWhen one fails, a person looks at the page.", pic: "Two ways out of the checks: to the books, and to a person.", panel: scene("fieldsWhole", 3) },
-        { say: "A person also checks a sample of the booked ones.\nSo you know how many wrong ones can still be inside.", pic: "From the books, a random sample goes to a person.", panel: scene("fieldsWhole", 4) },
+        { say: "A supplier’s invoice comes in.\nThe model reads a picture of the page, and fills the schema.", pic: `One invoice of ${THROUGH.printed.supplier} goes to the model, which gives a row: the supplier, ${THROUGH.image.invoice_number}, total ${THROUGH.image.total}.`, panel: scene("fieldsWhole", 0) },
+        { say: "Code checks the sums, and that the two dates differ.\nNo model is needed for that.", pic: "A second box after the model: the sums of this invoice, and its two dates, each with a check mark.", panel: scene("fieldsWhole", 1) },
+        { say: "Then code asks your own data.\nIs the supplier known, and does the number fit?", pic: "A third box: the supplier is on the list, and the number has its form.", panel: scene("fieldsWhole", 2) },
+        { say: "When all pass, the invoice is booked.\nWhen one fails, a person looks at the page.", pic: "After the checks the way splits, to a person and to the books. This invoice is booked.", panel: scene("fieldsWhole", 3) },
+        { say: "A person also checks a sample of the booked ones.\nSo you know how many wrong ones can still be inside.", pic: "Only from the books, a random sample goes to a person.", panel: scene("fieldsWhole", 4) },
       ],
     },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You can turn invoices into fields, find doubtful ones, and say what the checks miss.\nNext, you look at templates, work by hand, test a second read, and build the checks." },
@@ -266,7 +291,7 @@ export const lesson: Lesson = {
       keep: "A template needs work for each layout. A model needs none, and the page still changes what it reads.",
       beats: [
         { say: "Why ask a model at all? The older way is a template for each supplier: where each value stands, or which pattern finds it.\nA new layout needs a new template.", pic: "A page with frames where the number, date and total stand. On a page with another layout, each frame is in the wrong place.", panel: scene("fieldsWhy", 0) },
-        { say: "Services read invoices too: Amazon Textract, Azure Document Intelligence and Google Document AI.\nDocling is a free tool that runs on your own machine.", pic: "Four names in two groups. Services: Amazon Textract, Azure Document Intelligence, Google Document AI. On your machine: Docling.", panel: scene("fieldsWhy", 1) },
+        { say: "Services read invoices too: Amazon Textract, Azure Document Intelligence and Google Document AI.\nDocling is a free tool that runs on your own machine.", pic: "One invoice goes into a document service, and named fields come out. Services: Amazon Textract, Azure Document Intelligence, Google Document AI. On your own machine: Docling.", panel: scene("fieldsWhy", 1) },
         { say: `A model needs no template. The page still matters:\non one of our layouts, it got only ${worstLayout.allRight} of ${worstLayout.n} invoices right.`, pic: `Six layouts, one of them marked: ${worstLayout.allRight} of ${worstLayout.n} invoices all right.`, panel: scene("fieldsWhy", 2) },
         { say: `That layout writes number and date in one heading, as in “Invoice ${worstLayout.example}”.\nOn ${worstLayout.dateInNumber} of the ${worstLayout.n}, the model wrote all of it as the number. Your form question catches this.`, pic: `The heading “Invoice ${worstLayout.example}”, and the read with “${worstLayout.example}” as invoice number. A cross from the form question.`, panel: scene("fieldsWhy", 3) },
       ],
@@ -302,7 +327,7 @@ export const lesson: Lesson = {
     },
     {
       id: "askgroups", kind: "choice",
-      ask: "A new model gets 99 of 100 values right, and your old one 97. On your 100 test invoices, the new one has one wrong value on each of 16, and the old one four on each of 12. Your checks find each. Which lets more be booked with no person?",
+      ask: "Your old model gets 97 of 100 values right, a new one 99. The old one’s wrong values sit on 12 of 100 invoices, the new one’s on 16. Your checks catch them all. Which books more with no person?",
       options: ["The new one, as it gets more values right", "The old one, as fewer of its invoices are wrong", "Both, as your checks find each wrong one"], ok: 1,
       miss: {
         0: "A value is not booked alone. An invoice is, and the new one has 16 wrong ones.",
@@ -310,6 +335,16 @@ export const lesson: Lesson = {
       },
       hint: "Count the invoices that wait for a person.",
       then: ["The old one: 12 invoices wait for a person, and not 16, although it gets fewer values right."],
+    },
+    {
+      id: "filled", kind: "show", title: "A value that is not printed",
+      keep: "A sentence in the instructions helps with the mistake that it names. Test it, and use no example that could pass as a value.",
+      beats: [
+        { say: `Back to a value that the page does not print. Can the instructions stop the model from filling it?\nWe had ${missing.n} such pages: ${sets.missing} of the ${N}, and ${missing.n - sets.missing} more. It left only ${missing.leftEmpty} of those fields empty.`, pic: `${missing.n} pages, each with one value not printed. ${missing.leftEmpty} fields are empty, the others are filled.`, panel: scene("fieldsFilled", 0) },
+        { say: `We added three sentences that name the mistake. ${missing.numbers} of the pages print no invoice number.\nBefore, ${missing.orderAsNumber} of them got an order number there. With the sentences, ${named.orderAsNumber === 0 ? "none" : named.orderAsNumber} did.`, pic: `The three sentences: “${named.rule}” Order numbers written as invoice numbers: ${missing.orderAsNumber} before, ${named.orderAsNumber} after.`, panel: scene("fieldsFilled", 1) },
+        { say: `${missing.dates} other pages print no date. With the sentences, the date to pay by still stood as the date on ${named.dueAsDate === missing.dates ? "all " : ""}${named.dueAsDate}.\nA sentence can fix one mistake, and not the next.`, pic: `${missing.dates} pages with no date of the invoice. With the three sentences, ${named.dueAsDate} still have the date to pay by as the date.`, panel: scene("fieldsFilled", 2) },
+        { say: `One surprise: our line for \`order_number\` gave an example, \`PO-1234\`. With no order number on the page, the model wrote \`PO-1234\`, on all ${like.noOrder} such pages.\nSo use no example that could pass as a value.`, pic: "A read with PO-1234 in order_number. Next to it, the line of the instructions with PO-1234 as the example, and a page with no order number.", panel: scene("fieldsFilled", 3) },
+      ],
     },
     {
       id: "page", kind: "show", title: "When the page is wrong",
@@ -358,7 +393,7 @@ export const lesson: Lesson = {
       id: "chance", kind: "show", title: "Is that good?",
       keep: "For each new check, count the wrong ones and the right ones that it stops. Compare with a pick by chance.",
       beats: [
-        { say: `It sounds good. But pick ${A.second.n} of the ${A.afterSums.n} by chance.\nThat pick holds about ${A.second.n} × ${A.afterSums.wrong} ÷ ${A.afterSums.n}, or ${A.second.byChance}, wrong ones too.`, pic: `Two picks of ${A.second.n} from the ${A.afterSums.n}: the second read finds ${A.second.wrong} wrong ones, and a pick by chance about ${A.second.byChance}.`, panel: scene("fieldsSecond", 3) },
+        { say: `It sounds good. But pick ${A.second.n} of the ${A.afterSums.n} by chance.\nThat pick holds about ${A.second.n} × ${A.afterSums.wrong} ÷ ${A.afterSums.n}, or ${A.second.byChance}, wrong ones too.`, pic: `Bars: how often a pick of ${A.second.n} of the ${A.afterSums.n} holds each number of wrong ones. The bar at ${A.second.wrong} is the highest, and it is marked: the second read found ${A.second.wrong}.`, panel: scene("fieldsSecond", 3) },
         { say: `So the second read found no more than chance would. And it stopped ${A.second.right} of the ${A.afterSums.right} right invoices.\nOn the 100 new invoices, it stopped ${B.second.n} again: ${B.second.wrong} wrong ones, and chance gives about ${B.second.byChance}.`, pic: `Of the ${A.afterSums.right} right invoices, ${A.second.right} are stopped. New invoices: ${B.second.n} stopped, ${B.second.wrong} wrong, by chance about ${B.second.byChance}, and ${B.second.right} of ${B.afterSums.right} right ones.`, panel: scene("fieldsSecond", 4) },
         { say: `Why? The text read got only ${text.allRight} of the ${N} invoices right, so it differs almost everywhere.\nTo help, it must be right where the first read is wrong, and agree where that one is right.`, pic: `Two counts of invoices all right: ${image.allRight} of ${N} for the image read, and ${text.allRight} for the text read.`, panel: scene("fieldsSecond", 5) },
         { say: `The same read once more is weak too.\nRun again at temperature 1, the text read repeated ${again.same} of its ${again.wrongValues} wrong values.`, pic: `The text read, once at temperature 0 and once at temperature 1. ${again.same} of the ${again.wrongValues} wrong values of the first run appear in the second too.`, panel: scene("fieldsSecond", 6) },

@@ -38,13 +38,11 @@
   ],
   "net": [
    "c15",
-   "s17",
-   "w09"
+   "s17"
   ],
   "total": [
    "m04",
-   "m08",
-   "w01"
+   "m08"
   ]
  },
  "checks": {
@@ -165,6 +163,33 @@
      "n": 26,
      "wrong": 4,
      "right": 22
+    }
+   },
+   "twin": {
+    "sums": {
+     "n": 17,
+     "wrong": 7,
+     "right": 10
+    },
+    "own": {
+     "n": 9,
+     "wrong": 9,
+     "right": 0
+    },
+    "accepted": {
+     "n": 74,
+     "wrong": 3,
+     "right": 71
+    },
+    "sameDay": {
+     "n": 5,
+     "wrong": 3,
+     "right": 2
+    },
+    "left": {
+     "n": 69,
+     "wrong": 0,
+     "right": 69
     }
    }
   }
@@ -680,6 +705,105 @@
     "total": "3561,49",
     "confidence": "high"
    }
+  },
+  "c01": {
+   "printed": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-83747",
+    "date": "2026-08-21",
+    "lines": [
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": 209,
+      "amount": 209
+     },
+     {
+      "description": "Shelf panel",
+      "quantity": 8,
+      "unit_price": 2045,
+      "amount": 16360
+     }
+    ],
+    "net": 16569,
+    "tax": 3314,
+    "total": 19883
+   },
+   "right": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-83747",
+    "date": "2026-08-21",
+    "lines": [
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": 209,
+      "amount": 209
+     },
+     {
+      "description": "Shelf panel",
+      "quantity": 8,
+      "unit_price": 2045,
+      "amount": 16360
+     }
+    ],
+    "net": 16569,
+    "tax": 3314,
+    "total": 19883
+   },
+   "shown": {
+    "date": "21 August 2026",
+    "due": "20 September 2026",
+    "order": "PO-1378"
+   },
+   "image": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-83747",
+    "order_number": "PO-1378",
+    "date": "21 August 2026",
+    "due_date": "20 September 2026",
+    "lines": [
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": "2.09",
+      "amount": "2.09"
+     },
+     {
+      "description": "Shelf panel",
+      "quantity": 8,
+      "unit_price": "20.45",
+      "amount": "163.60"
+     }
+    ],
+    "net": "165.69",
+    "tax": "33.14",
+    "total": "198.83",
+    "confidence": "high"
+   },
+   "text": {
+    "supplier": "Nordholm Timber Ltd",
+    "invoice_number": "NT-83747",
+    "date": "21 August 2026",
+    "lines": [
+     {
+      "description": "Wood oil 1 l",
+      "quantity": 1,
+      "unit_price": "2.09",
+      "amount": "2.09"
+     },
+     {
+      "description": "Shelf panel",
+      "quantity": 8,
+      "unit_price": "20.45",
+      "amount": "163.60"
+     }
+    ],
+    "net": "165.69",
+    "tax": "33.14",
+    "total": "198.83",
+    "confidence": "high"
+   }
   }
  },
  "prompt": "You work for Deskly, a small shop. Read one invoice from a supplier and take its values.\n- supplier: the name of the company that sent the invoice. Deskly is the buyer, never the supplier.\n- invoice_number: the number of the invoice.\n- date: the date of the invoice, copied as it is printed.\n- lines: one entry for each line of goods, with description, quantity, unit_price and amount.\n- net: the sum before tax. tax: the tax amount. total: the amount to pay.\n- Copy each amount of money as it is printed, with its dots and commas, without the currency.\n- confidence: \"high\" when you are sure that each value is right, else \"low\".\nWrite null for a value that the invoice does not show. Never calculate or guess a value. Copy a value as it is printed, also when a sum looks wrong.",
@@ -690,18 +814,22 @@
     "wrong": "0000000000000010000000000000010000000000001000000010100000100000001000100010100011111111111000100010",
     "sums": "0000000000000010000000000000010000000000000000000000100000000000000000000000100000010011001111011111",
     "own": "0000000000000000000000000000000000000000001000000010000000100000001000100010000010001000100000000000",
-    "second": "0011101100111001001110110011001100111111001110110011001100111111111111111111011100101100000000100000",
-    "chance": "1101001110011101111100111101101101111100011111111111010011111001111111010001001111000000010000000000",
-    "sample": "0000000010000000101000000001000000100000000000000000010000000001000100010000000000000100000000000000"
+    "second": "0011101100111001001110110011001100111111001110110011001100111111111111111111011100101100000000100000"
    },
    "new": {
     "set": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccssssssssssssssssssssmmmmmmmmmmwwwwwwwwww",
     "wrong": "0000000100101000000000000010000000001000000001000010000000100110001000000010000011111111110000000010",
     "sums": "0000000000000000000000000000000000001000000001000000000000000000000000000000000000110011001111111111",
     "own": "0000000100101000000000000010000000000000000000000010000000100110001000000010000010001000100000000000",
-    "second": "0011101100110011001110110011101100110011001110110011101100111111111111111111111100001100100000000000",
-    "chance": "1101001110011111111001111011110111110000111110111111100111110011111110100010111100000000100000000000",
-    "sample": "0000000001000000101010000000000000000100000000000000000101000000000010010001000000000000000000000000"
+    "second": "0011101100110011001110110011101100110011001110110011101100111111111111111111111100001100100000000000"
+   },
+   "twin": {
+    "set": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccssssssssssssssssssssmmmmmmmmmmwwwwwwwwww",
+    "wrong": "0000000100000000000000000010000000001000000001000000000000000110001000000010100011111111110000000000",
+    "sums": "0000000000000000000000000000000000001000000001000000000000000000000000000000100000110011001111111111",
+    "own": "0000000100000000000000000010000000000000000000000000000000000110001000000010000010001000100000000000",
+    "same": "0000000000000000000010000000000000000000000000000000100000000000000000000000000001000100010000000000",
+    "sample": "0000000001000000101000000001000001010000000000100000000010000000010000001000000000000000000000000000"
    }
   },
   "perInvoice": [
@@ -807,6 +935,48 @@
     "NT-72624"
    ]
   },
+  "chances": [
+   {
+    "from": 0,
+    "to": 6,
+    "percent": 2.5
+   },
+   {
+    "from": 7,
+    "to": 7,
+    "percent": 6.2
+   },
+   {
+    "from": 8,
+    "to": 8,
+    "percent": 13.9
+   },
+   {
+    "from": 9,
+    "to": 9,
+    "percent": 22.1
+   },
+   {
+    "from": 10,
+    "to": 10,
+    "percent": 24.6
+   },
+   {
+    "from": 11,
+    "to": 11,
+    "percent": 18.7
+   },
+   {
+    "from": 12,
+    "to": 12,
+    "percent": 9.1
+   },
+   {
+    "from": 13,
+    "to": 14,
+    "percent": 2.9
+   }
+  ],
   "repaired": "000010000001000000000000000000"
  }
 }

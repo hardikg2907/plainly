@@ -24,6 +24,7 @@ export const ALONE = { line: data.alone.line.length, net: data.alone.net.length,
 export const ONE = data.examples.c15;
 export const NO_NUMBER = data.examples.m01;
 export const REPAIRED = data.examples.w05;
+export const THROUGH = data.examples.c01;
 
 export const BOXES = data.pictures.boxes;
 export const PER_INVOICE = data.pictures.perInvoice;
@@ -31,6 +32,7 @@ export const NO_DATE = data.pictures.noDate;
 export const LEFT_EMPTY = data.pictures.leftEmpty;
 export const LOOK_ALIKE = data.pictures.like;
 export const SHOP = data.pictures.shop;
+export const CHANCES = data.pictures.chances;
 export const REPAIRED_FLAGS = data.pictures.repaired;
 
 /* Examples that are not measured. Each picture says so with “say”. */

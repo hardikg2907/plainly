@@ -2,8 +2,8 @@ import { ArrowRightIcon, BookOpenIcon, InboxIcon, UserRoundIcon } from "lucide-r
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down } from "./parts";
-import { AGAIN, BATCH, BOXES, CHECKS, CONFIDENCE, DECIMALS, IMAGE, LAYOUTS, N, ONE, PER_INVOICE, PROMPT, REPAIRED, SCORES, SETS, TEXT, THRESHOLD, TOKENS, WORST, WRONG_SUM } from "./fields.data";
-import { Bad, Box, Cell, Code, Col, Grid, ids, Invoices, judged, Key, money, Page, Person, Sheet, Sign, Small, Sum, Two } from "./fields-parts";
+import { AGAIN, BATCH, BOXES, CHANCES, CHECKS, CONFIDENCE, DECIMALS, IMAGE, LAYOUTS, LEFT_EMPTY, LIKE, LOOK_ALIKE, MISSING, N, NAMED, ONE, PER_INVOICE, PROMPT, REPAIRED, SCORES, SETS, TEXT, THRESHOLD, TOKENS, WORST, WRONG_SUM } from "./fields.data";
+import { Bad, Box, Cell, Code, Col, Count, Field, Grid, ids, Invoices, judged, Key, Layouts, MARKED, money, Page, Person, Sheet, Sign, Small, Sum, Two } from "./fields-parts";
 import { now, Title, wait } from "./shapes";
 
 const A = CHECKS.first, B = CHECKS.new;
@@ -47,12 +47,7 @@ const Template = ({ moved, name }: { moved?: boolean; name: string }) => (
     <span className="flex items-center gap-[0.3em] font-semibold"><Sign ok={!moved} ms={moved ? 900 : 300} /><span className="t-small">{name}</span></span>
   </div>
 );
-const Sorts = ({ head, names, ms }: { head: string; names: string[]; ms: number }) => (
-  <div className="sc-in w-full rounded-lg border bg-card px-[0.8em] py-[0.4em] text-left" style={wait(ms)}>
-    <p className="t-small text-muted-foreground">{head}</p>
-    {names.map((n) => <p key={n} className="font-semibold">{n}</p>)}
-  </div>
-);
+const SERVICES = ["Amazon Textract", "Azure Document Intelligence", "Google Document AI"];
 export function FieldsWhy({ at }: { at: number }) {
   if (at === 0) return (
     <Col className="!gap-[0.6em]">
@@ -61,14 +56,25 @@ export function FieldsWhy({ at }: { at: number }) {
     </Col>
   );
   if (at === 1) return (
-    <Col>
-      <Sorts head="services" names={["Amazon Textract", "Azure Document Intelligence", "Google Document AI"]} ms={0} />
-      <Sorts head="on your own machine, free" names={["Docling"]} ms={400} />
+    <Col className="!gap-[0.35em]">
+      <Page className="h-[3.4em] w-[2.6em]" />
+      <Down ms={200} />
+      <div className="sc-in w-full rounded-lg border-[1.5px] border-foreground bg-accent px-[0.8em] py-[0.3em]" style={wait(300)}>
+        {SERVICES.map((n) => <p key={n} className="font-semibold">{n}</p>)}
+      </div>
+      <Down ms={600} />
+      <span className="flex flex-wrap justify-center gap-[0.25em]">
+        {["supplier", "invoice_number", "date", "total"].map((name, i) => <code key={name} className="sc-in rounded border bg-card px-[0.4em] font-mono text-[max(var(--smallest),0.82em)]" style={wait(700 + i * 90)}>{name}</code>)}
+      </span>
+      <div className="sc-in mt-[0.7em] w-full rounded-lg border bg-card px-[0.8em] py-[0.3em]" style={wait(1200)}>
+        <p className="t-small text-muted-foreground">on your own machine, free</p>
+        <p className="font-semibold">Docling</p>
+      </div>
     </Col>
   );
   if (at === 2) return (
     <Col className="!gap-[0.6em] [--cell:1.4em]">
-      <div className="flex justify-center gap-[0.5em]">{Array.from({ length: LAYOUTS }, (_, i) => <Page key={i} className={cn(i === 1 && "border-[2px] border-foreground bg-accent")} />)}</div>
+      <Layouts n={LAYOUTS} mark={1} />
       <p className="font-semibold">one layout: {WORST.allRight} of {WORST.n} all right</p>
       <Grid cols={WORST.n}>{Array.from({ length: WORST.n }, (_, i) => <Cell key={i} look={i < WORST.allRight ? "right" : "wrong"} ms={200 + i * 50} />)}</Grid>
     </Col>
@@ -167,10 +173,14 @@ export function FieldsGroups({ at }: { at: number }) {
   if (at === 3) return (
     <Col className="!gap-[0.5em]">
       <Title className="!mb-0">Wrong values on each wrong invoice</Title>
-      <div role="img" aria-label={`${IMAGE.wrongValues} wrong values on ${IMAGE.wrongInvoices} invoices. Two invoices hold ${IMAGE.worstTwo} of them.`} className="flex h-[10em] w-full items-end justify-center gap-[0.18em] border-b-[1.5px] border-muted-foreground">
-        {PER_INVOICE.map((n, i) => (
-          <span key={i} className="sc-rise flex w-[0.6em] flex-col-reverse gap-[1px]" style={wait(i * 40)}>
-            {Array.from({ length: n }, (_, k) => <i key={k} className={cn("block h-[0.55em] rounded-[1px]", i < 2 ? "bg-bad" : "bg-foreground/55")} />)}
+      <div role="img" aria-label={`${IMAGE.wrongValues} wrong values on ${IMAGE.wrongInvoices} invoices. Two invoices hold ${IMAGE.worstTwo} of them.`} className="flex w-full items-end justify-center gap-[0.12em] border-b-[1.5px] border-muted-foreground pb-[0.1em] [--cell:0.66em]">
+        {[PER_INVOICE.slice(0, 2), PER_INVOICE.slice(2)].map((group, g) => (
+          <span key={g} className={cn("flex items-end gap-[0.12em]", g === 0 && "mr-[0.3em] rounded border-[2px] border-foreground p-[0.15em]")}>
+            {group.map((n, i) => (
+              <span key={i} className="sc-rise flex flex-col gap-[1px]" style={wait((g * 2 + i) * 40)}>
+                {Array.from({ length: n }, (_, k) => <Cell key={k} look="wrong" />)}
+              </span>
+            ))}
           </span>
         ))}
       </div>
@@ -182,6 +192,49 @@ export function FieldsGroups({ at }: { at: number }) {
       <Title className="!mb-0">Your test set, invoice by invoice</Title>
       <Grid>{[...FIRST.wrong].map((_, i) => <Cell key={i} look={judged(FIRST, i)} ms={i * 6} />)}</Grid>
       <Box on ms={700}>{IMAGE.allRight} of {N} right</Box>
+    </Col>
+  );
+}
+
+/* ---------- a value that is not printed ---------- */
+export function FieldsFilled({ at }: { at: number }) {
+  if (at === 0) return (
+    <Col className="!gap-[0.6em] [--cell:1.6em]">
+      <Title className="!mb-0">{MISSING.n} pages, each with one value not printed</Title>
+      <Grid>{[...LEFT_EMPTY].map((f, i) => <Cell key={i} look={f === "1" ? "right" : "wrong"} ms={i * 30} />)}</Grid>
+      <p className="t-small flex flex-wrap justify-center gap-x-[1.2em] [--cell:0.9em]"><Key look="right">field left empty: {MISSING.leftEmpty}</Key><Key look="wrong">field filled: {MISSING.n - MISSING.leftEmpty}</Key></p>
+    </Col>
+  );
+  if (at === 1) return (
+    <Col className="!gap-[0.6em]">
+      <p className="t-small w-full rounded-lg border-[1.5px] border-foreground bg-accent px-[0.7em] py-[0.4em] text-left font-medium" {...now(true)}>{NAMED.rule}</p>
+      <Small className="self-start font-semibold">{MISSING.numbers} pages with no invoice number: an order number written there</Small>
+      <Count name="before" n={MISSING.orderAsNumber} of={MISSING.numbers} ms={300} />
+      <Count name="with the three sentences" n={NAMED.orderAsNumber} of={MISSING.numbers} ms={600} />
+    </Col>
+  );
+  if (at === 2) return (
+    <Col className="!gap-[0.6em] [--cell:1.6em]">
+      <Title className="!mb-0">{MISSING.dates} pages with no invoice date</Title>
+      {([["before", MISSING.dueAsDate], ["with the three sentences", NAMED.dueAsDate]] as const).map(([name, n], k) => (
+        <div key={name} className="flex flex-col items-center gap-[0.25em]">
+          <p className="t-small">{name}: the date to pay by in <Code>date</Code> on <b>{n}</b></p>
+          <Grid cols={MISSING.dates}>{Array.from({ length: MISSING.dates }, (_, i) => <Cell key={i} look={i < n ? "wrong" : "right"} ms={k * 400 + i * 40} />)}</Grid>
+        </div>
+      ))}
+    </Col>
+  );
+  const r = LOOK_ALIKE.noOrder;
+  return (
+    <Col className="!gap-[0.5em]">
+      <div className="w-full rounded-lg border bg-card px-[0.7em] py-[0.35em] text-left">
+        <p className="t-small text-muted-foreground">in our instructions</p>
+        <p className="t-small font-mono">order_number: the number of our own order, such as <b className={MARKED}>{r.order_number}</b>.</p>
+      </div>
+      <p className="t-small sc-in rounded-sm border border-control-border bg-card px-[0.7em] py-[0.3em]" style={wait(300)}>a page with no order number</p>
+      <Down ms={500} />
+      <Field name="order_number" value={r.order_number} wrong lit ms={700} />
+      <Count name="pages with no order number" n={LIKE.exampleAsOrder} of={LIKE.noOrder} ms={900} />
     </Col>
   );
 }
@@ -268,15 +321,30 @@ const WayDown = ({ name, steps, ms }: { name: string; steps: string[]; ms: numbe
     ))}
   </div>
 );
-const WRONG_IN = (flags: string) => ids(flags).filter((i) => FIRST.wrong[i] === "1").length;
-/** The boxes that passed the sums, with those that one way takes beside them. */
-const Taken = ({ flags, prefix, name, person, after, row }: { flags: string; prefix: string; name: ReactNode; person: string; after: ReactNode; row?: boolean }) => (
-  <div className="flex flex-col items-center gap-[0.2em]">
-    <p className="t-small font-semibold">{name}</p>
-    <Invoices stack={!row} prefix={prefix} box={FIRST} cell="var(--small)" look={(i) => judged(FIRST, i)} empty={(i) => FIRST.sums[i] === "1"} person={`${person}: ${ids(flags).length}`} sent={[{ name: null, flags }]} />
-    <p className="t-small">{after}</p>
-  </div>
-);
+/** How often a pick by chance holds each number of wrong ones. The bar of the second read is filled and named. */
+const Chances = ({ found }: { found: number }) => {
+  const top = Math.max(...CHANCES.map((c) => c.percent));
+  const name = (c: (typeof CHANCES)[number]) => (c.from === c.to ? String(c.from) : c.from === 0 ? `${c.to} or less` : `${c.from} or ${c.to}`);
+  const percent = (p: number) => `${p < 3 ? p : Math.round(p)}%`;
+  return (
+    <div role="img" aria-label={`Wrong ones in a pick by chance: ${CHANCES.map((c) => `${name(c)} in ${percent(c.percent)}`).join(", ")}. The second read found ${found}.`} className="w-full">
+      <div className="flex h-[13em] items-end justify-center gap-[0.3em] border-b-[1.5px] border-muted-foreground">
+        {CHANCES.map((c, i) => (
+          <div key={c.from} aria-hidden="true" className="flex h-full min-w-0 flex-1 flex-col justify-end">
+            <p className="t-small text-center font-semibold tabular-nums">{percent(c.percent)}</p>
+            <i className={cn("sc-rise block rounded-t-[3px] border-[1.5px]", c.from === found ? "border-foreground bg-foreground" : "border-muted-foreground bg-card")} style={{ height: `${(78 * c.percent) / top}%`, ...wait(i * 80) }} />
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" className="mt-[0.2em] flex justify-center gap-[0.3em]">
+        {CHANCES.map((c) => <p key={c.from} className={cn("t-small min-w-0 flex-1 text-center leading-tight tabular-nums", c.from === found && "font-bold")}>{name(c)}</p>)}
+      </div>
+      <div aria-hidden="true" className="flex justify-center gap-[0.3em]">
+        {CHANCES.map((c) => <p key={c.from} className="t-small relative h-[1.5em] min-w-0 flex-1">{c.from === found ? <b className="absolute top-0 left-1/2 -translate-x-1/2 whitespace-nowrap">↑ the second read: {found}</b> : null}</p>)}
+      </div>
+    </div>
+  );
+};
 export function FieldsSecond({ at }: { at: number }) {
   if (at === 0) return (
     <Col className="!gap-[0.35em]">
@@ -314,18 +382,17 @@ export function FieldsSecond({ at }: { at: number }) {
     );
   }
   if (at === 3) return (
-    <Col className="!max-w-[44em] !gap-[0.4em] [--small:0.8em] max-[899px]:[--small:0.52em]">
-      <Title className="!mb-0 max-[899px]:hidden">{A.second.n} of the {A.afterSums.n}, taken two ways</Title>
-      <div className="flex w-full items-start justify-center gap-x-[2.5em] gap-y-[0.3em] max-[899px]:flex-col max-[899px]:items-center">
-        <Taken prefix="second" flags={FIRST.second!} name="by the second read" person="to a person" after={<>wrong ones among them: <b>{WRONG_IN(FIRST.second!)}</b></>} />
-        <Taken prefix="chance" flags={FIRST.chance!} name="by chance, one draw" person="picked" after={<>wrong ones among them: <b>{WRONG_IN(FIRST.chance!)}</b></>} />
-      </div>
+    <Col className="!gap-[0.5em]">
+      <Title className="!mb-0">Wrong ones in a pick of {A.second.n} by chance</Title>
+      <Chances found={A.second.wrong} />
       <p className="t-small text-center">on average, a pick by chance takes about {A.second.byChance}</p>
     </Col>
   );
   if (at === 4) return (
     <Col className="!gap-[0.6em] [--small:0.9em] max-[899px]:[--small:0.75em]">
-      <Taken row prefix="second" flags={FIRST.second!} name="of those that passed the sums" person="to a person" after={<>right ones stopped: <b>{A.second.right}</b> of {A.afterSums.right}</>} />
+      <p className="t-small font-semibold">of those that passed the sums</p>
+      <Invoices prefix="second" box={FIRST} cell="var(--small)" look={(i) => judged(FIRST, i)} empty={(i) => FIRST.sums[i] === "1"} person={`to a person: ${ids(FIRST.second!).length}`} sent={[{ name: null, flags: FIRST.second! }]} />
+      <p className="t-small">right ones stopped: <b>{A.second.right}</b> of {A.afterSums.right}</p>
       <p className="t-small w-full rounded-md border bg-card px-[0.6em] py-[0.2em] text-center">new invoices: <b>{B.second.n}</b> stopped, <b>{B.second.wrong}</b> wrong ones, by chance about <b>{B.second.byChance}</b></p>
       <p className="t-small flex justify-center gap-[1em]"><Key look="right">read right</Key><Key look="wrong">a wrong value</Key></p>
     </Col>

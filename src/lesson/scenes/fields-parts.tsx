@@ -40,8 +40,8 @@ export type Place = "head" | "number" | "date" | "order" | "due" | "supplier" | 
 /** A value on the sheet: one of the places, or the quantity, price or amount of one line. */
 export type Spot = Place | `${"q" | "p" | "a"}${number}`;
 const Stub = ({ className }: { className?: string }) => <i aria-hidden="true" className={cn("block h-[0.2rem] rounded-full bg-track min-[900px]:hidden", className)} />;
-/** A marked place on the paper. */
-const MARKED = "rounded-[0.2em] outline-2 outline-offset-1 outline-foreground outline-dashed font-bold";
+/** A marked place on the paper. An underline takes no room, so it never touches the text next to it. */
+export const MARKED = "rounded-[0.15em] bg-accent px-[0.15em] font-bold underline decoration-dashed decoration-2 underline-offset-[0.15em]";
 
 /**
  * One invoice as the page prints it. It stands at the same place in every picture. On a phone, only the places of `full`
@@ -52,6 +52,9 @@ export function Sheet({ of: invoice, full, marked = [], notes = {}, total, class
   const show = (p: Place) => !full || full.includes(p) || (p.startsWith("line") && full.includes("lines")) || (["number", "date", "order", "due"].includes(p) && full.includes("head"));
   const hide = (p: Place) => (show(p) ? undefined : "max-[899px]:hidden");
   const at = (p: Spot) => (marked.includes(p) ? MARKED : undefined);
+  const cell = (p: Spot, value: ReactNode) => <span className={at(p)}>{value}</span>;
+  // A phone has no height for an empty head.
+  const head = show("number") || show("total") || show("due");
   const amount = (name: "net" | "tax", label: string) => (
     <div>
       <p className={cn("text-right", hide(name))}>{label}: <span className={cn("tabular-nums", at(name))}>EUR {money(printed[name])}</span></p>
@@ -60,12 +63,12 @@ export function Sheet({ of: invoice, full, marked = [], notes = {}, total, class
   );
   return (
     <div role="group" aria-label={`Invoice ${printed.invoice_number} of ${printed.supplier}`} className={cn("flex w-full flex-col gap-[0.35em] rounded-sm border border-control-border bg-card px-[0.8em] py-[0.6em] text-left text-[0.86em] leading-snug max-[899px]:text-[max(var(--smallest),0.8em)]", className)}>
-      <div className="flex items-start justify-between gap-[0.6em]">
+      <div className={cn("flex items-start justify-between gap-[0.6em]", !head && "max-[899px]:hidden")}>
         <div>
           <p className="text-[1.45em] leading-none font-bold">Invoice</p>
           <div className="mt-[0.25em]">
             {([["number", "Number", printed.invoice_number], ["date", "Issued", shown.date], ["order", "Order", shown.order]] as const).map(([p, label, value]) => (
-              <p key={p} className={hide(p)}>{label}: <span className={at(p)}>{value}</span></p>
+              <p key={p} className={cn("whitespace-nowrap", hide(p))}>{label}: <span className={at(p)}>{value}</span></p>
             ))}
             {show("number") ? null : <Stub className="mt-[0.3em] w-[7em]" />}
           </div>
@@ -73,7 +76,7 @@ export function Sheet({ of: invoice, full, marked = [], notes = {}, total, class
         <div className="shrink-0 rounded-sm bg-muted px-[0.6em] py-[0.35em]">
           <div className={hide("total")}>
             <p className="mb-[0.1em] text-[0.95em]">Amount due</p>
-            <p className={cn("text-[1.35em] leading-tight font-bold tabular-nums", at("total"))}>{total ?? <>EUR {money(printed.total)}</>}</p>
+            <p className="text-[1.35em] leading-tight font-bold tabular-nums">{cell("total", total ?? <>EUR {money(printed.total)}</>)}</p>
           </div>
           {show("total") ? null : <Stub className="my-[0.4em] w-[6em]" />}
           <p className={cn("mt-[0.1em]", hide("due"))}>Due <span className={at("due")}>{shown.due}</span></p>
@@ -81,7 +84,7 @@ export function Sheet({ of: invoice, full, marked = [], notes = {}, total, class
       </div>
       <table className="w-full border-separate tabular-nums" style={{ borderSpacing: "0 0.12em" }}>
         <thead className={printed.lines.some((_, i) => show(`line${i + 1}`)) ? undefined : "max-[899px]:hidden"}>
-          <tr className="font-semibold"><th className="pr-[0.4em] text-right">Amount</th><th className="text-left">Description</th><th className="text-right">Price</th><th className="pl-[0.4em] text-right">Qty</th></tr>
+          <tr className="font-semibold"><th className="pr-[0.8em] text-right">Amount</th><th className="text-left">Description</th><th className="text-right">Price</th><th className="pl-[0.6em] text-right">Qty</th></tr>
         </thead>
         <tbody>
           {printed.lines.map((l, i) => {
@@ -89,10 +92,10 @@ export function Sheet({ of: invoice, full, marked = [], notes = {}, total, class
             return (
               <Fragment key={p}>
                 <tr {...now(!!full?.includes(p))} className={cn("bg-panel", hide(p))}>
-                  <td className={cn("pr-[0.4em] text-right", at(`a${i + 1}`))}>{money(l.amount)}</td>
-                  <td className="truncate">{l.description}</td>
-                  <td className={cn("text-right", at(`p${i + 1}`))}>{money(l.unit_price)}</td>
-                  <td className={cn("pl-[0.4em] text-right", at(`q${i + 1}`))}>{l.quantity}</td>
+                  <td className="pr-[0.8em] text-right">{cell(`a${i + 1}`, money(l.amount))}</td>
+                  <td className="max-w-0 min-w-[6em] truncate w-full">{l.description}</td>
+                  <td className="text-right whitespace-nowrap">{cell(`p${i + 1}`, money(l.unit_price))}</td>
+                  <td className="pl-[0.6em] text-right">{cell(`q${i + 1}`, l.quantity)}</td>
                 </tr>
                 {show(p) ? null : <tr className="min-[900px]:hidden"><td colSpan={4}><Stub className="w-full" /></td></tr>}
               </Fragment>
@@ -156,7 +159,7 @@ export const Grid = ({ children, cols = 10, className }: { children: ReactNode; 
 export const Key = ({ look, children }: { look: Look; children: ReactNode }) => <span className="inline-flex items-center gap-[0.35em] [--cell:0.9em]"><Cell look={look} />{children}</span>;
 
 /** The boxes of one set, as the flags of the measuring script give them. */
-export interface Flags { set: string; wrong: string; sums: string; own: string; second?: string; chance?: string; sample?: string }
+export interface Flags { set: string; wrong: string; sums: string; own: string; second?: string; same?: string; sample?: string }
 export const ids = (flags: string) => [...flags].map((f, i) => [f, i] as const).filter(([f]) => f === "1").map(([, i]) => i);
 export const judged = (box: Flags, i: number): Look => (box.wrong[i] === "1" ? "wrong" : "right");
 
@@ -192,6 +195,31 @@ export const Page = ({ className, children }: { className?: string; children?: R
   <span aria-hidden="true" className={cn("flex h-[3.4em] w-[2.6em] flex-col gap-[0.25em] rounded-sm border border-control-border bg-card p-[0.3em]", className)}>
     {children ?? <><i className="h-[0.18em] w-2/3 rounded-full bg-muted-foreground" /><i className="h-[0.18em] rounded-full bg-track" /><i className="h-[0.18em] rounded-full bg-track" /><i className="mt-auto h-[0.18em] w-1/2 self-end rounded-full bg-muted-foreground" /></>}
   </span>
+);
+/** The six layouts of the invoices, as small pages. */
+export const Layouts = ({ n, mark, className }: { n: number; mark?: number; className?: string }) => (
+  <div className={cn("flex justify-center gap-[0.4em]", className)}>
+    {Array.from({ length: n }, (_, i) => (
+      <Page key={i} className={cn("h-[2.8em] w-[2.2em]", i === mark && "border-[2px] border-foreground bg-accent")}>
+        <i className={cn("h-[0.18em] rounded-full bg-muted-foreground", ["w-2/3", "w-1/2 self-center", "w-1/3", "w-full", "w-1/2", "w-2/3 self-end"][i])} />
+        <i className={cn("rounded-[1px]", i === mark ? "bg-muted-foreground" : "bg-track", ["h-[0.9em]", "h-[0.5em]", "h-[1.1em] w-2/3 self-end", "h-[0.18em]", "h-[0.6em] w-1/2 self-end", "h-[0.4em]"][i])} />
+        <i className="h-[0.18em] rounded-full bg-track" />
+      </Page>
+    ))}
+  </div>
+);
+/** A count out of a whole, with a bar. */
+export const Count = ({ name, n, of, ms = 0 }: { name: ReactNode; n: number; of: number; ms?: number }) => (
+  <div className="sc-fade w-full text-left" style={wait(ms)}>
+    <p className="t-small flex justify-between gap-[0.6em]"><span>{name}</span><b className="whitespace-nowrap tabular-nums">{n} of {of}</b></p>
+    <span aria-hidden="true" className="block h-[0.8em] rounded-[3px] border border-muted-foreground"><i className="sc-bar block h-full rounded-[2px] bg-foreground" style={{ width: `${(100 * n) / of}%`, ...wait(ms + 100) }} /></span>
+  </div>
+);
+/** One field of a read, with its name. */
+export const Field = ({ name, value, wrong, lit, ms }: { name: string; value: string; wrong?: boolean; lit?: boolean; ms?: number }) => (
+  <div {...now(!!lit)} className={cn("sc-in flex w-full items-center justify-between gap-[0.6em] rounded-md border bg-card px-[0.6em] py-[0.25em] text-left", lit && "border-[1.5px] border-foreground bg-accent")} style={wait(ms ?? 0)}>
+    <span className="t-small font-mono">{name}</span><span className="flex items-center gap-[0.4em] font-semibold tabular-nums">{value}{wrong ? <Sign ok={false} /> : null}</span>
+  </div>
 );
 /** A way from the top to the bottom, box by box. */
 export const Way = ({ steps, step = 250 }: { steps: ReactNode[]; step?: number }) => (

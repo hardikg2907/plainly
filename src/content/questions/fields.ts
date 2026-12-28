@@ -4,8 +4,8 @@ export const question: Question = {
   id: "fields", topic: "Document extraction", text: "How do you turn 10,000 invoices into rows, and know which ones are wrong?",
   followUp: { from: 0, more: [] },
   parts: [
-    { name: "Read and extract", text: "Give a multimodal model a picture of each page, or take out the text first with parsing or OCR. The model fills a schema with the fields. Its instructions say to copy each value as it is printed, and to write null when there is none." },
-    { name: "Check the sums", text: "Bring each value into one form, and count money in whole cents. Check each line, the lines against the net, and net plus tax against the total. Give each cost, such as a discount, a field of its own." },
+    { name: "Read and extract", text: "Give a multimodal model a picture of each page, or take out the text first with parsing or OCR. The model fills a schema with the fields. Its instructions say to copy each value as it is printed, and to write null when there is none. Give a value that looks like a wanted one, such as the due date, a field of its own." },
+    { name: "Check the sums", text: "Bring each value into one form, and count money in whole cents. Check each line, the lines against the net, and net plus tax against the total. Give each cost, such as a discount, a field of its own. Let a person look when the two dates are the same day." },
     { name: "Ask your own data", text: "Look up the supplier, your own order numbers and the form of the supplier’s invoice numbers. Look for the same invoice in your books. Write these checks down, then try them on invoices that you did not use to choose them." },
     { name: "A person and a sample", text: "Send what fails to a person, and show the page before the model’s value. A person also checks a random part of the accepted ones. Add a second read only when on your test set it stops many wrong ones and few right ones." },
   ],

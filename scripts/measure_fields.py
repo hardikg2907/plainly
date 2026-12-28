@@ -6,7 +6,7 @@
 # With --ask, it makes the invoices again (scripts/fields_invoices.py) and asks qwen3.5:2b in Ollama, which takes
 # about two hours. That needs Tesseract:
 # Run: uv run --python 3.13 --with reportlab==4.4.4 --with pypdfium2 --with pillow --with pdfplumber python scripts/measure_fields.py --ask
-import base64, datetime, json, pathlib, random, re, subprocess, sys, urllib.request
+import base64, datetime, json, math, pathlib, random, re, subprocess, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KEPT = ROOT / "src/data/fields-answers.json"
@@ -62,9 +62,11 @@ RUNS = {
     "bare": ("image", "faults", "", {}),
     "named": ("image", "named", LAST + " " + NAMED, {}),
     "like": ("image", "named", LAST, {}),
+    # The look-alike fields again, on every invoice of a set.
+    "twin": ("image", "all", LAST, {}),
 }
 # The runs of each set of invoices.
-SETS = {"first": list(RUNS), "new": ["image", "text"]}
+SETS = {"first": [r for r in RUNS if r != "twin"], "new": ["image", "text", "twin"]}
 
 
 def request(kind, content, last=LAST, extra={}, like=False):
@@ -120,7 +122,7 @@ def ask(data):
             block["runs"][run] = {}
             for row in chosen(block["invoices"], which):
                 content = row["text"] if kind == "text" else (folder / row["image"]).read_bytes()
-                block["runs"][run][row["id"]] = chat(request(kind, content, last, extra, run == "like"))
+                block["runs"][run][row["id"]] = chat(request(kind, content, last, extra, run in ("like", "twin")))
             print(name, run, len(block["runs"][run]), flush=True)
         data["sets"][name] = block
 
@@ -246,12 +248,18 @@ def differ(a, b):
 
 # ---- the counts ----
 
-def stops(block):
-    """Which invoices of one set each check stops. The image read is booked."""
+def same_day(answer):
+    """True when a read with the look-alike fields has one day in both date fields."""
+    day = read(answer)["date"]
+    return day is not None and one(json.loads(answer)["due_date"], date) == day
+
+
+def stops(block, booked="image"):
+    """Which invoices of one set each check stops. The read named `booked` is booked."""
     rows = {r["id"]: r for r in block["invoices"]}
     mix = [i for i, r in rows.items() if r["main"]]
-    reads = {name: {i: read(answer) for i, (answer, _, _) in block["runs"][name].items()} for name in ("image", "text") if name in block["runs"]}
-    first = reads["image"]
+    reads = {name: {i: read(answer) for i, (answer, _, _) in block["runs"][name].items()} for name in (booked, "text") if name in block["runs"]}
+    first = reads[booked]
     bad = {i for i in mix if wrong_values(first[i], printed(rows[i]["printed"]))}
 
     failed = [i for i in mix if sum_fails(first[i])]
@@ -269,7 +277,7 @@ def stops(block):
     }
     own = [i for i in after_sums if any(sign(first[i]) for sign in signs.values())]
     accepted = [i for i in after_sums if i not in own]
-    second = [i for i in after_sums if differ(first[i], reads["text"][i])] if "text" in reads else None
+    second = [i for i in after_sums if differ(first[i], reads["text"][i])] if booked == "image" and "text" in reads else None
     return {"rows": rows, "mix": mix, "first": first, "bad": bad, "failed": failed, "null": null, "stopped": stopped,
             "afterSums": after_sums, "signs": signs, "own": own, "accepted": accepted, "second": second}
 
@@ -294,11 +302,23 @@ def checks(block):
     if second is not None:
         out["second"] = {**count(second), "byChance": round(len(second) * len(bad & set(after_sums)) / len(after_sums)),
                          "sent": count(stopped + second), "accepted": count([i for i in after_sums if i not in second])}
+    if "twin" in block["runs"]:
+        out["twin"] = twin(block)[1]
     return out
 
 
-# The seeds of the two draws that the pictures show. Fixed before the draws were seen.
-CHANCE_SEED = SAMPLE_SEED = 1
+def twin(block):
+    """The read with the look-alike fields, and then one check more: the same day in both date fields."""
+    s = stops(block, "twin")
+    bad = s["bad"]
+    count = lambda ids: {"n": len(ids), "wrong": len(bad & set(ids)), "right": len(set(ids) - bad)}
+    same = [i for i in s["accepted"] if same_day(block["runs"]["twin"][i][0])]
+    left = [i for i in s["accepted"] if i not in same]
+    return {**s, "same": same, "left": left}, {"sums": count(s["stopped"]), "own": count(s["own"]), "accepted": count(s["accepted"]), "sameDay": count(same), "left": count(left)}
+
+
+# The seed of the draw of the sample that a picture shows. Fixed before the draw was seen.
+SAMPLE_SEED = 1
 PICKED = 10
 
 
@@ -313,9 +333,13 @@ def pictures(data):
                "sums": flags(mix, set(s["stopped"])), "own": flags(mix, set(s["own"]))}
         if s["second"] is not None:
             box["second"] = flags(mix, set(s["second"]))
-            box["chance"] = flags(mix, set(random.Random(CHANCE_SEED).sample(s["afterSums"], len(s["second"]))))
-            box["sample"] = flags(mix, set(random.Random(SAMPLE_SEED).sample(s["accepted"], PICKED)))
         out["boxes"][name] = box
+    # The new invoices once more, read with the look-alike fields. The sample comes from those that every check accepts.
+    s = twin(data["sets"]["new"])[0]
+    mix = s["mix"]
+    out["boxes"]["twin"] = {"set": out["boxes"]["new"]["set"], "wrong": flags(mix, s["bad"]), "sums": flags(mix, set(s["stopped"])),
+                            "own": flags(mix, set(s["own"])), "same": flags(mix, set(s["same"])),
+                            "sample": flags(mix, set(random.Random(SAMPLE_SEED).sample(s["left"], PICKED)))}
 
     first, new = stops(data["sets"]["first"]), stops(data["sets"]["new"])
     rows = first["rows"]
@@ -343,9 +367,22 @@ def pictures(data):
                    "orders": [rows[i]["shown"]["order"] for i in ("c01", "m01", "c02")],
                    "earlier": [r["right"]["invoice_number"] for r in rows.values() if r["right"]["invoice_number"].startswith(letters + "-")][:3]}
 
+    out["chances"] = chances(first)
+
     broken = [i for i, r in rows.items() if r["set"] == "wrong"]
     out["repaired"] = flags(broken, {i for i in broken if first["first"][i][rows[i]["note"]["wrong"]] == rows[i]["right"][rows[i]["note"]["wrong"]]})
     return out
+
+
+def chances(s):
+    """How many wrong ones a pick by chance holds, when it takes as many as the second read did. Exact, in percent."""
+    total, wrong, taken = len(s["afterSums"]), len(s["bad"] & set(s["afterSums"])), len(s["second"])
+    share = {k: 100 * math.comb(wrong, k) * math.comb(total - wrong, taken - k) / math.comb(total, taken) for k in range(wrong + 1)}
+    # The rare counts at both ends stand together.
+    low = next(k for k in share if share[k] >= 5)
+    high = max(k for k in share if share[k] >= 5)
+    groups = [(0, low - 1)] + [(k, k) for k in range(low, high + 1)] + [(high + 1, wrong)]
+    return [{"from": a, "to": b, "percent": round(sum(share[k] for k in range(a, b + 1)), 1)} for a, b in groups]
 
 
 def counts(data):
@@ -381,9 +418,11 @@ def counts(data):
         "dateInNumber": len(doubled), "example": json.loads(runs["image"][doubled[0]][0])["invoice_number"],
     }
 
-    # Which invoices each of the three sums catches while the other two pass.
+    # The wrong reads that each of the three sums finds while the other two pass. A sum that fails only because the
+    # page itself is wrong finds no mistake of the read, so it does not count.
     failed = {i: sums(reads["image"][i]) for i in mix}
-    out["alone"] = {k: [i for i in mix if failed[i][k] and sum(failed[i].values()) == 1 and wrong["image"][i]] for k in ("line", "net", "total")}
+    out["alone"] = {k: [i for i in mix if failed[i][k] and sum(failed[i].values()) == 1 and wrong["image"][i] and not sums(want[i])[k]]
+                    for k in ("line", "net", "total")}
 
     out["checks"] = {name: checks(data["sets"][name]) for name in SETS}
 
@@ -402,11 +441,11 @@ def counts(data):
                     "dueAsDate": sum(due("named", i) for i in no_date)}
 
     raw = {i: json.loads(answer) for i, (answer, _, _) in runs["like"].items()}
-    same_day = lambda i: reads["like"][i]["date"] is not None and one(raw[i]["due_date"], date) == reads["like"][i]["date"]
+    both = lambda i: same_day(runs["like"][i][0])
     no_order = [i for i in raw if rows[i]["layout"] in NO_ORDER]
     out["like"] = {
-        "leftEmpty": empty("like"), "dueAsDate": sum(due("like", i) for i in no_date), "sameDay": sum(same_day(i) for i in no_date),
-        "clean": len(AGAIN), "sameDayClean": sum(same_day(i) for i in AGAIN),
+        "leftEmpty": empty("like"), "dueAsDate": sum(due("like", i) for i in no_date), "sameDay": sum(both(i) for i in no_date),
+        "clean": len(AGAIN), "sameDayClean": sum(both(i) for i in AGAIN),
         "cleanBefore": sum(not wrong["image"][i] for i in AGAIN), "cleanAfter": sum(not wrong["like"][i] for i in AGAIN),
         "noOrder": len(no_order), "exampleAsOrder": sum(raw[i]["order_number"] == EXAMPLE_ORDER for i in no_order),
     }
@@ -439,7 +478,9 @@ def counts(data):
     # The invoices that the lesson shows, as printed and as the model wrote them.
     shown = lambda i: {"printed": rows[i]["printed"], "right": rows[i]["right"], "shown": rows[i]["shown"],
                        **{name: json.loads(runs[name][i][0]) for name in ("image", "text")}}
+    # c01 is read right and passes every check, so a picture can show it on its way into the books.
     out["examples"] = {i: shown(i) for i in ("c15", "m01", "w05")}
+    out["examples"]["c01"] = {**shown("c01"), "image": json.loads(runs["like"]["c01"][0])}
     # Without the schema, which the lesson shows in a form of its own.
     out["prompt"] = PROMPT + "\n" + LAST
     out["pictures"] = pictures(data)
