@@ -6,8 +6,7 @@ import { assemble, fillIn, gapsIn, isEmpty } from "../lesson/gaps";
 import runner from "./run.py?raw";
 import type { RunResult, Test } from "./types";
 
-/** This is the real Python, not a fake. */
-export async function startPython() {
+async function start() {
   const python = await loadPyodide();
   python.runPython(runner);
   const raw = python.globals.get("run") as (code: string, tests: string) => string;
@@ -16,7 +15,11 @@ export async function startPython() {
     prepare: python.globals.get("prepare") as (given: string, data: string) => void,
   };
 }
-export type Python = Awaited<ReturnType<typeof startPython>>;
+export type Python = Awaited<ReturnType<typeof start>>;
+
+let started: Promise<Python> | undefined;
+/** This is the real Python, not a fake. It starts once, because a start takes longer than most tests. */
+export const startPython = () => (started ??= start());
 
 /** The data files that a build names, as the site loads them. */
 export const dataOf = (step: BuildStep) => Object.fromEntries((step.data ?? []).map((name) => { const path = `public/data/${name}.json`; expect(existsSync(path), path).toBe(true); return [name, readFileSync(path, "utf8")]; }));
