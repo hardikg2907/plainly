@@ -151,7 +151,7 @@ export const lesson: Lesson = {
     },
     {
       id: "askeffort", kind: "choice",
-      ask: "Say two kinds of work need several steps, and steps first is wrong on 8 of 40 in each. In kind A, the request lacks the price list. In kind B, the list is there, but the model misses a rule when several apply. Where do you try more effort?",
+      ask: "Say steps first is wrong on 8 of 40 in two kinds of work. In kind A, the request lacks the price list. In kind B, the model has all it needs, but misses a rule when several apply. Where do you try more effort?",
       options: ["Kind A, without the list", "Kind B, with the missed rules", "Both, as they fail equally often"], ok: 1,
       miss: {
         0: "More thinking can’t find what is not in the request. Add the list first.",
