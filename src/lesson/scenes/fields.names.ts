@@ -2,7 +2,7 @@ import type { Named } from "@/content/types";
 
 /** The scenes of this lesson, by the file that draws them. */
 const SCENES = {
-  fields: ["fieldsTask", "fieldsSums", "fieldsTwo", "fieldsSilent", "fieldsSample", "fieldsWhole", "fieldsWhy", "fieldsForm", "fieldsGroups", "fieldsPage", "fieldsScore", "fieldsAgain", "fieldsCost", "fieldsPeople"],
+  fields: ["fieldsTask", "fieldsSums", "fieldsNosum", "fieldsOwn", "fieldsMissing", "fieldsSample", "fieldsWhole", "fieldsWhy", "fieldsForm", "fieldsGroups", "fieldsPage", "fieldsSecond", "fieldsScore", "fieldsCost", "fieldsPeople"],
 } as const;
 export default SCENES;
 

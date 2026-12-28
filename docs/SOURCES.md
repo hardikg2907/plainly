@@ -1112,27 +1112,34 @@ The lesson `fields` of the chapter “LLM APIs and prompting”. Checked on 28 D
 | beat, popover | A person checks the doubtful case. | fact | supported | [Microsoft, accuracy and confidence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/concept/accuracy-confidence): “whether to automatically accept the prediction or flag it for human review”. |
 | popover | The share of cases that no person touches is often called straight-through processing. | fact | follows from | [Wikipedia, straight-through processing](https://en.wikipedia.org/wiki/Straight-through_processing): a process with no step by hand. |
 | beat, popover, source | A batch API costs half, can take up to 24 hours, and its answers can come in any order. Match them by your own id. | fact | supported | [Anthropic, batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing): “cutting costs by 50 percent”, “after 24 hours, whichever comes first”, “Batch results can be returned in any order”. [OpenAI, batch](https://developers.openai.com/api/docs/guides/batch): “50% lower costs”, “a 24-hour completion window”, “output line order may not match the input line order”. |
-| beat, source | Checking by eye made about 30 times as many errors as typing twice, and was not clearly better than typing once. | number | supported | [Barchard and Pace, 2011](https://doi.org/10.1016/j.chb.2011.04.004): “Visual checking resulted in 2958% more errors than double entry, and was not significantly better than single entry.” 195 students typed data sheets. |
 | beat, source | People tend to follow what a machine suggests, also when it is wrong. Training does not stop it. | fact | supported | [Parasuraman and Manzey, 2010](https://pubmed.ncbi.nlm.nih.gov/21077562/): “cannot be prevented by training or instructions”. |
-| beat | So let the person read the page before they see the model’s value. | advice | follows from | From the two rows above. Neither study used invoices, and we did not try it. |
 | beat, popover | With none wrong of n checked, up to about 3 ÷ n can still be wrong. | fact | follows from | The rule of three, at 95% confidence. See the lesson `measure`. |
 | beat | A computer stores most decimals a tiny bit off, and `232.64 + 7.76 == 240.40` is `False`. | fact | supported | [Python, floating point](https://docs.python.org/3/tutorial/floatingpoint.html): “most decimal fractions cannot be represented exactly as binary fractions.” The line was run. |
-| beat, guess | The image read got 97 of 100 values and 77 of 100 invoices right. The text read took the buyer for the supplier 45 times, and no invoice was right in three layouts. | measured | supported | `fields.json`: `image`, `text`, `values`, `invoices`, `sets`. |
-| beat, build | The counts of the three rules, and what each accepted wrong. | measured | supported | `fields.json`: `rules`, `second`. |
-| beat | A missing field was left empty 2 of 30 times. | measured | supported | `fields.json`: `missing`. |
-| beat | A rule that names the fields left 7 of the same 30 empty. The rule was written after the mistakes were seen. | measured | supported | `fields.json`: `named`. 23 pages still had a value that is not printed. |
-| beat, guess | A wrong sum was copied on 28 of 30, and repaired on 2, and copied on 28 without the last three sentences. | measured | supported | `fields.json`: `wrongSum`. |
+| beat | So show the page first, and let the person read the value there. | advice | follows from | From the row above. The study did not use invoices, and we did not try it. |
+| beat | A discount or a delivery cost needs a field of its own, or a right invoice fails the sum check. | fact | follows from | Net plus tax then does not give the total. |
+| beat, popover | A second read helps only when it is right where the first is wrong, and agrees where the first is right. | fact | follows from | The check stops an invoice where the two differ. |
+| beat | The same invoice can arrive twice. Look up its supplier and number in your books. | advice | follows from | No check of one page sees that the page came before. We did not try it. |
+| beat, guess | 97 of 100 values and 77 of 100 invoices right. 52 wrong values on 23 invoices, 29 of them on two. | measured | supported | `fields.json`: `image`, `values`, `invoices`. |
+| beat, build | The sums stop 16, and 14 of the 84 others are wrong. The checks against the shop’s data stop 9, all wrong, and 5 of 75 are left wrong. | measured | supported | `fields.json`: `checks.first`. These checks were chosen after the mistakes were seen. |
+| beat | On 100 new invoices, with the checks written first: 16 wrong after the sums, the data stops 13, all wrong, and 3 of 71 are left wrong. | measured | supported | `fields.json`: `checks.new`. |
+| beat | A value that is not printed was left empty on 2 of 30 pages. Three sentences more ended the 5 order numbers, and left all 8 dates to pay by. | measured | supported | `fields.json`: `missing`, `named`. |
+| beat | With a field for each look-alike, the two dates were the same on 8 of 8, and on 0 of 20 clean pages. The example `PO-1234` came back on 19 of 19 pages with no order number. | measured | supported | `fields.json`: `like`. |
+| beat | On one layout, 5 of 13 invoices were right, and 7 had number and date in the invoice number. | measured | supported | `fields.json`: `worstLayout`. |
+| beat, guess | A wrong sum was copied on 28 of 30, and repaired on 2. | measured | supported | `fields.json`: `wrongSum`. |
+| beat, guess | The second read stops 58 of the 84, with 10 of the 14 wrong ones and 48 right ones. A pick by chance holds about 10. The text read is right on 26 of 100. | measured | supported | `fields.json`: `checks.first.second`, `text`. |
+| beat | The same text read again repeated 116 of 218 wrong values. | measured | supported | `fields.json`: `again`. |
 | beat | The model said “high” on all 100, also on the 23 wrong ones. | measured | supported | `fields.json`: `confidence`. |
-| beat | The list of suppliers marks 62 wrong text reads and no right one. The order numbers find 2 of 4. | measured | supported | `fields.json`: `supplierCheck`, `orderCheck`. |
 | beat | A picture takes 2,611 tokens, and the text 733, for one invoice. | measured | supported | `fields.json`: `tokens`. |
-| beat | Added as decimals, 23 right nets did not equal their lines. | measured | supported | `fields.json`: `decimals`. |
+| beat | Added as decimals, more than 20 right nets did not equal their lines. The exact count depends on the Python version. | measured | supported | `fields.json`: `decimals`. |
+| case | On 20 bad scans, the text read was wrong on 20, and the image read right on 16. | measured | supported | `fields.json`: `text`, `image`, `sets`. |
 
 Conditions of these measurements:
-- 100 invoices made by `scripts/fields_invoices.py`: one page each, six layouts, invented suppliers, printed in English with German, French or English number and date styles. 60 clean, 20 with a bad scan, 10 with a value not printed, 10 with a wrong printed sum. 40 more invoices, not among the 100, test missing values and wrong sums.
+- Two sets of invoices made by `scripts/fields_invoices.py`, with other random numbers: one page each, six layouts, eight invented suppliers, German, French or English number and date styles. Each set of 100 has 60 clean, 20 with a bad scan, 10 with a value not printed and 10 with a wrong printed sum. The first set has 40 more, only for missing values and wrong sums.
 - The model: `qwen3.5:2b` in Ollama 0.40.23, `/api/chat`, the schema in `format` and in the system prompt, thinking off, temperature 0, seed 1, `num_ctx` 8192, `num_predict` 900, `presence_penalty` 0, `repeat_penalty` 1. One run of each.
-- The rule that names the fields was written for the 30 pages with a value not printed, after their mistakes. So it is the best case for such a rule, and not a test on new pages. On 20 clean pages, 19 were all right before and after it.
-- The image read gets the page as a picture. The text read gets the text of the page: `pdfplumber` with layout for a PDF, and Tesseract 5.5.6 with its default settings for a scan. The sampled second read used temperature 1, seed 7, `top_k` 20 and `top_p` 0.95.
-- Not tested: real invoices, handwriting, other languages, a second page, the cloud services, a larger model, a better OCR, and a person who checks.
+- The checks against the shop’s data were chosen on the first set. They were written down before the model read the second set. In both sets, each supplier is on the list and uses one form of number, so no right invoice is stopped. That is the best case.
+- The three sentences that name the mistakes, and the two look-alike fields, were written for the 30 pages of the first set with a value not printed, after their mistakes. So they are the best case, and not a test on new pages. The same 20 clean pages were read again with each.
+- The image read gets the page as a picture. The text read gets the text of the page: `pdfplumber` with layout for a PDF, and Tesseract 5.5.6 with its default settings for a scan. The same read once more used temperature 1, seed 7, `top_k` 20 and `top_p` 0.95.
+- Not tested: real invoices, handwriting, other languages, a second page, a new supplier or a new form of number, the cloud services, a larger model, a better OCR, and a person who checks.
 
 ## Drills and projects
 

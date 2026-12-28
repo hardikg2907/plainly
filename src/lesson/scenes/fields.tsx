@@ -5,10 +5,13 @@ export function FieldsTask() {
 export function FieldsSums() {
   return <svg />;
 }
-export function FieldsTwo() {
+export function FieldsNosum() {
   return <svg />;
 }
-export function FieldsSilent() {
+export function FieldsOwn() {
+  return <svg />;
+}
+export function FieldsMissing() {
   return <svg />;
 }
 export function FieldsSample() {
@@ -29,10 +32,10 @@ export function FieldsGroups() {
 export function FieldsPage() {
   return <svg />;
 }
-export function FieldsScore() {
+export function FieldsSecond() {
   return <svg />;
 }
-export function FieldsAgain() {
+export function FieldsScore() {
   return <svg />;
 }
 export function FieldsCost() {

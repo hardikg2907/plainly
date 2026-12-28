@@ -9,7 +9,7 @@ export const cases: Check[] = [
     ] },
     { id: "fields-2", ask: "A read of a receipt passes all sum checks. The shop name in it is wrong. How can this happen?", ok: 1, options: [
       o("A sum check failed, and nobody noticed it", "The checks passed. A sum check can only fail on values that take part in a sum."),
-      o("A name takes part in no sum, so no sum check can see it", "Sums only tie numbers to each other. A name needs another sign, such as a second read or your own list."),
+      o("A name takes part in no sum, so no sum check can see it", "Sums only tie numbers to each other. A name needs another sign, such as your own list of suppliers."),
       o("The model always reads names worse than numbers", "You do not need that claim. Even a rare wrong name passes, as no sum uses it."),
     ] },
     { id: "fields-3", ask: "Your accepted invoices often hold a wrong delivery date. Both reads agree, and the page prints no delivery date. What helps most?", ok: 2, options: [
@@ -18,11 +18,11 @@ export const cases: Check[] = [
       o("Compare the date with the delivery log of your warehouse", "Your own data is outside the page and the model, so it can disagree with both reads."),
     ] },
     { id: "fields-4", ask: "You add a second read, and compare. The number of invoices sent to a person goes from 20 to 60 of 100. What must you find out before you keep it?", ok: 1, options: [
-      o("Whether the second read is right more often than the first", "The second read is only compared, so it does not need to be the better one. It needs to differ where the first is wrong."),
+      o("Whether the second read is right more often than the first", "Being better than the first is not needed. It must differ where the first is wrong, and agree where the first is right."),
       o("How many fewer wrong ones get booked, and what that is worth", "The price is 40 more checks by people. The gain is the wrong bookings that they stop."),
       o("Whether 60 of 100 is below the share that the model got wrong", "These are two different counts. A person can find fine invoices too, so no rule ties them."),
     ] },
-    { id: "fields-5", ask: "A person checks 300 accepted invoices, picked at random, and finds none wrong. What can you say about the rest?", ok: 2, options: [
+    { id: "fields-5", ask: "A person checks 300 accepted invoices, picked at random, and finds none wrong. With 95% confidence, what can you say about the rest?", ok: 2, options: [
       o("All of them are right, as 300 is a large sample", "A sample can miss rare wrong ones. No count of checks gives zero."),
       o("About 3 in 100 of them can still be wrong", "That is the limit after 100 checks. 300 checks narrow it."),
       o("Up to about 1 in 100 of them can still be wrong", "The rule of three gives 3 ÷ 300, which is 1 in 100."),
@@ -42,9 +42,9 @@ export const cases: Check[] = [
       o("Single calls, one after the other, in the order of the pages", "These cost full price, although nobody waits for them."),
       o("A batch API, and match the answers by their order", "A batch can return answers in any order. Order is no safe match."),
     ] },
-    { id: "fields-9", ask: "A supplier moves the total to another corner of the invoice. Your template read stops working, and a model read still finds it. What does this not tell you?", ok: 1, options: [
-      o("That the template needs work before it reads this supplier again", "It does tell you that: the template looks for the total in its old place."),
-      o("That the model reads every new layout right", "A model needs no template, but a layout can still change what it reads. Test it on your own pages."),
-      o("That the model did not depend on the place of the total", "The model found it, so it did not depend on that place alone."),
+    { id: "fields-9", ask: "A new check sends half of your invoices to people. Among them are half of all the wrong ones. What is the check worth?", ok: 1, options: [
+      o("Much, as it finds half of the wrong ones", "It finds half of them only because it takes half of all. Compare it with chance."),
+      o("No more than a pick by chance", "A pick of half the invoices holds about half of the wrong ones. So the check tells you nothing about which are wrong."),
+      o("Half as much as a person who checks them all", "A person who checks all finds them by looking. This check chooses no better than chance."),
     ] },
 ];

@@ -14,7 +14,6 @@
   "wrongValues": 52,
   "worstTwo": 29,
   "valuesRight": 1571,
-  "buyer": 2,
   "scansWrong": 4
  },
  "text": {
@@ -23,49 +22,15 @@
   "wrongValues": 218,
   "worstTwo": 31,
   "valuesRight": 1405,
-  "buyer": 45,
   "scansWrong": 20,
-  "layouts": {
-   "classic": {
-    "n": 26,
-    "allRight": 18,
-    "buyer": 2
-   },
-   "letter": {
-    "n": 13,
-    "allRight": 0,
-    "buyer": 13
-   },
-   "sidebar": {
-    "n": 13,
-    "allRight": 0,
-    "buyer": 0
-   },
-   "receipt": {
-    "n": 12,
-    "allRight": 1,
-    "buyer": 8
-   },
-   "totalsfirst": {
-    "n": 24,
-    "allRight": 7,
-    "buyer": 12
-   },
-   "landscape": {
-    "n": 12,
-    "allRight": 0,
-    "buyer": 10
-   }
-  }
+  "buyer": 45
  },
- "sampled": {
-  "allRight": 36,
-  "wrongInvoices": 64,
-  "wrongValues": 239,
-  "worstTwo": 30,
-  "valuesRight": 1387,
-  "buyer": 30,
-  "scansWrong": 20
+ "worstLayout": {
+  "name": "letter",
+  "n": 13,
+  "allRight": 5,
+  "dateInNumber": 7,
+  "example": "AV-97764 of 2026-02-16"
  },
  "alone": {
   "line": [
@@ -82,89 +47,136 @@
    "w01"
   ]
  },
- "rules": {
-  "loose": {
-   "sent": 16,
-   "sentWrong": 9,
-   "sentFaultyPage": 7,
-   "sentFine": 0,
-   "accepted": 84,
-   "acceptedWrong": [
-    "c43",
-    "c51",
-    "c59",
-    "s07",
-    "s11",
-    "s15",
-    "m01",
-    "m02",
-    "m03",
-    "m05",
-    "m06",
-    "m09",
-    "m10",
-    "w05"
-   ]
+ "checks": {
+  "first": {
+   "allRight": 77,
+   "sums": {
+    "n": 16,
+    "wrong": 9,
+    "right": 7,
+    "faultyPage": 7,
+    "bySum": 16,
+    "byNull": 0
+   },
+   "afterSums": {
+    "n": 84,
+    "wrong": 14,
+    "right": 70
+   },
+   "own": {
+    "n": 9,
+    "wrong": 9,
+    "right": 0
+   },
+   "accepted": {
+    "n": 75,
+    "wrong": 5,
+    "right": 70
+   },
+   "parts": {
+    "supplier": {
+     "n": 2,
+     "wrong": 2,
+     "right": 0
+    },
+    "order": {
+     "n": 3,
+     "wrong": 3,
+     "right": 0
+    },
+    "form": {
+     "n": 9,
+     "wrong": 9,
+     "right": 0
+    }
+   },
+   "leftDueDate": 3,
+   "second": {
+    "n": 58,
+    "wrong": 10,
+    "right": 48,
+    "byChance": 10,
+    "sent": {
+     "n": 74,
+     "wrong": 19,
+     "right": 55
+    },
+    "accepted": {
+     "n": 26,
+     "wrong": 4,
+     "right": 22
+    }
+   }
   },
-  "middle": {
-   "sent": 34,
-   "sentWrong": 13,
-   "sentFaultyPage": 7,
-   "sentFine": 14,
-   "accepted": 66,
-   "acceptedWrong": [
-    "c43",
-    "c51",
-    "c59",
-    "s15",
-    "m01",
-    "m02",
-    "m05",
-    "m06",
-    "m09",
-    "m10"
-   ]
-  },
-  "strict": {
-   "sent": 74,
-   "sentWrong": 19,
-   "sentFaultyPage": 7,
-   "sentFine": 48,
-   "accepted": 26,
-   "acceptedWrong": [
-    "m01",
-    "m02",
-    "m09",
-    "m10"
-   ]
+  "new": {
+   "allRight": 77,
+   "sums": {
+    "n": 16,
+    "wrong": 7,
+    "right": 9,
+    "faultyPage": 9,
+    "bySum": 16,
+    "byNull": 0
+   },
+   "afterSums": {
+    "n": 84,
+    "wrong": 16,
+    "right": 68
+   },
+   "own": {
+    "n": 13,
+    "wrong": 13,
+    "right": 0
+   },
+   "accepted": {
+    "n": 71,
+    "wrong": 3,
+    "right": 68
+   },
+   "parts": {
+    "supplier": {
+     "n": 5,
+     "wrong": 5,
+     "right": 0
+    },
+    "order": {
+     "n": 3,
+     "wrong": 3,
+     "right": 0
+    },
+    "form": {
+     "n": 13,
+     "wrong": 13,
+     "right": 0
+    }
+   },
+   "leftDueDate": 3
   }
- },
- "orderCheck": {
-  "caught": [
-   "m01",
-   "m09"
-  ],
-  "stopsRight": 0
- },
- "supplierCheck": {
-  "flagsWrong": 62,
-  "flagsRight": 0
  },
  "missing": {
   "n": 30,
-  "leftEmpty": 2
+  "leftEmpty": 2,
+  "numbers": 8,
+  "dates": 8,
+  "orderAsNumber": 5,
+  "dueAsDate": 8
  },
  "named": {
   "rule": "An order number, such as PO-1234, is not the invoice number. A due date is not the date of the invoice. When the invoice prints no invoice number, no invoice date, no net or no tax, write null for that field.",
   "leftEmpty": 7,
-  "filled": 23,
-  "filledHigh": 23,
-  "filledAccepted": 15,
-  "dates": 8,
+  "orderAsNumber": 0,
+  "dueAsDate": 8
+ },
+ "like": {
+  "leftEmpty": 2,
   "dueAsDate": 8,
+  "sameDay": 8,
   "clean": 20,
+  "sameDayClean": 0,
   "cleanBefore": 19,
-  "cleanAfter": 19
+  "cleanAfter": 19,
+  "noOrder": 19,
+  "exampleAsOrder": 19
  },
  "wrongSum": {
   "n": 30,
@@ -181,19 +193,9 @@
   "high": 100,
   "highOnWrong": 23
  },
- "second": {
+ "again": {
   "wrongValues": 218,
-  "buyerAgain": 27,
-  "sampled": {
-   "again": 116,
-   "accepted": 34,
-   "acceptedWrong": 13
-  },
-  "image": {
-   "again": 10,
-   "accepted": 26,
-   "acceptedWrong": 4
-  }
+  "same": 116
  },
  "decimals": {
   "netWrong": 23
@@ -287,7 +289,8 @@
    },
    "shown": {
     "date": "Mar 15, 2026",
-    "due": "Apr 14, 2026"
+    "due": "Apr 14, 2026",
+    "order": "PO-2560"
    },
    "image": {
     "supplier": "Brightwell Fixings",
@@ -431,7 +434,8 @@
    },
    "shown": {
     "date": "27 September 2026",
-    "due": "27 October 2026"
+    "due": "27 October 2026",
+    "order": "PO-9102"
    },
    "image": {
     "supplier": "Nordholm Timber Ltd",
@@ -575,7 +579,8 @@
    },
    "shown": {
     "date": "Jun 23, 2026",
-    "due": "Jul 23, 2026"
+    "due": "Jul 23, 2026",
+    "order": "PO-5474"
    },
    "image": {
     "supplier": "Brightwell Fixings",

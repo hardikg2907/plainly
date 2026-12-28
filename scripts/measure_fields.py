@@ -1,9 +1,10 @@
-# What the lesson `fields` measures: how often a small model reads all values of an invoice right, from a picture
-# of the page and from its text, what sums, nulls and a second read find, and what none of them finds.
+# What the lesson `fields` measures: how often a small model reads all values of an invoice right, what the sums
+# find, what the shop's own data finds after them, what a second read adds, and what none of them finds.
 # Writes the counts into src/data/fields.json, and the reads of 100 invoices into public/data/invoice_reads.json.
 # Run: python3 scripts/measure_fields.py
-# The answers of the model stay as they are in src/data/fields-answers.json. With --ask, it makes the invoices
-# again (scripts/fields_invoices.py) and asks qwen3.5:2b in Ollama, which takes about an hour. That needs Tesseract:
+# The answers of the model stay as they are in src/data/fields-answers.json, one block for each set of invoices.
+# With --ask, it makes the invoices again (scripts/fields_invoices.py) and asks qwen3.5:2b in Ollama, which takes
+# about two hours. That needs Tesseract:
 # Run: uv run --python 3.13 --with reportlab==4.4.4 --with pypdfium2 --with pillow --with pdfplumber python scripts/measure_fields.py --ask
 import base64, datetime, json, pathlib, re, subprocess, sys, urllib.request
 
@@ -26,6 +27,12 @@ LAST = """Write null for a value that the invoice does not show. Never calculate
 NAMED = "An order number, such as PO-1234, is not the invoice number. A due date is not the date of the invoice. When the invoice prints no invoice number, no invoice date, no net or no tax, write null for that field."
 # The clean pages that are asked again with the named fields, to see what the rule costs.
 AGAIN = [f"c{n:02d}" for n in range(1, 21)]
+# The second change to the instructions: a field of its own for each value that looks like a wanted one.
+# The order number in it is an example, and the model can copy it.
+EXAMPLE_ORDER = "PO-1234"
+LOOK_ALIKES = f"- order_number: the number of our own order, such as {EXAMPLE_ORDER}.\n- due_date: the last day to pay, copied as it is printed.\n"
+# The layouts whose page prints no order number.
+NO_ORDER = ("letter", "sidebar", "landscape")
 
 
 def maybe(kind):
@@ -44,6 +51,9 @@ SCHEMA = obj({
 })
 OPTIONS = {"temperature": 0, "seed": 1, "num_ctx": 8192, "num_predict": 900, "presence_penalty": 0, "repeat_penalty": 1}
 SAMPLED = {"temperature": 1, "seed": 7, "top_k": 20, "top_p": 0.95}
+# The same schema with the two look-alike fields, each after the field that it looks like.
+LIKE_SCHEMA = obj({name: value for k, v in SCHEMA["properties"].items()
+                   for name, value in [(k, v)] + [(twin, maybe("string")) for twin in {"invoice_number": ["order_number"], "date": ["due_date"]}.get(k, [])]})
 # name: (kind of read, which invoices, the last paragraph of the prompt, extra settings)
 RUNS = {
     "image": ("image", "all", LAST, {}),
@@ -51,17 +61,21 @@ RUNS = {
     "sampled": ("text", "mix", LAST, SAMPLED),
     "bare": ("image", "faults", "", {}),
     "named": ("image", "named", LAST + " " + NAMED, {}),
+    "like": ("image", "named", LAST, {}),
 }
+# The runs of each set of invoices.
+SETS = {"first": list(RUNS), "new": ["image", "text"]}
 
 
-def request(kind, content, last=LAST, extra={}):
+def request(kind, content, last=LAST, extra={}, like=False):
     """`content` is the text of the page, or the bytes of its picture."""
-    system = PROMPT + ("\n" + last if last else "") + "\n\nAnswer as JSON with this schema:\n" + json.dumps(SCHEMA)
+    prompt, schema = (PROMPT.replace("- lines:", LOOK_ALIKES + "- lines:"), LIKE_SCHEMA) if like else (PROMPT, SCHEMA)
+    system = prompt + ("\n" + last if last else "") + "\n\nAnswer as JSON with this schema:\n" + json.dumps(schema)
     if kind == "text":
         user = {"role": "user", "content": "The invoice:\n\n" + content}
     else:
         user = {"role": "user", "content": "The invoice is in the image.", "images": [base64.b64encode(content).decode()]}
-    return {"model": MODEL, "stream": False, "think": False, "format": SCHEMA, "options": {**OPTIONS, **extra},
+    return {"model": MODEL, "stream": False, "think": False, "format": schema, "options": {**OPTIONS, **extra},
             "messages": [{"role": "system", "content": system}, user]}
 
 
@@ -94,17 +108,21 @@ def ask(data):
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(ROOT / "scripts"))
     import fields_invoices
-    folder = fields_invoices.OUT / "invoices"
-    data["invoices"] = fields_invoices.main()
-    for row in data["invoices"]:
-        row["text"] = page_text(folder / row["file"])
-    data["runs"] = {}
-    for name, (kind, which, last, extra) in RUNS.items():
-        data["runs"][name] = {}
-        for row in chosen(data["invoices"], which):
-            content = row["text"] if kind == "text" else (folder / row["image"]).read_bytes()
-            data["runs"][name][row["id"]] = chat(request(kind, content, last, extra))
-        print(name, len(data["runs"][name]), flush=True)
+    for name, runs in SETS.items():
+        # In a process of its own, so that the scans of a set don't depend on the set before.
+        subprocess.run([sys.executable, str(ROOT / "scripts/fields_invoices.py"), name], check=True)
+        folder = fields_invoices.OUT / fields_invoices.SETS[name][2]
+        block = {"invoices": json.loads((fields_invoices.OUT / f"truth-{name}.json").read_text()), "runs": {}}
+        for row in block["invoices"]:
+            row["text"] = page_text(folder / row["file"])
+        for run in runs:
+            kind, which, last, extra = RUNS[run]
+            block["runs"][run] = {}
+            for row in chosen(block["invoices"], which):
+                content = row["text"] if kind == "text" else (folder / row["image"]).read_bytes()
+                block["runs"][run][row["id"]] = chat(request(kind, content, last, extra, run == "like"))
+            print(name, run, len(block["runs"][run]), flush=True)
+        data["sets"][name] = block
 
 
 # ---- one form for the values of a read ----
@@ -226,89 +244,112 @@ def differ(a, b):
     return any(a[k] != b[k] for k in HEAD + ["lines"])
 
 
-def on_page(v, text):
-    """Whether each value of a read stands somewhere in the text of the page."""
-    found_sums = set()
-    for m in re.findall(r"(?<![\d.,])(\d{1,3}(?:(?:[.,]|  ?)\d{3})*[.,]\d\d)(?!\d)", text):
-        parts = m.split()
-        # "24 106,47" can be a count and a price, so each end of it counts.
-        found_sums.update(money(" ".join(parts[i:])) for i in range(len(parts)))
-    dates = {date(m) for m in re.findall(r"\d{4}-\d\d-\d\d|\d\d?[./]\d\d?[./]\d{4}|\d\d? [A-Za-z]{3,9} \d{4}|[A-Za-z]{3,9} \d\d?, ?\d{4}", text)}
-    pool = {"supplier": supplier(text), "invoice_number": re.sub(r"\s", "", text.upper()), "date": dates,
-            "quantity": {int(x) for x in re.findall(r"\d+", text)}}
-    return all(x in pool.get(name.split()[0], found_sums) for name, x in values(v) if x is not None and not isinstance(x, Odd))
-
-
 # ---- the counts ----
 
-def counts(data):
-    rows = {r["id"]: r for r in data["invoices"]}
+def checks(block):
+    """What each check stops on the 100 invoices of one set. The image read is booked."""
+    rows = {r["id"]: r for r in block["invoices"]}
     mix = [i for i, r in rows.items() if r["main"]]
-    reads = {name: {i: read(answer) for i, (answer, _, _) in run.items()} for name, run in data["runs"].items()}
+    reads = {name: {i: read(answer) for i, (answer, _, _) in block["runs"][name].items()} for name in ("image", "text") if name in block["runs"]}
+    first = reads["image"]
+    want = {i: printed(r["printed"]) for i, r in rows.items()}
+    bad = {i for i in mix if wrong_values(first[i], want[i])}
+    faulty = {i for i in mix if rows[i]["set"] in ("missing", "wrong")}
+    count = lambda ids: {"n": len(ids), "wrong": len(bad & set(ids)), "right": len(set(ids) - bad)}
+
+    failed = [i for i in mix if sum_fails(first[i])]
+    null = [i for i in mix if has_null(first[i])]
+    stopped = [i for i in mix if i in failed or i in null]
+    after_sums = [i for i in mix if i not in stopped]
+
+    # The shop's own data: its suppliers with the start of their invoice numbers, and its order numbers.
+    letters = {supplier(r["supplier"]): r["right"]["invoice_number"][:2] for r in rows.values()}
+    orders = {r["shown"]["order"] for r in rows.values()}
+    signs = {
+        "supplier": lambda v: v["supplier"] not in letters,
+        "order": lambda v: v["invoice_number"] in orders,
+        "form": lambda v: v["supplier"] not in letters or not re.fullmatch(letters[v["supplier"]] + r"-\d{5}", str(v["invoice_number"])),
+    }
+    own = [i for i in after_sums if any(sign(first[i]) for sign in signs.values())]
+    accepted = [i for i in after_sums if i not in own]
+    left = [i for i in accepted if i in bad]
+
+    out = {
+        "allRight": len(mix) - len(bad),
+        "sums": {**count(stopped), "faultyPage": len(set(stopped) - bad & faulty), "bySum": len(failed), "byNull": len(null)},
+        "afterSums": count(after_sums), "own": count(own), "accepted": count(accepted),
+        # What each of the three questions stops on its own, among those that passed the sums.
+        "parts": {name: count([i for i in after_sums if sign(first[i])]) for name, sign in signs.items()},
+        "leftDueDate": sum(rows[i]["set"] == "missing" and first[i]["date"] == date(rows[i]["shown"]["due"]) for i in left),
+    }
+    if "text" in reads:
+        second = [i for i in after_sums if differ(first[i], reads["text"][i])]
+        out["second"] = {**count(second), "byChance": round(len(second) * len(bad & set(after_sums)) / len(after_sums)),
+                         "sent": count(stopped + second), "accepted": count([i for i in after_sums if i not in second])}
+    return out
+
+
+def counts(data):
+    block = data["sets"]["first"]
+    rows = {r["id"]: r for r in block["invoices"]}
+    mix = [i for i, r in rows.items() if r["main"]]
+    runs = block["runs"]
+    reads = {name: {i: read(answer) for i, (answer, _, _) in run.items()} for name, run in runs.items()}
     want = {i: printed(r["printed"]) for i, r in rows.items()}
     wrong = {name: {i: wrong_values(v, want[i]) for i, v in run.items()} for name, run in reads.items()}
 
     out = {"invoices": len(mix), "sets": {s: sum(rows[i]["set"] == s for i in mix) for s in ("clean", "scan", "missing", "wrong")},
            "layouts": len({r["layout"] for r in rows.values()}), "values": sum(len(dict(values(want[i]))) for i in mix)}
 
-    for name in ("image", "text", "sampled"):
+    for name in ("image", "text"):
         bad = [i for i in mix if wrong[name][i]]
         per_invoice = sorted((len(wrong[name][i]) for i in bad), reverse=True)
         out[name] = {
             "allRight": len(mix) - len(bad), "wrongInvoices": len(bad), "wrongValues": sum(per_invoice), "worstTwo": sum(per_invoice[:2]),
             "valuesRight": out["values"] - sum(k in dict(values(want[i])) for i in mix for k in wrong[name][i]),
-            "buyer": sum(reads[name][i]["supplier"] == "deskly" for i in mix),
             "scansWrong": sum(i in bad for i in mix if rows[i]["set"] == "scan"),
         }
-    layouts = {}
+    out["text"]["buyer"] = sum(reads["text"][i]["supplier"] == "deskly" for i in mix)
+
+    # The layout that the image read gets right least often, and how often it wrote more than the number there.
+    by_layout = {}
     for i in mix:
-        row = layouts.setdefault(rows[i]["layout"], {"n": 0, "allRight": 0, "buyer": 0})
-        row["n"] += 1
-        row["allRight"] += not wrong["text"][i]
-        row["buyer"] += reads["text"][i]["supplier"] == "deskly"
-    out["text"]["layouts"] = layouts
+        by_layout.setdefault(rows[i]["layout"], []).append(i)
+    worst = min(by_layout, key=lambda name: sum(not wrong["image"][i] for i in by_layout[name]) / len(by_layout[name]))
+    doubled = [i for i in by_layout[worst] if str(reads["image"][i]["invoice_number"]).startswith(f"{want[i]['invoice_number']}OF")]
+    out["worstLayout"] = {
+        "name": worst, "n": len(by_layout[worst]), "allRight": sum(not wrong["image"][i] for i in by_layout[worst]),
+        "dateInNumber": len(doubled), "example": json.loads(runs["image"][doubled[0]][0])["invoice_number"],
+    }
 
     # Which invoices each of the three sums catches while the other two pass.
     failed = {i: sums(reads["image"][i]) for i in mix}
     out["alone"] = {k: [i for i in mix if failed[i][k] and sum(failed[i].values()) == 1 and wrong["image"][i]] for k in ("line", "net", "total")}
 
-    first, second = reads["image"], reads["text"]
-    signs = {i: {"sum": sum_fails(first[i]), "null": has_null(first[i]), "page": not on_page(first[i], rows[i]["text"]),
-                 "differ": differ(first[i], second[i])} for i in mix}
-    faulty = [i for i in mix if rows[i]["set"] in ("missing", "wrong")]
-    out["rules"] = {}
-    for rule, keys in [("loose", ["sum", "null"]), ("middle", ["sum", "null", "page"]), ("strict", ["sum", "null", "differ"])]:
-        sent = [i for i in mix if any(signs[i][k] for k in keys)]
-        kept = [i for i in mix if i not in sent]
-        out["rules"][rule] = {
-            "sent": len(sent), "sentWrong": sum(bool(wrong["image"][i]) for i in sent),
-            "sentFaultyPage": sum(not wrong["image"][i] and i in faulty for i in sent),
-            "sentFine": sum(not wrong["image"][i] and i not in faulty for i in sent),
-            "accepted": len(kept), "acceptedWrong": [i for i in kept if wrong["image"][i]],
-        }
+    out["checks"] = {name: checks(data["sets"][name]) for name in SETS}
 
-    # The shop's own data: its order numbers, and the suppliers that it buys from.
-    silent = out["rules"]["strict"]["acceptedWrong"]
-    order = [i for i in mix if str(first[i]["invoice_number"]).startswith("PO-")]
-    out["orderCheck"] = {"caught": [i for i in order if i in silent], "stopsRight": sum(not wrong["image"][i] for i in order)}
-    known = {supplier(r["supplier"]) for r in rows.values()}
-    unknown = [i for i in mix if second[i]["supplier"] not in known]
-    out["supplierCheck"] = {"flagsWrong": sum(bool(wrong["text"][i]) for i in unknown), "flagsRight": sum(not wrong["text"][i] for i in unknown)}
-
-    left = lambda name: [i for i, r in rows.items() if r["set"] == "missing" and reads[name][i][r["note"]["missing"]] is None]
-    out["missing"] = {"n": sum(r["set"] == "missing" for r in rows.values()), "leftEmpty": len(left("image"))}
-
+    # The pages on which one value is not printed, and what two changes to the instructions do there.
     gone = [i for i, r in rows.items() if r["set"] == "missing"]
     field = lambda i: rows[i]["note"]["missing"]
-    named = reads["named"]
-    # A page on which the read still has a value that is not printed.
-    filled = [i for i in gone if any(named[i][k] is not None and want[i][k] is None for k in HEAD)]
-    out["named"] = {
-        "rule": NAMED, "leftEmpty": len(left("named")), "filled": len(filled), "filledHigh": sum(named[i]["confidence"] == "high" for i in filled),
-        "filledAccepted": sum(not sum_fails(named[i]) and not has_null(named[i]) for i in filled),
-        "dates": sum(field(i) == "date" for i in gone),
-        "dueAsDate": sum(field(i) == "date" and named[i]["date"] == date(rows[i]["shown"]["due"]) for i in gone),
-        "clean": len(AGAIN), "cleanBefore": sum(not wrong["image"][i] for i in AGAIN), "cleanAfter": sum(not wrong["named"][i] for i in AGAIN),
+    empty = lambda name: sum(reads[name][i][field(i)] is None for i in gone)
+    orders = {r["shown"]["order"] for r in rows.values()}
+    due = lambda name, i: reads[name][i]["date"] == date(rows[i]["shown"]["due"])
+    no_number = [i for i in gone if field(i) == "invoice_number"]
+    no_date = [i for i in gone if field(i) == "date"]
+    out["missing"] = {"n": len(gone), "leftEmpty": empty("image"), "numbers": len(no_number), "dates": len(no_date),
+                      "orderAsNumber": sum(reads["image"][i]["invoice_number"] in orders for i in no_number),
+                      "dueAsDate": sum(due("image", i) for i in no_date)}
+    out["named"] = {"rule": NAMED, "leftEmpty": empty("named"), "orderAsNumber": sum(reads["named"][i]["invoice_number"] in orders for i in no_number),
+                    "dueAsDate": sum(due("named", i) for i in no_date)}
+
+    raw = {i: json.loads(answer) for i, (answer, _, _) in runs["like"].items()}
+    same_day = lambda i: reads["like"][i]["date"] is not None and one(raw[i]["due_date"], date) == reads["like"][i]["date"]
+    no_order = [i for i in raw if rows[i]["layout"] in NO_ORDER]
+    out["like"] = {
+        "leftEmpty": empty("like"), "dueAsDate": sum(due("like", i) for i in no_date), "sameDay": sum(same_day(i) for i in no_date),
+        "clean": len(AGAIN), "sameDayClean": sum(same_day(i) for i in AGAIN),
+        "cleanBefore": sum(not wrong["image"][i] for i in AGAIN), "cleanAfter": sum(not wrong["like"][i] for i in AGAIN),
+        "noOrder": len(no_order), "exampleAsOrder": sum(raw[i]["order_number"] == EXAMPLE_ORDER for i in no_order),
     }
 
     broken = [i for i, r in rows.items() if r["set"] == "wrong"]
@@ -322,27 +363,23 @@ def counts(data):
     }
 
     bad = [i for i in mix if wrong["image"][i]]
-    out["confidence"] = {"high": sum(first[i]["confidence"] == "high" for i in mix),
-                         "highOnWrong": sum(first[i]["confidence"] == "high" for i in bad)}
+    out["confidence"] = {"high": sum(reads["image"][i]["confidence"] == "high" for i in mix),
+                         "highOnWrong": sum(reads["image"][i]["confidence"] == "high" for i in bad)}
 
-    # The second read, with the text read as the one that is booked.
+    # The same text read once more: how many of its wrong values come again.
     bad_values = [(i, k) for i in mix for k in wrong["text"][i] if k in dict(values(want[i]))]
-    again = lambda name: sum(dict(values(reads["text"][i])).get(k) == dict(values(reads[name][i])).get(k) for i, k in bad_values)
-    buyers = [i for i in mix if second[i]["supplier"] == "deskly"]
-    out["second"] = {"wrongValues": len(bad_values), "buyerAgain": sum(reads["sampled"][i]["supplier"] == "deskly" for i in buyers)}
-    for name in ("sampled", "image"):
-        kept = [i for i in mix if not (sum_fails(second[i]) or has_null(second[i]) or differ(second[i], reads[name][i]))]
-        out["second"][name] = {"again": again(name), "accepted": len(kept), "acceptedWrong": sum(bool(wrong["text"][i]) for i in kept)}
+    out["again"] = {"wrongValues": len(bad_values),
+                    "same": sum(dict(values(reads["text"][i])).get(k) == dict(values(reads["sampled"][i])).get(k) for i, k in bad_values)}
 
     # A net as a sum of decimals, on values that are all right.
     right = [rows[i]["right"] for i in mix]
     out["decimals"] = {"netWrong": sum(sum(x["amount"] / 100 for x in v["lines"]) != v["net"] / 100 for v in right)}
 
-    out["tokens"] = {"id": "c15", "text": data["runs"]["text"]["c15"][2], "image": data["runs"]["image"]["c15"][2]}
+    out["tokens"] = {"id": "c15", "text": runs["text"]["c15"][2], "image": runs["image"]["c15"][2]}
 
     # The invoices that the lesson shows, as printed and as the model wrote them.
     shown = lambda i: {"printed": rows[i]["printed"], "right": rows[i]["right"], "shown": rows[i]["shown"],
-                       **{name: json.loads(data["runs"][name][i][0]) for name in ("image", "text")}}
+                       **{name: json.loads(runs[name][i][0]) for name in ("image", "text")}}
     out["examples"] = {i: shown(i) for i in ("c15", "m01", "w05")}
     # Without the schema, which the lesson shows in a form of its own.
     out["prompt"] = PROMPT + "\n" + LAST
@@ -359,15 +396,16 @@ def for_build(data):
                 "lines": [[x["quantity"], x["unit_price"], x["amount"]] for x in a["lines"]],
                 "net": a["net"], "tax": a["tax"], "total": a["total"]}
 
+    block = data["sets"]["first"]
     out = []
-    for row in data["invoices"]:
+    for row in block["invoices"]:
         if row["main"]:
             p = row["printed"]
             paper = {"supplier": p["supplier"], "number": p["invoice_number"], "date": p["date"],
                      "lines": [[x["quantity"], text(x["unit_price"]), text(x["amount"])] for x in p["lines"]],
                      "net": text(p["net"]), "tax": text(p["tax"]), "total": text(p["total"])}
-            out.append({"id": row["id"], "image": shape(data["runs"]["image"][row["id"]][0]),
-                        "text": shape(data["runs"]["text"][row["id"]][0]), "paper": paper})
+            out.append({"id": row["id"], "image": shape(block["runs"]["image"][row["id"]][0]),
+                        "text": shape(block["runs"]["text"][row["id"]][0]), "paper": paper})
     return out
 
 
