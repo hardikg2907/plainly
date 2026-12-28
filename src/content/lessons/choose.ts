@@ -18,7 +18,6 @@ const moreCalls = HAND.large.calls - HAND.small.calls;
 const saved = HAND.small.wrong - HAND.large.wrong;
 const PAIR_COST = 2 * PAIR.small + PAIR.share * PAIR.large;
 const place = Math.ceil((TIMES.length * 95) / 100);
-const FAST = MODELS.filter((m) => m.p95 < 0.5).length;
 
 const GIVEN = `import math
 
@@ -134,7 +133,7 @@ export const lesson: Lesson = {
       options: ["Near 70%: it has not seen these", "Near 95%: many people checked it", "Near the middle: both sets count"], ok: 0,
       miss: {
         1: "That set can be in its training text. Tomorrow’s questions are not.",
-        2: "The two scores differ in kind. Only the new one is free of old answers.",
+        2: "The model may have seen the answers of the old set, so the old score says less about new questions.",
       },
       hint: "What can the model know about tomorrow’s questions?",
       then: ["This is contamination. The score on new questions says more."],
@@ -295,7 +294,7 @@ export const lesson: Lesson = {
       id: "breaks", kind: "show", title: "A fast model with slow calls",
       keep: "Look at p95, not only the middle. Read the slow answers, as they can be the wrong ones too.",
       beats: [
-        { say: `Now p95 for our six models.\n${FAST} of them stay under half a second, and one does not.`, pic: `Six rows, each with its p95 in seconds: ${BY_PUBLIC.map((m) => `${CALLED[m.name]} ${two(m.p95)}`).join(", ")}. The row of ${CALLED[GRANITE.name]} is framed, as its bar is far longer.`, panel: scene("chooseLimit", 0) },
+        { say: `Now p95 for our six models.\nAll but one stay under half a second.`, pic: `Six rows, each with its p95 in seconds: ${BY_PUBLIC.map((m) => `${CALLED[m.name]} ${two(m.p95)}`).join(", ")}. The row of ${CALLED[GRANITE.name]} is framed, as its bar is far longer.`, panel: scene("chooseLimit", 0) },
         { say: `${code(GRANITE)} has a middle time of ${two(GRANITE.median)} seconds.\nIts p95 is ${one(GRANITE.p95)} seconds.`, pic: `A line of time with the ${TESTED} calls of ${CALLED[GRANITE.name]}, with marks at the middle time, ${two(GRANITE.median)} seconds, and at p95, ${one(GRANITE.p95)} seconds. ${LONG.count} slow calls are open circles.`, panel: scene("chooseLimit", 1) },
         { say: `In ${LONG.count} of its ${TESTED} answers, it names a team and writes on, up to the limit of ${LONG.limit} tokens.\nAll ${LONG.two_requests} are messages with two requests.`, pic: `The message “${LONG.example.text}” and the start of the answer: “${LONG_START[0]}”, then “${LONG_START[1]}”. The answer goes on to the limit of ${LONG.limit} tokens.`, panel: scene("chooseLimit", 2) },
         { say: `${LONG.count} of ${TESTED} is just over 5 in 100, so p95 falls on one of these calls.\nAnd ${LONG.several} answers name several teams, most of them long ones. Your code can’t take a team from those.`, pic: `The times of ${TESTED} calls in order, with height for seconds. The ${LONG.count} long calls are far higher, and p95 is the first of them. Under them, the team names in one long answer.`, panel: scene("chooseLimit", 3) },
