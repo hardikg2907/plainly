@@ -41,6 +41,7 @@ npm run dev        # http://localhost:4801
 | Command | What it does |
 |---|---|
 | `npm test` | Runs all tests |
+| `npm test -- each/rag.test` | Tests one lesson: it plays to its end, and its Python build works |
 | `npm run typecheck` | Checks the types |
 | `npm run build` | Checks the types and writes the site to `dist` |
 | `npm run preview` | Shows the built site on http://localhost:4802, with the same headers as the real host |

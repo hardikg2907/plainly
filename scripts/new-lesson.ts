@@ -108,6 +108,12 @@ declare module "@/content/types" {
   interface Scenes extends Named<typeof SCENES> {}
 }
 `,
+    [`src/lesson/each/${id}.test.tsx`]: `// @vitest-environment jsdom
+import { lesson } from "@/content/lessons/${id}";
+import { testLesson } from "./test-lesson";
+
+testLesson(lesson);
+`,
     [`src/lesson/scenes/${id}.tsx`]: `export function ${component}({ at }: { at: number }) {
   return <p>TODO: the picture at beat {at}</p>;
 }
@@ -141,7 +147,7 @@ Still to do:
   4. Add new words to src/content/words.ts, and new sources to docs/SOURCES.md.
   5. When the chapter has all its lessons, take it out of src/content/planned.ts and set ready: true in src/content/lessons/index.ts.
      Until then, the lesson opens only at /lesson/${id}, and no list shows it.
-Run "npm test". It names what is missing.`;
+Run "npm test -- each/${id}.test lesson-files" while you write. It tests this lesson only, and names what is missing. Run "npm test" at the end.`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [id = "", chapter = "", title = ""] = process.argv.slice(2);

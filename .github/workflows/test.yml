@@ -31,7 +31,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
-      # Vitest leaves one core free by default, which is half of this machine.
+      # Vitest leaves one core free by default, and nothing else runs here.
       - run: npx vitest run --shard=${{ matrix.part }}/${{ strategy.job-total }} --maxWorkers=100% --testTimeout=30000
 
   # One name for the check that production waits for, whatever the number of parts.
