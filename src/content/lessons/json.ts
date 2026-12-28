@@ -35,8 +35,8 @@ export const lesson: Lesson = {
       id: "parse", kind: "show", title: "Now code reads the answer",
       keep: "An answer is text. Asking for JSON makes JSON likely, and your parser can still meet other text.",
       beats: [
-        { say: "So far, your code passed an answer on to a customer.\nNow a customer wants to return something, and your code has to read the answer itself.", pic: "The answer of the model goes two ways: to the customer, as until now, and now also to a box “Your code”.", panel: scene("jsonParse", 0) },
-        { say: "Your code needs four fields: the order number, the item, the quantity and the price.\nThe [[system-prompt|system prompt]] says what they are, and ends: answer as JSON.", pic: `The system prompt in full: “${line(PROMPTS.rules)} ${PROMPTS.ask}”`, panel: scene("jsonParse", 1) },
+        { say: "In the last lesson, your code read one team name from an answer.\nNow a customer wants to return something, and your code has to read four values.", pic: "The answer of the model goes to a box “Your code”. In the last lesson it read one value, the team. Now it reads four.", panel: scene("jsonParse", 0) },
+        { say: "They are the order number, the item, the quantity and the price.\nThe [[system-prompt|system prompt]] says what they are, and ends: answer as JSON.", pic: `The system prompt in full: “${line(PROMPTS.rules)} ${PROMPTS.ask}”`, panel: scene("jsonParse", 1) },
         { say: "We sent our small model: “Please collect three shelves from order D-90122. One shelf was 25 euros.”\nThe answer is JSON, and `JSON.parse` reads it.", pic: `The message, and the answer: ${line(PARSES.answer)}. JSON.parse reads it. Settings: thinking off and temperature 1.`, panel: scene("jsonParse", 2) },
         { say: "With another message, the JSON stands between two lines of three backticks: a [[code-fence|code fence]].\nThe parser fails at the first backtick.", pic: `“${FENCED.message}” The answer as it came, with a line \`\`\`json above and a line \`\`\` below, both marked: ${line(FENCED.answer)}. The parser has a cross.`, panel: scene("jsonParse", 3) },
         { say: "Your code could cut the fence off. With a third message, that works, and the text parses.\nBut the price is `\"19.99\"`, in quotes: a text, and not a number.", pic: `“${AS_TEXT.message}” The answer without its fence: each of its two lines is marked with the word fence, crossed out: ${line(AS_TEXT.answer.replace(/```(json)?/g, ""))}. The price "19.99" is marked as a text, and the order "14836" as one without D-. JSON.parse reads it.`, panel: scene("jsonParse", 4) },
@@ -50,7 +50,7 @@ export const lesson: Lesson = {
       ask: "Your code catches a failed `JSON.parse`. One message runs five times at temperature 0, and all five parse. Remove the catch?",
       options: ["Yes: temperature 0 gives the same answer", "No: five runs of one message test one message", "No: temperature 0 always adds a code fence"], ok: 1,
       miss: {
-        0: "The same message can give the same answer. The next customer writes another message, and gets another answer.",
+        0: "At temperature 0, one message mostly gives the same answer, not always. And the next customer writes another message.",
         2: "In our test it did, with this prompt. These five parsed, so it does not happen with each message.",
       },
       hint: "What is the same in the five runs, and what differs between two customers?",
@@ -85,7 +85,7 @@ export const lesson: Lesson = {
         { say: "At each step, the model gives each next [[token|token]] a [[probability|probability]], and one of them is taken.\nThe program that runs the model sees all of them first.", pic: "A start of an answer, and under it the program with the list of next tokens and their probabilities. Then one token is taken.", panel: scene("jsonSchema", 0) },
         { say: "So give the program the form that you need, as data.\nThis is a [[json-schema|JSON Schema]], or schema for short: it lists each field and its type.", pic: "A schema as a short list: order is a string, item is a string, quantity is an integer, price is a number.", panel: scene("jsonSchema", 1) },
         { say: "`properties` holds the fields, and `additionalProperties: false` forbids all others.\n`required` lists the fields that must be there.", pic: "The schema in JSON, with each field written short as { … }: type object, properties order, item, quantity and price, required with all four, and additionalProperties false. The lines properties, required and additionalProperties are marked.", panel: scene("jsonSchema", 2) },
-        { say: "`item` also gets its allowed values, an [[enum|enum]]: lamp, chair, desk and five others.", pic: "The field item with its enum of eight things.", panel: scene("jsonSchema", 3) },
+        { say: "`item` also gets its allowed values, an [[enum|enum]]: lamp, chair, desk and five others.\nThe teams of the last lesson can be an enum too.", pic: "The field item with its enum of eight things. Under it, a field team with an enum of the six teams.", panel: scene("jsonSchema", 3) },
         { say: "In Anthropic’s request, the schema stands in a field of its own, `output_config.format`.\nIn Ollama, which runs our model, the field is `format`.", pic: "Two requests as JSON. At Anthropic: model, max_tokens, messages, and output_config, marked, with format of type json_schema. At Ollama: messages, and format, marked.", panel: scene("jsonSchema", 4) },
         { say: `Take the lamp message with our first prompt, “answer as JSON”.\nFor the first token, our model wants a code fence, with ${percent(FIRST.fence)}. The \`{\` has only ${percent(FIRST.brace)}.`, pic: `“${FENCED.message}” The first token of the answer: a bar for \`\`\` with ${percent(FIRST.fence)}, and a bar for { with ${percent(FIRST.brace)}.`, panel: scene("jsonSchema", 5) },
         { say: "JSON of this form can’t start with a code fence.\nSo before a token is taken, the program removes that one: its probability becomes 0.", pic: "The bar of the code fence is crossed out, and shows 0%.", panel: scene("jsonSchema", 6) },
@@ -256,7 +256,7 @@ export const lesson: Lesson = {
     },
     {
       id: "cut", kind: "show", title: "The answer can end early",
-      keep: "Read the stop reason before you parse. Never repair a cut answer: ask again with a higher limit.",
+      keep: "Read the stop reason before you parse. Never repair a cut answer. Ask once more with a higher limit, then hand it on.",
       beats: [
         { say: "The program keeps the form token by token.\nWhat if the answer stops before its last token?", pic: `A JSON answer that stops in the middle: ${line(CUT.answer)}`, panel: scene("jsonCut", 0) },
         { say: `We sent ${cut.n} messages again, with a limit of 30 [[max-tokens|output tokens]].\nAll ${cut.atLimit} answers stopped at the limit, and ${cut.atOnce} of the ${cut.n} parsed.`, pic: `“${CUT.message}” The answer at a limit of 30 tokens: ${line(CUT.answer)}. It has no price and no closing bracket. Two bars: ${cut.atLimit} of ${cut.n} stopped at the limit, and ${cut.atOnce} of ${cut.n} parsed.`, panel: scene("jsonCut", 1) },
@@ -273,7 +273,7 @@ export const lesson: Lesson = {
         2: "With the brackets, the text fits the form again. So nobody sees the loss.",
       },
       hint: "Which items does a check of the values read?",
-      then: ["The items after the cut are gone, and the last value can be short. Read the stop reason, and ask again with a higher limit."],
+      then: ["The items after the cut are gone, and the last value can be short. Read the stop reason, ask once more with a higher limit, and then hand it on."],
     },
     {
       id: "order", kind: "show", title: "Which field comes first?",
@@ -471,6 +471,7 @@ print("of those that your code shows,", wrong, "do not say what the message says
       then: [
         `The run shows ${COUNTS.checks.use} of the ${N} answers to the customer, and ${COUNTS.checks.usedWrong} of those do not say what the message says. Why did the checks not catch them?`,
         "Each is possible for the order, and no check reads the message. So the customer says yes first. A real check also takes off what already went back.",
+        "A real app counts money in whole cents. The lesson on document extraction shows why.",
       ],
     },
   ],

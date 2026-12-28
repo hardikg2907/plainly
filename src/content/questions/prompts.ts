@@ -12,5 +12,6 @@ export const question: Question = {
   more: [
     { q: "Does an example replace a rule?", a: "No. An example shows one decision and the form of the answer. It can’t give a fact that it does not contain, so I write the fact down." },
     { q: "Your prompt gets two more answers right out of 150. Is it better?", a: "I can’t tell from the total. I look at how many messages got better and worse. A change this small can be chance, so I add test cases of that kind." },
+    { q: "Do you write prompts by hand, or let a tool search for them?", a: "Both can work, as tools such as DSPy change a prompt against a test set. The test set comes first either way. I keep some messages aside for the last score." },
   ],
 };

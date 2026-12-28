@@ -633,6 +633,22 @@ export function FailWhy({ at }: { at: number }) {
     </Col>
   );
   if (at === 8) return <Chain parts={["your code", "library", "gateway", "provider"]} lit={2} />;
+  if (at === 10) return (
+    <Col>
+      <div className="w-full rounded-lg border-[1.5px] border-dashed border-foreground p-[0.5em]">
+        <p className="text-center font-semibold">one deadline</p>
+        <div className="mt-[0.4em] grid w-full grid-cols-2 items-start gap-[0.5em]">
+          {["first answer", "after a failed check"].map((name, t) => (
+            <div key={name} className="flex flex-col items-center gap-[0.3em]">
+              <Box ms={t * 300} className="t-small w-full">{name}</Box>
+              <div className="flex gap-[0.25em]">{range(LIB_TRIES).map((i) => <i key={i} aria-hidden="true" className="sc-in block size-[1em] rounded-[0.15em] bg-foreground" style={wait(400 + t * 400 + i * 80)} />)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Foot>2 × {LIB_TRIES} = {2 * LIB_TRIES} requests at most</Foot>
+    </Col>
+  );
   return <Chain parts={[<>your loop<span className="t-small block">tries again</span></>, <>library<span className="t-small block font-mono font-normal">max_retries=0</span></>, <>gateway<span className="t-small block font-normal">no extra tries</span></>, "provider"]} lit={0}
     below={(
       <div className="mt-[0.4em] flex items-center justify-center gap-[0.6em]">

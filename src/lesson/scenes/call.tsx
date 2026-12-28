@@ -185,8 +185,8 @@ export function CallReasons({ at }: { at: number }) {
   );
   if (at === 4) return (
     <Col className={BIG}>
-      <Between left="Customer" back="cut" again="higher limit" />
-      <Small>the same request, with more room</Small>
+      <Between left="Customer" back="cut" again="once more" />
+      <Small>the same request, with a higher limit; then hand it on</Small>
     </Col>
   );
   if (at === 5) return (

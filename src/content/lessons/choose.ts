@@ -18,6 +18,7 @@ const moreCalls = HAND.large.calls - HAND.small.calls;
 const saved = HAND.small.wrong - HAND.large.wrong;
 const PAIR_COST = 2 * PAIR.small + PAIR.share * PAIR.large;
 const place = Math.ceil((TIMES.length * 95) / 100);
+const PASSING = MODELS.filter((m) => m.checked.passes).length;
 
 const GIVEN = `import math
 
@@ -92,7 +93,7 @@ def best_model(models, least_right, least_safety, calls, cost_of_a_mistake):
 `;
 
 export const lesson: Lesson = {
-  id: "choose", chapter: "basics", title: "Model choice", line: "Pick a model with your own test", minutes: 33, question: "choose",
+  id: "choose", chapter: "basics", title: "Model choice", line: "Pick a model with your own test", minutes: 35, question: "choose",
   see: "How to choose a model for a task: conditions, your own test, limits, cost, and what happens when a model is retired.",
   builds: "The choice in Python: the cost with mistakes, the p95 latency, the limits, and the model that wins.",
   steps: [
@@ -164,7 +165,7 @@ export const lesson: Lesson = {
       id: "same", kind: "show", title: "The same test for each model",
       keep: "Run each model on the same test set. Close totals can’t be ranked, so look at the group that matters too.",
       beats: [
-        { say: "Now run the models that are left on the same test set, with the same prompt and settings.\nOur six all got the full prompt, at temperature 0.", pic: `The same ${TESTED} messages with the full prompt, at temperature 0, go to each of the six rows.`, panel: scene("chooseSame", 0) },
+        { say: "Now run the models that are left on the same test set, at temperature 0.\nEach got the same full prompt, which we wrote for our model, so others may have more to gain.", pic: `The same ${TESTED} messages with the full prompt, at temperature 0, go to each of the six rows.`, panel: scene("chooseSame", 0) },
         { say: "An answer counts when it names exactly one team, and that team is right.\nThat is how your code reads it.", pic: `One message with its label “${COUNTED.team}”, the answer “${COUNTED.answer}”, and the mark “counts”.`, panel: scene("chooseSame", 1) },
         { say: `Of ${TESTED}, they get ${listed(BY_RIGHT.map((m) => m.right))} right.\nThe last one is ${code(GEMMA)}, and our model is third with ${OURS.right}.`, pic: `The six rows, each with a bar for its right answers of ${TESTED}: ${BY_PUBLIC.map((m) => `${CALLED[m.name]} ${m.right}`).join(", ")}.`, panel: scene("chooseSame", 2) },
         { say: `Is ${code(GRANITE)} then the best? Each count has a [[confidence-interval|confidence interval]], a range that shows how exact it is.\nFor ${GRANITE.right}, which is ${GRANITE.percent}%, it runs from ${GRANITE.interval[0]} to ${GRANITE.interval[1]}%, and for ${PHI.right} from ${PHI.interval[0]} to ${PHI.interval[1]}%.`, pic: `The same rows in percent, from 50 to 100: a dot for our result and a line for its interval. The rows of ${CALLED[GRANITE.name]} and ${CALLED[PHI.name]} are framed, ${GRANITE.interval[0]} to ${GRANITE.interval[1]}% and ${PHI.interval[0]} to ${PHI.interval[1]}%.`, panel: scene("chooseSame", 3) },
@@ -190,21 +191,21 @@ export const lesson: Lesson = {
         { say: `Then how do you choose? Say what is good enough before you look at the results.\nSay Deskly’s staff can move 1 message in ${TESTED / (TESTED - BAR.right)} by hand. Then at least ${BAR.right} of the ${TESTED} must be right.`, pic: `A scale of right answers from 0 to ${TESTED}, with the part from ${BAR.right} up that passes. Under it, ${TESTED / (TESTED - BAR.right)} messages, one of them wrong, which goes to a person.`, panel: scene("chooseEnough", 0) },
         { say: `A missed safety message can hurt someone, so this group gets a limit of its own.\nIt must find at least ${BAR.safety} of the ${SAFETY_N}, which is ${(BAR.safety * 10) / SAFETY_N} of 10.`, pic: `The same scale, and under it a scale of safety messages found, with the part from ${BAR.safety} of ${SAFETY_N} up that passes.`, panel: scene("chooseEnough", 1) },
         { say: `We wrote both down before the other five models ran. We already knew that ours had ${OURS.right} and ${OURS.safety}.\nA limit that you set after the results can move until your favourite passes.`, pic: `The six rows under the two limits. Our model’s ${OURS.right} and ${OURS.safety} stand in its row, and the other five rows have question marks.`, panel: scene("chooseEnough", 2) },
-        { say: `Now hold the six results against them. Ours fails, with ${OURS.safety}.\nOnly one model passes both: ${code(QWEN)}, with ${QWEN.right} right and ${QWEN.safety} safety messages.`, pic: `The six rows, each count with a tick or a cross. Only the row of ${CALLED[QWEN.name]} has two ticks. ${CALLED[GRANITE.name]}, first on the list, has a cross at safety.`, panel: scene("chooseEnough", 3) },
+        { say: `We test each model alone here, without the word check of the lesson on prompts.\nHeld against the limits, ours fails, with ${OURS.safety}. Only one model passes both: ${code(QWEN)}, with ${QWEN.right} right and ${QWEN.safety} safety messages.`, pic: `The six rows, each count with a tick or a cross. Only the row of ${CALLED[QWEN.name]} has two ticks. ${CALLED[GRANITE.name]}, first on the list, has a cross at safety.`, panel: scene("chooseEnough", 3) },
         { say: `${code(GRANITE)} and our model are one short, and ${code(QWEN)} has not one to spare.\nOn other messages, another could pass. More safety messages would show more.`, pic: `A chart with right answers across and safety found up, with both limit lines. Only ${CALLED[QWEN.name]} passes both: it stands on the safety line, and ${CALLED[GRANITE.name]} and ${CALLED[OURS.name]} just under it.`, panel: scene("chooseEnough", 4) },
         { say: "When several models pass, take the one that costs least.\nCount its mistakes too, as they can cost far more than the calls.", pic: "For one model, two costs that add up to its total cost: the cost of its calls, and the cost of its wrong answers.", panel: scene("chooseEnough", 5) },
       ],
     },
     {
       id: "askenough", kind: "choice",
-      ask: "Your limit was no wrong refund in 100 test cases. The best model makes 1, and the launch is tomorrow. What do you do?",
-      options: ["Change the limit to 1, as 1 of 100 is small", "Take the model with the most right answers", "Keep it, and let a person approve refunds"], ok: 2,
+      ask: "Your limit was no reply that shows another customer’s address, in 100 test cases. The best model makes 1, and the launch is tomorrow. What do you do?",
+      options: ["Change the limit to 1, as 1 of 100 is small", "Take the model with the most right answers", "Keep it, and let a person send the replies"], ok: 2,
       miss: {
-        0: "A limit that moves after the result is no limit. A wrong refund costs the same as before.",
-        1: "A high total says nothing about refunds. The limit is about the mistake that costs money.",
+        0: "A limit that moves after the result is no limit. A shown address harms the same as before.",
+        1: "A high total says nothing about addresses. The limit is about the mistake that harms a person.",
       },
       hint: "What did you decide before you saw the result, and why?",
-      then: ["No model passes, so no model may pay a refund alone. A person approves each one until a model or a prompt passes."],
+      then: ["No model passes, so no model may send such a reply alone. A person reads each one until a model or a prompt passes."],
     },
     {
       id: "version", kind: "show", title: "The choice does not last",
@@ -219,10 +220,10 @@ export const lesson: Lesson = {
     },
     {
       id: "askversion", kind: "choice",
-      ask: "The exact version stands in your code, and nobody changed the app. Since Monday, the bot sorts worse. What do you check first?",
+      ask: "The exact version stands in your code, and each reply still names it. Nobody changed the app. Since Monday, the bot sorts worse. What do you check first?",
       options: ["What the customers write now", "Which version answers that name now", "Whether the test set is out of date"], ok: 0,
       miss: {
-        1: "An exact version names one model. Look first at what goes into it.",
+        1: "Each reply still names the same version. So look first at what goes into it.",
         2: "The test set does not change what the bot does. It can only measure it.",
       },
       hint: "What reaches the model, besides your code?",
@@ -233,7 +234,7 @@ export const lesson: Lesson = {
       keep: "Conditions, a few names, your test, your limits, the total cost, and then the exact version in your code.",
       beats: [
         { say: "You start with many models. The conditions drop those that you may not use, or that can’t do the job.\nA public score helps you pick a few to try.", pic: "Six stages in order, from conditions to your code. The six models come to the first stage and then to the second, and all six are left.", panel: scene("chooseWhole", 0) },
-        { say: "Your test set runs each of these, with the same prompt and settings.\nThe limits that you set before, on right answers, safety and slow calls, drop those that fail.", pic: `The six models come to your test set, all six, and then to your limits, where only ${CALLED[QWEN.name]} is left.`, panel: scene("chooseWhole", 1) },
+        { say: "Your test set runs each of these, with the same prompt, settings and code.\nThe limits that you set before, on right answers, safety and slow calls, drop those that fail.", pic: `The six models come to your test set, all six, and then to your limits, where only ${CALLED[QWEN.name]} is left.`, panel: scene("chooseWhole", 1) },
         { say: "Of the ones that pass, the total cost picks one.\nYou write its exact version into your code, and keep the test set.", pic: `${CALLED[QWEN.name]} comes to the total cost, and then into your code.`, panel: scene("chooseWhole", 2) },
       ],
     },
@@ -306,9 +307,10 @@ export const lesson: Lesson = {
       keep: "A setting, such as the limit of output tokens, is a part of what you test. Try a repair on new messages.",
       beats: [
         { say: `With this limit, ${SHORT.right} answers are right and not ${GRANITE.right}, and ${SHORT.safety} safety messages are found and not ${GRANITE.safety}. p95 falls to ${two(SHORT.p95)} seconds.\nThe ${SHORT.better} new right answers named several teams, and are now cut before the second name.`, pic: `Three pairs of bars, the limit of ${LONG.limit} tokens and the limit of ${SHORT.limit}: right answers ${GRANITE.right} and ${SHORT.right}, safety messages found ${GRANITE.safety} and ${SHORT.safety}, and p95 ${one(GRANITE.p95)} and ${two(SHORT.p95)} seconds.`, panel: scene("chooseLimit", 5) },
-        { say: `Now ${SHORT.cut} of the ${TESTED} answers are cut, and their stop reason says so.\nHere your code reads the team anyway, as the team stands first.`, pic: "An answer that starts with the team, in a reply with the stop reason max_tokens. Your code takes the team.", panel: scene("chooseLimit", 6) },
+        { say: `Now ${SHORT.cut} of the ${TESTED} answers are cut, and their stop reason says so.\nYou learned to hold back a cut answer. Here it is safe: the whole team name stands before the cut, and your code takes exactly one team.`, pic: "An answer that names the team before the cut, in a reply with the stop reason max_tokens. Your code takes the team.", panel: scene("chooseLimit", 6) },
         { say: `So this limit fits one model and one prompt. Change one of them, and read the answers again.\nWe found it on the test messages, so try it on new ones before you believe the ${SHORT.right}.`, pic: `The ${TESTED} test messages, and under them new messages that the repair has not seen.`, panel: scene("chooseLimit", 7) },
-        { say: "A [[json-schema|schema]] with the six teams is the stronger repair, as the answer can then only be a team.\nOur runs had no schema, so here the limit stays as a guard.", pic: "A schema that allows the six teams and nothing else. Behind it, the limit of output tokens, as a guard.", panel: scene("chooseLimit", 8) },
+        { say: "A [[json-schema|schema]] with the six teams is the stronger repair.\nBut the model then always names exactly one team, so a message that wants two never goes to a person.", pic: "A schema that allows the six teams and nothing else. A message with two requests gets one team, and nothing goes to a person.", panel: scene("chooseLimit", 8) },
+        { say: "So add a seventh value, such as `unclear`, and say in the prompt when to write it.\nOur runs had no schema, so here the limit stays as a guard.", pic: "The same schema with a seventh value, unclear, which goes to a person. Behind it, the limit of output tokens, as a guard.", panel: scene("chooseLimit", 10) },
         { say: `If the repair holds, ${code(GRANITE)} passes both limits, with ${SHORT.right} and ${SHORT.safety}.\nIts 1,000 messages would cost ${Math.round(SHORT.total_euros)} euros, and those of ${code(QWEN)} ${Math.round(QWEN.total_euros)}.`, pic: `Two bars for 1,000 messages, with a wrong team at ${MISTAKE} euro: ${CALLED[GRANITE.name]} with the limit ${Math.round(SHORT.total_euros)} euros, and ${CALLED[QWEN.name]} ${Math.round(QWEN.total_euros)} euros. Under each, its right answers and safety messages with a tick: ${SHORT.right} and ${SHORT.safety}, ${QWEN.right} and ${QWEN.safety}.`, panel: scene("chooseLimit", 9) },
       ],
     },
@@ -321,7 +323,7 @@ export const lesson: Lesson = {
         2: "A cut call ends sooner, so its time falls. The problem is what is left of the answer.",
       },
       hint: "Where in the answer does the team stand?",
-      then: ["The limit cuts whatever comes last, and here that is the team. Ask for the team first, or keep the limit above a full answer."],
+      then: ["The limit cuts what comes last, here the team. Keep the limit above a full answer. You can ask for the team first, but then the model decides before it writes its reason. Test what that costs."],
     },
     {
       id: "together", kind: "show", title: "A model and its prompt",
@@ -350,6 +352,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "So far, one model takes every message. You can also ask one first, and send only the doubtful messages to a second model.\nThis is a [[cascade|cascade]].", pic: "Messages go to a first model. Most of its answers go out, and a few messages go on to a second model.", panel: scene("chooseCascade", 0) },
         { say: "But how does code see doubt? A wrong team is a valid name too.\nSo ask the first model twice, with two prompts, and compare the answers.", pic: "One message, two prompts, and two answers of the first model. When they differ, the message goes on.", panel: scene("chooseCascade", 1) },
+        { say: "Some APIs can also give the probability of each token, called [[logprobs|logprobs]].\nA low one can be a sign of doubt. Not every API has them, and the sign needs a test like any other.", pic: "An answer with the probability of its team token, in an example: returns 55%, and repairs close behind with 41%.", panel: scene("chooseCascade", 11) },
         { say: `Say a call of the first model costs ${PAIR.small}, one of the second ${PAIR.large}, and ${PAIR.share * 100} of 100 messages go on.\nThe two first calls cost ${2 * PAIR.small}, and the second model adds ${PAIR.share} × ${PAIR.large} = ${PAIR.share * PAIR.large}.`, pic: `For one message: ${PAIR.small} + ${PAIR.small} for the two calls of the first model, and ${PAIR.share} × ${PAIR.large} for the second.`, panel: scene("chooseCascade", 2) },
         { say: `That is ${PAIR_COST} for each message, and not ${PAIR.large}.`, pic: `Two bars: the cascade, ${2 * PAIR.small} + ${PAIR.share * PAIR.large} = ${PAIR_COST}, and the second model alone, ${PAIR.large}.`, panel: scene("chooseCascade", 3) },
       ],
@@ -383,18 +386,21 @@ export const lesson: Lesson = {
     },
     {
       id: "nomodel", kind: "show", title: "What none of the six gets right",
-      keep: "Read the messages that all miss. Then try a larger model, a clearer prompt or a check in code.",
+      keep: "Read the messages that all miss. A check in code can catch some, so test the model, its prompt, its settings and the code together.",
       beats: [
         { say: `Two models together did not save every message. ${ALL_WRONG} of the ${TESTED} are wrong for all six.\nOne says: “${MISSED.text}”`, pic: "The message about the cushion and the charger, and in the six rows what each model answered: each says returns, and each is marked as wrong.", panel: scene("chooseNone", 0) },
         { say: "The charger melted, so a rule of the prompt sends this message to safety.\nAll six models send it to returns.", pic: "The rule about melting comes between the message and the six wrong answers.", panel: scene("chooseNone", 1) },
-        { say: "A larger model may get it, or a clearer prompt, or a check in code for words such as “melt”.\nTry one strong model early, to see if the job can be solved.", pic: "The word “melted” marked in the message. Three ways: a larger model, a clearer prompt, and a check in code that sends such a message to safety.", panel: scene("chooseNone", 2) },
+        { say: "The word check from the lesson on prompts catches it, as it finds “melt” in “melted”.", pic: "The word “melted” marked in the message. A check in code sends a message with “melt” to safety.", panel: scene("chooseNone", 2) },
+        { say: `With this check, ${["none", "one", "two", "three", "four", "five", "all six"][PASSING]} of the six pass both limits, and not one.\nOnly ${code(GEMMA)} stays out, with ${GEMMA.checked.right} right.`, pic: `The six rows, each count alone and with the word check. Right answers and safety messages: ${BY_PUBLIC.map((m) => `${CALLED[m.name]} ${m.right} and ${m.safety}, with the check ${m.checked.right} and ${m.checked.safety}`).join("; ")}.`, panel: scene("chooseNone", 3) },
+        { say: "So test the whole of it: the model, its prompt, its settings and the code around it.\nWe wrote both the words and the messages, so expect less on real ones.", pic: "The model, its prompt, its settings and the code around it, inside one frame.", panel: scene("chooseNone", 4) },
+        { say: "For the messages that all still miss, try a larger model, a clearer prompt or thinking.\nThinking was off in all our runs. Try one strong model early, to see if the job can be solved.", pic: "Three things to try: a larger model, a clearer prompt, and thinking, which was off in our runs.", panel: scene("chooseNone", 5) },
       ],
     },
     {
       id: "winner", kind: "show", title: "The best of many",
       keep: "The winner of many tries looks better than it is, so score it once on messages that played no part.",
       beats: [
-        { say: `You have now tried six models, two prompts, a limit and a cascade. The best of many tries can owe part of its lead to luck.\nWe cut our ${TESTED} messages in two halves, many times.`, pic: `One cut of the ${TESTED} messages into two halves of ${HALVES.half}, a box for each message, grey when right. The best of the six on the first half has more right there than on the second.`, panel: scene("chooseTogether", 4) },
+        { say: `You have now tried six models, two prompts, a limit, a cascade and a word check. The best of many tries can owe part of its lead to luck.\nWe cut our ${TESTED} messages in two halves, many times.`, pic: `One cut of the ${TESTED} messages into two halves of ${HALVES.half}, a box for each message, grey when right. The best of the six on the first half has more right there than on the second.`, panel: scene("chooseTogether", 4) },
         { say: `The best of six on one half got about ${one(HALVES.more_on_own_half)} more right there than on the other half.\nSo keep new messages aside for the last score, also for the ${SHORT.right}.`, pic: `Two bars for the best of six: ${one(HALVES.own_half)} right of ${HALVES.half} on the half that chose it, and ${one(HALVES.other_half)} on the other half. Under them, new messages kept aside.`, panel: scene("chooseTogether", 5) },
       ],
     },
@@ -494,7 +500,7 @@ export const lesson: Lesson = {
       ],
       solution: SOLUTION,
       then: [
-        `Of the six, only ${code(QWEN)} is good enough. With the limit of ${SHORT.limit} tokens, ${code(GRANITE)} is too, and it costs less.`,
+        `With each model alone, only ${code(QWEN)} is good enough. With the limit of ${SHORT.limit} tokens, ${code(GRANITE)} is too, and it costs less.`,
         "We found that limit on these messages, so it must pass new ones before you ship it.",
         "Your functions give `None` with no test case or no time. A real app must handle that.",
       ],

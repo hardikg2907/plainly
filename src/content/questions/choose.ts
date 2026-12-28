@@ -5,7 +5,7 @@ export const question: Question = {
   followUp: { from: 1, more: [] },
   parts: [
     { name: "Conditions first", text: "I drop each model that fails a condition: where the data may go, the licence, the languages, the context window and the form of the answer. A public score only helps me pick a few names to try." },
-    { name: "My own test", text: "I run each of them on the same test set from our job, with the same prompt and settings. I look at the groups that matter, not only the total. A small gap on a small set does not rank two models." },
+    { name: "My own test", text: "I run each of them on the same test set from our job, with the same prompt, settings and code. The ones that come close each get their own tries at a prompt. I look at the groups that matter, not only the total. A small gap on a small set does not rank two models." },
     { name: "Good enough, then cost", text: "I set limits before I look at results. Among the models that pass, I take the lowest total: the calls and the expected mistakes together. I also check the p95 latency." },
     { name: "It does not last", text: "I write the exact model version into the code, and keep the test set. A new version, a new prompt or a new setting runs the test again." },
   ],

@@ -43,7 +43,7 @@ export const cases: Check[] = [
       o("Turn off the tries of one of the two layers", "Each job sends up to 15 requests now. One layer is enough to try again."),
     ] },
     { id: "fail-9", ask: "A job sends 10,000 calls each night and gets many 429s for its speed. Nobody waits for a single result. What helps most?", ok: 0, options: [
-      o("A queue that sends at a pace under the limit", "Calls that never pass the limit are not rejected. Nobody waits, so the queue can take its time."),
+      o("A queue that sends at a pace under the limit", "Calls that never pass the limit are not rejected. Nobody waits, so the queue can take its time. Some providers also have a batch API for such work, which you meet in document extraction."),
       o("A shorter timeout for each call of the job", "A 429 comes back at once. A shorter wait for the reply changes nothing."),
       o("Sending each rejected call again right away", "The limit is still full, so these calls are rejected too, and can count toward it."),
     ] },

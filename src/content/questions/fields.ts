@@ -12,6 +12,7 @@ export const question: Question = {
   more: [
     { q: "Why is a high share of right values not enough?", a: "A booking needs all values of an invoice to be right, and one invoice holds many. In our test, 97 of 100 values were right, and only 77 of 100 invoices. So count whole invoices." },
     { q: "Does a second read help?", a: "Only if it is right where the first is wrong, and agrees where the first is right. In our test, it stopped about as many wrong ones as a pick by chance. So count both, before you keep it." },
+    { q: "You have 10,000 invoices tonight. How do you run the job?", a: "I use a batch API if up to 24 hours is soon enough, or else a queue with a few calls at once. I save the state of each invoice, so a crash costs nothing twice. What fails goes to a person." },
     { q: "When is a template the better tool?", a: "When you have few layouts that stay the same. A template finds each value by its place or a pattern, with no model. Each new or changed layout needs work, so count how often that happens." },
   ],
 };

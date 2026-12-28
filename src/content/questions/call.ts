@@ -11,6 +11,7 @@ export const question: Question = {
   ],
   more: [
     { q: "Some APIs can keep the chat on their server. Does that lower the bill?", a: "Not at OpenAI or Anthropic. The old turns still count as input tokens. It only saves me from sending them." },
+    { q: "The system prompt says one thing and the user another. Which one wins?", a: "Models are trained to put the system prompt first. That is no protection, as words from a user can still turn the model. So my code checks what matters." },
     { q: "Why does a change of model often need a change of code?", a: "Field names and stop reason values differ between APIs, and some newer models refuse a setting such as temperature. So I read the page of the model, and I test again." },
   ],
 };

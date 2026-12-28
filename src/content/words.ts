@@ -204,6 +204,7 @@ export const WORDS: Word[] = [
   { id: "model-version", name: "Snapshot", text: "A fixed version of a model under its own name, which stays the same while it is offered. Other names move to newer versions." },
   { id: "deprecation", name: "Deprecation", text: "The notice that a model version will end. On a later date it is retired, and then calls to its name can fail." },
   { id: "p95-latency", name: "p95 latency", text: "The time that 95 of 100 calls take or less. It shows the slow calls, which an average hides." },
+  { id: "logprobs", name: "Logprobs", text: "The probability of each token of an answer, which some APIs can return. It comes as a logarithm." },
   { id: "cascade", name: "Cascade", text: "One model answers first, and a second one gets only the cases where something shows doubt." },
   { id: "model-routing", name: "Model routing", text: "Something decides before the call which model gets a request, such as code or a small model." },
   { id: "reasoning-model", name: "Reasoning model", text: "A model that writes its steps before its answer, without being asked. Also called a thinking model." },
