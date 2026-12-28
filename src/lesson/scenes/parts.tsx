@@ -37,7 +37,7 @@ export const Col = ({ children, className }: { children: ReactNode; className?: 
 
 /** A table with one column of names at the left. `lit` marks one row. */
 /** `even` is for a table with no column of names, so that all columns stand the same way. */
-export const Sheet = ({ head, rows, lit, even }: { head: string[]; rows: (string | number)[][]; lit?: number; even?: boolean }) => (
+export const Sheet = ({ head, rows, lit, even }: { head: string[]; rows: ReactNode[][]; lit?: number; even?: boolean }) => (
   <table className="border-separate text-center tabular-nums" style={{ borderSpacing: "0.2em" }}>
     <thead><tr>{head.map((h, i) => <th key={i} className="t-small px-[0.3em] align-bottom font-medium text-muted-foreground">{h}</th>)}</tr></thead>
     <tbody>

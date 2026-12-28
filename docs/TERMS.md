@@ -140,3 +140,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | speculative decoding | `running`, one thought |  |
 | batching, static batching, continuous batching | `running` | grouping |
 | throughput | `running` | total speed (once explained) |
+| model API | `call`: the HTTP interface of a provider, with a request and a reply | |
+| provider | `call`: the company that runs the model for you | maker (for this) |
+| role | `call`: `user` or `assistant`, who wrote a message. `tokens` shows roles inside a chat template | speaker |
+| stop reason | `call`: why the model stopped. OpenAI's Chat Completions calls it `finish_reason` | |
+| refusal | `call`: the model declines the request. `grounded` has the wrong refusal | |
+| usage, input token, output token | `call` | |
+| API key | `call` | password |
+| streaming | `call`, one thought. A later lesson has the details | |

@@ -32,6 +32,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/scale.json`: an HNSW index against the exact search, and a filter for one customer. Build it with `scripts/measure_index.py`.
 - `src/data/rerank.json`: two rerankers on our 38 questions. Run `scripts/joined_lists.mjs`, and then `scripts/measure_reranker.py`.
 - `src/data/tokens.json` and `public/data/help_words.json`: token counts, token IDs and vocabulary sizes of the tokenizers of `Qwen/Qwen3.5-2B`, `cl100k_base` and `o200k_base`, a small BPE run on the words of our help pages, and letter counts of `qwen3.5:2b`. Build them with `scripts/measure_tokens.py`. It keeps the recorded model answers unless it gets `--ask`, or `--ask-typed` for the one call with typed marks. The Hindi refund page is in `scripts/tokens_hindi.md`.
+- `src/data/call.json`: one question with three limits, and a chat of ten turns, with `qwen3.5:2b` in the form of the Anthropic API. Measure it with `scripts/measure_call.py`, which keeps the answers unless it gets `--ask`.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
 These are one small model, one embedding model and 40 short pages. They show what can happen. They prove nothing about all models.
@@ -808,6 +809,56 @@ Conditions of these measurements:
 - The batches: about 700 prompt tokens and 128 answer tokens for each chat, no reuse of a cache. We did not compare the speed of the server with 1 slot with the server with 4 slots: the second server of a series was slower, and we do not know why.
 - Not tested: another machine or GPU, vLLM, a provider’s prompt caching with a real call, speculative decoding, a mixture of experts, grouped-query attention against none, and a KV cache with 8 bits against 16.
 - Results that do not fit a simple story: later tokens were slower with a long prompt (cause not tested). 64 questions could not tell 4 bits from 16. The speedup by the cache was far less than the count of tokens. In a batch, the first chat waited longer than in a queue.
+
+## LLM API calls
+
+The lesson `call` of the chapter “LLM APIs and prompting”. Checked on 28 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | A request names the model and holds the system prompt, the messages with their roles and a limit for the answer. | fact | supported | [Anthropic, create a message](https://platform.claude.com/docs/en/api/messages/create): “The maximum number of tokens to generate before stopping.” The system prompt has its own field, `system`. |
+| beat | The answer with a limit of 40 and of 500 tokens. | measured | supported | `call.json`: `replies.cut` and `replies.full`. |
+| beat, question | A reply can be cut at the limit, with status 200, and its stop reason says so. | fact | supported | [Anthropic, stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons): “field that tells you why Claude stopped generating”. `call.json`: `replies.cut.stop_reason`. |
+| beat | `end_turn` says only that the model ended its turn itself. The text can still be empty or wrong. | fact | follows from | [Anthropic, stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons). Nothing checks the facts. In the test of 12 questions, some such answers were wrong. |
+| beat | This model can think before it answers, and the request switches that off. | fact | supported | [Anthropic, adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking): “turns it off on models that accept that value”. `call.json`: `replies.thinking`. |
+| beat | Most cut answers stop inside a sentence, and one in the test ended with a full stop. | measured | supported | `call.json`: `cuts`. |
+| beat, case | The model does not plan its answer to fit the limit. | fact | follows from | [Anthropic, task budgets](https://platform.claude.com/docs/en/build-with-claude/task-budgets): “`max_tokens` is a hard per-request cap on generated tokens”. `call.json`: 10 of 11 cut answers do not end with a full stop. |
+| beat, question | A call can fail or take too long. | fact | follows from | It is an HTTP request. |
+| beat | Each new token needs a pass of its own, so it fits that output costs more. | fact | follows from | See `running`. It is not a proof for a price. |
+| beat | A refusal comes with status 200 and the stop reason `refusal`, and the text can be empty. | fact | supported | [Anthropic, stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons): “a normal HTTP 200 response, not an error”. [Anthropic, refusals](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) shows `"content": []` with the category `cyber`. We caused no refusal. |
+| beat | A model can also say no in ordinary text. | fact | supported | [Anthropic, refusal responses](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses): “Claude declines in its own words”, “200, with ordinary text”. |
+| beat | Providers add new stop reasons over time. | fact | supported | [Anthropic, versioning](https://platform.claude.com/docs/en/api/versioning): they may “Add new variants to enum-like output values”. |
+| beat, question | The API keeps nothing by default, and the answer goes back with the role `assistant`. | fact | supported | [Anthropic, messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages): “By default, the Messages API is stateless, so you send the full conversation history with each request.” |
+| beat | Some APIs can keep the chat, and OpenAI and Anthropic still count all of it. | fact | supported | [OpenAI, conversation state](https://developers.openai.com/api/docs/guides/conversation-state): “all previous input tokens for responses in the chain are billed as input tokens”. [Anthropic, message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads): “Threads do not change pricing”. |
+| beat | At three providers, an output token mostly costs about five times as much as an input token. | fact | supported | Price pages of [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), [OpenAI](https://developers.openai.com/api/docs/pricing) and [Google](https://ai.google.dev/gemini-api/docs/pricing), read on 28 December 2026. Most models: 5 times. Some: 6 and 8.3 times. |
+| hand, number | The costs by hand, at 1 and 5 euros for a million tokens. | number | supported | Computed again. The prices are an example. |
+| beat | The large providers have libraries for common languages. | fact | supported | [Anthropic, API overview](https://platform.claude.com/docs/en/api/overview): “Anthropic provides official SDKs”. OpenAI and Google have their own. |
+| beat | Many other services copy the request form of OpenAI. | fact | supported | [Ollama](https://docs.ollama.com/api/openai-compatibility) and [Anthropic](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) offer it. |
+| beat | Ollama answers in the form of the Anthropic API too. | fact | supported | [Ollama, Anthropic compatibility](https://docs.ollama.com/api/anthropic-compatibility). It lists no `refusal` among its stop reasons. |
+| beat, guess | The input of ten messages alone and in one chat, and of each call. | measured | supported | `call.json`: `chats`. Input is `input_tokens` plus `cache_read_input_tokens`. |
+| beat | A simple count: 55 parts for ten calls. | number | follows from | 1 + 2 + … + 10. |
+| beat | Prompt caching can lower the price of a start that stays the same. | fact | supported | See `running`. |
+| beat | A reply is a list of parts with types, and thinking comes first. It counts toward the limit. | fact | supported | [Anthropic, messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages): “Thinking tokens count toward `max_tokens`”. `call.json`: `replies.thinking`, 1,125 output tokens. |
+| beat | OpenAI’s Chat Completions has `finish_reason` with `length` and `stop`, and the system prompt is a message with the role `system` or `developer`. | fact | supported | [Chat Completions reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create/): “`length` if the maximum number of tokens specified in the request was reached” and “`developer` messages replace `system` messages”. |
+| beat, link | The Responses API is a newer form from OpenAI, with other names. | fact | supported | [OpenAI, migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses): “an evolution of Chat Completions”. |
+| picture | In the Responses API, a reply that reached the limit has the `status` `incomplete`, and `incomplete_details` gives the reason. | fact | supported | [OpenAI, reasoning models](https://developers.openai.com/api/docs/guides/reasoning): “you’ll receive a response with a `status` of `incomplete` and `incomplete_details` with `reason` set to `max_output_tokens`”. |
+| beat | Some newer models refuse a `temperature`. | fact | supported | [Anthropic, messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages): “sending any of them returns a 400 error on every model”, from API version `2026-10-21`. |
+| beat, question, round | A key in the code of a web page can be read by anybody who uses it. | fact | supported | [Anthropic, authentication](https://platform.claude.com/docs/en/manage-claude/authentication): “Anyone who uses a webpage can read a credential in that page’s code.” |
+| beat | With streaming, the reply comes in small parts, and the stop reason comes at the end. A broken stream has none. | fact | supported | [Anthropic, streaming](https://platform.claude.com/docs/en/build-with-claude/streaming): “server-sent events”, and errors can come in the stream. [Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons): “Provided in the `message_delta` event”. |
+| build | A reply counts cached tokens in fields of their own, with their own prices. | fact | supported | [Anthropic, prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching): `cache_read_input_tokens`, `cache_creation_input_tokens` and the price table. |
+| build | Some newer models refuse `temperature` and `disabled`. | fact | supported | The page on messages above, and [Anthropic, adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking): “models that accept that value”. |
+| case | An app holds files that its users can read, so a key in it can be taken out. | fact | follows from | The same page on authentication. |
+
+Conditions of these measurements:
+- `qwen3.5:2b` in Ollama 0.40.23, at `/v1/messages`, temperature 0. Thinking was off, except in the one call with thinking on.
+- The request in the lesson leaves out two settings that the calls had: `temperature` 0 and `stream` false. The `thinking` setting does change the prompt: with thinking on, the same request had 126 input tokens, not 128.
+- Temperature 0 makes the answer nearly the same from run to run, but not always: the two limits gave the same start here.
+- The system prompt of the chat without pages: the shop sentence and “Answer in one or two short sentences.” With pages, six help pages follow it. Each call had a limit of 200 tokens, and all 40 ended with `end_turn`.
+- The answers of the chat are not shown, because several are wrong. Only their token counts are.
+- A second run of the script gave the same cut answer and the same input for each message alone. It gave 115 tokens for the whole answer, not 113, and 2,790 output tokens with thinking, not 1,125. The answers in the chat differed, so one chat had 3,170 input tokens (with pages 8,050), not 3,041 (7,970). The kept file has the first run.
+- The bill in the lesson gives the whole input of a call. Ollama reports the part that it had in its cache apart.
+- The answer that was cut was picked from 12 questions of customers, each with its help page, fixed before the first answer. `call.json` holds their answers at 40 tokens in `cuts`: 11 were cut, and 1 of them ends with a full stop. This is the one.
+- Not tested: a paid API, another model, a real refusal, a real error of status 400, the program for your own computer on another machine. On this machine, it gave `max_tokens` at 40 and `end_turn` at 500, with 128 input tokens. Its cut answer ended in the middle of a sentence, unlike the one in the lesson.
 
 ## Drills and projects
 

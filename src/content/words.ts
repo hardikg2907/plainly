@@ -164,5 +164,13 @@ export const WORDS: Word[] = [
   { id: "batching", name: "Batching", text: "Running several requests together, so that one read of the parameters serves all of them." },
   { id: "continuous-batching", name: "Continuous batching", text: "After each forward pass, a finished request leaves the batch, and a waiting one takes its place." },
   { id: "throughput", name: "Throughput", text: "How much work a system finishes in a time, such as the tokens a second of all chats together." },
+  { id: "model-api", name: "Model API", text: "The HTTP interface that a provider offers for its model. Your code sends a request, and a reply comes back." },
+  { id: "role", name: "Role", text: "The field of a message that says who wrote it, such as user or assistant. Some APIs also have the role system, for the system prompt." },
+  { id: "stop-reason", name: "Stop reason", text: "The field of a reply that says why the model stopped, such as the end of its turn or the limit of output tokens. Some APIs call it the finish reason." },
+  { id: "refusal", name: "Refusal (by a model)", text: "An answer in which the model declines the request. Some APIs say it in the stop reason, and it can also come as ordinary text." },
+  { id: "usage", name: "Usage", text: "The part of a reply that counts the tokens of the call. You pay by these counts." },
+  { id: "input-output-tokens", name: "Input and output tokens", text: "Input tokens are what the model reads: the system prompt, the messages and the marks of the chat template. Output tokens are what it writes, hidden thinking included. Each kind has its own price." },
+  { id: "api-key", name: "API key", text: "A secret text that your code sends with each call. It says who pays, so it stays on your server." },
+  { id: "streaming", name: "Streaming", text: "The reply comes in small parts while the model writes, so the user can start to read. The stop reason comes near the end." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
