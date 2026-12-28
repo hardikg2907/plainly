@@ -7,7 +7,7 @@ const short = (n: number) => Math.round(n * 10) / 10;
 export const flat = ([x, y, z = 0]: Point) => [short((x - y) * 0.866 * UNIT), short(((x + y) * 0.5 - z) * UNIT)] as const;
 export const points = (list: Point[]) => list.map((p) => flat(p).join()).join(" ");
 
-export type Look = "white" | "soft" | "ready" | "plan" | "old";
+export type Look = "white" | "done" | "soft" | "ready" | "plan" | "old";
 /** A box that stands on the floor. Its three visible sides are the top, the left and the right. */
 export function Box({ at: [x, y, z = 0], size: [w, d, h], look = "white", n }: { at: Point; size: Point; look?: Look; n?: string }) {
   const top = z + h!, r = x + w, f = y + d;
