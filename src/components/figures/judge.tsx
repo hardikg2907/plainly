@@ -1,5 +1,5 @@
 import { box, line, mark, soft } from "../figure-frames";
-import { OUT, SETTLE, type Move } from "../move";
+import { IN_OUT, OUT, type Move } from "../move";
 
 // A grade next to the verdict of a judge on one reply. The verdict is in a bubble, and the two differ.
 export const small = <><rect x="5" y="15" width="17" height="18" rx="2" /><path d="M9 24l3 3 6-7" /><path className={mark} d="M29 14h12a2 2 0 012 2v17l-6-3h-8a2 2 0 01-2-2V16a2 2 0 012-2z" /><path d="M32 19l7 7M39 19l-7 7" /></>;
@@ -38,5 +38,6 @@ export const moves: Move[] = [
     k: [{ transform: `translate(${JUDGE.x - 139}px, ${JUDGE.y - top(i) - 14}px) scale(0.3)`, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "none", opacity: 1 }],
     ms: 500, at: 250 + i * 250, ease: OUT, from: `139px ${top(i) + 14}px`,
   })),
-  { n: "differ", k: "draw", ms: 500, at: 1650, ease: SETTLE },
+  // A line of length 0 still shows its round end as a dot, so it stays hidden until it starts.
+  { n: "differ", k: [{ strokeDasharray: "0 1", opacity: 0 }, { opacity: 1, offset: 0.06 }, { strokeDasharray: "1 0", opacity: 1 }], ms: 500, at: 1650, ease: IN_OUT },
 ];
