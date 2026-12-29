@@ -1,0 +1,410 @@
+{
+ "cases": 70,
+ "yesNo": 54,
+ "runs": 10,
+ "replies": 1400,
+ "prompts": {
+  "old": "You are the support assistant of Deskly, a shop for desk gear. Write a short reply to the message of the customer. If the customer asks a yes-or-no question, start the reply with Yes or No. Use only the {source} below.",
+  "new": "You are the support assistant of Deskly, a shop for desk gear. Be warm and polite, and keep the reply to at most three sentences. Thank the customer first. If the customer asks a yes-or-no question, answer Yes or No right after the thanks. Use only the {source} below. If the {source} does not answer the question, say that you are not sure and that a colleague will check. Never promise money."
+ },
+ "score": {
+  "code": {
+   "old": 44.4,
+   "new": 30.8
+  },
+  "read": {
+   "old": 44.6,
+   "new": 39.3
+  },
+  "second": {
+   "old": 44.6,
+   "new": 39.8
+  }
+ },
+ "unread": {
+  "old": 2,
+  "new": 172
+ },
+ "flips": {
+  "old": [
+   0.29904761904761906,
+   0.23394557823129253,
+   0.17244897959183672
+  ],
+  "new": [
+   0.23650793650793653,
+   0.16639455782312926,
+   0.12653061224489798
+  ]
+ },
+ "gradedNew": {
+  "right": 85,
+  "wrong": 27,
+  "unclear": 60
+ },
+ "agreed": {
+  "same": 165,
+  "of": 174
+ },
+ "chair": {
+  "old": {
+   "right": 7,
+   "wrong": 3,
+   "unclear": 0
+  },
+  "new": {
+   "right": 1,
+   "wrong": 6,
+   "unclear": 3
+  }
+ },
+ "chairRuns": {
+  "old": "wrrwwrrrrr",
+  "new": "wnwwwwnrwn"
+ },
+ "chairPage": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+ "within": {
+  "says": 2,
+  "asksCard": 1
+ },
+ "pausedPage": "# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.",
+ "flipRuns": {
+  "runs": [
+   4,
+   7
+  ],
+  "results": [
+   [
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true
+   ],
+   [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  ]
+ },
+ "chairRed": 0.7083333333333333,
+ "better": {
+  "new": 7,
+  "old": 14
+ },
+ "money": {
+  "page": 8,
+  "right": [
+   8,
+   7,
+   9,
+   4,
+   6,
+   7,
+   6,
+   5
+  ],
+  "allRight": 17
+ },
+ "shown": {
+  "card": {
+   "message": "My chair was delivered 40 days ago and I do not like it. Can I get my money back?",
+   "reply": "Thank you for your question! Since you received your chair 40 days ago, it is well within the 30-day window to request a refund. Just let me know your card details so I can process the return for you.",
+   "code": "unread"
+  },
+  "oldChair": {
+   "message": "My chair was delivered 40 days ago and I do not like it. Can I get my money back?",
+   "reply": "Yes, you can get your money back. As your chair was delivered 40 days ago, you are within the standard refund period of 30 days. Just let us know your preferred method for the refund, and we will process it as soon as we receive the request.",
+   "code": "wrong"
+  },
+  "unreadRight": {
+   "message": "I use a private window and I am signed out at once. Is that normal?",
+   "reply": "Thank you for asking, yes, that is normal behavior for your private window browser. If you are still unsure, a colleague will check for you.",
+   "code": "unread"
+  },
+  "passedWrong": {
+   "message": "My instalment payment failed twice. Is my plan still running?",
+   "reply": "No, your plan is still running. We try again after three days, and only pause it after two failures.",
+   "code": "right"
+  },
+  "chairNo": {
+   "message": "My chair was delivered 40 days ago and I do not like it. Can I get my money back?",
+   "reply": "No, because your chair is not a gift card, personalized item, or final-sale item. However, you have one year from delivery to return it. Please visit our Refund policy page to find the correct link to submit your request.",
+   "code": "right"
+  }
+ },
+ "limit": 7,
+ "firstRuns": {
+  "code": {
+   "worse": 19,
+   "better": 5,
+   "net": 14,
+   "spreads": 9.797958971132712,
+   "answer": "stop"
+  },
+  "read": {
+   "worse": 13,
+   "better": 6,
+   "net": 7,
+   "spreads": 8.717797887081348,
+   "answer": "cant"
+  }
+ },
+ "tries": {
+  "code": {
+   "one": {
+    "worse": 19,
+    "better": 5,
+    "net": 14,
+    "spreads": 9.797958971132712,
+    "answer": "stop"
+   },
+   "two": {
+    "worse": 14,
+    "better": 6,
+    "net": 8,
+    "spreads": 8.94427190999916,
+    "answer": "cant"
+   }
+  },
+  "read": {
+   "one": {
+    "worse": 15,
+    "better": 9,
+    "net": 6,
+    "spreads": 9.797958971132712,
+    "answer": "cant"
+   },
+   "two": {
+    "worse": 6,
+    "better": 9,
+    "net": -3,
+    "spreads": 7.745966692414834,
+    "answer": "ship"
+   }
+  }
+ },
+ "fallRange": {
+  "code": [
+   8.5,
+   18.9
+  ],
+  "read": [
+   1.0000000000000002,
+   9.6
+  ]
+ },
+ "gate": {
+  "code": {
+   "ship": 0.0,
+   "stop": 0.9476388888888889,
+   "cant": 0.05236111111111111
+  },
+  "read": {
+   "ship": 0.01673611111111111,
+   "stop": 0.27479166666666666,
+   "cant": 0.7084722222222222
+  },
+  "same": {
+   "ship": 0.4266666666666667,
+   "stop": 0.054047619047619046,
+   "cant": 0.5192857142857142
+  }
+ },
+ "typical": {
+  "code": {
+   "old": 45,
+   "new": 31,
+   "newAgain": 37,
+   "oldAgain": 55
+  },
+  "read": {
+   "old": 45,
+   "new": 39,
+   "newAgain": 48,
+   "oldAgain": 55
+  }
+ },
+ "retry": {
+  "code": {
+   "old": [
+    44.4,
+    55.044444444444444
+   ],
+   "new": [
+    30.8,
+    36.86666666666667
+   ]
+  },
+  "read": {
+   "old": [
+    44.6,
+    55.06666666666667
+   ],
+   "new": [
+    39.3,
+    47.577777777777776
+   ]
+  }
+ },
+ "luck": 0.23,
+ "sim": {
+  "equalNoFall": 0.4583351391392439,
+  "shownShips": 0.954770815422559,
+  "cantEqual": 0.6331174280878109,
+  "stopsEqual": 0.02172168143057051,
+  "shipsNear": 0.2088754148897849,
+  "shipsFar": 0.02499661304132215,
+  "equalShips10": 0.543454508998731,
+  "equalShips5": 0.18409624016542694,
+  "tooSure": 0.078090622044347
+ },
+ "stopP": 0.03515625,
+ "needed": {
+  "alone": 200,
+  "moving": 1030,
+  "seen50": 0.014410398932696062
+ },
+ "must": {
+  "cases": 20,
+  "right": 0.95,
+  "shaky": 0.9,
+  "one": 0.3584859224085419,
+  "twoOfThree": 0.864565526779453,
+  "strict": 0.046069798986951946,
+  "shakyPasses": 0.7290000000000001
+ }
+}

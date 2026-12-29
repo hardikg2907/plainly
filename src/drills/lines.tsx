@@ -1,6 +1,7 @@
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
+import { showResult } from "@/lesson/seen";
 import { finishDrill } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { sound } from "@/sound/play";
@@ -23,6 +24,8 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
   const [state, setState] = useState<"open" | "found" | "shown">("open");
   const open = state === "open";
   const log = drill.kind === "log";
+  // On a phone, the lines fill the screen and the answer stands under them.
+  useEffect(() => { if (last !== null || !open) showResult(); }, [last, open]);
 
   const finish = (how: "found" | "shown") => {
     if (how === "found") sound("choose", "right", "finished");
@@ -76,11 +79,15 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
           );
         })}
       </ol>
-      <div aria-live="polite" className="flex flex-col gap-4 empty:-mb-5">
-        {state === "found" ? <Verdict right title={drill.bad.length > 1 ? `Yes. Lines ${drill.bad.map((b) => b + 1).join(" and ")} do not fit together.` : "Yes, it starts here."} /> : null}
-        {state === "shown" ? <Verdict title={`The problem is in ${drill.bad.length > 1 ? "lines" : "line"} ${drill.bad.map((b) => b + 1).join(" and ")}.`} /> : null}
-        {open && last !== null ? <Verdict key={last} right={false} title={`Not line ${last + 1}.`}><RichText text={noteFor(drill, last)} /></Verdict> : null}
-        {open ? null : <Prose lines={drill.then} className="[&_p]:text-[1.0625rem]" />}
+      <div aria-live="polite" className="empty:-mb-5">
+        {open && last === null ? null : (
+          <div data-result="" className="flex scroll-mt-4 scroll-mb-6 flex-col gap-4">
+            {state === "found" ? <Verdict right title={drill.bad.length > 1 ? `Yes. Lines ${drill.bad.map((b) => b + 1).join(" and ")} do not fit together.` : "Yes, it starts here."} /> : null}
+            {state === "shown" ? <Verdict title={`The problem is in ${drill.bad.length > 1 ? "lines" : "line"} ${drill.bad.map((b) => b + 1).join(" and ")}.`} /> : null}
+            {open && last !== null ? <Verdict key={last} right={false} title={`Not line ${last + 1}.`}><RichText text={noteFor(drill, last)} /></Verdict> : null}
+            {open ? null : <Prose lines={drill.then} className="[&_p]:text-[1.0625rem]" />}
+          </div>
+        )}
       </div>
       {open ? null : <EndAfterReading drill={drill} />}
     </Sides>

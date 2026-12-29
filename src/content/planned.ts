@@ -2,15 +2,6 @@ import type { PlannedChapter } from "./types";
 
 /** The chapters that are not written yet, as they stand in docs/SYLLABUS.md. Only the pages that show them load this file. */
 export const PLANNED: Record<string, PlannedChapter> = {
-  evals: {
-    text: "Build a test set from real failures, and find out which scores you can trust. At the end, you label 50 answers and measure how often a model that grades disagrees with you.",
-    lessons: [
-      { id: "testset", title: "Building a test set", line: "Turn real failures into tests", question: "You have an AI feature and no tests. How do you build the first test set?" },
-      { id: "judge", title: "LLM as a judge", line: "Let one model grade another, and check the grades", question: "You use one model to grade the answers of another. Why should anyone trust that grade?" },
-      { id: "release", title: "Regression tests before release", line: "See what a change made worse, before your users do", question: "You change the prompt, and the score falls from 90% to 86%. Do you ship it?" },
-      { id: "live", title: "Monitoring quality in production", line: "Notice when real answers get worse", question: "The feature is live. How do you notice that the answers get worse?" },
-    ],
-  },
   agents: {
     text: "Let a model use tools, and set the limits before it acts. At the end, you build a support agent with limits.",
     lessons: [

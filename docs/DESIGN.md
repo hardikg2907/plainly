@@ -140,7 +140,7 @@ The search box stands under the name and shows its keys, and ⌘K opens it from 
 - **Back today:** the question that is due and a button. When nothing is due, one line says which day the next question comes back.
 - **Study days:** the seven days of this week, the finished ones ticked and today marked. The card is a link to the calendar on Progress. A due question always stands on its real day. The page never says "free day" when something is due.
 - **Another chapter** in the side menu opens the same page for that chapter. A planned chapter says that it is planned, what the reader will build at its end, and which questions they will be able to answer. It has no date. On the blue panel stands the object of the chapter from the first page, on one thick layer for each lesson (`src/home/stack.tsx`). Pointing at a lesson in the list lights its layer. Its texts stand in `src/content/planned.ts`, and the first page does not load them.
-- **A new reader** sees the same page. The panel holds the first lesson, also on the page of a later chapter. The parts "Back today" and "Your week" come with the first lesson.
+- **A new reader** sees the same page. The panel holds the first lesson of the chapter that is open. The parts "Back today" and "Your week" come with the first lesson.
 
 ## The two counts
 There is no score from 0 to 100, and no goal that the reader can't reach today.

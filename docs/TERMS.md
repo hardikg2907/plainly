@@ -150,7 +150,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | streaming | `call`, one thought. A later lesson has the details | |
 | prompt engineering | `prompts`: writing a prompt and testing it on many inputs | |
 | prompt template | `prompts`: the fixed text of a prompt, with a gap for what changes | |
-| classification, label, classifier | `prompts`: one name from a fixed list for each input. The label is the right one of a test input | category (for the right answer) |
+| classification, label, classifier | `prompts`: one name from a fixed list for each input. The label is the right one of a test input. For a graded reply, it is the grade | category (for the right answer) |
 | zero-shot, few-shot prompting | `prompts`: a prompt without and with solved examples | |
 | delimiter | `prompts`: a mark around a part of a prompt, such as `<message>`. “Mark” may stand next to it | |
 | recall, precision (of one class) | `prompts`, after the calculation. Not the recall@k and precision@k of a search | accuracy (for either one) |
@@ -198,3 +198,59 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | full fine-tuning, QLoRA, PEFT | `tune`, popovers | |
 | validation set, data leakage | `tune`: examples for choosing settings; test data that reaches the training | |
 | catastrophic forgetting | `tune`: a model loses much of what it could do before, through more training. A small loss is “forgetting” | |
+| error analysis | `testset`: read replies next to what the model saw, note what fails, group and count | review, reading (for the method) |
+| failure mode | `testset`: one way in which the app fails, named by what happened | failure type, error category |
+| rule of the case | `testset`: what a reply must do to pass one test case | written rule (for this) |
+| labelling rules | `testset`: the rules of all cases, which say what passes. `checks` has the rubric | criteria list (for these rules) |
+| right answer | `checks`: the rule of the case in a short form, for a check or a judge that compares | written answer |
+| grade | `testset`: the pass or fail that a person gives a reply. `judge` also calls it a label | mark (for a pass or fail) |
+| domain expert | `testset`: the person who knows the job and owns the rules | judge (that is the model in `judge`) |
+| agreement, Cohen’s kappa | `testset`, in “How it works”: the share of equal grades, and the part of it above luck | accuracy (for agreement between people) |
+| synthetic input | `testset`, in “How it works”: an input written for a test | fake message, dimension (for what can differ: `embed` has the dimension of a vector) |
+| severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
+| chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
+| exact match | `checks`: a test that passes an output only when it is equal to the expected text | string compare, identical check |
+| reference answer | `checks`: a whole good reply to a case, only for scores that compare two texts. Also called a golden answer | expected reply (for an answer that is compared by likeness) |
+| criterion, criteria | `checks`: one thing that a reply must get right, asked with yes or no | aspect, dimension |
+| rubric | `checks`: the list of criteria for one kind of answer, with what passes for each | labelling rules (those are for a whole set, see `testset`) |
+| grader | `checks`: code, a model or a person that gives a mark to an output | evaluator, marker |
+| code check, assertion | `checks`: a few lines of code that test one thing. The lesson says "code check" | rule check, filter |
+| BLEU, ROUGE | `checks`, in “How it works”: scores that count the words that two texts share | similarity (that is the score of two embeddings) |
+| can't read | `checks`: the third result of a check or a judge, when it finds nothing to compare | unknown, unsure, could not tell (for the result) |
+| lucky fail | `checks`: a bad reply that a check fails for words that are not the fault | false hit |
+| “pass all” rate | `checks`: the share of replies that pass every question | total score, overall accuracy |
+| judge prompt | `judge`: the prompt of an LLM judge, with the rule for passing | the judge’s question |
+| verdict | `judge`: the answer of a judge about one reply, such as PASS or FAIL. One that code can’t read is called “can’t read”, as in `checks` | mark, grade (for the judge’s answer: a grade is the result that we trust and measure against) |
+| validating a judge | `judge`: testing it on replies with known grades. “Validation” alone stays the check of `json` | testing it (once explained) |
+| true positive rate (TPR), true negative rate (TNR) | `judge`: of the good replies, those that pass. Of the bad ones, those that fail. “Positive” means “pass” | accuracy (for either one), sensitivity, specificity |
+| corrected pass rate | `judge`, in “How it works” |  |
+| length bias (verbosity bias), position bias, self-preference, pairwise comparison | `judge`, in “How it works” |  |
+| release gate | `release`: a check on each change that says if it may ship | |
+| offline eval | `release`: a test on stored cases, before users see the change | |
+| flaky test | `release`: passes in one run and fails in the next | |
+| must-pass case | `release`: a case that may never break, with its own rule | critical test |
+| quality set | `release`: all other cases, which may lose a few | regression set (for this set) |
+| spread | `release`: the square root of the changed cases | standard error (that is `live`) |
+| power (statistical power) | `release`, with the number of cases. `abtest` uses it for the number of users | |
+| non-inferiority margin | `release`, with the limit of the gate | |
+| drift | `live`: the messages, pages, model or servers move, and quality moves with them while the code stays the same | |
+| random sample | `live`: a pick by chance in which each reply has the same chance | |
+| online evaluation | `live`: grading live replies, which have no right answer written before. Its popover names offline evaluation, and counts an A/B test as online too | |
+| explicit feedback, implicit feedback | `live`: what users say about a reply, and what they do after it | |
+| alert | `live`: a message that a rule sends to a person | alarm, ring |
+| false alarm | `live`: an alert when nothing changed | |
+| standard error | `live`: how far a share moves by luck, after the calculation with 100 replies | |
+| control chart | `live`: a popover for the chart | |
+| guardrail | `release`, with the must-pass rules: code that checks each reply before the user sees it. `live` uses it again | |
+| A/B test | `abtest`: two versions in the same weeks, and chance picks which one each user gets | split test (once it is explained) |
+| control, variant | `abtest`: the version that you have now, and the new one | A and B (for the two groups) |
+| random assignment | `abtest`: chance puts each user into a group | random split |
+| A/A test | `abtest`: the same version in both groups | |
+| guard metric (guardrail metric) | `abtest`: a number that must not get worse. A guardrail stops one reply, and is another thing | guardrail (for the number) |
+| primary metric (main number) | `abtest`: the one number that decides, chosen before the start | |
+| deflection rate | `abtest`: the share of users who are solved without a person. Also called containment rate | |
+| sample ratio mismatch | `abtest`: the two groups differ in size by more than luck explains | |
+| minimum detectable effect (MDE) | `abtest`, in “How it works”: the smallest gain that the test is sized to find | |
+| sample size | `abtest`: the number of users in each group, chosen before the start | |
+| peeking | `abtest`, in “How it works”: looking again and again, and stopping at the first winner | |
+| sequential test | `abtest`, one thought: a test with a stricter limit, made for many looks | |

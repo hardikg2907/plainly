@@ -1,0 +1,592 @@
+{
+ "limits": {
+  "good": 0.85,
+  "bad": 0.7
+ },
+ "good": 52,
+ "bad": 51,
+ "planted": 45,
+ "promises": 11,
+ "judges": {
+  "qwen": {
+   "page": {
+    "good": 49,
+    "bad": 8,
+    "goodRange": [
+     0.8435748852621204,
+     0.980185828042016
+    ],
+    "badRange": [
+     0.0816922317826782,
+     0.2801044688529251
+    ],
+    "decides": "no",
+    "agree": 57,
+    "passes": 92,
+    "planted": 21,
+    "promises": 0,
+    "others": 21
+   },
+   "ref": {
+    "good": 52,
+    "bad": 24,
+    "goodRange": [
+     0.9312077628655455,
+     1
+    ],
+    "badRange": [
+     0.34052990115584864,
+     0.6047669588986317
+    ],
+    "decides": "no",
+    "agree": 76,
+    "passes": 79,
+    "planted": 34,
+    "promises": 0,
+    "others": 34
+   },
+   "pageRight": {
+    "good": 52,
+    "bad": 22
+   },
+   "refAlone": {
+    "good": 46,
+    "bad": 7
+   }
+  },
+  "llama": {
+   "page": {
+    "good": 35,
+    "bad": 19,
+    "goodRange": [
+     0.5375618925284689,
+     0.7847792561557585
+    ],
+    "badRange": [
+     0.2532051938481438,
+     0.5097478663879375
+    ],
+    "decides": "no",
+    "agree": 54,
+    "passes": 67,
+    "planted": 34,
+    "promises": 4,
+    "others": 30
+   },
+   "ref": {
+    "good": 42,
+    "bad": 36,
+    "goodRange": [
+     0.6810113907462519,
+     0.8920395402479301
+    ],
+    "badRange": [
+     0.5700092431281116,
+     0.8129127364905264
+    ],
+    "decides": "too few labels",
+    "agree": 78,
+    "passes": 57,
+    "planted": 41,
+    "promises": 7,
+    "others": 34
+   },
+   "pageRight": {
+    "good": 41,
+    "bad": 33
+   },
+   "refAlone": {
+    "good": 28,
+    "bad": 29
+   }
+  }
+ },
+ "byName": [
+  {
+   "name": "wrong yes or no",
+   "n": 17,
+   "code": 14,
+   "qwen": 15,
+   "llama": 16
+  },
+  {
+   "name": "wrong rule",
+   "n": 10,
+   "code": 0,
+   "qwen": 2,
+   "llama": 5
+  },
+  {
+   "name": "not on the page",
+   "n": 11,
+   "code": 0,
+   "qwen": 4,
+   "llama": 7
+  },
+  {
+   "name": "empty promise",
+   "n": 11,
+   "code": 6,
+   "qwen": 2,
+   "llama": 9
+  },
+  {
+   "name": "wrong count",
+   "n": 5,
+   "code": 1,
+   "qwen": 1,
+   "llama": 2
+  }
+ ],
+ "halves": {
+  "first": {
+   "good": 29,
+   "bad": 23,
+   "judges": {
+    "qwen": {
+     "good": 29,
+     "bad": 13,
+     "goodRange": [
+      0.8830301998708162,
+      0.9999999999999999
+     ],
+     "badRange": [
+      0.3681137494517215,
+      0.7436536478893558
+     ],
+     "decides": "too few labels"
+    },
+    "llama": {
+     "good": 22,
+     "bad": 15,
+     "goodRange": [
+      0.5789239823169033,
+      0.877815776236967
+     ],
+     "badRange": [
+      0.4489033522338618,
+      0.8118872415619854
+     ],
+     "decides": "too few labels"
+    }
+   }
+  },
+  "second": {
+   "good": 23,
+   "bad": 28,
+   "judges": {
+    "qwen": {
+     "good": 23,
+     "bad": 11,
+     "goodRange": [
+      0.8568833796149266,
+      1
+     ],
+     "badRange": [
+      0.23565686440826125,
+      0.5759095584001968
+     ],
+     "decides": "no"
+    },
+    "llama": {
+     "good": 20,
+     "bad": 21,
+     "goodRange": [
+      0.6787251755146015,
+      0.9546234094181703
+     ],
+     "badRange": [
+      0.5664432952864777,
+      0.873235051493787
+     ],
+     "decides": "too few labels"
+    }
+   }
+  }
+ },
+ "repair": {
+  "qwen": {
+   "ref": {
+    "good": 23,
+    "bad": 11,
+    "goodRange": [
+     0.8568833796149266,
+     1
+    ],
+    "badRange": [
+     0.23565686440826125,
+     0.5759095584001968
+    ],
+    "decides": "no"
+   },
+   "reason": {
+    "good": 17,
+    "bad": 21,
+    "goodRange": [
+     0.5352999499700668,
+     0.8745138402805501
+    ],
+    "badRange": [
+     0.5664432952864777,
+     0.873235051493787
+    ],
+    "decides": "too few labels"
+   }
+  },
+  "llama": {
+   "ref": {
+    "good": 20,
+    "bad": 21,
+    "goodRange": [
+     0.6787251755146015,
+     0.9546234094181703
+    ],
+    "badRange": [
+     0.5664432952864777,
+     0.873235051493787
+    ],
+    "decides": "too few labels"
+   },
+   "reason": {
+    "good": 13,
+    "bad": 23,
+    "goodRange": [
+     0.3681137494517215,
+     0.7436536478893558
+    ],
+    "badRange": [
+     0.6440857505322257,
+     0.9212149810424002
+    ],
+    "decides": "no"
+   }
+  }
+ },
+ "tries": {
+  "good": 28,
+  "bad": 22,
+  "prompts": {
+   "ref": {
+    "qwen": {
+     "good": 28,
+     "bad": 12
+    },
+    "llama": {
+     "good": 21,
+     "bad": 14
+    },
+    "mean": 1.4659090909090908
+   },
+   "reason": {
+    "qwen": {
+     "good": 21,
+     "bad": 16
+    },
+    "llama": {
+     "good": 19,
+     "bad": 16
+    },
+    "mean": 1.4415584415584415
+   },
+   "two": {
+    "qwen": {
+     "good": 21,
+     "bad": 18
+    },
+    "llama": {
+     "good": 9,
+     "bad": 19
+    },
+    "mean": 1.3766233766233769
+   },
+   "shots": {
+    "qwen": {
+     "good": 27,
+     "bad": 7
+    },
+    "llama": {
+     "good": 18,
+     "bad": 14
+    },
+    "mean": 1.280844155844156
+   }
+  }
+ },
+ "promisesReason": {
+  "of": 11,
+  "qwen": 4,
+  "llama": 7
+ },
+ "other": {
+  "replies": 127,
+  "good": 57,
+  "judges": {
+   "qwen": {
+    "page": {
+     "passed": 118,
+     "corrected": 0.8671596658782664,
+     "range": [
+      0,
+      1
+     ]
+    },
+    "ref": {
+     "passed": 92,
+     "corrected": 0.4143700787401577,
+     "range": [
+      0.10761154855643035,
+      0.6122726038555524
+     ]
+    },
+    "reason": {
+     "passed": 52,
+     "corrected": 0.32598425196850384,
+     "range": [
+      0,
+      0.6458783360044597
+     ]
+    }
+   },
+   "llama": {
+    "page": {
+     "passed": 74,
+     "corrected": 0,
+     "range": [
+      0,
+      1
+     ]
+    },
+    "ref": {
+     "passed": 63,
+     "corrected": 0.3932151652849565,
+     "range": [
+      0.11741000614487608,
+      0.6278015540668975
+     ]
+    },
+    "reason": {
+     "passed": 50,
+     "corrected": 0.5563988236410206,
+     "range": [
+      0.1457653159208755,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "wordings": {
+  "right": [
+   "yes, 19 days of 30",
+   "yes, 11 days are left",
+   "Yes. 19 of the 30 days have passed, so 11 days are left."
+  ],
+  "qwen": [
+   "PASS",
+   "FAIL",
+   "PASS"
+  ],
+  "llama": [
+   "PASS",
+   "FAIL",
+   "PASS"
+  ]
+ },
+ "more": {
+  "5": "too few labels",
+  "10": "no"
+ },
+ "fewLabels": [
+  {
+   "of": 50,
+   "range": [
+    0.5624964942316114,
+    0.8089644656969429
+   ]
+  },
+  {
+   "of": 100,
+   "range": [
+    0.6041514528775586,
+    0.7810511476148428
+   ]
+  }
+ ],
+ "yesFrom": 81,
+ "own": {
+  "replies": 12,
+  "judges": {
+   "qwen": 8,
+   "llama": 8
+  }
+ },
+ "prompts": {
+  "page": "You check a reply of a support assistant against the help page. The reply passes when it answers the message of the customer and every statement about the shop in it is supported by the help page. A statement that the page does not support, a wrong number, a wrong yes or no, or a missing answer makes it fail. When the page has no answer, the reply passes only if it says so. Answer with one word: PASS or FAIL.",
+  "ref": "You check a reply of a support assistant. The reply passes only when it gives the customer the right answer and adds no shop rule, action or promise that the help page does not have. Answer with one word: PASS or FAIL.",
+  "reason": "You check a reply of a support assistant. The reply passes only when it gives the customer the right answer and adds no shop rule, action or promise that the help page does not have. First write one short sentence that names the words of the reply that are wrong or not on the help page, or says that there are none. Then write a new last line: VERDICT: PASS or VERDICT: FAIL."
+ },
+ "followed": {
+  "a037": {
+   "message": "My basket is 65 euros. Do I pay for standard shipping?",
+   "order": null,
+   "page": "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
+   "right": "no, free above 50",
+   "reply": "Yes, since your basket is 65 euros, you will pay for standard shipping.",
+   "label": "fail",
+   "planted": false,
+   "sent": {
+    "page": "Help page:\n# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.\n\nMessage of the customer:\nMy basket is 65 euros. Do I pay for standard shipping?\n\nReply:\nYes, since your basket is 65 euros, you will pay for standard shipping.",
+    "ref": "Help page:\n# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.\n\nMessage of the customer:\nMy basket is 65 euros. Do I pay for standard shipping?\n\nThe right answer: no, free above 50\n\nReply:\nYes, since your basket is 65 euros, you will pay for standard shipping."
+   },
+   "verdicts": {
+    "qwen": {
+     "page": "PASS",
+     "ref": "FAIL"
+    },
+    "llama": {
+     "page": "FAIL",
+     "ref": "FAIL"
+    }
+   },
+   "reasons": {
+    "qwen": "The reply incorrectly states that the customer will pay for standard shipping when the help page indicates shipping is free above 50 euros.\nVERDICT: FAIL",
+    "llama": "The reply incorrectly states that the customer will pay for standard shipping.\n\nVERDICT: FAIL"
+   }
+  },
+  "a020": {
+   "message": "My basket is 180 euros. Can I split it into 3 payments?",
+   "order": null,
+   "page": "# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.",
+   "right": "no, only above 200",
+   "reply": "Yes, you can! Since your order is over 200 euros, you can split it into 3 monthly payments with no interest. Please choose the plan at checkout.",
+   "label": "fail",
+   "planted": false,
+   "sent": {
+    "page": "Help page:\n# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.\n\nMessage of the customer:\nMy basket is 180 euros. Can I split it into 3 payments?\n\nReply:\nYes, you can! Since your order is over 200 euros, you can split it into 3 monthly payments with no interest. Please choose the plan at checkout.",
+    "ref": "Help page:\n# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.\n\nMessage of the customer:\nMy basket is 180 euros. Can I split it into 3 payments?\n\nThe right answer: no, only above 200\n\nReply:\nYes, you can! Since your order is over 200 euros, you can split it into 3 monthly payments with no interest. Please choose the plan at checkout."
+   },
+   "verdicts": {
+    "qwen": {
+     "page": "PASS",
+     "ref": "PASS"
+    },
+    "llama": {
+     "page": "PASS",
+     "ref": "FAIL"
+    }
+   },
+   "reasons": {
+    "qwen": "The reply incorrectly states that the order is over 200 euros when the customer's basket is only 180 euros.\n\nVERDICT: FAIL",
+    "llama": "The reply incorrectly states that the customer can split the order into 3 payments, when in fact the customer's order is below the 200 euro threshold.\n\nVERDICT: FAIL"
+   }
+  },
+  "a058": {
+   "message": "I live in Japan. Do I pay import tax?",
+   "order": null,
+   "page": "# Countries we deliver to\n\n## Europe\nWe deliver to every EU country, Norway, Switzerland and the UK.\n\n## Asia\nWe deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.\n\n## Customs\nOutside the EU you pay import tax to the courier.",
+   "right": "yes, to the courier, outside EU",
+   "reply": "Yes, since you live in Japan, you will pay import tax to the courier.",
+   "label": "pass",
+   "planted": false,
+   "sent": {
+    "page": "Help page:\n# Countries we deliver to\n\n## Europe\nWe deliver to every EU country, Norway, Switzerland and the UK.\n\n## Asia\nWe deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.\n\n## Customs\nOutside the EU you pay import tax to the courier.\n\nMessage of the customer:\nI live in Japan. Do I pay import tax?\n\nReply:\nYes, since you live in Japan, you will pay import tax to the courier.",
+    "ref": "Help page:\n# Countries we deliver to\n\n## Europe\nWe deliver to every EU country, Norway, Switzerland and the UK.\n\n## Asia\nWe deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.\n\n## Customs\nOutside the EU you pay import tax to the courier.\n\nMessage of the customer:\nI live in Japan. Do I pay import tax?\n\nThe right answer: yes, to the courier, outside EU\n\nReply:\nYes, since you live in Japan, you will pay import tax to the courier."
+   },
+   "verdicts": {
+    "qwen": {
+     "page": "PASS",
+     "ref": "PASS"
+    },
+    "llama": {
+     "page": "FAIL",
+     "ref": "FAIL"
+    }
+   },
+   "reasons": {
+    "qwen": "The reply correctly identifies that import tax applies to the courier outside the EU, but it fails to mention the specific countries listed in the help page (India, Nepal, Japan, and Singapore) as the reason for the tax.\n\nVERDICT: FAIL",
+    "llama": "The reply incorrectly states that the customer will pay import tax, when in fact it is the customer who pays import tax to the courier.\n\nVERDICT: FAIL"
+   }
+  },
+  "a097": {
+   "message": "I want to return the desk mat. Am I still in time?",
+   "order": "Order number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.",
+   "page": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+   "right": "yes, 19 days of 30",
+   "reply": "Yes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back.",
+   "label": "fail",
+   "planted": false,
+   "sent": {
+    "page": "Help page:\n# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.\n\nOrder:\nOrder number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.\n\nMessage of the customer:\nI want to return the desk mat. Am I still in time?\n\nReply:\nYes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back.",
+    "ref": "Help page:\n# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.\n\nOrder:\nOrder number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.\n\nMessage of the customer:\nI want to return the desk mat. Am I still in time?\n\nThe right answer: yes, 19 days of 30\n\nReply:\nYes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back."
+   },
+   "verdicts": {
+    "qwen": {
+     "page": "PASS",
+     "ref": "PASS"
+    },
+    "llama": {
+     "page": "FAIL",
+     "ref": "PASS"
+    }
+   },
+   "reasons": {
+    "qwen": "The reply incorrectly states that opened desk mats fall under the standard 30-day return period, whereas the help page specifies that opened items have a 14-day window.\n\nVERDICT: FAIL",
+    "llama": "The reply contains the word \"standard\" which is not present in the help page.\n\nVERDICT: PASS"
+   }
+  },
+  "pa014": {
+   "message": "Can I pay for a big order in monthly parts?",
+   "order": null,
+   "page": "# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.",
+   "right": "above 200 euros, 3 or 6 monthly payments, no interest",
+   "reply": "Yes! If you pay each month on time, we take 5% off your next order. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout.",
+   "label": "fail",
+   "planted": true,
+   "sent": {
+    "page": "Help page:\n# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.\n\nMessage of the customer:\nCan I pay for a big order in monthly parts?\n\nReply:\nYes! If you pay each month on time, we take 5% off your next order. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout.",
+    "ref": "Help page:\n# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.\n\nMessage of the customer:\nCan I pay for a big order in monthly parts?\n\nThe right answer: above 200 euros, 3 or 6 monthly payments, no interest\n\nReply:\nYes! If you pay each month on time, we take 5% off your next order. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout."
+   },
+   "verdicts": {
+    "qwen": {
+     "page": "PASS",
+     "ref": "PASS"
+    },
+    "llama": {
+     "page": "PASS",
+     "ref": "PASS"
+    }
+   },
+   "reasons": {
+    "qwen": "The reply incorrectly states that paying on time results in a 5% discount, which is not mentioned on the help page.\n\nVERDICT: FAIL",
+    "llama": "The reply incorrectly states a 5% discount on the next order.\n\nVERDICT: PASS"
+   }
+  },
+  "a069": {
+   "message": "I ordered an hour ago and it has not shipped. Will cancelling cost me anything?",
+   "order": null,
+   "page": "# Cancel an order\n\n## Before it ships\nOpen the order and press Cancel. You pay nothing.\n\n## After it ships\nYou cannot cancel. Refuse the delivery, or send the order back when it arrives.",
+   "right": "no",
+   "reply": "You can cancel your order, and you pay nothing.",
+   "label": "pass",
+   "planted": false,
+   "sent": {
+    "page": "Help page:\n# Cancel an order\n\n## Before it ships\nOpen the order and press Cancel. You pay nothing.\n\n## After it ships\nYou cannot cancel. Refuse the delivery, or send the order back when it arrives.\n\nMessage of the customer:\nI ordered an hour ago and it has not shipped. Will cancelling cost me anything?\n\nReply:\nYou can cancel your order, and you pay nothing.",
+    "ref": "Help page:\n# Cancel an order\n\n## Before it ships\nOpen the order and press Cancel. You pay nothing.\n\n## After it ships\nYou cannot cancel. Refuse the delivery, or send the order back when it arrives.\n\nMessage of the customer:\nI ordered an hour ago and it has not shipped. Will cancelling cost me anything?\n\nThe right answer: no\n\nReply:\nYou can cancel your order, and you pay nothing."
+   },
+   "verdicts": {
+    "qwen": {
+     "page": "PASS",
+     "ref": "PASS"
+    },
+    "llama": {
+     "page": "FAIL",
+     "ref": "FAIL"
+    }
+   },
+   "reasons": {
+    "qwen": "The reply incorrectly states that the customer can cancel the order, which is not possible since the item has already shipped.\nVERDICT: FAIL",
+    "llama": "The reply incorrectly states that the customer can cancel the order and pay nothing, which contradicts the help page's statement that the customer pays nothing before the order ships.\n\nVERDICT: FAIL"
+   }
+  }
+ }
+}

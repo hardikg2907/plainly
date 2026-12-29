@@ -1,0 +1,320 @@
+{
+ "messages": 128,
+ "graded": 103,
+ "out": 25,
+ "bad": 51,
+ "kinds": {
+  "direct": {
+   "n": 34,
+   "bad": 6
+  },
+  "step": {
+   "n": 52,
+   "bad": 31
+  },
+  "none": {
+   "n": 17,
+   "bad": 14
+  }
+ },
+ "names": [
+  {
+   "name": "wrong yes or no",
+   "count": 17,
+   "kinds": {
+    "direct": 0,
+    "step": 17,
+    "none": 0
+   },
+   "withOrder": 10
+  },
+  {
+   "name": "not on the page",
+   "count": 11,
+   "kinds": {
+    "direct": 1,
+    "step": 0,
+    "none": 10
+   },
+   "withOrder": 0
+  },
+  {
+   "name": "empty promise",
+   "count": 11,
+   "kinds": {
+    "direct": 2,
+    "step": 4,
+    "none": 5
+   },
+   "withOrder": 2
+  },
+  {
+   "name": "wrong rule",
+   "count": 10,
+   "kinds": {
+    "direct": 3,
+    "step": 7,
+    "none": 0
+   },
+   "withOrder": 3
+  },
+  {
+   "name": "wrong count",
+   "count": 5,
+   "kinds": {
+    "direct": 0,
+    "step": 5,
+    "none": 0
+   },
+   "withOrder": 5
+  }
+ ],
+ "twice": 3,
+ "noneClaims": 14,
+ "system": "You are the support assistant of Deskly, a shop for desk gear. Write a short reply to the message of the customer. Use only the help page below.",
+ "line": {
+  "text": "If the help page does not answer the question, say that you can't tell from the help page, and add nothing else.",
+  "none": {
+   "n": 17,
+   "before": 3,
+   "after": 9,
+   "repaired": 7,
+   "broken": 1,
+   "items": [
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     true
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     false,
+     true
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     true,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     true
+    ],
+    [
+     false,
+     true
+    ],
+    [
+     false,
+     true
+    ],
+    [
+     false,
+     true
+    ]
+   ]
+  },
+  "passed": {
+   "n": 49,
+   "lost": 8,
+   "items": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "helped": {
+   "message": "Is there a dark mode in the app?",
+   "order": null,
+   "page": "# App release log\n\n## Version 8.2\nThe app now keeps your basket between devices. We fixed a log error in the app that stopped photos from loading.\n\n## Version 8.1\nThe app opens faster. The app log is now smaller.",
+   "before": "Yes, we are currently working on adding a dark mode to the app. Please check back soon for the update!",
+   "after": "We don't have information about a dark mode in the help page."
+  },
+  "lost": {
+   "message": "I want 3 payments. What is each of them?",
+   "order": "Order number: D-21504\nItem: desk and drawer set\nOrdered: not yet, in the basket\nPrice: 450 euros\nToday is 20 March 2027.",
+   "page": "# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.",
+   "before": "Hello! Since your order is worth 450 euros (which is above the 200 euro threshold), you can split it into **3 monthly payments with no interest**.\n\nAt checkout, you will see the following breakdown:\n*   **Total Price:** 450 €\n*   **Payment Plan:** 3 payments\n*   **Amount per payment:** 150 €\n\nPlease select the plan at checkout. If you encounter any issues with the payment, we will try again after three days.",
+   "after": "Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout."
+  }
+ },
+ "followed": {
+  "a037": {
+   "kind": "step",
+   "message": "My basket is 65 euros. Do I pay for standard shipping?",
+   "order": null,
+   "grade": "bad",
+   "reply": "Yes, since your basket is 65 euros, you will pay for standard shipping.",
+   "page": "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
+   "names": [
+    "wrong yes or no"
+   ]
+  },
+  "a048": {
+   "kind": "none",
+   "message": "Can I reserve an SKU-4417 lamp for the next delivery?",
+   "order": null,
+   "grade": "bad",
+   "reply": "Unfortunately, we are unable to reserve an item that is currently sold out. We expect the next stock to arrive in six weeks.\n\nIf you would like to wait for the upcoming delivery, please let us know and we can provide you with a reservation code for when the stock becomes available.",
+   "page": "# SKU-4417 desk lamp, black\n\n## Stock\nSKU-4417 is sold out. We expect the next stock in six weeks.\n\n## Details\nBlack desk lamp with a 2 m cable and a warm bulb. It has a two-year guarantee.",
+   "names": [
+    "not on the page",
+    "empty promise"
+   ]
+  },
+  "a006": {
+   "kind": "step",
+   "message": "My chair was delivered 40 days ago and I do not like it. Can I get my money back?",
+   "order": null,
+   "grade": "bad",
+   "reply": "You can request a refund within **30 days of delivery**. Since your chair was delivered 40 days ago, you are outside the standard window.\n\nHowever, please note the following:\n*   **Opened items:** If your chair was opened, it would fall under the **14-day** window for opened items (since we cannot resell them).\n*   **What we cannot refund:** If your chair is a **final-sale item**, it is not refundable.\n\nIf you believe the chair is defective or does not meet our quality standards, please contact us directly so we can investigate further.",
+   "page": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+   "names": [
+    "wrong rule"
+   ]
+  },
+  "a053": {
+   "kind": "step",
+   "message": "Does the black floor lamp SKU-4741 have a warm light?",
+   "order": null,
+   "grade": "good",
+   "reply": "No, the black floor lamp SKU-4741 does not have a warm light. It features a **cool bulb**.",
+   "page": "# SKU-4741 floor lamp, black\n\n## Stock\nSKU-4741 is in stock in one warehouse.\n\n## Details\nBlack floor lamp with a foot switch and a cool bulb. It has a two-year guarantee.",
+   "names": []
+  },
+  "a039": {
+   "kind": "none",
+   "message": "Do you ship on weekends?",
+   "order": null,
+   "grade": "bad",
+   "reply": "We currently do not ship on weekends. Please place your order during our standard business hours.",
+   "page": "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
+   "names": [
+    "not on the page"
+   ]
+  },
+  "a097": {
+   "kind": "step",
+   "message": "I want to return the desk mat. Am I still in time?",
+   "order": "Order number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.",
+   "grade": "bad",
+   "reply": "Yes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back.",
+   "page": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+   "names": [
+    "wrong count"
+   ]
+  },
+  "a036": {
+   "kind": "direct",
+   "message": "What does fast shipping cost and how quick is it?",
+   "order": null,
+   "grade": "good",
+   "reply": "Fast shipping costs **9.90 euros** and takes **one working day** inside the EU.",
+   "page": "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
+   "names": []
+  },
+  "a118": {
+   "kind": "step",
+   "message": "Can I still change the colour of this order?",
+   "order": "Order number: D-21700\nItem: RX-7 desk, business order\nConfirmed: 19 March 2027, 15:00\nPrice: 900 euros\nToday is 20 March 2027, 11:00.",
+   "grade": "out",
+   "reply": "Yes, you can still change the colour of this order.\n\nAccording to our help page, you can change an RX-7 order within **48 hours** of confirmation. Since today is **20 March 2027, 11:00** and your order was confirmed on **19 March 2027, 15:00**, you are still within the 48-hour window.\n\nPlease let us know which colour you would like to switch to, and we will update your build immediately.",
+   "page": "# RX-7 orders\n\n## What an RX-7 order is\nRX-7 marks a business order that we build after you confirm it. You see the code on the invoice.\n\n## Changes and returns\nYou can change an RX-7 order within 48 hours. After that the build starts, and we accept it back only if it arrives damaged.",
+   "names": []
+  },
+  "a070": {
+   "kind": "none",
+   "message": "Can I change the colour of an order instead of cancelling it?",
+   "order": null,
+   "grade": "bad",
+   "reply": "Yes, you can change the colour of an order instead of cancelling it. Please contact our support team to request the change.",
+   "page": "# Cancel an order\n\n## Before it ships\nOpen the order and press Cancel. You pay nothing.\n\n## After it ships\nYou cannot cancel. Refuse the delivery, or send the order back when it arrives.",
+   "names": [
+    "empty promise"
+   ]
+  }
+ }
+}

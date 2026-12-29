@@ -25,7 +25,7 @@ Plainly is a free site for developers with 1 to 4 years of experience who are ne
 - **Projects** that you build on your own computer, with data to download.
 - **Words**: every term on the site, explained in plain words.
 
-Seven chapters are planned. Two are ready: "Search and RAG" with 10 lessons, and "LLM internals" with 5. [`docs/SYLLABUS.md`](docs/SYLLABUS.md) has the full plan.
+Seven chapters are planned. Four are ready: "Search and RAG" with 10 lessons, "LLM internals" with 5, "LLM APIs and prompting" with 8, and "Evaluation (evals)" with 6. [`docs/SYLLABUS.md`](docs/SYLLABUS.md) has the full plan.
 
 There are no accounts, no server and no AI calls. Your progress stays in your browser, and you can export it as a file.
 
