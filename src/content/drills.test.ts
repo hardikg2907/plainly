@@ -25,6 +25,11 @@ describe("the drills", () => {
     })).toEqual([8, 4, -3]);
   });
 
+  it("correct the judge report as the lesson does", () => {
+    const d = drillOf("judge-report")!;
+    expect(d.kind === "numbers" && d.parts.map((p) => p.value)).toEqual([40, 74.5, 200]);
+  });
+
   it("count a week of grading as the prices say", () => {
     const d = drillOf("week-of-grading")!;
     expect(d.kind === "numbers" && d.parts.map((p) => p.value)).toEqual([450, 5.2, 48.9]);

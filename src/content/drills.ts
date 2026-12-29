@@ -29,6 +29,13 @@ const run = (worse: number, better: number) => {
 const first = run(11, 3), second = run(7, 3), third = run(2, 5);
 const higher = "It goes wrong earlier. Look higher.";
 
+/** A judge report on chosen counts. The range comes from `corrected_range` in scripts/measure_judge.py. */
+const report = { replies: 500, passed: 405, good: 60, passedGood: 57, bad: 40, caughtBad: 24, range: [60, 86] as const };
+const rate = { said: report.passed / report.replies, tpr: report.passedGood / report.good, tnr: report.caughtBad / report.bad };
+const corrected = (rate.said + rate.tnr - 1) / (rate.tpr + rate.tnr - 1);
+const pct = (x: number) => Math.round(x * 100);
+const inOneDecimal = (x: number) => Math.round(x * 1000) / 10;
+
 /** The share of looks that show no wrong reply, when 1 reply in 20 is wrong. */
 const missed = (tries: number) => Math.round((1 - 1 / 20) ** tries * 100);
 
@@ -66,6 +73,8 @@ export const NEEDS: Record<string, string> = {
   "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
   "just-try-it": "In [[error-analysis|error analysis]] you read replies, note what fails and count it. A [[test-set|test set]] runs again after each change.",
   "week-of-grading": "A [[grader]] is code, a model or a person. Each [[criterion]] can have its own one.",
+  "judge-sees-grade": "An [[llm-judge|LLM judge]] grades a reply from its prompt. You test it on graded replies, with [[tpr|TPR]] and [[tnr|TNR]].",
+  "judge-report": "A judge makes mistakes, so its pass rate is off. [[tpr|TPR]] and [[tnr|TNR]] give a [[corrected-pass-rate|corrected pass rate]].",
   "third-try": "A [[release-gate|release gate]] says ship, stop or can’t tell. A [[flaky-test|flaky test]] passes in one run and fails in the next.",
 };
 
@@ -342,6 +351,29 @@ export const DRILLS: Drill[] = [
       { ask: `A teacher grades them all, ${week.minutes} minutes for each explanation, at ${week.hour} euros an hour. What does one week cost?`, unit: "euros", value: allByTeacher, tolerance: 0, hint: "First find the hours.", work: `${week.replies} × ${week.minutes} ÷ 60 = ${teacher(week.replies) / week.hour} hours. × ${week.hour} = ${allByTeacher} euros`, then: `That is ${n(allByTeacher * 52)} euros a year, for one app.` },
       { ask: `Now an LLM judge makes one call for each criterion. Say a call has ${week.tokensIn} input tokens at ${week.priceIn} euros a million, and ${week.tokensOut} output tokens at ${week.priceOut}. What does the week cost?`, unit: "euros", value: Number(euros(allByJudge)), tolerance: 0.05, hint: "Count the calls first.", work: `${n(calls(week.criteria))} calls. In millions of tokens: ${(calls(week.criteria) * week.tokensIn) / 1e6} × ${week.priceIn} + ${(calls(week.criteria) * week.tokensOut) / 1e6} × ${week.priceOut} = ${euros(allByJudge)} euros`, then: "Far cheaper. But first test the judge on graded explanations." },
       { ask: `One criterion is “at most 60 words”, so code takes it, for about 0 euros. The judge takes the other ${week.criteria - 1}. The teacher still grades ${week.checked} explanations in full, to check the judge. What does the week cost now?`, unit: "euros", value: Number(euros(mixed)), tolerance: 0.5, hint: "Add the judge and the teacher.", work: `Judge ${euros(judged(week.criteria - 1))} + teacher ${teacher(week.checked)} = ${euros(mixed)} euros`, then: `The check of the judge is nearly all of it. Code saved only ${euros(allByJudge - judged(week.criteria - 1))} euros, but it counts words the same way each time.` },
+    ],
+  },
+  {
+    id: "judge-sees-grade", kind: "bug", title: "99% in the test", minutes: 4, lesson: "judge",
+    intro: ["Say a hotel lets an LLM judge grade the replies of its assistant. Each graded test reply is a row with page, message, reply and label. A live reply has no label yet.", "An AI tool wrote this code. In the test, TPR is 99% and TNR is 99%. Live, the judge lets bad replies through."],
+    ask: "Click the line that causes the problem.", wrap: true,
+    lines: ["# judge.py: the test and the live check both use verdict()", "RULE = \"Check the reply of a hotel assistant against the page. Answer PASS or FAIL.\"", "", "def judge_prompt(row):", "    parts = [f\"{name}: {value}\" for name, value in row.items()]", "    return RULE + \"\\n\" + \"\\n\".join(parts)", "", "def verdict(row):", "    answer = ask_model(judge_prompt(row))", "    return \"pass\" if answer.strip() == \"PASS\" else \"fail\"", "", "def tnr(graded):", "    bad = [row for row in graded if row[\"label\"] == \"fail\"]", "    return sum(verdict(row) == \"fail\" for row in bad) / len(bad)"],
+    bad: [4],
+    notes: {
+      0: "Using one function for the test and for live replies is right. So what differs between them?",
+      1: "A short rule that asks for one word is fine here. Look at what goes into the prompt under it.",
+      8: "This line calls the judge. Read the prompt that it sends for a graded row.",
+    },
+    hint: "Write out the prompt for one graded row. Then write it out for a live one. What is missing?",
+    then: ["`row.items()` takes every field, also `label`. So in the test the judge reads “label: fail” and can repeat it. A live row has no label, and there the judge must do the work.", "Name the fields that go in: page, message and reply. Then measure TPR and TNR again. Expect lower numbers, and trust them.", "To catch this next time, print the whole prompt of one graded row and read it. A test helps too: change the label of a row, and the prompt must stay the same."],
+  },
+  {
+    id: "judge-report", kind: "numbers", title: "81% pass, says the judge", minutes: 6, lesson: "judge",
+    intro: [`Say a school’s assistant answers questions of parents. This week an LLM judge passed ${report.passed} of its ${report.replies} replies, so the report says ${pct(rate.said)}% pass.`, `To test the judge, a teacher had graded ${report.good + report.bad} other replies: ${report.good} good and ${report.bad} bad. The judge passed ${report.passedGood} of the good ones, and failed ${report.caughtBad} of the bad ones.`],
+    parts: [
+      { ask: `Say all ${report.replies} replies of a week were bad. What percent would this judge still pass?`, unit: "%", value: pct(1 - rate.tnr), tolerance: 0, hint: "First find the TNR: the share of the bad replies that it fails.", work: `TNR = ${report.caughtBad} ÷ ${report.bad} = ${pct(rate.tnr)}%. 100 − ${pct(rate.tnr)} = ${pct(1 - rate.tnr)}%`, then: "So a report near this number would mean that hardly any reply is good. The scale of this judge does not start at 0." },
+      { ask: `Correct the report of ${pct(rate.said)}%. What percent of the replies are likely good?`, unit: "%", value: inOneDecimal(corrected), tolerance: 0.6, hint: "See where the report lies between “all bad” and “all good”. All good gives the TPR.", work: `TPR = ${report.passedGood} ÷ ${report.good} = ${pct(rate.tpr)}%. (${pct(rate.said)} − ${pct(1 - rate.tnr)}) ÷ (${pct(rate.tpr)} − ${pct(1 - rate.tnr)}) = ${inOneDecimal(corrected)}%`, then: "Here the judge made the app look better than it is. It passes many bad replies, so the report counts them as good." },
+      { ask: `The 95% range of this result runs from ${report.range[0]}% to ${report.range[1]}%. The report shows ${report.replies - report.passed} failed replies. How many bad replies can there be, at the low end of the range?`, unit: "replies", value: report.replies * (1 - report.range[0] / 100), tolerance: 0, hint: "At the low end, which share of the replies is good?", work: `100 − ${report.range[0]} = ${100 - report.range[0]}% bad. ${100 - report.range[0]}% of ${report.replies} = ${report.replies * (1 - report.range[0] / 100)}`, then: `You can say that likely ${report.range[0]} to ${report.range[1]} of 100 replies are good. You can’t say ${pct(rate.said)}, and you can’t say if a goal of 80 is met. To narrow the range, grade more replies, above all bad ones.` },
     ],
   },
   {
