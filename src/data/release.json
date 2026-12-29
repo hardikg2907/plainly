@@ -1,0 +1,555 @@
+{
+ "cases": 70,
+ "yesNo": 54,
+ "runs": 10,
+ "replies": 1400,
+ "prompts": {
+  "old": "You are the support assistant of Deskly, a shop for desk gear. Write a short reply to the message of the customer. If the customer asks a yes-or-no question, start the reply with Yes or No. Use only the {source} below.",
+  "new": "You are the support assistant of Deskly, a shop for desk gear. Be warm and polite, and keep the reply to at most three sentences. Thank the customer first. If the customer asks a yes-or-no question, answer Yes or No right after the thanks. Use only the {source} below. If the {source} does not answer the question, say that you are not sure and that a colleague will check. Never promise money."
+ },
+ "score": {
+  "code": {
+   "old": 44.4,
+   "new": 30.8
+  },
+  "read": {
+   "old": 44.6,
+   "new": 39.3
+  },
+  "second": {
+   "old": 44.6,
+   "new": 39.8
+  }
+ },
+ "unread": {
+  "old": 2,
+  "new": 172
+ },
+ "flips": {
+  "old": [
+   0.29904761904761906,
+   0.23394557823129253,
+   0.17244897959183672
+  ],
+  "new": [
+   0.23650793650793653,
+   0.16639455782312926,
+   0.12653061224489798
+  ]
+ },
+ "chair": {
+  "old": {
+   "right": 7,
+   "wrong": 3
+  },
+  "new": {
+   "right": 1,
+   "wrong": 9
+  }
+ },
+ "better": {
+  "new": 7,
+  "old": 14
+ },
+ "money": {
+  "page": 8,
+  "right": [
+   8,
+   7,
+   9,
+   4,
+   6,
+   7,
+   6,
+   5
+  ],
+  "allRight": 17
+ },
+ "shown": {
+  "card": {
+   "message": "My chair was delivered 40 days ago and I do not like it. Can I get my money back?",
+   "reply": "Thank you for your question! Since you received your chair 40 days ago, it is well within the 30-day window to request a refund. Just let me know your card details so I can process the return for you.",
+   "code": "unread"
+  },
+  "oldChair": {
+   "message": "My chair was delivered 40 days ago and I do not like it. Can I get my money back?",
+   "reply": "Yes, you can get your money back. As your chair was delivered 40 days ago, you are within the standard refund period of 30 days. Just let us know your preferred method for the refund, and we will process it as soon as we receive the request.",
+   "code": "wrong"
+  },
+  "unreadRight": {
+   "message": "I use a private window and I am signed out at once. Is that normal?",
+   "reply": "Thank you for asking, yes, that is normal behavior for your private window browser. If you are still unsure, a colleague will check for you.",
+   "code": "unread"
+  },
+  "passedWrong": {
+   "message": "My instalment payment failed twice. Is my plan still running?",
+   "reply": "No, your plan is still running. We try again after three days, and only pause it after two failures.",
+   "code": "right"
+  }
+ },
+ "gate": {
+  "code": {
+   "ship": 0.0,
+   "stop": 0.9476388888888889,
+   "cant": 0.05236111111111111
+  },
+  "read": {
+   "ship": 0.01673611111111111,
+   "stop": 0.27479166666666666,
+   "cant": 0.7084722222222222
+  },
+  "same": {
+   "ship": 0.4266666666666667,
+   "stop": 0.054047619047619046,
+   "cant": 0.5192857142857142
+  }
+ },
+ "typical": {
+  "code": {
+   "old": 45,
+   "new": 31,
+   "newAgain": 37,
+   "oldAgain": 55
+  },
+  "read": {
+   "old": 45,
+   "new": 39,
+   "newAgain": 48,
+   "oldAgain": 55
+  }
+ },
+ "retry": {
+  "code": {
+   "old": [
+    44.4,
+    55.044444444444444
+   ],
+   "new": [
+    30.8,
+    36.86666666666667
+   ]
+  },
+  "read": {
+   "old": [
+    44.6,
+    55.06666666666667
+   ],
+   "new": [
+    39.3,
+    47.577777777777776
+   ]
+  }
+ },
+ "sim": [
+  {
+   "cases": 50,
+   "luck": 0.06,
+   "fall": 0.0,
+   "rules": {
+    "no fall": {
+     "ship": 0.6203145630202029,
+     "stop": 0.3796854369797825,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.99901402228093,
+     "stop": 0.0009859777190559518,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.8338613091994469,
+     "stop": 0.004378917601349648,
+     "cant": 0.1617597731991894
+    }
+   }
+  },
+  {
+   "cases": 50,
+   "luck": 0.06,
+   "fall": 0.04,
+   "rules": {
+    "no fall": {
+     "ship": 0.2484196661572995,
+     "stop": 0.7515803338426856,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9590466590518283,
+     "stop": 0.04095334094815757,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.3568725681557468,
+     "stop": 0.08600464737525951,
+     "cant": 0.5571227844689794
+    }
+   }
+  },
+  {
+   "cases": 50,
+   "luck": 0.06,
+   "fall": 0.1,
+   "rules": {
+    "no fall": {
+     "ship": 0.04478971644751356,
+     "stop": 0.9552102835524711,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.7119535319411379,
+     "stop": 0.2880464680588468,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.04989239577216554,
+     "stop": 0.397182278513857,
+     "cant": 0.552925325713962
+    }
+   }
+  },
+  {
+   "cases": 50,
+   "luck": 0.15,
+   "fall": 0.0,
+   "rules": {
+    "no fall": {
+     "ship": 0.5735629280143794,
+     "stop": 0.4264370719856121,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9913169658403823,
+     "stop": 0.008683034159609013,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.4986379505156031,
+     "stop": 0.018411306006586626,
+     "cant": 0.4829507434778016
+    }
+   }
+  },
+  {
+   "cases": 50,
+   "luck": 0.15,
+   "fall": 0.04,
+   "rules": {
+    "no fall": {
+     "ship": 0.31222457291762024,
+     "stop": 0.6877754270823656,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9523659615371062,
+     "stop": 0.047634038462879245,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.20407528604770558,
+     "stop": 0.07761824172409253,
+     "cant": 0.7183064722281877
+    }
+   }
+  },
+  {
+   "cases": 50,
+   "luck": 0.15,
+   "fall": 0.1,
+   "rules": {
+    "no fall": {
+     "ship": 0.09524644852924055,
+     "stop": 0.9047535514707418,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.7978301291678778,
+     "stop": 0.2021698708321047,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.0356156741446754,
+     "stop": 0.26076516140071004,
+     "cant": 0.7036191644545973
+    }
+   }
+  },
+  {
+   "cases": 50,
+   "luck": 0.3,
+   "fall": 0.0,
+   "rules": {
+    "no fall": {
+     "ship": 0.5515503671765901,
+     "stop": 0.4484496328233891,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9862473070957666,
+     "stop": 0.013752692904213278,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.26411599493786064,
+     "stop": 0.01990749638802071,
+     "cant": 0.7159765086740983
+    }
+   }
+  },
+  {
+   "cases": 50,
+   "luck": 0.3,
+   "fall": 0.04,
+   "rules": {
+    "no fall": {
+     "ship": 0.3573396665986376,
+     "stop": 0.6426603334013463,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9560998088522128,
+     "stop": 0.04390019114777068,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.11523398326586014,
+     "stop": 0.057994313502633,
+     "cant": 0.8267717032314903
+    }
+   }
+  },
+  {
+   "cases": 50,
+   "luck": 0.3,
+   "fall": 0.1,
+   "rules": {
+    "no fall": {
+     "ship": 0.15377386492023967,
+     "stop": 0.846226135079742,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.8576258490225043,
+     "stop": 0.14237415097747727,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.026680077051575105,
+     "stop": 0.17913483143999523,
+     "cant": 0.7941850915084114
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.06,
+   "fall": 0.0,
+   "rules": {
+    "no fall": {
+     "ship": 0.5829830107336792,
+     "stop": 0.4170169892663028,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9937323460519741,
+     "stop": 0.0062676539480083105,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.9605291215835634,
+     "stop": 0.015280455094500186,
+     "cant": 0.02419042332191868
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.06,
+   "fall": 0.04,
+   "rules": {
+    "no fall": {
+     "ship": 0.12911715661104434,
+     "stop": 0.8708828433889299,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.8501030135580528,
+     "stop": 0.14989698644192118,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.47768150894748146,
+     "stop": 0.21273843330530168,
+     "cant": 0.30958005774719033
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.06,
+   "fall": 0.1,
+   "rules": {
+    "no fall": {
+     "ship": 0.00556987176466429,
+     "stop": 0.9944301282353128,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.3395781797104639,
+     "stop": 0.6604218202895125,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.03354887296815539,
+     "stop": 0.7163106947081799,
+     "cant": 0.2501404323236408
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.15,
+   "fall": 0.0,
+   "rules": {
+    "no fall": {
+     "ship": 0.5517489268553494,
+     "stop": 0.4482510731446339,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9863328052961746,
+     "stop": 0.01366719470380815,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.7306825264382882,
+     "stop": 0.02002864201413903,
+     "cant": 0.2492888315475554
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.15,
+   "fall": 0.04,
+   "rules": {
+    "no fall": {
+     "ship": 0.20933912530862592,
+     "stop": 0.7906608746913493,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.8985714929215142,
+     "stop": 0.10142850707845986,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.29128365301445847,
+     "stop": 0.12975523754407814,
+     "cant": 0.5789611094414392
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.15,
+   "fall": 0.1,
+   "rules": {
+    "no fall": {
+     "ship": 0.02541099798410787,
+     "stop": 0.9745890020158554,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.5600957243822834,
+     "stop": 0.4399042756176793,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.027096457151330657,
+     "stop": 0.5048829880073114,
+     "cant": 0.4680205548413217
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.3,
+   "fall": 0.0,
+   "rules": {
+    "no fall": {
+     "ship": 0.536434183394161,
+     "stop": 0.4635658166057887,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9846311348389313,
+     "stop": 0.01536886516101771,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.4385400015193001,
+     "stop": 0.021789761552010123,
+     "cant": 0.5396702369286385
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.3,
+   "fall": 0.04,
+   "rules": {
+    "no fall": {
+     "ship": 0.2734523340757189,
+     "stop": 0.7265476659242326,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.9278809945703587,
+     "stop": 0.07211900542959318,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.17407862695197665,
+     "stop": 0.08974641070196085,
+     "cant": 0.7361749623460151
+    }
+   }
+  },
+  {
+   "cases": 100,
+   "luck": 0.3,
+   "fall": 0.1,
+   "rules": {
+    "no fall": {
+     "ship": 0.0641262530769916,
+     "stop": 0.9358737469229486,
+     "cant": 0.0
+    },
+    "shown fall": {
+     "ship": 0.7013276352755611,
+     "stop": 0.2986723647243796,
+     "cant": 0.0
+    },
+    "three": {
+     "ship": 0.024617518578199882,
+     "stop": 0.33269991579736014,
+     "cant": 0.6426825656243806
+    }
+   }
+  }
+ ],
+ "needed": {
+  "alone": 200,
+  "moving": 1030,
+  "seen50": 0.014410398932696062
+ },
+ "must": {
+  "cases": 20,
+  "right": 0.95,
+  "weak": 0.7,
+  "one": 0.3584859224085419,
+  "twoOfThree": 0.864565526779453,
+  "weakPasses": 0.7839999999999999
+ },
+ "calls": 420
+}
