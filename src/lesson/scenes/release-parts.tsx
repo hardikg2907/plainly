@@ -57,7 +57,7 @@ export function Balance({ title, net, spreads, limit, luck, grey }: { title?: Re
           {net === undefined ? null : (
             <div className="relative h-[0.95em]" {...now(!grey)}>
               <i data-mark={net} className={cn("sc-bar absolute inset-y-0 left-0 block", grey ? "bg-foreground/35" : "bg-foreground")} style={{ width: at(net) }} />
-              <i data-mark={top} className={cn("sc-fade absolute inset-y-0 block border-[1.5px]", grey ? "border-foreground/35 opacity-50" : "border-foreground")} style={{ left: at(net), width: at(spreads), ...STRIPES, ...wait(300) }} />
+              <i data-mark={top} className={cn("sc-fade absolute inset-y-0 block border-[1.5px] border-l-0", grey ? "border-foreground/35 opacity-50" : "border-foreground")} style={{ left: at(net), width: at(spreads), ...STRIPES, ...wait(300) }} />
             </div>
           )}
           {luck ? (

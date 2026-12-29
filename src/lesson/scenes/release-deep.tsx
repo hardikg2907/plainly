@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down, Sheet } from "./parts";
 import { Answers, Balance, BalanceKey, Cases, CasesKey, Coins, Cross, Tick, Tries, TriesKey } from "./release-parts";
-import { Caption, excerpt, Message, ModelReply, ModeCard, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
+import { Caption, CantReadIcon, excerpt, Message, ModelReply, ModeCard, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, now, range, Ticks, Title, wait } from "./shapes";
 import { AFTER, AGREED, BEFORE, BETTER, CASES, CHAIR, CHAIR_RED, CHAIR_RUNS, CLEAR, FELL, FELL_RANGE, FEW, FIRST, FLIP_RUNS, GATE, LIMIT, LUCK, LUCKY_CASE, MANY, MONEY, MUST, NEEDED, PROMPTS, REPLIES, RUNS, SAY_LIMIT, SCORE, SELF, SHOWN, SIM, SIZE, TRIES, TYPICAL } from "./release.data";
 
@@ -166,7 +166,7 @@ export function ReleaseRule({ at }: { at: number }) {
       <Slot on className="w-full">limit = non-inferiority margin</Slot>
       <Caption>Spotify fixes such a margin for numbers that must not get worse</Caption>
       <p className="font-semibold">+</p>
-      <Answers under={{ ship: "with the spread", stop: "with the spread", cant: "else" }} />
+      <Answers under={{ ship: "net + 2 spreads ≤ limit", stop: "else: net > 2 spreads", cant: "else" }} />
       <Caption>joining them is our own rule</Caption>
     </Scene>
   );
@@ -350,10 +350,8 @@ export function ReleaseCases({ at }: { at: number }) {
   );
   return (
     <Scene>
-      <div className="grid w-full grid-cols-2 items-stretch gap-[0.6em]">
-        <Slot ms={0}><p>each change</p><div aria-hidden="true" className="mt-[0.3em] grid grid-cols-5 gap-[0.2em]">{range(10).map((i) => <i key={i} className="aspect-square bg-foreground" />)}</div><p className="mt-[0.3em]">small set</p></Slot>
-        <Slot ms={300}><p>each night</p><div aria-hidden="true" className="mt-[0.3em] grid grid-cols-10 gap-[0.15em]">{range(60).map((i) => <i key={i} className="aspect-square bg-foreground" />)}</div><p className="mt-[0.3em]">large set</p></Slot>
-      </div>
+      <CaseSet n={20} label="each change: a small set" />
+      <div className="sc-in w-full" style={wait(300)}><CaseSet n={200} label="each night: a large set" /></div>
       <p {...now(true)} className="sc-in font-semibold" style={wait(600)}>cases × runs × 2 prompts = calls of the model</p>
       <Caption>a judge: 1 more call for each reply</Caption>
     </Scene>
@@ -453,12 +451,12 @@ export function ReleaseBlame({ at }: { at: number }) {
       <ModelReply label="say a reply" text="Yes, that is normal." marks={[{ find: "Yes", tone: "here" }]} />
       <Caption className="self-end">the check finds Yes</Caption>
       <ModelReply label="new prompt" text={excerpt(PRIVATE.reply, "Thank you for asking, yes")} marks={[{ find: "yes", tone: "here" }]} />
-      <Caption className="self-end">the check finds no Yes or No</Caption>
+      <Caption className="flex items-center gap-[0.3em] self-end"><CantReadIcon aria-hidden="true" className="size-[1.4em]" />the check finds no Yes or No</Caption>
     </Scene>
   );
   if (at === 2) return (
     <Scene>
-      <Head>{AGREED.of} replies that the code could not read</Head>
+      <Head><CantReadIcon aria-hidden="true" className="mr-[0.3em] inline size-[1.4em] align-[-0.3em]" />{AGREED.of} replies that the code could not read</Head>
       <div role="img" aria-label={`${AGREED.of} replies. The two readers agreed on ${AGREED.same}.`} className="grid w-full gap-[0.15em]" style={{ gridTemplateColumns: "repeat(29, minmax(0, 1fr))" }}>
         {range(AGREED.of).map((i) => <i key={i} className={cn("aspect-square rounded-[0.15em] border", i < AGREED.same ? "border-muted-foreground bg-card" : "border-foreground bg-foreground")} />)}
       </div>
@@ -499,7 +497,7 @@ export function ReleaseBlame({ at }: { at: number }) {
       <div className="grid w-full grid-cols-3 gap-[0.4em]">
         <Pile name="pass" sign={<Tick />} ms={0} />
         <Pile name="fail" sign={<Cross />} ms={150} />
-        <Pile name="can’t read" ms={300} />
+        <Pile name="can’t read" sign={<CantReadIcon aria-hidden="true" className="size-[1.3em]" />} ms={300} />
       </div>
       <div className="grid w-full grid-cols-3"><span /><span /><Down ms={500} /></div>
       <div className="grid w-full grid-cols-3"><span /><Slot on ms={700} className="col-span-2"><UserRoundIcon aria-hidden="true" className="mr-[0.3em] inline size-[1.2em]" />a person or a judge reads</Slot></div>

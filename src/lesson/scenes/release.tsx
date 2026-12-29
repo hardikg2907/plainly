@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down, Sheet } from "./parts";
 import { Answers, Balance, BalanceKey, Cases, CasesKey, Coins, Cross, Tick, Tries, TriesKey } from "./release-parts";
-import { Caption, CaseCard, excerpt, HelpPage, Message, ModelReply, Scene, Slot, Unread } from "./reply-parts";
+import { BlankCard, Caption, CaseCard, excerpt, HelpPage, Message, ModelReply, Scene, Slot, Unread } from "./reply-parts";
 import { Bars, now, range, Ticks, Title, wait } from "./shapes";
 import { AFTER, BEFORE, CHAIR, CHAIR_PAGE, CHAIR_RUNS, FEW, FLIPS, LUCK, MANY, SAY_LIMIT, SHOWN, SIM, SIZE } from "./release.data";
 
@@ -40,10 +40,7 @@ function Days() {
 export function ReleaseProblem({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.45em] text-left">
-        <p className="t-small text-muted-foreground">Deskly’s prompt</p>
-        <Unread n={2} className="mt-[0.3em] mb-[0.2em]" />
-      </div>
+      <BlankCard label="Deskly’s prompt" className="!max-w-none" />
       <div className="grid w-full grid-cols-3 gap-[0.5em]">
         {PEOPLE.map((name, i) => (
           <div key={name} className="sc-in flex flex-col items-center gap-[0.3em] rounded-lg border bg-card px-[0.4em] py-[0.45em]" style={wait(i * 200)}>
