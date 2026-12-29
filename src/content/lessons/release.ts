@@ -515,7 +515,7 @@ print(len(worse), "worse,", len(better), "better |", decide([], net, spread, 7))
       solution: `${PASSES}\n\n${BROKEN}\n\n${BALANCED}\n\n${DECIDE}\n`,
       then: [
         `Runs 1 to 3 of each prompt: the code check says stop, and the second reading says can’t tell. The old prompt also breaks its own rule on two money cases.`,
-        "The button “one more try for the new side only” prints three lines, for 1, 2 and 3 tries of the new side. With 1 try the answer is can’t tell, and with 2 or 3 it is ship. Nothing changed in the prompt.",
+        "Give only the new side more tries, and the answer changes. With 1 try it is can’t tell, and with 2 or 3 it is ship. Nothing changed in the prompt.",
         "This code trusts its input: with no cases at all, it would ship. A real gate checks that first.",
       ],
       own: {

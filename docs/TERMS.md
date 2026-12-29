@@ -240,7 +240,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | alert | `live`: a message that a rule sends to a person | alarm, ring |
 | false alarm | `live`: an alert when nothing changed | |
 | standard error | `live`: how far a share moves by luck, after the calculation with 100 replies | |
-| control chart, guardrail | `live`: a popover for the chart; a guardrail is explained as a check that each reply passes before the user sees it | |
+| control chart | `live`: a popover for the chart | |
+| guardrail | `release`, with the must-pass rules: code that checks each reply before the user sees it. `live` uses it again | |
 | A/B test | `abtest`: two versions in the same weeks, and chance picks which one each user gets | split test (once it is explained) |
 | control, variant | `abtest`: the version that you have now, and the new one | A and B (for the two groups) |
 | random assignment | `abtest`: chance puts each user into a group | random split |

@@ -315,7 +315,7 @@ export function LiveJudge({ at }: { at: number }) {
       <Slot className="!text-center">today’s sample</Slot>
       <Down ms={200} />
       <Box on ms={300} className="flex w-full flex-col items-center gap-[0.35em]">
-        <Judge name="LLM judge: it passed its test, only just" />
+        <Judge name="LLM judge, tested without the right answer" />
         <Rate name={`TPR ${percent(JUDGE.tpr)}%:`}>passes {percent(JUDGE.tpr)} of 100 good replies</Rate>
         <Rate name={`TNR ${percent(JUDGE.tnr)}%:`}>catches {percent(JUDGE.tnr)} of 100 bad ones</Rate>
       </Box>
@@ -325,7 +325,7 @@ export function LiveJudge({ at }: { at: number }) {
     <Scene>
       <Judge />
       <Box ms={200} className="flex w-full items-center justify-between gap-[0.6em] text-left"><p className="t-small font-semibold">decide on one reply alone</p><Say tone="bad">no</Say></Box>
-      <Box ms={500} on className="flex w-full items-center justify-between gap-[0.6em] text-left"><p className="t-small font-semibold">follow a trend over many replies</p><Say tone="ok">yes</Say></Box>
+      <Box ms={500} on className="flex w-full items-center justify-between gap-[0.6em] text-left"><p className="t-small font-semibold">follow a trend, with limits of 85% and 55%</p><Say tone="ok">yes</Say></Box>
       <Caption ms={800}>you know both rates: TPR {percent(JUDGE.tpr)}% and TNR {percent(JUDGE.tnr)}%</Caption>
     </Scene>
   );
