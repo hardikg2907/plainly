@@ -11,6 +11,34 @@ const pages = Math.floor(free / plan.page), hindiPages = Math.floor(free / hindi
 const hindiPrompt = plan.system + hindiPages * hindiPage, bill = Math.round((hindiPrompt * plan.questions * plan.price) / 1e6);
 const n = (x: number) => x.toLocaleString("en-US");
 
+/** A week of grading, with chosen prices for 1 million tokens. */
+const week = { replies: 500, criteria: 4, minutes: 1.5, hour: 36, checked: 50, tokensIn: 800, tokensOut: 100, priceIn: 2, priceOut: 10 };
+const teacher = (replies: number) => (replies * week.minutes * week.hour) / 60;
+const judged = (criteria: number) => (week.replies * criteria * (week.tokensIn * week.priceIn + week.tokensOut * week.priceOut)) / 1e6;
+const allByTeacher = teacher(week.replies), allByJudge = judged(week.criteria), mixed = judged(week.criteria - 1) + teacher(week.checked);
+const calls = (criteria: number) => week.replies * criteria;
+const euros = (x: number) => x.toFixed(2);
+
+/** One run of a release gate on chosen counts of changed cases, decided by the rule of the lesson. */
+const gate = { cases: 60, limit: 6 };
+const run = (worse: number, better: number) => {
+  const net = worse - better, spreads = 2 * Math.sqrt(worse + better);
+  const verdict = net + spreads <= gate.limit ? "SHIP, exit code 0" : net > spreads ? "STOP, exit code 1" : "CAN’T TELL, exit code 1";
+  return { net, spreads: spreads.toFixed(1), verdict, line: `result     worse ${worse}, better ${better}, net ${net}, 2 spreads ${spreads.toFixed(1)}` };
+};
+const first = run(11, 3), second = run(7, 3), third = run(2, 5);
+const higher = "It goes wrong earlier. Look higher.";
+
+/** A judge report on chosen counts. The range comes from `corrected_range` in scripts/measure_judge.py. */
+const report = { replies: 500, passed: 405, good: 60, passedGood: 57, bad: 40, caughtBad: 24, range: [60, 86] as const };
+const rate = { said: report.passed / report.replies, tpr: report.passedGood / report.good, tnr: report.caughtBad / report.bad };
+const corrected = (rate.said + rate.tnr - 1) / (rate.tpr + rate.tnr - 1);
+const pct = (x: number) => Math.round(x * 100);
+const inOneDecimal = (x: number) => Math.round(x * 1000) / 10;
+
+/** The share of looks that show no wrong reply, when 1 reply in 20 is wrong. */
+const missed = (tries: number) => Math.round((1 - 1 / 20) ** tries * 100);
+
 export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   bug: { name: "Find the bug", text: "Read code that an AI wrote and find the line that breaks it." },
   log: { name: "Read the log", text: "Follow one request and find where it went wrong first." },
@@ -43,6 +71,12 @@ export const NEEDS: Record<string, string> = {
   "four-jobs": "A [[reasoning-model|reasoning model]] writes its steps before its answer. Its [[thinking-tokens|thinking tokens]] cost money and time.",
   "tune-log": "A [[validation-loss|validation loss]] is the loss on examples that the training does not learn from.",
   "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
+  "just-try-it": "In [[error-analysis|error analysis]] you read replies, note what fails and count it. A [[test-set|test set]] runs again after each change.",
+  "week-of-grading": "A [[grader]] is code, a model or a person. Each [[criterion]] can have its own one.",
+  "judge-sees-grade": "An [[llm-judge|LLM judge]] grades a reply from its prompt. You test it on graded replies, with [[tpr|TPR]] and [[tnr|TNR]].",
+  "judge-report": "A judge makes mistakes, so its pass rate is off. [[tpr|TPR]] and [[tnr|TNR]] give a [[corrected-pass-rate|corrected pass rate]].",
+  "third-try": "A [[release-gate|release gate]] says ship, stop or can’t tell. A [[flaky-test|flaky test]] passes in one run and fails in the next.",
+  "one-number": "On a live app you can count thumbs, grade a random sample, or count complaints. A [[llm-judge|judge]] sees only what stands in its prompt.",
 };
 
 export const DRILLS: Drill[] = [
@@ -304,6 +338,85 @@ export const DRILLS: Drill[] = [
     },
     hint: "Take one message of a student and follow it through the log. How many times is it in the data?",
     then: ["After the rewrite, each message is in the data 5 times: once as it was, and 4 times in other words. The split came after that, at random. So nearly every test example has another version of its message in training.", "This is [[data-leakage|data leakage]]. The [[validation-set|validation set]] has it too, so the validation loss falls with the training loss and gives no warning. A model that only remembers the 400 messages can score well on both sets.", "Split the 400 messages first, and add versions to the training part only. Say 300 go to training, 50 to the validation set and 50 to the test set. Rewrite only the 300: 1,500 examples.", "A check for shared words can miss a rewrite in other words. So the order is the safe way: split, then rewrite.", "Expect a lower test score now, and trust it more. If the app is still much worse, its messages may differ from your file. Then take test messages from the app."],
+  },
+  {
+    id: "just-try-it", kind: "talk", title: "Why not just try it out?", minutes: 3, lesson: "testset", seconds: 60,
+    intro: ["Say an app turns the notes of a car mechanic into a message to the owner. A product manager tried it on five notes, and liked each message.", "Say it out loud, to this manager, in about 130 words."],
+    ask: "“It was good each time. Why not just try it out a bit more, and ship it?”",
+    points: [`Say 1 message in 20 is wrong. Five tries then show no wrong one ${missed(5)} times in 100.`, "A message can sound good and name the wrong price. So read many next to their notes, and count what fails.", "Make the failures into test cases with written rules, and run them after each change to catch a [[regression]].", "The model samples, so run each case a few times.", "End with a next step: “Give me the notes of last month, and I will show you how often it fails.”"],
+  },
+  {
+    id: "week-of-grading", kind: "numbers", title: "What does a week of grading cost?", minutes: 6, lesson: "checks",
+    intro: [`Say an app explains to learners of Spanish what is wrong in their sentence. Each week you grade a random sample of ${week.replies} explanations on ${week.criteria} criteria, each with yes or no.`],
+    parts: [
+      { ask: `A teacher grades them all, ${week.minutes} minutes for each explanation, at ${week.hour} euros an hour. What does one week cost?`, unit: "euros", value: allByTeacher, tolerance: 0, hint: "First find the hours.", work: `${week.replies} × ${week.minutes} ÷ 60 = ${teacher(week.replies) / week.hour} hours. × ${week.hour} = ${allByTeacher} euros`, then: `That is ${n(allByTeacher * 52)} euros a year, for one app.` },
+      { ask: `Now an LLM judge makes one call for each criterion. Say a call has ${week.tokensIn} input tokens at ${week.priceIn} euros a million, and ${week.tokensOut} output tokens at ${week.priceOut}. What does the week cost?`, unit: "euros", value: Number(euros(allByJudge)), tolerance: 0.05, hint: "Count the calls first.", work: `${n(calls(week.criteria))} calls. In millions of tokens: ${(calls(week.criteria) * week.tokensIn) / 1e6} × ${week.priceIn} + ${(calls(week.criteria) * week.tokensOut) / 1e6} × ${week.priceOut} = ${euros(allByJudge)} euros`, then: "Far cheaper. But first test the judge on graded explanations." },
+      { ask: `One criterion is “at most 60 words”, so code takes it, for about 0 euros. The judge takes the other ${week.criteria - 1}. The teacher still grades ${week.checked} explanations in full, to check the judge. What does the week cost now?`, unit: "euros", value: Number(euros(mixed)), tolerance: 0.5, hint: "Add the judge and the teacher.", work: `Judge ${euros(judged(week.criteria - 1))} + teacher ${teacher(week.checked)} = ${euros(mixed)} euros`, then: `The check of the judge is nearly all of it. Code saved only ${euros(allByJudge - judged(week.criteria - 1))} euros, but it counts words the same way each time.` },
+    ],
+  },
+  {
+    id: "judge-sees-grade", kind: "bug", title: "99% in the test", minutes: 4, lesson: "judge",
+    intro: ["Say a hotel lets an LLM judge grade the replies of its assistant. Each graded test reply is a row with page, message, reply and label. A live reply has no label yet.", "An AI tool wrote this code. In the test, TPR is 99% and TNR is 99%. Live, the judge lets bad replies through."],
+    ask: "Click the line that causes the problem.", wrap: true,
+    lines: ["# judge.py: the test and the live check both use verdict()", "RULE = \"Check the reply of a hotel assistant against the page. Answer PASS or FAIL.\"", "", "def judge_prompt(row):", "    parts = [f\"{name}: {value}\" for name, value in row.items()]", "    return RULE + \"\\n\" + \"\\n\".join(parts)", "", "def verdict(row):", "    answer = ask_model(judge_prompt(row))", "    return \"pass\" if answer.strip() == \"PASS\" else \"fail\"", "", "def tnr(graded):", "    bad = [row for row in graded if row[\"label\"] == \"fail\"]", "    return sum(verdict(row) == \"fail\" for row in bad) / len(bad)"],
+    bad: [4],
+    notes: {
+      0: "Using one function for the test and for live replies is right. So what differs between them?",
+      1: "A short rule that asks for one word is fine here. Look at what goes into the prompt under it.",
+      8: "This line calls the judge. Read the prompt that it sends for a graded row.",
+    },
+    hint: "Write out the prompt for one graded row. Then write it out for a live one. What is missing?",
+    then: ["`row.items()` takes every field, also `label`. So in the test the judge reads “label: fail” and can repeat it. A live row has no label, and there the judge must do the work.", "Name the fields that go in: page, message and reply. Then measure TPR and TNR again. Expect lower numbers, and trust them.", "To catch this next time, print the whole prompt of one graded row and read it. A test helps too: change the label of a row, and the prompt must stay the same."],
+  },
+  {
+    id: "judge-report", kind: "numbers", title: "81% pass, says the judge", minutes: 6, lesson: "judge",
+    intro: [`Say a school’s assistant answers questions of parents. This week an LLM judge passed ${report.passed} of its ${report.replies} replies, so the report says ${pct(rate.said)}% pass.`, `To test the judge, a teacher had graded ${report.good + report.bad} other replies: ${report.good} good and ${report.bad} bad. The judge passed ${report.passedGood} of the good ones, and failed ${report.caughtBad} of the bad ones.`],
+    parts: [
+      { ask: `Say all ${report.replies} replies of a week were bad. What percent would this judge still pass?`, unit: "%", value: pct(1 - rate.tnr), tolerance: 0, hint: "First find the TNR: the share of the bad replies that it fails.", work: `TNR = ${report.caughtBad} ÷ ${report.bad} = ${pct(rate.tnr)}%. 100 − ${pct(rate.tnr)} = ${pct(1 - rate.tnr)}%`, then: "So a report near this number would mean that hardly any reply is good. The scale of this judge does not start at 0." },
+      { ask: `Correct the report of ${pct(rate.said)}%. What percent of the replies are likely good?`, unit: "%", value: inOneDecimal(corrected), tolerance: 0.6, hint: "See where the report lies between “all bad” and “all good”. All good gives the TPR.", work: `TPR = ${report.passedGood} ÷ ${report.good} = ${pct(rate.tpr)}%. (${pct(rate.said)} − ${pct(1 - rate.tnr)}) ÷ (${pct(rate.tpr)} − ${pct(1 - rate.tnr)}) = ${inOneDecimal(corrected)}%`, then: "Here the judge made the app look better than it is. It passes many bad replies, so the report counts them as good." },
+      { ask: `The 95% range of this result runs from ${report.range[0]}% to ${report.range[1]}%. The report shows ${report.replies - report.passed} failed replies. How many bad replies can there be, at the low end of the range?`, unit: "replies", value: report.replies * (1 - report.range[0] / 100), tolerance: 0, hint: "At the low end, which share of the replies is good?", work: `100 − ${report.range[0]} = ${100 - report.range[0]}% bad. ${100 - report.range[0]}% of ${report.replies} = ${report.replies * (1 - report.range[0] / 100)}`, then: `You can say that likely ${report.range[0]} to ${report.range[1]} of 100 replies are good. You can’t say ${pct(rate.said)}, and you can’t say if a goal of 80 is met. To narrow the range, grade more replies, above all bad ones.` },
+    ],
+  },
+  {
+    id: "third-try", kind: "log", title: "Green on the third try", minutes: 5, lesson: "release",
+    intro: [`Say the assistant of a train company gets a new prompt. The [[release-gate|release gate]] on its pull request was red. Somebody ran the job two more times, and then it was green.`],
+    ask: "Click the line where it went wrong first.",
+    lines: [`limit      written before: lose ${gate.limit} of ${gate.cases} cases at most`, "runs       3 for each case, right when 2 of 3 are right", "attempt 1  $ python gate.py --prompt old --prompt new", first.line, `verdict    ${first.verdict}`, "attempt 2  $ python gate.py --prompt new --only-failed", second.line, `verdict    ${second.verdict}`, "attempt 3  $ python gate.py --prompt new --only-failed", third.line, `verdict    ${third.verdict}`],
+    bad: [5],
+    notes: {
+      2: "Both prompts ran on all cases. This is a fair test.",
+      3: `These counts come from a fair run. ${first.net} + ${first.spreads} is over ${gate.limit}, and ${first.net} is more than ${first.spreads}.`,
+      4: "A red job is right here. What did somebody do next?",
+      6: "The sum follows from the two counts. Which cases got a new result, and for which prompt?",
+      8: higher, 9: higher, 10: higher,
+    },
+    hint: "Compare the commands of attempt 1 and attempt 2. What runs now, and what does not?",
+    then: ["`--only-failed` runs the cases that the new prompt got wrong once more. A [[flaky-test|flaky]] one can pass this time, and no passed case can fail. The old prompt gets no second chance.", `So worse minus better can only fall: from ${first.net} to ${second.net} to −${-third.net}, with no change in the prompt.`, "The result of attempt 1 stands. Take the flag out of the CI job. If you doubt a run, plan a new one for both prompts, before you look."],
+  },
+  {
+    id: "one-number", kind: "choose", title: "One number for quality", minutes: 6, lesson: "live",
+    intro: ["Four teams each want one number that tells them when quality gets worse. Each team can count thumbs down, grade a random sample with a judge, or count complaints per 1,000 chats."],
+    ask: "Which number does this team follow? Say why in one sentence.",
+    ways: ["Thumbs down", "Judged sample", "Complaints per 1,000 chats"],
+    jobs: [
+      { title: "Refunds that an airline refuses", ok: 1,
+        facts: ["An airline’s assistant says if a ticket can be refunded. For cheap tickets, the right answer is mostly “no”.", "Users can click thumbs down. A judge gets the fare rules with each reply, and has passed its test. Complaints come by letter, weeks later."],
+        why: ["A right “no” gets thumbs down too. The number moves with how often you must say no, and not only with wrong replies.", "The judge holds each picked reply against the fare rules. A right “no” passes, and a wrong “yes” fails on the same day.", "People also complain about a right “no”, and weeks later. A wrong “yes” brings none until the money does not come."],
+        gist: "Users dislike a right “no”, so their clicks and complaints don’t count wrong replies." },
+      { title: "Bookings at a clinic", ok: 2,
+        facts: ["A clinic’s assistant books visits by chat. The replies are right, but some bookings land in the wrong one of two buildings, through a fault behind the chat.", "A patient finds out at the door, days later, and calls. A judge reads only the chat. The thumbs buttons come right after booking."],
+        why: ["At the click, the patient does not know yet that the building is wrong.", "The chat reads right, so the judge passes it. The fault is not in anything that the judge gets.", "A patient who stands at the wrong door calls. Count the calls per 1,000 chats, so that more bookings don’t look like more faults."],
+        gist: "Only the patient meets the fault, and only after the chat." },
+      { title: "Emails in your own voice", ok: 0,
+        facts: ["A tool rewrites an email so that it sounds like its writer. Only the writer can tell if it does.", "A judge failed its test: it passed nearly every rewrite that writers had rejected. Almost nobody writes a complaint about a dull email. Since the start, the same thumbs buttons stand under each rewrite."],
+        why: ["Only the writer knows their voice. With the same button all along, a rise in thumbs down is a reason to look.", "This judge passed what writers rejected, so it can’t see the failure.", "A writer deletes a dull rewrite and types the email. Nearly no complaint ever comes."],
+        gist: "Only the writer can judge it, and the judge failed its test." },
+      { title: "Rules on staff expenses", ok: 1,
+        facts: ["A company’s assistant answers questions about what staff may claim. A wrong “yes” reads well, so people thank it. They find out at the end of the month, and most then ask a colleague.", "A judge with the rules in its prompt has passed its test. The app writes 900 replies a day."],
+        why: ["A wrong “yes” gets no thumbs down. The user does not know yet that it is wrong.", "The judge holds each picked reply against the rules on the same day. It does not wait for a user to find out.", "The fault shows weeks later, and few report it. The number is late and small."],
+        gist: "Nobody notices a wrong answer at once, so a tested judge has to." },
+    ],
+    closing: ["Start with a random sample, when the grader can see the failure. When it can’t, ask who can, and count that. Then say what your number still misses."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
