@@ -186,10 +186,10 @@ export const lesson: Lesson = {
       then: ["It depends on the costs, and on how often replies are wrong. B fails 85 of 100 wrong replies, and A only 55."] },
     /* ---------- the whole picture ---------- */
     { id: "whole", kind: "show", title: "The whole picture", keep: "Test a judge on replies whose grade you know, and count TPR and TNR apart.", beats: [
-      { say: "A customer writes, and your app answers.\nThe judge gets the reply, with the page, the message and the right answer.", pic: "A message goes into the app, a reply comes out, and it goes into the judge with the page and the right answer.", panel: scene("judgeWhole", 0) },
+      { say: "Take a test case. Your app answers its message.\nThe judge gets the reply, with the page, the message and the right answer.", pic: "A test case: a message, a help page and the right answer. Your app answers the message. The judge gets the page, the message, the right answer and the reply.", panel: scene("judgeWhole", 0) },
       { say: "The judge returns its verdict: PASS or FAIL.", pic: "The judge gives a verdict.", panel: scene("judgeWhole", 1) },
-      { say: "On graded replies, you hold each verdict against its grade.\nThen you count TPR and TNR.", pic: "The verdict stands next to the grade. Under them are two numbers: TPR and TNR.", panel: scene("judgeWhole", 2) },
-      { say: "Only a judge that does well on both may grade new replies alone.", pic: "Two gates, one for TPR and one for TNR, before new replies.", panel: scene("judgeWhole", 3) },
+      { say: "On graded replies, you hold each verdict against its grade.\nThen you count TPR and TNR.", pic: "The verdict and the grade stand side by side, with “same?” between them. Under them are two numbers: TPR and TNR.", panel: scene("judgeWhole", 2) },
+      { say: "Only a judge that does well on both may grade new replies alone.", pic: "Two boxes ask: TPR over its limit? TNR over its limit? After a yes to both come new replies, with no grade.", panel: scene("judgeWhole", 3) },
     ] },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You can let a model grade replies, and check its verdicts with two rates.\nNext come a correction of its pass rate, its blind spots and a repair." },
     /* ---------- why ---------- */

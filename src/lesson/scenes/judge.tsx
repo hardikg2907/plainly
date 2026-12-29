@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CircleHelpIcon, UserRoundIcon } from "lucide-react";
+import { CircleHelpIcon, UserRoundIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BAD, FOLLOWED, GOOD, GRADED, OURS, PROMPTS, SECOND } from "./judge.data";
@@ -302,6 +302,7 @@ export function JudgeTwo({ at }: { at: number }) {
             { id: "q", label: null, value: ours, text: `${Math.round(100 * ours)}%`, fill: fillOf() },
             { id: "l", label: null, value: second, text: `${Math.round(100 * second)}%`, fill: fillOf(true) },
           ]} />
+          {i ? null : <p className="pt-[0.2em]"><Who second>stops {GOOD - L.good} of {GOOD} good replies</Who></p>}
         </div>
       ))}
     </Scene>
@@ -339,31 +340,46 @@ export function JudgeTwo({ at }: { at: number }) {
 const Box = ({ on, children, className }: { on?: boolean; children: ReactNode; className?: string }) => (
   <div {...now(!!on)} className={cn("t-small rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.2em]", on && "border-[2.5px] border-foreground bg-accent font-semibold", className)}>{children}</div>
 );
+const Chips = ({ parts }: { parts: string[] }) => (
+  <span className="flex flex-wrap items-center justify-center gap-[0.3em] font-normal">
+    {parts.map((part) => <Box key={part}>{part}</Box>)}
+  </span>
+);
+const LIMIT_ASKS = ["TPR", "TNR"];
 export function JudgeWhole({ at }: { at: number }) {
   return (
     <Scene className="!gap-[0.25em] leading-snug">
-      <Across parts={[<Box key="m">message</Box>, <Box key="a">your app</Box>, <Box key="r">reply</Box>]} />
-      <Down />
-      <div className="flex w-full flex-wrap items-center justify-center gap-[0.3em]">
-        {["help page", "message", "the right answer"].map((part) => <Box key={part}>{part}</Box>)}
-        <p className="w-full" aria-hidden="true" />
-        <Judge on={at === 0}>LLM judge</Judge>
+      <div className="flex w-full flex-col items-center gap-[0.2em] rounded-lg border bg-card px-[0.3em] py-[0.25em]">
+        <p className="t-small text-muted-foreground">test case</p>
+        <Chips parts={["message", "help page", "the right answer"]} />
       </div>
       <Down />
-      <p {...now(at === 1)} className={cn("rounded-lg px-[0.3em]", at === 1 && "sc-in bg-accent")}>{at ? <Verdict word="PASS or FAIL" /> : <span className="t-small text-muted-foreground">verdict</span>}</p>
-      {at >= 2 ? (
-        <Box on={at === 2} className="sc-in">
-          <p className="flex items-center justify-center gap-[0.4em]">verdict <ArrowRightIcon aria-label="held against" className="size-[1em]" /> <Grade word="pass or fail" /></p>
-          <p className="font-semibold">TPR and TNR</p>
-        </Box>
-      ) : null}
+      <Across parts={[<Box key="a">your app</Box>, <Box key="r">reply</Box>]} />
+      <Down />
+      <Judge on={at === 0} className="flex w-full flex-col items-center gap-[0.2em] !px-[0.3em]">
+        LLM judge
+        <Chips parts={["help page", "message", "the right answer", "reply"]} />
+      </Judge>
+      <Down />
+      <div {...now(at === 1 || at === 2)} className="flex w-full flex-wrap items-center justify-center gap-[0.4em]">
+        <span className={cn("rounded-lg", at === 1 && "sc-in bg-accent px-[0.3em]")}>{at ? <Verdict word="PASS or FAIL" /> : <span className="t-small text-muted-foreground">verdict</span>}</span>
+        {at >= 2 ? (
+          <>
+            <span className="sc-in t-small font-semibold">same?</span>
+            <Grade word="pass or fail" ms={200} />
+          </>
+        ) : null}
+      </div>
+      {at === 2 ? <p className="sc-in t-small font-semibold" style={wait(400)}>TPR and TNR</p> : null}
       {at === 3 ? (
         <>
-          <Down />
           <div {...now(true)} className="grid w-full grid-cols-2 gap-[0.4em]">
-            {["gate: TPR", "gate: TNR"].map((gate, i) => <p key={gate} className="sc-drop t-small border-x-[0.4em] border-t-[0.4em] border-foreground bg-card py-[0.2em] font-semibold" style={wait(200 + i * 200)}>{gate}</p>)}
+            {LIMIT_ASKS.map((rate, i) => <p key={rate} className="sc-in t-small rounded-lg border-[2px] border-foreground bg-card px-[0.2em] py-[0.2em] font-semibold" style={wait(200 + i * 200)}>{rate} over its limit?</p>)}
           </div>
-          <Down ms={600} />
+          <div className="flex items-center gap-[0.5em]">
+            <Down ms={600} />
+            <span className="sc-in t-small" style={wait(600)}>yes to both</span>
+          </div>
           <p className="sc-in t-small font-semibold" style={wait(700)}>new replies, with no grade</p>
         </>
       ) : null}
