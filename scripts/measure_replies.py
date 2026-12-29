@@ -16,9 +16,11 @@ URL = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434") + "/api/chat"
 PROMPT = "You are the support assistant of Deskly, a shop for desk gear. Write a short reply to the message of the customer. Use only the {source} below."
 ORDER = "The order of the customer:"
 KINDS = ["direct", "step", "none"]
-NAMES = {"yesno": "wrong yes or no", "rule": "wrong rule", "invented": "not on the page", "promise": "empty promise", "sum": "wrong count", "missing": "missing step"}
-# The replies that the lesson shows in full: four to follow, and one that can pass or fail.
-FOLLOWED = ["a037", "a048", "a030", "a053", "a118"]
+# The names of the three kinds that a reader sees.
+SHOWN_KINDS = {"direct": "stated", "step": "one more step", "none": "no answer"}
+NAMES = {"yesno": "wrong yes or no", "rule": "wrong rule", "invented": "not on the page", "promise": "empty promise", "sum": "wrong count"}
+# The replies that the lesson shows: four to follow, one for each other name, a short direct one, and one that can pass or fail.
+FOLLOWED = ["a037", "a048", "a006", "a053", "a039", "a097", "a036", "a118"]
 
 
 def page(name):
@@ -60,11 +62,6 @@ if open_rows:
 rows = [r for r in kept["replies"] if r["grade"] != "out"]
 names = lambda r: [NAMES[f] for f in r.get("failures", [])]
 counts = collections.Counter(n for r in rows for n in names(r))
-# When each name came first, reading the graded replies in the order of the messages.
-first = {}
-for at, row in enumerate(rows, 1):
-    for name in names(row):
-        first.setdefault(name, {"name": name, "reply": at, "order": bool(row["order"])})
 by_id = {r["id"]: r for r in kept["replies"]}
 
 save(SHOWN, {
@@ -77,15 +74,11 @@ save(SHOWN, {
     "names": [{"name": n, "count": counts[n], "kinds": {k: sum(n in names(r) for r in rows if r["kind"] == k) for k in KINDS},
                "withOrder": sum(n in names(r) for r in rows if r["order"])} for n in sorted(NAMES.values(), key=lambda n: -counts[n])],
     "twice": sum(len(names(r)) > 1 for r in rows),
-    "first": list(first.values()),
-    # The place of the first message with an order, and how many graded replies answer no order after it.
-    "orderFrom": next(i for i, r in enumerate(rows, 1) if r["order"]),
-    "plainAfterOrder": sum(not r["order"] for r in rows[next(i for i, r in enumerate(rows) if r["order"]):]),
     # Failed replies to messages without an answer, where every failure is a claim or an offer of its own.
     "noneClaims": sum(bool(names(r)) and set(names(r)) <= {NAMES["invented"], NAMES["promise"]} for r in rows if r["kind"] == "none"),
     "system": PROMPT.format(source="help page"),
     "followed": {i: {**{k: by_id[i][k] for k in ("kind", "message", "order", "grade")}, "reply": by_id[i]["reply"].strip(),
                      "page": page(by_id[i]["page"]), "names": names(by_id[i])} for i in FOLLOWED},
 })
-save(BUILD, [[r["kind"], names(r)] for r in rows])
+save(BUILD, [[SHOWN_KINDS[r["kind"]], names(r)] for r in rows])
 print(f"{len(rows)} graded replies, {sum(bool(names(r)) for r in rows)} failed, {len(kept['replies']) - len(rows)} taken out")

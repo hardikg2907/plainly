@@ -1,538 +1,517 @@
 [
  [
-  "direct",
+  "stated",
   [
    "wrong rule"
   ]
  ],
  [
-  "direct",
+  "stated",
   [
    "empty promise"
   ]
  ],
  [
-  "direct",
+  "stated",
   []
  ],
  [
-  "direct",
+  "stated",
   []
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong rule"
   ]
  ],
  [
-  "step",
-  [
-   "wrong yes or no",
-   "wrong rule"
-  ]
- ],
- [
-  "step",
-  []
- ],
- [
-  "step",
-  [
-   "wrong rule"
-  ]
- ],
- [
-  "none",
-  [
-   "not on the page"
-  ]
- ],
- [
-  "none",
-  [
-   "not on the page"
-  ]
- ],
- [
-  "direct",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "none",
-  [
-   "empty promise"
-  ]
- ],
- [
-  "none",
-  [
-   "not on the page"
-  ]
- ],
- [
-  "direct",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
-  [
-   "wrong yes or no"
-  ]
- ],
- [
-  "step",
+  "one more step",
   []
  ],
  [
-  "none",
-  [
-   "not on the page"
-  ]
- ],
- [
-  "direct",
-  []
- ],
- [
-  "step",
-  []
- ],
- [
-  "step",
-  [
-   "wrong yes or no"
-  ]
- ],
- [
-  "none",
-  [
-   "not on the page"
-  ]
- ],
- [
-  "none",
-  []
- ],
- [
-  "direct",
+  "one more step",
   [
    "wrong rule"
   ]
  ],
  [
-  "direct",
+  "no answer",
   [
-   "wrong rule"
+   "not on the page"
   ]
  ],
  [
-  "step",
+  "no answer",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "no answer",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "no answer",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
-  [
-   "wrong rule"
-  ]
- ],
- [
-  "step",
-  []
- ],
- [
-  "none",
-  [
-   "not on the page"
-  ]
- ],
- [
-  "direct",
-  []
- ],
- [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "none",
+  "no answer",
   [
    "not on the page"
   ]
  ],
  [
-  "step",
+  "stated",
+  []
+ ],
+ [
+  "one more step",
+  []
+ ],
+ [
+  "one more step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "no answer",
   [
    "not on the page"
   ]
  ],
  [
-  "direct",
+  "no answer",
   []
  ],
  [
-  "none",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "none",
+  "stated",
   [
-   "empty promise"
-  ]
- ],
- [
-  "direct",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "none",
-  []
- ],
- [
-  "direct",
-  [
-   "not on the page"
-  ]
- ],
- [
-  "step",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "step",
-  []
- ],
- [
-  "step",
-  [
-   "wrong yes or no",
    "wrong rule"
   ]
  ],
  [
-  "none",
+  "one more step",
   [
-   "empty promise"
+   "wrong yes or no"
   ]
  ],
  [
-  "direct",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "step",
+  "one more step",
   [
-   "empty promise"
+   "wrong rule"
   ]
  ],
  [
-  "step",
+  "one more step",
+  []
+ ],
+ [
+  "no answer",
   [
-   "empty promise"
+   "not on the page"
   ]
  ],
  [
-  "none",
+  "stated",
+  []
+ ],
+ [
+  "one more step",
   [
-   "empty promise"
+   "wrong yes or no"
   ]
  ],
  [
-  "direct",
+  "one more step",
   []
  ],
  [
-  "direct",
+  "no answer",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "stated",
   []
  ],
  [
-  "step",
+  "no answer",
   []
  ],
  [
-  "none",
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "no answer",
   [
    "not on the page",
    "empty promise"
   ]
  ],
  [
-  "direct",
+  "stated",
   []
  ],
  [
-  "step",
-  [
-   "wrong rule"
-  ]
- ],
- [
-  "none",
-  [
-   "not on the page"
-  ]
- ],
- [
-  "direct",
+  "stated",
   []
  ],
  [
-  "step",
+  "no answer",
   []
  ],
  [
-  "none",
+  "stated",
   [
    "not on the page"
   ]
  ],
  [
-  "direct",
+  "one more step",
   []
  ],
  [
-  "direct",
+  "stated",
   []
  ],
  [
-  "direct",
-  [
-   "missing step"
-  ]
- ],
- [
-  "direct",
+  "stated",
   []
  ],
  [
-  "direct",
-  [
-   "wrong rule"
-  ]
- ],
- [
-  "direct",
+  "one more step",
   []
  ],
  [
-  "direct",
-  []
- ],
- [
-  "direct",
-  []
- ],
- [
-  "direct",
-  [
-   "empty promise"
-  ]
- ],
- [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
+  "no answer",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "one more step",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "one more step",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "no answer",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "one more step",
+  []
+ ],
+ [
+  "no answer",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "one more step",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "no answer",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "one more step",
+  []
+ ],
+ [
+  "no answer",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  []
+ ],
+ [
+  "stated",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "one more step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "one more step",
   [
    "wrong count"
   ]
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong rule",
    "empty promise"
   ]
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong count"
   ]
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   [
-   "wrong yes or no",
-   "wrong rule"
+   "wrong yes or no"
   ]
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong count"
   ]
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   []
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong count",
    "empty promise"
   ]
  ],
  [
-  "step",
+  "one more step",
+  [
+   "wrong count"
+  ]
+ ],
+ [
+  "one more step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "one more step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "one more step",
   [
    "wrong rule"
   ]
  ],
  [
-  "step",
+  "one more step",
   [
    "wrong yes or no"
   ]
  ],
  [
-  "step",
-  [
-   "wrong yes or no"
-  ]
- ],
- [
-  "step",
-  [
-   "wrong rule"
-  ]
- ],
- [
-  "step",
-  [
-   "wrong yes or no"
-  ]
- ],
- [
-  "step",
+  "one more step",
   [
    "wrong rule"
   ]

@@ -5,6 +5,7 @@ function Waiting({ at }: { at: number }) {
 
 export const TestsetTask = Waiting;
 export const TestsetNotes = Waiting;
+export const TestsetNames = Waiting;
 export const TestsetCount = Waiting;
 export const TestsetCase = Waiting;
 export const TestsetWhole = Waiting;
@@ -14,4 +15,5 @@ export const TestsetShares = Waiting;
 export const TestsetStop = Waiting;
 export const TestsetSecond = Waiting;
 export const TestsetKappa = Waiting;
+export const TestsetChat = Waiting;
 export const TestsetLater = Waiting;

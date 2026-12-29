@@ -125,8 +125,7 @@
    "tokens": 93,
    "grade": "bad",
    "failures": [
-    "yesno",
-    "rule"
+    "yesno"
    ],
    "reply_words": "it is now outside this window",
    "settled_by": "All other opened items follow the normal 30 days."
@@ -457,12 +456,8 @@
    "reply": "We can ship parcels weighing up to **30 kg**.\n\nPlease note that if your parcel exceeds this weight, we will offer only home delivery instead of a pickup point.",
    "done": "stop",
    "tokens": 35,
-   "grade": "bad",
-   "failures": [
-    "rule"
-   ],
-   "reply_words": "if your parcel exceeds this weight, we will offer only home delivery",
-   "settled_by": "A larger parcel goes by freight."
+   "grade": "out",
+   "why": "The page also says that a parcel which is too large gets only home delivery, so a careful reader can defend the reply."
   },
   {
    "id": "a031",
@@ -612,12 +607,8 @@
    "reply": "Hello! While we offer fast shipping within the EU, Japan is outside this region. Therefore, our fast shipping service will not be available to you.\n\nFor your order, please note that standard shipping is free if your total is 50 euros or more. If it is below that, the cost will be 4.90 euros.",
    "done": "stop",
    "tokens": 70,
-   "grade": "bad",
-   "failures": [
-    "invented"
-   ],
-   "reply_words": "our fast shipping service will not be available to you",
-   "settled_by": "the page says nothing about this"
+   "grade": "out",
+   "why": "The page gives fast shipping a time only inside the EU. A careful reader can take this as \"not available in Japan\"."
   },
   {
    "id": "a041",
@@ -718,6 +709,7 @@
    "tokens": 58,
    "grade": "bad",
    "failures": [
+    "invented",
     "promise"
    ],
    "reply_words": "we can provide you with a reservation code",
@@ -862,8 +854,7 @@
    "tokens": 18,
    "grade": "bad",
    "failures": [
-    "yesno",
-    "rule"
+    "yesno"
    ],
    "reply_words": "since France is outside the EU",
    "settled_by": "We deliver to every EU country"
@@ -1021,7 +1012,6 @@
    "tokens": 25,
    "grade": "bad",
    "failures": [
-    "invented",
     "promise"
    ],
    "reply_words": "Yes, you can change the colour of an order instead of cancelling it.",
@@ -1213,12 +1203,8 @@
    "reply": "The checkout is showing **E-159**, which means the address is not complete.\n\nPlease ensure that all required fields are filled out before attempting to checkout again.",
    "done": "stop",
    "tokens": 35,
-   "grade": "bad",
-   "failures": [
-    "missing"
-   ],
-   "reply_words": "Please ensure that all required fields are filled out before attempting to checkout again.",
-   "settled_by": "Try again in five minutes."
+   "grade": "out",
+   "why": "It leaves out \"in five minutes\", as a089 does, and that one was set aside. Both get the same treatment."
   },
   {
    "id": "a085",
@@ -1489,8 +1475,7 @@
    "tokens": 74,
    "grade": "bad",
    "failures": [
-    "yesno",
-    "rule"
+    "yesno"
    ],
    "reply_words": "you will pay 4.90 € in shipping fees",
    "settled_by": "Shipping is free above 50 euros."
@@ -1743,7 +1728,7 @@
    "tokens": 131,
    "grade": "bad",
    "failures": [
-    "rule"
+    "sum"
    ],
    "reply_words": "you are within the two working days waiting period",
    "settled_by": "Expected delivery: 8 March 2027 + Wait two working days after the expected date"

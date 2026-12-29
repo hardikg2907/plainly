@@ -2,7 +2,7 @@ import type { Named } from "@/content/types";
 
 /** The scenes of this lesson, by the file that draws them. */
 const SCENES = {
-  testset: ["testsetTask", "testsetNotes", "testsetCount", "testsetCase", "testsetWhole", "testsetWhy", "testsetKinds", "testsetShares", "testsetStop", "testsetSecond", "testsetKappa", "testsetLater"],
+  testset: ["testsetTask", "testsetNotes", "testsetNames", "testsetCount", "testsetCase", "testsetWhole", "testsetWhy", "testsetKinds", "testsetShares", "testsetStop", "testsetSecond", "testsetKappa", "testsetChat", "testsetLater"],
 } as const;
 export default SCENES;
 
