@@ -1,4 +1,5 @@
 /** What the lesson on live monitoring and its pictures read from the simulation, the published numbers and the say values. */
+import judged from "../../data/judge.json";
 import data from "../../data/live.json";
 
 export const { normal: NORMAL, fell: FELL, less: LESS, window: WINDOW, errors: ERRORS, span: SPAN, tries: TRIES, sizes: SIZES, naive: NAIVE, rules: RULES, week: WEEK, small: SMALL_FALL, day: DAY, both: BOTH, choose: CHOOSE, moving: MOVING, judge: JUDGE, group: GROUP, cases: CASES, series: SERIES } = data;
@@ -38,8 +39,8 @@ export const CLICKS = { a: clicks(APPS.a), b: clicks(APPS.b) };
 /** Out of 100 replies on a normal week, what the judge passes. */
 export const JUDGED = { good: 100 * NORMAL * JUDGE.tpr, bad: 100 * (1 - NORMAL) * (1 - JUDGE.tnr) };
 
-/** What our small judge caught in our test, of the replies that AI agents graded as bad. */
-export const JUDGE_TEST = { caught: 8, bad: 51 };
+/** What our small judge, with only the page, caught in our test of the replies that AI agents graded as bad. */
+export const JUDGE_TEST = { caught: judged.judges.qwen.page.bad, bad: judged.bad };
 
 /** What two sources report. docs/SOURCES.md has their words. */
 export const PUBLISHED = { march: 84, june: 51, affected: 16, older: { march: 49.6, june: 76.2 } };
