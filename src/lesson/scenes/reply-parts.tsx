@@ -150,10 +150,10 @@ export const Order = ({ text, keep, className }: { text: string; keep?: (line: s
 );
 
 /** The system prompt. It looks the same wherever it stands. `children` stand in the same box, under the prompt. */
-export const SystemPrompt = ({ text, children }: { text: string; children?: ReactNode }) => (
+export const SystemPrompt = ({ text, children, label = "system prompt", marks }: { text: string; children?: ReactNode; label?: string; marks?: Mark[] }) => (
   <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.45em] text-left">
-    <p className="t-small text-muted-foreground">system prompt</p>
-    <p className="t-small">{text}</p>
+    <p className="t-small text-muted-foreground">{label}</p>
+    <p className="t-small">{marks ? <Marked text={text} marks={marks} /> : text}</p>
     {children}
   </div>
 );

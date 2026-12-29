@@ -25,5 +25,8 @@ export const LESSON_IDS = [
   "tune",
   "testset",
   "checks",
+  "judge",
+  "release",
+  "live",
   "abtest",
 ];

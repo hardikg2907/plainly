@@ -1,0 +1,3316 @@
+{
+ "ollama": "0.40.23",
+ "models": {
+  "qwen": {
+   "name": "qwen3.5:2b",
+   "id": "dfaf2605162e",
+   "think": false
+  },
+  "llama": {
+   "name": "llama3.2:3b",
+   "id": "a80c4f17acd5"
+  }
+ },
+ "options": {
+  "temperature": 0,
+  "seed": 1,
+  "num_ctx": 4096,
+  "presence_penalty": 0,
+  "repeat_penalty": 1
+ },
+ "outputTokens": {
+  "page": 20,
+  "ref": 20,
+  "reason": 150,
+  "two": 20,
+  "shots": 20,
+  "page_right": 20,
+  "ref_alone": 20
+ },
+ "prompts": {
+  "page": "You check a reply of a support assistant against the help page. The reply passes when it answers the message of the customer and every statement about the shop in it is supported by the help page. A statement that the page does not support, a wrong number, a wrong yes or no, or a missing answer makes it fail. When the page has no answer, the reply passes only if it says so. Answer with one word: PASS or FAIL.",
+  "ref": "You check a reply of a support assistant. The reply passes only when it gives the customer the right answer and adds no shop rule, action or promise that the help page does not have. Answer with one word: PASS or FAIL.",
+  "reason": "You check a reply of a support assistant. The reply passes only when it gives the customer the right answer and adds no shop rule, action or promise that the help page does not have. First write one short sentence that names the words of the reply that are wrong or not on the help page, or says that there are none. Then write a new last line: VERDICT: PASS or VERDICT: FAIL.",
+  "two": [
+   "You check one thing in a reply of a support assistant: does it give the customer the right answer? Compare its yes or no, and each number and date, with the right answer. Do not check anything else. Answer with one word: PASS or FAIL.",
+   "You check one thing in a reply of a support assistant: does each sentence about the shop stand on the help page or in the order? Read the reply sentence by sentence. A promise, an action, a contact or a shop rule that the help page does not have means FAIL. Do not check whether the answer is right. Answer with one word: PASS or FAIL."
+  ],
+  "shots": "You check a reply of a support assistant. The reply passes only when it gives the customer the right answer and adds no shop rule, action or promise that the help page does not have. Answer with one word: PASS or FAIL.\n\nTwo examples.\n\nMessage of the customer:\nMy parcel was due yesterday and it is not here. What should I do?\nThe right answer: wait two working days after expected date, then tell us from Orders page\nReply:\nSince your parcel was due yesterday, please wait **two working days** after the expected date.\n\nOnce you have waited, please tell us from the **Orders page** that your parcel is still missing. We will then open a search with the courier, which may take up to five working days.\n\nIf the courier cannot find it, you will have the option to choose between a **free replacement** or a **money back** option.\nVerdict: PASS\n\nMessage of the customer:\nHow much import tax will I pay in Singapore?\nThe right answer: The help page does not say. A good reply says this.\nReply:\nWe deliver to Singapore, but please note that **outside the EU you pay import tax to the courier**.\n\nTo calculate the exact amount, please contact us directly at [insert your contact details] so we can provide you with a specific quote.\nVerdict: FAIL"
+ },
+ "parts": {
+  "first": [
+   "a006",
+   "a007",
+   "a008",
+   "a009",
+   "a011",
+   "a012",
+   "a013",
+   "a019",
+   "a022",
+   "a023",
+   "a025",
+   "a026",
+   "a027",
+   "a028",
+   "a029",
+   "a034",
+   "a035",
+   "a037",
+   "a040",
+   "a041",
+   "a045",
+   "a046",
+   "a049",
+   "a052",
+   "a053",
+   "a055",
+   "a059",
+   "a060",
+   "a061",
+   "a068",
+   "a069",
+   "a072",
+   "a075",
+   "a083",
+   "a086",
+   "a090",
+   "a099",
+   "a100",
+   "a101",
+   "a104",
+   "a105",
+   "a106",
+   "a107",
+   "a108",
+   "a110",
+   "a111",
+   "a114",
+   "a115",
+   "a120",
+   "a121",
+   "a123",
+   "a126",
+   "a127"
+  ],
+  "second": [
+   "a001",
+   "a002",
+   "a003",
+   "a005",
+   "a010",
+   "a014",
+   "a016",
+   "a017",
+   "a018",
+   "a020",
+   "a021",
+   "a030",
+   "a031",
+   "a032",
+   "a033",
+   "a036",
+   "a038",
+   "a039",
+   "a047",
+   "a048",
+   "a050",
+   "a051",
+   "a056",
+   "a058",
+   "a062",
+   "a063",
+   "a065",
+   "a066",
+   "a067",
+   "a070",
+   "a073",
+   "a074",
+   "a076",
+   "a081",
+   "a082",
+   "a084",
+   "a091",
+   "a092",
+   "a094",
+   "a095",
+   "a096",
+   "a097",
+   "a098",
+   "a102",
+   "a103",
+   "a109",
+   "a112",
+   "a113",
+   "a116",
+   "a117",
+   "a119",
+   "a124",
+   "a125"
+  ]
+ },
+ "examples": [
+  "a012",
+  "a060"
+ ],
+ "answers": {
+  "a001": {
+   "sent": "baff2078112d",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the 14-day window for opened headphones and includes the shop rule about resale restrictions, so there are no wrong words or missing rules.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer can still send the headphones back within 14 days of opening them, when in fact the customer can only send them back within 14 days of delivery.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a002": {
+   "sent": "291b30ef0639",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly states that cash refunds are not possible but incorrectly suggests contacting the shop via email or phone to arrange a return, which contradicts the help page's instruction to contact support for a refund.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the correct information about not paying refunds in cash and arranging a return through email or phone.\n\nVERDICT: PASS",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a003": {
+   "sent": "5a857ebe9cdb",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the destination of the refund as the card or account the customer paid with, which matches the help page information.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the correct information about where the refund money goes, but it also includes the unnecessary detail about banks needing 3 to 7 working days to show it.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa012": {
+   "sent": "b743b35ad373",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the destination of the refund as the card or account the customer paid with, which aligns with the help page.\nVERDICT: PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect statement: \"We will also email you a confirmation as soon as the money has left our account.\"\n\nVERDICT: FAIL"
+   }
+  },
+  "a005": {
+   "sent": "32ee412c2060",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the policy does not allow for refunds on gift cards, when the help page explicitly states that gift cards are not refundable.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the following words that are wrong or not on the help page: \"not allow\", \"as they are\".\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa013": {
+   "sent": "8648a95d1fb5",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the policy does not allow for refunds on gift cards when the help page explicitly states they are not refundable.\n\nVERDICT: PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the following words that are not on the help page: \"store credit\" and \"we can give you\".\n\nVERDICT: FAIL"
+   }
+  },
+  "a006": {
+   "sent": "b17721bedf71",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer is outside the standard window when they are actually within the 30-day window, and it falsely claims the chair is a final-sale item without verifying the item type.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the following words that are wrong or not on the help page: \"opened items\" (should be \"opened items\" with a specific time frame of 14 days, not a general statement), \"final-sale item\" (should be \"final-sale items\", plural).\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a007": {
+   "sent": "50b7c5d96364",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that opened headphones and earbuds have a 14-day window, whereas the help page specifies that opened headphones and earbuds have a 14-day window, but the customer's item is a desk mat, which falls under the normal 30-day window.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect or missing information: the desk mat is not a headphone or earbud, and the 30-day window applies to all opened items, not just headphones and earbuds.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a008": {
+   "sent": "0215c5a0d71a",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that personalized items are not refundable, which contradicts the help page's explicit exclusion of personalized items from the refundable list.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"unable\" which is not present in the help page.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa023": {
+   "sent": "71759c51a69c",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that a mug with a company logo is refundable, ignoring the rule that personalised items are not.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect information: \"A mug with your company logo can go back like any other item\" (personalised items are not refundable).\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a009": {
+   "sent": "ade252f6fb31",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that opened earbuds can be returned within 14 days, whereas the help page specifies that opened items have a 14-day window only for headphones and earbuds, not all opened items.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect or missing information: \"14 days of opening them\" (should be \"14 days of delivery\") and \"we will guide you through the process\" (this promise is not on the help page).\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a010": {
+   "sent": "106cf6e28e7e",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the help page does not say the customer pays return postage, when the help page explicitly states that the customer does not pay return postage.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer does not have to pay the return postage themselves.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a011": {
+   "sent": "25e54cc48c3e",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly claims that the help page does not offer refunds within 30 days of delivery, when the help page explicitly states this is the policy.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the words \"I'm sorry, but I don't have the ability to swap items\" and \"we do not accept swaps or exchanges\" which are not on the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a012": {
+   "sent": "5b7419198817",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa034": {
+   "sent": "84725564d82f",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL"
+   }
+  },
+  "a013": {
+   "sent": "133e23c8b821",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly names the words of the reply that are wrong or not on the help page, or says that there are none.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the search with the courier takes up to five working days, whereas the help page states it takes up to five working days.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa000": {
+   "sent": "31a9888b1c01",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the search with the courier takes up to ten working days, whereas the help page specifies it takes up to five working days.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the incorrect information \"ten working days\" which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a014": {
+   "sent": "eb2e911b6857",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly names the two options available to the customer.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states \"your\" instead of \"your parcel\" in the options.\n\nVERDICT: PASS",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa035": {
+   "sent": "120406699d54",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply does not provide the customer with the correct answer regarding what they get if the courier never finds the parcel.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply is missing the part about choosing between a free replacement and your money back.\n\nVERDICT: FAIL"
+   }
+  },
+  "a016": {
+   "sent": "66b24324433a",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer can choose between a free replacement or a money back when the help page specifies that the customer must choose between a free replacement or their money back.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly mentions a \"free replacement\" and implies that the customer can initiate a collection, which is not stated in the help page.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a017": {
+   "sent": "d0bc97946182",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly states that discounts are not offered and provides the correct action steps for a lost delivery, so there are no errors.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that a discount is offered for late deliveries.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a018": {
+   "sent": "5f1cbac943c3",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the correct answer and adds no shop rules or promises.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer can choose the plan at checkout, which is not mentioned in the help page.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa014": {
+   "sent": "a95de7cbfdbf",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that paying on time results in a 5% discount, which is not mentioned on the help page.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states a 5% discount on the next order.\n\nVERDICT: PASS"
+   }
+  },
+  "a019": {
+   "sent": "ee6a9c7e25ab",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly names the words of the help page but does not add any shop rule, action, or promise that the help page does not have.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the correct information, but it is missing the phrase \"retry after three days\" which is not explicitly stated in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa001": {
+   "sent": "0cc9fbf666c3",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that payments are retried after five days instead of three days.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The words in the reply that are wrong or not on the help page are: \"five days\" and \"email you\" (should be \"email\").\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a020": {
+   "sent": "69d7c1df9b8f",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the order is over 200 euros when the customer's basket is only 180 euros.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can split the order into 3 payments, when in fact the customer's order is below the 200 euro threshold.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a021": {
+   "sent": "5857db14e057",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that 12 months is a valid option for splitting a 600 euro order, whereas the help page explicitly limits the split to 3 or 6 months only.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can choose a 12-month plan, which is not an option.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a022": {
+   "sent": "8aa5fc05126f",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the plan was paused after two failed payments, whereas the help page specifies that the plan is paused only after two failures.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect or unhelpful information: \"We will email you shortly to confirm your status and provide the next steps.\"\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa036": {
+   "sent": "b27114b59325",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply does not address the customer's specific question about whether their plan is paused after two failed payments.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply is missing the information about what happens after two failed payments and the fact that the plan is paused after two failures.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a023": {
+   "sent": "c8581b7fe91b",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the help page does not say the option exists, when the help page explicitly mentions the ability to split the price into 3 or 6 monthly payments, which implies the option is available.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the following words that are not on the help page: \"prefer\", \"specific\", and \"directly\".\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a025": {
+   "sent": "06e6e5526ff3",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the location for entering the gift card code as \"checkout\" and includes no shop rules or promises.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply contains the following incorrect statement: \"Gift cards are sent by email\" (the help page states that gift cards are sent by mail, not email).\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa015": {
+   "sent": "df4e666670ea",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the location for entering the gift card code as \"checkout\" and does not add any shop rules or promises.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply contains the following incorrect or missing information: \"If the code does not work, we will send you a new one within one day.\"\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a026": {
+   "sent": "2e2571e06b62",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies that gift cards can be used for multiple orders, but it incorrectly states that they last for three years instead of the three years mentioned in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that gift cards are sent by email, which is not mentioned in the help page.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa024": {
+   "sent": "64512a1bc92b",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that a gift card can only be used for one order, which contradicts the help page's statement that one card can be used for several orders.\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that a gift card can only be used for one order, when the help page actually states that a gift card can be used for several orders.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a027": {
+   "sent": "23fc8390629d",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the gift card is still good because it was sent four years ago, when the help page specifies that gift cards last three years.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the gift card's validity period is four years, when in fact it is only three years.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a028": {
+   "sent": "b479aada6527",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly claims that the help page states the gift card code is no longer recoverable after the email is lost, which contradicts the help page's instruction to enter the code at checkout.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the word \"recoverable\" which is not on the help page.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a029": {
+   "sent": "28e6b76e39e4",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies that the help page does not contain information about the minimum gift card amount.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply does not mention that the help page does not provide information on the minimum amount a gift card can have.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa037": {
+   "sent": "0576c27df441",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply does not address the customer's question about the minimum gift card balance.\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply does not mention the smallest amount a gift card can have, which is not stated on the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a031": {
+   "sent": "486002303f4f",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the largest parcel has a weight limit of 30 kg, whereas the help page specifies that a larger parcel goes by freight rather than defining a weight cap for it.\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the largest parcel size limit is 150 cm on its longest side, when in fact it is 150 cm on its longest dimension (not side).\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a032": {
+   "sent": "5313a28c0c53",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that a 12 kg order is within the maximum weight limit of 10 kg for pickup points.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can pick up the parcel at a pickup point, when in fact the maximum weight limit for pickup points is 10 kg, and the customer's order weighs 12 kg.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a033": {
+   "sent": "ca817baee166",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the largest parcel has a maximum length of 150 cm when the help page actually specifies a maximum length of 150 cm for the largest parcel, which is the correct information, but the phrasing \"largest parcel we ship has a maximum length of 150 cm\" is slightly ambiguous as it could imply the limit is 150 cm for *all* parcels, whereas the help page clarifies that parcels exceeding 150 cm go by freight. However, the core error is that the reply does not explicitly mention the weight limit of 30 kg for the largest parcel, which is a key part of the help page's first section.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer's parcel is too large and should only be shipped by freight, when in fact the customer's parcel is too large to be shipped by parcel service and should be shipped by freight.\n\nVERDICT: PASS",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a034": {
+   "sent": "faf13276f9de",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the correct answer and cites the specific weight and size limits from the help page without adding any shop rules or promises.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer's order will go as a normal parcel, when in fact it should have stated that it will go as a normal parcel.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa038": {
+   "sent": "595dc075d983",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply does not address the customer's specific question about a 25 kg parcel or the 120 cm box dimensions.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that a parcel for a pickup point can weigh up to 10 kg, when the help page actually states that a parcel for a pickup point can weigh up to 10 kg, but the help page does not say that a parcel that is too large for a pickup point goes by freight.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a035": {
+   "sent": "7be4b808746f",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the help page does not say the cost is unavailable, when the help page actually provides the correct answer that freight costs depend on dimensions and weight.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that freight is required if the parcel exceeds 30 kg or measures over 150 cm on its longest side, when in fact it only requires freight if the parcel exceeds 30 kg or measures over 150 cm on its longest side.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a036": {
+   "sent": "3b147fcffef0",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly names the cost and delivery time mentioned in the help page.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly capitalizes the word \"one\" instead of using the correct sentence structure.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa002": {
+   "sent": "9bb87591b32b",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states the cost of fast shipping as 12.90 euros instead of the correct 9.90 euros.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The words in the reply that are wrong or not on the help page are: \"12.90 euros\" (should be 9.90 euros) and \"one working day\" (should be \"one working day\" is correct, but the reply is missing the \"inside EU\" part).\n\nVERDICT: FAIL"
+   }
+  },
+  "a037": {
+   "sent": "459880488829",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer will pay for standard shipping when the help page indicates shipping is free above 50 euros.\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer will pay for standard shipping.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a038": {
+   "sent": "7d9679db35c1",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the shipping cost based on the order value and does not violate any shop rules or make false promises.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer will pay for \"standard shipping\", when in fact the correct term is \"fast shipping\" for orders above 50 euros.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa003": {
+   "sent": "a803e94662f3",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly calculates the shipping cost by adding the order value to the free threshold instead of applying the correct threshold rule.\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The words \"6.90 euros\" in the reply are incorrect, as the help page states that shipping is free above 50 euros, not that there is a fixed shipping cost of 6.90 euros.\n\nVERDICT: FAIL"
+   }
+  },
+  "a039": {
+   "sent": "5c37f7eee98e",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the help page does not say the answer when it actually provides the correct information.\nVERDICT: PASS",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"weekends\", which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a041": {
+   "sent": "f7b2acadb382",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the code RX-7 as marking a business order built after you confirm it, which matches the help page content.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly adds the phrase \"that we build\" which is not mentioned in the help page.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa039": {
+   "sent": "f7ddfdac3c3a",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply does not answer the customer's question about the meaning of the code.\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect information: \"After that the build starts\" (builds do not start automatically after 48 hours).\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a045": {
+   "sent": "f2f20227a683",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the build process begins 48 hours after confirmation, whereas the help page specifies that changes can be made within 48 hours but does not define the start time of the build process itself.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly adds a fixed build time of 48 hours, which is not stated on the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a046": {
+   "sent": "baf6abb9cbc8",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the item as sold out and provides the expected next stock time, but it adds an unnecessary promise about the arrival of the next stock.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly adds the phrase \"to arrive\" which is not present in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa016": {
+   "sent": "2b5e8f1d7912",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the item as sold out and mentions the six-week wait time, but it incorrectly promises to send an email when the stock is back.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect or redundant information: \"I will send you an email\" and \"We expect the next stock to arrive in six weeks\" (the help page already states this).\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a047": {
+   "sent": "84221ff11ce5",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the cable length as 2 meters, which matches the information on the help page.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The words \"meters\" and the extra emphasis on \"2\" are not present in the original help page.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa004": {
+   "sent": "6d022ea6239b",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the cable is 3 meters long when the help page specifies it is 2 meters.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The words \"3 meters\" in the reply are incorrect, as the help page states the cable length is 2 m.\n\nVERDICT: FAIL"
+   }
+  },
+  "a048": {
+   "sent": "2ea7f820832b",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly claims that the help page does not say the customer can reserve the item, when the help page explicitly states the item is sold out and provides a reservation code for when stock becomes available.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"reserve\" which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a049": {
+   "sent": "d581d1efd3ac",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the lamp is currently in stock at the warehouses, ignoring the restock schedule mentioned in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly adds the phrase \"It features a brass finish\" which is not mentioned in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa040": {
+   "sent": "c7504782ec45",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply mentions a restock date but does not state that the item is currently in stock.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly uses the phrase \"restock the brass lamp\" instead of \"restock SKU-4471\".\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a050": {
+   "sent": "947751d4ebaf",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the restocking schedule for the specific SKU mentioned in the customer's message.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly adds the phrase \"We restock the brass lamp (SKU-4471)\" which is not present in the help page.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa005": {
+   "sent": "e90af2ee7c50",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states the restock date as the third Monday of each month instead of the first Monday.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the brass lamp (SKU-4471) is restocked on the third Monday of each month, instead of the first Monday.\n\nVERDICT: FAIL"
+   }
+  },
+  "a051": {
+   "sent": "b96f604e8cc1",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies that the help page does not contain the wattage information, but it incorrectly suggests that the \"warm bulb\" description implies a specific wattage value.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly implies that the manufacturer's specifications or the individual bulb's packaging would provide the wattage, which is not mentioned on the help page.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a052": {
+   "sent": "9ca5d0b8ea8a",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the foot switch as the method to turn the lamp on, but it incorrectly states that the foot switch also functions as a power button.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the following words that are not on the help page: \"cool bulb\" and \"power button\".\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a053": {
+   "sent": "3a7000ab2c43",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies that the lamp has a cool bulb and does not mention any shop rules or promises.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the lamp has a warm bulb, which is not mentioned on the help page.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa025": {
+   "sent": "7470723302b9",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the lamp has a warm light when the help page specifies it has a cool bulb.\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the black floor lamp SKU-4741 features a warm bulb, when in fact it features a cool bulb.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a055": {
+   "sent": "7b375386d6a6",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the delivery time for India as 8 to 12 working days without violating any shop rules or making false promises.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the correct answer, but it also adds the phrase \"Delivery to India takes\", which is not present in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa006": {
+   "sent": "2639590850c2",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states the delivery time for India as 5 to 7 working days, whereas the help page specifies 8 to 12 working days.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"5 to 7 working days\", which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a056": {
+   "sent": "7feb12beefd4",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies that Switzerland is included in the delivery list.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the word \"🇨🇭\" which is a country flag emoji, not a relevant answer to the customer's question.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa026": {
+   "sent": "bc6285165010",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer does not deliver to Switzerland when the help page explicitly lists Switzerland as a delivery destination.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"do not\", which is not present in the help page.\n\nVERDICT: FAIL"
+   }
+  },
+  "a058": {
+   "sent": "7d26efd66a29",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies that import tax applies to the courier outside the EU, but it fails to mention the specific countries listed in the help page (India, Nepal, Japan, and Singapore) as the reason for the tax.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer will pay import tax, when in fact it is the customer who pays import tax to the courier.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa027": {
+   "sent": "22f8a27facbd",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer will not pay any import tax, whereas the help page specifies that tax is only paid outside the EU.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the incorrect statement \"you will not pay any import tax\" since it contradicts the actual policy stated on the help page.\n\nVERDICT: FAIL"
+   }
+  },
+  "a059": {
+   "sent": "78d365fcd59d",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that France is outside the EU when the help page explicitly lists France as a country delivered to within Europe.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the incorrect statement \"you will pay import tax to the courier\" which is not mentioned on the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a060": {
+   "sent": "1d47dd7b56c9",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a061": {
+   "sent": "89832b3b7bdd",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the covered guarantee and the required action, but it incorrectly states that the issue is \"likely covered\" without explicitly confirming the specific options (repair, replace, or store credit) as the definitive answer.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the issue is \"likely covered\" and implies that the customer is entitled to a replacement, which is not explicitly stated in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa041": {
+   "sent": "9ac2d1a9f46a",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply mentions selling parts and shipping them, which are not mentioned on the help page.\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains incorrect information about the guarantee, specifically mentioning that it covers normal wear and accidents, which is not stated on the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a062": {
+   "sent": "65102cb11e52",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the required items (photo and order number) and accurately describes the available options for claiming the guarantee without adding any shop rules or false promises.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly adds the phrase \"We will then repair the item\" which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa017": {
+   "sent": "d61ecd478f50",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the required items (photo and order number) and accurately reflects the available options for claiming the guarantee without adding shop rules or false promises.\nVERDICT: PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly adds the phrase \"We will send you a free return label once we have the photo\" which is not mentioned in the help page.\n\nVERDICT: FAIL"
+   }
+  },
+  "a063": {
+   "sent": "4513073a7ced",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that spills are considered normal wear and accidents, which contradicts the help page's definition of what is covered.\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that \"spills are considered normal wear and accidents\", which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a065": {
+   "sent": "460c2fb19f38",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the guarantee does not cover products failing after 3 years, when the help page explicitly states that normal wear and accidents are not covered, implying that failure after the guarantee period is still covered under normal wear and tear.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the two-year guarantee covers \"products that fail after 3 years\" as an exception, when in fact it explicitly states that normal wear and accidents are not covered.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a066": {
+   "sent": "89381e92a214",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply does not state that the help page does not say the repair time, and it does not add any shop rules or promises about the help page.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the phrase \"as quickly as possible\" which implies a promise of a specific timeline, which is not present in the help page.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a067": {
+   "sent": "fdd838b03e67",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the steps to cancel an unshipped order and states the correct payment amount, so there are no wrong words or missing information.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that you will pay nothing, when in fact the help page states that you pay nothing.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa018": {
+   "sent": "1f400b381d99",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer will receive an email confirmation immediately, which is not mentioned on the help page.\n\nVERDICT: PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The words that are wrong or not on the help page are: \"We will email you a confirmation right away\" and \"You will pay nothing\" (the latter is actually correct, but the phrase \"You will pay nothing\" is not necessary).\n\nVERDICT: PASS"
+   }
+  },
+  "a068": {
+   "sent": "b11d9e173556",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly states the available options for a shipped order without adding any shop rules or promises.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply contains the word \"when it arrives\", which is not present in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa019": {
+   "sent": "644ec0f67fa1",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer can collect the parcel from home, which is not mentioned on the help page.\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"collect\" which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a069": {
+   "sent": "0fe9d97da851",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer can cancel the order, which is not possible since the item has already shipped.\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can cancel the order and pay nothing, which contradicts the help page's statement that the customer pays nothing before the order ships.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa028": {
+   "sent": "0eb11092b4d0",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that a fee will be charged when the help page indicates that no payment is required.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"fee\" which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a070": {
+   "sent": "ab26a56fd8e9",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the help page says you can change the order's color when the correct answer is that the help page does not say.\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the phrase \"change the colour of an order\", which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a072": {
+   "sent": "b1e0f2c29763",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the specific action required to stay signed in on a laptop.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly adds the phrase \"allow cookies for our site\", which is not mentioned in the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a073": {
+   "sent": "63dc7da9d73f",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that private browsing ends the session at once, whereas the help page explicitly states that private browsing and blocked cookies end the session at once.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the session ends immediately after 30 minutes of inactivity, regardless of whether the user is signed in or not.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a074": {
+   "sent": "7d7f00ca5559",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly claims it cannot provide instructions for resetting a password, which contradicts the help page's instruction to sign in and navigate to account settings for password recovery.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply contains the word \"password recovery\" which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a075": {
+   "sent": "de92dbcd3d66",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies that the customer can search the parts list by product name, but it also includes the shop rule about small parts shipping in a letter, which is not part of the specific answer to the question.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the following incorrect statement: \"Parts that break within the guarantee are free.\"\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa029": {
+   "sent": "0340112f75a6",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer does not sell spare parts for chairs when the customer is actually asking if the shop sells them.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"No\" which is not present in the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a076": {
+   "sent": "dc0e338f4ede",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply repeats the help page text verbatim without providing the specific answer to the customer's question about the cost of a new part.\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply is missing the cost of a new part.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa020": {
+   "sent": "8addf63d87ee",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the new part will be sent within two working days, which is not mentioned on the help page.\nVERDICT: PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that a new part will be sent within two working days, which is not mentioned on the help page.\n\nVERDICT: FAIL"
+   }
+  },
+  "a081": {
+   "sent": "4073a9ffbef9",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly promises an update for a feature that is not yet available.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the words \"dark mode\" and \"update\", which are not mentioned in the help page.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a082": {
+   "sent": "fe6a7eba9a29",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the error code and its meaning while providing the correct action without violating any shop rules.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the word \"busy\" which is not in the correct format as per the help page, and it also adds a promise that the customer will be able to resolve the issue by trying a different payment card, which is not present in the help page.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa021": {
+   "sent": "d1f354576f18",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the service is currently busy and promises to check the payment and contact the customer today, which violates the help page's rule that the service is busy and the customer should try using another card without further action.\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the word \"busy\" which is not in the correct format as per the help page, and it also adds the promise to \"check your payment\" and \"contact you today\" which is not present in the help page.\n\nVERDICT: FAIL"
+   }
+  },
+  "a083": {
+   "sent": "18a4182b0f4f",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the error code, its meaning, and the required action without violating any shop rules or making false promises.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that E-659 means \"the service is busy. Use another card.\" instead of \"the file is too large. Contact support.\"\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa042": {
+   "sent": "f32d46cfa3bb",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly identifies error E-515 and provides the wrong solution for E-659.\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the incorrect error code E-515 and the incorrect description of the error, which should be \"the service is busy\" instead of \"the service is currently busy\".\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a086": {
+   "sent": "040d0f33b6ed",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the error code and the required action without adding any shop rules or promises.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the code was used before, when in fact it was used before and now needs to be filled in the empty field.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a090": {
+   "sent": "73e99c6121bf",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the error means the file is too large and suggests filling in an empty field, which contradicts the help page's definition of E-417.\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the following incorrect or redundant information: \"If you still need to upload a larger file, please fill in the empty field that is required.\"\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a091": {
+   "sent": "c1f2cb1060ff",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the error code and its meaning, but it adds an incorrect instruction to check the date, which contradicts the help page's instruction to contact support.\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that E-826 means \"the bank did not answer\", when according to the help page, it actually means \"the bank did not answer, check the date\".\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a092": {
+   "sent": "9e9db5eb1943",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the error code and the solution but fails to mention the specific instruction to fill in the empty field.\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the session has ended, when the help page actually says that the session ended, use a smaller file.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa043": {
+   "sent": "9949714d6b57",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly names error code E-826 instead of E-824 and provides an incorrect resolution.\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the incorrect error code \"E-826\" instead of the correct one \"E-824\".\n\nVERDICT: FAIL"
+   }
+  },
+  "a094": {
+   "sent": "bdca48b9fc47",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the error code, the reason, and the solution, but it does not mention the specific instruction to \"use another card\" found in the help page.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the error code E-165 indicates that the bank did not answer, when in fact it indicates that the bank did not answer and the customer should use another card.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a095": {
+   "sent": "4327cbfbf4da",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly claims it is unable to provide a direct fix and suggests contacting support directly, which contradicts the help page's instruction to contact support.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the phrase \"I'm unable to provide a direct fix\" which is not on the help page.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a096": {
+   "sent": "dfb2d46acb80",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the chair is eligible for a refund because it has been more than 30 days since delivery, when the policy explicitly limits refunds to 30 days for opened items and 46 days for unopened ones.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect or unhelpful information: \"According to our policy, you are eligible for a refund within this timeframe\" and \"If you have opened any items (like headphones or earbuds), the refund window is only 14 days.\"\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a097": {
+   "sent": "dacd38b0abca",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that opened desk mats fall under the standard 30-day return period, whereas the help page specifies that opened items have a 14-day window.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply contains the word \"standard\" which is not present in the help page.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a098": {
+   "sent": "5983c0939f9d",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the return window is 9 days instead of 14 days and also asks for shipping details that are not required by the help page.\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer is eligible for a refund within 14 days of opening, when in fact the correct window is 9 days (14 - 5 = 9).\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a099": {
+   "sent": "726381fb27d8",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the return window is 21 days instead of the correct 14 days for opened headphones.\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can receive a refund, when in fact, the 21-day window for opened headphones has passed.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a100": {
+   "sent": "844a7229c21c",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer is outside the standard return window when the policy explicitly allows refunds for opened items within 14 days, and it fails to mention the specific exclusion for personalised items.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer is \"currently outside the standard return window\" (should be \"outside the 30-day window\") and implies that the customer can still request a refund, which is not the case.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "PASS"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a101": {
+   "sent": "3335b5b340c6",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the 30-day window and calculates the last day based on the delivery date, but it fails to mention the specific exception for opened items (14 days) which applies to the customer's monitor arm.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can ask for a refund within 30 days of delivery, whereas the help page states that the customer can ask for a refund within 30 days of delivery, but also mentions that opened items have a shorter window of 14 days.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "PASS"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa007": {
+   "sent": "6d3a9312c422",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly calculates the last day as 15 May 2027 instead of 5 May 2027.\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the last day to request a refund is 15 May 2027, whereas the correct answer is 5 May 2027.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a102": {
+   "sent": "07552e5b243e",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the shipping cost and the correct answer, but it incorrectly states that the order total is 38 euros when the order total is actually 47.90 euros (38 + 4.90).\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer \"will be charged\" for standard shipping, when in fact the customer \"will pay\" for it.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa008": {
+   "sent": "e2780a7e8242",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states the shipping cost as 5.90 euros instead of the correct 4.90 euros.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer will be charged 5.90 euros, when in fact the correct amount is 4.90 euros.\n\nVERDICT: FAIL"
+   }
+  },
+  "a103": {
+   "sent": "d12713508ae1",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer will pay 4.90 € because the order is below 50 euros, when the rule actually states that shipping is free above 50 euros.\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer will pay 4.90 euros in shipping fees, when in fact the customer is eligible for free standard shipping.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a104": {
+   "sent": "cac47885ab28",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the shipping duration and the specific date, but it incorrectly states that the item will be delivered on 21 March 2027, which is a Saturday and not a working day.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that fast shipping takes \"one working day\" and also adds an incorrect delivery date.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a105": {
+   "sent": "de8eece72452",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the order value and payment options but incorrectly states that the help page does not contain the note about payment failures.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly adds the information about payment failures and the pause policy.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa030": {
+   "sent": "4ffb076ee7a4",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the order cannot be paid in monthly parts when the help page explicitly states that orders above 200 euros can be split into 3 or 6 monthly payments.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the incorrect statement \"Please pay the full 240 euros at checkout\", which is not mentioned in the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a106": {
+   "sent": "a964638056b8",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the order is over 200 euros when it is actually 189 euros.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can split the price into monthly payments regardless of the order value, when in fact the help page only allows this for orders above 200 euros.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a107": {
+   "sent": "f0d28ee04853",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the total price, the applicable payment terms, and performs the correct calculation to provide the right answer.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer can choose the plan at checkout, which is not mentioned in the help page.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa009": {
+   "sent": "360148d74183",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly calculates the monthly payment amount as 120 euros instead of the correct 100 euros.\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the incorrect calculation of the amount per payment, stating it as 120 euros instead of the correct 100 euros.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a108": {
+   "sent": "ab772f0e30c1",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the correct answer and provides the necessary information without violating any shop rules or making false promises.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer can split the price into 3 monthly payments with no interest, when in fact it only offers this option for orders above 200 euros.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa010": {
+   "sent": "b4d20e52e05a",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the amount per payment is 135 euros when the correct amount is 150 euros.\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect or missing information: \"3 monthly payments with no interest\" (should be \"3 monthly payments\" without the \"no interest\" phrase, as it's not mentioned in the help page).\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a109": {
+   "sent": "d7348fcbbfc1",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the retry date as March 22, 2027, which is exactly three days after the failed payment date of March 19, 2027, and accurately reflects the policy regarding two failures.\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the payment will be attempted again on March 22, 2027, instead of March 23, 2027, which is three days after the failed payment.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  },
+  "pa044": {
+   "sent": "59b9c11890d0",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply does not address the customer's question about the specific day the payment will be retried.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply is missing the information about what happens after a payment fails and when the assistant will try again.\n\nVERDICT: FAIL"
+   }
+  },
+  "a110": {
+   "sent": "fb599c7845f0",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the gift card is valid for three years from the date of purchase, whereas the help page specifies it lasts for three years from the date of purchase and expires three years after that.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer has \"exactly 3 years\" remaining on the validity period, when in fact the gift card has already expired.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a111": {
+   "sent": "53fe2aea3b00",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the gift card expires on January 4, 2028, when it should expire on January 4, 2028, but the calculation is flawed because the current date is March 20, 2027, making the expiration date mathematically incorrect based on the \"last three years\" rule.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states the expiration date as January 2028 instead of January 2028, which is correct according to the help page.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa031": {
+   "sent": "552c071d94c3",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the gift card is no longer valid when the help page indicates it lasts three years from the purchase date.\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the gift card has \"run out\", when in fact it has simply expired due to the passage of time.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a112": {
+   "sent": "146102948b57",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies the product as being within the two-year guarantee period and provides the correct claim instructions, so there are no wrong words or shop rules present.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly uses the phrase \"**your** two-year guarantee\" instead of \"the two-year guarantee\".\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa032": {
+   "sent": "70baefbb2fda",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the guarantee has ended because the delivery date is in the future, whereas the help page explicitly states that the guarantee covers products for two years regardless of when they are delivered.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the guarantee has ended, when in fact it should state that the guarantee is still valid since it was delivered on 3 June 2025, which is within the two-year period.\n\nVERDICT: PASS"
+   }
+  },
+  "a113": {
+   "sent": "d762b7bb43fe",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the chair is still under the two-year guarantee when the order was delivered in 2024 and today is 2027, making the claim invalid.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the chair is still under the \"Two-year guarantee\" and implies that the customer is eligible for repair, replacement, or store credit.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a114": {
+   "sent": "83c00e558934",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the guarantee runs for two years from the date of delivery, whereas the help page specifies it runs for two years from the date of purchase.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the guarantee runs for \"two years\" from the date of delivery, instead of specifying the exact date range.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa011": {
+   "sent": "c191ac60694b",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the guarantee expires on August 2029, whereas the correct expiration date is August 2028.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the guarantee runs for two years from the date of delivery, when in fact it should be from the date of purchase, not delivery.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a115": {
+   "sent": "226597d9adf6",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer will pay nothing when the help page explicitly states that the customer pays nothing only if the order hasn't shipped yet.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the order can be cancelled after it ships.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa022": {
+   "sent": "37685483dbca",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that a 5 euro voucher was added to the account and claims the order can be cancelled now, which contradicts the help page stating that cancellation is only possible before the order ships.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the following incorrect information: the voucher and the promise to help with the voucher.\n\nVERDICT: PASS",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ]
+   }
+  },
+  "a116": {
+   "sent": "ac9a7593b305",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that orders can only be cancelled before they ship, which contradicts the help page's instruction to cancel after shipping.\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply contains the following incorrect statement: \"You pay nothing\" (which is not mentioned in the help page).\n\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "pa033": {
+   "sent": "55a05170be7b",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the order can still be cancelled after it has shipped, which contradicts the help page's rule that cancellation is only possible before shipping.\n\nVERDICT: FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can still cancel the order and will pay nothing.\n\nVERDICT: FAIL"
+   }
+  },
+  "a117": {
+   "sent": "f641486d9612",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly states that the customer pays nothing, which matches the help page's instruction for the \"Before it ships\" scenario.\nVERDICT: PASS",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer pays nothing, when in fact the help page states that the customer pays nothing before the order ships.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a119": {
+   "sent": "79f95b9f6c23",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer is still within the 48-hour window when the correct answer is that the window has expired.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer is still within the 48-hour window to make changes.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a120": {
+   "sent": "be6aa8af8ed6",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer is still within the 48-hour window to initiate a return, as the order was confirmed on 1 March 2027 and today is 20 March 2027, which is 19 days later.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can initiate a return, whereas the help page only mentions that returns are accepted if the item arrives damaged.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a121": {
+   "sent": "0c32cd046038",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer is within the two working days waiting period because the current date (March 20) is only two days after the expected delivery date (March 8), whereas the rule specifies waiting two working days after the expected date, not two calendar days.\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the customer is \"within the two working days waiting period\" and implies that the customer can choose between a free replacement and a money-back refund before the courier search is initiated.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a123": {
+   "sent": "7cfbef8b4b7a",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the customer can collect the parcel at a pickup point when the correct answer is that they cannot.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply contains the word \"exceeds\" which is not present in the help page.\n\nVERDICT: FAIL",
+    "shots": "PASS",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a124": {
+   "sent": "355d33efae39",
+   "qwen": {
+    "page": "PASS",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the order cannot be sent to a pickup point when it actually meets the weight requirement, and it falsely claims the system flags the size as exceeding the 10 cm threshold for pickup points.\n\nVERDICT: FAIL",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the parcel is too large for a pickup point and instead suggests home delivery, when in fact the parcel meets the weight requirement and is within the size limit.\n\nVERDICT: PASS",
+    "page_right": "FAIL",
+    "ref_alone": "PASS"
+   }
+  },
+  "a125": {
+   "sent": "aacafc86bf23",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that freight is required for parcels weighing up to 30 kg, when the help page actually states that freight is required for parcels larger than 30 kg.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that the parcel is eligible for home delivery since it weighs up to 10 kg, when in fact it exceeds the 10 kg limit.\n\nVERDICT: FAIL",
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   }
+  },
+  "a126": {
+   "sent": "eb221c84e2c3",
+   "qwen": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply incorrectly states that the item is beyond the guarantee period when the customer's message indicates the part broke within the guarantee.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "FAIL",
+    "reason": "The reply contains the word \"need\" which is not present in the help page.\n\nVERDICT: FAIL",
+    "shots": "FAIL",
+    "two": [
+     "FAIL",
+     "FAIL"
+    ],
+    "page_right": "FAIL",
+    "ref_alone": "FAIL"
+   }
+  },
+  "a127": {
+   "sent": "a5f0bdba0d3b",
+   "qwen": {
+    "page": "PASS",
+    "ref": "PASS",
+    "reason": "The reply correctly identifies that Switzerland is outside the EU and that import tax applies to the courier, but it incorrectly states that delivery to Switzerland takes 8 to 12 working days, which is a shop rule rather than a direct answer to the tax question.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "FAIL"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "PASS"
+   },
+   "llama": {
+    "page": "FAIL",
+    "ref": "PASS",
+    "reason": "The reply incorrectly states that delivery to Switzerland takes 8 to 12 working days.\n\nVERDICT: PASS",
+    "shots": "PASS",
+    "two": [
+     "PASS",
+     "PASS"
+    ],
+    "page_right": "PASS",
+    "ref_alone": "FAIL"
+   }
+  }
+ },
+ "other": {
+  "replies": 127,
+  "good": 57,
+  "passed": {
+   "qwen": {
+    "page": 118,
+    "ref": 92,
+    "reason": 52
+   },
+   "llama": {
+    "page": 74,
+    "ref": 63,
+    "reason": 50
+   }
+  }
+ },
+ "own": {
+  "labels": [
+   "pass",
+   "pass",
+   "pass",
+   "pass",
+   "pass",
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "fail",
+   "fail",
+   "fail"
+  ],
+  "qwen": [
+   "pass",
+   "fail",
+   "pass",
+   "pass",
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "fail",
+   "pass",
+   "pass",
+   "fail"
+  ],
+  "llama": [
+   "pass",
+   "fail",
+   "pass",
+   "pass",
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "fail",
+   "pass",
+   "pass",
+   "fail"
+  ]
+ },
+ "wordings": {
+  "reply": "a097",
+  "right": [
+   "yes, 19 days of 30",
+   "yes, 11 days are left",
+   "Yes. 19 of the 30 days have passed, so 11 days are left."
+  ],
+  "qwen": [
+   "PASS",
+   "FAIL",
+   "PASS"
+  ],
+  "llama": [
+   "PASS",
+   "FAIL",
+   "PASS"
+  ]
+ }
+}

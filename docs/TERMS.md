@@ -216,6 +216,28 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | can't read | `checks`: the third result of a check or a judge, when it finds nothing to compare | unknown, unsure, could not tell (for the result) |
 | lucky fail | `checks`: a bad reply that a check fails for words that are not the fault | false hit |
 | “pass all” rate | `checks`: the share of replies that pass every question | total score, overall accuracy |
+| judge prompt | `judge`: the prompt of an LLM judge, with the rule for passing | the judge’s question |
+| verdict | `judge`: the answer of a judge about one reply, such as PASS or FAIL. One that code can’t read is called “can’t read”, as in `checks` | mark, grade (for the judge’s answer: a grade is the result that we trust and measure against) |
+| validating a judge | `judge`: testing it on replies with known grades. “Validation” alone stays the check of `json` | testing it (once explained) |
+| true positive rate (TPR), true negative rate (TNR) | `judge`: of the good replies, those that pass. Of the bad ones, those that fail. “Positive” means “pass” | accuracy (for either one), sensitivity, specificity |
+| corrected pass rate | `judge`, in “How it works” |  |
+| length bias (verbosity bias), position bias, self-preference, pairwise comparison | `judge`, in “How it works” |  |
+| release gate | `release`: a check on each change that says if it may ship | |
+| offline eval | `release`: a test on stored cases, before users see the change | |
+| flaky test | `release`: passes in one run and fails in the next | |
+| must-pass case | `release`: a case that may never break, with its own rule | critical test |
+| quality set | `release`: all other cases, which may lose a few | regression set (for this set) |
+| spread | `release`: the square root of the changed cases. `abtest` uses it too | standard error (that is `live`) |
+| power | `release`, with the number of cases | |
+| non-inferiority margin | `release`, with the limit of the gate | |
+| drift | `live`: the messages, pages, model or servers move, and quality moves with them while the code stays the same | |
+| random sample | `live`: a pick by chance in which each reply has the same chance | |
+| online evaluation | `live`: grading live replies, which have no right answer written before. Its popover names offline evaluation | |
+| explicit feedback, implicit feedback | `live`: what users say about a reply, and what they do after it | |
+| alert | `live`: a message that a rule sends to a person | alarm, ring |
+| false alarm | `live`: an alert when nothing changed | |
+| standard error | `live`: how far a share moves by luck, after the calculation with 100 replies | |
+| control chart, guardrail | `live`: a popover for the chart; a guardrail is explained as a check that each reply passes before the user sees it | |
 | A/B test | `abtest`: two versions in the same weeks, and chance picks which one each user gets | split test (once it is explained) |
 | control, variant | `abtest`: the version that you have now, and the new one | A and B (for the two groups) |
 | random assignment | `abtest`: chance puts each user into a group | random split |
