@@ -361,7 +361,7 @@ export function JudgeWhole({ at }: { at: number }) {
         <Chips parts={["help page", "message", "the right answer", "reply"]} />
       </Judge>
       <Down />
-      <div {...now(at === 1 || at === 2)} className="flex w-full flex-wrap items-center justify-center gap-[0.4em]">
+      <div {...now(at === 1 || at === 2)} className="-mx-[0.6em] flex items-center justify-center gap-[0.25em] self-stretch whitespace-nowrap">
         <span className={cn("rounded-lg", at === 1 && "sc-in bg-accent px-[0.3em]")}>{at ? <Verdict word="PASS or FAIL" /> : <span className="t-small text-muted-foreground">verdict</span>}</span>
         {at >= 2 ? (
           <>
