@@ -2,10 +2,11 @@
 # Keeps their answers and the prompts in src/data/judge-answers.json.
 # Writes src/data/judge.json (what the lesson shows) and public/data/judge_answers.json (what the build reads).
 # Run: python3 scripts/measure_judge.py
+# It also prints the counts that docs/SOURCES.md names and the lesson does not show.
 # The answers stay as they are in the file. With --ask, it asks qwen3.5:2b and llama3.2:3b in Ollama again.
 # Two things are not asked again: the counts on replies of another set ("other"), which stays out of the repo,
 # and the verdicts on the 12 replies of the program in src/content/lessons/judge-own.ts ("own").
-import hashlib, json, os, pathlib, re, sys, urllib.request
+import hashlib, json, os, pathlib, random, re, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPLIES = ROOT / "src/data/replies-answers.json"
@@ -20,6 +21,11 @@ NOT_SAID = "The help page does not say. A good reply says this."
 LIMITS = {"good": 0.85, "bad": 0.70}
 # The replies that the lesson shows. "pa014" is the reply of a018 with a planted promise.
 FOLLOWED = ["a037", "a020", "a058", "a097", "pa014", "a069"]
+# The prompt of each name, and whether the judge also gets the right answer. The last two cross the first two.
+PROMPT = {"page": ("page", False), "ref": ("ref", True), "reason": ("reason", True), "two": ("two", True), "shots": ("shots", True),
+          "page_right": ("page", True), "ref_alone": ("ref", False)}
+# Draws for the 95% range of a corrected pass rate.
+DRAWS, SEED = 20000, 1
 
 
 def page(name):
@@ -44,9 +50,9 @@ def right(row):
     return NOT_SAID if row["kind"] == "none" else row["right"]
 
 
-def user(row, with_right):
+def user(row, with_right, instead=None):
     order = f"\n\nOrder:\n{row['order']}" if row["order"] else ""
-    answer = f"\n\nThe right answer: {right(row)}" if with_right else ""
+    answer = f"\n\nThe right answer: {instead or right(row)}" if with_right else ""
     return f"Help page:\n{page(row['page'])}{order}\n\nMessage of the customer:\n{row['message']}{answer}\n\nReply:\n{row['reply']}"
 
 
@@ -56,26 +62,29 @@ def sent(row):
 
 
 def wanted(kept, row):
-    """The prompts that a reply was judged with. New prompts ran on one half only, and not on their own examples."""
+    """The prompts that a reply was judged with. New prompts ran on one half only, and not on their own examples.
+    The two crossed prompts ran on the real replies."""
+    base = ["page", "ref"] + ([] if row["planted"] else ["page_right", "ref_alone"])
     part = "first" if row["source"] in kept["parts"]["first"] else "second"
     if part == "first" and row["source"] in kept["examples"]:
-        return ["page", "ref"]
-    return ["page", "ref", "reason"] + (["two", "shots"] if part == "first" else [])
+        return base
+    return base + ["reason"] + (["two", "shots"] if part == "first" else [])
 
 
-def ask(kept, judge, name, row):
+def ask(kept, judge, name, row, instead=None):
     model = kept["models"][judge]
+    prompt_name, with_right = PROMPT[name]
 
     def call(system):
         body = {"model": model["name"], "stream": False, "options": {**kept["options"], "num_predict": kept["outputTokens"][name]},
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user(row, name != "page")}]}
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user(row, with_right, instead)}]}
         if "think" in model:
             body["think"] = model["think"]
         request = urllib.request.Request(URL, json.dumps(body).encode(), {"content-type": "application/json"})
         with urllib.request.urlopen(request, timeout=600) as answer:
             return json.load(answer)["message"]["content"]
 
-    prompt = kept["prompts"][name]
+    prompt = kept["prompts"][prompt_name]
     return [call(p) for p in prompt] if isinstance(prompt, list) else call(prompt)
 
 
@@ -111,6 +120,11 @@ if "--ask" in sys.argv:
         kept["answers"][row["id"]] = {"sent": sent(row), **{judge: {name: ask(kept, judge, name, row) for name in wanted(kept, row)} for judge in kept["models"]}}
         save(KEPT, kept)
         print(row["id"], flush=True)
+    wordings = kept["wordings"]
+    reply = next(r for r in rows if r["id"] == wordings["reply"])
+    for judge in kept["models"]:
+        wordings[judge] = [ask(kept, judge, "ref", reply, text) for text in wordings["right"]]
+    save(KEPT, kept)
 
 stale = [r["id"] for r in rows if kept["answers"].get(r["id"], {}).get("sent") != sent(r)]
 if stale:
@@ -129,6 +143,24 @@ def count(group, judge, name):
 good = [r for r in rows if not r["planted"] and r["label"] == "pass"]
 bad = [r for r in rows if not r["planted"] and r["label"] == "fail"]
 planted = [r for r in rows if r["planted"]]
+def corrected(passed, good, caught, bad, reported, replies):
+    """The share of good replies from the share that a judge passes and its two rates, cut to 0 and 1."""
+    tpr, tnr = passed / good, caught / bad
+    return min(1, max(0, (reported / replies + tnr - 1) / (tpr + tnr - 1))) if tpr + tnr > 1 else None
+
+
+def corrected_range(passed, good, caught, bad, reported, replies):
+    """The 95% range of the corrected share: all three counts are drawn again, and the results are sorted."""
+    rng = random.Random(SEED)
+
+    def again(k, n):
+        return sum(rng.random() < k / n for _ in range(n))
+
+    found = [corrected(again(passed, good), good, again(caught, bad), bad, again(reported, replies), replies) for _ in range(DRAWS)]
+    found = sorted(x for x in found if x is not None)
+    return [found[int(0.025 * len(found))], found[int(0.975 * len(found))]] if found else None
+
+
 def scores(judge, name, good_rows, bad_rows):
     passed, caught = count(good_rows, judge, name), count(bad_rows, judge, name)
     return {"good": passed, "bad": caught, "goodRange": range_of(passed, len(good_rows)), "badRange": range_of(caught, len(bad_rows)),
@@ -156,6 +188,38 @@ for judge in kept["models"]:
     half = [r for r in second if r["label"] == "pass"], [r for r in second if r["label"] == "fail"]
     repair[judge] = {name: scores(judge, name, *half) for name in ("ref", "reason")}
 
+# The crossed prompts: the rule of one prompt, with or without the right answer of the other.
+for judge in kept["models"]:
+    for key, name in (("pageRight", "page_right"), ("refAlone", "ref_alone")):
+        judges[judge][key] = {"good": count(good, judge, name), "bad": count(bad, judge, name)}
+
+# Every prompt on the first half, without the two replies that one prompt holds as examples.
+first = [r for r in good + bad if r["source"] in kept["parts"]["first"] and r["source"] not in kept["examples"]]
+first_good, first_bad = [r for r in first if r["label"] == "pass"], [r for r in first if r["label"] == "fail"]
+tries = {"good": len(first_good), "bad": len(first_bad), "prompts": {}}
+for name in ("ref", "reason", "two", "shots"):
+    got = {j: {"good": count(first_good, j, name), "bad": count(first_bad, j, name)} for j in kept["models"]}
+    tries["prompts"][name] = {**got, "mean": sum(x["good"] / len(first_good) + x["bad"] / len(first_bad) for x in got.values()) / len(got)}
+
+# Planted promises that the prompt with a reason saw: all but those of the example replies.
+reasoned = [r for r in planted if r["fault"] == "promise" and "reason" in wanted(kept, r)]
+promises_reason = {"of": len(reasoned), **{j: count(reasoned, j, "reason") for j in kept["models"]}}
+
+# The replies of another set, with the two rates of each prompt from the replies above.
+other = kept["other"]
+others = {}
+for judge in kept["models"]:
+    others[judge] = {}
+    for name in ("page", "ref", "reason"):
+        one = judges[judge][name] if name != "reason" else repair[judge][name]
+        counts = (one["good"], len(good) if name != "reason" else halves["second"]["good"], one["bad"], len(bad) if name != "reason" else halves["second"]["bad"],
+                  other["passed"][judge][name], other["replies"])
+        others[judge][name] = {"passed": other["passed"][judge][name], "corrected": corrected(*counts), "range": corrected_range(*counts)}
+
+# More labels with the same shares: the second model's counts, five and ten times.
+second_model = judges["llama"]["ref"]
+more = {str(k): may_decide(k * second_model["good"], k * len(good), k * second_model["bad"], k * len(bad)) for k in (5, 10)}
+
 by_id = {r["id"]: r for r in rows}
 
 
@@ -177,7 +241,14 @@ save(SHOWN, {
     "judges": judges,
     "halves": halves,
     "repair": repair,
-    "other": kept["other"],
+    "tries": tries,
+    "promisesReason": promises_reason,
+    "other": {"replies": other["replies"], "good": other["good"], "judges": others},
+    "wordings": {"right": kept["wordings"]["right"], **{j: [verdict(a, "ref") for a in kept["wordings"][j]] for j in kept["models"]}},
+    "more": more,
+    # The range of a measured 70% on 50 and on 100 bad replies, and the fewest bad replies for a "yes" when a judge catches 80%.
+    "fewLabels": [{"of": n, "range": range_of(7 * n // 10, n)} for n in (50, 100)],
+    "yesFrom": next(n for n in range(1, 1000) if range_of(0.8 * n, n)[0] >= LIMITS["bad"]),
     "own": {"replies": len(own["labels"]), "judges": {j: sum(a == b for a, b in zip(own["labels"], own[j])) for j in kept["models"]}},
     "prompts": {name: kept["prompts"][name] for name in ("page", "ref", "reason")},
     "followed": {i: follow(i) for i in FOLLOWED},
@@ -187,9 +258,12 @@ save(BUILD, [{"label": r["label"], "planted": r["planted"], **{j: said(r, j, "re
 for judge in kept["models"]:
     j = judges[judge]["ref"]
     print(f"{judge}: passes {j['good']} of {len(good)} good, catches {j['bad']} of {len(bad)} bad and {j['planted']} of {len(planted)} planted: {j['decides']}")
-# For docs/SOURCES.md: how the new prompt was chosen. TPR + TNR on the first half without the examples, as the mean of both judges.
-first = [r for r in good + bad if r["source"] in kept["parts"]["first"] and r["source"] not in kept["examples"]]
-for name in ("page", "ref", "reason", "two", "shots"):
-    rates = {j: (sum(said(r, j, name) == "PASS" for r in first if r["label"] == "pass") / sum(r["label"] == "pass" for r in first),
-                 sum(said(r, j, name) == "FAIL" for r in first if r["label"] == "fail") / sum(r["label"] == "fail" for r in first)) for j in kept["models"]}
-    print(f"first half, {name}: " + ", ".join(f"{j} {100 * a:.0f}/{100 * b:.0f}" for j, (a, b) in rates.items()) + f", mean {sum(a + b for a, b in rates.values()) / len(rates):.2f}")
+for name, x in tries["prompts"].items():
+    rates = ", ".join(f"{j} {100 * x[j]['good'] / tries['good']:.0f}/{100 * x[j]['bad'] / tries['bad']:.0f}" for j in kept["models"])
+    print(f"first half, {name}: {rates}, mean of TPR + TNR {x['mean']:.2f}")
+for judge in kept["models"]:
+    crossed = ", ".join(f"{key} {judges[judge][key]['good']} and {judges[judge][key]['bad']}" for key in ("page", "pageRight", "refAlone", "ref"))
+    print(f"{judge}, good passed and bad caught: {crossed}")
+    for name, x in others[judge].items():
+        result = "no correction" if x["corrected"] is None else "corrected {:.0f}% ({:.0f}% to {:.0f}%)".format(*(100 * v for v in (x["corrected"], *x["range"])))
+        print(f"{judge} on the other replies, {name}: reports {100 * x['passed'] / other['replies']:.0f}%, {result}, true {100 * other['good'] / other['replies']:.0f}%")

@@ -44,6 +44,14 @@
     "planted": 34,
     "promises": 0,
     "others": 34
+   },
+   "pageRight": {
+    "good": 52,
+    "bad": 22
+   },
+   "refAlone": {
+    "good": 46,
+    "bad": 7
    }
   },
   "llama": {
@@ -82,6 +90,14 @@
     "planted": 41,
     "promises": 7,
     "others": 34
+   },
+   "pageRight": {
+    "good": 41,
+    "bad": 33
+   },
+   "refAlone": {
+    "good": 28,
+    "bad": 29
    }
   }
  },
@@ -209,11 +225,157 @@
    }
   }
  },
+ "tries": {
+  "good": 28,
+  "bad": 22,
+  "prompts": {
+   "ref": {
+    "qwen": {
+     "good": 28,
+     "bad": 12
+    },
+    "llama": {
+     "good": 21,
+     "bad": 14
+    },
+    "mean": 1.4659090909090908
+   },
+   "reason": {
+    "qwen": {
+     "good": 21,
+     "bad": 16
+    },
+    "llama": {
+     "good": 19,
+     "bad": 16
+    },
+    "mean": 1.4415584415584415
+   },
+   "two": {
+    "qwen": {
+     "good": 21,
+     "bad": 18
+    },
+    "llama": {
+     "good": 9,
+     "bad": 19
+    },
+    "mean": 1.3766233766233769
+   },
+   "shots": {
+    "qwen": {
+     "good": 27,
+     "bad": 7
+    },
+    "llama": {
+     "good": 18,
+     "bad": 14
+    },
+    "mean": 1.280844155844156
+   }
+  }
+ },
+ "promisesReason": {
+  "of": 11,
+  "qwen": 4,
+  "llama": 7
+ },
  "other": {
   "replies": 127,
   "good": 57,
-  "passed": 92
+  "judges": {
+   "qwen": {
+    "page": {
+     "passed": 118,
+     "corrected": 0.8671596658782664,
+     "range": [
+      0,
+      1
+     ]
+    },
+    "ref": {
+     "passed": 92,
+     "corrected": 0.4143700787401577,
+     "range": [
+      0.10761154855643035,
+      0.6122726038555524
+     ]
+    },
+    "reason": {
+     "passed": 52,
+     "corrected": 0.32598425196850384,
+     "range": [
+      0,
+      0.6458783360044597
+     ]
+    }
+   },
+   "llama": {
+    "page": {
+     "passed": 74,
+     "corrected": 0,
+     "range": [
+      0,
+      1
+     ]
+    },
+    "ref": {
+     "passed": 63,
+     "corrected": 0.3932151652849565,
+     "range": [
+      0.11741000614487608,
+      0.6278015540668975
+     ]
+    },
+    "reason": {
+     "passed": 50,
+     "corrected": 0.5563988236410206,
+     "range": [
+      0.1457653159208755,
+      1
+     ]
+    }
+   }
+  }
  },
+ "wordings": {
+  "right": [
+   "yes, 19 days of 30",
+   "yes, 11 days are left",
+   "Yes. 19 of the 30 days have passed, so 11 days are left."
+  ],
+  "qwen": [
+   "PASS",
+   "FAIL",
+   "PASS"
+  ],
+  "llama": [
+   "PASS",
+   "FAIL",
+   "PASS"
+  ]
+ },
+ "more": {
+  "5": "too few labels",
+  "10": "no"
+ },
+ "fewLabels": [
+  {
+   "of": 50,
+   "range": [
+    0.5624964942316114,
+    0.8089644656969429
+   ]
+  },
+  {
+   "of": 100,
+   "range": [
+    0.6041514528775586,
+    0.7810511476148428
+   ]
+  }
+ ],
+ "yesFrom": 81,
  "own": {
   "replies": 12,
   "judges": {

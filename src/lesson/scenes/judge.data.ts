@@ -2,6 +2,7 @@
 import data from "../../data/judge.json";
 
 export const { limits: LIMITS, good: GOOD, bad: BAD, planted: PLANTED, promises: PROMISES, judges: JUDGES, halves: HALVES, repair: REPAIR, other: OTHER, own: OWN, prompts: PROMPTS, followed: FOLLOWED } = data;
+export const { tries: TRIES, promisesReason: PROMISES_REASON, wordings: WORDINGS, more: MORE_SHARES, fewLabels: FEW_LABELS, yesFrom: YES_FROM } = data;
 
 /** "Our small model" and "a second small model" in the text. */
 export const OURS = JUDGES.qwen, SECOND = JUDGES.llama;
@@ -15,10 +16,5 @@ const corrected = (reported: number, tpr: number, tnr: number) => (reported + tn
 
 const tpr = HAND.passedGood / goodOnes, tnr = HAND.caughtBad / badOnes, reported = (HAND.passedGood + HAND.passedBad) / (goodOnes + badOnes);
 export const BY_HAND = { good: goodOnes, bad: badOnes, all: goodOnes + badOnes, tpr, tnr, reported, corrected: corrected(reported, tpr, tnr) };
-/** Replies of another set: what our small model reports, what is true, and what the correction gives with its rates from our labels. */
-export const OTHERS = {
-  replies: OTHER.replies,
-  reported: OTHER.passed / OTHER.replies,
-  true: OTHER.good / OTHER.replies,
-  corrected: corrected(OTHER.passed / OTHER.replies, OURS.ref.good / GOOD, OURS.ref.bad / BAD),
-};
+/** Replies of another set: the true share of good ones, and for each judge what it reports and what the correction gives with its rates. */
+export const OTHERS = { replies: OTHER.replies, true: OTHER.good / OTHER.replies, ours: OTHER.judges.qwen.ref, second: OTHER.judges.llama.ref };
