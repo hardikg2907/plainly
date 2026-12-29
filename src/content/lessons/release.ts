@@ -272,7 +272,7 @@ export const lesson: Lesson = {
     },
     {
       id: "trust", kind: "show", title: "How far to trust a ship",
-      keep: "Ship means “not much worse” than your limit, and never “not worse”. The rule is too sure when few cases ran or changed.",
+      keep: "Ship means “not worse than your limit”, and never “not worse”. The rule is too sure when few cases ran or changed.",
       beats: [
         { say: `In a simulation with ${SIZE} cases, ${LUCK} of 100 changing by luck and a limit of ${SAY_LIMIT}:\ntwo equal prompts are stopped in ${SIM.stopsEqual} of 100 tries, and ship in ${SIM.equalShips10}.`, pic: `Simulated, ${SIZE} cases, limit ${SAY_LIMIT}: of 100 tries with two equal prompts, ${SIM.stopsEqual} end in stop and ${SIM.equalShips10} in ship.`, panel: scene("releaseTrust", 0) },
         { say: `Here a prompt that is 4 in 100 worse ships in ${SIM.shipsNear} of 100 tries. One 10 in 100 worse ships in ${SIM.shipsFar}.\nSo ship means “not much worse”.`, pic: `Simulated, ${SIZE} cases, limit ${SAY_LIMIT}: a prompt 4 in 100 worse ships in ${SIM.shipsNear} of 100 tries, one 10 in 100 worse in ${SIM.shipsFar}.`, panel: scene("releaseTrust", 1) },
