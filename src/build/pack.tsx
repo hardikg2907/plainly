@@ -31,7 +31,22 @@ const BROKEN: PackData = {
     { name: "README.md", text: "How to run it, and what the check calls." },
   ],
 };
-export const PACKS: Record<string, PackData | undefined> = { "help-centre": HELP, "prove-it": HELP, "tiny-lm": TEXT, "broken-call": BROKEN };
+const EVAL: PackData = {
+  url: "/takehome/trusted-eval.zip", name: "the pack", title: "The data you need",
+  files: [
+    { name: "README.md", text: "The task, the steps, and what the check does not see." },
+    { name: "replies.json, pages/", text: "127 replies of a support assistant, and their help pages." },
+    { name: "rules.md", text: "Your rules. Write them first." },
+    { name: "label.py", text: "Shows one reply at a time, and saves your label." },
+    { name: "split.py", text: "Makes the two parts, one to shape the judge and one to measure it." },
+    { name: "judge.py", text: "Asks a model in Ollama, or takes our recorded verdicts." },
+    { name: "check.py", text: "Calculates everything again, and says what is missing." },
+    { name: "limits.json, report.json", text: "Your limits, and your result." },
+    { name: "common.py", text: "What the programs share." },
+    { name: "recorded.json, our-grades.json", text: "Our verdicts and grades. Open them only after you labelled." },
+  ],
+};
+export const PACKS: Record<string, PackData | undefined> = { "help-centre": HELP, "prove-it": HELP, "tiny-lm": TEXT, "broken-call": BROKEN, "trusted-eval": EVAL };
 
 export function Pack({ data }: { data: PackData }) {
   return (

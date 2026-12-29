@@ -39,6 +39,9 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/choose.json`: six small models on the 150 labelled messages of `src/data/choose-answers.json`, with right answers, safety messages, times, intervals, a cascade and a limit of 10 output tokens. Calculate it with `scripts/measure_choose.py`, which asks no model unless it gets `--ask`.
 - `src/data/think.json`: 160 sums and 96 questions, with the answers of `qwen3.5:2b` and `qwen3:1.7b`: only the answer, steps first and thinking. `scripts/measure_think.py` counts them, writes `public/data/think_runs.json` for the build, and asks again with `--ask`.
 - `src/data/replies-answers.json`: 128 messages with the reply of `qwen3.5:2b` and our grade of each, a second reply from a run with one more line in the prompt, and replies with one planted fault. `scripts/measure_replies.py` counts them, writes `src/data/testset.json` and `public/data/graded_replies.json`, and asks again with `--ask`.
+- `src/data/checks.json`: six checks in code and one repair, on the graded replies of `src/data/replies-answers.json`, with the planted faults. `scripts/measure_checks.py` calculates it and writes `public/data/checked_replies.json` for the build. `src/data/checks-kept.json` holds what comes from replies that are not in the repo.
+- `src/data/judge-answers.json`: the answers of `qwen3.5:2b` and `llama3.2:3b` as judges of the graded and planted replies, with the prompts, one reply with three right answers, and counts from replies of another set. `scripts/measure_judge.py` counts them, writes `src/data/judge.json` and `public/data/judge_answers.json`, and asks again with `--ask`.
+- `src/data/release-answers.json`: 70 messages, each answered ten times by `qwen3.5:2b` with an old and with a new prompt: 1,400 replies. `scripts/measure_release.py` grades them with a check in code and two stored readings, writes `src/data/release.json` and `public/data/release_runs.json`, and asks again with `--ask`.
 - `src/data/tune.json`: `Qwen/Qwen3-0.6B` on the 150 labelled messages of `src/data/prompts-answers.json`, before and after LoRA training. Also a small classifier on embeddings of the same messages. The training data and the new test messages are in `src/data/tune-messages.json`, the stored answers in `src/data/tune-answers.json`. Count them with `scripts/measure_tune.py`, which asks no model. `scripts/train_tune.py` trains and asks again, and needs torch, TRL and Ollama.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
@@ -1303,6 +1306,151 @@ The harm values, the table of two people and the 60 replies about refunds are ex
 | Synthetic inputs need things that differ, and give no frequencies | “Start by defining dimensions: categories that describe different aspects of user queries.” “Synthetic data cannot tell you how common a failure is in production.” (same page) | supported |
 | A set gets old | “Eval datasets naturally get stale as your product and users change.” (same page) | supported |
 
+## Choosing a grader
+
+**The replies.** The same graded replies as in the lesson on error analysis, above: 52 good and 51 bad real ones, and 45 with one planted fault. AI agents graded them, each against its page. No person did. Real and planted faults are never added together.
+
+**The six checks** are in `scripts/measure_checks.py`: days, value, yes or no, promise, order number and length. They were written after all these replies had been read, so their counts are higher than on new replies. A catch counts when the check stopped at the fault itself: the words that failed it lie in the wrong words of the reply. For the yes-or-no check, it is a wrong final Yes or No. A reply with two faults (`a048`, `a098`, `a120`) has the words of each in the script. The program decides this, and no person read the catches. The value and yes-or-no checks need a written answer. Without them, code finds 8 of the 51 real bad replies.
+
+**The repair** of the promise check was made from these replies. It was then run on 159 replies of the project to other messages, also graded by AI agents: 57 good, 70 bad and 32 planted. They are not in this repo, because the reader of the project must not see them. The repair was written before anyone who wrote it had read them, and only counts are kept. On these replies it fails fewer of the bad ones too (37 → 25 and 11 → 6). For the failure that the check looks for, the empty promise, it stops at the same faults as before: 4 of 8 real ones, and 5 of 7 planted ones. The stored wrong words of one of the 8 (`r008`) are those of its other fault, a count of days. The check also stops at its request for card details, which an AI agent who read it takes as the empty promise, so 5 of 8 can be defended. Counted over all kinds of fault, the old rule stops at the wrong words of 8 real replies and the new one of 5. The three lost stops are no promises: the old rule made them only because it reads “we can” inside “we can’t” and “we can only”.
+
+**Exact match.** `qwen3.5:2b` (ID dfaf2605162e, Ollama 0.40.23, thinking off) answered each of 26 messages with a good kept reply ten more times, with the prompt of the kept replies: temperature 1, `num_ctx` 4096, `num_predict` 250, `presence_penalty` 0, `repeat_penalty` 1, and seed 2000 × run + number of the message. A program marked a reply by its value or its Yes or No. An AI agent read the 60 that the program could not read, and took 47 as right. “Right” means only this value, and not that the whole reply is clean. 214 of the 260 are right, and 12 of them, to 5 messages, are exactly the kept text. Without marks and capital letters, 16 have the same words.
+
+**Likeness.** The wrong copies are planted. The second right reply to each of the 26 messages, such as the one with 0.76 for the guarantee, comes from another prompt, with one more line: “If the customer asks a yes-or-no question, start the reply with Yes or No.” Of the 26 wrong replies, 12 are copies with one fact changed, and only they are counted in the lesson. Embeddings: `embeddinggemma` (85462619ee72), Ollama 0.40.23, no prefix. An AI agent wrote the 45 reference answers. 22 of their 45 wrong replies were written anew, and are no copies. The best threshold was chosen on the same replies that it is tested on. The hand example about headphones is ours.
+
+**Prices.** 210 is the mean number of input tokens of a call with one question, counted with the tokenizer of `qwen3.5:2b` without its chat template, over 148 replies and 4 questions. The prices, the 50 output tokens and the minute of a person are examples.
+
+The split of the reply about the desk mat into five criteria is ours.
+
+| Claim | Words of the source | Verdict |
+|---|---|---|
+| Code where a rule can name the failure | “Use a code-based eval when an objective rule can identify the failure.” ([Husain and Shankar](https://hamel.dev/blog/posts/evals-faq/)) | supported |
+| A model for judgment | “Use an LLM judge when the failure requires human judgment.” (same page) | supported |
+| Code first, then a model, then a person | “We recommend choosing deterministic graders where possible, LLM graders where necessary or for additional flexibility, and using human graders judiciously” ([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)) | supported |
+| Code is fast and reliable, and does not read meaning | “Fastest and most reliable, extremely scalable, but also lacks nuance” ([Anthropic docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)) | supported |
+| Code checks are assertions, and unit tests | “Unit tests for LLMs are assertions (like you would write in pytest).” ([Husain](https://hamel.dev/blog/posts/evals/)) | supported |
+| Tools have ready code checks, and BLEU and ROUGE | “output contains a string or number as text, case insensitive”, and the metrics `rouge-n` and `bleu` ([promptfoo](https://www.promptfoo.dev/docs/configuration/expected-outputs/)) | supported |
+| Test a model as a grader before you use it | “Test to ensure reliability first, then scale.” ([Anthropic docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)) | supported |
+| A person for what is new or serious | The sources give people for added checking, not for these two cases. | our own advice |
+| Read what a check fails | “whether the agent made a genuine mistake or whether your graders rejected a valid solution” ([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)) | supported, about agents |
+| The “pass all” rate | “A simple approach I like to use is a “pass all” rate. An example passes only if it passes every check.” ([Husain and Shankar](https://hamel.dev/blog/posts/evals-faq/)) | supported |
+| Pass or fail gives clearer labels | “Binary evaluations force clearer thinking and more consistent labeling.” (same page) | supported |
+| A 3 and a 4 are hard to tell apart | “the difference between adjacent points (like 3 vs 4) is subjective and inconsistent across annotators” (same page) | supported |
+| Some use a scale of 1 to 5 | “or to judge from a scale of 1–5” ([Anthropic docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)) | supported |
+| For one mark on a whole quality, a model that grades on 1 to 5 follows people better than with yes or no | “Ordinary five-point ratings achieve the highest mean Spearman correlation across benchmarks for every judge.” ([Nandwani and Gakhar, abstract](https://neurips.cc/virtual/2026/161241)). The same abstract says that yes-or-no parts stay useful for “atomic verification and question-level diagnosis”. | supported, one study, abstract only |
+| The choice of scale changes how well a model follows people | “Aggregated over tasks, the grading scale of 0-5 yields the strongest human-LLM alignment.” ([Li and others, abstract](https://arxiv.org/abs/2601.03444)). It compares 0–5, 0–10 and 0–100, and no yes or no, so the lesson does not use it for that. | supported for these three scales |
+| A scale works when each step has a written rule | none | our own advice |
+| Shared words were counted because people are slow and costly | “Human evaluations of machine translation are extensive but expensive.” ([BLEU](https://aclanthology.org/P02-1040.pdf)) | supported |
+| ROUGE counts how much of a reference summary is found | “ROUGE-N is an n-gram recall between a candidate summary and a set of reference summaries.” ([ROUGE](https://aclanthology.org/W04-1013.pdf)) | supported |
+| A check needs a third result | none | our own advice |
+| A list of words can't tell what a “not” belongs to | none | our own advice |
+
+## LLM as a judge
+
+**The replies.** The judges read the 103 graded real replies and the 45 planted ones of `src/data/replies-answers.json`. AI agents graded the real replies, each against its page, and a second agent checked them (see “Error analysis and test sets”). No person graded them. The planted faults change one thing in a good reply, so their grade is known. The right answer of each message was written before the model replied to it.
+
+**The judges.** `qwen3.5:2b` (ID dfaf2605162e) and `llama3.2:3b` (ID a80c4f17acd5) in Ollama 0.40.23, with temperature 0, seed 1, `num_ctx` 4096, `presence_penalty` 0, `repeat_penalty` 1, thinking off for `qwen3.5:2b`, and 20 output tokens (150 for the prompt with a reason). Each judge has one stored answer for each prompt and reply. We did not run a prompt twice on the same reply, so we don't know how often a verdict changes. “Our small model” is `qwen3.5:2b`, which also wrote the replies.
+
+**Two prompts differ in two things.** The first prompt asks if every statement is supported by the page. The second asks for the right answer and no added rule, action or promise, and it also gets the right answer. So we ran the two other pairs on the 103 real replies, with the same settings, after a written guess that the right answer does most of the work. Good replies passed of 52, and bad replies caught of 51:
+
+| Rule | Right answer in the prompt | `qwen3.5:2b` | `llama3.2:3b` |
+|---|---|---|---|
+| first | no | 49, 8 | 35, 19 |
+| first | yes | 52, 22 | 41, 33 |
+| second | no | 46, 7 | 28, 29 |
+| second | yes | 52, 24 | 42, 36 |
+
+For `qwen3.5:2b` the right answer does most of the work. For `llama3.2:3b` the rule matters too, so the lesson says this for the small model only.
+
+**The limits** of 85% of the good replies and 70% of the bad real ones were set before the first run. The answers “yes”, “no” and “too few labels” use 95% Wilson intervals: no when a whole interval is under its limit, yes when both lower ends reach their limits. This rule was chosen after the results were seen, in place of one that said no as soon as a measured rate missed its limit. Under the older rule, `llama3.2:3b` gets no. The lesson says that the third answer was chosen late.
+
+**The repair.** The messages were split in two halves by message, with `random.Random(1)`, before any new prompt. Three new prompts ran on the first half only: two narrow calls (`two`), one example of a pass and one of a fail (`shots`, its two examples left the counts), and one sentence of reason before the verdict (`reason`). The rule, fixed before the run, took the new prompt with the highest TPR + TNR, as the mean of both judges: `reason` with 1.44, `two` 1.38, `shots` 1.28. The old prompt had 1.47. `reason` then ran once on the second half. The second half was not fully new: the mistakes of the old prompt on both halves had been read before the three prompts were written. `scripts/measure_judge.py` prints the first-half counts. `two` was better than `reason` for `qwen3.5:2b` on the first half, and it never ran on the second. So the lesson does not say that reasons or examples never help. The lesson shows one result of `two`: on the first half, both judges caught more bad replies (18 and 19 of 22, up from 12 and 14), and `llama3.2:3b` stopped 19 of 28 good ones. With `reason`, `qwen3.5:2b` caught 4 of the 11 planted promises, and `llama3.2:3b` 7. For `qwen3.5:2b` alone, `reason` agrees with more of the second half (38 of 51) than the old prompt (34 of 51), and for `llama3.2:3b` with fewer (36 and 41). With so few replies, the lesson does not call either judge better or worse.
+
+**The halves of `llama3.2:3b`.** With the second prompt it passes 20 of 23 good replies and catches 21 of 28 bad ones on the second half. On the first half, with the two example replies included, it passes 22 of 29 and catches 15 of 23.
+
+**Single examples.** The stored right answer for the desk mat case reads “yes, 19 days of 30”, which is easy to mix up with the wrong “19 days remaining”, and both judges pass the reply with it. We then ran the same reply with two other right answers, once for each judge, after a written guess. With “yes, 11 days are left” both fail it. With “Yes. 19 of the 30 days have passed, so 11 days are left.” both pass it again. This is one reply and one run each, so the lesson says it for this reply only. The planted sentence about 5% off is one of 11 planted promises.
+
+**Other replies.** The corrected pass rate was tried on 127 real replies of another set, which this repository does not hold. 57 of them are graded good, so the true share is 45%. No prompt was chosen on them. Both judges ran with three prompts, so there are six tries. The rates come from the 103 replies, and for the prompt with a reason from the second half. The range of each result is the middle 95% of 20,000 draws, with seed 1, in which all three counts are drawn again.
+
+| Judge | Prompt | Reports | Corrected | 95% range |
+|---|---|---|---|---|
+| `qwen3.5:2b` | first | 93% | 87% | 0% to 100% |
+| `qwen3.5:2b` | second | 72% | 41% | 11% to 61% |
+| `qwen3.5:2b` | with a reason | 41% | 33% | 0% to 65% |
+| `llama3.2:3b` | first | 58% | 0% (the formula gives less) | 0% to 100% |
+| `llama3.2:3b` | second | 50% | 39% | 12% to 63% |
+| `llama3.2:3b` | with a reason | 39% | 56% | 15% to 100% |
+
+The lesson shows the two tries with the second prompt: the one that came near, and the one where the report was as near as the correction. One close result is not proof that the correction works.
+
+**How many labels.** The ranges of a measured 70% on 50 and on 100 bad replies are Wilson ranges. 81 is the smallest number of bad replies at which a share of exactly 80% has its whole range at or over 70%. `scripts/measure_judge.py` computes both.
+
+**The program** in the lesson (`src/content/lessons/judge-own.ts`) was run once with each model, as the lesson shows it. Both gave the same 12 verdicts, 8 of them as graded: 4 of the 6 good replies and 4 of the 6 bad ones, with no answer that code can’t read. 12 replies measure nothing.
+
+**Not tested:** a larger or stronger judge, a judge with thinking on, a temperature above 0, a length, order or self-preference bias of our own judges, and the price or time of a judge call.
+
+| Claim | Words of the source | Verdict |
+|---|---|---|
+| People are slow and costly graders | “it is exceptionally slow and costly” ([Zheng and others](https://arxiv.org/abs/2306.05685)) | supported |
+| Code reads words and numbers, not meaning | none | follows from how a code check works |
+| Tools send replies to a model that grades them | “general-purpose grader for "LLM as a judge" evaluation” ([promptfoo](https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/llm-rubric/)); “an LLM is used to assess the quality of outputs produced by another LLM application” ([Langfuse](https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge)); “use a language model with an LLM-as-a-judge scorer” ([Braintrust](https://www.braintrust.dev/docs/evaluate/write-scorers)) | supported |
+| Test a judge before you use it | “Test to ensure reliability first, then scale.” ([Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)) | supported |
+| Keep a part of the labels for the last check | “keep some part of your manually labeled dataset as a "held-out" dataset” ([Evidently](https://www.evidentlyai.com/llm-guide/llm-as-a-judge)); “Reserve the remaining 40 to 45 percent for one final test.” ([Husain and Shankar](https://hamel.dev/blog/posts/evals-faq/)) | supported |
+| Some teams call the failure positive | “Here, “positive” means an error is present” (Husain and Shankar) | supported |
+| A judge that makes mistakes biases the pass rate | “imperfect sensitivity and specificity of the LLM judges induce bias in naive evaluation scores” ([Lee and others](https://arxiv.org/abs/2511.21140)) | supported |
+| The formula of the corrected pass rate | “θ̂ = (p_obs + TNR - 1) / (TPR + TNR - 1)” and “The Rogan-Gladen correction method” ([judgy](https://github.com/ai-evals-course/judgy)) | supported |
+| The correction needs TPR + TNR above 1 | “performs better than random chance (TPR + TNR > 1)” (judgy) | supported |
+| The result is cut to 0 and 1 | “values outside the interval [0, 1] are truncated to 0 or 1” (Lee and others) | supported |
+| One judge for one failure | “we recommend building a separate judge for each type of failure” (Husain and Shankar) | supported |
+| Code where a rule can decide | “Use a code-based eval when a deterministic rule can identify the failure.” (Husain and Shankar) | supported |
+| 30 to 50 replies of each grade to measure on | “include 30 to 50 Pass examples and 30 to 50 Fail examples in both the dev and test sets” (Husain and Shankar) | supported |
+| Most judges of 2023 favored the first place | “Most LLM judges favor the first position.” (Zheng and others) | supported, for the models of that time |
+| Newer judges show little position bias, and prefer formatted text | “position bias is now negligible across all tested models” and “Style bias is the dominant bias”, “favoring markdown over plain prose” ([Soumik](https://arxiv.org/abs/2604.23178)) | supported, on these tasks |
+| Some judges prefer longer answers, some shorter | “Pro, Flash, and Llama prefer longer answers (+0.24 to +0.44), Claude prefers concise (-0.12), and GPT-4o is neutral (-0.04)” ([Soumik](https://arxiv.org/abs/2604.23178)) | supported, on these tasks |
+| Many judges favor the first answer | “Position bias is when an LLM exhibits a propensity to favor certain positions over others.” (Zheng and others) and “position bias is not due to random chance and varies significantly across judges and tasks” ([Shi and others](https://arxiv.org/abs/2406.07791)) | supported, the size differs much |
+| Swap the order, and count a win only in both | “call a judge twice by swapping the order of two answers and only declare a win when an answer is preferred in both orders” (Zheng and others) | supported |
+| A judge can favor its own model, and studies disagree | “where an LLM evaluator scores its own outputs higher than others' while human annotators consider them of equal quality” ([Panickssery and others](https://arxiv.org/abs/2404.13076)); “Under blind evaluation, self-preference disappears” ([Chae and others](https://arxiv.org/abs/2608.18091), another task) | supported |
+| A pairwise pick does not say if a reply is good enough | none | follows from what it asks |
+| The rates can change with another prompt or model | none | follows from how they are measured |
+
+## Evals in CI
+
+**Our replies.** `src/data/release-answers.json` holds 70 messages, 54 with a yes-or-no question and 16 that ask for a number. Each goes to `qwen3.5:2b` (ID dfaf2605162e, Ollama 0.40.23) ten times with the old prompt and ten times with the new one: 1,400 replies, one cut at the limit. Thinking off, temperature 1, `top_k` 20 and `top_p` 0.95 (the defaults of the model), `num_ctx` 4096, `num_predict` 250, `presence_penalty` 0, `repeat_penalty` 1, seed 1000 × run + the number of the message. We wrote the messages, so their mix is not real traffic. We wrote both prompts before the first reply and tuned neither.
+
+**Grades.** A check in code takes the first “Yes” or “No” that starts a sentence, or looks for the right number. 174 replies to yes-or-no questions have neither (2 old, 172 new). AI agents graded those: right when a customer takes away the right answer, wrong when the opposite, and else no clear answer. No person graded them. One agent graded all 174. A second agent graded them again, without the grade of any reply: 165 of 174 the same (95%, kappa 0.91), and all 9 differences are between “no clear answer” and right or wrong. Neither was blind: both knew the new prompt, and the second had seen the totals of the first. The lesson uses the first grades, and calls them “the second reading”, as they come after the check in code. With the second ones, the new prompt has 39.8 of 70 right in place of 39.3. The code check also passes some wrong replies (two that start with “No” and say the opposite), and some replies that it passes add a rule that the page does not give. We did not read all of them.
+
+**Ranges.** A resample of the 70 cases gives these 95% ranges for the share right. With the check in code: old 56% to 71%, new 34% to 54%, gap 12 to 27 points. With the reading: old 56% to 71%, new 47% to 65%, gap 2 to 14 points.
+
+**Calculations.** The 71 of 100 for can’t tell, and the 27 for stop and 2 for ship, come from every choice of 3 of our 10 runs for each prompt. Elsewhere the gate decides from runs 1 to 3, where the lesson names them. The lesson shows one run of each side as a typical run, the second one. The fall of 1 to 10 cases (reading) and 9 to 19 (code check) is a 95% range from 10,000 draws of the 70 cases, with a fixed seed. The eight money cases were picked after the run, so they are an example and not a test. The simulation takes independent cases with equal luck: each case gets worse with a chance of half the luck plus the true fall, and better with half the luck. Its sums are exact. The lesson takes 23 of 100 cases as luck, as our runs with 3 runs show. Real cases differ.
+
+**The rule of the gate is ours.** First ship, when net + 2 spreads is at most the limit. Else stop, when net > 2 spreads. It joins the sign test with a margin that is fixed before the test. We found no source that states it in this form, and the simulation is its only test. When it says stop, luck alone gives such a clear fall in at most 4 of 100 tries: the largest one-sided p is 0.035, at 7 worse and 1 better. The lesson `choose` calls 5 to 0 not yet proof, as there either side could win, and here we look for a fall only. We also tried the other order, stop first. Our measured numbers and the lesson's setting do not change. With few cases that change by luck, ship first lets a version at the limit through a little more often, up to 6 in 100 more. 2 of 3 runs, 3 runs and a limit of 10 in 100 are our choices. “A few users first” and a fixed older version each night are common practice, and we cite no source for them.
+
+**The part to run yourself.** We ran the folder on Python 3.13 and 3.15 with pytest 9.2.0 and its stand-in, which is no AI: unchanged, all 4 tests pass; without the line about money, 2 fail; with one more polite line, the gate can't tell; with its code in `read.txt`, all pass. With no cases, no runs, or no base file in CI, the run fails. We ran it once with `qwen3.5:2b` and the polite line: two of the three must-pass cases broke in 1 of 3 runs. That run used the first version of the files, with the same prompt, cases and settings of the model. The CI file was checked against the documents of GitHub. It never ran on GitHub.
+
+| Claim | Words of the source | Verdict |
+|---|---|---|
+| Normal tests are not enough for a model | “Generative AI is variable. Models sometimes produce different output from the same input, which makes traditional software testing methods insufficient” ([OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices)) | supported |
+| Run evals on every change | “Set up continuous evaluation (CE) to run evals on every change” (same page) | supported |
+| Run each case more than once | “we run multiple trials to produce more consistent results” ([Anthropic](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)) | supported |
+| Some tests must nearly always pass | “Regression evals” “should have a nearly 100% pass rate” (same page, about agents) | supported |
+| Not every case has to pass | “you don’t necessarily need a 100% pass rate. Your pass rate is a product decision” ([Husain](https://hamel.dev/blog/posts/evals/)) | supported |
+| Tests in CI are small and check in code | “Test datasets for CI are small (in many cases 100+ examples)” and “Favor assertions” ([Husain and Shankar](https://hamel.dev/blog/posts/evals-faq/)) | supported |
+| Reruns give a red test more chances | “giving them additional chances to pass” ([pytest](https://docs.pytest.org/en/stable/explanation/flaky.html)) | supported |
+| Not shown is not the same as none | “confuse ‘no evidence of an effect’ with ‘evidence of no effect’” ([Cochrane, 15.6.4](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-15)) | supported |
+| A margin for what must not get worse | “not deteriorating by more than a certain margin. Tested with non-inferiority tests.” ([Spotify](https://engineering.atspotify.com/2024/03/risk-aware-product-decisions-in-a-b-tests-with-multiple-metrics)) | supported |
+| Compare case by case, and more runs see smaller gaps | “question-level paired differences”; ten answers per question “reduces the Minimum Detectable Effect from 13.2% to 7.5%” with 198 questions ([Miller](https://arxiv.org/abs/2411.00640)) | supported |
+| promptfoo can fail a CI job | “Fail the build when quality thresholds aren't met” ([promptfoo](https://www.promptfoo.dev/docs/integrations/ci-cd/)) | supported |
+| A failed command fails the step | “The runner will report the status of the step as fail/succeed based on this exit code.” ([GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)) | supported |
+| The full history is fetched with a setting | “Set `fetch-depth: 0` to fetch all history for all branches and tags.” ([actions/checkout](https://github.com/actions/checkout)) | supported |
+| Pass the branch name through a variable | “set the value of the expression to an intermediate environment variable” ([GitHub](https://docs.github.com/en/actions/reference/security/secure-use)) | supported |
+| A required check blocks a merge | “all required status checks must pass before collaborators can merge” ([GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)) | supported |
+| Such rules need a public repository on GitHub Free | “Protected branches are available in public repositories with GitHub Free” (same page) | supported |
+| Admins can pass the rule by default | “the restrictions of a branch protection rule don't apply to people with admin permissions” (same page) | supported |
+| Pin an action to a commit | “Pin actions to a full-length commit SHA” ([GitHub](https://docs.github.com/en/actions/reference/security/secure-use)) | supported |
+| A fork gets no secrets | “With the exception of GITHUB_TOKEN, secrets are not passed to the runner when a workflow is triggered from a forked repository.” ([GitHub](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)) | supported |
+| `pull_request_target` with a fork's code is a risk | “The pull_request_target and workflow_run workflow triggers, when used with the checkout of an untrusted pull request, expose the repository to security compromises.” ([GitHub](https://docs.github.com/en/actions/reference/security/secure-use)) | supported |
+| A second run uses the same commit | “the same GITHUB_SHA (commit SHA) and GITHUB_REF (git ref) of the original event” ([GitHub](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)) | supported |
+
 ## Monitoring quality in production
 
 **Our numbers.** `scripts/measure_live.py` writes them to `src/data/live.json`, with fixed seeds. They are simulated: no model ran, and there was no real traffic. Each graded reply passes with the true share of its day, and each day is a random sample. A day count is taken from 20,000 tries: half of them, or 9 of 10, have an alert by then. A false alarm share is the share of 20,000 quiet tries in which the rule sends a first alert within 90 days. Days before a fall are good days, so the 7-day window is full. The normal share of the line is the true one. A team estimates it from quiet weeks, which adds an error that the simulation does not have.
@@ -1360,6 +1508,9 @@ The complaint counts, the 2,000 replies of a day, the 10 French replies, the cli
 | leaky-check | The check gives 1 to “It takes 2, 3, 4, 5, 6 or 7 days.”, and 0 to the right reply “It takes five days.” | number | supported | We ran the code. |
 | examples-or-training, first-word | The points repeat the lessons `post`, `inside` and `running`. | fact | supported | See their tables. |
 | broken-call | In our test, a small model wrote `D-4821` with a digit missing, `D90122` without its hyphen, “shelves” for “shelf”, and a price as text. | measured | supported | One run of `own_model.py` with `qwen3.5:2b` in Ollama on 28 December 2026, with one repaired version of the program. Its prompt asked for JSON with four fields, and did not forbid a code fence. The output is not kept here. One run gives no rate. |
+| trusted-eval | 127 replies as `qwen3.5:2b` wrote them, 57 of them good and 70 bad by the grades. | number | supported | `our-grades.json` of the pack, made by `scripts/make_trusted_eval.py`. AI agents graded each reply against its page and checked each other. No person graded them. |
+| trusted-eval | The recorded verdicts of two models with three prompts, and their TPR and TNR against the grades. | measured | supported | `recorded.json` of the pack: recorded on 29 December 2026 in Ollama, temperature 0, seed 1. `qwen3.5:2b` also wrote the replies. `check.py --compare` counts them on the 85 replies of the second part: with limits of 85% and 70%, no judge gets a “yes”. No prompt was chosen on these replies. |
+| trusted-eval | A model that judges its own text can be too kind to it. | fact | supported | [Panickssery and others](https://arxiv.org/abs/2404.13076): “an LLM evaluator scores its own outputs higher than others' while human annotators consider them of equal quality”. We did not measure it on these replies. |
 | tiny-lm | The losses, the steps and the text of the example. | measured | supported | `training.json`, and one more run of the program in the lesson `training`. |
 | tiny-lm | Joining the entries of `vocab` gives the text back, and learning 300 merges from it gives the same merges. | number | supported | We did both with `tiny_text.json`. |
 | tiny-lm | Pair counts alone give an infinite loss: 612 of the 4,859 pairs of the kept lesson never stand in the training text. Mixed with single tokens, the loss is 3.63. | number | supported | Counted with `tiny_text.json`. |

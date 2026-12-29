@@ -206,6 +206,30 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | synthetic input | `testset`, in “How it works”: an input written for a test | fake message, dimension (for what can differ: `embed` has the dimension of a vector) |
 | severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
 | chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
+| exact match | `checks`: a test that passes an output only when it is equal to the expected text | string compare, identical check |
+| reference answer | `checks`: a good answer to a case, kept to compare new answers with. Also called a golden answer | expected reply (for an answer that is compared by likeness) |
+| criterion, criteria | `checks`: one thing that a reply must get right, asked with yes or no | aspect, dimension |
+| rubric | `checks`: the list of criteria for one kind of answer, with what passes for each | labelling rules (those are for a whole set, see `testset`) |
+| grader | `checks`: code, a model or a person that gives a mark to an output | evaluator, marker |
+| code check, assertion | `checks`: a few lines of code that test one thing. The lesson says "code check" | rule check, filter |
+| BLEU, ROUGE | `checks`, in “How it works”: scores that count the words that two texts share | similarity (that is the score of two embeddings) |
+| can't read | `checks`: the third result of a check or a judge, when it finds nothing to compare | unknown, unsure, could not tell (for the result) |
+| lucky fail | `checks`: a bad reply that a check fails for words that are not the fault | false hit |
+| “pass all” rate | `checks`: the share of replies that pass every question | total score, overall accuracy |
+| judge prompt | `judge`: the prompt of an LLM judge, with the rule for passing | the judge’s question |
+| verdict | `judge`: the answer of a judge about one reply, such as PASS or FAIL. One that code can’t read is called “can’t read”, as in `checks` | mark, grade (for the judge’s answer: a grade is the result that we trust and measure against) |
+| validating a judge | `judge`: testing it on replies with known grades. “Validation” alone stays the check of `json` | testing it (once explained) |
+| true positive rate (TPR), true negative rate (TNR) | `judge`: of the good replies, those that pass. Of the bad ones, those that fail. “Positive” means “pass” | accuracy (for either one), sensitivity, specificity |
+| corrected pass rate | `judge`, in “How it works” |  |
+| length bias (verbosity bias), position bias, self-preference, pairwise comparison | `judge`, in “How it works” |  |
+| release gate | `release`: a check on each change that says if it may ship | |
+| offline eval | `release`: a test on stored cases, before users see the change | |
+| flaky test | `release`: passes in one run and fails in the next | |
+| must-pass case | `release`: a case that may never break, with its own rule | critical test |
+| quality set | `release`: all other cases, which may lose a few | regression set (for this set) |
+| spread | `release`: the square root of the changed cases. `abtest` uses it too | standard error (that is `live`) |
+| power | `release`, with the number of cases | |
+| non-inferiority margin | `release`, with the limit of the gate | |
 | drift | `live`: the messages, pages, model or servers move, and quality moves with them while the code stays the same | |
 | random sample | `live`: a pick by chance in which each reply has the same chance | |
 | online evaluation | `live`: grading live replies, which have no right answer written before. Its popover names offline evaluation | |
