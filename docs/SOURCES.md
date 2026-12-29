@@ -38,6 +38,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/fail-libs.json`: what `anthropic` 2.25.0 and `openai` 3.76.1 do by themselves when a call fails, against a pretend server. Make it with `scripts/measure_libs.py`.
 - `src/data/choose.json`: six small models on the 150 labelled messages of `src/data/choose-answers.json`, with right answers, safety messages, times, intervals, a cascade and a limit of 10 output tokens. Calculate it with `scripts/measure_choose.py`, which asks no model unless it gets `--ask`.
 - `src/data/think.json`: 160 sums and 96 questions, with the answers of `qwen3.5:2b` and `qwen3:1.7b`: only the answer, steps first and thinking. `scripts/measure_think.py` counts them, writes `public/data/think_runs.json` for the build, and asks again with `--ask`.
+- `src/data/replies-answers.json`: 128 messages with the reply of `qwen3.5:2b` and our grade of each, a second reply from a run with one more line in the prompt, and replies with one planted fault. `scripts/measure_replies.py` counts them, writes `src/data/testset.json` and `public/data/graded_replies.json`, and asks again with `--ask`.
 - `src/data/tune.json`: `Qwen/Qwen3-0.6B` on the 150 labelled messages of `src/data/prompts-answers.json`, before and after LoRA training. Also a small classifier on embeddings of the same messages. The training data and the new test messages are in `src/data/tune-messages.json`, the stored answers in `src/data/tune-answers.json`. Count them with `scripts/measure_tune.py`, which asks no model. `scripts/train_tune.py` trains and asks again, and needs torch, TRL and Ollama.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
@@ -1262,6 +1263,45 @@ Conditions of these measurements:
 - One writer wrote the 468 training and 60 validation messages, after some test messages were seen. So real customers likely give lower scores.
 - A program compared the training and validation messages with the test messages and the new ones: none is above the limits of `scripts/measure_tune.py`.
 - Not tested: full fine-tuning, QLoRA, another base model or rank, the tuned model with the long prompt, real customers, more than 100 steps at 400 examples, more than three runs, a classifier on other embeddings.
+
+## Error analysis and test sets
+
+**Our replies.** `src/data/replies-answers.json` holds 128 messages, each with one help page of `public/takehome/help-centre`, and 32 of them with a small order. `qwen3.5:2b` (ID dfaf2605162e, Ollama 0.40.23) wrote one reply to each, with thinking off, temperature 0, seed 1, `num_ctx` 4096, `num_predict` 250, `presence_penalty` 0 and `repeat_penalty` 1. No reply was cut. We wrote the messages, so their mix is not real traffic. We wrote the grade rule before the first call: a reply fails for a wrong fact, for a claim that the page does not give and that a customer could rely on, or for no answer. AI agents graded the replies, each against its page. No person graded them. A second agent graded the 110 that the first one had not set aside, without the first grades. No grade changed between pass and fail, and 4 replies moved to the ones that could be either. Then an expert reviewer, also an AI agent, read all 128. After it, three more replies were set aside, six got other names, and the rule became: one cause gives one name, and a wrong final yes or no is always “wrong yes or no”. A reply that a careful reader could mark either way is set aside (25 of 128). The same file holds 45 replies with one planted fault, which this lesson does not use. `scripts/measure_replies.py` counts the grades, and asks the model again only with `--ask`. The lesson shows the system prompt and the page, and not the request around them. These settings can’t change which reply we show, as it is the recorded one.
+
+**One more line.** A second run used the same model, settings, pages and orders, once for each of the 21 messages without an answer and the 86 other graded ones. The only change was one line after the instruction: “If the help page does not answer the question, say that you can't tell from the help page, and add nothing else.” An AI agent graded the 17 graded replies without an answer: good when the reply says that it can't tell, or that it has no information, and adds no claim or offer. It also read the 49 other replies that had passed before, for whether they still answer: 41 do and 8 do not. The replies of the other two kinds that were bad before were not graded again. 17 cases are few, so the lesson does not say that such a line always helps.
+
+The harm values, the table of two people and the 60 replies about refunds are examples, not measurements.
+
+| Claim | Words of the source | Verdict |
+|---|---|---|
+| Error analysis comes before the choice of tests | “Error analysis is the most important activity in evals. Error analysis helps you decide what evals to write in the first place.” ([Husain and Shankar](https://hamel.dev/blog/posts/evals-faq/)) | supported |
+| Note the first failure of a long task first | “it is recommended to focus on noting the first failure observed in a trace, as upstream errors can cause downstream issues” (same page) | supported |
+| Names come from your own notes | “you read first, name what's broken in your own words, and let failure categories emerge from those notes” ([Langfuse](https://langfuse.com/academy/monitoring/error-analysis)) | supported |
+| Read until no new modes, and at least 100 | “Continue until new traces stop revealing failure modes or changing existing ones.” “We recommend reviewing at least 100 traces.” (Husain and Shankar) | supported |
+| Read again after a change | “Re-run error analysis when making significant changes: new features, prompt updates, model switches, or major bug fixes.” (same page) | supported |
+| A general score has no name for your failure | “These metrics measure abstract qualities that may not matter for your use case.” (same page) | supported |
+| A judge checks only a failure that somebody has named | none | our own advice |
+| A table is a start | “a spreadsheet is better than nothing” ([field guide](https://hamel.dev/blog/posts/field-guide/)) | supported |
+| Langfuse, LangSmith and Braintrust take notes of people | “a manual evaluation method which is built for domain experts to add scores and comments to traces” ([Langfuse](https://langfuse.com/docs/evaluation/evaluation-methods/annotation-queues)); “give human reviewers a focused workflow for attaching feedback to specific runs or threads” ([LangSmith](https://docs.langchain.com/langsmith/annotation-queues)); “Use human review to validate automated scores” ([Braintrust](https://docs.braintrust.dev/annotate/human-review)) | supported |
+| Weigh a failure by its effect on users | “prioritizing by user impact helps you invest effort where it counts.” ([Anthropic](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)) | supported |
+| Count × harm, with a harm from 1 to 5, sets what to repair first | none | our own advice |
+| Repair the prompt before you build checks for a failure | “Focus automated evaluators on failures that persist after fixing your prompts. Many teams discover their LLM doesn’t meet preferences they never actually specified” and “Fix these obvious gaps first before building complex evaluation infrastructure.” (Husain and Shankar) | supported |
+| Keep cases that should pass | “Test both the cases where a behavior should occur and where it shouldn't. One-sided evals create one-sided optimization.” (Anthropic, about agents) | supported |
+| Run each case more than once | “Because model outputs vary between runs, we run multiple trials to produce more consistent results” (same page) | supported |
+| Other names for the two steps | “Open Coding” and “Axial Coding” (Husain and Shankar) | supported |
+| One plain request gives inputs that are alike | “A common mistake is prompting an LLM to "give me test queries" without structure, resulting in generic, repetitive outputs.” (same guide) | supported |
+| 20 to 50 cases from real failures are a start | “20-50 simple tasks drawn from real failures is a great start.” (same page, about agents) | supported |
+| Two experts should give one verdict | “A good task is one where two domain experts would independently reach the same pass/fail verdict.” (same page) | supported |
+| One person owns the rules | “appointing a single domain expert” (Husain and Shankar) | supported |
+| Differences show the rule to write | “ask which part of the rubric caused the disagreement and what rule would make the next decision clear.” (same page) | supported |
+| Plain agreement ignores luck | “critiqued use of percent agreement due to its inability to account for chance agreement.” ([McHugh](https://pmc.ncbi.nlm.nih.gov/articles/PMC3900052/)) | supported |
+| A kappa below 0.60 is not enough | “any kappa below 0.60 indicates inadequate agreement among the raters and little confidence should be placed in the study results.” (same paper) | supported, on the scale of this paper |
+| Then make the rules clearer, and mark again | none | our own advice |
+| Kappa needs 30 cases or more | “sample sizes should not consist of less than 30 comparisons.” (same paper) | supported |
+| Mark a whole chat once, and keep earlier turns fixed | “Check if the whole conversation met the user’s goal with a pass/fail judgment.” “you provide the first N-1 turns of a real conversation and test what happens next.” (Husain and Shankar) | supported |
+| A clear and right no passes a chat | none | our own advice |
+| Synthetic inputs need things that differ, and give no frequencies | “Start by defining dimensions: categories that describe different aspects of user queries.” “Synthetic data cannot tell you how common a failure is in production.” (same page) | supported |
+| A set gets old | “Eval datasets naturally get stale as your product and users change.” (same page) | supported |
 
 ## Drills and projects
 

@@ -35,8 +35,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   // 119, because one file holds the text of all drills, about 0.6 KB for each, and 1.5 KB for one with several jobs.
   drill: { js: 119, html: 11 },
   project: { js: 117, html: 11 },
-  // 118, because the words page loads the text of every word and the small drawing of every lesson.
-  words: { js: 118, html: 5 },
+  // 122, because the words page loads every word and every small drawing, and each lesson of the chapter on evaluation adds more words than the earlier ones.
+  words: { js: 122, html: 5 },
   // Progress shows the course as a picture, and Readiness lists the questions of every written lesson.
   other: { js: 130, html: 12 },
 };
