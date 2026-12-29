@@ -150,7 +150,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | streaming | `call`, one thought. A later lesson has the details | |
 | prompt engineering | `prompts`: writing a prompt and testing it on many inputs | |
 | prompt template | `prompts`: the fixed text of a prompt, with a gap for what changes | |
-| classification, label, classifier | `prompts`: one name from a fixed list for each input. The label is the right one of a test input | category (for the right answer) |
+| classification, label, classifier | `prompts`: one name from a fixed list for each input. The label is the right one of a test input. For a graded reply, it is the grade | category (for the right answer) |
 | zero-shot, few-shot prompting | `prompts`: a prompt without and with solved examples | |
 | delimiter | `prompts`: a mark around a part of a prompt, such as `<message>`. “Mark” may stand next to it | |
 | recall, precision (of one class) | `prompts`, after the calculation. Not the recall@k and precision@k of a search | accuracy (for either one) |
@@ -200,14 +200,17 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | catastrophic forgetting | `tune`: a model loses much of what it could do before, through more training. A small loss is “forgetting” | |
 | error analysis | `testset`: read replies next to what the model saw, note what fails, group and count | review, reading (for the method) |
 | failure mode | `testset`: one way in which the app fails, named by what happened | failure type, error category |
-| labelling rules | `testset`: the written rules that say what passes. `checks` has the rubric | criteria list (for these rules) |
+| rule of the case | `testset`: what a reply must do to pass one test case | written rule (for this) |
+| labelling rules | `testset`: the rules of all cases, which say what passes. `checks` has the rubric | criteria list (for these rules) |
+| right answer | `checks`: the rule of the case in a short form, for a check or a judge that compares | written answer |
+| grade | `testset`: the pass or fail that a person gives a reply. `judge` also calls it a label | mark (for a pass or fail) |
 | domain expert | `testset`: the person who knows the job and owns the rules | judge (that is the model in `judge`) |
-| agreement, Cohen’s kappa | `testset`, in “How it works”: the share of equal marks, and the part of it above luck | accuracy (for agreement between people) |
+| agreement, Cohen’s kappa | `testset`, in “How it works”: the share of equal grades, and the part of it above luck | accuracy (for agreement between people) |
 | synthetic input | `testset`, in “How it works”: an input written for a test | fake message, dimension (for what can differ: `embed` has the dimension of a vector) |
 | severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
 | chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
 | exact match | `checks`: a test that passes an output only when it is equal to the expected text | string compare, identical check |
-| reference answer | `checks`: a good answer to a case, kept to compare new answers with. Also called a golden answer | expected reply (for an answer that is compared by likeness) |
+| reference answer | `checks`: a whole good reply to a case, only for scores that compare two texts. Also called a golden answer | expected reply (for an answer that is compared by likeness) |
 | criterion, criteria | `checks`: one thing that a reply must get right, asked with yes or no | aspect, dimension |
 | rubric | `checks`: the list of criteria for one kind of answer, with what passes for each | labelling rules (those are for a whole set, see `testset`) |
 | grader | `checks`: code, a model or a person that gives a mark to an output | evaluator, marker |
@@ -232,7 +235,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | non-inferiority margin | `release`, with the limit of the gate | |
 | drift | `live`: the messages, pages, model or servers move, and quality moves with them while the code stays the same | |
 | random sample | `live`: a pick by chance in which each reply has the same chance | |
-| online evaluation | `live`: grading live replies, which have no right answer written before. Its popover names offline evaluation | |
+| online evaluation | `live`: grading live replies, which have no right answer written before. Its popover names offline evaluation, and counts an A/B test as online too | |
 | explicit feedback, implicit feedback | `live`: what users say about a reply, and what they do after it | |
 | alert | `live`: a message that a rule sends to a person | alarm, ring |
 | false alarm | `live`: an alert when nothing changed | |

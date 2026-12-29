@@ -125,7 +125,7 @@ Then write the decision:
 - `"yes"`: both whole ranges are at or over their limits.
 - `"too few labels"`: all other cases. A person still decides.
 
-Under `may_decide`, say in your words what this judge may decide, and what a person still does. Run `python3 check.py` until each line has a ✓.
+Under `may_decide`, say in your words what this judge may decide, and what a person still does. A judge with a right answer can grade only cases that have one, and not live replies. Run `python3 check.py` until each line has a ✓.
 
 ## 8. Compare with our grades
 

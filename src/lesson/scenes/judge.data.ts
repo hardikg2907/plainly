@@ -2,6 +2,11 @@
 import data from "../../data/judge.json";
 
 export const { limits: LIMITS, good: GOOD, bad: BAD, planted: PLANTED, promises: PROMISES, judges: JUDGES, halves: HALVES, repair: REPAIR, other: OTHER, own: OWN, prompts: PROMPTS, followed: FOLLOWED } = data;
+/** The bad replies of each failure mode, with how many code stopped at the fault and how many each judge fails. */
+export const MODES = data.byName;
+export const FEWEST = Math.min(...MODES.map((m) => m.n)), MOST_BAD = Math.max(...MODES.map((m) => m.n));
+/** The two failure modes that no code check found. */
+export const [WRONG_RULE, NOT_ON_PAGE] = ["wrong rule", "not on the page"].map((name) => MODES.find((m) => m.name === name)!);
 export const { tries: TRIES, promisesReason: PROMISES_REASON, wordings: WORDINGS, more: MORE_SHARES, fewLabels: FEW_LABELS, yesFrom: YES_FROM } = data;
 
 /** "Our small model" and "a second small model" in the text. */

@@ -43,8 +43,8 @@ export const cases: Check[] = [
       o("Not yet: real failures may look different", "Planted faults show what you thought of. Real ones can be of other kinds."),
     ] },
     { id: "checks-9", ask: "You need to grade 500 replies on “does it answer the question?”. Code can’t tell. What do you do?", ok: 0, options: [
-      o("Test a model on replies with known marks, then use it", "A model can judge meaning. Its marks are only worth as much as its test."),
-      o("Use a model, and trust its marks as they come out", "A model can be wrong, and you don’t know how often until you test it."),
+      o("Test a model on replies with known grades, then use it", "A model can judge meaning. Its verdicts are only worth as much as its test."),
+      o("Use a model, and trust its verdicts as they come out", "A model can be wrong, and you don’t know how often until you test it."),
       o("Count the words that each reply shares with the question", "Shared words say that two texts are alike, not that one answers the other."),
     ] },
 ];

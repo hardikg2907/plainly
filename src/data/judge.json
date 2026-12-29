@@ -101,6 +101,43 @@
    }
   }
  },
+ "byName": [
+  {
+   "name": "wrong yes or no",
+   "n": 17,
+   "code": 14,
+   "qwen": 15,
+   "llama": 16
+  },
+  {
+   "name": "wrong rule",
+   "n": 10,
+   "code": 0,
+   "qwen": 2,
+   "llama": 5
+  },
+  {
+   "name": "not on the page",
+   "n": 11,
+   "code": 0,
+   "qwen": 4,
+   "llama": 7
+  },
+  {
+   "name": "empty promise",
+   "n": 11,
+   "code": 6,
+   "qwen": 2,
+   "llama": 9
+  },
+  {
+   "name": "wrong count",
+   "n": 5,
+   "code": 1,
+   "qwen": 1,
+   "llama": 2
+  }
+ ],
  "halves": {
   "first": {
    "good": 29,

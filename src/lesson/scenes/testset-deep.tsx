@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CheckIcon, EyeOffIcon, LockIcon, UserRoundIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, EyeOffIcon, LockIcon, RotateCwIcon, UserRoundIcon, XIcon } from "lucide-react";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Cycle, Down, Sheet } from "./parts";
@@ -219,7 +219,20 @@ export function TestsetLost({ at }: { at: number }) {
       <div className="w-full text-[0.75em]"><Ticks list={KEPT.items} columns={13} ms={400} step={8} /></div>
     </Scene>
   );
-  return <Cycle parts={["change the line", "run all cases", "count both parts"]} />;
+  if (at === 3) return <Cycle parts={["change the line", "run all cases", "count both parts"]} />;
+  return (
+    <Scene>
+      <Slot className="w-full">
+        <p className="flex items-center justify-center gap-[0.4em]"><RotateCwIcon aria-hidden="true" className="size-[1.2em] shrink-0" />cases that you run after each change</p>
+        <Unread n={3} className="mt-[0.4em]" />
+      </Slot>
+      <Slot on ms={300} className="w-full !border-dashed">
+        <p className="flex items-center justify-center gap-[0.4em]"><LockIcon aria-hidden="true" className="size-[1.2em] shrink-0" />cases kept aside</p>
+        <Unread n={3} className="mt-[0.4em]" />
+      </Slot>
+      <Caption ms={600}>run these once, at the end</Caption>
+    </Scene>
+  );
 }
 
 /* ---------- when to stop ---------- */
@@ -258,6 +271,7 @@ export function TestsetStop({ at }: { at: number }) {
   );
   return (
     <Scene>
+      <Caption>before you read the orders</Caption>
       {["refunds", "shipping", "guarantee"].map((topic, i) => <Slot key={topic} ms={i * 200} className="flex w-full items-center justify-between"><span>{topic}</span><span>read</span></Slot>)}
       <Slot on ms={800} className="flex w-full items-center justify-between !border-dashed"><span>orders</span><span>not read yet ?</span></Slot>
     </Scene>
@@ -363,7 +377,7 @@ export function TestsetKappa({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <Fields values={TWO} lit />
-      <p className="font-semibold">the same mark: {TWO.pass} + {TWO.fail} of {K.all}</p>
+      <p className="font-semibold">the same grade: {TWO.pass} + {TWO.fail} of {K.all}</p>
     </Scene>
   );
   if (at === 1) return (
@@ -374,7 +388,7 @@ export function TestsetKappa({ at }: { at: number }) {
           <div className="w-full text-[0.7em]"><Ticks list={list} columns={10} ms={i * 500} framed={(k) => PICKS[0][1][k] === PICKS[1][1][k]} /></div>
         </div>
       ))}
-      <Caption>each place is one reply. Framed: the same mark.</Caption>
+      <Caption>each place is one reply. Framed: the same grade.</Caption>
     </Scene>
   );
   if (at <= 3) return (
@@ -460,7 +474,7 @@ export function TestsetChat({ at }: { at: number }) {
       <div className="w-full rounded-lg border-[1.5px] border-muted-foreground px-[0.6em] py-[0.5em]"><Turns n={3} /><Caption>… the whole chat</Caption></div>
       <Down ms={300} />
       <Slot on ms={500} className="w-full text-left">
-        <p>one mark. It passes when the customer gets:</p>
+        <p>one grade. It passes when the customer gets:</p>
         <p className="flex items-center gap-[0.4em]"><Tick />what the rules allow, or</p>
         <p className="flex items-center gap-[0.4em]"><Tick />a clear and right no</p>
       </Slot>

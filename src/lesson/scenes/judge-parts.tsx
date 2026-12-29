@@ -41,18 +41,13 @@ export const Who = ({ second, children, className }: { second?: boolean; childre
   </span>
 );
 
-/** One verdict for each reply, when there are many: filled is PASS and empty is FAIL. */
-export const Verdicts = ({ list, columns, ms = 0, step = 30, className }: { list: boolean[]; columns: number; ms?: number; step?: number; className?: string }) => (
-  <span aria-hidden="true" className={cn("grid w-full gap-[0.25em]", className)} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
-    {list.map((pass, i) => <i key={i} className={cn("sc-in block h-[1.1em]", BUBBLE, "rounded-md rounded-br-none", pass ? "bg-foreground" : "bg-card")} style={wait(ms + i * step)} />)}
-  </span>
-);
-export const VerdictKey = ({ pass, fail }: { pass: ReactNode; fail: ReactNode }) => (
-  <p className="t-small flex flex-wrap justify-center gap-x-[1.2em]">
-    {([[true, "PASS", pass], [false, "FAIL", fail]] as const).map(([filled, word, count]) => (
-      <span key={word} className="flex items-center gap-[0.4em]"><i aria-hidden="true" className={cn("inline-block size-[0.9em] rounded-md rounded-br-none border-[1.5px] border-foreground", filled && "bg-foreground")} /><b className="font-mono font-semibold">{word}</b> {count}</span>
+/** The verdicts on many replies as one bar, so that no square of it looks like the mark of a model. */
+export const VerdictBar = ({ pass, fail }: { pass: number; fail: number }) => (
+  <div className="flex w-full overflow-hidden rounded-md border-[1.5px] border-foreground text-center">
+    {([["PASS", pass, "border-r-[1.5px] border-foreground bg-accent"], ["FAIL", fail, "bg-card"]] as const).map(([word, n, look], i) => (
+      <p key={word} className={cn("sc-in py-[0.6em] whitespace-nowrap", look)} style={{ width: `${(100 * n) / (pass + fail)}%`, ...wait(i * 300) }}><b className="font-mono font-semibold">{word}</b> {n}</p>
     ))}
-  </p>
+  </div>
 );
 
 /** A pile of replies, seen from the side. */
@@ -116,6 +111,8 @@ export const Point = ({ x, up, className, ms }: { x: number; up?: boolean; class
     <path d={up ? "M0 8h10L5 0z" : "M0 0h10L5 8z"} fill="currentColor" />
   </svg>
 );
+/** A measured value on a line or in a range, as a dot whose middle stands at `x`. */
+export const Dot = ({ x }: { x: number }) => <i data-mark={x} aria-hidden="true" className="absolute top-1/2 size-[0.8em] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-card bg-foreground" style={{ left: `${100 * x}%` }} />;
 /** A limit on a line: a bar across it at `x`. */
 export const Limit = ({ x, ms }: { x: number; ms?: number }) => <i data-mark={x} aria-hidden="true" className={cn("absolute -inset-y-[0.35em] w-[3px] -translate-x-1/2 bg-foreground", ms !== undefined && "sc-fade")} style={{ left: `${100 * x}%`, ...(ms === undefined ? {} : wait(ms)) }} />;
 /** A range on a line, from `from` to `to`. */

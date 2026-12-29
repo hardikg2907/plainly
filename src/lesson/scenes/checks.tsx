@@ -2,7 +2,8 @@ import { ArrowRightIcon, CodeIcon, CpuIcon, EqualIcon, PencilIcon, RotateCwIcon,
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Cross, cells, Grid, Key, Keys, Lucky, NOT_STOPPED, Sample, Tick } from "./checks-parts";
-import { ANY, BY_NAME, CHECKS, CLOSE, EXACT, FOLLOWED, FOUND, FOUND_LIVE, MOST_WORDS, N, PROMISE_WORDS, RUBRIC } from "./checks.data";
+import { ANY, BY_NAME, CHECKS, CLOSE, EXACT, FOLLOWED, FOUND, FOUND_LIVE, MOST_WORDS, N, PROMISE_WORDS } from "./checks.data";
+import { RUBRIC } from "./checks-rubric";
 import { Down } from "./parts";
 import { BlankCard, Caption, CaseCard, DaysBar, excerpt, HelpPage, Message, ModeCard, ModelReply, Order, Quote, Scene, Slot, Unread } from "./reply-parts";
 import { Bars, now, range, Title, wait } from "./shapes";
@@ -18,7 +19,7 @@ const CASES = [[CABLE.message, "says 2 m", true], [MAT.message, "says 11 days ar
 function Marking() {
   return (
     <Scene>
-      <p className="t-small flex items-center gap-[0.4em] font-semibold"><UserRoundIcon aria-hidden="true" className="size-[1.6em]" /><PencilIcon aria-hidden="true" className="size-[1.2em]" />a person marks each reply</p>
+      <p className="t-small flex items-center gap-[0.4em] font-semibold"><UserRoundIcon aria-hidden="true" className="size-[1.6em]" /><PencilIcon aria-hidden="true" className="size-[1.2em]" />a person grades each reply</p>
       {CASES.map(([message, rule, ok], i) => (
         <div key={message} className="grid w-full grid-cols-[minmax(0,1fr)_2.2em] items-center gap-[0.5em]">
           <Slot className="text-left">{message}<span className="block text-muted-foreground">rule: {rule}</span></Slot>
@@ -29,7 +30,7 @@ function Marking() {
           </span>
         </div>
       ))}
-      <p className="sc-in flex items-center gap-[0.4em] font-semibold" style={wait(1900)}><RotateCwIcon aria-hidden="true" className="size-[1.2em]" />new prompt: mark them all again</p>
+      <p className="sc-in flex items-center gap-[0.4em] font-semibold" style={wait(1900)}><RotateCwIcon aria-hidden="true" className="size-[1.2em]" />new prompt: grade them all again</p>
     </Scene>
   );
 }
@@ -116,6 +117,8 @@ export function ChecksExact({ at }: { at: number }) {
 const [ANSWERS, YESNO, NUMBERS] = RUBRIC.map((r) => r[0]!) as [string, string, string];
 const day = (label: string) => Number(MAT.order!.match(new RegExp(`${label}:? (\\d+)`))![1]);
 const LIMIT = 30, PASSED = day("Today is") - day("Delivered"), LEFT = LIMIT - PASSED;
+/** One row for each question of the rubric. */
+const COVERS = [[], ["wrong yes or no"], ["wrong count"], ["wrong rule", "not on the page"], ["empty promise"]];
 const ORDER_DAYS = (line: string) => /^(Delivered|Today)/.test(line);
 const MAT_MARKS = [{ find: "Yes", tone: "ok" }, { find: "19 days", tone: "bad" }] as const;
 
@@ -168,6 +171,21 @@ export function ChecksCriteria({ at }: { at: number }) {
     </Scene>
   );
   if (at === 6) return (
+    <Scene className="!gap-[0.3em] leading-snug">
+      <Caption>the failure modes that each question covers</Caption>
+      {RUBRIC.map(([question], i) => (
+        <div key={question} className="sc-in w-full rounded-lg border bg-card px-[0.7em] py-[0.25em] text-left" style={wait(i * 150)}>
+          <p className="t-small font-semibold">{question}</p>
+          <p className="flex flex-wrap gap-[0.3em]">
+            {COVERS[i]!.length
+              ? COVERS[i]!.map((mode) => <span key={mode} {...now(true)} className="t-small rounded border-[1.5px] border-foreground bg-accent px-[0.45em] font-semibold">{mode}</span>)
+              : <span className="t-small rounded border border-dashed border-muted-foreground px-[0.45em] text-muted-foreground">none of the five</span>}
+          </p>
+        </div>
+      ))}
+    </Scene>
+  );
+  if (at === 7) return (
     <Scene className="!gap-[0.3em]">
       {RUBRIC.map(([question], i) => (
         <Slot key={question} on={question === NUMBERS} ms={i * 120} className="flex w-full items-center gap-[0.5em] text-left">
@@ -209,7 +227,7 @@ const Group = ({ title, names, lit, faded, ms }: { title: string; names: string[
     </div>
   </div>
 );
-const NEEDS = "needs a written answer", ANY_REPLY = "runs on any reply";
+const NEEDS = "needs the right answer", ANY_REPLY = "runs on any reply";
 const SOURCES = ["30", "14", "3", "7"];
 const Sources = () => (
   <div className="w-full">
@@ -218,7 +236,7 @@ const Sources = () => (
   </div>
 );
 const Answer = ({ children }: { children?: ReactNode }) => (
-  <p className={cn("t-small rounded border px-[0.5em] text-left", children ? "bg-accent font-semibold" : "border-dashed border-muted-foreground text-muted-foreground")}>{children ?? "no answer written"}</p>
+  <p className={cn("t-small rounded border px-[0.5em] text-left", children ? "bg-accent font-semibold" : "border-dashed border-muted-foreground text-muted-foreground")}>{children ?? "no right answer"}</p>
 );
 
 export function ChecksCode({ at }: { at: number }) {
@@ -242,9 +260,9 @@ export function ChecksCode({ at }: { at: number }) {
     <Scene className="!gap-[0.35em] leading-snug">
       <p className="t-small self-start font-semibold">{NEEDS}</p>
       <p className="t-small self-start">value check</p>
-      <CaseCard message={CABLE.message} sees="the lamp’s page" rule="the value: 2 m" lit />
+      <CaseCard message={CABLE.message} sees="the lamp’s page" row="right answer" rule="the value: 2 m" lit />
       <p className="t-small self-start">yes-or-no check</p>
-      <CaseCard message={MAT.message} sees="the order and the refund page" rule="yes" lit ms={300} />
+      <CaseCard message={MAT.message} sees="the order and the refund page" row="right answer" rule="yes" lit ms={300} />
       <Group title={ANY_REPLY} names={GROUP_B} faded />
     </Scene>
   );
@@ -254,10 +272,10 @@ export function ChecksCode({ at }: { at: number }) {
         {["test set", "live messages"].map((name, side) => (
           <div key={name} className="flex flex-col gap-[0.4em] rounded-lg border-[1.5px] border-muted-foreground px-[0.5em] py-[0.4em]">
             <p className="t-small font-semibold">{name}</p>
-            {["answer: 2 m", "answer: yes", "answer: it costs nothing"].map((answer, i) => (
+            {["2 m", "yes", "it costs nothing"].map((answer, i) => (
               <div key={answer} className="sc-in flex flex-col gap-[0.3em] rounded-md border bg-card px-[0.5em] py-[0.35em]" style={wait(side * 400 + i * 120)}>
                 <Unread n={2} />
-                <Answer>{side ? undefined : answer}</Answer>
+                <Answer>{side ? undefined : `right answer: ${answer}`}</Answer>
               </div>
             ))}
           </div>
@@ -416,7 +434,7 @@ export function ChecksScale({ at }: { at: number }) {
   );
   if (at === 3) return (
     <Scene>
-      <Caption>one study: model graders, one mark for a whole quality</Caption>
+      <Caption>one study: model graders, one mark for quality as a whole</Caption>
       <Slot ms={0} className="w-full text-left"><b>1 to 5</b><p className="flex items-center gap-[0.4em]"><UserRoundIcon aria-hidden="true" className="size-[1.2em]" />followed people better</p></Slot>
       <Slot on ms={400} className="w-full text-left"><b>yes or no</b><p className="flex items-center gap-[0.4em]"><WrenchIcon aria-hidden="true" className="size-[1.2em]" />says what to repair</p></Slot>
     </Scene>
@@ -435,7 +453,9 @@ export function ChecksScale({ at }: { at: number }) {
 
 /* ---------- the whole picture ---------- */
 const STAGES = ["rubric", "code", "model", "person", "share of each", "pass all"];
-const CODE_ROWS = [1, 2], MODEL_ROWS = [0, 3, 4];
+/** The box that each thought of the whole picture lights. The fourth one is back at the code. */
+const LIT = [0, 1, 2, 1, 3, 4, 5];
+const CODE_ROWS = [1, 2], MODEL_ROWS = [0, 3, 4], BOTH_ROWS = [2, 4];
 /** The rubric as rows. A wide screen also shows when a reply passes. */
 const Rubric = ({ rows, mark }: { rows: number[]; mark?: (i: number) => ReactNode }) => (
   <div className="w-full text-left leading-snug">
@@ -465,6 +485,12 @@ const codeResult = (i: number) => (
   </p>
 );
 
+const alsoCode = (i: number) => (
+  <p {...now(true)} className="sc-in t-small mt-[0.2em] flex items-center gap-[0.3em] font-semibold" style={wait(i === 2 ? 0 : 300)}>
+    <CodeIcon aria-hidden="true" className="size-[1.2em] shrink-0" />{i === 2 ? "days check and order number check" : "code finds some, a model takes the rest"}
+  </p>
+);
+
 function WholeCard({ at }: { at: number }) {
   if (at === 0) return <>{SHORT_REPLY}<Rubric rows={[0, 1, 2, 3, 4]} /></>;
   if (at === 1) return <>{SHORT_REPLY}<Rubric rows={CODE_ROWS} mark={codeResult} /></>;
@@ -476,13 +502,19 @@ function WholeCard({ at }: { at: number }) {
   );
   if (at === 3) return (
     <>
+      <Rubric rows={BOTH_ROWS} mark={alsoCode} />
+      <Slot ms={500} className="self-start text-left">length check: answers none of the five</Slot>
+    </>
+  );
+  if (at === 4) return (
+    <>
       <Person>a person reads</Person>
       {["new replies", "serious replies", "now and then others"].map((name, i) => <Slot key={name} ms={200 + i * 150} className="w-full">{name}</Slot>)}
       <Down ms={700} />
       <Slot on ms={800}>and checks the graders</Slot>
     </>
   );
-  if (at === 4) return (
+  if (at === 5) return (
     <div className="w-full text-left">
       <p className="t-small mb-[0.3em] text-muted-foreground">say shares of passes: in each pair, before above and after below</p>
       {SHARES.map(([name, before, after], i) => (
@@ -497,7 +529,7 @@ function WholeCard({ at }: { at: number }) {
   );
   return (
     <div className="w-full">
-      <p className="t-small mb-[0.3em] text-muted-foreground">say six replies, one mark for each question</p>
+      <p className="t-small mb-[0.3em] text-muted-foreground">say six replies, a yes or no for each question</p>
       <div className="mx-auto flex w-fit flex-col gap-[0.3em]">
         {RESULTS.map((row, i) => {
           const all = row.every(Boolean);
@@ -521,7 +553,7 @@ export function ChecksWhole({ at }: { at: number }) {
         {STAGES.map((name, i) => (
           <li key={name} className="flex items-center">
             {i ? <ArrowRightIcon aria-hidden="true" className="mx-[0.1em] size-[0.8em] text-muted-foreground" /> : null}
-            <span {...now(at === i)} className={cn("t-small block rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.45em] py-[0.1em] whitespace-nowrap", at === i && "border-[2.5px] border-foreground bg-accent font-semibold")}>{name}</span>
+            <span {...now(LIT[at] === i)} className={cn("t-small block rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.45em] py-[0.1em] whitespace-nowrap", LIT[at] === i && "border-[2.5px] border-foreground bg-accent font-semibold")}>{name}</span>
           </li>
         ))}
       </ol>

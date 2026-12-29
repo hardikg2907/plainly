@@ -53,7 +53,7 @@ const SOME = "[['stated', []], ['stated', ['wrong rule']], ['one more step', ['w
 const pct = (k: keyof typeof kinds) => Math.round((100 * kinds[k].bad) / kinds[k].n);
 
 export const lesson: Lesson = {
-  id: "testset", chapter: "evals", title: "Error analysis and test sets", line: "Find out how your app fails, and turn that into tests", minutes: 38, question: "testset",
+  id: "testset", chapter: "evals", title: "Error analysis and test sets", line: "Find out how your app fails, and turn that into tests", minutes: 39, question: "testset",
   see: "How to read the replies of your app, name what fails, count it, and turn it into test cases.",
   builds: "The counts, the order of repair and Cohen’s kappa in Python.",
   steps: [
@@ -135,7 +135,7 @@ export const lesson: Lesson = {
       id: "count", kind: "show", title: "Count, and weigh the harm",
       keep: "Count each failure mode, give it a harm value, and multiply. What to repair first may not be the most frequent mode.",
       beats: [
-        { say: `Our small model replied to ${ALL} messages that we wrote. AI agents graded each reply against its page, and a second one checked them.\n${OUT} could be marked either way. Of the other ${N}, ${BAD} failed.`, pic: `${ALL} replies as small squares. ${OUT} are set aside, with the label “could be either”. Of the other ${N}, ${BAD} are marked as failed.`, panel: scene("testsetCount", 0) },
+        { say: `Our small model replied to ${ALL} messages that we wrote. AI agents graded each reply against its page, and a second agent checked each grade.\n${OUT} could be graded either way. Of the other ${N}, ${BAD} failed.`, pic: `${ALL} replies as small squares. ${OUT} are set aside, with the label “could be either”. Of the other ${N}, ${BAD} are marked as failed.`, panel: scene("testsetCount", 0) },
         { say: `${Word(twice)} replies fail in two ways, so there are ${NOTES} failures in ${word(names.length)} modes.\nWrong yes or no comes most often, ${n("wrong yes or no")} times. Not on the page and empty promise have ${n("empty promise")} each.`, pic: `Bars by count: ${BY_COUNT}.`, panel: scene("testsetCount", 1) },
         { say: "Before you go on, ask about each mode: did the prompt ask for this at all?\nIf not, repair the prompt first. Ours never says what to do when the page has no answer.", pic: `The system prompt: “${SYSTEM}” Under it, an empty line: what to say when the page has no answer.`, panel: scene("testsetCount", 2) },
         { say: "Must you repair the most frequent mode first? Not always. A wrong rule misleads, and a promised code makes somebody wait.\nSo give each mode a harm value from 1 to 5. This is called [[severity|severity]].", pic: "Two failed replies side by side: one states a rule wrongly, and one offers a code that does not exist. A customer waits next to the second one.", panel: scene("testsetCount", 3) },
@@ -157,13 +157,13 @@ export const lesson: Lesson = {
     },
     {
       id: "case", kind: "show", title: "From a failure to a test",
-      keep: "A test case is a message, what the model sees, and a written rule to pass. A domain expert owns the rules.",
+      keep: "A test case is a message, what the model sees, and the rule of the case: what a reply must do to pass. A domain expert owns the rules.",
       beats: [
-        { say: "A count says what to work on. It can’t tell you later whether a failure is back.\nSo turn it into a test case: the message, what the model sees, and a rule to pass.", pic: "A failed reply becomes a card with three parts: the message, the page, and a line for the rule that is still empty.", panel: scene("testsetCase", 0) },
-        { say: "The rule for the shipping message: “Says that standard shipping costs nothing for this basket.”\nA new reply can use any words. It only has to keep this rule.", pic: `The card of the message “${SHIP.message}”, with its rule. Two replies in different words both keep it, and each has a check mark.`, panel: scene("testsetCase", 1) },
+        { say: "A count says what to work on. It can’t tell you later whether a failure is back.\nSo turn it into a test case: the message, what the model sees, and what a reply must do to pass.", pic: "A failed reply becomes a card with three parts: the message, the page, and a line for the rule of the case that is still empty.", panel: scene("testsetCase", 0) },
+        { say: "This last part is the rule of the case. For shipping: “Says that standard shipping costs nothing for this basket.”\nA new reply can use any words, if it keeps this rule.", pic: `The card of the message “${SHIP.message}”, with the rule of the case. Two replies in different words both keep it, and each has a check mark.`, panel: scene("testsetCase", 1) },
         { say: "The rule for the lamp: “Says that it is sold out, and that stock comes in six weeks. Says that it can’t tell if a lamp can be reserved, and offers no code.”\nA rule can also say what not to say.", pic: `The card of the message “${LAMP.message}”, with its rule in two parts: what the reply must say, and what it must not offer.`, panel: scene("testsetCase", 2) },
-        { say: "These written rules, which say what passes, are your [[labelling-rules|labelling rules]].\nWrite cases first for the modes that come often or do much harm.", pic: "The bars by count × harm. From the two longest bars, cards with rules come out first.", panel: scene("testsetCase", 3) },
-        { say: "Take cases from replies that failed: 20 to 50 are a good start.\nAlso keep some that pass today, such as the cool bulb reply, so that a repair can’t break them unseen.", pic: "A box, the test set. Many cards in it come from failed replies. A few more, with a check mark, come from replies that pass, and one of them is the cool bulb.", panel: scene("testsetCase", 4) },
+        { say: "Written together, the rules of your cases are your [[labelling-rules|labelling rules]].\nWrite cases first for the modes that come often or do much harm.", pic: "The bars by count × harm. From the two longest bars, cards with rules come out first.", panel: scene("testsetCase", 3) },
+        { say: "Take cases from replies that failed: 20 to 50 are a good start, and more can show smaller changes.\nAlso keep some that pass today, such as the cool bulb reply, so that a repair can’t break them unseen.", pic: "A box, the test set. Many cards in it come from failed replies. A few more, with a check mark, come from replies that pass, and one of them is the cool bulb.", panel: scene("testsetCase", 4) },
         { say: "Who says what passes? One person who knows the job, such as the one who answers customers now.\nTeams call this person the [[domain-expert|domain expert]].", pic: "One person who answers customers holds the list of rules.", panel: scene("testsetCase", 5) },
         { say: "Some rules are hard to write. Another customer asks to change a colour.\nThe reply ends: “we will update your build immediately”. Is that a promise, or a manner of speaking?", pic: `The message “${COLOUR.message}”, its order in short, and the end of the reply: “${end(COLOUR)}” The last words are marked with a question mark.`, panel: scene("testsetCase", 6) },
         { say: `It could be either, so this is one of our ${OUT} replies that were set aside.\nThe rule needs one more sentence. Say the expert adds: “A reply must not say that the change will be made.”`, pic: "The last words of the reply, and under the rules a new line: “A reply must not say that the change will be made.” Now the words get a cross.", panel: scene("testsetCase", 7) },
@@ -171,7 +171,7 @@ export const lesson: Lesson = {
     },
     {
       id: "askrule", kind: "choice",
-      ask: "Say a rule reads: “The reply handles a late parcel well.” Two people differ on it. Which new rule is most likely to give them the same mark?",
+      ask: "Say a rule reads: “The reply handles a late parcel well.” Two people differ on it. Which new rule is most likely to give them the same grade?",
       options: ["“The reply takes the late parcel seriously and calms the customer”", "“The reply names the day to report it on, and promises nothing”", "“The reply is so good that you would send it as your own”"], ok: 1,
       miss: {
         0: "Two people can see “seriously” and “calms” in two ways.",
@@ -188,7 +188,7 @@ export const lesson: Lesson = {
         { say: "You read the message, the page and the reply together.\nAt the sentence that fails, you write a note.", pic: "A second box after the reply: a person reads the three and writes a note.", panel: scene("testsetWhole", 1) },
         { say: "The note gets the name of its mode, empty promise.\nThe mode gets a count and a harm value.", pic: "The note goes into a group with the name “empty promise”, with its count and its harm.", panel: scene("testsetWhole", 2) },
         { say: "A mode that matters gets a test case with a rule.\nThe domain expert owns that rule.", pic: "A card with the message, the page and the rule goes into the test set.", panel: scene("testsetWhole", 3) },
-        { say: "Now back to Monday. Run the cases with last week’s prompt and model, and with today’s.\nRun each case a few times, as one run can fail by chance. A person marks each reply.", pic: "The test set runs a few times as last week and a few times as today. Each case gets its marks in both columns.", panel: scene("testsetWhole", 4) },
+        { say: "Now back to Monday. Run the cases with last week’s prompt and model, and with today’s.\nRun each case a few times, as one run can fail by chance. A person grades each reply.", pic: "The test set runs a few times as last week and a few times as today. Each case gets its grades in both columns.", panel: scene("testsetWhole", 4) },
         { say: "“It feels worse” becomes a list: each [[regression|regression]], a case that passed last week and fails today.\nIf there is none, read this week’s messages, as they may have changed.", pic: "A short list of cases that passed before and fail now, each with the name of its mode. A second way goes back to reading this week’s replies.", panel: scene("testsetWhole", 5) },
       ],
     },
@@ -277,6 +277,7 @@ export const lesson: Lesson = {
         { say: "With the new line, the model repeats the rule of the page, and gives no amount.\nThe customer has to calculate it alone.", pic: `The new reply to the same message: “${bare(PAY.after)}” It has a cross: no amount.`, panel: scene("testsetLost", 1) },
         { say: `Each of these ${KEPT.lost} is a regression. The ${GAP.n} messages that you aimed at can’t show these ${KEPT.lost}.\n${Word(GAP.broken)} of the ${GAP.n} broke too. This is why you keep cases that pass in your set.`, pic: `The test set in two parts: the ${GAP.n} cases that the line was for, and the ${KEPT.n} cases that passed before. ${KEPT.lost} of the second part have a cross now.`, panel: scene("testsetLost", 2) },
         { say: `${GAP.n} cases are few, so such a line may help less another time.\nNext, you change the line, and run the whole set again.`, pic: "A loop: change the line, run all cases, count both parts, and again.", panel: scene("testsetLost", 3) },
+        { say: "A line that you change until these cases pass may fit these cases only.\nSo keep some cases out of this loop, and run them at the end.", pic: "Two boxes of cases. The first goes round with each change of the line. The second is shut until the end, and then runs once.", panel: scene("testsetLost", 4) },
       ],
     },
     {
@@ -286,7 +287,7 @@ export const lesson: Lesson = {
         { say: "How long do you go on reading? A guide by Husain and Shankar says: until new replies bring no new failure mode.\nThat sounds clear.", pic: "A pile of replies, read one by one. A counter of new names stands still.", panel: scene("testsetStop", 0) },
         { say: "Say you read 60 replies about refunds. The last 40 bring no new mode.\nYou could stop here.", pic: "A line of 60 replies about refunds. The marks for new modes all stand among the first 20. The other 40 have no mark.", panel: scene("testsetStop", 1) },
         { say: "Then you read replies about orders, and a new mode comes: answers for the wrong order.\nThe customer has two orders, and the reply takes the other one. No refund message here had two.", pic: "The line goes on with replies about orders, and soon a new mark stands there: answers for the wrong order.", panel: scene("testsetStop", 2) },
-        { say: "So a quiet stretch can end when a new topic comes.\nThe same guide says to read at least 100 replies. Read every topic before you stop.", pic: "Three topics, each with replies that have been read. A fourth topic, not yet read, has a question mark.", panel: scene("testsetStop", 3) },
+        { say: "So a quiet stretch can end when a new topic comes.\nThe same guide says to read at least 100 replies. Read every topic before you stop.", pic: "Before you read the orders: three topics, each with replies that have been read. A fourth topic, orders, has a question mark.", panel: scene("testsetStop", 3) },
       ],
     },
     {
@@ -302,40 +303,40 @@ export const lesson: Lesson = {
     },
     {
       id: "second", kind: "show", title: "Two people, one rule",
-      keep: "Let a second person mark the same replies alone. Each difference points to a sentence that the rules still need.",
+      keep: "Let a second person grade the same replies alone. Each difference points to a sentence that the rules still need.",
       beats: [
-        { say: "Your domain expert owns the rules. But are they clear, or does only the expert know what they mean?\nLet a second person mark the same replies, alone.", pic: "The expert and a second person with the same pile of replies and the same rules. A screen stands between them.", panel: scene("testsetSecond", 0) },
+        { say: "Your domain expert owns the rules. But are they clear, or does only the expert know what they mean?\nLet a second person grade the same replies, alone.", pic: "The expert and a second person with the same pile of replies and the same rules. A screen stands between them.", panel: scene("testsetSecond", 0) },
         { say: "Each reply on which the two differ points to a gap.\nThen they talk: which part of the rule led them apart, and which sentence settles it?", pic: "One reply with a pass from one person and a fail from the other. An arrow goes to one line of the rules, and a new sentence is added there.", panel: scene("testsetSecond", 1) },
-        { say: `Say they mark ${K.all} replies. Both pass ${TWO.pass}, both fail ${TWO.fail}, and they differ on ${TWO.mine + TWO.yours}.\nOf these ${TWO.mine + TWO.yours}, say each of them passes ${TWO.mine} that the other fails.`, pic: `A table of four fields: both pass ${TWO.pass}, both fail ${TWO.fail}, only the expert passes ${TWO.mine}, only the second person passes ${TWO.yours}.`, panel: scene("testsetSecond", 2) },
+        { say: `Say they grade ${K.all} replies. Both pass ${TWO.pass}, both fail ${TWO.fail}, and they differ on ${TWO.mine + TWO.yours}.\nOf these ${TWO.mine + TWO.yours}, say each of them passes ${TWO.mine} that the other fails.`, pic: `A table of four fields: both pass ${TWO.pass}, both fail ${TWO.fail}, only the expert passes ${TWO.mine}, only the second person passes ${TWO.yours}.`, panel: scene("testsetSecond", 2) },
       ],
     },
     {
       id: "kappa", kind: "show", title: "Agreement above luck",
       keep: `Kappa = (agreement − luck) ÷ (1 − luck). ${Math.round(100 * K.seen)}% agreement can be a kappa of only ${short(K.kappa)}.`,
       beats: [
-        { say: `They give the same mark on ${TWO.pass} + ${TWO.fail} = ${TWO.pass + TWO.fail} of ${K.all} replies, so ${Math.round(100 * K.seen)}%.\nThis share is their [[agreement|agreement]]. It sounds high.`, pic: `The four fields. The two where the marks are the same are lit: ${TWO.pass} + ${TWO.fail} of ${K.all}.`, panel: scene("testsetKappa", 0) },
-        { say: `Now picture that the expert and the second person don’t read at all. Each passes ${TWO.pass + TWO.mine} of the ${K.all}, picked at random.\nThey would still give many replies the same mark, by luck alone.`, pic: `Two people with closed eyes, each with ${TWO.pass + TWO.mine} pass marks for ${K.all} replies. A frame marks each place where both give the same mark.`, panel: scene("testsetKappa", 1) },
+        { say: `They give the same grade on ${TWO.pass} + ${TWO.fail} = ${TWO.pass + TWO.fail} of ${K.all} replies, so ${Math.round(100 * K.seen)}%.\nThis share is their [[agreement|agreement]]. It sounds high.`, pic: `The four fields. The two where the grades are the same are lit: ${TWO.pass} + ${TWO.fail} of ${K.all}.`, panel: scene("testsetKappa", 0) },
+        { say: `Now picture that the expert and the second person don’t read at all. Each passes ${TWO.pass + TWO.mine} of the ${K.all}, picked at random.\nThey would still give many replies the same grade, by luck alone.`, pic: `Two people with closed eyes, each with ${TWO.pass + TWO.mine} passes for ${K.all} replies. A frame marks each place where both give the same grade.`, panel: scene("testsetKappa", 1) },
         { say: `Then the expert passes a reply with probability ${TWO.pass + TWO.mine} of ${K.all}, or ${K.a}.\nOf those replies, the second person’s pick passes ${K.b} too. So both pass by luck with ${K.a} × ${K.b} = ${f2(K.bothPass)}.`, pic: `A square. One side shows the expert’s share of passes, ${K.a}, and the other side the second person’s, ${K.b}. The part where both pass by luck is ${f2(K.bothPass)}.`, panel: scene("testsetKappa", 2) },
         { say: `Each fails a reply with 1 − ${K.a} = ${short(1 - K.a)}, so both fail by luck with ${short(1 - K.a)} × ${short(1 - K.b)} = ${f2(K.bothFail)}.\nTogether, luck gives ${f2(K.luck)}. This is [[chance-agreement|chance agreement]].`, pic: `The same square. The part where both fail is ${f2(K.bothFail)}, and the two parts together are ${f2(K.luck)}. In the two other parts, they differ.`, panel: scene("testsetKappa", 3) },
         { say: `So of their ${f2(K.seen)}, only ${f2(K.seen - K.luck)} is above luck.\nThe best that two people can reach is all ${K.all}, or 1. So above luck, the most that they can get is 1 − ${f2(K.luck)} = ${f2(1 - K.luck)}.`, pic: `A bar from 0 to 1, with luck up to ${f2(K.luck)}, their agreement up to ${f2(K.seen)}, and the room above luck, ${f2(1 - K.luck)}. The part between luck and agreement is theirs.`, panel: scene("testsetKappa", 4) },
         { say: `${f2(K.seen - K.luck)} ÷ ${f2(1 - K.luck)} = ${short(K.kappa)}. This number is [[kappa|Cohen’s kappa]]: (agreement − luck) ÷ (1 − luck).\nAt 0 the two do no better than luck, and at 1 they never differ.`, pic: `The room above luck, ${f2(1 - K.luck)}, as a bar from 0 to 1. The part ${f2(K.seen - K.luck)} is filled, up to ${short(K.kappa)}. Under it, the formula.`, panel: scene("testsetKappa", 5) },
-        { say: `Is ${short(K.kappa)} good? A paper on kappa by Mary McHugh says that “any kappa below 0.60 indicates inadequate agreement”.\nSo make the rules clearer, and mark again.`, pic: `A line of kappa from 0 to 1. A border stands at 0.60, and the part below it has the label “inadequate”. The value ${short(K.kappa)} lies there.`, panel: scene("testsetKappa", 6) },
+        { say: `Is ${short(K.kappa)} good? A paper on kappa by Mary McHugh says that “any kappa below 0.60 indicates inadequate agreement”.\nSo make the rules clearer, and grade again.`, pic: `A line of kappa from 0 to 1. A border stands at 0.60, and the part below it has the label “inadequate”. The value ${short(K.kappa)} lies there.`, panel: scene("testsetKappa", 6) },
         { say: `The same paper asks for at least 30 replies, so these ${K.all} only show the calculation.`, pic: `The ${K.all} replies next to a longer row of 30.`, panel: scene("testsetKappa", 7) },
       ],
     },
     {
       id: "askkappa", kind: "number",
-      ask: `Two other people mark ${H.all} replies. Both pass ${HALF.pass}, both fail ${HALF.fail}, and each passes ${HALF.mine} that the other fails. What is their kappa?`,
+      ask: `Two other people grade ${H.all} replies. Both pass ${HALF.pass}, both fail ${HALF.fail}, and each passes ${HALF.mine} that the other fails. What is their kappa?`,
       value: Number(short(H.kappa)), tolerance: 0.01,
       hint: "First find their agreement, then the share that each passes, then luck.",
       then: [`Agreement is ${HALF.pass + HALF.fail} of ${H.all}, and each passes half. Luck is 0.25 + 0.25 = ${short(H.luck)}, so kappa is ${f2(H.seen - H.luck)} ÷ ${f2(1 - H.luck)} = ${short(H.kappa)}.`, `The agreement is ${Math.round(100 * H.seen)}% again. Kappa is higher, because luck gives less here. And ${short(H.kappa)} is not below McHugh’s 0.60.`],
     },
     {
       id: "chat", kind: "show", title: "A chat of many turns",
-      keep: "Mark a chat once: did the customer get what the rules allow, or a clear and right no? In a chat that fails, look for the first failure.",
+      keep: "Grade a chat once: did the customer get what the rules allow, or a clear and right no? In a chat that fails, look for the first failure.",
       beats: [
         { say: "So far, each case was one message, but some customers send several.\nSix good replies don’t help a customer who leaves without an answer.", pic: "A chat of six turns. Each reply has a check mark, and the customer leaves with a question mark.", panel: scene("testsetChat", 0) },
-        { say: "So mark such a chat once, as a whole.\nDid the customer get what the rules allow, or a clear and right no?", pic: "The same chat with one mark for the whole. Two ways pass: the customer gets what the rules allow, or a clear and right no.", panel: scene("testsetChat", 1) },
+        { say: "So grade such a chat once, as a whole.\nDid the customer get what the rules allow, or a clear and right no?", pic: "The same chat with one grade for the whole. Two ways pass: the customer gets what the rules allow, or a clear and right no.", panel: scene("testsetChat", 1) },
         { say: "When a chat fails, look for the first failure, as later ones can follow from it.\nTo test one reply alone, keep the turns before it as they are.", pic: "A long chat. The second reply has a cross, and the later replies follow from it. Below, the turns before one reply stand fixed, and only that reply is new.", panel: scene("testsetChat", 2) },
       ],
     },

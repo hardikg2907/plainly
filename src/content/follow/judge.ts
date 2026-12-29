@@ -17,7 +17,7 @@ export const round: Round = [
       { text: "Partly: use its FAIL, and don’t trust its PASS", why: "It stopped no good reply in the test, and all that it failed was bad. A PASS lets many bad ones through." },
       { text: "No: a judge that misses half of the bad ones is of no use", why: "All that it failed in the test was bad. That is worth something, when a person looks at those." },
     ],
-    strong: "Partly. All that it failed in my test was bad, so a person looks at what it fails. When most replies are good, even a few false alarms can be most of its FAILs. Its PASS can’t clear a reply, as it lets over half of the bad ones through.",
+    strong: "Partly. All that it failed in my test was bad, so a person looks at what it fails. When most replies are good, even a few good replies that it stops can be most of its FAILs. Its PASS can’t clear a reply, as it lets over half of the bad ones through.",
   },
   {
     ask: "Your judge gets a yes on both limits. Do you now trust it on live replies?", ok: 1,

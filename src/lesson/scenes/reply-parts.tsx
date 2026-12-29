@@ -213,11 +213,11 @@ export const ModeCard = ({ name, children, on, faded, className, ms }: { name: R
 );
 
 /** A test case: the message, what the model sees, and the rule to pass. A rule that is not written yet is a broken line. */
-export const CaseCard = ({ message, sees, rule, lit, className, ms }: { message: ReactNode; sees: ReactNode; rule?: ReactNode; lit?: boolean; className?: string; ms?: number }) => (
+export const CaseCard = ({ message, sees, rule, row = "rule", lit, className, ms }: { message: ReactNode; sees: ReactNode; rule?: ReactNode; row?: string; lit?: boolean; className?: string; ms?: number }) => (
   <dl {...now(!!lit)} className={cn("t-small grid w-full grid-cols-[auto_minmax(0,1fr)] gap-x-[0.8em] gap-y-[0.2em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.8em] py-[0.45em] text-left", lit && "border-foreground", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
     <dt className="text-muted-foreground">message</dt><dd>{message}</dd>
     <dt className="text-muted-foreground">sees</dt><dd>{sees}</dd>
-    <dt className="text-muted-foreground">rule</dt>
+    <dt className="text-muted-foreground">{row}</dt>
     <dd className="font-semibold">{rule ?? <span aria-label="still empty" className="mt-[0.7em] block border-b-2 border-dashed border-muted-foreground" />}</dd>
   </dl>
 );
