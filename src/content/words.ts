@@ -244,5 +244,6 @@ export const WORDS: Word[] = [
   { id: "quality-set", name: "Quality set", text: "All other test cases, which measure how good the app is. It may lose a few cases, up to a limit that you write before the run. Some guides say capability evals for a set of harder tasks." },
   { id: "spread", name: "Spread", text: "The square root of the number of cases that changed. With luck alone, the net of worse minus better stays within about 2 spreads of 0 most of the time." },
   { id: "power", name: "Power of a test", text: "The chance that a test sees a change that is there. It grows with the number of cases and with the size of the change." },
+  { id: "non-inferiority-margin", name: "Non-inferiority margin", text: "The largest loss that you accept, written before the test. A change passes when its loss surely stays under it." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

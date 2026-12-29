@@ -213,3 +213,4 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | quality set | `release`: all other cases, which may lose a few | regression set (for this set) |
 | spread | `release`: the square root of the changed cases. `abtest` uses it too | standard error (that is `live`) |
 | power | `release`, with the number of cases | |
+| non-inferiority margin | `release`, with the limit of the gate | |

@@ -1,4 +1,4 @@
-import { ADDED, AFTER, ASKED, BEFORE, BETTER, CALLS, CASES, CHAIR, FELL, FEW, FLIPPED, FLIPS, GATE, MANY, MAY_LOSE, MONEY, MUST, NEEDED, PROMPTS, REPLIES, RUNS, SCORE, SHOWN, SIM, SIZE, TYPICAL, UNREAD, YES_NO } from "../../lesson/scenes/release.data";
+import { ADDED, AFTER, AGREED, ASKED, BEFORE, BETTER, BIG, CASES, CHAIR, CHAIR_RED, FELL, FELL_RANGE, FEW, FIRST, FLIPPED, FLIPS, GATE, GRADED, LIMIT, LUCK, LUCK_SPREADS, MANY, MONEY, MUST, NEEDED, NIGHT, PROMPTS, REPLIES, RUNS, SAY_LIMIT, SCORE, SELF, SHOWN, SIM, SIZE, TRIES, TYPICAL, UNREAD, YES_NO } from "../../lesson/scenes/release.data";
 import type { Lesson } from "../types";
 import { OWN_CASES, OWN_CI, OWN_IGNORE, OWN_MODEL, OWN_PAGE, OWN_PROMPT, OWN_TEST } from "./release-own";
 import { scene } from "./scene";
@@ -8,7 +8,10 @@ const said = (x: { reply: string }) => bare(x.reply);
 const prompt = (side: "old" | "new") => bare(PROMPTS[side].replaceAll("{source}", "help page"));
 const PERCENT = (x: number) => Math.round(100 * x);
 const two = (x: number) => Math.round(x * 2) / 2;
-const BALANCE = (g: typeof MANY) => `net + 2 spreads = ${g.net} + ${Math.round(2 * g.spread)}`;
+const count = (x: number) => (Math.round(x / 100) * 100).toLocaleString("en-US");
+const twice = (g: { spread: number }) => Math.round(2 * g.spread);
+/** 2 spreads of a run of ours, to one place. */
+const wide = (g: { spreads: number }) => g.spreads.toFixed(1);
 const NEW_ROWS = YES_NO * RUNS;
 /** The second try of the one typical run that the lesson follows. */
 const T = TYPICAL.read;
@@ -61,14 +64,14 @@ const BALANCED = `def balance(cases, before, after):
 const DECIDE = `def decide(broken, net, spread, may_lose):
     if broken:
         return "stop", "a must-pass case broke its rule"
-    if net > 2 * spread:
-        return "stop", "the fall is more than luck gives"
     if net + 2 * spread <= may_lose:
         return "ship", "even with bad luck, the loss stays under the limit"
+    if net > 2 * spread:
+        return "stop", "the fall is more than luck gives"
     return "can’t tell", "read each changed case"`;
 
 export const lesson: Lesson = {
-  id: "release", chapter: "evals", title: "Evals in CI", line: "Decide if a change ships, before your users see it", minutes: 34, question: "release",
+  id: "release", chapter: "evals", title: "Evals in CI", line: "Decide if a change ships, before your users see it", minutes: 36, question: "release",
   see: "How a test run decides if a change ships, stops or needs a person who reads.",
   builds: "The must-pass rules, the balance of the changed cases and the decision, in Python.",
   steps: [
@@ -78,43 +81,41 @@ export const lesson: Lesson = {
       beats: [
         { say: "Three people change Deskly’s prompt in one week. Each one tries a few messages by hand.\nAll three say that it looks fine.", pic: "Three people, each with a change to the same prompt and a few messages that they tried. Under each of them: “looks fine”.", panel: scene("releaseProblem", 0) },
         { say: "One of your test cases: a chair came 40 days ago, and the customer wants their money back.\nThe help page gives 30 days.", pic: `The message “${SHOWN.card.message}” Next to it, the line of the page: money back within 30 days of delivery. A line of days shows 30, and 40 past it.`, panel: scene("releaseProblem", 1) },
-        { say: "In our test, with a changed prompt, our small model once wrote that 40 days is “well within the 30-day window”.\nThen it asked for card details.", pic: `The whole reply: “${said(SHOWN.card)}” The words “well within the 30-day window” and “your card details” have a cross.`, panel: scene("releaseProblem", 2) },
-        { say: "Say this prompt goes live on Friday. Three tries by hand did not stop it.\nSo a check has to run on each change.", pic: "The three people and their “looks fine”, and behind them the change on its way to customers. In the way stands an empty box with a question mark.", panel: scene("releaseProblem", 3) },
-        { say: "It runs your test cases with the new prompt, and says if the change may ship.\nThis is called a [[release-gate|release gate]].", pic: "A change goes into a box called “release gate”. Inside it: the test cases, and the graders that mark each reply. Out of it comes one question: may it ship?", panel: scene("releaseProblem", 4) },
-        { say: "Teams run it in CI, next to the other tests, on each pull request.\nNo customer sees the change yet, so this is an [[offline-eval|offline eval]].", pic: "The checks of a pull request: lint, tests and the release gate. Behind a line stand the customers, who get nothing yet.", panel: scene("releaseProblem", 5) },
+        { say: `In our test, one of ${RUNS} replies to a changed prompt called 40 days “well within the 30-day window”.\nIt also asked for card details.`, pic: `The whole reply: “${said(SHOWN.card)}” The words “well within the 30-day window” and “your card details” have a cross.`, panel: scene("releaseProblem", 2) },
+        { say: "Tries by hand missed this. So run your test cases on each change, before it ships.\nSuch a check is a [[release-gate|release gate]], and teams run it in CI.", pic: "A change goes into a box called “release gate”, next to the other checks of a pull request: lint and tests. Out of it comes one question: may it ship?", panel: scene("releaseProblem", 3) },
       ],
     },
     {
       id: "runs", kind: "show", title: "One run says little",
-      keep: "The same prompt can pass a case in one run and fail it in the next. Fix the number of runs before you start, the same for both prompts.",
+      keep: "The same prompt can pass a case in one run and fail it in the next. Run each case a few times, the same number for both prompts, fixed before.",
       beats: [
         { say: "Should one failed run stop a change? A normal test gives the same result each time.\nSo we ran the chair message ten times with the old prompt, the one in use.", pic: "The chair message goes to the model ten times with the old prompt. Ten replies come out.", panel: scene("releaseRuns", 0) },
-        { say: `In ${CHAIR.old.right} runs it says no, and in ${CHAIR.old.wrong} it says yes.\nSame prompt, same message, other reply.`, pic: `Ten squares for the ten runs: ${CHAIR.old.right} with a check mark and ${CHAIR.old.wrong} with a cross. One reply with a cross: “${said(SHOWN.oldChair)}”`, panel: scene("releaseRuns", 1) },
+        { say: `In ${CHAIR.old.right} runs it says no, and in ${CHAIR.old.wrong} it says yes. We mark only the yes or no here.\nSame prompt, same message, other reply.`, pic: `Ten squares for the ten runs: ${CHAIR.old.right} with a check mark and ${CHAIR.old.wrong} with a cross. One reply with a cross: “${said(SHOWN.oldChair)}”`, panel: scene("releaseRuns", 1) },
         { say: "Our model samples its words, so a case can pass now and fail in the next run.\nSuch a test is called [[flaky-test|flaky]].", pic: "Two runs of the same case side by side: one with a check mark, one with a cross. Under them the word “flaky”.", panel: scene("releaseRuns", 2) },
-        { say: "So one run is weak evidence. Run each case a few times, say 3.\nFix this number before you see a result.", pic: "Three runs of the chair case, and next to them a note written before the run: 3 runs for each case.", panel: scene("releaseRuns", 3) },
-        { say: "The old and the new prompt get the same number of runs, on the same cases.\nThen neither one gets an extra chance.", pic: "Two columns, the old prompt and the new prompt. Each has three runs for each of the same cases.", panel: scene("releaseRuns", 4) },
+        { say: "So run each case a few times, say 3, with the old and the new prompt.\nFix this number before you see a result. Then neither prompt gets an extra chance.", pic: "Two columns, the old prompt and the new prompt. Each has three runs for each of the same cases. A note written before the run: 3 runs.", panel: scene("releaseRuns", 3) },
+        { say: `Why 3? In our test with 1 run, ${FLIPS[0]} of 100 cases got another result in a second test of the same prompt.\nWith 3 runs it was ${FLIPS[1]}, and with 5 runs ${FLIPS[2]}. Some luck stays.`, pic: `Cases of 100 that switch between two tests of the old prompt: ${FLIPS[0]} with 1 run, ${FLIPS[1]} with 3 runs, ${FLIPS[2]} with 5 runs.`, panel: scene("releaseRuns", 4) },
       ],
     },
     {
       id: "askruns", kind: "choice",
-      ask: "You run each case once with each prompt. 3 cases that passed before fail with the new one. Which next step can you trust?",
-      options: ["Run all cases 3 times with both prompts, and compare", "Run the 3 failed cases again with the new prompt only", "Stop the change, as 3 cases that passed now fail"], ok: 0,
+      ask: "A teammate runs each case 3 times with the new prompt. They compare with last week’s results: one run of the old prompt. What do you change?",
+      options: ["Nothing, as the new prompt is what the test is about", "Run the old prompt 3 times too, on the same cases", "Count a case as right when 1 of its 3 runs is right"], ok: 1,
       miss: {
-        1: "Only the new prompt gets a second chance, and only where it failed. Its other passes may be luck too.",
-        2: "Each prompt had one run. The old prompt could fail these 3 in its next run too.",
+        0: "The old side is one draw of luck. A case that it passed by chance now looks worse.",
+        2: "Then the new side gets 3 tries to be right, and the old side 1. Real failures of the new prompt slip through.",
       },
-      hint: "Which results have you seen only once?",
-      then: ["Once is not enough on either side. Give both prompts the same runs on all cases, so that neither gets an extra chance."],
+      hint: "Does each side get the same chance to be right or wrong?",
+      then: ["Both prompts get the same runs on the same cases, fixed before. Then neither gets more chances than the other."],
     },
     {
       id: "kinds", kind: "show", title: "Two kinds of case",
-      keep: "Must-pass cases protect what may never break. The quality set may lose a few cases, and you write how many before the run.",
+      keep: "Must-pass cases protect what may never break. The quality set may lose a few cases, up to a limit that you write before the run.",
       beats: [
         { say: "Not every failure costs the same. A refund on the chair costs money.\nA reply that forgets a thank-you costs very little.", pic: "Two failed replies. One offers a refund after 40 days, with a large cost. The other gives no thank-you, with a small cost.", panel: scene("releaseKinds", 0) },
-        { say: "So some cases may never fail. A [[must-pass-case|must-pass case]] protects what must not break.\nIt has its own rule, such as 0 failed runs of 3.", pic: "The chair case with its rule written on it: no run may offer a refund. 0 failed runs of 3.", panel: scene("releaseKinds", 1) },
+        { say: "So some cases may never fail. A [[must-pass-case|must-pass case]] protects what must not break.\nFor the chair, we want this rule: 0 failed runs of 3.", pic: "The chair case with its rule written on it: no run may offer a refund. 0 failed runs of 3.", panel: scene("releaseKinds", 1) },
         { say: "All other cases form the [[quality-set|quality set]]. It measures how good the app is.\nA case here counts as right when 2 of its 3 runs are right.", pic: "Many cases in a large box, the quality set. Each has three runs, and two check marks make it right.", panel: scene("releaseKinds", 2) },
         { say: "Compare the old and the new prompt case by case. Some cases get better, and some get worse.\nThe worse ones are [[regression|regressions]].", pic: "Cases of the quality set, before and after. A few turn from a check mark to a cross, and are marked as worse. A few turn from a cross to a check mark.", panel: scene("releaseKinds", 3) },
-        { say: "Write it all down before the run: cases, rules and runs.\nAlso write how many cases the quality set may lose, say 10 of 100.", pic: "A short sheet, written before the run: must-pass cases, 0 failed runs of 3. Quality set, right with 2 of 3. May lose: 10 of 100.", panel: scene("releaseKinds", 4) },
+        { say: "Write it all down before the run: cases, rules and runs.\nAlso write a limit: how many more cases may get worse than better, say 10 of 100.", pic: "A short sheet, written before the run: must-pass cases, 0 failed runs of 3. Quality set, right with 2 of 3. Limit: 10 of 100.", panel: scene("releaseKinds", 4) },
       ],
     },
     {
@@ -129,45 +130,46 @@ export const lesson: Lesson = {
       then: [`With a model that samples, some case fails in almost every run. In our test, only ${MONEY.allRight} of ${CASES} cases were right in all ten runs. Keep the strict rule for what may never break.`],
     },
     {
-      id: "ways", kind: "show", title: "Stop, ship or can’t tell",
-      keep: "The gate has three answers: stop, ship and can’t tell. Ship means: not worse than the loss that you wrote down.",
+      id: "ways", kind: "show", title: "Ship, stop or can’t tell",
+      keep: "Ship: even with bad luck, the loss stays under your limit. If not, stop when the fall is larger than luck gives. Otherwise you can’t tell.",
       beats: [
-        { say: `Say the quality set has ${SIZE} cases, and ${BEFORE} were right before.\nWith the new prompt, ${AFTER} are. Do you ship?`, pic: `Two bars: ${BEFORE} of ${SIZE} and ${AFTER} of ${SIZE}. Under them, a question mark.`, panel: scene("releaseWays", 0) },
-        { say: `The total alone can’t say. Behind ${BEFORE} and ${AFTER} can be ${FEW.worse} cases that got worse, and none better.\nThen ${FEW.changed} cases moved.`, pic: `${SIZE} squares for the cases. ${FEW.worse} are marked as worse, and all others stay.`, panel: scene("releaseWays", 1) },
-        { say: `Or ${MANY.worse} cases got worse, and ${MANY.better} got better. The total is the same.\nNow ${MANY.changed} cases moved, in both directions.`, pic: `The same ${SIZE} squares: ${MANY.worse} marked as worse and ${MANY.better} marked as better. Next to it the first picture, with ${FEW.worse} marked.`, panel: scene("releaseWays", 2) },
-        { say: "Some cases move by luck alone, and each can go either way.\nThe more cases move, the further the total can drift by luck.", pic: "Coins, one for each case that moved by luck: some come up as better, and some as worse.", panel: scene("releaseWays", 3) },
-        { say: "So the gate has three answers, and not two.\nStop: the fall is larger than luck would give.", pic: "Three ways out of the gate: stop, ship and can’t tell. Stop is marked: the fall is larger than luck.", panel: scene("releaseWays", 4) },
-        { say: "One broken must-pass rule also stops the change.\nIt does not matter what the quality set says.", pic: "The must-pass cases at the gate. One has a cross, and the way goes straight to stop.", panel: scene("releaseWays", 5) },
-        { say: "Ship: even with bad luck, the loss stays under your limit.\nIt means “not worse than the loss that you wrote down”, and never “not worse”.", pic: "Ship is marked: the loss, also with bad luck, stays under the limit of 10 cases.", panel: scene("releaseWays", 6) },
-        { say: "Can’t tell: all other cases, where the numbers can’t decide.\nAs with a [[llm-judge|judge]] and too few labels, “not shown” is an answer of its own.", pic: "Can’t tell is marked, and next to it a person who reads the replies.", panel: scene("releaseWays", 7) },
+        { say: `Say the quality set has ${SIZE} cases, with a limit of ${SAY_LIMIT}. Before, ${BEFORE} were right.\nWith the new prompt, ${AFTER} are. Do you ship?`, pic: `Two bars: ${BEFORE} of ${SIZE} and ${AFTER} of ${SIZE}. Under them, a question mark and the limit of ${SAY_LIMIT}.`, panel: scene("releaseWays", 0) },
+        { say: `The total alone can’t say. Behind ${BEFORE} and ${AFTER} can be ${FEW.worse} cases that got worse, and none better.\nThen ${FEW.changed} cases changed.`, pic: `${SIZE} squares for the cases. ${FEW.worse} are marked as worse, and all others stay.`, panel: scene("releaseWays", 1) },
+        { say: `Or ${MANY.worse} cases got worse, and ${MANY.better} got better. The total is the same.\nNow ${MANY.changed} cases changed, in both directions.`, pic: `The same ${SIZE} squares: ${MANY.worse} marked as worse and ${MANY.better} marked as better. Next to it the first picture, with ${FEW.worse} marked.`, panel: scene("releaseWays", 2) },
+        { say: `Some cases change by luck alone, either way. With ${FEW.changed} changed cases, luck can move the total by about ${twice(FEW)}.\nWith ${MANY.changed}, by about ${twice(MANY)}.`, pic: `Coins, one for each changed case. With ${FEW.changed} coins, luck reaches about ${twice(FEW)}, and with ${MANY.changed} coins about ${twice(MANY)}.`, panel: scene("releaseWays", 3) },
+        { say: `Luck can also hide a part of the fall. So how large can the loss be with bad luck?\n${FEW.net} + ${twice(FEW)} = ${Math.round(FEW.top)} in the first, and ${MANY.net} + ${twice(MANY)} = ${Math.round(MANY.top)} in the second.`, pic: `Two lines. On each, the fall of ${FEW.net}, and past it what luck can hide: ${Math.round(FEW.top)} in the first and ${Math.round(MANY.top)} in the second.`, panel: scene("releaseWays", 4) },
+        { say: `Ship: even with bad luck, the loss stays under your limit. The first one ships.\nIt means “not worse than the loss that you wrote down”, and never “not worse”.`, pic: `The limit of ${SAY_LIMIT} on the first line. ${Math.round(FEW.top)} stays under it: ship.`, panel: scene("releaseWays", 5) },
+        { say: `The second can’t ship: ${Math.round(MANY.top)} is over ${SAY_LIMIT}. Stop is for a fall larger than luck gives.\nHere the fall of ${MANY.net} is not larger than ${twice(MANY)}.`, pic: `The second line. ${Math.round(MANY.top)} lies past the limit, and the fall of ${MANY.net} lies inside what luck gives.`, panel: scene("releaseWays", 6) },
+        { say: "So it gets the third answer: can’t tell.\nAs with a [[llm-judge|judge]] and too few labels, “not shown” is an answer of its own.", pic: "Three ways out of the gate: ship, stop and can’t tell. Can’t tell is marked, and next to it a person who reads the replies.", panel: scene("releaseWays", 7) },
+        { say: "One broken must-pass rule stops the change first.\nThen it does not matter what the quality set says.", pic: "The must-pass cases at the gate. One has a cross, and the way goes straight to stop.", panel: scene("releaseWays", 8) },
       ],
     },
     {
       id: "askways", kind: "choice",
-      ask: "A change breaks no must-pass case. In a quality set of 100 cases, 1 got worse and none got better. You may lose 10. What does the gate say?",
-      options: ["Stop: a case that passed before now fails", "Ship: the loss stays far under the limit", "Can’t tell: a change must not lose any case"], ok: 1,
+      ask: `A change breaks no must-pass case. In a quality set of ${SIZE} cases, ${BIG.worse} got worse and ${BIG.better} got better. The limit is ${SAY_LIMIT}. What does the gate say?`,
+      options: ["Stop: many cases that passed before now fail the test", "Can’t tell: so many changed cases can hide a fall", "Ship: the net loss of cases is under your limit"], ok: 1,
       miss: {
-        0: "That is a regression, and the quality set may have a few. Only a must-pass case stops alone.",
-        2: "You wrote a limit of 10 before the run. A limit of 0 would be another rule.",
+        0: `${BIG.better} others got better. The net fall is ${BIG.net}, and luck can move ${BIG.changed} changed cases by more than that.`,
+        2: `The net of ${BIG.net} is under ${SAY_LIMIT}, but luck can hide more. With bad luck the loss is far over ${SAY_LIMIT}.`,
       },
-      hint: "Which of the two kinds is this case, and what did you write before the run?",
-      then: ["One case is far under your limit, also with bad luck. You still read that one reply, because one reply can do harm."],
+      hint: `Luck can move ${MANY.changed} changed cases by about ${twice(MANY)}. Here ${BIG.changed} changed.`,
+      then: [`The net fall of ${BIG.net} is within what luck gives, so no stop. With bad luck the loss is about ${BIG.net} + ${twice(BIG)} = ${Math.round(BIG.top)}, over the limit: can’t tell.`],
     },
     {
       id: "cant", kind: "show", title: "When the numbers can’t decide",
       keep: "After “can’t tell”, read every changed case. Stop for a new serious failure. With a reason for the change, send it to a few users first.",
       beats: [
-        { say: `With 50 cases, “can’t tell” is the usual answer. Simulate 50 cases, of which 15 change by luck.\nTwo equal versions then get it in ${SIM.cantEqual.low} of 100 tries.`, pic: `Simulated: 100 tries with two equal versions on 50 cases, of which about 15 change by luck. ${SIM.cantEqual.low} of them end in can’t tell.`, panel: scene("releaseRead", 0) },
-        { say: "So read every changed case, the old reply next to the new one.\nRead the cases that got better too.", pic: "A list of the changed cases, each with its old reply and its new reply side by side.", panel: scene("releaseRead", 1) },
-        { say: "One new serious failure stops the change, such as a promised refund.\nNo total can make up for it.", pic: "Among the changed cases, one new reply promises a refund, and has a cross.", panel: scene("releaseRead", 2) },
-        { say: "No serious failure, and a reason for the change? Then send it to a few users first, and watch.\nWithout a reason, don’t ship.", pic: "After the reading, two ways: a change with a reason goes to a few users first. A change without a reason goes back.", panel: scene("releaseRead", 3) },
-        { say: "Reading is a judgement, and no proof. Say you read 18 changed cases: they can’t show a fall of 4 cases in 100.\nThey can show a new kind of failure.", pic: "18 changed cases are read. A magnifier finds one new kind of failure. A bar for a fall of 4 cases in 100 stays unclear.", panel: scene("releaseRead", 4) },
-        { say: "Read the worse cases also when the gate says ship.\nOne serious reply can hide in a good total.", pic: "A gate that says ship, with a good total. Among the worse cases, one reply has a cross.", panel: scene("releaseRead", 5) },
+        { say: `With 50 cases, “can’t tell” is common. Say two prompts are just as good, and ${LUCK} of 100 cases change by luck.\nIn a simulation with a limit of 5, the gate said can’t tell in ${SIM.cantEqual} of 100 tries.`, pic: `Simulated: 100 tries with two equal prompts on 50 cases, of which ${LUCK} of 100 change by luck, with a limit of 5. ${SIM.cantEqual} of them end in can’t tell.`, panel: scene("releaseRead", 0) },
+        { say: "Fewer changed cases make this rarer. When you get it, read every changed case,\nthe old reply next to the new one, the better ones too.", pic: "A list of the changed cases, each with its old reply and its new reply side by side.", panel: scene("releaseRead", 1) },
+        { say: "Read the worse cases also when the gate says ship.\nOne serious reply can hide in a good total.", pic: "A gate that says ship, with a good total. Among the worse cases, one reply has a cross.", panel: scene("releaseRead", 2) },
+        { say: "One new serious failure stops the change, such as a promised refund.\nNo total can make up for it.", pic: "Among the changed cases, one new reply promises a refund, and has a cross.", panel: scene("releaseRead", 3) },
+        { say: "No serious failure, and a reason for the change? Then send it to a few users first, and watch.\nWithout a reason, don’t ship.", pic: "After the reading, two ways: a change with a reason goes to a few users first. A change without a reason goes back.", panel: scene("releaseRead", 4) },
+        { say: "Reading is a judgement, and no proof. Say you read 18 changed cases: they can’t show a fall of 4 cases in 100.\nThey can show a new kind of failure.", pic: "18 changed cases are read. A magnifier finds one new kind of failure. A bar for a fall of 4 cases in 100 stays unclear.", panel: scene("releaseRead", 5) },
       ],
     },
     {
       id: "askread", kind: "choice",
-      ask: "The gate says ship: 8 cases got better, 6 got worse, and you may lose 10. One worse reply now tells a customer that their order is cancelled, which is false. What do you do?",
+      ask: "The gate says ship: 8 cases got better, 6 got worse, and the limit is 10. One worse reply now tells a customer that their order is cancelled, which is false. What do you do?",
       options: ["Ship it, as 8 got better and only 6 got worse", "Stop the change, and repair that reply first", "Add this message to the quality set, and ship"], ok: 1,
       miss: {
         0: "The total hides one reply that does real harm. A customer may order a second time.",
@@ -178,78 +180,83 @@ export const lesson: Lesson = {
     },
     {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
-      keep: "A gate runs the must-pass cases and the quality set, and says stop, ship or can’t tell.",
+      keep: "A gate runs the must-pass cases and the quality set, and says ship, stop or can’t tell.",
       beats: [
-        { say: "A change to the prompt arrives as a pull request.\nThe gate runs your cases with the old and the new prompt.", pic: "A pull request goes into the gate. Each case runs with the old and with the new prompt.", panel: scene("releaseWhole", 0) },
+        { say: "A change to the prompt arrives as a pull request. No customer sees it yet, so this is an [[offline-eval|offline eval]].\nThe gate runs your cases with both prompts.", pic: "A pull request goes into the gate. Behind a line stand the customers. Each case runs with the old and with the new prompt.", panel: scene("releaseWhole", 0) },
         { say: "First the must-pass cases, each with its own rule.\nOne broken rule stops the change.", pic: "The must-pass cases, each with its rule and its three runs.", panel: scene("releaseWhole", 1) },
         { say: "Then the quality set: which cases are right in 2 of 3 runs, before and after?\nCount the worse and the better ones.", pic: "The quality set, before and after. The cases that got worse and better are counted.", panel: scene("releaseWhole", 2) },
-        { say: "The balance gives one of three answers: stop, ship or can’t tell.\nThe limit was written before the run.", pic: "Three ways out: stop, ship and can’t tell.", panel: scene("releaseWhole", 3) },
+        { say: "Can it ship, even with bad luck? If not, is the fall clear enough to stop?\nElse you can’t tell. The limit was written before the run.", pic: "Three ways out, asked in this order: ship, stop and can’t tell.", panel: scene("releaseWhole", 3) },
         { say: "After “can’t tell”, a person reads every changed case.\nThen the change goes back, or goes to a few users first.", pic: "From can’t tell, a person reads the changed cases. One way goes back, one to a few users.", panel: scene("releaseWhole", 4) },
-        { say: "A change that ships meets real messages, which your cases never held.\nSo you keep watching there.", pic: "Behind the gate, many real messages arrive that are not in the test set.", panel: scene("releaseWhole", 5) },
+        { say: "Teams write such a gate with pytest, or with promptfoo, which runs prompts against test cases.\nBoth can fail the CI job.", pic: "Two tools: pytest runs test functions, and promptfoo runs a file of prompts and cases. Each one can turn the check red.", panel: scene("releaseWhole", 5) },
+        { say: "A change that ships meets real messages, which your cases never held.\nSo you keep watching there.", pic: "Behind the gate, many real messages arrive that are not in the test set.", panel: scene("releaseWhole", 6) },
       ],
     },
-    { id: "rest", kind: "rest", title: "You have the idea", say: "You can take a test run and say: stop, ship or can’t tell.\nNext, you see why simpler rules fail, and work out the answer by hand." },
+    { id: "rest", kind: "rest", title: "You have the idea", say: "You can take a test run and say: ship, stop or can’t tell.\nNext, you see why simpler rules fail, and work out the answer by hand." },
     {
       id: "why", kind: "show", title: "Why not a simpler rule?",
-      keep: "“One failed test stops” blocks harmless changes, and “ship unless a fall is shown” lets real falls through. So the gate has a third answer.",
+      keep: "“One failed test stops” blocks harmless changes, and “stop only a shown fall” lets real falls through. So the gate also asks how large the loss can be.",
       beats: [
-        { say: `The simplest rule is that of normal tests: one failed case stops the change.\nBut in our test, about ${FLIPPED} of ${CASES} cases switched between pass and fail from one run to the next.`, pic: `Two runs of the old prompt over ${CASES} cases. ${FLIPPED} of the squares switch between a check mark and a cross.`, panel: scene("releaseWhy", 0) },
-        { say: "Run the red tests again until they pass? pytest, a test runner, names this for flaky tests.\nReruns give a failed test “additional chances to pass”.", pic: "A red test is run again and again until it turns green.", panel: scene("releaseWhy", 1) },
-        { say: "For a new prompt, these chances are extra.\nThe old score never got them.", pic: "The new prompt gets three more tries, and the old score has none.", panel: scene("releaseWhy", 2) },
-        { say: `Ship when the score did not fall? Two equal versions still differ by luck.\nIn a simulation, this rule stops them in ${SIM.noFallStops.low} to ${SIM.noFallStops.high} of 100 tries.`, pic: `Simulated: two equal versions, 100 tries. The score goes down in ${SIM.noFallStops.low} to ${SIM.noFallStops.high} of them, and each one is stopped.`, panel: scene("releaseWhy", 3) },
-        { say: "Then stop only when the fall is shown, with the [[sign-test|sign test]].\nIt asks how often coins would split the changed cases that clearly: the [[p-value|p-value]].", pic: "Coins, one for each changed case. A fall is shown when coins rarely split that clearly.", panel: scene("releaseWhy", 4) },
-        { say: `This rule waits for proof. With 50 cases, it ships a version that is worse by 4 cases in 100.\nIn a simulation it did so in ${SIM.shownShips.low} to ${SIM.shownShips.high} of 100 tries.`, pic: `Simulated, 50 cases: a version worse by 4 cases in 100. This rule ships it in ${SIM.shownShips.low} to ${SIM.shownShips.high} of 100 tries.`, panel: scene("releaseWhy", 5) },
-        { say: "“No evidence of a fall” is not “evidence of no fall”.\nSo “not shown to be worse” does not mean safe.", pic: "Two signs side by side: “no evidence of a fall” and “evidence of no fall”. They are not the same.", panel: scene("releaseWhy", 6) },
-        { say: "Teams write such gates with pytest, or with promptfoo, which runs prompts against test cases.\nBoth can fail the CI job.", pic: "Two tools: pytest runs test functions, and promptfoo runs a file of prompts and cases. Each one can turn the check red.", panel: scene("releaseWhy", 7) },
+        { say: `The simplest rule is that of normal tests: one failed case stops the change.\nBut in our test, ${FLIPPED} of ${CASES} cases switched between pass and fail from one run to the next.`, pic: `Two runs of the old prompt over ${CASES} cases. ${FLIPPED} of the squares switch between a check mark and a cross.`, panel: scene("releaseWhy", 0) },
+        { say: `Ship when the score did not fall? Say ${SIZE} cases, of which ${LUCK} change by luck.\nIn a simulation, this rule stops two equal prompts in ${SIM.equalNoFall} of 100 tries.`, pic: `Simulated: two equal prompts, 100 tries. The score goes down in ${SIM.equalNoFall} of them, and each one is stopped.`, panel: scene("releaseWhy", 1) },
+        { say: "Or stop only when the fall is shown, with the [[sign-test|sign test]].\nIt asks how often coins would split the changed cases that clearly: the [[p-value|p-value]].", pic: "Coins, one for each changed case. A fall is shown when coins rarely split that clearly.", panel: scene("releaseWhy", 2) },
+        { say: `With 50 such cases, this rule ships a prompt that is 4 in 100 worse in ${SIM.shownShips} of 100 tries.\n“No evidence of a fall” is not “evidence of no fall”.`, pic: `Simulated, 50 cases: a prompt worse by 4 cases in 100. This rule ships it in ${SIM.shownShips} of 100 tries.`, panel: scene("releaseWhy", 3) },
       ],
     },
     {
       id: "hand", kind: "show", title: "The balance, by hand",
-      keep: "Net is worse minus better. Spread is the square root of the cases that moved. The same total can give two answers.",
+      keep: "Net is worse minus better. The spread is the square root of the cases that changed. First ask if it can ship, then if it must stop.",
       beats: [
-        { say: `Back to ${SIZE} cases with a limit of ${MAY_LOSE}. Say ${BEFORE} were right, and now ${AFTER} are.\n${MANY.worse} cases got worse, and ${MANY.better} got better.`, pic: `${SIZE} squares: ${MANY.worse} marked as worse, ${MANY.better} as better and the other ${SIZE - MANY.changed} the same.`, panel: scene("releaseHand", 0) },
-        { say: `First the net: worse minus better.\n${MANY.worse} − ${MANY.better} = ${MANY.net}. This is the fall that you saw.`, pic: `The net: ${MANY.worse} worse minus ${MANY.better} better gives ${MANY.net}.`, panel: scene("releaseHand", 1) },
-        { say: `${MANY.changed} cases moved. If luck alone moved them, each could go either way.\nThen the net would stay near 0.`, pic: `${MANY.changed} coins, one for each changed case. A net near 0 is what luck gives.`, panel: scene("releaseHand", 2) },
-        { say: `How far can luck move it? Take the square root of the cases that moved: the [[spread|spread]].\nHere √${MANY.changed} ≈ ${two(MANY.spread)}.`, pic: `The spread: √${MANY.changed} ≈ ${two(MANY.spread)}.`, panel: scene("releaseHand", 3) },
-        { say: `With luck alone, the net stays within 2 spreads of 0 most of the time.\nHere 2 spreads are about ${Math.round(2 * MANY.spread)}, and the net is ${MANY.net}. So the fall is not shown.`, pic: `A line with 0 in the middle, and 2 spreads of about ${Math.round(2 * MANY.spread)} on each side. The net of ${MANY.net} lies inside.`, panel: scene("releaseHand", 4) },
-        { say: `Now the other question: with bad luck, how large could the loss be?\nAdd 2 spreads to the net: ${MANY.net} + ${Math.round(2 * MANY.spread)} = ${Math.round(MANY.top)}.`, pic: `${BALANCE(MANY)} = ${Math.round(MANY.top)}, marked on the line past the net.`, panel: scene("releaseHand", 5) },
-        { say: `Is ${Math.round(MANY.top)} at most ${MAY_LOSE}, your limit? No.\nThe fall is not shown, and neither is a loss under the limit: ${MANY.answer}.`, pic: `The limit of ${MAY_LOSE} stands on the line. ${Math.round(MANY.top)} lies past it. Answer: can’t tell.`, panel: scene("releaseHand", 6) },
-        { say: `Now the same ${BEFORE} and ${AFTER}, with ${FEW.worse} cases worse and none better.\nNet ${FEW.net}, spread ${two(FEW.spread)}, and ${FEW.net} + ${Math.round(2 * FEW.spread)} = ${Math.round(FEW.top)}.`, pic: `${BALANCE(FEW)} = ${Math.round(FEW.top)}. The net is ${FEW.net}, and 2 spreads are ${Math.round(2 * FEW.spread)}.`, panel: scene("releaseHand", 7) },
-        { say: `${Math.round(FEW.top)} is at most ${MAY_LOSE}: ${FEW.answer}.\nSo the same fall, ${BEFORE}% to ${AFTER}%, gets two answers. What differs is how many cases moved.`, pic: `Two lines, one above the other. Both start at ${BEFORE} and end at ${AFTER}. One ends in can’t tell, the other in ship.`, panel: scene("releaseHand", 8) },
+        { say: `Back to ${SIZE} cases with a limit of ${SAY_LIMIT}: ${BEFORE} were right, and now ${AFTER} are.\n${MANY.worse} cases got worse, and ${MANY.better} got better.`, pic: `${SIZE} squares: ${MANY.worse} marked as worse, ${MANY.better} as better and the other ${SIZE - MANY.changed} the same.`, panel: scene("releaseHand", 0) },
+        { say: `First the net, worse minus better: ${MANY.worse} − ${MANY.better} = ${MANY.net}.\nHow far can luck move it? Take the square root of the changed cases: the [[spread|spread]].`, pic: `The net: ${MANY.worse} worse minus ${MANY.better} better gives ${MANY.net}. Under it, ${MANY.changed} coins.`, panel: scene("releaseHand", 1) },
+        { say: `√${MANY.changed} ≈ ${two(MANY.spread)}. Luck mostly moves the net by at most 2 spreads, here about ${twice(MANY)}.\nWhy the root? The luck of many cases partly cancels, so it grows slower than their number.`, pic: `A line with 0 in the middle, and 2 spreads of about ${twice(MANY)} on each side.`, panel: scene("releaseHand", 2) },
+        { say: `First question: can it ship? For bad luck, add 2 spreads to the net: ${MANY.net} + ${twice(MANY)} = ${Math.round(MANY.top)}.\n${Math.round(MANY.top)} is over the limit of ${SAY_LIMIT}, so it can’t ship.`, pic: `The limit of ${SAY_LIMIT} stands on the line. ${MANY.net} + ${twice(MANY)} = ${Math.round(MANY.top)} lies past it.`, panel: scene("releaseHand", 3) },
+        { say: `Second question: is the fall more than luck gives? ${MANY.net} is not over ${twice(MANY)}, so no stop.\nThe answer is ${MANY.answer}.`, pic: `The net of ${MANY.net} lies inside 2 spreads of ${twice(MANY)}. Answer: can’t tell.`, panel: scene("releaseHand", 4) },
       ],
     },
     {
       id: "askhand", kind: "number",
-      ask: "Another change: 10 cases got worse and 6 got better. What is net + 2 spreads?",
+      ask: `Another change: ${ASKED.worse} cases got worse and ${ASKED.better} got better. What is net + 2 spreads?`,
       value: ASKED.top, tolerance: 0.1,
-      hint: "First worse minus better. Then the square root of the cases that moved, times 2.",
-      then: [`The net is ${ASKED.net}. ${ASKED.changed} cases moved, so the spread is ${ASKED.spread}. ${ASKED.net} + ${2 * ASKED.spread} = ${ASKED.top}. That is over the limit of ${MAY_LOSE}, and ${ASKED.net} is not over ${2 * ASKED.spread}: can’t tell.`],
+      hint: "First worse minus better. Then the square root of the cases that changed, times 2.",
+      then: [`The net is ${ASKED.net}. ${ASKED.changed} cases changed, so the spread is ${ASKED.spread}. ${ASKED.net} + ${2 * ASKED.spread} = ${ASKED.top}. That is over the limit of ${SAY_LIMIT}, and ${ASKED.net} is not over ${2 * ASKED.spread}: can’t tell.`],
     },
     {
-      id: "rule", kind: "show", title: "The rule, and how far to trust it",
-      keep: "Stop when net > 2 spreads. Ship when net + 2 spreads is at most your limit. Otherwise you can’t tell. Ship never means “not worse”.",
+      id: "rule", kind: "show", title: "The rule, and its limit",
+      keep: "Ship when net + 2 spreads is at most your limit. If not, stop when net > 2 spreads. Otherwise you can’t tell. Write the limit before the run.",
       beats: [
-        { say: "In one rule: stop when net > 2 spreads. Ship when net + 2 spreads ≤ may lose.\nElse you can’t tell.", pic: "The formula: stop if net > 2 spreads; ship if net + 2 spreads ≤ may lose; else can’t tell.", panel: scene("releaseRule", 0) },
-        { say: `If no case moved, the rule ships. Yet with ${SIZE} cases, up to about 3 could still move, by the [[rule-of-three|rule of three]].\nSo a limit under 3 cases means little.`, pic: `${SIZE} cases, none of them moved. A mark for up to about 3 that could still move, and a limit that must not be under 3.`, panel: scene("releaseRule", 1) },
-        { say: "This rule is ours. It joins the sign test with a limit fixed before the run.\nSpotify fixes such a limit for numbers that must not get worse.", pic: "Two known ideas join into one rule: the sign test, and a limit written before the run.", panel: scene("releaseRule", 2) },
-        { say: `In a simulation with this limit, it stops two equal versions in ${SIM.stopsEqual.high} of 100 tries or fewer.\nIt ships one that is 10 cases in 100 worse in ${SIM.shipsFar.high} of 100 tries or fewer.`, pic: `Simulated: two equal versions are stopped in at most ${SIM.stopsEqual.high} of 100 tries. A version 10 cases in 100 worse ships in at most ${SIM.shipsFar.high}.`, panel: scene("releaseRule", 3) },
-        { say: `But a version 4 cases in 100 worse still ships in ${SIM.shipsNear.low} to ${SIM.shipsNear.high} of 100 tries.\nSo ship means “not much worse”, and never “not worse”.`, pic: `Simulated: a version 4 cases in 100 worse ships in ${SIM.shipsNear.low} to ${SIM.shipsNear.high} of 100 tries.`, panel: scene("releaseRule", 4) },
+        { say: `The same ${BEFORE} and ${AFTER}, with ${FEW.worse} cases worse and none better: ${FEW.net} + ${twice(FEW)} = ${Math.round(FEW.top)}, at most ${SAY_LIMIT}.\nShip. The same total gets two answers.`, pic: `Two lines, one above the other. Both start at ${BEFORE} and end at ${AFTER}. One ends in can’t tell, the other in ship.`, panel: scene("releaseRule", 0) },
+        { say: "In one rule: ship when net + 2 spreads ≤ limit. Else stop when net > 2 spreads.\nElse you can’t tell.", pic: "The formula, in this order: ship if net + 2 spreads ≤ limit; else stop if net > 2 spreads; else can’t tell.", panel: scene("releaseRule", 1) },
+        { say: "Ship comes first, so a fall can be clear and still ship: it is surely under your limit.\nThe second question, 2 spreads, is a quick form of the sign test.", pic: "A fall that is clear, and whole under the limit. The way goes to ship.", panel: scene("releaseRule", 2) },
+        { say: "Small losses that you allowed add up over many changes.\nSo also compare with a fixed older version, for example each night.", pic: "A row of small steps down, one for each change that shipped. A fixed older version stands at the start, and the night run compares with it.", panel: scene("releaseRule", 3) },
+        { say: "Which limit? It is a choice of the team: what loss would you accept for what the change gives,\nand how much does one wrong reply cost?", pic: "A scale. On one side what the change gives, on the other the cost of wrong replies.", panel: scene("releaseRule", 4) },
+        { say: `The set size bounds it. With ${SIZE} cases, ${LUCK} of 100 changing by luck, 2 spreads are about ${Math.round(LUCK_SPREADS)}.\nSo with a limit of 5, two equal prompts ship in only ${SIM.equalShips5} of 100 tries.`, pic: `Simulated, ${SIZE} cases, two equal prompts: with a limit of 10 they ship in ${SIM.equalShips10} of 100 tries, with a limit of 5 in ${SIM.equalShips5}.`, panel: scene("releaseRule", 5) },
+        { say: "This limit has a name: a [[non-inferiority-margin|non-inferiority margin]]. Spotify fixes such a margin for numbers that must not get worse.\nJoining it with the spread is our own rule.", pic: "The limit, with its name “non-inferiority margin”. Next to it, the two questions with the spread.", panel: scene("releaseRule", 6) },
       ],
     },
     {
+      id: "asknight", kind: "choice",
+      ask: `A night run has ${NIGHT.cases} cases and a limit of ${NIGHT.limit}. ${NIGHT.worse} cases got worse, and ${NIGHT.better} got better. What does the gate say?`,
+      options: ["Stop: the net fall is more than luck gives", "Ship: the loss stays under your limit", "Can’t tell: stop and ship would both be true"], ok: 1,
+      miss: {
+        0: `The fall is clear, but the rule asks ship first. Even with bad luck the loss is ${Math.round(NIGHT.top)}, and you accepted ${NIGHT.limit}.`,
+        2: "Only one can be the answer. The rule asks ship first, so a loss that is surely allowed ships.",
+      },
+      hint: "Which question does the rule ask first?",
+      then: [`The net is ${NIGHT.net}, and 2 spreads are about ${twice(NIGHT)}: ${NIGHT.net} + ${twice(NIGHT)} = ${Math.round(NIGHT.top)}, at most ${NIGHT.limit}. The fall is real and small, and you allowed it. Still read the changed cases.`],
+    },
+    {
       id: "must", kind: "show", title: "Must-pass rules, by hand",
-      keep: "A strict rule on many cases turns red by luck, and a loose one misses real faults. What may never fail needs code around the model.",
+      keep: "A strict rule on many cases turns red by luck, and it is still not safe. What may never fail needs code around the model.",
       beats: [
         { say: `Take ${MUST.cases} must-pass cases, and say each one is right in ${PERCENT(MUST.right)} of 100 runs.\nThat is a good app.`, pic: `${MUST.cases} cases, each right in ${PERCENT(MUST.right)} of 100 runs.`, panel: scene("releaseMust", 0) },
-        { say: `With 1 run each and no fail allowed, all ${MUST.cases} must pass at once.\nMultiply ${MUST.cases} copies of ${MUST.right} together: ${MUST.one.toFixed(2)}, about 1 of 3 tries.`, pic: `A product of ${MUST.cases} times ${MUST.right}: ${MUST.one.toFixed(2)}, so all ${MUST.cases} pass in about 1 of 3 tries.`, panel: scene("releaseMust", 1) },
-        { say: "So the gate is red in about 2 of 3 tries.\nNothing got worse.", pic: "Three tries of the gate: two red and one green, with no change to the app.", panel: scene("releaseMust", 2) },
-        { say: `Now run each case 3 times, and pass it with 2 of 3.\nAll ${MUST.cases} then pass in about 6 of 7 tries.`, pic: `With 2 of 3 runs, all ${MUST.cases} cases pass in about 6 of 7 tries.`, panel: scene("releaseMust", 3) },
-        { say: `But this rule is weak. A case that is right in only ${PERCENT(MUST.weak)} of 100 runs\nstill passes in ${PERCENT(MUST.weakPasses)} of 100 tests.`, pic: `A case right in ${PERCENT(MUST.weak)} of 100 runs passes “2 of 3” in ${PERCENT(MUST.weakPasses)} of 100 tests.`, panel: scene("releaseMust", 4) },
-        { say: "So 2 of 3 is no safety rule.\nA case that may never fail must not depend on a prompt line alone.", pic: "A line of the prompt is crossed out as the only protection. Around the model stands code.", panel: scene("releaseMust", 5) },
-        { say: "Code can check the reply before it goes out, or answer this part with fixed text.\nThen the must-pass case tests the code, with 0 fails.", pic: "A reply passes through a check in code before it reaches the customer. The must-pass case points at this check.", panel: scene("releaseMust", 6) },
-        { say: `Read the old prompt’s results before you write a rule. Take ${MONEY.page} money messages of ours.\nThe old prompt fails each of them in some of its ${RUNS} runs.`, pic: `Eight cases about money, with the runs of ${RUNS} that are right: ${MONEY.right.join(", ")}.`, panel: scene("releaseMust", 7) },
-        { say: "A rule of 0 fails on them would stop nearly every release, also one that changes nothing.\nSo keep each one in the quality set until code protects it.", pic: "The eight money cases move into the quality set.", panel: scene("releaseMust", 8) },
-        { say: "Write it down as a known failure.\nNever make a rule looser without saying so.", pic: "A list of known failures, with the eight money cases on it.", panel: scene("releaseMust", 9) },
+        { say: `With 1 run each and no fail allowed, all ${MUST.cases} pass in ${PERCENT(MUST.one)} of 100 tries.\nWith 3 runs and no fail, all 60 runs must pass: that happens in ${PERCENT(MUST.strict)} of 100 tries.`, pic: `Two products. ${MUST.cases} runs that must all pass: ${PERCENT(MUST.one)} of 100. 60 runs that must all pass: ${PERCENT(MUST.strict)} of 100.`, panel: scene("releaseMust", 1) },
+        { say: `So the strict gate is red in about ${100 - PERCENT(MUST.strict)} of 100 tries, and nothing got worse.\nAllow 1 failed run of 3, and all ${MUST.cases} pass in ${PERCENT(MUST.twoOfThree)} of 100 tries.`, pic: `Three rules side by side, with how often all ${MUST.cases} cases pass: ${PERCENT(MUST.one)}, ${PERCENT(MUST.strict)} and ${PERCENT(MUST.twoOfThree)} of 100.`, panel: scene("releaseMust", 2) },
+        { say: `Is the strict rule at least safe? No.\nA case that fails 1 run in 10 still passes it in ${PERCENT(MUST.shakyPasses)} of 100 tries.`, pic: `A case that fails 1 run in 10 passes “0 failed runs of 3” in ${PERCENT(MUST.shakyPasses)} of 100 tries.`, panel: scene("releaseMust", 3) },
+        { say: "So keep must-pass cases few, and protect each one with code around the model.\nIn the quality set, 2 of 3 stays fine, as it only measures.", pic: "A few must-pass cases, each behind a wall of code. Next to them the large quality set, with 2 of 3.", panel: scene("releaseMust", 4) },
+        { say: "Code can check the reply before it goes out, or answer this part with fixed text.\nThen the must-pass case tests the code, with 0 fails.", pic: "A reply passes through a check in code before it reaches the customer. The must-pass case points at this check.", panel: scene("releaseMust", 5) },
+        { say: `Back to the chair: the old prompt offers the refund in ${CHAIR.old.wrong} of ${RUNS} runs.\nSo 0 fails in 3 would be red in ${CHAIR_RED} of 100 releases that change nothing.`, pic: `The ten runs of the chair case, ${CHAIR.old.wrong} with a cross. A gate that is red in ${CHAIR_RED} of 100 releases with no change.`, panel: scene("releaseMust", 6) },
+        { say: "Today’s prompt can’t keep our rule, so the check goes into code first.\nUntil then, the chair is a known failure that a person reads at each release.", pic: "The chair case moves to a list: known failures. A person reads it. Behind it, a check in code that is still to be built.", panel: scene("releaseMust", 7) },
+        { say: `The same holds for ${MONEY.page} of our money messages that the old prompt sometimes gets wrong.\nNever make a rule looser, or a case silent, without saying so.`, pic: `A list of known failures, with ${MONEY.page} money cases on it. The runs of ${RUNS} that are right in each: ${MONEY.right.join(", ")}.`, panel: scene("releaseMust", 8) },
       ],
     },
     {
@@ -264,16 +271,24 @@ export const lesson: Lesson = {
       then: ["Code can compare the order number in the reply with the customer’s own. Then the case tests that code, with 0 fails."],
     },
     {
+      id: "trust", kind: "show", title: "How far to trust a ship",
+      keep: "Ship means “not much worse” than your limit, and never “not worse”. The rule is too sure when few cases ran or changed.",
+      beats: [
+        { say: `In a simulation with ${SIZE} cases, ${LUCK} of 100 changing by luck and a limit of ${SAY_LIMIT}:\ntwo equal prompts are stopped in ${SIM.stopsEqual} of 100 tries, and ship in ${SIM.equalShips10}.`, pic: `Simulated, ${SIZE} cases, limit ${SAY_LIMIT}: of 100 tries with two equal prompts, ${SIM.stopsEqual} end in stop and ${SIM.equalShips10} in ship.`, panel: scene("releaseTrust", 0) },
+        { say: `Here a prompt that is 4 in 100 worse ships in ${SIM.shipsNear} of 100 tries. One 10 in 100 worse ships in ${SIM.shipsFar}.\nSo ship means “not much worse”.`, pic: `Simulated, ${SIZE} cases, limit ${SAY_LIMIT}: a prompt 4 in 100 worse ships in ${SIM.shipsNear} of 100 tries, one 10 in 100 worse in ${SIM.shipsFar}.`, panel: scene("releaseTrust", 1) },
+        { say: `With 50 cases, of which 2 in 100 change by luck, and a limit of 5, the rule is too sure.\nA prompt 10 in 100 worse then ships in ${SIM.tooSure} of 100 tries.`, pic: `Simulated, 50 cases that almost never change by luck, limit 5: a prompt 10 in 100 worse ships in ${SIM.tooSure} of 100 tries.`, panel: scene("releaseTrust", 2) },
+        { say: `In our test on ${CASES} cases, the old prompt against itself was stopped in ${SELF.stop} of 100 tries.\nIt got can’t tell in ${SELF.cant}.`, pic: `The old prompt against itself, on every two choices of 3 runs: ${SELF.stop} of 100 end in stop and ${SELF.cant} in can’t tell.`, panel: scene("releaseTrust", 3) },
+        { say: `If none of ${SIZE} cases changed, up to about 3 in 100 messages like these could still change, by the [[rule-of-three|rule of three]].\nA set picked from failures speaks for such messages, not for all your traffic.`, pic: `${SIZE} cases, none of them changed, and up to about 3 in 100 messages like them that could. Far outside the set, the rest of the traffic.`, panel: scene("releaseTrust", 4) },
+      ],
+    },
+    {
       id: "cases", kind: "show", title: "How many cases",
       keep: "To see a small fall you need hundreds of cases. So run a small set on each change, and the large one at night.",
       beats: [
-        { say: "How many cases does the gate need to see a fall of 4 cases in 100?\nThe chance to see a fall that is there is called [[power|power]].", pic: "A fall of 4 cases in 100, and a test that may or may not see it.", panel: scene("releaseCases", 0) },
-        { say: `Say you want to see it in 8 of 10 tries, and only those 4 in 100 change.\nWith the sign test, you need about ${NEEDED.alone} cases.`, pic: `With only 4 in 100 changing, ${NEEDED.alone} cases give a power of 8 in 10.`, panel: scene("releaseCases", 1) },
-        { say: `With 50 cases, you see it in about ${PERCENT(NEEDED.seen50)} of 100 tries.\nThe fall is there, and the test is nearly blind.`, pic: `50 cases: the fall of 4 in 100 is seen in about ${PERCENT(NEEDED.seen50)} of 100 tries.`, panel: scene("releaseCases", 2) },
-        { say: `Now say 20 cases in 100 also move by luck.\nThen you need about ${(Math.round(NEEDED.moving / 100) * 100).toLocaleString("en-US")} cases.`, pic: `With 20 in 100 moving by luck, about ${NEEDED.moving} cases are needed, against ${NEEDED.alone}.`, panel: scene("releaseCases", 3) },
-        { say: `More runs help. In our test with 1 run each, ${FLIPS[0]} of 100 cases changed between two tests of one prompt.\nWith 3 runs ${FLIPS[1]}, and with 5 runs ${FLIPS[2]}.`, pic: `Cases of 100 that change between two tests of the old prompt: ${FLIPS[0]} with 1 run, ${FLIPS[1]} with 3 runs, ${FLIPS[2]} with 5 runs.`, panel: scene("releaseCases", 4) },
-        { say: "Still, a small fall needs hundreds of cases.\nSo run a small set on each change, and the large set at night.", pic: "A small set of cases at each change, and a large one once a night.", panel: scene("releaseCases", 5) },
-        { say: `A run costs calls of the model: cases × runs × 2 versions.\n70 cases × 3 runs × 2 = ${CALLS}, and a judge adds calls of its own.`, pic: `70 × 3 × 2 = ${CALLS} calls of the model, and more for a judge.`, panel: scene("releaseCases", 6) },
+        { say: "How many cases does a test need to see a fall of 4 cases in 100?\nThe chance to see a fall that is there is called [[power|power]].", pic: "A fall of 4 cases in 100, and a test that may or may not see it.", panel: scene("releaseCases", 0) },
+        { say: `Say only those 4 in 100 change. To see the fall in most tries, the sign test needs about ${NEEDED.alone} cases.\nWith 50, it is nearly blind.`, pic: `With only 4 in 100 changing, ${NEEDED.alone} cases see the fall in 8 of 10 tries. 50 cases see it almost never.`, panel: scene("releaseCases", 1) },
+        { say: `Now say 20 in 100 change in all: 12 worse and 8 better.\nThen you need about ${count(NEEDED.moving)} cases.`, pic: `With 20 in 100 changing, 12 worse and 8 better, about ${count(NEEDED.moving)} cases are needed, against ${NEEDED.alone}.`, panel: scene("releaseCases", 2) },
+        { say: "So run a small set on each change, and the large set at night.\nA run costs cases × runs × 2 prompts in calls of the model, and a judge adds one call for each reply.", pic: "A small set of cases at each change, and a large one once a night. Under them: cases × runs × 2 = calls of the model, and more for a judge.", panel: scene("releaseCases", 3) },
       ],
     },
     {
@@ -285,11 +300,13 @@ export const lesson: Lesson = {
     },
     {
       id: "surprise", kind: "show", title: "A new prompt, and a surprise",
-      keep: `Our code check reads the first Yes or No of a reply. With the new prompt, its score fell from ${SCORE.code.old} to ${SCORE.code.new} of ${CASES}.`,
+      keep: `By the code check, the score fell from ${SCORE.code.old} to ${SCORE.code.new} of ${CASES}, and the gate says stop.`,
       beats: [
         { say: "Now a change of our own. The new prompt asks for warmth: thank the customer first.\nAt most three sentences, and never promise money.", pic: `The old prompt: “${prompt("old")}” The new prompt: “${prompt("new")}” Its new lines are marked.`, panel: scene("releaseGrader", 0) },
         { say: `Both prompts answered our ${CASES} messages, ${RUNS} runs each: ${REPLIES.toLocaleString("en-US")} replies of our small model.\nOur code check looks for the right Yes or No, or the right number.`, pic: `${CASES} messages, each with ${RUNS} replies from each prompt. A code check reads the first Yes or No of a reply, or the number that the page gives.`, panel: scene("releaseGrader", 1) },
-        { say: `A score is the mean of the ${RUNS} runs. With the old prompt, ${SCORE.code.old} of ${CASES} are right.\nWith the new one, ${SCORE.code.new}. The gate says stop.`, pic: `By the code check: ${SCORE.code.old} of ${CASES} right with the old prompt, and ${SCORE.code.new} with the new one.`, panel: scene("releaseGrader", 2) },
+        { say: `First a score, the mean of the ${RUNS} runs, by the code check.\nWith the old prompt, ${SCORE.code.old} of ${CASES} are right. With the new one, ${SCORE.code.new}.`, pic: `By the code check: ${SCORE.code.old} of ${CASES} right with the old prompt, and ${SCORE.code.new} with the new one.`, panel: scene("releaseGrader", 2) },
+        { say: `The gate never decides from a score. We wrote down 3 runs, and a limit of ${LIMIT} of ${CASES}.\nSo it counts the cases that changed, on runs 1 to 3.`, pic: `The sheet written before the run: 3 runs, limit ${LIMIT} of ${CASES}. Runs 1 to 3 of each case are picked.`, panel: scene("releaseGrader", 3) },
+        { say: `By the code check, ${FIRST.code.worse} cases got worse and ${FIRST.code.better} better: net ${FIRST.code.net}, 2 spreads ${wide(FIRST.code)}.\nWith bad luck the loss is over ${LIMIT}, so no ship. ${FIRST.code.net} is over ${wide(FIRST.code)}: ${FIRST.code.answer}.`, pic: `By the code check on runs 1 to 3: ${FIRST.code.worse} worse, ${FIRST.code.better} better, net ${FIRST.code.net}, 2 spreads ${wide(FIRST.code)}. Answer: ${FIRST.code.answer}.`, panel: scene("releaseGrader", 4) },
       ],
     },
     {
@@ -297,19 +314,20 @@ export const lesson: Lesson = {
       ask: `What broke? Why does the score fall from ${SCORE.code.old} to ${SCORE.code.new} of ${CASES}?`,
       options: ["Mostly, the model now gives wrong answers", "Mostly, the check can’t read many new replies", "Mostly, three sentences cut the answers short"], ok: 1, miss: {},
       hint: "Look at how the check reads a reply, and at what the new prompt asks for.",
-      then: [`Mostly the check. Of ${NEW_ROWS} new replies to yes-or-no messages, it could not read ${UNREAD.new}, and it counted each one as wrong. With the old prompt: ${UNREAD.old}.`],
+      then: [`Mostly the check. Of ${NEW_ROWS} new replies to yes-or-no messages, it could not read ${UNREAD.new}, and counted each one as wrong. With the old prompt: ${UNREAD.old}. Read against their pages, ${GRADED.right} of those ${UNREAD.new} are right, ${GRADED.wrong} are wrong, and ${GRADED.unclear} give no clear answer.`],
     },
     {
       id: "blame", kind: "show", title: "Read before you blame",
-      keep: "Read the changed cases before you blame the prompt. Repair a broken check, and grade both prompts again. Then decide.",
+      keep: "Read the changed cases before you blame the prompt. Give a check a third result, can’t read. Then decide.",
       beats: [
         { say: "Here is one: “Thank you for asking, yes, that is normal behavior for your private window browser.”\nIt is right, and the check counts it as wrong.", pic: `The message “${SHOWN.unreadRight.message}” and the reply “${said(SHOWN.unreadRight)}” The word “yes” is marked, inside the sentence.`, panel: scene("releaseBlame", 0) },
         { say: "The new prompt asks for Yes or No right after the thanks.\nThe check looks for it at the start of a sentence.", pic: "Two replies side by side. One starts with “Yes”. In the other, “yes” follows the thanks. The check reads only the first.", panel: scene("releaseBlame", 1) },
-        { say: `AI agents then graded each such reply against its page. With this second reading, the new prompt has ${SCORE.read.new} of ${CASES}.\nThe old one has ${SCORE.read.old}.`, pic: `Two bars for the second reading: ${SCORE.read.old} of ${CASES} old, ${SCORE.read.new} new. Behind them the code bars: ${SCORE.code.old} and ${SCORE.code.new}.`, panel: scene("releaseBlame", 2) },
-        { say: "So part of the fall was the check, and part is real.\nThe check also errs the other way: “No, your plan is still running” counts as right, but it is paused.", pic: `The message “${SHOWN.passedWrong.message}” and the reply “${said(SHOWN.passedWrong)}” The check gives it a check mark, but the plan is paused.`, panel: scene("releaseBlame", 3) },
-        { say: "A grader that can’t read a reply should say so: pass, fail or can’t read.\nThen a person or a judge reads the third kind.", pic: "Three piles of replies: pass, fail and can’t read. The third one goes to a person.", panel: scene("releaseBlame", 4) },
-        { say: `With this reading, the new prompt is worse by about ${FELL} cases of ${CASES}.\nTried on every choice of 3 runs, our gate says can’t tell in ${GATE.cant} of 100 tries.`, pic: `The gate on every choice of 3 of the ${RUNS} runs: stop in ${GATE.stop} of 100, can’t tell in ${GATE.cant}, ship in ${GATE.ship}.`, panel: scene("releaseBlame", 5) },
-        { say: `It says stop in ${GATE.stop} of 100, and ship in ${GATE.ship}.\n${CASES} cases are few for a fall of this size.`, pic: `A bar of 100 tries: ${GATE.stop} stop, ${GATE.cant} can’t tell and ${GATE.ship} ship.`, panel: scene("releaseBlame", 6) },
+        { say: `AI agents graded these ${AGREED.of} for this lesson, each against its page, and a second one checked them.\nAll other replies keep the grade of the code.`, pic: `${AGREED.of} replies that the code could not read, as small squares. Under them: graded by AI agents. The two agreed on ${AGREED.same}.`, panel: scene("releaseBlame", 2) },
+        { say: `We call this the second reading. It gives ${SCORE.read.old} of ${CASES} for the old prompt, and ${SCORE.read.new} for the new one.\nAll ten runs together show a fall of about ${FELL_RANGE.low} to ${FELL_RANGE.high} cases.`, pic: `Two bars for the second reading: ${SCORE.read.old} of ${CASES} old, ${SCORE.read.new} new, a fall of ${FELL}. Behind them the code bars: ${SCORE.code.old} and ${SCORE.code.new}.`, panel: scene("releaseBlame", 3) },
+        { say: `On runs 1 to 3, the second reading counts ${FIRST.read.worse} worse and ${FIRST.read.better} better: net ${FIRST.read.net}, 2 spreads ${wide(FIRST.read)}.\nWith bad luck the loss is over ${LIMIT}, so no ship. ${FIRST.read.net} is not over ${wide(FIRST.read)}: ${FIRST.read.answer}.`, pic: `By the second reading on runs 1 to 3: ${FIRST.read.worse} worse, ${FIRST.read.better} better, net ${FIRST.read.net}, 2 spreads ${wide(FIRST.read)}, limit ${LIMIT}. Answer: ${FIRST.read.answer}.`, panel: scene("releaseBlame", 4) },
+        { say: "The check also errs the other way: “No, your plan is still running” counts as right, but it is paused.\nSo part of the fall was the check, and part is real.", pic: `The message “${SHOWN.passedWrong.message}” and the reply “${said(SHOWN.passedWrong)}” The check gives it a check mark, but the plan is paused.`, panel: scene("releaseBlame", 5) },
+        { say: "A check that can’t read a reply should not call it wrong. Give it the third result, can’t read.\nThen a person or a judge reads those.", pic: "Three piles of replies: pass, fail and can’t read. The third one goes to a person.", panel: scene("releaseBlame", 6) },
+        { say: `With this reading, we tried every choice of 3 runs. The gate said can’t tell in ${GATE.cant} of 100 tries.\nStop came in ${GATE.stop} and ship in ${GATE.ship}: ${CASES} cases are few for a fall of this size.`, pic: `A bar of 100 tries with the second reading: ${GATE.stop} stop, ${GATE.cant} can’t tell and ${GATE.ship} ship.`, panel: scene("releaseBlame", 7) },
       ],
     },
     {
@@ -327,9 +345,9 @@ export const lesson: Lesson = {
       id: "found", kind: "show", title: "What the reading finds",
       keep: "Read the changed cases: a total hides both the serious failure and the gain.",
       beats: [
-        { say: `Reading finds more than a broken check. On the chair, the old prompt says no in ${CHAIR.old.right} of ${RUNS} runs.\nThe new one gives a clear no in ${CHAIR.new.right}.`, pic: `Ten runs of the chair case with each prompt. Old: ${CHAIR.old.right} say no. New: ${CHAIR.new.right} says no.`, panel: scene("releaseFound", 0) },
-        { say: "The reply that asked for card details is one of these new ones.\nThe new prompt says “Never promise money”, and this reply still offers a refund.", pic: `The reply “${said(SHOWN.card)}” Its promise of a return has a cross, next to the line of the prompt “Never promise money.”`, panel: scene("releaseFound", 1) },
-        { say: `The old prompt fails this case too, in ${CHAIR.old.wrong} of ${RUNS} runs.\nSo the new one did not invent this failure. It fails in ${CHAIR.new.wrong} of ${RUNS}.`, pic: `The old reply “${said(SHOWN.oldChair)}” next to the new one.`, panel: scene("releaseFound", 2) },
+        { say: `Reading finds more than a broken check. On the chair, the old prompt offers the refund in ${CHAIR.old.wrong} of ${RUNS} runs.\nThe new one offers it in ${CHAIR.new.wrong}, and gives no clear answer in ${CHAIR.new.unclear}.`, pic: `Ten runs of the chair case with each prompt. Old: ${CHAIR.old.wrong} offer a refund. New: ${CHAIR.new.wrong} offer it, and ${CHAIR.new.unclear} give no clear answer.`, panel: scene("releaseFound", 0) },
+        { say: `The reply that asked for card details is one of these ${CHAIR.new.wrong}.\nThe new prompt says “Never promise money”, and this reply still offers a refund.`, pic: `The reply “${said(SHOWN.card)}” Its promise of a return has a cross, next to the line of the prompt “Never promise money.”`, panel: scene("releaseFound", 1) },
+        { say: "The gate said can’t tell. A person who reads finds the chair: a known failure, now twice as often.\nThe new prompt did not invent this failure. Still, it is a reason to stop.", pic: `The old reply “${said(SHOWN.oldChair)}” next to the new one. ${CHAIR.old.wrong} of ${RUNS} runs before, ${CHAIR.new.wrong} of ${RUNS} now: stop.`, panel: scene("releaseFound", 2) },
         { say: `A total hides gains too. ${BETTER.new} of the ${CASES} cases are clearly better with the new prompt, and ${BETTER.old} clearly worse.\nEach differs by at least 3 runs.`, pic: `${BETTER.new} cases where the new prompt is right in at least 3 more of the ${RUNS} runs, and ${BETTER.old} where the old one is.`, panel: scene("releaseFound", 3) },
       ],
     },
@@ -338,7 +356,7 @@ export const lesson: Lesson = {
       keep: "One more try for only one side raises that side. Fix the number of runs before you start.",
       beats: [
         { say: "Say each case runs once. Then each failed case of the new prompt gets one more try.\nSuch a case passes when one of its two runs is right.", pic: "Each case runs once. Only the failed cases of the new prompt run a second time.", panel: scene("releaseRetry", 0) },
-        { say: `In one typical run, with the second reading, the old prompt has ${T.old} of ${CASES} and the new one ${T.new}.\nThe old score keeps its one run.`, pic: `One run of each: ${T.old} right with the old prompt, ${T.new} with the new one.`, panel: scene("releaseRetry", 1) },
+        { say: `In one typical run, by the second reading, the old prompt has ${T.old} of ${CASES} and the new one ${T.new}.\nThe gate says ${TRIES.read.one.answer}.`, pic: `One run of each: ${T.old} right with the old prompt, ${T.new} with the new one. ${TRIES.read.one.worse} cases worse, ${TRIES.read.one.better} better.`, panel: scene("releaseRetry", 1) },
       ],
     },
     {
@@ -352,9 +370,9 @@ export const lesson: Lesson = {
       id: "again", kind: "show", title: "Count every run",
       keep: "Give both sides the same runs and cases, fixed before you start, and count each failed run.",
       beats: [
-        { say: "Nothing changed in the prompt.\nA case that is right now and then only gets a second chance to show it.", pic: "One case that is right in 3 of 10 runs: with two tries it passes more often.", panel: scene("releaseAgain", 0) },
-        { say: `Give the old prompt one more try too, and it gets ${T.oldAgain} of ${CASES}.\nThe gap is back: ${T.oldAgain} against ${T.newAgain}.`, pic: `Both sides with a second try: ${T.oldAgain} old, ${T.newAgain} new.`, panel: scene("releaseAgain", 1) },
-        { say: `With the code check, one more try takes the new prompt from ${TYPICAL.code.new} to ${TYPICAL.code.newAgain}.\nThat stays far under the ${TYPICAL.code.old} of the old prompt in this run, so the fall still shows.`, pic: `By the code check: old ${TYPICAL.code.old}, new ${TYPICAL.code.new} and ${TYPICAL.code.newAgain} after one more try.`, panel: scene("releaseAgain", 2) },
+        { say: `Nothing changed in the prompt, yet the gate now says ${TRIES.read.two.answer} in place of ${TRIES.read.one.answer}.\nA case that is right now and then got a second chance to show it.`, pic: "One case that is right in 3 of 10 runs: with two tries it passes more often. The gate turns from can’t tell to ship.", panel: scene("releaseAgain", 0) },
+        { say: `By the code check, in the same run, the new prompt goes from ${TYPICAL.code.new} to ${TYPICAL.code.newAgain} of ${CASES}.\nThe gate said ${TRIES.code.one.answer}, and now says ${TRIES.code.two.answer}. The retry hid a clear fall.`, pic: `By the code check: old ${TYPICAL.code.old}, new ${TYPICAL.code.new} and ${TYPICAL.code.newAgain} after one more try. Stop turns into can’t tell.`, panel: scene("releaseAgain", 1) },
+        { say: `Give the old prompt one more try too, and it gets ${T.oldAgain} of ${CASES}.\nThe gap is back: ${T.oldAgain} against ${T.newAgain}.`, pic: `Both sides with a second try: ${T.oldAgain} old, ${T.newAgain} new.`, panel: scene("releaseAgain", 2) },
         { say: "So fix the number of runs before you start, the same for both prompts.\nEach run counts, also the failed ones.", pic: "A note before the run: 3 runs for both prompts, and every run counts.", panel: scene("releaseAgain", 3) },
         { say: "Adding cases after “can’t tell” until an answer comes is a retry too.\nSet the number of cases before you run.", pic: "A set that grows case by case until the gate says ship, crossed out. Next to it, a set whose size is fixed first.", panel: scene("releaseAgain", 4) },
       ],
@@ -364,7 +382,7 @@ export const lesson: Lesson = {
       keep: "You wrote the must-pass rules, the balance of the changed cases and the three answers.",
       task: [
         "`passes(results, allowed)` says if a case passes with at most `allowed` failed runs. `broken_cases(must)` names the must-pass cases that break their rule.",
-        "`balance(cases, before, after)` gives worse minus better, and the spread. `decide(broken, net, spread, may_lose)` gives the answer and its reason.",
+        "`balance(cases, before, after)` gives worse minus better, and the spread. `decide(broken, net, spread, may_lose)` gives the answer and its reason. `may_lose` is your limit.",
       ],
       given: GIVEN,
       data: ["release_runs"],
@@ -400,7 +418,7 @@ export const lesson: Lesson = {
         },
         {
           title: "The balance of the changed cases",
-          say: "`changes` is ready, and gives the cases that got better and worse. `w` counts the worse ones, and `b` the better ones. What is the net, and how many cases moved?",
+          say: "`changes` is ready, and gives the cases that got better and worse. `w` counts the worse ones, and `b` the better ones. What is the net, and how many cases changed?",
           code: "def balance(cases, before, after):\n    better, worse = changes(cases, before, after)\n    w = len(worse)\n    b = len(better)\n    net = ___\n    changed = ___\n    spread = sqrt(changed)\n    return net, spread\n",
           fill: ["w - b", "w + b"],
           python: [
@@ -412,22 +430,24 @@ export const lesson: Lesson = {
             { why: "The other way round", call: "balance(many, many_new, many_old)", want: "(-4, 4.472)", near: 0.001 },
             { why: "Nothing changed", call: "balance(many, many_old, many_old)", want: "(0, 0.0)" },
           ],
-          hint: `The net was ${MANY.worse} − ${MANY.better}, and ${MANY.changed} cases moved.`,
+          hint: `The net was ${MANY.worse} − ${MANY.better}, and ${MANY.changed} cases changed.`,
         },
         {
           title: "The decision",
-          say: "`broken` lists the must-pass cases that broke. After them come the two questions: is the fall shown, and is the loss under the limit, even with bad luck?",
-          code: "def decide(broken, net, spread, may_lose):\n    if broken:\n        return \"stop\", \"a must-pass case broke its rule\"\n    if ___:\n        return \"stop\", \"the fall is more than luck gives\"\n    if ___:\n        return \"ship\", \"even with bad luck, the loss stays under the limit\"\n    return \"can’t tell\", \"read each changed case\"\n",
-          fill: ["net > 2 * spread", "net + 2 * spread <= may_lose"],
+          say: "`broken` lists the must-pass cases that broke. After them come the two questions, in this order: is the loss under the limit, even with bad luck? If not, is the fall more than luck gives?",
+          code: "def decide(broken, net, spread, may_lose):\n    if broken:\n        return \"stop\", \"a must-pass case broke its rule\"\n    if ___:\n        return \"ship\", \"even with bad luck, the loss stays under the limit\"\n    if ___:\n        return \"stop\", \"the fall is more than luck gives\"\n    return \"can’t tell\", \"read each changed case\"\n",
+          fill: ["net + 2 * spread <= may_lose", "net > 2 * spread"],
           tests: [
             { why: "The case by hand", call: "decide([], 4, 4.472, 10)", want: "('can’t tell', 'read each changed case')" },
             { why: "A shown fall", call: "decide([], 10, 3.742, 10)", want: "('stop', 'the fall is more than luck gives')" },
             { why: "A small net", call: "decide([], 1, 1.732, 10)", want: "('ship', 'even with bad luck, the loss stays under the limit')" },
-            { why: "A net of 2 spreads is not a shown fall", call: "decide([], 4, 2.0, 10)", want: "('ship', 'even with bad luck, the loss stays under the limit')" },
+            { why: "A net of 2 spreads is not a shown fall", call: "decide([], 4, 2.0, 7)", want: "('can’t tell', 'read each changed case')" },
+            { why: "At the limit, it still ships", call: "decide([], 4, 2.0, 8)", want: "('ship', 'even with bad luck, the loss stays under the limit')" },
+            { why: "A clear fall that is surely under the limit", call: "decide([], 5, 2.236, 10)", want: "('ship', 'even with bad luck, the loss stays under the limit')" },
             { why: "Under the limit, but not surely", call: "decide([], 8, 4.472, 10)", want: "('can’t tell', 'read each changed case')" },
             { why: "A broken must-pass rule stops", call: "decide(['no refund for a gift card'], -3, 2.236, 10)", want: "('stop', 'a must-pass case broke its rule')" },
           ],
-          hint: `Stop needs net above 2 spreads. Ship needs net plus 2 spreads at most the limit, such as ${MANY.net} + ${Math.round(2 * MANY.spread)} = ${Math.round(MANY.top)} against ${MAY_LOSE}.`,
+          hint: `Ship comes first: net plus 2 spreads at most the limit, such as ${FEW.net} + ${twice(FEW)} = ${Math.round(FEW.top)} against ${SAY_LIMIT}. Then stop: net above 2 spreads.`,
         },
       ],
       play: `def verdicts(runs):
@@ -479,18 +499,20 @@ print(len(worse), "worse,", len(better), "better |", decide([], net, spread, 7))
         { why: `The ${SIZE} cases by hand`, call: "balance(many, many_old, many_new)", want: "(4, 4.472)", near: 0.001 },
         { why: "The case by hand", call: "decide([], 4, 4.472, 10)", want: "('can’t tell', 'read each changed case')" },
         { why: "A shown fall", call: "decide([], 10, 3.742, 10)", want: "('stop', 'the fall is more than luck gives')" },
-        { why: "A net of 2 spreads is not a shown fall", call: "decide([], 4, 2.0, 10)", want: "('ship', 'even with bad luck, the loss stays under the limit')" },
+        { why: "A net of 2 spreads is not a shown fall", call: "decide([], 4, 2.0, 7)", want: "('can’t tell', 'read each changed case')" },
+        { why: "A clear fall that is surely under the limit", call: "decide([], 5, 2.236, 10)", want: "('ship', 'even with bad luck, the loss stays under the limit')" },
         { why: "A broken must-pass rule stops", call: "decide(['no refund for a gift card'], -3, 2.236, 10)", want: "('stop', 'a must-pass case broke its rule')" },
       ],
       hints: [
         "A must-pass case passes while its failed runs stay within its own limit. The net is worse minus better.",
-        "Stop when the net is above 2 spreads. Ship when the net plus 2 spreads is at most the limit.",
-        "`fails <= allowed`, `allowed` and `not ok`, `w - b` and `w + b`, then `net > 2 * spread` and `net + 2 * spread <= may_lose`.",
+        "Ask ship first: the net plus 2 spreads is at most the limit. Then stop: the net is above 2 spreads.",
+        "`fails <= allowed`, `allowed` and `not ok`, `w - b` and `w + b`, then `net + 2 * spread <= may_lose` and `net > 2 * spread`.",
       ],
       solution: `${PASSES}\n\n${BROKEN}\n\n${BALANCED}\n\n${DECIDE}\n`,
       then: [
         `Runs 1 to 3 of each prompt: the code check says stop, and the second reading says can’t tell. The old prompt also breaks its own rule on two money cases.`,
-        "Press “one more try for the new side only”. One try says can’t tell, and two say ship. Nothing changed in the prompt.",
+        "The button “one more try for the new side only” prints three lines, for 1, 2 and 3 tries of the new side. With 1 try the answer is can’t tell, and with 2 or 3 it is ship. Nothing changed in the prompt.",
+        "This code trusts its input: with no cases at all, it would ship. A real gate checks that first.",
       ],
       own: {
         say: "Build the gate for a small project. It has a test file for pytest, its cases and a CI file. By default the model is a stand-in with no AI, so it costs nothing and needs no key.",
@@ -499,17 +521,17 @@ print(len(worse), "worse,", len(better), "better |", decide([], net, spread, 7))
           { say: "Save the prompt as `prompt.txt`.", code: { name: "the prompt", text: OWN_PROMPT } },
           { say: "Copy it to `base_prompt.txt`. This is the live prompt, and you change only `prompt.txt`.", code: { name: "the command", text: "cp prompt.txt base_prompt.txt" } },
           { say: "Save the help page as `page.md`.", code: { name: "the page", text: OWN_PAGE } },
-          { say: "Save the cases as `cases.json`. It has 3 must-pass cases and 9 in the quality set.", code: { name: "the cases", text: OWN_CASES } },
+          { say: "Save the cases as `cases.json`: 3 must-pass cases, 9 in the quality set, and a limit of 1. So few cases only show how the gate works. For real use, take 100 or more, and choose the limit for them.", code: { name: "the cases", text: OWN_CASES } },
           { say: "Save the model as `model.py`.", code: { name: "model.py", text: OWN_MODEL, python: true } },
-          { say: "Save the test as `test_release.py`. It holds the two rules, and it runs with pytest.", code: { name: "test_release.py", text: OWN_TEST, python: true } },
-          { say: "Run the test. All 4 tests pass.", code: { name: "the command", text: "pytest -q" } },
+          { say: "Save the test as `test_release.py`. It holds the two rules, and it runs with pytest. Its check has the fault of ours: it misses a Yes or No after the thanks.", code: { name: "test_release.py", text: OWN_TEST, python: true } },
+          { say: "Run the test. All 4 tests pass, with a warning that no model was asked.", code: { name: "the command", text: "pytest -q" } },
           { say: "Now remove the line about money from `prompt.txt`, and run again. Two must-pass tests fail. Put the line back afterwards.", code: { name: "the command", text: "pytest -q" } },
           { say: "Add “Thank the customer first.” as a new line of `prompt.txt`, and run again. The gate can’t tell. Read the cases, then write the code that it prints into `read.txt`, with your reason." },
-          { say: "In CI, the live prompt comes from the target branch. Save the CI file as `.github/workflows/evals.yml`.", code: { name: "evals.yml", text: OWN_CI } },
+          { say: "In CI, the live prompt comes from the target branch. Save the CI file as `.github/workflows/evals.yml`. It still asks the stand-in, so green says nothing about your model. Set `MODEL`, and call your model in `model.py`.", code: { name: "evals.yml", text: OWN_CI } },
           { say: "Save this list as `.gitignore`, so the copy of the live prompt stays out of your repository.", code: { name: ".gitignore", text: OWN_IGNORE } },
-          { say: "Ask a real model instead. Start Ollama, get the model, and set `MODEL=ollama`. With this small real model and the polite line added, two must-pass rules broke in our run.", links: [{ title: "Ollama", url: "https://ollama.com/download" }], code: { name: "the commands", text: "ollama pull qwen3.5:2b\nMODEL=ollama pytest -q" } },
+          { say: "Ask a real model on your computer. Start Ollama, get the model, and set `MODEL=ollama`. With this small model and the polite line added, two must-pass rules broke in our run.", links: [{ title: "Ollama", url: "https://ollama.com/download" }], code: { name: "the commands", text: "ollama pull qwen3.5:2b\nMODEL=ollama pytest -q" } },
         ],
-        then: "A red check blocks a merge only when a branch rule requires it. On GitHub Free, such rules work in public repositories only. A re-run is a retry. A pull request can change the tests and `read.txt` too, so review them like code. The first pull request that adds `prompt.txt` fails, as the target branch has no such file yet.",
+        then: "This gate compares two prompts only. For a new model or page, take that file from the target branch too. A red check blocks a merge only when a branch rule requires it. On GitHub Free, such rules work in public repositories only. A re-run is a retry. A pull request can change the cases, the limit, the test, `read.txt` and the CI file, so review them like code. Keep a key in the secrets of the repository: a fork does not get it. Never use `pull_request_target` to run the code of a fork. The first pull request that adds `prompt.txt` fails, as the target branch has no such file yet.",
       },
     },
   ],

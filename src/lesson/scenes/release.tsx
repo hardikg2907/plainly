@@ -13,6 +13,7 @@ export const ReleaseWhy = Waiting;
 export const ReleaseHand = Waiting;
 export const ReleaseRule = Waiting;
 export const ReleaseMust = Waiting;
+export const ReleaseTrust = Waiting;
 export const ReleaseCases = Waiting;
 export const ReleaseGrader = Waiting;
 export const ReleaseBlame = Waiting;

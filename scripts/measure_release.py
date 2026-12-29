@@ -6,7 +6,7 @@
 # With --ask, it asks qwen3.5:2b in Ollama again. A reading belongs to one reply, so a changed reply that
 # the code can't read gets "?", and the script names the ones to read.
 # The messages, pages and orders are those of src/data/replies-answers.json.
-import json, os, pathlib, re, sys, urllib.request
+import json, os, pathlib, random, re, sys, urllib.request
 from itertools import combinations
 from math import comb, exp, lgamma, log, sqrt
 
@@ -106,9 +106,14 @@ def mean_score(grader, side):
     return sum(map(sum, V[grader][side].values())) / RUNS
 
 
-def decide(worse, better, may_lose):
+def decide(worse, better, limit):
+    """Ship is asked first: a loss that is surely under the limit is allowed, also when it is shown."""
     net, spread = worse - better, sqrt(worse + better)
-    return "stop" if net > 2 * spread else "ship" if net + 2 * spread <= may_lose + 1e-9 else "cant"
+    return "ship" if net + 2 * spread <= limit + 1e-9 else "stop" if net > 2 * spread else "cant"
+
+
+def balance(worse, better, limit):
+    return {"worse": worse, "better": better, "net": worse - better, "spreads": 2 * sqrt(worse + better), "answer": decide(worse, better, limit)}
 
 
 def changed(before, after):
@@ -163,21 +168,32 @@ def sign_p(w, b):
 
 
 RULES = {
-    "no fall": lambda w, b, n: "ship" if w <= b else "stop",
-    "shown fall": lambda w, b, n: "stop" if w > b and sign_p(w, b) < 0.05 else "ship",
-    "three": lambda w, b, n: decide(w, b, round(n * 0.10)),
+    "no fall": lambda w, b, limit: "ship" if w <= b else "stop",
+    "shown fall": lambda w, b, limit: "stop" if w > b and sign_p(w, b) < 0.05 else "ship",
+    "three": decide,
 }
 
 
-def simulate(n, luck, fall):
-    out = {name: {"ship": 0.0, "stop": 0.0, "cant": 0.0} for name in RULES}
-    for w, b, p in outcomes(n, luck / 2 + fall, luck / 2):
-        for name, rule in RULES.items():
-            out[name][rule(w, b, n)] += p
-    return out
+def simulate(rule, answer, cases, luck, fall, limit=0):
+    return sum(p for w, b, p in outcomes(cases, luck / 2 + fall, luck / 2) if RULES[rule](w, b, limit) == answer)
 
 
-SIM = [{"cases": n, "luck": f, "fall": d, "rules": simulate(n, f, d)} for n in (50, 100) for f in (0.06, 0.15, 0.30) for d in (0.0, 0.04, 0.10)]
+# 23 of 100 cases that move by luck is what our runs show with 3 runs, and 10 in 100 is the lesson's limit.
+LUCK = 0.23
+SIM = {
+    "equalNoFall": simulate("no fall", "stop", 100, LUCK, 0),
+    "shownShips": simulate("shown fall", "ship", 50, LUCK, 0.04),
+    "cantEqual": simulate("three", "cant", 50, LUCK, 0, 5),
+    "stopsEqual": simulate("three", "stop", 100, LUCK, 0, 10),
+    "shipsNear": simulate("three", "ship", 100, LUCK, 0.04, 10),
+    "shipsFar": simulate("three", "ship", 100, LUCK, 0.10, 10),
+    "equalShips10": simulate("three", "ship", 100, LUCK, 0, 10),
+    "equalShips5": simulate("three", "ship", 100, LUCK, 0, 5),
+    # where the rule is too sure: few cases, and almost none that move by luck
+    "tooSure": simulate("three", "ship", 50, 0.02, 0.10, 5),
+}
+# How clear a fall is at least, when the rule says stop: the chance that luck alone gives it.
+STOP_P = max(sum(comb(w + b, k) for k in range(w, w + b + 1)) / 2 ** (w + b) for w in range(1, 80) for b in range(80) if w - b > 2 * sqrt(w + b))
 
 
 # ---- How many cases until the sign test shows a fall in 8 of 10 tries.
@@ -219,8 +235,9 @@ def two_of_three(p):
     return 3 * p * p - 2 * p ** 3
 
 
-MUST = {"cases": 20, "right": 0.95, "weak": 0.7}
-MUST.update(one=MUST["right"] ** 20, twoOfThree=two_of_three(MUST["right"]) ** 20, weakPasses=two_of_three(MUST["weak"]))
+MUST = {"cases": 20, "right": 0.95, "shaky": 0.9}
+# one: one run each. twoOfThree: 3 runs, 1 may fail. strict: 3 runs, none may fail. shakyPasses: one case under the strict rule.
+MUST.update(one=MUST["right"] ** 20, twoOfThree=two_of_three(MUST["right"]) ** 20, strict=MUST["right"] ** 60, shakyPasses=MUST["shaky"] ** 3)
 
 
 # ---- One typical run of each side, and a second try: the next run of each failed case.
@@ -235,10 +252,42 @@ def retried(grader, side, tries):
 
 
 TYPICAL = 1
+def on_runs(grader, old_runs, new_runs):
+    """The balance when a case of each side is right in most of the runs named here."""
+    return balance(*changed(majority(grader, "old", old_runs), majority(grader, "new", new_runs)), LIMIT)
+
+
+def with_tries(grader, tries):
+    before = [V[grader]["old"][c][TYPICAL] for c in CASES]
+    after = [any(V[grader]["new"][c][TYPICAL + i] for i in range(tries)) for c in CASES]
+    return balance(*changed(before, after), LIMIT)
+
+
+def verdicts(side, case):
+    """How many of the replies of one case are right, wrong and without a clear answer."""
+    row = kept["cases"][case]
+    marks = [row["read"][side][n] if code_check(case, t) == "unread" else code_check(case, t)[0] for n, t in enumerate(row[side])]
+    return {"right": marks.count("r"), "wrong": marks.count("w"), "unclear": marks.count("n")}
+
+
+def fall_range(grader, draws=10_000):
+    """A 95% range for the fall in cases, by drawing the cases again. A fixed seed, so it repeats."""
+    gaps = [(sum(V[grader]["old"][c]) - sum(V[grader]["new"][c])) / RUNS for c in CASES]
+    draw = random.Random(1)
+    totals = sorted(sum(draw.choices(gaps, k=len(gaps))) for _ in range(draws))
+    return [totals[int(0.025 * draws)], totals[int(0.975 * draws) - 1]]
+
+
+# The limit of our runs: 10 in 100 of the cases.
+LIMIT = round(len(CASES) * 0.10)
 # The money cases are picked after the run, as an example of rules that the old prompt breaks.
 MONEY = ["a005", "a006", "a008", "a009", "a021", "a022", "a043", "a100"]
 by_three = lambda ahead, behind: [c for c in CASES if sum(V["read"][ahead][c]) - sum(V["read"][behind][c]) >= 3]
 unread = {s: sum(code_check(c, t) == "unread" for c in CASES for t in kept["cases"][c][s]) for s in SIDES}
+marks = {name: {s: "".join(kept["cases"][c][name][s] for c in CASES) for s in SIDES} for name in ("read", "second")}
+graded_new = {k: marks["read"]["new"].count(k[0] if k != "unclear" else "n") for k in ("right", "wrong", "unclear")}
+pairs = [(a, b) for s in SIDES for a, b in zip(marks["read"][s], marks["second"][s]) if a != "."]
+strict_red = 1 - comb(sum(V["read"]["old"]["a006"]), 3) / comb(RUNS, 3)
 reply = lambda side, run, case: {"message": asked[case]["message"], "reply": kept["cases"][case][side][run - 1].strip(),
                                  "code": code_check(case, kept["cases"][case][side][run - 1])}
 
@@ -251,21 +300,30 @@ SHOWN.write_text(json.dumps({
     "score": {g: {s: mean_score(g, s) for s in SIDES} for g in V},
     "unread": unread,
     "flips": {s: [flips("read", s, k) for k in (1, 3, 5)] for s in SIDES},
-    "chair": {s: {"right": sum(V["read"][s]["a006"]), "wrong": RUNS - sum(V["read"][s]["a006"])} for s in SIDES},
+    "gradedNew": graded_new,
+    "agreed": {"same": sum(a == b for a, b in pairs), "of": len(pairs)},
+    "chair": {s: verdicts(s, "a006") for s in SIDES},
+    # how often "no failed run of 3" is red for the chair with the old prompt, over every choice of 3 runs
+    "chairRed": strict_red,
     "better": {"new": len(by_three("new", "old")), "old": len(by_three("old", "new"))},
     "money": {"page": len(MONEY), "right": [sum(V["read"]["old"][c]) for c in MONEY],
               "allRight": sum(all(V["read"]["old"][c]) for c in CASES)},
     "shown": {"card": reply("new", 3, "a006"), "oldChair": reply("old", 1, "a006"),
               "unreadRight": reply("new", 2, "a073"), "passedWrong": reply("old", 1, "a022")},
-    "gate": {name: gate_tries(g, a, b, 3, round(len(CASES) * 0.10)) for name, g, a, b in
+    "limit": LIMIT,
+    "firstRuns": {g: on_runs(g, range(3), range(3)) for g in ("code", "read")},
+    "tries": {g: {"one": with_tries(g, 1), "two": with_tries(g, 2)} for g in ("code", "read")},
+    "fallRange": {g: fall_range(g) for g in ("code", "read")},
+    "gate": {name: gate_tries(g, a, b, 3, LIMIT) for name, g, a, b in
              (("code", "code", "old", "new"), ("read", "read", "old", "new"), ("same", "read", "old", "old"))},
     "typical": {g: {"old": one_run(g, "old", TYPICAL), "new": one_run(g, "new", TYPICAL),
                     "newAgain": one_run(g, "new", TYPICAL, 2), "oldAgain": one_run(g, "old", TYPICAL, 2)} for g in ("code", "read")},
     "retry": {g: {s: [retried(g, s, t) for t in (1, 2)] for s in SIDES} for g in ("code", "read")},
+    "luck": LUCK,
     "sim": SIM,
+    "stopP": STOP_P,
     "needed": {"alone": needed(0.04, 0.04), "moving": needed(0.20, 0.04), "seen50": power(50, 0.04, 0.04)},
     "must": MUST,
-    "calls": len(CASES) * 3 * 2,
 }, ensure_ascii=False, indent=1) + "\n")
 
 BUILD.write_text(json.dumps({g if g == "code" else "reading": {s: {c: [int(x) for x in V[g][s][c]] for c in CASES} for s in SIDES}
