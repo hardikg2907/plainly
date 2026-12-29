@@ -1,13 +1,15 @@
 import { ArrowDownIcon, ArrowRightIcon, CheckIcon, CopyIcon, EyeIcon, LockIcon, PlusIcon, RepeatIcon, ThumbsDownIcon, ThumbsUpIcon, UserRoundIcon, XIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { APPS, CLICKERS, CLICKS, COMPLAINTS, DAILY, EARLIER, HOURS, PER, PUBLISHED, QUIET } from "./live.data";
+import { APPS, CLICKERS, CLICKS, COMPLAINTS, DAILY, EARLIER, HAND, HOURS, JUDGE_TEST, PER, PUBLISHED, QUIET } from "./live.data";
 import { Alert, Days, Field, Judge, Person, spread } from "./live-parts";
 import { ARROW, Down } from "./parts";
 import { BlankCard, Caption, CaseCard, Message, ModelReply, Scene, Slot, Unread } from "./reply-parts";
 import { Bars, now, range, Say, Ticks, Title, wait } from "./shapes";
 
 const num = (n: number) => n.toLocaleString("en-US");
+/** For a small picture in a large panel. */
+const LARGE = "min-[900px]:!text-[1.55em] min-[1200px]:!text-[1.75em]";
 const Arrow = () => <ArrowRightIcon aria-hidden="true" className="size-[1.1em] shrink-0 text-muted-foreground" />;
 const Small = ({ children, className, ms }: { children: ReactNode; className?: string; ms?: number }) => <p className={cn("t-small font-semibold", ms !== undefined && "sc-fade", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</p>;
 const Box = ({ children, on, dashed, className, ms }: { children: ReactNode; on?: boolean; dashed?: boolean; className?: string; ms?: number }) => (
@@ -163,12 +165,15 @@ const Parts = ({ head, parts, ms }: { head: string; parts: string[]; ms: number 
     {parts.map((part) => <p key={part} className="t-small w-full rounded border bg-card px-[0.3em]">look at: <b className="font-semibold">{part}</b></p>)}
   </Box>
 );
+/** Say marks of one month, at their places from 0 to 100, and complaints that rise in it. */
+const CHANGES = [["release", 14], ["settings", 38], ["page", 58], ["status page", 84]] as const;
+const RISE = [2, 2, 3, 2, 3, 3, 5, 6, 8, 9, 10, 11];
 /** Say counts: two groups of fails, before and now. */
 const GROUPS = [["gift cards", 0, 5, "new"], ["hard questions", 3, 8, "grew"]] as const;
 export function LiveMoved({ at }: { at: number }) {
   if (at === 0) return <Scene><Caption>two ways a search starts</Caption><Starts /></Scene>;
   if (at <= 2) return (
-    <Scene className="text-left">
+    <Scene className={cn("text-left", LARGE)}>
       <Title className="!mb-0">Say: complaints per 1,000 chats</Title>
       <div className="w-full">
         <Bars label="5em" room="2em" rows={RATES.slice(0, at).map(([month, per]) => ({ label: month, value: per / 8, text: per, tone: at === 2 && month === "February" ? "quiet" : "ink", id: month }))} />
@@ -181,10 +186,12 @@ export function LiveMoved({ at }: { at: number }) {
       <Message>say: “You told me 60 days. It is 30.”</Message>
       <Box ms={200} className="w-full !text-left"><p className="t-small font-semibold">its trace</p><p className="t-small">message, pages, settings, model version, reply</p></Box>
       <div {...now(true)} className="w-full pt-[0.4em] text-left">
-        <Small className="mb-[0.3em]">what changed?</Small>
-        <ul className="grid grid-cols-2 gap-[0.3em]">
-          {["releases", "settings", "pages", "provider’s status page"].map((thing, i) => <li key={thing}><Slot ms={400 + i * 120}>{thing}</Slot></li>)}
-        </ul>
+        <Small className="mb-[0.3em]">March: complaints, and what changed</Small>
+        <div aria-hidden="true" className="relative h-[3.6em] border-b border-muted-foreground">
+          {CHANGES.map(([, day], i) => <span key={day} className="sc-fade absolute top-0 bottom-0 w-0 border-l border-dashed border-muted-foreground" style={{ left: `${day}%`, ...wait(400 + i * 120) }} />)}
+          {RISE.map((n, i) => <i key={i} className="sc-fade absolute block size-[0.45em] -translate-x-1/2 translate-y-1/2 rounded-full bg-foreground" style={{ left: `${(100 * (i + 0.5)) / RISE.length}%`, bottom: `${8 * n}%`, ...wait(i * 60) }} />)}
+        </div>
+        <ul className="relative h-[1.5em]">{CHANGES.map(([thing, day], i) => <li key={thing} className="t-small sc-fade absolute -translate-x-1/2 font-semibold whitespace-nowrap" style={{ left: `${day}%`, ...wait(400 + i * 120) }}>{thing}</li>)}</ul>
       </div>
     </Scene>
   );
@@ -201,6 +208,9 @@ export function LiveMoved({ at }: { at: number }) {
     <Scene>
       <Paths lit={0} />
       <Caption>cases that passed before now fail: compare their traces</Caption>
+      <div className="grid w-full grid-cols-2 gap-[0.6em]">
+        {([["old trace", "30 days"], ["new trace", "14 days"]] as const).map(([name, days], i) => <Box key={name} ms={100 + i * 100} className="t-small"><p className="text-muted-foreground">{name}, its page</p><p>returns: <b className="rounded-[2px] font-semibold outline-2 outline-offset-1 outline-foreground">{days}</b></p></Box>)}
+      </div>
       <div className="grid w-full grid-cols-2 items-start gap-[0.6em]">
         <Parts head="another page text" parts={["pages", "search"]} ms={200} />
         <Parts head="same page text" parts={["model", "its servers", "your settings"]} ms={500} />
@@ -283,7 +293,7 @@ export function LiveSample({ at }: { at: number }) {
   if (at === 4) return (
     <Scene>
       <Days dots={[...EARLIER.map((share, i) => ({ day: i + 1, share, grey: true })), { day: EARLIER.length + 1, share: (100 * DAILY.passed) / DAILY.picked, big: true }]} step={120}>
-        <span {...now(true)} className="sc-in absolute font-semibold whitespace-nowrap" style={{ left: "18%", top: "35%", ...wait(1100) }}>today: {DAILY.passed} of {DAILY.picked}, {Math.round((100 * DAILY.passed) / DAILY.picked)}%</span>
+        <span {...now(true)} className="sc-in absolute font-semibold whitespace-nowrap" style={{ left: "18%", top: "55%", ...wait(1100) }}>today: {DAILY.passed} of {DAILY.picked}, {Math.round((100 * DAILY.passed) / DAILY.picked)}%</span>
       </Days>
       <Caption>say the days before. One dot for each day.</Caption>
     </Scene>
@@ -312,6 +322,8 @@ export function LiveSample({ at }: { at: number }) {
           {["the page", "the message", "the reply"].map((part) => <p key={part} className="t-small w-full rounded border bg-card px-[0.3em]">{part}</p>)}
         </Box>
       </div>
+      <Field count={JUDGE_TEST.bad} columns={17} marked={spread(JUDGE_TEST.bad, JUDGE_TEST.caught)} label={`${JUDGE_TEST.caught} of ${JUDGE_TEST.bad} bad replies caught`} className="max-w-[11em]" />
+      <Small ms={800}>in our test: the judge caught {JUDGE_TEST.caught} of {JUDGE_TEST.bad} replies that AI agents graded as bad</Small>
     </Scene>
   );
   const most = Math.max(...HOURS);
@@ -326,7 +338,7 @@ export function LiveSample({ at }: { at: number }) {
         ))}
       </div>
       <Days className="pt-[0.4em]" dots={[...EARLIER, 88].map((share, i) => ({ day: i + 1, share, grey: i < EARLIER.length, big: i === EARLIER.length }))}>
-        <span className="sc-fade absolute font-semibold whitespace-nowrap" style={{ left: "18%", top: "35%", ...wait(800) }}>today’s dot barely moves</span>
+        <span className="sc-fade absolute font-semibold whitespace-nowrap" style={{ left: "18%", top: "60%", ...wait(800) }}>today’s dot barely moves</span>
       </Days>
     </Scene>
   );
@@ -392,9 +404,12 @@ export function LiveUsers({ at }: { at: number }) {
 
 /* ---------- what a click count says ---------- */
 const Replies = () => (
-  <div className="t-small flex h-[1.8em] overflow-hidden rounded-[0.25em] border border-muted-foreground font-semibold">
-    <span className="flex items-center justify-center gap-[0.3em] bg-foreground/10" style={{ width: `${(100 * APPS.good) / (APPS.good + APPS.bad)}%` }}><CheckIcon aria-hidden="true" className="size-[1em] text-good" strokeWidth={3} />{APPS.good} good</span>
-    <span className="flex flex-1 items-center justify-center border-l-[2px] border-foreground"><XIcon aria-label={`${APPS.bad} bad`} className="size-[1em] text-bad" strokeWidth={3} /></span>
+  <div className="t-small flex items-center gap-[0.4em] font-semibold">
+    <div className="flex h-[1.8em] flex-1 overflow-hidden rounded-[0.25em] border border-muted-foreground">
+      <span className="flex items-center justify-center gap-[0.3em] bg-foreground/10" style={{ width: `${(100 * APPS.good) / (APPS.good + APPS.bad)}%` }}><CheckIcon aria-hidden="true" className="size-[1em] text-good" strokeWidth={3} />{APPS.good} good</span>
+      <span className="flex flex-1 items-center justify-center border-l-[2px] border-foreground"><XIcon aria-label="bad" className="size-[1em] text-bad" strokeWidth={3} /></span>
+    </div>
+    {APPS.bad}
   </div>
 );
 const Clicks = ({ ups, downs, share }: { ups: number; downs: number; share: number }) => (
@@ -406,7 +421,7 @@ const Clicks = ({ ups, downs, share }: { ups: number; downs: number; share: numb
     <p className="t-small"><b className="font-semibold">{ups} up, {downs} down: {share}% up</b></p>
   </div>
 );
-const ASKS = [["app A", "a button under each reply", CLICKS.a], ["app B", "asks when a chat is solved", CLICKS.b]] as const;
+const ASKS = [["app A", "a button under each reply", APPS.a, CLICKS.a], ["app B", "asks when a chat is solved", APPS.b, CLICKS.b]] as const;
 export function LiveClicks({ at }: { at: number }) {
   if (at === 3) return (
     <Scene>
@@ -418,11 +433,11 @@ export function LiveClicks({ at }: { at: number }) {
   return (
     <Scene className="text-left">
       <Caption>say both apps write {APPS.good} good and {APPS.bad} bad replies</Caption>
-      {ASKS.map(([app, how, clicks], i) => (
+      {ASKS.map(([app, how, rates, clicks], i) => (
         <div key={app} className={cn("w-full rounded-lg border bg-card px-[0.7em] py-[0.4em]", at === i + 1 && "border-[1.5px] border-foreground")}>
           <p className="t-small"><b className="font-semibold">{app}</b>{at ? `: ${how}` : ""}</p>
           <Replies />
-          {at > i ? <Clicks {...clicks} /> : null}
+          {at > i ? <><p className="t-small">happy: {rates.up} in 100 click. Unhappy: {rates.down} in 100.</p><Clicks {...clicks} /></> : null}
         </div>
       ))}
     </Scene>
@@ -448,7 +463,7 @@ const WHOLE: ReactNode[] = [
     </div>
   </>,
   <>
-    <Days low dots={DROP} />
+    <Days low dots={DROP} levels={[{ at: 100 * HAND.line, label: "line", kind: "alert" }]} bells={[{ day: DROP.find((d) => d.share < 100 * HAND.line)!.day, label: "alert" }]} />
     <p className="t-small font-semibold">read complaints, look at what changed, run the test set</p>
     <div className="grid w-full grid-cols-2 gap-[0.5em]"><Slot on>it fell: compare traces</Slot><Slot on>it did not: read today’s fails</Slot></div>
   </>,

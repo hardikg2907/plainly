@@ -38,6 +38,9 @@ export const CLICKS = { a: clicks(APPS.a), b: clicks(APPS.b) };
 /** Out of 100 replies on a normal week, what the judge passes. */
 export const JUDGED = { good: 100 * NORMAL * JUDGE.tpr, bad: 100 * (1 - NORMAL) * (1 - JUDGE.tnr) };
 
+/** What our small judge caught in our test, of the replies that AI agents graded as bad. */
+export const JUDGE_TEST = { caught: 8, bad: 51 };
+
 /** What two sources report. docs/SOURCES.md has their words. */
 export const PUBLISHED = { march: 84, june: 51, affected: 16, older: { march: 49.6, june: 76.2 } };
 
@@ -67,7 +70,9 @@ export const WEEKLY = QUIET.map((_, i) => Array.from({ length: WINDOW }, (_, j) 
 /** Say numbers: days on which the true quality moves, so that high and low days come in runs. */
 export const RUNS = [91, 92, 94, 93, 94, 95, 92, 91, 88, 86, 85, 87, 86, 84, 87, 89, 91, 93, 94, 95, 92, 89, 85, 82, 79, 83, 88, 91, 93, 92];
 /** Say numbers: days after a small fall, where one day ends under the line. */
-export const UNLUCKY = [86, 84, 87, 83, 85, 88, 84, 86, 82, 85, 87, 84, 86, 80];
+export const UNLUCKY = [87, 85, 88, 84, 86, 89, 85, 87, 83, 86, 88, 85, 87, 80];
+/** Say numbers: a true quality that moves a little and stays high or low for some days. */
+export const MOVES = [90, 91, 92, 93, 92, 91, 90, 88, 86, 85, 85, 87, 89, 91, 92, 93, 92, 91, 90];
 /** Say numbers: the shares of the days before today, with 50 graded replies each. */
 export const EARLIER = [88, 92, 90, 86, 94, 90, 92];
 /** Say numbers: replies that say “I don’t know”, hour by hour. */

@@ -1,8 +1,8 @@
 import { ArrowDownIcon, ArrowUpIcon, BellIcon, ShieldIcon, Undo2Icon, UserRoundIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BOTH, CASES, CHOOSE, DAILY, DAY, ERRORS, FELL, GROUP, HAND, JUDGE, JUDGE_QUIET, JUDGED, LESS, LINES, MONTHS, MOVING, NAIVE, NORMAL, QUIET, RULES, RUNS, SIZES, SMALL_FALL, TWO_PILES, UNLUCKY, WEEK, WEEKLY, WINDOW } from "./live.data";
-import { Days, DAYS, Judge, Person, spread } from "./live-parts";
+import { BOTH, CASES, CHOOSE, DAILY, DAY, ERRORS, FELL, GROUP, HAND, JUDGE, JUDGE_QUIET, JUDGED, LESS, LINES, MONTHS, MOVES, MOVING, NAIVE, NORMAL, QUIET, RULES, RUNS, SIZES, SMALL_FALL, TWO_PILES, UNLUCKY, WEEK, WEEKLY, WINDOW } from "./live.data";
+import { Days, DAYS, down, Judge, Person, spread, tall } from "./live-parts";
 import { Down, Sheet } from "./parts";
 import { Caption, CaseCard, HelpPage, ModelReply, Scene, Slot, Unread } from "./reply-parts";
 import { Bars, Formula, now, range, Say, Ticks, Title, wait } from "./shapes";
@@ -11,6 +11,8 @@ const percent = (share: number) => Math.round(share * 1000) / 10;
 const rounded = (n: number) => Math.round(n * 10) / 10;
 const P = percent(NORMAL), F = percent(FELL), L = percent(LESS), LINE = percent(HAND.line), SEEN = percent(JUDGE.seen);
 const [SMALL, MID, BIG] = SIZES as [number, number, number];
+/** For a small picture in a large panel. */
+const LARGE = "min-[900px]:!text-[1.55em] min-[1200px]:!text-[1.75em]";
 /** The day after which quality is lower, in the pictures of a fall. */
 const FALL = DAYS / 2;
 const fallTo = (before: number, after: number): [number, number][] => [[0, before], [FALL, before], [FALL, after], [DAYS, after]];
@@ -20,8 +22,10 @@ const Small = ({ children, className, ms }: { children: ReactNode; className?: s
 const Box = ({ children, on, dashed, className, ms }: { children: ReactNode; on?: boolean; dashed?: boolean; className?: string; ms?: number }) => (
   <div {...now(!!on)} className={cn("rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.7em] py-[0.35em] text-center", on && "border-[2.5px] border-foreground bg-accent", dashed && "border-dashed", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</div>
 );
-const inPlot = (day: number, share: number) => ({ left: `${(100 * day) / DAYS}%`, top: `${(100 * (100 - share)) / 65}%` });
-const Note = ({ day, share, children, ms = 600 }: { day: number; share: number; children: ReactNode; ms?: number }) => <span className="sc-fade absolute -translate-y-1/2 font-semibold whitespace-nowrap" style={{ ...inPlot(day, share), ...wait(ms) }}>{children}</span>;
+/** The lowest number on the axis of the one picture with a deep fall. */
+const DEEP = 35;
+const inPlot = (day: number, share: number, floor?: number) => ({ left: `${(100 * day) / DAYS}%`, top: down(share, floor) });
+const Note = ({ day, share, floor, children, ms = 600 }: { day: number; share: number; floor?: number; children: ReactNode; ms?: number }) => <span className="sc-fade absolute -translate-y-1/2 font-semibold whitespace-nowrap" style={{ ...inPlot(day, share, floor), ...wait(ms) }}>{children}</span>;
 
 /* ---------- why not wait ---------- */
 /** Say counts: complaints a day, and the days of the first reports of a fault. */
@@ -98,10 +102,11 @@ export function LiveTraps({ at }: { at: number }) {
     </Scene>
   );
   return (
-    <Scene>
+    <Scene className={LARGE}>
       <div className="grid w-full grid-cols-2 items-stretch gap-[0.6em]">
         <Box ms={0} className="flex flex-col gap-[0.4em]"><p className="t-small font-semibold">a test with its own copy</p><p className="t-small rounded border bg-card">returns: 30 days</p><p className="t-small"><Say tone="ok">passes</Say></p></Box>
         <Box ms={400} on className="flex flex-col gap-[0.4em]"><p className="t-small font-semibold">your app searches</p><p className="t-small rounded border bg-card">returns: 14 days</p><p className="t-small font-semibold">the page changed</p></Box>
+        <p {...now(true)} className="t-small sc-in rounded border-[1.5px] border-foreground bg-accent px-[0.4em] font-semibold" style={wait(800)}>this pass is the mistake</p>
       </div>
     </Scene>
   );
@@ -109,14 +114,19 @@ export function LiveTraps({ at }: { at: number }) {
 
 /* ---------- where to draw the line ---------- */
 const [LOW, HIGH] = HAND.busy as [number, number];
+/** The quiet day that falls under the line in one picture. */
+const UNDER = 44;
 const outside = (share: number) => share < LOW || share > HIGH;
 const normal = { at: P, label: `normal ${P}%`, kind: "normal" as const };
-const Band = ({ low, high }: { low: number; high: number }) => <span aria-hidden="true" data-band className="sc-fade absolute inset-x-0 border-y border-muted-foreground bg-foreground/10" style={{ top: inPlot(0, high).top, height: `${(100 * (high - low)) / 65}%`, ...wait(400) }} />;
+const Band = ({ low, high }: { low: number; high: number }) => <span aria-hidden="true" data-band className="sc-fade absolute inset-x-0 border-y border-muted-foreground bg-foreground/10" style={{ top: inPlot(0, high).top, height: tall(high - low), ...wait(400) }} />;
 const WORKING = [`${NORMAL} × ${rounded(1 - NORMAL)} = 0.09`, `0.09 ÷ ${HAND.graded} = 0.0009`, `√0.0009 = ${HAND.error.toFixed(2)}`];
 export function LiveLine({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <Days dots={quiet.map((d) => ({ ...d, grey: !outside(d.share), big: outside(d.share) }))} levels={[{ at: HIGH, label: `${HIGH}%`, kind: "normal" }, { at: LOW, label: `${LOW}%`, kind: "normal" }]} />
+      <Days dots={quiet.map((d, i) => ({ ...d, grey: i > 1 && !outside(d.share), big: outside(d.share) }))}>
+        <Band low={LOW} high={HIGH} />
+        {HAND.busy.map((share, i) => <Note key={share} day={1} share={i ? share + 3.5 : share - 6} ms={500}>{share}</Note>)}
+      </Days>
       <Small ms={800}>say quiet days, {HAND.graded} graded on each. Large dots: outside {LOW}% to {HIGH}%, {QUIET.filter(outside).length} of {QUIET.length} days.</Small>
     </Scene>
   );
@@ -133,7 +143,7 @@ export function LiveLine({ at }: { at: number }) {
   if (at === 2) return (
     <Scene>
       <Days levels={[normal, line]}>
-        <span aria-hidden="true" className="sc-fade absolute w-0 border-l-2 border-foreground" style={{ ...inPlot(6, P), height: `${(100 * (P - LINE)) / 65}%`, ...wait(400) }} />
+        <span aria-hidden="true" className="sc-fade absolute w-0 border-l-2 border-foreground" style={{ ...inPlot(6, P), height: tall(P - LINE), ...wait(400) }} />
         <Note day={8} share={(P + LINE) / 2}>{ERRORS} × {percent(HAND.error)} = {rounded(P - LINE)} points</Note>
       </Days>
       <Small ms={700}>{ERRORS} standard errors under normal</Small>
@@ -150,7 +160,7 @@ export function LiveLine({ at }: { at: number }) {
   );
   if (at === 4) return (
     <Scene>
-      <Days dots={quiet} levels={[normal, line]} />
+      <Days dots={quiet.map((d) => (d.day === UNDER ? { ...d, share: LINE - 3, alert: true } : d))} levels={[normal, line]} bells={[{ day: UNDER, label: "false alarm" }]} />
       <Small ms={900}>every day, luck gets one more try</Small>
       <Caption ms={1100}>under the line with no change: a false alarm</Caption>
     </Scene>
@@ -177,16 +187,16 @@ export function LiveLine({ at }: { at: number }) {
 export function LiveMany({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <Days paths={[fallTo(P, F)]} spans={[after]} levels={[{ at: LINES.small, label: <>more<br />graded</>, kind: "alert" }, { at: LINES.few, label: <>few<br />graded</>, kind: "old" }]}>
+      <Days paths={[fallTo(P, F)]} spans={[after]} levels={[{ at: LINES.week20, label: <>more<br />graded</>, kind: "alert" }, { at: LINES.few, label: <>few<br />graded</>, kind: "old" }]}>
         <Note day={2} share={P + 5}>normal {P}%</Note>
         <Note day={FALL + 2} share={F + 6}>{F}%</Note>
-        <span className="sc-in absolute -translate-x-1/2" style={{ ...inPlot(20, LINES.small - 0.5), ...wait(600) }}><ArrowUpIcon aria-label="the line moves up" className="size-[1.6em]" /></span>
+        <span className="sc-in absolute -translate-x-1/2" style={{ ...inPlot(20, LINES.week20 - 3), ...wait(600) }}><ArrowUpIcon aria-label="the line moves up" className="size-[1.6em]" /></span>
       </Days>
       <Small ms={800}>more graded replies move the line up</Small>
     </Scene>
   );
   if (at === 1) return (
-    <Scene>
+    <Scene className={LARGE}>
       <Sheet head={["fall to", "graded a day", "half by day", "9 of 10 by day"]} rows={[FELL, LESS].map((to, i) => [`${percent(to)}%`, CHOOSE[i]!.graded, CHOOSE[i]!.half, CHOOSE[i]!.nine])} />
       <Caption ms={400}>normal {P}%, line over {WINDOW} days, simulated</Caption>
     </Scene>
@@ -194,8 +204,8 @@ export function LiveMany({ at }: { at: number }) {
   const shares = UNLUCKY.map((share, i) => ({ day: i + 1, share, alert: share < LINE }));
   return (
     <Scene>
-      <Days dots={shares} step={90} levels={[{ at: L + 1, label: "new share", kind: "normal" }, { at: LINE, label: `line ${LINE}%`, kind: "alert" }]} bells={[{ day: shares.length, label: "one unlucky day" }]} />
-      <Caption ms={900}>say days after a small fall</Caption>
+      <Days dots={shares} step={90} levels={[{ at: L + 1, label: <>new share<br />{L + 1}%</>, kind: "normal" }, { at: LINE, label: `line ${LINE}%`, kind: "alert" }]} bells={[{ day: shares.length, label: "one unlucky day" }]} />
+      <Caption ms={900}>say days after a small fall. The line is for one day of {HAND.graded} replies.</Caption>
     </Scene>
   );
 }
@@ -206,7 +216,7 @@ export function LiveNaive({ at }: { at: number }) {
   return (
     <Scene>
       <Days levels={[normal, naive]}>
-        {at === 1 ? <span {...now(true)} aria-label="how often does it alert?" className="sc-in absolute -translate-1/2 text-[3em] leading-none font-semibold" style={{ ...inPlot(30, 65), ...wait(400) }}>?</span> : null}
+        {at === 1 ? <span {...now(true)} aria-label="how often does it alert?" className="sc-in absolute -translate-1/2 text-[3em] leading-none font-semibold" style={{ ...inPlot(30, 77), ...wait(400) }}>?</span> : null}
       </Days>
       {at === 1 ? <Small ms={600}>simulated days: each reply passes with probability {NORMAL}</Small> : <Small ms={600}>“alert when a day is under {percent(NAIVE.line)}%”</Small>}
     </Scene>
@@ -236,7 +246,7 @@ export function LiveFall({ at }: { at: number }) {
   );
   return (
     <Scene className="text-left">
-      <Days low levels={[{ at: LINES.week20, label: `${WINDOW} days`, kind: "alert" }, { at: LINES.one, label: "single day", kind: "alert" }]} />
+      <Days low levels={[{ at: LINES.week20, label: <>{WINDOW} days<br />{rounded(LINES.week20)}%</>, kind: "alert" }, { at: LINES.one, label: <>single day<br />{rounded(LINES.one)}%</>, kind: "alert" }]} />
       <Title className="!mb-0">Quiet spans of 100 with a false alarm</Title>
       <div className="w-full"><Bars label="6.5em" room="2.4em" thick="1.2em" gap="0.35em" rows={[{ label: "single days", value: RULES[1]!.quiet / 100, text: RULES[1]!.quiet, tone: "quiet" }, { label: `${WINDOW} days`, value: RULES[2]!.quiet / 100, text: RULES[2]!.quiet, tone: "quiet" }, { label: "both lines", value: BOTH.quiet / 100, text: BOTH.quiet, strong: true }]} /></div>
     </Scene>
@@ -253,9 +263,11 @@ export function LiveBreaks({ at }: { at: number }) {
     </Scene>
   );
   if (at === 1) return (
-    <Scene className="text-left">
-      <Title className="!mb-0">Quality moves: quiet spans of 100 with a false alarm</Title>
-      <div className="w-full"><Bars label="6em" room="2.4em" rows={SIZES.map((n, i) => ({ label: `${n} a day`, value: MOVING.quiet[i]! / 100, text: MOVING.quiet[i], tone: i === 2 ? "ink" : "quiet", strong: i === 2 }))} /></div>
+    <Scene className="!gap-[0.3em] text-left">
+      <Days low paths={[MOVES.map((share, i) => [(i * DAYS) / (MOVES.length - 1), share])]} levels={[{ at: LINES.week, label: `${BIG} a day`, kind: "alert" }, { at: LINES.week20, label: `${SMALL} a day`, kind: "old" }]} />
+      <Small ms={500}>The line stands closer to normal, so a small move crosses it.</Small>
+      <p className="t-small w-full font-semibold">quiet spans of 100 with a false alarm</p>
+      <div className="w-full"><Bars label="6em" room="2.4em" thick="1.1em" gap="0.3em" rows={SIZES.map((n, i) => ({ label: `${n} a day`, value: MOVING.quiet[i]! / 100, text: MOVING.quiet[i], tone: i === 2 ? "ink" : "quiet", strong: i === 2 }))} /></div>
       <Caption>true quality moves by about {percent(MOVING.spread)} points, simulated</Caption>
     </Scene>
   );
@@ -270,7 +282,7 @@ export function LiveBreaks({ at }: { at: number }) {
   );
   return (
     <Scene>
-      <Days dots={[...range(9).map((i) => ({ day: (i + 1) * 4, share: 100, grey: true })), { day: 40, share: 100 - 100 / SMALL, alert: true }]} step={90} levels={[{ at: 100, label: "line 100%", kind: "alert" }]} bells={[{ day: 40, label: `1 of ${SMALL} fails` }]} />
+      <Days top={103} dots={[...range(9).map((i) => ({ day: (i + 1) * 4, share: 100, big: true })), { day: 40, share: 100 - 100 / SMALL, alert: true }]} step={90} levels={[{ at: 100, label: "line 100%", kind: "alert" }]} bells={[{ day: 40, label: `1 of ${SMALL} fails` }]} />
       <Small ms={900}>all pass: standard error 0, so the line is normal</Small>
     </Scene>
   );
@@ -284,6 +296,12 @@ const Part = ({ share, dark, children, label }: { share: number; dark?: boolean;
 );
 const Whole = ({ children, ms }: { children: ReactNode; ms?: number }) => <div data-scale className="t-small sc-in flex h-[2.2em] w-full overflow-hidden rounded-[0.25em] border border-foreground font-semibold" style={wait(ms ?? 0)}>{children}</div>;
 const BAD = 100 - P;
+/** The three small parts of the judge's verdicts: where each ends, how wide it is, what it holds and the verdict. */
+const PARTS = [
+  [P, P - JUDGED.good, "good", false],
+  [P + JUDGED.bad, JUDGED.bad, "bad", true],
+  [100, BAD - JUDGED.bad, "bad", false],
+] as const;
 const Spans = ({ count, ms }: { count: number; ms?: number }) => {
   const rings = spread(10, count);
   return <div className="w-full text-[0.85em]"><Ticks list={range(10).map(() => null)} columns={10} ms={ms} icon={(i) => (rings(i) ? BellIcon : null)} /></div>;
@@ -313,6 +331,14 @@ export function LiveJudge({ at }: { at: number }) {
           <Part share={BAD - JUDGED.bad} label={`${rounded(BAD - JUDGED.bad)} bad replies: FAIL`} />
         </Whole>
       </div>
+      <div className="relative h-[4.2em] w-full">
+        {PARTS.map(([end, width, who, pass], i) => (
+          <Fragment key={end}>
+            <span aria-hidden="true" className="sc-fade absolute top-0 w-0 border-l border-foreground" style={{ left: `${end - width / 2}%`, height: `${i * 1.4 + 0.75}em`, ...wait(900 + i * 150) }} />
+            <span className="t-small sc-fade absolute pr-[0.3em] font-semibold whitespace-nowrap" style={{ right: `${100 - end + width / 2}%`, top: `${i * 1.55}em`, ...wait(900 + i * 150) }}>{rounded(width)} {who}: <Verdict pass={pass} /></span>
+          </Fragment>
+        ))}
+      </div>
       <Small ms={900}>filled: <Verdict pass />. {JUDGED.good} + {rounded(JUDGED.bad)} = {SEEN}%</Small>
     </Scene>
   );
@@ -335,7 +361,7 @@ export function LiveJudge({ at }: { at: number }) {
   );
   if (at === 4) return (
     <Scene>
-      <Days paths={[fallTo(SEEN, percent(JUDGE.after))]} spans={[after]} levels={[{ at: percent(JUDGE.line), label: `line ${percent(JUDGE.line)}%`, kind: "alert" }]} bells={[{ day: FALL + JUDGE.days, label: `day ${JUDGE.days}` }]}>
+      <Days fall={FALL} paths={[fallTo(SEEN, percent(JUDGE.after))]} spans={[after]} levels={[{ at: percent(JUDGE.line), label: `line ${percent(JUDGE.line)}%`, kind: "alert" }]} bells={[{ day: FALL + JUDGE.days, label: `day ${JUDGE.days}` }]}>
         <Note day={2} share={SEEN + 4}>judge: {SEEN}%</Note>
         <Note day={FALL + 2} share={percent(JUDGE.after) + 4}>{percent(JUDGE.after)}%</Note>
       </Days>
@@ -345,8 +371,8 @@ export function LiveJudge({ at }: { at: number }) {
   return (
     <Scene>
       <Days dots={[...JUDGE_QUIET.map((share, i) => ({ day: i + 1, share, grey: true })), { day: JUDGE_QUIET.length + 1, share: 88, big: true }]} step={80} levels={[{ at: SEEN, label: `${SEEN}%`, kind: "normal" }]}>
-        <Note day={1} share={SEEN - 14} ms={300}>small dots: its quiet weeks</Note>
-        <Note day={1} share={SEEN - 22} ms={900}>large dot: today</Note>
+        <Note day={1} share={SEEN - 11} ms={300}>small dots: its quiet weeks</Note>
+        <Note day={1} share={SEEN - 16} ms={900}>large dot: today</Note>
       </Days>
       <Small ms={1100}>compare the judge with its own past</Small>
     </Scene>
@@ -380,7 +406,7 @@ export function LiveGroup({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene>
-      <Days paths={[fallTo(P, TOTAL)]} spans={[after]} levels={[{ at: LINES.goal, label: `line ${percent(GROUP.line)}%`, kind: "alert" }]} bells={[{ day: FALL + GROUP.days, label: `day ${GROUP.days}` }]}>
+      <Days fall={FALL} paths={[fallTo(P, TOTAL)]} spans={[after]} levels={[{ at: LINES.goal, label: `line ${percent(GROUP.line)}%`, kind: "alert" }]} bells={[{ day: FALL + GROUP.days, label: `day ${GROUP.days}` }]}>
         <Note day={2} share={P + 5}>total {P}%</Note>
         <Note day={FALL + 2} share={TOTAL + 5}>{TOTAL}%</Note>
       </Days>
@@ -389,11 +415,11 @@ export function LiveGroup({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene>
-      <Days paths={[fallTo(P, DOWN)]} spans={[{ ...after, top: true }]} levels={[{ at: LINES.group, label: `line ${rounded(LINES.group)}%`, kind: "alert" }]} bells={[{ day: FALL + GROUP.ownDays, label: `day ${GROUP.ownDays}` }]}>
-        <Note day={2} share={P + 5}>product {P}%</Note>
-        <Note day={FALL + 2} share={DOWN + 5}>{DOWN}%</Note>
+      <Days floor={DEEP} fall={FALL} paths={[fallTo(P, DOWN)]} spans={[{ ...after, top: true }]} levels={[{ at: LINES.group, label: `line ${rounded(LINES.group)}%`, kind: "alert" }]} bells={[{ day: FALL + GROUP.ownDays, label: `day ${GROUP.ownDays}` }]}>
+        <Note day={2} share={P + 5} floor={DEEP}>product {P}%</Note>
+        <Note day={FALL + 2} share={DOWN + 7} floor={DEEP}>{DOWN}%</Note>
       </Days>
-      <Small ms={800}>its own sample: {GROUP.own} replies a day</Small>
+      <Small ms={800}>its own sample: {GROUP.own} replies a day. This axis starts at {DEEP}%.</Small>
     </Scene>
   );
   if (at === 3) return (
@@ -415,7 +441,8 @@ export function LiveGroup({ at }: { at: number }) {
       {MONTH.map(({ hard, total }, i) => (
         <div key={hard} className="w-full" {...now(i === 1)}>
           <p className="t-small font-semibold">say {i ? "this" : "last"} month: {total}% pass in total</p>
-          <Whole ms={i * 400}><Part share={100 - hard} label={`${100 - hard} in 100 easy questions`}>easy: {MONTHS.easy}% pass</Part><Part share={hard} dark label={`${hard} in 100 hard questions`}>{i ? `hard: ${MONTHS.hard}%` : `${MONTHS.hard}%`}</Part></Whole>
+          <Whole ms={i * 400}><Part share={100 - hard} label={`${100 - hard} in 100 easy questions`} /><Part share={hard} dark label={`${hard} in 100 hard questions`} /></Whole>
+          <p className="t-small flex justify-between gap-[0.6em]"><span>easy {100 - hard} in 100: {MONTHS.easy}% pass</span><span className="text-right">hard {hard} in 100: {MONTHS.hard}% pass</span></p>
         </div>
       ))}
       <Small ms={900}>the part of hard questions grew</Small>
@@ -482,7 +509,7 @@ export function LiveKeep({ at }: { at: number }) {
       <Small className="self-start">can come back, and does harm: a case</Small>
       <CaseCard message="say: “Can I get my money back?”" sees="the refunds page" rule="promises no money that the page does not give" lit />
       <Small className="self-start pt-[0.6em]">a typo, fixed in the page: no case</Small>
-      <Box ms={500} dashed className="t-small w-full text-muted-foreground">no card</Box>
+      <Box ms={500} dashed className="t-small w-full"><p>Refunds take five <s className="text-muted-foreground">busness</s> <b className="font-semibold">business</b> days.</p></Box>
     </Scene>
   );
   return (
