@@ -18,7 +18,7 @@ export const large = (
     <rect x="84" y="134" width="40" height="36" rx="5" />
     <path d="M94 160l20-16M101 144h13v13" {...soft} />
     <rect x="144" y="134" width="40" height="36" rx="5" />
-    <path d="M158 141h12l8 8v6l-8 8h-12l-8-8v-6z" {...soft} />
+    <g {...soft}><circle cx="164" cy="152" r="11" /><path d="M156 144l16 16" /></g>
     <g data-n="ask">
       <rect x="204" y="134" width="40" height="36" rx="5" className={mark} />
       <path d="M217 147a7 6 0 1 1 9 6c-2 1-2 2-2 4M224 164v.1" strokeWidth="2.6" className={line} />
