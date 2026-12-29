@@ -203,4 +203,6 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | labelling rules | `testset`: the written rules that say what passes. `checks` has the rubric | criteria list (for these rules) |
 | domain expert | `testset`: the person who knows the job and owns the rules | judge (that is the model in `judge`) |
 | agreement, Cohen’s kappa | `testset`, in “How it works”: the share of equal marks, and the part of it above luck | accuracy (for agreement between people) |
-| synthetic input | `testset`, in “How it works”: an input written for a test. “Dimension” here stands in the popover only, because `embed` has the dimension of a vector | fake message |
+| synthetic input | `testset`, in “How it works”: an input written for a test | fake message, dimension (for what can differ: `embed` has the dimension of a vector) |
+| severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
+| chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
