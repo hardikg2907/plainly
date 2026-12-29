@@ -2,30 +2,30 @@ import { o } from "../case-option";
 import type { Check } from "../types";
 
 export const cases: Check[] = [
-    { id: "live-1", ask: "A grader of the daily sample can’t tell if a reply is right, as only the message and the reply are saved. What do you change?", ok: 1, options: [
-      o("Grade only how clear and polite each reply reads", "That does not show if the reply is right, which is what the sample is for."),
-      o("Save with each reply what the model saw then", "The trace holds the pages, settings and version, so the grader can hold the reply against what the model had."),
-      o("Search again at grading time, to get the pages it saw", "A page can change after the reply, so a new search may hand the grader another text."),
+    { id: "live-1", ask: "You ship a new feature today, and you want an alert on its quality. What do you do in the first weeks?", ok: 1, options: [
+      o("Use the pass share of the test set as the normal share", "The test set holds messages that you wrote, and not what users send."),
+      o("Read the fails by hand, and send no alert yet", "There is no normal share yet. Quiet weeks of live replies give it."),
+      o("Take the pass share of the first day as the normal share", "One day moves by luck, and you can’t tell if it was a quiet one."),
     ] },
-    { id: "live-2", ask: "Your total share holds at 89%, but buyers of one small product complain. You grade 50 random replies a day. What do you change?", ok: 2, options: [
-      o("Raise the total’s line, so that a smaller fall sends an alert", "A higher line sends more false alarms, and the product is still a small part of the total."),
-      o("Nothing, as the total holds, so the product is fine", "A small group can fall far while the total barely moves."),
-      o("Give that product its own sample and its own line", "Its own replies are then graded each day, so a fall there can’t hide in the total."),
+    { id: "live-2", ask: "At 14:00 your search fails for one hour, and many replies say “I don’t know”. You grade a sample each morning. What would have told you in time?", ok: 2, options: [
+      o("A larger daily sample, graded the next morning", "It still comes a day late, and one hour is a small part of the day."),
+      o("The test set, run once each night", "At night the search works again, so the cases pass."),
+      o("A count by code of such replies, each hour", "Code reads every reply, so a jump in one hour shows at once."),
     ] },
-    { id: "live-3", ask: "Your test set fails 5 cases today. You run them 10 more times each, and 4 of them pass most runs. What do you report?", ok: 0, options: [
-      o("One case fell, so read that one with its page and settings", "A case that mostly passes was luck. One that mostly fails is a change to find."),
-      o("All 5 cases fell, as each of them failed on the first run", "One run can fail by luck when a model samples."),
-      o("Nothing fell, since most of the failed cases pass now", "The fifth case mostly fails, and that is a real change."),
+    { id: "live-3", ask: "Last month, 5 refund cases passed 10 of 10 runs each. Today you run each 10 times: 4 pass 9 or 10, and one passes 4 of 10. What do you report?", ok: 0, options: [
+      o("One case changed, so compare its traces with old ones", "From 10 of 10 to 4 of 10 is more than luck. The others moved by 1 run at most."),
+      o("All 5 cases changed, as none of them is sure to pass", "A case that passes 9 of 10 after 10 of 10 can be luck."),
+      o("Nothing changed, as most of the runs still pass", "One case fell from 10 runs to 4. A total over all runs hides it."),
     ] },
-    { id: "live-4", ask: "You grade 50 random replies a day. A colleague adds the day’s 10 complaints to them, so that no complaint gets lost. What do you say?", ok: 1, options: [
-      o("Good: then the share shows what users feel about the replies", "The share then moves with the number of complaints, and not only with the quality."),
-      o("Read them, but keep them out of the share that you follow", "The complaints are worth reading. In the share they would pull it down with no change in the app."),
-      o("Good, if the same person grades both kinds with one set of rules", "Clear rules do not help here. The complaints were not picked by chance."),
+    { id: "live-4", ask: "Your team keeps the trace of each chat for years, and all staff can open them. What do you change?", ok: 1, options: [
+      o("Keep every trace, as old ones may help to debug later", "A trace holds what customers wrote. The longer and wider it is kept, the more can leak."),
+      o("Remove personal data, limit access, delete on time", "Keep what you need to grade and debug, for a fixed time, for the people who need it."),
+      o("Stop saving traces, so that nothing of them can leak", "Without a trace, nobody can tell what the model saw."),
     ] },
-    { id: "live-5", ask: "A bot can send a customer another customer’s address. Where does a check for this belong?", ok: 2, options: [
-      o("In the daily sample, where a grader finds it later", "By then the address is out. This can’t wait for a grade."),
-      o("In the test set alone, run before each release", "A test set finds it only in messages that it holds. A live message can cause it in another way."),
-      o("Before the reply reaches the user, and it must be fast", "A guardrail stands in the way of each reply. Harm that can’t be undone needs it."),
+    { id: "live-5", ask: "A shop bot can quote the prices of another country, and customers then order at the wrong price. Where does a check for this belong?", ok: 2, options: [
+      o("In the daily sample, where a grader finds it later", "By then customers have ordered. This can’t wait for a grade."),
+      o("In the test set alone, run before each release", "A test finds it only in messages that it holds."),
+      o("In code, before each reply reaches the user", "A guardrail stands in the way of each reply, and code can hold the price against the customer’s country."),
     ] },
     { id: "live-6", ask: "The share of passes fell from 90% to 84%. Hard questions, which pass less often, grew from 1 to 4 in 10. What do you do first?", ok: 0, options: [
       o("Compare each kind of question with its own share before", "A new mix can lower the total while each kind does as well as before."),
@@ -43,7 +43,7 @@ export const cases: Check[] = [
       o("Wait, as the test set shows that the app is fine", "A test that did not fall shows little. The sample shows a real fall."),
     ] },
     { id: "live-9", ask: "Thumbs up rose from 60% to 75% after a new prompt. The graded sample shows the same share of passes. What do you say?", ok: 0, options: [
-      o("The clicks can follow the tone, so read them before you cheer", "Users can like a reply that agrees with them. The sample shows that no more replies are right."),
+      o("More users like the replies, but no more are right", "A reply that agrees with the user can get a thumb and be wrong. Read the clicked chats."),
       o("The prompt is better, as users now like its replies more", "Liking a reply is not the same as a right reply. The sample did not move."),
       o("The sample is wrong, as users know best what helped them", "The sample was picked by chance and graded by rules. A rise in clicks does not prove it wrong."),
     ] },
