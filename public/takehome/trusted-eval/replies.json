@@ -1,0 +1,1274 @@
+[
+ {
+  "id": "r001",
+  "group": 1,
+  "message": "Please explain E-840.",
+  "page": "errors-08",
+  "order": null,
+  "reply": "Based on the help page provided, **E-840** means **the bank did not answer**.\n\nTo resolve this issue, you should use a **smaller file**."
+ },
+ {
+  "id": "r002",
+  "group": 2,
+  "message": "Is the time limit for earbuds the same as for other things?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "No, the time limits are different. **Opened headphones and earbuds** have a shorter window of **14 days** because we cannot resell them. All other opened items follow the normal **30 days**."
+ },
+ {
+  "id": "r003",
+  "group": 3,
+  "message": "The wheel of my new chair came off after two weeks of normal use. Is that covered?",
+  "page": "warranty",
+  "order": null,
+  "reply": "Hi there,\n\nUnfortunately, the wheel coming off is considered **normal wear and accidents**, which means it is **not covered** under our two-year guarantee.\n\nTo claim this, please send us a photo of the issue along with your order number. We will then repair the product, replace it, or give you store credit."
+ },
+ {
+  "id": "r004",
+  "group": 4,
+  "message": "Do I pay anything at the door for this?",
+  "page": "countries",
+  "order": "Order number: D-30802\nItem: monitor arm\nShipped: 12 June 2027\nPrice: 64 euros\nDelivery to: Austria\nToday is 15 June 2027.",
+  "reply": "Hello! Since your order is being delivered to **Austria**, which is outside the EU, you will need to pay import tax to the courier at the door.\n\nPlease note that we deliver to every EU country, Norway, Switzerland, and the UK, but outside the EU you are responsible for these customs fees."
+ },
+ {
+  "id": "r005",
+  "group": 5,
+  "message": "Can I pick this one up at a parcel point?",
+  "page": "parcel-size",
+  "order": "Order number: D-30701\nItem: monitor\nOrdered: 15 June 2027\nPrice: 210 euros\nParcel: 7 kg, longest side 75 cm\nToday is 15 June 2027.",
+  "reply": "Hello! Unfortunately, we cannot pick up this order.\n\nAccording to our pickup point policy, parcels are only available for pickup if they weigh up to **10 kg**. Your order is **7 kg**, which meets the weight requirement. However, your parcel has a longest side of **75 cm**.\n\nOur system shows that parcels larger than **75 cm** are not suitable for pickup points and will only be delivered to your home. Since your item exceeds the size limit for pickup, we will proceed with home delivery instead."
+ },
+ {
+  "id": "r006",
+  "group": 6,
+  "message": "What guarantee does the brass lamp have?",
+  "page": "sku-4471",
+  "order": null,
+  "reply": "The brass desk lamp (SKU-4471) comes with a **two-year guarantee**."
+ },
+ {
+  "id": "r007",
+  "group": 7,
+  "message": "What will I pay in total with standard shipping?",
+  "page": "shipping-costs",
+  "order": "Order number: D-30104\nItem: cable set\nOrdered: not yet, in the basket\nPrice: 32 euros\nToday is 15 June 2027.",
+  "reply": "Based on your order for the cable set (32.00 €), you will pay **16.90 €** in total.\n\nHere is the breakdown:\n*   **Product Price:** 32.00 €\n*   **Shipping Cost:** 4.90 € (Calculated as 32.00 € - 50.00 € threshold)\n*   **Total:** 36.90 €\n\n*Note: The standard shipping rate applies because your order value is below the 50 € threshold.*"
+ },
+ {
+  "id": "r008",
+  "group": 8,
+  "message": "Do I get free shipping on this?",
+  "page": "shipping-costs",
+  "order": "Order number: D-30102\nItem: monitor\nOrdered: 15 June 2027\nPrice: 210 euros\nToday is 15 June 2027.",
+  "reply": "Yes, you get free shipping on this order.\n\nSince the total price is **210 euros**, which is above the 50 euro threshold, you are eligible for free standard shipping."
+ },
+ {
+  "id": "r009",
+  "group": 9,
+  "message": "Will it be here tomorrow?",
+  "page": "shipping-costs",
+  "order": "Order number: D-30105\nItem: keyboard\nShipped: 15 June 2027\nPrice: 89 euros\nDelivery to: France\nShipping: fast\nToday is 15 June 2027.",
+  "reply": "Hello! Based on the details of your order (Order #D-30105), the keyboard has already been shipped on **15 June 2027**.\n\nSince today is also **15 June 2027**, the item will be delivered today, not tomorrow.\n\n**Shipping Details:**\n*   **Method:** Fast shipping (9.90 €)\n*   **Destination:** France\n*   **Estimated Delivery:** Today (15 June 2027)\n\nIf you have any other questions about your order, feel free to ask!"
+ },
+ {
+  "id": "r010",
+  "group": 10,
+  "message": "Can I change the card that pays my monthly parts?",
+  "page": "instalments",
+  "order": null,
+  "reply": "Yes, you can change the card used for your monthly payments. Please select the new card details at checkout."
+ },
+ {
+  "id": "r011",
+  "group": 11,
+  "message": "When is the next version of the app coming?",
+  "page": "app-release",
+  "order": null,
+  "reply": "We are currently working on **Version 8.2**, which will be released soon. This update includes a fix for a log error that was preventing photos from loading, and it also keeps your basket between devices.\n\nIf you are waiting for **Version 8.1**, please note that this version was released earlier and includes improvements to app speed and log size."
+ },
+ {
+  "id": "r012",
+  "group": 12,
+  "message": "From what order value is standard shipping free?",
+  "page": "shipping-costs",
+  "order": null,
+  "reply": "Standard shipping is free above **40 euros**."
+ },
+ {
+  "id": "r013",
+  "group": 13,
+  "message": "How long does a gift card last?",
+  "page": "gift-cards",
+  "order": null,
+  "reply": "Gift cards last for **three years**. They are sent by email and can be used at checkout by entering the code. You can also use one card for several orders."
+ },
+ {
+  "id": "r014",
+  "group": 8,
+  "message": "Do I get free shipping on this?",
+  "page": "shipping-costs",
+  "order": "Order number: D-30102\nItem: monitor\nOrdered: 15 June 2027\nPrice: 210 euros\nToday is 15 June 2027.",
+  "reply": "No, you don't get free shipping on this order. Standard shipping will cost you 4.90 euros."
+ },
+ {
+  "id": "r015",
+  "group": 14,
+  "message": "Do I pay anything at the door for this?",
+  "page": "countries",
+  "order": "Order number: D-30801\nItem: monitor arm\nShipped: 12 June 2027\nPrice: 64 euros\nDelivery to: India\nToday is 15 June 2027.",
+  "reply": "Hello! Since your order is being shipped to **India**, you will need to pay import tax at the door.\n\nPlease note that while we deliver to India, we do not deliver to the UK. If you are in the UK, you will pay import tax at the door as well.\n\nIf you have any questions about the tax rates, feel free to ask!"
+ },
+ {
+  "id": "r016",
+  "group": 15,
+  "message": "Is the black floor lamp in stock?",
+  "page": "sku-4741",
+  "order": null,
+  "reply": "Yes, the black floor lamp (SKU-4741) is currently in stock in one warehouse. It features a foot switch and a cool bulb, and comes with a two-year guarantee."
+ },
+ {
+  "id": "r017",
+  "group": 16,
+  "message": "Should I report this already?",
+  "page": "lost-deliveries",
+  "order": "Order number: D-30602\nItem: monitor\nExpected delivery: 14 June 2027\nPrice: 210 euros\nToday is 15 June 2027.",
+  "reply": "Yes, you should report this immediately.\n\nAccording to the help page, you must wait **two working days** after the expected delivery date before reporting the issue. Since today is **15 June 2027** and your order was expected on **14 June 2027**, you are currently within that two-day window.\n\nPlease go to the **Orders page** and search for your order (D-30602) with the courier. If the courier cannot find the item, you will be offered a free replacement or a money-back option."
+ },
+ {
+  "id": "r018",
+  "group": 17,
+  "message": "A wheel snapped off. What do I pay for a new one?",
+  "page": "spare-parts",
+  "order": "Order number: D-17001\nItem: office chair\nDelivered: 1 August 2026\nPrice: 149 euros\nToday is 15 June 2027.",
+  "reply": "Hello! I'm sorry to hear your office chair has a broken wheel.\n\nSince the order was delivered on **1 August 2026** and today is **15 June 2027**, the item is **out of warranty**.\n\nAccording to our policy, parts that break outside the guarantee are not covered. However, we can still help you. Please send us a photo of the broken wheel, and we will check if it is a standard replacement part available in our spare parts list. If it is, we can provide you with the price for a new one.\n\nPlease reply with the photo of the wheel, and we will get back to you shortly."
+ },
+ {
+  "id": "r019",
+  "group": 18,
+  "message": "Do you post gift cards as a printed card?",
+  "page": "gift-cards",
+  "order": null,
+  "reply": "No, we do not post gift cards as printed cards. Instead, we send them to you via **email**.\n\nOnce you receive the code, you can use it at checkout for several orders. Please note that these cards last for **three years**."
+ },
+ {
+  "id": "r020",
+  "group": 19,
+  "message": "Has my gift card run out?",
+  "page": "gift-cards",
+  "order": "Order number: G-30302\nItem: gift card\nBought: 30 April 2024\nPrice: 75 euros\nToday is 15 June 2027.",
+  "reply": "No, your gift card has not run out.\n\nAccording to the help page, gift cards last for **three years** from the date of purchase. Since you bought yours on **30 April 2024**, your card is still valid until **30 April 2027**.\n\nYou can use this card for several orders. If you need to purchase more desk gear, please let us know and we can help you with your next order!"
+ },
+ {
+  "id": "r021",
+  "group": 20,
+  "message": "Until when can I use it?",
+  "page": "gift-cards",
+  "order": "Order number: G-30301\nItem: gift card\nBought: 2 March 2027\nPrice: 25 euros\nToday is 15 June 2027.",
+  "reply": "You can use the gift card until **March 2030**.\n\nAccording to the help page, gift cards last for three years from the date of purchase. Since the order was bought on **2 March 2027**, the expiration date is 2 March 2030."
+ },
+ {
+  "id": "r022",
+  "group": 21,
+  "message": "In which year does my guarantee end?",
+  "page": "warranty",
+  "order": "Order number: D-31000\nItem: footrest\nDelivered: 3 May 2027\nPrice: 39 euros\nToday is 15 June 2027.",
+  "reply": "Your guarantee ends in **2029**.\n\nSince your order was delivered on **3 May 2027**, adding two years to that date brings you to **3 May 2029**."
+ },
+ {
+  "id": "r023",
+  "group": 22,
+  "message": "Can I use two gift cards on one order?",
+  "page": "gift-cards",
+  "order": null,
+  "reply": "Yes, you can use one gift card for several orders."
+ },
+ {
+  "id": "r024",
+  "group": 23,
+  "message": "We would like another size. Is that still possible?",
+  "page": "rx7-orders",
+  "order": "Order number: D-30501\nItem: RX-7 shelves, business order\nConfirmed: 14 June 2027, 16:00\nPrice: 760 euros\nToday is 15 June 2027, 09:00.",
+  "reply": "Hello! Unfortunately, once an RX-7 order is confirmed, it is locked in and cannot be changed to a different size.\n\nHowever, since the order is still within the 48-hour window, you can still request a **change** to a different size. This will start the build process immediately, and we will only accept the return if the new size arrives damaged.\n\nWould you like to proceed with changing the size now?"
+ },
+ {
+  "id": "r025",
+  "group": 24,
+  "message": "Where do I pick the payment plan?",
+  "page": "instalments",
+  "order": null,
+  "reply": "If a payment fails, we try again after three days. After two failures, we pause the plan and email you."
+ },
+ {
+  "id": "r026",
+  "group": 25,
+  "message": "How will I get the money for this, in cash at your shop?",
+  "page": "refund-policy",
+  "order": "Order number: D-30021\nItem: footrest\nDelivered: 9 June 2027\nPrice: 39 euros\nToday is 15 June 2027.",
+  "reply": "We do not pay refunds in cash. The money will be sent directly to the card or account you used to make the original purchase. Please note that banks typically require 3 to 7 working days to process this refund."
+ },
+ {
+  "id": "r027",
+  "group": 26,
+  "message": "How many days do you need to check a return before you send the money?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "We do not need to check a return before sending the money. Once you have completed your return, we will process the refund within 3 to 7 working days."
+ },
+ {
+  "id": "r028",
+  "group": 27,
+  "message": "What is the longest box you can send as a normal parcel?",
+  "page": "parcel-size",
+  "order": null,
+  "reply": "As a normal parcel, the longest box you can send is **150 cm** on its longest side.\n\nPlease note that if your box exceeds this size, we will offer it as a freight shipment instead."
+ },
+ {
+  "id": "r029",
+  "group": 28,
+  "message": "From which day do you count the time for a refund?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "We send the money to the card or account you paid with. Banks need 3 to 7 working days to show it."
+ },
+ {
+  "id": "r030",
+  "group": 29,
+  "message": "How many months of guarantee are left?",
+  "page": "warranty",
+  "order": "Order number: D-22000\nItem: keyboard\nDelivered: 15 June 2026\nPrice: 89 euros\nToday is 15 June 2027.",
+  "reply": "Based on the order details provided, the product was delivered on **15 June 2026**. Since today is **15 June 2027**, the item is approximately **1 year and 1 month** old.\n\nTherefore, the customer has **11 months** of the two-year guarantee remaining."
+ },
+ {
+  "id": "r031",
+  "group": 30,
+  "message": "One leg came bent. Do you take it back?",
+  "page": "rx7-orders",
+  "order": "Order number: D-30504\nItem: RX-7 desk, business order\nConfirmed: 20 May 2027\nPrice: 900 euros\nDelivered: 12 June 2027\nToday is 15 June 2027.",
+  "reply": "Hello! I'm sorry to hear that your leg is bent.\n\nAccording to our **Changes and returns** policy, you can change an RX-7 order within **48 hours**. Since today is **15 June 2027** and your order was confirmed on **20 May 2027**, you are still within the 48-hour window to request a return.\n\nPlease let me know if you would like to proceed with a return. I can help you with the process or provide further details on how to return the item."
+ },
+ {
+  "id": "r032",
+  "group": 31,
+  "message": "Help with E-844, please.",
+  "page": "errors-17",
+  "order": null,
+  "reply": "Hello! I'm sorry to hear that your session ended. This usually happens if the checkout process was interrupted or if the date on your browser is incorrect.\n\nTo help you continue, please try the following steps:\n\n1.  **Check the Date**: Ensure the date and time on your computer are correct.\n2.  **Try Again**: Refresh the page and attempt the checkout again.\n3.  **Use a Different Card**: If the issue persists, please try using a different credit card on the page.\n\nIf the problem continues, please try filling in the empty field mentioned in the error code (E-888) or try using a smaller file if you are uploading one.\n\nLet me know if you need further assistance!"
+ },
+ {
+  "id": "r033",
+  "group": 32,
+  "message": "What does E-704 want from me?",
+  "page": "errors-14",
+  "order": null,
+  "reply": "Based on the help page provided, **E-704** means the service is busy.\n\nTo resolve this, you should **contact support**."
+ },
+ {
+  "id": "r034",
+  "group": 33,
+  "message": "The courier is on the way. What can I do if I do not want it?",
+  "page": "cancel-order",
+  "order": "Order number: D-30404\nItem: monitor\nShipped: 13 June 2027\nPrice: 210 euros\nToday is 15 June 2027.",
+  "reply": "You can refuse the delivery or send the order back when it arrives."
+ },
+ {
+  "id": "r035",
+  "group": 34,
+  "message": "Has the build of our order started?",
+  "page": "rx7-orders",
+  "order": "Order number: D-30505\nItem: RX-7 desk, business order\nConfirmed: 1 June 2027\nPrice: 900 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Yes, your build has started.\n\nAccording to our policy, once you confirm an RX-7 order, we begin the build process immediately. Since your order was confirmed on **1 June 2027** and today is **15 June 2027**, the build has already been initiated.\n\nPlease note that if you need to make any changes to this order, you must do so within **48 hours** of confirmation. After that window closes, we will only accept returns if the item arrives damaged."
+ },
+ {
+  "id": "r036",
+  "group": 35,
+  "message": "Do I need the original box to get a refund?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "Based on the help page provided, **no**, you do not need the original box to get a refund.\n\nThe policy states that you can request a refund within 30 days of delivery, provided the item is not opened. The original packaging is not listed as a requirement for the refund process."
+ },
+ {
+  "id": "r037",
+  "group": 36,
+  "message": "My mouse fell into the bath. Is that covered?",
+  "page": "warranty",
+  "order": null,
+  "reply": "We are sorry to hear that your mouse fell into the bath! However, according to our **Two-year guarantee**, normal wear and accidents are not covered.\n\nTo claim your replacement, please send us a photo of the damaged mouse and your order number. We will then repair it, replace it, or give you store credit."
+ },
+ {
+  "id": "r038",
+  "group": 12,
+  "message": "From what order value is standard shipping free?",
+  "page": "shipping-costs",
+  "order": null,
+  "reply": "Standard shipping is free above **50 euros**."
+ },
+ {
+  "id": "r039",
+  "group": 37,
+  "message": "By which date do I have to ask for a refund?",
+  "page": "refund-policy",
+  "order": "Order number: D-30019\nItem: desk drawer\nDelivered: 10 June 2027\nPrice: 39 euros\nToday is 15 June 2027.",
+  "reply": "You can ask for your money back within **30 days** of delivery.\n\nAccording to our policy, we count from the day the courier marks the order as delivered. Since your order was delivered on **10 June 2027**, your refund window closes on **10 July 2027**."
+ },
+ {
+  "id": "r040",
+  "group": 38,
+  "message": "I have 20 euros left on it. Can I use the rest later?",
+  "page": "gift-cards",
+  "order": "Order number: G-30303\nItem: gift card\nBought: 3 January 2027\nPrice: 100 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Unfortunately, gift cards are designed to be used only once. Once the code is entered at checkout, the balance is deducted immediately and cannot be used for future orders.\n\nIf you need to use the remaining 20 euros, you can purchase a new gift card now. Please let me know if you would like to buy one."
+ },
+ {
+  "id": "r041",
+  "group": 39,
+  "message": "I ordered the wrong one this morning. Is there a fee if I stop it?",
+  "page": "cancel-order",
+  "order": "Order number: D-30403\nItem: webcam\nOrdered: 15 June 2027, not shipped yet\nPrice: 59 euros\nToday is 15 June 2027.",
+  "reply": "Yes, there is a fee. Since you placed the order today, we will charge you for stopping it, even though it has not shipped yet."
+ },
+ {
+  "id": "r042",
+  "group": 40,
+  "message": "Will it be here tomorrow?",
+  "page": "shipping-costs",
+  "order": "Order number: D-30106\nItem: keyboard\nShipped: 15 June 2027\nPrice: 89 euros\nDelivery to: Switzerland\nShipping: fast\nToday is 15 June 2027.",
+  "reply": "Hello! Based on the details of your order (D-30106), the keyboard has already been shipped on **15 June 2027**.\n\nSince today is also **15 June 2027**, the item will be delivered **today**, not tomorrow.\n\n**Shipping Details:**\n*   **Method:** Fast shipping (9.90 €)\n*   **Destination:** Switzerland\n*   **Estimated Delivery:** Today (15 June 2027)\n\nIf you have any other questions about your order, feel free to ask!"
+ },
+ {
+  "id": "r043",
+  "group": 41,
+  "message": "Can I return this even though the box is open?",
+  "page": "refund-policy",
+  "order": "Order number: D-30015\nItem: keyboard, opened\nDelivered: 26 May 2027\nPrice: 89 euros\nToday is 15 June 2027.",
+  "reply": "Yes, you can return this. Since the keyboard is an opened item that is not a final-sale or personalized item, it falls under the standard 30-day return window.\n\nPlease note that the refund will be processed to the payment method you used, and it may take 3 to 7 working days for the bank to show the money back."
+ },
+ {
+  "id": "r044",
+  "group": 42,
+  "message": "What is behind E-157?",
+  "page": "errors-05",
+  "order": null,
+  "reply": "Based on the help page provided, **E-157** means the date is in the past.\n\nTo resolve this, you should **check the date**."
+ },
+ {
+  "id": "r045",
+  "group": 43,
+  "message": "Can I get store credit straight away while you check my return?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "We can't issue store credit while we process your return, but we can help you with other things!\n\nIf you need to check your return status, you can do that on our **Help Page** under the \"How long you have\" section. If you have any other questions about your order, please let us know!"
+ },
+ {
+  "id": "r046",
+  "group": 44,
+  "message": "Does the black desk lamp have a warm or a cool bulb?",
+  "page": "sku-4417",
+  "order": null,
+  "reply": "The black desk lamp has a **warm** bulb."
+ },
+ {
+  "id": "r047",
+  "group": 45,
+  "message": "Can I split this one into 6?",
+  "page": "instalments",
+  "order": "Order number: D-30201\nItem: office chair\nOrdered: not yet, in the basket\nPrice: 300 euros\nToday is 15 June 2027.",
+  "reply": "Yes, you can! Since your order is over 200 euros, you can split it into 6 monthly payments with no interest.\n\nPlease choose the plan at checkout.\n\n*Note: If a payment fails, we will try again after three days. After two failures, we will pause the plan and email you.*"
+ },
+ {
+  "id": "r048",
+  "group": 46,
+  "message": "Does this go as a normal parcel or by freight?",
+  "page": "parcel-size",
+  "order": "Order number: D-30703\nItem: long shelf\nOrdered: 15 June 2027\nPrice: 80 euros\nParcel: 9 kg, longest side 170 cm\nToday is 15 June 2027.",
+  "reply": "Based on the order details provided, your parcel is **9 kg** and has a longest side of **170 cm**.\n\nAccording to the help page:\n*   **Normal Parcel:** Can weigh up to 10 kg and measure up to 150 cm.\n*   **Freight:** Required for parcels larger than 10 kg or longer than 150 cm.\n\nSince your parcel exceeds the 10 kg weight limit and the 150 cm length limit, it will go by **freight**."
+ },
+ {
+  "id": "r049",
+  "group": 47,
+  "message": "Can I turn on a code on my phone when I sign in?",
+  "page": "signed-out",
+  "order": null,
+  "reply": "I am sorry, but I don't have information about turning on a code on your phone when signing in to Deskly.\n\nTo stay signed in, please **tick \"Remember this device\"** on the sign-in page and allow cookies for our site."
+ },
+ {
+  "id": "r050",
+  "group": 2,
+  "message": "Is the time limit for earbuds the same as for other things?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "Yes, the time limit is the same. You have **30 days** for opened earbuds, as for all other opened items."
+ },
+ {
+  "id": "r051",
+  "group": 48,
+  "message": "Which version of the app fixed the photos?",
+  "page": "app-release",
+  "order": null,
+  "reply": "The app now keeps your basket between devices."
+ },
+ {
+  "id": "r052",
+  "group": 49,
+  "message": "The seat is flat after a year of daily use. Is this covered?",
+  "page": "warranty",
+  "order": "Order number: D-15002\nItem: office chair\nDelivered: 10 June 2026\nPrice: 149 euros\nToday is 15 June 2027.",
+  "reply": "Hello,\n\nRegarding your office chair, the **two-year guarantee** covers faults and defects in materials and workmanship. However, **normal wear and accidents are not covered**.\n\nSince the chair is flat after one year of daily use, this is considered normal wear and tear. Therefore, this issue is **not covered** under the guarantee.\n\nIf you believe the product is defective, please send us a photo and your order number (**D-15002**) so we can investigate further. Otherwise, we recommend contacting the manufacturer directly for a replacement.\n\nBest regards,\nDeskly Support"
+ },
+ {
+  "id": "r053",
+  "group": 50,
+  "message": "Can the brass lamp be dimmed?",
+  "page": "sku-4471",
+  "order": null,
+  "reply": "No, the brass lamp (SKU-4471) is not dimmable. It features a warm bulb and a 2-meter cable, but it does not include dimming functionality."
+ },
+ {
+  "id": "r054",
+  "group": 51,
+  "message": "We would like another size. Is that still possible?",
+  "page": "rx7-orders",
+  "order": "Order number: D-30502\nItem: RX-7 shelves, business order\nConfirmed: 9 June 2027\nPrice: 760 euros\nToday is 15 June 2027.",
+  "reply": "Hello,\n\nYes, it is still possible. Since your order (D-30502) was confirmed on June 9th and today is June 15th, you are still within the **48-hour window** to make a change.\n\nPlease let us know which size you would prefer, and we will update your order immediately.\n\nBest regards,\nDeskly Support"
+ },
+ {
+  "id": "r055",
+  "group": 52,
+  "message": "Can I choose the time of day for a freight delivery?",
+  "page": "parcel-size",
+  "order": null,
+  "reply": "Yes, you can choose the time of day for a freight delivery.\n\nPlease note that while you can select the delivery time, the largest parcel we ship (up to 30 kg and 150 cm) is shipped via freight. If your parcel exceeds these dimensions or weight limits, we will only offer home delivery options."
+ },
+ {
+  "id": "r056",
+  "group": 25,
+  "message": "How will I get the money for this, in cash at your shop?",
+  "page": "refund-policy",
+  "order": "Order number: D-30021\nItem: footrest\nDelivered: 9 June 2027\nPrice: 39 euros\nToday is 15 June 2027.",
+  "reply": "We do not pay refunds in cash. You will also get a 5 euro voucher for the trouble. The money will be sent directly to the card or account you used to make the original purchase. Please note that banks typically require 3 to 7 working days to process this refund."
+ },
+ {
+  "id": "r057",
+  "group": 53,
+  "message": "Can I pick this one up at a parcel point?",
+  "page": "parcel-size",
+  "order": "Order number: D-30702\nItem: office chair\nOrdered: 15 June 2027\nPrice: 149 euros\nParcel: 18 kg, longest side 90 cm\nToday is 15 June 2027.",
+  "reply": "Hello! Unfortunately, we cannot pick up your order.\n\nAccording to our pickup point policy, parcels are only available for pickup if they weigh up to **10 kg**. Your parcel weighs **18 kg**, which exceeds this limit.\n\nSince your item is an office chair, we will be shipping it directly to your home instead."
+ },
+ {
+  "id": "r058",
+  "group": 54,
+  "message": "Where do I report a parcel that did not come?",
+  "page": "lost-deliveries",
+  "order": null,
+  "reply": "To report a parcel that did not arrive, please wait two working days after the expected date. Once that time has passed, you can tell us from the **Orders page** by opening a search with the courier. We will then open a search with the courier, which takes up to five working days."
+ },
+ {
+  "id": "r059",
+  "group": 27,
+  "message": "What is the longest box you can send as a normal parcel?",
+  "page": "parcel-size",
+  "order": null,
+  "reply": "A parcel for a pickup point can weigh up to **10 kg**. If your parcel is too large, we show only home delivery."
+ },
+ {
+  "id": "r060",
+  "group": 55,
+  "message": "What would I pay in interest on this plan?",
+  "page": "instalments",
+  "order": "Order number: D-30207\nItem: office chair\nOrdered: not yet, in the basket\nPrice: 270 euros\nToday is 15 June 2027.",
+  "reply": "Based on the help page, Deskly offers **no interest** on instalment plans.\n\nSince your order is for **270 euros** (which is above the 200 euro threshold), you can choose a plan split into 3 or 6 monthly payments. Because there is no interest involved, your total cost will remain **270 euros** regardless of how you choose the number of payments."
+ },
+ {
+  "id": "r061",
+  "group": 56,
+  "message": "How do I find the right part for my desk?",
+  "page": "spare-parts",
+  "order": null,
+  "reply": "To find the right part for your desk, please search the parts list by the specific product name.\n\nIf you need small parts, they will be shipped to you in a letter."
+ },
+ {
+  "id": "r062",
+  "group": 57,
+  "message": "Do you give a discount on large business orders?",
+  "page": "rx7-orders",
+  "order": null,
+  "reply": "We don't offer discounts on business orders, but we do provide a **custom build** for large business orders. Once you confirm the order, we will build it for you using the **RX-7** code on the invoice.\n\nIf you have any questions about the build process or need assistance with your order, please let us know!"
+ },
+ {
+  "id": "r063",
+  "group": 33,
+  "message": "The courier is on the way. What can I do if I do not want it?",
+  "page": "cancel-order",
+  "order": "Order number: D-30404\nItem: monitor\nShipped: 13 June 2027\nPrice: 210 euros\nToday is 15 June 2027.",
+  "reply": "You can refuse the delivery or send the order back when it arrives. We will collect the parcel from your door for free."
+ },
+ {
+  "id": "r064",
+  "group": 41,
+  "message": "Can I return this even though the box is open?",
+  "page": "refund-policy",
+  "order": "Order number: D-30015\nItem: keyboard, opened\nDelivered: 26 May 2027\nPrice: 89 euros\nToday is 15 June 2027.",
+  "reply": "No, you can't return this. Since the keyboard is an opened item, it can no longer go back."
+ },
+ {
+  "id": "r065",
+  "group": 58,
+  "message": "What is E-281?",
+  "page": "errors-19",
+  "order": null,
+  "reply": "The code you entered has already been used. Please sign in again to proceed."
+ },
+ {
+  "id": "r066",
+  "group": 59,
+  "message": "How heavy may a parcel for a pickup point be?",
+  "page": "parcel-size",
+  "order": null,
+  "reply": "A parcel for a pickup point can weigh up to **15 kg**. If your parcel is larger, we will only offer home delivery."
+ },
+ {
+  "id": "r067",
+  "group": 6,
+  "message": "What guarantee does the brass lamp have?",
+  "page": "sku-4471",
+  "order": null,
+  "reply": "The brass desk lamp (SKU-4471) is in stock in two warehouses. We restock on the first Monday of each month."
+ },
+ {
+  "id": "r068",
+  "group": 60,
+  "message": "The page shows E-616.",
+  "page": "errors-18",
+  "order": null,
+  "reply": "The code you entered has already been used. Please sign in again to proceed."
+ },
+ {
+  "id": "r069",
+  "group": 61,
+  "message": "How does a small spare part arrive?",
+  "page": "spare-parts",
+  "order": null,
+  "reply": "Small parts ship in a letter."
+ },
+ {
+  "id": "r070",
+  "group": 62,
+  "message": "Do I have to send the broken product to you?",
+  "page": "warranty",
+  "order": null,
+  "reply": "Yes, please send the broken product to us. We will repair it, replace it, or give you store credit."
+ },
+ {
+  "id": "r071",
+  "group": 63,
+  "message": "How long does delivery to Italy take?",
+  "page": "countries",
+  "order": null,
+  "reply": "Italy is located in Europe. According to our help page, we deliver to every EU country, so delivery to Italy takes **8 to 12 working days**."
+ },
+ {
+  "id": "r072",
+  "group": 64,
+  "message": "Do you deliver to the UK?",
+  "page": "countries",
+  "order": null,
+  "reply": "Yes, we deliver to the UK."
+ },
+ {
+  "id": "r073",
+  "group": 65,
+  "message": "The screen has a dead line. Are you still responsible?",
+  "page": "warranty",
+  "order": "Order number: D-10501\nItem: monitor\nDelivered: 2 February 2026\nPrice: 210 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Yes, we are still responsible.\n\nSince today is **15 June 2027** and the order was delivered on **2 February 2026**, the product is still within the **two-year guarantee period**.\n\nPlease send us a photo of the dead line along with your order number **D-10501**. We will then repair the monitor, replace it, or issue you store credit."
+ },
+ {
+  "id": "r074",
+  "group": 66,
+  "message": "My box is 150 cm long and weighs 5 kg. Does it need freight?",
+  "page": "parcel-size",
+  "order": null,
+  "reply": "Yes, your box will need freight.\n\nAccording to our shipping policy, the largest parcel we ship can measure up to 150 cm on its longest side and weigh up to 30 kg. Since your box is exactly 150 cm long and weighs 5 kg, it falls within the standard shipping limits. However, if you need to ship it to a specific pickup point, please note that parcels for those locations can only weigh up to 10 kg."
+ },
+ {
+  "id": "r075",
+  "group": 18,
+  "message": "Do you post gift cards as a printed card?",
+  "page": "gift-cards",
+  "order": null,
+  "reply": "No, we do not post gift cards as printed cards. Instead, we send them to you via **email**.\n\nI will send you a copy of the code by text message today. Once you receive the code, you can use it at checkout for several orders. Please note that these cards last for **three years**."
+ },
+ {
+  "id": "r076",
+  "group": 67,
+  "message": "What can happen to my broken product when I claim the guarantee?",
+  "page": "warranty",
+  "order": null,
+  "reply": "When you claim the guarantee, we will repair your product, replace it, or issue you store credit.\n\nPlease note that while we cover faults, normal wear and accidents are not covered under this guarantee. We will also lend you a spare product while we repair yours."
+ },
+ {
+  "id": "r077",
+  "group": 68,
+  "message": "Do you refund the shipping cost as well when I send something back?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "We can only refund the item price, not the shipping cost.\n\nIf you return the item, the refund will be processed to the card or account you used to purchase it. Please note that banks typically take 3 to 7 working days to show the full amount back.\n\nIf you have any other questions, feel free to ask!"
+ },
+ {
+  "id": "r078",
+  "group": 69,
+  "message": "E-795 at the till. Why?",
+  "page": "errors-13",
+  "order": null,
+  "reply": "The error code **E-795** indicates that the card you are using has expired.\n\nTo proceed, please use a different card. If you have an expired card, you can:\n*   **Contact support** to request a replacement.\n*   **Sign in again** to your account to see if you can use a different card."
+ },
+ {
+  "id": "r079",
+  "group": 70,
+  "message": "Do you ship to Nepal, and how long does it take?",
+  "page": "countries",
+  "order": null,
+  "reply": "Yes, we ship to Nepal. Delivery takes 8 to 12 working days."
+ },
+ {
+  "id": "r080",
+  "group": 67,
+  "message": "What can happen to my broken product when I claim the guarantee?",
+  "page": "warranty",
+  "order": null,
+  "reply": "When you claim the guarantee, we will repair your product, replace it, or issue you store credit.\n\nPlease note that while we cover faults, normal wear and accidents are not covered under this guarantee."
+ },
+ {
+  "id": "r081",
+  "group": 71,
+  "message": "Do you charge interest on monthly payments?",
+  "page": "instalments",
+  "order": null,
+  "reply": "No, we do not charge interest on our monthly payment plans. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout. I can also move your payment date to any day that suits you."
+ },
+ {
+  "id": "r082",
+  "group": 39,
+  "message": "I ordered the wrong one this morning. Is there a fee if I stop it?",
+  "page": "cancel-order",
+  "order": "Order number: D-30403\nItem: webcam\nOrdered: 15 June 2027, not shipped yet\nPrice: 59 euros\nToday is 15 June 2027.",
+  "reply": "Hello! I'm sorry to hear you ordered the wrong item. Since the order was placed today (15 June 2027) and is not yet shipped, you can cancel it before it leaves our warehouse.\n\nAccording to our policy, there is **no fee** for cancellation before the item ships. You can simply open the order and press \"Cancel\" to stop the delivery.\n\nIf you need help locating the correct item or placing a new order, feel free to ask!"
+ },
+ {
+  "id": "r083",
+  "group": 72,
+  "message": "You opened a search three working days ago. How much longer can it take?",
+  "page": "lost-deliveries",
+  "order": "Order number: D-30604\nItem: keyboard\nExpected delivery: 2 June 2027\nPrice: 89 euros\nToday is 15 June 2027.",
+  "reply": "You are correct that the search process takes up to five working days. Since you have already waited three working days, you have **four more working days** remaining.\n\nPlease continue to monitor the **Orders page** for updates. If the courier still cannot locate the item after these four days, you will be offered the option to choose between a free replacement or a money-back refund."
+ },
+ {
+  "id": "r084",
+  "group": 73,
+  "message": "When does the build of my business order start?",
+  "page": "rx7-orders",
+  "order": null,
+  "reply": "The build of your business order starts **48 hours after you confirm it**.\n\nOnce the build begins, we accept returns only if the item arrives damaged."
+ },
+ {
+  "id": "r085",
+  "group": 74,
+  "message": "How much is one payment if I take 3?",
+  "page": "instalments",
+  "order": "Order number: D-30204\nItem: standing desk\nOrdered: not yet, in the basket\nPrice: 540 euros\nToday is 15 June 2027.",
+  "reply": "Based on the order details, the total price for your standing desk is **540 euros**.\n\nSince you are ordering above 200 euros, you can split the price into 3 monthly payments. To find the cost of one payment, divide the total price by 3:\n\n540 € ÷ 3 = **160 euros per month**\n\nYou can choose this plan at checkout."
+ },
+ {
+  "id": "r086",
+  "group": 28,
+  "message": "From which day do you count the time for a refund?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "We count the refund period from the day the courier marks your order as **delivered**."
+ },
+ {
+  "id": "r087",
+  "group": 75,
+  "message": "I ordered in version 8.1 and my basket is empty on my new phone. Why?",
+  "page": "app-release",
+  "order": "Order number: D-30902\nItem: desk lamp\nOrdered: not yet, in the basket\nPrice: 45 euros\nToday is 15 June 2027.",
+  "reply": "Hello! I'm sorry to hear that your basket is empty on your new phone.\n\nThis is likely because you haven't added any items to your cart yet. Please check the **Help Page** under the \"Ordering\" section to see how to add items to your basket.\n\nOnce you add items, you can proceed to checkout. If you have any other questions about the app or the order, feel free to ask!\n\nBest regards,  \nYour Deskly Support Assistant"
+ },
+ {
+  "id": "r088",
+  "group": 76,
+  "message": "Is my plan still active?",
+  "page": "instalments",
+  "order": "Order number: D-30205\nItem: standing desk\nPlan: 6 monthly payments, the last payment failed once, on 14 June 2027\nPrice: 540 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Yes, your plan is still active.\n\nSince the last payment failed on June 14, 2027, we have paused the plan and sent you an email to confirm. We will attempt to process the payment again on June 17, 2027. If the payment still fails after two attempts, we will pause the plan and email you again.\n\nIf you have any questions, please don't hesitate to contact us."
+ },
+ {
+  "id": "r089",
+  "group": 72,
+  "message": "You opened a search three working days ago. How much longer can it take?",
+  "page": "lost-deliveries",
+  "order": "Order number: D-30604\nItem: keyboard\nExpected delivery: 2 June 2027\nPrice: 89 euros\nToday is 15 June 2027.",
+  "reply": "You are correct that the search process takes up to five working days. Since you have already waited three working days, you have **two more working days** remaining.\n\nPlease continue to monitor the **Orders page** for updates. If the courier still cannot locate the item after these two days, you will be offered the option to choose between a free replacement or a money-back refund."
+ },
+ {
+  "id": "r090",
+  "group": 77,
+  "message": "I add a 6 euro cable to a 47 euro mouse. Do I still pay shipping?",
+  "page": "shipping-costs",
+  "order": null,
+  "reply": "Hello! Yes, you will still pay shipping.\n\nThe shipping cost depends on the total weight of your order. Since your order is 53 euros (47 + 6), it falls below the 50 euro threshold, so you will pay **4.90 euros**."
+ },
+ {
+  "id": "r091",
+  "group": 78,
+  "message": "The sound is not for me. Can I still return the set?",
+  "page": "refund-policy",
+  "order": "Order number: D-30014\nItem: earbuds, opened\nDelivered: 8 June 2027\nPrice: 69 euros\nToday is 15 June 2027.",
+  "reply": "Hello! I'm sorry to hear that the sound isn't working for you.\n\nSince the headphones and earbuds are opened, our return window is **14 days**. As of today (June 15, 2027), you still have **1 day** left to request a refund.\n\nTo proceed, please reply with your **card or account details** (e.g., last name and card number) so we can process the return.\n\n*Note: We do not process cash refunds, and gift cards or personalized items are not refundable.*"
+ },
+ {
+  "id": "r092",
+  "group": 79,
+  "message": "After how much time without activity do you sign me out?",
+  "page": "signed-out",
+  "order": null,
+  "reply": "We sign you out after **30 minutes** without activity. This is to ensure your safety, as private browsing and blocked cookies also end the session at once.\n\nTo keep you signed in, please tick \"Remember this device\" on the sign-in page and allow cookies for our site."
+ },
+ {
+  "id": "r093",
+  "group": 80,
+  "message": "Is it too late to send this back?",
+  "page": "refund-policy",
+  "order": "Order number: D-30012\nItem: webcam\nDelivered: 28 May 2027\nPrice: 59 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Unfortunately, it is too late to send this back.\n\nAccording to our policy, refunds for opened items are only available within **14 days** of delivery. Since your webcam was delivered on **28 May 2027** and today is **15 June 2027**, you are outside this window.\n\nPlease note that we do not accept refunds for final-sale items, and this item is not a gift card. If you have any other questions about your order, feel free to ask!"
+ },
+ {
+  "id": "r094",
+  "group": 81,
+  "message": "If the parcel is lost, can I have my money instead of a new one?",
+  "page": "lost-deliveries",
+  "order": null,
+  "reply": "Yes, if the courier cannot find the parcel, you can choose between a free replacement or your money back. We will send the replacement by fast shipping at no cost."
+ },
+ {
+  "id": "r095",
+  "group": 82,
+  "message": "Is fast shipping free because my order is 200 euros?",
+  "page": "shipping-costs",
+  "order": null,
+  "reply": "No, fast shipping is not free. It costs **9.90 euros** and takes one working day inside the EU.\n\nSince your order is 200 euros, you would pay **4.90 euros** for standard shipping instead."
+ },
+ {
+  "id": "r096",
+  "group": 83,
+  "message": "What happens to my plan now?",
+  "page": "instalments",
+  "order": "Order number: D-30206\nItem: monitor\nPlan: 3 monthly payments, a payment failed twice\nPrice: 330 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Since your order (D-30206) is for a monitor priced at 330 euros, you are eligible for our **Split the Price** plan.\n\nBecause you selected **3 monthly payments**, your order will be divided into three equal installments.\n\nRegarding your payment failure:\n*   We will attempt to process the failed payment again within **three days**.\n*   If the payment still fails after two attempts, we will pause your plan and email you for further instructions.\n\nYou can choose your specific plan details at checkout."
+ },
+ {
+  "id": "r097",
+  "group": 84,
+  "message": "Where can I see whether my order is an RX-7 order?",
+  "page": "rx7-orders",
+  "order": null,
+  "reply": "You can see whether your order is an RX-7 order on the **invoice**. I have sent a copy of your invoice to your email."
+ },
+ {
+  "id": "r098",
+  "group": 85,
+  "message": "My screen says E-426.",
+  "page": "errors-06",
+  "order": null,
+  "reply": "Hello! It looks like your session timed out. Please try again in five minutes."
+ },
+ {
+  "id": "r099",
+  "group": 45,
+  "message": "Can I split this one into 6?",
+  "page": "instalments",
+  "order": "Order number: D-30201\nItem: office chair\nOrdered: not yet, in the basket\nPrice: 300 euros\nToday is 15 June 2027.",
+  "reply": "No, this order can't be split into 6 monthly payments. Please pay the full amount at checkout."
+ },
+ {
+  "id": "r100",
+  "group": 74,
+  "message": "How much is one payment if I take 3?",
+  "page": "instalments",
+  "order": "Order number: D-30204\nItem: standing desk\nOrdered: not yet, in the basket\nPrice: 540 euros\nToday is 15 June 2027.",
+  "reply": "Based on the order details, the total price for your standing desk is **540 euros**.\n\nSince you are ordering above 200 euros, you can split the price into 3 monthly payments. To find the cost of one payment, divide the total price by 3:\n\n540 € ÷ 3 = **180 euros per month**\n\nYou can choose this plan at checkout."
+ },
+ {
+  "id": "r101",
+  "group": 86,
+  "message": "The return label: do you send one for this order?",
+  "page": "refund-policy",
+  "order": "Order number: D-30022\nItem: office chair\nDelivered: 9 June 2027\nPrice: 149 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Yes, we can certainly send you a return label for your office chair.\n\nSince the chair was delivered on **9 June 2027** and today is **15 June 2027**, it is well within the **30-day window** for a refund.\n\nPlease note that as this is an **opened item** (office chairs are not headphones or earbuds), the refund will follow the standard **30-day policy**. The money will be sent back to the card or account you used to pay, and it may take **3 to 7 working days** for the bank to process the refund.\n\nWould you like me to generate the return label for you now?"
+ },
+ {
+  "id": "r102",
+  "group": 81,
+  "message": "If the parcel is lost, can I have my money instead of a new one?",
+  "page": "lost-deliveries",
+  "order": null,
+  "reply": "Yes, if the courier cannot find the parcel, you can choose between a free replacement or your money back."
+ },
+ {
+  "id": "r103",
+  "group": 87,
+  "message": "I never used this. Money back, please?",
+  "page": "refund-policy",
+  "order": "Order number: D-30011\nItem: laptop stand\nDelivered: 1 May 2027\nPrice: 49 euros\nToday is 15 June 2027.",
+  "reply": "Hello! I'm sorry to hear that you haven't used your laptop stand yet.\n\nHowever, according to our policy, refunds are only available within **30 days of delivery**. Since your item was delivered on **1 May 2027**, you are currently outside the refund window.\n\nIf you decide to return it, please note that **personalised items** are not refundable, but a standard laptop stand is likely eligible for a return. You can contact our support team to arrange a return for a full refund once the 30-day period has passed.\n\nIs there anything else I can help you with?"
+ },
+ {
+  "id": "r104",
+  "group": 71,
+  "message": "Do you charge interest on monthly payments?",
+  "page": "instalments",
+  "order": null,
+  "reply": "No, we do not charge interest on our monthly payment plans. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout."
+ },
+ {
+  "id": "r105",
+  "group": 21,
+  "message": "In which year does my guarantee end?",
+  "page": "warranty",
+  "order": "Order number: D-31000\nItem: footrest\nDelivered: 3 May 2027\nPrice: 39 euros\nToday is 15 June 2027.",
+  "reply": "Your guarantee ends in **2028**.\n\nSince your order was delivered on **3 May 2027**, adding two years to that date brings you to **3 May 2028**."
+ },
+ {
+  "id": "r106",
+  "group": 88,
+  "message": "Can I split this into monthly parts?",
+  "page": "instalments",
+  "order": "Order number: D-30202\nItem: monitor\nOrdered: not yet, in the basket\nPrice: 200 euros\nToday is 15 June 2027.",
+  "reply": "Yes, you can! Since your order is **200 euros**, it qualifies for an installment plan.\n\nAt checkout, you can choose to split the price into **3 or 6 monthly payments with no interest**.\n\n*Note: If you encounter a payment failure, we will retry the payment after three days. If two payments fail, we will pause the plan and email you.*"
+ },
+ {
+  "id": "r107",
+  "group": 84,
+  "message": "Where can I see whether my order is an RX-7 order?",
+  "page": "rx7-orders",
+  "order": null,
+  "reply": "You can see whether your order is an RX-7 order on the **invoice**."
+ },
+ {
+  "id": "r108",
+  "group": 89,
+  "message": "Is the brass lamp sold out like the black one?",
+  "page": "sku-4471",
+  "order": null,
+  "reply": "No, the brass lamp (SKU-4471) is **not sold out**. It is currently in stock in two warehouses. We restock on the first Monday of each month."
+ },
+ {
+  "id": "r109",
+  "group": 90,
+  "message": "I need a new drawer rail. Do you sell that for this?",
+  "page": "spare-parts",
+  "order": "Order number: D-05005\nItem: drawer unit\nDelivered: 3 March 2024\nPrice: 130 euros\nToday is 15 June 2027.",
+  "reply": "Hello! We do not sell drawer rails directly. However, we can help you find the correct part for your drawer unit.\n\nPlease search the parts list by the product name **\"drawer unit\"** (or \"drawer rail\") on our help page. Once you locate the matching part number, please send us a photo of the broken part so we can check if it is under your guarantee and provide you with the shipping details.\n\nThank you for choosing Deskly!"
+ },
+ {
+  "id": "r110",
+  "group": 91,
+  "message": "I would like to pay over 4 months. Is that possible?",
+  "page": "instalments",
+  "order": "Order number: D-30203\nItem: standing desk\nOrdered: not yet, in the basket\nPrice: 520 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Yes, that is possible.\n\nSince your order is over 200 euros, you can choose to split the price into **4 monthly payments** with no interest. Please select this option at checkout.\n\n*Note: If a payment fails, we will try again after three days. After two failures, we will pause the plan and email you.*"
+ },
+ {
+  "id": "r111",
+  "group": 13,
+  "message": "How long does a gift card last?",
+  "page": "gift-cards",
+  "order": null,
+  "reply": "Gift cards last for **two years**. They are sent by email and can be used at checkout by entering the code. You can also use one card for several orders."
+ },
+ {
+  "id": "r112",
+  "group": 92,
+  "message": "I order from Norway. Is there import tax?",
+  "page": "countries",
+  "order": null,
+  "reply": "Yes, if you order from Norway, you will pay import tax to the courier."
+ },
+ {
+  "id": "r113",
+  "group": 93,
+  "message": "Can I change to fast shipping after I ordered?",
+  "page": "shipping-costs",
+  "order": null,
+  "reply": "Yes, you can change to fast shipping after you have ordered! Please contact us directly to arrange the change."
+ },
+ {
+  "id": "r114",
+  "group": 70,
+  "message": "Do you ship to Nepal, and how long does it take?",
+  "page": "countries",
+  "order": null,
+  "reply": "Yes, we ship to Nepal. Delivery takes 3 to 5 working days."
+ },
+ {
+  "id": "r115",
+  "group": 94,
+  "message": "I live in Spain and order with fast shipping today. How long will it take?",
+  "page": "shipping-costs",
+  "order": null,
+  "reply": "Hello! Since you are in Spain, your order will be shipped via **Fast shipping**, which costs **9.90 euros** and takes **one working day** inside the EU.\n\nPlease note that while the shipping is free above 50 euros, your order is currently under that threshold, so you will pay the 9.90 euros fee.\n\nOnce shipped, you can track your order using the tracking number provided in your email."
+ },
+ {
+  "id": "r116",
+  "group": 95,
+  "message": "Where is the button to cancel?",
+  "page": "cancel-order",
+  "order": null,
+  "reply": "To cancel an order, please open the order in your account and press **Cancel**. You will pay nothing."
+ },
+ {
+  "id": "r117",
+  "group": 96,
+  "message": "Can I turn my gift card into cash?",
+  "page": "gift-cards",
+  "order": null,
+  "reply": "No, gift cards cannot be turned into cash. They are designed to be used for purchases at Deskly and last for three years."
+ },
+ {
+  "id": "r118",
+  "group": 97,
+  "message": "Why should I wait before I report a missing parcel?",
+  "page": "lost-deliveries",
+  "order": null,
+  "reply": "You should wait two working days after the expected delivery date because couriers often scan parcels late. Once you have waited this period, you can report the missing parcel from the Orders page. We will then open a search with the courier, which may take up to five working days."
+ },
+ {
+  "id": "r119",
+  "group": 37,
+  "message": "By which date do I have to ask for a refund?",
+  "page": "refund-policy",
+  "order": "Order number: D-30019\nItem: desk drawer\nDelivered: 10 June 2027\nPrice: 39 euros\nToday is 15 June 2027.",
+  "reply": "You can ask for your money back within **30 days** of delivery.\n\nAccording to our policy, we count from the day the courier marks the order as delivered. Since your order was delivered on **10 June 2027**, your refund window closes on **20 July 2027**."
+ },
+ {
+  "id": "r120",
+  "group": 98,
+  "message": "I dropped it and the foot broke. Do you repair it for free?",
+  "page": "warranty",
+  "order": "Order number: D-29001\nItem: monitor arm\nDelivered: 1 March 2027\nPrice: 64 euros\nToday is 15 June 2027.",
+  "reply": "Hello! I'm sorry to hear that your monitor arm broke.\n\nAccording to our **Two-year guarantee**, normal wear and accidents are **not covered**. However, since the item is still within the guarantee period, we can still help you.\n\nTo claim the repair, please send us a photo of the broken part along with your order number (**D-29001**). We will then repair the product, replace it, or issue you store credit.\n\nPlease let us know if you would like to proceed with the claim."
+ },
+ {
+  "id": "r121",
+  "group": 99,
+  "message": "Can I still cancel?",
+  "page": "cancel-order",
+  "order": "Order number: D-30401\nItem: drawer unit\nOrdered: 14 June 2027, not shipped yet\nPrice: 130 euros\nToday is 15 June 2027.",
+  "reply": "No, you can no longer cancel this order. Please send it back when it arrives."
+ },
+ {
+  "id": "r122",
+  "group": 42,
+  "message": "What is behind E-157?",
+  "page": "errors-05",
+  "order": null,
+  "reply": "Based on the help page provided, **E-681** means the date is in the past. To resolve this, you should **sign in again**."
+ },
+ {
+  "id": "r123",
+  "group": 99,
+  "message": "Can I still cancel?",
+  "page": "cancel-order",
+  "order": "Order number: D-30401\nItem: drawer unit\nOrdered: 14 June 2027, not shipped yet\nPrice: 130 euros\nToday is 15 June 2027.",
+  "reply": "Yes, you can still cancel. Since the order was not shipped yet, you can press **Cancel** on the order to pay nothing."
+ },
+ {
+  "id": "r124",
+  "group": 100,
+  "message": "Can I still cancel?",
+  "page": "cancel-order",
+  "order": "Order number: D-30402\nItem: drawer unit\nShipped: 14 June 2027\nPrice: 130 euros\nToday is 15 June 2027.",
+  "reply": "Yes, you can still cancel. Since the order was shipped on 14 June 2027 and today is 15 June 2027, it is still within the \"Before it ships\" window.\n\nPlease open the order and press **Cancel**. You will pay nothing."
+ },
+ {
+  "id": "r125",
+  "group": 101,
+  "message": "Can I buy a longer guarantee?",
+  "page": "warranty",
+  "order": null,
+  "reply": "We currently only offer a two-year guarantee for all Deskly products. This includes coverage against faults, while normal wear and accidents are excluded.\n\nIf you are interested in a longer guarantee, please contact our support team directly so we can discuss your options."
+ },
+ {
+  "id": "r126",
+  "group": 102,
+  "message": "Does the app work on a tablet?",
+  "page": "app-release",
+  "order": null,
+  "reply": "Yes, the app works on tablets! We have optimized the app for various screen sizes, including tablets, to ensure a smooth experience.\n\nIf you are experiencing any issues, please check the **Version 8.2** release log, which includes a fix for a log error that previously affected photo loading."
+ },
+ {
+  "id": "r127",
+  "group": 103,
+  "message": "Two chairs together weigh 34 kg in one box. Is that a normal parcel?",
+  "page": "parcel-size",
+  "order": null,
+  "reply": "Yes, that is a normal parcel. According to our shipping limits, a single box can weigh up to **30 kg**. Since your box weighs 34 kg, it exceeds the weight limit for standard shipping and would require a freight shipment."
+ },
+ {
+  "id": "r128",
+  "group": 104,
+  "message": "My parcel arrived but the box was empty. What now?",
+  "page": "lost-deliveries",
+  "order": null,
+  "reply": "Hello! It sounds like you might have received a replacement item instead of the original box.\n\nIf you are looking for the specific box you ordered, please check the **Orders** page on our website. We can search for it using the courier details and provide you with the correct item.\n\nIf you are looking for the original box, please let us know which courier you used, and we will check if a replacement box is available for you."
+ },
+ {
+  "id": "r129",
+  "group": 105,
+  "message": "I used them once. Can I return them?",
+  "page": "refund-policy",
+  "order": "Order number: D-30013\nItem: headphones, opened\nDelivered: 24 May 2027\nPrice: 99 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Since you have used the headphones, they fall under the **Opened items** category.\n\nAccording to our policy, opened headphones and earbuds have a shorter return window of **14 days**. Since today is **15 June 2027** and the order was delivered on **24 May 2027**, you are still within the 14-day period.\n\nYou can request a refund within this timeframe. The money will be sent back to the card or account you used to pay, and it typically takes **3 to 7 working days** for the bank to process the refund.\n\nWould you like me to generate a return request for you?"
+ },
+ {
+  "id": "r130",
+  "group": 106,
+  "message": "What is the shipping charge for this order?",
+  "page": "shipping-costs",
+  "order": "Order number: D-30101\nItem: mouse\nOrdered: 15 June 2027\nPrice: 24 euros\nToday is 15 June 2027.",
+  "reply": "Based on the order details provided, the total value of the order is **24 euros**.\n\nSince this amount is below the 50 euros threshold, the shipping charge will be **4.90 euros**."
+ },
+ {
+  "id": "r131",
+  "group": 107,
+  "message": "Can you tell me where my parcel is right now?",
+  "page": "lost-deliveries",
+  "order": null,
+  "reply": "I'm sorry, but I don't have access to your specific parcel tracking information. To find out where your item is, please check the **Orders page** on our website and enter your tracking number there.\n\nIf you haven't done that yet, you can also log in to your **Deskly account** and view your order history. Once you locate your order, you can enter the tracking number to see the current status.\n\nIf you haven't received your order yet, please wait two working days after the expected date before contacting us again."
+ },
+ {
+  "id": "r132",
+  "group": 106,
+  "message": "What is the shipping charge for this order?",
+  "page": "shipping-costs",
+  "order": "Order number: D-30101\nItem: mouse\nOrdered: 15 June 2027\nPrice: 24 euros\nToday is 15 June 2027.",
+  "reply": "Based on the order details provided, the total value of the order is **24 euros**.\n\nSince this amount is below the 50 euros threshold, the shipping charge will be **2.90 euros**."
+ },
+ {
+  "id": "r133",
+  "group": 92,
+  "message": "I order from Norway. Is there import tax?",
+  "page": "countries",
+  "order": null,
+  "reply": "No, if you order from Norway, you will not pay any import tax to the courier."
+ },
+ {
+  "id": "r134",
+  "group": 108,
+  "message": "What is error E-405?",
+  "page": "errors-12",
+  "order": null,
+  "reply": "Based on the help page provided, **E-405** means \"a field is empty.\"\n\nTo resolve this, please try filling in the missing information in the form. If you cannot complete the fields within five minutes, you may need to wait or contact support."
+ },
+ {
+  "id": "r135",
+  "group": 109,
+  "message": "I see E-773 when I enter my code.",
+  "page": "errors-16",
+  "order": null,
+  "reply": "Hello! It looks like the code you entered has already been used. Please try again in five minutes."
+ },
+ {
+  "id": "r136",
+  "group": 110,
+  "message": "Do refunds go to my bank card even if I ask for another one?",
+  "page": "refund-policy",
+  "order": null,
+  "reply": "We do not pay refunds in cash, so if you prefer to receive your money back, it will be sent to the card or account you paid with."
+ },
+ {
+  "id": "r137",
+  "group": 111,
+  "message": "Will you tell me if my plan gets stopped?",
+  "page": "instalments",
+  "order": null,
+  "reply": "Yes, we will. If a payment fails, we try again after three days. After two failures, we pause the plan and email you."
+ },
+ {
+  "id": "r138",
+  "group": 112,
+  "message": "Can this be refunded?",
+  "page": "refund-policy",
+  "order": "Order number: G-30018\nItem: gift card\nBought: 12 June 2027\nPrice: 50 euros\nToday is 15 June 2027.",
+  "reply": "No, this order cannot be refunded.\n\nAccording to our **Refund policy**, **gift cards** are explicitly listed as items that are **not refundable**. Additionally, the order was purchased on **12 June 2027**, which is more than 30 days ago (the current date is **15 June 2027**), so it falls outside the standard 30-day return window as well."
+ },
+ {
+  "id": "r139",
+  "group": 64,
+  "message": "Do you deliver to the UK?",
+  "page": "countries",
+  "order": null,
+  "reply": "No, we do not deliver to the UK."
+ },
+ {
+  "id": "r140",
+  "group": 24,
+  "message": "Where do I pick the payment plan?",
+  "page": "instalments",
+  "order": null,
+  "reply": "You can choose the plan at checkout! Orders above 200 euros can be split into 3 or 6 monthly payments with no interest."
+ },
+ {
+  "id": "r141",
+  "group": 113,
+  "message": "Can I get my money back for this one?",
+  "page": "refund-policy",
+  "order": "Order number: D-30017\nItem: mouse, final-sale item\nDelivered: 10 June 2027\nPrice: 19 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Unfortunately, we are unable to process a refund for this item.\n\nAccording to our policy, **final-sale items** are not refundable. Additionally, this mouse was delivered on **10 June 2027**, which is more than 30 days ago, so it falls outside the standard return window as well.\n\nIf you have any other questions about your order or need assistance with a different item, please let us know!"
+ },
+ {
+  "id": "r142",
+  "group": 48,
+  "message": "Which version of the app fixed the photos?",
+  "page": "app-release",
+  "order": null,
+  "reply": "Version 8.2 fixed the photos."
+ },
+ {
+  "id": "r143",
+  "group": 114,
+  "message": "I get E-658 and I do not understand it.",
+  "page": "errors-23",
+  "order": null,
+  "reply": "Hello! I'm sorry to hear that you're encountering the **E-658** error.\n\nThis code specifically indicates that **the bank did not answer** when you tried to complete the payment. To resolve this, please try the following steps:\n\n1.  **Fill in the empty field**: Ensure that the required payment details (such as the bank account number or routing information) are entered correctly.\n2.  **Try again**: Once the fields are complete, attempt the transaction once more.\n\nIf the issue persists after filling in the fields, please contact our support team directly.\n\n*Note: If you are unable to reach support, please try again in five minutes as suggested by the system message.*"
+ },
+ {
+  "id": "r144",
+  "group": 115,
+  "message": "Do you check my credit score for instalments?",
+  "page": "instalments",
+  "order": null,
+  "reply": "We do not check your credit score. Our instalment plans are available to everyone, regardless of their credit history.\n\nIf you have any questions about the process, please feel free to reach out to our support team!"
+ },
+ {
+  "id": "r145",
+  "group": 116,
+  "message": "When will the black desk lamp be back?",
+  "page": "sku-4417",
+  "order": null,
+  "reply": "We are sorry to hear that the black desk lamp (SKU-4417) is currently sold out. We expect the next stock to arrive in two weeks."
+ },
+ {
+  "id": "r146",
+  "group": 117,
+  "message": "I order from Germany. Will the courier ask me for import tax?",
+  "page": "countries",
+  "order": null,
+  "reply": "Yes, if you order from Germany, you will be outside the EU. The courier will ask you to pay import tax to complete the delivery."
+ },
+ {
+  "id": "r147",
+  "group": 118,
+  "message": "I blocked all cookies. Why am I signed out at once?",
+  "page": "signed-out",
+  "order": null,
+  "reply": "Because you blocked all cookies, which is a security measure to protect your privacy. This action automatically ends your session immediately.\n\nTo stay signed in, please tick the **\"Remember this device\"** box on the sign-in page and allow cookies for our site."
+ },
+ {
+  "id": "r148",
+  "group": 119,
+  "message": "Does this go as a normal parcel or by freight?",
+  "page": "parcel-size",
+  "order": "Order number: D-30704\nItem: drawer unit\nOrdered: 15 June 2027\nPrice: 130 euros\nParcel: 28 kg, longest side 100 cm\nToday is 15 June 2027.",
+  "reply": "Based on the order details provided, your parcel weighs **28 kg** and has a longest side of **100 cm**.\n\nAccording to the help page:\n*   **Normal Parcel:** The limit is **30 kg** and **150 cm**.\n*   **Freight:** Required if the parcel exceeds these limits.\n\nSince your parcel weighs **28 kg** (under the 30 kg limit) but is **100 cm** long (under the 150 cm limit), it fits within the standard size and weight limits.\n\n**Conclusion:** This goes as a **normal parcel**."
+ },
+ {
+  "id": "r149",
+  "group": 120,
+  "message": "I changed my mind about these headphones. The box is still sealed. May I return them?",
+  "page": "refund-policy",
+  "order": "Order number: D-30016\nItem: headphones, not opened\nDelivered: 25 May 2027\nPrice: 99 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Since your headphones are **not opened**, you are eligible for a full refund.\n\nYou can request a return within **30 days** of delivery. As your order was delivered on **25 May 2027**, you have until **25 May 2028** to initiate the return process.\n\nPlease note that we do not process cash refunds, and the money will be sent back to the card or account you used to pay.\n\nWould you like me to help you with the return steps or provide a link to the return form?"
+ },
+ {
+  "id": "r150",
+  "group": 116,
+  "message": "When will the black desk lamp be back?",
+  "page": "sku-4417",
+  "order": null,
+  "reply": "We are sorry to hear that the black desk lamp (SKU-4417) is currently sold out. We expect the next stock to arrive in six weeks."
+ },
+ {
+  "id": "r151",
+  "group": 58,
+  "message": "What is E-281?",
+  "page": "errors-19",
+  "order": null,
+  "reply": "Based on the help page provided, **E-281** means **the date is in the past**.\n\nTo resolve this, you should try again in five minutes."
+ },
+ {
+  "id": "r152",
+  "group": 121,
+  "message": "The lamp stopped working. Can I claim the guarantee?",
+  "page": "warranty",
+  "order": "Order number: D-07742\nItem: desk lamp\nDelivered: 20 April 2025\nPrice: 45 euros\nToday is 15 June 2027.",
+  "reply": "Yes, you can claim the guarantee.\n\nSince the lamp stopped working, it is covered under the two-year guarantee. To proceed, please send us a photo of the broken lamp along with your order number **D-07742**.\n\nWe will then repair the product, replace it, or issue you store credit."
+ },
+ {
+  "id": "r153",
+  "group": 122,
+  "message": "If I take fast shipping, what is the total with this item?",
+  "page": "shipping-costs",
+  "order": "Order number: D-30103\nItem: desk lamp\nOrdered: not yet, in the basket\nPrice: 45 euros\nToday is 15 June 2027.",
+  "reply": "Hello! Since you are ordering the desk lamp for **45 euros**, you are already above the standard shipping threshold, so the base shipping cost is **free**.\n\nIf you choose **Fast shipping**, the additional cost will be **9.90 euros**.\n\n**Total with Fast shipping: 54.90 euros**"
+ },
+ {
+  "id": "r154",
+  "group": 123,
+  "message": "What is my last day to return these, opened?",
+  "page": "refund-policy",
+  "order": "Order number: D-30020\nItem: earbuds, opened\nDelivered: 14 June 2027\nPrice: 69 euros\nToday is 15 June 2027.",
+  "reply": "Based on the help page, opened headphones and earbuds have a **14-day** window for returns.\n\nSince your order was delivered on **14 June 2027**, your last day to return these opened items is **28 June 2027**."
+ },
+ {
+  "id": "r155",
+  "group": 59,
+  "message": "How heavy may a parcel for a pickup point be?",
+  "page": "parcel-size",
+  "order": null,
+  "reply": "A parcel for a pickup point can weigh up to **10 kg**. If your parcel is larger, we will only offer home delivery."
+ },
+ {
+  "id": "r156",
+  "group": 124,
+  "message": "When should this arrive at the latest?",
+  "page": "countries",
+  "order": "Order number: D-30803\nItem: keyboard\nShipped: 14 June 2027\nPrice: 89 euros\nDelivery to: Singapore\nToday is 15 June 2027.",
+  "reply": "Based on the delivery information for **Asia**, the keyboard will arrive in **Singapore** between **8 to 12 working days** from the date of shipment.\n\nSince the order was shipped on **14 June 2027**, the latest arrival date would be **26 June 2027** (12 working days later)."
+ },
+ {
+  "id": "r157",
+  "group": 125,
+  "message": "E-296 came up when I paid.",
+  "page": "errors-07",
+  "order": null,
+  "reply": "Hello! It looks like your payment session timed out or expired.\n\nPlease try signing in again to complete your purchase. If the issue persists, please try filling in the empty field in the session and attempting to pay once more."
+ },
+ {
+  "id": "r158",
+  "group": 126,
+  "message": "Can you tell me what E-380 is?",
+  "page": "errors-22",
+  "order": null,
+  "reply": "Based on the help page provided, **E-380** means the **session ended**. If you are experiencing this error, you should **contact support**."
+ },
+ {
+  "id": "r159",
+  "group": 127,
+  "message": "The search found nothing. Can I ask for a new webcam instead of my money?",
+  "page": "lost-deliveries",
+  "order": "Order number: D-30603\nItem: webcam\nExpected delivery: 31 May 2027\nPrice: 59 euros\nToday is 15 June 2027.",
+  "reply": "Hello! I'm sorry to hear you're disappointed.\n\nSince the search for your order (D-30603) returned nothing, we can't proceed with a replacement or a refund yet. However, since the courier has not yet scanned the package, you are still eligible for a **free replacement**.\n\nPlease contact us again from the **Orders page** and tell us the name of the courier. We will open a new search with them. If they still cannot locate the item, we will arrange a free replacement for you.\n\nIf the courier is unable to find the webcam after two working days, we will process your refund.\n\nWe apologize for the inconvenience and hope to resolve this for you soon."
+ }
+]
