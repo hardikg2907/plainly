@@ -210,7 +210,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | random sample | `live`: a pick by chance in which each reply has the same chance | |
 | online evaluation | `live`: grading live replies, which have no right answer written before. Its popover names offline evaluation | |
 | explicit feedback, implicit feedback | `live`: what users say about a reply, and what they do after it | |
-| alert | `live`: a message that a rule sends to a person | alarm (in text; the build's function keeps its name) |
+| alert | `live`: a message that a rule sends to a person | alarm, ring |
 | false alarm | `live`: an alert when nothing changed | |
 | standard error | `live`: how far a share moves by luck, after the calculation with 100 replies | |
 | control chart, guardrail | `live`: a popover for the chart; a guardrail is explained as a check that each reply passes before the user sees it | |
