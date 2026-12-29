@@ -122,14 +122,14 @@ export const lesson: Lesson = {
     },
     {
       id: "askmode", kind: "choice",
-      ask: "A pickup point takes up to 10 kg. Say a parcel weighs 14 kg, and the reply says: “Yes, a pickup point can take it. We will keep it there for a month.” The page says nothing about a month. Which notes do you write?",
+      ask: "A pickup point takes up to 10 kg. Say a 14 kg parcel gets this reply: “Yes, we can take it. We will keep it there for a month.” The page says nothing about a month. Which notes do you write?",
       options: ["One: wrong yes or no, as all of it is about the pickup point", "Two: wrong yes or no, and empty promise", "Two: wrong rule for the weight, and not on the page for the month"], ok: 1,
       miss: {
-        0: "The month has a cause of its own, and the shop would have to keep the parcel. It needs its own note.",
+        0: "The month has its own cause, so it needs its own note.",
         2: "A wrong final yes is always “wrong yes or no”. And to keep a parcel is a thing that the shop would have to do.",
       },
       hint: "How many causes are there? Would the shop have to do something?",
-      then: ["The wrong yes has one cause, so it gets one name. The month is a second cause, and the shop would have to do something, so it is an empty promise."],
+      then: ["The yes is one cause, with one name. The month is a second one: the shop would have to keep the parcel, so it is an empty promise."],
     },
     {
       id: "count", kind: "show", title: "Count, and weigh the harm",
