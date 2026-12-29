@@ -299,9 +299,9 @@ refs = {"words": [[shared(x["good"], x["reference"]), shared(x["wrong"], x["refe
         "embeddings": list(kept["embeddings"]["references"].values())}
 
 
-def closer(measure):
+def closer(scores):
     """In how many pairs does the wrong reply score at least as high as the right one?"""
-    return {"n": len(pairs[measure]), "wrong": sum(w >= r - 1e-9 for r, w in pairs[measure].values())}
+    return {"n": len(scores), "wrong": sum(w >= r - 1e-9 for r, w in scores)}
 
 
 def limit(measure):
@@ -342,7 +342,7 @@ out = {
     "followed": {i: reply(i) for i in ("a047", "a097", "a005", "a101", "a069", "a114")},
     "exact": {**kept["exact"], "expected": by_id["a047"]["reply"].strip(), "other": kept["cable"]},
     "close": {"other": kept["other"]["a114"], "wrong": planted["a114"], "scores": {m: score("a114", m) for m in pairs},
-              "pairs": {m: closer(m) for m in pairs}, "limit": {m: limit(m) for m in refs}},
+              "pairs": {m: closer(list(pairs[m].values())) for m in pairs}, "references": {m: closer(refs[m]) for m in refs}, "limit": {m: limit(m) for m in refs}},
     "hidden": planted_promise["reply"].strip(),
     "price": {"inputTokens": kept["inputTokens"]},
     "judge": kept["judge"],

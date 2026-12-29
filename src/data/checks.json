@@ -322,6 +322,16 @@
     "wrong": 15
    }
   },
+  "references": {
+   "words": {
+    "n": 45,
+    "wrong": 1
+   },
+   "embeddings": {
+    "n": 45,
+    "wrong": 4
+   }
+  },
   "limit": {
    "words": {
     "n": 45,
