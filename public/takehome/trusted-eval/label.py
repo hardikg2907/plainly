@@ -1,28 +1,30 @@
 """Shows one reply at a time, takes your label, and saves it in labels.csv.
 
-    python3 label.py          goes on with the next reply without a label
-    python3 label.py r012     shows this reply again, to change its label
+    python3 label.py                  goes on with the next reply without a label
+    python3 label.py r012             shows this reply again, with what you said before
+    python3 label.py --right-answers  asks for a right answer to each message, for a judge with --right-answer
 """
 import textwrap
 
 from common import HERE, LABELS, Problem, check_rules, page, read_labels, read_split, replies, run, tally, write_labels
 
+
+class Stop(Exception):
+    pass
+
+
 def wrapped(text):
     return "\n".join(textwrap.fill(line, 90, replace_whitespace=False) for line in text.split("\n"))
 
 
-def show(reply, labelled, total):
+def show_question(reply, head):
+    """What the customer wrote, with all that the answer depends on."""
     print("\n" + "=" * 90)
-    print(f"{reply['id']}    {labelled} of {total} labelled\n")
+    print(f"{reply['id']}    {head}\n")
     print("THE HELP PAGE\n" + wrapped(page(reply["page"])) + "\n")
     if reply["order"]:
         print("THE ORDER\n" + reply["order"] + "\n")
     print("THE MESSAGE OF THE CUSTOMER\n" + wrapped(reply["message"]) + "\n")
-    print("THE REPLY\n" + wrapped(reply["reply"]) + "\n")
-
-
-class Stop(Exception):
-    pass
 
 
 def one_line(question):
@@ -33,50 +35,78 @@ def one_line(question):
     return answer
 
 
-def ask_failure(labels):
+def keeps(old):
+    return f" (Enter keeps “{old}”)" if old else ""
+
+
+def ask_failure(labels, old):
     """The name of what failed. A name that you used before can be picked by its number."""
     used = sorted({row["failure"] for row in labels.values() if row["failure"]})
     for number, name in enumerate(used, 1):
         print(f"  {number}  {name}")
     while True:
-        answer = one_line("Failure mode (a number, or a new name): ")
-        if answer.isdigit() and 1 <= int(answer) <= len(used):
-            return used[int(answer) - 1]
-        if answer and not answer.isdigit():
+        answer = one_line(f"Failure mode, a number or a new name{keeps(old)}: ") or old
+        if answer.isdigit():
+            if 1 <= int(answer) <= len(used):
+                return used[int(answer) - 1]
+            print(f"There is no failure mode {answer}.")
+        elif answer in used or (answer == old and old):
+            return answer
+        # A typing mistake would else become a failure mode of its own.
+        elif answer and one_line(f"A new failure mode “{answer}”? y or n: ").lower() in ("y", "yes"):
             return answer
 
 
-def ask(reply, labels, before):
+def ask(reply, labels):
     """One row for labels.csv."""
+    old = labels.get(reply["id"], {})
+    before = old.get("label", "")
     while True:
-        answer = one_line("Pass or fail? p, f, or q to stop: ").lower()
+        answer = one_line(f"Pass or fail? p, f, or q to stop{keeps(before)}: ").lower() or before
         if answer in ("p", "pass", "f", "fail"):
             break
     label = "pass" if answer.startswith("p") else "fail"
-    failure = ask_failure(labels) if label == "fail" else ""
-    note = one_line("Note (Enter to skip): ")
-    # Asked for every reply: if only the fails had one, a judge could read your label from it.
-    hint = f"Enter keeps “{before}”" if before else "Enter to skip"
-    right = one_line(f"The right answer to the message, in a few words ({hint}): ") or before
-    return {"id": reply["id"], "label": label, "failure": failure, "note": note, "right_answer": right}
+    failure = ask_failure(labels, old.get("failure", "")) if label == "fail" else ""
+    note = one_line(f"Note{keeps(old.get('note', '')) or ' (Enter to skip)'}: ") or old.get("note", "")
+    return {"id": reply["id"], "label": label, "failure": failure, "note": note, "right_answer": old.get("right_answer", "")}
+
+
+def right_answers(found, labels):
+    """The reply and your label stay hidden: the right answer comes from the page, not from the reply."""
+    todo = [key for key in found if key in labels and not labels[key]["right_answer"]]
+    for number, key in enumerate(todo):
+        show_question(found[key], f"{len(todo) - number} right answers to write")
+        try:
+            answer = one_line("The right answer, in a few words from the page (Enter to skip, q to stop): ")
+        except Stop:
+            break
+        if answer:
+            labels[key]["right_answer"] = answer
+            write_labels(labels)
+    have = sum(1 for row in labels.values() if row["right_answer"])
+    print(f"\n{have} of your {len(labels)} labelled replies have a right answer.")
 
 
 def main(args):
     check_rules()
     found, labels = replies(), read_labels()
-    if args:
-        if args[0] not in found or len(args) > 1:
-            raise Problem(__doc__)
-        todo = [found[args[0]]]
-    else:
-        todo = [reply for key, reply in found.items() if key not in labels]
+    if args == ["--right-answers"]:
+        right_answers(found, labels)
+        return
+    if len(args) > 1 or (args and args[0].startswith("-")):
+        raise Problem(__doc__)
+    if args and args[0] not in found:
+        raise Problem(f"There is no reply {args[0]}. The ids go from {min(found)} to {max(found)}.")
+    todo = [found[args[0]]] if args else [reply for key, reply in found.items() if key not in labels]
     print(f"Your labels go into {LABELS.name}, and each one is saved at once. Stop with q when you like.")
     for reply in todo:
-        show(reply, len(labels), len(found))
-        others = (labels.get(k) for k, r in found.items() if r["group"] == reply["group"])
-        before = next((row["right_answer"] for row in others if row and row["right_answer"]), "")
+        show_question(reply, f"{len(labels)} of {len(found)} labelled")
+        print("THE REPLY\n" + wrapped(reply["reply"]) + "\n")
+        old = labels.get(reply["id"])
+        if old:
+            print(f"You said: {old['label']}. Failure mode: {old['failure'] or 'none'}. Note: {old['note'] or 'none'}")
         try:
-            labels[reply["id"]] = ask(reply, labels, before)
+            labels[reply["id"]] = ask(reply, labels)
         except Stop:
             break
         write_labels(labels)

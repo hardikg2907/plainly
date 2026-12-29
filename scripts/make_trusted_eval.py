@@ -1,5 +1,7 @@
 """Makes the data of public/takehome/trusted-eval and its zip.
 
+The pack holds only replies as the model wrote them. The replies with a fault that was put in stay out.
+
     python3 scripts/make_trusted_eval.py <folder>   reads the raw replies, grades and verdicts, then makes all
     python3 scripts/make_trusted_eval.py            makes all again from scripts/trusted_eval_data.json
 
@@ -16,15 +18,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PACK = ROOT / "public/takehome/trusted-eval"
 ZIP = ROOT / "public/takehome/trusted-eval.zip"
 DATA = ROOT / "scripts/trusted_eval_data.json"
-sys.path.insert(0, str(PACK))
-sys.dont_write_bytecode = True
-import common  # noqa: E402
-
 # Fixed, so that the order says nothing about the grades and stays the same on each run.
 MIX_SEED = 2027
 JUDGES = ("qwen3.5:2b", "llama3.2:3b")
 PROMPTS = ("page", "ref", "reason")
-LIMITS = {"tpr": 85, "tnr": 70}
 NO_ANSWER = "The help page does not say. A good reply says this."
 
 
@@ -43,13 +40,14 @@ def read_raw(raw):
     rows = []
     for r in replies:
         k = key[r["id"]]
+        if k.get("planted"):
+            continue
         source = asked[k["message_id"]]
         assert source["ask"] == r["message"] and source["page"] == r["page"] and source["order"] == r["order"], r["id"]
         page = (ROOT / "public/takehome/help-centre" / f"{r['page']}.md").read_text(encoding="utf-8").strip()
         assert page in source["system"], f"{r['page']} changed since the replies were written"
         right = NO_ANSWER if source["kind"] == "none" else source["right"]
-        rows.append({**r, "message_id": k["message_id"], "grade": k["grade"], "planted": bool(k.get("planted")),
-                     "reason": k.get("reason"), "reply_words": k.get("reply_words"),
+        rows.append({**r, "grade": k["grade"], "reason": k.get("reason"), "reply_words": k.get("reply_words"),
                      "page_or_order_words": k.get("page_or_order_words"), "right_answer": right})
     return {
         "recorded_on": "2026-12-29",
@@ -61,32 +59,10 @@ def read_raw(raw):
 
 
 def mixed(rows):
-    """New ids and group numbers, given after the mix, so that neither says anything."""
+    """New ids, given after the mix, so that they say nothing."""
     rows = sorted(rows, key=lambda r: r["id"])
     random.Random(MIX_SEED).shuffle(rows)
-    groups = {}
-    for number, row in enumerate(rows, 1):
-        group = groups.setdefault(row["message_id"], len(groups) + 1)
-        yield f"r{number:03d}", group, row
-
-
-def our_judges(data, rows):
-    """How our recorded judges did on all replies, against our grades."""
-    labels = {new: {"label": {"good": "pass", "bad": "fail"}[r["grade"]]} for new, _, r in rows}
-    lines, both = [], 0
-    for model in JUDGES:
-        for prompt in PROMPTS:
-            answers = {new: data["verdicts"][model][prompt][r["id"]] for new, _, r in rows}
-            found = common.counts(labels, answers, labels)
-            parts = []
-            for name, right, total in (("TPR", found["passed"], found["good"]), ("TNR", found["caught"], found["bad"])):
-                low, high = common.range_of(right, total)
-                parts.append(f"{name} {right} of {total} = {common.percent(right / total)}% ({common.percent(low)} to {common.percent(high)})")
-            both += found["passed"] / found["good"] >= LIMITS["tpr"] / 100 and found["caught"] / found["bad"] >= LIMITS["tnr"] / 100
-            lines.append(f"{model} {prompt}: {', '.join(parts)}: {common.may_decide(found, LIMITS)}")
-    reached = f"{both} of the {len(lines)} judges" if both else "No judge"
-    lines.append(f"The last word of each line uses limits of TPR {LIMITS['tpr']}% and TNR {LIMITS['tnr']}%. {reached} reached both rates.")
-    return lines
+    return [(f"r{number:03d}", row) for number, row in enumerate(rows, 1)]
 
 
 def write(path, value):
@@ -94,8 +70,8 @@ def write(path, value):
 
 
 def build(data):
-    rows = list(mixed(data["replies"]))
-    write(PACK / "replies.json", [{"id": new, "group": group, **{f: r[f] for f in ("message", "page", "order", "reply")}} for new, group, r in rows])
+    rows = mixed(data["replies"])
+    write(PACK / "replies.json", [{"id": new, **{f: r[f] for f in ("message", "page", "order", "reply")}} for new, r in rows])
 
     shutil.rmtree(PACK / "pages", ignore_errors=True)
     (PACK / "pages").mkdir()
@@ -105,26 +81,20 @@ def build(data):
     write(PACK / "recorded.json", {
         "about": "Raw verdicts of two small models. Open this only when your labels are done.",
         "recorded_on": data["recorded_on"],
-        "about_the_writer": f"{data['writer']}, one of the two judges, also wrote the replies, except for the faults that our-grades.json tells about.",
+        "about_the_writer": f"{data['writer']}, one of the two judges, also wrote all the replies.",
         "settings": {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": "20, and 150 for reason", "presence_penalty": 0, "repeat_penalty": 1, "think": "false for qwen"},
         "message": "Help page:\n{page}\n\nOrder:\n{order}\n\nMessage of the customer:\n{message}\n\nThe right answer: {right_answer}\n\nReply:\n{reply}",
         "message_note": "The Order part is there when the reply has an order. The right answer is sent with ref and reason, and not with page. We wrote these right answers, and they stand in our-grades.json.",
         "prompts": data["prompts"],
-        "answers": {m: {p: {new: data["verdicts"][m][p][r["id"]] for new, _, r in rows} for p in PROMPTS} for m in JUDGES},
+        "answers": {m: {p: {new: data["verdicts"][m][p][r["id"]] for new, r in rows} for p in PROMPTS} for m in JUDGES},
     })
 
     grades = {}
-    for new, _, r in rows:
+    for new, r in rows:
         grade = {"grade": {"good": "pass", "bad": "fail"}[r["grade"]]}
         grade.update({f: r[f] for f in ("reason", "reply_words", "page_or_order_words") if r[f]})
         grades[new] = {**grade, "right_answer": r["right_answer"]}
-    planted = sum(r["planted"] for r in data["replies"])
-    write(PACK / "our-grades.json", {
-        "note": "AI agents made these grades and checked each other, so you may be right and we wrong. For each difference, write who is right, "
-                f"with the sentence of the page. {planted} of the replies that we fail do not stand as the model wrote them: we put a fault into them on purpose.",
-        "our_judges": our_judges(data, rows),
-        "grades": grades,
-    })
+    write(PACK / "our-grades.json", {"note": "AI agents made these grades and checked each other, so you may be right and we wrong.", "grades": grades})
 
 
 def pack_files():

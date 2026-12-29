@@ -35,7 +35,7 @@ const EVAL: PackData = {
   url: "/takehome/trusted-eval.zip", name: "the pack", title: "The data you need",
   files: [
     { name: "README.md", text: "The task, the steps, and what the check does not see." },
-    { name: "replies.json, pages/", text: "159 replies of a support assistant, and their help pages." },
+    { name: "replies.json, pages/", text: "127 replies of a support assistant, and their help pages." },
     { name: "rules.md", text: "Your rules. Write them first." },
     { name: "label.py", text: "Shows one reply at a time, and saves your label." },
     { name: "split.py", text: "Makes the two parts, one to shape the judge and one to measure it." },

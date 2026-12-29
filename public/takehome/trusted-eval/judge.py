@@ -11,13 +11,12 @@ import datetime
 import http.client
 import json
 import os
+import textwrap
 import urllib.error
 import urllib.request
 
-from common import (ENOUGH_LABELS, ENOUGH_OF_EACH, HERE, Problem, page, read_json, read_labels, read_limits,
-                    read_split, read_text, replies, run, short_hash, tally, verdict, write_json)
-
-OPENED = HERE / "opened.json"
+from common import (ENOUGH_OF_EACH, HERE, Problem, keep_limits, page, read_json, read_labels, read_limits, read_opened,
+                    read_split, read_text, replies, run, second_part_ready, short_hash, tally, verdict, write_json)
 
 
 def options(args):
@@ -46,6 +45,7 @@ def recorded_judge(model, prompt_name):
     if answers is None:
         choices = "\n".join(f"  --recorded {m} {p}" for m, found in stored["answers"].items() for p in found)
         raise Problem("We recorded these judges:\n" + choices)
+    print(f"The prompt of this judge:\n\n{textwrap.fill(stored['prompts'][prompt_name], 90)}\n")
     return {"judge": f"recorded {model} {prompt_name}", "prompt": "", "right_answer": False}, answers
 
 
@@ -87,37 +87,59 @@ def ask_ollama(model, system, message):
 
 
 def open_second(judge, labels, ids):
-    """Before a run on the second part. On the first one, gives what to write down: the judge, the limits and the labels.
-    None of them may move after that."""
+    """The first run on the second part: what to write down, so that none of it moves after."""
     limits = read_limits()
-    if OPENED.exists():
-        opened = read_json(OPENED)
-        if any(opened.get(name) != value for name, value in judge.items()):
-            raise Problem(f"You opened the second part on {opened.get('time')} with another judge: {opened.get('judge')}.\n"
-                          "A changed judge would be measured on replies that helped to change it. Put the old one back.")
-        return None
-    passed, failed = tally(labels, ids)
-    if min(passed, failed) < ENOUGH_OF_EACH and len(labels) < len(replies()):
-        raise Problem(f"Not yet. The second part has {passed} passes and {failed} fails, and needs {ENOUGH_OF_EACH} of each. Label more replies.")
     time = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
-    seen = {i: [labels[i]["label"], labels[i]["right_answer"]] for i in ids if i in labels}
-    return {"time": time, **judge, "limits": limits, "labels": seen}
+    kept = {i: {name: labels[i][name] for name in ("label", "failure", "right_answer")} for i in ids}
+    return {"time": time, **judge, "limits": limits, "labels": kept}
+
+
+def same_as_opened(opened, judge):
+    keep_limits(opened)
+    if any(opened.get(name) != value for name, value in judge.items()):
+        raise Problem(f"You opened the second part on {opened.get('time')} with another judge: {opened.get('judge')}.\n"
+                      "A changed judge would be measured on replies that helped to change it. Put the old one back.")
+
+
+def show_first(ids, labels, answers):
+    """Where the judge differs on the first part, with what it wrote. This is what you change the prompt from."""
+    different = [i for i in ids if verdict(answers[i]["text"]) != labels[i]["label"]]
+    print(f"On the first part, the judge differs from your label on {len(different)} of {len(ids)} replies:")
+    for key in different:
+        text = " ".join(answers[key]["text"].split())
+        print(f"  {key}  you: {labels[key]['label']}, judge: {verdict(answers[key]['text'])}")
+        if len(text.split()) > 2:
+            print(textwrap.fill(text, 90, initial_indent="      ", subsequent_indent="      "))
+    for label, verb in (("pass", "passes"), ("fail", "fails")):
+        of = [i for i in ids if labels[i]["label"] == label]
+        right = sum(verdict(answers[i]["text"]) == label for i in of)
+        print(f"Your {verb}: {right} of {len(of)} judged the same.")
 
 
 def main(args):
     part, model, recorded, right = options(args)
-    labels = read_labels()
-    if len(labels) < ENOUGH_LABELS:
-        raise Problem(f"Label first. You have {len(labels)} labels, and {ENOUGH_LABELS} is the least. A judge that you hear now would shape your labels.")
-    ids = [i for i in read_split()[part] if i in labels]
+    labels, parts = read_labels(), read_split()
+    if not second_part_ready(labels, parts["second"]):
+        passed, failed = tally(labels, parts["second"])
+        raise Problem(f"Label first. The second part, which measures your judge, has {passed} passes and {failed} fails, "
+                      f"and needs {ENOUGH_OF_EACH} of each. A judge that you hear now would shape the labels that come after.")
+    opened = read_opened() if part == "second" else None
+    if opened:
+        # A second run of the second part sees the labels of the first one.
+        labels = opened["labels"]
+    ids = [i for i in parts[part] if i in labels]
     if recorded:
         judge, stored = recorded_judge(*recorded)
     else:
         judge = own_judge(model, right)
-        if right and any(not labels[i]["right_answer"] for i in ids):
-            missing = [i for i in ids if not labels[i]["right_answer"]]
-            raise Problem(f"--right-answer needs one for each reply of this part. Missing: {len(missing)}, such as {missing[0]}. Run: python3 label.py {missing[0]}")
-    opening = open_second(judge, labels, ids) if part == "second" else None
+        missing = [i for i in ids if not labels[i].get("right_answer")] if right else []
+        if missing:
+            raise Problem(f"--right-answer needs one for each reply of this part. Missing: {len(missing)}. Run: python3 label.py --right-answers")
+    opening = None
+    if opened:
+        same_as_opened(opened, judge)
+    elif part == "second":
+        opening = open_second(judge, labels, ids)
     path = HERE / f"answers-{part}.json"
     kept = read_json(path).get("answers", {}) if path.exists() else {}
     found, answers = replies(), {}
@@ -136,23 +158,15 @@ def main(args):
                 answers[key] = {"asked": asked, "text": ask_ollama(model, system, message)}
         # Only now, with a verdict there: a wrong model name or a closed Ollama opens nothing.
         if opening:
-            write_json(OPENED, opening)
+            write_json(HERE / "opened.json", opening)
             opening = None
         # Saved after each answer, so that a stopped run goes on. The answers not asked again yet stay too.
         write_json(path, {**judge, "answers": {**kept, **answers} if not recorded else answers})
     print(f"\nSaved {len(ids)} answers of {judge['judge']} in {path.name}.")
     if part == "second":
         print("Now run: python3 check.py")
-        return
-    different = [i for i in ids if verdict(answers[i]["text"]) != labels[i]["label"]]
-    print(f"On the first part, the judge differs from your label on {len(different)} of {len(ids)} replies:")
-    for key in different:
-        said = verdict(answers[key]["text"])
-        print(f"  {key}  you: {labels[key]['label']}, judge: {said}  {' '.join(answers[key]['text'].split())[:100]}")
-    for label, verb in (("pass", "passes"), ("fail", "fails")):
-        of = [i for i in ids if labels[i]["label"] == label]
-        right_ones = sum(verdict(answers[i]["text"]) == label for i in of)
-        print(f"Your {verb}: {right_ones} of {len(of)} judged the same.")
+    else:
+        show_first(ids, labels, answers)
 
 
 if __name__ == "__main__":

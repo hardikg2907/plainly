@@ -82,13 +82,13 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "trusted-eval", chapter: "evals", art: "judge", title: "An eval that a team can trust", size: "Medium", time: "A weekend",
-    line: "Grade 159 replies of a support assistant by your own rules, and say what a model judge may decide.",
+    line: "Grade 127 replies of a support assistant by your own rules, and say what a model judge may decide.",
     builds: [
-      "You write down when a reply of a support assistant passes. Then you grade 159 replies by these rules, each one next to its help page.",
+      "You write down when a reply of a support assistant passes. Then you grade 127 replies by these rules, each one next to its help page.",
       "You shape an [[llm-judge|LLM judge]] on one part of your grades, and measure it once on the other part. You report how many good replies it passes and how many bad ones it catches, each with its [[confidence-interval|95% range]]. Then you say if it may decide alone. “No” can be the right answer.",
-      "You need Python 3.10 or newer, and no packages. The judge runs in Ollama on your computer, or you take our recorded verdicts.",
+      "You need Python 3.10 or newer, and no packages. You write the prompt of the judge, and run it in Ollama on your computer. A computer that can’t run a model uses our recorded verdicts.",
     ],
-    example: "$ python3 check.py\n✓ Each fail has the name of its failure mode.\n✓ No message is in both parts.\n…\n✓ report.json holds the TPR, the TNR and both 95% ranges that your labels give.\n✓ report.json says what the judge may decide.",
+    example: "$ python3 check.py\n✓ Each fail has the name of its failure mode.\n✓ split.json holds the two parts.\n…\n✓ report.json holds the TPR, the TNR and both 95% ranges that your labels give.\n✓ report.json says what the judge may decide.",
     must: ["`rules.md` says for each criterion when a reply passes, when it fails, and gives one example. You wrote it before you graded.", "You graded 100 replies or more, and each fail has the name of its [[failure-mode|failure mode]].", "You set your limits before the judge saw the second part, and you changed its prompt only on the first part.", "`check.py` passes: TPR, TNR, both 95% ranges, and a decision that fits your limits.", "You compared with our grades, and wrote for each difference who is right, with the sentence of the page.", "`report.json` says in your words what the judge may decide, and what a person still does."],
     more: ["Ask a second person to grade 30 of the replies alone, and compare with [[kappa|Cohen’s kappa]]. A rule that two people read in two ways needs one more sentence.", "Count your failure modes, give each one a harm value, and say what you would repair first.", "Shape a second judge for one criterion only. You have seen the second part now, so grade fresh replies before you trust its numbers."],
     withAI: ["Do not let a tool label for you, because then a model checks a model.", "Use it for the code around the labels, such as a view of the differences or a count of your failure modes.", "Show it your rules without the replies, and ask where two people could decide in two ways."],

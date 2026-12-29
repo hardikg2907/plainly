@@ -175,15 +175,11 @@ def tally(labels, ids):
 # The two parts
 
 def split():
-    """Puts messages, not replies, into two parts: a copy of a message in both parts makes the test too easy."""
-    found = replies()
-    groups = sorted({r["group"] for r in found.values()})
-    random.Random(SPLIT_SEED).shuffle(groups)
-    second = set(groups[: round(len(groups) * SECOND_SHARE)])
-    return {
-        "first": [i for i, r in found.items() if r["group"] not in second],
-        "second": [i for i, r in found.items() if r["group"] in second],
-    }
+    """Puts the replies into two parts. Each reply answers a message of its own, so no message is in both."""
+    ids = sorted(replies())
+    random.Random(SPLIT_SEED).shuffle(ids)
+    cut = round(len(ids) * SECOND_SHARE)
+    return {"first": sorted(ids[cut:]), "second": sorted(ids[:cut])}
 
 
 def read_split():
@@ -194,6 +190,33 @@ def read_split():
     if parts != split():
         raise Problem("split.json is not the split that split.py makes. Run: python3 split.py")
     return parts
+
+
+def second_part_ready(labels, ids):
+    """Enough labels of both kinds to measure a judge, or no reply left to label."""
+    passed, failed = tally(labels, ids)
+    return min(passed, failed) >= ENOUGH_OF_EACH or len(labels) == len(replies())
+
+
+# opened.json: what stood when the second part was opened
+
+def read_opened():
+    path = HERE / "opened.json"
+    if not path.exists():
+        return None
+    opened = read_json(path)
+    limits, labels = opened.get("limits"), opened.get("labels")
+    if not ("judge" in opened and isinstance(limits, dict) and isinstance(labels, dict)
+            and all(isinstance(row, dict) and row.get("label") in ("pass", "fail") for row in labels.values())):
+        raise Problem("opened.json is not as judge.py wrote it.")
+    return opened
+
+
+def keep_limits(opened):
+    then = opened["limits"]
+    if read_limits() != then:
+        raise Problem(f"limits.json changed. When you opened the second part, it held tpr {then.get('tpr')} and tnr {then.get('tnr')}. "
+                      "A limit that moves after a result can always be met. Put the old numbers back.")
 
 
 # The verdicts and the arithmetic
@@ -243,6 +266,11 @@ def may_decide(found, limits):
     if low_tpr >= limits["tpr"] / 100 and low_tnr >= limits["tnr"] / 100:
         return "yes"
     return "too few labels"
+
+
+def needed_for_yes(total, limit):
+    """The fewest right verdicts whose whole 95% range is at or over the limit, or None."""
+    return next((right for right in range(1, total + 1) if range_of(right, total)[0] >= limit / 100), None)
 
 
 def percent(share):
