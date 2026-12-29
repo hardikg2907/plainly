@@ -28,8 +28,8 @@ export function Page({ title, heading, intro, back, stats, next, wide, className
   return (
     <main className={cn(EDGES, "pt-6 pb-16 min-[900px]:pt-[1.875rem]", className)}>
       {back ? <BackLink {...back} /> : null}
-      <div className="flex items-start justify-between gap-x-6 gap-y-2 max-[699px]:flex-col">
-        <h1 tabIndex={-1} className={cn("type-page min-w-0 text-balance max-[699px]:text-[1.75rem]", !wide && "max-w-2xl")}>{heading ?? title}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 max-[699px]:flex-col max-[699px]:flex-nowrap">
+        <h1 tabIndex={-1} className={cn("type-page text-balance min-[700px]:min-w-min min-[700px]:flex-1 max-[699px]:min-w-0 max-[699px]:text-[1.75rem]", !wide && "max-w-2xl")}>{heading ?? title}</h1>
         <div className="flex shrink-0 items-center gap-6 max-[699px]:max-w-full max-[699px]:flex-wrap max-[699px]:gap-y-1 min-[700px]:min-h-9 min-[900px]:-my-0.5 min-[900px]:min-h-10">
           {stats}
         </div>

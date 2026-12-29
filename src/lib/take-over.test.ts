@@ -29,3 +29,19 @@ it("leaves every movement alone where no page was written", () => {
   takeOver(root);
   expect(moves.here.finish).not.toHaveBeenCalled();
 });
+
+it("repeats a press that came before the app, on the same button", () => {
+  vi.useFakeTimers();
+  const { root } = page('data-written="main"'), pressed = vi.fn();
+  root.insertAdjacentHTML("beforeend", "<button>Copy</button><button>Copy</button><button aria-label='Close'></button>");
+  root.addEventListener("click", (e) => pressed([...root.querySelectorAll("button")].indexOf(e.target as HTMLButtonElement)));
+  for (const [mark, times] of [["1 Copy", 1], ["0 Gone", 1], ["0 Close", 2]] as const) {
+    document.documentElement.dataset.pressed = mark;
+    takeOver(root);
+    vi.runAllTimers();
+    expect(pressed).toHaveBeenCalledTimes(times);
+    expect(document.documentElement.dataset.pressed).toBeUndefined();
+  }
+  expect(pressed.mock.calls.flat()).toEqual([1, 2]);
+  vi.useRealTimers();
+});
