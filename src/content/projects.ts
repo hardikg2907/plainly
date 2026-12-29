@@ -80,5 +80,25 @@ export const PROJECTS: Project[] = [
       { title: "Exponential Backoff and Jitter", from: "Marc Brooker, AWS", url: "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/", type: "Article", length: "about 5 minutes", why: "Graphs of the calls with and without jitter. Its example is a database, not a model." },
     ],
   },
+  {
+    id: "trusted-eval", chapter: "evals", art: "judge", title: "An eval that a team can trust", size: "Medium", time: "A weekend",
+    line: "Grade 159 replies of a support assistant by your own rules, and say what a model judge may decide.",
+    builds: [
+      "You write down when a reply of a support assistant passes. Then you grade 159 replies by these rules, each one next to its help page.",
+      "You shape an [[llm-judge|LLM judge]] on one part of your grades, and measure it once on the other part. You report how many good replies it passes and how many bad ones it catches, each with its [[confidence-interval|95% range]]. Then you say if it may decide alone. “No” can be the right answer.",
+      "You need Python 3.10 or newer, and no packages. The judge runs in Ollama on your computer, or you take our recorded verdicts.",
+    ],
+    example: "$ python3 check.py\n✓ Each fail has the name of its failure mode.\n✓ No message is in both parts.\n…\n✓ report.json holds the TPR, the TNR and both 95% ranges that your labels give.\n✓ report.json says what the judge may decide.",
+    must: ["`rules.md` says for each criterion when a reply passes, when it fails, and gives one example. You wrote it before you graded.", "You graded 100 replies or more, and each fail has the name of its [[failure-mode|failure mode]].", "You set your limits before the judge saw the second part, and you changed its prompt only on the first part.", "`check.py` passes: TPR, TNR, both 95% ranges, and a decision that fits your limits.", "You compared with our grades, and wrote for each difference who is right, with the sentence of the page.", "`report.json` says in your words what the judge may decide, and what a person still does."],
+    more: ["Ask a second person to grade 30 of the replies alone, and compare with [[kappa|Cohen’s kappa]]. A rule that two people read in two ways needs one more sentence.", "Count your failure modes, give each one a harm value, and say what you would repair first.", "Shape a second judge for one criterion only. You have seen the second part now, so grade fresh replies before you trust its numbers."],
+    withAI: ["Do not let a tool label for you, because then a model checks a model.", "Use it for the code around the labels, such as a view of the differences or a count of your failure modes.", "Show it your rules without the replies, and ask where two people could decide in two ways."],
+    byHand: ["Read each reply to its end before you mark it. A right first sentence can stand before a false promise.", "Calculate TPR and TNR yourself from the counts, on paper.", "Read each reply of the first part where the judge differs, and say why, before you change its prompt."],
+    review: ["Were the limits set before the second part was opened, and did the prompt stay the same?", "Does each rate stand with its count and its range?", "Could a second person grade the same way with your rules?"],
+    talk: ["Why should anyone trust the grades of your judge?", "Your judge is right on most replies. Why is that not enough to let it decide alone?", "A range crosses your limit. What do you tell the team, and what do you do next?"],
+    links: [
+      { title: "How do I know if I can trust my automated eval?", from: "Hamel Husain and Shreya Shankar", url: "https://hamel.dev/blog/posts/evals-faq/#q-how-do-i-know-if-i-can-trust-my-automated-eval", type: "Article", length: "10 min", why: "How to split labels and report both rates. Here “positive” means the failure." },
+      { title: "Interrater reliability: the kappa statistic", from: "Mary McHugh", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3900052/", type: "Paper", length: "20 min", why: "Kappa in full, with its limits." },
+    ],
+  },
 ];
 export const projectOf = (id: string) => PROJECTS.find((p) => p.id === id);
