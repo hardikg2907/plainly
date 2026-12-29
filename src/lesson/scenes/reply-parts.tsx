@@ -1,5 +1,5 @@
 import { CheckIcon, CircleHelpIcon, PencilIcon, XIcon } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, type SVGProps } from "react";
 import { cn } from "@/lib/utils";
 import { Col } from "./parts";
 import { now, range, wait } from "./shapes";
@@ -9,6 +9,18 @@ import { now, range, wait } from "./shapes";
 // One sign has one meaning in a whole lesson, and colour is never the only sign:
 // a tick passes, a cross fails, a question mark could be either or is not known yet, and a broken frame is empty or missing.
 // "…" stands wherever a page, an order or a reply is cut, also at the start.
+// A scribble is "can’t read", and a die is a lucky fail: a check that fails a reply for the wrong thing.
+
+export const LuckyIcon = ({ className, ...props }: SVGProps<SVGSVGElement>) => (
+  <svg aria-label="lucky fail" viewBox="0 0 24 24" fill="currentColor" {...props} className={cn("shrink-0", className)}>
+    <circle cx="5" cy="19" r="3.2" /><circle cx="12" cy="12" r="3.2" /><circle cx="19" cy="5" r="3.2" />
+  </svg>
+);
+export const CantReadIcon = ({ className, ...props }: SVGProps<SVGSVGElement>) => (
+  <svg aria-label="can’t read" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props} className={cn("shrink-0", className)} strokeWidth={2.4}>
+    <path d="M2 15c2-6 5-9 6-7s-3 9-1 9 4-10 6-10-2 10 0 10 4-8 6-8-1 6 1 6 1-1 2-2" />
+  </svg>
+);
 
 /** The column that holds one picture. It grows with the screen, so that a small card is not alone in a large panel. */
 export const Scene = ({ children, className }: { children: ReactNode; className?: string }) => <Col className={cn("!gap-[0.5em] min-[900px]:!text-[1.2em] min-[1200px]:!text-[1.35em]", className)}>{children}</Col>;
@@ -162,6 +174,26 @@ export const ModelReply = ({ text, marks, label = "reply", className, ms }: { te
 /** A few words of a reply. They keep the mark that the reply had, so it takes a `tone`. */
 export const Quote = ({ of, find, tone, from = find, to = find, label, className, ms }: { of: string; find: string; tone: Tone; from?: string; to?: string; label?: ReactNode; className?: string; ms?: number }) => (
   <ModelReply text={excerpt(of, from, to)} marks={[{ find, tone }]} label={label} className={className} ms={ms} />
+);
+
+/** A card for a text that the words do not quote. */
+export const BlankCard = ({ label, tag, className }: { label?: ReactNode; tag?: ReactNode; className?: string }) => (
+  <div className={cn("w-full max-w-[14em] rounded-lg border bg-card px-[0.7em] py-[0.45em] text-left", className)}>
+    {label ? <p className="t-small text-muted-foreground">{label}</p> : null}
+    <Unread n={3} className="mt-[0.3em]" />
+    {tag}
+  </div>
+);
+
+/** The days of a time limit: those that passed, and those that are left. */
+export const DaysBar = ({ passed, all }: { passed: number; all: number }) => (
+  <div className="w-full">
+    <p className="t-small flex justify-between text-muted-foreground"><span>{all} days</span></p>
+    <div data-scale className="flex h-[1.8em] overflow-hidden rounded-[0.25em] border border-muted-foreground">
+      <span className="t-small flex items-center justify-center bg-foreground/30 font-semibold" style={{ width: `${(100 * passed) / all}%` }}>{passed} passed</span>
+      <span {...now(true)} className="t-small flex flex-1 items-center justify-center border-l-[2px] border-foreground font-semibold">{all - passed} left</span>
+    </div>
+  </div>
 );
 
 /** A note that a reader writes about a reply. Left empty, it has a broken edge. */

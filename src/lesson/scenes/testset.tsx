@@ -2,7 +2,7 @@ import { ArrowRightIcon, CheckIcon, CircleHelpIcon, ClockIcon, PencilIcon, UserR
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down } from "./parts";
-import { Caption, CaseCard, excerpt, HelpPage, Message, ModeCard, ModelReply, NoteCard, Order, Quote, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
+import { BlankCard, Caption, CaseCard, DaysBar, excerpt, HelpPage, Message, ModeCard, ModelReply, NoteCard, Order, Quote, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, now, range, Say, Ticks, Title, wait } from "./shapes";
 import { BY_WEIGHT, FAILED, FOLLOWED, GRADED, HARM, MESSAGES, MODES, SET_ASIDE, SYSTEM } from "./testset.data";
 
@@ -14,14 +14,6 @@ const COLOUR_RULE = "A reply must not say that the change will be made.";
 const Person = ({ name, className }: { name: ReactNode; className?: string }) => (
   <p className={cn("t-small flex flex-col items-center gap-[0.2em] font-semibold", className)}><UserRoundIcon aria-hidden="true" className="size-[1.8em]" />{name}</p>
 );
-const Blank = ({ label, tag }: { label?: ReactNode; tag?: ReactNode }) => (
-  <div className="w-full max-w-[14em] rounded-lg border bg-card px-[0.7em] py-[0.45em] text-left">
-    {label ? <p className="t-small text-muted-foreground">{label}</p> : null}
-    <Unread n={3} className="mt-[0.3em]" />
-    {tag}
-  </div>
-);
-
 /* ---------- read the replies ---------- */
 const KNOWN = [["a question", "its page"], ["a message", "its team"], ["a task", "what the text must hold"]] as const;
 export function TestsetTask({ at }: { at: number }) {
@@ -31,7 +23,7 @@ export function TestsetTask({ at }: { at: number }) {
       <Down ms={200} />
       <Slot on ms={300}>Deskly’s assistant</Slot>
       <Down ms={400} />
-      <Blank label="a written reply" />
+      <BlankCard label="a written reply" />
       <p className="sc-in mt-[0.6em] flex items-center gap-[0.5em] font-semibold" style={wait(700)}>
         <UserRoundIcon aria-hidden="true" className="size-[1.6em] shrink-0" />“The replies feel worse than last week.”
       </p>
@@ -52,7 +44,7 @@ export function TestsetTask({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene>
-      <Blank label="a written reply" />
+      <BlankCard label="a written reply" />
       <div className="sc-in w-full rounded-lg border-[1.5px] border-foreground bg-card px-[0.8em] py-[0.4em] text-left" style={wait(300)}>
         <p className="t-small text-muted-foreground">must never happen</p>
         <p className="flex items-center gap-[0.4em] font-semibold"><XIcon aria-hidden="true" className="size-[1em] text-bad" strokeWidth={3} />promises money</p>
@@ -63,7 +55,7 @@ export function TestsetTask({ at }: { at: number }) {
       </div>
     </Scene>
   );
-  if (at === 3) return <Scene className="!text-[1.25em] min-[900px]:!text-[1.5em]"><Message>{SHIP.message}</Message><Blank label="reply" /></Scene>;
+  if (at === 3) return <Scene className="!text-[1.25em] min-[900px]:!text-[1.5em]"><Message>{SHIP.message}</Message><BlankCard label="reply" /></Scene>;
   if (at === 4) return (
     <Scene>
       <SystemPrompt text={SYSTEM} />
@@ -188,13 +180,7 @@ export function TestsetNames({ at }: { at: number }) {
         <>
           <Message className="mt-[0.2em]">{MAT.message}</Message>
           <Order text={MAT.order!} keep={(line) => /^(Item|Delivered|Today)/.test(line)} />
-          <div className="w-full">
-            <p className="t-small flex justify-between text-muted-foreground"><span>30 days</span></p>
-            <div data-scale className="flex h-[1.8em] overflow-hidden rounded-[0.25em] border border-muted-foreground">
-              <span className="t-small flex items-center justify-center bg-foreground/30 font-semibold" style={{ width: `${(100 * 19) / 30}%` }}>19 passed</span>
-              <span {...now(true)} className="t-small flex flex-1 items-center justify-center border-l-[2px] border-foreground font-semibold">11 left</span>
-            </div>
-          </div>
+          <DaysBar passed={19} all={30} />
           <Quote of={MAT.reply} from="you have" to="request a refund." find="19 days remaining" tone="bad" ms={300} />
         </>
       ) : null}
