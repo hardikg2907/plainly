@@ -1,10 +1,11 @@
-import { FlagIcon, HashIcon, HourglassIcon, LogOutIcon, MessageSquareIcon, NotebookPenIcon, PackageIcon, SendIcon, ShieldIcon, SplitIcon, ThumbsUpIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
+import { FlagIcon, GavelIcon, HashIcon, HourglassIcon, LogOutIcon, MessageSquareIcon, NotebookPenIcon, PackageIcon, ShieldIcon, SplitIcon, ThumbsUpIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Answer, ANSWER, Days, Die, fillOf, GapLine, Group, Lines, Pair, People, Person, type Side, Swatch } from "./abtest-parts";
+import { Answer, Days, Die, fillOf, GapLine, Group, Lines, Pair, People, Person, type Side, Swatch } from "./abtest-parts";
 import { AA, COUNTED, LOST, LUCK, LUCK_PLAN, PEOPLE, PLAN, SALE, SOLVED } from "./abtest.data";
 import { Cross, Tick } from "./checks-parts";
 import { Down } from "./parts";
+import { ANSWER } from "./release-parts";
 import { Caption, Message, ModelReply, Scene, Slot, Unread } from "./reply-parts";
 import { Bars, now, range, Ticks, Title, wait } from "./shapes";
 
@@ -18,8 +19,8 @@ const Columns = ({ items, className, height = "9em" }: { items: Column[]; classN
     {items.map((c, i) => (
       <div key={i} className="sc-in flex min-w-0 flex-col items-center justify-end" style={wait(c.ms ?? i * 250)}>
         <div className="flex w-full max-w-[4em] flex-col justify-end border-b-[1.5px] border-muted-foreground" style={{ height }}>
-          <b className="font-semibold">{c.text}</b>
-          <i aria-hidden="true" data-mark={c.value} className={cn("sc-rise block w-full rounded-t-[3px]", c.unmeasured ? "border-[2px] border-b-0 border-dashed border-foreground" : c.side ? cn("border border-foreground", fillOf(c.side).className) : "bg-foreground")} style={{ height: `${0.82 * c.value}%`, ...(c.side && !c.unmeasured ? fillOf(c.side).style : undefined), ...wait((c.ms ?? i * 250) + 150) }} />
+          <b className="shrink-0 font-semibold">{c.text}</b>
+          <i aria-hidden="true" data-mark={c.value} className={cn("sc-rise block w-full shrink-0 rounded-t-[3px]", c.unmeasured ? "border-[2px] border-b-0 border-dashed border-foreground" : c.side ? cn("border border-foreground", fillOf(c.side).className) : "bg-foreground")} style={{ height: `calc((${height} - 1.7em) * ${c.value / 100})`, ...(c.side && !c.unmeasured ? fillOf(c.side).style : undefined), ...wait((c.ms ?? i * 250) + 150) }} />
         </div>
         <p className="t-small min-h-[2.8em]">{c.label}</p>
       </div>
@@ -189,7 +190,7 @@ const Gauge = () => (
     <i className="absolute -inset-y-[0.3em] left-[70%] block w-[3px] bg-foreground" />
   </span>
 );
-const GUARDS = [["users who come back", "at most +2 points"], ["empty promises", "its limit"], ["waiting time", "its limit"], ["cost of a chat", "its limit"]];
+const GUARDS = [["users who come back", "say at most +2 points"], ["empty promises", "say at most +1 point"], ["waiting time", "say at most 1 second more"], ["cost of a chat", "say at most 20% more"]];
 export function AbNumber({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
@@ -197,12 +198,12 @@ export function AbNumber({ at }: { at: number }) {
       <ul className="grid w-full grid-cols-2 gap-[0.5em]">
         {NUMBERS.map((n, i) => (
           <li key={n} {...now(n === "solved users")} className="sc-in relative rounded-md border bg-card px-[0.6em] py-[0.45em]" style={wait(i * 100)}>
-            <span className="t-small">{n}</span>
+            <span className="t-small">{n}{n === "thumbs up" ? <Die className="ml-[0.4em] inline" /> : null}</span>
             {n === "solved users" ? <i aria-hidden="true" className="sc-stamp absolute -inset-[0.25em] block rounded-[50%] border-[2.5px] border-foreground" style={wait(1000)} /> : null}
           </li>
         ))}
       </ul>
-      <Caption ms={1300}>one is circled: the primary metric</Caption>
+      <Caption ms={1300}>circled: the primary metric<br />die: looks better by luck</Caption>
     </Scene>
   );
   if (at === 1) return (
@@ -252,6 +253,7 @@ export function AbNumber({ at }: { at: number }) {
   return (
     <Scene>
       <Title className="!mb-0">guards, each with a limit</Title>
+      <p aria-hidden="true" className="t-small -mb-[0.4em] flex w-full justify-end pr-[0.85em]"><span className="relative block h-[1.3em] w-[5em]"><span className="absolute left-0">now</span><span className="absolute left-[70%] -translate-x-1/2 font-semibold">limit</span></span></p>
       {GUARDS.map(([name, limit], i) => (
         <Card key={name} on={!i} ms={i * 250}>
           <p className="flex items-center justify-between gap-[0.6em]"><span><span className="font-semibold">{name}</span><br />{limit}</span><Gauge /></p>
@@ -268,7 +270,7 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n).replace("-", "−"));
 const Mini2 = ({ pair: [a, b], ms }: { pair: number[]; ms: number }) => (
   <div className="sc-in flex flex-col items-center rounded-md border bg-card px-[0.2em] pt-[0.3em]" style={wait(ms)}>
     <div aria-hidden="true" className="flex h-[3.6em] items-end gap-[0.2em]">
-      {([["control", a!], ["variant", b!]] as const).map(([side, v]) => <i key={side} className={cn("block w-[0.8em] border border-foreground", fillOf(side).className)} style={{ height: `${v}%`, ...fillOf(side).style }} />)}
+      {[a!, b!].map((v, i) => <i key={i} className="block w-[0.8em] bg-foreground" style={{ height: `${v}%` }} />)}
     </div>
     <p className="t-small font-semibold">{signed(b! - a!)}</p>
   </div>
@@ -280,10 +282,10 @@ export function AbLuck({ at }: { at: number }) {
       <Scene>
         <p className="t-small font-semibold">the same prompt in both groups</p>
         <Pair>
-          {([["control", a], ["variant", b]] as const).map(([side, v], i) => (
-            <Group key={side} side={side === "control" ? "control" : "variant"} title={`group ${i + 1}`} ms={i * 200}>
-              <Columns items={[{ value: v, text: `${v}%`, label: "solved", side, ms: 300 + i * 200 }]} />
-            </Group>
+          {[a, b].map((v, i) => (
+            <Card key={i} head={`group ${i + 1}`} ms={i * 200} className="items-center !text-center">
+              <Columns items={[{ value: v, text: `${v}%`, label: "solved", ms: 300 + i * 200 }]} />
+            </Card>
           ))}
         </Pair>
         <Caption ms={1000}>a gap of {a - b} points, with no difference at all</Caption>
@@ -292,7 +294,7 @@ export function AbLuck({ at }: { at: number }) {
   }
   if (at === 1) return (
     <Scene>
-      <p className="t-small font-semibold">{AA.length} A/A tests: the same version twice</p>
+      <p className="t-small font-semibold">{AA.length} A/A tests: the same version twice<br />100 users in each group, {SOLVED} of 100 solved</p>
       <div role="img" aria-label={`${AA.length} tests, each with a small gap, some up and some down`} className="grid w-full grid-cols-5 gap-[0.35em]">
         {AA.map((pair, i) => <Mini2 key={i} pair={pair} ms={i * 120} />)}
       </div>
@@ -319,9 +321,10 @@ export function AbLuck({ at }: { at: number }) {
   if (at === 4) return (
     <Scene>
       <Card head="first: a few users, to find bugs" ms={0}>
-        <div aria-hidden="true" className="flex h-[1.6em] overflow-hidden rounded-[3px] border border-muted-foreground">
-          <i className="block flex-1" /><i className={cn("sc-fade block w-[8%] border-l border-foreground", fillOf("variant").className)} style={{ ...fillOf("variant").style, ...wait(300) }} />
+        <div aria-hidden="true" className="flex h-[1.6em] overflow-hidden rounded-[3px] border border-foreground">
+          <i className={cn("block flex-1", fillOf("control").className)} /><i className={cn("sc-fade block w-[8%] border-l border-foreground", fillOf("variant").className)} style={{ ...fillOf("variant").style, ...wait(300) }} />
         </div>
+        <p className="flex justify-between gap-[0.5em]"><span>old version</span><span>new version</span></p>
       </Card>
       <Down ms={400} />
       <Card head="then: half and half" on ms={600}>
@@ -355,15 +358,15 @@ export function AbLuck({ at }: { at: number }) {
       <Card head={<span className="flex items-center gap-[0.4em]"><ThumbsUpIcon aria-hidden="true" className="size-[1.1em]" />a good first day: run on</span>} ms={0}>
         <Days upto={1} sign={(d) => (d === 1 ? <ThumbsUpIcon aria-hidden="true" className="size-[0.9em]" /> : null)} />
       </Card>
-      <Card head={<span className="flex items-center gap-[0.4em]"><ANSWER.stop aria-hidden="true" className="size-[1.2em]" />a bug that hurts users: stop</span>} on ms={600}>
-        <Days upto={5} ms={600} sign={(d) => (d === 5 ? <ANSWER.stop aria-label="stop" className="sc-stamp size-[1.2em]" style={wait(1200)} /> : null)} />
+      <Card head={<span className="flex items-center gap-[0.4em]"><ANSWER.stop.Icon aria-hidden="true" className="size-[1.2em]" />a bug that hurts users: stop</span>} on ms={600}>
+        <Days upto={5} ms={600} sign={(d) => (d === 5 ? <ANSWER.stop.Icon aria-label="stop" className="sc-stamp size-[1.2em]" style={wait(1200)} /> : null)} />
       </Card>
     </Scene>
   );
 }
 
 /* ---------- the whole picture ---------- */
-const STATIONS = [["plan", NotebookPenIcon], ["split", SplitIcon], ["wait", HourglassIcon], ["count users", UsersIcon], ["numbers", HashIcon], ["decide", SendIcon]] as const;
+const STATIONS = [["plan", NotebookPenIcon], ["split", SplitIcon], ["wait", HourglassIcon], ["count users", UsersIcon], ["numbers", HashIcon], ["decide", GavelIcon]] as const;
 const LIT = [[0, 1], [2], [3], [3], [4], [5]];
 const Station = ({ lit }: { lit: number[] }) => (
   <ol className="grid w-full grid-cols-3 gap-[0.35em] min-[900px]:grid-cols-6">
@@ -400,7 +403,7 @@ export function AbWhole({ at }: { at: number }) {
           <Card head="+ 24 hours" ms={400} on>then each user counts once, for the main number</Card>
           <Down ms={700} />
           <Card head="+ 7 days" ms={900} on>
-            <div role="img" aria-label="one week more" className="grid grid-cols-7 gap-[0.2em]">{range(7).map((i) => <i key={i} className="sc-in block h-[1.1em] rounded-[2px] border border-muted-foreground bg-foreground/45" style={wait(1000 + i * 100)} />)}</div>
+            <div role="img" aria-label="one week more" className="grid grid-cols-7 gap-[0.2em]">{range(7).map((i) => <i key={i} className="sc-in block h-[1.1em] rounded-[2px] border border-foreground bg-foreground" style={wait(1000 + i * 100)} />)}</div>
             for the guard: who comes back
           </Card>
         </Detail>
@@ -437,7 +440,7 @@ export function AbWhole({ at }: { at: number }) {
         <Detail key={at}>
           <Answer kind="ship" ms={0}><b>ship</b>: better, and the guards hold</Answer>
           <Answer kind="stop" ms={250}><b>don’t ship</b>: worse, or a guard is past its limit</Answer>
-          <Answer kind="cant" ms={500} on><b>can’t tell</b>: keep the old version, unless the new one is cheaper or simpler</Answer>
+          <Answer kind="cant" ms={500} on><b>can’t tell</b>: keep the old version, unless the new one is cheaper or simpler<br />don’t run on until it wins</Answer>
         </Detail>
       )}
     </Scene>

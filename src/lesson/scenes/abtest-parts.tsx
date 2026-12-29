@@ -1,7 +1,8 @@
-import { BanIcon, CircleHelpIcon, SendIcon, UserRoundIcon } from "lucide-react";
+import { CircleHelpIcon, UserRoundIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Cross, Tick } from "./checks-parts";
+import { ANSWER } from "./release-parts";
 import { LuckyIcon } from "./reply-parts";
 import { now, range, wait } from "./shapes";
 
@@ -38,10 +39,8 @@ export const People = ({ n, ms = 0, className }: { n: number; ms?: number; class
 );
 
 export const Die = ({ label = "by luck", className }: { label?: string; className?: string }) => <LuckyIcon aria-label={label} className={cn("size-[1em]", className)} />;
-/** The three answers have the same signs as in the lesson on the release gate. */
-export const ANSWER = { ship: SendIcon, stop: BanIcon, cant: CircleHelpIcon };
 export const Answer = ({ kind, children, on, ms }: { kind: keyof typeof ANSWER; children: ReactNode; on?: boolean; ms?: number }) => {
-  const Icon = ANSWER[kind];
+  const { Icon } = ANSWER[kind];
   return (
     <div {...now(!!on)} className={cn("t-small flex w-full items-center gap-[0.6em] rounded-lg border bg-card px-[0.6em] py-[0.25em] text-left", on && "border-[2px] border-foreground", ms !== undefined && "sc-in")} style={ms === undefined ? undefined : wait(ms)}>
       <Icon aria-hidden="true" className="size-[1.4em] shrink-0" /><span className="min-w-0">{children}</span>
@@ -99,7 +98,7 @@ export function Days({ upto = 0, sign, days = 21, ms = 0 }: { upto?: number; sig
               return (
                 <span key={d} className="flex min-w-0 flex-col items-center gap-[0.15em]">
                   {sign ? <span className="flex h-[1.2em] items-end justify-center">{sign(day)}</span> : null}
-                  <i className={cn("sc-fade block h-[1.1em] w-full rounded-[2px] border border-muted-foreground", day <= upto ? "bg-foreground/45" : "bg-card")} style={wait(ms + day * 30)} />
+                  <i className={cn("sc-fade block h-[1.1em] w-full rounded-[2px] border border-muted-foreground", day <= upto ? "border-foreground bg-foreground" : "bg-card")} style={wait(ms + day * 30)} />
                 </span>
               );
             })}
@@ -115,17 +114,17 @@ export function Days({ upto = 0, sign, days = 21, ms = 0 }: { upto?: number; sig
 export interface Series { values: number[]; kind: "ink" | "grey" | "dashed" }
 const STROKE = { ink: { stroke: "var(--foreground)", width: 2.5, dash: undefined }, grey: { stroke: "var(--muted-foreground)", width: 1.5, dash: undefined }, dashed: { stroke: "var(--foreground)", width: 1.5, dash: "4 3" } };
 /** One value for each day, on a scale from `from` to `to`. Labels are HTML, so they keep their size on a phone. */
-export function Lines({ series, from, to, days = 21, ends = ["day 1", `day ${days}`], zero, tall, levels = [], marks = [], className }: { series: Series[]; from: number; to: number; days?: number; ends?: [string, string] | string[]; zero?: boolean; tall?: boolean; levels?: { v: number; text: string }[]; marks?: { day: number; v: number; text?: ReactNode; below?: boolean }[]; className?: string }) {
+export function Lines({ series, from, to, days = 21, ends = ["day 1", `day ${days}`], axis, levels = [], marks = [], className }: { series: Series[]; from: number; to: number; days?: number; ends?: [string, string] | string[]; /** Values that are named at the left, each with a faint line. */ axis?: number[]; levels?: { v: number; text: string }[]; marks?: { day: number; v: number; text?: ReactNode; below?: boolean }[]; className?: string }) {
   const x = (day: number) => (100 * (day - 0.5)) / days, y = (v: number) => (100 * (to - v)) / (to - from);
   return (
-    <div className={cn("w-full pr-[0.4em] pl-[0.9em]", className)}>
-      <div className={cn("relative border-b-[1.5px] border-muted-foreground", tall ? "h-[11em]" : "h-[7.5em]")}>
-        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" className="absolute inset-0 size-full overflow-visible">
-          {zero ? <line x1={0} x2={100} y1={y(0)} y2={y(0)} stroke="var(--muted-foreground)" strokeWidth={1} vectorEffect="non-scaling-stroke" /> : null}
+    <div className={cn("w-full pr-[0.4em]", axis ? "pl-[2.2em]" : "pl-[0.4em]", className)}>
+      <div className="relative h-[7.5em] border-b-[1.5px] border-muted-foreground">
+        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" className="absolute inset-0 size-full overflow-visible [clip-path:inset(0_-4px_-4px_-4px)]">
+          {axis?.map((v) => (v === from ? null : <line key={v} x1={0} x2={100} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />))}
           {levels.map((l) => <line key={l.text} x1={0} x2={100} y1={y(l.v)} y2={y(l.v)} stroke="var(--foreground)" strokeWidth={2} vectorEffect="non-scaling-stroke" />)}
           {series.map((s, i) => <polyline key={i} className="sc-fade" style={wait(i * 200)} points={s.values.map((v, d) => `${x(d + 1)},${y(v)}`).join(" ")} stroke={STROKE[s.kind].stroke} strokeWidth={STROKE[s.kind].width} strokeDasharray={STROKE[s.kind].dash} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
         </svg>
-        {zero ? <span className="t-small absolute right-full mr-[0.15em] -translate-y-1/2 text-muted-foreground" style={{ top: `${y(0)}%` }}>0</span> : null}
+        {axis?.map((v) => <span key={v} data-mark={v} className="t-small absolute right-full mr-[0.25em] -translate-y-1/2 text-muted-foreground" style={{ top: `${y(v)}%` }}>{v ? `${v}%` : 0}</span>)}
         {levels.map((l) => <span key={l.text} className="t-small absolute right-0 -translate-y-full font-semibold" style={{ top: `${y(l.v)}%` }}>{l.text}</span>)}
         {marks.map((m) => (
           <span key={m.day} data-mark={m.v} className="absolute" style={{ left: `${x(m.day)}%`, top: `${y(m.v)}%` }}>

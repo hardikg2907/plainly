@@ -1,10 +1,11 @@
 import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, CircleHelpIcon, EyeIcon, FlagIcon, ListIcon, SettingsIcon, TriangleAlertIcon, TrophyIcon, Undo2Icon, UserRoundIcon, WrenchIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ANSWER, Days, Die, fillOf, GapLine, Group, Lines, Pair, People, Person, Swatch } from "./abtest-parts";
+import { Days, Die, fillOf, GapLine, Group, Lines, Pair, People, Person, Swatch } from "./abtest-parts";
 import { BY_HAND, FEW, GUARD, HASH, PEEK, PEOPLE, PLAN, REAL, RUN, SIZE, SOLVED } from "./abtest.data";
 import { Cross, Tick } from "./checks-parts";
 import { Down } from "./parts";
+import { ANSWER } from "./release-parts";
 import { Caption, Message, ModelReply, Scene, Slot, Unread } from "./reply-parts";
 import { Bars, Formula, now, range, Ticks, Title, wait } from "./shapes";
 
@@ -36,9 +37,6 @@ export function AbWhy({ at }: { at: number }) {
   if (at === 1) return (
     <Scene>
       <p className="t-small font-semibold">23 pairs of models at Booking.com</p>
-      <div role="img" aria-label="23 comparisons" className="grid w-full grid-cols-[repeat(12,minmax(0,1fr))] gap-[0.2em]">
-        {range(23).map((i) => <i key={i} className="sc-in block aspect-square rounded-[3px] border-[1.5px] border-foreground bg-card" style={wait(i * 40)} />)}
-      </div>
       <Card head="on stored data" ms={1000}>a bigger gain</Card>
       <p {...now(true)} className="sc-in t-small font-semibold" style={wait(1300)}>did not go with</p>
       <Card head="for the business" on ms={1500}>a bigger gain</Card>
@@ -57,18 +55,18 @@ export function AbWhy({ at }: { at: number }) {
   );
   if (at === 3) return (
     <Scene>
+      <p className="t-small self-start text-muted-foreground">say</p>
       <Message className="sc-in">I think 17 is even. Right?</Message>
       <ModelReply text="Yes, you are right." ms={300} />
       <Card head="A/B test" ms={700}>
-        <p className="flex justify-between gap-[1em]"><span>solved users</span><span className="w-[4em]"><Unread n={1} className="mt-[0.5em]" /></span></p>
-        <p className="flex justify-between gap-[1em]"><span>users who come back</span><span className="w-[4em]"><Unread n={1} className="mt-[0.5em]" /></span></p>
+        {[0, 1].map((i) => <p key={i} className="flex justify-between gap-[1em]"><span>its numbers</span><span className="w-[4em]"><Unread n={1} className="mt-[0.5em]" /></span></p>)}
         <p {...now(true)} className="sc-in rounded border border-dashed border-muted-foreground px-[0.4em] font-semibold" style={wait(1100)}>agrees with wrong things: no number</p>
       </Card>
     </Scene>
   );
   if (at === 4) return (
     <Scene>
-      <Card head="A/B test" ms={0}><p className="flex items-center gap-[0.5em]"><ANSWER.ship aria-hidden="true" className="size-[1.4em]" />ship</p></Card>
+      <Card head="A/B test" ms={0}><p className="flex items-center gap-[0.5em]"><ANSWER.ship.Icon aria-hidden="true" className="size-[1.4em]" />ship</p></Card>
       <p {...now(true)} className="sc-stamp flex items-center gap-[0.4em] font-semibold" style={wait(900)}><CircleHelpIcon aria-hidden="true" className="size-[2em]" />which one wins?</p>
       <Card head="must-pass case" ms={400}><p className="flex items-center gap-[0.5em]"><Cross className="size-[1.4em]" />fails</p></Card>
     </Scene>
@@ -76,12 +74,13 @@ export function AbWhy({ at }: { at: number }) {
   if (at === 5) return (
     <Scene>
       <Card head="must-pass case" ms={0} on><p className="flex items-center gap-[0.5em]"><Cross className="size-[1.4em]" />fails</p></Card>
-      <p className="sc-stamp flex items-center gap-[0.4em] font-semibold" style={wait(400)}><ANSWER.stop aria-hidden="true" className="size-[1.6em]" />stop the change</p>
+      <p className="sc-stamp flex items-center gap-[0.4em] font-semibold" style={wait(400)}><ANSWER.stop.Icon aria-hidden="true" className="size-[1.6em]" />stop the change</p>
       <Card head="solved, over all users" ms={700}>
-        <div aria-hidden="true" className="relative h-[1.5em] overflow-hidden rounded-[3px] border border-muted-foreground">
-          <i className="absolute inset-y-0 left-0 block w-[60%] bg-foreground/30" />
-          <i className="absolute inset-y-0 left-[60%] block w-[3px] bg-foreground" />
-        </div>
+        {[["without the bad reply", 90], ["with it", 89.4]].map(([name, width]) => (
+          <div key={name} className="grid grid-cols-[11em_minmax(0,1fr)] items-center gap-[0.5em]">
+            <span>{name}</span><i aria-hidden="true" data-mark={width} className="sc-bar block h-[1em] rounded-[2px] bg-foreground" style={{ width: `${width}%`, ...wait(900) }} />
+          </div>
+        ))}
         <p>one bad reply among all of them: the number hardly moves</p>
       </Card>
       <Caption ms={1100}>so read some replies of both versions too</Caption>
@@ -120,10 +119,10 @@ export function AbHash({ at }: { at: number }) {
       <Slot ms={300} className="self-center">group: <b>?</b></Slot>
       <Pair>
         <Card head={<span className="flex items-center gap-[0.35em]"><ListIcon aria-hidden="true" className="size-[1.1em] shrink-0" />save a list</span>} ms={700}>
-          {["Ana: …", "Ben: …", "Cara: …"].map((r) => <p key={r} className="border-t">{r}</p>)}
+          {["Ana: ?", "Ben: ?", "Cara: ?"].map((r) => <p key={r} className="border-t">{r}</p>)}
         </Card>
         <Card head={<span className="flex items-center gap-[0.35em]"><SettingsIcon aria-hidden="true" className="size-[1.1em] shrink-0" />work it out</span>} ms={900} on>
-          <p>each time, from the name</p>
+          <p>each time, from the user id</p>
         </Card>
       </Pair>
     </Scene>
@@ -133,7 +132,7 @@ export function AbHash({ at }: { at: number }) {
       {["first time", "again"].map((when, i) => (
         <div key={when} {...now(!!i)} className="flex w-full flex-col items-center gap-[0.2em] rounded-lg border bg-card py-[0.4em]">
           <p className="t-small text-muted-foreground">{when}</p>
-          <Text ms={i * 900}>{joined}</Text>
+          <p className="flex items-center gap-[0.4em]"><Text ms={i * 900}>{HASH.test}</Text><b>+</b><Text ms={i * 900}>{U1.user}</Text></p>
           <Down ms={150 + i * 900} />
           <Box ms={250 + i * 900} />
           <Down ms={350 + i * 900} />
@@ -266,7 +265,7 @@ export function AbRange({ at }: { at: number }) {
   );
   return (
     <Scene>
-      <GapLine rows={[{ label: <><ANSWER.cant aria-hidden="true" className="size-[1.2em]" />can’t tell: it crosses 0</>, lo: LOW, hi: HIGH, mid: REAL.gap, under: [REAL.low, REAL.high, REAL.gap] }]} />
+      <GapLine rows={[{ label: <><ANSWER.cant.Icon aria-hidden="true" className="size-[1.2em]" />can’t tell: it crosses 0</>, lo: LOW, hi: HIGH, mid: REAL.gap, under: [REAL.low, REAL.high, REAL.gap] }]} />
       <Card head="needed in each group" ms={700} on>
         <div role="img" aria-label="10 solved users"><Ticks list={range(10).map(() => true)} columns={10} ms={800} step={40} /></div>
         <div role="img" aria-label="10 users who are not solved"><Ticks list={range(10).map(() => false)} columns={10} ms={1200} step={40} /></div>
@@ -306,6 +305,7 @@ export function AbSize({ at }: { at: number }) {
       <Formula ms={0} say="16 times p times 1 minus p, divided by the gain times the gain">
         <mfrac><mrow>{mn(16)}<mo>×</mo><mi>p</mi><mo>×</mo><mo>(</mo>{mn(1)}<mo>−</mo><mi>p</mi><mo>)</mo></mrow><msup><mi>gain</mi>{mn(2)}</msup></mfrac>
       </Formula>
+      <p className="t-small">p = share solved now ({BY_HAND.p})</p>
       <Card head="the 16 holds two choices" ms={500}>
         <p>2 standard errors against luck</p>
         <p {...now(true)}>and a gain that is found in {SIZE.found / 10} of 10 tests:</p>
@@ -398,8 +398,8 @@ const Columns2 = ({ items }: { items: { label: string; text: string; value: numb
     {items.map((c, i) => (
       <div key={c.label} {...now(!!c.lucky)} className="sc-in flex flex-col items-center" style={wait(i * 500)}>
         <div className="flex h-[10em] w-full max-w-[9em] flex-col items-center justify-end border-b-[1.5px] border-muted-foreground">
-          <b className="flex items-center gap-[0.35em] font-semibold whitespace-nowrap">{c.lucky ? <Die /> : null}{c.text}</b>
-          <i data-mark={c.value} className="sc-rise block w-[3.5em] rounded-t-[3px] bg-foreground" style={{ height: `${(82 * c.value) / 12}%`, ...wait(200 + i * 500) }} />
+          <b className="flex shrink-0 items-center gap-[0.35em] font-semibold whitespace-nowrap">{c.lucky ? <Die /> : null}{c.text}</b>
+          <i data-mark={c.value} className="sc-rise block w-[3.5em] shrink-0 rounded-t-[3px] bg-foreground" style={{ height: `calc((10em - 1.7em) * ${c.value / 12})`, ...wait(200 + i * 500) }} />
         </div>
         <p className="t-small">{c.label}</p>
       </div>
@@ -429,33 +429,56 @@ export function AbPeek({ at }: { at: number }) {
 }
 
 /* ---------- why a daily look misleads ---------- */
-const GAP = RUN.rows.map((r) => r[1]!);
 const LIMIT = RUN.rows.map((r) => r[2]!);
-const BAND = [{ values: LIMIT, kind: "dashed" as const }, { values: LIMIT.map((v) => -v), kind: "dashed" as const }];
-const gapOn = (day: number) => GAP[day - 1]!;
+const GAP = RUN.rows.map((r) => r[1]!);
 const Legend = ({ items }: { items: [ReactNode, string][] }) => (
   <p className="t-small flex flex-wrap items-center justify-center gap-x-[1em]">{items.map(([sign, name]) => <span key={name} className="flex items-center gap-[0.35em]">{sign}{name}</span>)}</p>
 );
 const Stroke = ({ dashed, grey }: { dashed?: boolean; grey?: boolean }) => <i aria-hidden="true" className={cn("inline-block w-[1.5em] border-t-[2px]", grey ? "border-muted-foreground" : "border-foreground", dashed && "border-dashed")} />;
+/** The scale of the ranges, in points. */
+const FROM = -5, TO = 16;
+const across = (day: number) => `${(100 * (day - 0.5)) / PEEK.days}%`;
+const down = (v: number) => `${(100 * (TO - v)) / (TO - FROM)}%`;
+const signed = (v: number) => v.toFixed(1).replace("-", "−");
+/** A thick line with a filled dot lies all above 0. A thin line with an open dot crosses 0. */
+const DayRanges = () => (
+  <div className="w-full pr-[0.4em] pl-[1.6em]">
+    <div role="img" aria-label={`The gap and its range on each of ${PEEK.days} days. From day 3 to day ${RUN.until} the range lies above 0, and on day ${PEEK.days} it crosses 0.`} className="relative h-[11em]">
+      {[0, 10].map((v) => (
+        <Fragment key={v}>
+          <i className="absolute inset-x-0 block h-px bg-muted-foreground" style={{ top: down(v) }} />
+          <span className="t-small absolute right-full mr-[0.3em] -translate-y-1/2 text-muted-foreground" style={{ top: down(v) }}>{v}</span>
+        </Fragment>
+      ))}
+      {RUN.rows.map((row) => {
+        const [day, gap, limit] = row as [number, number, number], winner = gap > limit;
+        return (
+          <Fragment key={day}>
+            <i data-mark={signed(gap - limit)} className={cn("sc-fade absolute block -translate-x-1/2 bg-foreground", winner ? "w-[4px]" : "w-px")} style={{ left: across(day), top: down(gap + limit), height: `${(200 * limit) / (TO - FROM)}%`, ...wait(day * 50) }} />
+            <i className={cn("sc-fade absolute block size-[0.55em] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-foreground", winner ? "bg-foreground" : "bg-card")} style={{ left: across(day), top: down(gap), ...wait(day * 50) }} />
+          </Fragment>
+        );
+      })}
+      <p className="sc-fade t-small absolute -translate-y-full border-b-[1.5px] border-foreground text-center font-semibold whitespace-nowrap" style={{ left: `${(100 * 2) / PEEK.days}%`, width: `${(100 * (RUN.until - 2)) / PEEK.days}%`, top: down(12.2), ...wait(900) }}><span className="relative left-1/2 inline-block -translate-x-1/2">days 3 to {RUN.until}: winner</span></p>
+      <p className="sc-fade t-small absolute right-0 -translate-y-full font-semibold whitespace-nowrap" style={{ top: down(7), ...wait(1200) }}>day {PEEK.days}: can’t tell</p>
+      <i aria-hidden="true" className="sc-fade absolute block w-px bg-muted-foreground" style={{ left: across(PEEK.days), top: down(7), height: `${(100 * 2.4) / (TO - FROM)}%`, ...wait(1200) }} />
+    </div>
+    <p className="t-small flex justify-between text-muted-foreground"><span>day 1</span><span>day {PEEK.days}</span></p>
+  </div>
+);
+const Upright = ({ thick }: { thick?: boolean }) => <i aria-hidden="true" className={cn("inline-block h-[1em] bg-foreground", thick ? "w-[4px]" : "w-px")} />;
+const DayLegend = () => <Legend items={[[<Upright thick />, "above 0: winner"], [<Upright />, "crosses 0: can’t tell"]]} />;
 export function AbDaily({ at }: { at: number }) {
-  if (at === 0) return (
+  if (at <= 1) return (
     <Scene>
-      <p className="t-small font-semibold">the gap, in points, over {PEEK.days} days</p>
-      <Lines series={[...BAND, { values: GAP, kind: "ink" }]} from={-11} to={11} zero tall />
-      <Legend items={[[<Stroke />, "gap"], [<Stroke dashed />, "band of luck: it gets narrower"]]} />
-      <p className="t-small">one test, picked · each day is one more look</p>
-    </Scene>
-  );
-  if (at === 1) return (
-    <Scene>
-      <p className="t-small font-semibold">one test, picked</p>
-      <Lines series={[...BAND, { values: GAP, kind: "ink" }]} from={-11} to={11} zero tall marks={[
-        { day: 3, v: gapOn(3), text: `day 3: ${gapOn(3)}` },
-        { day: RUN.until, v: gapOn(RUN.until), text: `day ${RUN.until}` },
-        { day: PEEK.days, v: gapOn(PEEK.days), text: `day ${PEEK.days}: ${gapOn(PEEK.days)}`, below: true },
-      ]} />
-      <Legend items={[[<Stroke />, "gap"], [<Stroke dashed />, "band of luck"]]} />
-      <p {...now(true)} className="sc-in t-small" style={wait(900)}>day 3: “winner” · day {PEEK.days}: can’t tell</p>
+      <p className="t-small font-semibold">the gap on each day, with its range</p>
+      <DayRanges />
+      <DayLegend />
+      <p className="t-small">one test, picked{at === 0 ? " · each day is one more look" : ""}</p>
+      {at === 1 ? [3, PEEK.days].map((day) => {
+        const gap = GAP[day - 1]!, limit = LIMIT[day - 1]!;
+        return <p key={day} {...now(true)} className="sc-in t-small" style={wait(1500)}>day {day}: <b>{signed(gap)}</b>, range {signed(gap - limit)} to {signed(gap + limit)}</p>;
+      }) : null}
     </Scene>
   );
   if (at === 2) {
@@ -466,11 +489,11 @@ export function AbDaily({ at }: { at: number }) {
         <div role="img" aria-label={`${gone} of 10 are no winner any more`} className="grid w-full grid-cols-5 gap-[0.4em]">
           {range(10).map((i) => (
             <span key={i} {...now(i < gone)} className={cn("sc-in grid h-[3.4em] place-items-center rounded-md border-[1.5px]", i < gone ? "border-muted-foreground bg-card" : "border-foreground bg-accent")} style={wait(i * 90)}>
-              {i < gone ? <ANSWER.cant aria-hidden="true" className="size-[1.8em]" /> : <TrophyIcon aria-hidden="true" className="size-[1.6em]" />}
+              {i < gone ? <ANSWER.cant.Icon aria-hidden="true" className="size-[1.8em]" /> : <TrophyIcon aria-hidden="true" className="size-[1.6em]" />}
             </span>
           ))}
         </div>
-        <Legend items={[[<ANSWER.cant aria-hidden="true" className="size-[1.1em]" />, "can’t tell"], [<TrophyIcon aria-hidden="true" className="size-[1.1em]" />, "still a winner"]]} />
+        <Legend items={[[<ANSWER.cant.Icon aria-hidden="true" className="size-[1.1em]" />, "can’t tell"], [<TrophyIcon aria-hidden="true" className="size-[1.1em]" />, "still a winner"]]} />
       </Scene>
     );
   }
@@ -486,7 +509,7 @@ export function AbDaily({ at }: { at: number }) {
       </Card>
       <Card head="sequential test: a look each day" ms={900}>
         <Lines series={[{ values: LIMIT.map((v) => v * 1.7), kind: "ink" }, { values: LIMIT, kind: "dashed" }]} from={0} to={17} />
-        <Legend items={[[<Stroke />, "its stricter limit"], [<Stroke dashed />, "the band of luck"]]} />
+        <Legend items={[[<Stroke />, "its stricter limit"], [<Stroke dashed />, "the usual 2 standard errors"]]} />
       </Card>
     </Scene>
   );
@@ -497,14 +520,16 @@ const pick = (rows: number[][], i: number) => rows.map((r) => r[i]!);
 const { equal, worse, stop, seen } = GUARD.runs;
 const shares = (rows: number[][]) => [{ values: pick(rows, 1), kind: "grey" as const }, { values: pick(rows, 2), kind: "ink" as const }];
 const limit = (rows: number[][]) => ({ values: rows.map((r) => r[1]! + r[3]!), kind: "dashed" as const });
+/** The share of replies with an empty promise, on one scale for the four screens. */
+const PERCENT = { from: 0, to: 8, axis: [0, 2, 4, 6] };
 const BOTH: [ReactNode, string][] = [[<Stroke grey />, "old"], [<Stroke />, "new"]];
-const Stop = ({ day }: { day: number }) => <><ANSWER.stop aria-hidden="true" className="size-[1.1em]" />day {day}</>;
+const Stop = ({ day }: { day: number }) => <><ANSWER.stop.Icon aria-hidden="true" className="size-[1.1em]" />day {day}</>;
 export function AbGuards({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <p className="t-small font-semibold">replies with an empty promise, in %</p>
-      <Lines series={shares(equal)} from={0} to={5} zero />
-      <div aria-hidden="true" className="grid w-full grid-cols-[repeat(21,minmax(0,1fr))] px-[0.4em]">
+      <Lines series={shares(equal)} {...PERCENT} />
+      <div aria-hidden="true" className="grid w-full grid-cols-[repeat(21,minmax(0,1fr))] pr-[0.4em] pl-[2.2em]">
         {range(PEEK.days).map((d) => <span key={d} className="sc-fade flex justify-center" style={wait(300 + d * 60)}><EyeIcon className="size-[min(0.9em,100%)]" /></span>)}
       </div>
       <Legend items={BOTH} />
@@ -513,7 +538,7 @@ export function AbGuards({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene>
-      <Lines series={shares(equal)} from={0} to={5} zero levels={[{ v: GUARD.line, text: `stop over ${GUARD.line}%` }]} marks={[{ day: stop, v: equal[stop - 1]![2]!, text: <><Stop day={stop} /><Die /></> }]} />
+      <Lines series={shares(equal)} {...PERCENT} levels={[{ v: GUARD.line, text: `stop over ${GUARD.line}%` }]} marks={[{ day: stop, v: equal[stop - 1]![2]!, text: <><Stop day={stop} /><Die /></> }]} />
       <Legend items={BOTH} />
       <p className="t-small">one test, picked: both versions are equal</p>
       <Hundred n={GUARD.fixed} label={`${GUARD.fixed} of 100 tests stop`} ms={600} />
@@ -522,7 +547,7 @@ export function AbGuards({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene>
-      <Lines series={[...shares(equal), limit(equal)]} from={0} to={12} zero />
+      <Lines series={[...shares(equal), limit(equal)]} {...PERCENT} />
       <Legend items={[...BOTH, [<Stroke dashed />, `old + ${GUARD.errors} standard errors`]]} />
       <p className="t-small">the same test: no stop</p>
       <Hundred n={GUARD.wide} label={`${GUARD.wide} of 100 tests stops`} ms={600} />
@@ -531,12 +556,12 @@ export function AbGuards({ at }: { at: number }) {
   );
   return (
     <Scene>
-      <Lines series={[...shares(worse), limit(worse)]} from={0} to={12} zero marks={[{ day: seen, v: worse[seen - 1]![2]!, text: <Stop day={seen} /> }]} />
+      <Lines series={[...shares(worse), limit(worse)]} {...PERCENT} marks={[{ day: seen, v: worse[seen - 1]![2]!, text: <Stop day={seen} /> }]} />
       <Legend items={[...BOTH, [<Stroke dashed />, "the limit"]]} />
       <p className="t-small">one test with a real rise, picked</p>
       <Hundred n={GUARD.found} label={`${GUARD.found} of 100 tests find the rise by day ${GUARD.by_day}`} ms={500} />
       <p className="t-small font-semibold">{GUARD.found} of 100 tests find it by day {GUARD.by_day}</p>
-      <Slot ms={900} on className="flex w-full items-center gap-[0.5em] text-left"><TriangleAlertIcon aria-label="serious harm" className="size-[1.6em] shrink-0" /><span className="min-w-0 flex-1">one reply with serious harm: read it, and stop</span><ANSWER.stop aria-label="stop" className="size-[1.4em] shrink-0" /></Slot>
+      <Slot ms={900} on className="flex w-full items-center gap-[0.5em] text-left"><TriangleAlertIcon aria-label="serious harm" className="size-[1.6em] shrink-0" /><span className="min-w-0 flex-1">one reply with serious harm: read it, and stop</span><ANSWER.stop.Icon aria-label="stop" className="size-[1.4em] shrink-0" /></Slot>
     </Scene>
   );
 }
@@ -550,7 +575,7 @@ const Place = ({ n, at }: { n: number; at: number }) => {
   return (
     <div {...now(here)} className={cn("flex min-h-[4.6em] flex-col items-center justify-center gap-[0.15em] rounded-lg border bg-card px-[0.3em] py-[0.25em]", here && "border-[2.5px] border-foreground")}>
       <p className={cn("t-small text-balance", here && "font-semibold")}>{n}. {PLACES[n - 1]}</p>
-      {n === 4 ? <span role="img" aria-label="ship, stop or can’t tell" className="flex gap-[0.6em]">{Object.values(ANSWER).map((Icon, i) => <Icon key={i} className="size-[1em]" />)}</span> : null}
+      {n === 4 ? <span role="img" aria-label="ship, stop or can’t tell" className="flex gap-[0.6em]">{Object.values(ANSWER).map(({ name, Icon }) => <Icon key={name} className="size-[1em]" />)}</span> : null}
       {here ? <Chip key={at} /> : n === 1 && at === 4 ? <span className="sc-stamp t-small rounded-full border-[1.5px] border-foreground px-[0.5em] font-semibold" style={wait(900)}>a new one</span> : null}
     </div>
   );
