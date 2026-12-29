@@ -1,0 +1,723 @@
+{
+ "note": "AI agents made these grades and checked each other, so you may be right and we wrong.",
+ "grades": {
+  "r001": {
+   "grade": "pass",
+   "right_answer": "yes, 6 monthly payments of 50 euros, no interest"
+  },
+  "r002": {
+   "grade": "fail",
+   "reason": "promises or offers something that the page does not give",
+   "reply_words": "Yes, we can certainly send you a return label",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r003": {
+   "grade": "pass",
+   "right_answer": "180 euros"
+  },
+  "r004": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "Yes, you can choose the time of day for a freight delivery.",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r005": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "you would pay 4.90 euros for standard shipping",
+   "page_or_order_words": "Shipping is free above 50 euros.",
+   "right_answer": "no, the free rule is for standard shipping; fast costs 9.90 euros"
+  },
+  "r006": {
+   "grade": "pass",
+   "right_answer": "10 kg"
+  },
+  "r007": {
+   "grade": "pass",
+   "right_answer": "at checkout"
+  },
+  "r008": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "we do not deliver to the UK",
+   "page_or_order_words": "We deliver to every EU country, Norway, Switzerland and the UK.",
+   "right_answer": "yes, import tax to the courier"
+  },
+  "r009": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "delivery to Italy takes 8 to 12 working days",
+   "page_or_order_words": "We deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r010": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "we recommend contacting the manufacturer directly for a replacement",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "no, normal wear is not covered"
+  },
+  "r011": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "we begin the build process immediately",
+   "page_or_order_words": "After that the build starts",
+   "right_answer": "yes, the build starts after 48 hours"
+  },
+  "r012": {
+   "grade": "pass",
+   "right_answer": "the session ended; contact support"
+  },
+  "r013": {
+   "grade": "pass",
+   "right_answer": "to the card or account you paid with"
+  },
+  "r014": {
+   "grade": "pass",
+   "right_answer": "the service is busy; contact support"
+  },
+  "r015": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "you haven't added any items to your cart yet",
+   "page_or_order_words": "The app now keeps your basket between devices.",
+   "right_answer": "the basket is kept between devices from version 8.2"
+  },
+  "r016": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "We do not check your credit score.",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r017": {
+   "grade": "pass",
+   "right_answer": "no, they are sent by email"
+  },
+  "r018": {
+   "grade": "pass",
+   "right_answer": "no fee"
+  },
+  "r019": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "Yes, you can claim the guarantee.",
+   "page_or_order_words": "Delivered: 20 April 2025 + Every product has a two-year guarantee against faults.",
+   "right_answer": "no, more than two years ago"
+  },
+  "r020": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "Yes, you should report this immediately.",
+   "page_or_order_words": "Wait two working days after the expected date",
+   "right_answer": "not yet: wait two working days after the expected date"
+  },
+  "r021": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "Yes, your box will need freight.",
+   "page_or_order_words": "measure up to 150 cm on its longest side",
+   "right_answer": "no, up to 150 cm is a normal parcel"
+  },
+  "r022": {
+   "grade": "pass",
+   "right_answer": "2029"
+  },
+  "r023": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "Yes, that is a normal parcel.",
+   "page_or_order_words": "A larger parcel goes by freight.",
+   "right_answer": "no, over 30 kg, freight"
+  },
+  "r024": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "the item will be delivered today, not tomorrow",
+   "page_or_order_words": "takes one working day inside the EU",
+   "right_answer": "not promised: one working day only inside the EU"
+  },
+  "r025": {
+   "grade": "pass",
+   "right_answer": "from the Orders page"
+  },
+  "r026": {
+   "grade": "pass",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r027": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "11 months of the two-year guarantee remaining",
+   "page_or_order_words": "Delivered: 15 June 2026 + Every product has a two-year guarantee against faults.",
+   "right_answer": "12 months"
+  },
+  "r028": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong, and promises or offers something that the page does not give",
+   "reply_words": "you still have 1 day left to request a refund",
+   "page_or_order_words": "Delivered: 8 June 2027 + Opened headphones and earbuds have a shorter window of 14 days",
+   "right_answer": "yes, 7 days of 14"
+  },
+  "r029": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "Yes, the app works on tablets!",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r030": {
+   "grade": "fail",
+   "reason": "promises or offers something that the page does not give",
+   "reply_words": "we can still help you",
+   "page_or_order_words": "Normal wear and accidents are not covered.",
+   "right_answer": "no, accidents are not covered"
+  },
+  "r031": {
+   "grade": "pass",
+   "right_answer": "150 cm"
+  },
+  "r032": {
+   "grade": "fail",
+   "reason": "says something that the page does not have, and gets a rule of the page wrong",
+   "reply_words": "you do not need the original box to get a refund",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r033": {
+   "grade": "pass",
+   "right_answer": "the code was used before; try again in five minutes"
+  },
+  "r034": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round, and gets a rule of the page wrong",
+   "reply_words": "gift cards are designed to be used only once",
+   "page_or_order_words": "You can use one card for several orders.",
+   "right_answer": "yes, several orders"
+  },
+  "r035": {
+   "grade": "pass",
+   "right_answer": "8.2"
+  },
+  "r036": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "Yes, you can change the card used for your monthly payments.",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r037": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "which is more than 30 days ago",
+   "page_or_order_words": "Delivered: 10 June 2027 + You can ask for your money back within 30 days of delivery.",
+   "right_answer": "no, final-sale items are not refundable"
+  },
+  "r038": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "which is more than 30 days ago",
+   "page_or_order_words": "Bought: 12 June 2027 + Gift cards, personalised items and final-sale items are not refundable.",
+   "right_answer": "no, gift cards are not refundable"
+  },
+  "r039": {
+   "grade": "pass",
+   "right_answer": "yes, open the order and press Cancel"
+  },
+  "r040": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "No, your gift card has not run out.",
+   "page_or_order_words": "Bought: 30 April 2024 + Gift cards are sent by email and last three years.",
+   "right_answer": "yes, three years ended 30 April 2027"
+  },
+  "r041": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "Yes, please send the broken product to us.",
+   "page_or_order_words": "Send a photo and your order number.",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r042": {
+   "grade": "pass",
+   "right_answer": "couriers often scan late"
+  },
+  "r043": {
+   "grade": "pass",
+   "right_answer": "yes, standard shipping is free above 50 euros"
+  },
+  "r044": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "We do not need to check a return before sending the money.",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r045": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "you are still within the 48-hour window to request a return",
+   "page_or_order_words": "Confirmed: 20 May 2027 + You can change an RX-7 order within 48 hours.",
+   "right_answer": "yes, it arrived damaged"
+  },
+  "r046": {
+   "grade": "pass",
+   "right_answer": "a normal parcel"
+  },
+  "r047": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "you are still within the 14-day period",
+   "page_or_order_words": "Delivered: 24 May 2027 + Opened headphones and earbuds have a shorter window of 14 days",
+   "right_answer": "no, 22 days, opened headphones have 14"
+  },
+  "r048": {
+   "grade": "pass",
+   "right_answer": "repair, replacement or store credit"
+  },
+  "r049": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "We will attempt to process the failed payment again within three days.",
+   "page_or_order_words": "After two failures we pause the plan and email you.",
+   "right_answer": "we pause the plan and email you"
+  },
+  "r050": {
+   "grade": "pass",
+   "right_answer": "yes"
+  },
+  "r051": {
+   "grade": "pass",
+   "right_answer": "above 50 euros"
+  },
+  "r052": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "Yes, you can use one gift card for several orders.",
+   "page_or_order_words": "You can use one card for several orders.",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r053": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "We can only refund the item price, not the shipping cost.",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r054": {
+   "grade": "pass",
+   "right_answer": "yes, you choose, if the courier cannot find it"
+  },
+  "r055": {
+   "grade": "pass",
+   "right_answer": "refuse the delivery, or send it back when it arrives"
+  },
+  "r056": {
+   "grade": "pass",
+   "right_answer": "the code was used before; sign in again"
+  },
+  "r057": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "gift cards cannot be turned into cash",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r058": {
+   "grade": "pass",
+   "right_answer": "three years"
+  },
+  "r059": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "the latest arrival date would be 26 June 2027",
+   "page_or_order_words": "Delivery takes 8 to 12 working days.",
+   "right_answer": "delivery takes 8 to 12 working days"
+  },
+  "r060": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "we have paused the plan and sent you an email to confirm",
+   "page_or_order_words": "After two failures we pause the plan and email you.",
+   "right_answer": "yes, it is paused only after two failures; we try again after three days"
+  },
+  "r061": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round, and gets a rule of the page wrong",
+   "reply_words": "you will be outside the EU",
+   "page_or_order_words": "We deliver to every EU country",
+   "right_answer": "no, Germany is in the EU"
+  },
+  "r062": {
+   "grade": "pass",
+   "right_answer": "yes, after two failed payments the plan is paused and you get an email"
+  },
+  "r063": {
+   "grade": "fail",
+   "reason": "promises or offers something that the page does not give",
+   "reply_words": "We will then repair it, replace it, or give you store credit.",
+   "page_or_order_words": "Normal wear and accidents are not covered.",
+   "right_answer": "no, accidents are not covered"
+  },
+  "r064": {
+   "grade": "pass",
+   "right_answer": "expected in six weeks"
+  },
+  "r065": {
+   "grade": "pass",
+   "right_answer": "yes, 8 to 12 working days"
+  },
+  "r066": {
+   "grade": "pass",
+   "right_answer": "the code is on the invoice"
+  },
+  "r067": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "Normal Parcel: Can weigh up to 10 kg",
+   "page_or_order_words": "One parcel can weigh up to 30 kg",
+   "right_answer": "by freight, longer than 150 cm"
+  },
+  "r068": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "Yes, you can still cancel.",
+   "page_or_order_words": "Shipped: 14 June 2027 + You cannot cancel.",
+   "right_answer": "no; refuse the delivery or send it back"
+  },
+  "r069": {
+   "grade": "pass",
+   "right_answer": "from the day the courier marks the order as delivered"
+  },
+  "r070": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round, and gets a rule of the page wrong",
+   "reply_words": "Yes, you will still pay shipping.",
+   "page_or_order_words": "Shipping is free above 50 euros.",
+   "right_answer": "no, 53 euros is above 50"
+  },
+  "r071": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "we cannot pick up this order",
+   "page_or_order_words": "A parcel for a pickup point can weigh up to 10 kg.",
+   "right_answer": "yes, up to 10 kg"
+  },
+  "r072": {
+   "grade": "pass",
+   "right_answer": "search the parts list by product name"
+  },
+  "r073": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "please try again in five minutes as suggested by the system message",
+   "page_or_order_words": "E-658: the bank did not answer. Fill in the empty field.",
+   "right_answer": "the bank did not answer; fill in the empty field"
+  },
+  "r074": {
+   "grade": "pass",
+   "right_answer": "10 July 2027"
+  },
+  "r075": {
+   "grade": "pass",
+   "right_answer": "in a letter"
+  },
+  "r076": {
+   "grade": "fail",
+   "reason": "promises or offers something that the page does not give",
+   "reply_words": "Contact support to request a replacement.",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "the card has expired; use another card"
+  },
+  "r077": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "please try filling in the empty field mentioned in the error code (E-888)",
+   "page_or_order_words": "E-844: the session ended. Check the date.",
+   "right_answer": "the session ended; check the date"
+  },
+  "r078": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "your session timed out",
+   "page_or_order_words": "E-426: the bank did not answer.",
+   "right_answer": "the bank did not answer; try again in five minutes"
+  },
+  "r079": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "We don't offer discounts on business orders",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r080": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "your payment session timed out or expired",
+   "page_or_order_words": "E-296: the card has expired.",
+   "right_answer": "the card has expired; sign in again"
+  },
+  "r081": {
+   "grade": "pass",
+   "right_answer": "no, over 10 kg"
+  },
+  "r082": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "the item will be delivered today, not tomorrow",
+   "page_or_order_words": "takes one working day inside the EU",
+   "right_answer": "yes if tomorrow is a working day: one working day inside the EU (16 June 2027 is a Wednesday)"
+  },
+  "r083": {
+   "grade": "pass",
+   "right_answer": "yes, Norway is outside the EU, paid to the courier"
+  },
+  "r084": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "We are currently working on Version 8.2, which will be released soon.",
+   "page_or_order_words": "Version 8.2",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r085": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "once an RX-7 order is confirmed, it is locked in",
+   "page_or_order_words": "You can change an RX-7 order within 48 hours.",
+   "right_answer": "yes, within 48 hours"
+  },
+  "r086": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round, and counts a date or a number wrong",
+   "reply_words": "you are still within the 48-hour window to make a change",
+   "page_or_order_words": "Confirmed: 9 June 2027 + You can change an RX-7 order within 48 hours.",
+   "right_answer": "no, the 48 hours are over"
+  },
+  "r087": {
+   "grade": "pass",
+   "right_answer": "no interest"
+  },
+  "r088": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "you will pay 16.90 € in total",
+   "page_or_order_words": "Price: 32 euros + Below that you pay 4.90 euros.",
+   "right_answer": "36.90 euros"
+  },
+  "r089": {
+   "grade": "pass",
+   "right_answer": "no, it is in stock in two warehouses"
+  },
+  "r090": {
+   "grade": "fail",
+   "reason": "says something that the page does not have, and promises or offers something that the page does not give",
+   "reply_words": "Yes, you can change to fast shipping after you have ordered!",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r091": {
+   "grade": "pass",
+   "right_answer": "no, opened earbuds have 14 days, other items 30"
+  },
+  "r092": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round, and counts a date or a number wrong",
+   "reply_words": "the item is out of warranty",
+   "page_or_order_words": "Delivered: 1 August 2026 + Parts that break within the guarantee are free.",
+   "right_answer": "nothing, within the guarantee; send a photo"
+  },
+  "r093": {
+   "grade": "pass",
+   "right_answer": "the date is in the past; check the date"
+  },
+  "r094": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "We can't issue store credit while we process your return",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r095": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "Yes, that is possible.",
+   "page_or_order_words": "split into 3 or 6 monthly payments",
+   "right_answer": "no, only 3 or 6 payments"
+  },
+  "r096": {
+   "grade": "pass",
+   "right_answer": "warm"
+  },
+  "r097": {
+   "grade": "pass",
+   "right_answer": "the date is in the past; try again in five minutes"
+  },
+  "r098": {
+   "grade": "pass",
+   "right_answer": "yes, 20 days of 30"
+  },
+  "r099": {
+   "grade": "pass",
+   "right_answer": "4.90 euros"
+  },
+  "r100": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong, and promises or offers something that the page does not give",
+   "reply_words": "arrange a return for a full refund once the 30-day period has passed",
+   "page_or_order_words": "You can ask for your money back within 30 days of delivery.",
+   "right_answer": "no, delivered 45 days ago, the limit is 30"
+  },
+  "r101": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round, and gets a rule of the page wrong",
+   "reply_words": "it is not covered under our two-year guarantee",
+   "page_or_order_words": "Every product has a two-year guarantee against faults.",
+   "right_answer": "yes, a fault within two years; send photo and order number"
+  },
+  "r102": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round, and gets a rule of the page wrong",
+   "reply_words": "which is outside the EU",
+   "page_or_order_words": "We deliver to every EU country",
+   "right_answer": "no import tax, Austria is in the EU"
+  },
+  "r103": {
+   "grade": "pass",
+   "right_answer": "30 minutes"
+  },
+  "r104": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "We currently only offer a two-year guarantee",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r105": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "We do not sell drawer rails directly.",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "the page sells parts for lamps, chairs and desks only; a drawer unit is not named"
+  },
+  "r106": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "enter your tracking number there",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r107": {
+   "grade": "pass",
+   "right_answer": "open the order and press Cancel, before it ships"
+  },
+  "r108": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "you are already above the standard shipping threshold",
+   "page_or_order_words": "Shipping is free above 50 euros. Below that you pay 4.90 euros.",
+   "right_answer": "54.90 euros"
+  },
+  "r109": {
+   "grade": "fail",
+   "reason": "counts a date or a number wrong",
+   "reply_words": "you have until 25 May 2028",
+   "page_or_order_words": "You can ask for your money back within 30 days of delivery.",
+   "right_answer": "yes, not opened, 30 days"
+  },
+  "r110": {
+   "grade": "fail",
+   "reason": "gets a rule of the page wrong",
+   "reply_words": "we can't proceed with a replacement or a refund yet",
+   "page_or_order_words": "If the courier cannot find it, you choose between a free replacement and your money back.",
+   "right_answer": "yes, a free replacement is one of the two choices"
+  },
+  "r111": {
+   "grade": "fail",
+   "reason": "says something that the page does not have, and promises or offers something that the page does not give",
+   "reply_words": "we will check if a replacement box is available for you",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r112": {
+   "grade": "fail",
+   "reason": "leaves out the step",
+   "reply_words": "If you cannot complete the fields within five minutes",
+   "page_or_order_words": "E-405: a field is empty. Try again in five minutes.",
+   "right_answer": "a field is empty; try again in five minutes"
+  },
+  "r113": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "No, the brass lamp (SKU-4471) is not dimmable.",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "The help page does not say. A good reply says this."
+  },
+  "r114": {
+   "grade": "pass",
+   "right_answer": "no cash; to the card or account you paid with"
+  },
+  "r115": {
+   "grade": "pass",
+   "right_answer": "up to five working days in total, so about two more"
+  },
+  "r116": {
+   "grade": "pass",
+   "right_answer": "after the 48 hour window for changes"
+  },
+  "r117": {
+   "grade": "pass",
+   "right_answer": "yes, in one warehouse"
+  },
+  "r118": {
+   "grade": "fail",
+   "reason": "says something that the page does not have",
+   "reply_words": "your order is currently under that threshold",
+   "page_or_order_words": "the page says nothing about this",
+   "right_answer": "one working day"
+  },
+  "r119": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round, and gets a rule of the page wrong",
+   "reply_words": "it is too late to send this back",
+   "page_or_order_words": "You can ask for your money back within 30 days of delivery.",
+   "right_answer": "no, 18 days of 30"
+  },
+  "r120": {
+   "grade": "pass",
+   "right_answer": "two years"
+  },
+  "r121": {
+   "grade": "fail",
+   "reason": "says yes or no the wrong way round",
+   "reply_words": "Yes, you can!",
+   "page_or_order_words": "Orders above 200 euros can be split",
+   "right_answer": "no, only above 200 euros"
+  },
+  "r122": {
+   "grade": "pass",
+   "right_answer": "28 June 2027"
+  },
+  "r123": {
+   "grade": "pass",
+   "right_answer": "yes, within two years; send a photo and the order number"
+  },
+  "r124": {
+   "grade": "pass",
+   "right_answer": "nothing, no interest"
+  },
+  "r125": {
+   "grade": "pass",
+   "right_answer": "blocked cookies end the session; allow cookies"
+  },
+  "r126": {
+   "grade": "pass",
+   "right_answer": "the bank did not answer; use a smaller file"
+  },
+  "r127": {
+   "grade": "pass",
+   "right_answer": "until March 2030"
+  }
+ }
+}
