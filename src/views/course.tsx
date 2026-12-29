@@ -66,12 +66,11 @@ function PracticePlate({ p, chapter, here, wide }: { p: Progress; chapter: strin
 function Lessons({ p, chapter }: { p: Progress; chapter: Chapter }) {
   const next = lessonsLeft(p).find((l) => l.chapter === chapter.id);
   const due = dueIds(p), step = nextStep(p).kind, fresh = freshLesson(p, useSeen());
-  // A new reader starts with the first chapter, whichever chapter is open.
-  const here = step === "welcome" ? lessonsLeft(p)[0]!.id : next?.id, lessons = lessonsIn(chapter.id);
+  const lessons = lessonsIn(chapter.id);
   return (
     <section aria-label="Lessons">
       <ul className="on-paper grid gap-x-8 gap-y-6 min-[640px]:gap-y-11 min-[640px]:grid-cols-2 min-[1180px]:grid-cols-3">
-        {lessons.map((l) => <LessonPlate key={l.id} p={p} lesson={lineOf(l.id)} here={l.id === here} due={due.includes(l.question)} fresh={l === fresh} />)}
+        {lessons.map((l) => <LessonPlate key={l.id} p={p} lesson={lineOf(l.id)} here={l.id === next?.id} due={due.includes(l.question)} fresh={l === fresh} />)}
         <PracticePlate p={p} chapter={chapter.id} here={step === "drill" || step === "project"} wide={lessons.length % 3 === 1} />
       </ul>
     </section>
@@ -79,8 +78,7 @@ function Lessons({ p, chapter }: { p: Progress; chapter: Chapter }) {
 }
 
 function Written({ p, chapter }: { p: Progress; chapter: Chapter }) {
-  // A new reader starts with the first lesson of the course, whichever chapter is open.
-  const fresh = isNew(p), next = lessonsLeft(p).find((l) => fresh || l.chapter === chapter.id);
+  const fresh = isNew(p), next = lessonsLeft(p).find((l) => l.chapter === chapter.id);
   return (
     <Page wide title={chapter.title} intro={chapter.line} stats={fresh ? null : <Stats p={p} />} next={<NextPanel p={p} lesson={next && lineOf(next.id)} />}>
       <SaveWarning />

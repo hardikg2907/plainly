@@ -164,10 +164,11 @@ describe("the course page", () => {
     expect(screen.getByRole("link", { name: "Start" }).getAttribute("href")).toBe(`/lesson/${first!.id}`);
     expect(screen.getByText("Search and RAG. Lesson 1 of 10")).toBeTruthy();
   });
-  it("sends a new reader to the first chapter, also from a later one", () => {
+  it("shows a new reader the first lesson of the chapter that is open", () => {
     render(<Course id="internals" />);
-    expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`/lesson/${LESSONS[0]!.id}`);
-    expect(screen.queryByText("You are here")).toBeNull();
+    const first = LESSONS.find((l) => l.chapter === "internals")!;
+    expect(screen.getByRole("link", { name: "Start the first lesson" }).getAttribute("href")).toBe(`/lesson/${first.id}`);
+    expect(screen.getAllByText("You are here")).toHaveLength(1);
   });
   it.each(CHAPTERS.filter((c) => !c.ready).map((c) => c.id))("says that the chapter %s is planned, and leads nowhere else", async (id) => {
     await prepare(id);
