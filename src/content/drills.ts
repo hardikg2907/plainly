@@ -11,6 +11,27 @@ const pages = Math.floor(free / plan.page), hindiPages = Math.floor(free / hindi
 const hindiPrompt = plan.system + hindiPages * hindiPage, bill = Math.round((hindiPrompt * plan.questions * plan.price) / 1e6);
 const n = (x: number) => x.toLocaleString("en-US");
 
+/** A week of grading, with chosen prices for 1 million tokens. */
+const week = { replies: 500, criteria: 4, minutes: 1.5, hour: 36, checked: 50, tokensIn: 800, tokensOut: 100, priceIn: 2, priceOut: 10 };
+const teacher = (replies: number) => (replies * week.minutes * week.hour) / 60;
+const judged = (criteria: number) => (week.replies * criteria * (week.tokensIn * week.priceIn + week.tokensOut * week.priceOut)) / 1e6;
+const allByTeacher = teacher(week.replies), allByJudge = judged(week.criteria), mixed = judged(week.criteria - 1) + teacher(week.checked);
+const calls = (criteria: number) => week.replies * criteria;
+const euros = (x: number) => x.toFixed(2);
+
+/** One run of a release gate on chosen counts of changed cases, decided by the rule of the lesson. */
+const gate = { cases: 60, limit: 6 };
+const run = (worse: number, better: number) => {
+  const net = worse - better, spreads = 2 * Math.sqrt(worse + better);
+  const verdict = net + spreads <= gate.limit ? "SHIP, exit code 0" : net > spreads ? "STOP, exit code 1" : "CAN’T TELL, exit code 1";
+  return { net, spreads: spreads.toFixed(1), verdict, line: `result     worse ${worse}, better ${better}, net ${net}, 2 spreads ${spreads.toFixed(1)}` };
+};
+const first = run(11, 3), second = run(7, 3), third = run(2, 5);
+const higher = "It goes wrong earlier. Look higher.";
+
+/** The share of looks that show no wrong reply, when 1 reply in 20 is wrong. */
+const missed = (tries: number) => Math.round((1 - 1 / 20) ** tries * 100);
+
 export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   bug: { name: "Find the bug", text: "Read code that an AI wrote and find the line that breaks it." },
   log: { name: "Read the log", text: "Follow one request and find where it went wrong first." },
@@ -43,6 +64,9 @@ export const NEEDS: Record<string, string> = {
   "four-jobs": "A [[reasoning-model|reasoning model]] writes its steps before its answer. Its [[thinking-tokens|thinking tokens]] cost money and time.",
   "tune-log": "A [[validation-loss|validation loss]] is the loss on examples that the training does not learn from.",
   "why-not-retry": "Some errors pass with time and some never do. A [[deadline]] is one time limit for all tries and waits.",
+  "just-try-it": "In [[error-analysis|error analysis]] you read replies, note what fails and count it. A [[test-set|test set]] runs again after each change.",
+  "week-of-grading": "A [[grader]] is code, a model or a person. Each [[criterion]] can have its own one.",
+  "third-try": "A [[release-gate|release gate]] says ship, stop or can’t tell. A [[flaky-test|flaky test]] passes in one run and fails in the next.",
 };
 
 export const DRILLS: Drill[] = [
@@ -304,6 +328,37 @@ export const DRILLS: Drill[] = [
     },
     hint: "Take one message of a student and follow it through the log. How many times is it in the data?",
     then: ["After the rewrite, each message is in the data 5 times: once as it was, and 4 times in other words. The split came after that, at random. So nearly every test example has another version of its message in training.", "This is [[data-leakage|data leakage]]. The [[validation-set|validation set]] has it too, so the validation loss falls with the training loss and gives no warning. A model that only remembers the 400 messages can score well on both sets.", "Split the 400 messages first, and add versions to the training part only. Say 300 go to training, 50 to the validation set and 50 to the test set. Rewrite only the 300: 1,500 examples.", "A check for shared words can miss a rewrite in other words. So the order is the safe way: split, then rewrite.", "Expect a lower test score now, and trust it more. If the app is still much worse, its messages may differ from your file. Then take test messages from the app."],
+  },
+  {
+    id: "just-try-it", kind: "talk", title: "Why not just try it out?", minutes: 3, lesson: "testset", seconds: 60,
+    intro: ["Say an app turns the notes of a car mechanic into a message to the owner. A product manager tried it on five notes, and liked each message.", "Say it out loud, to this manager, in about 130 words."],
+    ask: "“It was good each time. Why not just try it out a bit more, and ship it?”",
+    points: [`Say 1 message in 20 is wrong. Five tries then show no wrong one ${missed(5)} times in 100.`, "A message can sound good and name the wrong price. So read many next to their notes, and count what fails.", "Make the failures into test cases with written rules, and run them after each change to catch a [[regression]].", "The model samples, so run each case a few times.", "End with a next step: “Give me the notes of last month, and I will show you how often it fails.”"],
+  },
+  {
+    id: "week-of-grading", kind: "numbers", title: "What does a week of grading cost?", minutes: 6, lesson: "checks",
+    intro: [`Say an app explains to learners of Spanish what is wrong in their sentence. Each week you grade a random sample of ${week.replies} explanations on ${week.criteria} criteria, each with yes or no.`],
+    parts: [
+      { ask: `A teacher grades them all, ${week.minutes} minutes for each explanation, at ${week.hour} euros an hour. What does one week cost?`, unit: "euros", value: allByTeacher, tolerance: 0, hint: "First find the hours.", work: `${week.replies} × ${week.minutes} ÷ 60 = ${teacher(week.replies) / week.hour} hours. × ${week.hour} = ${allByTeacher} euros`, then: `That is ${n(allByTeacher * 52)} euros a year, for one app.` },
+      { ask: `Now an LLM judge makes one call for each criterion. Say a call has ${week.tokensIn} input tokens at ${week.priceIn} euros a million, and ${week.tokensOut} output tokens at ${week.priceOut}. What does the week cost?`, unit: "euros", value: Number(euros(allByJudge)), tolerance: 0.05, hint: "Count the calls first.", work: `${n(calls(week.criteria))} calls. In millions of tokens: ${(calls(week.criteria) * week.tokensIn) / 1e6} × ${week.priceIn} + ${(calls(week.criteria) * week.tokensOut) / 1e6} × ${week.priceOut} = ${euros(allByJudge)} euros`, then: "Far cheaper. But first test the judge on graded explanations." },
+      { ask: `One criterion is “at most 60 words”, so code takes it, for about 0 euros. The judge takes the other ${week.criteria - 1}. The teacher still grades ${week.checked} explanations in full, to check the judge. What does the week cost now?`, unit: "euros", value: Number(euros(mixed)), tolerance: 0.5, hint: "Add the judge and the teacher.", work: `Judge ${euros(judged(week.criteria - 1))} + teacher ${teacher(week.checked)} = ${euros(mixed)} euros`, then: `The check of the judge is nearly all of it. Code saved only ${euros(allByJudge - judged(week.criteria - 1))} euros, but it counts words the same way each time.` },
+    ],
+  },
+  {
+    id: "third-try", kind: "log", title: "Green on the third try", minutes: 5, lesson: "release",
+    intro: [`Say the assistant of a train company gets a new prompt. The [[release-gate|release gate]] on its pull request was red. Somebody ran the job two more times, and then it was green.`],
+    ask: "Click the line where it went wrong first.",
+    lines: [`limit      written before: lose ${gate.limit} of ${gate.cases} cases at most`, "runs       3 for each case, right when 2 of 3 are right", "attempt 1  $ python gate.py --prompt old --prompt new", first.line, `verdict    ${first.verdict}`, "attempt 2  $ python gate.py --prompt new --only-failed", second.line, `verdict    ${second.verdict}`, "attempt 3  $ python gate.py --prompt new --only-failed", third.line, `verdict    ${third.verdict}`],
+    bad: [5],
+    notes: {
+      2: "Both prompts ran on all cases. This is a fair test.",
+      3: `These counts come from a fair run. ${first.net} + ${first.spreads} is over ${gate.limit}, and ${first.net} is more than ${first.spreads}.`,
+      4: "A red job is right here. What did somebody do next?",
+      6: "The sum follows from the two counts. Which cases got a new result, and for which prompt?",
+      8: higher, 9: higher, 10: higher,
+    },
+    hint: "Compare the commands of attempt 1 and attempt 2. What runs now, and what does not?",
+    then: ["`--only-failed` runs the cases that the new prompt got wrong once more. A [[flaky-test|flaky]] one can pass this time, and no passed case can fail. The old prompt gets no second chance.", `So worse minus better can only fall: from ${first.net} to ${second.net} to −${-third.net}, with no change in the prompt.`, "The result of attempt 1 stands. Take the flag out of the CI job. If you doubt a run, plan a new one for both prompts, before you look."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);

@@ -1404,6 +1404,11 @@ The split of the reply about the desk mat into five criteria is ours.
 | tiny-lm | The losses, the steps and the text of the example. | measured | supported | `training.json`, and one more run of the program in the lesson `training`. |
 | tiny-lm | Joining the entries of `vocab` gives the text back, and learning 300 merges from it gives the same merges. | number | supported | We did both with `tiny_text.json`. |
 | tiny-lm | Pair counts alone give an infinite loss: 612 of the 4,859 pairs of the kept lesson never stand in the training text. Mixed with single tokens, the loss is 3.63. | number | supported | Counted with `tiny_text.json`. |
+| just-try-it | With 1 wrong reply in 20, five tries show none 77 times in 100. | number | supported | Computed: 0.95 to the power of 5 is 0.774. |
+| week-of-grading | A teacher costs 450 euros, a judge 5.20, and a judge with code and a check of 50 replies 48.90. | number | supported | Computed in `drills.ts` from chosen counts and prices, and checked in `drills.test.ts`. The prices are named as examples. |
+| third-try | Running only the failed cases again, for the new prompt, turns a stop into a ship. | number | follows from | The counts of the three attempts are chosen, and the spreads and answers follow the rule of the lesson `release`, checked in `drills.test.ts`. A case that passed is not run again, so worse minus better can only fall. |
+| rank-applications | The EU AI Act counts a tool that filters job applications as high-risk. | fact | supported | [AI Act, Annex III, 4(a)](https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3): “to analyse and filter job applications, and to evaluate candidates”. Read on 29 December 2026. |
+| rank-applications | The rules for such tools apply from 2 December 2027. | fact | supported | [European Commission](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai): “education, employment, migration, asylum and border control — will apply from 2 December 2027”. The same page says that the AI Omnibus, which moved the date, entered into force on 27 July 2026. Read on 29 December 2026. |
 
 ## The cases
 We read all cases in `src/content/checks` with one question: can an expert defend a “wrong” option? We changed thirteen, and the explanation of one more. We read the 24 follow-ups with the same question.
