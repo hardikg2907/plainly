@@ -225,7 +225,7 @@ export const lesson: Lesson = {
     },
     {
       id: "price", kind: "show", title: "What a grade costs",
-      keep: "Code costs almost nothing, a model a few euros, and a person hundreds.",
+      keep: "Code costs almost nothing, a model one or two euros, and a person hundreds.",
       beats: [
         { say: `Say ${n(SAY.replies)} replies a run, and a model answers ${SAY.questions} questions about each.\nCode checks cost almost nothing, once somebody has written them.`, pic: `${n(SAY.replies)} replies. Say ${SAY.questions} of the questions go to a model. Apart from them, code checks cost about 0 euros.`, panel: scene("checksPrice", 0) },
         { say: `A model is paid by the token. In our test, one call with one question had ${PRICE.inputTokens} input tokens on average.\nSay it writes ${SAY.outTokens} tokens: a reason and a verdict.`, pic: `One call: ${PRICE.inputTokens} tokens go in, with the page, the order, the message, the reply and the question. ${SAY.outTokens} tokens come out, with a reason and “pass” or “fail”.`, panel: scene("checksPrice", 1) },
