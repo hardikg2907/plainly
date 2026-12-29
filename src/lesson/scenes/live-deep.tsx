@@ -65,7 +65,7 @@ const AGAIN = [[true, true], [false, false], [true, false], [true, true]] as con
 export function LiveTraps({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <CaseCard message="one case" sees="its page" rule="runs 10 times" />
+      <Slot className="w-full !text-center">one case, run 10 times</Slot>
       {([["last month", range(10).map(() => true)], ["today", TODAY]] as const).map(([when, list], i) => (
         <div key={when} className="w-full" {...now(i === 1)}>
           <p className="t-small text-left font-semibold">{when}: {list.filter(Boolean).length} of 10 pass</p>
@@ -92,7 +92,7 @@ export function LiveTraps({ at }: { at: number }) {
   if (at === 2) return (
     <Scene>
       <HelpPage tag="say a help page" page={"# Returns\n## How long you have\nYou have 14 days to return an item."} />
-      <CaseCard message="“How long do I have?”" sees="the returns page" rule="says 30 days" />
+      <CaseCard message="say: “How long do I have?”" sees="the returns page" rule="says 30 days" />
       <ModelReply label="say a reply" text="You have 14 days." marks={[{ find: "14 days", tone: "bad" }]} ms={300} />
       <p {...now(true)} className="sc-in self-end rounded border-[1.5px] border-foreground bg-accent px-[0.6em] font-semibold" style={wait(700)}>this cross is the mistake: the case is old</p>
     </Scene>
@@ -157,14 +157,14 @@ export function LiveLine({ at }: { at: number }) {
   );
   if (at === 5) return (
     <Scene>
-      <Days dots={WEEKLY.map((share, i) => ({ day: i + 1, share }))} levels={[{ at: LINES.week, label: `${WINDOW} days: ${rounded(LINES.week)}%`, kind: "alert", shift: "up" }, { at: LINE, label: `1 day: ${LINE}%`, kind: "old", shift: "down" }]} />
+      <Days dots={WEEKLY.map((share, i) => ({ day: i + 1, share }))} levels={[{ at: LINES.week, label: <>{WINDOW} days<br />{rounded(LINES.week)}%</>, kind: "alert" }, { at: LINE, label: <>1 day<br />{LINE}%</>, kind: "old" }]} />
       <Small ms={900}>each dot: the last {WINDOW} days together, {HAND.week} replies</Small>
     </Scene>
   );
   return (
     <Scene>
       <Days
-        dots={quiet.map((d) => ({ ...d, grey: true }))}
+        dots={quiet.map((d) => ({ ...d, share: d.share + (d.day > 45 ? 4 : 0), grey: true }))}
         levels={[{ at: P, kind: "normal", from: 12, to: 45 }, { at: LINE, kind: "alert", from: 27, to: 45 }, { at: LINE + 4, label: "new line", kind: "alert", from: 45 }]}
         spans={[{ from: 0, to: 12, label: "read by hand" }, { from: 12, to: 27, label: "quiet weeks: normal" }, { from: 27, to: 45, label: "fixed line" }, { from: 45, to: 60, label: "after a planned change" }]}
       />
@@ -177,12 +177,9 @@ export function LiveLine({ at }: { at: number }) {
 export function LiveMany({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <Days levels={[
-        { at: P, label: "normal", kind: "normal" },
-        { at: LINES.few, label: "few graded", kind: "old" },
-        { at: LINES.small, label: "more", kind: "alert", shift: "up" },
-        { at: F, label: "after fall", kind: "normal", shift: "down" },
-      ]}>
+      <Days paths={[fallTo(P, F)]} spans={[after]} levels={[{ at: LINES.small, label: <>more<br />graded</>, kind: "alert" }, { at: LINES.few, label: <>few<br />graded</>, kind: "old" }]}>
+        <Note day={2} share={P + 5}>normal {P}%</Note>
+        <Note day={FALL + 2} share={F + 6}>{F}%</Note>
         <span className="sc-in absolute -translate-x-1/2" style={{ ...inPlot(20, LINES.small - 0.5), ...wait(600) }}><ArrowUpIcon aria-label="the line moves up" className="size-[1.6em]" /></span>
       </Days>
       <Small ms={800}>more graded replies move the line up</Small>
@@ -197,7 +194,7 @@ export function LiveMany({ at }: { at: number }) {
   const shares = UNLUCKY.map((share, i) => ({ day: i + 1, share, alert: share < LINE }));
   return (
     <Scene>
-      <Days dots={shares} step={90} levels={[{ at: L + 1, label: "new share", kind: "normal", shift: "up" }, { at: LINE, label: `line ${LINE}%`, kind: "alert", shift: "down" }]} bells={[{ day: shares.length, label: "one unlucky day" }]} />
+      <Days dots={shares} step={90} levels={[{ at: L + 1, label: "new share", kind: "normal" }, { at: LINE, label: `line ${LINE}%`, kind: "alert" }]} bells={[{ day: shares.length, label: "one unlucky day" }]} />
       <Caption ms={900}>say days after a small fall</Caption>
     </Scene>
   );
@@ -321,10 +318,7 @@ export function LiveJudge({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene>
-      <Days levels={[
-        { at: P, label: `${P}%`, kind: "normal", shift: "up" }, { at: SEEN, label: `${SEEN}%`, kind: "normal", shift: "down" },
-        { at: LINES.goal, label: `from ${P}%`, kind: "old", shift: "up" }, { at: LINES.judged, label: `from ${SEEN}%`, kind: "alert", shift: "down" },
-      ]} />
+      <Days levels={[{ at: LINES.goal, label: <>from {P}%<br />{rounded(LINES.goal)}%</>, kind: "old" }, { at: LINES.judged, label: <>from {SEEN}%<br />{rounded(LINES.judged)}%</>, kind: "alert" }]} />
       <Small ms={600}>two lines, {MID} a day: from your grades, and from the judge’s own weeks</Small>
     </Scene>
   );
@@ -341,7 +335,7 @@ export function LiveJudge({ at }: { at: number }) {
   );
   if (at === 4) return (
     <Scene>
-      <Days paths={[fallTo(SEEN, percent(JUDGE.after))]} spans={[after]} levels={[{ at: percent(JUDGE.line), label: `line ${percent(JUDGE.line)}%`, kind: "alert", shift: "down" }]} bells={[{ day: FALL + JUDGE.days, label: `day ${JUDGE.days}` }]}>
+      <Days paths={[fallTo(SEEN, percent(JUDGE.after))]} spans={[after]} levels={[{ at: percent(JUDGE.line), label: `line ${percent(JUDGE.line)}%`, kind: "alert" }]} bells={[{ day: FALL + JUDGE.days, label: `day ${JUDGE.days}` }]}>
         <Note day={2} share={SEEN + 4}>judge: {SEEN}%</Note>
         <Note day={FALL + 2} share={percent(JUDGE.after) + 4}>{percent(JUDGE.after)}%</Note>
       </Days>
@@ -386,7 +380,7 @@ export function LiveGroup({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene>
-      <Days paths={[fallTo(P, TOTAL)]} spans={[after]} levels={[{ at: LINES.goal, label: `line ${percent(GROUP.line)}%`, kind: "alert", shift: "down" }]} bells={[{ day: FALL + GROUP.days, label: `day ${GROUP.days}` }]}>
+      <Days paths={[fallTo(P, TOTAL)]} spans={[after]} levels={[{ at: LINES.goal, label: `line ${percent(GROUP.line)}%`, kind: "alert" }]} bells={[{ day: FALL + GROUP.days, label: `day ${GROUP.days}` }]}>
         <Note day={2} share={P + 5}>total {P}%</Note>
         <Note day={FALL + 2} share={TOTAL + 5}>{TOTAL}%</Note>
       </Days>
@@ -395,7 +389,7 @@ export function LiveGroup({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene>
-      <Days paths={[fallTo(P, DOWN)]} spans={[after]} levels={[{ at: LINES.group, label: `line ${rounded(LINES.group)}%`, kind: "alert" }]} bells={[{ day: FALL + GROUP.ownDays, label: `day ${GROUP.ownDays}` }]}>
+      <Days paths={[fallTo(P, DOWN)]} spans={[{ ...after, top: true }]} levels={[{ at: LINES.group, label: `line ${rounded(LINES.group)}%`, kind: "alert" }]} bells={[{ day: FALL + GROUP.ownDays, label: `day ${GROUP.ownDays}` }]}>
         <Note day={2} share={P + 5}>product {P}%</Note>
         <Note day={FALL + 2} share={DOWN + 5}>{DOWN}%</Note>
       </Days>
@@ -435,7 +429,7 @@ export function LiveGroup({ at }: { at: number }) {
         <Box ms={200} on><p className="t-small">the product: <b className="font-semibold">{DOWN}% pass</b></p><p className="t-small text-muted-foreground">{PRODUCT} in 100</p></Box>
       </div>
       <Split rest={`${REST} in 100`} />
-      <p {...now(true)} className="sc-in w-full text-center font-semibold tabular-nums" style={wait(600)}>{rounded(1 - GROUP.share)} × {P} + {GROUP.share} × {DOWN} = {TOTAL}%</p>
+      <p {...now(true)} className="sc-in w-full text-center font-semibold tabular-nums" style={wait(600)}>{(1 - GROUP.share).toFixed(2)} × {P} + {GROUP.share.toFixed(2)} × {DOWN} = {TOTAL}%</p>
       <Caption ms={800}>your {DAILY.picked} random replies hold both, so they give the total</Caption>
     </Scene>
   );
@@ -448,7 +442,7 @@ const Squares = ({ list, ms, framed }: { list: boolean[]; ms?: number; framed?: 
 export function LiveTwo({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <Box ms={0} className="w-full"><p className="t-small font-semibold">random sample: chance picked them</p><div className="mt-[0.4em] grid grid-cols-10 gap-[0.2em]">{range(30).map((i) => <i key={i} className="block h-[0.9em] rounded-[2px] border bg-card" />)}</div></Box>
+      <Box ms={0} className="w-full"><p className="t-small font-semibold">random sample: chance picked them</p><div className="mt-[0.4em] grid grid-cols-10 gap-[0.2em]">{range(30).map((i) => <i key={i} className="block h-[0.9em] rounded-[2px] bg-foreground/25" />)}</div></Box>
       <Box ms={400} on className="w-full">
         <p className="t-small font-semibold">chosen pile: you picked them</p>
         <ul className="mt-[0.3em] grid grid-cols-2 gap-[0.3em]">{["complaints", "thumbs down", "long chats", "repeated questions"].map((kind) => <li key={kind} className="t-small rounded border bg-card">{kind}</li>)}</ul>
@@ -486,7 +480,7 @@ export function LiveKeep({ at }: { at: number }) {
   if (at === 1) return (
     <Scene>
       <Small className="self-start">can come back, and does harm: a case</Small>
-      <CaseCard message="say: “Can I return this?”" sees="the returns page" rule="gives 14 days" lit />
+      <CaseCard message="say: “Can I get my money back?”" sees="the refunds page" rule="promises no money that the page does not give" lit />
       <Small className="self-start pt-[0.6em]">a typo, fixed in the page: no case</Small>
       <Box ms={500} dashed className="t-small w-full text-muted-foreground">no card</Box>
     </Scene>

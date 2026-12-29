@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { APPS, CLICKERS, CLICKS, COMPLAINTS, DAILY, EARLIER, HOURS, PER, PUBLISHED, QUIET } from "./live.data";
 import { Alert, Days, Field, Judge, Person, spread } from "./live-parts";
 import { ARROW, Down } from "./parts";
-import { Caption, CaseCard, Message, ModelReply, Scene, Slot, Unread } from "./reply-parts";
+import { BlankCard, Caption, CaseCard, Message, ModelReply, Scene, Slot, Unread } from "./reply-parts";
 import { Bars, now, range, Say, Ticks, Title, wait } from "./shapes";
 
 const num = (n: number) => n.toLocaleString("en-US");
@@ -137,7 +137,7 @@ export function LiveWatch({ at }: { at: number }) {
   );
   return (
     <Scene>
-      <Way lit={["message", "page", "model"]} tags={{ message: <Moves ms={200} />, page: <Moves ms={350} />, model: <Moves ms={500} />, search: null }} inside={{ model: <p className="t-small flex items-center justify-center gap-[0.3em]">on a server <Moves ms={650} /></p> }} />
+      <Way lit={["message", "page", "model"]} tags={{ message: <Moves ms={200} />, page: <Moves ms={350} />, model: <Moves ms={500} name="both can move" /> }} inside={{ model: <p className="t-small">on a server</p> }} />
     </Scene>
   );
 }
@@ -341,7 +341,7 @@ export function LiveUsers({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <Message>say: “Where is my order?”</Message>
-      <ModelReply text="It arrives on Friday." />
+      <ModelReply label="say a reply" text="It arrives on Friday." />
       <div className="sc-in flex gap-[0.4em] self-end" style={wait(300)}><Thumb up on /><Thumb on /></div>
       <Small ms={500} className="self-end">explicit feedback</Small>
     </Scene>
@@ -356,7 +356,7 @@ export function LiveUsers({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene>
-      <ModelReply label="after a reply" text="…" />
+      <BlankCard label="after a reply" />
       <Down ms={200} />
       {([[RepeatIcon, "asks the same again"], [CopyIcon, "copies the reply"], [UserRoundIcon, "asks for a person"]] as const).map(([Icon, deed], i) => (
         <Box key={deed} ms={300 + i * 200} className="flex w-full items-center gap-[0.6em]"><Icon aria-hidden="true" className="size-[1.4em] shrink-0" /><span className="t-small font-semibold">{deed}</span></Box>
@@ -411,13 +411,13 @@ export function LiveClicks({ at }: { at: number }) {
   if (at === 3) return (
     <Scene>
       <Message>say: “I can still return it, right?”</Message>
-      <ModelReply text="Yes, you still can! Great that you asked." marks={[{ find: "Yes, you still can!", tone: "bad" }]} />
+      <ModelReply label="say a reply" text="Yes, you still can! Great that you asked." marks={[{ find: "Yes, you still can!", tone: "bad" }]} />
       <div {...now(true)} className="sc-in flex items-center gap-[0.5em] self-end" style={wait(400)}><Thumb up on /><Say tone="bad">and it is wrong</Say></div>
     </Scene>
   );
   return (
     <Scene className="text-left">
-      <Caption>say each app writes the same replies</Caption>
+      <Caption>say both apps write {APPS.good} good and {APPS.bad} bad replies</Caption>
       {ASKS.map(([app, how, clicks], i) => (
         <div key={app} className={cn("w-full rounded-lg border bg-card px-[0.7em] py-[0.4em]", at === i + 1 && "border-[1.5px] border-foreground")}>
           <p className="t-small"><b className="font-semibold">{app}</b>{at ? `: ${how}` : ""}</p>
@@ -431,24 +431,24 @@ export function LiveClicks({ at }: { at: number }) {
 
 /* ---------- the whole picture ---------- */
 const STAGES = ["app", "sample", "day’s dot", "counts, clicks", "what moved?", "test set"];
-const LIT = [[1, 2], [3], [4], [5]];
+const LIT = [1, 3, 4, 5];
 /** Say days: twenty quiet days, then days at a lower share. */
 const DROP = QUIET.slice(0, 20).concat(QUIET.slice(20, 30).map((share) => share - 10)).map((share, i) => ({ day: i + 1, share, grey: i < 20 }));
 const WHOLE: ReactNode[] = [
   <>
     <div className="flex flex-wrap items-center justify-center gap-[0.4em]"><Slot>message</Slot><Arrow /><Slot>app</Slot><Arrow /><Slot>reply</Slot></div>
-    <div className="flex flex-wrap items-center justify-center gap-[0.4em]"><Slot>today’s replies</Slot><Arrow /><Slot on>some, picked by chance</Slot><Arrow /><Slot>graded</Slot></div>
-    <Days dots={QUIET.slice(0, 20).map((share, i) => ({ day: i + 1, share, grey: i < 19, big: i === 19 }))} />
+    <div className="flex flex-wrap items-center justify-center gap-[0.4em]"><Slot>today’s replies</Slot><Arrow /><Slot on>picked by chance</Slot><Arrow /><Slot>graded</Slot></div>
+    <Days low dots={QUIET.slice(0, 20).map((share, i) => ({ day: i + 1, share, grey: i < 19, big: i === 19 }))} />
   </>,
   <>
-    <Days dots={QUIET.slice(0, 20).map((share, i) => ({ day: i + 1, share }))} />
+    <Days low dots={QUIET.slice(0, 20).map((share, i) => ({ day: i + 1, share }))} />
     <div className="grid w-full grid-cols-2 gap-[0.5em]">
       <Slot on>code counts on every reply, each hour</Slot>
       <Slot on>chats that clicks and actions point to, to read</Slot>
     </div>
   </>,
   <>
-    <Days dots={DROP} />
+    <Days low dots={DROP} />
     <p className="t-small font-semibold">read complaints, look at what changed, run the test set</p>
     <div className="grid w-full grid-cols-2 gap-[0.5em]"><Slot on>it fell: compare traces</Slot><Slot on>it did not: read today’s fails</Slot></div>
   </>,
@@ -465,12 +465,12 @@ const WHOLE: ReactNode[] = [
 ];
 export function LiveWhole({ at }: { at: number }) {
   return (
-    <div className="mx-auto flex w-full max-w-[52em] flex-col items-center gap-[1em] text-center min-[900px]:text-[1.2em] min-[1200px]:text-[1.35em]">
+    <div className="mx-auto flex w-full max-w-[52em] flex-col items-center gap-[0.8em] text-center min-[900px]:text-[1.15em] min-[1200px]:text-[1.2em]">
       <ol className="flex w-full flex-wrap items-center justify-center gap-y-[0.4em]">
         {STAGES.map((name, i) => (
           <li key={name} className="flex items-center">
             {i ? <ArrowRightIcon aria-hidden="true" className={cn(ARROW, "mx-[0.15em] !size-[0.9em]")} /> : null}
-            <span {...now(LIT[at]![0] === i)} className={cn("t-small block rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.5em] py-[0.15em] whitespace-nowrap", LIT[at]!.includes(i) && "border-[2.5px] border-foreground bg-accent font-semibold")}>{name}</span>
+            <span {...now(LIT[at] === i)} className={cn("t-small block rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.5em] py-[0.15em] whitespace-nowrap", LIT[at] === i && "border-[2.5px] border-foreground bg-accent font-semibold")}>{name}</span>
           </li>
         ))}
       </ol>

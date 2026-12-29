@@ -16,41 +16,48 @@ const down = (share: number) => `${(100 * (100 - share)) / (100 - FLOOR)}%`;
 const TICKS = [40, 60, 80, 100];
 
 /** A line over the days. An alert line is solid, and a normal share is dotted. */
-export interface Level { at: number; label?: ReactNode; kind: "alert" | "normal" | "old"; from?: number; to?: number; shift?: "up" | "down" }
+export interface Level { at: number; label?: ReactNode; kind: "alert" | "normal" | "old"; from?: number; to?: number }
 export interface Dot { day: number; share: number; grey?: boolean; alert?: boolean; big?: boolean }
-const LINE = { alert: "h-[2.5px] -translate-y-1/2 bg-foreground", normal: "-translate-y-[1px] border-t-2 border-dotted border-muted-foreground", old: "h-[1.5px] -translate-y-1/2 bg-muted-foreground" };
-const SHIFT = { up: "-translate-y-full", down: "translate-y-0" };
+const LINE = { alert: "h-[2.5px] -translate-y-1/2 bg-foreground max-[899px]:h-[2px]", normal: "-translate-y-[1px] border-t-2 border-dotted border-muted-foreground", old: "h-[1.5px] -translate-y-1/2 bg-muted-foreground" };
+/** Where the name of a line stands. Two lines close to each other get one name above and one below. */
+function side(of: Level, levels: Level[]) {
+  const near = levels.find((l) => l !== of && l.label && Math.abs(l.at - of.at) < 10);
+  return !near ? "-translate-y-1/2" : near.at < of.at ? "-translate-y-full" : "translate-y-0";
+}
 
 /** Quality over the days: one dot for each day, at its share. */
 export function Days({ dots = [], levels = [], paths = [], bells = [], spans = [], ms = 0, step = 12, low, children, className }: {
   dots?: Dot[]; levels?: Level[]; /** Lines through points of day and share. */ paths?: [number, number][][]; /** An alert on one day, with words under the axis. */ bells?: { day: number; label: ReactNode }[];
-  /** Words over a stretch of days. */ spans?: { from: number; to: number; label: ReactNode }[]; /** A lower chart, where more stands under it. */ low?: boolean; ms?: number; step?: number; children?: ReactNode; className?: string;
+  /** Words over a stretch of days. */ spans?: { from: number; to: number; label: ReactNode; top?: boolean }[]; /** A lower chart, where more stands under it. */ low?: boolean; ms?: number; step?: number; children?: ReactNode; className?: string;
 }) {
   return (
     <div className={cn("t-small w-full text-left tabular-nums", className)}>
       <p className="mb-[0.3em] text-muted-foreground">share that passes, %</p>
       <div className="grid grid-cols-[2.2em_minmax(0,1fr)_5.4em] gap-x-[0.4em]">
         <div className="relative">{TICKS.map((v) => <span key={v} className="absolute right-0 -translate-y-1/2 text-muted-foreground" style={{ top: down(v) }}>{v}</span>)}</div>
-        <div data-plot className={cn("relative border-b border-l border-muted-foreground", low ? "h-[9em] max-[899px]:h-[6.5em]" : "h-[13em] max-[899px]:h-[9em]")}>
-          {spans.map((s, i) => <span key={i} className={cn("sc-fade absolute top-0 bottom-0 flex items-end justify-center px-[0.15em] pb-[0.3em] text-center leading-tight", s.from > 0 && "border-l border-muted-foreground")} style={{ left: across(s.from), width: across(s.to - s.from), ...wait(ms + i * 250) }}><span>{s.label}</span></span>)}
+        <div data-plot className={cn("relative border-b border-l border-muted-foreground", low ? "h-[9em] max-[899px]:h-[7.5em]" : "h-[13em] max-[899px]:h-[11em]")}>
+          {spans.map((s, i) => <span key={i} className={cn("sc-fade absolute top-0 bottom-0 flex justify-center px-[0.15em] py-[0.3em] text-center leading-tight", s.top ? "items-start" : "items-end", s.from > 0 && "border-l border-muted-foreground")} style={{ left: across(s.from), width: across(s.to - s.from), ...wait(ms + i * 250) }}><span>{s.label}</span></span>)}
           {levels.map((l, i) => <span key={i} data-at={l.at} aria-hidden="true" className={cn("sc-fade absolute block", LINE[l.kind])} style={{ top: down(l.at), left: across(l.from ?? 0), right: `calc(100% - ${across(l.to ?? DAYS)})`, ...wait(ms) }} />)}
           {paths.length ? (
             <svg aria-hidden="true" viewBox={`0 0 ${DAYS} ${100 - FLOOR}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
-              {paths.map((points, i) => <polyline key={i} points={points.map(([d, s]) => `${d},${100 - s}`).join(" ")} fill="none" strokeWidth="2.5" vectorEffect="non-scaling-stroke" className="sc-fade stroke-foreground" style={wait(ms + 250)} />)}
+              {paths.map((points, i) => <polyline key={i} points={points.map(([d, s]) => `${d},${100 - s}`).join(" ")} fill="none" strokeWidth="2.5" vectorEffect="non-scaling-stroke" className="sc-fade stroke-foreground max-[899px]:[stroke-width:2px]" style={wait(ms + 250)} />)}
             </svg>
           ) : null}
-          {dots.map((d, i) => <i key={i} data-at={d.share} aria-hidden="true" className={cn("sc-fade absolute block size-[0.45em] -translate-1/2 rounded-full", d.grey ? "bg-foreground/35" : "bg-foreground", (d.big || d.alert) && "size-[0.75em]", d.alert && "outline-2 outline-offset-2 outline-foreground")} style={{ left: across(d.day), top: down(d.share), ...wait(ms + i * step) }} />)}
+          {dots.map((d, i) => <i key={i} data-at={d.share} aria-hidden="true" className={cn("sc-fade absolute block size-[0.45em] -translate-1/2 rounded-full max-[899px]:size-[0.38em]", d.grey ? "bg-foreground/35" : "bg-foreground", (d.big || d.alert) && "size-[0.75em] max-[899px]:size-[0.65em]", d.alert && "outline-2 outline-offset-2 outline-foreground")} style={{ left: across(d.day), top: down(d.share), ...wait(ms + i * step) }} />)}
           {children}
         </div>
         <div className="relative">
-          {levels.map((l, i) => (l.label ? <span key={i} className={cn("sc-fade absolute left-0 leading-tight whitespace-nowrap", l.shift ? SHIFT[l.shift] : "-translate-y-1/2", l.kind === "alert" ? "font-semibold" : "text-muted-foreground")} style={{ top: down(l.at), ...wait(ms) }}>{l.label}</span> : null))}
+          {levels.map((l, i) => (l.label ? <span key={i} className={cn("sc-fade absolute left-0 leading-tight whitespace-nowrap", side(l, levels), l.kind === "alert" ? "font-semibold" : "text-muted-foreground")} style={{ top: down(l.at), ...wait(ms) }}>{l.label}</span> : null))}
         </div>
         <span />
-        <div className="relative h-[1.4em] text-muted-foreground">
-          {bells.length ? bells.map((b) => (
-            <span key={b.day} className="sc-in absolute top-0 flex -translate-x-1/2 items-center gap-[0.2em] font-semibold whitespace-nowrap text-foreground" style={{ left: across(b.day), ...wait(ms + 600) }}><BellIcon aria-label="alert" className="size-[1em] shrink-0" />{b.label}</span>
-          )) : <><span className="absolute left-0">day 1</span><span className="absolute right-0">day {DAYS}</span></>}
-        </div>
+        <div className="relative h-[1.4em] text-muted-foreground"><span className="absolute left-0">day 1</span><span className="absolute right-0">day {DAYS}</span></div>
+        {bells.length ? (
+          <>
+            <div className="relative col-start-2 h-[1.4em]">
+              {bells.map((b) => <span key={b.day} className="sc-in absolute top-0 flex -translate-x-1/2 items-center gap-[0.2em] font-semibold whitespace-nowrap" style={{ left: across(b.day), ...wait(ms + 600) }}><BellIcon aria-label="alert" className="size-[1em] shrink-0" />{b.label}</span>)}
+            </div>
+          </>
+        ) : null}
       </div>
     </div>
   );
