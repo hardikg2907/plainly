@@ -42,7 +42,7 @@ const missed = (tries: number) => Math.round((1 - 1 / 20) ** tries * 100);
 export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   bug: { name: "Find the bug", text: "Read code that an AI wrote and find the line that breaks it." },
   log: { name: "Read the log", text: "Follow one request and find where it went wrong first." },
-  numbers: { name: "Do the numbers", text: "Work out storage and cost before you build." },
+  numbers: { name: "Do the numbers", text: "Work out the numbers before you decide." },
   choose: { name: "Pick and defend", text: "Choose between good options and say why." },
   talk: { name: "60-second answer", text: "Explain one idea out loud, against a timer." },
   design: { name: "Mini design", text: "Sketch a whole system in ten minutes." },

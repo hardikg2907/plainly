@@ -32,8 +32,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   practice: { js: 117, html: 11 },
   interview: { js: 117, html: 11 },
   question: { js: 106, html: 11 },
-  // 119, because one file holds the text of all drills, about 0.6 KB for each, and 1.5 KB for one with several jobs.
-  drill: { js: 119, html: 11 },
+  // 126, because one file holds the text of all drills, about 0.8 KB for each, and 1.5 KB for one with several jobs.
+  drill: { js: 126, html: 11 },
   project: { js: 117, html: 11 },
   // 126, because the words page loads every word and every small drawing, and each lesson of the chapter on evaluation adds more words than the earlier ones.
   words: { js: 126, html: 5 },
