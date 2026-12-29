@@ -245,7 +245,7 @@ export function ReleaseMust({ at }: { at: number }) {
     <Scene>
       <Slot className="w-full">the model’s reply</Slot>
       <Down ms={200} />
-      <div className="sc-in w-full rounded-lg border-[2.5px] border-foreground bg-accent px-[0.6em] py-[0.3em] font-semibold" {...now(true)} style={wait(300)}><CodeIcon aria-hidden="true" className="mr-[0.4em] inline size-[1.1em]" />a check in code, or fixed text</div>
+      <div className="sc-in w-full rounded-lg border-[2.5px] border-foreground bg-accent px-[0.6em] py-[0.3em] font-semibold" {...now(true)} style={wait(300)}><CodeIcon aria-hidden="true" className="mr-[0.4em] inline size-[1.1em]" />guardrail: a check in code. Or fixed text</div>
       <Down ms={500} />
       <Slot ms={600} className="w-full">the customer</Slot>
       <p className="t-small flex items-center gap-[0.4em] pt-[0.3em]"><ArrowDownIcon aria-hidden="true" className="size-[1.2em] rotate-180" />the must-pass case tests this code: 0 fails</p>
@@ -263,6 +263,14 @@ export function ReleaseMust({ at }: { at: number }) {
     </Scene>
   );
   if (at === 7) return (
+    <Scene>
+      <Head>chair, old prompt, {RUNS} runs</Head>
+      <div className="w-full text-[0.8em]"><Ticks list={CHAIR_RUNS.old} columns={10} framed={(i) => i === 1} /></div>
+      <ModelReply label="the framed reply" text={excerpt(SHOWN.chairNo.reply, "No, because", "from delivery to return it.")} marks={[{ find: "you have one year from delivery to return it", tone: "bad" }]} ms={300} />
+      <p {...now(true)} className="sc-in font-semibold" style={wait(600)}>wrong, and passes this check</p>
+    </Scene>
+  );
+  if (at === 8) return (
     <Scene>
       <div {...now(true)} className="w-full rounded-lg border-[1.5px] border-foreground bg-card px-[0.8em] py-[0.45em] text-left">
         <p className="font-semibold">known failures</p>
@@ -357,6 +365,7 @@ export function ReleaseCases({ at }: { at: number }) {
       <CaseSet n={50} worse={0.04 * 50} label="50 cases: the test sees it almost never" />
       <div className="w-full" {...now(true)}><CaseSet n={NEEDED.alone} worse={0.04 * NEEDED.alone} label={`${NEEDED.alone} cases: in 8 of 10 tries`} /></div>
       <Caption>one square is one case</Caption>
+      <p className="sc-in t-small font-semibold" style={wait(700)}>first 20 to 50 cases: a broken rule, a very large fall</p>
     </Scene>
   );
   if (at === 2) return (
@@ -481,7 +490,7 @@ export function ReleaseBlame({ at }: { at: number }) {
       <div role="img" aria-label={`${AGREED.of} replies. The two readers agreed on ${AGREED.same}.`} className="grid w-full gap-[0.15em]" style={{ gridTemplateColumns: "repeat(29, minmax(0, 1fr))" }}>
         {range(AGREED.of).map((i) => <i key={i} className={cn("aspect-square rounded-[0.15em] border", i < AGREED.same ? "border-muted-foreground bg-card" : "border-foreground bg-foreground")} />)}
       </div>
-      <p className="t-small font-semibold">graded by AI agents, then checked by a second one</p>
+      <p className="t-small font-semibold">graded by AI agents, and a second agent checked each grade</p>
       <Caption>filled: the two did not agree, {AGREED.of - AGREED.same} replies</Caption>
     </Scene>
   );
@@ -521,6 +530,7 @@ export function ReleaseBlame({ at }: { at: number }) {
         <Pile name="fail" sign={<Cross />} ms={150} />
         <Pile name="can’t read" sign={<CantReadIcon aria-hidden="true" className="size-[1.3em]" />} ms={300} />
       </div>
+      <Caption>our check had no third result</Caption>
       <div className="grid w-full grid-cols-3"><span /><span /><Down ms={500} /></div>
       <div className="grid w-full grid-cols-3"><span /><Slot on ms={700} className="col-span-2"><UserRoundIcon aria-hidden="true" className="mr-[0.3em] inline size-[1.2em]" />a person or a judge reads</Slot></div>
     </Scene>
@@ -657,6 +667,7 @@ export function ReleaseAgain({ at }: { at: number }) {
       <ModeCard name="set the number of cases, then run" on className="w-full" ms={400}>
         <div className="flex justify-center" aria-label="a set of fixed size"><span className="grid grid-cols-10 gap-[0.15em]">{range(20).map((k) => <i key={k} className="size-[0.55em] border border-foreground" />)}</span></div>
       </ModeCard>
+      <Slot ms={700} className="w-full border-dashed">some cases kept aside: run them at the end</Slot>
     </Scene>
   );
 }

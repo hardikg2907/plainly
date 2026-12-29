@@ -1,4 +1,4 @@
-import { ArrowRightIcon, BanknoteIcon, BookOpenIcon, SearchIcon, UserRoundIcon, UsersIcon } from "lucide-react";
+import { ArrowRightIcon, BanknoteIcon, BookOpenIcon, CpuIcon, SearchIcon, UserRoundIcon, UsersIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down, Sheet } from "./parts";
@@ -120,6 +120,7 @@ export function ReleaseRuns({ at }: { at: number }) {
         ))}
       </div>
       <p {...now(true)} className="sc-in text-[1.3em] font-semibold" style={wait(700)}>flaky</p>
+      <Caption ms={1000}>temperature 1, as your users get it</Caption>
     </Scene>
   );
   if (at === 3) return (
@@ -163,7 +164,11 @@ export function ReleaseKinds({ at }: { at: number }) {
         <p {...now(true)} className="sc-in mt-[0.3em] flex items-center justify-end gap-[0.4em] font-semibold" style={wait(400)}><BanknoteIcon aria-hidden="true" className="size-[1.8em]" />costs money</p>
       </div>
       <div className="w-full">
-        <ModelReply text="It ships in two days." label="say a reply with no thank-you" marks={[{ find: "It ships in two days.", tone: "bad" }]} ms={600} />
+        <div className="sc-in t-small w-fit max-w-full rounded-xl rounded-br-[0.1875rem] border bg-card px-[0.75em] py-[0.35em] text-left" style={wait(600)}>
+          <p className="text-muted-foreground">say a reply</p>
+          <p {...now(true)} className="my-[0.2em] flex items-center gap-[0.3em] rounded-md border-[1.5px] border-dashed border-foreground px-[0.4em] font-semibold"><Cross label="missing" />no thank-you</p>
+          <p>It ships in two days.</p>
+        </div>
         <p className="sc-in mt-[0.3em] text-right text-muted-foreground" style={wait(900)}>costs very little</p>
       </div>
     </Scene>
@@ -288,6 +293,7 @@ export function ReleaseWays({ at }: { at: number }) {
   if (at === 7) return (
     <Scene>
       <Answers on="cant" />
+      <p className="sc-in t-small flex items-center gap-[0.4em] rounded-md border bg-card px-[0.6em] py-[0.25em]" style={wait(200)}><CpuIcon aria-hidden="true" className="size-[1.4em]" />a judge: “too few labels”</p>
       <Down ms={300} />
       <div className="sc-in flex w-full items-center gap-[0.7em] rounded-lg border bg-card px-[0.8em] py-[0.6em]" style={wait(500)}>
         <UserRoundIcon aria-hidden="true" className="size-[2em] shrink-0" /><BookOpenIcon aria-hidden="true" className="size-[1.6em] shrink-0" />
