@@ -1,5 +1,5 @@
 import { CodeIcon, LockIcon, PencilIcon, UserRoundIcon } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BAD, BY_HAND, FEW_LABELS, FOLLOWED, GOOD, GRADED, HALVES, HAND, LIMITS, OTHERS, OURS, PLANTED, PROMISES, PROMISES_REASON, PROMPTS, REPAIR, SECOND, TRIES, WORDINGS } from "./judge.data";
 import { At, Band, fillOf, Fields, Grade, Judge, Limit, Line, Point, SAY_FILL, Stack, Verdict, VerdictKey, Verdicts, Who } from "./judge-parts";
@@ -670,12 +670,14 @@ export function JudgeWeak({ at }: { at: number }) {
   return (
     <Scene className="items-center">
       <Slot>a reply</Slot>
-      <Down />
-      {([[<CodeIcon key="c" aria-hidden="true" className="size-[1.4em] shrink-0" />, "code", "a count of days, a date, a price"], [<Judge key="j">judge</Judge>, "a judge that passed its test", "what it means"], [<UserRoundIcon key="p" aria-hidden="true" className="size-[1.6em] shrink-0" />, "a person", "until a judge passes"]] as const).map(([icon, name, what], i) => (
-        <div key={name} {...now(i === 2)} className="sc-in flex w-full items-center gap-[0.8em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.8em] py-[0.35em] text-left" style={wait(200 + i * 250)}>
-          <span className="flex w-[4em] shrink-0 justify-center">{icon}</span>
-          <p><b className="t-small block font-semibold">{name}</b><span className="t-small">{what}</span></p>
-        </div>
+      {([[<CodeIcon key="c" aria-hidden="true" className="size-[1.4em] shrink-0" />, "code"], [<Judge key="j">judge</Judge>, "a judge that passed its test"], [<UserRoundIcon key="p" aria-hidden="true" className="size-[1.6em] shrink-0" />, "a person"]] as const).map(([icon, name], i) => (
+        <Fragment key={name}>
+          <Down ms={200 + i * 250} />
+          <div {...now(i === 2)} className="sc-in flex w-full items-center gap-[0.8em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.8em] py-[0.35em] text-left" style={wait(200 + i * 250)}>
+            <span className="flex w-[4em] shrink-0 justify-center">{icon}</span>
+            <p className="t-small font-semibold">{name}</p>
+          </div>
+        </Fragment>
       ))}
     </Scene>
   );
