@@ -26,6 +26,6 @@ export const round: Round = [
       { text: "I try the rule on past quiet weeks, and fit the line", why: "Real days differ more than the formula expects. A line that fits your own quiet weeks alerts less for nothing." },
       { text: "I read an alert only when a complaint comes with it", why: "Then a fall with no complaints stays unseen, and the alerts are still noise." },
     ],
-    strong: "I check how the line was set: by hand, from another grader or from one day alone. I set it under the normal share of the same grader, over 7 days. Then I try it on my own past quiet weeks, and move it down until it stops alerting for nothing. I grade one reply from each chat.",
+    strong: "I check how the line was set: by hand, from another grader or from one day alone. I set it under the normal share of the same grader, over 7 days. Then I try it on my own past quiet weeks, and move it down until it stops alerting for nothing. I grade at most one reply from a chat.",
   },
 ];
