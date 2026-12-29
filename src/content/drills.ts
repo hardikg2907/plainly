@@ -76,6 +76,7 @@ export const NEEDS: Record<string, string> = {
   "judge-sees-grade": "An [[llm-judge|LLM judge]] grades a reply from its prompt. You test it on graded replies, with [[tpr|TPR]] and [[tnr|TNR]].",
   "judge-report": "A judge makes mistakes, so its pass rate is off. [[tpr|TPR]] and [[tnr|TNR]] give a [[corrected-pass-rate|corrected pass rate]].",
   "third-try": "A [[release-gate|release gate]] says ship, stop or can’t tell. A [[flaky-test|flaky test]] passes in one run and fails in the next.",
+  "one-number": "On a live app you can count thumbs, grade a random sample, or count complaints. A [[llm-judge|judge]] sees only what stands in its prompt.",
 };
 
 export const DRILLS: Drill[] = [
@@ -391,6 +392,31 @@ export const DRILLS: Drill[] = [
     },
     hint: "Compare the commands of attempt 1 and attempt 2. What runs now, and what does not?",
     then: ["`--only-failed` runs the cases that the new prompt got wrong once more. A [[flaky-test|flaky]] one can pass this time, and no passed case can fail. The old prompt gets no second chance.", `So worse minus better can only fall: from ${first.net} to ${second.net} to −${-third.net}, with no change in the prompt.`, "The result of attempt 1 stands. Take the flag out of the CI job. If you doubt a run, plan a new one for both prompts, before you look."],
+  },
+  {
+    id: "one-number", kind: "choose", title: "One number for quality", minutes: 6, lesson: "live",
+    intro: ["Four teams each want one number that tells them when quality gets worse. Each team can count thumbs down, grade a random sample with a judge, or count complaints per 1,000 chats."],
+    ask: "Which number does this team follow? Say why in one sentence.",
+    ways: ["Thumbs down", "Judged sample", "Complaints per 1,000 chats"],
+    jobs: [
+      { title: "Refunds that an airline refuses", ok: 1,
+        facts: ["An airline’s assistant says if a ticket can be refunded. For cheap tickets, the right answer is mostly “no”.", "Users can click thumbs down. A judge gets the fare rules with each reply, and has passed its test. Complaints come by letter, weeks later."],
+        why: ["A right “no” gets thumbs down too. The number moves with how often you must say no, and not only with wrong replies.", "The judge holds each picked reply against the fare rules. A right “no” passes, and a wrong “yes” fails on the same day.", "People also complain about a right “no”, and weeks later. A wrong “yes” brings none until the money does not come."],
+        gist: "Users dislike a right “no”, so their clicks and complaints don’t count wrong replies." },
+      { title: "Bookings at a clinic", ok: 2,
+        facts: ["A clinic’s assistant books visits by chat. The replies are right, but some bookings land in the wrong one of two buildings, through a fault behind the chat.", "A patient finds out at the door, days later, and calls. A judge reads only the chat. The thumbs buttons come right after booking."],
+        why: ["At the click, the patient does not know yet that the building is wrong.", "The chat reads right, so the judge passes it. The fault is not in anything that the judge gets.", "A patient who stands at the wrong door calls. Count the calls per 1,000 chats, so that more bookings don’t look like more faults."],
+        gist: "Only the patient meets the fault, and only after the chat." },
+      { title: "Emails in your own voice", ok: 0,
+        facts: ["A tool rewrites an email so that it sounds like its writer. Only the writer can tell if it does.", "A judge failed its test: it passed nearly every rewrite that writers had rejected. Almost nobody writes a complaint about a dull email. Since the start, the same thumbs buttons stand under each rewrite."],
+        why: ["Only the writer knows their voice. With the same button all along, a rise in thumbs down is a reason to look.", "This judge passed what writers rejected, so it can’t see the failure.", "A writer deletes a dull rewrite and types the email. Nearly no complaint ever comes."],
+        gist: "Only the writer can judge it, and the judge failed its test." },
+      { title: "Rules on staff expenses", ok: 1,
+        facts: ["A company’s assistant answers questions about what staff may claim. A wrong “yes” reads well, so people thank it. They find out at the end of the month, and most then ask a colleague.", "A judge with the rules in its prompt has passed its test. The app writes 900 replies a day."],
+        why: ["A wrong “yes” gets no thumbs down. The user does not know yet that it is wrong.", "The judge holds each picked reply against the rules on the same day. It does not wait for a user to find out.", "The fault shows weeks later, and few report it. The number is late and small."],
+        gist: "Nobody notices a wrong answer at once, so a tested judge has to." },
+    ],
+    closing: ["Start with a random sample, when the grader can see the failure. When it can’t, ask who can, and count that. Then say what your number still misses."],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
