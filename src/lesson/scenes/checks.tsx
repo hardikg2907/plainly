@@ -1,7 +1,7 @@
-import { ArrowRightIcon, CodeIcon, CpuIcon, PencilIcon, RotateCwIcon, UserRoundIcon, WrenchIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, CodeIcon, CpuIcon, EqualIcon, PencilIcon, RotateCwIcon, UserRoundIcon, WrenchIcon, XIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Cross, cells, Grid, Key, Keys, Lucky, None, Sample, Tick } from "./checks-parts";
+import { Cross, cells, Grid, Key, Keys, Lucky, NOT_STOPPED, Sample, Tick } from "./checks-parts";
 import { ANY, BY_NAME, CHECKS, CLOSE, EXACT, FOLLOWED, FOUND, FOUND_LIVE, MOST_WORDS, N, PROMISE_WORDS, RUBRIC } from "./checks.data";
 import { Down } from "./parts";
 import { BlankCard, Caption, CaseCard, DaysBar, excerpt, HelpPage, Message, ModeCard, ModelReply, Order, Quote, Scene, Slot, Unread } from "./reply-parts";
@@ -35,8 +35,7 @@ function Marking() {
 }
 
 const PAIRS = [["kept reply", EXACT.expected], ["new reply", EXACT.other]] as const;
-/** 214 squares, of which the first 12 had the same text as the kept reply. */
-const exactCells = (failed: boolean) => range(EXACT.right).map((i) => (failed && i >= EXACT.same ? "fail" as const : "pass" as const));
+const exactCells = (failed: boolean) => range(EXACT.right).map((i) => (i < EXACT.same ? "same" as const : failed ? "fail" as const : "pass" as const));
 const SCALE_LINE = (
   <div className="w-full px-[0.6em]">
     <p className="t-small">cosine similarity</p>
@@ -71,10 +70,10 @@ export function ChecksExact({ at }: { at: number }) {
           <ModelReply label="new reply" text={EXACT.example} className="!self-center" />
         </div>
       ) : <Title className="!mb-0">{EXACT.right} of {EXACT.replies} replies: right</Title>}
-      <Grid list={exactCells(at === 4)} columns={22} framed={(i) => i < EXACT.same} className="text-[0.6em]" />
+      <Grid list={exactCells(at === 4)} columns={22} className="text-[0.6em]" />
       <Keys>
         {at === 4 ? <Key sign={<Sample bad><Cross /></Sample>}>{EXACT.right - EXACT.same} right replies fail</Key> : <Key sign={<Sample good><Tick /></Sample>}>right yes or no, or number</Key>}
-        <Key sign={<Sample framed good><Tick /></Sample>}>{EXACT.same}: same text as the kept reply</Key>
+        <Key sign={<Sample good><EqualIcon aria-hidden="true" className="size-[1em] text-good" strokeWidth={3} /></Sample>}>{EXACT.same}: same text as the kept reply</Key>
       </Keys>
     </Scene>
   );
@@ -102,9 +101,10 @@ export function ChecksExact({ at }: { at: number }) {
           <p className="t-small absolute bottom-0 flex items-center gap-[0.3em] font-semibold whitespace-nowrap" style={{ right: `calc(${100 * (1 - right)}% - 0.6em)` }}><Tick label="right" />right reply {f2(right)}</p>
         </div>
         <div data-scale className="relative h-[1.6em] border-b-[2px] border-muted-foreground">
+          <i aria-hidden="true" className="absolute bottom-[-0.8em] h-[1.3em] w-[2px] -translate-x-1/2 bg-muted-foreground" style={{ left: "50%" }} />
           {[right, wrong].map((x, i) => <i key={x} data-mark={x} aria-hidden="true" className="sc-in absolute bottom-[-0.45em] h-[1.3em] w-[3px] -translate-x-1/2 bg-foreground" style={{ left: `${100 * x}%`, ...wait(i * 300) }} />)}
         </div>
-        <p className="t-small flex justify-between pt-[0.4em]"><span>0</span><span>1</span></p>
+        <p className="t-small flex justify-between pt-[0.4em]"><span>0</span><span className="font-semibold">↔ threshold</span><span>1</span></p>
         <p className="t-small flex items-center justify-end gap-[0.3em] font-semibold"><Cross label="wrong" />copy with 2029: {f2(wrong)}</p>
       </div>
       <p className="sc-in pt-[0.4em] font-semibold" style={wait(800)} {...now(true)}>{CLOSE.copies.embeddings.wrong} of {CLOSE.copies.embeddings.n} copies: as high as the right reply, or higher</p>
@@ -118,14 +118,6 @@ const day = (label: string) => Number(MAT.order!.match(new RegExp(`${label}:? (\
 const LIMIT = 30, PASSED = day("Today is") - day("Delivered"), LEFT = LIMIT - PASSED;
 const ORDER_DAYS = (line: string) => /^(Delivered|Today)/.test(line);
 const MAT_MARKS = [{ find: "Yes", tone: "ok" }, { find: "19 days", tone: "bad" }] as const;
-
-/** The stamp hangs under the label, so that it covers the first line of the reply at every text size. */
-const STAMPED = (
-  <span className="relative block">
-    reply
-    <span {...now(true)} className="sc-stamp absolute top-full left-[-0.2em] flex h-[1.6em] -rotate-1 items-center gap-[0.3em] rounded-md border-2 border-bad bg-card px-[4em] font-semibold text-bad" style={wait(1300)}><XIcon aria-hidden="true" className="size-[1em]" strokeWidth={3} />fail</span>
-  </span>
-);
 
 export function ChecksCriteria({ at }: { at: number }) {
   if (at === 0) return (
@@ -143,7 +135,10 @@ export function ChecksCriteria({ at }: { at: number }) {
   );
   if (at <= 3) return (
     <Scene className="leading-snug">
-      <ModelReply label={at === 3 ? STAMPED : "reply"} text={MAT.reply} marks={at === 3 ? [...MAT_MARKS] : []} className="!w-full !max-w-full" />
+      <div className="relative w-full">
+        <ModelReply text={MAT.reply} marks={at === 3 ? [...MAT_MARKS] : []} className="!w-full !max-w-full" />
+        {at === 3 ? <span {...now(true)} className="sc-stamp absolute -top-[1em] right-[-0.2em] flex -rotate-3 items-center gap-[0.3em] rounded-md border-[3px] border-bad bg-card px-[0.9em] text-[1.4em] leading-[1.4] font-semibold text-bad" style={wait(1300)}><XIcon aria-hidden="true" className="size-[1em]" strokeWidth={3} />fail</span> : null}
+      </div>
     </Scene>
   );
   if (at === 4) return (
@@ -259,7 +254,7 @@ export function ChecksCode({ at }: { at: number }) {
         {["test set", "live messages"].map((name, side) => (
           <div key={name} className="flex flex-col gap-[0.4em] rounded-lg border-[1.5px] border-muted-foreground px-[0.5em] py-[0.4em]">
             <p className="t-small font-semibold">{name}</p>
-            {["answer: 2 m", "answer: yes", "answer: nothing"].map((answer, i) => (
+            {["answer: 2 m", "answer: yes", "answer: it costs nothing"].map((answer, i) => (
               <div key={answer} className="sc-in flex flex-col gap-[0.3em] rounded-md border bg-card px-[0.5em] py-[0.35em]" style={wait(side * 400 + i * 120)}>
                 <Unread n={2} />
                 <Answer>{side ? undefined : answer}</Answer>
@@ -279,9 +274,10 @@ export function ChecksCode({ at }: { at: number }) {
   );
   if (at === 5) return (
     <Scene>
-      <ModelReply label="say a right reply" text={`You have ${LEFT} days left to return it.`} marks={[{ find: `${LEFT} days`, tone: "bad" }]} />
+      <ModelReply label="say a right reply" text={`You have ${LEFT} days left to return it.`} marks={[{ find: `${LEFT} days`, tone: "here" }]} />
+      <p className="flex items-center gap-[0.4em] font-semibold"><Cross />the days check fails it</p>
       <Sources />
-      <p className="t-small">days check: {LEFT} is not in this list</p>
+      <p className="t-small">{LEFT} is not in this list</p>
       <p className="sc-in flex items-center gap-[0.5em] rounded-md border-[1.5px] border-foreground bg-accent px-[0.8em] py-[0.3em] text-[1.2em] font-semibold" style={wait(600)} {...now(true)}>{LIMIT} − {PASSED} = {LEFT}<Tick label="right" /></p>
     </Scene>
   );
@@ -324,17 +320,17 @@ export function ChecksOthers({ at }: { at: number }) {
     </Scene>
   );
   if (at <= 3) {
-    const list = at === 0 ? cells(["fail", ANY.real], ["pass", N.real - ANY.real])
-      : at === 2 ? cells(["found", FOUND.real], ["lucky", LUCKY], ["pass", N.real - ANY.real])
+    const list = at === 0 ? cells(["fail", ANY.real], ["none", N.real - ANY.real])
+      : at === 2 ? cells(["found", FOUND.real], ["lucky", LUCKY], ["none", N.real - ANY.real])
         : cells(["found", FOUND_LIVE.real], ["none", N.real - FOUND_LIVE.real]);
     return (
       <Scene>
         <Title className="!mb-0">{N.real} bad replies</Title>
         <Grid list={list} columns={13} className="max-w-[22em] text-[0.75em]" />
         <Keys>
-          {at === 0 ? <><Key sign={<Sample bad><Cross /></Sample>}>a check fails it: {ANY.real}</Key><Key sign={<Sample good><Tick /></Sample>}>every check passes it</Key></> : null}
-          {at === 2 ? <>{FOUND_KEY}<Key sign={<Sample bad><Lucky /></Sample>}>lucky fail: {LUCKY}</Key><Key sign={<Sample good><Tick /></Sample>}>passes</Key></> : null}
-          {at === 3 ? <><Key sign={<Sample framed bad><Cross /></Sample>}>stopped at the fault: {FOUND_LIVE.real}</Key><Key sign={<Sample><None /></Sample>}>not stopped</Key></> : null}
+          {at === 0 ? <><Key sign={<Sample bad><Cross /></Sample>}>a check fails it: {ANY.real}</Key>{NOT_STOPPED}</> : null}
+          {at === 2 ? <>{FOUND_KEY}<Key sign={<Sample bad><Lucky /></Sample>}>lucky fail: {LUCKY}</Key>{NOT_STOPPED}</> : null}
+          {at === 3 ? <><Key sign={<Sample framed bad><Cross /></Sample>}>stopped at the fault: {FOUND_LIVE.real}</Key>{NOT_STOPPED}</> : null}
         </Keys>
         {at === 3 ? <Caption>without the value and yes-or-no checks</Caption> : null}
       </Scene>
@@ -354,7 +350,7 @@ export function ChecksOthers({ at }: { at: number }) {
         <p className="t-small flex items-center justify-center gap-[0.4em] text-muted-foreground"><CpuIcon aria-hidden="true" className="size-[1.4em]" />LLM judge</p>
         <p className="font-semibold">Does the page back each claim?</p>
       </div>
-      <Slot ms={600} className="self-end">test me first</Slot>
+      <Slot ms={600} className="w-full">tested on graded replies first</Slot>
     </Scene>
   );
   if (at === 6) return (
@@ -384,7 +380,7 @@ const PROMISE_Q = RUBRIC[4]![0]!;
 const Person = ({ children, ms }: { children: ReactNode; ms?: number }) => (
   <div className="sc-in flex flex-col items-center gap-[0.3em]" style={wait(ms ?? 0)}><UserRoundIcon aria-hidden="true" className="size-[1.8em]" />{children}</div>
 );
-const STEPS = ["does not answer the question", "answers another question", "answers, with a wrong part", "answers, with more than was asked", "answers, and nothing more"];
+const STEPS = ["no answer", "answers another question", "answers half of the question", "answers all of it, but hidden in the text", "answers all of it, first"];
 
 export function ChecksScale({ at }: { at: number }) {
   if (at === 0) return (
@@ -462,9 +458,16 @@ const SHARES = [["answers", 0.95, 0.95], ["yes or no", 0.9, 0.9], ["numbers", 0.
 const RESULTS = [[1, 1, 1, 1, 1], [1, 1, 0, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 0, 1], [1, 0, 1, 1, 1], [1, 1, 1, 1, 1]];
 const ALL_PASS = RESULTS.filter((r) => r.every(Boolean)).length;
 
+const SHORT_REPLY = <Quote of={MAT.reply} find="you have 19 days remaining" tone="here" />;
+const codeResult = (i: number) => (
+  <p {...now(i === 2)} className="sc-in t-small mt-[0.2em] flex items-center gap-[0.3em] font-semibold" style={wait(i * 200)}>
+    {i === 2 ? <><Cross />days check: {PASSED} days stand in no source</> : <><Tick />yes-or-no check: “Yes” is right</>}
+  </p>
+);
+
 function WholeCard({ at }: { at: number }) {
-  if (at === 0) return <Rubric rows={[0, 1, 2, 3, 4]} />;
-  if (at === 1) return <Rubric rows={CODE_ROWS} mark={(i) => (i === 2 ? <p {...now(true)} className="sc-in t-small mt-[0.2em] flex items-center gap-[0.3em] font-semibold" style={wait(400)}><Cross />days check: 19 days stand in no source</p> : null)} />;
+  if (at === 0) return <>{SHORT_REPLY}<Rubric rows={[0, 1, 2, 3, 4]} /></>;
+  if (at === 1) return <>{SHORT_REPLY}<Rubric rows={CODE_ROWS} mark={codeResult} /></>;
   if (at === 2) return (
     <>
       <Rubric rows={MODEL_ROWS} />

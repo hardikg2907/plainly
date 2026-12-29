@@ -1,10 +1,10 @@
-import { CpuIcon, LockIcon, UserRoundIcon } from "lucide-react";
+import { CpuIcon, LockIcon, PencilIcon, SearchIcon, UserRoundIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Cross, cells, Grid, Key, Keys, Lucky, None, Sample, Tick } from "./checks-parts";
-import { ANY, CALLS, CHECKS, CLOSE, FOLLOWED, FOUND, HAND, HANDS, HIDDEN, HOURS, IN_EUROS, INPUT, LENGTHS, MOST_WORDS, N, PERSON_EUROS, PRICE, PROMISE_WORDS, REPAIR, SAY, SKIP_WORDS, UNREAD } from "./checks.data";
+import { Cross, cells, Grid, Key, Keys, Lucky, NOT_STOPPED, Sample, Tick } from "./checks-parts";
+import { ANY, BY_PLANTED, CALLS, CHECKS, CLOSE, FOLLOWED, FOUND, HAND, HANDS, HIDDEN, HOURS, IN_EUROS, INPUT, LENGTHS, MOST_WORDS, N, PERSON_EUROS, PRICE, PROMISE_WORDS, REPAIR, SAY, SKIP_WORDS, UNREAD } from "./checks.data";
 import { Down } from "./parts";
-import { CantReadIcon, Caption, excerpt, HelpPage, Message, ModeCard, ModelReply, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
+import { BlankCard, CantReadIcon, Caption, excerpt, HelpPage, Message, ModeCard, ModelReply, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, now, range, Say, Title, wait } from "./shapes";
 
 const { a005: GIFT, a101: LAST, a069: CANCEL, a011: SWAP, a114: WARRANTY } = FOLLOWED;
@@ -31,6 +31,11 @@ export function ChecksWhy({ at }: { at: number }) {
         <div className="flex flex-col items-center gap-[0.4em]"><p className="t-small text-muted-foreground">a label field</p><Slot>refund</Slot><p className="flex items-center gap-[0.3em] font-semibold"><Tick />equal</p></div>
         <div className="flex flex-col items-center gap-[0.4em]" {...now(true)}><p className="t-small text-muted-foreground">a written reply</p><Slot className="w-full"><Unread n={4} /></Slot><p className="flex items-center gap-[0.3em] font-semibold"><Cross />equal?</p></div>
       </div>
+      <div className="sc-in mt-[0.4em] flex w-full items-center gap-[0.5em] border-t pt-[0.6em]" style={wait(500)}>
+        <UserRoundIcon aria-hidden="true" className="size-[2em] shrink-0" /><PencilIcon aria-hidden="true" className="size-[1.2em] shrink-0" />
+        <BlankCard label="translation 1" /><BlankCard label="translation 2" />
+      </div>
+      <p className="sc-in font-semibold" style={wait(800)}>a person marks: slow, costly</p>
     </Scene>
   );
   if (at === 1) return (
@@ -65,6 +70,7 @@ export function ChecksWhy({ at }: { at: number }) {
           <p key={check} className="sc-in flex items-center gap-[0.5em] border-t py-[0.2em] font-semibold" style={wait(400 + i * 200)}>{ok ? <Tick /> : <Cross />}{check}</p>
         ))}
       </div>
+      <p className="sc-in font-semibold" style={wait(1100)}>one fails, so the change does not ship</p>
     </Scene>
   );
 }
@@ -73,6 +79,19 @@ export function ChecksWhy({ at }: { at: number }) {
 const Formula = ({ of, ms }: { of: { same: number; all: number; score: number }; ms?: number }) => (
   <p {...now(true)} className="sc-in text-[1.4em] font-semibold tabular-nums" style={wait(ms ?? 0)}>{of.same} ÷ {of.all} = {f2(of.score)}</p>
 );
+/** Each different word of both texts once, with a number, so that they can be counted. */
+const AllWords = ({ reply }: { reply: string }) => {
+  const [a, b] = [wordsOf(HAND.reference), wordsOf(reply)];
+  return (
+    <ol aria-label="all different words" className="flex w-full flex-wrap justify-center gap-[0.25em]">
+      {[...new Set([...a, ...b])].map((word, i) => (
+        <li key={word} className={cn("t-small flex items-baseline gap-[0.25em] rounded border bg-card px-[0.35em]", a.has(word) && b.has(word) && "border-[1.5px] border-foreground bg-accent font-semibold underline")}>
+          <span className="text-muted-foreground tabular-nums">{i + 1}</span>{word}
+        </li>
+      ))}
+    </ol>
+  );
+};
 export function ChecksShared({ at }: { at: number }) {
   if (at === 3) return (
     <Scene>
@@ -86,6 +105,7 @@ export function ChecksShared({ at }: { at: number }) {
     <Scene>
       <ModelReply label="reference answer" text={HAND.reference} marks={at ? marked(HAND.reference, reply) : []} className="!self-center" />
       <ModelReply label={at === 2 ? "say a wrong reply" : "say a right reply"} text={reply} marks={at ? [...marked(reply, HAND.reference), ...(at === 2 ? [{ find: "40", tone: "bad" as const }] : [])] : []} className="!self-center" />
+      {at ? <AllWords reply={reply} /> : null}
       {at ? <Caption>marked: the words that both have</Caption> : null}
       {at === 1 ? <Formula of={HANDS.right} ms={500} /> : null}
       {at === 2 ? <Formula of={HANDS.wrong} ms={500} /> : null}
@@ -100,6 +120,11 @@ const REF_WORDS = wordsOf(REF).size;
 /** Say scores of seven right and seven wrong replies. */
 const SPREAD = [[true, [0.33, 0.47, 0.58, 0.69, 0.75, 0.84, 0.93]], [false, [0.4, 0.52, 0.64, 0.72, 0.8, 0.88, 0.97]]] as const;
 const CUT = 0.62;
+const Count = ({ x, wrong, above }: { x: number; wrong?: boolean; above?: boolean }) => (
+  <td className={cn("px-[0.6em] py-[0.35em] text-[1.3em] font-semibold", wrong && "bg-bad-soft", above && "border-l-[3px] border-foreground")}>
+    {x}{wrong ? <span className="t-small block">decided wrongly</span> : null}
+  </td>
+);
 export function ChecksLimit({ at }: { at: number }) {
   const { words, embeddings } = CLOSE.copies;
   if (at === 0) return (
@@ -115,7 +140,7 @@ export function ChecksLimit({ at }: { at: number }) {
       <ModelReply label="one sentence of the reference" text={REF} className="!self-center" />
       <ModelReply label="the copy" text={COPY} marks={[{ find: "2029", tone: "bad" }]} className="!self-center" ms={200} />
       <ModelReply label="a right reply" text={CLOSE.other} className="!self-center" ms={400} />
-      <p className="t-small self-start text-muted-foreground">words of the reference sentence that each keeps</p>
+      <p className="t-small self-start text-muted-foreground">different words of the reference sentence that each keeps</p>
       <div className="w-full text-left">
         <Bars track label="6em" room="4.4em" thick="1.2em" gap="0.4em" rows={[["the copy", keeps(COPY, REF)], ["right reply", keeps(CLOSE.other, REF)]].map(([label, k]) => ({ label: label as string, value: (k as number) / REF_WORDS, text: `${k} of ${REF_WORDS}` }))} />
       </div>
@@ -126,6 +151,7 @@ export function ChecksLimit({ at }: { at: number }) {
       <Caption>say scores of replies, on one line from 0 to 1</Caption>
       <div className="w-full px-[0.6em]">
         <p className="t-small text-center font-semibold" style={{ marginLeft: `${200 * CUT - 100}%` }}>one threshold</p>
+        <p className="t-small flex"><span className="pr-[0.6em] text-right" style={{ width: `${100 * CUT}%` }}>fails ←</span><span className="pl-[0.6em]">→ passes</span></p>
         <div className="relative h-[5em] border-b-[2px] border-muted-foreground" {...now(true)}>
           {SPREAD.map(([ok, list], row) => list.map((x, i) => (
             <span key={x} className={cn("sc-in absolute -translate-x-1/2", row ? "top-[2.8em]" : "top-[1em]")} style={{ left: `${100 * x}%`, ...wait(i * 90 + row * 45) }}>{ok ? <Tick label="right" /> : <Cross label="wrong" />}</span>
@@ -138,11 +164,6 @@ export function ChecksLimit({ at }: { at: number }) {
     </Scene>
   );
   const { n: all, goodFail, wrongPass } = CLOSE.limit.words;
-  const Count = ({ x, wrong, above }: { x: number; wrong?: boolean; above?: boolean }) => (
-    <td className={cn("px-[0.6em] py-[0.35em] text-[1.3em] font-semibold", wrong && "bg-bad-soft", above && "border-l-[3px] border-foreground")}>
-      <span className="flex items-center justify-center gap-[0.3em]">{wrong ? <Cross label="a wrong result" /> : null}{x}</span>
-    </td>
-  );
   return (
     <Scene>
       <Title className="!mb-0">{all} good and {all} wrong replies</Title>
@@ -159,7 +180,6 @@ export function ChecksLimit({ at }: { at: number }) {
           <tr className="sc-fade border-t" style={wait(500)}><th scope="row" className="t-small text-left font-medium">wrong replies</th><Count x={all - wrongPass} /><Count x={wrongPass} wrong above /></tr>
         </tbody>
       </table>
-      <Keys><Key sign={<Cross label="a wrong result" />}>the threshold decides wrongly</Key></Keys>
     </Scene>
   );
 }
@@ -172,8 +192,7 @@ export function ChecksPrice({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <Line>{n(SAY.replies)} replies</Line>
-      <p className="sc-in font-semibold" style={wait(200)}>× {SAY.questions} questions about each</p>
-      <Down ms={400} />
+      <p className="sc-in mb-[0.8em] font-semibold" style={wait(200)}>say {SAY.questions} of the questions go to a model</p>
       <Line ms={600} strong>code checks: about 0 euros</Line>
       <Caption ms={800}>once somebody has written them</Caption>
     </Scene>
@@ -205,7 +224,7 @@ export function ChecksPrice({ at }: { at: number }) {
       <p className="flex items-center gap-[0.4em] font-semibold"><UserRoundIcon aria-hidden="true" className="size-[2em]" />a person, say {SAY.minutes} minute a reply</p>
       <Line ms={200}>{n(SAY.replies)} minutes = {HOURS.toFixed(1)} hours</Line>
       <Down ms={400} />
-      <Line ms={500} strong>{HOURS.toFixed(1)} × {SAY.hour} = {n(PERSON_EUROS)} euros</Line>
+      <Line ms={500} strong>{n(SAY.replies * SAY.minutes)} ÷ 60 × {SAY.hour} = {n(PERSON_EUROS)} euros</Line>
       <Caption ms={700}>about two working days</Caption>
     </Scene>
   );
@@ -217,11 +236,14 @@ export function ChecksPlanted({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <Title className="!mb-0">{N.planted} planted faults</Title>
-      <Grid list={cells(["found", FOUND.planted], ["lucky", lucky], ["pass", N.planted - ANY.planted])} columns={9} className="max-w-[18em] text-[0.75em]" />
+      <div className="flex flex-wrap justify-center gap-[0.3em]">
+        {BY_PLANTED.map((kind) => <Slot key={kind.name} on={kind.found > 0} className="flex items-center gap-[0.3em]">{kind.found ? <SearchIcon aria-label="a check looks for it" className="size-[1em]" /> : null}{kind.name}</Slot>)}
+      </div>
+      <Grid list={cells(["found", FOUND.planted], ["lucky", lucky], ["none", N.planted - ANY.planted])} columns={9} className="max-w-[18em] text-[0.75em]" />
       <Keys>
         <Key sign={<Sample framed bad><Cross /></Sample>}>stopped at the fault: {FOUND.planted}</Key>
         <Key sign={<Sample bad><Lucky /></Sample>}>lucky fail: {lucky}</Key>
-        <Key sign={<Sample good><Tick /></Sample>}>passes</Key>
+        {NOT_STOPPED}
       </Keys>
     </Scene>
   );
@@ -232,6 +254,7 @@ export function ChecksPlanted({ at }: { at: number }) {
     </Scene>
   );
   const top = 70;
+  const long = CHECKS.length, longLucky = long.failed.real - long.found.real;
   return (
     <Scene className="text-left">
       <Title className="!mb-0">Middle length of a reply, in words</Title>
@@ -248,6 +271,9 @@ export function ChecksPlanted({ at }: { at: number }) {
         </div>
         <p className="t-small flex justify-between text-muted-foreground"><span>0</span><span>{top}</span></p>
       </div>
+      <p className="t-small font-semibold">length check fails {long.failed.real} of {N.real}: {longLucky} lucky fails, {long.found.real} at the fault</p>
+      <Grid list={cells(["found", long.found.real], ["lucky", longLucky], ["none", N.real - long.failed.real])} columns={17} step={15} className="max-w-[24em] text-[0.65em]" />
+      <Keys><Key sign={<Sample bad><Lucky /></Sample>}>lucky fail</Key>{NOT_STOPPED}</Keys>
     </Scene>
   );
 }
@@ -341,7 +367,7 @@ const Stops = ({ n: all, before, after }: { n: number; before: number; after: nu
         <Grid list={cells(["found", x], ["none", all - x])} columns={8} className="max-w-[17em] text-[0.75em]" step={30} />
       </div>
     ))}
-    <Keys><Key sign={<Sample framed bad><Cross /></Sample>}>stopped at the fault</Key><Key sign={<Sample><None /></Sample>}>not stopped</Key></Keys>
+    <Keys><Key sign={<Sample framed bad><Cross /></Sample>}>stopped at the fault</Key>{NOT_STOPPED}</Keys>
   </>
 );
 export function ChecksRepair({ at }: { at: number }) {
