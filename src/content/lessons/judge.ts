@@ -106,8 +106,10 @@ const MEASURE = `def measure(rows, judge):
     good = f["good passed"] + f["good stopped"] + f["good unread"]
     bad = f["bad caught"] + f["bad missed"] + f["bad unread"]
     decides = may_decide(f["good passed"], good, f["bad caught"], bad)
-    print(judge, "| good passed", f["good passed"], "of", good, "| bad caught", f["bad caught"], "of", bad)
-    print("   TPR", round(100 * tpr), "% | TNR", round(100 * tnr), "% | may it decide alone?", decides)
+    print(judge, "| good passed", f["good passed"], "of", good,
+          "| bad caught", f["bad caught"], "of", bad)
+    print("   TPR", round(100 * tpr), "% | TNR", round(100 * tnr),
+          "% | may it decide alone?", decides)
 
 real = [row for row in judge_answers if not row["planted"]]`;
 const BOTH = `${MEASURE}\nmeasure(real, "qwen")\nmeasure(real, "llama")`;
