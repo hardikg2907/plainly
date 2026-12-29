@@ -39,6 +39,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/choose.json`: six small models on the 150 labelled messages of `src/data/choose-answers.json`, with right answers, safety messages, times, intervals, a cascade and a limit of 10 output tokens. Calculate it with `scripts/measure_choose.py`, which asks no model unless it gets `--ask`.
 - `src/data/think.json`: 160 sums and 96 questions, with the answers of `qwen3.5:2b` and `qwen3:1.7b`: only the answer, steps first and thinking. `scripts/measure_think.py` counts them, writes `public/data/think_runs.json` for the build, and asks again with `--ask`.
 - `src/data/replies-answers.json`: 128 messages with the reply of `qwen3.5:2b` and our grade of each, a second reply from a run with one more line in the prompt, and replies with one planted fault. `scripts/measure_replies.py` counts them, writes `src/data/testset.json` and `public/data/graded_replies.json`, and asks again with `--ask`.
+- `src/data/checks.json`: six checks in code and one repair, on the graded replies of `src/data/replies-answers.json`, with the planted faults. `scripts/measure_checks.py` calculates it and writes `public/data/checked_replies.json` for the build. `src/data/checks-kept.json` holds what comes from replies that are not in the repo.
 - `src/data/tune.json`: `Qwen/Qwen3-0.6B` on the 150 labelled messages of `src/data/prompts-answers.json`, before and after LoRA training. Also a small classifier on embeddings of the same messages. The training data and the new test messages are in `src/data/tune-messages.json`, the stored answers in `src/data/tune-answers.json`. Count them with `scripts/measure_tune.py`, which asks no model. `scripts/train_tune.py` trains and asks again, and needs torch, TRL and Ollama.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
@@ -1302,6 +1303,45 @@ The harm values, the table of two people and the 60 replies about refunds are ex
 | A clear and right no passes a chat | none | our own advice |
 | Synthetic inputs need things that differ, and give no frequencies | “Start by defining dimensions: categories that describe different aspects of user queries.” “Synthetic data cannot tell you how common a failure is in production.” (same page) | supported |
 | A set gets old | “Eval datasets naturally get stale as your product and users change.” (same page) | supported |
+
+## Choosing a grader
+
+**The replies.** The same graded replies as in the lesson on error analysis, above: 52 good and 51 bad real ones, and 45 with one planted fault. AI agents graded them, each against its page. No person did. Real and planted faults are never added together.
+
+**The six checks** are in `scripts/measure_checks.py`: days, value, yes or no, promise, order number and length. They were written after all these replies had been read, so their counts are higher than on new replies. A catch counts as made for the right reason when the words that failed the check lie in the wrong words of the reply. For the yes-or-no check, it is a wrong final Yes or No. The program decides this, and no person read the catches.
+
+**The repair** of the promise check was made from these replies. It was then run on 159 replies of the project to other messages, also graded by AI agents: 57 good, 70 bad and 32 planted. They are not in this repo, because the reader of the project must not see them. The writer of the repair did not read them, and only their counts are used.
+
+**Exact match.** `qwen3.5:2b` (ID dfaf2605162e, Ollama 0.40.23, thinking off) answered each of 26 messages with a good reply ten more times, at temperature 1. A code check for the Yes or No or for the number marked each reply. An AI agent read the replies that the check could not read. "Right" here means this one value, and not that the whole reply is clean. The short reply about the cable is one of these.
+
+**Likeness.** The wrong copies are planted. The second right reply about the guarantee comes from the run above. Embeddings: `embeddinggemma` (85462619ee72), Ollama 0.40.23, no prefix. An AI agent wrote the 45 reference answers. The best limit was chosen on the same replies that it is tested on. The hand example about headphones is ours.
+
+**The judge.** `qwen3.5:2b`, with the right answer in its prompt, caught 24 of the 51 bad replies. The lesson says "about half".
+
+**Prices.** 210 is the mean number of input tokens of a call with one question, counted with the tokenizer of `qwen3.5:2b` without its chat template, over 148 replies and 4 questions. The prices, the 50 output tokens and the minute of a person are examples.
+
+The split of the reply about the desk mat into five criteria is ours.
+
+| Claim | Words of the source | Verdict |
+|---|---|---|
+| Code where a rule can name the failure | “Use a code-based eval when an objective rule can identify the failure.” ([Husain and Shankar](https://hamel.dev/blog/posts/evals-faq/)) | supported |
+| A model for judgment | “Use an LLM judge when the failure requires human judgment.” (same page) | supported |
+| Code first, then a model, then a person | “We recommend choosing deterministic graders where possible, LLM graders where necessary or for additional flexibility, and using human graders judiciously” ([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)) | supported |
+| Code is fast and reliable, and does not read meaning | “Fastest and most reliable, extremely scalable, but also lacks nuance” ([Anthropic docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)) | supported |
+| Code checks are assertions, and unit tests | “Unit tests for LLMs are assertions (like you would write in pytest).” ([Husain](https://hamel.dev/blog/posts/evals/)) | supported |
+| Tools have ready code checks | “output contains a string or number as text, case insensitive” ([promptfoo](https://www.promptfoo.dev/docs/configuration/expected-outputs/)) | supported |
+| Test a model judge before you trust it | “LLM-as-Judge evaluators require 100+ labeled examples, ongoing weekly maintenance” ([Husain and Shankar](https://hamel.dev/blog/posts/evals-faq/)) | supported |
+| A person for what is new or serious | The sources give people for added checking, not for these two cases. | our own advice |
+| Read what a check fails | “whether the agent made a genuine mistake or whether your graders rejected a valid solution” ([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)) | supported, about agents |
+| Pass or fail gives clearer labels | “Binary evaluations force clearer thinking and more consistent labeling.” ([Husain and Shankar](https://hamel.dev/blog/posts/evals-faq/)) | supported |
+| A 3 and a 4 are hard to tell apart | “the difference between adjacent points (like 3 vs 4) is subjective and inconsistent across annotators” (same page) | supported |
+| Some use a scale of 1 to 5 | “or to judge from a scale of 1–5” ([Anthropic docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)) | supported |
+| Scales can follow the marks of people better | “Ordinary five-point ratings achieve the highest mean Spearman correlation across benchmarks for every judge.” ([NeurIPS 2026](https://neurips.cc/virtual/2026/161241), abstract only) | supported, one study |
+| A scale works when each step has a written rule | none | our own advice |
+| Shared words were counted because people are slow and costly | “Human evaluations of machine translation are extensive but expensive.” ([BLEU](https://aclanthology.org/P02-1040.pdf)) | supported |
+| ROUGE counts how much of a reference summary is found | “ROUGE-N is an n-gram recall between a candidate summary and a set of reference summaries.” ([ROUGE](https://aclanthology.org/W04-1013.pdf)) | supported |
+| A check needs a third result | none | our own advice |
+| A list of words can't tell what a “not” belongs to | none | our own advice |
 
 ## Drills and projects
 
