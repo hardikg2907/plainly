@@ -198,3 +198,9 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | full fine-tuning, QLoRA, PEFT | `tune`, popovers | |
 | validation set, data leakage | `tune`: examples for choosing settings; test data that reaches the training | |
 | catastrophic forgetting | `tune`: a model loses much of what it could do before, through more training. A small loss is “forgetting” | |
+| error analysis | `testset`: read replies next to what the model saw, note what fails, group and count | review, reading (for the method) |
+| failure mode | `testset`: one way in which the app fails, named by what happened | failure type, error category |
+| labelling rules | `testset`: the written rules that say what passes. `checks` has the rubric | criteria list (for these rules) |
+| domain expert | `testset`: the person who knows the job and owns the rules | judge (that is the model in `judge`) |
+| agreement, Cohen’s kappa | `testset`, in “How it works”: the share of equal marks, and the part of it above luck | accuracy (for agreement between people) |
+| synthetic input | `testset`, in “How it works”: an input written for a test. “Dimension” here stands in the popover only, because `embed` has the dimension of a vector | fake message |
