@@ -206,3 +206,10 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | synthetic input | `testset`, in “How it works”: an input written for a test | fake message, dimension (for what can differ: `embed` has the dimension of a vector) |
 | severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
 | chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
+| release gate | `release`: a check on each change that says if it may ship | |
+| offline eval | `release`: a test on stored cases, before users see the change | |
+| flaky test | `release`: passes in one run and fails in the next | |
+| must-pass case | `release`: a case that may never break, with its own rule | critical test |
+| quality set | `release`: all other cases, which may lose a few | regression set (for this set) |
+| spread | `release`: the square root of the changed cases. `abtest` uses it too | standard error (that is `live`) |
+| power | `release`, with the number of cases | |
