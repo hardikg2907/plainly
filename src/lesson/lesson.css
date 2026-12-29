@@ -33,9 +33,12 @@
 
 /* The first part of the done screen and of a finished lesson. The next part looks in from below, so the reader knows that there is more. */
 .lesson-top { display: grid; align-items: stretch; border-bottom: 1px solid var(--border); }
-.lesson-top-two { grid-template-columns: clamp(30rem, 41.67vw, 37.5rem) minmax(0, 1fr); min-height: min(calc(100dvh - 8rem), 40rem); }
+.lesson-top-two { grid-template-columns: clamp(30rem, 41.67vw, 37.5rem) minmax(0, 1fr); --first: min(calc(100dvh - 8rem), 40rem); min-height: var(--first); }
+/* The words stand in the middle of the first window, also next to a longer list. */
+.lesson-top-two .lesson-top-text { align-items: start; }
+.lesson-top-two .lesson-top-text > * { min-height: calc(var(--first) - 5rem); justify-content: center; }
 /* The moment is as high as the window, and a line of the next part still shows. */
-.lesson-top-moment { min-height: min(calc(100dvh - 8rem), 58rem); }
+.lesson-top-moment { --first: min(calc(100dvh - 8rem), 58rem); }
 .lesson-top-stage { min-width: 0; }
 .lesson-top-text { display: grid; align-items: center; padding: 2.5rem 2.5rem 2.5rem var(--side); max-width: 56.25rem; }
 .lesson-top-picture { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 2.5rem 3.75rem 2.5rem var(--edge); background: var(--panel); border-left: 1px solid var(--border); min-width: 0; }
@@ -149,7 +152,7 @@
   .lesson-ask-first:has(.lesson-fill) .lesson-text { order: 2; border-top: 1px solid var(--border); }
   .lesson-again { --side: 1rem; width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
   .lesson-alone .lesson-text { padding-inline: 1rem; }
-  .lesson-top-two { display: flex; flex-direction: column; min-height: 0; }
+  .lesson-top-two { --first: 5rem; display: flex; flex-direction: column; min-height: 0; }
   .lesson-top-text { padding: 1.75rem 1rem; }
   .lesson-top-moment .lesson-top-text { padding-block: 1.125rem; }
   .lesson-top-moment .lesson-top-text > div { gap: 0.875rem; }
