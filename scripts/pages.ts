@@ -23,11 +23,11 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   home: { js: 107, html: 10 },
   // Course, Practice and Interview load the drawings of all lessons, with their movements. A planned chapter also loads the objects of the first page. 125, because a drawing with a movement takes about 0.8 KB, twice what PER_LESSON gives.
   course: { js: 125, html: 11 },
-  // 184, because the shared code holds the line of every lesson, and the start of a lesson plays its drawing.
+  // 186, because the shared code holds the line of every lesson, and the start of a lesson plays its drawing.
   // 27, because a lesson page repeats all its words for a reader without scripts, and the longest takes 26 KB.
-  lesson: { js: 184, html: 27 },
-  // 136, for the same shared code.
-  round: { js: 136, html: 11 },
+  lesson: { js: 186, html: 27 },
+  // 139, for the same shared code, and because a round loads the pictures that its lesson shares with others.
+  round: { js: 139, html: 11 },
   // 117 for both, because they draw every lesson, as Course does.
   practice: { js: 117, html: 11 },
   interview: { js: 117, html: 11 },
@@ -35,10 +35,10 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   // 119, because one file holds the text of all drills, about 0.6 KB for each, and 1.5 KB for one with several jobs.
   drill: { js: 119, html: 11 },
   project: { js: 117, html: 11 },
-  // 122, because the words page loads every word and every small drawing, and each lesson of the chapter on evaluation adds more words than the earlier ones.
-  words: { js: 122, html: 5 },
+  // 126, because the words page loads every word and every small drawing, and each lesson of the chapter on evaluation adds more words than the earlier ones.
+  words: { js: 126, html: 5 },
   // Progress shows the course as a picture, and Readiness lists the questions of every written lesson.
-  other: { js: 130, html: 12 },
+  other: { js: 132, html: 12 },
 };
 export function kindOf(path: string) {
   if (path === "/") return "home";
