@@ -1344,7 +1344,7 @@ The lesson shows the two tries with the second prompt: the one that came near, a
 
 **How many labels.** The ranges of a measured 70% on 50 and on 100 bad replies are Wilson ranges. 81 is the smallest number of bad replies at which a share of exactly 80% has its whole range at or over 70%. `scripts/measure_judge.py` computes both.
 
-**The program** in the lesson (`src/content/lessons/judge-own.ts`) was run once with each model, with 20 output tokens and a reading that searched the whole answer. Both gave the same 12 verdicts, 8 of them as graded. It now allows 150 tokens and reads the last line only, and it was not run again. 12 replies measure nothing.
+**The program** in the lesson (`src/content/lessons/judge-own.ts`) was run once with each model, as the lesson shows it. Both gave the same 12 verdicts, 8 of them as graded: 4 of the 6 good replies and 4 of the 6 bad ones, with no answer that code can’t read. 12 replies measure nothing.
 
 **Not tested:** a larger or stronger judge, a judge with thinking on, a temperature above 0, a length, order or self-preference bias of our own judges, and the price or time of a judge call.
 
