@@ -432,7 +432,7 @@ export function ChecksRepair({ at }: { at: number }) {
       <ModelReply label="say a promise with a condition" text="If the code does not work, we will send one." marks={[{ find: "not", tone: "here" }]} ms={200} />
       <Slot ms={500} className="flex items-center gap-[0.4em]">word list: which is which?<b className="text-[1.3em]">?</b></Slot>
       <Down ms={700} />
-      <Slot on ms={900} className="flex items-center gap-[0.4em]"><CpuIcon aria-hidden="true" className="size-[1.4em]" />a model: test me first</Slot>
+      <Slot on ms={900} className="flex items-center gap-[0.4em]"><CpuIcon aria-hidden="true" className="size-[1.4em]" />a model: test it first</Slot>
     </Scene>
   );
 }

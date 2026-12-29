@@ -13,7 +13,7 @@ export const RUBRIC = [
 ];
 
 /** Say values: what a grade of 1,000 replies costs. They are a choice, and no measurement. */
-export const SAY = { replies: 1000, questions: 4, inPrice: 1, outPrice: 5, outTokens: 50, minutes: 1, hour: 30 };
+export const SAY = { replies: 1000, questions: 3, inPrice: 1, outPrice: 5, outTokens: 50, minutes: 1, hour: 30 };
 export const CALLS = SAY.replies * SAY.questions;
 export const INPUT = CALLS * PRICE.inputTokens, OUTPUT = CALLS * SAY.outTokens;
 export const IN_EUROS = (INPUT * SAY.inPrice) / 1e6, OUT_EUROS = (OUTPUT * SAY.outPrice) / 1e6;
