@@ -8,23 +8,45 @@ import { testLesson } from "./test-lesson";
 
 testLesson(lesson);
 
+const line = (normal: number, graded: number) => normal - data.errors * Math.sqrt((normal * (1 - normal)) / graded);
+
 // A changed seed or rule changes the numbers. These are the things that the words say about them.
 describe("the simulated days still tell the story of live", () => {
-  it("the line picked by hand alerts every week or two, and the rule of 7 days rarely", () => {
-    expect(data.naive.every[0]).toBeLessThan(10);
-    expect(Math.max(...data.week.quiet)).toBeLessThan(20);
-    for (const two of data.week.quietTwo) expect(two).toBeGreaterThan(50);
+  const [picked, single, week, two] = data.rules as [Rule, Rule, Rule, Rule];
+  type Rule = (typeof data.rules)[number];
+
+  it("each of the other rules pays with more false alarms or a later alert", () => {
+    expect(data.naive.every).toBeLessThan(10);
+    expect(picked.quiet).toBeGreaterThan(5 * week.quiet);
+    expect(two.quiet).toBeGreaterThan(3 * week.quiet);
+    expect(single.quiet).toBeGreaterThan(week.quiet);
+    expect(single.half).toBeGreaterThan(week.half);
+    expect(data.both.quiet).toBeGreaterThan(Math.max(single.quiet, week.quiet));
   });
 
-  it("more graded replies, and no judge, bring the alert sooner", () => {
+  it("more graded replies bring the alert sooner, and single days win only on a large fall", () => {
     const [a, b, c] = data.week.days;
     expect([a! > b!, b! > c!]).toEqual([true, true]);
-    data.week.days.forEach((d, i) => expect(data.judge.days[i]!).toBeGreaterThan(d));
-    expect(data.few.days).toBeGreaterThan(a!);
-    expect(data.week.less[0]!).toBeLessThan(data.day.less[0]!);
+    expect(data.judge.days).toBeGreaterThan(a!);
+    expect(data.small.week).toBeLessThan(data.small.day);
+    expect(data.day.big).toBeLessThan(c!);
   });
 
-  it("a small group is found far later in the total than alone", () => {
+  it("enough graded replies put the line about at the new share", () => {
+    [data.fell, data.less].forEach((after, i) => expect(Math.abs(line(data.normal, data.choose[i]!.graded * data.window) - after)).toBeLessThan(0.002));
+    expect(data.choose[0]!.half).toBe(data.choose[1]!.half);
+  });
+
+  it("quality that moves between days breaks the rule, more so with more replies, and a lower line mends it", () => {
+    const { quiet, lower } = data.moving;
+    quiet.forEach((q, i) => expect(q).toBeGreaterThan(2 * data.week.quiet[i]!));
+    expect([quiet[1]! > quiet[0]!, quiet[2]! > quiet[1]!]).toEqual([true, true]);
+    lower.forEach((l, i) => expect(l).toBeLessThanOrEqual(data.week.quiet[i]!));
+  });
+
+  it("a total and a judged share that stay over their lines are found late", () => {
+    expect(data.group.total).toBeGreaterThan(data.group.line);
+    expect(data.judge.after).toBeGreaterThan(data.judge.line);
     expect(data.group.days).toBeGreaterThan(5 * data.group.ownDays);
   });
 
@@ -34,10 +56,8 @@ describe("the simulated days still tell the story of live", () => {
 
   it("the one try has no alert on its quiet days, and then the first one on the middle day", () => {
     const { graded, quiet, passed } = data.series;
-    expect(passed).toEqual(daily);
-    const graded7 = graded * data.window;
-    const line = data.normal - data.errors * Math.sqrt((data.normal * (1 - data.normal)) / graded7);
-    const rung = passed.map((_, i) => i).filter((i) => i >= data.window - 1 && passed.slice(i - data.window + 1, i + 1).reduce((s, x) => s + x, 0) / graded7 < line);
+    expect(daily).toEqual(passed.map((n) => [n, graded]));
+    const rung = passed.map((_, i) => i).filter((i) => i >= data.window - 1 && passed.slice(i - data.window + 1, i + 1).reduce((s, x) => s + x, 0) / (graded * data.window) < line(data.normal, graded * data.window));
     expect(rung[0]! - quiet + 1).toBe(data.week.days[0]);
   });
 });

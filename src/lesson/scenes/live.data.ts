@@ -1,7 +1,7 @@
 /** What the lesson on live monitoring and its pictures read from the simulation, the published numbers and the say values. */
 import data from "../../data/live.json";
 
-export const { normal: NORMAL, fell: FELL, less: LESS, window: WINDOW, errors: ERRORS, span: SPAN, tries: TRIES, sizes: SIZES, naive: NAIVE, week: WEEK, few: FEW, day: DAY, judge: JUDGE, group: GROUP, cases: CASES, series: SERIES } = data;
+export const { normal: NORMAL, fell: FELL, less: LESS, window: WINDOW, errors: ERRORS, span: SPAN, tries: TRIES, sizes: SIZES, naive: NAIVE, rules: RULES, week: WEEK, small: SMALL_FALL, day: DAY, both: BOTH, choose: CHOOSE, moving: MOVING, judge: JUDGE, group: GROUP, cases: CASES, series: SERIES } = data;
 
 const error = (share: number, graded: number) => Math.sqrt((share * (1 - share)) / graded);
 /** The line under which the rule sends an alert, for `graded` replies. */
@@ -9,13 +9,15 @@ const lineFor = (graded: number) => NORMAL - ERRORS * error(NORMAL, graded);
 
 /** Say numbers: 100 graded replies in a day, and a week of them. */
 export const HAND = { graded: 100, error: error(NORMAL, 100), line: lineFor(100), week: 700, weekLine: lineFor(700), busy: [87, 93] };
-/** The share of today with 2 standard errors down and up, for 86 of 100. */
-export const RANGE = { passed: 86, graded: 100, low: 0.86 - 2 * error(0.86, 100), high: 0.86 + 2 * error(0.86, 100) };
+/** Say numbers: a language with few graded replies, and its line over 7 days. */
+export const FEW = { graded: 10, line: lineFor(10 * WINDOW), fall: 0.7 };
+/** Say numbers: 86 of 100 replies pass, for the range in the build. */
+export const RANGE = { passed: 86, graded: 100 };
 
 /** Say numbers: complaints and chats of two months. */
-export const COMPLAINTS = { february: [30, 10000], march: [45, 15000], rose: [45, 10000] } as const;
+export const COMPLAINTS = { february: [30, 10000], march: [60, 10000] } as const;
 const perThousand = ([complaints, chats]: readonly [number, number]) => Math.round((complaints / chats) * 10000) / 10;
-export const PER = { february: perThousand(COMPLAINTS.february), march: perThousand(COMPLAINTS.march), rose: perThousand(COMPLAINTS.rose) };
+export const PER = { february: perThousand(COMPLAINTS.february), march: perThousand(COMPLAINTS.march) };
 
 /** Say numbers: the replies of one day. */
 export const DAILY = { all: 2000, picked: 50, passed: 45 };
