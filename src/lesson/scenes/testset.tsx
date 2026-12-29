@@ -369,17 +369,27 @@ export function TestsetCase({ at }: { at: number }) {
 const STAGES = ["message, page", "reply", "note", "mode", "case", "run"];
 const LIT = [1, 2, 3, 4, 5, 5];
 const Card = ({ children }: { children: ReactNode }) => <div className="sc-in flex w-full max-w-[24em] flex-col gap-[0.3em] rounded-lg border bg-card px-[0.9em] py-[0.55em] text-left" style={wait(300)}>{children}</div>;
-const Run = ({ name, marks }: { name: string; marks: boolean[] }) => (
-  <p className="flex items-center justify-between gap-[0.8em]"><span className="t-small">{name}</span>
-    <span className="flex gap-[0.3em]">{marks.map((ok, i) => (ok ? <CheckIcon key={i} aria-label="passes" className="size-[1.2em] text-good" strokeWidth={3} /> : <XIcon key={i} aria-label="fails" className="size-[1.2em] text-bad" strokeWidth={3} />))}</span>
-  </p>
+const Marks = ({ marks }: { marks: boolean[] }) => (
+  <span className="flex justify-center gap-[0.15em]">{marks.map((ok, i) => (ok ? <CheckIcon key={i} aria-label="passes" className="size-[1.1em] text-good" strokeWidth={3} /> : <XIcon key={i} aria-label="fails" className="size-[1.1em] text-bad" strokeWidth={3} />))}</span>
+);
+/** Say marks: three runs of each case in each week. */
+const RUNS = [["shipping case", [true, true, true], [true, true, true]], ["lamp case", [true, true, true], [false, false, true]]] as const;
+const RUN_TABLE = (
+  <table className="w-full">
+    <thead><tr><td />{["last week", "today"].map((week) => <th key={week} scope="col" className="t-small font-medium">{week}</th>)}</tr></thead>
+    <tbody>
+      {RUNS.map(([name, before, after]) => (
+        <tr key={name}><th scope="row" className="t-small text-left font-medium">{name}</th><td><Marks marks={[...before]} /></td><td><Marks marks={[...after]} /></td></tr>
+      ))}
+    </tbody>
+  </table>
 );
 const AT_STAGE: ReactNode[] = [
   <ModelReply text="… we can provide you with a reservation code …" className="!self-start" />,
   <><p className="t-small text-muted-foreground">read together</p><NoteCard>Offers a code that the shop does not have.</NoteCard></>,
   <><ModeCard name="empty promise" on /><p className="t-small text-center">count 11, harm {HARM["empty promise"]}</p></>,
   <CaseCard message="about the lamp" sees="the lamp’s page" rule="Offers no code." />,
-  <><Run name="last week" marks={[true, true, true, true]} /><Run name="today" marks={[true, false, true, true]} /></>,
+  RUN_TABLE,
   <><p className="flex items-center gap-[0.4em] font-semibold"><XIcon aria-hidden="true" className="size-[1.1em] text-bad" strokeWidth={3} />passed last week, fails today</p><p className="t-small">its mode: empty promise</p><p className="t-small border-t pt-[0.3em]">none? then read this week’s messages</p></>,
 ];
 export function TestsetWhole({ at }: { at: number }) {
