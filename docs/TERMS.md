@@ -216,3 +216,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | can't read | `checks`: the third result of a check or a judge, when it finds nothing to compare | unknown, unsure, could not tell (for the result) |
 | lucky fail | `checks`: a bad reply that a check fails for words that are not the fault | false hit |
 | “pass all” rate | `checks`: the share of replies that pass every question | total score, overall accuracy |
+| release gate | `release`: a check on each change that says if it may ship | |
+| offline eval | `release`: a test on stored cases, before users see the change | |
+| flaky test | `release`: passes in one run and fails in the next | |
+| must-pass case | `release`: a case that may never break, with its own rule | critical test |
+| quality set | `release`: all other cases, which may lose a few | regression set (for this set) |
+| spread | `release`: the square root of the changed cases. `abtest` uses it too | standard error (that is `live`) |
+| power | `release`, with the number of cases | |
+| non-inferiority margin | `release`, with the limit of the gate | |
