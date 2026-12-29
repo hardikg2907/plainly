@@ -1,6 +1,6 @@
 # The syllabus
 
-Seven chapters, 43 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
+Seven chapters, 45 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
 
 The Interview section trains the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
 
@@ -58,14 +58,16 @@ Proof: repair a broken function that calls a model.
 ## 4. Evaluation (evals) (`evals`)
 Find out if the answers are good, and if they stay good.
 
-Proof: label 50 answers, and measure how often the judge disagrees with you.
+Proof: write rules, label about 150 replies, and report how many bad ones your judge catches and how many good ones it passes.
 
 | Id | Title and plain line | Interview question | The idea that the pictures carry | Follow-up round |
 |---|---|---|---|---|
-| `testset` | **Building a test set**<br>Turn real failures into tests | You have an AI feature and no tests. How do you build the first test set? | Read real answers, name each failure, count the names, test the largest group first. | You have no users yet: where do the questions come from? Who decides what is right? When is the set old? |
-| `judge` | **LLM as a judge**<br>Let one model grade another, and check the grades | You use one model to grade the answers of another. Why should anyone trust that grade? | A judge is a test too, so test it against people. | It agrees with people 90% of the time, and 90% of the answers are good: what does that tell you? It likes long answers: what do you do? When is plain code better than a judge? |
-| `release` | **Regression tests before release**<br>See what a change made worse, before your users do | You change the prompt, and the score falls from 90% to 86%. Do you ship it? | A small fall can be luck. Look at the cases that changed. | How many cases show a fall of 4 points? Which cases may never fail? The same prompt gives another score on each run: why? |
-| `live` | **Monitoring quality in production**<br>Notice when real answers get worse | The feature is live. How do you notice that the answers get worse? | Take a sample every day, listen to users, and turn each failure into a test. | Only 1% of users click thumbs down: what is that worth? The tests pass and complaints go up: what changed? How do you try a new prompt on some users first? |
+| `testset` | **Error analysis and test sets**<br>Find out how your app fails, and turn that into tests | You have an AI feature and no tests. How do you build the first test set? | Read real answers, name each failure, count the names, and test what is frequent or does harm. | You have no users yet: where do the inputs come from? Who decides what is right, when two people differ? When is the set old? |
+| `checks` | **Choosing a grader**<br>Test text that has no single right answer | Your feature writes free text, so there is no single right answer. How do you test it? | Ask small questions with pass or fail, and take the cheapest grader that can see the failure. | Why pass or fail, and not 1 to 5? The reply is close to the reference: is it right? A check fails on good replies: what do you repair? |
+| `judge` | **LLM as a judge**<br>Let one model grade another, and check the grades | You use one model to grade the answers of another. Why should anyone trust that grade? | A judge is a test too, so count the bad replies that it catches and the good ones that it passes. | It agrees with people 90% of the time, and 90% of the answers are good: what does that tell you? It likes long answers: what do you do? When is plain code better than a judge? |
+| `release` | **Evals in CI**<br>Decide if a change ships, before your users see it | You change the prompt, and the score falls from 90% to 86%. Do you ship it? | A gate has three ways out: ship, stop, and can’t tell. Each has a next step. | How many cases show a fall of 4 points? Which cases may never fail? The gate is red, and a second run is green: do you ship? |
+| `live` | **Monitoring quality in production**<br>Notice when real answers get worse | The feature is live. How do you notice that the answers get worse? | Grade a random sample, follow it over time, and find out what moved. | Only 1% of users click thumbs down: what is that worth? The tests pass and complaints go up: what changed? Your alarm rings every week for nothing: what do you change? |
+| `abtest` | **A/B tests**<br>Find out if a new version really helps your users | Your new prompt wins on the test set. How do you find out if it helps real users? | Two groups at the same time, chosen by chance, one main number, and a size that is fixed before the start. | You have 300 users: what do you do? It wins on day 3: do you stop? The test set says better and the A/B test says worse: which one do you believe? |
 
 ## 5. Agents (`agents`)
 Let a model use tools, inside safe limits.

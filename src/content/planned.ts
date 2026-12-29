@@ -3,12 +3,14 @@ import type { PlannedChapter } from "./types";
 /** The chapters that are not written yet, as they stand in docs/SYLLABUS.md. Only the pages that show them load this file. */
 export const PLANNED: Record<string, PlannedChapter> = {
   evals: {
-    text: "Build a test set from real failures, and find out which scores you can trust. At the end, you label 50 answers and measure how often a model that grades disagrees with you.",
+    text: "Find out how your app fails, and build tests that you can trust. At the end, you label replies and measure which mistakes a judge model catches.",
     lessons: [
-      { id: "testset", title: "Building a test set", line: "Turn real failures into tests", question: "You have an AI feature and no tests. How do you build the first test set?" },
+      { id: "testset", title: "Error analysis and test sets", line: "Find out how your app fails, and turn that into tests", question: "You have an AI feature and no tests. How do you build the first test set?" },
+      { id: "checks", title: "Choosing a grader", line: "Test text that has no single right answer", question: "Your feature writes free text, so there is no single right answer. How do you test it?" },
       { id: "judge", title: "LLM as a judge", line: "Let one model grade another, and check the grades", question: "You use one model to grade the answers of another. Why should anyone trust that grade?" },
-      { id: "release", title: "Regression tests before release", line: "See what a change made worse, before your users do", question: "You change the prompt, and the score falls from 90% to 86%. Do you ship it?" },
+      { id: "release", title: "Evals in CI", line: "Decide if a change ships, before your users see it", question: "You change the prompt, and the score falls from 90% to 86%. Do you ship it?" },
       { id: "live", title: "Monitoring quality in production", line: "Notice when real answers get worse", question: "The feature is live. How do you notice that the answers get worse?" },
+      { id: "abtest", title: "A/B tests", line: "Find out if a new version really helps your users", question: "Your new prompt wins on the test set. How do you find out if it helps real users?" },
     ],
   },
   agents: {
