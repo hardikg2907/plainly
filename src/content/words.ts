@@ -241,11 +241,11 @@ export const WORDS: Word[] = [
   { id: "verdict", name: "Verdict", text: "The answer of an LLM judge about one reply, such as PASS or FAIL. Code can count these answers." },
   { id: "validate-judge", name: "Validating a judge", text: "Testing a judge on replies whose grade you know, before you let its verdicts count." },
   { id: "tpr", name: "True positive rate (TPR)", text: "Of the good replies, the share that the judge passes. Here “positive” means “pass”. Some teams call the failure positive, and then the two rates swap names." },
-  { id: "tnr", name: "True negative rate (TNR)", text: "Of the bad replies, the share that the judge fails. It is the recall of the class “bad”." },
-  { id: "corrected-pass-rate", name: "Corrected pass rate", text: "An estimate of the true share of good replies from the share that a judge passes and its two rates: (report + TNR − 1) ÷ (TPR + TNR − 1). It needs TPR + TNR above 1, and it is cut to the range from 0 to 1. The method is from Rogan and Gladen." },
+  { id: "tnr", name: "True negative rate (TNR)", text: "Of the bad replies, the share that the judge fails. It is the recall of the bad replies." },
+  { id: "corrected-pass-rate", name: "Corrected pass rate", text: "An estimate of the true share of good replies from the share that a judge passes and its two rates: (report + TNR − 1) ÷ (TPR + TNR − 1). It needs TPR + TNR above 1, and it is cut to the range from 0 to 1. It holds when the judge makes its mistakes as often on the new replies as on the graded ones. The method is from Rogan and Gladen." },
   { id: "length-bias", name: "Length bias", text: "When a judge prefers longer, or shorter, replies for their length and not their content. Also called verbosity bias." },
   { id: "position-bias", name: "Position bias", text: "When a judge that compares two replies favors one for the place where it stands, often the first." },
   { id: "pairwise", name: "Pairwise comparison", text: "A judge gets two replies and picks the better one. It tells which version is better, and not whether it is good enough." },
-  { id: "self-preference", name: "Self-preference", text: "When a judge marks the text of its own model or family higher than a person would." },
+  { id: "self-preference", name: "Self-preference", text: "When a judge marks the text of its own model or family higher than a person would. Studies disagree on how large it is." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

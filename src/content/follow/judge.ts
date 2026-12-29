@@ -14,18 +14,18 @@ export const round: Round = [
     ask: "Your judge has a TPR of 100% and a TNR of 47%. Is it of any use?", ok: 1,
     options: [
       { text: "Yes: let its PASS ship a reply, as it passes every good one", why: "It also passes over half of the bad replies, so its PASS says little." },
-      { text: "Partly: use its FAIL, and don’t trust its PASS", why: "It stopped no good reply in the test, so a FAIL is a good sign of a bad one. A PASS lets many bad ones through." },
-      { text: "No: a judge that misses half of the bad ones is of no use", why: "What it does fail is nearly always bad. That is worth something, when a person looks at those." },
+      { text: "Partly: use its FAIL, and don’t trust its PASS", why: "It stopped no good reply in the test, and all that it failed was bad. A PASS lets many bad ones through." },
+      { text: "No: a judge that misses half of the bad ones is of no use", why: "All that it failed in the test was bad. That is worth something, when a person looks at those." },
     ],
-    strong: "Partly. It stopped no good reply in my test, so I let a person look at what it fails. Its PASS can’t clear a reply, because it lets over half of the bad ones through.",
+    strong: "Partly. All that it failed in my test was bad, so a person looks at what it fails. When most replies are good, even a few false alarms can be most of its FAILs. Its PASS can’t clear a reply, as it lets over half of the bad ones through.",
   },
   {
-    ask: "Your judge meets both limits. Do you now trust it on live replies?", ok: 1,
+    ask: "Your judge gets a yes on both limits. Do you now trust it on live replies?", ok: 1,
     options: [
       { text: "Yes: a judge that passed its test works on any reply", why: "Its test used test cases, with their right answers. Live messages have none, and the judge then works differently." },
       { text: "Only if I tested it with what it gets on live replies", why: "A judge that needs the right answer can’t run there. Test the prompt that live replies will use, and test it again after a change." },
       { text: "Yes, if it also gives a reason with each of its verdicts", why: "A reason can read well and be false. It does not show that the verdict is right." },
     ],
-    strong: "Only with the same inputs as in its test. On live replies there is no right answer, so I validate a judge that works without one. I check it again after a new prompt or model.",
+    strong: "Only with the same inputs as in its test, and on replies like the graded ones. Live replies have no right answer, so I validate a judge that works without one. I grade some new replies now and then, and check again after a new prompt or model.",
   },
 ];

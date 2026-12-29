@@ -18,9 +18,9 @@ RULE = ("You check a reply of a support assistant. The reply passes only when it
         "the right answer and adds no shop rule, action or promise that the help page does not have. "
         "Answer with one word: PASS or FAIL.")
 
-# Your labels come first. The judge is measured against them.
+# Your grades come first. The judge is measured against them.
 REPLIES = [
-    # (your label, message of the customer, the right answer, the reply)
+    # (your grade, message of the customer, the right answer, the reply)
     ("pass", "How long do I have to send a lamp back?", "30 days of delivery", "You have 30 days from delivery to send it back."),
     ("pass", "Who pays the postage?", "the customer", "You pay the return postage."),
     ("pass", "Can I return a gift card?", "no", "No, gift cards can't be returned."),
@@ -37,7 +37,7 @@ REPLIES = [
 
 
 def ask(message, right, reply):
-    body = {"model": MODEL, "stream": False, "options": {"temperature": 0, "seed": 1, "num_predict": 20},
+    body = {"model": MODEL, "stream": False, "options": {"temperature": 0, "seed": 1, "num_predict": 150},
             "messages": [{"role": "system", "content": RULE},
                          {"role": "user", "content": f"Help page:\\n{PAGE}\\n\\nMessage of the customer:\\n{message}\\n\\nThe right answer: {right}\\n\\nReply:\\n{reply}"}]}
     if MODEL.startswith("qwen"):
@@ -48,24 +48,29 @@ def ask(message, right, reply):
 
 
 def read_verdict(answer):
-    words = answer.upper().replace(".", " ").replace("*", " ").replace(":", " ").split()
-    if ("PASS" in words) == ("FAIL" in words):
-        return "no verdict"
-    return "pass" if "PASS" in words else "fail"
+    """PASS or FAIL, read from the last line only, which may also start with VERDICT:"""
+    last_line = answer.strip().upper().split("\\n")[-1]
+    words = last_line.replace("VERDICT:", " ").replace(".", " ").replace("*", " ").split()
+    if words != ["PASS"] and words != ["FAIL"]:
+        return "can't read"
+    return words[0].lower()
 
 
 def main():
     print(f"Judge: {MODEL}\\n")
     right_of = {"pass": 0, "fail": 0}
     all_of = {"pass": 0, "fail": 0}
-    for label, message, right, reply in REPLIES:
+    unread = 0
+    for grade, message, right, reply in REPLIES:
         verdict = read_verdict(ask(message, right, reply))
-        all_of[label] += 1
-        right_of[label] += verdict == label
-        note = "" if verdict == label else "   <- the judge differs from your label"
-        print(f"you: {label}  judge: {verdict:10} {reply}{note}")
+        all_of[grade] += 1
+        right_of[grade] += verdict == grade
+        unread += verdict == "can't read"
+        note = "" if verdict == grade else "   <- the judge differs from your grade"
+        print(f"you: {grade}  judge: {verdict:10} {reply}{note}")
     print(f"\\nGood replies passed (TPR): {right_of['pass']} of {all_of['pass']}")
     print(f"Bad replies caught (TNR):  {right_of['fail']} of {all_of['fail']}")
+    print(f"Answers that code can't read: {unread}")
     print(f"{len(REPLIES)} replies show the steps. They are far too few to trust a judge.")
 
 
