@@ -206,3 +206,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | synthetic input | `testset`, in “How it works”: an input written for a test | fake message, dimension (for what can differ: `embed` has the dimension of a vector) |
 | severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
 | chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
+| A/B test | `abtest`: two versions in the same weeks, and chance picks which one each user gets | split test (once it is explained) |
+| control, variant | `abtest`: the version that you have now, and the new one | A and B (for the two groups) |
+| random assignment | `abtest`: chance puts each user into a group | random split |
+| A/A test | `abtest`: the same version in both groups | |
+| guard metric (guardrail metric) | `abtest`: a number that must not get worse. A guardrail stops one reply, and is another thing | guardrail (for the number) |
+| sample size | `abtest`: the number of users in each group, chosen before the start | |
+| peeking | `abtest`, in “How it works”: looking again and again, and stopping at the first winner | |
+| sequential test | `abtest`, one thought: a test with a stricter limit, made for many looks | |

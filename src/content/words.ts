@@ -88,7 +88,7 @@ export const WORDS: Word[] = [
   { id: "greedy", name: "Greedy search", text: "A search that always takes the step that looks best right now, and never goes back. It is quick, but it can stop too early." },
   { id: "parsing", name: "Document parsing", text: "Turning a file, such as a PDF or a scan, into text that a program can use, with its order and tables kept. Text extraction, getting the characters out, is its first part." },
   { id: "ocr", name: "OCR", text: "Optical character recognition, also called text recognition. A program reads a picture of a text, and guesses each character from its shape." },
-  { id: "hash", name: "Hash", text: "A short text that a program computes from the content of a file, like a fingerprint of it. The same content gives the same hash. SHA-256 is a common way to compute one. The date of a file is less safe, because a copy can get a new date." },
+  { id: "hash", name: "Hash", text: "A short text that a program computes from content, such as a file or a name, like a fingerprint of it. The same content gives the same hash. SHA-256 is a common way to compute one. The date of a file is less safe, because a copy can get a new date." },
   { id: "follow-up", name: "Follow-up question", text: "A message in a chat that needs the messages before it, such as “How long do I have?”. Read alone, it can be unclear." },
   { id: "standalone", name: "Standalone question", text: "A question that makes sense without the chat around it, because it names its topic." },
   { id: "rewrite", name: "Query rewriting", text: "A step before the search, where a model writes the last message of a chat as a standalone question. That question is then the query." },
@@ -237,5 +237,13 @@ export const WORDS: Word[] = [
   { id: "synthetic-input", name: "Synthetic input", text: "An input written for a test, not sent by a real user." },
   { id: "severity", name: "Severity", text: "How much harm one failure does, such as a value from 1 to 5." },
   { id: "chance-agreement", name: "Chance agreement", text: "The agreement that luck alone would give two people." },
+  { id: "ab-test", name: "A/B test", text: "Two versions run in the same weeks, and chance picks which one each user gets. Then you compare a number between the two groups." },
+  { id: "control", name: "Control and variant", text: "In an A/B test, the control is the version that you have now, and the variant is the new one." },
+  { id: "random-assignment", name: "Random assignment", text: "Chance puts each user into a group, and nobody picks. So apart from the version, the groups differ only by luck." },
+  { id: "aa-test", name: "A/A test", text: "An A/B test with the same version in both groups. It shows how far luck alone moves the numbers, and if the split works." },
+  { id: "guard-metric", name: "Guard metric", text: "A number that must not get worse while you try to raise the main one, with a limit set before the test. Also called a guardrail metric, which is not a guardrail." },
+  { id: "sample-size", name: "Sample size", text: "The number of users in each group, chosen before the test. A rough rule is 16 × p × (1 − p) ÷ gap², where p is the share now and gap the smallest gain that matters. It aims to see that gain in 8 of 10 tests. It is rough near 0% and 100% with a large gain: take for p the share halfway between old and new there." },
+  { id: "peeking", name: "Peeking", text: "Looking at a running test again and again, and stopping at the first winner. It finds winners that are not there." },
+  { id: "sequential-test", name: "Sequential test", text: "A test that you may look at while it runs, with a stricter limit that is made for many looks." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
