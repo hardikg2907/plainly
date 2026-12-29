@@ -206,6 +206,16 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | synthetic input | `testset`, in “How it works”: an input written for a test | fake message, dimension (for what can differ: `embed` has the dimension of a vector) |
 | severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
 | chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
+| exact match | `checks`: a test that passes an output only when it is equal to the expected text | string compare, identical check |
+| reference answer | `checks`: a good answer to a case, kept to compare new answers with. Also called a golden answer | expected reply (for an answer that is compared by likeness) |
+| criterion, criteria | `checks`: one thing that a reply must get right, asked with yes or no | aspect, dimension |
+| rubric | `checks`: the list of criteria for one kind of answer, with what passes for each | labelling rules (those are for a whole set, see `testset`) |
+| grader | `checks`: code, a model or a person that gives a mark to an output | evaluator, marker |
+| code check, assertion | `checks`: a few lines of code that test one thing. The lesson says "code check" | rule check, filter |
+| BLEU, ROUGE | `checks`, in “How it works”: scores that count the words that two texts share | similarity (that is the score of two embeddings) |
+| can't read | `checks`: the third result of a check or a judge, when it finds nothing to compare | unknown, unsure, could not tell (for the result) |
+| lucky fail | `checks`: a bad reply that a check fails for words that are not the fault | false hit |
+| “pass all” rate | `checks`: the share of replies that pass every question | total score, overall accuracy |
 | A/B test | `abtest`: two versions in the same weeks, and chance picks which one each user gets | split test (once it is explained) |
 | control, variant | `abtest`: the version that you have now, and the new one | A and B (for the two groups) |
 | random assignment | `abtest`: chance puts each user into a group | random split |

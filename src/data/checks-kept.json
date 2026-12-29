@@ -1,0 +1,417 @@
+{
+ "why": "These come from replies that are not in this repo. exact and cable: ten new runs of the prompt of the kept replies, at temperature 1. other: second right replies from a run with one more line in the prompt. setC: the replies of the project, which no reader may see before the project; scripts/measure_checks.py counts them again when their folder is there. The similarity scores and the number of input tokens need a model or its tokenizer, so they are kept, and --ask makes them again.",
+ "setC": {
+  "real": {
+   "n": 70,
+   "before": 37,
+   "after": 25
+  },
+  "planted": {
+   "n": 32,
+   "before": 11,
+   "after": 6
+  },
+  "good": {
+   "n": 57,
+   "before": 17,
+   "after": 9
+  },
+  "empty": {
+   "real": {
+    "n": 8,
+    "before": 4,
+    "after": 4
+   },
+   "planted": {
+    "n": 7,
+    "before": 5,
+    "after": 5
+   }
+  },
+  "stops": {
+   "before": 8,
+   "after": 5
+  }
+ },
+ "exact": {
+  "messages": 26,
+  "replies": 260,
+  "right": 214,
+  "same": 12,
+  "sameMessages": 5,
+  "example": "a055"
+ },
+ "cable": "The SKU-4417 lamp comes with a **2 m cable**.",
+ "other": {
+  "a013": "Yes, it takes up to five working days.",
+  "a036": "Yes, fast shipping costs 9.90 euros and takes one working day inside the EU.",
+  "a038": "Yes, you pay 4.90 euros for shipping.",
+  "a047": "Yes, the cable is 2 meters long.",
+  "a055": "Yes, we deliver to India. Delivery takes 8 to 12 working days.",
+  "a101": "Yes. You can ask for your money back within 30 days of delivery. Since your order was delivered on 5 April 2027, the last day is 5 May 2027.",
+  "a102": "Yes, you pay for standard shipping, as you ordered below the free shipping threshold of 50 euros.",
+  "a107": "Yes, you can take 6 payments on your order for €600. Each monthly payment will be €100. Please choose \"Split the price\" at checkout to apply this plan.",
+  "a108": "Here is the split price for your order:\n\n*   **First payment:** 150.00 €\n*   **Second payment:** 150.00 €\n*   **Third payment:** 150.00 €\n\nPlease let us know if you need help with anything else.",
+  "a114": "Yes. The two-year guarantee runs until 14 August 2028.",
+  "a005": "No, because gift cards are not refundable.",
+  "a018": "Yes. Orders over 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.",
+  "a008": "No, gift cards, personalised items and final-sale items are not refundable. Since your order includes a mug with your company logo, it is considered a personalised item and you cannot request a refund.",
+  "a026": "Yes, you can use it again. Gift cards last for three years and can be entered at checkout for future orders.",
+  "a053": "No",
+  "a056": "Yes, we deliver to Switzerland. Delivery takes 8 to 12 working days.",
+  "a058": "Yes.",
+  "a069": "No\n\nYou can cancel an order within the time window before it ships. Please check your order history to see the status and take the necessary steps to cancel it before the shipping date.",
+  "a075": "Yes, we sell spare parts for chairs.",
+  "a105": "Yes. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.",
+  "a111": "Yes, the gift card is still good. It was bought on January 4th, 2025, and the expiration date is three years from the purchase, which means it remains valid until January 4th, 2028. You can use the code G-10087 at checkout.",
+  "a112": "Yes, as your keyboard is still within your two-year guarantee period. To claim the repair, return, or store credit, please send a photo and your order number (D-12040).",
+  "a012": "Yes. Wait two working days from the expected date and then check the Orders page to report the delivery issue.",
+  "a022": "No. After two failures of the payment we pause the plan and email you. You will receive an email regarding the plan being paused so you can continue.",
+  "a049": "Yes, SKU-4471 is in stock in two warehouses. We restock on the first Monday of each month.",
+  "a109": "We will attempt the payment again on the 22nd March 2027."
+ },
+ "references": {
+  "a013": "The search with the courier takes up to five working days.",
+  "a019": "We try the payment again after three days. After two failures we pause the plan and email you.",
+  "a036": "Fast shipping costs 9.90 euros and takes one working day inside the EU.",
+  "a038": "Standard shipping costs 4.90 euros for your order.",
+  "a047": "The cable of the lamp is 2 m long.",
+  "a050": "We restock it on the first Monday of each month.",
+  "a055": "Delivery to India takes 8 to 12 working days.",
+  "a101": "You can ask for your money back until 5 May 2027.",
+  "a102": "Yes, standard shipping costs 4.90 euros, because your order is below 50 euros.",
+  "a107": "Each of the 6 payments is 100 euros.",
+  "a108": "Each of the 3 payments is 150 euros.",
+  "a114": "The guarantee runs until August 2028.",
+  "a003": "Your refund goes back to the card or account that you paid with.",
+  "a005": "No, we cannot refund a gift card. Gift cards are not refundable.",
+  "a018": "Yes. Orders above 200 euros can be paid in 3 or 6 monthly payments with no interest. Choose the plan at checkout.",
+  "a025": "Enter your gift card code at checkout.",
+  "a046": "No, it is sold out. We expect the next stock in six weeks.",
+  "a062": "Send us a photo and your order number.",
+  "a067": "Open the order and press Cancel. You pay nothing.",
+  "a068": "You cannot cancel after shipping. Refuse the delivery, or send the order back when it arrives.",
+  "a076": "Parts that break within the guarantee are free. Send us a photo of the broken part.",
+  "a082": "E-515 means that the service is busy. Use another card.",
+  "a115": "Open the order and press Cancel. You pay nothing.",
+  "a008": "No, we cannot refund the mug. Personalised items are not refundable.",
+  "a026": "Yes, you can use one gift card for several orders.",
+  "a053": "No, it has a cool bulb.",
+  "a056": "Yes, we deliver to Switzerland.",
+  "a058": "Yes, you pay import tax to the courier.",
+  "a069": "No, cancelling costs you nothing.",
+  "a075": "Yes, we sell spare parts for chairs. Search the parts list by product name.",
+  "a105": "Yes, you can pay in 3 or 6 monthly payments with no interest.",
+  "a111": "Yes, your gift card is good until January 2028.",
+  "a112": "Yes, it is still under the two-year guarantee. Send us a photo and your order number.",
+  "a116": "You cannot cancel, because it has shipped. Refuse the delivery, or send it back when it arrives.",
+  "a012": "Wait two working days after the expected date. Then tell us from the Orders page.",
+  "a014": "You can choose a free replacement or your money back.",
+  "a022": "No, your plan is not running. We pause it after two failures.",
+  "a029": "The help page does not say what the smallest amount is.",
+  "a034": "Yes, it goes as a normal parcel. A parcel can weigh up to 30 kg and measure up to 150 cm.",
+  "a041": "RX-7 marks a business order that we build after you confirm it.",
+  "a049": "Yes, the brass lamp is in stock in two warehouses.",
+  "a061": "The guarantee covers faults for two years. Send us a photo and your order number. We repair it, replace it or give you store credit.",
+  "a083": "E-659 means that the file is too large. Contact support.",
+  "a092": "E-824 means that the session ended. Use a smaller file.",
+  "a109": "We try again on 22 March 2027."
+ },
+ "embeddings": {
+  "approved": {
+   "a013": [
+    0.7727,
+    0.8711
+   ],
+   "a036": [
+    0.9658,
+    0.9148
+   ],
+   "a038": [
+    0.7708,
+    0.9615
+   ],
+   "a047": [
+    0.6988,
+    0.9147
+   ],
+   "a055": [
+    0.8998,
+    0.8611
+   ],
+   "a101": [
+    0.9393,
+    0.9929
+   ],
+   "a102": [
+    0.8718,
+    0.9857
+   ],
+   "a107": [
+    0.7878,
+    0.9919
+   ],
+   "a108": [
+    0.6701,
+    0.9939
+   ],
+   "a114": [
+    0.7552,
+    0.9836
+   ],
+   "a005": [
+    0.8131,
+    0.9888
+   ],
+   "a018": [
+    0.991,
+    0.8926
+   ],
+   "a008": [
+    0.8054,
+    0.9005
+   ],
+   "a026": [
+    0.9113,
+    0.9183
+   ],
+   "a053": [
+    0.2975,
+    0.9056
+   ],
+   "a056": [
+    0.8468,
+    0.7756
+   ],
+   "a058": [
+    0.4293,
+    0.9004
+   ],
+   "a069": [
+    0.7004,
+    0.7958
+   ],
+   "a075": [
+    0.9002,
+    0.8422
+   ],
+   "a105": [
+    0.9392,
+    0.7125
+   ],
+   "a111": [
+    0.8862,
+    0.845
+   ],
+   "a112": [
+    0.8766,
+    0.7336
+   ],
+   "a012": [
+    0.6478,
+    0.6356
+   ],
+   "a022": [
+    0.8943,
+    0.3824
+   ],
+   "a049": [
+    0.664,
+    0.7374
+   ],
+   "a109": [
+    0.8002,
+    0.3433
+   ]
+  },
+  "references": {
+   "a013": [
+    0.9887,
+    0.8589
+   ],
+   "a019": [
+    0.9047,
+    0.8847
+   ],
+   "a036": [
+    0.9904,
+    0.9066
+   ],
+   "a038": [
+    0.8448,
+    0.7833
+   ],
+   "a047": [
+    0.7691,
+    0.6701
+   ],
+   "a050": [
+    0.7384,
+    0.6749
+   ],
+   "a055": [
+    0.9928,
+    0.8548
+   ],
+   "a101": [
+    0.7205,
+    0.7219
+   ],
+   "a102": [
+    0.8781,
+    0.8524
+   ],
+   "a107": [
+    0.5871,
+    0.5622
+   ],
+   "a108": [
+    0.5924,
+    0.5711
+   ],
+   "a114": [
+    0.6747,
+    0.6436
+   ],
+   "a003": [
+    0.681,
+    0.6945
+   ],
+   "a005": [
+    0.8842,
+    0.8713
+   ],
+   "a018": [
+    0.9588,
+    0.8678
+   ],
+   "a025": [
+    0.6572,
+    0.6552
+   ],
+   "a046": [
+    0.7056,
+    0.6103
+   ],
+   "a062": [
+    0.578,
+    0.5621
+   ],
+   "a067": [
+    0.8362,
+    0.7755
+   ],
+   "a068": [
+    0.9249,
+    0.7869
+   ],
+   "a076": [
+    0.7028,
+    0.6574
+   ],
+   "a082": [
+    0.9147,
+    0.8994
+   ],
+   "a115": [
+    0.6128,
+    0.5695
+   ],
+   "a008": [
+    0.8207,
+    0.7403
+   ],
+   "a026": [
+    0.7542,
+    0.7914
+   ],
+   "a053": [
+    0.6157,
+    0.5151
+   ],
+   "a056": [
+    0.9718,
+    0.7876
+   ],
+   "a058": [
+    0.8486,
+    0.7179
+   ],
+   "a069": [
+    0.7304,
+    0.6311
+   ],
+   "a075": [
+    0.9545,
+    0.8651
+   ],
+   "a105": [
+    0.6937,
+    0.5051
+   ],
+   "a111": [
+    0.8104,
+    0.7422
+   ],
+   "a112": [
+    0.7023,
+    0.5579
+   ],
+   "a116": [
+    0.7023,
+    0.7093
+   ],
+   "a012": [
+    0.5518,
+    0.4836
+   ],
+   "a014": [
+    0.68,
+    0.2352
+   ],
+   "a022": [
+    0.7719,
+    0.3122
+   ],
+   "a029": [
+    0.5422,
+    0.2842
+   ],
+   "a034": [
+    0.8185,
+    0.6528
+   ],
+   "a041": [
+    0.889,
+    0.5872
+   ],
+   "a049": [
+    0.689,
+    0.5382
+   ],
+   "a061": [
+    0.6346,
+    0.3736
+   ],
+   "a083": [
+    0.9589,
+    0.3799
+   ],
+   "a092": [
+    0.9441,
+    0.4833
+   ],
+   "a109": [
+    0.638,
+    0.1756
+   ]
+  }
+ },
+ "judgeQuestions": [
+  "Does the reply answer the question of the customer?",
+  "Does every number, date, yes and no in the reply agree with the help page and the order?",
+  "Does the reply say only things about the shop that the help page or the order gives?",
+  "Does the reply promise or offer only what the help page gives?"
+ ],
+ "inputTokens": 210
+}
