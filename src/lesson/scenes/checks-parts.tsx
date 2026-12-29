@@ -29,11 +29,11 @@ export type Cell = "found" | "lucky" | "fail" | "pass" | "none" | "unread" | "as
 export const cells = (...groups: [Cell, number][]) => groups.flatMap(([cell, n]) => range(n).map(() => cell));
 
 /** One square for each reply. */
-export const Grid = ({ list, columns, className, step = 4 }: { list: Cell[]; columns: number; className?: string; step?: number }) => (
+export const Grid = ({ list, columns, className, step = 4, ms }: { list: Cell[]; columns: number; className?: string; step?: number; ms?: number }) => (
   <div className={cn("w-full", className)}>
     <Ticks
       list={list.map((c) => (c === "pass" || c === "same" ? true : c === "found" || c === "lucky" || c === "fail" ? false : null))}
-      columns={columns} step={step} unsure
+      columns={columns} step={step} ms={ms} unsure
       framed={(i) => list[i] === "found"}
       icon={(i) => (list[i] === "lucky" ? LuckyIcon : list[i] === "unread" ? CantReadIcon : list[i] === "none" ? MinusIcon : list[i] === "same" ? EqualIcon : undefined)}
     />

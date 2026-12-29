@@ -10,6 +10,7 @@ import hashlib, json, os, pathlib, random, re, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPLIES = ROOT / "src/data/replies-answers.json"
+CHECKS = ROOT / "src/data/checks.json"
 KEPT = ROOT / "src/data/judge-answers.json"
 SHOWN = ROOT / "src/data/judge.json"
 BUILD = ROOT / "public/data/judge_answers.json"
@@ -220,6 +221,15 @@ for judge in kept["models"]:
 second_model = judges["llama"]["ref"]
 more = {str(k): may_decide(k * second_model["good"], k * len(good), k * second_model["bad"], k * len(bad)) for k in (5, 10)}
 
+# The bad replies of each failure mode: those that code stopped at the fault, and those that each judge fails with the right answer.
+MODES = {"yesno": "wrong yes or no", "rule": "wrong rule", "invented": "not on the page", "promise": "empty promise", "sum": "wrong count"}
+found = {x["name"]: x for x in json.loads(CHECKS.read_text())["byName"]}
+by_name = []
+for mode, name in MODES.items():
+    of_mode = [r for r in bad if mode in r.get("failures", [])]
+    assert len(of_mode) == found[name]["n"], f"{CHECKS.name} counts other replies for {name}. Run measure_checks.py first."
+    by_name.append({"name": name, "n": len(of_mode), "code": found[name]["found"], **{j: count(of_mode, j, "ref") for j in kept["models"]}})
+
 by_id = {r["id"]: r for r in rows}
 
 
@@ -239,6 +249,7 @@ save(SHOWN, {
     "good": len(good), "bad": len(bad), "planted": len(planted),
     "promises": sum(r["fault"] == "promise" for r in planted),
     "judges": judges,
+    "byName": by_name,
     "halves": halves,
     "repair": repair,
     "tries": tries,

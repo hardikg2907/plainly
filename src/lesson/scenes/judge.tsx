@@ -1,6 +1,7 @@
 import { CircleHelpIcon, UserRoundIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { RUBRIC } from "./checks-rubric";
 import { BAD, FOLLOWED, GOOD, GRADED, OURS, PROMPTS, SECOND } from "./judge.data";
 import { Across, fillOf, Fields, Grade, Judge, Stack, Verdict, Who } from "./judge-parts";
 import { Down } from "./parts";
@@ -47,6 +48,9 @@ const PromptParts = ({ added }: { added?: boolean }) => (
   </div>
 );
 
+/** The questions of the rubric that the lesson on graders gave to a model. */
+const FOR_MODEL = RUBRIC.filter((r) => r[2] === "Model").map((r) => r[0]!);
+
 /* ---------- the judge ---------- */
 export function JudgeAsk({ at }: { at: number }) {
   if (at === 0) return (
@@ -76,19 +80,41 @@ export function JudgeAsk({ at }: { at: number }) {
     </Scene>
   );
   if (at === 2) return (
+    <Scene>
+      <Caption>in your app: one judge for each question</Caption>
+      {FOR_MODEL.map((question, i) => (
+        <div key={question} className="sc-in grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-[0.5em] text-left" style={wait(i * 250)}>
+          <Slot>{question}</Slot>
+          <span aria-hidden="true">→</span>
+          <Judge on>judge {i + 1}</Judge>
+        </div>
+      ))}
+    </Scene>
+  );
+  if (at === 3) return (
+    <Scene className="items-center">
+      <Caption>here: one judge for the whole reply</Caption>
+      {FOR_MODEL.map((question, i) => <Slot key={question} ms={i * 120} className="w-full text-left">{question}</Slot>)}
+      <Down ms={400} />
+      <Judge ms={500}>one judge</Judge>
+      <Down ms={600} />
+      <p {...now(true)} className="text-[1.4em]"><Verdict word="PASS or FAIL" label="one answer" ms={700} /></p>
+    </Scene>
+  );
+  if (at === 4) return (
     <Scene className="!text-[1.2em] min-[900px]:!text-[1.5em]">
       <Message>{SHIP.message}</Message>
       <ModelReply text={SHIP.reply} ms={300} />
     </Scene>
   );
-  if (at === 3 || at === 6) return (
+  if (at === 5 || at === 8) return (
     <Scene className="!gap-[0.3em] min-[900px]:!text-[1.1em] min-[1200px]:!text-[1.2em] [&_.t-small]:!leading-[1.22]">
-      <SystemPrompt text={at === 3 ? PROMPTS.page : PROMPTS.ref} />
-      <Sent text={at === 3 ? SHIP.sent.page : SHIP.sent.ref} added={at === 6 ? "The right answer:" : undefined} />
-      <Caption>temperature 0, thinking off</Caption>
+      <p className="t-small"><b className="font-semibold">{at === 5 ? "judge prompt" : "second judge prompt"}</b><span className="text-muted-foreground"> · temperature 0, thinking off</span></p>
+      <SystemPrompt text={at === 5 ? PROMPTS.page : PROMPTS.ref} />
+      <Sent text={at === 5 ? SHIP.sent.page : SHIP.sent.ref} added={at === 8 ? "The right answer:" : undefined} />
     </Scene>
   );
-  if (at === 4) return (
+  if (at === 6) return (
     <Scene className="items-center">
       <PromptParts />
       <Down ms={200} />
@@ -97,7 +123,7 @@ export function JudgeAsk({ at }: { at: number }) {
       <p {...now(true)} className="text-[1.6em]"><Verdict word="PASS" label="verdict" ms={500} /></p>
     </Scene>
   );
-  if (at === 5) return (
+  if (at === 7) return (
     <Scene>
       <HelpPage page={SHIP.page} only={["Standard shipping"]} marks={[{ find: "Shipping is free above 50 euros", tone: "here" }]} />
       <Message>{SHIP.message}</Message>
@@ -151,7 +177,7 @@ export function JudgeKnown({ at }: { at: number }) {
   );
   if (at === 3) return (
     <Scene>
-      <p className="sc-in flex items-center justify-center gap-[0.5em] font-semibold"><UserRoundIcon aria-hidden="true" className="size-[1.8em] shrink-0" />a person who knows the job</p>
+      <p className="sc-in flex items-center justify-center gap-[0.5em] font-semibold"><UserRoundIcon aria-hidden="true" className="size-[1.8em] shrink-0" />your domain expert</p>
       {[true, false, true].map((pass, i) => (
         <div key={i} className="grid w-full grid-cols-[minmax(0,1fr)_8.4em] items-center gap-[0.6em]">
           <BlankCard label="a reply" className="max-w-none" />
@@ -190,6 +216,10 @@ const LAZY = [...range(90).map(() => true), ...range(10).map(() => false)];
 /** The replies that agree stand first, as the picture is about how many they are. */
 const SAME = range(GRADED).map((i) => i < Q.agree);
 const SAY = { good: [90, 0], bad: [10, 0] } as const;
+/** Kappa of the judge that passes everything: what both agree on, less what luck gives, which is the same here. */
+const AGREE_LAZY = SAY.good[0] / LAZY.length;
+const LUCK_LAZY = AGREE_LAZY;
+const KAPPA_LAZY = (AGREE_LAZY - LUCK_LAZY) / (1 - LUCK_LAZY);
 const Sum = ({ name, k, n, ms }: { name: string; k: number; n: number; ms?: number }) => (
   <p {...now(true)} className="sc-in text-[1.3em] font-semibold whitespace-nowrap" style={wait(ms ?? 300)}>{name} = {k} ÷ {n} = {pct(k, n)}%</p>
 );
@@ -229,13 +259,23 @@ export function JudgeRates({ at }: { at: number }) {
       {at === 3 ? <p {...now(true)} className="sc-in font-semibold" style={wait(700)}>of them with <span className="font-mono">FAIL</span>: 0</p> : null}
     </Scene>
   );
-  if (at <= 5) return (
+  if (at === 4) return (
     <Scene>
-      <Fields counts={SAY} lit={(row) => row === (at === 4 ? "good" : "bad")} />
-      {at === 4 ? <Sum name="TPR" k={90} n={90} /> : <Sum name="TNR" k={0} n={10} />}
+      <Caption>the judge that passes everything</Caption>
+      <p {...now(true)} className="sc-in text-[1.6em] font-semibold">kappa = {KAPPA_LAZY}</p>
+      <div className="grid w-full grid-cols-2 gap-[0.6em] pt-[0.6em]">
+        {["good replies stopped", "bad replies passed"].map((mistake, i) => <Slot key={mistake} ms={400 + i * 150} className="flex flex-col items-center gap-[0.2em] !border-dashed"><span>{mistake}</span><b className="text-[1.4em] font-semibold">?</b></Slot>)}
+      </div>
+      <Caption ms={800}>one number for both mistakes</Caption>
     </Scene>
   );
-  if (at === 6) return (
+  if (at <= 6) return (
+    <Scene>
+      <Fields counts={SAY} lit={(row) => row === (at === 5 ? "good" : "bad")} />
+      {at === 5 ? <Sum name="TPR" k={90} n={90} /> : <Sum name="TNR" k={0} n={10} />}
+    </Scene>
+  );
+  if (at === 7) return (
     <Scene>
       <Fields counts={SAY} lit={(row, pass) => (row === "good") === pass} />
       <p {...now(true)} className="sc-in font-semibold" style={wait(300)}>bad ones found: 0 of 10</p>

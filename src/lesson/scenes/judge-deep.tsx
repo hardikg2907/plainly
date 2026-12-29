@@ -1,8 +1,9 @@
-import { CodeIcon, LockIcon, PencilIcon, UserRoundIcon } from "lucide-react";
+import { CodeIcon, CpuIcon, LockIcon, MinusIcon, PencilIcon, UserRoundIcon } from "lucide-react";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BAD, BY_HAND, FEW_LABELS, FOLLOWED, GOOD, GRADED, HALVES, HAND, LIMITS, OTHERS, OURS, PLANTED, PROMISES, PROMISES_REASON, PROMPTS, REPAIR, SECOND, TRIES, WORDINGS } from "./judge.data";
-import { At, Band, fillOf, Fields, Grade, Judge, Limit, Line, Point, SAY_FILL, Stack, Verdict, VerdictKey, Verdicts, Who } from "./judge-parts";
+import { Cross, cells, Grid, Key, Keys, Sample } from "./checks-parts";
+import { BAD, BY_HAND, FEW_LABELS, FOLLOWED, GOOD, GRADED, HALVES, HAND, LIMITS, NOT_ON_PAGE, OTHERS, OURS, PLANTED, PROMISES, PROMISES_REASON, PROMPTS, REPAIR, SECOND, TRIES, WORDINGS, WRONG_RULE } from "./judge.data";
+import { At, Band, Dot, fillOf, Fields, Grade, Judge, Limit, Line, Point, SAY_FILL, Stack, Verdict, VerdictBar, Who } from "./judge-parts";
 import { Down } from "./parts";
 import { Caption, DaysBar, Marked, Message, ModelReply, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, Formula, now, range, Say, Ticks, Title, wait } from "./shapes";
@@ -211,8 +212,7 @@ export function JudgeReal({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <Title className="!mb-0">{NEW} other replies</Title>
-      <div className="w-full max-w-[20em]"><Verdicts list={range(NEW).map((i) => i < PASSED)} columns={16} step={5} /></div>
-      <VerdictKey pass={PASSED} fail={NEW - PASSED} />
+      <VerdictBar pass={PASSED} fail={NEW - PASSED} />
     </Scene>
   );
   if (at === 1) return (
@@ -239,12 +239,12 @@ export function JudgeReal({ at }: { at: number }) {
     <Scene>
       <Line name={`TNR, on ${BAD} bad replies: ${span(Q.badRange)}`} above={<At x={Q.bad / BAD}>{share(Q.bad, BAD)}</At>}>
         <Band from={Q.badRange[0]!} to={Q.badRange[1]!} fill={fillOf(false, true)} />
-        <Point x={Q.bad / BAD} />
+        <Dot x={Q.bad / BAD} />
       </Line>
       <Down ms={100} />
       <Line tall name={`corrected: ${pct(OTHERS.ours.corrected)}%, range ${span(OTHERS.ours.range)}`} above={<At x={OTHERS.ours.corrected}>{pct(OTHERS.ours.corrected)}%</At>}>
         <Band from={OTHERS.ours.range[0]!} to={OTHERS.ours.range[1]!} fill={fillOf(false, true)} ms={200} />
-        <Point x={OTHERS.ours.corrected} />
+        <Dot x={OTHERS.ours.corrected} />
       </Line>
       <Caption>share of the {NEW} replies that is good</Caption>
     </Scene>
@@ -298,7 +298,7 @@ const Rated = ({ name, limit, range: ends, point, fill, ms, below, children }: {
   <Line name={name} below={below} above={limit === undefined ? <p className="t-small absolute right-0 bottom-[0.1em] rounded border border-dashed border-muted-foreground px-[0.4em]">limit: ?</p> : <At x={limit} side="end" className="translate-x-[calc(-100%+1.6em)]">limit {pct(limit)}%</At>}>
     {ends ? <Band from={ends[0]!} to={ends[1]!} fill={fill} ms={ms} /> : null}
     {limit === undefined ? null : <Limit x={limit} />}
-    {point === undefined ? null : <i data-mark={point} aria-hidden="true" className="absolute top-1/2 size-[0.8em] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-card bg-foreground" style={{ left: `${100 * point}%` }} />}
+    {point === undefined ? null : <Dot x={point} />}
     {children}
   </Line>
 );
@@ -309,7 +309,6 @@ const Case = ({ from, to, word }: { from: number; to: number; word: string }) =>
     <span className="t-small text-left font-semibold">{word}</span>
   </div>
 );
-const Halved = ({ x }: { x: number }) => <i data-mark={x} aria-hidden="true" className="absolute top-1/2 size-[0.8em] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-card bg-foreground" style={{ left: `${100 * x}%` }} />;
 const A = HALVES.second.judges.llama, B = HALVES.first.judges.llama;
 const HALF = [
   ["TPR", LIMITS.good, [["A", A.good, HALVES.second.good], ["B", B.good, HALVES.first.good]]],
@@ -363,7 +362,7 @@ export function JudgeAlone({ at }: { at: number }) {
       <Who second />
       {HALF.map(([name, limit, halves]) => (
         <Rated key={name} limit={limit} name={<>{name}: {halves.map(([letter, k, n]) => `${letter} ${share(k, n)}`).join(", ")}</>} below={halves.map(([letter, k, n]) => <At key={letter} x={k / n}>{letter}</At>)}>
-          {halves.map(([letter, k, n]) => <Halved key={letter} x={k / n} />)}
+          {halves.map(([letter, k, n]) => <Dot key={letter} x={k / n} />)}
         </Rated>
       ))}
       <Caption>A: one half. B: the other half.</Caption>
@@ -388,13 +387,13 @@ const TwoJudges = ({ ours, second }: { ours: ReactNode; second: ReactNode }) => 
 const OTHER_FAULTS = PLANTED - PROMISES;
 const PLAN_MARKS = [{ find: PLAN_ADDED, tone: "bad" as const }, { find: "above 200 euros can be split into 3 or 6 monthly payments with no interest", tone: "here" as const }];
 const PlanRight = () => <Slot className="w-full text-left"><span className="text-muted-foreground">the right answer: </span>“{PLAN.right}”</Slot>;
-/** One square for each planted promise: a tick where the judge caught it, and a cross where it passed. */
-const Faults = ({ caught, of, ms, step }: { caught: number; of: number; ms?: number; step?: number }) => <div className="w-full"><Ticks list={range(of).map((i) => i < caught)} columns={of} ms={ms} step={step} /></div>;
+/** One square for each planted promise, with the signs of the lesson on graders: a red cross where the judge caught it, and a dash where it passed. */
+const Faults = ({ caught, of, ms, step }: { caught: number; of: number; ms?: number; step?: number }) => <Grid list={cells(["fail", caught], ["none", of - caught])} columns={of} ms={ms} step={step} />;
 const FaultKey = ({ passed, failed }: { passed?: number; failed?: number }) => (
-  <p className="t-small flex flex-wrap justify-center gap-x-[1.2em]">
-    <Say tone="bad"><b className="font-mono font-semibold">PASS</b>, a miss{passed === undefined ? null : `: ${passed}`}</Say>
-    <Say tone="ok"><b className="font-mono font-semibold">FAIL</b>, caught{failed === undefined ? null : `: ${failed}`}</Say>
-  </p>
+  <Keys>
+    <Key sign={<Sample><MinusIcon aria-hidden="true" className="size-[1em] text-muted-foreground" strokeWidth={3} /></Sample>}><b className="font-mono font-semibold">PASS</b>, a miss{passed === undefined ? null : `: ${passed}`}</Key>
+    <Key sign={<Sample bad><Cross /></Sample>}><b className="font-mono font-semibold">FAIL</b>, caught{failed === undefined ? null : `: ${failed}`}</Key>
+  </Keys>
 );
 export function JudgeBlind({ at }: { at: number }) {
   if (at === 0) return (
@@ -421,7 +420,7 @@ export function JudgeBlind({ at }: { at: number }) {
   );
   if (at === 3) return (
     <Scene>
-      <Title className="!mb-0">{PROMISES} planted promises</Title>
+      <Title className="!mb-0">{PROMISES} of the {PLANTED} planted replies</Title>
       <Who /><Faults caught={0} of={PROMISES} />
       <p className="t-small font-semibold">{PROMISES} times <span className="font-mono">PASS</span></p>
       <div {...now(true)} className="flex w-full flex-col items-center gap-[0.5em]">
@@ -451,7 +450,7 @@ export function JudgeBlind({ at }: { at: number }) {
       ]} /></div>
     </Scene>
   );
-  return (
+  if (at === 6) return (
     <Scene>
       <div className="grid w-full grid-cols-2 items-stretch gap-[0.6em]">
         {(["planted set", "real replies, grades checked"] as const).map((name, i) => (
@@ -461,6 +460,23 @@ export function JudgeBlind({ at }: { at: number }) {
           </div>
         ))}
       </div>
+    </Scene>
+  );
+  return (
+    <Scene>
+      <table className="w-full border-separate text-center tabular-nums" style={{ borderSpacing: "0.25em" }}>
+        <caption className="t-small pb-[0.3em] font-semibold">bad replies that each one finds</caption>
+        <thead><tr><td /><th scope="col" className="t-small font-medium">code</th><th scope="col" className="t-small font-medium"><Who /></th></tr></thead>
+        <tbody>
+          {[WRONG_RULE!, NOT_ON_PAGE!].map((mode) => (
+            <tr key={mode.name}>
+              <th scope="row" className="t-small text-right font-medium">{mode.name}</th>
+              <td className="rounded-md border bg-card py-[0.4em] font-semibold">{mode.code} of {mode.n}</td>
+              <td {...now(true)} className="rounded-md border-[2.5px] border-foreground bg-accent py-[0.4em] font-semibold">{mode.qwen} of {mode.n}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Scene>
   );
 }
@@ -524,6 +540,8 @@ export function JudgeLive({ at }: { at: number }) {
 }
 
 /* ---------- repair ---------- */
+/** The sentence that the new prompt brought. */
+const REASON_SENTENCE = /First write one short sentence[^.]*\./.exec(PROMPTS.reason)![0];
 const R = REPAIR.qwen, S = REPAIR.llama, RG = HALVES.second.good, RB = HALVES.second.bad;
 /** A rate with its sign: a tick reaches the limit, and a cross is under it. */
 const Cell = ({ k, n, limit, ms }: { k: number; n: number; limit: number; ms?: number }) => (
@@ -566,7 +584,7 @@ export function JudgeRepair({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene>
-      <SystemPrompt text={PROMPTS.reason} />
+      <SystemPrompt text={PROMPTS.reason} marks={[{ find: REASON_SENTENCE, tone: "here" }]} />
     </Scene>
   );
   if (at <= 3) return (
@@ -589,7 +607,7 @@ export function JudgeRepair({ at }: { at: number }) {
   return (
     <Scene className="items-center">
       <div {...now(true)} className="flex flex-col items-center gap-[3px]">
-        <div className="sc-drop flex w-[9.5em] items-center justify-center gap-[0.4em] rounded-md border-[2.5px] border-foreground bg-accent py-[0.2em]" style={wait(300)}><LockIcon aria-hidden="true" className="size-[1.1em]" /><span className="t-small font-semibold">shut</span></div>
+        <div className="sc-drop flex w-[9.5em] items-center justify-center gap-[0.4em] rounded-md border-[2.5px] border-foreground bg-accent py-[0.2em]" style={wait(300)}><LockIcon aria-hidden="true" className="size-[1.1em]" /><span className="t-small font-semibold">closed</span></div>
         <Stack n={10} />
       </div>
       <p className="t-small font-semibold">the part to measure on</p>
@@ -622,8 +640,8 @@ export function JudgeReason({ at }: { at: number }) {
 }
 
 /* ---------- when it is too weak ---------- */
-const [STORED, RESULT_ONLY, BOTH_NUMBERS] = WORDINGS.right;
-const [, PASSED_DAYS, ALL_DAYS] = /(\d+) days of (\d+)/.exec(STORED!)!.map(Number);
+const [STORED] = WORDINGS.right;
+const [DAYS_SAID, PASSED_DAYS, ALL_DAYS] = /(\d+) days of (\d+)/.exec(STORED!)!;
 const DAYS_LEFT = /19 days\** remaining/.exec(MAT.reply)![0].replace(/\*/g, "");
 const MODE_NAMES = ["wrong rule", "wrong count", "empty promise"];
 const OLD = TRIES.prompts.ref, NARROW = TRIES.prompts.two;
@@ -643,11 +661,20 @@ const Tried = ({ title, total, rows, ms }: { title: string; total: number; rows:
     </tbody>
   </table>
 );
-const WordCase = ({ answer, word, ms }: { answer: string; word: string; ms: number }) => (
-  <div className="sc-in flex w-full items-center justify-between gap-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.35em] text-left" style={wait(ms)}>
-    <p className="t-small min-w-0 flex-1">“{answer.replace(/\.$/, "")}”</p>
-    <Verdict word={word} right={word === "FAIL"} label="both" />
-  </div>
+/** Three right answers for one bad reply, with what both judges said to each. */
+const Worded = () => (
+  <table className="w-full border-separate text-left" style={{ borderSpacing: "0.15em 0.3em" }}>
+    <thead><tr>{["right answer in the prompt", "both verdicts", "is the verdict right?"].map((head) => <th key={head} scope="col" className="t-small align-bottom font-medium">{head}</th>)}</tr></thead>
+    <tbody>
+      {WORDINGS.right.map((answer, i) => (
+        <tr key={answer} className="sc-in" style={wait(i * 300)}>
+          <td className="t-small rounded-md border bg-card px-[0.5em] py-[0.35em]">“{answer.replace(/^Yes\. |\.$/g, "")}”</td>
+          <td className="px-[0.2em] text-center"><Verdict word={WORDINGS.qwen[i]!} label={null} /></td>
+          <td className="t-small text-center"><Say tone={WORDINGS.qwen[i] === "FAIL" ? "ok" : "bad"}>{WORDINGS.qwen[i] === "FAIL" ? "right" : "wrong"}</Say></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
 );
 export function JudgeWeak({ at }: { at: number }) {
   if (at === 0) return (
@@ -676,24 +703,23 @@ export function JudgeWeak({ at }: { at: number }) {
   if (at === 2) return (
     <Scene className="!gap-[0.3em] leading-snug">
       <ModelReply text={MAT.reply} marks={[{ find: "19 days", tone: "bad" }]} />
-      <Slot className="w-full text-left"><span className="text-muted-foreground">the right answer: </span>“{STORED}”</Slot>
+      <Slot className="w-full text-left"><span className="text-muted-foreground">the right answer: </span>“<Marked text={STORED!} marks={[{ find: DAYS_SAID!, tone: "here" }]} inline />”</Slot>
+      <Caption>marked: the days that passed, not the days left</Caption>
       <TwoJudges ours={<Verdict word={MAT.verdicts.qwen.ref} right={false} ms={400} />} second={<Verdict word={MAT.verdicts.llama.ref} right={false} ms={600} />} />
     </Scene>
   );
   if (at === 3) return (
     <Scene>
       <Slot className="w-full"><span className="t-small text-muted-foreground">the same reply about the desk mat</span><p>“… <Marked text={DAYS_LEFT} marks={[{ find: DAYS_LEFT, tone: "bad" }]} inline /> …”</p></Slot>
-      <DaysBar passed={PASSED_DAYS!} all={ALL_DAYS!} />
+      <DaysBar passed={Number(PASSED_DAYS)} all={Number(ALL_DAYS)} />
       <Caption>three right answers, one run each</Caption>
-      <WordCase answer={STORED!} word={WORDINGS.qwen[0]!} ms={0} />
-      <WordCase answer={RESULT_ONLY!} word={WORDINGS.qwen[1]!} ms={300} />
-      <WordCase answer={BOTH_NUMBERS!} word={WORDINGS.qwen[2]!} ms={600} />
+      <Worded />
     </Scene>
   );
   return (
     <Scene className="items-center">
       <Slot>a reply</Slot>
-      {([[<CodeIcon key="c" aria-hidden="true" className="size-[1.4em] shrink-0" />, "code"], [<Judge key="j">judge</Judge>, "a judge that passed its test"], [<UserRoundIcon key="p" aria-hidden="true" className="size-[1.6em] shrink-0" />, "a person"]] as const).map(([icon, name], i) => (
+      {([[<CodeIcon key="c" aria-hidden="true" className="size-[1.4em] shrink-0" />, "code"], [<CpuIcon key="j" aria-hidden="true" className="size-[1.6em] shrink-0" />, "a judge that passed its test"], [<UserRoundIcon key="p" aria-hidden="true" className="size-[1.6em] shrink-0" />, "a person"]] as const).map(([icon, name], i) => (
         <Fragment key={name}>
           <Down ms={200 + i * 250} />
           <div {...now(i === 2)} className="sc-in flex w-full items-center gap-[0.8em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.8em] py-[0.35em] text-left" style={wait(200 + i * 250)}>
@@ -765,12 +791,21 @@ export function JudgeBias({ at }: { at: number }) {
       <Note ms={800}>the same facts, the same verdict?</Note>
     </Scene>
   );
-  return (
+  if (at === 5) return (
     <Scene className="items-center">
       <Pairing><Card name="text of its own model" picked /><Card name="text of another model" /></Pairing>
       <Down ms={200} />
       <Judge ms={300}>judge</Judge>
-      <Slot on ms={600} className="mt-[0.6em]">a new prompt or model, in the app or in the judge: validate the judge again</Slot>
+      <Slot on ms={600} className="mt-[0.6em]">our small model wrote the replies that it graded</Slot>
+    </Scene>
+  );
+  return (
+    <Scene className="items-center">
+      <Slot>a new prompt or model, in the app or in the judge</Slot>
+      <Down ms={200} />
+      <Judge ms={300}>judge</Judge>
+      <Down ms={400} />
+      <Slot on ms={500}>validate it again on graded replies</Slot>
     </Scene>
   );
 }
