@@ -102,6 +102,7 @@ if os.environ.get("MODEL", "pretend") == "pretend":
 
 def right(case, text):
     """The code check: the first Yes or No that starts a sentence."""
+    # A reply with neither counts as wrong here. A better check has a third result, can’t read.
     found = re.search(r"(?:^|[.!?]\\s+)(yes|no)\\b", text.strip(), re.I)
     return bool(found) and found.group(1).lower() == case["expect"]
 

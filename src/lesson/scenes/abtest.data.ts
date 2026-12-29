@@ -14,7 +14,7 @@ export const COUNTED = { chats: all, solved: all - bad, share: Math.round((100 *
 
 /** Say: thumbs from the users who click. Of 100 users, so many click, and so many of those click "up". */
 const click = [30, 10], up = [70, 80];
-export const THUMBS = { click, up, all: up.map((u, i) => Math.round((u * click[i]!) / 100)) };
+export const THUMBS = { click, up, all: up.map((u, i) => Math.round((u * click[i]!) / 100)), down: up.map((u, i) => Math.round(((100 - u) * click[i]!) / 100)) };
 
 /** Say: a test whose two groups ended with different sizes. */
 const a = 4300, b = 3900;

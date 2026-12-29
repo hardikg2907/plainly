@@ -365,6 +365,7 @@ export const DRILLS: Drill[] = [
       0: "Using one function for the test and for live replies is right. So what differs between them?",
       1: "A short rule that asks for one word is fine here. Look at what goes into the prompt under it.",
       8: "This line calls the judge. Read the prompt that it sends for a graded row.",
+      9: "This counts a verdict that code can’t read as fail. Better give it a third result, can’t read. But it can’t let a bad reply pass.",
     },
     hint: "Write out the prompt for one graded row. Then write it out for a live one. What is missing?",
     then: ["`row.items()` takes every field, also `label`. So in the test the judge reads “label: fail” and can repeat it. A live row has no label, and there the judge must do the work.", "Name the fields that go in: page, message and reply. Then measure TPR and TNR again. Expect lower numbers, and trust them.", "To catch this next time, print the whole prompt of one graded row and read it. A test helps too: change the label of a row, and the prompt must stay the same."],
@@ -417,7 +418,7 @@ export const DRILLS: Drill[] = [
         why: ["A wrong “yes” gets no thumbs down. The user does not know yet that it is wrong.", "The judge holds each picked reply against the rules on the same day. It does not wait for a user to find out.", "The fault shows weeks later, and few report it. The number is late and small."],
         gist: "Nobody notices a wrong answer at once, so a tested judge has to." },
     ],
-    closing: ["Start with a random sample, when the grader can see the failure. When it can’t, ask who can, and count that. Then say what your number still misses."],
+    closing: ["Start with a random sample, when the grader can see the failure. When it can’t, ask who can, and count that. Then say what your number still misses.", "For the emails, also count the rewrites that writers send unchanged. That is [[implicit-feedback|implicit feedback]], and it needs no click."],
   },
   {
     id: "rank-applications", kind: "design", title: "A tool that ranks job applications", minutes: 10, lesson: "abtest", seconds: 600,

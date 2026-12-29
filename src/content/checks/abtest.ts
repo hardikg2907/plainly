@@ -7,10 +7,10 @@ export const cases: Check[] = [
       o("It is fair, as both prompts ran in the same two weeks", "The same weeks take out the sale and the holiday, and not the difference between the two kinds of user."),
       o("It is fair, if both groups have the same number of users", "The same number does not make the groups alike. An app user and a website user can ask other things."),
     ] },
-    { id: "abtest-2", ask: "A chat team looks at its test in 15 user segments. The new prompt is up in one of them, and the team reports that segment. What is wrong?", ok: 1, options: [
-      o("One segment has too few users to show any gain", "A large gain can show in a segment. The fault is that it was picked after the result."),
-      o("With 15 to choose from, one can be up by luck", "Name the segment before the start, or test again on that segment alone."),
-      o("Nothing, as all 15 segments were part of the test", "Being in the test is fine. Choosing which one counts after the result is not."),
+    { id: "abtest-2", ask: "A chat team looks at its test in 15 kinds of user. The new prompt is up in one of them, and the team reports that one. What is wrong?", ok: 1, options: [
+      o("One kind has too few users to show any gain", "A large gain can show in one kind of user. The fault is that it was picked after the result."),
+      o("With 15 to choose from, one can be up by luck", "Name the kind before the start, or test again on that kind of user alone."),
+      o("Nothing, as all 15 kinds were part of the test", "Being in the test is fine. Choosing which one counts after the result is not."),
     ] },
     { id: "abtest-3", ask: "A test ends at its planned size. The range of the gap goes from −0.5 to +3.5 points. What do you report?", ok: 2, options: [
       o("The variant is better, as the gap is 1.5 points", "The range reaches below 0, so a gap like this can come from luck."),

@@ -168,8 +168,8 @@ export function AbHash({ at }: { at: number }) {
           );
         })}
         <div aria-hidden="true" className="relative flex h-[2.2em] border border-foreground">
-          <i className={cn("block w-1/2", fillOf("control").className)} />
-          <i className="block w-1/2 border-l-[2px] border-foreground opacity-40" style={fillOf("variant").style} />
+          <i className={cn("block w-1/2", fillOf("control"))} />
+          <i className={cn("block w-1/2 border-l-[2px] border-foreground", fillOf("variant"))} />
         </div>
         <div className="t-small relative h-[1.3em] text-muted-foreground"><span className="absolute left-0">0</span><span data-mark={HASH.split} className="absolute -translate-x-1/2 font-semibold text-foreground" style={{ left: `${HASH.split}%` }}>{HASH.split}</span><span className="absolute right-0">99</span></div>
         <div className="grid grid-cols-2 text-center">
@@ -213,7 +213,7 @@ export function AbRange({ at }: { at: number }) {
         {([["control", SOLVED], ["variant", REAL.share]] as const).map(([side, v], i) => (
           <Group key={side} side={side} ms={i * 250}>
             <p className="font-semibold">{v}%</p>
-            <div aria-hidden="true" className="flex h-[7em] w-[3em] items-end border-b-[1.5px] border-muted-foreground"><i data-mark={v} className={cn("sc-rise block w-full border border-foreground", fillOf(side).className)} style={{ height: `${v}%`, ...fillOf(side).style, ...wait(300 + i * 250) }} /></div>
+            <div aria-hidden="true" className="flex h-[7em] w-[3em] items-end border-b-[1.5px] border-muted-foreground"><i data-mark={v} className={cn("sc-rise block w-full border border-foreground", fillOf(side))} style={{ height: `${v}%`, ...wait(300 + i * 250) }} /></div>
             <p className="t-small">solved</p>
           </Group>
         ))}
@@ -548,7 +548,7 @@ export function AbGuards({ at }: { at: number }) {
   if (at === 2) return (
     <Scene>
       <Lines series={[...shares(equal), limit(equal)]} {...PERCENT} />
-      <Legend items={[...BOTH, [<Stroke dashed />, `old + ${GUARD.errors} standard errors`]]} />
+      <Legend items={[...BOTH, [<Stroke dashed />, `old + ${GUARD.errors} standard errors of the gap`]]} />
       <p className="t-small">the same test: no stop</p>
       <Hundred n={GUARD.wide} label={`${GUARD.wide} of 100 tests stops`} ms={600} />
       <p {...now(true)} className="t-small font-semibold">about {GUARD.wide} of 100 such tests stops</p>

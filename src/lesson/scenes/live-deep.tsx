@@ -1,7 +1,7 @@
-import { ArrowDownIcon, ArrowUpIcon, BellIcon, ShieldIcon, Undo2Icon, UserRoundIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, BellIcon, CodeIcon, Undo2Icon, UserRoundIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BOTH, CASES, CHOOSE, DAILY, DAY, ERRORS, FELL, GROUP, HAND, JUDGE, JUDGE_QUIET, JUDGED, LESS, LINES, MONTHS, MOVES, MOVING, NAIVE, NORMAL, QUIET, RULES, RUNS, SIZES, SMALL_FALL, TWO_PILES, UNLUCKY, WEEK, WEEKLY, WINDOW } from "./live.data";
+import { BOTH, CASES, CHOOSE, DAILY, DAY, ERRORS, FELL, GROUP, HAND, JUDGE, JUDGE_QUIET, JUDGED, LESS, LINES, MONTHS, MOVES, MOVING, NAIVE, NORMAL, QUIET, RULE_NAMES, RULES, RUNS, SIZES, SMALL_FALL, TWO_PILES, UNLUCKY, WEEK, WEEKLY, WINDOW } from "./live.data";
 import { Days, DAYS, down, Judge, Person, spread, tall } from "./live-parts";
 import { Down, Sheet } from "./parts";
 import { Caption, CaseCard, HelpPage, ModelReply, Scene, Slot, Unread } from "./reply-parts";
@@ -63,7 +63,7 @@ export function LiveWhy({ at }: { at: number }) {
 }
 
 /* ---------- check the test first ---------- */
-const TODAY = range(10).map((i) => ![2, 4, 7, 8].includes(i));
+const TODAY = range(10).map((i) => ![1, 2, 4, 6, 7, 8].includes(i));
 const Grade = ({ ok }: { ok: boolean }) => <Say tone={ok ? "ok" : "bad"}>{ok ? "pass" : "fail"}</Say>;
 const AGAIN = [[true, true], [false, false], [true, false], [true, true]] as const;
 export function LiveTraps({ at }: { at: number }) {
@@ -229,9 +229,9 @@ const days = (day: number) => ({ value: day / SMALL_FALL.day, text: `day ${day}`
 export function LiveFall({ at }: { at: number }) {
   if (at === 0) return (
     <Scene className="text-left">
-      <Sheet head={["rule", "false alarms", "half by day", "9 of 10"]} rows={[[`${WINDOW} days`, RULES[2]!.quiet, RULES[2]!.half, RULES[2]!.nine]]} />
+      <Sheet head={["rule", "false alarms", "half by day", "9 of 10"]} rows={RULES.map((r, i) => [RULE_NAMES[i]!, r.quiet, r.half, r.nine])} lit={2} />
       <Title className="!mb-0 pt-[0.6em]">{WINDOW} days: half of the tries alert by</Title>
-      <div className="w-full"><Bars label="6.5em" room="3.8em" thick="1.4em" gap="0.5em" rows={SIZES.map((n, i) => ({ label: `${n} a day`, ...days(WEEK.days[i]!), tone: i ? "ink" : "quiet" }))} /></div>
+      <div className="w-full"><Bars label="6.5em" room="3.8em" thick="1.4em" gap="0.5em" rows={[MID, BIG].map((n, i) => ({ label: `${n} a day`, ...days(WEEK.days[i + 1]!), tone: "ink" }))} /></div>
     </Scene>
   );
   if (at === 1) return (
@@ -255,7 +255,9 @@ export function LiveFall({ at }: { at: number }) {
 
 /* ---------- when real days differ ---------- */
 const runs = RUNS.map((share, i) => ({ day: i + 1, share }));
-const moved = [{ label: `3 errors, ${BIG} a day`, value: MOVING.quiet[2]! / 100, text: MOVING.quiet[2], tone: "quiet" as const }, { label: `${MOVING.lowerErrors} errors`, value: MOVING.lower[2]! / 100, text: MOVING.lower[2], strong: true }];
+/** The share of the last days together, from the first day that has a full window behind it. */
+const PAST = RUNS.slice(WINDOW - 1).map((_, i) => ({ day: i + WINDOW, share: RUNS.slice(i, i + WINDOW).reduce((sum, share) => sum + share, 0) / WINDOW }));
+const moved = [{ label: `${ERRORS} standard errors`, value: MOVING.quiet[2]! / 100, text: MOVING.quiet[2], tone: "quiet" as const }, { label: `${MOVING.lowerErrors} standard errors`, value: MOVING.lower[2]! / 100, text: MOVING.lower[2], strong: true }];
 export function LiveBreaks({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
@@ -273,11 +275,12 @@ export function LiveBreaks({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene className="text-left">
-      <Days low dots={runs.map((d) => ({ ...d, alert: d.share < LINE }))} levels={[{ at: LINE, label: `3 errors`, kind: "old" }, { at: LINES.lower, label: `${MOVING.lowerErrors} errors`, kind: "alert" }]}>
-        <span className="sc-in absolute -translate-x-1/2" style={{ ...inPlot(44, LINE - 0.5), ...wait(600) }}><ArrowDownIcon aria-label="the line moves down" className="size-[1.4em]" /></span>
+      <Days low dots={PAST} levels={[{ at: LINES.week, label: <>{ERRORS} standard<br />errors</>, kind: "old" }, { at: LINES.lower, label: <>{MOVING.lowerErrors} standard<br />errors</>, kind: "alert" }]}>
+        <span className="sc-in absolute -translate-x-1/2" style={{ ...inPlot(44, LINES.week), ...wait(600) }}><ArrowDownIcon aria-label="the line moves down" className="size-[0.8em]" /></span>
       </Days>
-      <p className="t-small w-full font-semibold">quiet spans of 100 with a false alarm</p>
-      <div className="w-full"><Bars label="8.5em" room="2.4em" thick="1.2em" gap="0.35em" rows={moved} /></div>
+      <Caption>each dot: the last {WINDOW} days together</Caption>
+      <p className="t-small w-full font-semibold">quiet spans of 100 with a false alarm, {BIG} a day</p>
+      <div className="w-full"><Bars label="9.5em" room="2.4em" thick="1.2em" gap="0.35em" rows={moved} /></div>
     </Scene>
   );
   return (
@@ -312,13 +315,21 @@ export function LiveJudge({ at }: { at: number }) {
       <Slot className="!text-center">today’s sample</Slot>
       <Down ms={200} />
       <Box on ms={300} className="flex w-full flex-col items-center gap-[0.35em]">
-        <Judge name="LLM judge: it passed its test" />
+        <Judge name="LLM judge: it passed its test, only just" />
         <Rate name={`TPR ${percent(JUDGE.tpr)}%:`}>passes {percent(JUDGE.tpr)} of 100 good replies</Rate>
         <Rate name={`TNR ${percent(JUDGE.tnr)}%:`}>catches {percent(JUDGE.tnr)} of 100 bad ones</Rate>
       </Box>
     </Scene>
   );
   if (at === 1) return (
+    <Scene>
+      <Judge />
+      <Box ms={200} className="flex w-full items-center justify-between gap-[0.6em] text-left"><p className="t-small font-semibold">decide on one reply alone</p><Say tone="bad">no</Say></Box>
+      <Box ms={500} on className="flex w-full items-center justify-between gap-[0.6em] text-left"><p className="t-small font-semibold">follow a trend over many replies</p><Say tone="ok">yes</Say></Box>
+      <Caption ms={800}>you know both rates: TPR {percent(JUDGE.tpr)}% and TNR {percent(JUDGE.tnr)}%</Caption>
+    </Scene>
+  );
+  if (at === 2) return (
     <Scene className="text-left">
       <div className="flex w-full items-end gap-[0.6em]"><Person name="" /><p className="t-small font-semibold">a person’s grades: {P} good, {BAD} bad</p></div>
       <Whole><Part share={P} dark label={`${P} good`}>{P} good</Part><Part share={BAD} label={`${BAD} bad`}>{BAD}</Part></Whole>
@@ -342,13 +353,13 @@ export function LiveJudge({ at }: { at: number }) {
       <Small ms={900}>filled: <Verdict pass />. {JUDGED.good} + {rounded(JUDGED.bad)} = {SEEN}%</Small>
     </Scene>
   );
-  if (at === 2) return (
+  if (at === 3) return (
     <Scene>
       <Days levels={[{ at: LINES.goal, label: <>from {P}%<br />{rounded(LINES.goal)}%</>, kind: "old" }, { at: LINES.judged, label: <>from {SEEN}%<br />{rounded(LINES.judged)}%</>, kind: "alert" }]} />
       <Small ms={600}>two lines, {MID} a day: from your grades, and from the judge’s own weeks</Small>
     </Scene>
   );
-  if (at === 3) return (
+  if (at === 4) return (
     <Scene>
       <Small>10 quiet spans, {MID} a day. A bell: a false alarm in it.</Small>
       {([[`line from ${P}%`, Math.round(JUDGE.goalQuiet / 10)], ["the judge’s own line", Math.round(JUDGE.quiet / 10)]] as const).map(([name, count], i) => (
@@ -359,7 +370,7 @@ export function LiveJudge({ at }: { at: number }) {
       ))}
     </Scene>
   );
-  if (at === 4) return (
+  if (at === 5) return (
     <Scene>
       <Days fall={FALL} paths={[fallTo(SEEN, percent(JUDGE.after))]} spans={[after]} levels={[{ at: percent(JUDGE.line), label: `line ${percent(JUDGE.line)}%`, kind: "alert" }]} bells={[{ day: FALL + JUDGE.days, label: `day ${JUDGE.days}` }]}>
         <Note day={2} share={SEEN + 4}>judge: {SEEN}%</Note>
@@ -518,7 +529,7 @@ export function LiveKeep({ at }: { at: number }) {
       <Down ms={150} />
       <ModelReply label="say a reply" text="Her email is jo.lee@example.com." marks={[{ find: "jo.lee@example.com", tone: "bad" }]} ms={200} />
       <Down ms={350} />
-      <Box ms={400} on className="flex items-center justify-center gap-[0.5em]"><ShieldIcon aria-hidden="true" className="size-[1.5em]" /><p className="t-small font-semibold">guardrail: a fast check stops it</p></Box>
+      <Box ms={400} on className="flex items-center justify-center gap-[0.5em]"><CodeIcon aria-hidden="true" className="size-[1.5em]" /><p className="t-small font-semibold">guardrail: a fast check stops it</p></Box>
       <Down ms={550} />
       <p className="sc-in flex items-center gap-[0.4em] font-semibold" style={wait(600)}><UserRoundIcon aria-hidden="true" className="size-[1.5em]" />user</p>
       <Down ms={750} />

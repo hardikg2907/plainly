@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowRightIcon, CheckIcon, CopyIcon, EyeIcon, LockIcon, PlusIcon, RepeatIcon, ThumbsDownIcon, ThumbsUpIcon, UserRoundIcon, XIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowRightIcon, CheckIcon, CodeIcon, CopyIcon, EyeIcon, LockIcon, PlusIcon, RepeatIcon, ThumbsDownIcon, ThumbsUpIcon, UserRoundIcon, XIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { APPS, CLICKERS, CLICKS, COMPLAINTS, DAILY, EARLIER, HAND, HOURS, JUDGE_TEST, PER, PUBLISHED, QUIET } from "./live.data";
@@ -212,7 +212,7 @@ export function LiveMoved({ at }: { at: number }) {
         {([["old trace", "30 days"], ["new trace", "14 days"]] as const).map(([name, days], i) => <Box key={name} ms={100 + i * 100} className="t-small"><p className="text-muted-foreground">{name}, its page</p><p>returns: <b className="rounded-[2px] font-semibold outline-2 outline-offset-1 outline-foreground">{days}</b></p></Box>)}
       </div>
       <div className="grid w-full grid-cols-2 items-start gap-[0.6em]">
-        <Parts head="another page text" parts={["pages", "search"]} ms={200} />
+        <Parts head="a different page text" parts={["pages", "search"]} ms={200} />
         <Parts head="same page text" parts={["model", "its servers", "your settings"]} ms={500} />
       </div>
     </Scene>
@@ -258,8 +258,9 @@ const Trace = ({ hidden }: { hidden?: boolean }) => (
     </dl>
   </div>
 );
-/** Say chats: how many replies each one has, and which one is picked. */
-const CHATS = [[3, 1], [2, -1], [4, 2], [3, -1], [2, 0]] as const;
+/** Say chats: how many replies each one has, which one is picked, and a second pick that is left out. */
+const CHATS = [[3, 1, -1], [2, -1, -1], [4, 2, 0], [3, -1, -1], [2, 0, -1]] as const;
+const LIVE_CHECKS = ["days check", "promise check", "order number check", "length check"];
 export function LiveSample({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
@@ -272,14 +273,14 @@ export function LiveSample({ at }: { at: number }) {
     <Scene>
       <Caption>say five chats, each reply a box</Caption>
       <ol className="grid w-full grid-cols-5 items-start gap-[0.4em]">
-        {CHATS.map(([replies, picked], c) => (
+        {CHATS.map(([replies, picked, out], c) => (
           <li key={c} className="flex flex-col gap-[0.25em]">
             <span className="t-small text-muted-foreground">chat {c + 1}</span>
-            {range(replies).map((i) => <span key={i} {...now(i === picked)} className={cn("sc-in block rounded border bg-card px-[0.3em] py-[0.4em]", i === picked && "border-[2.5px] border-foreground bg-accent")} style={wait(c * 90 + i * 60)}>{i === picked ? <span className="t-small block font-semibold">pick</span> : <Unread n={2} />}</span>)}
+            {range(replies).map((i) => <span key={i} {...now(i === picked)} className={cn("sc-in block rounded border bg-card px-[0.3em] py-[0.4em]", i === picked && "border-[2.5px] border-foreground bg-accent", i === out && "border-[1.5px] border-dashed border-foreground")} style={wait(c * 90 + i * 60)}>{i === picked ? <span className="t-small block font-semibold">pick</span> : i === out ? <span className="t-small block leading-tight">left out</span> : <Unread n={2} />}</span>)}
           </li>
         ))}
       </ol>
-      <Small ms={700}>at most one reply from each chat</Small>
+      <Small ms={700}>two picks in one chat: keep one</Small>
     </Scene>
   );
   if (at === 2) return <Scene><Trace /><div className="flex w-full items-center justify-center gap-[0.6em]"><Small>grade it:</Small><Slot ms={700}><Say tone="ok">pass</Say></Slot><span className="t-small">or</span><Slot ms={800}><Say tone="bad">fail</Say></Slot></div></Scene>;
@@ -301,11 +302,11 @@ export function LiveSample({ at }: { at: number }) {
   if (at === 5) return (
     <Scene>
       <Small className="self-start">test case</Small>
-      <CaseCard message="a fixed message" sees="its page" rule="the right answer" />
+      <CaseCard message="a fixed message" sees="its page" rule="the rule of the case" />
       <Small className="self-start pt-[0.6em]">real message</Small>
       <div {...now(true)} className="sc-in w-full rounded-lg border-[1.5px] border-foreground bg-card px-[0.8em] py-[0.45em] text-left" style={wait(300)}>
         <Message>say: “Can I still return it?”</Message>
-        <p className="t-small mt-[0.4em] rounded border border-dashed border-muted-foreground px-[0.5em] text-muted-foreground">right answer: none</p>
+        <p className="t-small mt-[0.4em] rounded border border-dashed border-muted-foreground px-[0.5em] text-muted-foreground">rule: none</p>
       </div>
       <Small ms={600}>grading these: online evaluation</Small>
     </Scene>
@@ -322,8 +323,16 @@ export function LiveSample({ at }: { at: number }) {
           {["the page", "the message", "the reply"].map((part) => <p key={part} className="t-small w-full rounded border bg-card px-[0.3em]">{part}</p>)}
         </Box>
       </div>
-      <Field count={JUDGE_TEST.bad} columns={17} marked={spread(JUDGE_TEST.bad, JUDGE_TEST.caught)} label={`${JUDGE_TEST.caught} of ${JUDGE_TEST.bad} bad replies caught`} className="max-w-[11em]" />
-      <Small ms={800}>in our test: the judge caught {JUDGE_TEST.caught} of {JUDGE_TEST.bad} replies that AI agents graded as bad</Small>
+      <div className="w-full max-w-[28em] text-[0.6em]"><Ticks list={range(JUDGE_TEST.bad).map(() => false)} columns={17} ms={500} step={8} framed={spread(JUDGE_TEST.bad, JUDGE_TEST.caught)} /></div>
+      <Small ms={800}>framed: the judge caught {JUDGE_TEST.caught}. The others: missed.</Small>
+      <Caption ms={900}>in our test: AI agents graded all {JUDGE_TEST.bad} as bad</Caption>
+    </Scene>
+  );
+  if (at === 8) return (
+    <Scene>
+      <Small>code checks on every reply</Small>
+      {LIVE_CHECKS.map((name, i) => <Box key={name} ms={i * 150} className="flex w-full items-center gap-[0.6em]"><CodeIcon aria-hidden="true" className="size-[1.3em] shrink-0" /><span className="t-small font-semibold">{name}</span></Box>)}
+      <Caption ms={700}>count their fails each hour</Caption>
     </Scene>
   );
   const most = Math.max(...HOURS);

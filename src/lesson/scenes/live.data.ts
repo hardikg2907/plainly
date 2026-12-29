@@ -8,6 +8,8 @@ const error = (share: number, graded: number) => Math.sqrt((share * (1 - share))
 /** The line under which the rule sends an alert, for `graded` replies. */
 const lineFor = (graded: number) => NORMAL - ERRORS * error(NORMAL, graded);
 
+export const RULE_NAMES = [`Under ${Math.round(1000 * NAIVE.line) / 10}% on one day`, `One day, ${ERRORS} standard errors`, `${WINDOW} days, ${ERRORS} standard errors`, `${WINDOW} days, 2 standard errors`];
+
 /** Say numbers: 100 graded replies in a day, and a week of them. */
 export const HAND = { graded: 100, error: error(NORMAL, 100), line: lineFor(100), week: 700, weekLine: lineFor(700), busy: [87, 93] };
 /** Say numbers: a language with few graded replies, and its line over 7 days. */
@@ -86,7 +88,7 @@ export const MONTHS = { easy: 95, hard: 70, hardShare: [20, 40] };
 /** Where the lines of the pictures stand, as shares in percent. */
 const at = (share: number, graded: number, errors = ERRORS) => 100 * (share - errors * error(share, graded));
 export const LINES = {
-  day: at(NORMAL, HAND.graded), week: at(NORMAL, HAND.week), lower: at(NORMAL, HAND.graded, MOVING.lowerErrors), one: at(NORMAL, SIZES[0]!),
+  day: at(NORMAL, HAND.graded), week: at(NORMAL, HAND.week), lower: at(NORMAL, HAND.week, MOVING.lowerErrors), one: at(NORMAL, SIZES[0]!),
   few: at(NORMAL, 5 * WINDOW), small: at(NORMAL, CHOOSE[0]!.graded * WINDOW), smaller: at(NORMAL, CHOOSE[1]!.graded * WINDOW),
   week20: at(NORMAL, SIZES[0]! * WINDOW), judged: at(JUDGE.seen, SIZES[1]! * WINDOW), goal: at(NORMAL, SIZES[1]! * WINDOW), group: at(NORMAL, GROUP.own * WINDOW),
 };
