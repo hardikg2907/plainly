@@ -242,7 +242,11 @@ export const WORDS: Word[] = [
   { id: "random-assignment", name: "Random assignment", text: "Chance puts each user into a group, and nobody picks. So apart from the version, the groups differ only by luck." },
   { id: "aa-test", name: "A/A test", text: "An A/B test with the same version in both groups. It shows how far luck alone moves the numbers, and if the split works." },
   { id: "guard-metric", name: "Guard metric", text: "A number that must not get worse while you try to raise the main one, with a limit set before the test. Also called a guardrail metric, which is not a guardrail." },
-  { id: "sample-size", name: "Sample size", text: "The number of users in each group, chosen before the test. A rough rule is 16 × p × (1 − p) ÷ gap², where p is the share now and gap the smallest gain that matters. It aims to see that gain in 8 of 10 tests. It is rough near 0% and 100% with a large gain: take for p the share halfway between old and new there." },
+  { id: "sample-size", name: "Sample size", text: "The number of users in each group, chosen before the test. A rough rule is 16 × p × (1 − p) ÷ gain², where p is the share now and gain the smallest gain that matters. It aims to see that gain in 8 of 10 tests. It is rough near 0% and 100% with a large gain: take for p the share halfway between old and new there." },
+  { id: "primary-metric", name: "Primary metric", text: "The one number that decides a test, chosen before it starts. Also called the main number." },
+  { id: "deflection-rate", name: "Deflection rate", text: "The share of users or chats that end without a person, also called containment rate. Teams count it in different ways, and it also rises when users give up." },
+  { id: "mde", name: "Minimum detectable effect", text: "The smallest gain that a test is sized to see, chosen before it starts. A smaller one needs more users. Often written MDE." },
+  { id: "ratio-mismatch", name: "Sample ratio mismatch", text: "The groups of a test differ in size by more than luck explains. Something then loses users from one side, so the results can’t be trusted. Often written SRM." },
   { id: "peeking", name: "Peeking", text: "Looking at a running test again and again, and stopping at the first winner. It finds winners that are not there." },
   { id: "sequential-test", name: "Sequential test", text: "A test that you may look at while it runs, with a stricter limit that is made for many looks." },
 ];
