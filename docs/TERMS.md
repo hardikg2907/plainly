@@ -206,3 +206,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | synthetic input | `testset`, in “How it works”: an input written for a test | fake message, dimension (for what can differ: `embed` has the dimension of a vector) |
 | severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
 | chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
+| drift | `live`: the messages, pages, model or servers move, and quality moves with them while the code stays the same | |
+| random sample | `live`: a pick by chance in which each reply has the same chance | |
+| online evaluation | `live`: grading live replies, which have no right answer written before. Its popover names offline evaluation | |
+| explicit feedback, implicit feedback | `live`: what users say about a reply, and what they do after it | |
+| alert | `live`: a message that a rule sends to a person | alarm (in text; the build's function keeps its name) |
+| false alarm | `live`: an alert when nothing changed | |
+| standard error | `live`: how far a share moves by luck, after the calculation with 100 replies | |
+| control chart, guardrail | `live`: a popover for the chart; a guardrail is explained as a check that each reply passes before the user sees it | |
