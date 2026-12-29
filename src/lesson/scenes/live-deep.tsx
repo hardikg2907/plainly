@@ -150,7 +150,7 @@ export function LiveLine({ at }: { at: number }) {
   );
   if (at === 4) return (
     <Scene>
-      <Days dots={quiet} levels={[normal, line]} step={40} />
+      <Days dots={quiet} levels={[normal, line]} />
       <Small ms={900}>every day, luck gets one more try</Small>
       <Caption ms={1100}>under the line with no change: a false alarm</Caption>
     </Scene>
@@ -407,7 +407,7 @@ export function LiveGroup({ at }: { at: number }) {
         ))}
       </div>
       <Small ms={700} className="pt-[0.6em]">10 quiet spans: at least one line alerts in {Math.round(GROUP.groupsQuiet / 10)}</Small>
-      <Spans count={Math.round(GROUP.groupsQuiet / 10)} ms={800} />
+      <Spans count={Math.round(GROUP.groupsQuiet / 10)} ms={600} />
     </Scene>
   );
   if (at === 4) return (

@@ -215,7 +215,7 @@ export function LiveMoved({ at }: { at: number }) {
       <Down ms={300} />
       <div className="w-full text-[0.8em]"><Ticks list={range(12).map((i) => i % 3 !== 1)} columns={12} ms={400} step={40} /></div>
       <Down ms={900} />
-      <div className="grid w-full grid-cols-2 gap-[0.6em]">{[0, 1].map((i) => <Box key={i} ms={1000 + i * 150} className="t-small">a group of fails<Unread n={2} className="mt-[0.3em]" /></Box>)}</div>
+      <div className="grid w-full grid-cols-2 gap-[0.6em]">{[0, 1].map((i) => <Box key={i} ms={900 + i * 100} className="t-small">a group of fails<Unread n={2} className="mt-[0.3em]" /></Box>)}</div>
     </Scene>
   );
   return (
