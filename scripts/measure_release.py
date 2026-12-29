@@ -330,7 +330,7 @@ SHOWN.write_text(json.dumps({
     "money": {"page": len(MONEY), "right": [sum(V["read"]["old"][c]) for c in MONEY],
               "allRight": sum(all(V["read"]["old"][c]) for c in CASES)},
     "shown": {"card": reply("new", 3, "a006"), "oldChair": reply("old", 1, "a006"),
-              "unreadRight": reply("new", 2, "a073"), "passedWrong": reply("old", 1, "a022")},
+              "unreadRight": reply("new", 2, "a073"), "passedWrong": reply("old", 1, "a022"), "chairNo": reply("old", 2, "a006")},
     "limit": LIMIT,
     "firstRuns": {g: on_runs(g, range(3), range(3)) for g in ("code", "read")},
     "tries": {g: {"one": with_tries(g, 1), "two": with_tries(g, 2)} for g in ("code", "read")},

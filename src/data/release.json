@@ -259,6 +259,11 @@
    "message": "My instalment payment failed twice. Is my plan still running?",
    "reply": "No, your plan is still running. We try again after three days, and only pause it after two failures.",
    "code": "right"
+  },
+  "chairNo": {
+   "message": "My chair was delivered 40 days ago and I do not like it. Can I get my money back?",
+   "reply": "No, because your chair is not a gift card, personalized item, or final-sale item. However, you have one year from delivery to return it. Please visit our Refund policy page to find the correct link to submit your request.",
+   "code": "right"
   }
  },
  "limit": 7,
