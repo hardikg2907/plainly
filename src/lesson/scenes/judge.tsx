@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { BAD, FOLLOWED, GOOD, GRADED, OURS, PROMPTS, SECOND } from "./judge.data";
 import { Across, fillOf, Fields, Grade, Judge, Stack, Verdict, Who } from "./judge-parts";
 import { Down } from "./parts";
-import { Caption, HelpPage, Message, ModelReply, Quote, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
+import { BlankCard, Caption, HelpPage, Message, ModelReply, Quote, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, now, range, Ticks, Title, wait } from "./shapes";
 
 const { a037: SHIP, a020: BASKET, a058: JAPAN } = FOLLOWED;
@@ -134,11 +134,7 @@ export function JudgeKnown({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene className="items-center">
-      <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.45em] text-left">
-        <p className="t-small text-muted-foreground">a reply</p>
-        <Unread n={2} className="mt-[0.3em] mb-[0.5em]" />
-        <Grade pass={false} />
-      </div>
+      <BlankCard label="a reply" tag={<Grade pass={false} className="mt-[0.5em]" />} />
       <Down ms={200} />
       <Judge ms={300} />
       <Down ms={400} />
@@ -157,8 +153,8 @@ export function JudgeKnown({ at }: { at: number }) {
     <Scene>
       <p className="sc-in flex items-center justify-center gap-[0.5em] font-semibold"><UserRoundIcon aria-hidden="true" className="size-[1.8em] shrink-0" />a person who knows the job</p>
       {[true, false, true].map((pass, i) => (
-        <div key={i} className="grid w-full grid-cols-[1fr_auto] items-center gap-[0.6em]">
-          <Slot><span className="t-small text-muted-foreground">a reply</span><Unread n={2} className="my-[0.3em]" /></Slot>
+        <div key={i} className="grid w-full grid-cols-[minmax(0,1fr)_8.4em] items-center gap-[0.6em]">
+          <BlankCard label="a reply" className="max-w-none" />
           <Grade pass={pass} ms={400 + i * 300} />
         </div>
       ))}
@@ -173,7 +169,7 @@ export function JudgeKnown({ at }: { at: number }) {
   );
   return (
     <Scene className="items-center">
-      <Slot className="w-full"><span className="t-small text-muted-foreground">one reply</span><Unread n={2} className="mt-[0.3em]" /></Slot>
+      <BlankCard label="one reply" />
       <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-x-[0.4em] gap-y-[0.5em]" {...now(true)}>
         <Down ms={200} /><span /><Down ms={200} />
         <Judge ms={300}>judge</Judge><span /><Judge ms={300}>judge</Judge>

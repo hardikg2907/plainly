@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { BAD, BY_HAND, FEW_LABELS, FOLLOWED, GOOD, GRADED, HALVES, HAND, LIMITS, OTHERS, OURS, PLANTED, PROMISES, PROMISES_REASON, PROMPTS, REPAIR, SECOND, TRIES, WORDINGS } from "./judge.data";
 import { At, Band, fillOf, Fields, Grade, Judge, Limit, Line, Point, SAY_FILL, Stack, Verdict, VerdictKey, Verdicts, Who } from "./judge-parts";
 import { Down } from "./parts";
-import { Caption, Marked, Message, ModelReply, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
+import { Caption, DaysBar, Marked, Message, ModelReply, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, Formula, now, range, Say, Ticks, Title, wait } from "./shapes";
 
 const { a097: MAT, pa014: PLAN, a069: CANCEL } = FOLLOWED;
@@ -605,6 +605,7 @@ export function JudgeReason({ at }: { at: number }) {
 
 /* ---------- when it is too weak ---------- */
 const [STORED, RESULT_ONLY, BOTH_NUMBERS] = WORDINGS.right;
+const [, PASSED_DAYS, ALL_DAYS] = /(\d+) days of (\d+)/.exec(STORED!)!.map(Number);
 const MODE_NAMES = ["wrong rule", "wrong count", "empty promise"];
 const OLD = TRIES.prompts.ref, NARROW = TRIES.prompts.two;
 const Tried = ({ title, total, rows, ms }: { title: string; total: number; rows: readonly (readonly [boolean, number, number])[]; ms?: number }) => (
@@ -662,6 +663,7 @@ export function JudgeWeak({ at }: { at: number }) {
   if (at === 3) return (
     <Scene>
       <Slot className="w-full"><span className="t-small text-muted-foreground">the same reply about the desk mat</span><p>“… {/19 days\** remaining/.exec(MAT.reply)![0].replace(/\*/g, "")} …”</p></Slot>
+      <DaysBar passed={PASSED_DAYS!} all={ALL_DAYS!} />
       <Caption>three right answers, one run each</Caption>
       <WordCase answer={STORED!} word={WORDINGS.qwen[0]!} ms={0} />
       <WordCase answer={RESULT_ONLY!} word={WORDINGS.qwen[1]!} ms={300} />
