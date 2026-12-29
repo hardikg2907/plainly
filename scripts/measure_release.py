@@ -268,7 +268,7 @@ SHOWN.write_text(json.dumps({
     "calls": len(CASES) * 3 * 2,
 }, ensure_ascii=False, indent=1) + "\n")
 
-BUILD.write_text(json.dumps({g if g == "code" else "hand": {s: {c: [int(x) for x in V[g][s][c]] for c in CASES} for s in SIDES}
+BUILD.write_text(json.dumps({g if g == "code" else "reading": {s: {c: [int(x) for x in V[g][s][c]] for c in CASES} for s in SIDES}
                              for g in ("code", "read")}, separators=(",", ":")) + "\n")
 
 print(f"{len(CASES)} cases, {len(CASES) * 2 * RUNS} replies")
