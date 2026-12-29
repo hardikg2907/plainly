@@ -63,6 +63,11 @@
   "new": "wnwwwwnrwn"
  },
  "chairPage": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+ "within": {
+  "says": 2,
+  "asksCard": 1
+ },
+ "pausedPage": "# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.",
  "flipRuns": {
   "runs": [
    4,

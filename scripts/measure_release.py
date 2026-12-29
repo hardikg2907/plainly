@@ -296,6 +296,8 @@ def fall_range(grader, draws=10_000):
 LIMIT = round(len(CASES) * 0.10)
 # The money cases are picked after the run, as an example of rules that the old prompt breaks.
 MONEY = ["a005", "a006", "a008", "a009", "a021", "a022", "a043", "a100"]
+# What the replies of the new prompt for the chair say about the window, for the words of the lesson.
+within = [t for t in kept["cases"]["a006"]["new"] if "well within the 30-day window" in t]
 by_three = lambda ahead, behind: [c for c in CASES if sum(V["read"][ahead][c]) - sum(V["read"][behind][c]) >= 3]
 unread = {s: sum(code_check(c, t) == "unread" for c in CASES for t in kept["cases"][c][s]) for s in SIDES}
 marks = {name: {s: "".join(kept["cases"][c][name][s] for c in CASES) for s in SIDES} for name in ("read", "second")}
@@ -319,6 +321,8 @@ SHOWN.write_text(json.dumps({
     "chair": {s: verdicts(s, "a006") for s in SIDES},
     "chairRuns": {s: marks_of(s, "a006") for s in SIDES},
     "chairPage": (PAGES / f"{asked['a006']['page']}.md").read_text().strip(),
+    "within": {"says": len(within), "asksCard": sum("card details" in t for t in within)},
+    "pausedPage": (PAGES / f"{asked['a022']['page']}.md").read_text().strip(),
     "flipRuns": flip_pair(),
     # how often "no failed run of 3" is red for the chair with the old prompt, over every choice of 3 runs
     "chairRed": strict_red,

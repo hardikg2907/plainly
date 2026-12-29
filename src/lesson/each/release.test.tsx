@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { lesson } from "@/content/lessons/release";
-import { ADDED, ASKED, BETTER, BIG, CHAIR, CHAIR_RED, FEW, FIRST, GATE, GRADED, MANY, MONEY, MUST, NEEDED, NIGHT, SCORE, SELF, SHOWN, SIM, TRIES, TYPICAL, UNREAD } from "@/lesson/scenes/release.data";
+import { ADDED, AGREED, ASKED, BETTER, BIG, CHAIR, CHAIR_PAGE, CHAIR_RED, CHAIR_RUNS, FEW, FIRST, GATE, GRADED, HARMED, MANY, MONEY, MUST, NEEDED, NIGHT, PAUSED_PAGE, SCORE, SELF, SHOWN, SIM, TRIES, TYPICAL, UNREAD, WITHIN } from "@/lesson/scenes/release.data";
 import { testLesson } from "./test-lesson";
 
 testLesson(lesson);
@@ -25,6 +25,12 @@ describe("the counts still tell the story of release", () => {
     expect([SHOWN.unreadRight.code, SHOWN.passedWrong.code, SHOWN.card.code, SHOWN.oldChair.code]).toEqual(["unread", "right", "unread", "wrong"]);
     expect(SHOWN.card.reply).toContain("well within the 30-day window");
     expect(SHOWN.card.reply).toContain("card details");
+    expect(WITHIN).toEqual({ says: 2, asksCard: 1 });
+    // The second reply of the old prompt says no, and then allows a year.
+    expect(CHAIR_RUNS.old[1]).toBe(true);
+    expect(CHAIR_PAGE).toContain("30 days");
+    expect(PAUSED_PAGE).toContain("After two failures we pause the plan");
+    expect(AGREED.of).toBe(UNREAD.new + UNREAD.old);
     expect(CHAIR.new.wrong).toBeGreaterThanOrEqual(2 * CHAIR.old.wrong);
     expect(CHAIR.old.wrong).toBeGreaterThan(0);
     expect(CHAIR_RED).toBeGreaterThan(50);
@@ -40,7 +46,7 @@ describe("the counts still tell the story of release", () => {
   });
 
   it("the say numbers give the answers that the words say", () => {
-    expect([MANY.answer, FEW.answer, ASKED.answer, BIG.answer, NIGHT.answer]).toEqual(["can’t tell", "ship", "can’t tell", "can’t tell", "ship"]);
+    expect([MANY.answer, FEW.answer, ASKED.answer, BIG.answer, NIGHT.answer, HARMED.answer]).toEqual(["can’t tell", "ship", "can’t tell", "can’t tell", "ship", "can’t tell"]);
     expect(NIGHT.net).toBeGreaterThan(2 * NIGHT.spread);
   });
 
