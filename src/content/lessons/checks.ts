@@ -455,7 +455,7 @@ for i, name in enumerate(["days", "promise", "length"]):
         `These are our ${N.good} good replies, ${N.real} bad ones and ${N.planted} planted ones. The days check catches little and fails no good one.`,
         `The repaired promise check fails ${REPAIR.here.after.good} of ${N.good} good ones here. It was made from them, so expect worse on new ones.`,
         "The numbers of days were found before, by a pattern. It reads digits and number words up to twelve. It does not read “two weeks” or “thirty days”.",
-        "Press “a right count”. 11 is right, and the check fails it, as no source holds 11.",
+        "A right count can fail too. When 11 days are left, “11 days” is right, and the check fails it, as no source holds 11.",
         "`share_passed` stops with a `ZeroDivisionError` when the check could read no reply. There is no share then.",
       ],
     },

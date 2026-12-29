@@ -467,7 +467,7 @@ print("agreement", agreement(MINE, YOURS), "kappa", round(kappa(MINE, YOURS), 3)
       solution: "def count_names(replies):\n    counts = {}\n    for names in replies:\n        for name in names:\n            counts[name] = counts.get(name, 0) + 1\n    return counts\n\ndef share_failed(replies, kind):\n    of_this_kind = 0\n    failed = 0\n    for reply_kind, names in replies:\n        if reply_kind == kind:\n            of_this_kind += 1\n            if names:\n                failed += 1\n    return failed / of_this_kind\n\ndef worst_first(counts, harm):\n    weight = {}\n    for name in counts:\n        weight[name] = counts[name] * harm[name]\n    return sorted(weight, key=weight.get, reverse=True)\n\ndef by_luck(my_share, your_share):\n    both_pass = my_share * your_share\n    both_fail = (1 - my_share) * (1 - your_share)\n    return both_pass + both_fail\n\ndef kappa(mine, yours):\n    seen = agreement(mine, yours)\n    luck = by_luck(share_of_passes(mine), share_of_passes(yours))\n    return (seen - luck) / (1 - luck)\n",
       then: [
         `These are our ${N} graded replies. They failed in ${pct("direct")}% of the stated messages, ${pct("step")}% with one more step and ${pct("none")}% with no answer.`,
-        "Press “a person who passes all”. They still agree with you on 80%, and their kappa is 0. So agreement alone can look good when a person has checked nothing.",
+        "A person who passes all replies still agrees with you on 80%, and their kappa is 0. So agreement alone can look good when a person has checked nothing.",
         "`kappa` stops with a `ZeroDivisionError` when both pass every reply. Luck is then 1, and no room is left above it.",
       ],
     },
