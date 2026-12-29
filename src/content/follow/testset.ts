@@ -15,9 +15,9 @@ export const round: Round = [
     options: [
       { text: "One domain expert, who then writes the missing sentence", why: "Somebody who knows the job decides, and the rule grows, so the same doubt does not come back." },
       { text: "The most senior person, who decides each case as it comes", why: "A decision that is not written helps one reply only. The next person has the same doubt." },
-      { text: "A vote of the whole team on each reply that they differ on", why: "A vote gives a mark, and not a reason. It is slow, and the next reply needs a new vote." },
+      { text: "A vote of the whole team on each reply that they differ on", why: "A vote gives a grade, and not a reason. It is slow, and the next reply needs a new vote." },
     ],
-    strong: "One person who knows the job decides. Then we add a sentence to the rules, so that such a reply gets one mark next time. I check the agreement on 30 replies or more.",
+    strong: "One person who knows the job decides. Then we add a sentence to the rules, so that such a reply gets one grade next time. I check the agreement on 30 replies or more.",
   },
   {
     ask: "When is the set old?", ok: 2,

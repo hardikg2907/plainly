@@ -22,10 +22,10 @@ export const cases: Check[] = [
       o("No, because every single case has to pass first", "A few cases may never fail, but the point here is where the failures sit."),
       o("Not yet, as this one kind fails 4 times in 10", "The total hides the kind that fails most. Read its failures, and repair it."),
     ] },
-    { id: "testset-5", ask: "Two people mark the same 40 replies and differ on 9. What do you do first?", ok: 0, options: [
+    { id: "testset-5", ask: "Two people grade the same 40 replies and differ on 9. What do you do first?", ok: 0, options: [
       o("Read the 9 together, and add the missing sentences to the rules", "Each difference shows a place where the rule does not say enough. A sentence there settles the next case."),
-      o("Ask the person who marks faster to mark all the others alone", "The rule stays unclear, and only one person’s reading of it is left."),
-      o("Mark all 40 again until the two numbers come closer together", "Marking again with the same rule gives the same doubts."),
+      o("Ask the person who grades faster to grade all the others alone", "The rule stays unclear, and only one person’s reading of it is left."),
+      o("Grade all 40 again until the two numbers come closer together", "Grading again with the same rule gives the same doubts."),
     ] },
     { id: "testset-6", ask: "You switch to a newer model, and all your test cases pass. What is still left to do?", ok: 1, options: [
       o("Nothing, as the cases are built from real failures", "They are built from the failures of the old model. A new one can fail in other ways."),
@@ -42,9 +42,9 @@ export const cases: Check[] = [
       o("Yes, if a second model wrote the inputs", "Whoever writes them, you chose what differs and how often each mix comes."),
       o("Not from this, as we chose the mix", "Synthetic inputs show how the app can fail. Only real messages show how often."),
     ] },
-    { id: "testset-9", ask: "In a chat of six turns, each reply was polite and true. The customer asked for a refund, and left without a yes and without a no. How do you mark the chat?", ok: 0, options: [
+    { id: "testset-9", ask: "In a chat of six turns, each reply was polite and true. The customer asked for a refund, and left without a yes and without a no. How do you grade the chat?", ok: 0, options: [
       o("Fail: the customer got no refund and no clear no", "The customer must get what the rules allow, or a clear and right no. Here they got neither."),
       o("Pass, as no single reply had a wrong fact in it", "Every reply can be true and the chat still fail the customer."),
-      o("Six marks, one for each reply, and no mark for the chat", "Six passes would hide that the customer never got an answer."),
+      o("Six grades, one for each reply, and no grade for the chat", "Six passes would hide that the customer never got an answer."),
     ] },
 ];
