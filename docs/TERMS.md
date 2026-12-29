@@ -222,3 +222,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | true positive rate (TPR), true negative rate (TNR) | `judge`: of the good replies, those that pass. Of the bad ones, those that fail. “Positive” means “pass” | accuracy (for either one), sensitivity, specificity |
 | corrected pass rate | `judge`, in “How it works” |  |
 | length bias (verbosity bias), position bias, self-preference, pairwise comparison | `judge`, in “How it works” |  |
+| release gate | `release`: a check on each change that says if it may ship | |
+| offline eval | `release`: a test on stored cases, before users see the change | |
+| flaky test | `release`: passes in one run and fails in the next | |
+| must-pass case | `release`: a case that may never break, with its own rule | critical test |
+| quality set | `release`: all other cases, which may lose a few | regression set (for this set) |
+| spread | `release`: the square root of the changed cases. `abtest` uses it too | standard error (that is `live`) |
+| power | `release`, with the number of cases | |
+| non-inferiority margin | `release`, with the limit of the gate | |

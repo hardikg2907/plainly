@@ -255,5 +255,13 @@ export const WORDS: Word[] = [
   { id: "position-bias", name: "Position bias", text: "When a judge that compares two replies favors one for the place where it stands, often the first." },
   { id: "pairwise", name: "Pairwise comparison", text: "A judge gets two replies and picks the better one. It tells which version is better, and not whether it is good enough." },
   { id: "self-preference", name: "Self-preference", text: "When a judge marks the text of its own model or family higher than a person would. Studies disagree on how large it is." },
+  { id: "release-gate", name: "Release gate", text: "A check that runs on each change and says if it may ship. It runs test cases, mostly in CI." },
+  { id: "offline-eval", name: "Offline eval", text: "A test on stored cases, before any user sees the change." },
+  { id: "flaky-test", name: "Flaky test", text: "A test that passes in one run and fails in the next, with no change to what it tests." },
+  { id: "must-pass-case", name: "Must-pass case", text: "A test case for something that may never break, with its own strict rule. One broken rule stops the change. Some guides call tests that should nearly always pass regression evals." },
+  { id: "quality-set", name: "Quality set", text: "All other test cases, which measure how good the app is. It may lose a few cases, up to a limit that you write before the run. Some guides say capability evals for a set of harder tasks." },
+  { id: "spread", name: "Spread", text: "The square root of the number of cases that changed. With luck alone, the net of worse minus better stays within about 2 spreads of 0 most of the time." },
+  { id: "power", name: "Power of a test", text: "The chance that a test sees a change that is there. It grows with the number of cases and with the size of the change." },
+  { id: "non-inferiority-margin", name: "Non-inferiority margin", text: "The largest loss that you accept, written before the test. A change passes when its loss surely stays under it." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
