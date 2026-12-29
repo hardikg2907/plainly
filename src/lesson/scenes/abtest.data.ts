@@ -41,6 +41,6 @@ const users = 400, months = 2, each = (users * months) / 2;
 export const MONTHS = { users, each, range: Math.round(200 * Math.sqrt((2 * p * (1 - p)) / each)) };
 
 /** Say: the guard on one day of the test. */
-const day = 4, graded = GUARD.graded * day, old = 4, now = 5;
+const day = 4, graded = GUARD.graded * day, old = 4, now = 11;
 const part = (n: number) => (n / graded) * (1 - n / graded) / graded;
 export const DAY4 = { day, graded, old, new: now, gap: (100 * (now - old)) / graded, limit: (100 * GUARD.errors * Math.sqrt(part(old) + part(now))).toFixed(1) };
