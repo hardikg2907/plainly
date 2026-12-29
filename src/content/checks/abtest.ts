@@ -22,29 +22,29 @@ export const cases: Check[] = [
       o("About nine times as many users are needed", "The gain is in the rule twice: 3 × 3 = 9 times as many users."),
       o("The same number, as the share now does not change", "A smaller gain is harder to tell from luck, so it needs many more users."),
     ] },
-    { id: "abtest-5", ask: "A new prompt raises the main number by 4 points at the planned end. The graded sample now finds refunds that the shop does not give, past the limit. What do you do?", ok: 2, options: [
+    { id: "abtest-5", ask: "A new prompt raises the main number by 4 points at the planned end. In the graded sample, empty promises of a refund are past the limit. What do you do?", ok: 2, options: [
       o("Ship it, since the main number rose by 4 points", "The guard is there for this case. A main number can rise while replies do harm."),
       o("Ship it, and raise the limit of the guard to match", "A limit that moves after the result is no limit."),
       o("Hold it back, and repair the reply before a new test", "The guard says what the gain broke. Repair it, and test again."),
     ] },
-    { id: "abtest-6", ask: "Half of your users come back in the first week. A teammate lets chance pick a version at each chat. What do you change?", ok: 0, options: [
-      o("Give each user one version, by a hash of the id", "A user then meets one version, and you can say which one did what."),
-      o("Nothing, as chance also splits the chats in half", "The chats split in half, but one user meets both versions, and their chats are not separate results."),
-      o("Count each chat once, so that all count the same", "Chats of one user are alike, so counting chats finds winners that are not there."),
+    { id: "abtest-6", ask: "A test splits users half and half. At the end, one group has 5,000 users and the other 4,300. The variant is well ahead. What do you do?", ok: 0, options: [
+      o("Trust no result yet, and find where users are lost", "700 apart is far more than luck gives for half and half. The lost users may be the unhappy ones."),
+      o("Ship it, as more than 9,000 users are plenty", "Many users do not help when one group has lost some of its users."),
+      o("Cut the larger group to 4,300 by chance, and read it", "Cutting by chance does not bring back the lost users, who may differ from the rest."),
     ] },
-    { id: "abtest-7", ask: "A colleague stops each test as soon as the range lies above 0. Many wins then vanish after release. Why?", ok: 2, options: [
-      o("The test set was too small to predict what users do", "The test set does not take part here. The stop rule chose the good days."),
-      o("The users changed their minds after the release", "Nothing about the users needs to change. Luck made some days look good."),
-      o("Stopping at the first good day picks out luck", "Each look is one more chance for a winner that luck made, and later days take it back."),
+    { id: "abtest-7", ask: "A test ends at its planned size with “can’t tell”. The variant is a little ahead, and a colleague wants one more week. What do you say?", ok: 2, options: [
+      o("Yes, as more users can only make the result exact", "You add the week because of what you saw, so this is one more look with a new chance for luck."),
+      o("Yes, and stop on the first day that it wins", "That is a daily look with no end. Sooner or later luck gives a winner."),
+      o("No, stop as planned and decide with what you have", "Keep the old version, unless the new one is cheaper or simpler. A gain, if there is one, is likely small."),
     ] },
-    { id: "abtest-8", ask: "An internal tool has 120 users. You want to know if a new prompt helps them. What do you do?", ok: 0, options: [
-      o("Run the test set, read replies, and ask some users", "With 60 users a side, only a huge gain would show. Reading and asking tell you more."),
-      o("Run an A/B test for a month, and ship the leader", "A month adds no users, and the leader with so few users is mostly luck."),
-      o("Count every chat, so that the test has more results", "Chats of one user are not new users. This finds winners that are not there."),
+    { id: "abtest-8", ask: "At the planned end, a new model wins on the main number. A chat now costs twice as much. The limit of the cost guard was 20% more. What do you do?", ok: 0, options: [
+      o("Hold it back, as it broke a limit that you set", "The guard is there for this case. Make the new model cheaper, and test again."),
+      o("Ship it, since the main number rose at the end", "The main number says nothing about cost. That is why cost had its own limit."),
+      o("Raise the limit to fit, as the gain is worth it", "A limit that moves after the result is no limit."),
     ] },
-    { id: "abtest-9", ask: "The test set says the new prompt is better. A full A/B test, run to the end, says it is worse for users. Which do you trust on that?", ok: 1, options: [
-      o("The test set, as its cases have known right answers", "It asks if a reply is good on its own messages. It can’t show what users do next."),
-      o("The A/B test, and then read replies to find why", "It counted real users. The replies then show what the test set did not ask."),
-      o("Neither, so ship it and watch for complaints", "A full test showed harm. Shipping and waiting lets users meet it first."),
+    { id: "abtest-9", ask: "Your change touches a return form that 1 user in 20 opens. All users are in the test, and it says “can’t tell”. What do you change next time?", ok: 1, options: [
+      o("Keep all users, and wait for the range to clear 0", "Waiting for a winner is peeking, and the other users still hide the gain."),
+      o("Count only the users who open the form", "The other 19 in 20 get nothing new, so they hide the gain."),
+      o("Count each time the form is opened, for more results", "Openings by one user are not new users. Counting them finds gaps that are luck."),
     ] },
 ];

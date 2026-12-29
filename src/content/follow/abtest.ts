@@ -7,7 +7,7 @@ export const round: Round = [
   {
     ask: "Only 300 users will see the change in your test. What do you do?", ok: 1,
     options: [
-      { text: `A test with ${FEW.each} users a side, and ship the leader`, why: `Luck moves the gap by about ${luck} points with ${FEW.each} in each group, so the leader can be either one.` },
+      { text: `A test with ${FEW.each} users in each group, and ship the leader`, why: `Luck moves the gap by about ${luck} points with ${FEW.each} in each group, so the leader can be either one.` },
       { text: "No A/B test for a small change: test set, replies, some users", why: "Such a test sees only very large gains. Reading and asking show more." },
       { text: "Count each chat, so that 300 users give many more results", why: "Chats of one user are not new users. Counting them finds winners that are not there." },
     ],
