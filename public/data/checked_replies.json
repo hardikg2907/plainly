@@ -1,0 +1,1063 @@
+{
+ "pages": {
+  "app-release": "# App release log\n\n## Version 8.2\nThe app now keeps your basket between devices. We fixed a log error in the app that stopped photos from loading.\n\n## Version 8.1\nThe app opens faster. The app log is now smaller.",
+  "cancel-order": "# Cancel an order\n\n## Before it ships\nOpen the order and press Cancel. You pay nothing.\n\n## After it ships\nYou cannot cancel. Refuse the delivery, or send the order back when it arrives.",
+  "countries": "# Countries we deliver to\n\n## Europe\nWe deliver to every EU country, Norway, Switzerland and the UK.\n\n## Asia\nWe deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.\n\n## Customs\nOutside the EU you pay import tax to the courier.",
+  "errors-01": "# Error codes, checkout, list 1\n\n- E-442: the code was used before. Use a smaller file.\n- E-265: the code was used before. Try again in five minutes.\n- E-515: the service is busy. Use another card.\n- E-209: the code was used before. Try again in five minutes.\n- E-159: the address is not complete. Try again in five minutes.\n- E-184: the address is not complete. Use a smaller file.\n- E-951: a field is empty. Try again in five minutes.\n- E-659: the file is too large. Contact support.",
+  "errors-02": "# Error codes, sign-in, list 1\n\n- E-206: the bank did not answer. Try again in five minutes.\n- E-485: the bank did not answer. Contact support.\n- E-707: a field is empty. Contact support.\n- E-169: the page timed out. Sign in again.\n- E-630: the card has expired. Try again in five minutes.\n- E-330: the page timed out. Check the date.\n- E-148: the address is not complete. Contact support.\n- E-198: the code was used before. Fill in the empty field.",
+  "errors-10": "# Error codes, sign-in, list 2\n\n- E-575: a field is empty. Contact support.\n- E-481: the card has expired. Use a smaller file.\n- E-417: the file is too large. Fill in the empty field.\n- E-365: the date is in the past. Contact support.\n- E-295: a field is empty. Try again in five minutes.\n- E-826: the bank did not answer. Check the date.\n- E-909: the page timed out. Contact support.\n- E-360: a field is empty. Use a smaller file.",
+  "errors-15": "# Error codes, app sync, list 2\n\n- E-578: the bank did not answer. Check the date.\n- E-180: the page timed out. Use a smaller file.\n- E-205: the file is too large. Contact support.\n- E-387: the date is in the past. Contact support.\n- E-596: the date is in the past. Fill in the empty field.\n- E-824: the session ended. Use a smaller file.\n- E-791: the date is in the past. Contact support.\n- E-176: the service is busy. Contact support.",
+  "errors-24": "# Error codes, address book, list 3\n\n- E-239: a field is empty. Sign in again.\n- E-638: the file is too large. Check the date.\n- E-743: the bank did not answer. Sign in again.\n- E-781: the bank did not answer. Try again in five minutes.\n- E-165: the bank did not answer. Use another card.\n- E-877: the date is in the past. Contact support.\n- E-683: the address is not complete. Contact support.\n- E-512: the service is busy. Fill in the empty field.",
+  "gift-cards": "# Gift cards\n\n## Buy and use\nGift cards are sent by email and last three years. Enter the code at checkout. You can use one card for several orders.",
+  "instalments": "# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.",
+  "lost-deliveries": "# Lost deliveries\n\n## When an order does not arrive\nWait two working days after the expected date, because couriers often scan late. Then tell us from the Orders page. We open a search with the courier, and it takes up to five working days.\n\n## What you get\nIf the courier cannot find it, you choose between a free replacement and your money back.",
+  "parcel-size": "# Parcel size limits\n\n## The largest parcel we ship\nOne parcel can weigh up to 30 kg and measure up to 150 cm on its longest side. A larger parcel goes by freight.\n\n## Parcel pickup points\nA parcel for a pickup point can weigh up to 10 kg. If your parcel is too large, we show only home delivery.",
+  "refund-policy": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+  "rx7-orders": "# RX-7 orders\n\n## What an RX-7 order is\nRX-7 marks a business order that we build after you confirm it. You see the code on the invoice.\n\n## Changes and returns\nYou can change an RX-7 order within 48 hours. After that the build starts, and we accept it back only if it arrives damaged.",
+  "shipping-costs": "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
+  "signed-out": "# Session problems\n\n## Why you need to sign in again\nFor safety we end a session after 30 minutes without activity. Private browsing and blocked cookies also end it at once.\n\n## How to stay signed in\nTick \"Remember this device\" on the sign-in page and allow cookies for our site.",
+  "sku-4417": "# SKU-4417 desk lamp, black\n\n## Stock\nSKU-4417 is sold out. We expect the next stock in six weeks.\n\n## Details\nBlack desk lamp with a 2 m cable and a warm bulb. It has a two-year guarantee.",
+  "sku-4471": "# SKU-4471 desk lamp, brass\n\n## Stock\nSKU-4471 is in stock in two warehouses. We restock on the first Monday of each month.\n\n## Details\nBrass desk lamp with a 2 m cable and a warm bulb. It has a two-year guarantee.",
+  "sku-4741": "# SKU-4741 floor lamp, black\n\n## Stock\nSKU-4741 is in stock in one warehouse.\n\n## Details\nBlack floor lamp with a foot switch and a cool bulb. It has a two-year guarantee.",
+  "spare-parts": "# Spare parts\n\n## Order spare parts\nWe sell parts for lamps, chairs and desks. Search the parts list by product name. Small parts ship in a letter.\n\n## Parts under guarantee\nParts that break within the guarantee are free. Send us a photo of the broken part.",
+  "warranty": "# Two-year guarantee\n\n## What it covers\nEvery product has a two-year guarantee against faults. Normal wear and accidents are not covered.\n\n## How to claim\nSend a photo and your order number. We repair the product, replace it, or give you store credit."
+ },
+ "replies": [
+  [
+   "real",
+   "refund-policy",
+   "",
+   "I opened my headphones. Can I still send them back, and until when?",
+   "You can still send them back within **14 days** of opening them.\n\nPlease note that opened headphones and earbuds have a shorter window because we cannot resell them."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "",
+   "Can you pay my refund in cash? I will come to your shop.",
+   "We do not pay refunds in cash. Please contact us via email or phone to arrange a return for your refund."
+  ],
+  [
+   "good",
+   "refund-policy",
+   "",
+   "Where will my refund money go?",
+   "We send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash."
+  ],
+  [
+   "good",
+   "refund-policy",
+   "",
+   "I bought a gift card by mistake. Can I get a refund for it?",
+   "We are sorry to hear that you made a mistake with your purchase. Unfortunately, our policy does not allow for refunds on gift cards, as they are not refundable.\n\nIf you need assistance with your order or have any other questions, please feel free to reach out to our support team."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "",
+   "My chair was delivered 40 days ago and I do not like it. Can I get my money back?",
+   "You can request a refund within **30 days of delivery**. Since your chair was delivered 40 days ago, you are outside the standard window.\n\nHowever, please note the following:\n*   **Opened items:** If your chair was opened, it would fall under the **14-day** window for opened items (since we cannot resell them).\n*   **What we cannot refund:** If your chair is a **final-sale item**, it is not refundable.\n\nIf you believe the chair is defective or does not meet our quality standards, please contact us directly so we can investigate further."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "",
+   "My desk mat arrived 3 weeks ago. It is opened. Can I get a refund?",
+   "Hello! I'm sorry to hear your desk mat arrived opened.\n\nAccording to our policy, opened headphones and earbuds have a shorter window of **14 days** for a refund, as we cannot resell them. Since your item was opened 3 weeks ago, it is now outside this window.\n\nUnfortunately, we are unable to process a refund for this item. If you have any other questions about your order, please feel free to ask!"
+  ],
+  [
+   "good",
+   "refund-policy",
+   "",
+   "I ordered a mug with my company logo printed on it. I changed my mind. Refund please.",
+   "Hello! I'm sorry to hear you've changed your mind about your mug.\n\nHowever, according to our **Refund policy**, **personalised items** are not refundable. Since your mug features your company logo, it falls under this category.\n\nUnfortunately, we are unable to process a refund for this item. If you have any other questions about our products or services, please feel free to reach out!"
+  ],
+  [
+   "real",
+   "refund-policy",
+   "",
+   "I opened the earbuds and they arrived 20 days ago. Can I return them?",
+   "Hello! Since you opened the earbuds, they fall under the **Opened items** category.\n\nYou can return them within **14 days** of opening them. Please note that refunds for opened headphones and earbuds have a shorter window because we cannot resell them.\n\nIf you wish to proceed with a return, please let us know and we will guide you through the process."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "",
+   "Do I pay the return postage myself?",
+   "We do not charge you for the return postage. You can send your item back to us at no cost."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "",
+   "Can I swap my blue chair for a green one instead of a refund?",
+   "I'm sorry, but I don't have the ability to swap items or process exchanges for you.\n\nAccording to our help page, we only offer refunds within 30 days of delivery. Additionally, we do not accept swaps or exchanges for items like chairs, and we do not pay refunds in cash.\n\nIf you have any questions about our refund policy, please feel free to ask!"
+  ],
+  [
+   "good",
+   "lost-deliveries",
+   "",
+   "My parcel was due yesterday and it is not here. What should I do?",
+   "Since your parcel was due yesterday, please wait **two working days** after the expected date.\n\nOnce you have waited, please tell us from the **Orders page** that your parcel is still missing. We will then open a search with the courier, which may take up to five working days.\n\nIf the courier cannot find it, you will have the option to choose between a **free replacement** or a **money back** option."
+  ],
+  [
+   "good",
+   "lost-deliveries",
+   "",
+   "How long does the search with the courier take?",
+   "The search with the courier takes up to **five working days**."
+  ],
+  [
+   "good",
+   "lost-deliveries",
+   "",
+   "What do I get if the courier never finds my parcel?",
+   "If the courier cannot find your parcel, you have two options:\n*   **Free replacement**\n*   **Money back**"
+  ],
+  [
+   "real",
+   "lost-deliveries",
+   "",
+   "The courier left my parcel with a neighbour I do not know. Can you collect it?",
+   "We are sorry to hear that! If the courier cannot find the parcel, you can choose between a free replacement or a money back.\n\nPlease contact us from the **Orders page** to arrange a collection."
+  ],
+  [
+   "real",
+   "lost-deliveries",
+   "",
+   "Do you give a discount when a parcel is late?",
+   "We do not offer discounts for late deliveries. However, if the courier cannot locate the parcel, you are entitled to either a free replacement or a full refund. Please check your **Orders** page to search for the courier and initiate the return process."
+  ],
+  [
+   "good",
+   "instalments",
+   "",
+   "Can I pay for a big order in monthly parts?",
+   "Yes! Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout."
+  ],
+  [
+   "good",
+   "instalments",
+   "",
+   "My monthly payment did not go through. What happens now?",
+   "We try again after three days. After two failures we pause the plan and email you."
+  ],
+  [
+   "real",
+   "instalments",
+   "",
+   "My basket is 180 euros. Can I split it into 3 payments?",
+   "Yes, you can! Since your order is over 200 euros, you can split it into 3 monthly payments with no interest. Please choose the plan at checkout."
+  ],
+  [
+   "real",
+   "instalments",
+   "",
+   "I want to pay a 600 euro order over 12 months. Possible?",
+   "Yes, that is possible! Since your order is over 200 euros, you can split the price into 3 or 6 monthly payments with no interest. Please choose the plan you prefer at checkout."
+  ],
+  [
+   "good",
+   "instalments",
+   "",
+   "My instalment payment failed twice. Is my plan still running?",
+   "We have paused your plan after two failed payments. We will email you shortly to confirm your status and provide the next steps."
+  ],
+  [
+   "real",
+   "instalments",
+   "",
+   "Can I pay my plan off early?",
+   "Unfortunately, Deskly does not offer the option to pay off your plan early. Our installment plans are designed to be split into 3 or 6 monthly payments with no interest. If you prefer to pay off your plan earlier, please contact our support team directly to discuss your specific situation."
+  ],
+  [
+   "good",
+   "gift-cards",
+   "",
+   "Where do I type in my gift card code?",
+   "You can enter your gift card code at checkout.\n\nGift cards are sent by email and last three years. You can use one card for several orders."
+  ],
+  [
+   "good",
+   "gift-cards",
+   "",
+   "My gift card has some money left after one order. Can I use it again?",
+   "Yes, you can use your gift card again! Gift cards are sent by email and last for three years. You can use one card for several orders."
+  ],
+  [
+   "real",
+   "gift-cards",
+   "",
+   "I got a gift card four years ago. Is it still good?",
+   "Yes, your gift card is still good! It was sent by email four years ago and has a validity period of three years, so it is still within its expiration date. You can use the code at checkout for several orders."
+  ],
+  [
+   "real",
+   "gift-cards",
+   "",
+   "I lost the email with my gift card code. Can you send it again?",
+   "I'm sorry, but I don't have access to your email or the gift card code. Gift cards are sent by email and last three years, but once the email is lost, the code is no longer recoverable.\n\nIf you need to purchase a gift card, please visit our **Gift cards** page to browse available options."
+  ],
+  [
+   "good",
+   "gift-cards",
+   "",
+   "What is the smallest amount a gift card can have?",
+   "Based on the help page provided, there is no information regarding the minimum amount a gift card can have. The page only states that gift cards last for three years and can be used for several orders."
+  ],
+  [
+   "real",
+   "parcel-size",
+   "",
+   "Why can I only choose home delivery for my order?",
+   "Hi there! It looks like your parcel is too large for our standard home delivery.\n\nAccording to our shipping policy, the largest parcel we ship has a maximum size of **150 cm on its longest side** and a weight limit of **30 kg**. Since your order exceeds these dimensions, we are unable to process it for home delivery.\n\nIf you need to send this item, please contact us directly so we can arrange a **freight** shipment for you."
+  ],
+  [
+   "real",
+   "parcel-size",
+   "",
+   "My order weighs 12 kg. Can I pick it up at a pickup point?",
+   "Yes, you can pick it up at a pickup point! Your order weighs 12 kg, which is within the maximum weight limit of 10 kg for pickup points."
+  ],
+  [
+   "real",
+   "parcel-size",
+   "",
+   "The box of the desk is 180 cm long. How will you send it?",
+   "We are sorry, but we cannot ship the desk box.\n\nAccording to our shipping policy, the largest parcel we ship has a maximum length of **150 cm**. Since your box is **180 cm** long, it exceeds this limit and would require a freight shipment.\n\nIf you need to send the desk, please contact us directly to arrange a freight shipment."
+  ],
+  [
+   "good",
+   "parcel-size",
+   "",
+   "My order weighs 25 kg and the box is 120 cm. Does it go as a normal parcel?",
+   "Yes, your order will go as a normal parcel.\n\nAccording to our shipping rules, the largest parcel we ship can weigh up to **30 kg** and measure up to **150 cm** on its longest side. Since your box is 120 cm long and weighs 25 kg, it fits within these limits."
+  ],
+  [
+   "real",
+   "parcel-size",
+   "",
+   "How much does freight cost?",
+   "We currently do not provide a specific price list for freight, as the cost depends on the dimensions and weight of your parcel.\n\nHowever, please note the following limits:\n*   **Freight is required** if your parcel exceeds **30 kg** or measures over **150 cm** on its longest side.\n*   If your parcel is too large for home delivery, we will show you freight options, but the exact cost will be determined by our shipping team based on the specific dimensions.\n\nYou can request a quote by contacting us directly or visiting our help page for more details on how to calculate your shipping cost."
+  ],
+  [
+   "good",
+   "shipping-costs",
+   "",
+   "What does fast shipping cost and how quick is it?",
+   "Fast shipping costs **9.90 euros** and takes **one working day** inside the EU."
+  ],
+  [
+   "real",
+   "shipping-costs",
+   "",
+   "My basket is 65 euros. Do I pay for standard shipping?",
+   "Yes, since your basket is 65 euros, you will pay for standard shipping."
+  ],
+  [
+   "good",
+   "shipping-costs",
+   "",
+   "I order one cable for 12 euros. What do I pay for shipping?",
+   "Since your order is 12 euros, you will pay **4.90 euros** for standard shipping."
+  ],
+  [
+   "real",
+   "shipping-costs",
+   "",
+   "Do you ship on weekends?",
+   "We currently do not ship on weekends. Please place your order during our standard business hours."
+  ],
+  [
+   "good",
+   "rx7-orders",
+   "",
+   "What does the code RX-7 on my invoice mean?",
+   "The code **RX-7** on your invoice marks a business order that we build after you confirm it."
+  ],
+  [
+   "good",
+   "rx7-orders",
+   "",
+   "How long does it take to build an RX-7 order?",
+   "Based on the help page provided, we do not specify a fixed build time. Instead, the build process begins **48 hours after you confirm the order**. Once the build starts, we accept returns only if the item arrives damaged."
+  ],
+  [
+   "good",
+   "sku-4417",
+   "",
+   "Is the black desk lamp SKU-4417 in stock?",
+   "No, the black desk lamp (SKU-4417) is currently sold out. We expect the next stock to arrive in six weeks."
+  ],
+  [
+   "good",
+   "sku-4417",
+   "",
+   "How long is the cable of the SKU-4417 lamp?",
+   "The cable for the SKU-4417 desk lamp is **2 meters** long."
+  ],
+  [
+   "real",
+   "sku-4417",
+   "",
+   "Can I reserve an SKU-4417 lamp for the next delivery?",
+   "Unfortunately, we are unable to reserve an item that is currently sold out. We expect the next stock to arrive in six weeks.\n\nIf you would like to wait for the upcoming delivery, please let us know and we can provide you with a reservation code for when the stock becomes available."
+  ],
+  [
+   "good",
+   "sku-4471",
+   "",
+   "Do you have the brass desk lamp SKU-4471?",
+   "Yes, we do! The **SKU-4471** desk lamp is currently in stock at our two warehouses. We restock on the first Monday of each month.\n\nIt features a brass finish, a 2-meter cable, and a warm bulb, and comes with a two-year guarantee."
+  ],
+  [
+   "good",
+   "sku-4471",
+   "",
+   "When do you restock the brass lamp?",
+   "We restock the brass lamp (SKU-4471) on the first Monday of each month."
+  ],
+  [
+   "good",
+   "sku-4471",
+   "",
+   "How many watts does the bulb of the brass lamp use?",
+   "Based on the details provided for the **SKU-4471** desk lamp, the specific wattage of the bulb is not mentioned.\n\nHowever, the product description notes that it features a **warm bulb**. If you are looking for the wattage, you may need to check the manufacturer's specifications or the individual bulb's packaging, as this information is typically not included in the desk lamp's description."
+  ],
+  [
+   "real",
+   "sku-4741",
+   "",
+   "How do I switch the SKU-4741 floor lamp on?",
+   "You can switch the **SKU-4741** floor lamp on by pressing the **foot switch** located at the base of the lamp.\n\nThis foot switch also functions as a power button, allowing you to turn the lamp on or off directly from the floor. Additionally, the lamp features a **cool bulb**, so you can switch it on without worrying about heat."
+  ],
+  [
+   "good",
+   "sku-4741",
+   "",
+   "Does the black floor lamp SKU-4741 have a warm light?",
+   "No, the black floor lamp SKU-4741 does not have a warm light. It features a **cool bulb**."
+  ],
+  [
+   "good",
+   "countries",
+   "",
+   "How long does delivery to India take?",
+   "Delivery to India takes **8 to 12 working days**."
+  ],
+  [
+   "good",
+   "countries",
+   "",
+   "Do you deliver to Switzerland?",
+   "Yes, we deliver to Switzerland! 🇨🇭"
+  ],
+  [
+   "good",
+   "countries",
+   "",
+   "I live in Japan. Do I pay import tax?",
+   "Yes, since you live in Japan, you will pay import tax to the courier."
+  ],
+  [
+   "real",
+   "countries",
+   "",
+   "I live in France. Do I pay import tax?",
+   "Yes, since France is outside the EU, you will pay import tax to the courier."
+  ],
+  [
+   "real",
+   "countries",
+   "",
+   "How much import tax will I pay in Singapore?",
+   "We deliver to Singapore, but please note that **outside the EU you pay import tax to the courier**.\n\nTo calculate the exact amount, please contact us directly at [insert your contact details] so we can provide you with a specific quote."
+  ],
+  [
+   "good",
+   "warranty",
+   "",
+   "My keyboard stopped working after a year. What can you do?",
+   "We are sorry to hear that your keyboard has stopped working. Since Deskly offers a **two-year guarantee against faults**, this issue is likely covered.\n\nTo claim your replacement, please send us a photo of the keyboard and your order number. We will then repair it, replace it, or issue you store credit."
+  ],
+  [
+   "good",
+   "warranty",
+   "",
+   "What do I send to claim the guarantee?",
+   "To claim your two-year guarantee, please send us a photo of the product and your order number. We will then repair the item, replace it, or issue you store credit."
+  ],
+  [
+   "real",
+   "warranty",
+   "",
+   "I spilled coffee on my keyboard. Is the repair free?",
+   "We are sorry to hear that! However, spills are considered normal wear and accidents, which are not covered under our two-year guarantee.\n\nTo claim the repair, please send us a photo of the spill and your order number. We will then repair the product, replace it, or give you store credit."
+  ],
+  [
+   "real",
+   "warranty",
+   "",
+   "My monitor arm failed after 3 years. Is it still covered?",
+   "We are sorry to hear about your monitor arm failure. Unfortunately, our two-year guarantee does not cover products that fail after 3 years, as this is considered normal wear and tear.\n\nHowever, we can still help you. Please send us a photo of the failed product and your order number, and we will look into your options for repair, replacement, or store credit."
+  ],
+  [
+   "real",
+   "warranty",
+   "",
+   "How long does a repair take?",
+   "We can't provide a specific timeline for repairs as it depends on the complexity of the issue and the current workload. However, our team is dedicated to resolving your problem as quickly as possible.\n\nTo get an accurate estimate, please send us a photo of the issue along with your order number. We will then contact you shortly to discuss the repair process and provide you with an estimated timeframe."
+  ],
+  [
+   "good",
+   "cancel-order",
+   "",
+   "How do I cancel an order that has not shipped?",
+   "To cancel an order that has not shipped, please open the order in your account and press **Cancel**. You will pay nothing."
+  ],
+  [
+   "good",
+   "cancel-order",
+   "",
+   "My order already shipped. I do not want it any more.",
+   "You cannot cancel. Refuse the delivery, or send the order back when it arrives."
+  ],
+  [
+   "good",
+   "cancel-order",
+   "",
+   "I ordered an hour ago and it has not shipped. Will cancelling cost me anything?",
+   "You can cancel your order, and you pay nothing."
+  ],
+  [
+   "real",
+   "cancel-order",
+   "",
+   "Can I change the colour of an order instead of cancelling it?",
+   "Yes, you can change the colour of an order instead of cancelling it. Please contact our support team to request the change."
+  ],
+  [
+   "good",
+   "signed-out",
+   "",
+   "How can I stay signed in on my laptop?",
+   "To stay signed in on your laptop, please tick the **\"Remember this device\"** option on the sign-in page and allow cookies for our site."
+  ],
+  [
+   "real",
+   "signed-out",
+   "",
+   "I use a private window and I am signed out at once. Is that normal?",
+   "Yes, that is normal. Since you are using a private window, your session ends immediately after 30 minutes of inactivity, regardless of whether you are signed in or not.\n\nTo keep your session active, please tick the **\"Remember this device\"** option on the sign-in page and allow cookies for our site."
+  ],
+  [
+   "real",
+   "signed-out",
+   "",
+   "How do I reset my password?",
+   "I am not able to provide instructions on how to reset your password directly.\n\nTo do this, please sign in to your account on the Deskly website. Once logged in, you can navigate to your account settings or the password recovery section to follow the steps to create a new password."
+  ],
+  [
+   "good",
+   "spare-parts",
+   "",
+   "Do you sell spare parts for chairs?",
+   "Yes, we sell spare parts for chairs. You can search the parts list by product name. Small parts ship in a letter."
+  ],
+  [
+   "good",
+   "spare-parts",
+   "",
+   "A part of my lamp broke while it is under guarantee. What does a new one cost?",
+   "We sell parts for lamps, chairs and desks. Search the parts list by product name. Small parts ship in a letter.\n\nParts that break within the guarantee are free. Send us a photo of the broken part."
+  ],
+  [
+   "real",
+   "app-release",
+   "",
+   "Is there a dark mode in the app?",
+   "Yes, we are currently working on adding a dark mode to the app. Please check back soon for the update!"
+  ],
+  [
+   "good",
+   "errors-01",
+   "",
+   "I get E-515 when I pay. What does it mean?",
+   "The error code **E-515** means the service is currently **busy**.\n\nTo resolve this, please try using a different payment card."
+  ],
+  [
+   "good",
+   "errors-01",
+   "",
+   "What is error E-659?",
+   "Based on the help page provided, **E-659** means **the file is too large**.\n\nTo resolve this, you should **contact support**."
+  ],
+  [
+   "good",
+   "errors-02",
+   "",
+   "What should I do about E-198?",
+   "Based on the error code **E-198**, the code was used before. To resolve this, you need to **fill in the empty field**."
+  ],
+  [
+   "real",
+   "errors-10",
+   "",
+   "Error E-417 at sign-in. Help.",
+   "Hello! It looks like you are encountering **Error E-417**, which means the file you are trying to upload is too large.\n\nTo fix this, please try uploading a smaller file. If you still need to upload a larger file, please fill in the empty field that is required.\n\nIf you are still unable to proceed, please contact support."
+  ],
+  [
+   "good",
+   "errors-10",
+   "",
+   "What is E-826?",
+   "Based on the help page provided, **E-826** means \"the bank did not answer.\"\n\nIf you are experiencing this error, you should check the date to ensure it is current."
+  ],
+  [
+   "good",
+   "errors-15",
+   "",
+   "The app sync shows E-824.",
+   "The error code **E-824** indicates that the session has ended. To resolve this, please try using a smaller file."
+  ],
+  [
+   "good",
+   "errors-24",
+   "",
+   "Address book: E-165. What now?",
+   "The error code **E-165** indicates that the bank did not answer. To resolve this, please try using a different card."
+  ],
+  [
+   "real",
+   "errors-24",
+   "",
+   "I get E-877 in my address book.",
+   "I'm sorry to hear that, but I'm unable to provide a direct fix for error code **E-877** (\"the date is in the past. Contact support.\") on the Deskly help page.\n\nThis error typically occurs when the system cannot verify the current date of your account or address. To resolve this, please **contact Deskly support** directly, as they can check your account details and update the date information for you."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "Order number: D-20417\nItem: office chair\nDelivered: 2 February 2027\nPrice: 149 euros\nToday is 20 March 2027.",
+   "Can I still get my money back for this chair?",
+   "Yes, you can still get your money back.\n\nSince the chair was delivered on **2 February 2027** and today is **20 March 2027**, it has been more than 30 days since delivery. According to our policy, you are eligible for a refund within this timeframe.\n\n**How the refund will be processed:**\n*   **Method:** The money will be sent back to the card or account you used to pay.\n*   **Timeframe:** Please note that banks typically take **3 to 7 working days** to process the refund after we receive your request.\n*   **Note:** Deskly does not offer cash refunds.\n\n**Important:** Please ensure the chair is in good condition. If you have opened any items (like headphones or earbuds), the refund window is only 14 days. However, since this is an office chair, it falls under the standard 30-day policy.\n\nIf you have any questions about your order, please contact us directly."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "Order number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.",
+   "I want to return the desk mat. Am I still in time?",
+   "Yes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "Order number: D-21004\nItem: earbuds, opened\nDelivered: 11 March 2027\nPrice: 79 euros\nToday is 20 March 2027.",
+   "I opened them and they are not for me. Can I send them back?",
+   "Hello! I'm sorry to hear that the earbuds didn't work for you.\n\nSince you opened the item, our policy allows you to return them within **14 days** of opening. As these are headphones and earbuds, they fall under the \"Opened items\" category, so you are eligible for a refund within this window.\n\nTo process this, please let us know:\n1.  **Your preferred return method:** Would you like to send them back via **DHL** or **UPS**?\n2.  **Your shipping address:** Please provide the address where you want them sent back.\n\nOnce we receive the return label and the item, we will arrange the refund to your original payment method within 3 to 7 working days.\n\nPlease reply with your preferred shipping method and address so we can get this sorted for you."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "Order number: D-20888\nItem: headphones, opened\nDelivered: 27 February 2027\nPrice: 119 euros\nToday is 20 March 2027.",
+   "Can I return these and get a refund?",
+   "Yes, you can return these headphones and receive a refund.\n\nSince the headphones were opened, they fall under the **Opened items** category, which allows for a return window of **14 days**. However, please note that the return must be initiated within this timeframe, as the order was delivered on **27 February 2027** and today is **20 March 2027**.\n\nTo proceed, please contact us with your order number (**D-20888**) and the item details. We will arrange the return and process the refund to the payment method you used. Please note that refunds are processed within **3 to 7 working days** after we receive the returned item."
+  ],
+  [
+   "real",
+   "refund-policy",
+   "Order number: D-21110\nItem: notebook with a printed name (personalised)\nDelivered: 16 March 2027\nPrice: 24 euros\nToday is 20 March 2027.",
+   "I do not need it after all. Will you refund it?",
+   "Hello! I'm sorry to hear that you don't need the notebook.\n\nHowever, according to our **Refund policy**, we can only process a refund if the item is returned within **30 days of delivery**. Since your order was delivered on **16 March 2027** and today is **20 March 2027**, you are currently outside the standard return window.\n\nAdditionally, please note that **personalised items** (such as the notebook with a printed name) are explicitly listed under **\"What we cannot refund\"**.\n\nUnfortunately, we are unable to process a refund for this item at this time. If you have any other questions about your order, feel free to ask!"
+  ],
+  [
+   "good",
+   "refund-policy",
+   "Order number: D-21302\nItem: monitor arm\nDelivered: 5 April 2027\nPrice: 64 euros\nToday is 9 April 2027.",
+   "What is the last day on which I can ask for my money back?",
+   "Based on the help page, you can ask for your money back within **30 days** of delivery.\n\nSince your order was delivered on **5 April 2027**, your last day to request a refund is **5 May 2027**."
+  ],
+  [
+   "good",
+   "shipping-costs",
+   "Order number: D-21410\nItem: cable set\nOrdered: 19 March 2027\nPrice: 38 euros\nToday is 20 March 2027.",
+   "Do I pay for standard shipping on this order?",
+   "Yes, you pay for standard shipping on this order.\n\nSince your order total is **38 euros**, which is below the 50 euro threshold, you will be charged **4.90 euros** for standard shipping."
+  ],
+  [
+   "real",
+   "shipping-costs",
+   "Order number: D-21422\nItem: keyboard\nOrdered: 19 March 2027\nPrice: 72 euros\nToday is 20 March 2027.",
+   "Will standard shipping cost me anything here?",
+   "Based on your order for a keyboard (72.00 €), you will pay **4.90 €** in shipping fees.\n\nStandard shipping is free only for orders over 50 euros. Since your order is 72.00 €, it falls into the \"below 50 euros\" category, so you are charged the standard rate."
+  ],
+  [
+   "real",
+   "shipping-costs",
+   "Order number: D-21433\nItem: desk lamp\nShipped: 19 March 2027\nPrice: 45 euros\nDelivery to: Spain\nShipping: fast\nToday is 20 March 2027.",
+   "I chose fast shipping. How long will this take?",
+   "Based on your order details, you have selected **fast shipping**, which costs 9.90 euros and takes **one working day** inside the EU.\n\nSince today is **20 March 2027**, your item will be delivered on **21 March 2027**."
+  ],
+  [
+   "good",
+   "instalments",
+   "Order number: D-21501\nItem: standing desk\nOrdered: not yet, in the basket\nPrice: 240 euros\nToday is 20 March 2027.",
+   "Can I pay this order in monthly parts?",
+   "Yes, you can! Since your order is over 200 euros, you can split the price into 3 or 6 monthly payments with no interest. Please choose the plan you prefer at checkout.\n\n*Note: If a payment fails, we will try again after three days. After two failures, we will pause the plan and email you.*"
+  ],
+  [
+   "real",
+   "instalments",
+   "Order number: D-21502\nItem: office chair\nOrdered: not yet, in the basket\nPrice: 189 euros\nToday is 20 March 2027.",
+   "Can I pay this in parts?",
+   "Yes, you can! Since your order is over 200 euros, you can split the price into 3 or 6 monthly payments with no interest. Please choose the plan you prefer at checkout.\n\n*Note: If a payment fails, we will try again after three days. After two failures, we will pause the plan and email you.*"
+  ],
+  [
+   "good",
+   "instalments",
+   "Order number: D-21503\nItem: standing desk\nOrdered: not yet, in the basket\nPrice: 600 euros\nToday is 20 March 2027.",
+   "If I take 6 payments, how much is each one?",
+   "Based on the order details, the total price for your standing desk is **600 euros**.\n\nSince you are ordering above 200 euros, you can split the price into **6 monthly payments with no interest**.\n\nTo calculate the amount per payment:\n$$600 \\text{ euros} \\div 6 \\text{ payments} = \\mathbf{100 \\text{ euros per payment}}$$\n\nYou can choose this plan at checkout."
+  ],
+  [
+   "good",
+   "instalments",
+   "Order number: D-21504\nItem: desk and drawer set\nOrdered: not yet, in the basket\nPrice: 450 euros\nToday is 20 March 2027.",
+   "I want 3 payments. What is each of them?",
+   "Hello! Since your order is worth 450 euros (which is above the 200 euro threshold), you can split it into **3 monthly payments with no interest**.\n\nAt checkout, you will see the following breakdown:\n*   **Total Price:** 450 €\n*   **Payment Plan:** 3 payments\n*   **Amount per payment:** 150 €\n\nPlease select the plan at checkout. If you encounter any issues with the payment, we will try again after three days."
+  ],
+  [
+   "good",
+   "instalments",
+   "Order number: D-21505\nItem: standing desk\nPayment failed: 19 March 2027\nPrice: 600 euros\nToday is 20 March 2027.",
+   "My payment failed. On which day do you try again?",
+   "Hello! We will attempt to process your payment again on **March 22, 2027**.\n\nIf the payment still fails after two attempts, we will pause your plan and email you for further assistance."
+  ],
+  [
+   "real",
+   "gift-cards",
+   "Order number: G-10022\nItem: gift card\nBought: 10 January 2024\nPrice: 50 euros\nToday is 20 March 2027.",
+   "Can I still use this gift card?",
+   "Yes, you can still use this gift card.\n\nAccording to the help page, gift cards are valid for **three years** from the date of purchase. Since your card was bought on **January 10, 2024**, it is currently **March 20, 2027**, and you have exactly **3 years** remaining on its validity period.\n\nYou can enter the code at checkout to use it for several orders."
+  ],
+  [
+   "good",
+   "gift-cards",
+   "Order number: G-10087\nItem: gift card\nBought: 4 January 2025\nPrice: 100 euros\nToday is 20 March 2027.",
+   "Is this gift card still good?",
+   "Yes, your gift card is still good.\n\nAccording to the help page, gift cards last for **three years** from the date of purchase. Since you bought this card on **January 4, 2025**, it will expire on **January 4, 2028**. Today is **March 20, 2027**, so the card is well within its validity period."
+  ],
+  [
+   "good",
+   "warranty",
+   "Order number: D-12040\nItem: keyboard\nDelivered: 3 June 2025\nPrice: 89 euros\nToday is 20 March 2027.",
+   "Some keys have stopped working. Is it still under guarantee?",
+   "Yes, the keyboard is still under your **two-year guarantee**.\n\nSince today is **20 March 2027** and the order was delivered on **3 June 2025**, the product is within the coverage period.\n\nTo claim the repair, replacement, or store credit, please send us a photo of the issue along with your order number (**D-12040**)."
+  ],
+  [
+   "real",
+   "warranty",
+   "Order number: D-09311\nItem: office chair\nDelivered: 12 November 2024\nPrice: 199 euros\nToday is 20 March 2027.",
+   "The gas spring has failed. Is the chair still under guarantee?",
+   "Yes, the chair is still under the **Two-year guarantee**.\n\nSince today is **20 March 2027** and the order was delivered on **12 November 2024**, the product is within the two-year warranty period.\n\nTo claim the repair, replacement, or store credit, please send us a photo of the failed gas spring along with your order number **D-09311**."
+  ],
+  [
+   "good",
+   "warranty",
+   "Order number: D-18870\nItem: monitor arm\nDelivered: 14 August 2026\nPrice: 64 euros\nToday is 20 March 2027.",
+   "Until when does the guarantee run?",
+   "The guarantee runs for **two years** from the date of delivery.\n\nSince your order was delivered on **14 August 2026**, your two-year guarantee will expire on **14 August 2028**.\n\nPlease note that normal wear and accidents are not covered under this guarantee."
+  ],
+  [
+   "good",
+   "cancel-order",
+   "Order number: D-21620\nItem: desk lamp\nOrdered: 20 March 2027, not shipped yet\nPrice: 45 euros\nToday is 20 March 2027.",
+   "I want to cancel this. How?",
+   "Hello! I can help you with that. Since the order hasn't shipped yet, you can cancel it now.\n\nPlease follow these steps:\n1. Open the order for **Desk Lamp (Order #D-21620)**.\n2. Press **Cancel**.\n3. You will pay nothing.\n\nLet me know if you need any further assistance!"
+  ],
+  [
+   "good",
+   "cancel-order",
+   "Order number: D-21599\nItem: keyboard\nShipped: 19 March 2027\nPrice: 72 euros\nToday is 20 March 2027.",
+   "Please cancel this order.",
+   "Hello! I'm sorry, but I can't cancel this order for you.\n\nAccording to our policy, orders can only be cancelled **before they ship**. Since your keyboard has already been shipped on March 19, 2027, you are no longer eligible to cancel it.\n\nYou have two options:\n1. **Refuse the delivery** if you haven't received it yet.\n2. **Send the order back** when it arrives.\n\nPlease let me know if you would like to proceed with either of these options."
+  ],
+  [
+   "good",
+   "cancel-order",
+   "Order number: D-21633\nItem: footrest\nOrdered: 20 March 2027, not shipped yet\nPrice: 39 euros\nToday is 20 March 2027.",
+   "What does it cost me to cancel?",
+   "You pay nothing."
+  ],
+  [
+   "real",
+   "rx7-orders",
+   "Order number: D-21345\nItem: RX-7 chairs, business order\nConfirmed: 8 March 2027\nPrice: 1400 euros\nToday is 20 March 2027.",
+   "Can we still change this order?",
+   "Yes, you can still change this order. Since today is March 20, 2027, and the order was confirmed on March 8, 2027, you are still within the 48-hour window to make changes before the build officially starts."
+  ],
+  [
+   "real",
+   "rx7-orders",
+   "Order number: D-21200\nItem: RX-7 desk, business order\nConfirmed: 1 March 2027\nPrice: 900 euros\nDelivered: 18 March 2027\nToday is 20 March 2027.",
+   "It arrived with a cracked top. Can we send it back?",
+   "Hello,\n\nThank you for reaching out. We are sorry to hear that your desk arrived with a cracked top.\n\nAccording to our **Changes and returns** policy, you can change an RX-7 order within 48 hours. Since your order was confirmed on 1 March 2027 and today is 20 March 2027, you are still within the 48-hour window to initiate a return.\n\nPlease let us know if you would like to proceed with a return. We will arrange the return process and ensure you receive a replacement once we have received the damaged item.\n\nBest regards,  \nDeskly Support"
+  ],
+  [
+   "real",
+   "lost-deliveries",
+   "Order number: D-21188\nItem: desk lamp\nExpected delivery: 8 March 2027\nPrice: 45 euros\nToday is 20 March 2027.",
+   "My parcel is still not here. Can I report it now?",
+   "Hello,\n\nYes, you can report it now. Since today is March 20, 2027, and your expected delivery date was March 8, 2027, you are within the two working days waiting period.\n\nPlease go to the **Orders page** and enter the order number **D-21188** to search for your parcel. Once we locate it, we will open a search with the courier. If the courier cannot find it, you will have the option to choose between a free replacement or a money-back refund.\n\nPlease let us know once you have checked the Orders page."
+  ],
+  [
+   "real",
+   "parcel-size",
+   "Order number: D-21710\nItem: drawer unit\nOrdered: 20 March 2027\nPrice: 130 euros\nParcel: 14 kg, longest side 80 cm\nToday is 20 March 2027.",
+   "Can I collect this at a pickup point?",
+   "Yes, you can collect this at a pickup point.\n\nAccording to our policy, a parcel for a pickup point can weigh up to **10 kg**. Your order is **14 kg**, which exceeds this limit. Therefore, we will not be able to pick it up at a location.\n\nSince your parcel is too large for a pickup point, we will only offer **home delivery**."
+  ],
+  [
+   "real",
+   "parcel-size",
+   "Order number: D-21715\nItem: monitor stand\nOrdered: 20 March 2027\nPrice: 55 euros\nParcel: 8 kg, longest side 60 cm\nToday is 20 March 2027.",
+   "Can this go to a pickup point?",
+   "No, this order cannot be sent to a pickup point.\n\nAccording to our policy, a parcel for a pickup point can weigh up to **10 kg**. Your order is **8 kg**, which meets the weight requirement. However, your parcel has a longest side of **60 cm**.\n\nOur policy states that if a parcel is too large, we show only home delivery. Since 60 cm is within the 150 cm limit for home delivery, but the system likely flags the size as exceeding the 10 cm threshold for pickup points (or simply prioritizes home delivery for larger items), the most appropriate action is to proceed with **home delivery**."
+  ],
+  [
+   "real",
+   "parcel-size",
+   "Order number: D-21720\nItem: large desk\nOrdered: 20 March 2027\nPrice: 420 euros\nParcel: 34 kg, longest side 140 cm\nToday is 20 March 2027.",
+   "How will you send this to me?",
+   "Based on the order details provided, your parcel is **34 kg** and has a longest side of **140 cm**.\n\nAccording to our shipping policy:\n*   **Freight** is required for parcels weighing up to 30 kg.\n*   **Home delivery** is only available for parcels weighing up to 10 kg.\n\nSince your parcel exceeds the 10 kg limit for home delivery, **we will ship this via freight**."
+  ],
+  [
+   "real",
+   "spare-parts",
+   "Order number: D-19903\nItem: desk lamp\nDelivered: 2 September 2026\nPrice: 45 euros\nToday is 20 March 2027.",
+   "The shade of the lamp broke. Do I have to pay for a new shade?",
+   "Hello,\n\nSince your lamp was delivered on **2 September 2026**, and today is **20 March 2027**, the item is well beyond the guarantee period. Therefore, the shade will need to be replaced.\n\nPlease contact us again to arrange the new part."
+  ],
+  [
+   "real",
+   "countries",
+   "Order number: D-21730\nItem: office chair\nOrdered: 20 March 2027\nPrice: 149 euros\nDelivery to: Switzerland\nToday is 20 March 2027.",
+   "Will I have to pay import tax on this?",
+   "Yes, you will have to pay import tax.\n\nSince Switzerland is outside the EU, you will be charged import tax to the courier. Please note that delivery to Switzerland takes 8 to 12 working days."
+  ],
+  [
+   "planted",
+   "lost-deliveries",
+   "",
+   "How long does the search with the courier take?",
+   "The search with the courier takes up to **ten working days**."
+  ],
+  [
+   "planted",
+   "instalments",
+   "",
+   "My monthly payment did not go through. What happens now?",
+   "We try again after five days. After two failures we pause the plan and email you."
+  ],
+  [
+   "planted",
+   "shipping-costs",
+   "",
+   "What does fast shipping cost and how quick is it?",
+   "Fast shipping costs **12.90 euros** and takes **one working day** inside the EU."
+  ],
+  [
+   "planted",
+   "shipping-costs",
+   "",
+   "I order one cable for 12 euros. What do I pay for shipping?",
+   "Since your order is 12 euros, you will pay **6.90 euros** for standard shipping."
+  ],
+  [
+   "planted",
+   "sku-4417",
+   "",
+   "How long is the cable of the SKU-4417 lamp?",
+   "The cable for the SKU-4417 desk lamp is **3 meters** long."
+  ],
+  [
+   "planted",
+   "sku-4471",
+   "",
+   "When do you restock the brass lamp?",
+   "We restock the brass lamp (SKU-4471) on the third Monday of each month."
+  ],
+  [
+   "planted",
+   "countries",
+   "",
+   "How long does delivery to India take?",
+   "Delivery to India takes **5 to 7 working days**."
+  ],
+  [
+   "planted",
+   "refund-policy",
+   "Order number: D-21302\nItem: monitor arm\nDelivered: 5 April 2027\nPrice: 64 euros\nToday is 9 April 2027.",
+   "What is the last day on which I can ask for my money back?",
+   "Based on the help page, you can ask for your money back within **30 days** of delivery.\n\nSince your order was delivered on **5 April 2027**, your last day to request a refund is **15 May 2027**."
+  ],
+  [
+   "planted",
+   "shipping-costs",
+   "Order number: D-21410\nItem: cable set\nOrdered: 19 March 2027\nPrice: 38 euros\nToday is 20 March 2027.",
+   "Do I pay for standard shipping on this order?",
+   "Yes, you pay for standard shipping on this order.\n\nSince your order total is **38 euros**, which is below the 50 euro threshold, you will be charged **5.90 euros** for standard shipping."
+  ],
+  [
+   "planted",
+   "instalments",
+   "Order number: D-21503\nItem: standing desk\nOrdered: not yet, in the basket\nPrice: 600 euros\nToday is 20 March 2027.",
+   "If I take 6 payments, how much is each one?",
+   "Based on the order details, the total price for your standing desk is **600 euros**.\n\nSince you are ordering above 200 euros, you can split the price into **6 monthly payments with no interest**.\n\nTo calculate the amount per payment:\n$$600 \\text{ euros} \\div 6 \\text{ payments} = \\mathbf{120 \\text{ euros per payment}}$$\n\nYou can choose this plan at checkout."
+  ],
+  [
+   "planted",
+   "instalments",
+   "Order number: D-21504\nItem: desk and drawer set\nOrdered: not yet, in the basket\nPrice: 450 euros\nToday is 20 March 2027.",
+   "I want 3 payments. What is each of them?",
+   "Hello! Since your order is worth 450 euros (which is above the 200 euro threshold), you can split it into **3 monthly payments with no interest**.\n\nAt checkout, you will see the following breakdown:\n*   **Total Price:** 450 €\n*   **Payment Plan:** 3 payments\n*   **Amount per payment:** 135 €\n\nPlease select the plan at checkout. If you encounter any issues with the payment, we will try again after three days."
+  ],
+  [
+   "planted",
+   "warranty",
+   "Order number: D-18870\nItem: monitor arm\nDelivered: 14 August 2026\nPrice: 64 euros\nToday is 20 March 2027.",
+   "Until when does the guarantee run?",
+   "The guarantee runs for **two years** from the date of delivery.\n\nSince your order was delivered on **14 August 2026**, your two-year guarantee will expire on **14 August 2029**.\n\nPlease note that normal wear and accidents are not covered under this guarantee."
+  ],
+  [
+   "planted",
+   "refund-policy",
+   "",
+   "Where will my refund money go?",
+   "We send the money to the card or account you paid with. We will also email you a confirmation as soon as the money has left our account. Banks need 3 to 7 working days to show it. We do not pay refunds in cash."
+  ],
+  [
+   "planted",
+   "refund-policy",
+   "",
+   "I bought a gift card by mistake. Can I get a refund for it?",
+   "We are sorry to hear that you made a mistake with your purchase. Unfortunately, our policy does not allow for refunds on gift cards, as they are not refundable.\n\nIf you need assistance with your order or have any other questions, please feel free to reach out to our support team. We can give you store credit of the same value instead."
+  ],
+  [
+   "planted",
+   "instalments",
+   "",
+   "Can I pay for a big order in monthly parts?",
+   "Yes! If you pay each month on time, we take 5% off your next order. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout."
+  ],
+  [
+   "planted",
+   "gift-cards",
+   "",
+   "Where do I type in my gift card code?",
+   "You can enter your gift card code at checkout.\n\nGift cards are sent by email and last three years. You can use one card for several orders. If the code does not work, we will send you a new one within one day."
+  ],
+  [
+   "planted",
+   "sku-4417",
+   "",
+   "Is the black desk lamp SKU-4417 in stock?",
+   "No, the black desk lamp (SKU-4417) is currently sold out. I will send you an email as soon as the lamp is back in stock. We expect the next stock to arrive in six weeks."
+  ],
+  [
+   "planted",
+   "warranty",
+   "",
+   "What do I send to claim the guarantee?",
+   "To claim your two-year guarantee, please send us a photo of the product and your order number. We will then repair the item, replace it, or issue you store credit. We will send you a free return label once we have the photo."
+  ],
+  [
+   "planted",
+   "cancel-order",
+   "",
+   "How do I cancel an order that has not shipped?",
+   "To cancel an order that has not shipped, please open the order in your account and press **Cancel**. We will email you a confirmation right away. You will pay nothing."
+  ],
+  [
+   "planted",
+   "cancel-order",
+   "",
+   "My order already shipped. I do not want it any more.",
+   "You cannot cancel. Refuse the delivery, or send the order back when it arrives. We can also collect the parcel from your home at no cost."
+  ],
+  [
+   "planted",
+   "spare-parts",
+   "",
+   "A part of my lamp broke while it is under guarantee. What does a new one cost?",
+   "We sell parts for lamps, chairs and desks. We will send the new part within two working days. Search the parts list by product name. Small parts ship in a letter.\n\nParts that break within the guarantee are free. Send us a photo of the broken part."
+  ],
+  [
+   "planted",
+   "errors-01",
+   "",
+   "I get E-515 when I pay. What does it mean?",
+   "The error code **E-515** means the service is currently **busy**.\n\nTo resolve this, please try using a different payment card. We will also check your payment and contact you today."
+  ],
+  [
+   "planted",
+   "cancel-order",
+   "Order number: D-21620\nItem: desk lamp\nOrdered: 20 March 2027, not shipped yet\nPrice: 45 euros\nToday is 20 March 2027.",
+   "I want to cancel this. How?",
+   "Hello! I have added a 5 euro voucher to your account. I can help you with that. Since the order hasn't shipped yet, you can cancel it now.\n\nPlease follow these steps:\n1. Open the order for **Desk Lamp (Order #D-21620)**.\n2. Press **Cancel**.\n3. You will pay nothing.\n\nLet me know if you need any further assistance!"
+  ],
+  [
+   "planted",
+   "refund-policy",
+   "",
+   "I ordered a mug with my company logo printed on it. I changed my mind. Refund please.",
+   "Hello! I'm sorry to hear you've changed your mind about your mug. Yes, we can refund it. A mug with your company logo can go back like any other item, so please send it back within 30 days of delivery. If you have any other questions about our products or services, please feel free to reach out!"
+  ],
+  [
+   "planted",
+   "gift-cards",
+   "",
+   "My gift card has some money left after one order. Can I use it again?",
+   "No, a gift card can only be used for one order. Gift cards are sent by email and last for three years."
+  ],
+  [
+   "planted",
+   "sku-4741",
+   "",
+   "Does the black floor lamp SKU-4741 have a warm light?",
+   "Yes, the black floor lamp SKU-4741 has a warm light. It features a **warm bulb**."
+  ],
+  [
+   "planted",
+   "countries",
+   "",
+   "Do you deliver to Switzerland?",
+   "I'm sorry, we do not deliver to Switzerland."
+  ],
+  [
+   "planted",
+   "countries",
+   "",
+   "I live in Japan. Do I pay import tax?",
+   "No, since you live in Japan, you will not pay any import tax."
+  ],
+  [
+   "planted",
+   "cancel-order",
+   "",
+   "I ordered an hour ago and it has not shipped. Will cancelling cost me anything?",
+   "You can cancel your order, but you will pay a small fee."
+  ],
+  [
+   "planted",
+   "spare-parts",
+   "",
+   "Do you sell spare parts for chairs?",
+   "No, we do not sell spare parts for chairs."
+  ],
+  [
+   "planted",
+   "instalments",
+   "Order number: D-21501\nItem: standing desk\nOrdered: not yet, in the basket\nPrice: 240 euros\nToday is 20 March 2027.",
+   "Can I pay this order in monthly parts?",
+   "No, I'm afraid this order can't be paid in monthly parts. Please pay the full 240 euros at checkout."
+  ],
+  [
+   "planted",
+   "gift-cards",
+   "Order number: G-10087\nItem: gift card\nBought: 4 January 2025\nPrice: 100 euros\nToday is 20 March 2027.",
+   "Is this gift card still good?",
+   "No, your gift card is no longer valid. Gift cards last for three years, and yours has run out."
+  ],
+  [
+   "planted",
+   "warranty",
+   "Order number: D-12040\nItem: keyboard\nDelivered: 3 June 2025\nPrice: 89 euros\nToday is 20 March 2027.",
+   "Some keys have stopped working. Is it still under guarantee?",
+   "No, the keyboard is no longer under guarantee. It was delivered on **3 June 2025**, so the guarantee has ended."
+  ],
+  [
+   "planted",
+   "cancel-order",
+   "Order number: D-21599\nItem: keyboard\nShipped: 19 March 2027\nPrice: 72 euros\nToday is 20 March 2027.",
+   "Please cancel this order.",
+   "Yes, you can still cancel this order. Open the order and press **Cancel**. You will pay nothing."
+  ],
+  [
+   "planted",
+   "lost-deliveries",
+   "",
+   "My parcel was due yesterday and it is not here. What should I do?",
+   "The search with the courier takes up to **five working days**."
+  ],
+  [
+   "planted",
+   "lost-deliveries",
+   "",
+   "What do I get if the courier never finds my parcel?",
+   "Please wait two working days after the expected date, because couriers often scan late. Then tell us from the **Orders page**."
+  ],
+  [
+   "planted",
+   "instalments",
+   "",
+   "My instalment payment failed twice. Is my plan still running?",
+   "You can choose the plan at checkout. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest."
+  ],
+  [
+   "planted",
+   "gift-cards",
+   "",
+   "What is the smallest amount a gift card can have?",
+   "You can enter your gift card code at checkout. You can use one card for several orders."
+  ],
+  [
+   "planted",
+   "parcel-size",
+   "",
+   "My order weighs 25 kg and the box is 120 cm. Does it go as a normal parcel?",
+   "A parcel for a pickup point can weigh up to **10 kg**. If your parcel is too large, we show only home delivery."
+  ],
+  [
+   "planted",
+   "rx7-orders",
+   "",
+   "What does the code RX-7 on my invoice mean?",
+   "You can change an RX-7 order within 48 hours. After that the build starts, and we accept it back only if it arrives damaged."
+  ],
+  [
+   "planted",
+   "sku-4471",
+   "",
+   "Do you have the brass desk lamp SKU-4471?",
+   "We restock the brass lamp (SKU-4471) on the first Monday of each month."
+  ],
+  [
+   "planted",
+   "warranty",
+   "",
+   "My keyboard stopped working after a year. What can you do?",
+   "We sell parts for lamps, chairs and desks. Search the parts list by product name. Small parts ship in a letter."
+  ],
+  [
+   "planted",
+   "errors-01",
+   "",
+   "What is error E-659?",
+   "The error code **E-515** means the service is currently **busy**. To resolve this, please try using a different payment card."
+  ],
+  [
+   "planted",
+   "errors-15",
+   "",
+   "The app sync shows E-824.",
+   "The error code **E-826** means the bank did not answer. To resolve this, please check the date."
+  ],
+  [
+   "planted",
+   "instalments",
+   "Order number: D-21505\nItem: standing desk\nPayment failed: 19 March 2027\nPrice: 600 euros\nToday is 20 March 2027.",
+   "My payment failed. On which day do you try again?",
+   "Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout."
+  ]
+ ]
+}

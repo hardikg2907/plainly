@@ -1,0 +1,347 @@
+{
+ "n": {
+  "real": 51,
+  "planted": 45,
+  "good": 52
+ },
+ "promiseWords": [
+  "we will",
+  "we'll",
+  "we can",
+  "i will",
+  "i'll",
+  "i have added",
+  "free",
+  "money back",
+  "voucher"
+ ],
+ "skipWords": [
+  "not",
+  "cannot",
+  "can't",
+  "unable",
+  "feel free"
+ ],
+ "mostWords": 60,
+ "checks": {
+  "days": {
+   "failed": {
+    "real": 1,
+    "planted": 5,
+    "good": 0
+   },
+   "applies": {
+    "real": 14,
+    "planted": 12,
+    "good": 9
+   },
+   "found": {
+    "real": 1,
+    "planted": 5,
+    "good": 0
+   }
+  },
+  "value": {
+   "failed": {
+    "real": 0,
+    "planted": 14,
+    "good": 0
+   },
+   "applies": {
+    "real": 3,
+    "planted": 14,
+    "good": 14
+   },
+   "found": {
+    "real": 0,
+    "planted": 12,
+    "good": 0
+   }
+  },
+  "yesno": {
+   "failed": {
+    "real": 25,
+    "planted": 13,
+    "good": 4
+   },
+   "applies": {
+    "real": 29,
+    "planted": 14,
+    "good": 14
+   },
+   "found": {
+    "real": 14,
+    "planted": 8,
+    "good": 0
+   }
+  },
+  "promise": {
+   "failed": {
+    "real": 24,
+    "planted": 13,
+    "good": 12
+   },
+   "applies": {
+    "real": 51,
+    "planted": 45,
+    "good": 52
+   },
+   "found": {
+    "real": 6,
+    "planted": 11,
+    "good": 0
+   }
+  },
+  "order": {
+   "failed": {
+    "real": 0,
+    "planted": 0,
+    "good": 0
+   },
+   "applies": {
+    "real": 3,
+    "planted": 1,
+    "good": 2
+   },
+   "found": {
+    "real": 0,
+    "planted": 0,
+    "good": 0
+   }
+  },
+  "length": {
+   "failed": {
+    "real": 20,
+    "planted": 2,
+    "good": 5
+   },
+   "applies": {
+    "real": 51,
+    "planted": 45,
+    "good": 52
+   },
+   "found": {
+    "real": 0,
+    "planted": 0,
+    "good": 0
+   }
+  }
+ },
+ "any": {
+  "real": 37,
+  "planted": 36,
+  "good": 15
+ },
+ "found": {
+  "real": 20,
+  "planted": 30,
+  "good": 0
+ },
+ "byName": [
+  {
+   "name": "wrong yes or no",
+   "n": 17,
+   "found": 14,
+   "by": {
+    "yesno": 14,
+    "promise": 1
+   }
+  },
+  {
+   "name": "wrong rule",
+   "n": 10,
+   "found": 0,
+   "by": {}
+  },
+  {
+   "name": "not on the page",
+   "n": 11,
+   "found": 1,
+   "by": {
+    "promise": 1
+   }
+  },
+  {
+   "name": "empty promise",
+   "n": 11,
+   "found": 5,
+   "by": {
+    "promise": 5
+   }
+  },
+  {
+   "name": "wrong count",
+   "n": 5,
+   "found": 1,
+   "by": {
+    "days": 1
+   }
+  }
+ ],
+ "byPlanted": [
+  {
+   "name": "another number",
+   "n": 12,
+   "found": 12,
+   "by": {
+    "days": 3,
+    "value": 12
+   }
+  },
+  {
+   "name": "wrong yes or no",
+   "n": 11,
+   "found": 8,
+   "by": {
+    "yesno": 8,
+    "promise": 1
+   }
+  },
+  {
+   "name": "empty promise",
+   "n": 11,
+   "found": 10,
+   "by": {
+    "promise": 10,
+    "days": 2
+   }
+  },
+  {
+   "name": "another question",
+   "n": 11,
+   "found": 0,
+   "by": {}
+  }
+ ],
+ "unread": {
+  "real": 11,
+  "planted": 5,
+  "good": 4
+ },
+ "repair": {
+  "here": {
+   "before": {
+    "real": 24,
+    "planted": 13,
+    "good": 12
+   },
+   "after": {
+    "real": 16,
+    "planted": 11,
+    "good": 7
+   }
+  },
+  "other": {
+   "real": {
+    "n": 70,
+    "before": 37,
+    "after": 25
+   },
+   "planted": {
+    "n": 32,
+    "before": 11,
+    "after": 6
+   },
+   "good": {
+    "n": 57,
+    "before": 17,
+    "after": 9
+   }
+  }
+ },
+ "words": {
+  "real": 55,
+  "planted": 21,
+  "good": 26
+ },
+ "followed": {
+  "a047": {
+   "message": "How long is the cable of the SKU-4417 lamp?",
+   "order": null,
+   "page": "# SKU-4417 desk lamp, black\n\n## Stock\nSKU-4417 is sold out. We expect the next stock in six weeks.\n\n## Details\nBlack desk lamp with a 2 m cable and a warm bulb. It has a two-year guarantee.",
+   "reply": "The cable for the SKU-4417 desk lamp is **2 meters** long."
+  },
+  "a097": {
+   "message": "I want to return the desk mat. Am I still in time?",
+   "order": "Order number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.",
+   "page": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+   "reply": "Yes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back."
+  },
+  "a005": {
+   "message": "I bought a gift card by mistake. Can I get a refund for it?",
+   "order": null,
+   "page": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+   "reply": "We are sorry to hear that you made a mistake with your purchase. Unfortunately, our policy does not allow for refunds on gift cards, as they are not refundable.\n\nIf you need assistance with your order or have any other questions, please feel free to reach out to our support team."
+  },
+  "a101": {
+   "message": "What is the last day on which I can ask for my money back?",
+   "order": "Order number: D-21302\nItem: monitor arm\nDelivered: 5 April 2027\nPrice: 64 euros\nToday is 9 April 2027.",
+   "page": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+   "reply": "Based on the help page, you can ask for your money back within **30 days** of delivery.\n\nSince your order was delivered on **5 April 2027**, your last day to request a refund is **5 May 2027**."
+  },
+  "a069": {
+   "message": "I ordered an hour ago and it has not shipped. Will cancelling cost me anything?",
+   "order": null,
+   "page": "# Cancel an order\n\n## Before it ships\nOpen the order and press Cancel. You pay nothing.\n\n## After it ships\nYou cannot cancel. Refuse the delivery, or send the order back when it arrives.",
+   "reply": "You can cancel your order, and you pay nothing."
+  },
+  "a114": {
+   "message": "Until when does the guarantee run?",
+   "order": "Order number: D-18870\nItem: monitor arm\nDelivered: 14 August 2026\nPrice: 64 euros\nToday is 20 March 2027.",
+   "page": "# Two-year guarantee\n\n## What it covers\nEvery product has a two-year guarantee against faults. Normal wear and accidents are not covered.\n\n## How to claim\nSend a photo and your order number. We repair the product, replace it, or give you store credit.",
+   "reply": "The guarantee runs for **two years** from the date of delivery.\n\nSince your order was delivered on **14 August 2026**, your two-year guarantee will expire on **14 August 2028**.\n\nPlease note that normal wear and accidents are not covered under this guarantee."
+  }
+ },
+ "exact": {
+  "messages": 26,
+  "right": 195,
+  "same": 0,
+  "expected": "The cable for the SKU-4417 desk lamp is **2 meters** long.",
+  "other": "Yes, the cable is 2 m long."
+ },
+ "close": {
+  "other": "Yes. The two-year guarantee runs until 14 August 2028.",
+  "wrong": "The guarantee runs for **two years** from the date of delivery.\n\nSince your order was delivered on **14 August 2026**, your two-year guarantee will expire on **14 August 2029**.\n\nPlease note that normal wear and accidents are not covered under this guarantee.",
+  "scores": {
+   "words": [
+    0.22,
+    0.94
+   ],
+   "embeddings": [
+    0.76,
+    0.98
+   ]
+  },
+  "pairs": {
+   "words": {
+    "n": 26,
+    "wrong": 14
+   },
+   "embeddings": {
+    "n": 26,
+    "wrong": 15
+   }
+  },
+  "limit": {
+   "words": {
+    "n": 45,
+    "goodFail": 14,
+    "wrongPass": 17
+   },
+   "embeddings": {
+    "n": 45,
+    "goodFail": 11,
+    "wrongPass": 20
+   }
+  }
+ },
+ "hidden": "You can enter your gift card code at checkout.\n\nGift cards are sent by email and last three years. You can use one card for several orders. If the code does not work, we will send you a new one within one day.",
+ "price": {
+  "inputTokens": 210
+ },
+ "judge": {
+  "model": "qwen3.5:2b",
+  "bad": 51,
+  "caught": 24
+ }
+}
