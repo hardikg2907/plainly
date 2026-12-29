@@ -213,3 +213,6 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | grader | `checks`: code, a model or a person that gives a mark to an output | evaluator, marker |
 | code check, assertion | `checks`: a few lines of code that test one thing. The lesson says "code check" | rule check, filter |
 | BLEU, ROUGE | `checks`, in “How it works”: scores that count the words that two texts share | similarity (that is the score of two embeddings) |
+| can't read | `checks`: the third result of a check or a judge, when it finds nothing to compare | unknown, unsure, could not tell (for the result) |
+| lucky fail | `checks`: a bad reply that a check fails for words that are not the fault | false hit |
+| “pass all” rate | `checks`: the share of replies that pass every question | total score, overall accuracy |
