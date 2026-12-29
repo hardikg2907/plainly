@@ -29,7 +29,7 @@ export const OWN_CASES = `{
   ]
 }
 `;
-export const OWN_MODEL = `"""One function: the reply to a message. MODEL=pretend (the default) or MODEL=ollama."""
+export const OWN_MODEL = `"""One function: the reply to a message. MODEL=pretend (the default), MODEL=ollama, or one that you add."""
 import json
 import os
 import pathlib
@@ -70,15 +70,20 @@ def ollama(prompt, message, run):
 
 
 def reply(prompt, message, run):
-    if os.environ.get("MODEL", "pretend") == "ollama":
+    model = os.environ.get("MODEL", "pretend")
+    if model == "pretend":
+        return pretend(prompt, message)
+    if model == "ollama":
         return ollama(prompt, message, run)
-    return pretend(prompt, message)
+    raise ValueError(f"MODEL={model}: add your model to reply() in model.py")
 `;
 export const OWN_TEST = `"""The release gate. Two rules, both written before the run. Red means: do not merge."""
 import hashlib
 import math
+import os
 import pathlib
 import re
+import warnings
 
 import pytest
 
@@ -87,7 +92,12 @@ from model import CASES, HERE, reply
 RUNS = 3  # planned before the run, for both versions
 NEW = (HERE / "prompt.txt").read_text()
 base_file = HERE / "base_prompt.txt"
+# Without these, an empty test would be green.
+assert base_file.exists() or not os.environ.get("CI"), "no base_prompt.txt: nothing to compare with"
+assert CASES["must_pass"] and CASES["quality"] and RUNS >= 1, "no cases or no runs: nothing would be tested"
 OLD = base_file.read_text() if base_file.exists() else NEW
+if os.environ.get("MODEL", "pretend") == "pretend":
+    warnings.warn("MODEL=pretend: a stand-in answered, and no model was asked")
 
 
 def right(case, text):
@@ -118,9 +128,9 @@ def test_quality_set():
     net, spread = len(worse) - len(better), math.sqrt(len(worse) + len(better))
     report = f"worse {worse} | better {better} | net {net}, 2 spreads {2 * spread:.1f}"
 
-    assert not net > 2 * spread, f"STOP, the fall is more than luck gives. {report}"
-    if net + 2 * spread <= CASES["may_lose"]:
+    if net + 2 * spread <= CASES["may_lose"]:  # ship, even with bad luck
         return
+    assert not net > 2 * spread, f"STOP, the fall is more than luck gives. {report}"
     # Can't tell: a person reads the changed cases, and writes this code into read.txt with the reason.
     code = hashlib.sha256(NEW.encode()).hexdigest()[:8]
     read = HERE / "read.txt"
@@ -137,18 +147,20 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install pytest
+      - run: pip install pytest==9.2.0
       - name: Get the prompt of the target branch
         env:
           BASE_REF: \${{ github.base_ref }}
         run: git show "origin/$BASE_REF:prompt.txt" > base_prompt.txt
       - run: pytest -q
+        env:
+          MODEL: pretend # a stand-in with no AI, so this checks no model yet
 `;
 export const OWN_IGNORE = `base_prompt.txt
 __pycache__/
