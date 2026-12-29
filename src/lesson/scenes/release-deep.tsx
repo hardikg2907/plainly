@@ -277,7 +277,7 @@ export function ReleaseMust({ at }: { at: number }) {
   return (
     <Scene className="text-left">
       <Head>known failures: right in so many of {RUNS} runs, old prompt</Head>
-      <div className="w-full"><Bars track label="5em" room="2em" thick="0.85em" gap="0.15em" step={60} rows={MONEY.right.map((n, i) => ({ label: MONEY_NAMES[i]!, value: n / RUNS, text: n, strong: i === 1, tone: i === 1 ? "ink" as const : "quiet" as const }))} /></div>
+      <div className="w-full"><Bars track="beside" label="5em" room="2em" thick="0.85em" gap="0.15em" step={60} rows={MONEY.right.map((n, i) => ({ label: MONEY_NAMES[i]!, value: n / RUNS, text: n, strong: i === 1, tone: i === 1 ? "ink" as const : "quiet" as const }))} /></div>
       <Caption className="w-full">{MONEY.page} money cases. A full bar is {RUNS} runs.</Caption>
     </Scene>
   );
@@ -489,7 +489,7 @@ export function ReleaseBlame({ at }: { at: number }) {
     <Scene className="text-left">
       <Head>right of {CASES} cases</Head>
       <div className="w-full">
-        <Bars track label="7.5em" room="2.6em" thick="1.2em" gap="0.3em" step={100} rows={[
+        <Bars track label="8.4em" room="2.6em" thick="1.2em" gap="0.3em" step={100} rows={[
           { label: "old, code", value: SCORE.code.old / CASES, text: SCORE.code.old, tone: "quiet" },
           { label: "old, 2nd reading", value: SCORE.read.old / CASES, text: SCORE.read.old },
           { label: "new, code", value: SCORE.code.new / CASES, text: SCORE.code.new, tone: "quiet" },
