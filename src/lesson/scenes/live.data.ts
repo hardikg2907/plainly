@@ -39,4 +39,48 @@ export const CLICKS = { a: clicks(APPS.a), b: clicks(APPS.b) };
 export const JUDGED = { good: 100 * NORMAL * JUDGE.tpr, bad: 100 * (1 - NORMAL) * (1 - JUDGE.tnr) };
 
 /** What two sources report. docs/SOURCES.md has their words. */
-export const PUBLISHED = { march: 84, june: 51, affected: 16 };
+export const PUBLISHED = { march: 84, june: 51, affected: 16, older: { march: 49.6, june: 76.2 } };
+
+/** Say numbers: the shares of 60 quiet days with 100 graded replies each, as often as luck gives each share, in a mixed order. */
+function quietDays(days: number, graded: number) {
+  let chance = (1 - NORMAL) ** graded, sum = chance, passed = 0;
+  const sorted = Array.from({ length: days }, (_, i) => {
+    while (sum < (i + 0.5) / days) {
+      chance *= ((graded - passed) / (passed + 1)) * (NORMAL / (1 - NORMAL));
+      passed++;
+      sum += chance;
+    }
+    return (100 * passed) / graded;
+  });
+  const mixed = sorted.map((_, i) => sorted[(i * 37 + 11) % days]!);
+  // The words name a day with 87 passes, and the next one with 93.
+  HAND.busy.forEach((share, i) => {
+    const at = mixed.indexOf(share, i);
+    [mixed[i], mixed[at]] = [mixed[at]!, mixed[i]!];
+  });
+  return mixed;
+}
+export const QUIET = quietDays(60, HAND.graded);
+/** The share of the last 7 of those days, for each day. */
+export const WEEKLY = QUIET.map((_, i) => Array.from({ length: WINDOW }, (_, j) => QUIET[(i - j + QUIET.length) % QUIET.length]!).reduce((a, b) => a + b, 0) / WINDOW);
+
+/** Say numbers: days on which the true quality moves, so that high and low days come in runs. */
+export const RUNS = [91, 92, 94, 93, 94, 95, 92, 91, 88, 86, 85, 87, 86, 84, 87, 89, 91, 93, 94, 95, 92, 89, 85, 82, 79, 83, 88, 91, 93, 92];
+/** Say numbers: days after a small fall, where one day ends under the line. */
+export const UNLUCKY = [86, 84, 87, 83, 85, 88, 84, 86, 82, 85, 87, 84, 86, 80];
+/** Say numbers: the shares of the days before today, with 50 graded replies each. */
+export const EARLIER = [88, 92, 90, 86, 94, 90, 92];
+/** Say numbers: replies that say “I don’t know”, hour by hour. */
+export const HOURS = [2, 1, 3, 2, 2, 1, 2, 18, 3, 2, 1, 2];
+/** Say numbers: the shares that a judge reports on quiet days. */
+export const JUDGE_QUIET = [89, 87, 90, 88, 88, 89, 86, 90, 89, 88];
+/** Say numbers: two months. The share of hard questions grows, and each kind passes as before. */
+export const MONTHS = { easy: 95, hard: 70, hardShare: [20, 40] };
+
+/** Where the lines of the pictures stand, as shares in percent. */
+const at = (share: number, graded: number, errors = ERRORS) => 100 * (share - errors * error(share, graded));
+export const LINES = {
+  day: at(NORMAL, HAND.graded), week: at(NORMAL, HAND.week), lower: at(NORMAL, HAND.graded, MOVING.lowerErrors), one: at(NORMAL, SIZES[0]!),
+  few: at(NORMAL, 5 * WINDOW), small: at(NORMAL, CHOOSE[0]!.graded * WINDOW), smaller: at(NORMAL, CHOOSE[1]!.graded * WINDOW),
+  week20: at(NORMAL, SIZES[0]! * WINDOW), judged: at(JUDGE.seen, SIZES[1]! * WINDOW), goal: at(NORMAL, SIZES[1]! * WINDOW), group: at(NORMAL, GROUP.own * WINDOW),
+};
