@@ -497,7 +497,7 @@ export function ChecksUnread({ at }: { at: number }) {
         <div className="sc-in flex flex-col items-center gap-[0.4em]" style={wait(500)} {...now(true)}>
           <p className="t-small font-semibold">a live message</p>
           <Message className="!self-center">{SWAP.message}</Message>
-          <p className="t-small w-full rounded border border-dashed border-muted-foreground px-[0.5em] text-muted-foreground">no written answer</p>
+          <p className="t-small w-full rounded border border-dashed border-muted-foreground px-[0.5em] text-muted-foreground">no right answer</p>
           <p className="rounded-lg border bg-track px-[0.7em] py-[0.35em] text-muted-foreground">check off: does not apply</p>
         </div>
       </div>
