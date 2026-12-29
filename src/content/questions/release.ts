@@ -6,7 +6,7 @@ export const question: Question = {
   parts: [
     { name: "Look under the total", text: "The total alone does not say. I count which cases got worse and which got better. 4 worse and none better is another story than 12 worse and 8 better." },
     { name: "Two rules, written before", text: "Must-pass cases have their own rules, and one broken rule stops the change. For the quality set I wrote before the run how many cases it may lose. Both prompts get the same number of runs." },
-    { name: "Three answers", text: "I stop if the fall is larger than luck gives. I ship if, even with bad luck, the loss stays under my limit. Otherwise I can’t tell. Ship means not worse than the limit, and never not worse." },
+    { name: "Three answers", text: "I ship if, even with bad luck, the loss stays under my limit. If not, I stop when the fall is larger than luck gives. Otherwise I can’t tell. Ship means not worse than the limit, and never not worse." },
     { name: "When you can’t tell", text: "I read every changed case, and check that the grader read the replies right. I stop for one new serious failure. With a reason for the change, I send it to a few users first, and watch. I don’t run it again until it passes." },
   ],
   more: [

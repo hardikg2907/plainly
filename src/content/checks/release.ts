@@ -12,7 +12,7 @@ export const cases: Check[] = [
       o("The rule stands for this run. We change it openly for the next", "A rule written before the run is a test. A rule written after it is a way to pass."),
       o("Fine, if the case still passes 2 of 3 runs under the new rule", "The new rule was chosen to fit this result, so it says nothing about the change."),
     ] },
-    { id: "release-3", ask: "A pull request changes the prompt and also moves your judge to a newer model. The score falls. What is wrong with this run?", ok: 2, options: [
+    { id: "release-3", ask: "A pull request changes the prompt and also moves your judge to a newer model. The old score is from last week’s run, with the old judge. The score falls. What is wrong?", ok: 2, options: [
       o("Nothing, as the newer judge is better at grading", "A better judge gives other grades. The fall can be the judge’s doing, and you can’t tell."),
       o("The must-pass cases should not be graded by any judge", "A judge can grade them. The fault is that two things changed at once."),
       o("The old replies had another grader, so the two can’t be compared", "Grade both prompts with one version of the grader. Change the judge in its own step."),
@@ -43,8 +43,8 @@ export const cases: Check[] = [
       o("Right, if the 40 cases all come from real failures", "Cases from real failures look for known failures. They can’t show one that no case looks for."),
     ] },
     { id: "release-9", ask: "In a quality set of 100 cases, 9 got worse and none got better. You wrote that you may lose 10. What does the rule say?", ok: 2, options: [
-      o("Ship, as 9 is under the limit of 10", "Under the limit is not enough. The net of 9 is above 2 spreads of 6, so the fall is shown."),
-      o("Can’t tell, as 9 is close to the limit", "Closeness to the limit does not decide. First ask whether the fall is shown."),
-      o("Stop: all 9 changed one way, more than luck gives", "Net 9, spread 3, and 9 is above 2 spreads of 6. A shown fall stops, even under the limit."),
+      o("Ship, as 9 is under the limit of 10", "Under the limit is not enough. With bad luck the loss is 9 + 6 = 15, over 10."),
+      o("Can’t tell, as 9 is close to the limit", "Ship is out, as 9 + 6 = 15. But 9 is above 2 spreads of 6, so the fall is clear."),
+      o("Stop: all 9 changed one way, more than luck gives", "It can’t ship, as 9 + 2 × 3 = 15 is over 10. And 9 is above 2 spreads of 6: stop."),
     ] },
 ];

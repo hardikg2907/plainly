@@ -5,10 +5,10 @@ export const round: Round = [
     ask: "You can’t tell. How many cases would you need to see a fall of 4 cases in 100?", ok: 1,
     options: [
       { text: "50 cases are enough, if a person checks each one with care", why: "Care makes each mark right, and not the numbers larger. 4 in 100 of 50 cases is 2, and luck moves more than that." },
-      { text: "About 200, and many more if other cases change by luck", why: "Only then does the fall show in most tries. When 20 in 100 cases also change by luck, you need about 1,000." },
+      { text: "About 200, and many more if other cases change by luck", why: "Only then does the fall show in most tries. When 20 in 100 cases change in all, 12 worse and 8 better, you need about 1,000." },
       { text: "Any number will do, if each case runs 10 times", why: "More runs cut the luck of each case, but the fall is still a few cases. A small set then holds hardly any of them." },
     ],
-    strong: "About 200 if only those 4 change, and about 1,000 if 20 in 100 change by luck. So my small set can stop large falls. For small ones I read the cases, and run the large set at night.",
+    strong: "About 200 if only those 4 change, and about 1,000 if 20 in 100 change in all. So my small set can stop large falls. For small ones I read the cases, and run the large set at night.",
   },
   {
     ask: "Which cases may never fail, and how do you make sure of it?", ok: 0,
