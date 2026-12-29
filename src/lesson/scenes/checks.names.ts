@@ -2,7 +2,7 @@ import type { Named } from "@/content/types";
 
 /** The scenes of this lesson, by the file that draws them. */
 const SCENES = {
-  checks: ["checksExact", "checksCriteria", "checksCode", "checksOthers", "checksScale", "checksWhole", "checksWhy", "checksShared", "checksLimit", "checksPrice", "checksPromise", "checksAlarms", "checksRepair", "checksUnread"],
+  checks: ["checksExact", "checksCriteria", "checksCode", "checksOthers", "checksScale", "checksWhole", "checksWhy", "checksShared", "checksLimit", "checksPrice", "checksPlanted", "checksPromise", "checksAlarms", "checksRepair", "checksUnread"],
 } as const;
 export default SCENES;
 

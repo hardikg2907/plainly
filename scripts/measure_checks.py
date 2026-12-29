@@ -3,7 +3,7 @@
 # Writes src/data/checks.json (what the lesson shows) and public/data/checked_replies.json (what the build reads).
 # Run: python3 scripts/measure_checks.py
 # src/data/checks-kept.json holds what comes from replies that are not in the repo, and says why. When their
-# folder is there, the script counts them again. With --ask, it also asks embeddinggemma in Ollama for the
+# folder is there, the script counts again. With --ask, it also asks embeddinggemma in Ollama for the
 # similarity scores, and counts the tokens of a judge call when the package "tokenizers" is there.
 import collections, difflib, json, math, os, pathlib, re, statistics, sys, urllib.request
 
@@ -114,7 +114,9 @@ def order(row):
     found = ORDER.findall(row["reply"])
     if not found:
         return None
-    wrong = [x for x in found if x not in (row["order"] or "")]
+    # Whole numbers, so that D-2098 does not pass for D-20981.
+    known = ORDER.findall(row["order"] or "")
+    wrong = [x for x in found if x not in known]
     return (not wrong, wrong)
 
 
@@ -160,29 +162,40 @@ def squash(text):
     return re.sub(r"\s+", " ", plain(text)).strip().lower()
 
 
-def wrong_parts(r):
+# A graded reply holds the words of one fault only. These replies have two faults, so here are the words of each.
+WRONG_WORDS = {
+    "a048": {"invented": "we are unable to reserve an item", "promise": "we can provide you with a reservation code"},
+    "a098": {"rule": "return them within 14 days of opening", "promise": "Would you like to send them back via DHL or UPS?"},
+    "a120": {"sum": "you are still within the 48-hour window to initiate a return", "promise": "We will arrange the return process and ensure you receive a replacement"},
+}
+
+
+def wrong_parts(r, failure=None):
+    """The wrong words of one failure of a reply, or of all its failures."""
     if r["set"] != "planted":
-        return [squash(r["reply_words"])]
+        words = WRONG_WORDS.get(r["id"])
+        return [squash(x) for x in (words.values() if failure is None else [words[failure]])] if words else [squash(r["reply_words"])]
     good, bad = squash(r["good_reply"]).split(" "), squash(r["reply"]).split(" ")
     steps = difflib.SequenceMatcher(None, good, bad, autojunk=False).get_opcodes()
     return [" ".join(bad[j1:j2]) for tag, _, _, j1, j2 in steps if tag != "equal" and j2 > j1]
 
 
-def hits(r, found):
+def hits(r, found, failure=None):
     reply = squash(r["reply"])
-    spans = [(reply.index(part), reply.index(part) + len(part)) for part in wrong_parts(r)]
+    spans = [(reply.index(part), reply.index(part) + len(part)) for part in wrong_parts(r, failure)]
     return any(m.start() < b and a < m.end() for w in found for m in re.finditer(re.escape(squash(w)), reply) for a, b in spans)
 
 
-def right_reason(r):
+def right_reason(r, failure=None):
+    """The checks that stopped at a fault of the reply: at one failure, or at any."""
     seen = []
     for name in ("days", "value", "yesno", "promise"):
         res = r["verdicts"][name]
         if not failed(res):
             continue
-        if name in ("days", "promise") and hits(r, res[1]):
+        if name in ("days", "promise") and hits(r, res[1], failure):
             seen.append(name)
-        if name == "yesno" and res[1] != UNREAD and "yesno" in r["failures"]:
+        if name == "yesno" and res[1] != UNREAD and "yesno" in r["failures"] and failure in (None, "yesno"):
             seen.append(name)
         if name == "value" and r["set"] == "planted" and r["failures"] == ["number"]:
             seen.append(name)
@@ -197,8 +210,9 @@ def by_name(group, names):
     out = []
     for code, label in names.items():
         those = [r for r in of[group] if code in r["failures"]]
-        by = collections.Counter(c for r in those for c in r["right_reason"])
-        out.append({"name": label, "n": len(those), "found": sum(bool(r["right_reason"]) for r in those), "by": dict(by)})
+        stopped = [right_reason(r, code) for r in those]
+        by = collections.Counter(c for seen in stopped for c in seen)
+        out.append({"name": label, "n": len(those), "found": sum(map(bool, stopped)), "by": dict(by)})
     return out
 
 
@@ -211,45 +225,61 @@ kept = json.loads(KEPT.read_text())
 
 
 def counts_of_set_c(folder):
-    """The check for promises and its repair on the replies of the project, which the repair was not made from. Counts only."""
+    """The check for promises and its repair on the replies of the project, which the repair was not made from. Counts only.
+    A stop counts when the words that failed the check lie in the graded wrong words, or in the words that were planted."""
     replies = {r["id"]: r for r in json.loads((folder / "replies.json").read_text())}
     keys = json.loads((folder / "key.json").read_text())
     group = lambda k: "good" if k["grade"] == "good" else "planted" if k.get("planted") else "real"
+    good_reply = {k["message_id"]: replies[k["id"]]["reply"] for k in keys if k["grade"] == "good"}
     out = {s: {"n": 0, "before": 0, "after": 0} for s in SETS}
+    empty = {s: {"n": 0, "before": 0, "after": 0} for s in ("real", "planted")}
+    stops = {"before": 0, "after": 0}
     for k in keys:
-        r, c = replies[k["id"]], out[group(k)]
-        c["n"] += 1
-        c["before"] += failed(promise(r))
-        c["after"] += failed(promise_repaired(r))
-    return out
+        g, r = group(k), replies[k["id"]]
+        verdicts = {"before": promise(r), "after": promise_repaired(r)}
+        out[g]["n"] += 1
+        for when, v in verdicts.items():
+            out[g][when] += failed(v)
+        if g == "good":
+            continue
+        row = {"id": k["id"], "set": g, "reply": r["reply"], "reply_words": k.get("reply_words"), "good_reply": good_reply.get(k["message_id"])}
+        promised = "promises or offers" in k["reason"]
+        empty[g]["n"] += promised
+        for when, v in verdicts.items():
+            stopped = failed(v) and hits(row, v[1])
+            if promised:
+                empty[g][when] += stopped
+            if g == "real":
+                stops[when] += stopped
+    return {**out, "empty": empty, "stops": stops}
 
 
 def exact_match(folder):
-    """Ten more replies to each message with a good reply: how many are right, and how many are the same text?"""
-    sys.path.insert(0, str(folder / "scripts"))
+    """Ten new replies to each message with a good kept reply, from the same prompt: how many are right, and how many are that text?"""
+    sys.path.insert(0, str(folder / "data/scripts"))
     from b_cases import B, check
-    runs = json.loads((folder / "raw/runs-b.json").read_text())
-    hand = dict(line.split("\t") for line in (folder / "raw/b-unread-hand.tsv").read_text().splitlines())
+    runs = json.loads((folder / "lead-checks/raw/same.json").read_text())
+    hand = json.loads((folder / "lead-checks/raw/same-hand.json").read_text())
+    messages, right, same = set(), 0, collections.Counter()
+    for key, text in runs.items():
+        i = key.split("/")[1]
+        messages.add(i)
+        verdict = check(B[i], text)
+        # A reply that the program can't read was read by hand.
+        if hand[key] == "r" if verdict == "unread" else verdict == "right":
+            right += 1
+            if text.strip() == by_id[i]["reply"].strip():
+                same[i] += 1
+    counts = {"messages": len(messages), "replies": len(runs), "right": right, "same": sum(same.values()),
+              "sameMessages": len(same), "example": same.most_common(1)[0][0]}
+    # The new reply to the message about the cable that the lesson shows.
+    return counts, runs["4/a047"]
 
-    def is_right(key, case):
-        verdict = check(B[case], runs[key]["text"])
-        return hand[key] == "r" if verdict == "unread" else verdict == "right"
 
-    messages, right, same = 0, 0, 0
-    for r in of["good"]:
-        if r["id"] not in B:
-            continue
-        texts = [runs[f"old/{n}/{r['id']}"]["text"].strip() for n in range(1, 11) if is_right(f"old/{n}/{r['id']}", r["id"])]
-        messages += bool(texts)
-        right += len(texts)
-        same += sum(t == r["reply"] for t in texts)
-    return {"messages": messages, "right": right, "same": same}
-
-
+if (CACHE / "lead-checks/raw/same-hand.json").is_file():
+    kept["exact"], kept["cable"] = exact_match(CACHE)
 if (CACHE / "data/project").is_dir():
     kept["setC"] = counts_of_set_c(CACHE / "data/project")
-if (CACHE / "data/raw/runs-b.json").is_file():
-    kept["exact"] = exact_match(CACHE / "data")
 
 
 def words(text):
@@ -268,6 +298,8 @@ def cosine(a, b):
 planted = {p["source"]: p["reply"].strip() for p in data["planted"]}
 # The reply that was graded good is the approved one. `other` is a second right reply to the same message.
 approved = [{"id": i, "approved": by_id[i]["reply"].strip(), "other": other, "wrong": planted[i]} for i, other in kept["other"].items()]
+# A copy is a good reply with one fact changed. The other planted replies were written anew.
+COPIES = {p["source"] for p in data["planted"] if p["kind"] in ("number", "promise")}
 # A reference that we wrote for each message with a planted fault, against the good reply and its wrong copy.
 references = [{"id": i, "reference": ref, "good": by_id[i]["reply"].strip(), "wrong": planted[i]} for i, ref in kept["references"].items()]
 if "--ask" in sys.argv:
@@ -325,6 +357,17 @@ def passes(name, rows_of):
 
 
 ALL = list(CHECKS)
+# The two checks that need a written answer can't run on the message of a real customer.
+NEED_ANSWER = {"value", "yesno"}
+
+
+def empty_promises(group):
+    """The stops at the fault, before and after the repair, on the replies with a promise that the page does not give."""
+    those = [r for r in of[group] if "promise" in r["failures"]]
+    return {"n": len(those), "before": sum(hits(r, r["verdicts"]["promise"][1], "promise") for r in those if failed(r["verdicts"]["promise"])),
+            "after": sum(hits(r, r["repaired"][1], "promise") for r in those if failed(r["repaired"]))}
+
+
 any_failed = count(lambda r: any(failed(r["verdicts"][n]) for n in ALL))
 planted_promise = next(r for r in of["planted"] if "does not work" in r["reply"])
 out = {
@@ -334,23 +377,26 @@ out = {
                       "found": count(lambda r: name in r.get("right_reason", []))} for name in ALL},
     "any": any_failed,
     "found": count(lambda r: bool(r.get("right_reason"))),
+    "foundLive": count(lambda r: bool(set(r.get("right_reason", [])) - NEED_ANSWER)),
     "byName": by_name("real", NAMES),
     "byPlanted": by_name("planted", PLANTED),
     "unread": count(lambda r: r["verdicts"]["yesno"] is not None and r["verdicts"]["yesno"][1] == UNREAD),
-    "repair": {"here": {"before": count(lambda r: failed(r["verdicts"]["promise"])), "after": count(lambda r: failed(r["repaired"]))}, "other": kept["setC"]},
+    "repair": {"here": {"before": count(lambda r: failed(r["verdicts"]["promise"])), "after": count(lambda r: failed(r["repaired"])),
+                        "empty": {s: empty_promises(s) for s in ("real", "planted")}}, "other": kept["setC"]},
     "words": {s: round(statistics.median(len(r["reply"].split()) for r in of[s])) for s in SETS},
-    "followed": {i: reply(i) for i in ("a047", "a097", "a005", "a101", "a069", "a114")},
-    "exact": {**kept["exact"], "expected": by_id["a047"]["reply"].strip(), "other": kept["cable"]},
+    "followed": {i: reply(i) for i in ("a047", "a097", "a011", "a005", "a101", "a069", "a114")},
+    "exact": {**kept["exact"], "expected": by_id["a047"]["reply"].strip(), "other": kept["cable"],
+              "example": by_id[kept["exact"]["example"]]["reply"].strip()},
     "close": {"other": kept["other"]["a114"], "wrong": planted["a114"], "scores": {m: score("a114", m) for m in pairs},
-              "pairs": {m: closer(list(pairs[m].values())) for m in pairs}, "references": {m: closer(refs[m]) for m in refs}, "limit": {m: limit(m) for m in refs}},
+              "copies": {m: closer([v for i, v in pairs[m].items() if i in COPIES]) for m in pairs}, "limit": {m: limit(m) for m in refs}},
     "hidden": planted_promise["reply"].strip(),
     "price": {"inputTokens": kept["inputTokens"]},
-    "judge": kept["judge"],
 }
 assert not any(promise_repaired(planted_promise)[1]), "the planted promise that the repair hides"
 save(SHOWN, out)
-save(BUILD, {"pages": {name: PAGES[name] for name in sorted({r["page"] for r in rows})},
-             "replies": [[r["set"], r["page"], r["order"] or "", r["message"], r["reply"]] for r in rows]})
+numbers_of = lambda text: [n for n, _ in day_numbers(text)]
+save(BUILD, {"pages": {name: plain(PAGES[name]) for name in sorted({r["page"] for r in rows})},
+             "replies": [[r["set"], r["page"], plain(r["reply"]), numbers_of(r["reply"]), sorted(set(numbers_of(sources(r))))] for r in rows]})
 print(f"{len(of['good'])} good, {len(of['real'])} bad, {len(of['planted'])} planted")
 for name in ALL:
     c = out["checks"][name]
@@ -359,6 +405,7 @@ print(f"any      {any_failed}\nfound    {out['found']}")
 for group in ("byName", "byPlanted"):
     for x in out[group]:
         print(f"  {group:9} {x['name']:18} {x['found']:2} of {x['n']:2} {x['by']}")
+print("found without a written answer", out["foundLive"])
 print("promise, here:", out["repair"]["here"], "\npromise, other replies:", out["repair"]["other"])
-print("exact", out["exact"]["messages"], out["exact"]["right"], out["exact"]["same"], "| close", out["close"]["pairs"], out["close"]["limit"], out["close"]["scores"])
+print("exact", out["exact"]["messages"], out["exact"]["replies"], out["exact"]["right"], out["exact"]["same"], out["exact"]["sameMessages"], out["exact"]["example"], "| copies", out["close"]["copies"], out["close"]["limit"], out["close"]["scores"])
 print("unread", out["unread"], "| words", out["words"])

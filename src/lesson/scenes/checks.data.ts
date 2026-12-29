@@ -1,7 +1,7 @@
 /** What the lesson on choosing a grader and its pictures read from the graded replies, and the sums on them. */
 import data from "../../data/checks.json";
 
-export const { n: N, promiseWords: PROMISE_WORDS, skipWords: SKIP_WORDS, mostWords: MOST_WORDS, checks: CHECKS, any: ANY, found: FOUND, byName: BY_NAME, byPlanted: BY_PLANTED, unread: UNREAD, repair: REPAIR, words: LENGTHS, followed: FOLLOWED, exact: EXACT, close: CLOSE, hidden: HIDDEN, price: PRICE, judge: JUDGE } = data;
+export const { n: N, promiseWords: PROMISE_WORDS, skipWords: SKIP_WORDS, mostWords: MOST_WORDS, checks: CHECKS, any: ANY, found: FOUND, foundLive: FOUND_LIVE, byName: BY_NAME, byPlanted: BY_PLANTED, unread: UNREAD, repair: REPAIR, words: LENGTHS, followed: FOLLOWED, exact: EXACT, close: CLOSE, hidden: HIDDEN, price: PRICE } = data;
 
 /** Say values: what a grade of 1,000 replies costs. They are a choice, and no measurement. */
 export const SAY = { replies: 1000, questions: 4, inPrice: 1, outPrice: 5, outTokens: 50, minutes: 1, hour: 30 };

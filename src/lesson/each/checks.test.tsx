@@ -12,30 +12,30 @@ testLesson(lesson);
 describe("the counts still tell the story of checks", () => {
   const byName = (name: string) => data.byName.find((n) => n.name === name)!;
 
-  it("the right reply is further from the reference than its wrong copy, by both scores", () => {
+  it("the right reply is further from the reference than its wrong copy, and no threshold separates them", () => {
     const [right, wrong] = data.close.scores.embeddings;
     expect(right).toBeLessThan(wrong!);
-    expect(data.close.scores.words[0]).toBeLessThan(data.close.scores.words[1]!);
-    expect(data.close.pairs.words.wrong).toBeGreaterThan(data.close.pairs.words.n / 2);
-    expect(data.close.references.words.wrong).toBeLessThan(data.close.references.words.n / 4);
-    expect(data.exact.same).toBe(0);
+    for (const m of ["words", "embeddings"] as const) expect(data.close.copies[m].wrong).toBeGreaterThan(data.close.copies[m].n / 2);
+    expect(data.close.limit.words.goodFail * data.close.limit.words.wrongPass).toBeGreaterThan(0);
+    expect(data.exact.same).toBeLessThan(data.exact.right / 10);
   });
 
-  it("code finds fewer real faults than planted ones, and none of the claims unless they promise something", () => {
+  it("code finds fewer real faults than planted ones, and far fewer without a written answer", () => {
     expect(data.found.real / data.n.real).toBeLessThan(data.found.planted / data.n.planted);
     expect(data.found.real).toBeLessThan(data.any.real);
+    expect(data.foundLive.real).toBeLessThan(data.found.real / 2);
     expect(byName("wrong rule").found).toBe(0);
-    expect(byName("not on the page")).toMatchObject({ found: 1, by: { promise: 1 } });
+    expect(data.checks.length.found.real).toBe(0);
+    expect(data.checks.days.failed.good).toBe(0);
     expect(data.byPlanted.filter((n) => n.found === 0).map((n) => n.name)).toEqual(["another question"]);
-    expect(data.words.real).toBeGreaterThan(data.mostWords * 0.8);
-    expect(data.words.good).toBeLessThan(data.words.real / 2 + 1);
   });
 
-  it("the promise check fails good replies, and its repair fails fewer and catches fewer, on other replies too", () => {
+  it("the repair fails fewer replies on other messages, and stops at as many empty promises as before", () => {
     const { here, other } = data.repair;
     expect(data.checks.promise.failed.good / data.n.good).toBeGreaterThan(0.2);
     for (const { before, after } of [other.good, other.real, other.planted]) expect(after).toBeLessThan(before);
-    for (const group of ["real", "planted", "good"] as const) expect(here.after[group]).toBeLessThan(here.before[group]);
+    for (const { before, after } of [other.empty.real, other.empty.planted]) expect(after).toBe(before);
+    expect(here.empty.planted.after).toBeLessThan(here.empty.planted.before);
   });
 
   it("every good reply that the yes-or-no check fails has no Yes or No", () => {
@@ -58,7 +58,13 @@ describe("the build of checks counts as the script does", () => {
   it("fails the same replies with the days, promise and length checks", () => {
     if (step.kind !== "build") throw new Error("no build");
     python.prepare(step.given!, JSON.stringify(dataOf(step)));
-    const count = `\nfor check in (days_fails, promise_fails, length_fails):\n    said = groups(check)\n    print(sum(said["real"]), sum(said["planted"]), sum(said["good"]))`;
+    const count = `\nfailed = {name: {"real": 0, "planted": 0, "good": 0} for name in ("days", "promise", "length")}
+for group, page, reply, named, allowed in checked_replies["replies"]:
+    failed["days"][group] += days_check(named, allowed) == False
+    failed["promise"][group] += promise_check(reply, checked_replies["pages"][page]) == False
+    failed["length"][group] += len(reply.split()) > ${data.mostWords}
+for name in failed:
+    print(failed[name]["real"], failed[name]["planted"], failed[name]["good"])`;
     const { printed, error } = python.run(step.solution + count);
     const of = (x: { real: number; planted: number; good: number }) => `${x.real} ${x.planted} ${x.good}`;
     expect(error).toBeNull();

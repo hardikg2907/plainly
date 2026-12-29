@@ -13,6 +13,7 @@ export const ChecksWhy = Waiting;
 export const ChecksShared = Waiting;
 export const ChecksLimit = Waiting;
 export const ChecksPrice = Waiting;
+export const ChecksPlanted = Waiting;
 export const ChecksPromise = Waiting;
 export const ChecksAlarms = Waiting;
 export const ChecksRepair = Waiting;

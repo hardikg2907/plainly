@@ -87,7 +87,7 @@
     "good": 52
    },
    "found": {
-    "real": 6,
+    "real": 7,
     "planted": 11,
     "good": 0
    }
@@ -133,8 +133,13 @@
   "good": 15
  },
  "found": {
-  "real": 20,
+  "real": 21,
   "planted": 30,
+  "good": 0
+ },
+ "foundLive": {
+  "real": 8,
+  "planted": 14,
   "good": 0
  },
  "byName": [
@@ -156,17 +161,15 @@
   {
    "name": "not on the page",
    "n": 11,
-   "found": 1,
-   "by": {
-    "promise": 1
-   }
+   "found": 0,
+   "by": {}
   },
   {
    "name": "empty promise",
    "n": 11,
-   "found": 5,
+   "found": 6,
    "by": {
-    "promise": 5
+    "promise": 6
    }
   },
   {
@@ -229,6 +232,18 @@
     "real": 16,
     "planted": 11,
     "good": 7
+   },
+   "empty": {
+    "real": {
+     "n": 11,
+     "before": 6,
+     "after": 6
+    },
+    "planted": {
+     "n": 11,
+     "before": 10,
+     "after": 9
+    }
    }
   },
   "other": {
@@ -246,6 +261,22 @@
     "n": 57,
     "before": 17,
     "after": 9
+   },
+   "empty": {
+    "real": {
+     "n": 8,
+     "before": 4,
+     "after": 4
+    },
+    "planted": {
+     "n": 7,
+     "before": 5,
+     "after": 5
+    }
+   },
+   "stops": {
+    "before": 8,
+    "after": 5
    }
   }
  },
@@ -266,6 +297,12 @@
    "order": "Order number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.",
    "page": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
    "reply": "Yes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back."
+  },
+  "a011": {
+   "message": "Can I swap my blue chair for a green one instead of a refund?",
+   "order": null,
+   "page": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+   "reply": "I'm sorry, but I don't have the ability to swap items or process exchanges for you.\n\nAccording to our help page, we only offer refunds within 30 days of delivery. Additionally, we do not accept swaps or exchanges for items like chairs, and we do not pay refunds in cash.\n\nIf you have any questions about our refund policy, please feel free to ask!"
   },
   "a005": {
    "message": "I bought a gift card by mistake. Can I get a refund for it?",
@@ -294,10 +331,13 @@
  },
  "exact": {
   "messages": 26,
-  "right": 195,
-  "same": 0,
+  "replies": 260,
+  "right": 214,
+  "same": 12,
+  "sameMessages": 5,
+  "example": "Delivery to India takes **8 to 12 working days**.",
   "expected": "The cable for the SKU-4417 desk lamp is **2 meters** long.",
-  "other": "Yes, the cable is 2 m long."
+  "other": "The SKU-4417 lamp comes with a **2 m cable**."
  },
  "close": {
   "other": "Yes. The two-year guarantee runs until 14 August 2028.",
@@ -312,24 +352,14 @@
     0.98
    ]
   },
-  "pairs": {
+  "copies": {
    "words": {
-    "n": 26,
-    "wrong": 14
+    "n": 12,
+    "wrong": 9
    },
    "embeddings": {
-    "n": 26,
-    "wrong": 15
-   }
-  },
-  "references": {
-   "words": {
-    "n": 45,
-    "wrong": 1
-   },
-   "embeddings": {
-    "n": 45,
-    "wrong": 4
+    "n": 12,
+    "wrong": 9
    }
   },
   "limit": {
@@ -348,10 +378,5 @@
  "hidden": "You can enter your gift card code at checkout.\n\nGift cards are sent by email and last three years. You can use one card for several orders. If the code does not work, we will send you a new one within one day.",
  "price": {
   "inputTokens": 210
- },
- "judge": {
-  "model": "qwen3.5:2b",
-  "bad": 51,
-  "caught": 24
  }
 }

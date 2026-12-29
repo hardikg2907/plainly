@@ -1,5 +1,5 @@
 {
- "why": "These come from replies that are not in this repo: a second set of replies to the same messages (set B: ten runs at temperature 1), and the replies of the project (set C), which no reader may see before the project. scripts/measure_checks.py counts them again when their folder is there. The similarity scores and the number of input tokens need a model or its tokenizer, so they are kept, and --ask makes them again.",
+ "why": "These come from replies that are not in this repo. exact and cable: ten new runs of the prompt of the kept replies, at temperature 1. other: second right replies from a run with one more line in the prompt. setC: the replies of the project, which no reader may see before the project; scripts/measure_checks.py counts them again when their folder is there. The similarity scores and the number of input tokens need a model or its tokenizer, so they are kept, and --ask makes them again.",
  "setC": {
   "real": {
    "n": 70,
@@ -15,14 +15,33 @@
    "n": 57,
    "before": 17,
    "after": 9
+  },
+  "empty": {
+   "real": {
+    "n": 8,
+    "before": 4,
+    "after": 4
+   },
+   "planted": {
+    "n": 7,
+    "before": 5,
+    "after": 5
+   }
+  },
+  "stops": {
+   "before": 8,
+   "after": 5
   }
  },
  "exact": {
   "messages": 26,
-  "right": 195,
-  "same": 0
+  "replies": 260,
+  "right": 214,
+  "same": 12,
+  "sameMessages": 5,
+  "example": "a055"
  },
- "cable": "Yes, the cable is 2 m long.",
+ "cable": "The SKU-4417 lamp comes with a **2 m cable**.",
  "other": {
   "a013": "Yes, it takes up to five working days.",
   "a036": "Yes, fast shipping costs 9.90 euros and takes one working day inside the EU.",
@@ -394,10 +413,5 @@
   "Does the reply say only things about the shop that the help page or the order gives?",
   "Does the reply promise or offer only what the help page gives?"
  ],
- "inputTokens": 210,
- "judge": {
-  "model": "qwen3.5:2b",
-  "bad": 51,
-  "caught": 24
- }
+ "inputTokens": 210
 }
