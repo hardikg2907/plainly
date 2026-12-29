@@ -32,4 +32,18 @@ describe("the counts still tell the story of testset", () => {
     expect(data.names[0]!.kinds.step).toBe(data.names[0]!.count);
     expect(data.noneClaims).toBe(data.kinds.none.bad);
   });
+
+  it("the extra line repairs most of what it aims at, and breaks some cases that passed", () => {
+    const { none, passed } = data.line;
+    expect([none.n, passed.n]).toEqual([data.kinds.none.n, data.graded - data.bad - none.before]);
+    expect(none.after).toBeGreaterThan(none.before);
+    expect(none.after - none.before).toBe(none.repaired - none.broken);
+    expect(passed.lost).toBeGreaterThan(0);
+  });
+
+  it("the two replies that the lesson shows from that run", () => {
+    expect(data.line.helped.after).toContain("information about a dark mode");
+    expect(data.line.lost.before).toContain("150 €");
+    expect(data.line.lost.after).not.toContain("150");
+  });
 });

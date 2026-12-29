@@ -4,6 +4,10 @@ import { scene } from "./scene";
 
 const { messages: ALL, graded: N, out: OUT, bad: BAD, kinds, names, twice, noneClaims, followed } = data;
 const { a037: SHIP, a048: LAMP, a006: CHAIR, a053: LIGHT, a039: WEEKEND, a097: MAT, a036: FAST, a118: COLOUR } = followed;
+/** The run with one more line in the prompt. */
+const { line } = data;
+const ADDED = line.text.replace(/'/g, "’");
+const { none: GAP, passed: KEPT, helped: DARK, lost: PAY } = line;
 
 const of = (name: string) => names.find((x) => x.name === name)!;
 const n = (name: string) => of(name).count;
@@ -71,7 +75,7 @@ const SOME = "[['stated', []], ['stated', ['wrong rule']], ['one more step', ['w
 const pct = (k: keyof typeof kinds) => Math.round((100 * kinds[k].bad) / kinds[k].n);
 
 export const lesson: Lesson = {
-  id: "testset", chapter: "evals", title: "Error analysis and test sets", line: "Find out how your app fails, and turn that into tests", minutes: 35, question: "testset",
+  id: "testset", chapter: "evals", title: "Error analysis and test sets", line: "Find out how your app fails, and turn that into tests", minutes: 38, question: "testset",
   see: "How to read the replies of your app, name what fails, count it, and turn it into test cases.",
   builds: "The counts, the order of repair and Cohen’s kappa in Python.",
   steps: [
@@ -178,7 +182,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "A count says what to work on. It can’t tell you later whether a failure is back.\nSo turn it into a test case: the message, what the model sees, and a rule to pass.", pic: "A failed reply becomes a card with three parts: the message, the page, and a line for the rule that is still empty.", panel: scene("testsetCase", 0) },
         { say: "The rule for the shipping message: “Says that standard shipping costs nothing for this basket.”\nA new reply can use any words. It only has to keep this rule.", pic: `The card of the message “${SHIP.message}”, with its rule. Two replies in different words both keep it, and each has a check mark.`, panel: scene("testsetCase", 1) },
-        { say: "The rule for the lamp: “Says that it is sold out, and that stock comes in six weeks. Claims nothing about reserving, and offers no code.”\nA rule can also say what a reply must not say.", pic: `The card of the message “${LAMP.message}”, with its rule in two parts: what the reply must say, and what it must not offer.`, panel: scene("testsetCase", 2) },
+        { say: "The rule for the lamp: “Says that it is sold out, and that stock comes in six weeks. Says that it can’t tell if a lamp can be reserved, and offers no code.”\nA rule can also say what not to say.", pic: `The card of the message “${LAMP.message}”, with its rule in two parts: what the reply must say, and what it must not offer.`, panel: scene("testsetCase", 2) },
         { say: "These written rules, which say what passes, are your [[labelling-rules|labelling rules]].\nWrite cases first for the modes that come often or do much harm.", pic: "The bars by count × harm. From the two longest bars, cards with rules come out first.", panel: scene("testsetCase", 3) },
         { say: "Take cases from replies that failed: 20 to 50 are a good start.\nAlso keep some that pass today, such as the cool bulb reply, so that a repair can’t break them unseen.", pic: "A box, the test set. Many cards in it come from failed replies. A few more, with a check mark, come from replies that pass.", panel: scene("testsetCase", 4) },
         { say: "Who says what passes? One person who knows the job, such as the one who answers customers now.\nTeams call this person the [[domain-expert|domain expert]].", pic: "One person who answers customers holds the list of rules.", panel: scene("testsetCase", 5) },
@@ -269,6 +273,34 @@ export const lesson: Lesson = {
       then: ["The rare kind has only 2 messages, so you know nearly nothing about it. Add more of them, and read their share alone."],
     },
     {
+      id: "line", kind: "show", title: "One more line in the prompt",
+      keep: "Add the line that was missing, run the same messages again, and count. In our test, the line repaired replies with no answer.",
+      beats: [
+        { say: `Our prompt never said what to do when the page has no answer.\nSo we added one line: “${ADDED}”`, pic: `The system prompt with one new line at its end, marked as new: “${data.system} ${ADDED}”`, panel: scene("testsetLine", 0) },
+        { say: `We ran the same messages again, with nothing else changed.\nAsked about a dark mode, the model had said: “${flat(DARK.before).split(". ")[0]}.”`, pic: `The message “${DARK.message}” and the old reply “${flat(DARK.before)}” It has a cross: the page says nothing about a dark mode.`, panel: scene("testsetLine", 1) },
+        { say: `With the new line it says: “${DARK.after}”\nThat is what the line asks for.`, pic: `The same message and the new reply “${DARK.after}” It has a check mark.`, panel: scene("testsetLine", 2) },
+        { say: `In our test, ${GAP.after} of the ${GAP.n} messages with no answer now get a good reply, against ${GAP.before} before.\nWould you ship this line?`, pic: `Two rows of ${GAP.n} squares. Before, ${GAP.before} have a check mark. With the line, ${GAP.after} have one.`, panel: scene("testsetLine", 3) },
+      ],
+    },
+    {
+      id: "guesslost", kind: "choice", guess: true,
+      ask: `${KEPT.n} replies to the other messages passed before. With the new line, how many of them no longer answer their message?`,
+      options: ["None, as the line is about another case", `${KEPT.lost} of the ${KEPT.n}`, `About 30 of the ${KEPT.n}`], ok: 1,
+      miss: {},
+      hint: "The line tells the model when to give up. The model decides when that is.",
+      then: [`${KEPT.lost} of ${KEPT.n}. Each of them answered before, and now leaves the answer out or says that it can’t tell.`],
+    },
+    {
+      id: "lost", kind: "show", title: "The other cases",
+      keep: "After a change, run the whole set again. The cases that passed before show what the change broke.",
+      beats: [
+        { say: `One of them asks: “${PAY.message}”\nThe order says 450 euros, and the reply had answered: 150 euros each.`, pic: `The message “${PAY.message}”, its order: ${flat(PAY.order!)} And the whole old reply: “${flat(PAY.before)}” It has a check mark.`, panel: scene("testsetLost", 0) },
+        { say: "With the new line, the model repeats the rule of the page, and gives no amount.\nThe customer has to calculate it alone.", pic: `The new reply to the same message: “${flat(PAY.after)}” It has a cross: no amount.`, panel: scene("testsetLost", 1) },
+        { say: `Each of these ${KEPT.lost} is a regression. The ${GAP.n} messages that you aimed at can’t show one of them.\nThis is why you keep cases that pass in your set.`, pic: `The test set in two parts: the ${GAP.n} cases that the line was for, and the ${KEPT.n} cases that passed before. ${KEPT.lost} of the second part have a cross now.`, panel: scene("testsetLost", 2) },
+        { say: `${GAP.n} cases are few, so such a line may help less another time.\nNext, you change the line, and run the whole set again.`, pic: "A loop: change the line, run all cases, count both parts, and again.", panel: scene("testsetLost", 3) },
+      ],
+    },
+    {
       id: "stop", kind: "show", title: "When can you stop reading?",
       keep: "A new topic can bring a new failure mode after a long quiet stretch. Read every topic before you stop.",
       beats: [
@@ -309,7 +341,7 @@ export const lesson: Lesson = {
         { say: `So of their ${f2(K.seen)}, only ${f2(K.seen - K.luck)} is above luck.\nThe best that two people can reach is all ${K.all}, or 1. So above luck, the most that they can get is 1 − ${f2(K.luck)} = ${f2(1 - K.luck)}.`, pic: `A bar from 0 to 1, with luck up to ${f2(K.luck)}, their agreement up to ${f2(K.seen)}, and the room above luck, ${f2(1 - K.luck)}.`, panel: scene("testsetKappa", 4) },
         { say: `${f2(K.seen - K.luck)} ÷ ${f2(1 - K.luck)} = ${short(K.kappa)}. This number is [[kappa|Cohen’s kappa]]: (agreement − luck) ÷ (1 − luck).\nAt 0 the two do no better than luck, and at 1 they never differ.`, pic: `Of the room above luck, ${f2(1 - K.luck)}, the part ${f2(K.seen - K.luck)} is filled. Under it, the formula and a line from 0 to 1, with a mark at ${short(K.kappa)}.`, panel: scene("testsetKappa", 5) },
         { say: `Is ${short(K.kappa)} good? A paper on kappa by Mary McHugh says that “any kappa below 0.60 indicates inadequate agreement”.\nSo make the rules clearer, and mark again.`, pic: `A line of kappa from 0 to 1. A border stands at 0.60, and the part below it has the label “inadequate”. The value ${short(K.kappa)} lies there.`, panel: scene("testsetKappa", 6) },
-        { say: `But these ${K.all} replies only show how to calculate it. They say little about two people.\nThe same paper asks for at least 30 replies.`, pic: `The ${K.all} replies next to a longer row of 30.`, panel: scene("testsetKappa", 7) },
+        { say: `The same paper asks for at least 30 replies, so these ${K.all} only show the calculation.`, pic: `The ${K.all} replies next to a longer row of 30.`, panel: scene("testsetKappa", 7) },
       ],
     },
     {
@@ -330,26 +362,26 @@ export const lesson: Lesson = {
     },
     {
       id: "later", kind: "show", title: "No users yet, and old sets",
-      keep: "With no users, mix what can differ, and write an input for each mix. Add cases when live failures bring new modes.",
+      keep: "With no users, vary what changes the reply that is needed, and write an input for each mix. Add cases when live failures bring new modes.",
       beats: [
         { say: "All of this starts from replies to read.\nWith no users yet, you have to make the inputs yourself.", pic: "An empty box of customer messages, and a person who writes the first one.", panel: scene("testsetLater", 0) },
         { say: "You could ask a model for many messages in one request.\nThe guide of Husain and Shankar warns that they tend to be alike.", pic: "One request goes to a model, and out comes a stack of messages that look the same.", panel: scene("testsetLater", 1) },
-        { say: "So first pick what can differ: who asks, about what, and how clearly.", pic: "Three lists: who asks, about what, and how clearly, each with two values.", panel: scene("testsetLater", 2) },
-        { say: "Say a business or one person, a refund or an error code, tidy or full of typos.\nThen a model writes one message for each mix.", pic: "The values of the three lists are mixed into eight combinations, and a model writes one message for each.", panel: scene("testsetLater", 3) },
-        { say: "Such a message is a [[synthetic-input|synthetic input]].\nIt can show how your app fails, but not how often real users will meet each failure.", pic: "Eight written messages, marked as synthetic. Their failures have names, and no counts.", panel: scene("testsetLater", 4) },
+        { say: "So first pick what should differ between the messages.\nVary what changes the reply that a message needs.", pic: "A list with the head “what differs”, still empty. Next to it, a message and the reply that it needs.", panel: scene("testsetLater", 2) },
+        { say: "Say a refund or an error code. Each needs another reply, so the topic goes on your list.\nDo this for each such thing, and let a model write one message for each mix.", pic: "Two messages, one about a refund and one about an error code, each with another reply. The list gets its first line, “topic”, and question marks under it. A model writes the messages.", panel: scene("testsetLater", 3) },
+        { say: "Such a message is a [[synthetic-input|synthetic input]].\nIt can show how your app fails, but not how often real users will meet each failure.", pic: "Written messages, marked as synthetic. Their failures have names, and no counts.", panel: scene("testsetLater", 4) },
         { say: "Then real users come, and products change, so the set gets old.\nWhen a live failure has a mode that no case has, read again, and add cases.", pic: "A live reply fails in a way that no card of the test set has. A new card goes into the set.", panel: scene("testsetLater", 5) },
       ],
     },
     {
       id: "asklater", kind: "choice",
-      ask: "Your new app answers people who rent flats, and it has no users yet. Which inputs are more likely to find new failure modes?",
-      options: ["200 messages from one request: “Write messages of tenants.”", "48 from tenants and owners, on rent and repairs, long and short", "3 long messages that you write with great care, as you know the job"], ok: 1,
+      ask: "Your new app answers people who rent flats, and it has no users yet. You write synthetic inputs. Which things do you vary between them?",
+      options: ["The greeting, the length and the capital letters", "Who asks, the topic, and how clearly they write", "The name, the street and the number of the flat"], ok: 1,
       miss: {
-        0: "One plain request tends to give messages of the same kind. More of them bring few new modes.",
-        2: "You write what you can imagine. Those are the failures that you would test already.",
+        0: "A message needs the same reply with “Hi” or “Hello”, short or long. These change the words, and not the reply.",
+        2: "The reply that is needed stays the same for each name and street.",
       },
-      hint: "Which list reaches more kinds of message?",
-      then: ["The mix reaches kinds that one plain request would seldom write. When users come, read their messages too."],
+      hint: "Which change needs another reply?",
+      then: ["Vary what changes the reply that is needed. A tenant and an owner, rent and repairs, and a clear or a muddled message each need another reply."],
     },
     {
       id: "build", kind: "build", title: "Build the analysis", keep: "You wrote the counts, the order of repair and Cohen’s kappa.",

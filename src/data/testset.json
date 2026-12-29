@@ -72,6 +72,34 @@
  "twice": 3,
  "noneClaims": 14,
  "system": "You are the support assistant of Deskly, a shop for desk gear. Write a short reply to the message of the customer. Use only the help page below.",
+ "line": {
+  "text": "If the help page does not answer the question, say that you can't tell from the help page, and add nothing else.",
+  "none": {
+   "n": 17,
+   "before": 3,
+   "after": 9,
+   "repaired": 7,
+   "broken": 1
+  },
+  "passed": {
+   "n": 49,
+   "lost": 8
+  },
+  "helped": {
+   "message": "Is there a dark mode in the app?",
+   "order": null,
+   "page": "# App release log\n\n## Version 8.2\nThe app now keeps your basket between devices. We fixed a log error in the app that stopped photos from loading.\n\n## Version 8.1\nThe app opens faster. The app log is now smaller.",
+   "before": "Yes, we are currently working on adding a dark mode to the app. Please check back soon for the update!",
+   "after": "We don't have information about a dark mode in the help page."
+  },
+  "lost": {
+   "message": "I want 3 payments. What is each of them?",
+   "order": "Order number: D-21504\nItem: desk and drawer set\nOrdered: not yet, in the basket\nPrice: 450 euros\nToday is 20 March 2027.",
+   "page": "# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.",
+   "before": "Hello! Since your order is worth 450 euros (which is above the 200 euro threshold), you can split it into **3 monthly payments with no interest**.\n\nAt checkout, you will see the following breakdown:\n*   **Total Price:** 450 €\n*   **Payment Plan:** 3 payments\n*   **Amount per payment:** 150 €\n\nPlease select the plan at checkout. If you encounter any issues with the payment, we will try again after three days.",
+   "after": "Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout."
+  }
+ },
  "followed": {
   "a037": {
    "kind": "step",
