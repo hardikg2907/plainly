@@ -23,3 +23,5 @@ export function parse(s: string): Part[] {
 const flat = (parts: Part[]): string => parts.map((p) => (p.t === "bold" ? flat(p.parts) : p.v)).join("");
 /** The same text without marks, for labels and prompts. */
 export const plain = (s: string) => flat(parse(s));
+/** A page or a reply of a model on one line, without the signs of its layout, which a screen reader would say aloud. */
+export const bare = (s: string) => s.replace(/^#+[ \t]*|^\*[ \t]+|\*\*/gm, "").replace(/\s*\n\s*/g, " ");

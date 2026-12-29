@@ -2,11 +2,11 @@ import { ArrowRightIcon, CheckIcon, EyeOffIcon, LockIcon, UserRoundIcon, XIcon }
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Cycle, Down, Sheet } from "./parts";
-import { Caption, CaseCard, HelpPage, Message, ModelReply, NoteCard, Scene, Slot, Unread } from "./reply-parts";
+import { Caption, CaseCard, HelpPage, Message, ModelReply, NoteCard, Order, Quote, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, Formula, now, range, Say, Ticks, Title, wait } from "./shapes";
 import { FAILED, FOLLOWED, GRADED, K, KINDS, LINE, MODES, NONE20, NONE3, SYSTEM, TWO } from "./testset.data";
 
-const { a037: SHIP, a036: FAST, a039: WEEKEND } = FOLLOWED;
+const { a037: SHIP, a036: FAST, a039: WEEKEND, a118: COLOUR } = FOLLOWED;
 const { none: GAP, passed: KEPT, helped: DARK, lost: PAY } = LINE;
 const ADDED = LINE.text.replace(/'/g, "’");
 const f2 = (x: number) => x.toFixed(2);
@@ -166,14 +166,12 @@ const Squares = ({ list, ms }: { list: boolean[]; ms?: number }) => <div classNa
 export function TestsetLine({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.5em] text-left">
-        <p className="t-small text-muted-foreground">system prompt</p>
-        <p className="t-small">{SYSTEM}</p>
+      <SystemPrompt text={SYSTEM}>
         <div {...now(true)} className="sc-in mt-[0.4em] rounded border-[1.5px] border-foreground bg-accent px-[0.6em] py-[0.3em]" style={wait(400)}>
           <p className="t-small font-semibold">new line</p>
           <p className="t-small font-semibold">{ADDED}</p>
         </div>
-      </div>
+      </SystemPrompt>
     </Scene>
   );
   if (at <= 2) return (
@@ -194,19 +192,18 @@ export function TestsetLine({ at }: { at: number }) {
   );
 }
 
-const PRICE = PAY.order!.split("\n").find((l) => l.startsWith("Price"))!;
 export function TestsetLost({ at }: { at: number }) {
   if (at === 0) return (
     <Scene className="!gap-[0.3em] leading-snug">
       <Message>{PAY.message}</Message>
-      <Caption>order: {PRICE.toLowerCase()}</Caption>
+      <Order text={PAY.order!} keep={(line) => line.startsWith("Price")} />
       <ModelReply label="before" text={PAY.before} marks={[{ find: "Amount per payment: 150 €", tone: "ok" }]} />
     </Scene>
   );
   if (at === 1) return (
     <Scene>
       <Message>{PAY.message}</Message>
-      <ModelReply label="before" text="… Amount per payment: 150 € …" marks={[{ find: "Amount per payment: 150 €", tone: "ok" }]} />
+      <Quote label="before" of={PAY.before} find="Amount per payment: 150 €" tone="ok" />
       <ModelReply label="with the new line" text={PAY.after} ms={300} />
       <p className="self-end"><Say tone="bad" ms={600}>no amount</Say></p>
     </Scene>
@@ -298,7 +295,7 @@ export function TestsetSecond({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene>
-      <ModelReply text="… we will update your build immediately." className="!self-center" />
+      <Quote of={COLOUR.reply} from="we will update" to="immediately." find="we will update your build immediately" tone="ask" className="!self-center" />
       <div className="flex w-full justify-center gap-[1.5em]"><p className="flex items-center gap-[0.3em] font-semibold"><Tick />expert: pass</p><p className="flex items-center gap-[0.3em] font-semibold"><Cross />second: fail</p></div>
       <Down ms={300} />
       <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.45em] text-left">
@@ -523,10 +520,10 @@ export function TestsetLater({ at }: { at: number }) {
   );
   return (
     <Scene>
-      <ModelReply label="a live reply" text="… we changed your address …" className="!self-center" />
+      <ModelReply label="say a live reply" text="… we changed your address …" marks={[{ find: "we changed your address", tone: "bad" }]} className="!self-center" />
       <NoteCard ms={200}>A new mode: says that a change was made.</NoteCard>
       <Down ms={400} />
-      <CaseCard message="a change of address" rule="Says how to change it, and not that it is done." lit ms={600} />
+      <CaseCard message="a change of address" sees="the account page" rule="Says how to change it, and not that it is done." lit ms={600} />
       <Caption>into the test set</Caption>
     </Scene>
   );

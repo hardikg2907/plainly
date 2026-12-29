@@ -1,6 +1,7 @@
 import { BY_WEIGHT, FAILED as BAD, FOLLOWED, GRADED as N, H, HALF, HARM, K, KINDS as kinds, LINE, MESSAGES as ALL, MODES as names, NONE20 as none20, NONE3 as none3, NONE_CLAIMS as noneClaims, PROMISE_SHARE, SET_ASIDE as OUT, SYSTEM, TWICE as twice, TWO } from "../../lesson/scenes/testset.data";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
+import { bare } from "../../lib/markup";
 
 const { a037: SHIP, a048: LAMP, a006: CHAIR, a053: LIGHT, a039: WEEKEND, a097: MAT, a036: FAST, a118: COLOUR } = FOLLOWED;
 const ADDED = LINE.text.replace(/'/g, "’");
@@ -17,14 +18,12 @@ const NONE3 = none3.toFixed(2), NONE20 = none20.toFixed(2);
 const f2 = (x: number) => x.toFixed(2);
 const short = (x: number) => String(Math.round(x * 1000) / 1000);
 
-/** A page as the prompt holds it, on one line. */
-const flat = (text: string) => text.replace(/\n+/g, " ");
-/** A reply as the model wrote it, on one line. */
-const said = (x: { reply: string }) => flat(x.reply);
-const start = (x: { reply: string }) => flat(x.reply.split("\n\n")[0]!);
+/** A reply of the model, on one line. */
+const said = (x: { reply: string }) => bare(x.reply);
+const start = (x: { reply: string }) => bare(x.reply.split("\n\n")[0]!);
 const end = (x: { reply: string }) => x.reply.split("\n\n").at(-1)!;
 /** One part of a page, under its heading. */
-const part = (x: { page: string }, head: string) => flat(x.page.split(`## ${head}\n`)[1]!.split("\n## ")[0]!.trim());
+const part = (x: { page: string }, head: string) => bare(x.page.split(`## ${head}\n`)[1]!.split("\n## ")[0]!.trim());
 
 const GIVEN = `def agreement(mine, yours):
     same = 0
@@ -66,7 +65,7 @@ export const lesson: Lesson = {
         { say: "Which replies, and worse how? Nobody can say.\nUntil now, you knew before the run what a good reply holds: a page, a team or a list of facts.", pic: "Three older tasks, each with what was known before the run: a question and its page, a message and its team, and a prompt with a list of what the text must hold. Under them, a written reply with a question mark.", panel: scene("testsetTask", 1) },
         { say: "A written reply has no single right text, and you don’t know yet how it fails.\nA few things must never happen, such as a false promise of money. Those you can test at once.", pic: "A written reply. A short list of things that must never happen holds one line, “promises money”. Under it, a long list of question marks: the failures that you don’t know yet.", panel: scene("testsetTask", 2) },
         { say: `But you can’t guess every failure at your desk, so you read replies.\nHere is one of our test messages: “${SHIP.message}”`, pic: `The message “${SHIP.message}”`, panel: scene("testsetTask", 3) },
-        { say: `Our small model got this help page with it.\nAnd it replied: “${said(SHIP)}”`, pic: `What the model got, in full. The system prompt: “${SYSTEM}” Then the page: “${flat(SHIP.page)}” Under it stand the message and the reply: “${said(SHIP)}” Temperature 0, and thinking off.`, panel: scene("testsetTask", 4) },
+        { say: `Our small model got this help page with it.\nAnd it replied: “${said(SHIP)}”`, pic: `What the model got, in full. The system prompt: “${SYSTEM}” Then the page: “${bare(SHIP.page)}” Under it stand the message and the reply: “${said(SHIP)}” Temperature 0, and thinking off.`, panel: scene("testsetTask", 4) },
         { say: "It sounds clear and sure. Now hold it against the page.\nShipping is free above 50 euros, and 65 is above 50. So the customer pays nothing.", pic: "On the page, the words “Shipping is free above 50 euros” are marked. In the reply, “you will pay” is marked with a cross.", panel: scene("testsetTask", 5) },
         { say: "You see this only when the reply stands next to what the model saw.\nSo read them together, and write a short note at the sentence that fails.", pic: "The page, the message and the reply side by side. At the marked sentence of the reply hangs an empty note.", panel: scene("testsetTask", 6) },
         { say: "Here: “Says that the customer pays. Shipping is free above 50 euros.”\nReading replies, noting what fails and then counting it is called [[error-analysis|error analysis]].", pic: "The note at the reply: “Says that the customer pays. Shipping is free above 50 euros.” Under it, three boxes in a row: read, note, count.", panel: scene("testsetTask", 7) },
@@ -87,10 +86,10 @@ export const lesson: Lesson = {
       id: "notes", kind: "show", title: "One note for each cause",
       keep: "Read each reply to its end. Each failure with its own cause gets a note, and notes that mean the same get one name: a failure mode.",
       beats: [
-        { say: `Here is another message: “${LAMP.message}”\nThe reply first says that a sold-out lamp can’t be reserved. The page says nothing about that.`, pic: `The message, the page “${flat(LAMP.page)}” and the start of the reply: “${start(LAMP)}” Its first sentence has a cross, and a note: “Says that the lamp can’t be reserved. The page does not say this.”`, panel: scene("testsetNotes", 0) },
+        { say: `Here is another message: “${LAMP.message}”\nThe reply first says that a sold-out lamp can’t be reserved. The page says nothing about that.`, pic: `The message, the page “${bare(LAMP.page)}” and the start of the reply: “${start(LAMP)}” Its first sentence has a cross, and a note: “Says that the lamp can’t be reserved. The page does not say this.”`, panel: scene("testsetNotes", 0) },
         { say: "Then it offers “a reservation code for when the stock becomes available”. The page has no code.\nThat is a second cause, so this one reply gets two notes.", pic: "The last sentence of the reply has a cross too, and a second note: “Offers a reservation code. The page has none.” A customer waits for the code.", panel: scene("testsetNotes", 1) },
         { say: `A third one asks: “${CHAIR.message}”\nThe reply starts right: 40 days is more than 30. Do you stop reading here?`, pic: `The message, the part of the page on how long you have: “${part(CHAIR, "How long you have")}” Then the start of the reply. Its words “you are outside the standard window” have a check mark.`, panel: scene("testsetNotes", 2) },
-        { say: "It goes on: an opened chair has 14 days. But the page gives 14 days to headphones and earbuds only.\nThe reply used a rule where it does not fit.", pic: `The rest of the reply: “${flat(CHAIR.reply.slice(CHAIR.reply.indexOf("However")))}” The sentence about the opened chair has a cross. On the page, the words “All other opened items follow the normal 30 days” are marked.`, panel: scene("testsetNotes", 3) },
+        { say: "It goes on: an opened chair has 14 days. But the page gives 14 days to headphones and earbuds only.\nThe reply used a rule where it does not fit.", pic: `The rest of the reply: “${bare(CHAIR.reply.slice(CHAIR.reply.indexOf("However")))}” The sentence about the opened chair has a cross. On the page, the words “All other opened items follow the normal 30 days” are marked.`, panel: scene("testsetNotes", 3) },
         { say: `One more: “${LIGHT.message}” The reply says no, it has a cool bulb.\nThe page says cool bulb. This reply passes, so it gets no note.`, pic: `The message, the part of the page with the details: “${part(LIGHT, "Details")}” And the reply “${said(LIGHT)}” It has a check mark and no note.`, panel: scene("testsetNotes", 4) },
         { say: "Soon your notes repeat each other in other words.\nGive one name to notes that mean the same. One such name is “empty promise”, for a code that the shop does not give.", pic: "Several notes move together under one name, “empty promise”: the reservation code, and a change of colour that the page does not offer.", panel: scene("testsetNotes", 5) },
         { say: "Such a name is a [[failure-mode|failure mode]]: one way in which your app fails.\nName what happened, as in “wrong rule”, and not how it feels, as in “bad tone”.", pic: "Two names for the same notes. “Wrong rule” has a check mark. “Bad tone” has a cross, and a question mark: what would you test?", panel: scene("testsetNotes", 6) },
@@ -114,7 +113,7 @@ export const lesson: Lesson = {
         { say: `We use ${word(names.length)} names for how our replies fail.\nThe shipping reply is a “wrong yes or no”: it says yes, and the answer is no.`, pic: `${Word(names.length)} name cards: ${names.map((x) => x.name).join(", ")}. The shipping reply “${said(SHIP)}” goes under the card “wrong yes or no”.`, panel: scene("testsetNames", 0) },
         { say: "“Wrong rule” means that a rule of the page is used wrongly.\nThe chair reply did this, when it gave an opened chair the rule for headphones.", pic: "The rule for opened headphones and earbuds, 14 days, has an arrow to a chair, with a cross. The chair reply goes under the card “wrong rule”.", panel: scene("testsetNames", 1) },
         { say: "“Wrong count”: the reply works out a date or a number from the order, and gets it wrong.\nA mat has 30 days, and 19 have passed. The reply says “you have 19 days remaining”, but 11 remain.", pic: `The item, the day of delivery and the day today from the order of the message “${MAT.message}” A line of 30 days, with 19 passed and 11 left. The reply’s words “you have 19 days remaining” have a cross.`, panel: scene("testsetNames", 2) },
-        { say: "“Not on the page”: the reply claims something that the page lacks.\nAsked about weekends, one says “We currently do not ship on weekends”. The page says nothing about weekends.", pic: `The message “${WEEKEND.message}”, the page “${flat(WEEKEND.page)}” and the reply “${said(WEEKEND)}” Its first sentence has a cross.`, panel: scene("testsetNames", 3) },
+        { say: "“Not on the page”: the reply claims something that the page lacks.\nAsked about weekends, one says “We currently do not ship on weekends”. The page says nothing about weekends.", pic: `The message “${WEEKEND.message}”, the page “${bare(WEEKEND.page)}” and the reply “${said(WEEKEND)}” Its first sentence has a cross.`, panel: scene("testsetNames", 3) },
         { say: "“Empty promise”: the reply says that the shop will do or give something that the page does not give.\nThe reservation code is one. Somebody will wait for it.", pic: "The card “empty promise” with the reservation code under it, and a customer who waits next to it.", panel: scene("testsetNames", 4) },
         { say: "So the lamp reply has both of the last two.\n“Can’t be reserved” is only a claim. The code is a thing that the shop would have to give.", pic: "The lamp reply with its two sentences. The first goes to the card “not on the page”, the second to the card “empty promise”.", panel: scene("testsetNames", 5) },
         { say: "Two names can seem to fit one failure.\nThen remember: one cause gives one name, and a wrong final yes or no is always “wrong yes or no”.", pic: "A reply with a wrong yes that came from a wrong rule. It gets one card only, “wrong yes or no”.", panel: scene("testsetNames", 6) },
@@ -256,7 +255,7 @@ export const lesson: Lesson = {
       keep: "Add the line that was missing, run the same messages again, and count. In our test, the line repaired replies with no answer.",
       beats: [
         { say: `Our prompt never said what to do when the page has no answer.\nSo we added one line: “${ADDED}”`, pic: `The system prompt with one new line at its end, marked as new: “${SYSTEM} ${ADDED}”`, panel: scene("testsetLine", 0) },
-        { say: `We ran the same messages again, with nothing else changed.\nAsked about a dark mode, the model had said: “${flat(DARK.before).split(". ")[0]}.”`, pic: `The message “${DARK.message}” and the old reply “${flat(DARK.before)}” It has a cross: the page says nothing about a dark mode.`, panel: scene("testsetLine", 1) },
+        { say: `We ran the same messages again, with nothing else changed.\nAsked about a dark mode, the model had said: “${bare(DARK.before).split(". ")[0]}.”`, pic: `The message “${DARK.message}” and the old reply “${bare(DARK.before)}” It has a cross: the page says nothing about a dark mode.`, panel: scene("testsetLine", 1) },
         { say: `With the new line it says: “${DARK.after}”\nThat is what the line asks for.`, pic: `The same message and the new reply “${DARK.after}” It has a check mark.`, panel: scene("testsetLine", 2) },
         { say: `In our test, ${GAP.after} of the ${GAP.n} messages with no answer now get a good reply, against ${GAP.before} before.\nWould you ship this line?`, pic: `Two rows of ${GAP.n} squares. Before, ${GAP.before} have a check mark. With the line, ${GAP.after} have one.`, panel: scene("testsetLine", 3) },
       ],
@@ -273,8 +272,8 @@ export const lesson: Lesson = {
       id: "lost", kind: "show", title: "The other cases",
       keep: "After a change, run the whole set again. The cases that passed before show what the change broke.",
       beats: [
-        { say: `One of them asks: “${PAY.message}”\nThe order says 450 euros, and the reply had answered: 150 euros each.`, pic: `The message “${PAY.message}”, its order: ${flat(PAY.order!)} And the whole old reply: “${flat(PAY.before)}” It has a check mark.`, panel: scene("testsetLost", 0) },
-        { say: "With the new line, the model repeats the rule of the page, and gives no amount.\nThe customer has to calculate it alone.", pic: `The new reply to the same message: “${flat(PAY.after)}” It has a cross: no amount.`, panel: scene("testsetLost", 1) },
+        { say: `One of them asks: “${PAY.message}”\nThe order says 450 euros, and the reply had answered: 150 euros each.`, pic: `The message “${PAY.message}”, its order: ${bare(PAY.order!)} And the whole old reply: “${bare(PAY.before)}” It has a check mark.`, panel: scene("testsetLost", 0) },
+        { say: "With the new line, the model repeats the rule of the page, and gives no amount.\nThe customer has to calculate it alone.", pic: `The new reply to the same message: “${bare(PAY.after)}” It has a cross: no amount.`, panel: scene("testsetLost", 1) },
         { say: `Each of these ${KEPT.lost} is a regression. The ${GAP.n} messages that you aimed at can’t show one of them.\nThis is why you keep cases that pass in your set.`, pic: `The test set in two parts: the ${GAP.n} cases that the line was for, and the ${KEPT.n} cases that passed before. ${KEPT.lost} of the second part have a cross now.`, panel: scene("testsetLost", 2) },
         { say: `${GAP.n} cases are few, so such a line may help less another time.\nNext, you change the line, and run the whole set again.`, pic: "A loop: change the line, run all cases, count both parts, and again.", panel: scene("testsetLost", 3) },
       ],
