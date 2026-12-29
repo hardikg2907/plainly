@@ -16,7 +16,7 @@ export const large = (
     </g>
     <path data-n="post" d="M196 30v82" strokeWidth="4" className={line} />
     <rect x="84" y="134" width="40" height="36" rx="5" />
-    <path d="M94 160l20-16M101 144h13v13" {...soft} />
+    <g transform="translate(92 140)" {...soft}><path d="M14.5 21.7a.5.5 0 0 0 .9 0l6.5-19a.5.5 0 0 0-.6-.6l-19 6.5a.5.5 0 0 0 0 .9l7.9 3.2a2 2 0 0 1 1.1 1.1zM21.9 2.1L10.9 13.1" /></g>
     <rect x="144" y="134" width="40" height="36" rx="5" />
     <g {...soft}><circle cx="164" cy="152" r="11" /><path d="M156 144l16 16" /></g>
     <g data-n="ask">

@@ -35,16 +35,16 @@ export const Answers = ({ on, under }: { on?: Answer; under?: Record<Answer, Rea
 /** The longest thing on a balance line is under 25 cases, so one scale holds every screen. */
 export const SCALE = 25;
 const at = (v: number) => `${(100 * v) / SCALE}%`;
-const STRIPES = { backgroundImage: "repeating-linear-gradient(135deg, var(--foreground) 0 1.5px, transparent 1.5px 5px)" };
+export const STRIPES = { backgroundImage: "repeating-linear-gradient(135deg, var(--foreground) 0 1.5px, transparent 1.5px 5px)" };
 const short = (x: number) => String(Math.round(x * 10) / 10);
 /** A number or a name whose middle stands at one place of the line. */
 const Under = ({ v, children, className }: { v: number; children: ReactNode; className?: string }) => <span className={cn("t-small absolute top-0 -translate-x-1/2 whitespace-nowrap", className)} style={{ left: at(v) }}>{children}</span>;
 
 /**
  * Cases that got worse minus better, on a line from 0. The full part is the net, and the striped part is 2 spreads
- * more. `luck` draws 2 spreads alone from 0, to compare the net with it.
+ * more. `luck` draws 2 spreads alone from 0, to compare the net with it. `name` is what the words call the striped part.
  */
-export function Balance({ title, net, spreads, limit, luck, grey }: { title?: ReactNode; net?: number; spreads: number; limit?: number; luck?: boolean; grey?: boolean }) {
+export function Balance({ title, net, spreads, limit, luck, grey, name = "2 spreads" }: { title?: ReactNode; net?: number; spreads: number; limit?: number; luck?: boolean; grey?: boolean; name?: string }) {
   const top = net === undefined ? undefined : net + spreads;
   // The name of 2 spreads starts after the limit when the post would cross it.
   const named = limit !== undefined && spreads < limit && limit - spreads < 9 ? limit : spreads;
@@ -63,7 +63,7 @@ export function Balance({ title, net, spreads, limit, luck, grey }: { title?: Re
           {luck ? (
             <div className="relative h-[1.35em]">
               <i data-mark={spreads} className="sc-bar absolute top-[0.4em] left-0 block h-[0.55em] border-y-0 border-r-[2.5px] border-foreground" style={{ width: at(spreads), ...STRIPES, ...wait(400) }} />
-              <span className="t-small absolute top-0 ml-[0.5em] whitespace-nowrap" style={{ left: at(named) }}>2 spreads: {short(spreads)}</span>
+              <span className="t-small absolute top-0 ml-[0.5em] whitespace-nowrap" style={{ left: at(named) }}>{name}: {short(spreads)}</span>
             </div>
           ) : null}
           {limit === undefined ? null : <i aria-hidden="true" data-mark={limit} className="absolute inset-y-0 block w-[3px] -translate-x-1/2 bg-primary-ink" style={{ left: at(limit) }} />}
@@ -79,10 +79,10 @@ export function Balance({ title, net, spreads, limit, luck, grey }: { title?: Re
   );
 }
 /** Says once what the two parts of a balance are. */
-export const BalanceKey = () => (
+export const BalanceKey = ({ name = "2 spreads" }: { name?: string }) => (
   <p className="t-small flex flex-wrap justify-center gap-x-[1em] text-muted-foreground">
     <span className="flex items-center gap-[0.3em]"><i aria-hidden="true" className="inline-block h-[0.7em] w-[1.2em] bg-foreground" />net: worse − better</span>
-    <span className="flex items-center gap-[0.3em]"><i aria-hidden="true" className="inline-block h-[0.7em] w-[1.2em] border-[1.5px] border-foreground" style={STRIPES} />2 spreads</span>
+    <span className="flex items-center gap-[0.3em]"><i aria-hidden="true" className="inline-block h-[0.7em] w-[1.2em] border-[1.5px] border-foreground" style={STRIPES} />{name}</span>
   </p>
 );
 

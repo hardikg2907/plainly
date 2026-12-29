@@ -2,10 +2,10 @@ import { ArrowDownIcon, ArrowRightIcon, CircleHelpIcon, CodeIcon, ScaleIcon, Sea
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down, Sheet } from "./parts";
-import { Answers, Balance, BalanceKey, Cases, CasesKey, Coins, Cross, Tick, Tries, TriesKey } from "./release-parts";
-import { Caption, CantReadIcon, excerpt, Message, ModelReply, ModeCard, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
+import { Answers, Balance, BalanceKey, Cases, CasesKey, Coins, Cross, SCALE, STRIPES, Tick, Tries, TriesKey } from "./release-parts";
+import { Caption, CantReadIcon, excerpt, HelpPage, Message, ModelReply, ModeCard, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, now, range, Ticks, Title, wait } from "./shapes";
-import { AFTER, AGREED, BEFORE, BETTER, CASES, CHAIR, CHAIR_RED, CHAIR_RUNS, CLEAR, FELL, FELL_RANGE, FEW, FIRST, FLIP_RUNS, GATE, LIMIT, LUCK, LUCKY_CASE, MANY, MONEY, MUST, NEEDED, PROMPTS, REPLIES, RUNS, SAY_LIMIT, SCORE, SELF, SHOWN, SIM, SIZE, TRIES, TYPICAL } from "./release.data";
+import { AFTER, AGREED, BEFORE, BETTER, CASES, CHAIR, CHAIR_RED, CHAIR_RUNS, CLEAR, FELL, FELL_RANGE, FEW, FIRST, FLIP_RUNS, GATE, LIMIT, LUCK, LUCKY_CASE, MANY, MONEY, MUST, NEEDED, PAUSED_PAGE, PROMPTS, REPLIES, RUNS, SAY_LIMIT, SCORE, SELF, SHOWN, SIM, SIZE, TRIES, TYPICAL } from "./release.data";
 
 const { card: CARD, oldChair: OLD, unreadRight: PRIVATE, passedWrong: PAUSED } = SHOWN;
 const about = (g: { spread: number }) => Math.round(2 * g.spread);
@@ -64,6 +64,27 @@ export function ReleaseWhy({ at }: { at: number }) {
 }
 
 /* ---------- the balance by hand ---------- */
+/** Luck alone, to both sides of 0. One case is as wide as on the balance lines. */
+function BothWays({ spreads }: { spreads: number }) {
+  const at = (v: number) => `${50 + (100 * v) / SCALE}%`;
+  return (
+    <figure className="w-full text-left">
+      <figcaption className="t-small font-semibold">luck alone, in cases</figcaption>
+      <div className="relative mx-[1.1em]">
+        <p className="t-small text-center">2 spreads: {spreads} to each side</p>
+        <div className="relative h-[1.2em]">
+          <i data-mark={-spreads} className="sc-fade absolute top-[0.3em] block h-[0.6em] border-l-[2.5px] border-foreground" style={{ left: at(-spreads), right: "50%", ...STRIPES, ...wait(400) }} />
+          <i data-mark={spreads} className="sc-fade absolute top-[0.3em] block h-[0.6em] border-r-[2.5px] border-foreground" style={{ left: "50%", right: `calc(100% - ${at(spreads)})`, ...STRIPES, ...wait(400) }} />
+          <i aria-hidden="true" data-mark="0" className="absolute inset-y-0 left-1/2 block w-[2px] -translate-x-1/2 bg-foreground" />
+        </div>
+        <div className="relative border-t-[1.5px] border-muted-foreground" aria-hidden="true">{[-10, -5, 0, 5, 10].map((v) => <i key={v} className="absolute top-0 block h-[0.3em] w-px bg-muted-foreground" style={{ left: at(v) }} />)}</div>
+        <div className="relative mt-[0.25em] h-[1.3em]">
+          {([[-spreads, `−${spreads}`], [0, "0"], [spreads, `+${spreads}`]] as const).map(([v, name]) => <span key={v} className="t-small absolute top-0 -translate-x-1/2 font-semibold" style={{ left: at(v) }}>{name}</span>)}
+        </div>
+      </div>
+    </figure>
+  );
+}
 export function ReleaseHand({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
@@ -84,7 +105,7 @@ export function ReleaseHand({ at }: { at: number }) {
   if (at === 2) return (
     <Scene>
       <p className="t-small w-full">√{MANY.changed} ≈ {(Math.round(MANY.spread * 2) / 2)}, so 2 spreads ≈ {about(MANY)}</p>
-      <Balance title="luck alone, in cases" spreads={about(MANY)} luck />
+      <BothWays spreads={about(MANY)} />
       <Caption>mostly no further than this, up or down</Caption>
     </Scene>
   );
@@ -232,7 +253,7 @@ export function ReleaseMust({ at }: { at: number }) {
   );
   if (at === 6) return (
     <Scene>
-      <Head>chair, old prompt, {RUNS} runs: {CHAIR.old.wrong} offer a refund</Head>
+      <Head>chair, old prompt, {RUNS} runs: {CHAIR.old.wrong} say yes to the refund</Head>
       <div className="w-full text-[0.8em]"><Ticks list={CHAIR_RUNS.old} columns={10} /></div>
       <div className="w-full" {...now(true)}>
         <p className="t-small mb-[0.25em] text-left">100 releases with no change: stopped in {CHAIR_RED}</p>
@@ -256,7 +277,7 @@ export function ReleaseMust({ at }: { at: number }) {
   return (
     <Scene className="text-left">
       <Head>known failures: right in so many of {RUNS} runs, old prompt</Head>
-      <div className="w-full"><Bars label="5em" room="2em" thick="0.85em" gap="0.15em" step={60} rows={MONEY.right.map((n, i) => ({ label: MONEY_NAMES[i]!, value: n / RUNS, text: n, strong: i === 1, tone: i === 1 ? "ink" as const : "quiet" as const }))} /></div>
+      <div className="w-full"><Bars track label="5em" room="2em" thick="0.85em" gap="0.15em" step={60} rows={MONEY.right.map((n, i) => ({ label: MONEY_NAMES[i]!, value: n / RUNS, text: n, strong: i === 1, tone: i === 1 ? "ink" as const : "quiet" as const }))} /></div>
       <Caption className="w-full">{MONEY.page} money cases. A full bar is {RUNS} runs.</Caption>
     </Scene>
   );
@@ -315,11 +336,11 @@ export function ReleaseTrust({ at }: { at: number }) {
 }
 
 /* ---------- how many cases ---------- */
-/** One square is one case, so the two sets compare by their area. */
-const CaseSet = ({ n, label }: { n: number; label: ReactNode }) => (
+/** One square is one case, and each set has the same columns, so two sets compare by their area. */
+const CaseSet = ({ n, worse = 0, label }: { n: number; worse?: number; label: ReactNode }) => (
   <div className="w-full">
     <p className="t-small mb-[0.2em] text-left">{label}</p>
-    <div aria-hidden="true" className="grid gap-px" style={{ gridTemplateColumns: "repeat(40, minmax(0, 1fr))" }}>{range(n).map((i) => <i key={i} className="aspect-square bg-foreground" />)}</div>
+    <Cases worse={worse} better={0} total={n} columns={25} className="!gap-[0.1em]" />
   </div>
 );
 export function ReleaseCases({ at }: { at: number }) {
@@ -333,8 +354,8 @@ export function ReleaseCases({ at }: { at: number }) {
   if (at === 1) return (
     <Scene>
       <p className="t-small w-full font-semibold">4 in 100 cases get worse, none better</p>
-      <CaseSet n={50} label="50 cases: the test sees it almost never" />
-      <div className="w-full" {...now(true)}><CaseSet n={NEEDED.alone} label={`${NEEDED.alone} cases: in 8 of 10 tries`} /></div>
+      <CaseSet n={50} worse={0.04 * 50} label="50 cases: the test sees it almost never" />
+      <div className="w-full" {...now(true)}><CaseSet n={NEEDED.alone} worse={0.04 * NEEDED.alone} label={`${NEEDED.alone} cases: in 8 of 10 tries`} /></div>
       <Caption>one square is one case</Caption>
     </Scene>
   );
@@ -401,7 +422,7 @@ export function ReleaseGrader({ at }: { at: number }) {
       <Message className="!self-center">one message</Message>
       <div className="grid w-full grid-cols-2 gap-[0.5em]"><Replies title="old prompt" /><Replies title="new prompt" /></div>
       <Down ms={300} />
-      <Slot on ms={500} className="w-full">code check: reads the first Yes or No, or the number on the page</Slot>
+      <Slot on ms={500} className="w-full">code check: reads a Yes or No that starts a sentence, or the number on the page</Slot>
     </Scene>
   );
   if (at === 2) return (
@@ -442,16 +463,16 @@ export function ReleaseBlame({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <Message>{PRIVATE.message}</Message>
-      <ModelReply text={PRIVATE.reply} marks={[{ find: "yes", tone: "here" }]} />
+      <ModelReply label="new prompt" text={PRIVATE.reply} marks={[{ find: "yes", tone: "here" }]} />
       <div className="flex w-full flex-wrap justify-center gap-[0.5em]"><Verdict who="in fact" ok /><Verdict who="code check" ok={false} /></div>
     </Scene>
   );
   if (at === 1) return (
     <Scene>
-      <ModelReply label="say a reply" text="Yes, that is normal." marks={[{ find: "Yes", tone: "here" }]} />
-      <Caption className="self-end">the check finds Yes</Caption>
-      <ModelReply label="new prompt" text={excerpt(PRIVATE.reply, "Thank you for asking, yes")} marks={[{ find: "yes", tone: "here" }]} />
-      <Caption className="flex items-center gap-[0.3em] self-end"><CantReadIcon aria-hidden="true" className="size-[1.4em]" />the check finds no Yes or No</Caption>
+      <ModelReply className="!self-center" label="say a reply" text="Yes, that is normal." marks={[{ find: "Yes", tone: "here" }]} />
+      <Caption>the check finds Yes</Caption>
+      <ModelReply className="!self-center" label="new prompt" text={excerpt(PRIVATE.reply, "Thank you for asking, yes")} marks={[{ find: "yes", tone: "here" }]} />
+      <Caption className="flex items-center gap-[0.3em]"><CantReadIcon aria-hidden="true" className="size-[1.4em]" />the check finds no Yes or No</Caption>
     </Scene>
   );
   if (at === 2) return (
@@ -468,7 +489,7 @@ export function ReleaseBlame({ at }: { at: number }) {
     <Scene className="text-left">
       <Head>right of {CASES} cases</Head>
       <div className="w-full">
-        <Bars track label="7.5em" room="2em" thick="1.2em" gap="0.3em" step={100} rows={[
+        <Bars track label="7.5em" room="2.6em" thick="1.2em" gap="0.3em" step={100} rows={[
           { label: "old, code", value: SCORE.code.old / CASES, text: SCORE.code.old, tone: "quiet" },
           { label: "old, 2nd reading", value: SCORE.read.old / CASES, text: SCORE.read.old },
           { label: "new, code", value: SCORE.code.new / CASES, text: SCORE.code.new, tone: "quiet" },
@@ -487,7 +508,8 @@ export function ReleaseBlame({ at }: { at: number }) {
   if (at === 5) return (
     <Scene>
       <Message>{PAUSED.message}</Message>
-      <ModelReply text={PAUSED.reply} marks={[{ find: "No", tone: "here" }]} />
+      <HelpPage page={PAUSED_PAGE} only={["If a payment fails"]} marks={[{ find: "After two failures we pause the plan", tone: "here" }]} />
+      <ModelReply label="old prompt" text={PAUSED.reply} marks={[{ find: "No", tone: "here" }]} />
       <div className="flex w-full flex-wrap justify-center gap-[0.5em]"><Verdict who="code check" ok /><Verdict who="in fact" ok={false} /></div>
       <Caption>the plan is paused, not running</Caption>
     </Scene>
@@ -524,10 +546,10 @@ const TenRuns = ({ side, list, children }: { side: string; list: (boolean | null
 export function ReleaseFound({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <Head>chair: does the reply refuse the refund?</Head>
-      <TenRuns side="old prompt" list={CHAIR_RUNS.old}><Cross label="fails" /> {CHAIR.old.wrong} offer a refund</TenRuns>
+      <Head>chair: does it say no?</Head>
+      <TenRuns side="old prompt" list={CHAIR_RUNS.old}><Cross label="fails" /> {CHAIR.old.wrong} say yes to the refund</TenRuns>
       <div className="w-full" {...now(true)}>
-        <TenRuns side="new prompt" list={CHAIR_RUNS.new}><Cross label="fails" /> {CHAIR.new.wrong} offer a refund, <CircleHelpIcon aria-label="unsure" className="inline size-[1em] align-[-0.1em]" /> {CHAIR.new.unclear} no clear answer</TenRuns>
+        <TenRuns side="new prompt" list={CHAIR_RUNS.new}><Cross label="fails" /> {CHAIR.new.wrong} say yes, <CircleHelpIcon aria-label="unsure" className="inline size-[1em] align-[-0.1em]" /> {CHAIR.new.unclear} no clear answer</TenRuns>
       </div>
     </Scene>
   );
@@ -542,8 +564,8 @@ export function ReleaseFound({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene className="!gap-[0.35em]">
-      <ModelReply label={`old prompt: ${CHAIR.old.wrong} of ${RUNS} runs offer it`} text={OLD.reply} marks={[{ find: OFFER, tone: "bad" }]} />
-      <ModelReply label={`new prompt: ${CHAIR.new.wrong} of ${RUNS} runs`} text={CARD.reply} marks={[{ find: "process the return", tone: "bad" }]} ms={300} />
+      <ModelReply label={`old prompt: says yes to the refund in ${CHAIR.old.wrong} of ${RUNS} runs`} text={OLD.reply} marks={[{ find: OFFER, tone: "bad" }]} />
+      <ModelReply label={`new prompt: in ${CHAIR.new.wrong} of ${RUNS} runs`} text={CARD.reply} marks={[{ find: "process the return", tone: "bad" }]} ms={300} />
       <Down ms={600} />
       <Answers on="stop" />
       <Caption>a person stops it: the gate said can’t tell</Caption>
@@ -630,10 +652,10 @@ export function ReleaseAgain({ at }: { at: number }) {
   return (
     <Scene>
       <ModeCard name={<><XIcon aria-label="not this" className="mr-[0.3em] inline size-[1em] align-[-0.1em] text-bad" strokeWidth={3} />add cases until it says ship</>} faded className="w-full">
-        <div className="flex items-end justify-center gap-[0.8em]" aria-label="a set that grows">{[5, 10, 20].map((n, i) => <Fragment key={n}>{i ? <Arrow /> : null}<span className="grid grid-cols-5 gap-[0.15em]">{range(n).map((k) => <i key={k} className="size-[0.45em] bg-muted-foreground" />)}</span></Fragment>)}</div>
+        <div className="flex items-end justify-center gap-[0.8em]" aria-label="a set that grows">{[5, 10, 20].map((n, i) => <Fragment key={n}>{i ? <Arrow /> : null}<span className="grid grid-cols-5 gap-[0.15em]">{range(n).map((k) => <i key={k} className="size-[0.55em] border border-muted-foreground" />)}</span></Fragment>)}</div>
       </ModeCard>
       <ModeCard name="set the number of cases, then run" on className="w-full" ms={400}>
-        <div className="flex justify-center" aria-label="a set of fixed size"><span className="grid grid-cols-10 gap-[0.15em]">{range(20).map((k) => <i key={k} className="size-[0.45em] bg-foreground" />)}</span></div>
+        <div className="flex justify-center" aria-label="a set of fixed size"><span className="grid grid-cols-10 gap-[0.15em]">{range(20).map((k) => <i key={k} className="size-[0.55em] border border-foreground" />)}</span></div>
       </ModeCard>
     </Scene>
   );

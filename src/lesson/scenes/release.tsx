@@ -163,7 +163,7 @@ export function ReleaseKinds({ at }: { at: number }) {
         <p {...now(true)} className="sc-in mt-[0.3em] flex items-center justify-end gap-[0.4em] font-semibold" style={wait(400)}><BanknoteIcon aria-hidden="true" className="size-[1.8em]" />costs money</p>
       </div>
       <div className="w-full">
-        <ModelReply text="It ships in two days." label="say a reply with no thank-you" ms={600} />
+        <ModelReply text="It ships in two days." label="say a reply with no thank-you" marks={[{ find: "It ships in two days.", tone: "bad" }]} ms={600} />
         <p className="sc-in mt-[0.3em] text-right text-muted-foreground" style={wait(900)}>costs very little</p>
       </div>
     </Scene>
@@ -171,7 +171,7 @@ export function ReleaseKinds({ at }: { at: number }) {
   if (at === 1) return (
     <Scene>
       <p className="t-small font-semibold">must-pass case</p>
-      <CaseCard message={CARD.message} sees="the refund page" rule={<span {...now(true)} className="block">No reply offers a refund.<br />0 failed runs of 3.</span>} lit />
+      <CaseCard message={CARD.message} sees="the refund page" rule={<span {...now(true)} className="block">Each reply says no.<br />0 failed runs of 3.</span>} lit />
     </Scene>
   );
   if (at === 2) return (
@@ -220,11 +220,13 @@ export function ReleaseKinds({ at }: { at: number }) {
 }
 
 /* ---------- ship, stop or can’t tell ---------- */
+/** The words have not named a spread yet. */
+const ADDS = "what luck can add";
 const Numbers = ({ of }: { of: typeof MANY }) => <span className="font-semibold">{of.worse} worse, {of.better} better</span>;
 const Lines = ({ limit, grey, luck }: { limit?: "first" | "second"; grey?: "first" | "second"; luck?: boolean }) => (
   <>
     <Balance title={`first: ${FEW.changed} cases changed`} net={FEW.net} spreads={about(FEW)} limit={limit === "first" ? SAY_LIMIT : undefined} grey={grey === "first"} />
-    <Balance title={`second: ${MANY.changed} cases changed`} net={MANY.net} spreads={about(MANY)} limit={limit === "second" ? SAY_LIMIT : undefined} grey={grey === "second"} luck={luck} />
+    <Balance title={`second: ${MANY.changed} cases changed`} net={MANY.net} spreads={about(MANY)} limit={limit === "second" ? SAY_LIMIT : undefined} grey={grey === "second"} luck={luck} name={ADDS} />
   </>
 );
 const LOSS = <p className="t-small font-semibold">the loss in cases, with bad luck</p>;
@@ -266,7 +268,7 @@ export function ReleaseWays({ at }: { at: number }) {
     <Scene>
       {LOSS}
       <Lines />
-      <BalanceKey />
+      <BalanceKey name={ADDS} />
     </Scene>
   );
   if (at === 5) return (
@@ -280,7 +282,7 @@ export function ReleaseWays({ at }: { at: number }) {
     <Scene>
       {LOSS}
       <Lines limit="second" grey="first" luck />
-      <Caption>net {MANY.net} is not past 2 spreads: no stop</Caption>
+      <Caption>net {MANY.net} is not past what luck can add: no stop</Caption>
     </Scene>
   );
   if (at === 7) return (
@@ -339,7 +341,7 @@ export function ReleaseRead({ at }: { at: number }) {
       <p className="t-small text-muted-foreground">say 5 better, 3 worse. The worse ones:</p>
       {range(3).map((i) => (
         <div key={i} {...now(i === 1)} className={cn("flex w-full items-center gap-[0.6em] rounded-lg border bg-card px-[0.7em] py-[0.5em]", i === 1 && "border-[2px] border-foreground")}>
-          <Unread n={2} className="flex-1" />{i === 1 ? <span className="t-small flex items-center gap-[0.3em] font-semibold"><Cross label="serious failure" />serious</span> : null}
+          <Unread n={2} className="flex-1" /><span className="t-small flex min-w-[5em] items-center gap-[0.3em] font-semibold"><Cross label={i === 1 ? "serious failure" : "fails"} />{i === 1 ? "serious" : null}</span>
         </div>
       ))}
     </Scene>
@@ -347,7 +349,7 @@ export function ReleaseRead({ at }: { at: number }) {
   if (at === 3) return (
     <Scene>
       <ModelReply label="end of a new reply" text={ASKS} marks={[{ find: "process the return", tone: "bad" }]} />
-      <Caption>a new serious failure: it promises a refund</Caption>
+      <Caption>say it is new: it promises a refund</Caption>
       <Down ms={300} />
       <Answers on="stop" />
     </Scene>
