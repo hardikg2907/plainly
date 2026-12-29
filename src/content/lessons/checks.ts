@@ -261,7 +261,7 @@ export const lesson: Lesson = {
     {
       id: "guesspromise", kind: "choice", guess: true,
       ask: `Of the ${N.good} good replies, how many does this promise check fail?`,
-      options: [`About 2 of ${N.good}`, `About ${C.promise.failed.good} of ${N.good}`, `About 30 of ${N.good}`], ok: 1,
+      options: [`About 2 of ${N.good}`, `About 6 of ${N.good}`, `About ${C.promise.failed.good} of ${N.good}`], ok: 2,
       miss: {},
       hint: "Think of a helpful reply that uses these words and promises nothing new.",
       then: [`${C.promise.failed.good} of ${N.good}. That is almost 1 in 4 good replies.`],
