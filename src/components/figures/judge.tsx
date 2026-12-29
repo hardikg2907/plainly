@@ -8,7 +8,8 @@ export const small = <><rect x="5" y="15" width="17" height="18" rx="2" /><path 
 const ROWS = [{ grade: true, verdict: true }, { grade: false, verdict: false }, { grade: false, verdict: true }, { grade: true, verdict: true }];
 const top = (i: number) => 20 + i * 38;
 const sign = (ok: boolean, x: number, y: number) => (ok ? `M${x - 6} ${y}l4 5 8-9` : `M${x - 5} ${y - 5}l10 10M${x + 5} ${y - 5}l-10 10`);
-const JUDGE = { x: 262, y: 92 };
+const JUDGE = { x: 262, y: 91 };
+const BUS = 196;
 
 export const large = (
   <>
@@ -19,8 +20,13 @@ export const large = (
         <path d={sign(grade, 84, top(i) + 14)} />
       </g>
     ))}
-    <rect data-n="judge" x="232" y="58" width="60" height="68" rx="6" className={mark} />
-    <path d="M244 76h36M244 92h24M244 108h30" strokeWidth="3" className={line} {...soft} />
+    {/* The judge is a model, drawn as a chip, and a line joins it to each verdict. */}
+    <path d={`M${BUS} 91H232M${BUS} ${top(0) + 14}V${top(3) + 14}${ROWS.map((_, i) => `M172 ${top(i) + 14}H${BUS}`).join("")}`} className={line} {...soft} />
+    <g data-n="judge">
+      <rect x="232" y="61" width="60" height="60" rx="4" className={mark} />
+      <rect x="248" y="77" width="28" height="28" rx="2" />
+      <path d="M244 61v-7M262 61v-7M280 61v-7M244 121v7M262 121v7M280 121v7" />
+    </g>
     {ROWS.map(({ verdict }, i) => (
       <g key={i} data-n={`verdict${i}`}>
         <path className={box} d={`M122 ${top(i)}h34a4 4 0 014 4v28l-10-4h-28a4 4 0 01-4-4V${top(i) + 4}a4 4 0 014-4z`} />
