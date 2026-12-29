@@ -8,7 +8,7 @@ export const question: Question = {
     { name: "Run both at once", text: "I run the old and the new prompt in the same weeks, and chance picks who gets which. A hash of the test name and an id that stays keeps each user in one group, and I log the version with each trace." },
     { name: "One number, and guards", text: "I pick one primary metric before the start, such as users solved without a person within 24 hours, counted once for each user. Guards watch for harm: users who come back, empty promises, waiting time and cost. Each has a limit." },
     { name: "Size before the start", text: "I choose the number of users from the share now and the smallest gain that matters, and run whole weeks to it. With too few users, I run no A/B test for a small change. I keep the test set and read replies." },
-    { name: "Read once", text: "At the planned end I check that the groups are about equal, then look at the range of the gap: better, worse or can’t tell. Before that I stop only for serious harm, or a guard worse by more than 3 standard errors. A win does not undo a failed must-pass case." },
+    { name: "Read once", text: "At the planned end I check that the groups are about equal, then look at the range of the gap: better, worse or can’t tell. Before that I stop only for serious harm, or a guard worse by more than 3 standard errors of the gap. At the end, a guard holds when its whole range stays under its limit. A win does not undo a failed must-pass case." },
   ],
   more: [
     { q: "Why not compare the week before with the week after?", a: "The two weeks differ in more than the version: a sale, a holiday, another mix of questions. Both versions must run in the same weeks." },

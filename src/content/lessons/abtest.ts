@@ -89,7 +89,7 @@ export const lesson: Lesson = {
         2: "Then one user meets both bots, and nobody can say which one led to the complaint.",
       },
       hint: "What did chance pick here, users or orders?",
-      then: [`Count users, as chance picked them. In our test of equal versions with a few busy users, chats showed a false gap in ${CHATS.alike.chats} of 100 runs, users in ${CHATS.alike.users}. Tools that count chats must widen the error.`],
+      then: [`Count users, as chance picked them. In our test of equal versions with a few busy users, chats showed a false gap in ${CHATS.alike.chats} of 100 runs, users in ${CHATS.alike.users}. A tool that counts chats as users shows too narrow a range.`],
     },
     {
       id: "number", kind: "show", title: "One number, and its guards",
@@ -113,7 +113,7 @@ export const lesson: Lesson = {
       },
       hint: "Who is not in this number?",
       then: [
-        `Over all users, thumbs up fell from ${THUMBS.all[0]} to ${THUMBS.all[1]} in 100. At Bing, a bug with poor results raised searches per user by over 10%, and money by over 30%.`,
+        `Over all users, both fell: up from ${THUMBS.all[0]} to ${THUMBS.all[1]} in 100, down from ${THUMBS.down[0]} to ${THUMBS.down[1]}. A number can also rise when a product gets worse: at Bing, poor results raised searches per user by over 10%.`,
       ],
     },
     {
@@ -122,7 +122,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "Chance puts users into the groups, so the two groups are never quite alike.\nSo even two equal versions show a gap.", pic: "Two groups with the same prompt, and two bars of nearly the same height with a small gap between them.", panel: scene("abLuck", 0) },
         { say: `Give both groups the same version, and this is an [[aa-test|A/A test]]. It also shows if the split works.\nWe simulated many, with ${SOLVED} of 100 users solved.`, pic: "Many A/A tests, each with two bars and a small gap, some up and some down.", panel: scene("abLuck", 1) },
-        { say: `With 100 users in each group, 95 of 100 gaps were ${LUCK["100"]} points or less.\nWith ${num(PLAN)} in each group, about ${LUCK_PLAN} points or less.`, pic: `Two lines of gaps on one scale. With 100 users each, they reach ${LUCK["100"]} points each way. With ${num(PLAN)} users each, about ${LUCK_PLAN} points.`, panel: scene("abLuck", 2) },
+        { say: `With 100 users in each group, 95 of 100 gaps were ${LUCK["100"]} points or less.\nWith ${num(PLAN)} in each group, about ${LUCK_PLAN} points or less. You calculate such a size later.`, pic: `Two lines of gaps on one scale. With 100 users each, they reach ${LUCK["100"]} points each way. With ${num(PLAN)} users each, about ${LUCK_PLAN} points.`, panel: scene("abLuck", 2) },
         { say: "So choose the number of users before you start: the [[sample-size|sample size]].\nThe smaller the gain that you want to see, the more users you need.", pic: "Before the start, a small gain needs a long row of users, and a large gain a short one.", panel: scene("abLuck", 3) },
         { say: "Give each group half of the users, as that needs the fewest users in all.\nBefore that, a few users may try it, to find bugs. Count from the half and half start.", pic: "First a thin slice of users gets the new version. Then the users split into two equal halves, and the count starts.", panel: scene("abLuck", 4) },
         { say: "Run whole weeks until both groups are that large, so that each weekday counts equally.\nRead the result once: each look is one more chance for luck.", pic: "A calendar of whole weeks. The groups fill day by day, and one mark says “read here” at the end.", panel: scene("abLuck", 5) },
@@ -146,10 +146,11 @@ export const lesson: Lesson = {
       beats: [
         { say: "Before the start, you write down the main number, the guards with their limits, and the size.\nThen chance puts each user who writes into one group, and keeps them there.", pic: "A note with the main number, the guards with limits and the size. A user writes and goes into one of two groups.", panel: scene("abWhole", 0) },
         { say: "After 24 hours, a user counts once. At the end, the last users still need their 24 hours.\nThe guard of 7 days needs one week more.", pic: "Three steps down: the last users join, then one day passes for the main number, and one week for the guard.", panel: scene("abWhole", 1) },
-        { say: `Then first count the users in each group. Say ${num(LOST.a)} in one, and ${num(LOST.b)} in the other.\nWith half and half, luck moves them apart by about √${num(LOST.all)}, or ${LOST.root}.`, pic: `Two groups with ${num(LOST.a)} and ${num(LOST.b)} users. Under them, √${num(LOST.all)} = ${LOST.root}.`, panel: scene("abWhole", 2) },
-        { say: `They are ${LOST.apart} apart, more than 3 × ${LOST.root}. Something loses users: [[ratio-mismatch|sample ratio mismatch]].\nThen trust no result, and find the fault.`, pic: `${LOST.apart} is far longer than 3 × ${LOST.root}. A warning mark stands on the smaller group, and the results are crossed out.`, panel: scene("abWhole", 3) },
+        { say: `Then first count the users in each group. Say ${num(LOST.a)} in one, and ${num(LOST.b)} in the other.\nWith half and half, luck moves them apart by about √${num(LOST.all)}, or ${LOST.root}, as with the spread in the release gate.`, pic: `Two groups with ${num(LOST.a)} and ${num(LOST.b)} users. Under them, √${num(LOST.all)} = ${LOST.root}.`, panel: scene("abWhole", 2) },
+        { say: `They are ${LOST.apart} apart, over 3 × ${LOST.root}, the limit that we choose for luck.\nSomething loses users: [[ratio-mismatch|sample ratio mismatch]]. Then trust no result, and find the fault.`, pic: `${LOST.apart} is far longer than 3 × ${LOST.root}. A warning mark stands on the smaller group, and the results are crossed out.`, panel: scene("abWhole", 3) },
         { say: "If the counts are fine, read on. The main number says if fewer users need a person.\nThe guards say if they were really helped.", pic: "Two groups of equal size. The main number and the guards of both stand side by side.", panel: scene("abWhole", 4) },
-        { say: "Better, and the guards hold: ship. Worse, or a guard is past its limit: don’t.\nCan’t tell: keep the old version, unless the new one is cheaper or simpler. Don’t run on until it wins.", pic: "Three ways out: ship, don’t ship, and can’t tell. Can’t tell leads back to the old version.", panel: scene("abWhole", 5) },
+        { say: "Luck moves a guard too.\nA guard holds when its whole range, from good luck to bad, stays under its limit: the [[non-inferiority-margin|non-inferiority margin]].", pic: "Two ranges of the guard “users who come back”, each against a limit of +2 points. One lies whole under the limit: it holds. The other reaches past it: it does not hold.", panel: scene("abWhole", 5) },
+        { say: "Better, and the guards hold: ship. Worse, or a guard does not hold: don’t.\nCan’t tell: keep the old version, unless the new one is cheaper or simpler. Don’t run on until it wins.", pic: "Three ways out: ship, don’t ship, and can’t tell. Can’t tell leads back to the old version.", panel: scene("abWhole", 6) },
       ],
     },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You can set up a fair test with real users, and say what to count.\nNext, you do the math by hand, see how a daily look misleads, and build it." },
@@ -158,7 +159,7 @@ export const lesson: Lesson = {
       keep: "The test set asks if a reply is good, and the A/B test asks if it helps users. Either can miss, so keep both.",
       beats: [
         { say: "A test set is cheap and needs no users: an offline eval.\nBut it only asks if a reply is good. It can’t ask if people come back, or give up.", pic: "A test set with a row of passed cases, and no users next to it. A user with a question mark stands apart.", panel: scene("abWhy", 0) },
-        { say: "An A/B test is an [[online-evaluation|online eval]], which asks real users. Booking.com compared 23 pairs of its models that way.\nAt this one company, a bigger gain on stored data did not go with more business.", pic: "23 pairs of models at Booking.com. Under that: a bigger gain on stored data did not go with a bigger gain for the business.", panel: scene("abWhy", 1) },
+        { say: "An A/B test is an [[online-evaluation|online eval]] too: it counts what real users do. Booking.com compared 23 pairs of its models that way.\nAt this one company, a bigger gain on stored data did not go with more business.", pic: "23 pairs of models at Booking.com. Under that: a bigger gain on stored data did not go with a bigger gain for the business.", panel: scene("abWhy", 1) },
         { say: "The A/B test can miss too. OpenAI’s test set and a small A/B test both looked fine for one update.\nThen OpenAI took the update back.", pic: "An update passes the test set and the small A/B test. Later, an arrow goes back to the version before.", panel: scene("abWhy", 2) },
         { say: "The model had become too ready to agree with its user: [[sycophancy|sycophancy]].\nThe A/B test had no good number for it.", pic: "A user says something wrong, and the reply agrees. The A/B test has no row for it.", panel: scene("abWhy", 3) },
         { say: "Say the A/B test says ship, but one [[must-pass-case|must-pass case]] fails.\nWhich one wins?", pic: "An A/B result that says “ship” next to a failed must-pass case with a cross, and a question mark between them.", panel: scene("abWhy", 4) },
@@ -240,14 +241,14 @@ export const lesson: Lesson = {
     },
     {
       id: "askfew", kind: "choice",
-      ask: `Your app gets ${MONTHS.users} new users a month, and you have rewritten the whole answer flow. The test set likes it. A teammate says: “We have so few users, so just ship it.” What do you advise?`,
+      ask: `Your app gets ${MONTHS.users} new users a month, and you have rewritten the whole answer flow. The test set likes it, and you can wait two months. A teammate says: “We have so few users, so just ship it.” What do you advise?`,
       options: ["Test it, as a change this big can move users a lot", "Ship it, as a test with so few users shows nothing", "Test it for one week, and ship what is ahead"], ok: 0,
       miss: {
         1: "400 users can show a large gap, good or bad.",
         2: "A week gives 50 users a group: mostly luck.",
       },
       hint: "How large is this change, and how large a gap can a few hundred users show?",
-      then: [`In two months, luck moves the gap by about ${MONTHS.range} points. A rewrite can move more.`],
+      then: [`In two months, luck moves the gap by about ${MONTHS.range} points, so a large fall or a large gain shows. A rewrite can move that much.`],
     },
     {
       id: "peek", kind: "show", title: "A look each day",
@@ -281,20 +282,20 @@ export const lesson: Lesson = {
       beats: [
         { say: `But a bug can’t wait ${PEEK.days} days, so you look at the guards each day.\nA guard moves by luck too, so this is peeking as well.`, pic: "A calendar with a look on each day at one guard, which moves up and down.", panel: scene("abGuards", 0) },
         { say: `Say ${GUARD.bad}% of replies hold an empty promise in both versions, with ${GUARD.graded} graded a day in each.\nStop when the new one is over ${GUARD.line}%, and luck alone stops ${GUARD.fixed} of 100 simulated tests.`, pic: `A guard line at ${GUARD.line}% that a share of ${GUARD.bad}% crosses by luck. ${GUARD.fixed} of 100 squares are filled: tests that stop.`, panel: scene("abGuards", 1) },
-        { say: `So stop only when the new version is worse by more than ${GUARD.errors} standard errors, as in monitoring.\nThen about ${GUARD.wide} of 100 such tests stops.`, pic: `A wider limit, ${GUARD.errors} standard errors above the old version, that narrows each day. ${GUARD.wide} of 100 squares is filled: a test that stops.`, panel: scene("abGuards", 2) },
+        { say: `So stop only when the new version is worse by more than ${GUARD.errors} standard errors of the gap: our choice.\nThen about ${GUARD.wide} of 100 such tests stops.`, pic: `A wider limit, ${GUARD.errors} standard errors of the gap above the old version, that narrows each day. ${GUARD.wide} of 100 squares is filled: a test that stops.`, panel: scene("abGuards", 2) },
         { say: `A real rise from ${GUARD.bad}% to ${GUARD.worse}% is still found by day ${GUARD.by_day} in ${GUARD.found} of 100 tests.\nOne reply with serious harm is enough too: read it, and stop.`, pic: `The share of the new version leaves the limit before day ${GUARD.by_day}, and ${GUARD.found} of 100 squares are filled. Under them, one reply with a warning mark and a stop sign.`, panel: scene("abGuards", 3) },
       ],
     },
     {
       id: "askpeek", kind: "choice",
-      ask: `On day ${DAY4.day} of ${PEEK.days}, the main number is ahead. Of ${DAY4.graded} graded replies each, ${DAY4.old} of the old and ${DAY4.new} of the new hold an empty promise. None does serious harm. What do you do?`,
+      ask: `On day ${DAY4.day} of ${PEEK.days}, the main number is ahead. A guard counts replies with no clear answer. Of ${DAY4.graded} graded replies each, ${DAY4.old} of the old and ${DAY4.new} of the new are such. None does serious harm. What do you do?`,
       options: [`Let the test run to day ${PEEK.days}`, "Stop it, as the new version does worse on a guard", "Ship it now, as the main number is ahead"], ok: 0,
       miss: {
         1: `${DAY4.old} and ${DAY4.new} of ${DAY4.graded} are too close to tell apart. Stopping for this is peeking.`,
         2: "An early lead is mostly luck. Read the main number once, at the planned end.",
       },
       hint: `How far can luck move a count of ${DAY4.old} out of ${DAY4.graded}?`,
-      then: [`The two shares are ${DAY4.gap} points apart, and ${GUARD.errors} standard errors are about ${DAY4.limit} points here. So the test runs on.`],
+      then: [`The two shares are ${DAY4.gap} points apart, and ${GUARD.errors} standard errors of the gap are about ${DAY4.limit} points here. So the test runs on.`],
     },
     {
       id: "build", kind: "build", title: "Build the test",
@@ -407,8 +408,8 @@ export const lesson: Lesson = {
         { say: "Follow one failure around: the empty promise.\nFirst, [[error-analysis|error analysis]] and test sets: you find it in replies, and put a case into the test set.", pic: "A circle of six places. A card “empty promise” stands on the first, “error analysis and test sets”.", panel: scene("abCircle", 0) },
         { say: "Second, choosing a grader: its wording changes from reply to reply, so it takes a judge.\nThird, the [[llm-judge|LLM judge]]: you check it against your own grades.", pic: "The card moves to the second place, “choosing a grader”, and the third, “LLM judge”.", panel: scene("abCircle", 1) },
         { say: "Fourth, the [[release-gate|release gate]] runs that case with that judge on each change.\nIt says ship, stop or can’t tell, before users see the change.", pic: "The card stands on the fourth place, “release gate”.", panel: scene("abCircle", 2) },
-        { say: "Fifth, a change that passed the gate gets an A/B test, before all users have it: does it help them?\nThis step needs enough users.", pic: "The fifth place, “A/B test”, stands between the gate and all users.", panel: scene("abCircle", 3) },
-        { say: "Sixth, monitoring: the judge grades a random sample of live replies, and you look when the share of replies that pass falls under its line.\nA new empty promise goes back to error analysis.", pic: "The sixth place, “monitoring”, and an arrow from it back to the first place with a new card.", panel: scene("abCircle", 4) },
+        { say: "Fifth, a change that passed the gate gets an A/B test, before all users have it: does it help them?\nYou learned it after monitoring, but in time it comes first. It needs enough users.", pic: "The fifth place, “A/B test”, stands between the gate and all users.", panel: scene("abCircle", 3) },
+        { say: "Sixth, monitoring: a person, or a judge that passed a test without the right answer, grades a random sample of live replies.\nYou look when the share of passes falls under its line. A new empty promise goes back to error analysis.", pic: "The sixth place, “monitoring”, and an arrow from it back to the first place with a new card.", panel: scene("abCircle", 4) },
       ],
     },
   ],
