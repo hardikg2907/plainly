@@ -1,4 +1,4 @@
-import { BellIcon, ScaleIcon, UserRoundIcon } from "lucide-react";
+import { BellIcon, CpuIcon, UserRoundIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { range, wait } from "./shapes";
@@ -95,7 +95,7 @@ export const Person = ({ name = "person", className }: { name?: ReactNode; class
   <span className={cn("t-small inline-flex flex-col items-center gap-[0.15em] font-semibold", className)}><UserRoundIcon aria-hidden="true" className="size-[1.8em]" />{name}</span>
 );
 export const Judge = ({ name = "LLM judge", className }: { name?: ReactNode; className?: string }) => (
-  <span className={cn("t-small inline-flex flex-col items-center gap-[0.15em] font-semibold", className)}><ScaleIcon aria-hidden="true" className="size-[1.8em]" />{name}</span>
+  <span className={cn("t-small inline-flex flex-col items-center gap-[0.15em] font-semibold", className)}><CpuIcon aria-hidden="true" className="size-[1.8em]" />{name}</span>
 );
 export const Alert = ({ children, className, ms }: { children?: ReactNode; className?: string; ms?: number }) => (
   <span className={cn("t-small inline-flex items-center justify-center gap-[0.35em] rounded-md border-[1.5px] border-foreground bg-accent px-[0.55em] py-[0.15em] font-semibold", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}><BellIcon aria-label="alert" className="size-[1.1em] shrink-0" />{children}</span>
