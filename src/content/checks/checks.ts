@@ -15,9 +15,9 @@ export const cases: Check[] = [
     { id: "checks-3", ask: "A check that fails the word “urgent” also fails a good reply: “This is not urgent.” You skip sentences with “not”. What can now slip through?", ok: 2, options: [
       o("Nothing, as a sentence with “not” says the opposite", "A “not” can stand in another part of the sentence, as in “Do not wait, this is urgent.”"),
       o("Only replies that are longer than your limit of words", "The new rule is about words, not length. It says nothing about long replies."),
-      o("A bad sentence that happens to hold a “not”", "The rule skips the whole sentence, so a failure in it goes unseen. Count the catches before and after."),
+      o("A bad sentence that happens to hold a “not”", "The rule skips the whole sentence, so a failure in it goes unseen. Count the catches of that failure before and after."),
     ] },
-    { id: "checks-4", ask: "A check fails 30 bad replies. For 20 of them, the word that it failed was fine, and the fault was elsewhere. What do you report?", ok: 1, options: [
+    { id: "checks-4", ask: "A check fails 30 bad replies. In 20 of them, it stopped at a word that was fine, and the fault was elsewhere. What do you report?", ok: 1, options: [
       o("That it catches all 30, as each one of them is bad", "For 20 it was luck. On other replies, that word may not come with a fault."),
       o("That it finds the fault in 10, and fails 20 by chance", "Only a fail for what is wrong tells you what the check can see."),
       o("That it is useless, as it is wrong in most of its fails", "It finds 10 faults for the right reason. Keep it if the good replies that it fails are few."),
