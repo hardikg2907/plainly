@@ -237,5 +237,14 @@ export const WORDS: Word[] = [
   { id: "synthetic-input", name: "Synthetic input", text: "An input written for a test, not sent by a real user." },
   { id: "severity", name: "Severity", text: "How much harm one failure does, such as a value from 1 to 5." },
   { id: "chance-agreement", name: "Chance agreement", text: "The agreement that luck alone would give two people." },
+  { id: "drift", name: "Drift", text: "A change in the world around an app, such as new messages, new pages or a new model behind a name, that moves its quality while its code stays the same." },
+  { id: "online-evaluation", name: "Online evaluation", text: "Grading a part of the real traffic of an app, with no right answer written before. A test set with known answers, run before a change ships, is called offline evaluation." },
+  { id: "explicit-feedback", name: "Explicit feedback", text: "What users say about a reply on purpose, such as a thumb, stars or a comment. Often few users give it, and they are not picked by chance." },
+  { id: "implicit-feedback", name: "Implicit feedback", text: "What users do after a reply, such as asking the same again, copying it or asking for a person. It comes from many chats, and it can mislead." },
+  { id: "alert", name: "Alert", text: "A message that a rule sends to a person when a number crosses a line." },
+  { id: "false-alarm", name: "False alarm", text: "An alert when nothing changed. Too many of them, and people stop reading alerts." },
+  { id: "standard-error", name: "Standard error", text: "How far a share moves by luck: the square root of share × (1 − share) ÷ the number of cases. Near 0% or 100% it is a poor guide, and with 20 of 20 it gives no room at all." },
+  { id: "control-chart", name: "Control chart", text: "A chart of a number over time, with lines where luck alone would rarely take it. For a share, the line is 3 standard errors from the normal share. It takes each reply as a try of its own. When many fail together, as in one long chat or an outage, it can send more alerts than the count says." },
+  { id: "guardrail", name: "Guardrail", text: "A check that stands between the model and the user, and stops or changes a reply before it is seen. It must be fast, as the user waits for it." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
