@@ -1,4 +1,4 @@
-import { FlagIcon, GavelIcon, HashIcon, HourglassIcon, LogOutIcon, MessageSquareIcon, NotebookPenIcon, PackageIcon, ShieldIcon, SplitIcon, ThumbsUpIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
+import { FlagIcon, GavelIcon, HashIcon, HourglassIcon, LogOutIcon, MessageSquareIcon, NotebookPenIcon, PackageIcon, SplitIcon, ThumbsUpIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Answer, Days, Die, fillOf, GapLine, Group, Lines, Pair, People, Person, type Side, Swatch } from "./abtest-parts";
@@ -13,14 +13,14 @@ const num = (n: number) => n.toLocaleString("en-US");
 const [ANA, BEN, CARA] = PEOPLE as [(typeof PEOPLE)[number], (typeof PEOPLE)[number], (typeof PEOPLE)[number]];
 
 interface Column { value: number; text: ReactNode; label: ReactNode; side?: Side; unmeasured?: boolean; ms?: number }
-/** Upright bars on one scale from 0 to 100. Solid black is a week or a version that is not one of the two groups. */
+/** Upright bars on one scale from 0 to 100. A bar has the fill of its prompt, so old and new look the same in every picture. */
 const Columns = ({ items, className, height = "9em" }: { items: Column[]; className?: string; height?: string }) => (
   <div className={cn("grid w-full gap-[0.6em]", className)} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
     {items.map((c, i) => (
       <div key={i} className="sc-in flex min-w-0 flex-col items-center justify-end" style={wait(c.ms ?? i * 250)}>
         <div className="flex w-full max-w-[4em] flex-col justify-end border-b-[1.5px] border-muted-foreground" style={{ height }}>
           <b className="shrink-0 font-semibold">{c.text}</b>
-          <i aria-hidden="true" data-mark={c.value} className={cn("sc-rise block w-full shrink-0 rounded-t-[3px]", c.unmeasured ? "border-[2px] border-b-0 border-dashed border-foreground" : c.side ? cn("border border-foreground", fillOf(c.side).className) : "bg-foreground")} style={{ height: `calc((${height} - 1.7em) * ${c.value / 100})`, ...(c.side && !c.unmeasured ? fillOf(c.side).style : undefined), ...wait((c.ms ?? i * 250) + 150) }} />
+          <i aria-hidden="true" data-mark={c.value} className={cn("sc-rise block w-full shrink-0 rounded-t-[3px]", c.unmeasured ? "border-[2px] border-b-0 border-dashed border-foreground" : c.side ? cn("border border-foreground", fillOf(c.side)) : "bg-foreground")} style={{ height: `calc((${height} - 1.7em) * ${c.value / 100})`, ...wait((c.ms ?? i * 250) + 150) }} />
         </div>
         <p className="t-small min-h-[2.8em]">{c.label}</p>
       </div>
@@ -76,8 +76,8 @@ export function AbWeeks({ at }: { at: number }) {
     <Scene>
       <Title className="!mb-0">solved without a person</Title>
       <Columns items={[
-        { value: SALE.sale.old, text: `${SALE.sale.old}%`, label: <>old prompt,<br />sale week</> },
-        { value: SALE.after.new, text: `${SALE.after.new}%`, label: <>new prompt,<br />this week</> },
+        { value: SALE.sale.old, text: `${SALE.sale.old}%`, label: <>old prompt,<br />sale week</>, side: "control" },
+        { value: SALE.after.new, text: `${SALE.after.new}%`, label: <>new prompt,<br />this week</>, side: "variant" },
         ...(at === 3 ? [{ value: SALE.after.old, text: `say ${SALE.after.old}%`, label: <>old prompt,<br />this week</>, unmeasured: true, ms: 600 }] : []),
       ]} />
       {at === 3 ? (
@@ -223,12 +223,13 @@ export function AbNumber({ at }: { at: number }) {
       <p className="sc-in flex items-center gap-[0.4em]" style={wait(800)}><LogOutIcon aria-hidden="true" className="size-[1.2em]" />the user gives up and leaves</p>
       <Down ms={950} />
       <Slot ms={1100} on className="flex items-center gap-[0.4em]">counted as <Tick label="solved" />solved</Slot>
+      <p className="sc-in t-small rounded border-[1.5px] border-foreground bg-accent px-[0.6em] font-semibold" style={wait(1400)}>this count is the mistake: the user got no help</p>
     </Scene>
   );
   if (at === 3) return (
     <Scene>
       <Card head="main number" ms={0} className="border-[2px] border-foreground">share of solved users</Card>
-      <Card head={<span className="flex items-center gap-[0.4em]"><ShieldIcon aria-hidden="true" className="size-[1.2em]" />guard</span>} on ms={300} className="w-[92%]">
+      <Card head="guard" on ms={300} className="w-[92%]">
         <p>users who come back with the same problem</p>
         <div role="img" aria-label="within 7 days" className="grid grid-cols-7 gap-[0.2em]">{range(7).map((i) => <i key={i} className="sc-in grid h-[1.7em] place-items-center rounded-[3px] border border-muted-foreground not-italic" style={wait(600 + i * 100)}>{i + 1}</i>)}</div>
         <p className="text-center text-muted-foreground">days</p>
@@ -247,7 +248,7 @@ export function AbNumber({ at }: { at: number }) {
           <span {...now(!ok)} className="sc-stamp" style={wait(700 + i * 200)}>{ok ? <Tick label="no empty promise" className="size-[1.6em]" /> : <Cross label="empty promise" className="size-[1.6em]" />}</span>
         </div>
       ))}
-      <Caption ms={1200}><Cross label="" className="inline" /> an empty promise: a grader marks it</Caption>
+      <Caption ms={1200}><Cross label="" className="inline" /> an empty promise: the grader fails it</Caption>
     </Scene>
   );
   return (
@@ -270,7 +271,7 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n).replace("-", "−"));
 const Mini2 = ({ pair: [a, b], ms }: { pair: number[]; ms: number }) => (
   <div className="sc-in flex flex-col items-center rounded-md border bg-card px-[0.2em] pt-[0.3em]" style={wait(ms)}>
     <div aria-hidden="true" className="flex h-[3.6em] items-end gap-[0.2em]">
-      {[a!, b!].map((v, i) => <i key={i} className="block w-[0.8em] bg-foreground" style={{ height: `${v}%` }} />)}
+      {[a!, b!].map((v, i) => <i key={i} className={cn("block w-[0.8em] border border-foreground", fillOf("control"))} style={{ height: `${v}%` }} />)}
     </div>
     <p className="t-small font-semibold">{signed(b! - a!)}</p>
   </div>
@@ -284,7 +285,7 @@ export function AbLuck({ at }: { at: number }) {
         <Pair>
           {[a, b].map((v, i) => (
             <Card key={i} head={`group ${i + 1}`} ms={i * 200} className="items-center !text-center">
-              <Columns items={[{ value: v, text: `${v}%`, label: "solved", ms: 300 + i * 200 }]} />
+              <Columns items={[{ value: v, text: `${v}%`, label: "solved", side: "control", ms: 300 + i * 200 }]} />
             </Card>
           ))}
         </Pair>
@@ -322,7 +323,7 @@ export function AbLuck({ at }: { at: number }) {
     <Scene>
       <Card head="first: a few users, to find bugs" ms={0}>
         <div aria-hidden="true" className="flex h-[1.6em] overflow-hidden rounded-[3px] border border-foreground">
-          <i className={cn("block flex-1", fillOf("control").className)} /><i className={cn("sc-fade block w-[8%] border-l border-foreground", fillOf("variant").className)} style={{ ...fillOf("variant").style, ...wait(300) }} />
+          <i className={cn("block flex-1", fillOf("control"))} /><i className={cn("sc-fade block w-[8%] border-l border-foreground", fillOf("variant"))} style={wait(300)} />
         </div>
         <p className="flex justify-between gap-[0.5em]"><span>old version</span><span>new version</span></p>
       </Card>
@@ -331,7 +332,7 @@ export function AbLuck({ at }: { at: number }) {
         <Pair>
           {(["control", "variant"] as const).map((side) => (
             <div key={side} className="min-w-0">
-              <div aria-hidden="true" data-mark={50} className={cn("sc-bar h-[1.6em] rounded-[3px] border border-foreground", fillOf(side).className)} style={{ ...fillOf(side).style, ...wait(800) }} />
+              <div aria-hidden="true" data-mark={50} className={cn("sc-bar h-[1.6em] rounded-[3px] border border-foreground", fillOf(side))} style={wait(800)} />
               <p className="flex items-center justify-center gap-[0.35em]"><Swatch side={side} />{side}</p>
             </div>
           ))}
@@ -346,7 +347,7 @@ export function AbLuck({ at }: { at: number }) {
       {(["control", "variant"] as const).map((side) => (
         <div key={side} className="grid w-full grid-cols-[5.5em_minmax(0,1fr)] items-center gap-[0.5em]">
           <span className="t-small flex items-center gap-[0.35em]"><Swatch side={side} />{side}</span>
-          <i aria-hidden="true" className={cn("sc-bar block h-[1.1em] rounded-[3px] border border-foreground", fillOf(side).className)} style={{ ...fillOf(side).style, transitionDuration: "1s", animationDuration: "1.2s" }} />
+          <i aria-hidden="true" className={cn("sc-bar block h-[1.1em] rounded-[3px] border border-foreground", fillOf(side))} style={{ transitionDuration: "1s", animationDuration: "1.2s" }} />
         </div>
       ))}
       <Days upto={21} sign={(d) => (d === 21 ? <FlagIcon aria-hidden="true" className="size-[1.1em]" /> : null)} />
@@ -367,7 +368,7 @@ export function AbLuck({ at }: { at: number }) {
 
 /* ---------- the whole picture ---------- */
 const STATIONS = [["plan", NotebookPenIcon], ["split", SplitIcon], ["wait", HourglassIcon], ["count users", UsersIcon], ["numbers", HashIcon], ["decide", GavelIcon]] as const;
-const LIT = [[0, 1], [2], [3], [3], [4], [5]];
+const LIT = [[0, 1], [2], [3], [3], [4], [4], [5]];
 const Station = ({ lit }: { lit: number[] }) => (
   <ol className="grid w-full grid-cols-3 gap-[0.35em] min-[900px]:grid-cols-6">
     {STATIONS.map(([name, Icon], i) => (
@@ -376,6 +377,22 @@ const Station = ({ lit }: { lit: number[] }) => (
       </li>
     ))}
   </ol>
+);
+/** Say: the range of one guard, in points of users who come back, against its limit. */
+const LIMIT = 2;
+const HOLDS = [[-2, 1.5, true], [0, 4, false]] as const;
+/** The scale of the two ranges runs from −4 to +6 points. */
+const onGuard = (v: number) => `${10 * (v + 4)}%`;
+const Margin = ({ lo, hi, holds, ms }: { lo: number; hi: number; holds: boolean; ms: number }) => (
+  <Card ms={ms} on={!holds}>
+    <p className="flex items-center gap-[0.4em] font-semibold">{holds ? <Tick label="" /> : <Cross label="" />}{holds ? "under the limit: holds" : "reaches past it: does not hold"}</p>
+    <div role="img" aria-label={`range from ${lo} to ${hi} points, limit +${LIMIT}`} className="relative h-[1.5em]">
+      <i className="absolute inset-y-0 block w-px bg-muted-foreground" style={{ left: onGuard(0) }} />
+      <i data-mark={lo} className="absolute top-[0.35em] bottom-[0.35em] block border-[1.5px] border-foreground bg-foreground/15" style={{ left: onGuard(lo), width: `${10 * (hi - lo)}%` }} />
+      <i data-mark={LIMIT} className="absolute inset-y-0 block w-[3px] -translate-x-1/2 bg-foreground" style={{ left: onGuard(LIMIT) }} />
+    </div>
+    <div className="relative h-[1.3em] text-muted-foreground"><span className="absolute -translate-x-1/2" style={{ left: onGuard(0) }}>0</span><span className="absolute -translate-x-1/2 font-semibold whitespace-nowrap text-foreground" style={{ left: onGuard(LIMIT) }}>limit +{LIMIT}</span></div>
+  </Card>
 );
 const Detail = ({ children }: { children: ReactNode }) => <div className="flex w-full max-w-[24em] flex-col items-center gap-[0.45em]">{children}</div>;
 const Outcome = ({ side, ms }: { side: Side; ms: number }) => (
@@ -436,10 +453,16 @@ export function AbWhole({ at }: { at: number }) {
           <Pair><Outcome side="control" ms={0} /><Outcome side="variant" ms={200} /></Pair>
           <Caption ms={600}>main number first in bold, then the guards</Caption>
         </Detail>
+      ) : at === 5 ? (
+        <Detail key={at}>
+          <p className="t-small font-semibold">guard: users who come back, new − old, in points</p>
+          {HOLDS.map(([lo, hi, holds], i) => <Margin key={i} lo={lo} hi={hi} holds={holds} ms={i * 400} />)}
+          <Caption ms={900}>the limit: non-inferiority margin</Caption>
+        </Detail>
       ) : (
         <Detail key={at}>
           <Answer kind="ship" ms={0}><b>ship</b>: better, and the guards hold</Answer>
-          <Answer kind="stop" ms={250}><b>don’t ship</b>: worse, or a guard is past its limit</Answer>
+          <Answer kind="stop" ms={250}><b>don’t ship</b>: worse, or a guard does not hold</Answer>
           <Answer kind="cant" ms={500} on><b>can’t tell</b>: keep the old version, unless the new one is cheaper or simpler<br />don’t run on until it wins</Answer>
         </Detail>
       )}

@@ -24,7 +24,6 @@ export const large = (
     <path d="M148 66C110 72 86 80 86 94M182 66c38 6 62 14 62 28" {...soft} />
     <rect x="42" y="96" width="88" height="38" rx="4" />
     <rect x="206" y="96" width="88" height="38" rx="4" className={box} />
-    <path d="M212 134l20-38M234 134l20-38M256 134l20-38M278 134l14-27" strokeWidth="1" {...soft} />
     {USERS.map(([x, y], i) => <circle key={i} data-n={`user${i}`} cx={x} cy={y} r="7" className="fill-hero-line" />)}
     <path data-n="axis" pathLength="1" d="M62 165h206" {...soft} />
     <path d="M165 152v26" strokeDasharray="3 4" />

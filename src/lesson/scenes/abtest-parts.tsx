@@ -8,13 +8,12 @@ import { now, range, wait } from "./shapes";
 
 // What both picture files of the lesson on A/B tests draw: the two groups, the gap with its range, the days and the signs.
 //
-// The control is always at the left, flat and grey. The variant is at the right, striped. So colour is never the only sign.
+// The control is always at the left, in a light fill. The variant is at the right, solid. So colour is never the only sign.
 
 export type Side = "control" | "variant";
-export const STRIPES = { backgroundImage: "repeating-linear-gradient(135deg, var(--foreground) 0 1.5px, transparent 1.5px 5px)" };
 /** The fill of a group, for a bar or a key. */
-export const fillOf = (side: Side) => (side === "control" ? { className: "bg-foreground/30", style: undefined } : { className: "", style: STRIPES });
-export const Swatch = ({ side }: { side: Side }) => <i aria-hidden="true" className={cn("inline-block h-[0.85em] w-[1.3em] shrink-0 rounded-[2px] border border-foreground", fillOf(side).className)} style={fillOf(side).style} />;
+export const fillOf = (side: Side) => (side === "control" ? "bg-foreground/30" : "bg-foreground");
+export const Swatch = ({ side }: { side: Side }) => <i aria-hidden="true" className={cn("inline-block h-[0.85em] w-[1.3em] shrink-0 rounded-[2px] border border-foreground", fillOf(side))} />;
 
 export const Group = ({ side, title, note, children, ms, on, className }: { side: Side; title?: ReactNode; note?: ReactNode; children?: ReactNode; ms?: number; on?: boolean; className?: string }) => (
   <div {...now(!!on)} className={cn("flex min-w-0 flex-col items-center gap-[0.3em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.4em] py-[0.35em] text-center", on && "border-[2.5px] border-foreground", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
