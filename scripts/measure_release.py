@@ -263,11 +263,25 @@ def with_tries(grader, tries):
     return balance(*changed(before, after), LIMIT)
 
 
-def verdicts(side, case):
-    """How many of the replies of one case are right, wrong and without a clear answer."""
+def marks_of(side, case):
+    """One letter for each run of a case: r right, w wrong, n no clear answer."""
     row = kept["cases"][case]
-    marks = [row["read"][side][n] if code_check(case, t) == "unread" else code_check(case, t)[0] for n, t in enumerate(row[side])]
+    return "".join(row["read"][side][n] if code_check(case, t) == "unread" else code_check(case, t)[0] for n, t in enumerate(row[side]))
+
+
+def verdicts(side, case):
+    marks = marks_of(side, case)
     return {"right": marks.count("r"), "wrong": marks.count("w"), "unclear": marks.count("n")}
+
+
+def flip_pair():
+    """Two runs of the old prompt whose results differ in as many cases as two single runs do on average."""
+    usual = round(flips("read", "old", 1) * len(CASES))
+    for i, j in combinations(range(RUNS), 2):
+        both = [[V["read"]["old"][c][n] for c in CASES] for n in (i, j)]
+        if sum(a != b for a, b in zip(*both)) == usual:
+            return {"runs": [i + 1, j + 1], "results": both}
+    sys.exit("No two runs differ in the usual number of cases.")
 
 
 def fall_range(grader, draws=10_000):
@@ -303,6 +317,9 @@ SHOWN.write_text(json.dumps({
     "gradedNew": graded_new,
     "agreed": {"same": sum(a == b for a, b in pairs), "of": len(pairs)},
     "chair": {s: verdicts(s, "a006") for s in SIDES},
+    "chairRuns": {s: marks_of(s, "a006") for s in SIDES},
+    "chairPage": (PAGES / f"{asked['a006']['page']}.md").read_text().strip(),
+    "flipRuns": flip_pair(),
     # how often "no failed run of 3" is red for the chair with the old prompt, over every choice of 3 runs
     "chairRed": strict_red,
     "better": {"new": len(by_three("new", "old")), "old": len(by_three("old", "new"))},
