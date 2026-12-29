@@ -443,7 +443,7 @@ export function AbDaily({ at }: { at: number }) {
       <p className="t-small font-semibold">the gap, in points, over {PEEK.days} days</p>
       <Lines series={[...BAND, { values: GAP, kind: "ink" }]} from={-11} to={11} zero tall />
       <Legend items={[[<Stroke />, "gap"], [<Stroke dashed />, "band of luck: it gets narrower"]]} />
-      <p className="t-small">each day is one more look</p>
+      <p className="t-small">one test, picked · each day is one more look</p>
     </Scene>
   );
   if (at === 1) return (
