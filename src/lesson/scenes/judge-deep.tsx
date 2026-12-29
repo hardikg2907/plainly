@@ -37,10 +37,7 @@ export function JudgeWhy({ at }: { at: number }) {
   );
   return (
     <Scene className="items-center">
-      <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.4em]">
-        <p className="t-small text-muted-foreground">replies, from a tool such as</p>
-        <p className="t-small font-semibold">Promptfoo, Langfuse or Braintrust</p>
-      </div>
+      <p className="t-small w-full rounded-lg border bg-card px-[0.8em] py-[0.4em] font-semibold">replies from your app</p>
       <Down ms={200} />
       <Judge ms={300}>judge</Judge>
       <Down ms={400} />

@@ -195,7 +195,7 @@ export const lesson: Lesson = {
     /* ---------- why ---------- */
     { id: "why", kind: "show", title: "Why a model grades", keep: "People are slow and costly. A judge can read many replies, and you check it.", beats: [
       { say: "The best graders of a reply are people.\nThey are also slow and costly, and each change brings new replies.", pic: "A person with a short pile of replies, next to a tall pile of new ones.", panel: scene("judgeWhy", 0) },
-      { say: "A judge reads the new replies for them. Tools such as Promptfoo, Langfuse and Braintrust can run one.\nYou still write the rule, and check the verdicts.", pic: "Replies go from a tool to a judge. A person holds the rule, and reads some verdicts.", panel: scene("judgeWhy", 1) },
+      { say: "A judge reads the new replies for them. Tools such as Promptfoo, Langfuse and Braintrust can run one.\nYou still write the rule, and check the verdicts.", pic: "Replies from your app go into a judge, run by a tool such as Promptfoo, Langfuse or Braintrust. A person holds the rule, and reads some verdicts.", panel: scene("judgeWhy", 1) },
     ] },
     /* ---------- by hand ---------- */
     { id: "hand", kind: "show", title: "Correct the pass rate", keep: "From TPR and TNR, you can estimate the true pass rate, if the judge is as often right on the new replies as on the graded ones.", beats: [
