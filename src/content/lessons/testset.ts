@@ -1,13 +1,10 @@
-import data from "../../data/testset.json";
+import { BY_WEIGHT, FAILED as BAD, FOLLOWED, GRADED as N, H, HALF, HARM, K, KINDS as kinds, LINE, MESSAGES as ALL, MODES as names, NONE20 as none20, NONE3 as none3, NONE_CLAIMS as noneClaims, PROMISE_SHARE, SET_ASIDE as OUT, SYSTEM, TWICE as twice, TWO } from "../../lesson/scenes/testset.data";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
-const { messages: ALL, graded: N, out: OUT, bad: BAD, kinds, names, twice, noneClaims, followed } = data;
-const { a037: SHIP, a048: LAMP, a006: CHAIR, a053: LIGHT, a039: WEEKEND, a097: MAT, a036: FAST, a118: COLOUR } = followed;
-/** The run with one more line in the prompt. */
-const { line } = data;
-const ADDED = line.text.replace(/'/g, "’");
-const { none: GAP, passed: KEPT, helped: DARK, lost: PAY } = line;
+const { a037: SHIP, a048: LAMP, a006: CHAIR, a053: LIGHT, a039: WEEKEND, a097: MAT, a036: FAST, a118: COLOUR } = FOLLOWED;
+const ADDED = LINE.text.replace(/'/g, "’");
+const { none: GAP, passed: KEPT, helped: DARK, lost: PAY } = LINE;
 
 const of = (name: string) => names.find((x) => x.name === name)!;
 const n = (name: string) => of(name).count;
@@ -15,30 +12,8 @@ const NOTES = names.reduce((sum, x) => sum + x.count, 0);
 const BY_COUNT = names.map((x) => `${x.name} ${x.count}`).join(", ");
 const word = (i: number) => ["no", "one", "two", "three", "four", "five", "six"][i] ?? String(i);
 const Word = (i: number) => word(i)[0]!.toUpperCase() + word(i).slice(1);
-
-/** Say values: what one failure costs the shop. They are a choice, and no measurement. */
-export const HARM: Record<string, number> = { "empty promise": 5, "wrong yes or no": 3, "not on the page": 3, "wrong rule": 3, "wrong count": 3 };
-const weight = (name: string) => n(name) * HARM[name]!;
-export const BY_WEIGHT = names.map((x) => x.name).sort((a, b) => weight(b) - weight(a));
-const times = (name: string) => `${n(name)} × ${HARM[name]} = ${weight(name)}`;
-
-/** The chance that a number of replies, picked by chance, hold none of a failure that comes in a share of all. */
-const none = (share: number, read: number) => (1 - share) ** read;
-const PROMISE_SHARE = Math.round((10 * n("empty promise")) / N) / 10;
-const NONE3 = none(PROMISE_SHARE, 3).toFixed(2), NONE20 = none(PROMISE_SHARE, 20).toFixed(2);
-
-/** Say numbers: two people mark the same 20 replies. */
-export const TWO = { pass: 14, fail: 2, mine: 2, yours: 2 };
-function kappaOf({ pass, fail, mine, yours }: typeof TWO) {
-  const all = pass + fail + mine + yours;
-  const seen = (pass + fail) / all, a = (pass + mine) / all, b = (pass + yours) / all;
-  const bothPass = a * b, bothFail = (1 - a) * (1 - b), luck = bothPass + bothFail;
-  return { all, seen, a, b, bothPass, bothFail, luck, kappa: (seen - luck) / (1 - luck) };
-}
-const K = kappaOf(TWO);
-/** The same agreement, when half of the replies pass. */
-const HALF = { pass: 8, fail: 8, mine: 2, yours: 2 };
-const H = kappaOf(HALF);
+const times = (name: string) => `${n(name)} × ${HARM[name]} = ${n(name) * HARM[name]!}`;
+const NONE3 = none3.toFixed(2), NONE20 = none20.toFixed(2);
 const f2 = (x: number) => x.toFixed(2);
 const short = (x: number) => String(Math.round(x * 1000) / 1000);
 
@@ -70,7 +45,7 @@ const dict = (values: Record<string, number>) => `{${Object.entries(values).map(
 /** The three largest names, for the first test of the weights. */
 const THREE = ["wrong yes or no", "wrong rule", "empty promise"];
 const THREE_CALL = `worst_first(${dict(Object.fromEntries(THREE.map((x) => [x, n(x)])))}, ${dict(Object.fromEntries(THREE.map((x) => [x, HARM[x]!])))})`;
-const THREE_WANT = py(BY_WEIGHT.filter((x) => THREE.includes(x)));
+const THREE_WANT = py(BY_WEIGHT.map((x) => x.name).filter((x) => THREE.includes(x)));
 const SOME = "[['stated', []], ['stated', ['wrong rule']], ['one more step', ['wrong rule']], ['one more step', []], ['one more step', ['wrong count']], ['one more step', ['wrong rule']]]";
 const pct = (k: keyof typeof kinds) => Math.round((100 * kinds[k].bad) / kinds[k].n);
 

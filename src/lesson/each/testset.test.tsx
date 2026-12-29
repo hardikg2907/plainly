@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { BY_WEIGHT, lesson } from "@/content/lessons/testset";
+import { lesson } from "@/content/lessons/testset";
 import data from "@/data/testset.json";
+import { BY_WEIGHT } from "@/lesson/scenes/testset.data";
 import { testLesson } from "./test-lesson";
 
 testLesson(lesson);
@@ -22,7 +23,7 @@ describe("the counts still tell the story of testset", () => {
     expect(names[0]).toBe("wrong yes or no");
     expect(count("empty promise")).toBe(count("not on the page"));
     expect(data.names.filter((n) => n.count > count("empty promise"))).toHaveLength(1);
-    expect(BY_WEIGHT.slice(0, 2)).toEqual(["empty promise", "wrong yes or no"]);
+    expect(BY_WEIGHT.slice(0, 2).map((m) => m.name)).toEqual(["empty promise", "wrong yes or no"]);
     expect(Math.round((10 * count("empty promise")) / data.graded)).toBe(1);
   });
 
@@ -39,6 +40,7 @@ describe("the counts still tell the story of testset", () => {
     expect(none.after).toBeGreaterThan(none.before);
     expect(none.after - none.before).toBe(none.repaired - none.broken);
     expect(passed.lost).toBeGreaterThan(0);
+    expect([none.items.filter(([, after]) => after).length, passed.items.filter((answers) => !answers).length]).toEqual([none.after, passed.lost]);
   });
 
   it("the two replies that the lesson shows from that run", () => {
