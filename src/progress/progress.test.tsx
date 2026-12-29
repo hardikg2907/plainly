@@ -113,7 +113,7 @@ describe("the two counts", () => {
     expect(stateOf(at({ lessons: done(TODAY) }), LESSONS[0]!.question)).toBe("learned");
     expect(stateOf(at({ marks: { rag: [mark(TODAY, 2, "cold")] } }), "rag")).toBe("learned");
     expect(stateOf(p, "rag")).toBe("remembered");
-    expect(stateOf(at({}), "testset")).toBe("unwritten");
+    expect(stateOf(at({}), "tools")).toBe("unwritten");
   });
 });
 

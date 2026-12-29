@@ -36,7 +36,8 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   drill: { js: 126, html: 11 },
   project: { js: 117, html: 11 },
   // 126, because the words page loads every word and every small drawing, and each lesson of the chapter on evaluation adds more words than the earlier ones.
-  words: { js: 126, html: 5 },
+  // 7, because the words of that chapter hold longer texts, with a second name for many of them.
+  words: { js: 126, html: 7 },
   // Progress shows the course as a picture, and Readiness lists the questions of every written lesson.
   other: { js: 132, html: 12 },
 };

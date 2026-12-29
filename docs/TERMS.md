@@ -227,8 +227,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | flaky test | `release`: passes in one run and fails in the next | |
 | must-pass case | `release`: a case that may never break, with its own rule | critical test |
 | quality set | `release`: all other cases, which may lose a few | regression set (for this set) |
-| spread | `release`: the square root of the changed cases. `abtest` uses it too | standard error (that is `live`) |
-| power | `release`, with the number of cases | |
+| spread | `release`: the square root of the changed cases | standard error (that is `live`) |
+| power (statistical power) | `release`, with the number of cases. `abtest` uses it for the number of users | |
 | non-inferiority margin | `release`, with the limit of the gate | |
 | drift | `live`: the messages, pages, model or servers move, and quality moves with them while the code stays the same | |
 | random sample | `live`: a pick by chance in which each reply has the same chance | |
@@ -243,6 +243,10 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | random assignment | `abtest`: chance puts each user into a group | random split |
 | A/A test | `abtest`: the same version in both groups | |
 | guard metric (guardrail metric) | `abtest`: a number that must not get worse. A guardrail stops one reply, and is another thing | guardrail (for the number) |
+| primary metric (main number) | `abtest`: the one number that decides, chosen before the start | |
+| deflection rate | `abtest`: the share of users who are solved without a person. Also called containment rate | |
+| sample ratio mismatch | `abtest`: the two groups differ in size by more than luck explains | |
+| minimum detectable effect (MDE) | `abtest`, in “How it works”: the smallest gain that the test is sized to find | |
 | sample size | `abtest`: the number of users in each group, chosen before the start | |
 | peeking | `abtest`, in “How it works”: looking again and again, and stopping at the first winner | |
 | sequential test | `abtest`, one thought: a test with a stricter limit, made for many looks | |

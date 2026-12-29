@@ -77,6 +77,7 @@ export const NEEDS: Record<string, string> = {
   "judge-report": "A judge makes mistakes, so its pass rate is off. [[tpr|TPR]] and [[tnr|TNR]] give a [[corrected-pass-rate|corrected pass rate]].",
   "third-try": "A [[release-gate|release gate]] says ship, stop or can’t tell. A [[flaky-test|flaky test]] passes in one run and fails in the next.",
   "one-number": "On a live app you can count thumbs, grade a random sample, or count complaints. A [[llm-judge|judge]] sees only what stands in its prompt.",
+  "rank-applications": "An [[offline-eval|offline eval]] tests on stored cases. An [[ab-test|A/B test]] compares two versions on real users. A [[guard-metric|guard metric]] must not get worse.",
 };
 
 export const DRILLS: Drill[] = [
@@ -417,6 +418,19 @@ export const DRILLS: Drill[] = [
         gist: "Nobody notices a wrong answer at once, so a tested judge has to." },
     ],
     closing: ["Start with a random sample, when the grader can see the failure. When it can’t, ask who can, and count that. Then say what your number still misses."],
+  },
+  {
+    id: "rank-applications", kind: "design", title: "A tool that ranks job applications", minutes: 10, lesson: "abtest", seconds: 600,
+    intro: ["Draw boxes on paper or in any tool, and talk while you draw. Then compare your design part by part."],
+    ask: "“We want a tool that ranks job applications by their text, so that recruiters read the best ones first. Design the eval for it.”",
+    parts: [
+      { name: "Ask first", ask: "What do you ask before you design?", points: ["Does the tool only sort, or does it also hide the low ones?", "What makes an application strong for this job, and is that written down?", "Which old applications may you use? Past choices can be unfair, so they are not the right answers by themselves."] },
+      { name: "What is a failure", ask: "What must the eval catch?", points: ["A strong application lands low, so nobody reads it.", "The rank changes when only the name, age or gender in the text changes. Test pairs that differ in one such thing.", "The reason for a rank names a skill that the application does not have.", "The same facts rank higher when the text is longer or smoother."] },
+      { name: "Who grades", ask: "Who says what a right order is?", points: ["Recruiters who know the job, with written rules. The tool’s own picks are not the answer.", "Two of them grade the same applications alone, with names removed. Count how far they agree.", "An LLM judge only after it passed a test against their grades."] },
+      { name: "Groups apart", ask: "Which results do you look at alone?", points: ["Each group by itself, such as by gender, age, disability, first language and gaps in work. A total can hide a small group.", "For each group: how many of its strong applications land in the part that recruiters read?", "To keep such facts for a test, you may need permission. Ask before you collect them.", "Such tools can treat groups unfairly, and many countries have laws on this. The EU AI Act counts a tool that filters job applications as high-risk, with rules that apply from 2 December 2027. Ask somebody who knows the law."] },
+      { name: "Never alone", ask: "What may the tool never decide by itself?", points: ["It never rejects anybody. It sorts, and a person can open each application.", "A person makes each decision, and reads the text itself, not only the rank and the reason."] },
+      { name: "After the launch", ask: "What do you watch?", points: ["Grade a random sample from the low ranks each week. Only this shows the strong ones that you miss.", "Watch how often recruiters go against the order, and the share of each group among the people invited.", "Run the offline eval again after a new model, prompt or kind of job.", "An A/B test here tries a new version on real people. Ask those who decide about such risks before you run one."] },
+    ],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
