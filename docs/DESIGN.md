@@ -307,7 +307,7 @@ It is the memory of the course, so it must be exact and steady. It is on the scr
 The build writes one HTML file for each address (`scripts/pages.ts`), so the text shows before any script runs. The app then loads everything that the page needs and replaces the written page in one frame. Nothing that already stood there moves or fades in again (`src/lib/take-over.ts`).
 
 - The written page is for a new reader. The build knows no screen size, no theme, no progress and no date. `STATIC` in `src/lib/static.ts` is true while it writes.
-- `public/early.js` runs before the first paint. It sets the saved theme and the menu size, and marks a reader with saved progress.
+- `public/early.js` runs before the first paint. It sets the saved theme and the menu size, and marks a reader with saved progress. It also keeps a press on a button that comes before the app, and `takeOver` repeats it.
 - What depends on progress gets `data-yours`, and what depends on the day gets `data-today`. Both keep their room and stay empty until the app is there. `waits()` in `scripts/pages.ts` says it for a whole page. Never let the state of a new reader show to someone else, not for one frame.
 - A view that loads a part later exports `prepare(id)`, which loads that part. Read it with `use()` and `keep()` from `src/lib/load.ts`. A page never shows half of itself.
 - A lesson and a drill also hold their whole text in `<noscript>`. `scripts/agents.ts` writes the same text as Markdown, with `llms.txt` and the sitemap. New content appears there by itself.

@@ -27,6 +27,12 @@
     addEventListener("error", (e) => { if (e.target instanceof HTMLScriptElement) delete html.dataset.saved; }, true);
   }
 
+  // The buttons of the written page do nothing yet. The app repeats the last press when it is there (src/lib/take-over.ts).
+  addEventListener("click", (e) => {
+    const button = e.target.closest?.("[data-written] button"), name = (b) => b.getAttribute("aria-label") ?? b.textContent;
+    if (button) html.dataset.pressed = `${[...document.querySelectorAll("[data-written] button")].filter((b) => name(b) === name(button)).indexOf(button)} ${name(button)}`;
+  }, true);
+
   // The app scrolls to this word, or to the projects. The written page starts there, or it would jump. After a reload or Back, the browser knows the place.
   if ((kind === "words" ? id : kind === "build" && !id) && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
     const look = () => {

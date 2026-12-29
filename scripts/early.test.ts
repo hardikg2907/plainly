@@ -65,3 +65,16 @@ it.each([
   mark.remove();
   vi.restoreAllMocks();
 });
+
+it("keeps a press on a button of the written page, and no other press", () => {
+  visit("/lesson/rag");
+  document.body.innerHTML = '<div id="root" data-written="text"><p>Text</p><button>Copy</button><button><b>Copy</b></button></div>';
+  document.querySelector("p")!.click();
+  expect(html.dataset.pressed).toBeUndefined();
+  document.querySelector("b")!.click();
+  expect(html.dataset.pressed).toBe("1 Copy");
+  delete html.dataset.pressed;
+  delete document.getElementById("root")!.dataset.written;
+  document.querySelector("b")!.click();
+  expect(html.dataset.pressed).toBeUndefined();
+});
