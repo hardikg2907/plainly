@@ -10,9 +10,9 @@ SHOWN = ROOT / "src/data/abtest.json"
 BUILD = ROOT / "public/data/one_test.json"
 
 SOLVED, ERRORS = 0.6, 2
-DAYS, A_DAY = 20, 205  # new users in each group each day, so 4,100 in each group at the end
+DAYS, A_DAY = 21, 205  # 3 whole weeks of new users in each group each day, so 4,305 in each group at the end
 GAIN = 0.03
-LUCK_SIZES, LUCK_TRIES = [100, 4100], 100_000
+LUCK_SIZES, LUCK_TRIES = [100, A_DAY * DAYS], 100_000
 PEEK_TRIES = 200_000
 # Say values: the share of users who ask about a parcel, and the share solved for each kind.
 SALE_USERS, SALE_WEEK, AFTER_WEEK = 1000, 0.5, 0.1
@@ -23,9 +23,15 @@ CHATS, WEIGHTS = [1, 2, 3, 5, 10, 30], [0.5, 0.2, 0.1, 0.1, 0.07, 0.03]
 CHAT_USERS, CHAT_TRIES = 1000, 20_000
 ALIKE = [0, 0.1, 0.3, 0.6]  # how alike two chats of one user are, as a correlation
 SHOWN_ALIKE = 0.1
+MOST_CHATS = 3  # the second setting: no user has more chats than this
 FEW = 150  # users in each group, when 300 come in all
 BIG_NEW = 0.75  # a much better new version, for the few users
 SPLIT_AT = 50
+# A guard with a daily look: the share of bad replies in a graded sample.
+GRADED = 50  # replies in each group each day
+BAD, WORSE = 0.02, 0.06
+FIXED_LINE, GUARD_ERRORS, BY_DAY = 0.03, 3, 14
+GUARD_TRIES = 100_000
 HASH_TEST = "reply-prompt"
 HASH_USERS = ["ana", "gina"]
 
@@ -121,10 +127,18 @@ def peek():
     }
 
 
-def chat_categories(alike):
+def chats_each(most):
+    """Each number of chats with its share of users, when nobody has more than `most`."""
+    shares = {}
+    for k, weight in zip(CHATS, WEIGHTS):
+        shares[min(k, most)] = shares.get(min(k, most), 0) + weight
+    return shares
+
+
+def chat_categories(alike, most):
     """(chats of a user, how many needed no person) with the share of users of each kind."""
     cells = []
-    for k, weight in zip(CHATS, WEIGHTS):
+    for k, weight in chats_each(most).items():
         for good in range(k + 1):
             if alike:
                 total = 1 / alike - 1
@@ -147,18 +161,40 @@ def chat_group(rng, cells):
     return solved, chats, users
 
 
-def counting():
-    out = {}
-    for alike in ALIKE:
-        rng, cells = random.Random(2), chat_categories(alike)
-        by_chats = by_users = 0
-        for _ in range(CHAT_TRIES):
-            a, n, au = chat_group(rng, cells)
-            b, m, bu = chat_group(rng, cells)
-            by_chats += winner(a, n, b, m)
-            by_users += winner(au, CHAT_USERS, bu, CHAT_USERS)
-        out[alike] = {"chats": round(100 * by_chats / CHAT_TRIES), "users": round(100 * by_users / CHAT_TRIES)}
-    return out
+def counting(alike, most):
+    """Of 100 tests of two equal versions, how many show a gap larger than luck."""
+    rng, cells = random.Random(2), chat_categories(alike, most)
+    by_chats = by_users = 0
+    for _ in range(CHAT_TRIES):
+        a, n, au = chat_group(rng, cells)
+        b, m, bu = chat_group(rng, cells)
+        by_chats += winner(a, n, b, m)
+        by_users += winner(au, CHAT_USERS, bu, CHAT_USERS)
+    return {"chats": round(100 * by_chats / CHAT_TRIES), "users": round(100 * by_users / CHAT_TRIES)}
+
+
+def guard_stops(new, seed):
+    """Of 100 tests, how many a fixed line stops, how many 3 standard errors stop, and how many of these by day 14."""
+    rng = random.Random(seed)
+    fixed = wide = early = 0
+    for _ in range(GUARD_TRIES):
+        a = b = first_fixed = first_wide = 0
+        for day in range(1, DAYS + 1):
+            n = GRADED * day
+            a, b = a + rng.binomialvariate(GRADED, BAD), b + rng.binomialvariate(GRADED, new)
+            if not first_fixed and b / n > FIXED_LINE:
+                first_fixed = day
+            if not first_wide and (b - a) / n > GUARD_ERRORS * error(a, n, b, n):
+                first_wide = day
+        fixed, wide, early = fixed + bool(first_fixed), wide + bool(first_wide), early + (0 < first_wide <= BY_DAY)
+    return [round(100 * x / GUARD_TRIES) for x in (fixed, wide, early)]
+
+
+def guard():
+    equal, worse = guard_stops(BAD, 5), guard_stops(WORSE, 6)
+    return {"graded": GRADED, "tries": GUARD_TRIES, "bad": round(100 * BAD), "worse": round(100 * WORSE),
+            "line": round(100 * FIXED_LINE), "errors": GUARD_ERRORS, "by_day": BY_DAY,
+            "fixed": equal[0], "wide": equal[1], "found": worse[2]}
 
 
 def bucket(test, user):
@@ -166,7 +202,7 @@ def bucket(test, user):
 
 
 def one_test():
-    """One run of two equal versions that is picked, out of many, to show a winner on day 3 and none on day 20."""
+    """One run of two equal versions that is picked, out of many, to show a winner on day 3 and none on the last day."""
     for seed in itertools.count(1):
         rng, a, b, rows = random.Random(seed), 0, 0, []
         for day in range(1, DAYS + 1):
@@ -188,20 +224,22 @@ def main():
 
     size = 16 * SOLVED * (1 - SOLVED) / GAIN**2
 
-    chats = counting()
-    for alike, shares in chats.items():
-        print(f"chats of one user alike {alike}: winner counting chats {shares['chats']} of 100, counting users {shares['users']}")
+    chats = {(alike, most): counting(alike, most) for most in (max(CHATS), MOST_CHATS) for alike in ALIKE}
+    for (alike, most), shares in chats.items():
+        print(f"at most {most} chats a user, alike {alike}: a gap larger than luck counting chats {shares['chats']} of 100, counting users {shares['users']}")
 
     out = {
         "solved": round(100 * SOLVED),
         "sale": sale(),
         "luck": luck(),
-        "chats": {"users": CHAT_USERS, "none": chats[0], "alike": chats[SHOWN_ALIKE]},
+        "chats": {"users": CHAT_USERS, "most": max(CHATS), "alike": chats[SHOWN_ALIKE, max(CHATS)],
+                  "capped": {"most": MOST_CHATS, **chats[SHOWN_ALIKE, MOST_CHATS]}},
         "hash": {"test": HASH_TEST, "split": SPLIT_AT, "users": [{"user": u, "number": bucket(HASH_TEST, u)} for u in HASH_USERS]},
         "size": {"gain": round(100 * GAIN), "each": round(size), "found": round(100 * found(round(size), SOLVED, SOLVED + GAIN))},
         "few": {"each": FEW, "range": round(100 * ERRORS * error(SOLVED * FEW, FEW, SOLVED * FEW, FEW), 1),
                 "small": round(100 * found(FEW, SOLVED, SOLVED + GAIN), 1), "big": round(100 * BIG_NEW), "seen": round(100 * found(FEW, SOLVED, BIG_NEW))},
         "peek": {"a_day": A_DAY, "days": DAYS, "tries": PEEK_TRIES, **peek()},
+        "guard": guard(),
         "run": {"rows": days, "until": last_winner},
     }
     SHOWN.write_text(json.dumps(out, separators=(",", ":")) + "\n")

@@ -15,4 +15,5 @@ export const AbSize = Waiting;
 export const AbFew = Waiting;
 export const AbPeek = Waiting;
 export const AbDaily = Waiting;
+export const AbGuards = Waiting;
 export const AbCircle = Waiting;
