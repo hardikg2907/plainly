@@ -94,31 +94,6 @@ describe("a lesson", () => {
     await user.click(button("Check my order"));
     expect(screen.getByText("Yes, that is right.")).toBeTruthy();
   });
-
-  it.each(LESSONS.map((l) => [l.id, l] as const))("%s plays every beat and every question to the end", async (_, lesson: Lesson) => {
-    const user = userEvent.setup();
-    render(<Player lesson={lesson} />);
-    await user.click(button("Start"));
-    for (const [at, step] of lesson.steps.entries()) {
-      if (step.kind === "show") {
-        expect(ask()).toBe(step.title);
-        for (const { panel, say } of step.beats) {
-          if (panel?.p === "scene") expect(document.querySelector(".lesson-stage")!.childElementCount, `${panel.id} ${panel.at} draws nothing: ${say}`).toBeGreaterThan(0);
-          await user.click(button("Continue"));
-        }
-        continue;
-      }
-      if (step.kind === "rest") { expect(ask()).toBe(step.title); await user.click(button("Continue: how it works")); continue; }
-      if (step.kind === "build") { expect(ask()).toBe(step.parts?.[0]?.title ?? step.title); await user.click(button("Skip for now")); continue; }
-      if (step.kind === "choice") await user.keyboard(String(optionOrder(lesson, at).indexOf(step.ok) + 1));
-      else if (step.kind === "order") { for (const item of step.items) await user.click(button(new RegExp(item))); await user.click(button("Check my order")); }
-      else if (step.kind === "number") { await user.type(screen.getByRole("textbox"), String(step.value)); await user.click(button("Check")); }
-      else { (await screen.findByRole("combobox", { name: "Choose the page from a list" })).focus(); await user.keyboard("{Enter}"); await user.click(await screen.findByRole("option", { name: "Session problems" })); }
-      expect(screen.getByText(step.kind === "choice" && step.guess ? "The result, and also your guess:" : "Yes, that is right."), step.ask).toBeTruthy();
-      await user.click(button("Continue"));
-    }
-    expect(store.get().lessons[lesson.id]?.step).toBe("end");
-  }, 20_000);
 });
 
 describe("the order of the options", () => {

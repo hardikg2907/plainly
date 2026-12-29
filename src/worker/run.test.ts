@@ -1,27 +1,14 @@
-import { loadPyodide } from "pyodide";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
-import { LESSONS } from "../content/lessons";
 import { lesson as fail } from "../content/lessons/fail";
 import { lesson as hybrid } from "../content/lessons/hybrid";
-import { assemble, fillIn, gapsIn, isEmpty } from "../lesson/gaps";
 import { build, inParts, POINTS } from "../lesson/deep.fixture";
 import { data, tokens } from "../lib/search";
 import herd from "../data/fail.json";
-import runner from "./run.py?raw";
-import type { RunResult, Test } from "./types";
+import { fitsTogether, type Python, solves, startPython } from "./python.fixture";
 
-let raw: (code: string, tests: string) => string;
-let prepare: (given: string, data: string) => void;
-const run = (code: string, tests: Test[] = []) => JSON.parse(raw(code, JSON.stringify(tests))) as RunResult;
-
-// This is the real Python, not a fake.
-beforeAll(async () => {
-  const python = await loadPyodide();
-  python.runPython(runner);
-  raw = python.globals.get("run");
-  prepare = python.globals.get("prepare");
-}, 60_000);
+let python: Python;
+const run: Python["run"] = (...x) => python.run(...x), prepare: Python["prepare"] = (...x) => python.prepare(...x);
+beforeAll(async () => { python = await startPython(); }, 60_000);
 afterEach(() => prepare("", "{}"));
 
 describe("the Python runner", () => {
@@ -65,34 +52,10 @@ describe("the Python runner", () => {
 });
 
 describe("what is there before the reader's code", () => {
-  const file = (name: string) => { const path = `public/data/${name}.json`; expect(existsSync(path), path).toBe(true); return readFileSync(path, "utf8"); };
-  const builds = LESSONS.flatMap((l) => l.steps.flatMap((s) => (s.kind === "build" ? [{ name: l.id, step: s, data: Object.fromEntries((s.data ?? []).map((d) => [d, file(d)])) }] : [])));
-  it.each([...builds, { name: "the test lesson", step: build, data: { points: JSON.stringify(POINTS) } }])("the solution in $name passes every test, and the starter does not", ({ step, data }) => {
-    prepare(step.given ?? "", JSON.stringify(data));
-    expect(run(step.solution, step.tests).tests.filter((t) => !t.ok)).toEqual([]);
-    expect(run(step.starter, step.tests).tests.some((t) => !t.ok)).toBe(true);
-  });
-  const inPieces = [...builds.filter((b) => b.step.parts), { name: "the test lesson", step: inParts, data: { points: JSON.stringify(POINTS) } }];
-  it.each(inPieces)("the parts in $name need the idea, and together they are the whole task", ({ name, step, data }) => {
-    prepare(step.given ?? "", JSON.stringify(data));
-    const parts = step.parts!, fills = parts.map((p) => p.fill), all = (r: RunResult) => !r.error && r.tests.every((t) => t.ok);
-    const many = `${name}: a build has 3 to 5 small parts.`;
-    expect(parts.length, many).toBeGreaterThanOrEqual(name === "the test lesson" ? 2 : 3);
-    expect(parts.length, many).toBeLessThanOrEqual(5);
-    parts.forEach((p, i) => {
-      const at = `${name}, ${p.title}`, before = fills.slice(0, i), check = (texts: string[]) => run(assemble(parts, [...before, texts]), p.tests);
-      expect(gapsIn(p.code), at).toBe(p.fill.length);
-      expect(p.fill.length, at).toBeGreaterThan(0);
-      expect(p.fill.some(isEmpty), at).toBe(false);
-      expect(check(p.fill).tests.filter((t) => !t.ok), at).toEqual([]);
-      p.fill.forEach((_, g) => { for (const bad of ["", "None", "0", "nothing_here"]) expect(all(check(p.fill.map((f, n) => (n === g ? bad : f)))), `${at}, gap ${g + 1} with “${bad}”`).toBe(false); });
-      // The meaning of a line stands next to a line that is there.
-      for (const x of p.python ?? []) expect(x.code.split("…").every((piece) => fillIn(p.code, p.fill).includes(piece)), `${at}: ${x.code}`).toBe(true);
-    });
-    expect(run(assemble(parts, fills), step.tests).tests.filter((t) => !t.ok)).toEqual([]);
-    if (step.play) { const out = run(`${assemble(parts, fills)}\n${step.play}`); expect(out.error).toBeNull(); expect(out.printed).not.toBe(""); }
-    for (const t of step.tries?.lines ?? []) expect(run(`${assemble(parts, fills)}\n${t.code}`).error, t.name).toBeNull();
-  }, 60_000);
+  // Each lesson has the same two checks in src/lesson/each.
+  const points = { points: JSON.stringify(POINTS) };
+  it("the solution in the test lesson passes every test, and the starter does not", () => solves(python, build, points));
+  it("the parts in the test lesson need the idea, and together they are the whole task", () => fitsTogether(python, "the test lesson", inParts, points, 2));
   it("runs the server of the lesson on failed calls as the script behind its numbers does", () => {
     const build = fail.steps.find((s) => s.kind === "build")!;
     prepare(build.given!, "{}");

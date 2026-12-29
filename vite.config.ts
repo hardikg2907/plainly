@@ -31,7 +31,14 @@ export default defineConfig({
   plugins: [siteAddress(), bakeContent(), react(), tailwindcss(), python(), pages(SITE), likeTheHost(rules.redirects)],
   resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
   worker: { format: "es" },
-  test: { setupFiles: "./scripts/test-setup.ts" },
+  test: {
+    setupFiles: "./scripts/test-setup.ts",
+    projects: [
+      { extends: true, test: { name: "all", exclude: ["**/node_modules/**", "**/dist/**", "src/lesson/each/**"] } },
+      // These files differ only in the lesson, so those on one core share one Python and one page.
+      { extends: true, test: { name: "lessons", include: ["src/lesson/each/*.test.tsx"], isolate: false } },
+    ],
+  },
   server: { port: 4801 },
   preview: { port: 4802, headers },
   // Every browser that runs this code knows modulepreload.

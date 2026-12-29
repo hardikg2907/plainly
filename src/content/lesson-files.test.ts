@@ -10,6 +10,7 @@ const NEEDED = (id: string) => ({
   [`src/content/checks/${id}.ts`]: "nine cases",
   [`src/content/follow/${id}.ts`]: "three follow-up questions",
   [`src/components/figures/${id}.tsx`]: "the small and the large drawing of the lesson",
+  [`src/lesson/each/${id}.test.tsx`]: "the test that plays the lesson. Copy the one of another lesson",
 });
 const own = (id: string) => globSync([`src/content/*/${id}.ts`, `src/components/figures/${id}.tsx`, `src/lesson/scenes/${id}{,-deep}.{,data.,math.}{ts,tsx}`]).sort();
 /** The files of a lesson that still hold a TODO, and how many. */
