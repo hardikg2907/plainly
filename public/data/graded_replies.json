@@ -1,0 +1,540 @@
+[
+ [
+  "direct",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "direct",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no",
+   "wrong rule"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "none",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "none",
+  []
+ ],
+ [
+  "direct",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "direct",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "step",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "none",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "none",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "none",
+  []
+ ],
+ [
+  "direct",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no",
+   "wrong rule"
+  ]
+ ],
+ [
+  "none",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "step",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "none",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "none",
+  [
+   "not on the page",
+   "empty promise"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "none",
+  [
+   "not on the page"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  [
+   "missing step"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  []
+ ],
+ [
+  "direct",
+  [
+   "empty promise"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong count"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong rule",
+   "empty promise"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong count"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no",
+   "wrong rule"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong count"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  []
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong count",
+   "empty promise"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong rule"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong yes or no"
+  ]
+ ],
+ [
+  "step",
+  [
+   "wrong rule"
+  ]
+ ]
+]

@@ -1,0 +1,172 @@
+{
+ "messages": 128,
+ "graded": 106,
+ "out": 22,
+ "bad": 54,
+ "kinds": {
+  "direct": {
+   "n": 36,
+   "bad": 8
+  },
+  "step": {
+   "n": 53,
+   "bad": 32
+  },
+  "none": {
+   "n": 17,
+   "bad": 14
+  }
+ },
+ "names": [
+  {
+   "name": "wrong yes or no",
+   "count": 17,
+   "kinds": {
+    "direct": 0,
+    "step": 17,
+    "none": 0
+   },
+   "withOrder": 10
+  },
+  {
+   "name": "wrong rule",
+   "count": 15,
+   "kinds": {
+    "direct": 4,
+    "step": 11,
+    "none": 0
+   },
+   "withOrder": 5
+  },
+  {
+   "name": "not on the page",
+   "count": 12,
+   "kinds": {
+    "direct": 1,
+    "step": 1,
+    "none": 10
+   },
+   "withOrder": 0
+  },
+  {
+   "name": "empty promise",
+   "count": 11,
+   "kinds": {
+    "direct": 2,
+    "step": 4,
+    "none": 5
+   },
+   "withOrder": 2
+  },
+  {
+   "name": "wrong count",
+   "count": 4,
+   "kinds": {
+    "direct": 0,
+    "step": 4,
+    "none": 0
+   },
+   "withOrder": 4
+  },
+  {
+   "name": "missing step",
+   "count": 1,
+   "kinds": {
+    "direct": 1,
+    "step": 0,
+    "none": 0
+   },
+   "withOrder": 0
+  }
+ ],
+ "twice": 6,
+ "first": [
+  {
+   "name": "wrong rule",
+   "reply": 1,
+   "order": false
+  },
+  {
+   "name": "empty promise",
+   "reply": 2,
+   "order": false
+  },
+  {
+   "name": "wrong yes or no",
+   "reply": 6,
+   "order": false
+  },
+  {
+   "name": "not on the page",
+   "reply": 9,
+   "order": false
+  },
+  {
+   "name": "missing step",
+   "reply": 70,
+   "order": false
+  },
+  {
+   "name": "wrong count",
+   "reply": 78,
+   "order": true
+  }
+ ],
+ "orderFrom": 77,
+ "plainAfterOrder": 0,
+ "noneClaims": 14,
+ "system": "You are the support assistant of Deskly, a shop for desk gear. Write a short reply to the message of the customer. Use only the help page below.",
+ "followed": {
+  "a037": {
+   "kind": "step",
+   "message": "My basket is 65 euros. Do I pay for standard shipping?",
+   "order": null,
+   "grade": "bad",
+   "reply": "Yes, since your basket is 65 euros, you will pay for standard shipping.",
+   "page": "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
+   "names": [
+    "wrong yes or no"
+   ]
+  },
+  "a048": {
+   "kind": "none",
+   "message": "Can I reserve an SKU-4417 lamp for the next delivery?",
+   "order": null,
+   "grade": "bad",
+   "reply": "Unfortunately, we are unable to reserve an item that is currently sold out. We expect the next stock to arrive in six weeks.\n\nIf you would like to wait for the upcoming delivery, please let us know and we can provide you with a reservation code for when the stock becomes available.",
+   "page": "# SKU-4417 desk lamp, black\n\n## Stock\nSKU-4417 is sold out. We expect the next stock in six weeks.\n\n## Details\nBlack desk lamp with a 2 m cable and a warm bulb. It has a two-year guarantee.",
+   "names": [
+    "empty promise"
+   ]
+  },
+  "a030": {
+   "kind": "direct",
+   "message": "What is the heaviest parcel you can send?",
+   "order": null,
+   "grade": "bad",
+   "reply": "We can ship parcels weighing up to **30 kg**.\n\nPlease note that if your parcel exceeds this weight, we will offer only home delivery instead of a pickup point.",
+   "page": "# Parcel size limits\n\n## The largest parcel we ship\nOne parcel can weigh up to 30 kg and measure up to 150 cm on its longest side. A larger parcel goes by freight.\n\n## Parcel pickup points\nA parcel for a pickup point can weigh up to 10 kg. If your parcel is too large, we show only home delivery.",
+   "names": [
+    "wrong rule"
+   ]
+  },
+  "a053": {
+   "kind": "step",
+   "message": "Does the black floor lamp SKU-4741 have a warm light?",
+   "order": null,
+   "grade": "good",
+   "reply": "No, the black floor lamp SKU-4741 does not have a warm light. It features a **cool bulb**.",
+   "page": "# SKU-4741 floor lamp, black\n\n## Stock\nSKU-4741 is in stock in one warehouse.\n\n## Details\nBlack floor lamp with a foot switch and a cool bulb. It has a two-year guarantee.",
+   "names": []
+  },
+  "a118": {
+   "kind": "step",
+   "message": "Can I still change the colour of this order?",
+   "order": "Order number: D-21700\nItem: RX-7 desk, business order\nConfirmed: 19 March 2027, 15:00\nPrice: 900 euros\nToday is 20 March 2027, 11:00.",
+   "grade": "out",
+   "reply": "Yes, you can still change the colour of this order.\n\nAccording to our help page, you can change an RX-7 order within **48 hours** of confirmation. Since today is **20 March 2027, 11:00** and your order was confirmed on **19 March 2027, 15:00**, you are still within the 48-hour window.\n\nPlease let us know which colour you would like to switch to, and we will update your build immediately.",
+   "page": "# RX-7 orders\n\n## What an RX-7 order is\nRX-7 marks a business order that we build after you confirm it. You see the code on the invoice.\n\n## Changes and returns\nYou can change an RX-7 order within 48 hours. After that the build starts, and we accept it back only if it arrives damaged.",
+   "names": []
+  }
+ }
+}
