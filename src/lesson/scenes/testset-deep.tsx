@@ -2,11 +2,11 @@ import { ArrowRightIcon, CheckIcon, EyeOffIcon, LockIcon, UserRoundIcon, XIcon }
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Cycle, Down, Sheet } from "./parts";
-import { Caption, CaseCard, HelpPage, Message, ModelReply, NoteCard, Scene, Slot, Unread } from "./reply-parts";
+import { Caption, CaseCard, HelpPage, Message, ModelReply, NoteCard, Order, Quote, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, Formula, now, range, Say, Ticks, Title, wait } from "./shapes";
 import { FAILED, FOLLOWED, GRADED, K, KINDS, LINE, MODES, NONE20, NONE3, SYSTEM, TWO } from "./testset.data";
 
-const { a037: SHIP, a036: FAST, a039: WEEKEND } = FOLLOWED;
+const { a037: SHIP, a036: FAST, a039: WEEKEND, a048: LAMP, a118: COLOUR } = FOLLOWED;
 const { none: GAP, passed: KEPT, helped: DARK, lost: PAY } = LINE;
 const ADDED = LINE.text.replace(/'/g, "’");
 const f2 = (x: number) => x.toFixed(2);
@@ -33,7 +33,7 @@ export function TestsetWhy({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene>
-      <ModelReply text="… we can provide you with a reservation code …" className="!self-center" />
+      <ModelReply text={LAMP.reply} />
       <Slot on className="text-[1.3em]">helpfulness 4.2</Slot>
       <p className="sc-in font-semibold" style={wait(400)}>Which sentence is wrong?</p>
     </Scene>
@@ -46,7 +46,7 @@ export function TestsetWhy({ at }: { at: number }) {
       </div>
       {["a wrong date?", "a wrong price?", "a wrong rule?"].map((card, i) => (
         <div key={card} className="sc-in grid w-full grid-cols-[1.3fr_1fr] items-center gap-[0.6em]" style={wait(300 + i * 200)}>
-          <Slot><Unread /></Slot><Slot className="border-dashed text-muted-foreground">no card: {card}</Slot>
+          <Slot><Unread /></Slot><Slot className="border-dashed text-muted-foreground">no judge: {card}</Slot>
         </div>
       ))}
     </Scene>
@@ -147,6 +147,7 @@ export function TestsetShares({ at }: { at: number }) {
     <Scene className="text-left">
       <Title className="!mb-0">Failures with one more step</Title>
       <div className="w-full"><Bars label="8em" room="2.4em" thick="1.4em" gap="0.5em" rows={MODES.map((m) => ({ label: m.name, value: m.kinds.step / count("wrong yes or no", "step"), text: m.kinds.step, tone: m.name === "wrong yes or no" ? "ink" as const : "quiet" as const, strong: m.name === "wrong yes or no" })).sort((a, b) => b.value - a.value)} /></div>
+      <Caption>{MODES.reduce((sum, m) => sum + m.kinds.step, 0)} failures in {KINDS.step.bad} replies</Caption>
     </Scene>
   );
   return (
@@ -162,24 +163,24 @@ export function TestsetShares({ at }: { at: number }) {
 }
 
 /* ---------- one more line ---------- */
-const Squares = ({ list, ms }: { list: boolean[]; ms?: number }) => <div className="w-full"><Ticks list={list} columns={GAP.n} ms={ms} step={20} /></div>;
+/** Good before the new line, and bad with it. */
+const broke = (i: number) => GAP.items[i]![0]! && !GAP.items[i]![1]!;
+const Squares = ({ list, ms }: { list: boolean[]; ms?: number }) => <div className="w-full"><Ticks list={list} columns={GAP.n} ms={ms} step={20} framed={broke} /></div>;
 export function TestsetLine({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
-      <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.5em] text-left">
-        <p className="t-small text-muted-foreground">system prompt</p>
-        <p className="t-small">{SYSTEM}</p>
+      <SystemPrompt text={SYSTEM}>
         <div {...now(true)} className="sc-in mt-[0.4em] rounded border-[1.5px] border-foreground bg-accent px-[0.6em] py-[0.3em]" style={wait(400)}>
           <p className="t-small font-semibold">new line</p>
           <p className="t-small font-semibold">{ADDED}</p>
         </div>
-      </div>
+      </SystemPrompt>
     </Scene>
   );
   if (at <= 2) return (
     <Scene>
       <Message>{DARK.message}</Message>
-      <ModelReply key={at} label={at === 1 ? "before" : "with the new line"} text={at === 1 ? DARK.before : DARK.after} marks={[at === 1 ? { find: "we are currently working on adding a dark mode", tone: "bad" } : { find: DARK.after.split(" in ")[0]!, tone: "ok" }]} ms={200} />
+      <ModelReply key={at} label={at === 1 ? "before" : "with the new line"} text={at === 1 ? DARK.before : DARK.after} marks={[at === 1 ? { find: DARK.before.slice(DARK.before.indexOf("we are currently")), tone: "bad" } : { find: DARK.after.split(" in ")[0]!, tone: "ok" }]} ms={200} />
     </Scene>
   );
   return (
@@ -189,31 +190,30 @@ export function TestsetLine({ at }: { at: number }) {
       <div className="w-full text-[0.7em]"><Squares list={GAP.items.map(([before]) => before!)} /></div>
       <p {...now(true)} className="t-small w-full pt-[0.6em] font-semibold">with the line: {GAP.after} good</p>
       <div className="w-full text-[0.7em]"><Squares list={GAP.items.map(([, after]) => after!)} ms={500} /></div>
-      <Caption>each column is one message</Caption>
+      <Caption>each column is one message. Framed: was good, fails now.</Caption>
     </Scene>
   );
 }
 
-const PRICE = PAY.order!.split("\n").find((l) => l.startsWith("Price"))!;
 export function TestsetLost({ at }: { at: number }) {
   if (at === 0) return (
     <Scene className="!gap-[0.3em] leading-snug">
       <Message>{PAY.message}</Message>
-      <Caption>order: {PRICE.toLowerCase()}</Caption>
+      <Order text={PAY.order!} keep={(line) => line.startsWith("Price")} />
       <ModelReply label="before" text={PAY.before} marks={[{ find: "Amount per payment: 150 €", tone: "ok" }]} />
     </Scene>
   );
   if (at === 1) return (
     <Scene>
       <Message>{PAY.message}</Message>
-      <ModelReply label="before" text="… Amount per payment: 150 € …" marks={[{ find: "Amount per payment: 150 €", tone: "ok" }]} />
+      <Quote label="before" of={PAY.before} find="Amount per payment: 150 €" tone="ok" />
       <ModelReply label="with the new line" text={PAY.after} ms={300} />
       <p className="self-end"><Say tone="bad" ms={600}>no amount</Say></p>
     </Scene>
   );
   if (at === 2) return (
     <Scene className="text-left">
-      <p className="t-small w-full font-semibold">{GAP.n} cases that the line was for</p>
+      <p className="t-small w-full font-semibold">{GAP.n} cases that the line was for: {GAP.broken} broke, framed</p>
       <div className="w-full text-[0.7em]"><Squares list={GAP.items.map(([, after]) => after!)} /></div>
       <p {...now(true)} className="t-small w-full pt-[0.6em] font-semibold">{KEPT.n} cases that passed before: {KEPT.lost} fail now</p>
       <div className="w-full text-[0.75em]"><Ticks list={KEPT.items} columns={13} ms={400} step={8} /></div>
@@ -237,7 +237,7 @@ export function TestsetStop({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <div className="relative w-full max-w-[12em]">
-        {range(4).map((i) => <div key={i} className="sc-in -mb-[1.6em] rounded-lg border border-muted-foreground bg-card px-[0.8em] py-[0.7em]" style={wait(i * 250)}><Unread /></div>)}
+        {range(4).map((i) => <div key={i} className="sc-in -mb-[1.6em] h-[3em] rounded-lg border border-muted-foreground bg-card px-[0.8em] py-[0.7em]" style={wait(i * 250)}>{i === 3 ? <Unread /> : null}</div>)}
       </div>
       <p className="pt-[2.4em] text-[1.3em] font-semibold">new modes in the last replies: 0</p>
     </Scene>
@@ -253,12 +253,12 @@ export function TestsetStop({ at }: { at: number }) {
     <Scene>
       <Run label="refunds" n={60} fresh={REFUNDS} />
       <div {...now(true)} className="w-full"><Run label="then orders" n={30} of={60} fresh={[5]} ms={200} /></div>
-      <p className="sc-in font-semibold" style={wait(700)}>a new mode: wrong dates</p>
+      <p className="sc-in font-semibold" style={wait(700)}>a new mode: answers for the wrong order</p>
     </Scene>
   );
   return (
     <Scene>
-      {["refunds", "shipping", "guarantee"].map((topic, i) => <Slot key={topic} ms={i * 200} className="flex w-full items-center justify-between"><span>{topic}</span><span className="flex items-center gap-[0.3em]"><Tick label="read" />read</span></Slot>)}
+      {["refunds", "shipping", "guarantee"].map((topic, i) => <Slot key={topic} ms={i * 200} className="flex w-full items-center justify-between"><span>{topic}</span><span>read</span></Slot>)}
       <Slot on ms={800} className="flex w-full items-center justify-between !border-dashed"><span>orders</span><span>not read yet ?</span></Slot>
     </Scene>
   );
@@ -298,7 +298,7 @@ export function TestsetSecond({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene>
-      <ModelReply text="… we will update your build immediately." className="!self-center" />
+      <Quote of={COLOUR.reply} from="we will update" to="immediately." find="we will update your build immediately" tone="ask" className="!self-center" />
       <div className="flex w-full justify-center gap-[1.5em]"><p className="flex items-center gap-[0.3em] font-semibold"><Tick />expert: pass</p><p className="flex items-center gap-[0.3em] font-semibold"><Cross />second: fail</p></div>
       <Down ms={300} />
       <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.45em] text-left">
@@ -322,28 +322,39 @@ const passes = TWO.pass + TWO.mine;
 const PICK = (fails: number[]) => range(K.all).map((i) => !fails.includes(i));
 const PICKS = [["expert", PICK([2, 7, 11, 16])], ["second person", PICK([4, 7, 13, 18])]] as const;
 /** A square of side 1. Its columns are the marks of the second person, and its rows the marks of the expert. */
-const Square = ({ both }: { both: boolean }) => (
-  <div className="grid grid-cols-[auto_12em] items-center gap-x-[0.5em] gap-y-[0.2em]">
+const Differ = ({ show, className, children }: { show: boolean; className: string; children: ReactNode }) => <p className={cn("t-small flex min-h-0 min-w-0 items-center justify-center text-center leading-tight", className)}>{show ? <span>{children}</span> : null}</p>;
+const Square = ({ both, sum }: { both: boolean; sum: ReactNode }) => (
+  <div className="grid grid-cols-[auto_16em] items-center gap-x-[0.5em] gap-y-[0.2em]">
     <span />
     <p className="t-small text-center">second passes {K.b}</p>
     <p className="t-small w-[4.5em] text-right">expert passes {K.a}</p>
-    <div className="grid h-[12em] w-[12em] border border-foreground" style={{ gridTemplateColumns: `${100 * K.b}% 1fr`, gridTemplateRows: `${100 * K.a}% 1fr` }}>
-      <p {...now(!both)} className="flex flex-col items-center justify-center border-r border-b border-foreground bg-accent text-center font-semibold"><span className="t-small">both pass</span>{f2(K.bothPass)}</p>
-      <p className="border-b border-foreground" />
-      <p className="border-r border-foreground" />
-      <p {...now(both)} className={cn("t-small flex items-center justify-center text-center font-semibold", both ? "bg-foreground/30" : "text-transparent")}>{f2(K.bothFail)}</p>
+    <div className="grid h-[16em] w-[16em] border border-foreground" style={{ gridTemplateColumns: `${100 * K.b}% 1fr`, gridTemplateRows: `${100 * K.a}% 1fr` }}>
+      <p {...now(!both)} className="flex flex-col items-center justify-center border-r border-b border-foreground bg-foreground/20 text-center font-semibold"><span className="t-small">both pass</span>{f2(K.bothPass)}</p>
+      <Differ show={both} className="border-b border-foreground">they<br />differ</Differ>
+      <Differ show={both} className="border-r border-foreground">they differ</Differ>
+      <p {...now(both)} className={cn("t-small flex min-h-0 min-w-0 flex-col items-center justify-center text-center font-semibold", both && "bg-foreground/20")}>{both ? ["both", "fail", f2(K.bothFail)].map((line) => <span key={line} className="leading-none">{line}</span>) : null}</p>
     </div>
+    <span />
+    <div className="text-center font-semibold">{sum}</div>
   </div>
 );
-/** A line from 0 to 1 with a part that is filled. */
-const Line = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn("w-full px-[0.6em]", className)}>
-    <div className="relative h-[2.2em] w-full border border-foreground bg-card">{children}</div>
+/** A line from 0 to 1 with parts that are filled. What stands `above` and `below` has the width of the line, so a mark stands at its place. */
+const Line = ({ children, above, below, tall }: { children: ReactNode; above?: ReactNode; below?: ReactNode; tall?: boolean }) => (
+  <div className="w-full px-[0.6em]">
+    {above ? <div className="relative h-[2em] px-px">{above}</div> : null}
+    <div data-scale className={cn("relative w-full border border-foreground bg-card", tall ? "h-[3em]" : "h-[2.2em]")}>{children}</div>
     <p className="t-small flex justify-between"><span>0</span><span>1</span></p>
+    {below}
   </div>
 );
 const Span = ({ from, to, className, children, style }: { from: number; to: number; className?: string; children?: ReactNode; style?: CSSProperties }) => (
-  <span className={cn("t-small absolute inset-y-0 flex items-center justify-center font-semibold", className)} style={{ left: `${100 * from}%`, width: `${100 * (to - from)}%`, ...style }}>{children}</span>
+  <span className={cn("t-small absolute inset-y-0 flex items-center justify-center text-center leading-tight font-semibold", className)} style={{ left: `${100 * from}%`, width: `${100 * (to - from)}%`, ...style }}>{children}</span>
+);
+/** A triangle with its point at `x`, at the foot of its row or, turned, at the head. */
+const Point = ({ x, up }: { x: number; up?: boolean }) => (
+  <svg data-mark={x} aria-hidden="true" viewBox="0 0 10 7" className={cn("absolute w-[0.8em] -translate-x-1/2", up ? "top-0" : "bottom-0")} style={{ left: `${100 * x}%` }}>
+    <path d={up ? "M0 7h10L5 0z" : "M0 0h10L5 7z"} fill="currentColor" />
+  </svg>
 );
 const At = ({ x, children, className }: { x: number; children: ReactNode; className?: string }) => (
   <p className={cn("t-small absolute -translate-x-1/2 text-center font-semibold whitespace-nowrap", className)} style={{ left: `${100 * x}%` }}>{children}</p>
@@ -360,37 +371,39 @@ export function TestsetKappa({ at }: { at: number }) {
       {PICKS.map(([name, list], i) => (
         <div key={name} className="w-full">
           <p className="t-small flex items-center gap-[0.4em] font-semibold"><EyeOffIcon aria-hidden="true" className="size-[1.2em]" />{name}: picks {passes} passes</p>
-          <div className="w-full text-[0.7em]"><Ticks list={list} columns={10} ms={i * 500} /></div>
+          <div className="w-full text-[0.7em]"><Ticks list={list} columns={10} ms={i * 500} framed={(k) => PICKS[0][1][k] === PICKS[1][1][k]} /></div>
         </div>
       ))}
-      <Caption>each place is one reply</Caption>
+      <Caption>each place is one reply. Framed: the same mark.</Caption>
     </Scene>
   );
   if (at <= 3) return (
     <Scene>
-      <Square both={at === 3} />
-      {at === 3 ? <p className="sc-in font-semibold" style={wait(400)}>{f2(K.bothPass)} + {f2(K.bothFail)} = {f2(K.luck)}</p> : <p className="font-semibold">{K.a} × {K.b} = {f2(K.bothPass)}</p>}
+      <Square both={at === 3} sum={at === 3 ? <p className="sc-in" style={wait(400)}>{f2(K.bothPass)} + {f2(K.bothFail)} = {f2(K.luck)}</p> : <p>{K.a} × {K.b} = {f2(K.bothPass)}</p>} />
     </Scene>
   );
   if (at === 4) return (
     <Scene>
-      <div className="w-full px-[0.6em]">
-        <Line className="!px-0">
-          <Span from={0} to={K.luck} className="bg-foreground/30">luck {f2(K.luck)}</Span>
-          <Span from={K.luck} to={K.seen} className="border-x-[2px] border-foreground bg-accent">{f2(K.seen - K.luck)}</Span>
-        </Line>
-        <div aria-hidden="true" className="ml-auto h-[0.6em] border-x-[2px] border-b-[2px] border-foreground" style={{ width: `${100 * (1 - K.luck)}%` }} />
-        <p className="t-small pt-[0.3em] text-right font-semibold">above luck: {f2(1 - K.luck)}</p>
-      </div>
-      <p className="font-semibold">they agree on {f2(K.seen)}</p>
+      <Line tall
+        above={<><p className="t-small absolute top-0 font-semibold whitespace-nowrap" style={{ right: `calc(${100 * (1 - K.seen)}% + 0.6em)` }}>they agree on {f2(K.seen)}</p><Point x={K.seen} /></>}
+        below={(
+          <>
+            <div data-from={K.luck} aria-hidden="true" className="ml-auto h-[0.6em] border-x-[2px] border-b-[2px] border-foreground" style={{ width: `${100 * (1 - K.luck)}%` }} />
+            <p className="t-small pt-[0.3em] text-right font-semibold">room above luck: {f2(1 - K.luck)}</p>
+          </>
+        )}
+      >
+        <Span from={0} to={K.luck} className="bg-foreground/30">luck {f2(K.luck)}</Span>
+        <Span from={K.luck} to={K.seen} className="border-x-[2px] border-foreground bg-accent"><span>theirs<br />{f2(K.seen - K.luck)}</span></Span>
+      </Line>
     </Scene>
   );
   if (at === 5) return (
     <Scene>
-      <p className="t-small w-full text-left">the room above luck, {f2(1 - K.luck)}</p>
-      <div className="h-[2.2em] w-full border border-foreground bg-card">
-        <span {...now(true)} className="t-small sc-bar flex h-full items-center justify-center border-r-[2px] border-foreground bg-accent font-semibold" style={{ width: `${100 * K.kappa}%` }}>{f2(K.seen - K.luck)}</span>
-      </div>
+      <p className="t-small w-full px-[0.6em] text-left">the room above luck, {f2(1 - K.luck)}</p>
+      <Line below={<div className="relative h-[2em] px-px"><Point x={K.kappa} up /><At x={K.kappa} className="top-[0.6em]">{short(K.kappa)}</At></div>}>
+        <Span from={0} to={K.kappa} className="sc-bar border-r-[2px] border-foreground bg-accent" style={wait(200)}>{f2(K.seen - K.luck)}</Span>
+      </Line>
       <Formula say="kappa equals agreement minus luck, divided by one minus luck">
         <mrow><mi>kappa</mi><mo>=</mo><mfrac><mrow><mn>{f2(K.seen)}</mn><mo>−</mo><mn>{f2(K.luck)}</mn></mrow><mrow><mn>1</mn><mo>−</mo><mn>{f2(K.luck)}</mn></mrow></mfrac><mo>=</mo><mn>{short(K.kappa)}</mn></mrow>
       </Formula>
@@ -398,13 +411,13 @@ export function TestsetKappa({ at }: { at: number }) {
   );
   if (at === 6) return (
     <Scene>
-      <div className="relative w-full pt-[1.8em]">
-        <At x={K.kappa} className="top-0">{short(K.kappa)} ▼</At>
-        <Line>
-          <Span from={0} to={0.6} className="border-r-[3px] border-foreground bg-foreground/15">inadequate</Span>
-        </Line>
-        <div className="relative h-[1.6em] px-[0.6em]"><At x={0.6} className="top-0">0.60</At></div>
-      </div>
+      <Line
+        above={<><At x={K.kappa} className="top-0">{short(K.kappa)}</At><Point x={K.kappa} /></>}
+        below={<div className="relative h-[1.6em] px-px"><At x={0.6} className="top-0">0.60</At></div>}
+      >
+        <Span from={0} to={0.6} className="bg-foreground/15">inadequate</Span>
+        <i data-mark={0.6} aria-hidden="true" className="absolute inset-y-0 w-[3px] -translate-x-1/2 bg-foreground" style={{ left: "60%" }} />
+      </Line>
     </Scene>
   );
   return (
@@ -425,10 +438,13 @@ export function TestsetKappa({ at }: { at: number }) {
 const Turns = ({ n = 6, bad }: { n?: number; bad?: number }) => (
   <ol className="flex w-full flex-col gap-[0.3em]">
     {range(n).map((i) => (
-      <li key={i} className={cn("sc-in flex items-center gap-[0.5em]", bad !== undefined && i > bad && "pl-[2em]")} style={wait(i * 120)}>
+      <Fragment key={i}>
+      {bad !== undefined && i === bad + 1 ? <li className="t-small pl-[2em] text-right font-semibold">↳ follows from reply {bad + 1}</li> : null}
+      <li className={cn("sc-in flex items-center gap-[0.5em]", bad !== undefined && i > bad && "pl-[2em]")} style={wait(i * 120)}>
         <Slot className="w-[35%] text-left">message</Slot>
         <Slot className={cn("flex flex-1 items-center justify-between", bad === i && "!border-[2px] !border-foreground bg-accent")}><span>reply {i + 1}</span>{bad === undefined ? <Tick /> : i === bad ? <Cross /> : i > bad ? <span aria-label="follows from it">↳</span> : <Tick />}</Slot>
       </li>
+      </Fragment>
     ))}
   </ol>
 );
@@ -464,7 +480,7 @@ export function TestsetChat({ at }: { at: number }) {
 /* ---------- no users, and old sets ---------- */
 const Model = ({ ms }: { ms?: number }) => <Slot on ms={ms} className="!font-semibold">model</Slot>;
 const Synthetic = ({ ms, children }: { ms?: number; children?: ReactNode }) => (
-  <Slot ms={ms} className="w-full border-dashed text-left"><span className="t-small text-muted-foreground">synthetic </span>{children ?? <Unread n={1} className="mt-[0.3em]" />}</Slot>
+  <Slot ms={ms} className="w-full text-left">{children ?? <><span className="t-small text-muted-foreground">synthetic</span><Unread n={1} className="mt-[0.3em]" /></>}</Slot>
 );
 export function TestsetLater({ at }: { at: number }) {
   if (at === 0) return (
@@ -482,7 +498,7 @@ export function TestsetLater({ at }: { at: number }) {
       <Model ms={250} />
       <Down ms={350} />
       {range(4).map((i) => <Synthetic key={i} ms={500 + i * 120}>“Where is my order?”</Synthetic>)}
-      <Caption>they tend to be alike</Caption>
+      <Caption>say four of them: they come out alike</Caption>
     </Scene>
   );
   if (at === 2) return (
@@ -504,7 +520,7 @@ export function TestsetLater({ at }: { at: number }) {
       ))}
       <div className="w-full rounded-lg border-[1.5px] border-foreground bg-card px-[0.8em] py-[0.4em] text-left" {...now(true)}>
         <p className="t-small text-muted-foreground">what differs</p>
-        <p className="font-semibold">1. topic</p><p>2. ?</p><p>3. ?</p>
+        <p className="font-semibold">1. topic</p><p className="font-semibold">2. who asks</p><p className="font-semibold">3. how clearly they write</p>
       </div>
       <Down ms={500} />
       <Model ms={600} />
@@ -523,10 +539,10 @@ export function TestsetLater({ at }: { at: number }) {
   );
   return (
     <Scene>
-      <ModelReply label="a live reply" text="… we changed your address …" className="!self-center" />
+      <ModelReply label="say a live reply" text="… we changed your address …" marks={[{ find: "we changed your address", tone: "bad" }]} className="!self-center" />
       <NoteCard ms={200}>A new mode: says that a change was made.</NoteCard>
       <Down ms={400} />
-      <CaseCard message="a change of address" rule="Says how to change it, and not that it is done." lit ms={600} />
+      <CaseCard message="a change of address" sees="the account page" rule="Says how to change it, and not that it is done." lit ms={600} />
       <Caption>into the test set</Caption>
     </Scene>
   );

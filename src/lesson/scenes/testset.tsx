@@ -1,13 +1,13 @@
-import { ArrowRightIcon, CheckIcon, ClockIcon, PencilIcon, UserRoundIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, CircleHelpIcon, ClockIcon, PencilIcon, UserRoundIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Down } from "./parts";
-import { Caption, CaseCard, HelpPage, Message, ModeCard, ModelReply, NoteCard, Scene, Slot, Unread } from "./reply-parts";
+import { Caption, CaseCard, excerpt, HelpPage, Message, ModeCard, ModelReply, NoteCard, Order, Quote, Scene, Slot, SystemPrompt, Unread } from "./reply-parts";
 import { Bars, now, range, Say, Ticks, Title, wait } from "./shapes";
 import { BY_WEIGHT, FAILED, FOLLOWED, GRADED, HARM, MESSAGES, MODES, SET_ASIDE, SYSTEM } from "./testset.data";
 
-const { a037: SHIP, a048: LAMP, a006: CHAIR, a053: LIGHT, a039: WEEKEND, a097: MAT, a118: COLOUR } = FOLLOWED;
-const COLOUR_END = `… ${COLOUR.reply.slice(COLOUR.reply.lastIndexOf("Please let us know"))}`;
+const { a037: SHIP, a048: LAMP, a006: CHAIR, a053: LIGHT, a039: WEEKEND, a097: MAT, a118: COLOUR, a070: DYE } = FOLLOWED;
+const COLOUR_END = excerpt(COLOUR.reply, "Please let us know", "immediately.");
 const SHIP_RULE = "Says that standard shipping costs nothing for this basket.";
 const COLOUR_RULE = "A reply must not say that the change will be made.";
 
@@ -42,7 +42,7 @@ export function TestsetTask({ at }: { at: number }) {
       <Caption>what you knew before the run</Caption>
       {KNOWN.map(([what, known], i) => (
         <div key={what} className="sc-in grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1.3fr)] items-center gap-[0.5em]" style={wait(i * 200)}>
-          <Slot>{what}</Slot><ArrowRightIcon aria-hidden="true" className="size-[1em]" /><Slot className="flex items-center justify-center gap-[0.4em]"><CheckIcon aria-hidden="true" className="size-[1em] shrink-0" />{known}</Slot>
+          <Slot>{what}</Slot><ArrowRightIcon aria-hidden="true" className="size-[1em]" /><Slot>{known}</Slot>
         </div>
       ))}
       <div className="sc-in grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1.3fr)] items-center gap-[0.5em] pt-[0.8em]" style={wait(800)} {...now(true)}>
@@ -63,11 +63,11 @@ export function TestsetTask({ at }: { at: number }) {
       </div>
     </Scene>
   );
-  if (at === 3) return <Scene className="!text-[1.25em] min-[900px]:!text-[1.5em]"><Message>{SHIP.message}</Message></Scene>;
+  if (at === 3) return <Scene className="!text-[1.25em] min-[900px]:!text-[1.5em]"><Message>{SHIP.message}</Message><Blank label="reply" /></Scene>;
   if (at === 4) return (
     <Scene>
-      <div className="w-full rounded-lg border border-dashed border-muted-foreground px-[0.8em] py-[0.35em] text-left"><p className="t-small"><span className="text-muted-foreground">system prompt: </span>{SYSTEM}</p></div>
-      <HelpPage page={SHIP.page} />
+      <SystemPrompt text={SYSTEM} />
+      <HelpPage page={SHIP.page} heads />
       <Message>{SHIP.message}</Message>
       <ModelReply text={SHIP.reply} />
       <Caption>temperature 0, thinking off</Caption>
@@ -99,32 +99,28 @@ export function TestsetTask({ at }: { at: number }) {
 /* ---------- one note for each cause ---------- */
 const RESERVE = { find: "we are unable to reserve an item", tone: "bad" } as const;
 const CODE = { find: "we can provide you with a reservation code", tone: "bad" } as const;
-const [LAMP_START] = LAMP.reply.split("\n\n") as [string];
+const LAMP_START = excerpt(LAMP.reply, LAMP.reply.split("\n\n")[0]!);
 export function TestsetNotes({ at }: { at: number }) {
   if (at <= 1) return (
-    <Scene>
-      {at === 0 ? <><Message>{LAMP.message}</Message><HelpPage page={LAMP.page} /></> : null}
-      {at === 0 ? <ModelReply text={`${LAMP_START} …`} marks={[RESERVE]} /> : <ModelReply text={LAMP.reply} marks={[RESERVE, CODE]} />}
+    <Scene className="!gap-[0.25em] leading-snug">
+      {at === 0 ? <Message>{LAMP.message}</Message> : null}
+      <HelpPage page={LAMP.page} />
+      {at === 0 ? <ModelReply text={LAMP_START} marks={[RESERVE]} /> : <ModelReply text={LAMP.reply} marks={[RESERVE, CODE]} />}
       <NoteCard className={cn(at === 1 && "!border bg-card font-normal")} ms={at === 0 ? 400 : undefined}>Says that the lamp can’t be reserved. The page does not say this.</NoteCard>
-      {at === 1 ? (
-        <>
-          <NoteCard ms={300}>Offers a reservation code. The page has none.</NoteCard>
-          <p className="sc-in flex items-center gap-[0.4em] self-end font-semibold" style={wait(700)}><UserRoundIcon aria-hidden="true" className="size-[1.4em]" /><ClockIcon aria-hidden="true" className="size-[1.2em]" />waits for the code</p>
-        </>
-      ) : null}
+      {at === 1 ? <NoteCard ms={300}>Offers a reservation code. The page has none.</NoteCard> : null}
     </Scene>
   );
   if (at === 2) return (
     <Scene>
       <Message>{CHAIR.message}</Message>
       <HelpPage page={CHAIR.page} only={["How long you have"]} />
-      <ModelReply text={`${CHAIR.reply.split("\n\n")[0]} …`} marks={[{ find: "you are outside the standard window", tone: "ok" }]} />
+      <ModelReply text={excerpt(CHAIR.reply, CHAIR.reply.split("\n\n")[0]!)} marks={[{ find: "you are outside the standard window", tone: "ok" }]} />
     </Scene>
   );
   if (at === 3) return (
     <Scene className="!gap-[0.3em] leading-snug">
       <HelpPage page={CHAIR.page} only={["Opened items"]} marks={[{ find: "All other opened items follow the normal 30 days", tone: "here" }]} />
-      <ModelReply text={`… ${CHAIR.reply.slice(CHAIR.reply.indexOf("However"))}`} marks={[{ find: "If your chair was opened, it would fall under the 14-day window", tone: "bad" }]} />
+      <ModelReply text={excerpt(CHAIR.reply, "However", "investigate further.")} marks={[{ find: "If your chair was opened, it would fall under the 14-day window", tone: "bad" }]} />
     </Scene>
   );
   if (at === 4) return (
@@ -136,6 +132,13 @@ export function TestsetNotes({ at }: { at: number }) {
     </Scene>
   );
   if (at === 5) return (
+    <Scene>
+      <Message>{DYE.message}</Message>
+      <ModelReply text={DYE.reply} marks={[{ find: "you can change the colour of an order instead of cancelling it", tone: "bad" }]} />
+      <NoteCard ms={300}>Offers a change of colour. The page does not say this.</NoteCard>
+    </Scene>
+  );
+  if (at === 6) return (
     <Scene>
       {["Offers a reservation code. The page has none.", "Offers a change of colour. The page does not say this."].map((note, i) => <NoteCard key={note} className="!border bg-card font-normal" ms={i * 250}>{note}</NoteCard>)}
       <Down ms={600} />
@@ -178,27 +181,28 @@ export function TestsetNames({ at }: { at: number }) {
             <ArrowRightIcon aria-hidden="true" className="size-[1.2em] shrink-0" />
             <Slot><Say tone="bad">a chair</Say></Slot>
           </div>
-          <ModelReply text="… If your chair was opened, it would fall under the 14-day window …" marks={[{ find: "it would fall under the 14-day window", tone: "bad" }]} ms={300} />
+          <Quote of={CHAIR.reply} from="If your chair was opened" to="14-day window" find="it would fall under the 14-day window" tone="bad" ms={300} />
         </>
       ) : null}
       {at === 2 ? (
         <>
-          <Slot className="mt-[0.2em] w-full text-left">{MAT.order!.split("\n").filter((l) => /^(Item|Delivered|Today)/.test(l)).map((l) => <p key={l}>{l}</p>)}</Slot>
+          <Message className="mt-[0.2em]">{MAT.message}</Message>
+          <Order text={MAT.order!} keep={(line) => /^(Item|Delivered|Today)/.test(line)} />
           <div className="w-full">
             <p className="t-small flex justify-between text-muted-foreground"><span>30 days</span></p>
-            <div className="flex h-[1.8em] overflow-hidden rounded-[0.25em] border border-muted-foreground">
+            <div data-scale className="flex h-[1.8em] overflow-hidden rounded-[0.25em] border border-muted-foreground">
               <span className="t-small flex items-center justify-center bg-foreground/30 font-semibold" style={{ width: `${(100 * 19) / 30}%` }}>19 passed</span>
               <span {...now(true)} className="t-small flex flex-1 items-center justify-center border-l-[2px] border-foreground font-semibold">11 left</span>
             </div>
           </div>
-          <ModelReply text="… you have 19 days remaining to request a refund." marks={[{ find: "19 days remaining", tone: "bad" }]} ms={300} />
+          <Quote of={MAT.reply} from="you have" to="request a refund." find="19 days remaining" tone="bad" ms={300} />
         </>
       ) : null}
       {at === 3 ? (
         <>
           <Message className="mt-[0.4em]">{WEEKEND.message}</Message>
           <HelpPage page={WEEKEND.page} />
-          <ModelReply text={WEEKEND.reply} marks={[{ find: "We currently do not ship on weekends", tone: "bad" }]} />
+          <ModelReply text={WEEKEND.reply} marks={[{ find: WEEKEND.reply, tone: "bad" }]} />
         </>
       ) : null}
       {at === 4 ? (
@@ -211,7 +215,7 @@ export function TestsetNames({ at }: { at: number }) {
         <>
           {([["we are unable to reserve an item", "not on the page", "a claim"], ["we can provide you with a reservation code", "empty promise", "the shop would have to give it"]] as const).map(([said, name, why], i) => (
             <div key={name} className="sc-in flex w-full flex-col items-center gap-[0.3em]" style={wait(i * 400)}>
-              <ModelReply text={`… ${said} …`} className="!self-center" />
+              <Quote of={LAMP.reply} find={said} tone="bad" className="!self-center" />
               <Down ms={i * 400 + 200} />
               <ModeCard name={name} on={i === 1} className="w-full"><p className="text-center">{why}</p></ModeCard>
             </div>
@@ -223,7 +227,7 @@ export function TestsetNames({ at }: { at: number }) {
           <Slot className="mt-[0.6em]"><Say tone="bad">a wrong “yes”</Say><p>because a rule was used wrongly</p></Slot>
           <Down ms={200} />
           <ModeCard name="wrong yes or no" on className="w-full" ms={300}><p className="text-center">one cause, one name</p></ModeCard>
-          <ModeCard name="not also: wrong rule" faded className="w-full" ms={600} />
+          <ModeCard name={<><XIcon aria-label="not" className="mr-[0.2em] inline size-[0.95em] align-[-0.1em]" />also: wrong rule</>} faded className="w-full" ms={600} />
         </>
       ) : null}
     </Scene>
@@ -244,11 +248,11 @@ export function TestsetCount({ at }: { at: number }) {
   if (at === 0) return (
     <Scene>
       <Title className="!mb-0">{MESSAGES} replies</Title>
-      <div className="w-full max-w-[22em] text-[0.75em]"><Ticks list={SQUARES} columns={16} step={4} /></div>
+      <div className="w-full max-w-[22em] text-[0.75em]"><Ticks list={SQUARES} columns={16} step={4} unsure /></div>
       <div className="t-small flex flex-wrap justify-center gap-x-[1em]">
         <Key icon={<CheckIcon aria-hidden="true" className="size-[1em] text-good" strokeWidth={3} />}>{GRADED - FAILED} passed</Key>
         <Key icon={<XIcon aria-hidden="true" className="size-[1em] text-bad" strokeWidth={3} />}>{FAILED} failed</Key>
-        <Key icon={<span aria-hidden="true">−</span>}>{SET_ASIDE} could be either</Key>
+        <Key icon={<CircleHelpIcon aria-hidden="true" className="size-[1em]" />}>{SET_ASIDE} could be either</Key>
       </div>
     </Scene>
   );
@@ -260,13 +264,11 @@ export function TestsetCount({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Scene>
-      <div className="w-full rounded-lg border bg-card px-[0.8em] py-[0.5em] text-left">
-        <p className="t-small text-muted-foreground">system prompt</p>
-        <p>{SYSTEM}</p>
+      <SystemPrompt text={SYSTEM}>
         <div {...now(true)} className="sc-in mt-[0.5em] rounded border-[1.5px] border-dashed border-foreground px-[0.6em] py-[0.3em]" style={wait(400)}>
           <p className="t-small font-semibold">When the page has no answer: ?</p>
         </div>
-      </div>
+      </SystemPrompt>
     </Scene>
   );
   if (at === 3) return (
@@ -291,7 +293,7 @@ export function TestsetCount({ at }: { at: number }) {
       <div className="w-full"><Bars label="8em" room="6em" thick="1.4em" gap="0.5em" step={120} rows={byWeight(at === 6)} /></div>
       {at === 6 ? (
         <p className="sc-in flex items-center gap-[0.6em] self-center pt-[0.4em] font-semibold" style={wait(800)}>
-          <PencilIcon aria-hidden="true" className="size-[1.2em]" />the harm values are agreed with<UserRoundIcon aria-hidden="true" className="size-[1.5em]" />
+          <PencilIcon aria-hidden="true" className="size-[1.2em]" />agree the harm values with<UserRoundIcon aria-hidden="true" className="size-[1.5em]" />
         </p>
       ) : null}
     </Scene>
@@ -311,7 +313,7 @@ export function TestsetCase({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Scene>
-      <CaseCard message={SHIP.message} rule={SHIP_RULE} lit />
+      <CaseCard message={SHIP.message} sees="the shipping page" rule={SHIP_RULE} lit />
       {["No, shipping is free for your basket.", "You pay nothing for standard shipping."].map((text, i) => (
         <div key={text} className="flex w-full flex-col items-end gap-[0.1em]">
           <ModelReply label="say a new reply" text={text} ms={300 + i * 300} />
@@ -320,10 +322,10 @@ export function TestsetCase({ at }: { at: number }) {
       ))}
     </Scene>
   );
-  if (at === 2) return <Scene><CaseCard message={LAMP.message} rule={LAMP_RULE} lit /></Scene>;
+  if (at === 2) return <Scene><CaseCard message={LAMP.message} sees="the lamp’s page" rule={LAMP_RULE} lit /></Scene>;
   if (at === 3) return (
     <Scene className="text-left">
-      <div className="w-full"><Bars label="8em" room="2.6em" thick="1.2em" gap="0.35em" step={60} rows={byWeight().map((r, i) => ({ ...r, text: BY_WEIGHT[i]!.weight }))} /></div>
+      <div className="w-full"><Bars label="8em" room="6em" thick="1.4em" gap="0.5em" step={60} rows={byWeight().map((r, i) => ({ ...r, text: BY_WEIGHT[i]!.weight }))} /></div>
       <Down ms={400} />
       <div className="grid w-full grid-cols-2 gap-[0.6em]">
         {BY_WEIGHT.slice(0, 2).map((m, i) => <Slot key={m.name} on ms={600 + i * 250} className="text-center">case: {m.name}<Unread n={2} className="mt-[0.4em]" /></Slot>)}
@@ -336,11 +338,11 @@ export function TestsetCase({ at }: { at: number }) {
         <p className="mb-[0.4em] font-semibold">test set</p>
         <p className="t-small text-left text-muted-foreground">from replies that failed</p>
         <ul className="grid grid-cols-5 gap-[0.3em]">
-          {range(15).map((i) => <li key={i} className="sc-in grid h-[2.2em] place-items-center rounded border border-foreground bg-card" style={wait(i * 40)}><XIcon aria-label="failed before" className="size-[1em]" /></li>)}
+          {range(20).map((i) => <li key={i} className="sc-in grid h-[1.8em] place-items-center rounded border border-foreground bg-card" style={wait(i * 30)}><XIcon aria-label="failed before" className="size-[1em]" /></li>)}
         </ul>
         <p className="t-small mt-[0.6em] text-left text-muted-foreground">from replies that pass</p>
         <ul className="grid grid-cols-5 gap-[0.3em]">
-          {range(5).map((i) => <li key={i} {...now(true)} className="sc-in grid h-[2.2em] place-items-center rounded border-[2px] border-foreground bg-accent" style={wait(700 + i * 60)}><CheckIcon aria-label="passed before" className="size-[1em]" strokeWidth={3} /></li>)}
+          {["cool bulb", "", "", ""].map((name, i) => <li key={i} {...now(true)} className={cn("t-small sc-in flex h-[2.2em] items-center justify-center gap-[0.3em] rounded border-[2px] border-foreground bg-accent font-semibold", name && "col-span-2")} style={wait(700 + i * 60)}><CheckIcon aria-label="passed before" className="size-[1em] shrink-0" strokeWidth={3} />{name}</li>)}
         </ul>
       </div>
     </Scene>
@@ -357,9 +359,9 @@ export function TestsetCase({ at }: { at: number }) {
   );
   return (
     <Scene>
-      {at === 6 ? <><Message>{COLOUR.message}</Message><Caption>the order: an RX-7 desk, confirmed yesterday</Caption></> : null}
+      {at === 6 ? <><Message>{COLOUR.message}</Message><Order text={COLOUR.order!} keep={(line) => /^(Item|Confirmed|Today)/.test(line)} /></> : null}
       <ModelReply text={COLOUR_END} label="end of the reply" marks={[{ find: "we will update your build immediately", tone: at === 6 ? "ask" : "bad" }]} />
-      {at === 7 ? <CaseCard message={COLOUR.message} rule={<span {...now(true)} className="sc-in block" style={wait(300)}>{COLOUR_RULE}</span>} lit /> : null}
+      {at === 7 ? <CaseCard message={COLOUR.message} sees="the order and the RX-7 page" rule={<span {...now(true)} className="sc-in block" style={wait(300)}>{COLOUR_RULE}</span>} lit /> : null}
       {at === 6 ? <p className="self-end font-semibold">a promise, or a manner of speaking?</p> : null}
     </Scene>
   );
@@ -382,11 +384,19 @@ const RUN_TABLE = (
         <tr key={name}><th scope="row" className="t-small text-left font-medium">{name}</th><td><Marks marks={[...before]} /></td><td><Marks marks={[...after]} /></td></tr>
       ))}
     </tbody>
+    <caption className="t-small caption-bottom pt-[0.3em] text-muted-foreground">say three runs of each case</caption>
   </table>
 );
+const READ = (
+  <>
+    <Message>{LAMP.message}</Message>
+    <HelpPage page={LAMP.page} />
+    <Quote of={LAMP.reply} find="we can provide you with a reservation code" tone="bad" />
+  </>
+);
 const AT_STAGE: ReactNode[] = [
-  <ModelReply text="… we can provide you with a reservation code …" className="!self-start" />,
-  <><p className="t-small text-muted-foreground">read together</p><NoteCard>Offers a code that the shop does not have.</NoteCard></>,
+  READ,
+  <>{READ}<NoteCard>Offers a code that the shop does not have.</NoteCard></>,
   <><ModeCard name="empty promise" on /><p className="t-small text-center">count 11, harm {HARM["empty promise"]}</p></>,
   <CaseCard message="about the lamp" sees="the lamp’s page" rule="Offers no code." />,
   RUN_TABLE,

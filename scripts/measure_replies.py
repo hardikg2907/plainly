@@ -21,7 +21,7 @@ KINDS = ["direct", "step", "none"]
 SHOWN_KINDS = {"direct": "stated", "step": "one more step", "none": "no answer"}
 NAMES = {"yesno": "wrong yes or no", "rule": "wrong rule", "invented": "not on the page", "promise": "empty promise", "sum": "wrong count"}
 # The replies that the lesson shows: four to follow, one for each other name, a short direct one, and one that can pass or fail.
-FOLLOWED = ["a037", "a048", "a006", "a053", "a039", "a097", "a036", "a118"]
+FOLLOWED = ["a037", "a048", "a006", "a053", "a039", "a097", "a036", "a118", "a070"]
 
 
 def page(name):
