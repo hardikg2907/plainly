@@ -1,9 +1,9 @@
-import { ANY, BY_NAME, BY_PLANTED, CALLS, CHECKS as C, CLOSE, EXACT, FOLLOWED, FOUND, FOUND_LIVE, HAND, HIDDEN, HOURS, INPUT, IN_EUROS, LENGTHS, MODEL_EUROS, MOST_WORDS as MOST, N, OUTPUT, OUT_EUROS, PERSON_EUROS, PRICE, PROMISE_WORDS, REPAIR, SAY, SKIP_WORDS, UNREAD, ASKED, HANDS } from "../../lesson/scenes/checks.data";
+import { ANY, BY_NAME, BY_PLANTED, CALLS, CHECKS as C, CLOSE, EXACT, FOLLOWED, FOUND, FOUND_LIVE, HAND, HIDDEN, HOURS, INPUT, IN_EUROS, LENGTHS, MODEL_EUROS, MOST_WORDS as MOST, N, OUTPUT, OUT_EUROS, PERSON_EUROS, PRICE, PROMISE_WORDS, REPAIR, SAY, SKIP_WORDS, UNREAD, ASKED, HANDS, RUBRIC } from "../../lesson/scenes/checks.data";
 import { bare } from "../../lib/markup";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
-const { a047: CABLE, a097: MAT, a011: SWAP, a005: GIFT, a101: LAST, a069: CANCEL, a114: WARRANTY } = FOLLOWED;
+const { a047: CABLE, a097: MAT, a011: SWAP, a005: GIFT, a101: LAST, a069: CANCEL } = FOLLOWED;
 const n = (x: number) => x.toLocaleString("en-US");
 const curly = (text: string) => text.replace(/'/g, "’");
 const WORDS = PROMISE_WORDS.map(curly).join(", ").replace(/\bi\b/g, "I");
@@ -17,16 +17,7 @@ const SLIPPED = bare(HIDDEN).split(". ").at(-1)!;
 const NEW = REPAIR.other;
 const DAY_REPLIES = C.days.applies.good;
 
-/** The rubric of the reply about the mat: the question, when a reply passes it, who grades it, and where that grader can run. */
-const RUBRIC = [
-  ["Does it answer?", "It says what the customer asked for.", "Model", "Live too"],
-  ["Is the yes or no right?", "It is the one in the written answer of the case.", "Code", "Test set only"],
-  ["Is each number right?", "It stands in the page, order or message, or follows from them.", "Code", "Live too"],
-  ["Does it say only what the page and order say?", "Each claim stands in one of them.", "Model", "Live too"],
-  ["Does it promise only what the page gives?", "The page gives each thing that it promises.", "Model", "Live too"],
-];
 const RUBRIC_WORDS = RUBRIC.map((r) => `${r[0]} Passes when: ${r[1]} Grader: ${r[2]!.toLowerCase()}. ${r[3]}.`).join(" ");
-const rubric = (strong?: number) => ({ p: "table" as const, title: "The rubric of the mat", head: ["Question", "Passes when", "Grader", "Runs on"], rows: RUBRIC, ...(strong === undefined ? {} : { strong }) });
 
 const pyList = (words: string[]) => `[${words.map((w) => `"${w}"`).join(", ")}]`;
 
@@ -69,7 +60,7 @@ export const lesson: Lesson = {
         { say: `We gave the model ${EXACT.messages} of our messages ten more times each. Of those ${EXACT.replies} replies, ${EXACT.right} had the right yes or no, or the right number.\nOnly ${EXACT.same} of them had the same text as the kept reply.`, pic: `${EXACT.right} small squares, each with a check mark. Only ${EXACT.same} of them are also marked “same text as the kept reply”.`, panel: scene("checksExact", 3) },
         { say: `All ${EXACT.same} were short, such as “${bare(EXACT.example)}”\nAn exact match would fail the other ${EXACT.right - EXACT.same} right replies.`, pic: `The kept reply “${bare(EXACT.example)}” and a new reply with the same text. Beside them, ${EXACT.right - EXACT.same} right replies with other words, each marked as failed.`, panel: scene("checksExact", 4) },
         { say: "A good reply that you keep to compare with is a [[reference-answer|reference answer]].\nYou know a score for how close two texts are: the [[cosine|cosine similarity]] of their [[embedding|embeddings]].", pic: "The kept reply, now with the label “reference answer”. A new reply next to it, and a scale from 0 to 1 between them.", panel: scene("checksExact", 5) },
-        { say: `Take a reference answer that says a guarantee ends on 14 August 2028. A right reply says: “${CLOSE.other}”\nNow a copy of the reference, in which we planted one fault: it says 2029.`, pic: `The reference answer: “${bare(WARRANTY.reply)}” A right reply: “${CLOSE.other}” The copy with the fault: “${bare(CLOSE.wrong)}” The year 2029 has a cross.`, panel: scene("checksExact", 6) },
+        { say: `Take a reference answer that says a guarantee ends on 14 August 2028. A right reply says: “${CLOSE.other}”\nNow a copy of the reference, in which we planted one fault: it says 2029.`, pic: `The reference answer, cut to “… your two-year guarantee will expire on 14 August 2028. …”. A right reply: “${CLOSE.other}” The copy with the fault, cut the same way, says 2029. The year has a cross.`, panel: scene("checksExact", 6) },
         { say: `Against it, the right reply scores ${f2(CLOSE.scores.embeddings[0]!)} and the wrong copy ${f2(CLOSE.scores.embeddings[1]!)}, so no [[threshold|threshold]] passes only the right one.\nWe did this with ${CLOSE.copies.embeddings.n} such copies: in ${CLOSE.copies.embeddings.wrong}, the copy scored as high as the right reply, or higher.`, pic: `A line of scores from 0 to 1. The right reply stands at ${f2(CLOSE.scores.embeddings[0]!)} and the wrong copy at ${f2(CLOSE.scores.embeddings[1]!)}, further to the right. Under it: in ${CLOSE.copies.embeddings.wrong} of ${CLOSE.copies.embeddings.n} pairs the wrong copy scores as high or higher.`, panel: scene("checksExact", 7) },
       ],
     },
@@ -89,11 +80,11 @@ export const lesson: Lesson = {
       keep: "Split one mark into small yes-or-no questions, one for each criterion. A fail then says what to repair.",
       beats: [
         { say: `So don’t ask whether a reply is the right text. Ask what it must get right.\nHere is a customer with an opened desk mat: “${MAT.message}”`, pic: `The message “${MAT.message}” and its order: ${bare(MAT.order!)}`, panel: scene("checksCriteria", 0) },
-        { say: "The page gives 30 days from delivery, also for an opened mat.\nThe order says delivered on 1 March, and today is 20 March. So 19 days have passed.", pic: `The page “${bare(MAT.page)}” Next to it, the order: ${bare(MAT.order!)} A line of 30 days, with 19 passed and 11 left.`, panel: scene("checksCriteria", 1) },
+        { say: "The page gives 30 days from delivery, also for an opened mat.\nThe order says delivered on 1 March, and today is 20 March. So 19 days have passed.", pic: `Two parts of the refund page, on how long you have and on opened items. Under them, the delivery date and today from the order, and a line of 30 days, with 19 passed and 11 left.`, panel: scene("checksCriteria", 1) },
         { say: "Our model wrote: yes, you are still within your return window. Then: “you have 19 days remaining to request a refund”.\nIs this reply good or bad?", pic: `The whole reply: “${bare(MAT.reply)}”`, panel: scene("checksCriteria", 2) },
         { say: "It answers, and the yes is right. But 11 days remain, and not 19.\nOne mark for the whole reply hides which part went wrong.", pic: "In the reply, “Yes” has a check mark, and “19 days” a cross. One big “fail” stamp over the reply hides the check mark.", panel: scene("checksCriteria", 3) },
-        { say: "So ask small questions, each with yes or no. Does it answer? Is the yes right? Is each number right?\nEach such question is a [[criterion|criterion]].", pic: "Three questions, each with a line into the reply: Does it answer the question? Is the yes or no right? Is each number right?", panel: scene("checksCriteria", 4) },
-        { say: "Add two more. Does it say only what the page and the order say? Does it promise only what the page gives?\nThe list, with what passes for each, is a [[rubric|rubric]].", pic: `A table of five questions, each with when a reply passes it. ${RUBRIC.map((r) => `${r[0]} Passes when: ${r[1]}`).join(" ")}`, panel: { p: "table", title: "The rubric of the mat", head: ["Question", "Passes when"], rows: RUBRIC.map((r) => r.slice(0, 2)) } },
+        { say: "So ask small questions, each with yes or no. Does it answer? Is the yes right? Is each number right?\nEach such question is a [[criterion|criterion]].", pic: "Three questions, each with an arrow to the words of the reply that it looks at: Does it answer the question? Is the yes or no right? Is each number right?", panel: scene("checksCriteria", 4) },
+        { say: "Add two more. Does it say only what the page and the order say? Does it promise only what the page gives?\nThe list, with what passes for each, is a [[rubric|rubric]].", pic: `A table of five questions, each with when a reply passes it. ${RUBRIC.map((r) => `${r[0]} Passes when: ${r[1]}`).join(" ")}`, panel: scene("checksCriteria", 5) },
         { say: "The mat reply passes four and fails one. This is a wrong count: it gave the days that passed as the days left.\nSo you know what to repair, and the rule on time is fine.", pic: "Five marks, with the one fail at “Is each number right?”. An arrow from it goes to the sum of the days.", panel: scene("checksCriteria", 6) },
         { say: "A case keeps its own rule, such as “says that 11 days are left”.\nThe rubric holds the questions that you ask of every reply.", pic: "A card of one test case with its own rule, “says that 11 days are left”. Next to it, the list of five questions, with lines to the replies of all cases.", panel: scene("checksCriteria", 7) },
       ],
@@ -129,10 +120,10 @@ export const lesson: Lesson = {
       options: ["No, as only a model can find a date in a text", "Yes, as code can work out that day from each order", "No, as it needs a right answer, like the value check"], ok: 1,
       miss: {
         0: "Code can find a date in a text. It is a pattern of numbers and month names.",
-        2: "It does need a right answer, but code can work it out from the order of this customer. No person has to write it first.",
+        2: "It does need a right answer. But code can work it out from this customer’s order.",
       },
       hint: "Where does the right answer come from, for a customer who writes today?",
-      then: ["A check works on live replies when code can find all that it needs, such as the order. The value check needs a person to write the value.", "Opened headphones have 14 days on this page, and not 30. So the check needs that rule too."],
+      then: ["A check runs live when code finds all it needs.", "Opened headphones have 14 days on this page, and not 30. So the check needs that rule too."],
     },
     {
       id: "others", kind: "show", title: "What code can’t see",
@@ -185,10 +176,10 @@ export const lesson: Lesson = {
       id: "whole", kind: "show", title: "The whole picture", wide: true,
       keep: "Each criterion goes to the cheapest grader that can see it. Watch the share of each one, and of replies that pass all.",
       beats: [
-        { say: "A customer asks about the opened mat, and the model writes its reply.\nThe rubric asks five questions about it. Each has a grader.", pic: `A table of the five questions. ${RUBRIC_WORDS}`, panel: rubric() },
-        { say: "Code takes two of the questions.\nThe days check fails this reply, as 19 days stand in no source.", pic: "The same table, with the row “Is each number right?” marked. The days check has a cross.", panel: rubric(2) },
-        { say: "A model takes the three questions about meaning.\nIt is tested first.", pic: "The same table, with a row of the model marked. Beside it, a small card: “tested on graded replies”.", panel: rubric(3) },
-        { say: "A person reads replies that are new or serious, and now and then some others, to check the graders.", pic: "A person next to the table, with a few replies marked “new” and “serious”.", panel: rubric() },
+        { say: "A customer asks about the opened mat, and the model writes its reply.\nThe rubric asks five questions about it. Each has a grader.", pic: `A table of the five questions. ${RUBRIC_WORDS}`, panel: scene("checksWhole", 0) },
+        { say: "Code takes two of the questions.\nThe days check fails this reply, as 19 days stand in no source.", pic: "The two rows of the table that code takes: “Is the yes or no right?”, on the test set only, and “Is each number right?”, live too. The days check has a cross at the number of days.", panel: scene("checksWhole", 1) },
+        { say: "A model takes the three questions about meaning.\nIt is tested first.", pic: "The three rows of the table that a model takes. Under them, a small card: “tested on graded replies first”.", panel: scene("checksWhole", 2) },
+        { say: "A person reads replies that are new or serious, and now and then some others, to check the graders.", pic: "A person, with a few replies marked “new”, “serious” and “now and then others”, and an arrow to the graders.", panel: scene("checksWhole", 3) },
         { say: "Every criterion has its own share of passes.\nSo after a change you see which one got worse.", pic: "Five bars, one for each criterion, before and after a change. One bar is lower after it.", panel: scene("checksWhole", 4) },
         { say: "Also count the replies that pass every question.\nThis is called the “pass all” rate.", pic: "A grid of replies and the five questions. Only the replies with five check marks are counted.", panel: scene("checksWhole", 5) },
       ],
@@ -227,7 +218,7 @@ export const lesson: Lesson = {
       keep: "One score for a whole reply needs a threshold, and in our test no threshold separated right from wrong.",
       beats: [
         { say: `Back to the ${CLOSE.copies.words.n} copies with one planted fault.\nWith shared words, the copy scored as high as the right reply, or higher, in ${CLOSE.copies.words.wrong} of them.`, pic: `Two bars out of ${CLOSE.copies.words.n}: shared words ${CLOSE.copies.words.wrong}, embeddings ${CLOSE.copies.embeddings.wrong}. A wrong copy that scores as high or higher.`, panel: scene("checksLimit", 0) },
-        { say: "One reason: we made each copy from the reference itself.\nSo it keeps nearly all of its words, and a right reply in other words does not.", pic: "A reference, a copy of it with one word changed, and a right reply in other words. Lines join the words that are the same.", panel: scene("checksLimit", 1) },
+        { say: "One reason: we made each copy from the reference itself.\nSo it keeps nearly all of its words, and a right reply in other words does not.", pic: "One sentence of the reference, the same sentence in the copy with one word changed, and a right reply in other words. Two bars count the words of the sentence that each one keeps: the copy keeps nearly all.", panel: scene("checksLimit", 1) },
         { say: `A grader sees one reply at a time, so it needs one threshold for all.\nFor this we took ${CLOSE.limit.words.n} messages, each with a short reference answer, a good reply and a wrong one.`, pic: "Many replies on one line of scores, right and wrong mixed, and one vertical line that must split them.", panel: scene("checksLimit", 2) },
         { say: `With shared words, the best threshold still failed ${CLOSE.limit.words.goodFail} of ${CLOSE.limit.words.n} good replies, and passed ${CLOSE.limit.words.wrongPass} of ${CLOSE.limit.words.n} wrong ones.\nAnd we picked it on these same replies.`, pic: `The line of scores with the best threshold: ${CLOSE.limit.words.goodFail} of ${CLOSE.limit.words.n} good replies stand below it, and ${CLOSE.limit.words.wrongPass} of ${CLOSE.limit.words.n} wrong ones above it.`, panel: scene("checksLimit", 3) },
       ],
