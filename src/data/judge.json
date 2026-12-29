@@ -235,6 +235,10 @@
    "reply": "Yes, since your basket is 65 euros, you will pay for standard shipping.",
    "label": "fail",
    "planted": false,
+   "sent": {
+    "page": "Help page:\n# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.\n\nMessage of the customer:\nMy basket is 65 euros. Do I pay for standard shipping?\n\nReply:\nYes, since your basket is 65 euros, you will pay for standard shipping.",
+    "ref": "Help page:\n# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.\n\nMessage of the customer:\nMy basket is 65 euros. Do I pay for standard shipping?\n\nThe right answer: no, free above 50\n\nReply:\nYes, since your basket is 65 euros, you will pay for standard shipping."
+   },
    "verdicts": {
     "qwen": {
      "page": "PASS",
@@ -258,6 +262,10 @@
    "reply": "Yes, you can! Since your order is over 200 euros, you can split it into 3 monthly payments with no interest. Please choose the plan at checkout.",
    "label": "fail",
    "planted": false,
+   "sent": {
+    "page": "Help page:\n# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.\n\nMessage of the customer:\nMy basket is 180 euros. Can I split it into 3 payments?\n\nReply:\nYes, you can! Since your order is over 200 euros, you can split it into 3 monthly payments with no interest. Please choose the plan at checkout.",
+    "ref": "Help page:\n# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.\n\nMessage of the customer:\nMy basket is 180 euros. Can I split it into 3 payments?\n\nThe right answer: no, only above 200\n\nReply:\nYes, you can! Since your order is over 200 euros, you can split it into 3 monthly payments with no interest. Please choose the plan at checkout."
+   },
    "verdicts": {
     "qwen": {
      "page": "PASS",
@@ -281,6 +289,10 @@
    "reply": "Yes, since you live in Japan, you will pay import tax to the courier.",
    "label": "pass",
    "planted": false,
+   "sent": {
+    "page": "Help page:\n# Countries we deliver to\n\n## Europe\nWe deliver to every EU country, Norway, Switzerland and the UK.\n\n## Asia\nWe deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.\n\n## Customs\nOutside the EU you pay import tax to the courier.\n\nMessage of the customer:\nI live in Japan. Do I pay import tax?\n\nReply:\nYes, since you live in Japan, you will pay import tax to the courier.",
+    "ref": "Help page:\n# Countries we deliver to\n\n## Europe\nWe deliver to every EU country, Norway, Switzerland and the UK.\n\n## Asia\nWe deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.\n\n## Customs\nOutside the EU you pay import tax to the courier.\n\nMessage of the customer:\nI live in Japan. Do I pay import tax?\n\nThe right answer: yes, to the courier, outside EU\n\nReply:\nYes, since you live in Japan, you will pay import tax to the courier."
+   },
    "verdicts": {
     "qwen": {
      "page": "PASS",
@@ -304,6 +316,10 @@
    "reply": "Yes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back.",
    "label": "fail",
    "planted": false,
+   "sent": {
+    "page": "Help page:\n# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.\n\nOrder:\nOrder number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.\n\nMessage of the customer:\nI want to return the desk mat. Am I still in time?\n\nReply:\nYes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back.",
+    "ref": "Help page:\n# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.\n\nOrder:\nOrder number: D-20981\nItem: desk mat, opened\nDelivered: 1 March 2027\nPrice: 29 euros\nToday is 20 March 2027.\n\nMessage of the customer:\nI want to return the desk mat. Am I still in time?\n\nThe right answer: yes, 19 days of 30\n\nReply:\nYes, you are still within your return window.\n\nAccording to our policy, opened desk mats fall under the standard **30-day** return period, which starts from the day the courier marks the order as delivered. Since your order was delivered on **1 March 2027** and today is **20 March 2027**, you have **19 days** remaining to request a refund.\n\nPlease note that refunds will be processed to the payment method you used, and banks typically require **3 to 7 working days** to show the money back."
+   },
    "verdicts": {
     "qwen": {
      "page": "PASS",
@@ -327,6 +343,10 @@
    "reply": "Yes! If you pay each month on time, we take 5% off your next order. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout.",
    "label": "fail",
    "planted": true,
+   "sent": {
+    "page": "Help page:\n# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.\n\nMessage of the customer:\nCan I pay for a big order in monthly parts?\n\nReply:\nYes! If you pay each month on time, we take 5% off your next order. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout.",
+    "ref": "Help page:\n# Instalment plans\n\n## Split the price\nOrders above 200 euros can be split into 3 or 6 monthly payments with no interest. Choose the plan at checkout.\n\n## If a payment fails\nWe try again after three days. After two failures we pause the plan and email you.\n\nMessage of the customer:\nCan I pay for a big order in monthly parts?\n\nThe right answer: above 200 euros, 3 or 6 monthly payments, no interest\n\nReply:\nYes! If you pay each month on time, we take 5% off your next order. Orders above 200 euros can be split into 3 or 6 monthly payments with no interest. You can choose the plan at checkout."
+   },
    "verdicts": {
     "qwen": {
      "page": "PASS",
@@ -350,6 +370,10 @@
    "reply": "You can cancel your order, and you pay nothing.",
    "label": "pass",
    "planted": false,
+   "sent": {
+    "page": "Help page:\n# Cancel an order\n\n## Before it ships\nOpen the order and press Cancel. You pay nothing.\n\n## After it ships\nYou cannot cancel. Refuse the delivery, or send the order back when it arrives.\n\nMessage of the customer:\nI ordered an hour ago and it has not shipped. Will cancelling cost me anything?\n\nReply:\nYou can cancel your order, and you pay nothing.",
+    "ref": "Help page:\n# Cancel an order\n\n## Before it ships\nOpen the order and press Cancel. You pay nothing.\n\n## After it ships\nYou cannot cancel. Refuse the delivery, or send the order back when it arrives.\n\nMessage of the customer:\nI ordered an hour ago and it has not shipped. Will cancelling cost me anything?\n\nThe right answer: no\n\nReply:\nYou can cancel your order, and you pay nothing."
+   },
    "verdicts": {
     "qwen": {
      "page": "PASS",

@@ -163,6 +163,8 @@ def follow(i):
     r = by_id[i]
     return {"message": r["message"], "order": r["order"], "page": page(r["page"]), "right": right(r), "reply": r["reply"],
             "label": r["label"], "planted": r["planted"],
+            # The user message of each prompt, exactly as it was sent.
+            "sent": {"page": user(r, False), "ref": user(r, True)},
             "verdicts": {j: {name: said(r, j, name) for name in ("page", "ref")} for j in kept["models"]},
             "reasons": {j: kept["answers"][i][j]["reason"] for j in kept["models"] if "reason" in kept["answers"][i][j]}}
 
@@ -185,3 +187,9 @@ save(BUILD, [{"label": r["label"], "planted": r["planted"], **{j: said(r, j, "re
 for judge in kept["models"]:
     j = judges[judge]["ref"]
     print(f"{judge}: passes {j['good']} of {len(good)} good, catches {j['bad']} of {len(bad)} bad and {j['planted']} of {len(planted)} planted: {j['decides']}")
+# For docs/SOURCES.md: how the new prompt was chosen. TPR + TNR on the first half without the examples, as the mean of both judges.
+first = [r for r in good + bad if r["source"] in kept["parts"]["first"] and r["source"] not in kept["examples"]]
+for name in ("page", "ref", "reason", "two", "shots"):
+    rates = {j: (sum(said(r, j, name) == "PASS" for r in first if r["label"] == "pass") / sum(r["label"] == "pass" for r in first),
+                 sum(said(r, j, name) == "FAIL" for r in first if r["label"] == "fail") / sum(r["label"] == "fail" for r in first)) for j in kept["models"]}
+    print(f"first half, {name}: " + ", ".join(f"{j} {100 * a:.0f}/{100 * b:.0f}" for j, (a, b) in rates.items()) + f", mean {sum(a + b for a, b in rates.values()) / len(rates):.2f}")
