@@ -1,4 +1,4 @@
-import { APPS, BOTH, CASES, CHOOSE, CLICKERS, CLICKS, COMPLAINTS as C, DAILY, DAY, ERRORS, FELL, FEW, GROUP, HAND, JUDGE, JUDGED, LESS, MIXED, MOVING, NAIVE, NORMAL, PER, PUBLISHED, RANGE, RULES, SERIES, SIZES, SMALL_FALL, SPAN, TRIES, TWO_PILES, WEEK, WINDOW } from "../../lesson/scenes/live.data";
+import { APPS, BOTH, CASES, CHOOSE, CLICKERS, CLICKS, COMPLAINTS as C, DAILY, DAY, ERRORS, FELL, FEW, GROUP, HAND, JUDGE, JUDGE_TEST, JUDGED, LESS, MIXED, MONTHS, MOVING, NAIVE, NORMAL, PER, PUBLISHED, RANGE, RULES, SERIES, SIZES, SMALL_FALL, SPAN, TRIES, TWO_PILES, WEEK, WINDOW } from "../../lesson/scenes/live.data";
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 
@@ -94,14 +94,14 @@ export const lesson: Lesson = {
     },
     {
       id: "askdrift", kind: "choice",
-      ask: "A team keeps one model version, changes no code and freezes its help pages. What can still lower the quality of its replies?",
-      options: ["Nothing, as each part of the app is now fixed in place", "New kinds of messages, or a fault where the model runs", "Its test set, as the cases slowly stop being right"], ok: 1,
+      ask: "A team changes nothing in its app. Its test set still passes, and messages of the old kinds still pass. All the new fails are about a product that started last week. What moved?",
+      options: ["The model, or the servers that run it", "What customers send", "The test set, which has fallen behind"], ok: 1,
       miss: {
-        0: "The parts that the team owns are fixed. What customers send, and the servers that run the model, are not.",
-        2: "A case stops being right when a page or a rule changes, and these are frozen. The test is also no part of a reply.",
+        0: "A change at the model would reach the old kinds of messages and the test set too.",
+        2: "Every case of the test still passes. A test is also no part of a reply.",
       },
-      hint: "What on the way of a message is not in the team’s hands?",
-      then: ["The version, the code and the pages stand still. What customers ask can still move, and so can the servers that run the model."],
+      hint: "Which messages fail, and which still pass?",
+      then: ["The app works as before on what it saw before. Customers now ask about a new thing, and your test set has no case for it yet."],
     },
     {
       id: "moved", kind: "show", title: "Find out what moved",
@@ -110,9 +110,9 @@ export const lesson: Lesson = {
         { say: "A search starts in one of two ways: complaints go up, or a check on your replies sends an [[alert|alert]], a message that says “look”.\nBack to March, and its complaints.", pic: "Two starts of a search: a line of complaints that rises, and an alert from a check on the replies.", panel: scene("liveMoved", 0) },
         { say: `More complaints can just mean more chats, so count them per 1,000 chats.\nSay February had ${C.february[0]} complaints in ${num(C.february[1])} chats: ${PER.february} per 1,000.`, pic: `February: ${C.february[0]} complaints in ${num(C.february[1])} chats, ${PER.february} per 1,000.`, panel: scene("liveMoved", 1) },
         { say: `Now say March had ${C.march[0]} in ${num(C.march[1])} chats: ${PER.march} per 1,000.\nMore chats can’t explain that, and luck hardly can.`, pic: `February and March, one under the other: ${PER.february} and ${PER.march} complaints per 1,000 chats.`, panel: scene("liveMoved", 2) },
-        { say: "Read some of these complaints with their [[trace|traces]], the saved record of each question: they are failures that you already hold.\nLook at what changed too: releases, settings, pages and your provider’s status page.", pic: "A complaint and its trace. Under them, a short list: releases, settings, pages and the provider’s status page.", panel: scene("liveMoved", 3) },
+        { say: "Read some of these complaints with their [[trace|traces]], the saved record of each question: they are failures that you already hold.\nLook at what changed too: releases, settings, pages and your provider’s status page.", pic: "A complaint and its trace. Under them, March on a line: complaint dots that rise, with marks for a release, a settings change, a page change and the status page.", panel: scene("liveMoved", 3) },
         { say: "Then, with either start, run your test set, as a customer reaches your app.\nGive each case a few runs, as one run can fail by luck.", pic: "The test set goes into the live app, a few runs for each case. Two paths leave it: it fell, and it did not fall.", panel: scene("liveMoved", 4) },
-        { say: "It fell: cases that passed before now fail. Then something on the way of a message moved.\nCompare traces. Another page text points to the pages or the search, the same page text to the model, its servers or your settings.", pic: "The path “it fell”, in two cases. With another page text, look at the pages and the search. With the same page text, look at the model, its servers and your settings.", panel: scene("liveMoved", 5) },
+        { say: "It fell: cases that passed before now fail. Then something on the way of a message moved.\nCompare traces. Another page text points to the pages or the search, the same page text to the model, its servers or your settings.", pic: "The path “it fell”: an old trace with a page that says 30 days, and a new one that says 14 days. With another page text, look at the pages and the search. With the same page text, look at the model, its servers and your settings.", panel: scene("liveMoved", 5) },
         { say: "It did not fall: that proves little, as the set holds old messages.\nSo pick some of today’s replies by chance, grade them, and group the fails, as in [[error-analysis|error analysis]].", pic: "The path “it did not fall”: a few of today’s replies are picked by chance, graded, and the fails fall into groups.", panel: scene("liveMoved", 6) },
         { say: "A new kind of message, or more hard questions than before, is what moved.", pic: "Among the groups of fails, a new group about gift cards, and a group of hard questions that grew.", panel: scene("liveMoved", 7) },
       ],
@@ -138,7 +138,7 @@ export const lesson: Lesson = {
         { say: "A trace holds what a customer wrote, so it can hold personal data.\nRemove what you can, let only a few people read it, and delete it after a fixed time.", pic: "The trace card with a name and an address covered, a lock, and a date on which it is deleted.", panel: scene("liveSample", 3) },
         { say: `The share that passes is one number for today. Say ${DAILY.passed} of ${DAILY.picked} pass: ${SHARE}%.\nTomorrow brings the next dot, and the dots make a line.`, pic: `A line chart with one dot for each day. Today’s dot is ${SHARE}%, ${DAILY.passed} of ${DAILY.picked}.`, panel: scene("liveSample", 4) },
         { say: "Your test set has a right answer for each case. Real messages have none.\nGrading them anyway is called [[online-evaluation|online evaluation]].", pic: "A test case with its right answer. Under it, a real message with an empty place for one. Under that: online evaluation.", panel: scene("liveSample", 5) },
-        { say: "A person can grade, or an [[llm-judge|LLM judge]]. Live there is no right answer, so test the judge without one, and until it passes, a person grades.\nWith only the page, our small judge missed most replies that AI agents graded as bad.", pic: "A person and a judge next to the real replies. The judge gets only the page, the message and the reply.", panel: scene("liveSample", 6) },
+        { say: "A person can grade, or an [[llm-judge|LLM judge]]. Live there is no right answer, so test the judge without one, and until it passes, a person grades.\nWith only the page, our small judge missed most replies that AI agents graded as bad.", pic: `A person and a judge next to the real replies. The judge gets only the page, the message and the reply. Under them, in our test: it caught ${JUDGE_TEST.caught} of ${JUDGE_TEST.bad} replies that AI agents graded as bad.`, panel: scene("liveSample", 6) },
         { say: "A sample finds a fall that lasts, and not one bad hour. So also let code count on every reply, each hour:\nempty or cut replies, “I don’t know”, refusals, searches that found no page, and slow replies.", pic: "A row of hours. In one hour, a count of replies that say “I don’t know” jumps up, while the day’s dot barely moves.", panel: scene("liveSample", 7) },
       ],
     },
@@ -180,8 +180,8 @@ export const lesson: Lesson = {
       keep: "A share of clicks moves with who is asked and with the tone of a reply, so follow one app over time with the same button.",
       beats: [
         { say: `Clicks have one more trap: who you ask changes the share.\nSay two apps write the same replies, and ${APPS.good / 10} of 100 are good.`, pic: `Two apps, A and B, each with ${APPS.good} good and ${APPS.bad} bad replies of 1,000.`, panel: scene("liveClicks", 0) },
-        { say: `In app A, a button stands under each reply. Unhappy users click more often than happy ones.\nSo only ${A.share}% of its clicks are up.`, pic: `App A: ${A.ups} clicks up and ${A.downs} down, so ${A.share}% are up.`, panel: scene("liveClicks", 1) },
-        { say: `App B has no button on each reply. It asks only when a chat is marked as solved, so few unhappy users see it.\nThere ${B.share}% of clicks are up.`, pic: `App B: ${B.ups} clicks up and ${B.downs} down, so ${B.share}% are up.`, panel: scene("liveClicks", 2) },
+        { say: `In app A, a button stands under each reply. Unhappy users click more often than happy ones.\nSo only ${A.share}% of its clicks are up.`, pic: `App A: happy users click in ${APPS.a.up} of 100 cases and unhappy ones in ${APPS.a.down}. ${A.ups} clicks up and ${A.downs} down, so ${A.share}% are up.`, panel: scene("liveClicks", 1) },
+        { say: `App B has no button on each reply. It asks only when a chat is marked as solved, so few unhappy users see it.\nThere ${B.share}% of clicks are up.`, pic: `App B: happy users click in ${APPS.b.up} of 100 cases and unhappy ones in ${APPS.b.down}. ${B.ups} clicks up and ${B.downs} down, so ${B.share}% are up.`, panel: scene("liveClicks", 2) },
         { say: "A reply that agrees with the user can get more thumbs up and be wrong. OpenAI wrote that user feedback can favour such replies.\nSo more thumbs up after a new prompt may not mean more right replies.", pic: "A friendly reply that agrees with a customer has a thumb up and a cross.", panel: scene("liveClicks", 3) },
       ],
     },
@@ -191,7 +191,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "A customer writes, and your app answers. Chance picks some of today’s replies, and they are graded.\nThe share that passes is today’s dot.", pic: "A message goes into the app and a reply comes out. Some replies are picked from the day’s stack, graded, and become one dot on a line.", panel: scene("liveWhole", 0) },
         { say: "Code counts on every reply, each hour.\nClicks and actions point to chats that you read too.", pic: "Under the days, two boxes: hourly counts from all replies, and the chats that clicks and actions point to.", panel: scene("liveWhole", 1) },
-        { say: "When complaints go up or an alert comes, read the complaints, look at what changed, and run the test set.\nIf it fell, compare traces. If not, read the fails of today’s sample.", pic: "The line of dots drops. Then: read the complaints, look at what changed, run the test set. Two paths follow: traces, or the graded replies.", panel: scene("liveWhole", 2) },
+        { say: "When complaints go up or an alert comes, read the complaints, look at what changed, and run the test set.\nIf it fell, compare traces. If not, read the fails of today’s sample.", pic: "The line of dots drops. It crosses the alert line, and a bell rings. Then: read the complaints, look at what changed, run the test set. Two paths follow: traces, or the graded replies.", panel: scene("liveWhole", 2) },
         { say: "A new failure that matters becomes a test case.\nSo the test set grows as your users and pages change.", pic: "A new card goes into the test set.", panel: scene("liveWhole", 3) },
       ],
     },
@@ -200,8 +200,8 @@ export const lesson: Lesson = {
       id: "why", kind: "show", title: "Why not wait for complaints?",
       keep: "Complaints and fixed tests can be late or silent, so grade what users get, for as long as the app runs.",
       beats: [
-        { say: "The cheapest way is to wait for complaints. Anthropic wrote that the first reports of its fault\nwere hard to tell from the normal ups and downs of user feedback.", pic: "Complaints day by day, with small ups and downs. The first reports of a fault, framed, do not stand out.", panel: scene("liveWhy", 0) },
-        { say: "Tests from before can stay quiet too. OpenAI said its offline tests generally looked good\nfor an update that it later rolled back.", pic: "A test run with passes before a release. After the release, an arrow that goes back to the version before.", panel: scene("liveWhy", 1) },
+        { say: "The cheapest way is to wait for complaints.\nAnthropic wrote that the first reports of its fault were hard to tell from the normal ups and downs of user feedback.", pic: "Complaints day by day, with small ups and downs. The first reports of a fault, framed, do not stand out.", panel: scene("liveWhy", 0) },
+        { say: "Tests from before can stay quiet too.\nOpenAI said its offline tests generally looked good for an update that it later rolled back.", pic: "A test run with passes before a release. After the release, an arrow that goes back to the version before.", panel: scene("liveWhy", 1) },
         { say: `A test of ${CASES.n} cases is small: it misses a fall from ${P}% to ${F}% in about ${MISSED} of 3 tries.\nThat fall is ${P - F} percentage points.`, pic: `A test of ${CASES.n} cases, and a fall from ${P}% to ${F}%. Of 3 tries, ${MISSED} miss it.`, panel: scene("liveWhy", 2) },
       ],
     },
@@ -212,29 +212,30 @@ export const lesson: Lesson = {
         { say: "One run of a case can fail by luck. So run every case as often as last time, and compare, as before a release.\nFrom 10 of 10 to 6 of 10 is a change. A must-pass case keeps its own rule.", pic: "One case with two rows of ten runs: last month all pass, today four have a cross.", panel: scene("liveTraps", 0) },
         { say: "The grader can move too. Grade some old saved replies again.\nIf their grades differ now, the grader changed, and not your app.", pic: "Old saved replies with their old grades, graded again. One grade differs.", panel: scene("liveTraps", 1) },
         { say: "A case can grow old. Say the returns page now gives 14 days, and the case still wants 30.\nThe new reply is right, and the case is wrong.", pic: "The page says 14 days, and the case rule says 30 days. A reply with 14 days has a cross, and the cross is the mistake.", panel: scene("liveTraps", 2) },
-        { say: "A test can also hide a fall. One that keeps its own copy of each page can’t see that a page changed.\nSo let it search as the app does.", pic: "A test with its own old copy of a page, next to the app with the new page.", panel: scene("liveTraps", 3) },
+        { say: "A test can also hide a fall. One that keeps its own copy of each page can’t see that a page changed.\nSo let it search as the app does.", pic: "A test with its own old copy of a page passes, next to the app with the new page. This pass is the mistake.", panel: scene("liveTraps", 3) },
       ],
     },
     {
       id: "asktraps", kind: "choice",
-      ask: "Your set falls from 47 to 40 of 50. The 7 cases passed in each run last week and fail in each run now. Old replies keep their grades, and the model gets the same page text as before. Where do you look now?",
-      options: ["At the grader, as the new replies now get a fail", "At your help pages, as each failed case reads one", "At the model, how it is served and your settings"], ok: 2,
+      teach: ["One failed case. Last week: page “30 days”, model A, reply limit 200 tokens, reply “You have 30 days.”", "Now: page “30 days”, model A, reply limit 8 tokens, reply “You have”."],
+      ask: "Your set falls from 47 to 40 of 50, and old replies keep their grades. Where do you look?",
+      options: ["At your help pages and your search", "At the model version", "At a setting of the call"], ok: 2,
       miss: {
-        0: "Old replies keep their grades, so the grader reads as it did before.",
-        1: "The model gets the same page text as before. A page that did not change can’t explain a new fail.",
+        0: "Both traces hold the same page text, so the pages and the search gave the same.",
+        1: "Both traces name the same model version.",
       },
-      hint: "Cross out what the checks have ruled out.",
-      then: ["Luck, the grader and the pages are ruled out. What is left is the model, how it is served, or a setting of the call. The traces show the version and the settings."],
+      hint: "Read the two traces line by line. Which line differs, apart from the reply?",
+      then: ["Only the limit on the reply differs: 200 tokens, and now 8. So the reply stops before its end. Look at the other six fails in the same way."],
     },
     {
       id: "line", kind: "show", title: "Where to draw the line",
       keep: `Send an alert when the passes of the last ${WINDOW} days are ${ERRORS} standard errors under the normal share of the same grader.`,
       beats: [
-        { say: `Now, when should you look? Say that in quiet weeks, when nothing changes, ${P}% of replies pass: that is normal.\nYou grade ${HAND.graded} a day. One day has ${HAND.busy[0]} passes, and the next ${HAND.busy[1]}.`, pic: `Dots of many quiet days around ${P}%. About 1 day in 4 falls outside ${HAND.busy[0]}% to ${HAND.busy[1]}%, with no change in the app.`, panel: scene("liveLine", 0) },
+        { say: `Now, when should you look? Say that in quiet weeks, when nothing changes, ${P}% of replies pass: that is normal.\nYou grade ${HAND.graded} a day. One day has ${HAND.busy[0]} passes, and the next ${HAND.busy[1]}.`, pic: `Dots of many quiet days around ${P}%, with a band from ${HAND.busy[0]}% to ${HAND.busy[1]}%, and two days with ${HAND.busy[0]} and ${HAND.busy[1]}. About 1 day in 4 falls outside the band, with no change in the app.`, panel: scene("liveLine", 0) },
         { say: `So a share moves by luck. How far? Multiply ${NORMAL}, the share that passes, by ${(1 - NORMAL).toFixed(1)}, the share that fails.\nDivide by ${HAND.graded} and take the square root: ${HAND.error.toFixed(2)}, or ${POINTS} percentage points.`, pic: `The calculation: ${NORMAL} × ${(1 - NORMAL).toFixed(1)} = ${(NORMAL * (1 - NORMAL)).toFixed(2)}, then ÷ ${HAND.graded} = 0.0009, and its square root is ${HAND.error.toFixed(2)}. A band of ${POINTS} points around ${P}%.`, panel: scene("liveLine", 1) },
         { say: `This is the [[standard-error|standard error]]: it is for a share what the spread was for a count.\nDraw the line ${ERRORS} standard errors under normal: ${ERRORS} × ${POINTS} = ${ERRORS * POINTS} points under ${P}%, so at ${LINE}%.`, pic: `A chart with normal at ${P}% and a line at ${LINE}%.`, panel: scene("liveLine", 2) },
         { say: "As a formula: normal − 3 × √(normal × (1 − normal) ÷ graded).\nFactories watch faulty parts with such a line, in a [[control-chart|control chart]].", pic: "The formula under the chart and its line.", panel: scene("liveLine", 3) },
-        { say: "When a dot falls under the line, the rule sends the alert. An alert when nothing changed is a [[false-alarm|false alarm]].\nWhy 3 here, when a release used 2 spreads? You decided that once. This rule looks every day, so luck has many tries.", pic: "A long row of days. Each one is another chance for luck to cross the line.", panel: scene("liveLine", 4) },
+        { say: "When a dot falls under the line, the rule sends the alert. An alert when nothing changed is a [[false-alarm|false alarm]].\nWhy 3, not 2? A release is checked once, so 2 spreads were enough. This rule looks every day, so luck has many tries.", pic: "A long row of quiet days with one dot under the line, and a bell: a false alarm. Each day is another chance for luck to cross the line.", panel: scene("liveLine", 4) },
         { say: `With few replies, one day is mostly luck. So add up the last ${WINDOW} days: each weekday is in them once, so a quiet Sunday does not move the line.\nWith ${HAND.graded} a day that is ${HAND.week} replies, and the line moves up to ${WEEKLINE}%.`, pic: `Two lines: one for a single day at ${LINE}%, and one for ${WINDOW} days together at ${WEEKLINE}%. Each dot is the last ${WINDOW} days.`, panel: scene("liveLine", 5) },
         { say: "In the first weeks there is no normal share: read the fails by hand, and send no alert. Once quiet weeks give one, keep it fixed.\nTake a new one only after a release that changed quality on purpose, or with a new grader.", pic: "A time line: first weeks read by hand, then quiet weeks that give the normal share, then a fixed line. A new line starts after a planned change.", panel: scene("liveLine", 6) },
       ],
@@ -252,7 +253,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "Now you can choose how many replies to grade. A fall is found soon when the new share lies under the line.\nSo pick the smallest fall that you must see, and grade enough that the line stands at about that new share.", pic: "Normal, the share after the smallest fall that matters, and the line, which moves up toward normal as more replies are graded.", panel: scene("liveMany", 0) },
         { say: `A fall from ${P}% to ${F}% takes about ${CHOOSE[0]!.graded} replies a day, and a fall to ${L}% about ${CHOOSE[1]!.graded}.\nThen half of the simulated tries alert by day ${CHOOSE[0]!.half}, and 9 of 10 by day ${CHOOSE[0]!.nine} or ${CHOOSE[1]!.nine}.`, pic: `Two cases: ${CHOOSE[0]!.graded} replies a day for a fall to ${F}%, and ${CHOOSE[1]!.graded} a day for a fall to ${L}%. In both, half of the tries alert by day ${CHOOSE[0]!.half}.`, panel: scene("liveMany", 1) },
-        { say: "A smaller fall than that ends above the line.\nIt is found late, and only by luck, when a dot happens to drop far enough.", pic: "Dots after a small fall stay above the line, until one unlucky day takes a dot under it.", panel: scene("liveMany", 2) },
+        { say: "A smaller fall than that ends above the line.\nIt is found late, and only by luck, when a dot happens to drop far enough.", pic: `Dots after a small fall to ${L + 1}% stay above the line for one day of ${HAND.graded} replies, until one unlucky day takes a dot under it.`, panel: scene("liveMany", 2) },
       ],
     },
     {
@@ -297,7 +298,7 @@ export const lesson: Lesson = {
       keep: "Real quality moves between days, so try the rule on your own past weeks, and move the line down if it alerts there.",
       beats: [
         { say: "The rule takes each reply as a try of its own, and quality as the same on each quiet day.\nReal days differ more than that.", pic: "Days as the rule takes them, with dots that scatter evenly. Next to them, say real days that stay high for some days and low for others.", panel: scene("liveBreaks", 0) },
-        { say: `Say the true quality moves by about ${percent(MOVING.spread)} points, and stays high or low for some days.\nThen ${MOVING.quiet[0]} quiet spans in 100 have a false alarm with ${SMALL} a day, and ${MOVING.quiet[2]} with ${BIG}. More grading makes it worse.`, pic: `Quiet spans with moving quality: false alarms in ${MOVING.quiet[0]} of 100 with ${SMALL} replies a day, ${MOVING.quiet[1]} with ${MID} and ${MOVING.quiet[2]} with ${BIG}.`, panel: scene("liveBreaks", 1) },
+        { say: `Say the true quality moves by about ${percent(MOVING.spread)} points, and stays high or low for some days.\nThen ${MOVING.quiet[0]} quiet spans in 100 have a false alarm with ${SMALL} a day, and ${MOVING.quiet[2]} with ${BIG}. More grading makes it worse.`, pic: `A true quality that moves. A line for ${BIG} replies a day stands near it and is crossed. A line for ${SMALL} a day stands far under it. Then false alarms: in ${MOVING.quiet[0]} of 100 quiet spans with ${SMALL} a day, ${MOVING.quiet[1]} with ${MID} and ${MOVING.quiet[2]} with ${BIG}.`, panel: scene("liveBreaks", 1) },
         { say: `So also run the rule over your own past quiet weeks. If it alerts there, move the line down until it fits them.\nWith ${BIG} a day, a line ${MOVING.lowerErrors} standard errors down took our ${MOVING.quiet[2]} spans to ${MOVING.lower[2]}. Then alerts come later.`, pic: `The line moves down until the past weeks cross it rarely. With ${BIG} replies a day, ${MOVING.lower[2]} of 100 quiet spans still have a false alarm.`, panel: scene("liveBreaks", 2) },
         { say: `Near 0% or 100% the rule is a poor guide. With ${SMALL} of ${SMALL} passing, the standard error is 0.\nAt a normal share of 100%, one single fail sends an alert.`, pic: `A share at 100% with no range around it, and a line that one fail already crosses.`, panel: scene("liveBreaks", 3) },
       ],
@@ -318,10 +319,10 @@ export const lesson: Lesson = {
       keep: "Draw the line from what the same grader reports in quiet weeks; a judge that makes mistakes hides part of a fall, so the alert comes later.",
       beats: [
         { say: `Say your judge passed its test without the right answer, and now grades the sample. It passes ${100 * JUDGE.tpr} of 100 good replies, and catches ${100 * JUDGE.tnr} of 100 bad ones.\nThese are its TPR and TNR.`, pic: `The sample goes to a judge with two rates: TPR ${100 * JUDGE.tpr}% and TNR ${100 * JUDGE.tnr}%.`, panel: scene("liveJudge", 0) },
-        { say: `In a normal week, ${P} of 100 replies are good. The judge passes ${JUDGED.good} of those,\nand also ${JUDGED.bad.toFixed(0)} of the 10 bad ones: ${percent(JUDGE.seen)}%.`, pic: `Of 100 replies, ${P} are good and 10 bad. The judge passes ${JUDGED.good} good ones and ${JUDGED.bad.toFixed(0)} bad ones: ${percent(JUDGE.seen)}%.`, panel: scene("liveJudge", 1) },
+        { say: `In a normal week, ${P} of 100 replies are good.\nThe judge passes ${JUDGED.good} of those, and also ${JUDGED.bad.toFixed(0)} of the 10 bad ones: ${percent(JUDGE.seen)}%.`, pic: `Of 100 replies, ${P} are good and 10 bad. The judge passes ${JUDGED.good} good ones and ${JUDGED.bad.toFixed(0)} bad ones: ${percent(JUDGE.seen)}%. It fails ${percent(NORMAL - JUDGED.good / 100)} good ones and ${percent(1 - NORMAL - JUDGED.bad / 100)} bad ones.`, panel: scene("liveJudge", 1) },
         { say: `So its normal is ${percent(JUDGE.seen)}%.\nDraw the line from the judge’s own quiet weeks, and not from the ${P}% that your own grades gave.`, pic: `Two lines: one drawn from ${percent(JUDGE.seen)}%, and one from ${P}%, which stands higher. With ${MID} replies a day they are at ${percent(JUDGE.seen - 3 * Math.sqrt((JUDGE.seen * (1 - JUDGE.seen)) / (MID * WINDOW)))}% and ${percent(NORMAL - 3 * Math.sqrt((NORMAL * (1 - NORMAL)) / (MID * WINDOW)))}%.`, panel: scene("liveJudge", 2) },
         { say: `With ${MID} a day, a line drawn from ${P}% gives a false alarm in ${Math.round(JUDGE.goalQuiet / 10)} of 10 quiet spans.\nThe judge’s own line does so in about ${Math.round(JUDGE.quiet / 10)} of 10.`, pic: `Rows of 10 quiet spans with ${MID} replies a day. With the line from ${P}%, ${Math.round(JUDGE.goalQuiet / 10)} have a false alarm, and with the judge’s own line, about ${Math.round(JUDGE.quiet / 10)}.`, panel: scene("liveJudge", 3) },
-        { say: `The judge makes a fall look smaller: a true ${F}% reads as ${percent(JUDGE.after)}%. With ${SMALL} a day its line stands at ${percent(JUDGE.line)}%, and ${percent(JUDGE.after)}% stays above it.\nSo only luck brings the alert: day ${JUDGE.days} in half of the tries, not day ${WEEK.days[0]}.`, pic: `The judge’s share falls from ${percent(JUDGE.seen)}% to ${percent(JUDGE.after)}%, and stays over its line at ${percent(JUDGE.line)}%. The alert comes on day ${JUDGE.days} in place of day ${WEEK.days[0]}.`, panel: scene("liveJudge", 4) },
+        { say: `The judge makes a fall look smaller: a true ${F}% reads as ${percent(JUDGE.after)}%. With ${SMALL} a day its line stands at ${percent(JUDGE.line)}%, and ${percent(JUDGE.after)}% stays above it.\nSo only luck brings the alert: day ${JUDGE.days} in half of the tries, not day ${WEEK.days[0]}.`, pic: `The judge’s share falls from ${percent(JUDGE.seen)}% to ${percent(JUDGE.after)}%, and stays over its line at ${percent(JUDGE.line)}%. The days count from the fall. The alert comes on day ${JUDGE.days} in place of day ${WEEK.days[0]}.`, panel: scene("liveJudge", 4) },
         { say: "You could correct its pass rate with TPR and TNR. For an alert you don’t need to.\nHold the judge against its own past.", pic: "The judge’s share today, next to its own share in quiet weeks.", panel: scene("liveJudge", 5) },
       ],
     },
@@ -342,9 +343,9 @@ export const lesson: Lesson = {
       beats: [
         { say: `A total can hide a group. Say ${100 * GROUP.share} of 100 replies are about a new product, and there ${P}% falls to ${percent(GROUP.fell)}%.\nThe total goes from ${P}% to ${percent(GROUP.total)}%.`, pic: `All replies as one bar, with a thin part of ${100 * GROUP.share} in 100 about the new product. That part falls to ${percent(GROUP.fell)}%, and the total goes from ${P}% to ${percent(GROUP.total)}%.`, panel: scene("liveGroup", 0) },
         { say: `With ${GROUP.daily} a day, the line stands at ${percent(GROUP.line)}%, under that total. So only luck brings an alert, by day ${GROUP.days} in half of the tries.\nOne try in ten waits more than ${Math.floor(GROUP.nine / 30)} months.`, pic: `The total of ${percent(GROUP.total)}% stays over its line at ${percent(GROUP.line)}%. Half of the tries alert by day ${GROUP.days}, and 9 of 10 by day ${GROUP.nine}.`, panel: scene("liveGroup", 1) },
-        { say: `So grade a sample of that product alone too: ${GROUP.own} replies a day, with a line of its own.\nHalf of the tries then alert by day ${GROUP.ownDays}.`, pic: `A second sample of ${GROUP.own} replies about the product, with its own line. The alert comes on day ${GROUP.ownDays}.`, panel: scene("liveGroup", 2) },
+        { say: `So grade a sample of that product alone too: ${GROUP.own} replies a day, with a line of its own.\nHalf of the tries then alert by day ${GROUP.ownDays}.`, pic: `A second sample of ${GROUP.own} replies about the product, with its own line. The axis of this chart starts at 35%. The alert comes on day ${GROUP.ownDays}.`, panel: scene("liveGroup", 2) },
         { say: `Each extra line brings its own false alarms: with ${GROUP.groups} such groups, about ${Math.round(GROUP.groupsQuiet / 10)} of 10 quiet spans have one.\nSo choose the few groups that matter.`, pic: `${GROUP.groups} small charts with their own lines. In ${Math.round(GROUP.groupsQuiet / 10)} of 10 quiet spans, at least one of them sends an alert.`, panel: scene("liveGroup", 3) },
-        { say: "The total can also fall when hard questions become more, and no kind got worse.\nSo compare each kind with its own share before.", pic: "Two months with the same pass share for easy and for hard questions. The part of hard questions grew, and the total fell.", panel: scene("liveGroup", 4) },
+        { say: "The total can also fall when hard questions become more, and no kind got worse.\nSo compare each kind with its own share before.", pic: `Two months. Easy questions pass in ${MONTHS.easy} of 100 cases and hard ones in ${MONTHS.hard}, in both months. Hard questions grow from ${MONTHS.hardShare[0]} to ${MONTHS.hardShare[1]} in 100, and the total falls.`, panel: scene("liveGroup", 4) },
         { say: `Your ${DAILY.picked} random replies already give the total.\nWeigh two samples only when one leaves the group out, and then each by its share of all replies.`, pic: `A sample without the product and a sample of the product alone. The total weighs each by its share of replies: ${1 - GROUP.share} × ${P}% + ${GROUP.share} × ${percent(GROUP.fell)}% = ${percent(GROUP.total)}%.`, panel: scene("liveGroup", 5) },
       ],
     },
@@ -369,7 +370,7 @@ export const lesson: Lesson = {
       keep: "A failure that can come back and does harm becomes a test case, and one that must never reach a user also gets a guardrail.",
       beats: [
         { say: "Your chosen chats show a new failure. Must each one go into the test set?\nEvery test costs work to write and to keep right.", pic: "A new failure from a chat, next to the test set with a question mark.", panel: scene("liveKeep", 0) },
-        { say: "Add it when it can come back and does harm: its message, what the model saw and a rule.\nA typo that you fixed in a page needs no case.", pic: "A harmful failure becomes a card with a message, a page and a rule. A fixed typo gets no card.", panel: scene("liveKeep", 1) },
+        { say: "Add it when it can come back and does harm: its message, what the model saw and a rule.\nA typo that you fixed in a page needs no case.", pic: "A harmful failure becomes a card with a message, a page and a rule. A typo, struck out and fixed on the page, gets no card.", panel: scene("liveKeep", 1) },
         { say: "Some failures can’t wait for tomorrow’s grades. A [[guardrail|guardrail]] checks each reply before the user sees it, so it must be fast.\nGrading comes later.", pic: "A fast check between the model and the user stops a reply that holds another customer’s email address. Grading stands after the user.", panel: scene("liveKeep", 2) },
       ],
     },
