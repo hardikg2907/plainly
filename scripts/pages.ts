@@ -21,16 +21,16 @@ const PER_LESSON = 0.35, PER_WORD = 0.1;
 const LIMITS: Record<string, { js: number; html: number }> = {
   // The HTML holds the whole picture of the course, so that it shows before any script runs.
   home: { js: 107, html: 10 },
-  // Course, Practice and Interview load the drawings of all lessons, with their movements. A planned chapter also loads the objects of the first page. 122, because the drawings with a movement are longer.
-  course: { js: 122, html: 11 },
+  // Course, Practice and Interview load the drawings of all lessons, with their movements. A planned chapter also loads the objects of the first page. 125, because a drawing with a movement takes about 0.8 KB, twice what PER_LESSON gives.
+  course: { js: 125, html: 11 },
   // 184, because the shared code holds the line of every lesson, and the start of a lesson plays its drawing.
   // 27, because a lesson page repeats all its words for a reader without scripts, and the longest takes 26 KB.
   lesson: { js: 184, html: 27 },
   // 136, for the same shared code.
   round: { js: 136, html: 11 },
-  // 114 for both, because they draw every lesson.
-  practice: { js: 114, html: 11 },
-  interview: { js: 114, html: 11 },
+  // 117 for both, because they draw every lesson, as Course does.
+  practice: { js: 117, html: 11 },
+  interview: { js: 117, html: 11 },
   question: { js: 106, html: 11 },
   // 119, because one file holds the text of all drills, about 0.6 KB for each, and 1.5 KB for one with several jobs.
   drill: { js: 119, html: 11 },
