@@ -1,7 +1,7 @@
 /** What the lesson on A/B tests and its pictures read from the simulation, and the say values. */
 import data from "../../data/abtest.json";
 
-export const { solved: SOLVED, sale: SALE, luck: LUCK, chats: CHATS, hash: HASH, size: SIZE, few: FEW, peek: PEEK, guard: GUARD, run: RUN } = data;
+export const { solved: SOLVED, sale: SALE, luck: LUCK, aa: AA, chats: CHATS, hash: HASH, size: SIZE, few: FEW, peek: PEEK, guard: GUARD, run: RUN } = data;
 
 /** The planned users in each group, and how far luck goes there. */
 export const PLAN = PEEK.a_day * PEEK.days;

@@ -96,6 +96,12 @@ def luck():
     return out
 
 
+def aa_runs():
+    """Ten tests of two equal versions with 100 users in each group, as they came: solved users, old and new."""
+    rng, draw = random.Random(7), drawer(100, SOLVED)
+    return [[draw(rng), draw(rng)] for _ in range(10)]
+
+
 def looks(new, seed):
     """For each test: the first day with a winner, or 0, the gap on that day, and the gap and winner on the last day."""
     rng, old_draw, new_draw = random.Random(seed), drawer(A_DAY, SOLVED), drawer(A_DAY, new)
@@ -190,6 +196,34 @@ def guard_stops(new, seed):
     return [round(100 * x / GUARD_TRIES) for x in (fixed, wide, early)]
 
 
+def guard_run(new, seed):
+    """One test of a guard: for each day the bad share of both versions and the limit of luck, in percent."""
+    rng, a, b, rows = random.Random(seed), 0, 0, []
+    for day in range(1, DAYS + 1):
+        n = GRADED * day
+        a, b = a + rng.binomialvariate(GRADED, BAD), b + rng.binomialvariate(GRADED, new)
+        rows.append([day, round(100 * a / n, 2), round(100 * b / n, 2), round(100 * GUARD_ERRORS * error(a, n, b, n), 2)])
+    return rows
+
+
+def crossed(rows, over):
+    """The first day on which `over` holds, or 0."""
+    return next((row[0] for row in rows if over(*row)), 0)
+
+
+def guard_runs():
+    """Two runs that are picked, out of many, for the pictures."""
+    wide = lambda day, old, new, limit: new - old > limit
+    line = lambda day, old, new, limit: new > 100 * FIXED_LINE
+    # Equal versions: the fixed line stops it after a few days, the limit of luck never does.
+    equal = next(r for r in (guard_run(BAD, seed) for seed in itertools.count(1)) if 3 <= crossed(r, line) <= 6 and not crossed(r, wide) and r[-1][2] < 100 * FIXED_LINE)
+    # A real rise: found on the middle day of all runs that find it.
+    days = sorted(filter(None, (crossed(guard_run(WORSE, seed), wide) for seed in range(1, 2001))))
+    middle = days[len(days) // 2]
+    worse = next(r for r in (guard_run(WORSE, seed) for seed in itertools.count(1)) if crossed(r, wide) == middle)
+    return {"equal": equal, "stop": crossed(equal, line), "worse": worse, "seen": middle}
+
+
 def guard():
     equal, worse = guard_stops(BAD, 5), guard_stops(WORSE, 6)
     return {"graded": GRADED, "tries": GUARD_TRIES, "bad": round(100 * BAD), "worse": round(100 * WORSE),
@@ -197,8 +231,8 @@ def guard():
             "fixed": equal[0], "wide": equal[1], "found": worse[2]}
 
 
-def bucket(test, user):
-    return int(hashlib.sha256((test + user).encode()).hexdigest(), 16) % 100
+def number_of(test, user):
+    return int(hashlib.sha256((test + user).encode()).hexdigest(), 16)
 
 
 def one_test():
@@ -232,19 +266,21 @@ def main():
         "solved": round(100 * SOLVED),
         "sale": sale(),
         "luck": luck(),
+        "aa": aa_runs(),
         "chats": {"users": CHAT_USERS, "most": max(CHATS), "alike": chats[SHOWN_ALIKE, max(CHATS)],
                   "capped": {"most": MOST_CHATS, **chats[SHOWN_ALIKE, MOST_CHATS]}},
-        "hash": {"test": HASH_TEST, "split": SPLIT_AT, "users": [{"user": u, "number": bucket(HASH_TEST, u)} for u in HASH_USERS]},
+        "hash": {"test": HASH_TEST, "split": SPLIT_AT, "users": [{"user": u, "number": number_of(HASH_TEST, u) % 100, "tail": str(number_of(HASH_TEST, u))[-6:]} for u in HASH_USERS]},
         "size": {"gain": round(100 * GAIN), "each": round(size), "found": round(100 * found(round(size), SOLVED, SOLVED + GAIN))},
         "few": {"each": FEW, "range": round(100 * ERRORS * error(SOLVED * FEW, FEW, SOLVED * FEW, FEW), 1),
                 "small": round(100 * found(FEW, SOLVED, SOLVED + GAIN), 1), "big": round(100 * BIG_NEW), "seen": round(100 * found(FEW, SOLVED, BIG_NEW))},
         "peek": {"a_day": A_DAY, "days": DAYS, "tries": PEEK_TRIES, **peek()},
-        "guard": guard(),
+        "guard": {**guard(), "runs": guard_runs()},
         "run": {"rows": days, "until": last_winner},
     }
     SHOWN.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     BUILD.write_text(json.dumps(rows, separators=(",", ":")) + "\n")
-    print(json.dumps({k: v for k, v in out.items() if k != "run"}, indent=1))
+    print(json.dumps({k: v for k, v in out.items() if k not in ("run", "guard")}))
+    print("guard", {k: v for k, v in out["guard"].items() if k != "runs"}, "line stops the equal run on day", out["guard"]["runs"]["stop"], "rise seen on day", out["guard"]["runs"]["seen"])
     print("one test, day, gap, limit:", days, "a winner until day", last_winner)
 
 
