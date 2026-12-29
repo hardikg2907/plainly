@@ -39,7 +39,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/choose.json`: six small models on the 150 labelled messages of `src/data/choose-answers.json`, with right answers, safety messages, times, intervals, a cascade and a limit of 10 output tokens. Calculate it with `scripts/measure_choose.py`, which asks no model unless it gets `--ask`.
 - `src/data/think.json`: 160 sums and 96 questions, with the answers of `qwen3.5:2b` and `qwen3:1.7b`: only the answer, steps first and thinking. `scripts/measure_think.py` counts them, writes `public/data/think_runs.json` for the build, and asks again with `--ask`.
 - `src/data/replies-answers.json`: 128 messages with the reply of `qwen3.5:2b` and our grade of each, a second reply from a run with one more line in the prompt, and replies with one planted fault. `scripts/measure_replies.py` counts them, writes `src/data/testset.json` and `public/data/graded_replies.json`, and asks again with `--ask`.
-- `src/data/judge-answers.json`: the answers of `qwen3.5:2b` and `llama3.2:3b` as judges of the graded and planted replies, with the prompts. `scripts/measure_judge.py` counts them, writes `src/data/judge.json` and `public/data/judge_answers.json`, and asks again with `--ask`.
+- `src/data/judge-answers.json`: the answers of `qwen3.5:2b` and `llama3.2:3b` as judges of the graded and planted replies, with the prompts, one reply with three right answers, and counts from replies of another set. `scripts/measure_judge.py` counts them, writes `src/data/judge.json` and `public/data/judge_answers.json`, and asks again with `--ask`.
 - `src/data/tune.json`: `Qwen/Qwen3-0.6B` on the 150 labelled messages of `src/data/prompts-answers.json`, before and after LoRA training. Also a small classifier on embeddings of the same messages. The training data and the new test messages are in `src/data/tune-messages.json`, the stored answers in `src/data/tune-answers.json`. Count them with `scripts/measure_tune.py`, which asks no model. `scripts/train_tune.py` trains and asks again, and needs torch, TRL and Ollama.
 - `scripts/check_claims.mjs` prints the few numbers in this table that no lesson shows.
 
@@ -1306,23 +1306,45 @@ The harm values, the table of two people and the 60 replies about refunds are ex
 
 ## LLM as a judge
 
-**The replies.** The judges read the 103 graded real replies and the 45 planted ones of `src/data/replies-answers.json`. AI agents graded the real replies, each against its page. No person graded them. The planted faults change one thing in a good reply, so their grade is known. The right answer of each message was written before the model replied to it.
+**The replies.** The judges read the 103 graded real replies and the 45 planted ones of `src/data/replies-answers.json`. AI agents graded the real replies, each against its page, and a second agent checked them (see “Error analysis and test sets”). No person graded them. The planted faults change one thing in a good reply, so their grade is known. The right answer of each message was written before the model replied to it.
 
 **The judges.** `qwen3.5:2b` (ID dfaf2605162e) and `llama3.2:3b` (ID a80c4f17acd5) in Ollama 0.40.23, with temperature 0, seed 1, `num_ctx` 4096, `presence_penalty` 0, `repeat_penalty` 1, thinking off for `qwen3.5:2b`, and 20 output tokens (150 for the prompt with a reason). Each judge has one stored answer for each prompt and reply. We did not run a prompt twice on the same reply, so we don't know how often a verdict changes. “Our small model” is `qwen3.5:2b`, which also wrote the replies.
 
-**Two prompts differ in more than one thing.** The first prompt asks if every statement is supported by the page. The second asks for the right answer and no added rule, action or promise, and it also gets the right answer. So the step from 8 to 24 of 51 bad replies caught does not come from the right answer alone.
+**Two prompts differ in two things.** The first prompt asks if every statement is supported by the page. The second asks for the right answer and no added rule, action or promise, and it also gets the right answer. So we ran the two other pairs on the 103 real replies, with the same settings, after a written guess that the right answer does most of the work. Good replies passed of 52, and bad replies caught of 51:
 
-**The limits** of 85% of the good replies and 70% of the bad real ones were set before the first run. The answers “yes”, “no” and “too few labels” use 95% Wilson intervals: no when a whole interval is under its limit, yes when both lower ends reach their limits. This rule was chosen after the results were seen, in place of one that said no as soon as a measured rate missed its limit. Under the older rule, `llama3.2:3b` gets no.
+| Rule | Right answer in the prompt | `qwen3.5:2b` | `llama3.2:3b` |
+|---|---|---|---|
+| first | no | 49, 8 | 35, 19 |
+| first | yes | 52, 22 | 41, 33 |
+| second | no | 46, 7 | 28, 29 |
+| second | yes | 52, 24 | 42, 36 |
 
-**The repair.** The messages were split in two halves by message, with `random.Random(1)`, before any new prompt. Three new prompts ran on the first half only: two narrow calls (`two`), one example of a pass and one of a fail (`shots`, its two examples left the counts), and one sentence of reason before the verdict (`reason`). The rule, fixed before the run, took the new prompt with the highest TPR + TNR, as the mean of both judges: `reason` with 1.44, `two` 1.38, `shots` 1.28. The old prompt had 1.47. `reason` then ran once on the second half. The second half was not fully new: the mistakes of the old prompt on both halves had been read before the three prompts were written. `scripts/measure_judge.py` prints the first-half counts. `two` was better than `reason` for `qwen3.5:2b` on the first half, and it never ran on the second. So the lesson does not say that reasons or examples never help. For `qwen3.5:2b` alone, `reason` agrees with more of the second half (38 of 51) than the old prompt (34 of 51), and for `llama3.2:3b` with fewer (36 and 41). With so few replies, the lesson does not call either judge better or worse.
+For `qwen3.5:2b` the right answer does most of the work. For `llama3.2:3b` the rule matters too, so the lesson says this for the small model only.
+
+**The limits** of 85% of the good replies and 70% of the bad real ones were set before the first run. The answers “yes”, “no” and “too few labels” use 95% Wilson intervals: no when a whole interval is under its limit, yes when both lower ends reach their limits. This rule was chosen after the results were seen, in place of one that said no as soon as a measured rate missed its limit. Under the older rule, `llama3.2:3b` gets no. The lesson says that the third answer was chosen late.
+
+**The repair.** The messages were split in two halves by message, with `random.Random(1)`, before any new prompt. Three new prompts ran on the first half only: two narrow calls (`two`), one example of a pass and one of a fail (`shots`, its two examples left the counts), and one sentence of reason before the verdict (`reason`). The rule, fixed before the run, took the new prompt with the highest TPR + TNR, as the mean of both judges: `reason` with 1.44, `two` 1.38, `shots` 1.28. The old prompt had 1.47. `reason` then ran once on the second half. The second half was not fully new: the mistakes of the old prompt on both halves had been read before the three prompts were written. `scripts/measure_judge.py` prints the first-half counts. `two` was better than `reason` for `qwen3.5:2b` on the first half, and it never ran on the second. So the lesson does not say that reasons or examples never help. The lesson shows one result of `two`: on the first half, both judges caught more bad replies (18 and 19 of 22, up from 12 and 14), and `llama3.2:3b` stopped 19 of 28 good ones. With `reason`, `qwen3.5:2b` caught 4 of the 11 planted promises, and `llama3.2:3b` 7. For `qwen3.5:2b` alone, `reason` agrees with more of the second half (38 of 51) than the old prompt (34 of 51), and for `llama3.2:3b` with fewer (36 and 41). With so few replies, the lesson does not call either judge better or worse.
 
 **The halves of `llama3.2:3b`.** With the second prompt it passes 20 of 23 good replies and catches 21 of 28 bad ones on the second half. On the first half, with the two example replies included, it passes 22 of 29 and catches 15 of 23.
 
-**Single examples.** The stored right answer for the desk mat case reads “yes, 19 days of 30”, which is easy to mix up with the wrong “19 days remaining”. `qwen3.5:2b` passes that reply without the right answer too, and `llama3.2:3b` does not. So the lesson claims it for `qwen3.5:2b` only. The planted sentence about 5% off is one of 11 planted promises.
+**Single examples.** The stored right answer for the desk mat case reads “yes, 19 days of 30”, which is easy to mix up with the wrong “19 days remaining”, and both judges pass the reply with it. We then ran the same reply with two other right answers, once for each judge, after a written guess. With “yes, 11 days are left” both fail it. With “Yes. 19 of the 30 days have passed, so 11 days are left.” both pass it again. This is one reply and one run each, so the lesson says it for this reply only. The planted sentence about 5% off is one of 11 planted promises.
 
-**Other replies.** The corrected pass rate was tried once on 127 real replies of another set, which this repository does not hold. `qwen3.5:2b` with the second prompt passes 92 of them, and 57 are graded good. The rates from the first set (52 of 52 and 24 of 51) give 41%. The same script gives 39% with `llama3.2:3b`, and results far from the truth with other prompts, so one close result is not proof that the correction works.
+**Other replies.** The corrected pass rate was tried on 127 real replies of another set, which this repository does not hold. 57 of them are graded good, so the true share is 45%. No prompt was chosen on them. Both judges ran with three prompts, so there are six tries. The rates come from the 103 replies, and for the prompt with a reason from the second half. The range of each result is the middle 95% of 20,000 draws, with seed 1, in which all three counts are drawn again.
 
-**The program** in the lesson (`src/content/lessons/judge-own.ts`) was run once with each model. Both gave the same 12 verdicts, 8 of them as labelled. 12 replies measure nothing.
+| Judge | Prompt | Reports | Corrected | 95% range |
+|---|---|---|---|---|
+| `qwen3.5:2b` | first | 93% | 87% | 0% to 100% |
+| `qwen3.5:2b` | second | 72% | 41% | 11% to 61% |
+| `qwen3.5:2b` | with a reason | 41% | 33% | 0% to 65% |
+| `llama3.2:3b` | first | 58% | 0% (the formula gives less) | 0% to 100% |
+| `llama3.2:3b` | second | 50% | 39% | 12% to 63% |
+| `llama3.2:3b` | with a reason | 39% | 56% | 15% to 100% |
+
+The lesson shows the two tries with the second prompt: the one that came near, and the one where the report was as near as the correction. One close result is not proof that the correction works.
+
+**How many labels.** The ranges of a measured 70% on 50 and on 100 bad replies are Wilson ranges. 81 is the smallest number of bad replies at which a share of exactly 80% has its whole range at or over 70%. `scripts/measure_judge.py` computes both.
+
+**The program** in the lesson (`src/content/lessons/judge-own.ts`) was run once with each model, with 20 output tokens and a reading that searched the whole answer. Both gave the same 12 verdicts, 8 of them as graded. It now allows 150 tokens and reads the last line only, and it was not run again. 12 replies measure nothing.
 
 **Not tested:** a larger or stronger judge, a judge with thinking on, a temperature above 0, a length, order or self-preference bias of our own judges, and the price or time of a judge call.
 
@@ -1340,6 +1362,9 @@ The harm values, the table of two people and the 60 replies about refunds are ex
 | The result is cut to 0 and 1 | “values outside the interval [0, 1] are truncated to 0 or 1” (Lee and others) | supported |
 | One judge for one failure | “we recommend building a separate judge for each type of failure” (Husain and Shankar) | supported |
 | Code where a rule can decide | “Use a code-based eval when a deterministic rule can identify the failure.” (Husain and Shankar) | supported |
+| 30 to 50 replies of each grade to measure on | “include 30 to 50 Pass examples and 30 to 50 Fail examples in both the dev and test sets” (Husain and Shankar) | supported |
+| Most judges of 2023 favored the first place | “Most LLM judges favor the first position.” (Zheng and others) | supported, for the models of that time |
+| Newer judges show little position bias, and prefer formatted text | “position bias is now negligible across all tested models” and “Style bias is the dominant bias”, “favoring markdown over plain prose” ([Soumik](https://arxiv.org/abs/2604.23178)) | supported, on these tasks |
 | Some judges prefer longer answers, some shorter | “Pro, Flash, and Llama prefer longer answers (+0.24 to +0.44), Claude prefers concise (-0.12), and GPT-4o is neutral (-0.04)” ([Soumik](https://arxiv.org/abs/2604.23178)) | supported, on these tasks |
 | Many judges favor the first answer | “Position bias is when an LLM exhibits a propensity to favor certain positions over others.” (Zheng and others) and “position bias is not due to random chance and varies significantly across judges and tasks” ([Shi and others](https://arxiv.org/abs/2406.07791)) | supported, the size differs much |
 | Swap the order, and count a win only in both | “call a judge twice by swapping the order of two answers and only declare a win when an answer is preferred in both orders” (Zheng and others) | supported |

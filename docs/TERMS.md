@@ -207,7 +207,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | severity | `testset`: how much harm one failure does. Its number is the harm value | weight (for the value) |
 | chance agreement | `testset`, in “How it works”: the agreement that luck alone would give | expected agreement |
 | judge prompt | `judge`: the prompt of an LLM judge, with the rule for passing | the judge’s question |
-| verdict | `judge`: the answer of a judge about one reply, such as PASS or FAIL | mark, grade (for the judge’s answer: a grade is the one of a person or a fact) |
+| verdict | `judge`: the answer of a judge about one reply, such as PASS or FAIL. One that code can’t read is called “can’t read”, as in `checks` | mark, grade (for the judge’s answer: a grade is the result that we trust and measure against) |
 | validating a judge | `judge`: testing it on replies with known grades. “Validation” alone stays the check of `json` | testing it (once explained) |
 | true positive rate (TPR), true negative rate (TNR) | `judge`: of the good replies, those that pass. Of the bad ones, those that fail. “Positive” means “pass” | accuracy (for either one), sensitivity, specificity |
 | corrected pass rate | `judge`, in “How it works” |  |
