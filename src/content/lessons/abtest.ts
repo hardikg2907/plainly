@@ -90,9 +90,8 @@ export const lesson: Lesson = {
       },
       hint: "What did chance pick here, users or orders?",
       then: [
-        `Chance picked users, so count users. We simulated two equal versions with ${num(CHATS.users)} users each. The chats of one user were a little alike, and a few users had ${CHATS.most} chats.`,
-        `Counting chats showed a gap larger than luck in ${CHATS.alike.chats} of 100 tests. Counting users did in ${CHATS.alike.users}.`,
-        `With at most ${CHATS.capped.most} chats a user, counting chats did in ${CHATS.capped.chats}. Some tools can count chats, with a larger error for chats of one user.`,
+        "Chance picked users, so count users. Some tools count chats, and widen the error for it.",
+        `In our test of equal versions, a few users had ${CHATS.most} chats. Counting chats showed a false gap in ${CHATS.alike.chats} of 100 runs, counting users in ${CHATS.alike.users}.`,
       ],
     },
     {
@@ -109,7 +108,7 @@ export const lesson: Lesson = {
     },
     {
       id: "asknumber", kind: "choice",
-      ask: `A shop’s main number is the share of thumbs up among users who click one. With a new bot it rises from ${THUMBS.up[0]}% to ${THUMBS.up[1]}%. The share of users who click falls from ${THUMBS.click[0]}% to ${THUMBS.click[1]}%. What do you say?`,
+      ask: `With a new bot, thumbs up rise from ${THUMBS.up[0]}% to ${THUMBS.up[1]}% of the users who click a thumb. But only ${THUMBS.click[1]}% click now, down from ${THUMBS.click[0]}%. What do you say?`,
       options: ["Unhappy users may have stopped clicking", `The bot is better, as ${THUMBS.up[1] / 10} of 10 clicks are now up`, "Run the test longer, to collect more clicks"], ok: 0,
       miss: {
         1: "Only users who click are in this number. Far fewer click now, so it speaks about other people.",
@@ -117,8 +116,8 @@ export const lesson: Lesson = {
       },
       hint: "Who is not in this number?",
       then: [
-        `Count over all users: thumbs up fell from ${THUMBS.all[0]} to ${THUMBS.all[1]} in 100. A share of those who click can rise while users go quiet.`,
-        "A number can rise for a bad reason. At Bing, a bug gave poor results, so people searched again. Searches per user rose over 10%, and money per user over 30%.",
+        `Over all users, thumbs up fell from ${THUMBS.all[0]} to ${THUMBS.all[1]} in 100.`,
+        "At Bing, a bug gave poor results. Searches per user rose over 10%, and money per user over 30%.",
       ],
     },
     {
@@ -150,7 +149,7 @@ export const lesson: Lesson = {
       keep: "Let chance split the users, check the split, count one number and its guards, and read once.",
       beats: [
         { say: "Before the start, you write down the main number, the guards with their limits, and the size.\nThen chance puts each user who writes into one group, and keeps them there.", pic: "A note with the main number, the guards with limits and the size. A user writes and goes into one of two groups.", panel: scene("abWhole", 0) },
-        { say: "After 24 hours, a user counts once. At the end, the last users still need their 24 hours.\nThe guard of 7 days needs one week more.", pic: "A calendar: the last users join, then one day passes for the main number, and one week for the guard.", panel: scene("abWhole", 1) },
+        { say: "After 24 hours, a user counts once. At the end, the last users still need their 24 hours.\nThe guard of 7 days needs one week more.", pic: "Three steps down: the last users join, then one day passes for the main number, and one week for the guard.", panel: scene("abWhole", 1) },
         { say: `Then first count the users in each group. Say ${num(LOST.a)} in one, and ${num(LOST.b)} in the other.\nWith half and half, luck moves them apart by about √${num(LOST.all)}, or ${LOST.root}.`, pic: `Two groups with ${num(LOST.a)} and ${num(LOST.b)} users. Under them, √${num(LOST.all)} = ${LOST.root}.`, panel: scene("abWhole", 2) },
         { say: `They are ${LOST.apart} apart, more than 3 × ${LOST.root}. Something loses users: [[ratio-mismatch|sample ratio mismatch]].\nThen trust no result, and find the fault.`, pic: `${LOST.apart} is far longer than 3 × ${LOST.root}. A warning mark stands on the smaller group, and the results are crossed out.`, panel: scene("abWhole", 3) },
         { say: "If the counts are fine, read on. The main number says if fewer users need a person.\nThe guards say if they were really helped.", pic: "Two groups of equal size. The main number and the guards of both stand side by side.", panel: scene("abWhole", 4) },
@@ -163,7 +162,7 @@ export const lesson: Lesson = {
       keep: "The test set asks if a reply is good, and the A/B test asks if it helps users. Either can miss, so keep both.",
       beats: [
         { say: "A test set is cheap and needs no users: an offline eval.\nBut it only asks if a reply is good. It can’t ask if people come back, or give up.", pic: "A test set with a row of passed cases, and no users next to it. A user with a question mark stands apart.", panel: scene("abWhy", 0) },
-        { say: "An A/B test is an online eval, which asks real users. Booking.com compared 23 pairs of its models that way.\nAt this one company, a bigger gain on stored data did not go with more business.", pic: "23 points: the gain on stored data along one side, the gain for the business along the other. They make no line.", panel: scene("abWhy", 1) },
+        { say: "An A/B test is an online eval, which asks real users. Booking.com compared 23 pairs of its models that way.\nAt this one company, a bigger gain on stored data did not go with more business.", pic: "A square for each of the 23 pairs of models. Under them: a bigger gain on stored data did not go with a bigger gain for the business.", panel: scene("abWhy", 1) },
         { say: "The A/B test can miss too. OpenAI’s test set and a small A/B test both looked fine for one update.\nThen OpenAI took the update back.", pic: "An update passes the test set and the small A/B test. Later, an arrow goes back to the version before.", panel: scene("abWhy", 2) },
         { say: "The model had become too ready to agree with its user: [[sycophancy|sycophancy]].\nThe A/B test had no good number for it.", pic: "A user says something wrong, and the reply agrees. The A/B test has no row for it.", panel: scene("abWhy", 3) },
         { say: "Say the A/B test says ship, but one must-pass case fails.\nWhich one wins?", pic: "An A/B result that says “ship” next to a failed must-pass case with a cross, and a question mark between them.", panel: scene("abWhy", 4) },
@@ -175,7 +174,7 @@ export const lesson: Lesson = {
       id: "hash", kind: "show", title: "Which group is this user?",
       keep: "Hash the test name with the user id, and keep the remainder after dividing by 100. Then a user always gets the same group.",
       beats: [
-        { say: `How does the app know, at each chat, which group ${ANA.name} is in?\nIt could save a list, or work it out again each time.`, pic: `A chat of ${ANA.name} with a question mark for its group. A list of users with their groups is crossed out.`, panel: scene("abHash", 0) },
+        { say: `How does the app know, at each chat, which group ${ANA.name} is in?\nIt could save a list, or work it out again each time.`, pic: `A chat of ${ANA.name} with a question mark for its group. Under it stand two ways side by side: a saved list, and working the group out each time.`, panel: scene("abHash", 0) },
         { say: "A [[hash|hash]] is a code that a program computes from a text. Read as a number, it looks random.\nThe same text always gives the same number.", pic: "A text goes into a box, “hash”, and a long number comes out. The same text goes in again, and the same number comes out.", panel: scene("abHash", 1) },
         { say: `Join the test name and an id that stays, such as the account: “${HASH.test}” and “${H1.user}”.\nHash this text, and keep what is left after dividing the number by 100.`, pic: `The texts “${HASH.test}” and “${H1.user}” join into one, go into the hash, and out comes a number. Of it, the remainder after dividing by 100 is kept.`, panel: scene("abHash", 2) },
         { say: `That remainder lies from 0 to 99: for ${H1.user} ${H1.number}, for ${H2.user} ${H2.number}. From ${HASH.split} up gets the new version.\nSo ${H2.user} gets the variant, and ${H1.user} the control.`, pic: `A line from 0 to 99 with a border at ${HASH.split}. ${H1.user} at ${H1.number} lies below it, in the control, and ${H2.user} at ${H2.number} above it, in the variant.`, panel: scene("abHash", 3) },
@@ -203,7 +202,7 @@ export const lesson: Lesson = {
         { say: `This is the standard error of the gap: how far luck moves it.\nGo 2 of them down and up from ${REAL.gap} points: about ${REAL.low} to ${REAL.high}.`, pic: `A line with 0 and the gap of ${REAL.gap} points. A range reaches from ${REAL.low} to ${REAL.high} points.`, panel: scene("abRange", 3) },
         { say: "As a formula: √(old × (1 − old) ÷ users + new × (1 − new) ÷ users).\nThe range is the gap ± 2 times this.", pic: "The formula, with the old share and the new share, and under it the gap ± 2 times its value.", panel: scene("abRange", 4) },
         { say: "This range is a [[confidence-interval|confidence interval]]. All of it above 0: the variant is better, and the gap is [[significant|statistically significant]].\nAll below 0: it is worse.", pic: "Two ranges on a line with 0: one above it, “better”, and one below it, “worse”.", panel: scene("abRange", 5) },
-        { say: "This one crosses 0: can’t tell, which is not the same as equal.\nThe formula needs about 10 solved and 10 unsolved users in each group.", pic: "The range across 0, with the label “can’t tell”. Under it, a group with at least 10 ticks and 10 crosses.", panel: scene("abRange", 6) },
+        { say: "This one crosses 0: can’t tell, which is not the same as equal.\nThe formula needs about 10 solved and 10 unsolved users in each group.", pic: "The range across 0, with the label “can’t tell”. Under it, a group with about 10 ticks and 10 crosses.", panel: scene("abRange", 6) },
       ],
     },
     {
@@ -238,7 +237,7 @@ export const lesson: Lesson = {
       keep: "With a few hundred users, only a large gap gets past luck, so a test can’t judge a small change.",
       beats: [
         { say: `Say only 300 users come in ${PEEK.days / 7} weeks, so each group has ${FEW.each}.\nLuck then moves the gap by about ${FEW.range.toFixed(0)} points each way.`, pic: `Two groups of ${FEW.each} users, and the range of ${FEW.range.toFixed(0)} points down and up.`, panel: scene("abFew", 0) },
-        { say: `A true gain of ${SIZE.gain} points shows in fewer than 1 test in 10.\nA true gain of ${FEW.big - SOLVED} points shows in about ${Math.round(FEW.seen / 10)} in 10.`, pic: `Two rows of 10 tests. A gain of ${SIZE.gain} points shows in fewer than 1, and a gain of ${FEW.big - SOLVED} points in about ${Math.round(FEW.seen / 10)}.`, panel: scene("abFew", 1) },
+        { say: `A true gain of ${SIZE.gain} points shows in fewer than 1 test in 10.\nA true gain of ${FEW.big - SOLVED} points shows in about ${Math.round(FEW.seen / 10)} in 10.`, pic: `Two grids of 100 tests. A gain of ${SIZE.gain} points shows in ${Math.round(FEW.small)} of them, and a gain of ${FEW.big - SOLVED} points in ${FEW.seen}.`, panel: scene("abFew", 1) },
         { say: "With so few users, only a large gap gets past luck. So if a small change still wins, it was lucky.\nThe gain that you see is much larger than the true gain.", pic: "A winner from a test with few users, with a gain that is drawn far larger than the true one.", panel: scene("abFew", 2) },
         { say: "So for a small change, run no A/B test: keep the test set and read replies, or ask a few users who agreed to try it.\nThey can show that something breaks, but not that nothing does.", pic: "A test set, a person who reads replies, and a few users who try the new version.", panel: scene("abFew", 3) },
       ],
@@ -285,9 +284,9 @@ export const lesson: Lesson = {
       keep: "Each day, stop only for serious harm or a gap of 3 standard errors. Read the guards once at the end, with the main number.",
       beats: [
         { say: `But a bug can’t wait ${PEEK.days} days, so you look at the guards each day.\nA guard moves by luck too, so this is peeking as well.`, pic: "A calendar with a look on each day at one guard, which moves up and down.", panel: scene("abGuards", 0) },
-        { say: `Say ${GUARD.bad}% of replies hold an empty promise in both versions, with ${GUARD.graded} graded a day in each.\nStop when the new one is over ${GUARD.line}%, and luck alone stops ${GUARD.fixed} of 100 simulated tests.`, pic: `A guard line at ${GUARD.line}% that a share of ${GUARD.bad}% crosses by luck. ${GUARD.fixed} of 100 tests have a stop sign.`, panel: scene("abGuards", 1) },
-        { say: `So stop only when the new version is worse by more than ${GUARD.errors} standard errors, as in monitoring.\nThen about ${GUARD.wide} of 100 such tests stops.`, pic: `A wider limit, ${GUARD.errors} standard errors above the old version, that narrows each day. ${GUARD.wide} of 100 tests has a stop sign.`, panel: scene("abGuards", 2) },
-        { say: `A real rise from ${GUARD.bad}% to ${GUARD.worse}% is still found by day ${GUARD.by_day} in ${GUARD.found} of 100 tests.\nOne reply with serious harm is enough too: read it, and stop.`, pic: `The share of the new version leaves the limit before day ${GUARD.by_day}. Next to it, one reply with a warning mark and a stop sign.`, panel: scene("abGuards", 3) },
+        { say: `Say ${GUARD.bad}% of replies hold an empty promise in both versions, with ${GUARD.graded} graded a day in each.\nStop when the new one is over ${GUARD.line}%, and luck alone stops ${GUARD.fixed} of 100 simulated tests.`, pic: `A guard line at ${GUARD.line}% that a share of ${GUARD.bad}% crosses by luck. ${GUARD.fixed} of 100 squares are filled: tests that stop.`, panel: scene("abGuards", 1) },
+        { say: `So stop only when the new version is worse by more than ${GUARD.errors} standard errors, as in monitoring.\nThen about ${GUARD.wide} of 100 such tests stops.`, pic: `A wider limit, ${GUARD.errors} standard errors above the old version, that narrows each day. ${GUARD.wide} of 100 squares is filled: a test that stops.`, panel: scene("abGuards", 2) },
+        { say: `A real rise from ${GUARD.bad}% to ${GUARD.worse}% is still found by day ${GUARD.by_day} in ${GUARD.found} of 100 tests.\nOne reply with serious harm is enough too: read it, and stop.`, pic: `The share of the new version leaves the limit before day ${GUARD.by_day}, and ${GUARD.found} of 100 squares are filled. Under them, one reply with a warning mark and a stop sign.`, panel: scene("abGuards", 3) },
       ],
     },
     {
