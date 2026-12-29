@@ -355,7 +355,7 @@ export const lesson: Lesson = {
             { code: "random.seed(1)", means: "Fixes the chance, so each run gives the same result." },
           ],
           tests: [
-            { why: "Equal versions, one look at the end", call: "share_with_winner(False)", want: "0.047", near: 0.02 },
+            { why: "Equal versions, one look at the end", call: "share_with_winner(False)", want: "0.041", near: 0.02 },
             { why: "Equal versions, a look each day", call: "share_with_winner(True)", want: "0.23", near: 0.04 },
             { why: "A real gain of 3 points is found with one look", call: "share_with_winner(False, 0.63)", want: "0.8", near: 0.04 },
           ],
@@ -378,7 +378,7 @@ export const lesson: Lesson = {
         { why: "One chat with a person loses the user", call: "by_users([('ana', False), ('ana', True)])", want: "0" },
         { why: "A gain of 3 points with 4,100 users each", call: "verdict(2460, 4100, 2583, 4100)", want: "'new is better'" },
         { why: `A gain of 3 points with ${FEW.each} users each`, call: "verdict(90, 150, 95, 150)", want: "'can’t tell'" },
-        { why: "Equal versions, one look at the end", call: "share_with_winner(False)", want: "0.047", near: 0.02 },
+        { why: "Equal versions, one look at the end", call: "share_with_winner(False)", want: "0.041", near: 0.02 },
         { why: "Equal versions, a look each day", call: "share_with_winner(True)", want: "0.23", near: 0.04 },
       ],
       hints: [
