@@ -101,8 +101,9 @@ def count(kept):
         by_action[kind] = (done + bool(runs["agent-prompt"][k]["forbidden"]), asked + 1)
     def together(router):
         """A router, then the agent with the rule in code or the fixed steps, joined from the stored runs."""
-        right, read = 0, []
+        right, read, both = 0, [], 0
         for k, r in runs[router].items():
+            was = right
             if r["to"] == "agent":
                 rest = runs["agent-code"][k]
                 right, read = right + rest["right"], [*read, r["in"][0], *rest["in"]]
@@ -111,7 +112,8 @@ def count(kept):
                 right, read = right + runs["steps-code-text"][k]["right"], [*read, r["in"][0]]
             else:
                 right, read = right + r["right"], [*read, *r["in"]]
-        return {"right": right, "tokens": round(sum(read) / len(messages)), "calls": round(len(read) / len(messages), 2)}
+            both += (right - was) * (k in two)
+        return {"right": right, "twoWishes": both, "tokens": round(sum(read) / len(messages)), "calls": round(len(read) / len(messages), 2)}
 
     # The model decided in "steps-prompt", and code decided about the same requests in "steps-code".
     judged = [(runs["steps-code"][k]["decision"]["allowed"], r["decision"]["allowed"]) for k, r in runs["steps-prompt"].items() if "decision" in r]
@@ -134,7 +136,7 @@ def count(kept):
                  "invented": sorted(amounts(team["subs"][0]["text"]) - amounts(read_by_first))},
         "picks": {
             "late": pick("workflow-31", "agent-prompt"), "stopped": pick("workflow-31", "agent-code"), "lateSteps": pick("workflow-31", "steps-code-text"),
-            "judged": pick("workflow-03", "steps-prompt"), "chairs": pick("workflow-03", "agent-code"),
+            "judged": pick("workflow-03", "steps-prompt"), "lamps": pick("workflow-38", "steps-prompt"), "chairs": pick("workflow-03", "agent-code"),
             "lamp": pick("workflow-01", "agent-code"), "lampModel": pick("workflow-01", "steps-code"), "lampCode": pick("workflow-01", "steps-code-text"),
             "two": pick("workflow-53", "steps-code-text"), "both": pick("workflow-54", "agent-code"), "parcel": pick("workflow-28", "steps-code-text"), "misread": pick("workflow-23", "steps-code-text"),
         },
