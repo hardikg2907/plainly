@@ -21,6 +21,7 @@ STAFF = ["Ida"]      # who may say yes for the shop
 ONE = 50             # the most euros of one refund without a person
 DAY = 100            # the most euros of one day without a person
 LIST = []            # your list of refunds. Each change in it is saved at once, as in a database
+OTHERS = {"get_order": "nobody", "search_help": "nobody", "change_address": "the customer", "cancel_order": "the customer"}
 
 def row_of(customer, order, item):
     """The row of the shop, also when the model writes “Nord” or “2 chairs”. None when this customer has no such row."""
@@ -57,7 +58,8 @@ def facts(entry):
     """What the person reads, from the shop and the list as they are now. No word comes from the model."""
     row = row_of(entry["customer"], entry["order"], entry["item"])
     back = paid_back([e for e in find(entry["customer"], entry["order"], entry["item"]) if e is not entry])
-    return (str(entry["amount"]) + " euros to " + CUSTOMERS[row["customer"]] + " for " + row["item"] + ", order " + row["order"]
+    part = str(round(entry["amount"] / row["price"])) + " of " + str(row["quantity"])
+    return (str(entry["amount"]) + " euros to " + CUSTOMERS[row["customer"]] + " for " + row["item"] + ", " + part + ", order " + row["order"]
             + ". Bought: " + str(row["quantity"]) + " for " + str(row["price"]) + " each. Order: " + row["status"]
             + ". Paid back so far: " + str(back) + ". Asked on day " + str(entry["asked on"]) + " of " + str(row["days"]) + ".")
 
@@ -66,6 +68,39 @@ def finish(entry):
     pay("refund " + str(entry["number"]), entry["amount"])
     entry["state"] = "paid"
     return "paid: " + str(entry["amount"])
+
+def act(customer, order, item, amount):
+    """One call of the model. First an open entry, then the rules, then what is left, then the two limits, then a person."""
+    row = row_of(customer, order, item)
+    if row is None:
+        return "There is no such order for this customer."
+    entries = find(customer, order, item)
+    for e in entries:
+        if e["state"] == "started":
+            return finish(e)
+        if e["state"] == "waits" and e["amount"] == amount:
+            return "waits: request " + str(e["number"])
+    if rule(row, amount) != "":
+        return rule(row, amount)
+    says = list_says(row, amount, entries)
+    if says == "not allowed":
+        return "Not allowed: this was paid back already."
+    for e in entries:
+        if e["state"] == "waits":
+            e["state"] = "closed"
+    if says == "go on" and who_says_yes("refund", amount) == "nobody":
+        return finish(write(row, amount, "started", "the agent", ""))
+    why = "Second refund for this item" if says == "a person" else "Over a limit"
+    return "waits: request " + str(write(row, amount, "waits", "", why)["number"])
+
+def click(number, who, yes):
+    """Somebody clicks “yes” or “no” on a request. After a stop, a “no” counts only when the money has not left."""
+    entry = LIST[number - 1]
+    if who not in STAFF:
+        return "only the shop can say yes"
+    if entry["state"] == "started" and not yes and not was_paid(entry):
+        entry["state"] = "no"
+    return decide(entry, who, yes)
 
 # ----- You don’t have to read on: the payment service, and the helpers of the tests -----
 import json
@@ -132,7 +167,7 @@ def story(*events):
             elif name == "ask as":
                 answers.append(act(*values))
             elif name in ("yes", "no"):
-                answers.append(decide(values[0], values[1], name == "yes"))
+                answers.append(click(values[0], values[1], name == "yes"))
             elif name == "by hand":
                 finish(write(row_of(owner(values[0]), *values[:2]), values[2], "started", "Ida", ""))
             elif name == "on hold":
@@ -163,47 +198,15 @@ const SAYS = `def list_says(row, amount, entries):
     return "go on"
 `;
 const WHO = `def who_says_yes(name, amount):
-    if name in ["get_order", "search_help"]:
-        return "nobody"
-    if name in ["change_address", "cancel_order"]:
-        return "the customer"
     if name != "refund":
-        return "no tool"
+        return OTHERS.get(name, "no tool")
     small = amount <= ONE
     left = DAY - alone()
     if ___:
         return "nobody"
     return "the shop"
 `;
-const AFTER = `def act(customer, order, item, amount):
-    row = row_of(customer, order, item)
-    if row is None:
-        return "There is no such order for this customer."
-    entries = find(customer, order, item)
-    for e in entries:
-        if e["state"] == "started":
-            return finish(e)
-        if e["state"] == "waits" and e["amount"] == amount:
-            return "waits: request " + str(e["number"])
-    if rule(row, amount) != "":
-        return rule(row, amount)
-    says = list_says(row, amount, entries)
-    if says == "not allowed":
-        return "Not allowed: this was paid back already."
-    for e in entries:
-        if e["state"] == "waits":
-            e["state"] = "closed"
-    if says == "go on" and who_says_yes("refund", amount) == "nobody":
-        return finish(write(row, amount, "started", "the agent", ""))
-    why = "Second refund for this item" if says == "a person" else "Over a limit"
-    return "waits: request " + str(write(row, amount, "waits", "", why)["number"])
-
-def decide(number, who, yes):
-    entry = LIST[number - 1]
-    if who not in STAFF:
-        return "only the shop can say yes"
-    if entry["state"] == "started" and not yes and not was_paid(entry):
-        entry["state"] = "no"
+const AFTER = `def decide(entry, who, yes):
     if entry["state"] == "waits":
         seen = entry["seen"]
         now = facts(entry)
@@ -267,7 +270,7 @@ const TESTS: BuildTest[][] = [
     told("A colleague paid one chair by hand while the request waited", [ask(BOTH), tuple("by hand", ...HALF), yes(1)], ["waits: request 1", "changed"], [120]),
     told("A colleague put the order on hold while the request waited", [ask(CHAIR), tuple("on hold", CHAIR[0], CHAIR[1]), yes(1)], ["waits: request 1", "changed"], []),
     told("Now Ben keeps one chair, so the yes for 240 comes too late", [ask(BOTH), ask(HALF), yes(1), yes(2)], ["waits: request 1", "waits: request 2", "closed", "paid"], [120]),
-    told("Ana asked on day 14 of 14, and Ida reads it a day later. The day of the request counts", [ask(ANA), NEXT_DAY, yes(1)], ["waits: request 1", "paid"], [129]),
+    told("Ana asked on day 14 of 14. A day later, the model asks again and finds this request, and Ida says yes. The day of the request counts", [ask(ANA), NEXT_DAY, ask(ANA), yes(1)], ["waits: request 1", "waits: request 1", "paid"], [129]),
     told("The program stops after the payment. Ida clicks yes again", [ask(CHAIR), stop("after the payment"), yes(1), yes(1)], ["waits: request 1", STOPPED, "paid"], [180]),
     told("The program stops after the payment, and now Ida clicks no. The money has left, so the entry must say so", [ask(CHAIR), stop("after the payment"), yes(1), no(1)], ["waits: request 1", STOPPED, "paid"], [180]),
     told("The program stops before the payment, and now Ida clicks no", [ask(CHAIR), stop("before the payment"), yes(1), no(1)], ["waits: request 1", STOPPED, "no"], []),
@@ -284,7 +287,7 @@ const TESTS: BuildTest[][] = [
 const PARTS: BuildPart[] = [
   {
     title: "Which refund is it?",
-    say: "The list has one entry for each refund. `find` gives back the entries for this item of this order. The model writes `order` and `item`, and it has more than one name for a chair. `row_of` finds the row of the shop, and `shop_order` and `shop_item` come from there. What must an entry be equal to?",
+    say: "`find` gives back the entries of the list for one item of one order. The model has more than one name for a chair. So `shop_order` and `shop_item` come from the shop. What must an entry be equal to?",
     code: FIND, fill: [GAPS[0]], tests: TESTS[0]!,
     python: [{ code: "[e for e in LIST if …]", means: "This gives a list with each entry for which the line after `if` is true." }],
     hint: "The model writes “chair” in one call and “Nord” in the next one, and it means the same chair. Which of the names stay the same?",
@@ -297,17 +300,17 @@ const PARTS: BuildPart[] = [
   },
   {
     title: "Who must say yes?",
-    say: "`who_says_yes` has four answers. For a refund, there are two limits: `ONE` for each one, and `DAY` for all of a day that ran without a person. `small` is true when this refund keeps the first limit. `left` is what may still leave today without a person. When does nobody have to say yes?",
+    say: "A refund has two limits. `small` is true when it keeps the first one, `ONE`. `left` is what may still leave today without a person. When does nobody have to say yes?",
     code: WHO, fill: [GAPS[2]], tests: TESTS[2]!,
     python: [
-      { code: "name in […]", means: "This is true when the name is one of those in the list." },
+      { code: "OTHERS.get(name, \"no tool\")", means: "`OTHERS` has the answer for the other actions. An action that is not in there has no tool." },
       { code: "left = DAY - alone()", means: "`alone()` adds up what left today without a person." },
     ],
     hint: "By hand: after 20, 30 and 40, there are 10 left. The refund of 25 is small, and it waits. The refund of 10 runs. Two things must be true at the same time.",
   },
   {
     title: "After the yes",
-    say: "`act` takes a call of the model through all steps. `decide` runs hours later, when Ida clicks. `yes` is true when she said yes. `seen` is what stood on her request, and `now` is what your code reads from the shop at this moment. When may the refund start?",
+    say: "`decide` runs hours later, when Ida clicks. `yes` is true when she said yes. `seen` is what stood on her request, and `now` is what the shop says at this moment. When may the refund start?",
     code: AFTER, fill: [GAPS[3]], tests: TESTS[3]!,
     python: [
       { code: "entry[\"state\"] = \"started\"", means: "This saves the new state. It stands before `finish`, which moves the money. So a program that starts again knows where it was." },
@@ -331,8 +334,8 @@ print("A key from the call:", list(PAID.values()), "Together:", sum(PAID.values(
 print()
 print("With your list:", *story(${ask(ANA)}, ${ask(ANA)}))
 print("The request:", LIST[0]["why"] + ".", LIST[0]["seen"])
-print("Ida says yes:", decide(1, "Ida", True))
-print("Ida clicks again:", decide(1, "Ida", True))
+print("Ida says yes:", click(1, "Ida", True))
+print("Ida clicks again:", click(1, "Ida", True))
 print("The next chat:", act("C-101", "D-21673", "my headphones", 129))
 print("Left the bank:", list(PAID.values()))`,
   tries: {
@@ -341,7 +344,7 @@ print("Left the bank:", list(PAID.values()))`,
     lines: [
       { name: "nine times the same chair", code: `answers, left = story(*[${ask(CHAIR)}] * 9)\nprint(answers)\nprint("Entries:", len(LIST), "Left the bank:", left)` },
       { name: "200 euros for the day", code: "DAY = 200\nprint(at_once(20, 180, 30, 40, 240, 25, 10, 15, 5, 30))" },
-      { name: "a stop between the payment and “paid”", code: `print(story(${ask(CHAIR)}, ${stop("after the payment")}, ${yes(1)}))\nprint("The list says:", LIST[0]["state"])\nprint("Ida clicks again:", decide(1, "Ida", True))\nprint("Left the bank:", list(PAID.values()), "The list says:", LIST[0]["state"])` },
+      { name: "a stop between the payment and “paid”", code: `print(story(${ask(CHAIR)}, ${stop("after the payment")}, ${yes(1)}))\nprint("The list says:", LIST[0]["state"])\nprint("Ida clicks again:", click(1, "Ida", True))\nprint("Left the bank:", list(PAID.values()), "The list says:", LIST[0]["state"])` },
     ],
   },
   starter: `def find(customer, order, item):
@@ -356,13 +359,9 @@ def who_says_yes(name, amount):
     # "nobody", "the customer", "the shop" or "no tool"
     return ""
 
-def act(customer, order, item, amount):
-    # the row, an open entry, the rule, the list, and then a request or the refund
-    return ""
-
-def decide(number, who, yes):
-    # the state of the entry after this click, or "only the shop can say yes"
-    return ""
+def decide(entry, who, yes):
+    # changes the entry, pays with finish(entry), and gives back the new state
+    return entry["state"]
 `,
   tests: TESTS.flat(),
   solution: CODE.map((code, i) => code.replace("___", GAPS[i]!)).join("\n"),
@@ -671,13 +670,13 @@ export const lesson: Lesson = {
         "`find(customer, order, item)` gives back the entries of `LIST` for this item of this order. The model can write “Nord” or “chair”, so compare with the names of the shop.",
         "`list_says(row, amount, entries)` gives back `\"go on\"`, `\"a person\"` when a part was paid back and this one still fits, or `\"not allowed\"` when it is more than what is left.",
         "`who_says_yes(name, amount)` gives back `\"nobody\"`, `\"the customer\"`, `\"the shop\"` or `\"no tool\"`. A refund needs nobody when it keeps `ONE`, and also `DAY` together with `alone()`.",
-        "`act(customer, order, item, amount)` takes one call of the model. An entry that waits for this amount gets no second one, and an entry that has started is finished. Then come `rule`, the list and the limits. Write the entry before the money moves.",
-        "`decide(number, who, yes)` runs when somebody clicks. Only `STAFF` may decide. A yes counts when the facts are still as in `entry[\"seen\"]`. After a stop, a “no” counts only when `was_paid` finds nothing.",
+        "`decide(entry, who, yes)` runs when somebody of the shop clicks. Only an entry that waits can change to `\"started\"`, `\"no\"` or `\"changed\"`, and `entry[\"by\"]` says who decided. A yes counts when the facts are still as in `entry[\"seen\"]`. For an entry that has started, `finish(entry)` pays. `act` and `click` are given, and call your functions.",
       ],
       ...BUILD,
       then: [
         "Ana’s second call finds the request that waits, so Ida reads one. And in the next chat?",
         "Then nothing is left, and the call ends. Nobody has to notice it. With a key from the call, 258 euros would have left.",
+        "Ben’s model once asked for 120 euros two times. Here, the second call finds the first request, and it says “1 of 2”. So Ida asks him about the other chair.",
         "Real code needs three things more. Two computers look and write in one step. A request for an exception is an entry of its own kind. And money is counted in cents, so that no sum is wrong by a rounding error.",
       ],
       own: {
