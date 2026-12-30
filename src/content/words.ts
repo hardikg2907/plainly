@@ -57,7 +57,7 @@ export const WORDS: Word[] = [
   { id: "precision", name: "Precision@k", text: "How many of the first k results are right, as a share of k. Recall asks if the right ones were found, and precision asks how much else came with them." },
   { id: "mrr", name: "MRR", text: "Mean reciprocal rank. 1 ÷ rank of the right result: 1 for rank 1, 1/2 for rank 2, 1/3 for rank 3. Then the average over all queries." },
   { id: "grounded", name: "Grounded answer", text: "An answer that says only what the given pages say." },
-  { id: "trace", name: "Trace", text: "A saved record of each step that one question took: what the search found, the prompt that was sent and the answer." },
+  { id: "trace", name: "Trace", text: "A saved record of each step that one question took: what the search found, the prompt that was sent and the answer. For an agent, it holds each call and its result." },
   { id: "prompt-injection", name: "Prompt injection", text: "A text that gives the model orders, for example inside a page that the search found. The model may obey it, and not your instructions." },
   { id: "faithfulness", name: "Faithfulness", text: "Whether every claim in an answer is backed by the pages that the model was given." },
   { id: "llm-judge", name: "LLM judge", text: "A language model that checks the answers of another one, for example if a page backs every claim. It makes mistakes, so a person checks some of its work." },
@@ -292,5 +292,12 @@ export const WORDS: Word[] = [
   { id: "strict-mode", name: "Strict mode", text: "A setting for a tool. The program then keeps the values of a call in the form of the schema. It does not make the values right." },
   { id: "parallel-tool-calls", name: "Parallel tool calls", text: "Several tool calls in one reply. Each one needs its own result, and your code decides if they run at the same time." },
   { id: "tool-search", name: "Tool search", text: "The model gets one tool that searches the others. Only the definitions that it finds go into the prompt." },
+  { id: "agent", name: "Agent", text: "A model that uses tools in a loop. It reads each result, and decides the next call or the answer. The loop is its agent loop." },
+  { id: "agent-step", name: "Step (of an agent)", text: "One call of the model in the loop, with the tools that its reply asks for. The answer at the end is a step too." },
+  { id: "harness", name: "Harness", text: "The program around the model of an agent. It says which tools exist, runs each call, writes the results, sends the messages, and ends the run." },
+  { id: "step-limit", name: "Step limit", text: "The most calls of the model that one run may make. The harness counts them, so the run ends whatever the model wants." },
+  { id: "token-budget", name: "Token budget", text: "The most tokens that all steps of one run may read together. Also written as a limit in money." },
+  { id: "turn", name: "Turn (of an agent)", text: "Another name for a step in many programs for agents: one call of the model. In a chat, a turn is a message with its answer." },
+  { id: "react", name: "ReAct", text: "A way of prompting from 2022. The model writes a thought, then an action, then it reads the result, and goes on like this." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

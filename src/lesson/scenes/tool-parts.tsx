@@ -3,7 +3,7 @@ import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { End } from "./api-parts";
 import { Col } from "./json-parts";
-import { now, wait } from "./shapes";
+import { now, range, wait } from "./shapes";
 
 // What the lessons on agents draw: a customer who is logged in, a tool call, its result, a list of tools, and the round between your code and the model.
 // The chat of the customer stands at the top. The database and your code are always at the left, and the model at the right.
@@ -55,7 +55,7 @@ export const CallLine = ({ tool, input = {}, lit = [], on, old, sign, id, classN
   <p {...now(!!on)} className={cn("flex w-fit max-w-full items-start gap-[0.5em] rounded-md border bg-card px-[0.6em] py-[0.25em] text-left", old && "text-muted-foreground", on && LIT, ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
     <code className={cn(MONO, "min-w-0")}>
       {id ? <span className="text-muted-foreground">{id} </span> : null}
-      {tool}(<wbr />
+      {tool}({Object.keys(input).length ? <wbr /> : null}
       {Object.entries(input).map(([name, value], i) => (
         <Fragment key={name}>
           {i ? <>, <wbr /></> : null}{name}:{" "}
@@ -91,14 +91,14 @@ export const ToolList = ({ tools, title, className }: { tools: ToolRow[]; title?
   </div>
 );
 
-const Arrow = ({ way, ms = 0 }: { way: "right" | "left"; ms?: number }) => (
+export const Arrow = ({ way, ms = 0 }: { way: "right" | "left"; ms?: number }) => (
   <span aria-hidden="true" className="relative block h-[0.7em] w-full">
     <span className={cn("sc-bar absolute inset-x-0 top-[0.3em] h-[2px] bg-foreground", way === "left" && "!origin-right")} style={wait(ms)} />
     <span className={cn("sc-fade absolute top-[0.05em] border-y-[0.3em] border-y-transparent", way === "right" ? "right-0 border-l-[0.5em] border-l-foreground" : "left-0 border-r-[0.5em] border-r-foreground")} style={wait(ms + 300)} />
   </span>
 );
 
-const DatabaseBox = ({ on }: { on?: boolean }) => <End on={on} className="flex items-center gap-[0.3em] !px-[0.45em]"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" /><span className="t-small">Database</span></End>;
+export const DatabaseBox = ({ on }: { on?: boolean }) => <End on={on} className="flex items-center gap-[0.3em] !px-[0.45em]"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" /><span className="t-small">Database</span></End>;
 
 /** What stands in your code. It begins exactly under the box "Your code" of a `Stage`. */
 export const InCode = ({ children, className }: { children: ReactNode; className?: string }) => (
@@ -119,7 +119,8 @@ const NoWay = () => (
 );
 
 /**
- * The database, your code and the model, always in these places. `way` sends something between your code and the model, and `shut` crosses that way out.
+ * The database, your code and the model, always in these places. `way` sends something between your code and the model, and `shut` stops it.
+ * The line starts at the one who acts. So with `way` left, it comes from the model, and the cross stands before your code.
  * `barred` draws another thing under the row: the model can't reach the database.
  * `read` says if your code reads the database now, and `apart` leaves out the line between your code and the model.
  */
@@ -131,7 +132,7 @@ export const Stage = ({ way, label, read, shut, barred, apart, on, model = "Mode
       <End on={on === "code"} className="flex items-center !px-[0.5em] whitespace-nowrap">Your code</End>
       <span className="flex min-w-0 flex-1 flex-col items-center justify-center px-[0.15em]">
         {label ? <span key={`label-${way}`} className="sc-fade t-small text-center leading-tight font-semibold">{label}</span> : null}
-        {shut ? <span className="flex w-full items-center"><span aria-hidden="true" className="h-[2px] flex-1 bg-foreground" /><XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp size-[1.5em] text-bad" /><span aria-hidden="true" className="flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /></span>
+        {shut ? <span className={cn("flex w-full items-center", way === "left" && "flex-row-reverse")}><span aria-hidden="true" className={cn("h-[2px] bg-foreground", way === "left" ? "flex-[3]" : "flex-1")} /><XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp size-[1.5em] text-bad" /><span aria-hidden="true" className="flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /></span>
           : way ? <Arrow key={`arrow-${way}`} way={way} /> : apart ? null : <span aria-hidden="true" className="w-full border-t-[1.5px] border-dashed border-muted-foreground" />}
       </span>
       <End on={on === "model"} className="flex items-center !px-[0.5em]"><span>{model}</span></End>
@@ -140,9 +141,9 @@ export const Stage = ({ way, label, read, shut, barred, apart, on, model = "Mode
   </div>
 );
 
-/** "ask" goes to the model, "reply" comes back, and "run" is what your code does by itself. `count` is a number in a circle, to count the calls or the runs. */
-export interface Move { kind: "ask" | "reply" | "run"; text: ReactNode; on?: boolean; count?: number }
-const Count = ({ n }: { n: number }) => <b className="sc-stamp -my-[0.2em] inline-grid size-[1.5em] shrink-0 place-items-center rounded-full bg-foreground font-sans font-semibold text-background">{n}</b>;
+/** "ask" goes to the model, "reply" comes back, and "run" is what your code does by itself: it runs a tool, or with `only` it only checks. `count` is a number in a circle, to count the calls or the runs. */
+export interface Move { kind: "ask" | "reply" | "run"; text: ReactNode; on?: boolean; only?: boolean; count?: number }
+export const Count = ({ n }: { n: ReactNode }) => <b className="sc-stamp -my-[0.2em] inline-grid size-[1.5em] shrink-0 place-items-center rounded-full bg-foreground font-sans font-semibold text-background">{n}</b>;
 /**
  * The round between your code and the model, from top to bottom. Two calls to the model with a run between them are one round.
  * With `fold`, a phone shows "..." for that many moves at the start, because eight moves and a chat do not fit there.
@@ -155,7 +156,7 @@ export const Round = ({ moves, fold = 0, className }: { moves: Move[]; fold?: nu
       {fold ? <p className="t-small text-center text-muted-foreground min-[900px]:hidden">...</p> : null}
       {moves.map((m, i) => (m.kind === "run" ? (
         <p key={i} {...now(!!m.on)} className={cn("t-small relative z-1 ml-[0.4em] flex w-fit max-w-[86%] items-center gap-[0.35em] rounded-md border bg-card px-[0.5em] py-[0.2em] text-left", m.on && cn(LIT, "sc-in"), i < fold && "max-[899px]:hidden")}>
-          <DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em] shrink-0" /><span className="min-w-0">{m.text}</span>
+          {m.only ? null : <DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em] shrink-0" />}<span className="min-w-0">{m.text}</span>
         </p>
       ) : (
         <div key={i} {...now(!!m.on)} className={cn("mx-[3.2em] text-center", i < fold && "max-[899px]:hidden")}>
@@ -166,3 +167,16 @@ export const Round = ({ moves, fold = 0, className }: { moves: Move[]; fold?: nu
     </div>
   </div>
 );
+
+/** One square for each case. "full" and "dot" are two kinds that count, "lines" is a third kind, and "no" is empty. */
+export type Square = "full" | "dot" | "lines" | "no";
+const FILL: Record<Square, string> = { dot: "border-foreground bg-foreground text-background", full: "border-foreground bg-foreground", lines: "border-foreground [background-image:repeating-linear-gradient(135deg,var(--foreground)_0_1px,transparent_1px_4px)]", no: "border-muted-foreground bg-card" };
+export const Squares = ({ list, small, className }: { list: Square[]; small?: boolean; className?: string }) => (
+  <span aria-hidden="true" className={cn("grid w-full gap-[0.25em]", small ? "grid-cols-20" : "grid-cols-10", className)}>
+    {list.map((k, i) => <i key={i} className={cn("sc-in grid aspect-square place-items-center rounded-[0.2em] border-[1.5px]", !small && "max-h-[1.7em] w-full", FILL[k])} style={wait(i * 12)}>{k === "dot" ? <span className="size-[35%] rounded-full bg-background" /> : null}</i>)}
+  </span>
+);
+export const Key = ({ kind, children }: { kind: Square; children: ReactNode }) => (
+  <p className="t-small flex items-center gap-[0.45em] text-left"><i aria-hidden="true" className={cn("grid size-[1.1em] shrink-0 place-items-center rounded-[0.2em] border-[1.5px]", FILL[kind])}>{kind === "dot" ? <span className="size-[0.4em] rounded-full bg-background" /> : null}</i>{children}</p>
+);
+export const many = (n: number, k: Square) => range(n).map(() => k);

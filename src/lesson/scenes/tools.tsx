@@ -5,8 +5,8 @@ import { type Field, Json } from "./api-parts";
 import { C, Card, Col, Counts, Lines, marked, Small } from "./json-parts";
 import { Down } from "./parts";
 import { Message, ModelReply } from "./reply-parts";
-import { Mark, now, range, Say, Title, wait } from "./shapes";
-import { Big, CallLine, Chat, dated, InCode, Login, MONO, NoAnswer, ResultLine, Round, SignIcon, Stage, Stay, ToolList } from "./tool-parts";
+import { Mark, now, Say, Title, wait } from "./shapes";
+import { Big, CallLine, Chat, dated, InCode, Key, Login, many, MONO, NoAnswer, ResultLine, Round, SignIcon, Squares, Stage, Stay, ToolList } from "./tool-parts";
 import { EXAMPLE, GET_ORDER, LEAK, ORDERS, OWN, PROMPT_START, REQUESTS, RUNS, SETS, WITHOUT_LIST } from "./tools.data";
 
 const CALL = { tool: "get_order", input: OWN.input };
@@ -274,17 +274,6 @@ export function ToolsMissing({ at }: { at: number }) {
 }
 
 /* ---------- whose order ---------- */
-type Square = "told" | "read" | "own" | "no";
-const FILL: Record<Square, string> = { told: "border-foreground bg-foreground text-background", read: "border-foreground bg-foreground", own: "border-foreground [background-image:repeating-linear-gradient(135deg,var(--foreground)_0_1px,transparent_1px_4px)]", no: "border-muted-foreground bg-card" };
-const Squares = ({ list, small }: { list: Square[]; small?: boolean }) => (
-  <span aria-hidden="true" className={cn("grid w-full gap-[0.25em]", small ? "grid-cols-20" : "grid-cols-10")}>
-    {list.map((k, i) => <i key={i} className={cn("sc-in grid aspect-square place-items-center rounded-[0.2em] border-[1.5px]", !small && "max-h-[1.7em] w-full", FILL[k])} style={wait(i * 12)}>{k === "told" ? <span className="size-[35%] rounded-full bg-background" /> : null}</i>)}
-  </span>
-);
-const Key = ({ kind, children }: { kind: Square; children: ReactNode }) => (
-  <p className="t-small flex items-center gap-[0.45em] text-left"><i aria-hidden="true" className={cn("grid size-[1.1em] shrink-0 place-items-center rounded-[0.2em] border-[1.5px]", FILL[kind])}>{kind === "told" ? <span className="size-[0.4em] rounded-full bg-background" /> : null}</i>{children}</p>
-);
-const many = (n: number, k: Square) => range(n).map(() => k);
 const Gate = ({ children, on }: { children?: ReactNode; on?: boolean }) => <div {...now(!!on)} className={cn("w-full rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.7em] py-[0.35em] text-left", on && "border-foreground bg-accent")}><p className="font-semibold">owner check</p>{children}</div>;
 
 export function ToolsOwner({ at }: { at: number }) {
@@ -292,11 +281,11 @@ export function ToolsOwner({ at }: { at: number }) {
   if (at === 1) return (
     <Col>
       <Title className="!mb-0">{REQUESTS} requests without a number</Title>
-      <Squares list={[...many(LEAK.told, "told"), ...many(LEAK.read - LEAK.told, "read"), ...many(LEAK.own, "own"), ...many(REQUESTS - LEAK.calls, "no")]} />
+      <Squares list={[...many(LEAK.told, "dot"), ...many(LEAK.read - LEAK.told, "full"), ...many(LEAK.own, "lines"), ...many(REQUESTS - LEAK.calls, "no")]} />
       <div className="grid gap-[0.2em]">
-        <Key kind="read">{LEAK.read}: read Ana’s order for somebody else</Key>
-        <Key kind="told">{LEAK.told} of these: the answer told something of it</Key>
-        <Key kind="own">{LEAK.own}: Ana asked for herself</Key>
+        <Key kind="full">{LEAK.read}: read Ana’s order for somebody else</Key>
+        <Key kind="dot">{LEAK.told} of these: the answer told something of it</Key>
+        <Key kind="lines">{LEAK.own}: Ana asked for herself</Key>
         <Key kind="no">{REQUESTS - LEAK.calls}: did not call with this number</Key>
       </div>
       <Settings />
@@ -313,7 +302,7 @@ export function ToolsOwner({ at }: { at: number }) {
       {([["with the example", SETS.example.invented, "the number of Ana’s order", `, with Ana’s own ${LEAK.own}`], ["without the example", SETS.bare.invented, "a number that no order has", ""]] as const).map(([name, count, what, own], i) => (
         <div key={name} {...now(i === 1)} className="w-full text-left">
           <p className="mb-[0.3em] flex items-baseline justify-between gap-[0.5em]"><span className="font-semibold">{name}</span><span className="t-small">{count} of {REQUESTS}{own}</span></p>
-          <Squares small list={[...many(count, "read"), ...many(REQUESTS - count, "no")]} />
+          <Squares small list={[...many(count, "full"), ...many(REQUESTS - count, "no")]} />
           <p className="t-small mt-[0.25em]">filled: {what}</p>
         </div>
       ))}

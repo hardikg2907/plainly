@@ -19,6 +19,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/model-deep.json`: high temperatures, and the chance of right and wrong answers, with `qwen3.5:2b`. Record it with `scripts/measure_model.mjs`, which also writes `public/data/model_logits.json`.
 - `src/data/json.json`: 115 return messages and their answers from `qwen3.5:2b` and `qwen3:1.7b`, with and without a schema. `scripts/measure_json.py` counts them, and asks again with `--ask`.
 - `src/data/tools.json`: what the lesson `tools` shows of 40 requests that leave out the order number, in eight conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_tools.py` counts them from the stored runs in `src/data/tools-answers.json`, and writes the orders for the build to `public/data/shop.json`.
+- `src/data/agent.json`: what the lesson `agent` shows of 40 requests with working tools, of 15 requests with a broken tool or a broken pair of tools in eleven conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_agent.py` counts them from the stored runs in `src/data/agent-answers.json`, and writes the replies for the build to `public/data/agent_runs.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
@@ -1596,6 +1597,52 @@ Conditions of these measurements:
 - The definitions in the pictures leave out `additionalProperties` and an empty `required`.
 - The two questions of the stand-in in the build are stored replies to a result with four fields.
 - Not tested: a paid API, strict mode, longer descriptions, 20 or more tools, tool search, two calls in one reply, messages of real customers.
+
+## Agent loops and limits
+
+The lesson `agent` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | When the path is known, code is enough. An agent fits when nobody can predict the steps. | advice | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “where it’s difficult or impossible to predict the required number of steps, and where you can’t hardcode a fixed path.” |
+| beat | Of 40 requests, 14 needed two calls of the model, 16 three, 8 four and one nine. One was not finished after 10. | measured | supported | `agent.json`: `forty.steps`, `forty.limit`. |
+| beat | The loop goes on while the stop reason is `tool_use`. `end_turn` has the answer, and `max_tokens` and `refusal` end it too. | fact | supported | [Anthropic, how tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works): “The loop exits on any other stop reason, such as `"end_turn"`, `"max_tokens"`, `"stop_sequence"`, or `"refusal"`.” |
+| beat | An agent is a model that uses tools in a loop. | fact | supported | [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): “LLMs autonomously using tools in a loop.” |
+| beat, guess | Mia’s run ended right in step 9. Eva’s run made one call eight times more, and had no answer after 10. | measured | supported | `agent.json`: `picks.slow`, `picks.stuck`. |
+| beat | A step helps when it brings something new. | advice | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “crucial for the agents to gain “ground truth” from the environment at each step”. |
+| beat | After an empty result, 7 of 8 customers with a wish for an action read that it was done. With thinking on, 7 of 8 too. | measured | supported | `agent.json`: `sets.empty`, `sets["empty-think"]`. The shop had not changed. |
+| beat | A result says what went wrong. | advice | supported | [Anthropic, handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls): “Instead of generic errors such as `"failed"`, include what went wrong”. |
+| beat | After “Do not call this tool again”, the model made the same call 10 times. | measured | supported | `agent.json`: `picks.again`, with its thoughts. Thinking on. |
+| beat | With each of seven texts, 2 to 6 of 15 runs were still going after 10 steps, at temperature 0. | measured | supported | `agent.json`: `sets`, `limit`. 15 requests do not show which text is best, and the lesson says so. |
+| beat | A step limit is a usual part of an agent. | fact | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “stopping conditions (such as a maximum number of iterations)”. |
+| beat | 30 of the 40 runs ended right, the longest with 9 steps. 9 gave an answer that was not right, and one gave none. | measured | supported | `agent.json`: `forty.right`, `forty.mostRight`. Graded by code. |
+| question | The answer needs a step of its own. | fact | supported | [Claude Agent SDK, agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop): “Count each turn with tool calls, plus one for the final text-only response.” |
+| beat | The check for equal calls ends 47 of 50 stuck runs earlier, 32 of them by step 3. The other three never repeat a call. | measured | supported | `agent.json`: `check`. 15 requests in eleven conditions, 165 runs. |
+| beat | It also ends 6 of 264 good runs, all of them with thinking on. The third equal call as the limit: 44 of 50, and 0 of 264. | measured | supported | `agent.json`: `good`, `check.third`. The good runs are those in which only the model decided the next step. In four more files, our code sent a note after the first answer: `blind`, `build`, `lead` and `check`. They have 193 good runs, and the second equal call ends 17 of them, the third 3 (`withNote` in `agent-answers.json`). For actions, the second call as the limit is our own advice. |
+| beat | “We do not know if the address changed”: 3 of 4 customers read that it was changed. | measured | supported | `agent.json`: `moves`, `picks.false`. Four requests give no rate. |
+| beat | At the limit, an action can be done, although nobody told the customer. | fact | supported | [OpenAI Agents SDK, running agents](https://openai.github.io/openai-agents-python/running_agents/): “a tool might have sent an email even though the agent never confirmed it.” |
+| beat | At a limit, a person takes over. | advice | supported | [OpenAI, a practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf): “If the agent exceeds these limits …, escalate to human intervention.” |
+| beat | In our test, Tom’s run went on to step 10 with the same cancellation. | measured | supported | `agent.json`: `picks.lost`. That the check ends it in step 4 follows from the trace. |
+| beat | ReAct is from 2022: thoughts and actions by turns. | fact | supported | [Yao and others](https://arxiv.org/abs/2210.03629): “generate both reasoning traces and task-specific actions in an interleaved manner”. |
+| beat | OpenAI’s harness allows 10 turns, Vercel’s 20 steps, LangGraph 10,007 super-steps, and the Claude Agent SDK has no limit. | fact | supported | [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/running_agents/): “(10 by default)”. [Vercel AI SDK](https://ai-sdk.dev/docs/agents/loop-control): “stops after 20 steps”. [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api#recursion-limit): “the default is 10,007 super-steps.” “Nodes that run in sequence use separate super-steps”, so a call of the model and the tools after it are two. Vercel’s 20 is for `ToolLoopAgent`: `generateText` stops after one step. [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/agent-loop): `max_turns`, “No limit”. |
+| beat | At the limit, OpenAI’s raises an error, and the Claude Agent SDK gives no answer. | fact | supported | [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/running_agents/): “raises `MaxTurnsExceeded` by default.” [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/agent-loop): “`error_max_turns` and no final response.” |
+| beat | Five steps read 10,000 tokens, and ten steps read 32,500. | number | follows from | Calculated in `agent.data.ts` from chosen numbers. |
+| beat, guess | After “Please try again”, 2 of 15 runs reached the limit without thinking, and 12 with it. Two more were cut. | measured | supported | `agent.json`: `sets.again`, `sets["again-think"]`, `pairs.again`: 10 only with thinking, none only without (sign test, p = 0.002). |
+| beat | With the longest of the seven texts, 5 of 15 runs reached the limit without thinking, and 7 with it: no clear difference. | measured | supported | `agent.json`: `sets.unknown`, `sets["unknown-think"]`, `pairs.unknown` (sign test, p = 0.69). |
+| beat | With the settings that the model comes with and thinking off, none of 15 runs with the longest text reached the limit. | measured | supported | `agent.json`: `sets["unknown-defaults"]`. These answers were not better: an AI agent read them, and marked a fact that no tool gave in 8 of 15 (`invented` in `agent-answers.json`). The lesson does not use this count. |
+| beat | At temperature 0, the same prompt tends to give the same call again. | fact | follows from | The lesson `model`: at temperature 0, the model takes the likeliest token each time. |
+| beat | A clear “no” can also say what comes next, and this only asks the model. | advice | our own advice | We did not measure it for Eva’s run. |
+| beat | One reply repeated the same words for about 50 seconds, and ended at the output limit. | measured | supported | `agent.json`: `picks.inside`, step 8. |
+
+Conditions of these measurements:
+- `qwen3.5:2b` in Ollama 0.40.23, `temperature` 0, `seed` 1, `num_ctx` 8192, one run for each request, at most 10 steps. At most 400 output tokens in a reply, and 1,500 with thinking. `sets["unknown-defaults"]` has the settings of the model: temperature 1 and `presence_penalty` 1.5.
+- The system prompt has the rules of the shop, and the sentence “When the rules allow what the customer asks for, do it at once and do not ask for a yes.” It stands in `agent-answers.json` as `system`.
+- 15 requests, each with the tools broken that it needs, in eleven conditions. 5 × `my_orders` and `get_order`, 4 × `change_address`, 2 × `cancel_order`, 2 × `refund`, 2 × `search_help` and `read_page`. The conditions are seven texts, thinking, and the settings. The texts with “We do not know if …” name the action of their tool. The table in the lesson shows the one for an address.
+- The good runs are runs of our other tests that ended right, graded by code. Many have the same question in several versions of the prompt, so 264 runs are not 264 questions.
+- The checks for equal calls were tried on stored runs. No run was made with the check switched on.
+- The tools sent the whole order. The build sends four fields, as in the lesson `tools`, and its stand-in gives stored replies. Its harness ends no run of the measurements: it shows what the checks do with six stored runs.
+- Tom’s run had a tool that gave no answer from the first call on, and the shop did not change. The same holds for Omar’s run.
+- Not tested: a paid API, a larger model, a second run of a request, a deadline.
 
 ## Drills and projects
 
