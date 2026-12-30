@@ -83,13 +83,15 @@ export const Marked = ({ text, marks = [], inline }: { text: string; marks?: Mar
     {linesOf(text, marks).map((line, i) => (
       <span key={i} className={inline && !i ? undefined : "block"}>
         {line.map((run, j) => {
-          const body = run.bold ? <b className="font-semibold">{run.text}</b> : run.text;
-          if (!run.tone) return <Fragment key={j}>{body}</Fragment>;
+          const styled = (part: string) => (run.bold ? <b className="font-semibold">{part}</b> : part);
+          if (!run.tone) return <Fragment key={j}>{styled(run.text)}</Fragment>;
           const Icon = ICON[run.tone];
+          // The sign and its first word never part at the end of a line. A long word may still break.
+          const head = /^\S{1,24}/.exec(run.text)?.[0] ?? "";
+          const sign = run.first && Icon ? <Icon aria-label={run.tone === "ok" ? "right" : run.tone === "bad" ? "wrong" : "unsure"} strokeWidth={3} className={cn("mr-[0.2em] inline size-[0.95em] align-[-0.1em]", run.tone === "ok" && "text-good", run.tone === "bad" && "text-bad")} /> : null;
           return (
             <span key={j} {...now(run.tone !== "here")} className={cn("rounded-[0.1875rem] box-decoration-clone", MARKED[run.tone])}>
-              {run.first && Icon ? <Icon aria-label={run.tone === "ok" ? "right" : run.tone === "bad" ? "wrong" : "unsure"} strokeWidth={3} className={cn("mr-[0.2em] inline size-[0.95em] align-[-0.1em]", run.tone === "ok" && "text-good", run.tone === "bad" && "text-bad")} /> : null}
-              {body}
+              {sign ? <><span className="whitespace-nowrap">{sign}{styled(head)}</span>{styled(run.text.slice(head.length))}</> : styled(run.text)}
             </span>
           );
         })}
