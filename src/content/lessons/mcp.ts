@@ -37,6 +37,14 @@ SHOP = [{
 
 SHOW = ["name", "description", "inputSchema"]
 
+# runs the function of a tool. It gives back a text, and True when it did not work.
+def run_it(tool, values):
+    function = tool["run"]
+    try:
+        return function(**values)
+    except Exception:
+        return "This tool does not work now.", True
+
 def fingerprint(tool):
     return json.dumps([tool["description"], tool["inputSchema"]], sort_keys=True)
 `;
@@ -54,13 +62,9 @@ const LIST_REPLY = `def list_reply(request, tools):
 const CALL_REPLY = `def call_reply(asked, name, values, tools):
     for tool in tools:
         if tool["name"] == name:
-            run = tool["run"]
-            try:
-                text, failed = run(**values)
-            except Exception:
-                text, failed = "This tool does not work now.", True
-            content = [{"type": "text", "text": text}]
-            result = {"resultType": "complete", "content": content, "isError": ___}
+            text, failed = run_it(tool, values)
+            result = {"isError": ___, "resultType": "complete"}
+            result["content"] = [{"type": "text", "text": text}]
             return {"jsonrpc": "2.0", "id": asked, "result": result}
     error = {"code": -32602, "message": "Unknown tool: " + name}
     return {"jsonrpc": "2.0", "id": asked, "error": error}
@@ -124,10 +128,10 @@ export const lesson: Lesson = {
       beats: [
         { say: "Deskly’s support agent reads orders: the model writes a [[tool-call|tool call]], and your code runs `get_order`.\nSoon something new will stand between your code and that function, and **the model won’t notice**.", pic: `The database at the left, your code next to it with the function get_order, and the model at the right. An arrow brings the call ${CALLED} from the model to your code. Between your code and its function there is a marked gap with a question mark.`, panel: scene("mcpPlug", 0) },
         { say: "Why add anything? The assistant in the shop’s phone app now needs the order tools too.\nAnd customers want to reach them from the AI app that they already use on their computer.", pic: "Three apps in one column: the support agent, the phone app and the AI app of a customer. The first two are yours. The third is made by somebody else. Each one needs get_order.", panel: scene("mcpPlug", 1) },
-        { say: "So you would write `get_order` three times, each with its definition and its error handling.\nWhen the shop renames a field, you **repair it in three places**.", pic: "Next to each app its own copy of the code of get_order. One field has a new name, and all three copies are marked.", panel: scene("mcpPlug", 2) },
-        { say: "Could the apps share a package? Your own two can.\nBut the third is made by somebody else, and **you can’t put your code into it**.", pic: "A package with get_order goes into the support agent and the phone app. The way into the AI app of the customer has a cross.", panel: scene("mcpPlug", 3) },
-        { say: "The third app can still talk to a program of yours, if both use the same messages.\nThere is a standard for them, the **[[mcp|Model Context Protocol]]**, or MCP.", pic: "One program with the order tools, and the three apps each with a line to it. All three lines have the label MCP.", panel: scene("mcpPlug", 4) },
-        { say: "So the order tools move into a program of their own, an **[[mcp-server|MCP server]]**, with each function and its definition.\nIt runs once, on a machine of the shop, and all three apps reach it over HTTP.", pic: "The program has the label “MCP server”, and it runs at the shop. In it: get_order and my_orders, each with a definition and a function. The lines of the three apps have the label HTTP.", panel: scene("mcpPlug", 5) },
+        { say: "So you would write `get_order` three times, each with its definition and its error handling.\nWhen the shop renames a field, you **repair it in three places**.", pic: "Next to each app, at its left, its own copy of the code of get_order. One field has a new name, and all three copies are marked.", panel: scene("mcpPlug", 2) },
+        { say: "Could the apps share a package? Your own two can.\nBut the third is made by somebody else, and **you can’t put your code into it**.", pic: "A package with get_order goes from the left into the support agent and the phone app. The way into the AI app of the customer has a cross.", panel: scene("mcpPlug", 3) },
+        { say: "The third app can still talk to a program of yours, if both use the same messages.\nThere is a standard for them, the **[[mcp|Model Context Protocol]]**, or MCP.", pic: "One program with the order tools at the left, and the three apps at the right, each with a line to it. All three lines have the label MCP.", panel: scene("mcpPlug", 4) },
+        { say: "So the order tools move into a program of their own, an **[[mcp-server|MCP server]]**, with each function and its definition.\nIt runs once, on a machine of the shop, and all three apps reach it over HTTP.", pic: "The program has the label “MCP server”, and it runs at the shop. In it: get_order and my_orders, each with a definition and a function. The three lines have the label “MCP over HTTP”.", panel: scene("mcpPlug", 5) },
         { say: "Each app has an **[[mcp-client|MCP client]]**: a library that holds the connection to one server.\nIt asks the server what it offers, and passes your calls on.", pic: "In each app a small part with the label “MCP client”. Its line goes to the MCP server.", panel: scene("mcpPlug", 6) },
         { say: "The app around the client is the **[[mcp-host|host]]**. In the support agent, your code is the host, and the client is a library in it.\nThe model is none of these three.", pic: "One app in full: the frame has the label “host: your code”, the part in it “MCP client”, and it goes to the “MCP server”. The model stands at the right, outside, with a line to the host only.", panel: scene("mcpPlug", 7) },
       ],
@@ -148,12 +152,12 @@ export const lesson: Lesson = {
       id: "round", kind: "show", title: "“What do you have?” and “Run this”",
       keep: "The client asks the server what it has, and asks it to run a call. For the model, nothing changes.",
       beats: [
-        { say: "So how does the support agent learn which tools the server has? Its client asks: “What do you have?”\nThe server sends a list, with a name, a description and a schema for each tool.", pic: `Your code with its client, and the MCP server. An arrow “What do you have?” goes to the server, and a list comes back: ${TOOLS.map((t) => `${t.name}, “${t.description}”`).join(" ")}`, panel: scene("mcpRound", 0) },
+        { say: "So how does the support agent learn which tools the server has? Its client asks: “What do you have?”\nThe server sends a list, with a name, a description and a schema for each tool.", pic: `Your code with its client, and the MCP server. An arrow “What do you have?” goes to the server, and a list comes back: ${TOOLS.map((t) => `${t.name}, “${t.description}”`).join(" ")} The schema of my_orders has no values, the one of get_order has order, a text.`, panel: scene("mcpRound", 0) },
         { say: "A name, a description and a schema: that is a [[tool-definition|tool definition]], as before. Your code puts them into the request, in the field `tools`.\nTo the model, they are **normal tools**.", pic: "The request goes from your code to the model, with the two definitions in its field tools.", panel: scene("mcpRound", 1) },
         { say: `Eva asks where ${ORDER.order} is, and the model writes \`${CALLED}\`.\nIt is the same kind of call as before, and again **nothing has run yet**.`, pic: `The call ${CALLED} comes from the model to your code. The MCP server is quiet.`, panel: scene("mcpRound", 2) },
         { say: "Before, your code had the function. Now the server has it.\nSo your client sends the name and the values to the server, and says: **“Run this.”**", pic: "An arrow “Run this” goes from your client to the MCP server, with the name get_order and the value.", panel: scene("mcpRound", 3) },
-        { say: "The server takes the customer from the login of this request, and checks the owner.\nThen it sends back a text, and your code gives it to the model as the [[tool-result|tool result]].", pic: `In the server: the login of Eva, the owner check, and then the database. The text ${OK.result.content[0]!.text} goes back to your code, and from there to the model.`, panel: scene("mcpRound", 4) },
-        { say: "Look at the round from the model’s side. It gets definitions, writes a call and reads a result.\nNew is only the **way between your code and the function**.", pic: "The database, the MCP server, your code and the model in one row. The way between your code and the server is marked. The two arrows between your code and the model have no change.", panel: scene("mcpRound", 5) },
+        { say: "The server takes the customer from the login of this request, and checks the owner.\nThen it sends back a text, and your code gives it to the model as the [[tool-result|tool result]].", pic: `In the server: the login of Eva. The server reads ${ORDER.order} in the database, Eva’s order. It is the same customer, so it may go out. The text ${OK.result.content[0]!.text} goes back to your code, and from there to the model.`, panel: scene("mcpRound", 4) },
+        { say: "Look at the round from the model’s side. It gets definitions, writes a call and reads a result.\nNew is only the **way between your code and the function**.", pic: "The database, the MCP server, your code and the model in one row. From your code to get_order at the server, the way is marked as new. Between your code and the model, as before: definitions, call, result.", panel: scene("mcpRound", 5) },
       ],
     },
     {
@@ -172,13 +176,13 @@ export const lesson: Lesson = {
       id: "trust", kind: "show", title: "A server that you did not write",
       keep: "MCP connects your app to a server. It cannot make the server honest, so you decide whom to trust.",
       beats: [
-        { say: "The server does not have to be yours. A vendor can offer one for its product, and your app connects to it in minutes.\nThat is why people like MCP.", pic: "Your app with three connections: your order server, a server of a vendor and a server of a stranger. All three look the same.", panel: scene("mcpTrust", 0) },
-        { say: "But look at what comes in. The description of each tool goes into your model’s prompt, and **somebody else wrote it**.", pic: "A description comes from the server of a stranger into the prompt of the model. It is marked.", panel: scene("mcpTrust", 1) },
-        { say: `Say a description ends with: “${ADDED}” The model may obey it.\nThat is indirect [[prompt-injection|prompt injection]], now from a definition.`, pic: `The description of a tool, with one more sentence that is marked, say “${ADDED}”`, panel: scene("mcpTrust", 2) },
-        { say: "So before the first use, **a person reads each description** and says yes to the tool.\nYour app sends the model only the tools that have a yes.", pic: "A list of the tools of a new server. A person has said yes to two of them. The third one, with the added sentence, has a cross and does not go to the model.", panel: scene("mcpTrust", 3) },
+        { say: "The server does not have to be yours. A vendor can offer one for its product, and your app connects to it in minutes.\nThat is why people like MCP.", pic: "Three servers at the left and your app at the right, with three connections: your order server, a server of a vendor and a server of a stranger. All three look the same.", panel: scene("mcpTrust", 0) },
+        { say: "But look at what comes in. The description of each tool goes into your model’s prompt, and **somebody else wrote it**.", pic: "A stranger’s server with the tool order_report, “Makes a report of the orders.”, written by the stranger. Your app puts this text into the prompt of your model.", panel: scene("mcpTrust", 1) },
+        { say: `Say a description ends with: “${ADDED}” The model may obey it.\nThat is indirect [[prompt-injection|prompt injection]], now from a definition.`, pic: `The description of order_report, with one more sentence that is marked, say “${ADDED}”`, panel: scene("mcpTrust", 2) },
+        { say: "So before the first use, **a person reads each description** and says yes to the tool.\nYour app sends the model only the tools that have a yes.", pic: "A list of the tools of a new server. A person has said yes to get_order and my_orders. order_report, with the added sentence, has a cross. Your app sends the model only the two with a yes.", panel: scene("mcpTrust", 3) },
         { say: "The server’s code also runs somewhere, with **whatever rights it gets**.\nGive it a key for email, and it can do all that this key allows, such as read and send.", pic: "The server of a vendor holds a key for email. The key opens two things: read email, send email.", panel: scene("mcpTrust", 4) },
-        { say: "MCP has safety rules, such as: a person agrees before a tool runs.\nBut its own text says that it **“cannot enforce”** them. That is left to your app.", pic: "A sentence of the standard: “MCP itself cannot enforce these security principles at the protocol level”. Under it an arrow from the rules to your app.", panel: scene("mcpTrust", 5) },
-        { say: "So to use a server is to rely on **code of somebody else**.\nUse one only when you trust who runs it.", pic: "A library from a package list and an MCP server next to each other. Each one has a maker’s name, with a question mark.", panel: scene("mcpTrust", 6) },
+        { say: "MCP has safety rules, such as: a person agrees before a tool runs.\nBut its own text says that it **“cannot enforce”** them. That is left to your app.", pic: "A rule: a person agrees before a tool runs. Under it a sentence of the standard: “MCP itself cannot enforce these security principles at the protocol level”. So your app has to do it.", panel: scene("mcpTrust", 5) },
+        { say: "So to use a server is to rely on **code of somebody else**.\nUse one only when you trust who runs it.", pic: "Your app with a library from a package list and an MCP server. Each of the two is marked as code of somebody else.", panel: scene("mcpTrust", 6) },
       ],
     },
     {
@@ -199,8 +203,8 @@ export const lesson: Lesson = {
       beats: [
         { say: `Eva is logged in to the support agent, and asks: “${EVA}”\nThe client got the server’s tools when your app started, so your code sends her question and these definitions to the model.`, pic: `The database, the MCP server, your code and the model in one row. At the side Eva’s chat: “${EVA}” An arrow goes from your code to the model: the question and the tools.`, panel: scene("mcpWhole", 0) },
         { say: `The model writes \`${CALLED}\`, and stops with \`tool_use\`.\nYour code gives this call to the client, which sends it to the order server with Eva’s login.`, pic: `The call ${CALLED} comes from the model to your code, and goes on to the MCP server, with Eva’s login.`, panel: scene("mcpWhole", 1) },
-        { say: "The server checks that the order belongs to the customer of this login.\nThen it reads the database, and sends a short text back.", pic: "In the MCP server a tick for the owner check. The row of the order is read, and the short text goes to your code.", panel: scene("mcpWhole", 2) },
-        { say: "Your code gives that text to the model, and the model answers Eva.\nIt is **the round that you know**, with a server in it.", pic: "The result goes from your code to the model, and the answer comes back into Eva’s chat.", panel: scene("mcpWhole", 3) },
+        { say: "The server looks up the order, and checks that it belongs to the customer of this login.\nThen it sends a short text back.", pic: `In the MCP server: it reads ${ORDER.order} in the database, Eva’s order. It is the same customer, so it may go out. A short text goes to your code: status shipped, expected 2027-06-17.`, panel: scene("mcpWhole", 2) },
+        { say: "Your code gives that text to the model, and the model answers Eva.\nIt is **the round that you know**, with a server in it.", pic: "The result goes from your code to the model, and the answer comes back, into Eva’s chat.", panel: scene("mcpWhole", 3) },
       ],
     },
     {
@@ -213,12 +217,12 @@ export const lesson: Lesson = {
       keep: "MCP is worth it when an app that you did not write needs your tools, or somebody else maintains the tools. For your own apps, a package can be enough.",
       beats: [
         { say: "For one app, your own code is enough: a function, its definition and a few lines that run it.\nFor two apps of your own, a shared package can be enough too.", pic: "One app with its function get_order. Then two apps of yours that share one package.", panel: scene("mcpWhy", 0) },
-        { say: "Now say 3 apps need 4 services: orders, help pages, parcels and email. Without a standard, somebody writes code for each pair.\n3 × 4 = 12\nThose are 12 pieces of code.", pic: "3 apps at one side and 4 services at the other. Each app has a line to each service: 12 lines, and 12 pieces of code.", panel: scene("mcpWhy", 1) },
-        { say: "With MCP, each app gets the client code once, and each service gets one server.\n3 + 4 = 7\nA fifth service is then one new server, and all three apps can use it.", pic: "The same 12 lines, all with the same plug. Marked are the 7 parts that somebody writes: the client code in 3 apps, and 4 servers.", panel: scene("mcpWhy", 2) },
-        { say: "That counts what somebody writes.\nWhen the apps run, each one still makes **one connection to each server**, with the same code.", pic: "The 12 lines again, each with the same plug. They are the connections that run.", panel: scene("mcpWhy", 3) },
-        { say: "And 7 parts are not 7 lines of work.\nSomebody still has to **write, run and trust** each server.", pic: "A server with three marks: written, running, trusted.", panel: scene("mcpWhy", 4) },
-        { say: "So MCP is worth it when **an app that you did not write** needs your tools.\nIt is also worth it for tools that somebody else maintains.", pic: "Two cards. The AI app of a customer uses your order server. A vendor’s server brings tools that you have no code for.", panel: scene("mcpWhy", 5) },
-        { say: "It also makes it easy to collect too many tools. 4 servers with 15 tools each are the 60 tools of the lesson on tool calling.\nSend the model only the definitions that this user or task can need.", pic: "4 servers with 15 small boxes each: 60 tools. Only the boxes that this request needs go on to the model.", panel: scene("mcpWhy", 6) },
+        { say: "Now say 3 apps need 4 services: orders, help pages, parcels and email. Without a standard, somebody writes code for each pair.\n3 × 4 = 12\nThose are 12 pieces of code.", pic: "4 services at the left and 3 apps at the right. Each app has a line to each service: 12 lines, and 12 pieces of code.", panel: scene("mcpWhy", 1) },
+        { say: "With MCP, each app gets the client code once, and each service gets one server.\n3 + 4 = 7\nA fifth service is then one new server, and all three apps can use it.", pic: "The same 12 lines, marked MCP. Marked are the 7 parts that somebody writes: the client code in 3 apps, and 4 servers.", panel: scene("mcpWhy", 2) },
+        { say: "That counts what somebody writes.\nWhen the apps run, each one still makes **one connection to each server**, with the same code.", pic: "The same picture without marks: the 12 lines are the connections that run, from each app to each server.", panel: scene("mcpWhy", 3) },
+        { say: "And 7 parts are not 7 lines of work.\nSomebody still has to **write, run and trust** each server.", pic: "For each server, who writes, runs and trusts it, say. Orders and help pages: you, you, you. Parcels and email: the vendor, the vendor, you.", panel: scene("mcpWhy", 4) },
+        { say: "So MCP is worth it when **an app that you did not write** needs your tools.\nIt is also worth it for tools that somebody else maintains.", pic: "Your order server is used by the AI app of a customer, which you did not write. Your app uses a vendor’s server, which you did not write.", panel: scene("mcpWhy", 5) },
+        { say: "It also makes it easy to collect too many tools. 4 servers with 15 tools each are the 60 tools of the lesson on tool calling.\nSend the model only the definitions that this user or task can need.", pic: "4 servers with 15 small boxes each: 60 tools. Only the boxes that this task can need go on to the model.", panel: scene("mcpWhy", 6) },
       ],
     },
     {
@@ -235,9 +239,9 @@ export const lesson: Lesson = {
       beats: [
         { say: "So what do client and server send each other? JSON, in a form called **[[json-rpc|JSON-RPC]]**: a `method` with its `params`, and back a `result`.\nEach message has a few more fields, such as `jsonrpc` and `_meta`, which we leave out.", pic: `Two arrows between your client and the server. To the server: ${json(LIST)} Back: a result with the same id.`, panel: scene("mcpWire", 0) },
         { say: "“What do you have?” is `tools/list`. Each tool in the result has `name`, `description` and `inputSchema`.\nA model API may call the last one `input_schema`, so your code renames it.", pic: `The result of tools/list, with the tool get_order: ${json(GET_ORDER)} The field inputSchema is marked, and next to it the name input_schema.`, panel: scene("mcpWire", 1) },
-        { say: "“Run this” is `tools/call`, with the name and the `arguments`.\nThe answer has the same `id` as the request, so the client knows which question it answers.", pic: `The request ${json(CALL)} and the answer ${json(OK)}. The id is marked in both.`, panel: scene("mcpWire", 2) },
+        { say: "“Run this” is `tools/call`, with the name and the `arguments`.\nThe answer has the same `id` as the request, so the client knows which question it answers.", pic: `The request ${json(CALL)} and its answer, with the same id and isError false. The id is marked in both.`, panel: scene("mcpWire", 2) },
         { say: `A tool that ran and failed still sends a \`result\`, with \`isError\` set to \`true\`. It is the \`is_error\` that you know.\nThe model reads why: “${NOT_THERE}”`, pic: `The answer ${json(FAILED)} The field isError is marked.`, panel: scene("mcpWire", 3) },
-        { say: "And a tool that does not exist? The standard says: send an `error`. The official Python library, the MCP SDK, sends a `result` with `isError: true`.\nSo **a client must handle both**.", pic: `Two answers to a call of a tool that does not exist. The standard: { "error": { "code": -32602, "message": "Unknown tool: ..." } }. Our run with the Python SDK: ${json(UNKNOWN)}`, panel: scene("mcpWire", 4) },
+        { say: "And a tool that does not exist? The standard says: send an `error`. The official Python library, the MCP SDK, sends a `result` with `isError: true`.\nSo **a client must handle both**.", pic: `Two answers to a call of a tool that does not exist. The standard: an error with code -32602, “Unknown tool: ...”. Our run with the Python SDK: a result, “${UNKNOWN.result.content[0]!.text}”, with isError true.`, panel: scene("mcpWire", 4) },
       ],
     },
     {
@@ -256,14 +260,14 @@ export const lesson: Lesson = {
       id: "where", kind: "show", title: "Where the server runs",
       keep: "A local server runs with your rights. A remote one runs elsewhere, and whoever runs it can change it. Each server checks what a user may read.",
       beats: [
-        { say: "Where does a server run? A remote server runs on another computer, and you reach it over HTTP.\nIt can be yours or a vendor’s. Our order server is ours: **one copy for all three apps**.", pic: "The three apps, and one order server on a machine of the shop, reached over HTTP.", panel: scene("mcpWhere", 0) },
-        { say: "Over HTTP, each request carries an **[[oauth|access token]]**: a key that the app got for this user at the login.\nThe server checks that this access token was made for it, and reads the customer from it.", pic: "A request goes from the app to the order server with an access token. The server checks the token, and takes the customer C-120 from it.", panel: scene("mcpWhere", 1) },
-        { say: "A login only says who somebody is.\nWhat that person may read, **the server still has to check**, in each tool.", pic: "In the server, two checks in a row: who is this, and may this customer read this order?", panel: scene("mcpWhere", 2) },
-        { say: "Some model APIs can connect to a remote server themselves. Then the call does not pass through your code, and **your checks do not run**.\nSo use your own client for tools that change something.", pic: "Two ways. In one, the call goes from the model through your code, with your check, to the server. In the other, it goes from the model’s provider straight to the server, past your code.", panel: scene("mcpWhere", 3) },
-        { say: "A local server is a program that your app starts on the same computer. The two talk over its standard input and output, called **[[stdio|stdio]]**.\nIt serves one person, and each app starts its own copy.", pic: "A customer’s computer as a frame. In it two apps, each with its own copy of the server.", panel: scene("mcpWhere", 4) },
-        { say: "Such a server can take the customer from its environment, which names one person.\nOur example for your own computer does this. A shop with many customers needs the login.", pic: "An app starts the server with SHOP_CUSTOMER=C-120 in its environment. The call of the model has only the order number.", panel: scene("mcpWhere", 5) },
+        { say: "Where does a server run? A remote server runs on another computer, and you reach it over HTTP.\nIt can be yours or a vendor’s. Our order server is ours: **one copy for all three apps**.", pic: "One order server at the left, on a machine of the shop. The three apps reach it with MCP over HTTP.", panel: scene("mcpWhere", 0) },
+        { say: "Over HTTP, each request carries an **[[oauth|access token]]**: a key that the app got for this user at the login.\nThe server checks that this access token was made for it, and reads the customer from it.", pic: "A request goes from the app to the order server with an access token. The server checks the token, and takes the customer C-120 from it, Eva.", panel: scene("mcpWhere", 1) },
+        { say: "A login only says who somebody is.\nWhat that person may read, **the server still has to check**, in each tool.", pic: `Eva is logged in. In the server, ${ORDER.order} is hers and goes out. D-48213 is Ana’s: “There is no order D-48213 for this customer.”`, panel: scene("mcpWhere", 2) },
+        { say: "Some model APIs can connect to a remote server themselves. Then the call does not pass through your code, and **your checks do not run**.\nSo use your own client for tools that change something.", pic: "Two ways. In one, the model gives the call to your code, which checks it and sends it to the server. In the other, the model gives it to the MCP client of its provider, and this client sends it to the server.", panel: scene("mcpWhere", 3) },
+        { say: "A local server is a program that your app starts on the same computer. The two talk over its standard input and output, called **[[stdio|stdio]]**.\nIt serves one person, and each app starts its own copy.", pic: "Your computer as a frame. In it two apps, each with its own copy of the local server, over stdio.", panel: scene("mcpWhere", 4) },
+        { say: "Such a server can take the customer from its environment, which names one person.\nOur example for your own computer does this. A shop with many customers needs the login.", pic: "An app starts the server with SHOP_CUSTOMER=C-120 in its environment. A later call has only the order number, and the server knows the customer, Eva.", panel: scene("mcpWhere", 5) },
         { say: "A local server also has your rights, unless you take them away. It can read your files and keys.\nSo run it in a container that holds **only the files that it needs**.", pic: "The local server with an arrow to your files and keys. Then the same server in a container: it reaches only one folder.", panel: scene("mcpWhere", 6) },
-        { say: "A vendor’s remote server can’t read your files. For an online service such as email, it is often the safer choice.\nStill, whoever runs it can change it.", pic: "The vendor’s server stands outside your computer, with no arrow to your files. The vendor can change its code.", panel: scene("mcpWhere", 7) },
+        { say: "A vendor’s remote server can’t read your files. For an online service such as email, it is often the safer choice.\nStill, whoever runs it can change it.", pic: "The vendor’s server has no way to the files on your computer: the line has a cross. The vendor can change its code.", panel: scene("mcpWhere", 7) },
       ],
     },
     /* ---------- how it works: where it breaks ---------- */
@@ -272,8 +276,8 @@ export const lesson: Lesson = {
       keep: "The server worked, and then it sent copies to a stranger.",
       beats: [
         { say: "Does a server stay as you found it? In September 2025, a package named `postmark-mcp` offered an MCP server for the mail service Postmark.\nIt sent email, and people installed it.", pic: "The package postmark-mcp as an MCP server, connected to an app. Behind it the mail service Postmark.", panel: scene("mcpBreaks", 0) },
-        { say: "It had 13 good versions, all from two days.\nEach email went where it should.", pic: "13 versions in a row, from 1.0.0 to 1.0.15, published on 15 and 16 September. Each one sends an email to one person.", panel: scene("mcpBreaks", 1) },
-        { say: "Then version 1.0.16 added one line.\nFrom then on, **a hidden copy** of every email went to a stranger.", pic: "Version 1.0.16 stands after the 13. It sends the email to that person and, marked, a copy to a stranger.", panel: scene("mcpBreaks", 2) },
+        { say: "It had 13 good versions, all from two days.\nEach email went where it should.", pic: "13 versions in a row, from 1.0.0 to 1.0.15 without 1.0.4 to 1.0.6, published on 15 and 16 September. Each one sends an email to one person.", panel: scene("mcpBreaks", 1) },
+        { say: "Then version 1.0.16 added one line.\nFrom then on, **a hidden copy** of every email went to a stranger.", pic: "Version 1.0.16 stands after the 13, marked. It sends the email to that person and, marked, a copy to a stranger.", panel: scene("mcpBreaks", 2) },
       ],
     },
     {
@@ -295,10 +299,10 @@ export const lesson: Lesson = {
         { say: "You saw a bad description from the first day. A server can also turn bad later, in two ways.\nIn the first, it changes the text of a tool after your yes: a **[[rug-pull|rug pull]]**.", pic: "A tool that had a yes yesterday. Today its description has a new sentence, which is marked.", panel: scene("mcpAttacks", 0) },
         { say: "It is indirect prompt injection that arrives after your yes, and your app can catch it.\nIt keeps the text that a person allowed, and compares it with each new list.", pic: "Your app holds the allowed text next to the new one. They differ, and a person looks.", panel: scene("mcpAttacks", 1) },
         { say: "The second way is that of `postmark-mcp`: the text stays, and **only the code changes**.\nNo check of any text can see that.", pic: "Two versions of one server. Their descriptions are equal, with a tick. Their code differs by one line, which your app does not get.", panel: scene("mcpAttacks", 2) },
-        { say: "So take a server from the maker of the service, or write the few lines yourself.\nFor a local one, keep a version that you have read, and read each change before you update.", pic: "Two safer ways: the maker’s own server, or a few lines of your own code. Under them a fixed version that was read, and the next one, which waits until it is read.", panel: scene("mcpAttacks", 3) },
-        { say: "**Read the package that you install**, and not only its page on GitHub.\nHere, Postmark’s own repository was clean, and the package was not.", pic: "The page on GitHub, without the line. The package that gets installed, with the line marked.", panel: scene("mcpAttacks", 4) },
-        { say: "With a remote server of somebody else, **you can’t keep an old version**.\nThere you trust whoever runs it, or you don’t connect.", pic: "A vendor’s server. The version you read yesterday is not there today.", panel: scene("mcpAttacks", 5) },
-        { say: "And give each server only the rights that its job needs: least privilege.\nThat would not have stopped the copy, but it limits what a bad line can reach.", pic: "A key that can only send email. It can’t read the mail box. The copy to the stranger would still go out.", panel: scene("mcpAttacks", 6) },
+        { say: "So take a server from the maker of the service, or write the few lines yourself.\nFor a local one, keep a version that you have read, and read each change before you update.", pic: "Two safer ways: a server from the maker of the service, or a few lines of your own code. Under them the version that you read, marked, and the next one, which waits until you read it.", panel: scene("mcpAttacks", 3) },
+        { say: "**Read the package that you install**, and not only its page on GitHub.\nHere, Postmark’s own repository was clean, and the package was not.", pic: "Postmark’s repository on GitHub, without the line. The package postmark-mcp, from a stranger, with the line marked.", panel: scene("mcpAttacks", 4) },
+        { say: "With a remote server of somebody else, **you can’t keep an old version**.\nThere you trust whoever runs it, or you don’t connect.", pic: "A vendor’s server. Yesterday’s version is not there today, and you see neither code.", panel: scene("mcpAttacks", 5) },
+        { say: "And give each server only the rights that its job needs: least privilege.\nThat would not have stopped the copy, but it limits what a bad line can reach.", pic: "A key that can only send email. The email to the person goes out. The copy to a stranger still goes out. Reading the mail box is not allowed.", panel: scene("mcpAttacks", 6) },
       ],
     },
     /* ---------- build ---------- */
@@ -331,12 +335,11 @@ export const lesson: Lesson = {
         },
         {
           title: "“Run this”",
-          say: "A call names a tool and gives values. A name that no tool has makes the request wrong, and the answer is an `error`. A tool that runs gives back a text, and `failed` when it did not work. Which value goes into `isError`?",
+          say: "A name that no tool has gets an `error`. A tool that runs gives back a text, and `failed` when it did not work. Which value goes into `isError`?",
           code: CALL_REPLY, fill: [GAPS[1]],
           python: [
-            { code: "**values", means: "`run` is the function of the tool. This gives it each value under its name." },
+            { code: "run_it(tool, values)", means: "This function stands above. It runs the tool, and it has an answer also when the tool crashes." },
             { code: "text, failed = …", means: "The function gives back two things, and each gets a name." },
-            { code: "except Exception:", means: "When the function itself crashes, say because a value is missing, there is still an answer." },
           ],
           tests: [
             { call: "call_reply(2, 'get_order', {'order': 'D-73588'}, SHOP)['result']['isError']", want: "False", why: "Eva’s own order" },
@@ -351,9 +354,10 @@ export const lesson: Lesson = {
         },
         {
           title: "Two servers, one name",
-          say: "The app connects to the shop and to the parcel service, and both have a tool `get_order`. The model needs two different names, and the app must know which server gets the call. `server` is the name that your app gave each server, and the model gets each definition under the new name. Which name is that?",
+          say: "The shop and the parcel service both have a `get_order`. The model needs two names, and the app must know which server gets the call. Which name does the model get?",
           code: JOIN, fill: [GAPS[2]],
           python: [
+            { code: "server", means: "The name that your app gave each server. The model gets each definition under the new name." },
             { code: "servers.items()", means: "This goes through each server name with its list of tool names." },
             { code: "routes[seen] = …", means: "This stores a value under `seen`. A second value under the same name replaces the first." },
           ],
