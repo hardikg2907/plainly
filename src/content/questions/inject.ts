@@ -11,7 +11,7 @@ export const question: Question = {
   ],
   more: [
     { q: "Why can’t you repair it as in SQL?", a: "A database gets the command and the value on two separate ways. A model gets one row of tokens. So I can’t repair the input, and I limit what the output can do." },
-    { q: "Does a better model solve it?", a: "It obeys fewer of these texts, and I take it. But the makers still count hits, and new texts work better than known ones. So the limits stay." },
+    { q: "Does a better model solve it?", a: "It obeys fewer of these texts, and I take it. But the makers still count texts that their model obeys, and new texts work better than known ones. So the limits stay." },
     { q: "Who can write the address of the sender?", a: "Anybody. So an email is no login, and the sender can be the attacker. And when a stranger writes Mia’s address there, my answer goes to Mia. So it holds nothing private." },
     { q: "What does the lethal trifecta leave out?", a: "Harm without a way out. A refund or a new address needs only a text from outside and one tool. So I look at each tool that changes something too." },
   ],
