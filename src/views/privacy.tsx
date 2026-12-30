@@ -6,6 +6,7 @@ const SAVED: [what: string, why: string][] = [
   ["Google’s number for your account", "To find your progress again"],
   ["Your lessons, results, study days and study plan", "To show them on each of your devices"],
   ["Your answers, your notes and the code that you write", "To show them on each of your devices"],
+  ["The links to your projects", "To show them on each of your devices"],
   ["The time of each change", "To join the work of two devices"],
   ["The day when your account was made, and about when you last visited", "To delete accounts that nobody uses"],
   ["A few technical details, such as a random number and a count of saves", "To run the account safely"],

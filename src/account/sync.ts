@@ -264,7 +264,7 @@ async function round() {
     await record.compare();
     const p = view(), changes = missing(p, a);
     // The browser lost its progress, or an undo brought back what the account can have deleted since.
-    const v = read("plainly.v1") === null || !from(p, a) ? 0 : a.version;
+    const v = read("plainly.v1") === null || !from(p, a) ? 0 : Math.min(a.version, current()?.version ?? 0);
     // Another tab can have sent everything while this one waited for its turn.
     if (!changes && !urgent && !failed) return;
     urgent = done = false;

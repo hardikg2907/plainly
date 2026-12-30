@@ -11,7 +11,7 @@ import { clean, empty, type Draft, GAPS, type Gaps, type Kept, MAX_KEPT, MAX_MAR
  *   lesson.<lesson>, and lesson.<lesson>.<n>.<beat>.<step> for a place that is less far but newer
  *   build.<lesson>.<step>, and build.<lesson>.<step>.shown for a solution that was opened after the tests passed
  *   gaps.<lesson>.<step> with .<part>, .<part>.<gap> or .<part>.shown behind it
- *   draft.<key>   work.<id>   kept.<key>.<at>   round.<lesson>   project.<id>.<point>   drill.<id>.<day>
+ *   draft.<key>   work.<id>   kept.<key>.<at>   round.<lesson>   project.<id>.<point>   link.<id>   drill.<id>.<day>
  */
 
 const DAY = 86_400_000;
@@ -101,6 +101,7 @@ function take(record: Progress): Items {
   for (const [id, days] of Object.entries(p.drillDays)) for (const day of days) add(`drill.${id}.${day}`, 1, { day });
   for (const [id, day] of Object.entries(p.drills)) add(`drill.${id}.${day}`, 1, { day }, times[`drill.${id}.${day}`] ?? times[`drill.${id}`]);
   for (const [id, points] of Object.entries(p.projects)) for (const i of points) add(`project.${id}.${i}`, 1);
+  for (const [id, link] of Object.entries(p.links)) add(`link.${id}`, link);
   for (const [key, draft] of Object.entries(p.drafts)) add(`draft.${key}`, draft);
   for (const [id, work] of Object.entries(p.work)) add(`work.${id}`, work);
   for (const [key, list] of Object.entries(p.kept)) for (const k of list) add(`kept.${key}.${k.at}`, k);
@@ -113,7 +114,7 @@ function take(record: Progress): Items {
 
   for (const [key, t] of Object.entries(times)) {
     const [kind, id, a, b, c = ""] = key.split(".");
-    if (/^(draft|work|project|kept|gaps)$/.test(kind!)) { if (!all.has(key)) add(key, undefined); }
+    if (/^(draft|work|project|link|kept|gaps)$/.test(kind!)) { if (!all.has(key)) add(key, undefined); }
     else if (kind === "done" && a) add(key, 1, { day: a });
     else if (kind === "lesson" && b) add(`lesson.${id}|${a}.${b}.${c}`, 1, {}, t);
     else if (kind === "build" && b) add(`build.${id}.${a}|shown`, 1, {}, t);
@@ -126,7 +127,7 @@ const firstReturn = (m: Mark) => (m.kind === "lesson" ? addDays(m.day, GAPS[0]!)
 /** Puts the items together. `rest` has what is no item. */
 function build(items: Items, rest: Pick<Progress, "started" | "cleared" | "undone">): Progress {
   const p: Progress = { ...empty(), ...rest }, now = Date.now();
-  for (const name of ["lessons", "marks", "due", "drills", "drillDays", "projects", "drafts", "rounds", "builds", "gaps", "times", "work", "kept"] as const) p[name] = dict<never>();
+  for (const name of ["lessons", "marks", "due", "drills", "drillDays", "projects", "links", "drafts", "rounds", "builds", "gaps", "times", "work", "kept"] as const) p[name] = dict<never>();
   const { times } = p;
   const places: Record<string, { t: number; order: Order; n: number; beat: number; step: string; key: string }[]> = dict(), finished = dict<string>();
   const equal: { q: string; content: string; n: number }[] = [], timed = dict<number>(), due = dict<Progress["due"][string]>(), plans: { from: string; days: number[] }[] = [];
@@ -156,6 +157,7 @@ function build(items: Items, rest: Pick<Progress, "started" | "cleared" | "undon
     } else if (kind === "due") due[`${id}|${more}`] = v as Progress["due"][string];
     else if (kind === "drill") { (p.drillDays[id] ??= []).push(a); p.drills[id] = a; }
     else if (kind === "project") (p.projects[id] ??= []).push(Number(a));
+    else if (kind === "link") p.links[id] = v as string;
     else if (kind === "draft") p.drafts[id] = v as Draft;
     else if (kind === "work") p.work[name.slice(5)] = v as Work;
     else if (kind === "kept") (p.kept[name.slice(5, name.lastIndexOf("."))] ??= []).push(v as Progress["kept"][string][number]);

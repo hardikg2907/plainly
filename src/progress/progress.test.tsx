@@ -108,6 +108,15 @@ describe("the two counts", () => {
     expect(screen.getAllByText("Lesson started")).toHaveLength(1);
     expect(screen.getAllByText("Not started")).toHaveLength(LESSONS.length - 1);
   });
+  it("the Progress page lists only the projects with a link", () => {
+    store.replaceAll(at({ links: { [PROJECTS[1]!.id]: "https://a.example/report", gone: "https://a.example/gone" } }));
+    render(<ProgressPage />);
+    const list = within(screen.getByRole("region", { name: "Your projects" }));
+    expect(list.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([`/build/${PROJECTS[1]!.id}`, "https://a.example/report"]);
+    expect(list.getByRole("link", { name: /^Open/ }).getAttribute("rel")).toBe("noopener noreferrer");
+    act(() => store.replaceAll(at({})));
+    expect(screen.queryByText("Your projects")).toBeNull();
+  });
   it("lists the answer from the lesson first", () => expect(answersOf(p, "rag").map((s) => s.text)).toEqual(["first", "better"]));
   it("moves a question from new to started to learned to remembered", () => {
     expect(stateOf(at({}), "rag")).toBe("new");
@@ -401,6 +410,22 @@ describe("import", () => {
       expect(start).not.toContain("___");
       expect([[...read.texts!.keys()], read.kept]).toEqual([[id], {}]);
     });
+  });
+  it("carries the link to a project through an export, Start over and an import", async () => {
+    const user = userEvent.setup(), links = { [PROJECTS[0]!.id]: "https://a.example/mine" };
+    let saved: Blob | undefined;
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: (x: Blob) => { saved = x; return "blob:x"; }, revokeObjectURL: () => {} }));
+    store.replaceAll(at({ links }));
+    render(<><ProgressPage /><Notices /></>);
+    await user.click(screen.getByRole("button", { name: "Export" }));
+    await screen.findByText(/^Exported/);
+    const out = await saved!.text();
+    await user.click(screen.getByRole("button", { name: "Start over" }));
+    await user.click(await screen.findByRole("button", { name: "Delete and start over" }));
+    expect([store.get().links, localStorage.getItem("plainly.links")]).toEqual([{}, null]);
+    await user.upload(screen.getByLabelText("Progress file"), file(out));
+    await user.click(await screen.findByRole("button", { name: "Replace it" }));
+    expect(store.get().links).toEqual(links);
   });
   it("answers an export with the name of the file", async () => {
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} }));

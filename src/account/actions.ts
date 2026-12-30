@@ -61,7 +61,8 @@ const isBare = (p: Progress) => !since({ ...p, times: Object.fromEntries(Object.
 const hasEntry = (p: Progress, key: string) => {
   const [kind, id = "", a = "", b] = key.split(".");
   return kind === "draft" ? id in p.drafts
-    : kind === "work" ? key.slice(5) in p.work
+    : kind === "link" ? id in p.links
+      : kind === "work" ? key.slice(5) in p.work
       : kind === "project" ? p.projects[id]?.includes(Number(a)) ?? false
         : kind === "kept" ? p.kept[key.slice(5, key.lastIndexOf("."))]?.some((k) => k.at === Number(key.slice(key.lastIndexOf(".") + 1))) ?? false
           : kind === "gaps" && b ? key in gapParts(`gaps.${id}.${a}`, p.gaps[id]?.[a]) : true;

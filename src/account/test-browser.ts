@@ -6,7 +6,7 @@ import type { Progress } from "./progress-data";
 
 /* Real tabs for the tests: each one runs its own copy of the code, with its own memory, and shares the storage and the lock with the other tabs of its browser. All of them share one clock that the test moves. */
 
-export type Code = typeof import("@/lib/store") & typeof import("./state") & typeof import("./kept") & Pick<typeof import("./sync"), "start" | "heldFor" | "inPast"> & typeof import("./actions") & Pick<typeof import("@/progress/backup"), "replaceEverything" | "readBackup"> & Pick<typeof import("@/progress/file"), "textsForFile"> & { view: () => Progress } & Pick<typeof import("@/drills/draft"), "useDraft"> & Pick<typeof import("@/progress/seen"), "readSeen" | "freshLesson"> & Pick<typeof import("@/streak/shown"), "isEarned" | "markShown"> & Pick<typeof import("@/lib/dates"), "dayKey">;
+export type Code = typeof import("@/lib/store") & typeof import("./state") & typeof import("./kept") & Pick<typeof import("./sync"), "start" | "heldFor" | "inPast"> & typeof import("./actions") & Pick<typeof import("@/progress/backup"), "replaceEverything" | "readBackup"> & Pick<typeof import("@/progress/file"), "textsForFile"> & { view: () => Progress } & Pick<typeof import("@/drills/draft"), "useDraft"> & Pick<typeof import("@/progress/seen"), "readSeen" | "freshLesson"> & Pick<typeof import("@/streak/shown"), "isEarned" | "markShown"> & Pick<typeof import("@/lib/dates"), "dayKey"> & Pick<typeof import("@/build/links"), "saveLink">;
 
 const FILES = ["@/lib/store", "@/account/state", "@/account/kept", "@/account/actions"];
 const ENTRY = `${FILES.map((f) => `export * from "${f}";`).join("\n")}
@@ -17,7 +17,8 @@ export { readBackup, replaceEverything } from "@/progress/backup";
 export { textsForFile } from "@/progress/file";
 export { readSeen, freshLesson } from "@/progress/seen";
 export { isEarned, markShown } from "@/streak/shown";
-export { dayKey } from "@/lib/dates";`;
+export { dayKey } from "@/lib/dates";
+export { saveLink } from "@/build/links";`;
 /** Enough of the content for the counts. */
 const OUTLINE = `export const LESSON_LIST = ["one", "two", "three", "four"].map((id) => ({ id, chapter: "c", title: id, question: "q-" + id, steps: ["a", "b", "c", "d"].map((s) => ({ id: s })) }));
 export const CHAPTER_LIST = [], DRILL_LIST = [], PROJECT_LIST = [], HIDDEN_LESSONS = [], HIDDEN_DRILLS = [];

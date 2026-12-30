@@ -198,6 +198,123 @@ it("takes an old text that the reader wrote again for a new one, also before the
   expect((await server.progress("ann"))!.work["two-models"]?.text).toBe("first");
 });
 
+describe("a link to a project", () => {
+  const MINE = "https://a.example/mine", THEIRS = "https://a.example/theirs";
+  const links = (tab: Tab) => tab.code.get().links, inAccount = async () => (await server.progress("ann"))!.links;
+  /** What a page with the code from before the links leaves behind. */
+  function savedByOlder(b: Browser) {
+    for (const key of ["plainly.v1", "plainly.record"]) {
+      const x = JSON.parse(b.data.get(key) ?? "null") as { links?: unknown; of?: string; p?: { links?: unknown; times: Record<string, number> } } | null;
+      if (!x) continue;
+      const p = x.p ?? x;
+      delete p.links;
+      if (x.p) x.p.times = Object.fromEntries(Object.entries(x.p.times).filter(([k]) => !k.startsWith("link.")));
+      b.data.set(key, JSON.stringify(x));
+    }
+  }
+  it("goes to the other device, and stays removed after its removal", async () => {
+    const { tab } = await signedIn(), { tab: far } = await signedIn();
+    tab.code.saveLink("p", MINE);
+    await news(tab, far);
+    expect(links(far)).toEqual({ p: MINE });
+    far.code.saveLink("p", null);
+    await news(far, tab);
+    expect([links(tab), links(far), await inAccount()]).toEqual([{}, {}, {}]);
+  });
+  it("goes with “Start over”, and comes back with its undo", async () => {
+    const { tab } = await signedIn("ann", "one"), { tab: far } = await signedIn();
+    tab.code.saveLink("p", MINE);
+    await news(tab, far);
+    tab.startOver();
+    await world.pass(3000);
+    expect(links(tab)).toEqual({});
+    tab.undo();
+    await news(tab, far);
+    expect([links(tab), links(far)]).toEqual([{ p: MINE }, { p: MINE }]);
+    tab.startOver();
+    await news(tab, far);
+    expect([links(tab), links(far), await inAccount()]).toEqual([{}, {}, {}]);
+  });
+  it("comes from a file to every device, and its undo brings the ones from before back", async () => {
+    const { tab } = await signedIn("ann", "one"), { tab: far } = await signedIn();
+    tab.code.saveLink("p", MINE);
+    await news(tab, far);
+    tab.importAll({ data: { ...tab.code.empty(), links: { q: THEIRS } }, texts: new Map() });
+    await world.pass(20_000);
+    await news(tab, far);
+    expect([links(tab), links(far), await inAccount()]).toEqual([{ q: THEIRS }, { q: THEIRS }, { q: THEIRS }]);
+    tab.undo();
+    await world.pass(130_000);
+    await news(tab, far);
+    expect([links(tab), links(far), await inAccount()]).toEqual([{ p: MINE }, { p: MINE }, { p: MINE }]);
+  });
+  it("outlives a page with older code in a browser without an account", async () => {
+    const b = browser(), tab = await b.open();
+    tab.code.saveLink("p", MINE);
+    tab.close();
+    savedByOlder(b);
+    const next = await b.open();
+    expect(links(next)).toEqual({ p: MINE });
+    next.code.saveLink("p", null);
+    next.close();
+    savedByOlder(b);
+    expect(links(await b.open())).toEqual({});
+  });
+  it("outlives a page with older code in a browser with an account", async () => {
+    const { b, tab } = await signedIn(), { tab: far } = await signedIn();
+    tab.code.saveLink("p", MINE);
+    await news(tab);
+    savedByOlder(b);
+    tab.tell("storage", { key: "plainly.v1" });
+    tab.tell("storage", { key: "plainly.record" });
+    await news(tab, far);
+    expect([links(tab), links(far), await inAccount()]).toEqual([{ p: MINE }, { p: MINE }, { p: MINE }]);
+    tab.close();
+    savedByOlder(b);
+    const next = await b.open();
+    await world.pass(3000);
+    expect((JSON.parse(b.data.get("plainly.v1")!) as { links: unknown }).links).toEqual({ p: MINE });
+    await news(next, far);
+    expect([links(next), links(far), await inAccount()]).toEqual([{ p: MINE }, { p: MINE }, { p: MINE }]);
+  });
+  it("gives way to a newer one from the account after a page with older code", async () => {
+    const { b, tab } = await signedIn(), { tab: far } = await signedIn();
+    tab.code.saveLink("p", MINE);
+    tab.code.saveLink("q", MINE);
+    await news(tab, far);
+    tab.close();
+    savedByOlder(b);
+    far.code.saveLink("p", THEIRS);
+    far.code.saveLink("q", null);
+    await news(far);
+    const next = await b.open();
+    await news(next, far);
+    for (const t of [next, far]) expect(links(t)).toEqual({ p: THEIRS });
+  });
+  it("arrives when a page with older code has already asked for the news", async () => {
+    const { b, tab } = await signedIn("ann", "one"), { tab: far } = await signedIn();
+    far.code.saveLink("p", THEIRS);
+    await news(far, tab);
+    tab.close();
+    savedByOlder(b);
+    b.data.delete("plainly.links");
+    const next = await b.open();
+    await news(next);
+    expect(links(next)).toEqual({ p: THEIRS });
+  });
+  it("does not come back for the next reader of this browser", async () => {
+    const { b, tab } = await signedIn();
+    tab.code.saveLink("p", MINE);
+    await news(tab);
+    await world.during(tab.code.signOut(false));
+    expect([...b.data.keys()].filter((k) => /links|v1/.test(k))).toEqual([]);
+    // A sign-out in a page with older code leaves the copy, with an older turn.
+    b.data.set("plainly.links", JSON.stringify(["0.1", { p: MINE }]));
+    b.data.set("plainly.v1", JSON.stringify({ v: 1 }));
+    expect(links(await b.open())).toEqual({});
+  });
+});
+
 describe("two tabs of one browser", () => {
   it("both keep their work when each saves over the other", async () => {
     const { b, tab } = await signedIn(), other = await b.open();
@@ -746,7 +863,7 @@ it("comes to rest when the clock was ahead and the browser saves nothing", async
 
 describe("progress from before the login", () => {
   const day = "2026-11-02";
-  const old = { v: 1, planDays: [1, 2, 3], plans: [], started: day, activeDays: [day], lessons: { one: { step: "", done: day }, two: { step: "b", done: null, beat: 1 } }, marks: { "q-one": [{ day, got: 2, of: 3, kind: "lesson", text: "old" }] }, due: { "q-one": { day: "2026-11-03", gap: 0 } }, drills: { three: day }, drillDays: { three: [day] }, projects: { p: [1, 0] }, drafts: { "l-q-two": { day, stage: "write", text: "half", set: 0, picks: [], at: 0 } }, rounds: { one: { step: 1, picks: [0], days: [{ day, got: 2 }] } }, builds: { one: { b: "passed" } }, gaps: { two: { b: { at: 1, typed: [["x"], ["y"]], right: [["x"]], shown: [0] } } } };
+  const old = { v: 1, planDays: [1, 2, 3], plans: [], started: day, activeDays: [day], lessons: { one: { step: "", done: day }, two: { step: "b", done: null, beat: 1 } }, marks: { "q-one": [{ day, got: 2, of: 3, kind: "lesson", text: "old" }] }, due: { "q-one": { day: "2026-11-03", gap: 0 } }, drills: { three: day }, drillDays: { three: [day] }, projects: { p: [1, 0] }, links: {}, drafts: { "l-q-two": { day, stage: "write", text: "half", set: 0, picks: [], at: 0 } }, rounds: { one: { step: 1, picks: [0], days: [{ day, got: 2 }] } }, builds: { one: { b: "passed" } }, gaps: { two: { b: { at: 1, typed: [["x"], ["y"]], right: [["x"]], shown: [0] } } } };
   it.each([false, true])("goes to an account and to another device, with texts: %s", async (texts) => {
     const b = browser(), saved = { "two-models": "my reasons", "one.b.done": JSON.stringify(["start", "done"]) };
     b.data.set("plainly.v1", JSON.stringify(old));
@@ -778,13 +895,13 @@ it("changes nothing in what the site saves", async () => {
     await world.pass(5000);
     const { code } = tab;
     for (const work of [
-      () => code.saveStep("one", "b", 1), () => write(tab, "half"), () => finish(tab, "one"), () => code.finishDrill("two"), () => code.setPlanDays([0, 3]), () => code.toggleProject("p", 2), () => code.toggleProject("p", 1), () => code.toggleProject("p", 2),
+      () => code.saveStep("one", "b", 1), () => write(tab, "half"), () => finish(tab, "one"), () => code.finishDrill("two"), () => code.setPlanDays([0, 3]), () => code.toggleProject("p", 2), () => code.toggleProject("p", 1), () => code.toggleProject("p", 2), () => code.saveLink("p", "https://a.example/1"), () => code.saveLink("q", "https://a.example/2"), () => code.saveLink("q", null),
       () => code.saveRound("one", { step: 1, picks: [2] }), () => code.finishRound("one", [0, 1, 2], 2), () => code.saveBuild("one", "b", "shown"), () => code.saveGaps("two", "b", { at: 0, typed: [["x"]], right: [], shown: [] }), () => code.practised(),
       () => tab.box("two-models").type("my reasons"), () => tab.box("one.b.done", "start", true).type("done"), () => code.dropDraft("l-q-four"),
     ]) { work(); await world.pass(20_000); }
     const parts = ["plainly.v1", "plainly.draft.two-models", "plainly.draft.one.b.done"].map((k) => b.data.get(k)!);
     expect(tab.code.hasAccount()).toBe(withAccount);
-    return { keys: [...b.data.keys()].filter((k) => /v1|draft/.test(k)).sort(), all: [...b.data.keys()].sort(), core: JSON.parse(parts[0]!) as unknown, texts: parts.slice(1) };
+    return { keys: [...b.data.keys()].filter((k) => /v1|draft|links/.test(k)).sort(), all: [...b.data.keys()].sort(), core: JSON.parse(parts[0]!) as unknown, texts: parts.slice(1) };
   };
   const alone = await run(false), together = await run(true);
   expect(together.core).toEqual(alone.core);

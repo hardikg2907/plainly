@@ -151,6 +151,8 @@ There is no score from 0 to 100, and no goal that the reader can't reach today.
 ## Practice
 One page, `/practice`, holds the hands-on work: the drills that find a bug, read a log or work out numbers, and the projects of each chapter. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Embeddings and vector search". A project says "After all 8 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
 
+On the page of a project, “Your project” stands under the must-haves: one box for a link to the reader’s own work. After saving, the address stands there with “Open”, “Change” and “Remove”. The site takes only `https` addresses and loads nothing from them.
+
 ## Interview
 Talking about the work is one section of its own, not the frame of the course.
 
@@ -162,8 +164,9 @@ Talking about the work is one section of its own, not the frame of the course.
 One page, `/progress`, answers one question: am I getting better?
 1. The course on the blue panel: the two counts, and each written chapter with one layer for each lesson. A pale layer is finished, and a white one is remembered. The colours stand next to the counts, and the list below says the same in words.
 2. The study days, and next to them the questions that come back, with their day. From the first return day, a line shows the remembered questions day by day.
-3. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
-4. Saved progress: export, import and start over, for everything that the reader wrote. With the login, also the account (see Account).
+3. The projects with a link of the reader. Without a link, this part is not there.
+4. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
+5. Saved progress: export, import and start over, for everything that the reader wrote. With the login, also the account (see Account).
 
 The old address `/readiness` still works.
 

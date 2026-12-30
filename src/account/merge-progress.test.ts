@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { saveLink } from "@/build/links";
 import { addDays, dayKey } from "@/lib/dates";
 import * as store from "@/lib/store";
 import { afterClear, afterUndo, changesOf, toCore, toRecord } from "./changes";
@@ -50,7 +51,7 @@ const OLD = {
   lessons: { rag: { step: "", done: "2026-11-02" }, embed: { step: "map", done: null, beat: 2 } },
   marks: { rag: [mark("2026-11-02", { kind: "lesson", text: "first" }), mark("2026-11-05", { got: 2, text: "again" }), mark("2026-11-05", { got: 2, text: "again" })] },
   due: { rag: { day: "2026-11-06", gap: 0 } }, drills: { "two-models": "2026-11-12", old: "2026-11-05" }, drillDays: { "two-models": ["2026-11-05", "2026-11-12"] },
-  projects: { "help-centre": [2, 0] }, drafts: { "l-embed": draft("half", { stage: "cases", picks: [1], at: 1, said: [2] }) },
+  projects: { "help-centre": [2, 0] }, links: { "help-centre": "https://a.example/old" }, drafts: { "l-embed": draft("half", { stage: "cases", picks: [1], at: 1, said: [2] }) },
   rounds: { rag: { step: 3, picks: [1], days: [{ day: "2026-11-05", got: 2 }] } }, builds: { embed: { build: "shown" } },
   gaps: { embed: { build: gaps({ at: 1, typed: [["a", "b"], ["c"]], right: [["a", "b"]], shown: [0], alone: true }) } },
 };
@@ -125,6 +126,12 @@ describe("the rule of each field", () => {
   it("projects: the newer tick or its removal for each point, and a tick without times", () => {
     const a = rec({ projects: { p: [0, 1] }, times: { "project.p.0": 5, "project.p.1": 1, "project.p.2": 7 } }), b = rec({ projects: { p: [2, 3] }, times: { "project.p.1": 4, "project.p.2": 6 } });
     expect(merge(a, b).projects.p).toEqual([0, 3]);
+  });
+  it("links: the newer one, also when it is gone, and one without a time before none", () => {
+    const a = rec({ links: { p: "https://a.example/1", q: "https://a.example/2", r: "https://a.example/3" }, times: { "link.p": 5, "link.q": 5 } }), b = rec({ links: { p: "https://a.example/4" }, times: { "link.p": 7, "link.q": 8 } });
+    const all = merge(a, b);
+    expect(all.links).toEqual({ p: "https://a.example/4", r: "https://a.example/3" });
+    expect(merge(all, a).links).toEqual(all.links);
   });
   it("answers under way: the newer one as a whole, also when it is gone", () => {
     const a = rec({ drafts: { "l-rag": draft("old"), "c-rag": draft("mine") }, times: { "draft.l-rag": 1, "draft.c-rag": 2 } });
@@ -295,7 +302,7 @@ describe("a record that is not in our form", () => {
     { gaps: { [C]: { prototype: gaps({ at: 7, alone: true }) } }, times: { "gaps.constructor.prototype": 5 } },
     { gaps: { ok: { [C]: gaps({ at: 7 }) } } }, { builds: { [C]: { entries: "passed" } } }, { builds: { ok: { [C]: "passed" } } },
     { lessons: { [C]: { step: "a", done: D } }, times: { "lesson.constructor": 5, "done.constructor.2026-11-02": 5, "lesson.constructor.2.0.a": 9 } }, { marks: { [C]: [mark(D), mark(D, { at: 5, kind: "lesson" })] } },
-    { projects: { [C]: [1] } }, { drills: { [C]: D } }, { drillDays: { [C]: [D] } }, { rounds: { [C]: { step: 1, picks: [], days: [{ day: D, got: 1 }] } } }, { drafts: { [C]: draft("x") } },
+    { projects: { [C]: [1] } }, { links: { [C]: "https://a.example/" }, times: { "link.constructor": 5 } }, { drills: { [C]: D } }, { drillDays: { [C]: [D] } }, { rounds: { [C]: { step: 1, picks: [], days: [{ day: D, got: 1 }] } } }, { drafts: { [C]: draft("x") } },
     { work: { [C]: { text: "x" }, "a.constructor": { text: "y" } } }, { kept: { [C]: [{ text: "x", at: 5 }], "work.constructor": [{ text: "x", at: 5 }] } }, { due: { [C]: { day: D, gap: 1 } } },
     { times: { "draft.constructor": 5, "work.constructor": 5, "gaps.constructor.name": 5, "project.constructor.1": 5, "build.constructor.entries.shown": 5, "round.constructor": 5, "kept.constructor.5": 5 } },
   ];
@@ -377,6 +384,7 @@ function act(d: Dice) {
     () => { const g = p.gaps[l]?.build ?? gaps({}); if (g.right.length < 3) store.saveGaps(l, "build", { ...g, right: [...g.right, [typed()]], shown: d.chance(0.3) ? [...g.shown, g.right.length] : g.shown }); },
     () => store.finishDrill(d.one(["one", "two"])),
     () => store.toggleProject("help", d.int(3)),
+    () => saveLink("help", d.chance(0.3) ? null : `https://a.example/${d.int(50)}`),
     () => store.setPlanDays([d.int(7), d.int(7)]),
     () => store.practised(),
     () => { const { [l]: _, ...rest } = p.work; return d.chance(0.2) ? rest : { ...rest, [l]: { text: typed() } }; },

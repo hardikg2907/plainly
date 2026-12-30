@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { saveLink } from "@/build/links";
 import * as core from "@/lib/store";
 import { changesOf, isEqual, toCore, toRecord } from "./changes";
 import { dropKept, takeKept } from "./kept";
@@ -36,6 +37,7 @@ describe("the site and the record read the same", () => {
     marks: [{ q: pairs(NUMBERS, NUMBERS, (got, of) => ({ ...mark, got, of })).slice(0, 200) }, { q: pairs(NUMBERS, [3, 10], (got, of) => ({ ...mark, got, of })) }, { q: [...DAYS.map((d) => ({ ...mark, day: d })), ...["lesson", "cold", "x"].map((kind) => ({ ...mark, kind })), ...TEXTS.map((text) => ({ ...mark, text })), ...[true, false, 1].map((cases) => ({ ...mark, cases }))] }, ids([[mark]], 700)],
     due: [ids(NUMBERS.map((g) => ({ day: TODAY, gap: g }))), ids(DAYS.map((d) => ({ day: d, gap: 0 }))), ids([{ day: TODAY, gap: 0 }], 700)],
     drills: [ids(DAYS), ids([TODAY], 700)], drillDays: [ids([DAYS, list(500, day)]), ids([[TODAY]], 700)], projects: [ids([NUMBERS, list(150, (i) => i % 100)]), ids([[1]], 700)],
+    links: [ids(["https://a.example/b?c=d#e", "http://a.example", "//a.example", "javascript:alert(1)", "https://", "https://a", "https://a b.example", "https://\u00e4.example", " https://a.example", "https://a.example\n", "https://me@a.example", "https://me:pw@a.example", `https://a.example/${"x".repeat(482)}`, `https://a.example/${"x".repeat(483)}`, "", 5, null, {}]), ids(["https://a.example/"], 700)],
     drafts: [ids(TEXTS.map((text) => ({ ...draft(""), text }))), ids(["write", "compare", "cases", "done", "x"].map((stage) => ({ ...draft("a"), stage }))), ids(NUMBERS.map((n) => ({ ...draft("a"), set: n, at: n, picks: [1, 2] }))), ids([{ ...draft("a"), picks: NUMBERS, said: NUMBERS }, { ...draft("a"), picks: [9, 9, 9, 9], said: list(30, (i) => i % 20) }, { ...draft("a"), picks: [10, 1, 2, 3], said: [] }]), ids([draft("a")], 700)],
     rounds: [ids(pairs(NUMBERS, [[], [0], [0, 1], [0, 1, 2], [2, 2, 2, 2], NUMBERS], (step, picks) => ({ step, picks, days: [] }))), ids([{ step: 0, picks: [], days: NUMBERS.map((got, i) => ({ day: day(i), got })) }, { step: 0, picks: [], days: list(500, (i) => ({ day: day(500 - i), got: 1 })) }, { step: 0, picks: [], days: [1, 2].map((got) => ({ day: TODAY, got })) }]), ids([{ step: 0, picks: [], days: [] }], 700)],
     builds: [{ a: ids(["passed", "shown", "x", 1]) }, { a: ids(["passed"], 700) }, ids([{ b: "passed" }], 700)],
@@ -78,6 +80,8 @@ describe("the time of a change", () => {
     expect(keys(() => core.finishDrill("d"))).toEqual([`day.${TODAY}`, `drill.d.${TODAY}`]);
     expect(keys(() => core.toggleProject("p", 1))).toEqual([`day.${TODAY}`, "project.p.1"]);
     expect(keys(() => core.toggleProject("p", 1))).toEqual([`day.${TODAY}`, "project.p.1"]);
+    expect(keys(() => saveLink("p", "https://a.example/"))).toEqual(["link.p"]);
+    expect(keys(() => saveLink("p", null))).toEqual(["link.p"]);
     expect(keys(() => core.setPlanDays([2]))).toEqual([`plan.${TODAY}`]);
     const gaps = { at: 0, typed: [["a", "b"]], right: [], shown: [] };
     expect(keys(() => core.saveGaps("rag", "build", gaps))).toEqual(["gaps.rag.build", "gaps.rag.build.0.0", "gaps.rag.build.0.1"]);
