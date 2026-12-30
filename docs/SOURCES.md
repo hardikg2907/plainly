@@ -1636,7 +1636,7 @@ The lesson `agent` of the chapter “Agents”. Checked on 30 December 2026.
 
 Conditions of these measurements:
 - `qwen3.5:2b` in Ollama 0.40.23, `temperature` 0, `seed` 1, `num_ctx` 8192, one run for each request, at most 10 steps. At most 400 output tokens in a reply, and 1,500 with thinking. `sets["unknown-defaults"]` has the settings of the model: temperature 1 and `presence_penalty` 1.5.
-- The system prompt has the rules of the shop, and the sentence “When the rules allow what the customer asks for, do it at once and do not ask for a yes.” It stands in `agent.json` as `system`.
+- The system prompt has the rules of the shop, and the sentence “When the rules allow what the customer asks for, do it at once and do not ask for a yes.” It stands in `agent-answers.json` as `system`.
 - 15 requests with one broken tool each, in eleven conditions: seven texts, thinking, and the settings. The texts with “We do not know if …” name the action of their tool. The table in the lesson shows the one for an address.
 - The good runs are runs of our other tests that ended right, graded by code. Many have the same question in several versions of the prompt, so 264 runs are not 264 questions.
 - The checks for equal calls were tried on stored runs. No run was made with the check switched on.

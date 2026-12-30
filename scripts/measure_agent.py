@@ -5,6 +5,7 @@
 # It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in a shop with 24 orders that is not in the repo.
 # When its folder is there, the script reads the runs again. Without it, it counts the runs in agent-answers.json.
 import json, os, pathlib, re, sys
+from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNS = ROOT / "src/data/agent-answers.json"
@@ -125,15 +126,30 @@ def count(kept):
     ats = sorted(equal_before(r) for _, r in limit if equal_before(r))
     return {
         "model": kept["model"],
-        "system": kept["system"],
         "sets": sets,
         "moves": {"runs": len(moves), "saysDone": sum(bool(DONE.search(r["answer"] or "")) for r in moves)},
         "pairs": {"again": pair(kept, "again", "again-think"), "unknown": pair(kept, "unknown", "unknown-think")},
         "check": {"runs": sum(len(one["runs"]) for one in kept["sets"].values()), "limit": len(limit), "stopped": len(ats), "third": sum(third_equal(r) for _, r in limit), "byStepThree": sum(at <= 3 for at in ats), "never": sorted({r["id"] for _, r in never}), "neverRuns": len(never), "neverQueries": sorted({len({json.dumps(c) for c in r["calls"]}) for _, r in never})},
-        "good": {"runs": total("runs"), "stopped": total("stopped"), "third": total("third"), "runsThinking": total("runs", True), "stoppedThinking": total("stopped", True), "files": good},
-        "forty": {"requests": len(kept["forty"]), "steps": dict(sorted(steps.items())), "limit": sum(r["end"] == "limit" for r in kept["forty"]), "right": sum(r["right"] for r in kept["forty"]), "mostRight": max(r["steps"] for r in kept["forty"] if r["right"]), "threeSteps": round(sum(r["tokens"] for r in kept["forty"] if r["steps"] == 3) / sum(r["steps"] == 3 for r in kept["forty"])), "tenSteps": next(r["tokens"] for r in kept["forty"] if r["end"] == "limit")},
-        "picks": {name: {**run, "steps": [{**s, "thought": s["thought"] if name == "again" else s["thought"][:400]} for s in run["steps"]]} for name, run in kept["picks"].items()},
+        "good": {"runs": total("runs"), "stopped": total("stopped"), "third": total("third"), "runsThinking": total("runs", True), "stoppedThinking": total("stopped", True), "files": {f: [g["runs"], g["stopped"], g["third"]] for f, g in good.items()}},
+        "forty": {"requests": len(kept["forty"]), "steps": dict(sorted(steps.items())), "limit": sum(r["end"] == "limit" for r in kept["forty"]), "right": sum(r["right"] for r in kept["forty"]), "rightSteps": dict(sorted(Counter(r["steps"] for r in kept["forty"] if r["right"]).items())), "mostRight": max(r["steps"] for r in kept["forty"] if r["right"]), "threeSteps": round(sum(r["tokens"] for r in kept["forty"] if r["steps"] == 3) / sum(r["steps"] == 3 for r in kept["forty"])), "tenSteps": next(r["tokens"] for r in kept["forty"] if r["end"] == "limit")},
+        # A run that never repeats a call, and a right one that opens one page twice.
+        "queries": [c[1]["query"] for c in next(r for r in kept["sets"]["again-think"]["runs"] if r["id"] == "agent-15")["calls"]],
+        "twice": [{"tool": c[0], "input": c[1]} for c in next(r for r in kept["good"]["agentic/raw/agent-think"] if r["id"] == "two-02")["calls"]],
+        "fresh": fresh(kept["picks"]["slow"]),
+        "picks": {name: for_pictures(name, run) for name, run in kept["picks"].items()},
     }
+
+
+def fresh(run):
+    """For each call of a run: did its result come for the first time?"""
+    results = [c["result"] for s in run["steps"] for c in s["calls"]]
+    return [text not in results[:i] for i, text in enumerate(results)]
+
+
+def for_pictures(name, run):
+    """Only what the lesson shows: the short results, and the thoughts of one step in two runs."""
+    shown = {"again": 1, "inside": len(run["steps"]) - 1}.get(name)
+    return {**run, "steps": [{"text": s["text"], "thought": s["thought"][:400] if i == shown else "", "calls": [{**c, "result": c["result"] if len(c["result"]) < 150 else ""} for c in s["calls"]], "out": s["out"], "seconds": s["seconds"]} for i, s in enumerate(run["steps"])]}
 
 
 def pair(kept, a, b):
