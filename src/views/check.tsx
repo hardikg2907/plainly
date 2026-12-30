@@ -1,5 +1,6 @@
 import { BrainIcon, ListIcon, RotateCcwIcon } from "lucide-react";
 import { type ReactNode, use, useEffect, useRef, useState } from "react";
+import { BoxNotes } from "@/account/box-notes";
 import { AnswerReview } from "@/components/answer-review";
 import { Cases } from "@/components/cases";
 import { Link } from "@/components/link";
@@ -155,6 +156,7 @@ function Round({ id, early, over, onLeave, leave }: { id: string; early: boolean
             <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>
             <textarea id="mine" ref={box} className="field min-h-40" aria-describedby="how" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text} onChange={(e) => change({ text: e.target.value })}
               onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) toCases(); }} />
+            <BoxNotes name={`draft.${key}`} />
             <p id="how" className="type-label mt-2 text-muted-foreground">
               {early ? "This is practice. It does not change your counts, or the day when the question comes back." : "Then come three new cases. When all three are right, the question counts as remembered."}
             </p>

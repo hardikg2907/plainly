@@ -1,6 +1,7 @@
 import { CircleCheckIcon } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { type ReactNode, useId } from "react";
+import { useAccount } from "@/account/state";
 import { Example } from "@/build/example";
 import { Pack, PACKS } from "@/build/pack";
 import { Meter } from "@/build/meter";
@@ -15,6 +16,7 @@ import { CHAPTER_LIST, HIDDEN_LESSONS, LESSON_LIST, PROJECT_LIST } from "@/conte
 import { PROJECTS, projectOf } from "@/content/projects";
 import type { Project as ProjectData } from "@/content/types";
 import { interviewPrompt } from "@/lib/ask";
+import { LOGIN } from "@/lib/login";
 import { plain } from "@/lib/markup";
 import { saveFailed, toggleProject, useSelect } from "@/lib/store";
 
@@ -49,8 +51,9 @@ function Lines({ items }: { items: string[] }) {
 function Checklist({ project }: { project: ProjectData }) {
   const { ticked, done, of, all } = useChecklist(project);
   const id = useId();
+  const kind = LOGIN ? useAccount()?.kind : undefined;
   return (
-    <Part title="Must have" intro="Tick each one when it works. Your ticks are saved in this browser.">
+    <Part title="Must have" intro={`Tick each one when it works. Your ticks are saved in ${kind === "saved" || kind === "saving" ? "your account" : "this browser"}.`}>
       <Meter done={done} of={of} />
       <ul className="mt-4 overflow-hidden rounded-[0.625rem] border">
         {project.must.map((m, i) => (
