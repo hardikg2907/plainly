@@ -33,10 +33,10 @@ export const lesson: Lesson = {
       keep: "Cut pages into chunks, so that each chunk has one topic and its own place on the map.",
       beats: [
         { say: "In the last lesson, each row of the price list got its own [[embedding]]. A help page got one too, for the whole page.\nBut what if one page has many topics?", pic: "One row of the price list and the whole page “Refund policy”. Each one gets one embedding.", panel: scene("topics", 0) },
-        { say: "Take Deskly’s refund page. It has four sections, and each one answers another question.\nSay a customer asks about opened earbuds. Only one section answers that.", pic: "The page “Refund policy” with its four sections, and the question about opened earbuds. The section “Opened items” is marked.", panel: scene("topics", 1) },
-        { say: "With one embedding, the whole page gets only one place on the map.\nThis one point stands for four sections, so it can’t be as close to each as a point of its own.", pic: "Four topics on a map, and one point in the middle for the whole page.", panel: scene("topics", 2) },
+        { say: "Take Deskly’s refund page. It has four sections, and each one answers another question.\nSay a customer asks about opened earbuds. **Only one section answers that.**", pic: "The page “Refund policy” with its four sections, and the question about opened earbuds. The section “Opened items” is marked.", panel: scene("topics", 1) },
+        { say: "With one embedding, **the whole page gets only one place** on the map.\nThis one point stands for four sections, so it can’t be as close to each as a point of its own.", pic: "Four topics on a map, and one point in the middle for the whole page.", panel: scene("topics", 2) },
         { say: "So you cut the page into its sections before the embedding. Each part is called a **[[chunk]]**.\nThe search then works on chunks, and not on whole pages.", pic: "The page comes apart into four chunks.", panel: scene("topics", 3) },
-        { say: "Now each chunk gets its own embedding, and so its own place.\nThe [[query]] about the earbuds lands next to the chunk “Opened items”.", pic: "The one point splits into four, and each lands at its topic. The query about the earbuds stands next to “Opened items”.", panel: scene("topics", 4) },
+        { say: "Now each chunk gets its own embedding, and so **its own place**.\nThe [[query]] about the earbuds lands next to the chunk “Opened items”.", pic: "The one point splits into four, and each lands at its topic. The query about the earbuds stands next to “Opened items”.", panel: scene("topics", 4) },
       ],
     },
     {
@@ -53,11 +53,11 @@ export const lesson: Lesson = {
       beats: [
         { say: "Where should the cuts go? The simplest program does not read at all, and only counts words.\nThis is called fixed-size chunking. Say it cuts after every 12 words.", pic: "The page “Refund policy” before the cut.", panel: scene("shatter", 0) },
         { say: `Now the page is ${pieces} chunks. Look at where each one ends.\nOf the ${pieces - 1} cuts, only ${clean} falls at the end of a sentence.`, pic: `The page falls apart into ${pieces} small chunks. A mark shows each one that does not stop at the end of a sentence.`, panel: scene("shatter", 1) },
-        { say: "Here is the rule for the earbuds again. One chunk names the earbuds, and the next one says “14 days”.\nNo chunk says both.", pic: "Two neighbouring chunks stand out. One has “earbuds”, and the other has “14 days”.", panel: scene("shatter", 2) },
+        { say: "Here is the rule for the earbuds again. One chunk names the earbuds, and the next one says “14 days”.\n**No chunk says both.**", pic: "Two neighbouring chunks stand out. One has “earbuds”, and the other has “14 days”.", panel: scene("shatter", 2) },
         { say: "Say the search brings only the first one. The model learns no number of days.\nThe second one alone has the number, but not the product.", pic: "The two chunks, large. Under the first stands “No number of days”, and under the second “No product”.", panel: scene("shatter", 3) },
-        { say: `Does this happen often? We took the ${tiny.n} questions in everyday words from “RAG basics”, and looked at the [[top-results|top 3]] chunks for each.\nWith chunks of 12 words, the answer was in them only ${tiny.hits} times.`, pic: `A row of marks: ${tiny.hits} of ${tiny.n} are right.`, panel: scene("shatter", 4) },
+        { say: `Does this happen often? We took the ${tiny.n} questions in everyday words from “RAG basics”, and looked at the [[top-results|top 3]] chunks for each.\nWith chunks of 12 words, the answer was in them **only ${tiny.hits} times**.`, pic: `A row of marks: ${tiny.hits} of ${tiny.n} are right.`, panel: scene("shatter", 4) },
         { say: `So 12 words are too few. We also tried 48 words in each chunk, and one chunk for each section.\nWith 48 words the answer was there ${longer} times, and with sections ${section.hits} times.`, pic: `Two more rows of marks: ${longer} of ${section.n} with 48 words, and ${section.hits} of ${section.n} with one chunk for each section.`, panel: scene("shatter", 5) },
-        { say: "So this test does not choose between the last two.\nWe take sections: each has one topic and a whole rule, and its heading names it.", pic: "The row “One chunk for each section” is marked.", panel: scene("shatter", 6) },
+        { say: "So this test does not choose between the last two.\n**We take sections**: each has one topic and a whole rule, and its heading names it.", pic: "The row “One chunk for each section” is marked.", panel: scene("shatter", 6) },
       ],
     },
     {
@@ -77,8 +77,8 @@ export const lesson: Lesson = {
       beats: [
         { say: `Small chunks lose the meaning. So why not just keep whole pages?\nDeskly’s pages are short, and with whole pages the answer was there ${page.hits} times too.`, pic: `Two rows of marks: sections with ${section.hits} of ${section.n}, and whole pages with ${page.hits} of ${page.n}.`, panel: scene("large", 0) },
         { say: `But look at what goes to the model. Three sections have about ${wordsSent("section")} words, and three whole pages ${wordsSent("page")}.\nYou pay for every [[token]] of it, with each question.`, pic: `Two bars: ${wordsSent("section")} words for three sections, and ${wordsSent("page")} words for three whole pages.`, panel: scene("large", 1) },
-        { say: `Long texts are also harder to find.\nTo test this, we made one long text from ${normal} of our help pages, and gave it one embedding.`, pic: `The titles of ${normal} help pages in one frame: one long text, with one embedding.`, panel: scene("large", 2) },
-        { say: `For our questions, the right section has a [[cosine|cosine similarity]] of ${rightScore("section").toFixed(2)} on average.\nThe long text has only ${rightScore("joined").toFixed(2)}, so it lies further from the query.`, pic: "Two lines from the query. The one to the right section is short, and the one to the long text is much longer.", panel: scene("large", 3) },
+        { say: `**Long texts are also harder to find.**\nTo test this, we made one long text from ${normal} of our help pages, and gave it one embedding.`, pic: `The titles of ${normal} help pages in one frame: one long text, with one embedding.`, panel: scene("large", 2) },
+        { say: `For our questions, the right section has a [[cosine|cosine similarity]] of ${rightScore("section").toFixed(2)} on average.\nThe long text has only ${rightScore("joined").toFixed(2)}, so it **lies further from the query**.`, pic: "Two lines from the query. The one to the right section is short, and the one to the long text is much longer.", panel: scene("large", 3) },
         { say: "Why? The long text has one point for refunds, lamps, delivery and much more.\nThat one point can’t be as close to each topic as a point of its own.", pic: "Eight topics of the pages in a circle. The point for the long text is in the middle, away from all of them.", panel: scene("large", 4) },
       ],
     },
@@ -96,8 +96,8 @@ export const lesson: Lesson = {
       beats: [
         { say: "So a good chunk holds one topic. How does a program know where a topic ends?\nThe writer of the page has already said it, with a heading for each section.", pic: "The refund page in four chunks. Each chunk starts with its marked heading.", panel: scene("stamp", 0) },
         { say: "So you cut at the headings, and each chunk starts with its own.\nNow read this chunk alone, as the search does.", pic: "One chunk: the heading “Stock”, and under it “We expect the next stock in six weeks.”", panel: scene("stamp", 1) },
-        { say: "“Stock” and “six weeks” are clear. But the stock of which product?\nThe name was in the title of the page, and the cut left it behind.", pic: "The same chunk. Above it stands the question “Which product?”", panel: scene("stamp", 2) },
-        { say: "So you put the page title on every chunk, before the heading. The section chunks of our tests already had it.\nNow search and model know the product.", pic: "The title “SKU-4417 desk lamp, black” is stamped on the chunk, before “Stock”.", panel: scene("stamp", 3) },
+        { say: "“Stock” and “six weeks” are clear. But the stock of which product?\nThe name was in the title of the page, and **the cut left it behind**.", pic: "The same chunk. Above it stands the question “Which product?”", panel: scene("stamp", 2) },
+        { say: "So you put **the page title on every chunk**, before the heading. The section chunks of our tests already had it.\nNow search and model know the product.", pic: "The title “SKU-4417 desk lamp, black” is stamped on the chunk, before “Stock”.", panel: scene("stamp", 3) },
         { say: "The title and the heading are also **[[metadata]]** of the chunk: facts that are stored next to its text.\nKeep them as fields, so that an answer can name its source.", pic: "The chunk as it is saved: the text for the embedding, and two fields, “page” and “section”.", panel: scene("stamp", 4) },
       ],
     },
@@ -130,10 +130,10 @@ export const lesson: Lesson = {
       id: "length", kind: "show", title: "How long is a chunk?",
       keep: "Test chunk sizes on real questions. When two sizes find the same number of answers, the smaller one sends fewer tokens.",
       beats: [
-        { say: "Headings can also leave a section that is very long.\nThen you cut it again, if you can between two paragraphs.", pic: "A long section with four paragraphs. A cut between the second and the third paragraph makes two chunks.", panel: scene("sizes", 3) },
+        { say: "Headings can also leave a section that is very long.\nThen you cut it again, if you can **between two paragraphs**.", pic: "A long section with four paragraphs. A cut between the second and the third paragraph makes two chunks.", panel: scene("sizes", 3) },
         { say: "How long a chunk may be is called the **[[chunk-size|chunk size]]**.\nA good start is 512 tokens, which is about 380 words.", pic: "Three chunks with different lengths. The one in the middle has 512 tokens and is marked.", panel: scene("sizes", 4) },
-        { say: "No size is best for all texts. So try a smaller and a larger one too, on real questions.\nThen keep the size that finds the most answers.", pic: "All three sizes, each with the open question how many answers it finds.", panel: scene("sizes", 5) },
-        { say: `How many chunks do you send? More make the prompt longer.\nThe top 3 have the answer for ${section.hits} of our ${section.n} questions, and the top 5 for the same ${five.hits}. Only the broken lamp misses its page. So from here on, we send 3.`, pic: "A list of five chunks. The first three go into the prompt, and the other two stay out.", panel: scene("sizes", 6) },
+        { say: "No size is best for all texts. So try a smaller and a larger one too, **on real questions**.\nThen keep the size that finds the most answers.", pic: "All three sizes, each with the open question how many answers it finds.", panel: scene("sizes", 5) },
+        { say: `How many chunks do you send? More make the prompt longer.\nThe top 3 have the answer for ${section.hits} of our ${section.n} questions, and the top 5 for the same ${five.hits}. Only the broken lamp misses its page. So from here on, **we send 3**.`, pic: "A list of five chunks. The first three go into the prompt, and the other two stay out.", panel: scene("sizes", 6) },
       ],
     },
     {
@@ -154,7 +154,7 @@ export const lesson: Lesson = {
         { say: "The search brings the top 3 chunks. “Opened items” is first, without the rest of its page.", pic: "The box “Search” is marked, with the chunk “Opened items”.", pipe: stop("search"), panel: { p: "stop", title: "The first of three chunks", lines: ["Refund policy › Opened items"] } },
         { say: `The chunks go into the prompt.\nOn average, they have ${wordsSent("section")} words.`, pic: "The box “Prompt” is marked. It holds three chunks and the question.", pipe: stop("prompt"), panel: { p: "stop", lines: ["Three chunks", "“I opened the earbuds …”"] } },
         { say: "The model reads only these chunks, and not the whole page.", pic: "The box “Model” is marked.", pipe: stop("model"), panel: { p: "stop", lines: ["Reads three chunks and the question"] } },
-        { say: "Say it answers: “You have 14 days.”\nIt can, because one chunk has the number and names the product.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days.”"] } },
+        { say: "Say it answers: “You have 14 days.”\nIt can, because one chunk has **the number and names the product**.", pic: "The box “Answer” is marked, with the finished answer.", pipe: stop("answer"), panel: { p: "stop", lines: ["“You have 14 days.”"] } },
       ],
     },
     {
@@ -167,7 +167,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "Say your own code cuts every 1,000 characters. It is short, but it cuts inside sentences and rules.\nSo projects use a ready function for this, a **[[splitter]]**.", pic: "A list of four ways to cut. The first, your own code, is marked.", panel: scene("splitters", 0) },
         { say: "LangChain’s RecursiveCharacterTextSplitter cuts between paragraphs first.\nIf a part is still too long, it cuts between lines, then words, and at last inside a word.", pic: "The second way is marked: paragraphs, then lines, then words, then inside a word.", panel: scene("splitters", 1) },
-        { say: "By default, its chunk size counts characters, and not tokens.\nSo a size of 512 gives much smaller chunks than 512 tokens.", pic: "The same splitter. Its size of 512 is marked: it counts characters.", panel: scene("splitters", 2) },
+        { say: "By default, its chunk size **counts characters, and not tokens**.\nSo a size of 512 gives much smaller chunks than 512 tokens.", pic: "The same splitter. Its size of 512 is marked: it counts characters.", panel: scene("splitters", 2) },
         { say: "For headings, LangChain has MarkdownHeaderTextSplitter. By default it moves each heading out of the text, into metadata.\nSet strip_headers to False, so that the embedding sees it.", pic: "The third way is marked, with the setting strip_headers = False.", panel: scene("splitters", 3) },
         { say: "LlamaIndex’s SentenceSplitter tries to keep sentences whole, and counts tokens, 1,024 by default.\nTo set any of them well, you must know what the embedding model does with a chunk.", pic: "The fourth way is marked: it keeps sentences whole, and its size counts tokens.", panel: scene("splitters", 4) },
       ],
@@ -179,7 +179,7 @@ export const lesson: Lesson = {
         { say: "Take the whole refund page as one chunk. Its one point must stand for four sections.\nWhy can’t it be close to each? Look at how the model makes its vector.", pic: "A whole page goes into the embedding model, and one vector comes out.", panel: scene("blur", 0) },
         { say: "The model reads the page as [[token|tokens]]. Say these five, with three numbers each.\nIt makes one vector for each token, and the words around a token change it.", pic: "Five tokens, and each gets its own short vector.", panel: scene("blur", 1) },
         { say: "The search wants one vector for the page. So our model takes their average. This is mean pooling.\nIt adds the numbers in each dimension and divides by their count. Some models take one special token’s vector instead.", pic: "The numbers in the first dimension of all vectors run together into one number. The other dimensions follow.", panel: scene("blur", 2) },
-        { say: "A real model then changes this average a little more.\nWhat matters here: all topics of the page are now mixed in the same dimensions.", pic: "The four sections of the page, and under them one vector for all of them.", panel: scene("blur", 3) },
+        { say: "A real model then changes this average a little more.\nWhat matters here: all topics of the page are **now mixed in the same dimensions**.", pic: "The four sections of the page, and under them one vector for all of them.", panel: scene("blur", 3) },
       ],
     },
     {
@@ -195,7 +195,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "What does an average do to a topic? Let us try it with small numbers. Here, each topic has its own dimension.\nRefunds are [4,\u00a00,\u00a00,\u00a00], and delivery is [0,\u00a04,\u00a00,\u00a00].", pic: "Two vectors, one for refunds and one for delivery. Each has a 4 in another dimension.", panel: scene("average", 0) },
         { say: "Gift cards and stock take the third and the fourth dimension. Now one page holds all four topics.\nIn the first dimension, its average is 4\u00a0+\u00a00\u00a0+\u00a00\u00a0+\u00a00, divided by 4. So the page is [1,\u00a01,\u00a01,\u00a01].", pic: "Four vectors stand under each other. Each dimension is added and divided by 4, and the page gets 1, 1, 1, 1.", panel: scene("average", 1) },
-        { say: "A customer asks about refunds. Say the query is [4,\u00a00,\u00a00,\u00a00] too.\nThe refund chunk alone has the same vector, so its [[cosine|cosine similarity]] is 1, the highest score.", pic: "The query and the refund chunk have the same vector. Their score is 1.", panel: scene("average", 2) },
+        { say: "A customer asks about refunds. Say the query is [4,\u00a00,\u00a00,\u00a00] too.\nThe refund chunk alone **has the same vector**, so its [[cosine|cosine similarity]] is 1, the highest score.", pic: "The query and the refund chunk have the same vector. Their score is 1.", panel: scene("average", 2) },
         { say: "Now work out the score of the whole page. For the [[dot-product|dot product]], multiply the two numbers in each dimension, and add the results.\nThen divide by both lengths. For a length, multiply each number by itself, add, and take the square root.", pic: "The query and the page stand under each other. The score is still missing.", panel: scene("average", 3) },
       ],
     },
@@ -211,12 +211,12 @@ export const lesson: Lesson = {
       id: "dilute", kind: "show", title: "More topics, lower score",
       keep: "The more other topics one chunk holds, the lower its score for a query about one of them, on average.",
       beats: [
-        { say: "In these small numbers, there is a rule. With two topics, the page is [2,\u00a02,\u00a00,\u00a00], and the score is 0.71. With four, it is 0.5.\nFor n topics, it is 1 ÷ √n.", pic: "The formula 1 ÷ √n. Under it, for four topics: 1\u00a0÷\u00a02\u00a0=\u00a00.5.", panel: scene("dilute", 0) },
+        { say: "In these small numbers, there is a rule. With two topics, the page is [2,\u00a02,\u00a00,\u00a00], and the score is 0.71. **With four, it is 0.5.**\nFor n topics, it is 1 ÷ √n.", pic: "The formula 1 ÷ √n. Under it, for four topics: 1\u00a0÷\u00a02\u00a0=\u00a00.5.", panel: scene("dilute", 0) },
         { say: "A real model is not so tidy. Its topics have no dimensions of their own, and the average is not its last step.\nSo does the score really fall? We measured it.", pic: "The small vectors leave. Sections of the real help pages stand ready.", panel: scene("dilute", 1) },
         { say: `We asked our ${deep.questions} questions again. For each one, we put the right section into one chunk with other sections, picked at random.\nAlone it scores ${alone.cos.toFixed(2)} on average, with ${mixed.sections - 1} others ${mixed.cos.toFixed(2)}.`, pic: `The average score falls step by step, from ${alone.cos.toFixed(2)} for one section to ${mixed.cos.toFixed(2)} for ${mixed.sections}.`, panel: scene("dilute", 2) },
         { say: `These chunks have one general title, and not their page title.\nSo the section alone scores ${alone.cos.toFixed(2)}. With its page title, it scores ${rightScore("section").toFixed(2)}. The ${rightScore("joined").toFixed(2)} from before was for 16 whole pages, and that is much more text.`, pic: `One more bar: the section with its page title, at ${rightScore("section").toFixed(2)}.`, panel: scene("dilute", 3) },
-        { say: `So the fall is real, but smaller than in our rule. And the chunk gets harder to find.\nAlone, it was in the top 3 for ${alone.top3} of ${deep.questions} questions, and with the others for ${mixed.top3}.`, pic: `Two rows of marks: ${alone.top3} of ${deep.questions} questions find the section alone, and ${mixed.top3} find the long chunk.`, panel: scene("dilute", 4) },
-        { say: `And a whole Deskly page? It has two to four sections, but all of them are about one subject.\nIt scores ${rightScore("page").toFixed(2)}, the same as its right section. So it is the other topics that lower the score, and not each further section.`, pic: `Two bars of the same length: the right section with ${rightScore("section").toFixed(2)}, and the whole page with ${rightScore("page").toFixed(2)}.`, panel: scene("dilute", 5) },
+        { say: `So the fall is real, but smaller than in our rule. And **the chunk gets harder to find**.\nAlone, it was in the top 3 for ${alone.top3} of ${deep.questions} questions, and with the others for ${mixed.top3}.`, pic: `Two rows of marks: ${alone.top3} of ${deep.questions} questions find the section alone, and ${mixed.top3} find the long chunk.`, panel: scene("dilute", 4) },
+        { say: `And a whole Deskly page? It has two to four sections, but all of them are about one subject.\nIt scores ${rightScore("page").toFixed(2)}, the same as its right section. So it is **the other topics that lower the score**, and not each further section.`, pic: `Two bars of the same length: the right section with ${rightScore("section").toFixed(2)}, and the whole page with ${rightScore("page").toFixed(2)}.`, panel: scene("dilute", 5) },
       ],
     },
     {
@@ -233,7 +233,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "[[overlap|Overlap]] has a price, and you can count it.\nTake a text of 1,000 words, and chunks of 200 words. Without overlap, that makes 5 chunks.", pic: "A long bar of 1,000 words, cut into 5 chunks of 200 words.", panel: scene("repeat", 0) },
         { say: "Now each chunk repeats the last 50 words of the one before. The first chunk ends at word 200.\nThe second one brings only 150 new words, so it ends at word 350.", pic: "The second chunk starts inside the first one, and ends at word 350.", panel: scene("repeat", 1) },
-        { say: "We go on in steps of 150, until we reach word 1,000. That takes 7 chunks, and the last one is short.\nTogether they hold 1,300 words, so 300 words are saved twice. And 7 chunks need 7 embeddings, not 5.", pic: "Seven chunks cover the bar, and the parts that two chunks share are marked.", panel: scene("repeat", 2) },
+        { say: "We go on in steps of 150, until we reach word 1,000. That takes 7 chunks, and the last one is short.\nTogether they hold 1,300 words, so **300 words are saved twice**. And 7 chunks need 7 embeddings, not 5.", pic: "Seven chunks cover the bar, and the parts that two chunks share are marked.", panel: scene("repeat", 2) },
       ],
     },
     {
@@ -263,10 +263,10 @@ export const lesson: Lesson = {
       id: "unread", kind: "show", title: "The end was never read",
       keep: "An embedding model reads only so many tokens. The rest can be truncated without any error.",
       beats: [
-        { say: `Why does nothing change? Our model reads at most ${limit} tokens, and our long text has more.\nSo it truncated the text: it cut off the end, and never saw our last sentence.`, pic: `The long text has a line at ${limit} tokens. All that comes after it is pale, with the last sentence.`, panel: scene("unread", 3) },
-        { say: "And nothing told us. The program that runs the model truncates by default.\nYou get a vector, as always, and no error message. Only the count of tokens in the reply shows it: it stops at the limit.", pic: "A vector comes out, and it looks like any other.", panel: scene("unread", 4) },
+        { say: `Why does nothing change? Our model reads at most ${limit} tokens, and our long text has more.\nSo it truncated the text: **it cut off the end**, and never saw our last sentence.`, pic: `The long text has a line at ${limit} tokens. All that comes after it is pale, with the last sentence.`, panel: scene("unread", 3) },
+        { say: "And nothing told us. The program that runs the model truncates by default.\nYou get a vector, as always, and **no error message**. Only the count of tokens in the reply shows it: it stops at the limit.", pic: "A vector comes out, and it looks like any other.", panel: scene("unread", 4) },
         { say: `We tried the same with 1,000 words, which the model can read to the end. There the sentence counts.\nThe score is ${short.q_end.toFixed(2)} with it, and ${short.q_without.toFixed(2)} without it.`, pic: "A shorter text fits under the line. With and without its last sentence, the two scores differ.", panel: scene("unread", 5) },
-        { say: "So count the tokens of each chunk before you embed it. We run our model in Ollama, a program that runs models on your own computer.\nSet its “truncate” to false, and a text that is too long gives an error.", pic: "The setting truncate is set to false, and an error message says that the text is too long.", panel: scene("unread", 6) },
+        { say: "So count the tokens of each chunk before you embed it. We run our model in Ollama, a program that runs models on your own computer.\nSet its “truncate” to false, and a text that is too long **gives an error**.", pic: "The setting truncate is set to false, and an error message says that the text is too long.", panel: scene("unread", 6) },
       ],
     },
     {

@@ -208,7 +208,7 @@ describe("teach before asking", () => {
       const marks = [...text.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]!);
       expect(marks.length, `one mark on a screen: ${text}`).toBeLessThanOrEqual(1);
       for (const mark of marks) expect(mark.split(/\s+/).length, mark).toBeLessThanOrEqual(7);
-      for (const sentence of text.split(/[.?!:]”?\s/)) expect(sentence.split(" ").length, sentence).toBeLessThanOrEqual(24);
+      for (const sentence of text.replaceAll("**", "").split(/[.?!:]”?\s/)) expect(sentence.split(" ").length, sentence).toBeLessThanOrEqual(24);
     }
   });
 });
