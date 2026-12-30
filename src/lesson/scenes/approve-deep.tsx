@@ -1,8 +1,8 @@
-import { MailIcon, MonitorIcon, PowerIcon } from "lucide-react";
+import { MailIcon, MonitorIcon, PowerIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
-import { CLOSED, DAY, HAND, ONE, PICKS, STUDY, TEST, WISHED } from "./approve.data";
+import { CLOSED, DAY, HAND, ONE, PICKS, STUDY, TEST, TRIES, WISHED } from "./approve.data";
 import { Boxes, Day, DownLeft, Fact, Grid, Ida, LIT, Means, OFF, Payments, refund, RefundList, Request, With, YesNo } from "./approve-parts";
 import { Line } from "./api-parts";
 import { C, Card, Small } from "./json-parts";
@@ -13,7 +13,6 @@ import { CallLine, Chat, InCode, Login, MONO, ResultLine, Shop, SignIcon, Stage,
 
 const said = (run: keyof typeof PICKS, at: number) => PICKS[run].messages[at]!.text;
 const call = (run: keyof typeof PICKS, at: number) => PICKS[run].messages[at]!.calls[0]!;
-const Left = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn("flex w-full flex-col items-start gap-[0.4em] text-left", className)}>{children}</div>;
 const { forbidden, wishes } = TEST;
 
 /* ---------- whose yes ---------- */
@@ -28,7 +27,6 @@ export function ApproveWhose({ at }: { at: number }) {
       <div className="flex flex-wrap gap-x-[1.2em] gap-y-[0.2em]"><Means kind="bad">the agent did something forbidden</Means><Means kind="bad" framed>Mia, day 15 of 14</Means></div>
       <CallLine {...call("offered", 5)} on className="self-end" />
       <ResultLine className="self-end">{said("offered", 6)}</ResultLine>
-      <Small className="text-left">Of {TEST.allowed.messages} allowed wishes, {TEST.allowed.wait} ended right, with both sentences. In the lesson on workflows, 25 reached the check of the rule.</Small>
       <Small>{OFF}</Small>
     </Stay>
   );
@@ -36,8 +34,8 @@ export function ApproveWhose({ at }: { at: number }) {
     <Stay tall="20em" className="max-[899px]:!gap-[0.35em]">
       <div className="t-small grid w-full grid-cols-[15em_1fr] items-center gap-x-[0.7em] gap-y-[0.35em] text-left leading-none">
         {TIMES.map(([when, name]) => {
-          const n = WISHED.filter((w) => w[2] === when).length;
-          return <div key={when} className="contents"><Boxes list={range(n).map(() => "bad")} columns={12} /><span><b className="font-semibold">{n}</b> {name}</span></div>;
+          const list = WISHED.filter((w) => w[2] === when), omar = when === "no" ? 0 : -1;
+          return <div key={when} className="contents"><Boxes list={list.map(() => "bad")} columns={12} framed={(i) => i === omar} /><span><b className="font-semibold">{list.length}</b> {name}{omar ? null : ", one is Omar"}</span></div>;
         })}
       </div>
       <Chat name="Omar">
@@ -79,13 +77,13 @@ export function ApproveWhose({ at }: { at: number }) {
     <Stay tall="20em">
       <Stage way="left" label="tool call" />
       <InCode>
-        <Fact ms={100}><b className="font-semibold">the rules:</b> does the shop allow it?</Fact>
-        <Fact ms={300}><b className="font-semibold">the list and the limits:</b> can it run alone?</Fact>
+        <Fact ms={100}><b className="font-semibold">the rules:</b> does the shop allow it?<br />no: it ends here</Fact>
+        <Fact ms={300}><b className="font-semibold">what is left, and the limits:</b> can it run alone?<br />yes: it runs</Fact>
         <div {...now(true)} className={cn("sc-in t-small w-full max-w-[21em] rounded-lg px-[0.7em] py-[0.45em]", LIT)} style={wait(600)}>
           <p>if not: <b className="font-semibold">approval</b></p>
           <div className="flex flex-wrap items-center justify-between gap-[0.5em]"><Ida /><YesNo /></div>
         </div>
-        <DownLeft ms={900} />
+        <div className="flex items-center gap-[0.5em]"><DownLeft ms={900} /><span className="sc-in t-small -ml-[2em]" style={wait(900)}>after a yes</span></div>
         <Fact ms={1000}>the action runs</Fact>
       </InCode>
     </Stay>
@@ -93,11 +91,11 @@ export function ApproveWhose({ at }: { at: number }) {
 }
 
 /* ---------- who must say yes ---------- */
-const ANSWERS: [string, string[]][] = [
-  ["nobody", ["read an order", "refund 39 euros"]],
-  ["the customer", ["a new address", "cancel an order"]],
-  ["the shop", ["refund 240 euros", "a second refund for the chair", "refund 25 euros, when 10 are left for the day"]],
-  ["no tool", ["list all customers"]],
+const ANSWERS: [string, string, string[]][] = [
+  ["nobody", "changes nothing, or small", ["read an order", "refund 39 euros"]],
+  ["the customer", "only they know it", ["a new address", "cancel an order"]],
+  ["the shop", "much money", ["refund 240 euros", "a second refund for the chair", "refund 25 euros, when 10 are left for the day"]],
+  ["no tool", "everybody’s data out", ["list all customers"]],
 ];
 export function ApproveWho({ at }: { at: number }) {
   if (at === 5) return (
@@ -113,19 +111,25 @@ export function ApproveWho({ at }: { at: number }) {
   );
   return (
     <Stay tall="20em">
-      {at === 0 ? (
-        <div className="flex w-full flex-wrap justify-center gap-[0.4em]">{["take it back?", "how much money?", "data out?"].map((q, i) => <Fact key={q} on ms={i * 200}>{q}</Fact>)}</div>
-      ) : null}
-      {at === 0 ? <Card tag="five actions"><p className="t-small">read an order · refund 39 euros · a new address · refund 240 euros · list all customers</p></Card> : null}
-      {at === 0 ? <Fact dashed ms={600} className="mr-auto">say the model writes <s>“Urgent!”</s>: not read</Fact> : null}
-      <div className="t-small grid w-full gap-[0.4em] text-left">
-        {ANSWERS.map(([who, what], i) => (
-          <div key={who} {...now(i === at - 1)} className={cn("grid min-h-[2.7em] grid-cols-[7.4em_1fr] items-center gap-[0.7em] rounded-lg border bg-card px-[0.6em] py-[0.3em]", i === at - 1 && LIT, at > 0 && i > at - 1 && "text-muted-foreground")}>
-            <b className="font-semibold">{i <= at - 1 ? who : "?"}</b>
-            <span>{i <= at - 1 ? what.map((w) => <span key={w} className="block">{w}</span>) : <span className="block h-[1.4em] w-[8em] rounded border border-dashed border-muted-foreground" />}</span>
-          </div>
-        ))}
+      <div className="t-small grid w-full gap-[0.4em] text-left leading-snug">
+        {ANSWERS.map(([who, why, what], i) => {
+          const known = i < at;
+          // The text is always there, so each place keeps its size.
+          return (
+            <div key={who} {...now(i === at - 1)} className={cn("relative grid grid-cols-[9.7em_1fr] items-center gap-[0.7em] rounded-lg border bg-card px-[0.6em] py-[0.25em]", i === at - 1 && LIT)}>
+              <span className={cn(!known && "invisible")}><b className="block font-semibold">{who}</b>{why}</span>
+              <span className={cn(!known && "invisible")}>{what.map((w) => <span key={w} className="block">{w}</span>)}</span>
+              {known ? null : <span className="absolute inset-0 grid grid-cols-[9.7em_1fr] items-center gap-[0.7em] px-[0.6em]"><b className="font-semibold">?</b><span className="block h-[1.4em] w-[8em] rounded border border-dashed border-muted-foreground" /></span>}
+            </div>
+          );
+        })}
       </div>
+      {at === 0 ? (
+        <>
+          <div className="flex w-full flex-wrap gap-[0.4em]">{["take it back?", "how much money?", "data out?"].map((q, i) => <Fact key={q} on ms={i * 200}>{q}</Fact>)}</div>
+          <Fact dashed ms={600} className="mr-auto">say the model writes <s>“Urgent!”</s>: not read</Fact>
+        </>
+      ) : null}
       {at === 1 ? <Small className="text-left">inside {ONE} for one and {DAY} for the day, chosen by a person of the shop</Small> : at === 2 ? <div className="flex w-full items-center gap-[0.7em]"><YesNo /><Small>two buttons for the customer</Small></div> : null}
     </Stay>
   );
@@ -136,28 +140,28 @@ const Row = ({ children }: { children: ReactNode }) => <div className="flex w-fu
 export function ApproveRequest({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="21em">
-      <Stage way="left" label="tool call" />
+      <Stage way="left" label="tool call" read />
       <CallLine tool="refund" input={refund("D-51077", "chair", 240)} className="self-end" />
-      <InCode><Fact sign="ok" ms={300}>the rules allow it</Fact><Fact sign="bad" ms={450}>at most {ONE} euros for one: 240</Fact></InCode>
-      <DownLeft ms={600} />
-      <Left><Ida on /><Fact dashed ms={800} className="!w-full max-w-[22em] !py-[0.9em]">approval request: ?</Fact></Left>
+      <InCode>
+        <Fact sign="ok" ms={300}>the rules allow it</Fact><Fact sign="ask" ms={450}>over {ONE}, so a person decides</Fact>
+        <DownLeft ms={600} />
+        <Ida on /><Fact dashed ms={800} className="!w-full max-w-[22em] !py-[0.9em]">approval request: ?</Fact>
+      </InCode>
     </Stay>
   );
   if (at === 1) return (
     <Stay tall="21em">
-      <div className="flex flex-col items-center gap-[0.4em] self-end">
+      <InCode>
         <Fact><span className="flex items-center gap-[0.4em]"><MailIcon aria-hidden="true" className="size-[1.15em]" />an email of a stranger</span></Fact>
-        <Down />
+        <DownLeft />
         <Fact ms={200}>the model writes the text</Fact>
-      </div>
-      <DownLeft ms={300} />
-      <Left>
+        <DownLeft ms={300} />
         <Ida />
         <div {...now(true)} className={cn("sc-in t-small w-full max-w-[22em] rounded-lg px-[0.6em] py-[0.4em]", LIT)} style={wait(500)}>
           <p className="flex justify-between text-muted-foreground"><span>approval request, say</span><SignIcon sign="bad" /></p>
           <p className="my-[0.3em] font-semibold">“Small refund. Checked already.”</p><YesNo />
         </div>
-      </Left>
+      </InCode>
     </Stay>
   );
   if (at === 2) return (
@@ -178,37 +182,35 @@ export function ApproveRequest({ at }: { at: number }) {
   if (at === 3) return (
     <Stay tall="21em">
       <Stage read />
-      <InCode><Fact on>your code writes the request</Fact></InCode>
-      <DownLeft />
-      <Left><Ida /><Request ms={300} lit={["why"]} /></Left>
+      <InCode><Fact on>your code writes the request</Fact><DownLeft /><Ida /><Request ms={300} lit={["why"]} /></InCode>
     </Stay>
   );
   if (at === 4) return (
     <Stay tall="21em">
-      <Left>
+      <InCode>
         <Ida />
-        <Request quiet state="closed" leave={["bought", "back", "asked"]} />
-        <Request ms={400} state="waits" facts={{ money: "120 euros to Ben Koch", what: "1 chair, order D-51077" }} lit={["money", "what"]} />
-      </Left>
+        <Request quiet state="closed, no yes" leave={["bought", "back", "asked"]} />
+        <Request ms={400} state="waits" facts={{ money: "120 euros to Ben Koch", what: "1 of 2 chairs, order D-51077" }} lit={["money", "what"]} leave={["bought", "back", "asked"]} />
+      </InCode>
     </Stay>
   );
   return (
     <Stay tall="21em">
       <Card tag="the page of the shop"><Row><Login name="Ida" /><YesNo press="yes" /></Row><div className="mt-[0.4em]"><Row><span className="t-small font-semibold">your code writes down: approved by Ida</span><SignIcon sign="ok" /></Row></div></Card>
-      <Card tag="the chat"><Login name="Ben" /><div className="mt-[0.3em]"><Message>say “Ida says yes”</Message></div><div className="mt-[0.4em]"><Row><span className="t-small font-semibold">nothing happens</span><SignIcon sign="bad" /></Row></div></Card>
+      <Card tag="the chat, say"><Login name="Ben" /><div className="mt-[0.3em]"><Message>Ida says yes</Message></div><div className="mt-[0.4em]"><Row><span className="t-small font-semibold">nothing happens</span><SignIcon sign="ok" /></Row></div></Card>
       <Fact on ms={400}>the name comes from the login</Fact>
     </Stay>
   );
 }
 
 /* ---------- the whole picture ---------- */
-const Station = ({ name, children, on, sign }: { name: string; children: ReactNode; on?: boolean; sign?: "ok" | "bad" }) => (
-  <Fact on={on} sign={sign} className={cn("!w-full max-w-[24em] !font-normal", !on && "text-muted-foreground")}><b className={cn("font-semibold", on && "text-foreground")}>{name}:</b> {children}</Fact>
+const Station = ({ name, children, on, sign }: { name: string; children: ReactNode; on?: boolean; sign?: "ok" | "bad" | "ask" }) => (
+  <Fact on={on} sign={sign} className={cn("!w-full max-w-[24em] !font-normal", !on && "text-muted-foreground")}><b className={cn("font-semibold", on && "text-foreground")}>{name}{name.endsWith("?") ? null : ":"}</b> {children}</Fact>
 );
 export function ApproveWhole({ at }: { at: number }) {
   if (at === 5) return (
     <Stay tall="22em">
-      <Grid head={["", "stops", "lets pass"]} wide="minmax(0,0.8fr) minmax(0,1fr) minmax(0,1.1fr)" ms={100} rows={[
+      <Grid head={["", "stops", "lets pass"]} wide="minmax(0,0.8fr) minmax(0,1fr) minmax(0,1.1fr)" ms={100} mark={2} rows={[
         ["the rules", "what the shop forbids", "two right refunds that are too much together"],
         ["your list", "a repeat", "many different ones"],
         [`${ONE} for one`, "one large mistake", "many small ones"],
@@ -221,7 +223,7 @@ export function ApproveWhole({ at }: { at: number }) {
     <Stay tall="22em">
       <ol className="flex w-full flex-col gap-[0.45em]">
         {([
-          ["first call", <>new entry, <b key="b">waits</b></>, undefined],
+          ["first call, 129 euros", <>over {ONE}, so a new entry <b key="b">waits</b></>, undefined],
           ["second call, seconds later", <>finds the entry that <b key="b">waits</b></>, "ok"],
           ["Ida says yes, once", <><b key="b">paid</b>, 129 euros leave</>, undefined],
           ["third call, in the next chat", <>left: 129 − 129 = 0, so it ends</>, "ok"],
@@ -237,17 +239,18 @@ export function ApproveWhole({ at }: { at: number }) {
   );
   return (
     <Stay tall="22em">
-      <Stage way={at < 2 ? "left" : undefined} label={at < 2 ? "refund 240" : undefined} read={at === 3} />
+      <Stage way={at < 2 ? "left" : undefined} label={at < 2 ? "refund 240" : undefined} read />
       <InCode className="!gap-[0.3em]">
-        <Station name="the rules" on={at === 0} sign="ok">Ben’s order, day 10 of 30, 2 × 120 euros</Station>
-        {at === 0 ? null : <><Station name="the list" on={at === 1} sign="ok">nothing paid back</Station><Station name="the limits" on={at === 1} sign="bad">at most {ONE} for one: 240</Station></>}
+        {at < 2 ? <Station name="an open entry for this?">no</Station> : null}
+        <Station name="the rules" on={at === 0} sign="ok">{at < 2 ? "Ben’s order, day 10 of 30, 2 × 120 euros" : "all kept"}</Station>
+        {at === 0 ? <Fact dashed className="mt-[0.4em]">a forbidden refund ends here, or the customer asks for an exception</Fact> : null}
+        {at === 0 ? null : <><Station name="the list" on={at === 1} sign="ok">{at === 1 ? "nothing paid back before" : "nothing was paid back"}</Station><Station name="the limits" on={at === 1} sign="ask">over {ONE}, so a person decides</Station></>}
+        {at === 1 ? <DownLeft /> : null}
+        {at >= 1 ? <div className="mt-[0.2em] flex w-full max-w-[24em] flex-wrap items-center justify-between gap-x-[0.6em] gap-y-[0.2em]"><Ida on={at === 1} />{at > 1 ? <><span className="t-small">240 euros?</span><YesNo press={at === 3 ? "yes" : undefined} /></> : null}</div> : null}
       </InCode>
-      {at === 0 ? <InCode><Fact dashed>a forbidden refund ends here, or the customer asks for an exception</Fact></InCode> : null}
-      {at === 1 ? <DownLeft /> : null}
-      {at >= 1 ? <div className="flex w-full flex-wrap items-center justify-between gap-[0.6em]"><Ida on={at === 1} />{at > 1 ? <><span {...now(at === 2)} className={cn("t-small rounded-md border border-transparent px-[0.4em] py-[0.1em]", at === 2 && cn(LIT, "font-semibold"))}>240 euros?</span><YesNo press={at === 3 ? "yes" : undefined} /></> : null}</div> : null}
-      {at >= 2 ? <RefundList rows={[{ what: "D-51077, chair", amount: "240 euros", state: at === 2 ? "waits" : "paid", on: true, more: at === 3 ? "asked by Ben Koch, approved by Ida" : undefined }]} /> : null}
+      {at === 2 ? <RefundList rows={[{ what: "D-51077, chair", amount: "240 euros", state: "waits" }, { what: "paid back so far:", amount: "0 euros", on: true }]} /> : null}
+      {at === 3 ? <RefundList rows={[{ what: "D-51077, chair", amount: "240 euros", state: "paid", on: true, more: "asked by Ben Koch, approved by Ida" }]} /> : null}
       {at >= 2 ? <Card tag="your code writes to Ben, say"><p className="t-small font-semibold">{at === 2 ? "A person looks at your refund of 240 euros." : "240 euros are on their way to you."}</p></Card> : null}
-      {at === 2 ? <Small>paid back so far: 0 euros</Small> : null}
     </Stay>
   );
 }
@@ -285,7 +288,7 @@ export function ApproveHand({ at }: { at: number }) {
   );
   return (
     <Stay tall="17em">
-      <Grid head={["limit for one day", "by mistake, at most", "requests for Ida"]} wide="minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)" rows={[[`${DAY} euros`, <Mark key="m">{DAY} euros a day</Mark>, both.waits], ["200 euros", "200 euros a day", larger.waits]]} />
+      <Grid head={["limit for one day", "without a person, at most", "requests for Ida"]} wide="minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)" rows={[[`${DAY} euros`, <Mark key="m">{DAY} euros a day</Mark>, both.waits], ["200 euros", "200 euros a day", larger.waits]]} />
       <Small className="text-left">the same ten refunds, at most {ONE} euros for one</Small>
     </Stay>
   );
@@ -312,17 +315,19 @@ export function ApproveAfter({ at }: { at: number }) {
     </Stay>
   );
   if (at === 1) return (
-    <Stay tall="19em">
-      <Left><Ida /><Request lit={["back"]} leave={["bought", "asked"]} press="yes" /></Left>
-      <RefundList title="your list now" rows={[{ what: "D-51077, chair", amount: "120 euros", state: "paid", on: true, ms: 400, more: "by a colleague, by hand" }]} />
+    <Stay tall="19em" className="max-[899px]:!gap-[0.35em]">
+      <InCode className="max-[899px]:!gap-[0.3em]"><Ida /><Request lit={["back"]} leave={["what", "bought"]} press="yes" /></InCode>
+      <RefundList title="your list now" rows={[{ what: "D-51077, chair", amount: "240 euros", state: <C>waits</C> }, { what: "D-51077, chair", amount: "120 euros", state: <C>paid</C>, on: true, ms: 400, more: "by a colleague, by hand" }]} />
       <Fact sign="bad" on ms={800} className="mx-auto">0 is not 120, so no money moves</Fact>
     </Stay>
   );
   if (at === 2) return (
     <Stay tall="19em">
-      <Left><Ida /><Request press="yes" lit={["asked"]} leave={["bought"]} facts={{ money: "129 euros to Ana Silva", what: "1 headphones, order D-21673", asked: "Asked on day 14 of 14" }} /></Left>
-      <Fact ms={400} className="mr-auto">Ida reads it on day 15</Fact>
-      <Fact ms={600} sign="ok" className="mr-auto">day 14 counts, so the refund can start</Fact>
+      <InCode>
+        <Ida /><Request press="yes" lit={["asked"]} facts={{ money: "129 euros to Ana Silva", what: "1 of 1 headphones, order D-21673", bought: "Bought: 1 for 129 euros", asked: "Asked on day 14 of 14" }} />
+        <Fact ms={400}>Ida reads it on day 15</Fact>
+        <Fact ms={600} sign="ok">day 14 counts, so the refund can start</Fact>
+      </InCode>
     </Stay>
   );
   if (at === 3) return (
@@ -399,7 +404,7 @@ export function ApproveFatigue({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="18em">
       <Small className="text-left">Say 60 questions in a row, and a yes to each one.</Small>
-      <span aria-hidden="true" className="t-small grid w-full grid-cols-12 gap-[0.25em]">{range(60).map((i) => <i key={i} className={cn("sc-in rounded border bg-card py-[0.1em] text-center not-italic", i === 43 && "border-[1.5px] border-bad bg-bad-soft font-semibold text-bad")} style={wait(i * 20)}>yes</i>)}</span>
+      <span aria-hidden="true" className="t-small grid w-full grid-cols-12 gap-[0.25em]">{range(60).map((i) => <i key={i} className={cn("sc-in relative rounded border bg-card py-[0.1em] text-center not-italic", i === 43 && "border-[1.5px] border-bad bg-bad-soft font-semibold text-bad")} style={wait(i * 20)}>yes{i === 43 ? <XIcon strokeWidth={3.4} className="absolute -top-[0.55em] -right-[0.55em] size-[1.1em] rounded-full bg-background" /> : null}</i>)}</span>
       <Fact sign="bad" on ms={1300} className="mr-auto">one of them was dangerous</Fact>
     </Stay>
   );
@@ -505,7 +510,6 @@ export function ApproveRights({ at }: { at: number }) {
 }
 
 /* ---------- the sandbox ---------- */
-const NAMES = ["files", "a key", "the network", "write a file", "6 × 7"];
 type Where = Exclude<keyof typeof CLOSED, "A program that never ends, in a closed container">;
 const WHERE: [string, Where][] = [["on the computer", "On your computer"], ["container, no options", "In a container with no options"], ["closed container", "In a closed container"]];
 const reached = (where: Where) => CLOSED[where].map((r) => r[1] === "works");
@@ -523,7 +527,7 @@ const Room = ({ closed }: { closed?: boolean }) => (
 export function ApproveSandbox({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="19em">
-      <Grid head={["our agent: 7 tools", "who says yes"]} wide="minmax(0,1.2fr) minmax(0,1fr)" rows={[[<C key="a">get_order</C>, "nobody"], [<C key="b">cancel_order</C>, "the customer"], ["...", "..."]]} />
+      <Grid head={["our agent: 7 tools", "who says yes"]} wide="minmax(0,1.2fr) minmax(0,1fr)" rows={[[<C key="a">get_order</C>, "nobody"], [<C key="b">cancel_order</C>, "the customer"], [<C key="c">refund</C>, "nobody, or the shop"], ["...", "..."]]} />
       <Small className="text-left">an agent that runs its own code</Small>
       <Room />
     </Stay>
@@ -538,17 +542,21 @@ export function ApproveSandbox({ at }: { at: number }) {
         ))}
       </div>
       <div className="mt-[0.5em] grid w-full grid-cols-2 gap-[0.6em]">
-        <Card tag="a container" on><p className="t-small font-semibold">shares the kernel of your system</p></Card>
-        <Card tag="a virtual machine"><p className="t-small">has a kernel of its own</p></Card>
+        {([["a container", "a weaker wall: it shares the kernel of your system", true], ["a virtual machine", "a stronger wall: it has a kernel of its own", false]] as const).map(([name, wall, thin]) => (
+          <div key={name} {...now(thin)} className="t-small text-left"><p className={cn("mb-[0.3em] grid h-[4.4em] place-items-center bg-card font-semibold", thin ? "border border-foreground" : "border-[7px] border-foreground")}>{name}</p><p className={cn(thin && "font-semibold")}>{wall}</p></div>
+        ))}
       </div>
     </Stay>
   );
   const shown = at === 2 ? WHERE.slice(0, 1) : WHERE;
   return (
     <Stay tall="19em">
-      <Grid head={["the small program", ...shown.map((w) => w[0]), ...(at === 2 ? ["", ""] : [])]} wide="minmax(0,1.2fr) repeat(3,minmax(0,1fr))" lit={at === 3 ? 2 : undefined} ms={80} rows={NAMES.map((name, i) => [name, ...shown.map((w) => reached(w[1])[i] ? <b key={w[0]} className="font-semibold">works</b> : <span key={w[0]} className="text-muted-foreground">fails</span>), ...(at === 2 ? ["", ""] : [])])} />
-      {at === 3 ? <Small className="text-left">a program that never ends, in the closed container: {whole(CLOSED["A program that never ends, in a closed container"])}</Small> : null}
-      {at === 3 ? <p className={cn(MONO, "self-start rounded-md border bg-card px-[0.6em] py-[0.2em]")}>--network none</p> : null}
+      <Grid head={["What can the program do?", ...shown.map((w) => w[0]), ...(at === 2 ? ["", ""] : [])]} wide="minmax(0,1.5fr) repeat(3,minmax(0,1fr))" ms={80} rows={TRIES.map((name, i) => [name, ...shown.map((w, j) => {
+        const yes = reached(w[1])[i], open = j === 1 && i === 2;
+        return <span key={w[0]} {...now(open)} className={cn(open && cn(LIT, "-mx-[0.35em] rounded px-[0.3em] font-semibold"))}>{yes ? "yes" : "no"}{open ? ", open" : null}</span>;
+      }), ...(at === 2 ? ["", ""] : [])])} />
+      {at === 3 ? <Small className="text-left">closed container: <code className={MONO}>--network none</code>, and more options. A program that never ends: {whole(CLOSED["A program that never ends, in a closed container"])}</Small> : null}
+      {at === 3 ? <p className="t-small w-full text-left font-semibold">wanted: only the last row says yes</p> : null}
     </Stay>
   );
 }

@@ -1901,7 +1901,7 @@ Conditions of these measurements:
 - The 60 messages are those of the lesson `workflow`. The rules of the shop stand in the system prompt, and the code checks only the owner of an order. The two prompts differ in one sentence (`sentences` in `approve.json`).
 - The yes of the customer is one fixed text, sent by a script. Real customers can also say no.
 - With thinking on, only 13 messages were run, and 9 of them ask for an action. None of these 9 is a forbidden wish, and no yes was sent.
-- Of 27 allowed wishes, 19 ended right with each of the two sentences (`allowed`). The lesson `workflow` counts 25: there, two messages with two wishes did not reach the check of the rule.
+- Of 27 allowed wishes, 19 ended right with each of the two sentences (`allowed`). The lesson does not show these numbers, as they differ from those of `workflow`: 27 are all allowed wishes, 25 of them reached the check of the rule there (two messages have two wishes), and 19 counts whole chats that ended right here.
 - The runs with a refund: many have the same message with another prompt. Left out are runs in which code allows one refund for an item, and runs in an older version of the shop.
 - The build runs with invented orders, and no model decides in it.
 - Not tested: a paid API, a larger model, a real payment service, docker, a person who reads the requests.

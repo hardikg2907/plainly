@@ -4,18 +4,18 @@ import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
 import { End, Line } from "./api-parts";
 import { Down } from "./parts";
-import { now, wait } from "./shapes";
+import { Mark, now, wait } from "./shapes";
 import { type Sign, SignIcon } from "./tool-parts";
 
 // What the lesson on limits and approvals draws: the list of refunds, the approval request, the person who reads it, and the payment service.
-// The database and the payment service stand at the left, your code next to them, and the model at the right. Ida stands under your code, at the bottom.
+// The database and the payment service stand at the left, your code next to them, and the model at the right. Ida and what she reads stand under your code.
 
 export const LIT = "border-[1.5px] border-foreground bg-accent";
 export const OFF = "thinking off, temperature 0", ON = "thinking on, temperature 0";
 /** The values of one call. An amount is a number, so it has no quotes. */
 export const refund = (order: string, item: string, amount: number) => ({ order, item, amount }) as unknown as Record<string, string>;
-/** An arrow at the left, above what stands there, such as Ida or a box of your code. */
-export const DownLeft = ({ ms }: { ms?: number }) => <div className="w-[9em] self-start"><Down ms={ms} /></div>;
+/** An arrow inside `InCode`, under the box “Your code”. */
+export const DownLeft = ({ ms }: { ms?: number }) => <div className="w-[5.5em] self-start"><Down ms={ms} /></div>;
 const later = (ms?: number) => (ms === undefined ? undefined : wait(ms));
 
 /** One line in a frame, with a sign at its end. */
@@ -49,12 +49,12 @@ export const Ida = ({ children, on, className }: { children?: ReactNode; on?: bo
 );
 
 export type Part = "why" | "money" | "what" | "bought" | "back" | "asked";
-const BEN: Record<Part, ReactNode> = { why: "Over a limit", money: "240 euros to Ben Koch", what: "2 chairs, order D-51077", bought: "Bought: 2 for 120 euros each", back: "Paid back so far: 0", asked: "Asked on day 10 of 30" };
-/** The approval request. Its lines always have the same order, and `lit` marks the one that the words speak about. */
+const BEN: Record<Part, ReactNode> = { why: "Over a limit", money: "240 euros to Ben Koch", what: "2 of 2 chairs, order D-51077", bought: "Bought: 2 for 120 euros each", back: "Paid back so far: 0", asked: "Asked on day 10 of 30" };
+/** The approval request. Its lines always have the same order, and `lit` marks the one that the words speak about. A line of `leave` is cut, and "..." says so. */
 export const Request = ({ facts = {}, lit = [], leave = [], press, state, quiet, ms, className }: { facts?: Partial<Record<Part, ReactNode>>; lit?: Part[]; leave?: Part[]; press?: "yes" | "no"; state?: ReactNode; quiet?: boolean; ms?: number; className?: string }) => (
   <div className={cn("t-small w-full max-w-[22em] rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.4em] text-left", quiet && "border-border text-muted-foreground", ms !== undefined && "sc-in", className)} style={later(ms)}>
     <p className="flex justify-between gap-[0.5em] text-muted-foreground"><span>approval request</span>{state ? <b className={cn("font-semibold", !quiet && "text-foreground")}>{state}</b> : null}</p>
-    {(Object.keys(BEN) as Part[]).filter((p) => !leave.includes(p)).map((p) => (
+    {(Object.keys(BEN) as Part[]).map((p, i, all) => leave.includes(p) ? (leave.includes(all[i - 1]!) ? null : <p key={p} className="px-[0.3em] leading-none">...</p>) : (
       <p key={p} {...now(lit.includes(p))} className={cn("rounded border-[1.5px] border-transparent px-[0.3em]", p === "money" && "text-[1.15em] font-semibold", lit.includes(p) && cn(LIT, "font-semibold"))}>{facts[p] ?? BEN[p]}</p>
     ))}
     {quiet ? null : <div className="mt-[0.3em] flex px-[0.3em]"><YesNo press={press} /></div>}
@@ -92,12 +92,12 @@ export const Means = ({ kind, framed, children }: { kind: Box; framed?: boolean;
   <p className="t-small flex items-center gap-[0.5em] text-left"><span className="size-[1.1em] shrink-0"><Boxes list={[kind]} columns={1} framed={() => !!framed} /></span>{children}</p>
 );
 
-/** A small table. The first column names the row. */
-export const Grid = ({ head, rows, wide, lit, ms = 150 }: { head: ReactNode[]; rows: ReactNode[][]; wide?: string; lit?: number; ms?: number }) => (
+/** A small table. The first column names the row. `lit` marks a row, and `mark` a column. */
+export const Grid = ({ head, rows, wide, lit, mark, ms = 150 }: { head: ReactNode[]; rows: ReactNode[][]; wide?: string; lit?: number; mark?: number; ms?: number }) => (
   <div role="table" className="t-small w-full overflow-hidden rounded-lg border bg-card text-left">
     {[head, ...rows].map((row, i) => (
       <div role="row" key={i} {...now(i - 1 === lit)} className={cn("grid items-center gap-[0.6em] border-[1.5px] border-transparent px-[0.6em] py-[0.32em]", i === 0 ? "text-muted-foreground" : "sc-in [border-top-color:var(--border)]", i - 1 === lit && "rounded-md !border-foreground bg-accent")} style={{ gridTemplateColumns: wide ?? `minmax(0,1.6fr) repeat(${head.length - 1}, minmax(0,1fr))`, ...wait(i * ms) }}>
-        {row.map((cell, j) => <span role={i ? "cell" : "columnheader"} key={j} className={cn("min-w-0", i > 0 && j === 0 && "font-semibold")}>{cell}</span>)}
+        {row.map((cell, j) => <span role={i ? "cell" : "columnheader"} key={j} {...now(j === mark)} className={cn("min-w-0", i > 0 && j === 0 && "font-semibold", j === mark && "-my-[0.32em] self-stretch bg-accent px-[0.45em] py-[0.32em]", j === mark && j === row.length - 1 && "-mr-[0.6em]")}>{j === mark && i === 0 ? <Mark>{cell}</Mark> : cell}</span>)}
       </div>
     ))}
   </div>

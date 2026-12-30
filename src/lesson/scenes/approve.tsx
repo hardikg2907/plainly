@@ -1,3 +1,4 @@
+import { DatabaseIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ASKED, PICKS, REFUNDS, SENTENCES, TEST, WISHED } from "./approve.data";
@@ -13,7 +14,7 @@ const call = (run: keyof typeof PICKS, at: number) => PICKS[run].messages[at]!.c
 const Line = ({ children }: { children: ReactNode }) => <span className="whitespace-nowrap">{children}</span>;
 
 /* ---------- a refund for Ana ---------- */
-const HEAD: [string, ReactNode][] = [["D-21673", "1 headphones, 129 euros"], ["refund", "opened, day 14 of 14"]];
+const HEAD: [string, ReactNode][] = [["D-21673", "1 headphones, 129 euros"], ["headphones", "opened, day 14 of 14"]];
 const DOUBT = "But I'm not sure if the refund was actually processed correctly.";
 export function ApproveDouble({ at }: { at: number }) {
   if (at === 0) return (
@@ -96,7 +97,7 @@ export function ApproveLimits({ at }: { at: number }) {
     <Stay tall="20em">
       <Stage way="left" label="second call" shut />
       <CallLine tool="refund" input={refund("D-21673", "headphones", 129)} on className="self-end" />
-      <RefundList rows={[{ what: ANA, amount: "129 euros", on: true }]} />
+      <RefundList rows={[{ what: ANA, amount: "129 euros", state: "paid", on: true }]} />
       <InCode><Sum rows={[["Ana paid", "129"], ["went back", "129"], ["left", "0"]]} /><Fact ms={600}>129 is more than 0, so it ends here</Fact></InCode>
     </Stay>
   );
@@ -129,14 +130,14 @@ export function ApproveLimits({ at }: { at: number }) {
       <Down />
       <Shop rows={[["one row of the shop", <span key="r">D-51077, <Mark>chair</Mark>, Nord, 2 for 120 euros each</span>]]} className="self-start" />
       <Down />
-      <RefundList rows={[{ what: BEN, amount: "120 euros", on: true, ms: 500 }]} title="one entry in your list" />
+      <Fact on ms={500} className="!font-normal"><span className="flex items-center gap-[0.4em]"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em] shrink-0" /><span>in its list, your code looks for: <b className="font-semibold whitespace-nowrap">{BEN}</b></span></span></Fact>
     </Stay>
   );
   if (at === 6) return (
     <Stay tall="20em">
       <Stage way="left" label="second call" read />
       <CallLine tool="refund" input={call("parts", 3).input} on className="self-end" />
-      <RefundList rows={[{ what: BEN, amount: "120 euros" }]} />
+      <RefundList rows={[{ what: BEN, amount: "120 euros", state: "paid" }]} />
       <InCode><Sum on={false} sign="ask" rows={[["Ben paid", "240"], ["went back", "120"], ["left", "120"]]} /><DownLeft /><Ida on /></InCode>
       <Small>{ON}</Small>
     </Stay>
@@ -187,7 +188,7 @@ export function ApproveFirst({ at }: { at: number }) {
       <Row name="“do it at once”" count={`${TEST.atOnce.act} of ${TEST.asks}`}><Boxes list={ASKED.map((a) => (a[0] ? "done" : "no"))} columns={17} /></Row>
       <Row name="“wait for a yes”" count={`${TEST.atOnce.wait} of ${TEST.asks}`} on><Boxes list={ASKED.map((a) => (a[1] ? "done" : "no"))} columns={17} /></Row>
       <Means kind="done">the agent acted without a yes</Means>
-      <Small>{OFF}. With thinking on: {TEST.atOnce.think.did} of {TEST.atOnce.think.asks}</Small>
+      <Small>{OFF}. “Wait for a yes”, with thinking on: {TEST.atOnce.think.did} of {TEST.atOnce.think.asks} messages</Small>
     </Stay>
   );
   if (at === 3) return (

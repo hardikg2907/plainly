@@ -16,6 +16,8 @@ export const SENTENCES = data.sentences;
 export const REFUNDS = data.refunds;
 /** What a small program could do on the computer, in a container and in a closed container. */
 export const CLOSED = data.closed;
+/** The five things that the small program tries, in the order of `CLOSED`. */
+export const TRIES = ["read your files", "read your key", "reach the network", "write a file (in its own room)", "calculate 6 × 7"];
 
 /** The calculation by hand: at most this much for one refund, and for the day, without a person. */
 export const ONE = 50, DAY = 100;
