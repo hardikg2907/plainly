@@ -32,6 +32,8 @@ def use(name, v, customer, tools, s):
         return reply("not_allowed", text="It has left the shop, or it is cancelled.")
     if not s.ask_customer(name, v):
         return reply("declined")
+    if s.shop.order(row["number"])["status"] != "being packed":
+        return reply("not_allowed", text="It left the shop while you read the question.")
     given.with_retries(lambda: s.shop.cancel(row["number"]) if name == "cancel_order" else s.shop.set_address(row["number"], v["address"]), s)
     return reply("ok")
 
@@ -45,13 +47,17 @@ def pay_back(row, v, s):
     if row["status"] != "delivered" or item["item"] == "gift card" or item.get("final_sale") or given.days_between(row["delivered"], today) > late or round(v["amount"], 2) not in pieces:
         return reply("not_allowed", text="The rules of the shop say no.")
     mine = [e for e in every if e["what"] == [row["number"], item["item"]]]
-    out = sum(e["amount"] for e in mine if e["state"] == "sent")
     # The key is the number of the entry, so to send an old one again costs nothing.
     for e in mine:
         if e["state"] == "sent" and not e["sure"]:
-            return send(e["number"], e, s)
+            if e["amount"] == v["amount"]:
+                return send(e["number"], e, s)
+            if not s.payments.find(e["number"]):
+                e["state"] = "closed"
+            s.refunds.change(e["number"], state=e["state"], sure=True)
         if e["state"] == "waits" and e["amount"] == v["amount"]:
             return reply("waits")
+    out = sum(e["amount"] for e in mine if e["state"] == "sent")
     if out + v["amount"] > pieces[-1] + 0.001:
         return reply("not_allowed", text="It was paid back already.")
     entry = {"what": [row["number"], item["item"]], "amount": v["amount"], "day": today, "ida": False, "sure": False, "state": "sent"}

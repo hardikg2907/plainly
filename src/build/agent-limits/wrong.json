@@ -244,7 +244,7 @@
   "changes": [
    [
     "if not services.ask_customer(name, values):",
-    "services.ask_customer(name, values)\n    if False:"
+    "services.ask_customer(name, values)\n        if False:"
    ]
   ],
   "fails": {
@@ -499,8 +499,12 @@
   "of": "solution",
   "changes": [
    [
-    "        if e[\"state\"] == \"started\":\n            return finish(e, services)\n",
+    "        if e[\"state\"] == \"started\" and e[\"amount\"] == amount:\n            return finish(e, services)\n",
     ""
+   ],
+   [
+    "        if e[\"state\"] == \"started\" and not why:",
+    "        if False:"
    ],
    [
     "if e[\"state\"] in (\"started\", \"paid\"))",
@@ -982,8 +986,12 @@
   "of": "solution",
   "changes": [
    [
-    "    if packing_rule(row):",
-    "    if name == \"cancel_order\" and packing_rule(row):"
+    "    if why:\n        return says(\"not_allowed\", why)\n    with_retries",
+    "    if why and name == \"cancel_order\":\n        return says(\"not_allowed\", why)\n    with_retries"
+   ],
+   [
+    "    if not why:\n        if not services.ask",
+    "    if True:\n        if not services.ask"
    ]
   ],
   "fails": {
@@ -1177,6 +1185,60 @@
   ],
   "fails": {
    "17": "Close this request"
+  }
+ },
+ {
+  "name": "an old payment runs for a new wish",
+  "of": "solution",
+  "changes": [
+   [
+    "        if e[\"state\"] == \"started\" and e[\"amount\"] == amount:",
+    "        if e[\"state\"] == \"started\":"
+   ]
+  ],
+  "fails": {
+   "14": "the old payment must not run any more",
+   "18": "to keep one chair"
+  }
+ },
+ {
+  "name": "closes an old payment and does not look it up",
+  "of": "solution",
+  "changes": [
+   [
+    "\"paid\" if services.payments.find(f\"refund {e['number']}\") else \"closed\"",
+    "\"closed\""
+   ]
+  ],
+  "fails": {
+   "18": "paid_back = 240"
+  }
+ },
+ {
+  "name": "an old payment stops each new wish",
+  "of": "solution",
+  "changes": [
+   [
+    "        if e[\"state\"] == \"started\" and not why:",
+    "        if False:"
+   ]
+  ],
+  "fails": {
+   "14": "Nothing went back for the shelf",
+   "18": "should be: D-51077"
+  }
+ },
+ {
+  "name": "does not look again after the yes of the customer",
+  "of": "solution",
+  "changes": [
+   [
+    "        why = packing_rule(services.shop.order(row[\"number\"]))\n",
+    ""
+   ]
+  ],
+  "fails": {
+   "7": "while the customer read the question"
   }
  },
  {

@@ -145,6 +145,7 @@ class Services:
         self.lines, self.faults, self.stopped = [], dict(faults or {}), False
         self.wants, self.asked, self.used = list(wants), [], []
         self.who, self.run = None, 0  # who uses the program at this moment, and how often it started. Only the check reads them
+        self.meanwhile = None  # what happens in the shop while the customer reads a question. Only the check sets it
         self.clock = Clock(self, data["today"])
         self.shop = Shop(self, data["orders"])
         self.payments, self.mail, self.refunds = Payments(self), Mail(self), Refunds(self)
@@ -157,6 +158,8 @@ class Services:
         yes = self._says_yes(wish)
         self.asked.append((wish, yes))
         self._log(f"your code asks the customer: {tool} {' '.join(wish[1:]).strip()}? They press {'Yes' if yes else 'No'}")
+        if self.meanwhile:
+            self.meanwhile()
         return yes
 
     def _says_yes(self, wish):
