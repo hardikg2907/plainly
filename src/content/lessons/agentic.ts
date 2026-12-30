@@ -344,7 +344,7 @@ export const lesson: Lesson = {
       id: "early", kind: "show", title: "It stopped too early",
       keep: "An agent can stop before it has read enough. It leaves out the second page, or it opens no page at all. A step limit does not see this.",
       beats: [
-        { say: `The other ${HARD.wrong} runs all opened the first page, and **never the second**.\n${HARD.noNumber} of their answers had no number, like Ben’s. One had a false number, and ${word(HARD.limit)} runs had no answer after 10 steps.`, pic: `The ${ASKED} squares: ${TABLE.agent.two.right} filled, right. ${HARD.noNumber} with a dashed frame, no answer to the question. ${HARD.invented} with a cross, a false number. ${HARD.limit} with “10” in a dashed frame, no answer after 10 steps. ${OFF}`, panel: scene("agenticEarly", 2) },
+        { say: `The other ${HARD.wrong} runs all opened the first page, and **never the second**.\n${HARD.noNumber} of their answers had no number, like Ben’s. One had a false number, and ${word(HARD.limit)} runs had no answer after 10 steps.`, pic: `The ${ASKED} squares: ${TABLE.agent.two.right} filled, right. ${HARD.noNumber} with a dashed frame, no answer to the question. ${HARD.invented} with a cross, a false number. ${HARD.limit} with three dots in a dashed frame, no answer after 10 steps. ${OFF}`, panel: scene("agenticEarly", 2) },
         { say: "Your harness catches only those last two. A step limit ends a run that goes on for too long.\nBen’s run **ended too soon**, and no limit sees that.", pic: "Two runs over the steps 1 to 10. One line, the step limit, stands at 10 and goes through both. A long run reaches it, and is stopped there. Ben’s run ends by itself at step 3, far before the line. The steps that it did not use are dashed. Ben’s run: thinking off, temperature 0.", panel: scene("agenticEarly", 3) },
         { say: `Then we asked the agent the ${TABLE.agent.one.runs} questions with the answer on one page. It got ${TABLE.agent.one.right} right, and one fixed search had got all ${TABLE.fixed3.one.right}.\nIn ${EASY.noPage} runs, it **opened no page at all**. ${cap(word(EASY.noPageFalse))} of these answers were false, and ${word(EASY.noPage - EASY.noPageFalse - EASY.noPageRight)} said nothing.`, pic: `Two rows of ${TABLE.agent.one.runs} squares. One fixed search: all filled. The agent: ${TABLE.agent.one.right} filled. A frame goes around the ${EASY.noPage} runs without an opened page: ${EASY.noPageRight} right, ${EASY.noPageFalse} false with a cross, ${EASY.noPage - EASY.noPageFalse - EASY.noPageRight} without an answer to the question. ${OFF}`, panel: scene("agenticEarly", 4) },
         { say: `Eva asked when she has to sign in again. The model did not search, and wrote: “${said(session, 1)}”\nThe page says 30. A fixed search always looks, and an agent **can leave it out**.`, pic: `Eva’s chat: “${session.question}” One step: “${said(session, 1)}” 15 has a cross. Next to it a page in a dashed frame, never opened: “Session problems. For safety we end a session after 30 minutes without activity. ...”`, panel: scene("agenticEarly", 5) },
@@ -596,11 +596,13 @@ show(${py(late.question)})`,
     return []
 
 def not_grounded(answer, opened, question):
-    # "" when all is fine. "you opened no page", or "no page that you opened has these numbers: 90, 120"
+    # "" when all is fine, "you opened no page",
+    # or "no page that you opened has these numbers: 90, 120"
     return ""
 
 def not_read(opened):
-    # the part numbers in TITLED that stand on opened pages, and that no opened page has in its title, in order
+    # the part numbers in TITLED that stand on opened pages,
+    # and that no opened page has in its title, in order
     return []
 
 def answer(question):

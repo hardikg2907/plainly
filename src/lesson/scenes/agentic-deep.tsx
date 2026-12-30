@@ -406,6 +406,8 @@ const CHAIR: [string, string] = ["Wren office chair", "... gas spring G-57."], S
 const FOUND = [[], [], [true, "120 is on no opened page", "G-57 was not looked up"], [], [true, true, true]] as (string | true)[][];
 /** A phone has no room for the line with the name. */
 const NARROW = "max-[899px]:[&>p]:hidden max-[899px]:pt-0 max-[899px]:pb-[0.3em]";
+/** A phone on its side needs the room for the newest step. The words before have the question already. */
+const ON_ITS_SIDE = "max-[899px]:[@media(max-height:520px)]:hidden";
 /** On a phone, the opened pages and the checks share one place, so that the row under them does not move. */
 const Turn = ({ off, children }: { off: boolean; children: ReactNode }) => <div className={cn("grid items-start max-[899px]:col-start-1 max-[899px]:row-start-1", "max-[899px]:[&_ol]:gap-0 max-[899px]:[&_li]:py-[0.05em]", off && "max-[899px]:invisible")}>{children}</div>;
 export function AgenticWhole({ at }: { at: number }) {
@@ -424,7 +426,7 @@ export function AgenticWhole({ at }: { at: number }) {
   return (
     <div data-stay className="mx-auto grid min-h-[40vh] w-full max-w-[54em] content-start items-start gap-[0.2em] min-[900px]:min-h-[min(27em,66vh)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[900px]:gap-[2em]">
       <div className="grid gap-[0.2em] min-[900px]:gap-[0.6em]">
-        <Chat name="Eva" className={NARROW}>
+        <Chat name="Eva" className={cn(NARROW, at < 4 && ON_ITS_SIDE)}>
           <Message>{wren.question}</Message>
           {/* The reply has its place from the start, so that nothing under it moves. */}
           <div className={cn("grid", at < 4 && "max-[899px]:hidden")}>

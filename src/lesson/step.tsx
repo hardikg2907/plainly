@@ -142,7 +142,8 @@ function NumberForm({ value, unit, onAnswer }: { value: number; unit?: string; o
       const n = readNumber(text, { value, unit });
       if (n === null) setBad("Type a number, such as 3 or 0.5.");
       else if (n > highest(unit)) setBad(`There are only ${highest(unit)}. Type a number up to ${highest(unit)}.`);
-      else onAnswer(n);
+      else return onAnswer(n);
+      e.currentTarget.querySelector("input")!.focus();
     }}>
       <div className="flex items-center gap-3">
         <input id={NUMBER_FIELD} className="field !w-28 text-center !text-[1.375rem] font-semibold" inputMode="decimal" autoComplete="off" aria-labelledby="ask" aria-describedby={unit ? "unit" : undefined} aria-invalid={bad !== ""} value={text} onChange={(e) => { setText(e.target.value); setBad(""); }} />

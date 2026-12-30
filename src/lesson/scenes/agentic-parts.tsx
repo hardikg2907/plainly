@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CheckIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, EllipsisIcon, XIcon } from "lucide-react";
 import { type ComponentProps, Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BOXED } from "./parts";
@@ -47,7 +47,7 @@ const CELL: Record<Kind, string> = {
 };
 const Cell = ({ kind, framed, className, ms }: { kind: Kind; framed?: boolean; className?: string; ms?: number }) => (
   <i aria-hidden="true" className={cn("grid place-items-center rounded-[0.22em] border-[1.5px] not-italic", CELL[kind], framed && "outline-2 outline-offset-2 outline-foreground", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
-    {kind === "right" ? <CheckIcon strokeWidth={3.2} className="size-[0.85em]" /> : kind === "false" || kind === "no" ? <XIcon strokeWidth={3.2} className="size-[0.9em]" /> : kind === "limit" ? <span className="text-[0.75em] leading-none font-semibold">10</span> : kind === "ask" ? <span className="text-[0.85em] leading-none font-semibold">?</span> : null}
+    {kind === "right" ? <CheckIcon strokeWidth={3.2} className="size-[0.85em]" /> : kind === "false" || kind === "no" ? <XIcon strokeWidth={3.2} className="size-[0.9em]" /> : kind === "limit" ? <EllipsisIcon strokeWidth={3.2} className="size-[0.9em]" /> : kind === "ask" ? <span className="leading-none font-semibold">?</span> : null}
   </i>
 );
 export const of = (n: number, kind: Kind): Kind[] => Array.from({ length: n }, () => kind);
