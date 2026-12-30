@@ -6,7 +6,7 @@ export const round: Round = [
     options: [
       { text: "I train them, and remind them to read each one", why: "This helps for a while. With hundreds of requests a day, people stop reading again." },
       { text: "I take the approvals out, as they do not work", why: "Then nobody stops the large and the strange ones. They still need a person." },
-      { text: "I ask less often, and test if they still read", why: "Limits take the small ones away. A wrong request now and then shows how many are stopped." },
+      { text: "I ask less often, and test if they still read", why: "Limits take the small ones away. A wrong one now and then shows if they read." },
     ],
     strong: "I ask less. Limits let the small ones run, rules stop the forbidden ones, and what is left is worth reading. The request shows facts from the system, and why it came. Now and then, I put in a wrong one and count who stops it.",
   },
