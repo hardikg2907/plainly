@@ -51,10 +51,10 @@ export const Chat = ({ name, children, className }: { name: string; children?: R
 export const NoAnswer = () => <p className="t-small w-[8em] self-end rounded-xl rounded-br-[0.1875rem] border border-dashed border-muted-foreground py-[0.35em] text-center font-semibold">?</p>;
 
 /** One tool call in one line. A value that is `null` is missing, `lit` marks the values that the words speak about, and `old` is a call from an earlier message. */
-export const CallLine = ({ tool, input = {}, lit = [], on, old, sign, id, className, ms }: { tool: string; input?: Record<string, string | null>; lit?: string[]; on?: boolean; old?: boolean; sign?: Sign; id?: string; className?: string; ms?: number }) => (
+export const CallLine = ({ tool, input = {}, lit = [], on, old, sign, id, strongId, className, ms }: { tool: string; input?: Record<string, string | null>; lit?: string[]; on?: boolean; old?: boolean; sign?: Sign; id?: string; strongId?: boolean; className?: string; ms?: number }) => (
   <p {...now(!!on)} className={cn("flex w-fit max-w-full items-start gap-[0.5em] rounded-md border bg-card px-[0.6em] py-[0.25em] text-left", old && "text-muted-foreground", on && LIT, ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
     <code className={cn(MONO, "min-w-0")}>
-      {id ? <span className="text-muted-foreground">{id} </span> : null}
+      {id ? <span className={strongId ? "font-semibold text-foreground" : "text-muted-foreground"}>{id} </span> : null}
       {tool}({Object.keys(input).length ? <wbr /> : null}
       {Object.entries(input).map(([name, value], i) => (
         <Fragment key={name}>
