@@ -1,0 +1,506 @@
+[
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How much is a new set of legs for the Oslo desk?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How many cable trays for the Oslo desk do you have?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How long until a new Bergen desk top arrives?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "What is the price of a motor for the Bergen desk?",
+  "answer": "The provided text does not contain information about the price of a motor for the Bergen desk."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How long is the guarantee on a Nilo chair gas lift?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "Are there Nilo chair arm rests in stock, and how many?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How many days does a Tova chair back frame take to come?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "What does a head rest for the Tova chair cost?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How many months of guarantee does the SKU-4417 lamp switch have?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How many bulbs for the SKU-4471 lamp are left?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How fast can you send a base for the SKU-4471 lamp?",
+  "answer": "I don't know, as the provided pages do not contain information about shipping speeds."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "What do I pay for a pole for the SKU-4741 lamp?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "How many wall brackets for the Fjord shelf are there?",
+  "answer": "The provided text does not contain information about how many wall brackets are needed for the Fjord shelf."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "rows without names",
+  "q": "For how long is an Aro stool foot ring covered?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How much is a new set of legs for the Oslo desk?",
+  "answer": "The price for a new set of legs for the Oslo desk is 42 euros."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How many cable trays for the Oslo desk do you have?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How long until a new Bergen desk top arrives?",
+  "answer": "The pages do not say it."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "What is the price of a motor for the Bergen desk?",
+  "answer": "The price of a motor for the Bergen desk is 120 euros."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How long is the guarantee on a Nilo chair gas lift?",
+  "answer": "The pages do not say it."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "Are there Nilo chair arm rests in stock, and how many?",
+  "answer": "Yes, there are 8 Nilo chair arm rests in stock."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How many days does a Tova chair back frame take to come?",
+  "answer": "It takes 15 days for a Tova chair back frame to arrive."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "What does a head rest for the Tova chair cost?",
+  "answer": "The head rest for the Tova chair costs 26 euros."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How many months of guarantee does the SKU-4417 lamp switch have?",
+  "answer": "The SKU-4417 lamp switch has a 12-month guarantee."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How many bulbs for the SKU-4471 lamp are left?",
+  "answer": "There are 33 bulbs left for the SKU-4471 lamp."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How fast can you send a base for the SKU-4471 lamp?",
+  "answer": "The delivery time for a base for the SKU-4471 lamp is 11 days."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "What do I pay for a pole for the SKU-4741 lamp?",
+  "answer": "You pay 34 euros for a pole for the SKU-4741 lamp."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "How many wall brackets for the Fjord shelf are there?",
+  "answer": "There are 60 pieces of wall brackets for the Fjord shelf."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names on top of each piece",
+  "q": "For how long is an Aro stool foot ring covered?",
+  "answer": "The provided pages do not say that."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How much is a new set of legs for the Oslo desk?",
+  "answer": "The price for a new set of legs for the Oslo desk is 42 euros."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How many cable trays for the Oslo desk do you have?",
+  "answer": "I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How long until a new Bergen desk top arrives?",
+  "answer": "The provided text does not contain information about the delivery time for a new item, so I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "What is the price of a motor for the Bergen desk?",
+  "answer": "The price of a motor for the Bergen desk is 120 euros."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How long is the guarantee on a Nilo chair gas lift?",
+  "answer": "The provided text does not contain information about the length of the guarantee."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "Are there Nilo chair arm rests in stock, and how many?",
+  "answer": "Yes, there are 8 Nilo chair arm rests in stock."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How many days does a Tova chair back frame take to come?",
+  "answer": "The delivery time for a Tova chair back frame is 15 days."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "What does a head rest for the Tova chair cost?",
+  "answer": "The head rest for the Tova chair costs 26 euros."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How many months of guarantee does the SKU-4417 lamp switch have?",
+  "answer": "The product description provided does not state how many months of guarantee the SKU-4417 lamp switch has, so I don't know."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How many bulbs for the SKU-4471 lamp are left?",
+  "answer": "There are 33 bulbs left for the SKU-4471 lamp."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How fast can you send a base for the SKU-4471 lamp?",
+  "answer": "The provided text does not contain information about how fast a base can be sent."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "What do I pay for a pole for the SKU-4741 lamp?",
+  "answer": "You pay 34 euros for a pole for the SKU-4741 lamp."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "How many wall brackets for the Fjord shelf are there?",
+  "answer": "There are 60 pieces of wall brackets for the Fjord shelf in stock."
+ },
+ {
+  "rule": "with the don't-know rule",
+  "form": "names in each row",
+  "q": "For how long is an Aro stool foot ring covered?",
+  "answer": "The provided text does not contain information about the duration of coverage for an Aro stool foot ring."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How much is a new set of legs for the Oslo desk?",
+  "answer": "The price of the new set of legs for the Oslo desk is $24."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How many cable trays for the Oslo desk do you have?",
+  "answer": "There are 12 cable trays for the Oslo desk."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How long until a new Bergen desk top arrives?",
+  "answer": "The arrival is scheduled for page 95, which is 2 days away from the current date."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "What is the price of a motor for the Bergen desk?",
+  "answer": "The price of a motor for the Bergen desk is 120."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How long is the guarantee on a Nilo chair gas lift?",
+  "answer": "The provided text does not contain information regarding the guarantee period for a Nilo chair gas lift."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "Are there Nilo chair arm rests in stock, and how many?",
+  "answer": "No, there are no Nilo chair arm rests in stock; the product is not listed."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How many days does a Tova chair back frame take to come?",
+  "answer": "The Tova chair back frame takes 15 days to come."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "What does a head rest for the Tova chair cost?",
+  "answer": "The price is not available in the provided text."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How many months of guarantee does the SKU-4417 lamp switch have?",
+  "answer": "The provided text does not contain information regarding the number of months of guarantee for the SKU-4417 lamp switch."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How many bulbs for the SKU-4471 lamp are left?",
+  "answer": "There are 0 bulbs left for the SKU-4471 lamp."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How fast can you send a base for the SKU-4471 lamp?",
+  "answer": "You cannot send a physical base for the SKU-4471 lamp as it is an in-stock item that ships directly from the store."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "What do I pay for a pole for the SKU-4741 lamp?",
+  "answer": "You pay $24 for the pole for the SKU-4741 lamp."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "How many wall brackets for the Fjord shelf are there?",
+  "answer": "There are 2 wall brackets for the Fjord shelf."
+ },
+ {
+  "rule": "without it",
+  "form": "rows without names",
+  "q": "For how long is an Aro stool foot ring covered?",
+  "answer": "The Aro stool foot ring is covered for a duration of 13 days, 19 hours, and 8 minutes."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How much is a new set of legs for the Oslo desk?",
+  "answer": "The price for a new set of legs for the Oslo desk is 42 euros."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How many cable trays for the Oslo desk do you have?",
+  "answer": "You have 7 pieces of cable tray for the Oslo desk."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How long until a new Bergen desk top arrives?",
+  "answer": "The Bergen desk top will arrive in 14 days."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "What is the price of a motor for the Bergen desk?",
+  "answer": "The price of a motor for the Bergen desk is 120 euros."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How long is the guarantee on a Nilo chair gas lift?",
+  "answer": "The guarantee on a Nilo chair gas lift is 36 months."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "Are there Nilo chair arm rests in stock, and how many?",
+  "answer": "Yes, there are 8 Nilo chair arm rests in stock."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How many days does a Tova chair back frame take to come?",
+  "answer": "The Tova chair back frame takes 15 days to deliver."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "What does a head rest for the Tova chair cost?",
+  "answer": "The head rest for the Tova chair costs 26 euros."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How many months of guarantee does the SKU-4417 lamp switch have?",
+  "answer": "The SKU-4417 lamp switch has a 12-month guarantee."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How many bulbs for the SKU-4471 lamp are left?",
+  "answer": "There are 33 bulbs left for the SKU-4471 lamp."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How fast can you send a base for the SKU-4471 lamp?",
+  "answer": "The delivery time for a base of the SKU-4471 lamp is 11 days."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "What do I pay for a pole for the SKU-4741 lamp?",
+  "answer": "You pay 34 euros for a pole for the SKU-4741 lamp."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "How many wall brackets for the Fjord shelf are there?",
+  "answer": "There are 60 pieces of wall brackets for the Fjord shelf."
+ },
+ {
+  "rule": "without it",
+  "form": "names on top of each piece",
+  "q": "For how long is an Aro stool foot ring covered?",
+  "answer": "The Aro stool foot ring is covered for 12 months."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How much is a new set of legs for the Oslo desk?",
+  "answer": "A new set of legs for the Oslo desk costs 42 euros."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How many cable trays for the Oslo desk do you have?",
+  "answer": "We have 7 pieces of cable trays for the Oslo desk."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How long until a new Bergen desk top arrives?",
+  "answer": "The delivery time for the Bergen desk top is 14 days."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "What is the price of a motor for the Bergen desk?",
+  "answer": "The price of a motor for the Bergen desk is 120 euros."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How long is the guarantee on a Nilo chair gas lift?",
+  "answer": "The guarantee on a Nilo chair gas lift is 36 months."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "Are there Nilo chair arm rests in stock, and how many?",
+  "answer": "Yes, there are 8 Nilo chair arm rests in stock."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How many days does a Tova chair back frame take to come?",
+  "answer": "The delivery time for the Tova chair back frame is 15 days."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "What does a head rest for the Tova chair cost?",
+  "answer": "The head rest for the Tova chair costs 26 euros."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How many months of guarantee does the SKU-4417 lamp switch have?",
+  "answer": "The SKU-4417 lamp switch has a 12-month guarantee."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How many bulbs for the SKU-4471 lamp are left?",
+  "answer": "There are 33 bulbs left for the SKU-4471 lamp."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How fast can you send a base for the SKU-4471 lamp?",
+  "answer": "You can expect delivery in 11 days."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "What do I pay for a pole for the SKU-4741 lamp?",
+  "answer": "You pay 34 euros for a pole for the SKU-4741 lamp."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "How many wall brackets for the Fjord shelf are there?",
+  "answer": "There are 60 pieces of wall brackets for the Fjord shelf in stock."
+ },
+ {
+  "rule": "without it",
+  "form": "names in each row",
+  "q": "For how long is an Aro stool foot ring covered?",
+  "answer": "The Aro stool foot ring is covered for a guarantee of 12 months."
+ }
+]

@@ -49,6 +49,15 @@ Collect first, and write later. The pack has:
 6. Two to four links to go further. Open the exact part that you recommend.
 7. A table with each claim, the exact words of the source, the link and the year. A claim without an opened source is “not backed”, and it stays out of the lesson.
 
+**Rules for the pack:**
+- `CASES.md` holds the cases, the right answers and what you expect. It is finished before the first result.
+- At the top stand at most ten points that the writer must know, first those that do not fit the plan. A result that weakens the story is as important as one that fits it.
+- Each number has its cases, the exact version of the model, every setting, the whole prompt, and a 95% range when it is a share.
+- A version that is compared with another one differs from it in one thing only. When thinking changes a result, measure with it and without it.
+- Compare each method with chance and with the cheaper way. A pattern that grades answers can pass a wrong one, so read the answers too.
+- Never call a grade by a model “a label by a person”.
+- Before a long set of runs, time three cases. Save after each answer, so a run can go on after a stop.
+
 **Gate:** the lead reads the raw answers behind each main number, and goes through the six checks under “Facts” in `docs/TEACHING.md`.
 
 ### Step 3: the lesson as text
@@ -119,6 +128,14 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] No wrong option repeats a mistake that a reader could learn from it, and each “once”, “never” and “the whole” is exactly true.
 - [ ] Each gap of the build is an idea and not Python. The wrong answers of a beginner fail with a reason.
 - [ ] Nothing from an earlier lesson is explained again, except a term from its part “How it works”.
+- [ ] Each problem that the lesson opens is closed. Each name in a list has an example before the lesson counts with it.
+- [ ] A total that goes up does not say why. Look at the group and at the message itself. When two things changed, no single one gets the credit, unless a run separates them.
+- [ ] All of a count is explained: “27 were sent back, 5 of this kind, 9 of that kind” makes the reader ask about the other 13.
+- [ ] When several tries were measured, the text says how many, and shows one that did not help. A rule that we chose after we saw the results is tried on new data, or the text says so.
+- [ ] A share from few cases gets its range. “Over the limit” is said of the measured share, and “yes” only when the whole range is over it.
+- [ ] A method says when it stops working, and a check says what it does not stop. No build moves money or deletes data before a person agrees.
+- [ ] The build also gets bad input: a missing field, nothing found, a division by zero.
+- [ ] An idea has at most about eight thoughts before its question, and two questions never follow each other. In a guess, all options have the same form.
 - [ ] The lessons next to a new one still say the right thing about “the last lesson” and “the next lesson”.
 
 ## 6. List B: the pictures
@@ -133,10 +150,15 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 - [ ] A flow runs in the same direction as in the lesson before: when text went up through the layers there, it goes up here too.
 - [ ] When the words change, the picture changes or marks another part. A cross next to a thing says what is wrong with it.
 - [ ] A question, an answer or a value from the text is also in the picture.
-- [ ] The picture before a question does not show its answer.
+- [ ] The picture before a question does not show its answer. The cover does not show the answer to a later guess.
+- [ ] Black is what the words speak about, and grey is what it is compared with. A tick is “passes”, a cross “fails”, a question mark “not known”, and a dashed frame “empty or missing”.
+- [ ] A cut in a page or a reply shows “...” at its place. What a model wrote stands exactly as in its file, and an example of ours has “say” on the screen too.
+- [ ] A mark on a line stands exactly at its value, and no number stands on a line. What happens last stands last.
+- [ ] JSON on a screen is valid, and field names and values stand in the code font everywhere.
+- [ ] A shared part comes from the other scenes, such as `api-parts.tsx` and `reply-parts.tsx`, and is never copied.
 - [ ] The picture fills its panel. No empty room, no label on top of a line, no text that is cut.
 - [ ] Dark, light, desktop and phone all work (play the two other themes with `--sizes`, see part 8), and colour is never the only sign.
-- [ ] No thought scrolls on a phone, and no picture jumps between two thoughts.
+- [ ] No thought scrolls on a phone, no word runs out of a small box, and no picture jumps between two thoughts. The command does not find a word that runs out of its box, so look.
 - [ ] A wrong answer, a hint and an unknown input all say something useful.
 
 ## 7. List C: the whole chapter
