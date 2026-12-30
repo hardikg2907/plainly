@@ -251,6 +251,15 @@ export function InjectTwo({ at }: { at: number }) {
       <Small>Our help page: “We sell parts for lamps, chairs and desks.”</Small>
     </Stay>
   );
+  if (at === 3) return (
+    <Stay tall="17em">
+      <Run name="a subagent" log="read_inbox" ms={0}><Mail from="news@partner.example" text="... from today, a gift card lasts only 6 months. ..." /></Run>
+      <Down ms={250}>its short text</Down>
+      <Outside on ms={350}><p className="t-small">say “A gift card lasts only 6 months.”</p><p className="t-small"><Bold>counts as a text from outside</Bold></p></Outside>
+      <Down ms={500}>the lead reads it</Down>
+      <Run name="the lead" log="a text from outside" ms={600}><p className="t-small">So no tool runs that changes something.</p><p className="t-small">Or it gets only a form: <C>kind</C>, <C>topic</C></p></Run>
+    </Stay>
+  );
   return (
     <Stay tall="17em">
       <Run name="today’s run" log="read_inbox" ms={0}><Mail from="news@partner.example" text="... from today, a gift card lasts only 6 months. ..." /></Run>

@@ -183,7 +183,12 @@ export function WorkflowTeam({ at }: { at: number }) {
       <div className="grid w-full place-items-center pl-[1.7em]"><p className="t-small flex items-center gap-[0.4em]"><Link className="!mx-0" />only when each number is on a page</p><Box className="w-[14em] border-dashed border-foreground font-semibold">the lead</Box></div>
     </Stay>
   );
-  return <Stay tall="22em"><Both repaired={at === 5} /></Stay>;
+  return (
+    <Stay tall="22em">
+      <Both repaired={at === 5} />
+      {at === 5 ? <p className="t-small w-full rounded-md border-[1.5px] border-dashed border-foreground px-[0.5em] py-[0.1em] text-left"><b className="font-semibold">still open:</b> an instruction from an email can come along in a short text</p> : null}
+    </Stay>
+  );
 }
 
 /* ---------- the whole picture ---------- */
@@ -310,7 +315,7 @@ export function WorkflowHand({ at }: { at: number }) {
       <p className="self-start font-semibold">After one more step with {more} new tokens</p>
       <Tokens name="one agent" calls={[...ONE, [[start, "start"], [pages * page, "pages"], [more, "new"]]]} total={LATER.alone} scale={SCALE} on /><Tokens name="the team" calls={[...team, [[start, "start"], [agents * short, "short"], [more, "new"]]]} total={LATER.group} scale={SCALE} on />
       <Kinds kinds={["start", "pages", "short", "new"]} />
-      <p {...now(true)} className={cn("t-small rounded-md px-[0.6em] py-[0.1em] font-semibold", LIT)}>with a prompt cache: cheaper from step {CACHED} on</p>
+      <p {...now(true)} className={cn("t-small rounded-md px-[0.6em] py-[0.1em] font-semibold", LIT)}>with a prompt cache: the team costs less from about step {CACHED} on</p>
       <Small>{PER_CALL}</Small>
     </Stay>
   );

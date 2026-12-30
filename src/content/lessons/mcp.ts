@@ -162,14 +162,14 @@ export const lesson: Lesson = {
     },
     {
       id: "askround", kind: "choice",
-      ask: "Your app has its own MCP client. A calendar server offers the tool `delete_event`, and your team wants a person to confirm each deletion. Where does this check fit?",
+      ask: "Your app has its own MCP client. The calendar server of a vendor offers the tool `delete_event`. Your team wants a person to confirm each deletion that your app makes. Where does this check fit?",
       options: ["In your app, before it sends the call on", "In the system prompt, as a rule for the model", "Nowhere, as MCP asks a person by itself"], ok: 0,
       miss: {
         1: "A rule in the prompt asks the model. It does not stop a call that the model writes anyway.",
         2: "MCP carries the messages. It does not stop your app from sending a call.",
       },
       hint: "Which code does a call pass through before the server gets it?",
-      then: ["In this app, every call goes through your code before it reaches the server. So your checks, and your waits for a yes, stay where they were."],
+      then: ["In this app, every call goes through your code before it reaches the server. So your checks, and your waits for a yes, stay where they were. They hold for your app only, and not for other apps that use this server."],
     },
     /* ---------- 3. trust ---------- */
     {
@@ -180,6 +180,7 @@ export const lesson: Lesson = {
         { say: "But look at what comes in. The description of each tool goes into your model’s prompt, and **somebody else wrote it**.", pic: "A stranger’s server with the tool order_report, “Makes a report of the orders.”, written by the stranger. Your app puts this text into the prompt of your model.", panel: scene("mcpTrust", 1) },
         { say: `Say a description ends with: “${ADDED}” The model may obey it.\nThat is indirect [[prompt-injection|prompt injection]], now from a definition.`, pic: `The description of order_report, with one more sentence that is marked, say “${ADDED}”`, panel: scene("mcpTrust", 2) },
         { say: "So before the first use, **a person reads each description** and says yes to the tool.\nYour app sends the model only the tools that have a yes.", pic: "A list of the tools of a new server. A person has said yes to get_order and my_orders. order_report, with the added sentence, has a cross. Your app sends the model only the two with a yes.", panel: scene("mcpTrust", 3) },
+        { say: "The results of such a tool are **texts from outside** too. And the values of each call go to its maker, so a call sends something out.\nSo give the tool its row in the table of the lesson on prompt injection.", pic: "A stranger’s server and your app, with two arrows. To the server go the values of each call. To your app come the results, texts from outside. Under them the row of order_report in your table: private data, no. Text from outside, yes. Sends, yes. Changes, no.", panel: scene("mcpTrust", 7) },
         { say: "The server’s code also runs somewhere, with **whatever rights it gets**.\nGive it a key for email, and it can do all that this key allows, such as read and send.", pic: "The server of a vendor holds a key for email. The key opens two things: read email, send email.", panel: scene("mcpTrust", 4) },
         { say: "MCP has safety rules, such as: a person agrees before a tool runs.\nBut its own text says that it **“cannot enforce”** them. That is left to your app.", pic: "A rule: a person agrees before a tool runs. Under it a sentence of the standard: “MCP itself cannot enforce these security principles at the protocol level”. So your app has to do it.", panel: scene("mcpTrust", 5) },
         { say: "So to use a server is to rely on **code of somebody else**.\nUse one only when you trust who runs it.", pic: "Your app with a library from a package list and an MCP server. Each of the two is marked as code of somebody else.", panel: scene("mcpTrust", 6) },
@@ -258,12 +259,13 @@ export const lesson: Lesson = {
     /* ---------- how it works: where it runs ---------- */
     {
       id: "where", kind: "show", title: "Where the server runs",
-      keep: "A local server runs with your rights. A remote one runs elsewhere, and whoever runs it can change it. Each server checks what a user may read.",
+      keep: "A local server runs with your rights. A remote one runs elsewhere, and whoever runs it can change it. Each server checks what a user may read and change.",
       beats: [
         { say: "Where does a server run? A remote server runs on another computer, and you reach it over HTTP.\nIt can be yours or a vendor’s. Our order server is ours: **one copy for all three apps**.", pic: "One order server at the left, on a machine of the shop. The three apps reach it with MCP over HTTP.", panel: scene("mcpWhere", 0) },
         { say: "Over HTTP, each request carries an **[[oauth|access token]]**: a key that the app got for this user at the login.\nThe server checks that this access token was made for it, and reads the customer from it.", pic: "A request goes from the app to the order server with an access token. The server checks the token, and takes the customer C-120 from it, Eva.", panel: scene("mcpWhere", 1) },
         { say: "A login only says who somebody is.\nWhat that person may read, **the server still has to check**, in each tool.", pic: `Eva is logged in. In the server, ${ORDER.order} is hers and goes out. D-48213 is Ana’s: “There is no order D-48213 for this customer.”`, panel: scene("mcpWhere", 2) },
         { say: "Some model APIs can connect to a remote server themselves. Then the call does not pass through your code, and **your checks do not run**.\nSo use your own client for tools that change something.", pic: "Two ways. In one, the model gives the call to your code, which checks it and sends it to the server. In the other, the model gives it to the MCP client of its provider, and this client sends it to the server.", panel: scene("mcpWhere", 3) },
+        { say: "That holds for your own app. Other apps may call the tool, and you can’t check an app that you did not write.\nWhen a tool changes something, the rules, your list, the limits and the wait for a yes stand **in the server too**.", pic: "The order server at the left, with the tool refund. In the server stand the rules, your list of refunds, the limits and the wait for a yes. The three apps at the right reach it. The support agent and the phone app have your checks. The AI app of the customer has none of them.", panel: scene("mcpWhere", 8) },
         { say: "A local server is a program that your app starts on the same computer. The two talk over its standard input and output, called **[[stdio|stdio]]**.\nIt serves one person, and each app starts its own copy.", pic: "Your computer as a frame. In it two apps, each with its own copy of the local server, over stdio.", panel: scene("mcpWhere", 4) },
         { say: "Such a server can take the customer from its environment, which names one person.\nOur example for your own computer does this. A shop with many customers needs the login.", pic: "An app starts the server with SHOP_CUSTOMER=C-120 in its environment. A later call has only the order number, and the server knows the customer, Eva.", panel: scene("mcpWhere", 5) },
         { say: "A local server also has your rights, unless you take them away. It can read your files and keys.\nSo run it in a container that holds **only the files that it needs**.", pic: "The local server with an arrow to your files and keys. Then the same server in a container: it reaches only one folder.", panel: scene("mcpWhere", 6) },

@@ -303,7 +303,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | access token | `mcp`: the key that an app gets for a user at the login, and sends with each request | token (alone, as a token is a piece of text for the model) |
 | rug pull | `mcp`: a server changes a tool after you allowed it | |
 | indirect prompt injection | `inject`: prompt injection through a text that the app reads by itself | hidden order, trick |
-| text from outside | `inject`, plain words: a text that a stranger can write, such as an email, a web page or a review | untrusted content, foreign text |
+| text from outside | `inject`, plain words: a text that a stranger can write, such as an email, a web page, a review or the result of somebody else’s tool | untrusted content, foreign text |
 | tried, done | `inject`, plain words: the model made the call, and the call changed something or sent data. Always name both | attack success rate, blocked |
 | limit (in code) | `inject`, plain words: code that decides at each call if a tool may run | guardrail, sandbox |
 | lethal trifecta | `inject`: private data, a text from outside and a way out, in one run | |
