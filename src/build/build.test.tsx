@@ -75,7 +75,7 @@ it("an unknown project shows a link back", () => {
 });
 
 it("reads every example as the thing that it becomes", () => {
-  expect(PROJECTS.map((p) => readExample(p.example).kind)).toEqual(["terminal", "report", "list", "terminal", "terminal", "terminal"]);
+  expect(PROJECTS.map((p) => readExample(p.example).kind)).toEqual(["terminal", "report", "list", "terminal", "terminal", "terminal", "terminal"]);
   const report = readExample(PROJECTS[1]!.example);
   if (report.kind !== "report") throw new Error("not a report");
   for (const row of report.rows) expect(row).toHaveLength(report.head.length);
