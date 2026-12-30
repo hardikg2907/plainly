@@ -1,0 +1,4930 @@
+[
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "last",
+  "text": "How long do I have?",
+  "page": "refund-policy",
+  "meaning": 3,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "gift-cards",
+    0.3258
+   ],
+   [
+    "signed-out",
+    0.2979
+   ],
+   [
+    "refund-policy",
+    0.2656
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "whole",
+  "text": "I opened my earbuds and want to return them.\nYou can return opened earbuds.\nHow long do I have?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.7296
+   ],
+   [
+    "cancel-order",
+    0.3441
+   ],
+   [
+    "rx7-orders",
+    0.33
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "cancel-order",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "customer",
+  "text": "I opened my earbuds and want to return them.\nHow long do I have?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.7141
+   ],
+   [
+    "cancel-order",
+    0.3543
+   ],
+   [
+    "rx7-orders",
+    0.327
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "cancel-order",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "two",
+  "text": "I opened my earbuds and want to return them.\nHow long do I have?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.7141
+   ],
+   [
+    "cancel-order",
+    0.3543
+   ],
+   [
+    "rx7-orders",
+    0.327
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "cancel-order",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "How long do I have to return opened earbuds?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.7288
+   ],
+   [
+    "cancel-order",
+    0.3215
+   ],
+   [
+    "rx7-orders",
+    0.3134
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "cancel-order",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "How long do I have to return opened earbuds?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.7288
+   ],
+   [
+    "cancel-order",
+    0.3215
+   ],
+   [
+    "rx7-orders",
+    0.3134
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "cancel-order",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "What is the maximum time you have to return your opened earbuds?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.728
+   ],
+   [
+    "rx7-orders",
+    0.3224
+   ],
+   [
+    "cancel-order",
+    0.3126
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "cancel-order",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "How long do I have to return them?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.5361
+   ],
+   [
+    "rx7-orders",
+    0.4078
+   ],
+   [
+    "gift-cards",
+    0.4023
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "rx7-orders",
+   "errors-20"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "How long do I have to return opened earbuds?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.7288
+   ],
+   [
+    "cancel-order",
+    0.3215
+   ],
+   [
+    "rx7-orders",
+    0.3134
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "cancel-order",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "gate",
+  "text": "How long do I have?",
+  "page": "refund-policy",
+  "meaning": 3,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "gift-cards",
+    0.3258
+   ],
+   [
+    "signed-out",
+    0.2979
+   ],
+   [
+    "refund-policy",
+    0.2656
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P1a",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "How long do I have to return opened earbuds?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.7288
+   ],
+   [
+    "cancel-order",
+    0.3215
+   ],
+   [
+    "rx7-orders",
+    0.3134
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "cancel-order",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "last",
+  "text": "How long do I have?",
+  "page": "rx7-orders",
+  "meaning": 0,
+  "joined": 0,
+  "meaning_top3": [
+   [
+    "gift-cards",
+    0.3258
+   ],
+   [
+    "signed-out",
+    0.2979
+   ],
+   [
+    "refund-policy",
+    0.2656
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "whole",
+  "text": "I need to change our RX-7 order.\nYou can change it for a short time after you confirm it.\nHow long do I have?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7401
+   ],
+   [
+    "cancel-order",
+    0.3868
+   ],
+   [
+    "refund-policy",
+    0.3697
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "refund-policy",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "customer",
+  "text": "I need to change our RX-7 order.\nHow long do I have?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7384
+   ],
+   [
+    "cancel-order",
+    0.409
+   ],
+   [
+    "refund-policy",
+    0.3751
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "refund-policy",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "two",
+  "text": "I need to change our RX-7 order.\nHow long do I have?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7384
+   ],
+   [
+    "cancel-order",
+    0.409
+   ],
+   [
+    "refund-policy",
+    0.3751
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "refund-policy",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "How long do I have?",
+  "page": "rx7-orders",
+  "meaning": 0,
+  "joined": 0,
+  "meaning_top3": [
+   [
+    "gift-cards",
+    0.3258
+   ],
+   [
+    "signed-out",
+    0.2979
+   ],
+   [
+    "refund-policy",
+    0.2656
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "How long do I have?",
+  "page": "rx7-orders",
+  "meaning": 0,
+  "joined": 0,
+  "meaning_top3": [
+   [
+    "gift-cards",
+    0.3258
+   ],
+   [
+    "signed-out",
+    0.2979
+   ],
+   [
+    "refund-policy",
+    0.2656
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "How long do I have to change my RX-7 order?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7516
+   ],
+   [
+    "cancel-order",
+    0.3691
+   ],
+   [
+    "refund-policy",
+    0.3462
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "cancel-order",
+   "refund-policy"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "How long do I have?",
+  "page": "rx7-orders",
+  "meaning": 0,
+  "joined": 0,
+  "meaning_top3": [
+   [
+    "gift-cards",
+    0.3258
+   ],
+   [
+    "signed-out",
+    0.2979
+   ],
+   [
+    "refund-policy",
+    0.2656
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "How long do I have to change my RX-7 order?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7516
+   ],
+   [
+    "cancel-order",
+    0.3691
+   ],
+   [
+    "refund-policy",
+    0.3462
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "cancel-order",
+   "refund-policy"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "gate",
+  "text": "How long do I have?",
+  "page": "rx7-orders",
+  "meaning": 0,
+  "joined": 0,
+  "meaning_top3": [
+   [
+    "gift-cards",
+    0.3258
+   ],
+   [
+    "signed-out",
+    0.2979
+   ],
+   [
+    "refund-policy",
+    0.2656
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P1b",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "How long do I have?",
+  "page": "rx7-orders",
+  "meaning": 0,
+  "joined": 0,
+  "meaning_top3": [
+   [
+    "gift-cards",
+    0.3258
+   ],
+   [
+    "signed-out",
+    0.2979
+   ],
+   [
+    "refund-policy",
+    0.2656
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "last",
+  "text": "How long does it take?",
+  "page": "countries",
+  "meaning": 7,
+  "joined": 7,
+  "meaning_top3": [
+   [
+    "shipping-costs",
+    0.326
+   ],
+   [
+    "lost-deliveries",
+    0.313
+   ],
+   [
+    "signed-out",
+    0.2974
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "shipping-costs",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "whole",
+  "text": "Do you deliver to Japan?\nYes, we deliver to Japan.\nHow long does it take?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.6346
+   ],
+   [
+    "shipping-costs",
+    0.3557
+   ],
+   [
+    "lost-deliveries",
+    0.3533
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "shipping-costs"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "customer",
+  "text": "Do you deliver to Japan?\nHow long does it take?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.6453
+   ],
+   [
+    "lost-deliveries",
+    0.3862
+   ],
+   [
+    "shipping-costs",
+    0.3824
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "two",
+  "text": "Do you deliver to Japan?\nHow long does it take?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.6453
+   ],
+   [
+    "lost-deliveries",
+    0.3862
+   ],
+   [
+    "shipping-costs",
+    0.3824
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "How long does it take for delivery to Japan?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.5768
+   ],
+   [
+    "lost-deliveries",
+    0.3841
+   ],
+   [
+    "shipping-costs",
+    0.3598
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "parcel-size"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "How long does it take for delivery to Japan?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.5768
+   ],
+   [
+    "lost-deliveries",
+    0.3841
+   ],
+   [
+    "shipping-costs",
+    0.3598
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "parcel-size"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "How long does it take for delivery to Japan?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.5768
+   ],
+   [
+    "lost-deliveries",
+    0.3841
+   ],
+   [
+    "shipping-costs",
+    0.3598
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "parcel-size"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "How long does it take for delivery if I order in Japan?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.5572
+   ],
+   [
+    "lost-deliveries",
+    0.4161
+   ],
+   [
+    "shipping-costs",
+    0.359
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "How long does it take for delivery to Japan?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.5768
+   ],
+   [
+    "lost-deliveries",
+    0.3841
+   ],
+   [
+    "shipping-costs",
+    0.3598
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "parcel-size"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "gate",
+  "text": "How long does it take for delivery to Japan?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.5768
+   ],
+   [
+    "lost-deliveries",
+    0.3841
+   ],
+   [
+    "shipping-costs",
+    0.3598
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "parcel-size"
+  ]
+ },
+ {
+  "id": "P2a",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "How long does it take for delivery to Japan?",
+  "page": "countries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "countries",
+    0.5768
+   ],
+   [
+    "lost-deliveries",
+    0.3841
+   ],
+   [
+    "shipping-costs",
+    0.3598
+   ]
+  ],
+  "joined_top3": [
+   "countries",
+   "refund-policy",
+   "parcel-size"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "last",
+  "text": "How long does it take?",
+  "page": "refund-policy",
+  "meaning": 4,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "shipping-costs",
+    0.326
+   ],
+   [
+    "lost-deliveries",
+    0.313
+   ],
+   [
+    "signed-out",
+    0.2974
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "shipping-costs",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "whole",
+  "text": "I sent my jacket back and want my money.\nWe send the money to the card you paid with.\nHow long does it take?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.6247
+   ],
+   [
+    "lost-deliveries",
+    0.3569
+   ],
+   [
+    "warranty",
+    0.3211
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "lost-deliveries",
+   "warranty"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "customer",
+  "text": "I sent my jacket back and want my money.\nHow long does it take?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.5481
+   ],
+   [
+    "lost-deliveries",
+    0.3848
+   ],
+   [
+    "rx7-orders",
+    0.3435
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "lost-deliveries",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "two",
+  "text": "I sent my jacket back and want my money.\nHow long does it take?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.5481
+   ],
+   [
+    "lost-deliveries",
+    0.3848
+   ],
+   [
+    "rx7-orders",
+    0.3435
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "lost-deliveries",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "How long does it take for the refund to be sent to the card you paid with?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.6383
+   ],
+   [
+    "lost-deliveries",
+    0.2845
+   ],
+   [
+    "cancel-order",
+    0.2546
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "errors-09"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "How long does it take for the refund to be sent to your card?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.6255
+   ],
+   [
+    "lost-deliveries",
+    0.302
+   ],
+   [
+    "rx7-orders",
+    0.2544
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "errors-13"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "How long does it take for the refund to be sent to the card you paid with?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.6383
+   ],
+   [
+    "lost-deliveries",
+    0.2845
+   ],
+   [
+    "cancel-order",
+    0.2546
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "errors-09"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "How long does it take for the payment to be returned to your card?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.5216
+   ],
+   [
+    "instalments",
+    0.3394
+   ],
+   [
+    "lost-deliveries",
+    0.3289
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "instalments",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "How long does it take for the refund to be sent to the card you paid with?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.6383
+   ],
+   [
+    "lost-deliveries",
+    0.2845
+   ],
+   [
+    "cancel-order",
+    0.2546
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "errors-09"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "gate",
+  "text": "How long does it take for the refund to be sent to the card you paid with?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.6383
+   ],
+   [
+    "lost-deliveries",
+    0.2845
+   ],
+   [
+    "cancel-order",
+    0.2546
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "errors-09"
+  ]
+ },
+ {
+  "id": "P2b",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "How long does it take for the refund to be sent to the card you paid with?",
+  "page": "refund-policy",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "refund-policy",
+    0.6383
+   ],
+   [
+    "lost-deliveries",
+    0.2845
+   ],
+   [
+    "cancel-order",
+    0.2546
+   ]
+  ],
+  "joined_top3": [
+   "refund-policy",
+   "gift-cards",
+   "errors-09"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "last",
+  "text": "Is it free?",
+  "page": "spare-parts",
+  "meaning": 3,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "shipping-costs",
+    0.3357
+   ],
+   [
+    "cancel-order",
+    0.3117
+   ],
+   [
+    "spare-parts",
+    0.3058
+   ]
+  ],
+  "joined_top3": [
+   "shipping-costs",
+   "lost-deliveries",
+   "spare-parts"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "whole",
+  "text": "A part of my desk broke within the guarantee.\nWe can send you a new part.\nIs it free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.6261
+   ],
+   [
+    "warranty",
+    0.451
+   ],
+   [
+    "lost-deliveries",
+    0.3971
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "warranty",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "customer",
+  "text": "A part of my desk broke within the guarantee.\nIs it free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5561
+   ],
+   [
+    "warranty",
+    0.4044
+   ],
+   [
+    "lost-deliveries",
+    0.3793
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "sku-4417",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "two",
+  "text": "A part of my desk broke within the guarantee.\nIs it free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5561
+   ],
+   [
+    "warranty",
+    0.4044
+   ],
+   [
+    "lost-deliveries",
+    0.3793
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "sku-4417",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "Is the replacement part for the broken desk part free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5121
+   ],
+   [
+    "lost-deliveries",
+    0.381
+   ],
+   [
+    "warranty",
+    0.331
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "lost-deliveries",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "Is the replacement part for the broken desk part free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5121
+   ],
+   [
+    "lost-deliveries",
+    0.381
+   ],
+   [
+    "warranty",
+    0.331
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "lost-deliveries",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "Does shipping the replacement part come free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5075
+   ],
+   [
+    "lost-deliveries",
+    0.4359
+   ],
+   [
+    "shipping-costs",
+    0.4175
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "lost-deliveries",
+   "shipping-costs"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "Is the replacement part free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5478
+   ],
+   [
+    "lost-deliveries",
+    0.4174
+   ],
+   [
+    "warranty",
+    0.3467
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "lost-deliveries",
+   "shipping-costs"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Is the replacement part for the broken desk part free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5121
+   ],
+   [
+    "lost-deliveries",
+    0.381
+   ],
+   [
+    "warranty",
+    0.331
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "lost-deliveries",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "gate",
+  "text": "Is the replacement part for the broken desk part free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5121
+   ],
+   [
+    "lost-deliveries",
+    0.381
+   ],
+   [
+    "warranty",
+    0.331
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "lost-deliveries",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P3a",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "Is the replacement part for the broken desk part free?",
+  "page": "spare-parts",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "spare-parts",
+    0.5121
+   ],
+   [
+    "lost-deliveries",
+    0.381
+   ],
+   [
+    "warranty",
+    0.331
+   ]
+  ],
+  "joined_top3": [
+   "spare-parts",
+   "lost-deliveries",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "last",
+  "text": "Is it free?",
+  "page": "cancel-order",
+  "meaning": 2,
+  "joined": 4,
+  "meaning_top3": [
+   [
+    "shipping-costs",
+    0.3357
+   ],
+   [
+    "cancel-order",
+    0.3117
+   ],
+   [
+    "spare-parts",
+    0.3058
+   ]
+  ],
+  "joined_top3": [
+   "shipping-costs",
+   "lost-deliveries",
+   "spare-parts"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "whole",
+  "text": "I want to cancel an order that has not shipped.\nOpen the order and press Cancel.\nIs it free?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.7094
+   ],
+   [
+    "refund-policy",
+    0.3892
+   ],
+   [
+    "lost-deliveries",
+    0.3549
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "refund-policy",
+   "shipping-costs"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "customer",
+  "text": "I want to cancel an order that has not shipped.\nIs it free?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6769
+   ],
+   [
+    "refund-policy",
+    0.4183
+   ],
+   [
+    "lost-deliveries",
+    0.3739
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "shipping-costs",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "two",
+  "text": "I want to cancel an order that has not shipped.\nIs it free?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6769
+   ],
+   [
+    "refund-policy",
+    0.4183
+   ],
+   [
+    "lost-deliveries",
+    0.3739
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "shipping-costs",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "Is it free to cancel an order that has not shipped?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6621
+   ],
+   [
+    "refund-policy",
+    0.406
+   ],
+   [
+    "lost-deliveries",
+    0.3679
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "shipping-costs",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "Is it free for a cancelled order that has not shipped?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6146
+   ],
+   [
+    "lost-deliveries",
+    0.4043
+   ],
+   [
+    "refund-policy",
+    0.3871
+   ]
+  ],
+  "joined_top3": [
+   "lost-deliveries",
+   "shipping-costs",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "Does canceling this unshipped order cost me anything?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6898
+   ],
+   [
+    "shipping-costs",
+    0.3892
+   ],
+   [
+    "refund-policy",
+    0.3822
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "shipping-costs",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "Is it free?",
+  "page": "cancel-order",
+  "meaning": 2,
+  "joined": 4,
+  "meaning_top3": [
+   [
+    "shipping-costs",
+    0.3357
+   ],
+   [
+    "cancel-order",
+    0.3117
+   ],
+   [
+    "spare-parts",
+    0.3058
+   ]
+  ],
+  "joined_top3": [
+   "shipping-costs",
+   "lost-deliveries",
+   "spare-parts"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Is the cancellation fee for my unshipped order free?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.616
+   ],
+   [
+    "shipping-costs",
+    0.4035
+   ],
+   [
+    "lost-deliveries",
+    0.3479
+   ]
+  ],
+  "joined_top3": [
+   "lost-deliveries",
+   "shipping-costs",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "gate",
+  "text": "Is it free to cancel an order that has not shipped?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6621
+   ],
+   [
+    "refund-policy",
+    0.406
+   ],
+   [
+    "lost-deliveries",
+    0.3679
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "shipping-costs",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P3b",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "Is it free to cancel an order that has not shipped?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6621
+   ],
+   [
+    "refund-policy",
+    0.406
+   ],
+   [
+    "lost-deliveries",
+    0.3679
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "shipping-costs",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "last",
+  "text": "What do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "whole",
+  "text": "My parcel should have come last week.\nCouriers often scan late.\nWhat do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "lost-deliveries",
+    0.6337
+   ],
+   [
+    "refund-policy",
+    0.3442
+   ],
+   [
+    "parcel-size",
+    0.3159
+   ]
+  ],
+  "joined_top3": [
+   "lost-deliveries",
+   "parcel-size",
+   "refund-policy"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "customer",
+  "text": "My parcel should have come last week.\nWhat do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 1,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "lost-deliveries",
+    0.5515
+   ],
+   [
+    "parcel-size",
+    0.3572
+   ],
+   [
+    "refund-policy",
+    0.3429
+   ]
+  ],
+  "joined_top3": [
+   "parcel-size",
+   "lost-deliveries",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "two",
+  "text": "My parcel should have come last week.\nWhat do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 1,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "lost-deliveries",
+    0.5515
+   ],
+   [
+    "parcel-size",
+    0.3572
+   ],
+   [
+    "refund-policy",
+    0.3429
+   ]
+  ],
+  "joined_top3": [
+   "parcel-size",
+   "lost-deliveries",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "What do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "What do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "What should I do now?",
+  "page": "lost-deliveries",
+  "meaning": 5,
+  "joined": 6,
+  "meaning_top3": [
+   [
+    "errors-08",
+    0.2415
+   ],
+   [
+    "errors-03",
+    0.2391
+   ],
+   [
+    "cancel-order",
+    0.2385
+   ]
+  ],
+  "joined_top3": [
+   "errors-08",
+   "app-release",
+   "errors-03"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "What do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "What do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "gate",
+  "text": "What do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4a",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "What do I do now?",
+  "page": "lost-deliveries",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "last",
+  "text": "What do I do now?",
+  "page": "signed-out",
+  "meaning": 10,
+  "joined": 11,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "whole",
+  "text": "Your site logs me out all the time.\nThat can happen for safety.\nWhat do I do now?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.5287
+   ],
+   [
+    "errors-03",
+    0.3544
+   ],
+   [
+    "errors-20",
+    0.3507
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-02",
+   "errors-17"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "customer",
+  "text": "Your site logs me out all the time.\nWhat do I do now?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.509
+   ],
+   [
+    "errors-20",
+    0.3686
+   ],
+   [
+    "errors-03",
+    0.3685
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-02",
+   "errors-20"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "two",
+  "text": "Your site logs me out all the time.\nWhat do I do now?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.509
+   ],
+   [
+    "errors-20",
+    0.3686
+   ],
+   [
+    "errors-03",
+    0.3685
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-02",
+   "errors-20"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "What do I do now?",
+  "page": "signed-out",
+  "meaning": 10,
+  "joined": 11,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "What do I do now?",
+  "page": "signed-out",
+  "meaning": 10,
+  "joined": 11,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "How long does your site take to log me back in after a logout?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.503
+   ],
+   [
+    "errors-20",
+    0.3365
+   ],
+   [
+    "errors-02",
+    0.3214
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "lost-deliveries",
+   "app-release"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "What do I do now?",
+  "page": "signed-out",
+  "meaning": 10,
+  "joined": 11,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "What should I do about my account being logged out?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 15,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.4202
+   ],
+   [
+    "errors-02",
+    0.347
+   ],
+   [
+    "errors-03",
+    0.3289
+   ]
+  ],
+  "joined_top3": [
+   "errors-02",
+   "errors-07",
+   "errors-20"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "gate",
+  "text": "What do I do now?",
+  "page": "signed-out",
+  "meaning": 10,
+  "joined": 11,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P4b",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "What do I do now?",
+  "page": "signed-out",
+  "meaning": 10,
+  "joined": 11,
+  "meaning_top3": [
+   [
+    "warranty",
+    0.2498
+   ],
+   [
+    "lost-deliveries",
+    0.2439
+   ],
+   [
+    "cancel-order",
+    0.2423
+   ]
+  ],
+  "joined_top3": [
+   "warranty",
+   "app-release",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "last",
+  "text": "Is it in stock?",
+  "page": "sku-4471",
+  "meaning": 2,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5023
+   ],
+   [
+    "sku-4471",
+    0.4924
+   ],
+   [
+    "sku-4417",
+    0.4811
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4471",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "whole",
+  "text": "I like the brass desk lamp.\nIt is a lamp with a warm bulb.\nIs it in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.5989
+   ],
+   [
+    "sku-4417",
+    0.481
+   ],
+   [
+    "sku-4741",
+    0.4053
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "customer",
+  "text": "I like the brass desk lamp.\nIs it in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.62
+   ],
+   [
+    "sku-4417",
+    0.5124
+   ],
+   [
+    "sku-4741",
+    0.4196
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "two",
+  "text": "I like the brass desk lamp.\nIs it in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.62
+   ],
+   [
+    "sku-4417",
+    0.5124
+   ],
+   [
+    "sku-4741",
+    0.4196
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "Is the brass desk lamp in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.6713
+   ],
+   [
+    "sku-4417",
+    0.58
+   ],
+   [
+    "sku-4741",
+    0.4518
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "Is the brass desk lamp in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.6713
+   ],
+   [
+    "sku-4417",
+    0.58
+   ],
+   [
+    "sku-4741",
+    0.4518
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "Does it have the same code as the one I just saw?",
+  "page": "sku-4471",
+  "meaning": 0,
+  "joined": 0,
+  "meaning_top3": [
+   [
+    "errors-20",
+    0.3869
+   ],
+   [
+    "errors-01",
+    0.3548
+   ],
+   [
+    "errors-09",
+    0.3495
+   ]
+  ],
+  "joined_top3": [
+   "errors-01",
+   "errors-09",
+   "errors-18"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "Is the brass desk lamp in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.6713
+   ],
+   [
+    "sku-4417",
+    0.58
+   ],
+   [
+    "sku-4741",
+    0.4518
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Is the brass desk lamp currently in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.6594
+   ],
+   [
+    "sku-4417",
+    0.5757
+   ],
+   [
+    "sku-4741",
+    0.4424
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "gate",
+  "text": "Is the brass desk lamp in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.6713
+   ],
+   [
+    "sku-4417",
+    0.58
+   ],
+   [
+    "sku-4741",
+    0.4518
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5a",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "Is the brass desk lamp in stock?",
+  "page": "sku-4471",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.6713
+   ],
+   [
+    "sku-4417",
+    0.58
+   ],
+   [
+    "sku-4741",
+    0.4518
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "last",
+  "text": "Is it in stock?",
+  "page": "sku-4417",
+  "meaning": 3,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5023
+   ],
+   [
+    "sku-4471",
+    0.4924
+   ],
+   [
+    "sku-4417",
+    0.4811
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4471",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "whole",
+  "text": "I like the black desk lamp.\nIt is a lamp with a warm bulb.\nIs it in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.5924
+   ],
+   [
+    "sku-4471",
+    0.5227
+   ],
+   [
+    "sku-4741",
+    0.4977
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "customer",
+  "text": "I like the black desk lamp.\nIs it in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.5987
+   ],
+   [
+    "sku-4471",
+    0.5621
+   ],
+   [
+    "sku-4741",
+    0.5288
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "two",
+  "text": "I like the black desk lamp.\nIs it in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.5987
+   ],
+   [
+    "sku-4471",
+    0.5621
+   ],
+   [
+    "sku-4741",
+    0.5288
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "Is the black desk lamp in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.6703
+   ],
+   [
+    "sku-4471",
+    0.5981
+   ],
+   [
+    "sku-4741",
+    0.5638
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "Is the black desk lamp in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.6703
+   ],
+   [
+    "sku-4471",
+    0.5981
+   ],
+   [
+    "sku-4741",
+    0.5638
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "Does it have the black desk lamp?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.6139
+   ],
+   [
+    "sku-4471",
+    0.5281
+   ],
+   [
+    "sku-4741",
+    0.4977
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "Is the black desk lamp in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.6703
+   ],
+   [
+    "sku-4471",
+    0.5981
+   ],
+   [
+    "sku-4741",
+    0.5638
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Is the black desk lamp currently in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.6663
+   ],
+   [
+    "sku-4471",
+    0.5836
+   ],
+   [
+    "sku-4741",
+    0.5546
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "gate",
+  "text": "Is the black desk lamp in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.6703
+   ],
+   [
+    "sku-4471",
+    0.5981
+   ],
+   [
+    "sku-4741",
+    0.5638
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P5b",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "Is the black desk lamp in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.6703
+   ],
+   [
+    "sku-4471",
+    0.5981
+   ],
+   [
+    "sku-4741",
+    0.5638
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "last",
+  "text": "What about the black one?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.3175
+   ],
+   [
+    "sku-4741",
+    0.315
+   ],
+   [
+    "lost-deliveries",
+    0.211
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4741",
+   "parcel-size"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "whole",
+  "text": "Is the brass desk lamp in stock?\nYes, the brass desk lamp is in stock.\nWhat about the black one?",
+  "page": "sku-4417",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.6442
+   ],
+   [
+    "sku-4417",
+    0.5744
+   ],
+   [
+    "sku-4741",
+    0.4738
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4741",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "customer",
+  "text": "Is the brass desk lamp in stock?\nWhat about the black one?",
+  "page": "sku-4417",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.632
+   ],
+   [
+    "sku-4417",
+    0.5803
+   ],
+   [
+    "sku-4741",
+    0.458
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4741",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "two",
+  "text": "Is the brass desk lamp in stock?\nWhat about the black one?",
+  "page": "sku-4417",
+  "meaning": 2,
+  "joined": 3,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.632
+   ],
+   [
+    "sku-4417",
+    0.5803
+   ],
+   [
+    "sku-4741",
+    0.458
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4741",
+   "sku-4417"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "What about the black brass desk lamp?",
+  "page": "sku-4417",
+  "meaning": 2,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.5647
+   ],
+   [
+    "sku-4417",
+    0.5259
+   ],
+   [
+    "sku-4741",
+    0.3799
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "What about the black brass desk lamp?",
+  "page": "sku-4417",
+  "meaning": 2,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.5647
+   ],
+   [
+    "sku-4417",
+    0.5259
+   ],
+   [
+    "sku-4741",
+    0.3799
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "Does the black brass desk lamp exist?",
+  "page": "sku-4417",
+  "meaning": 2,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.5431
+   ],
+   [
+    "sku-4417",
+    0.5115
+   ],
+   [
+    "sku-4741",
+    0.3734
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "What about the black desk lamp?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.5884
+   ],
+   [
+    "sku-4471",
+    0.4835
+   ],
+   [
+    "sku-4741",
+    0.444
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Is the black desk lamp in stock?",
+  "page": "sku-4417",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.6703
+   ],
+   [
+    "sku-4471",
+    0.5981
+   ],
+   [
+    "sku-4741",
+    0.5638
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4471",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "gate",
+  "text": "What about the black brass desk lamp?",
+  "page": "sku-4417",
+  "meaning": 2,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.5647
+   ],
+   [
+    "sku-4417",
+    0.5259
+   ],
+   [
+    "sku-4741",
+    0.3799
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P6a",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "What about the black brass desk lamp?",
+  "page": "sku-4417",
+  "meaning": 2,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "sku-4471",
+    0.5647
+   ],
+   [
+    "sku-4417",
+    0.5259
+   ],
+   [
+    "sku-4741",
+    0.3799
+   ]
+  ],
+  "joined_top3": [
+   "sku-4471",
+   "sku-4417",
+   "sku-4741"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "last",
+  "text": "What about the black one?",
+  "page": "sku-4741",
+  "meaning": 2,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "sku-4417",
+    0.3175
+   ],
+   [
+    "sku-4741",
+    0.315
+   ],
+   [
+    "lost-deliveries",
+    0.211
+   ]
+  ],
+  "joined_top3": [
+   "sku-4417",
+   "sku-4741",
+   "parcel-size"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "whole",
+  "text": "Do you have a silver floor lamp?\nI do not see a silver floor lamp.\nWhat about the black one?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.4414
+   ],
+   [
+    "sku-4417",
+    0.3242
+   ],
+   [
+    "sku-4471",
+    0.3127
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "customer",
+  "text": "Do you have a silver floor lamp?\nWhat about the black one?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.4668
+   ],
+   [
+    "sku-4417",
+    0.3444
+   ],
+   [
+    "sku-4471",
+    0.316
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "two",
+  "text": "Do you have a silver floor lamp?\nWhat about the black one?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.4668
+   ],
+   [
+    "sku-4417",
+    0.3444
+   ],
+   [
+    "sku-4471",
+    0.316
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "Do you have a black floor lamp?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5654
+   ],
+   [
+    "sku-4417",
+    0.4234
+   ],
+   [
+    "sku-4471",
+    0.3419
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "Do you have a black floor lamp?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5654
+   ],
+   [
+    "sku-4417",
+    0.4234
+   ],
+   [
+    "sku-4471",
+    0.3419
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "Does the shop offer a black floor lamp?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5754
+   ],
+   [
+    "sku-4417",
+    0.47
+   ],
+   [
+    "spare-parts",
+    0.4308
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "spare-parts"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "Do you have a black floor lamp?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5654
+   ],
+   [
+    "sku-4417",
+    0.4234
+   ],
+   [
+    "sku-4471",
+    0.3419
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Do you have a black floor lamp?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5654
+   ],
+   [
+    "sku-4417",
+    0.4234
+   ],
+   [
+    "sku-4471",
+    0.3419
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "gate",
+  "text": "Do you have a black floor lamp?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5654
+   ],
+   [
+    "sku-4417",
+    0.4234
+   ],
+   [
+    "sku-4471",
+    0.3419
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P6b",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "Do you have a black floor lamp?",
+  "page": "sku-4741",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "sku-4741",
+    0.5654
+   ],
+   [
+    "sku-4417",
+    0.4234
+   ],
+   [
+    "sku-4471",
+    0.3419
+   ]
+  ],
+  "joined_top3": [
+   "sku-4741",
+   "sku-4417",
+   "sku-4471"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "last",
+  "text": "And after that?",
+  "page": "cancel-order",
+  "meaning": 2,
+  "joined": 2,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.2231
+   ],
+   [
+    "cancel-order",
+    0.2211
+   ],
+   [
+    "instalments",
+    0.201
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "cancel-order",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "whole",
+  "text": "Can I cancel my order before it ships?\nYes, open the order and press Cancel.\nAnd after that?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.7579
+   ],
+   [
+    "refund-policy",
+    0.4092
+   ],
+   [
+    "rx7-orders",
+    0.3733
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "lost-deliveries",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "customer",
+  "text": "Can I cancel my order before it ships?\nAnd after that?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.715
+   ],
+   [
+    "refund-policy",
+    0.4322
+   ],
+   [
+    "rx7-orders",
+    0.4182
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "rx7-orders",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "two",
+  "text": "Can I cancel my order before it ships?\nAnd after that?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.715
+   ],
+   [
+    "refund-policy",
+    0.4322
+   ],
+   [
+    "rx7-orders",
+    0.4182
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "rx7-orders",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "What happens after I cancel my order?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6497
+   ],
+   [
+    "refund-policy",
+    0.4266
+   ],
+   [
+    "rx7-orders",
+    0.3806
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "rx7-orders",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "What happens to my order after I press Cancel?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6552
+   ],
+   [
+    "refund-policy",
+    0.3878
+   ],
+   [
+    "lost-deliveries",
+    0.3516
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "rx7-orders",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "Is the cancellation confirmed once the order is cancelled?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6084
+   ],
+   [
+    "refund-policy",
+    0.3959
+   ],
+   [
+    "rx7-orders",
+    0.3617
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "rx7-orders",
+   "refund-policy"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "What happens after pressing Cancel?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.5506
+   ],
+   [
+    "refund-policy",
+    0.2752
+   ],
+   [
+    "instalments",
+    0.275
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "instalments",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "What happens after pressing Cancel?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.5506
+   ],
+   [
+    "refund-policy",
+    0.2752
+   ],
+   [
+    "instalments",
+    0.275
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "instalments",
+   "rx7-orders"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "gate",
+  "text": "What happens after I cancel my order?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6497
+   ],
+   [
+    "refund-policy",
+    0.4266
+   ],
+   [
+    "rx7-orders",
+    0.3806
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "rx7-orders",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P7a",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "What happens after I cancel my order?",
+  "page": "cancel-order",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "cancel-order",
+    0.6497
+   ],
+   [
+    "refund-policy",
+    0.4266
+   ],
+   [
+    "rx7-orders",
+    0.3806
+   ]
+  ],
+  "joined_top3": [
+   "cancel-order",
+   "rx7-orders",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "last",
+  "text": "And after that?",
+  "page": "rx7-orders",
+  "meaning": 16,
+  "joined": 5,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.2231
+   ],
+   [
+    "cancel-order",
+    0.2211
+   ],
+   [
+    "instalments",
+    0.201
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "cancel-order",
+   "signed-out"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "whole",
+  "text": "Can I change an RX-7 order in the first two days?\nYes, within 48 hours.\nAnd after that?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7973
+   ],
+   [
+    "cancel-order",
+    0.3873
+   ],
+   [
+    "refund-policy",
+    0.3636
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "lost-deliveries",
+   "refund-policy"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "customer",
+  "text": "Can I change an RX-7 order in the first two days?\nAnd after that?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7704
+   ],
+   [
+    "cancel-order",
+    0.4129
+   ],
+   [
+    "refund-policy",
+    0.365
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "cancel-order",
+   "instalments"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "two",
+  "text": "Can I change an RX-7 order in the first two days?\nAnd after that?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7704
+   ],
+   [
+    "cancel-order",
+    0.4129
+   ],
+   [
+    "refund-policy",
+    0.365
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "cancel-order",
+   "instalments"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "Can I change an RX-7 order after the first two days?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7652
+   ],
+   [
+    "cancel-order",
+    0.4107
+   ],
+   [
+    "refund-policy",
+    0.3645
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "lost-deliveries",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "Can I cancel my RX-7 order after the first two days?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.6791
+   ],
+   [
+    "cancel-order",
+    0.5063
+   ],
+   [
+    "refund-policy",
+    0.4117
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "cancel-order",
+   "lost-deliveries"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "How many days can I change an RX-7 order after the first two days?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7503
+   ],
+   [
+    "refund-policy",
+    0.3715
+   ],
+   [
+    "cancel-order",
+    0.3634
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "lost-deliveries",
+   "refund-policy"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "Can I change an RX-7 order after the first two days?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7652
+   ],
+   [
+    "cancel-order",
+    0.4107
+   ],
+   [
+    "refund-policy",
+    0.3645
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "lost-deliveries",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Can I change an RX-7 order after the first two days?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7652
+   ],
+   [
+    "cancel-order",
+    0.4107
+   ],
+   [
+    "refund-policy",
+    0.3645
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "lost-deliveries",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "gate",
+  "text": "Can I change an RX-7 order after the first two days?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7652
+   ],
+   [
+    "cancel-order",
+    0.4107
+   ],
+   [
+    "refund-policy",
+    0.3645
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "lost-deliveries",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P7b",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "Can I change an RX-7 order after the first two days?",
+  "page": "rx7-orders",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "rx7-orders",
+    0.7652
+   ],
+   [
+    "cancel-order",
+    0.4107
+   ],
+   [
+    "refund-policy",
+    0.3645
+   ]
+  ],
+  "joined_top3": [
+   "rx7-orders",
+   "lost-deliveries",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "last",
+  "text": "Why did that happen?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.2479
+   ],
+   [
+    "errors-19",
+    0.217
+   ],
+   [
+    "errors-15",
+    0.2084
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-15",
+   "errors-23"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "whole",
+  "text": "I had to sign in again today.\nYour session ended.\nWhy did that happen?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.625
+   ],
+   [
+    "errors-03",
+    0.484
+   ],
+   [
+    "errors-20",
+    0.4754
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-03",
+   "errors-20"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "customer",
+  "text": "I had to sign in again today.\nWhy did that happen?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.4716
+   ],
+   [
+    "errors-18",
+    0.4105
+   ],
+   [
+    "errors-02",
+    0.3889
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-02",
+   "errors-04"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "two",
+  "text": "I had to sign in again today.\nWhy did that happen?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.4716
+   ],
+   [
+    "errors-18",
+    0.4105
+   ],
+   [
+    "errors-02",
+    0.3889
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-02",
+   "errors-04"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "Why did your session end?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.5548
+   ],
+   [
+    "errors-11",
+    0.4254
+   ],
+   [
+    "errors-03",
+    0.4177
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-11",
+   "errors-21"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "Why did my session end when I tried to sign in again?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.6275
+   ],
+   [
+    "errors-03",
+    0.5085
+   ],
+   [
+    "errors-20",
+    0.497
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-03",
+   "errors-20"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "What is the reason for your session ending?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.5787
+   ],
+   [
+    "errors-11",
+    0.4724
+   ],
+   [
+    "errors-03",
+    0.4703
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-11",
+   "errors-20"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "Why did your session end?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.5548
+   ],
+   [
+    "errors-11",
+    0.4254
+   ],
+   [
+    "errors-03",
+    0.4177
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-11",
+   "errors-21"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Why did your session end when you tried to sign in again today?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.5921
+   ],
+   [
+    "errors-03",
+    0.5067
+   ],
+   [
+    "errors-20",
+    0.5034
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-03",
+   "errors-20"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "gate",
+  "text": "Why did your session end?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.5548
+   ],
+   [
+    "errors-11",
+    0.4254
+   ],
+   [
+    "errors-03",
+    0.4177
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-11",
+   "errors-21"
+  ]
+ },
+ {
+  "id": "P8a",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "Why did your session end?",
+  "page": "signed-out",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.5548
+   ],
+   [
+    "errors-11",
+    0.4254
+   ],
+   [
+    "errors-03",
+    0.4177
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-11",
+   "errors-21"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "last",
+  "text": "Why did that happen?",
+  "page": "instalments",
+  "meaning": 17,
+  "joined": 23,
+  "meaning_top3": [
+   [
+    "signed-out",
+    0.2479
+   ],
+   [
+    "errors-19",
+    0.217
+   ],
+   [
+    "errors-15",
+    0.2084
+   ]
+  ],
+  "joined_top3": [
+   "signed-out",
+   "errors-15",
+   "errors-23"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "whole",
+  "text": "My monthly plan is paused.\nI see that the plan is on pause.\nWhy did that happen?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4934
+   ],
+   [
+    "signed-out",
+    0.2884
+   ],
+   [
+    "errors-03",
+    0.2415
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-22"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "customer",
+  "text": "My monthly plan is paused.\nWhy did that happen?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4938
+   ],
+   [
+    "signed-out",
+    0.2891
+   ],
+   [
+    "errors-03",
+    0.2372
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-22"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "two",
+  "text": "My monthly plan is paused.\nWhy did that happen?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4938
+   ],
+   [
+    "signed-out",
+    0.2891
+   ],
+   [
+    "errors-03",
+    0.2372
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-22"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "rewrite A 0 1",
+  "text": "Why did my monthly plan go on pause?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4975
+   ],
+   [
+    "signed-out",
+    0.2766
+   ],
+   [
+    "errors-03",
+    0.2184
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-22"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "rewrite A 0.7 1",
+  "text": "Why did your monthly plan pause?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4975
+   ],
+   [
+    "signed-out",
+    0.2681
+   ],
+   [
+    "errors-19",
+    0.232
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-15"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "rewrite A 0.7 2",
+  "text": "What triggered the pause of your monthly plan?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4836
+   ],
+   [
+    "signed-out",
+    0.247
+   ],
+   [
+    "cancel-order",
+    0.2313
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "cancel-order"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "rewrite A 0.7 3",
+  "text": "Why did my monthly plan go on pause?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4975
+   ],
+   [
+    "signed-out",
+    0.2766
+   ],
+   [
+    "errors-03",
+    0.2184
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-22"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "rewrite B 0 1",
+  "text": "Why did my monthly plan go on pause?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4975
+   ],
+   [
+    "signed-out",
+    0.2766
+   ],
+   [
+    "errors-03",
+    0.2184
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-22"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "gate",
+  "text": "Why did my monthly plan go on pause?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4975
+   ],
+   [
+    "signed-out",
+    0.2766
+   ],
+   [
+    "errors-03",
+    0.2184
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-22"
+  ]
+ },
+ {
+  "id": "P8b",
+  "group": "P",
+  "way": "labelled gate",
+  "text": "Why did my monthly plan go on pause?",
+  "page": "instalments",
+  "meaning": 1,
+  "joined": 1,
+  "meaning_top3": [
+   [
+    "instalments",
+    0.4975
+   ],
+   [
+    "signed-out",
+    0.2766
+   ],
+   [
+    "errors-03",
+    0.2184
+   ]
+  ],
+  "joined_top3": [
+   "instalments",
+   "signed-out",
+   "errors-22"
+  ]
+ }
+]

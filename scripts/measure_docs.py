@@ -1,7 +1,7 @@
 """The numbers of the lesson `docs`, on made-up files of the shop Deskly.
-Run: python3 scripts/measure_docs.py ~/.cache/plainly/answers
+Run: python3 scripts/measure_docs.py
 It reads docs-table-rules.json, docs-search.json, docs-ocr.json, docs-extracted.json, docs-answers.json, docs-header.json
-and docs-table-parse.json from that folder, and the grades in src/data/docs-grades.json.
+and docs-table-parse.json from scripts/answers, and the grades in src/data/docs-grades.json.
 Without docs-table-rules.json it asks Ollama again, so the main test can be repeated from this file alone.
 The other files come from PDF files and from macOS text recognition; the sheet of codes used random.seed(7)."""
 import json, random, sys, urllib.request
@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "src/data"
+SAVED = ROOT / "scripts/answers"
 MODEL, OPTIONS = "qwen3.5:2b", {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": 120}
 EMBEDDING = "embeddinggemma"
 RULE = "Answer the question with only the pages below. Answer in one short sentence."
@@ -90,12 +91,12 @@ def write(name, value):
     (DATA / name).write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n")
 
 
-def main(folder):
-    saved = folder / "docs-table-rules.json"
+def main():
+    saved = SAVED / "docs-table-rules.json"
     if not saved.exists():
         saved.write_text(json.dumps(generate(), indent=1))
         sys.exit("New answers are saved. Grade them by reading, in src/data/docs-grades.json, and run again.")
-    load = lambda name: json.loads((folder / name).read_text())
+    load = lambda name: json.loads((SAVED / name).read_text())
     answers = load("docs-table-rules.json")
     said = lambda rule, form: [a["answer"] for a in answers if a["rule"] == rule and a["form"] == FORMS[form][0]]
     grades = json.loads((DATA / "docs-grades.json").read_text())
@@ -144,4 +145,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).expanduser())
+    main()

@@ -100,6 +100,11 @@ Proof: read a real trace and cut its cost.
 | `ship` | **Deploying AI apps**<br>Put your app online, and go back when it breaks | How do you bring a change of a prompt or a model to your users without a surprise? | A change goes through a gate with tests, reaches a few users, and can go back. | Where do the keys live? The new version is bad after an hour: what do you do? What is different from a normal release? |
 | `serve` | **Serving open models**<br>Run your own model, and know what it costs | When do you run your own model and not call an API? | The machine costs the same when nobody asks, so use decides. | Which size fits your machine? How do many users share one model? What do you have to do yourself now? |
 
+What this chapter must add to the lessons before it:
+- `cost` and `speed` start from one real trace. `running`, `call` and `choose` already explain the cache, the bill and the time to the first token. New are limits for each user (`cost`) and steps at the same time (`speed`).
+- `ship` has only the rollout, the way back, and prompt and model as one version. The gate is in `release`, and the comparison of two versions is in `abtest`.
+- `serve` is about the decision, and about the price of a token when the machine is half empty. `running` already has the memory, the number of chats and batching.
+
 ## 7. Building a complete AI system (`interview`)
 Design one system, build it, and explain your choices.
 

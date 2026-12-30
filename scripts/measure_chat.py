@@ -5,7 +5,7 @@
 import json, math, pathlib, re, statistics, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SAVED = pathlib.Path.home() / ".cache/plainly/answers"
+SAVED = ROOT / "scripts/answers"
 SITE = json.loads((ROOT / "src/data/search.json").read_text())
 MODEL, EMBEDDING = "qwen3.5:2b", "embeddinggemma"
 OPTIONS = {"num_predict": 120}

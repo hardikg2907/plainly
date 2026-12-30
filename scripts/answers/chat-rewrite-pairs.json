@@ -1,0 +1,1343 @@
+{
+ "model": "qwen3.5:2b",
+ "route": "/api/chat, one user message, think false",
+ "options": {
+  "num_predict": 120
+ },
+ "prompts": {
+  "A": "You help the search of an online shop. Below is a chat between a customer and the assistant.\nRewrite the last message of the customer as one question that can be understood without the chat.\nRules:\n- Use only facts from the chat. Add nothing.\n- Keep every code, number and product name exactly as written.\n- If the last message is already complete, copy it unchanged.\n- Answer with the question only.\n\nChat:\n{chat}\n\nQuestion:",
+  "B": "You help the search of an online shop. Below is a chat between a customer and the assistant.\nRewrite the last message of the customer as one question that can be understood without the chat.\nRules:\n- Use only facts from the chat. Add nothing.\n- Keep every code, number and product name exactly as written.\n- Answer with the question only.\n\nChat:\n{chat}\n\nQuestion:"
+ },
+ "cases": [
+  [
+   "P1a",
+   "P",
+   1,
+   "refund-policy",
+   [
+    "I opened my earbuds and want to return them.",
+    "You can return opened earbuds.",
+    "How long do I have?"
+   ]
+  ],
+  [
+   "P1b",
+   "P",
+   1,
+   "rx7-orders",
+   [
+    "I need to change our RX-7 order.",
+    "You can change it for a short time after you confirm it.",
+    "How long do I have?"
+   ]
+  ],
+  [
+   "P2a",
+   "P",
+   1,
+   "countries",
+   [
+    "Do you deliver to Japan?",
+    "Yes, we deliver to Japan.",
+    "How long does it take?"
+   ]
+  ],
+  [
+   "P2b",
+   "P",
+   1,
+   "refund-policy",
+   [
+    "I sent my jacket back and want my money.",
+    "We send the money to the card you paid with.",
+    "How long does it take?"
+   ]
+  ],
+  [
+   "P3a",
+   "P",
+   1,
+   "spare-parts",
+   [
+    "A part of my desk broke within the guarantee.",
+    "We can send you a new part.",
+    "Is it free?"
+   ]
+  ],
+  [
+   "P3b",
+   "P",
+   1,
+   "cancel-order",
+   [
+    "I want to cancel an order that has not shipped.",
+    "Open the order and press Cancel.",
+    "Is it free?"
+   ]
+  ],
+  [
+   "P4a",
+   "P",
+   1,
+   "lost-deliveries",
+   [
+    "My parcel should have come last week.",
+    "Couriers often scan late.",
+    "What do I do now?"
+   ]
+  ],
+  [
+   "P4b",
+   "P",
+   1,
+   "signed-out",
+   [
+    "Your site logs me out all the time.",
+    "That can happen for safety.",
+    "What do I do now?"
+   ]
+  ],
+  [
+   "P5a",
+   "P",
+   1,
+   "sku-4471",
+   [
+    "I like the brass desk lamp.",
+    "It is a lamp with a warm bulb.",
+    "Is it in stock?"
+   ]
+  ],
+  [
+   "P5b",
+   "P",
+   1,
+   "sku-4417",
+   [
+    "I like the black desk lamp.",
+    "It is a lamp with a warm bulb.",
+    "Is it in stock?"
+   ]
+  ],
+  [
+   "P6a",
+   "P",
+   1,
+   "sku-4417",
+   [
+    "Is the brass desk lamp in stock?",
+    "Yes, the brass desk lamp is in stock.",
+    "What about the black one?"
+   ]
+  ],
+  [
+   "P6b",
+   "P",
+   1,
+   "sku-4741",
+   [
+    "Do you have a silver floor lamp?",
+    "I do not see a silver floor lamp.",
+    "What about the black one?"
+   ]
+  ],
+  [
+   "P7a",
+   "P",
+   1,
+   "cancel-order",
+   [
+    "Can I cancel my order before it ships?",
+    "Yes, open the order and press Cancel.",
+    "And after that?"
+   ]
+  ],
+  [
+   "P7b",
+   "P",
+   1,
+   "rx7-orders",
+   [
+    "Can I change an RX-7 order in the first two days?",
+    "Yes, within 48 hours.",
+    "And after that?"
+   ]
+  ],
+  [
+   "P8a",
+   "P",
+   1,
+   "signed-out",
+   [
+    "I had to sign in again today.",
+    "Your session ended.",
+    "Why did that happen?"
+   ]
+  ],
+  [
+   "P8b",
+   "P",
+   1,
+   "instalments",
+   [
+    "My monthly plan is paused.",
+    "I see that the plan is on pause.",
+    "Why did that happen?"
+   ]
+  ]
+ ],
+ "answers": [
+  {
+   "id": "P1a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "How long do I have to return opened earbuds?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 12,
+   "ms": 983,
+   "at": "2026-12-26 13:09:48"
+  },
+  {
+   "id": "P1b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "How long do I have?",
+   "done_reason": "stop",
+   "prompt_tokens": 147,
+   "answer_tokens": 6,
+   "ms": 790,
+   "at": "2026-12-26 13:09:49"
+  },
+  {
+   "id": "P2a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "How long does it take for delivery to Japan?",
+   "done_reason": "stop",
+   "prompt_tokens": 137,
+   "answer_tokens": 10,
+   "ms": 747,
+   "at": "2026-12-26 13:09:50"
+  },
+  {
+   "id": "P2b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "How long does it take for the refund to be sent to the card you paid with?",
+   "done_reason": "stop",
+   "prompt_tokens": 145,
+   "answer_tokens": 18,
+   "ms": 884,
+   "at": "2026-12-26 13:09:51"
+  },
+  {
+   "id": "P3a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is the replacement part for the broken desk part free?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 11,
+   "ms": 986,
+   "at": "2026-12-26 13:09:52"
+  },
+  {
+   "id": "P3b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is it free to cancel an order that has not shipped?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 12,
+   "ms": 1243,
+   "at": "2026-12-26 13:09:53"
+  },
+  {
+   "id": "P4a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 6,
+   "ms": 1130,
+   "at": "2026-12-26 13:09:54"
+  },
+  {
+   "id": "P4b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 6,
+   "ms": 2175,
+   "at": "2026-12-26 13:09:56"
+  },
+  {
+   "id": "P5a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is the brass desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 1117,
+   "at": "2026-12-26 13:09:57"
+  },
+  {
+   "id": "P5b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is the black desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 1629,
+   "at": "2026-12-26 13:09:59"
+  },
+  {
+   "id": "P6a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "What about the black brass desk lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 142,
+   "answer_tokens": 8,
+   "ms": 1142,
+   "at": "2026-12-26 13:10:00"
+  },
+  {
+   "id": "P6b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Do you have a black floor lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 141,
+   "answer_tokens": 8,
+   "ms": 1030,
+   "at": "2026-12-26 13:10:01"
+  },
+  {
+   "id": "P7a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "What happens after I cancel my order?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 8,
+   "ms": 1424,
+   "at": "2026-12-26 13:10:03"
+  },
+  {
+   "id": "P7b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Can I change an RX-7 order after the first two days?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 14,
+   "ms": 1493,
+   "at": "2026-12-26 13:10:04"
+  },
+  {
+   "id": "P8a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Why did your session end?",
+   "done_reason": "stop",
+   "prompt_tokens": 135,
+   "answer_tokens": 6,
+   "ms": 1006,
+   "at": "2026-12-26 13:10:05"
+  },
+  {
+   "id": "P8b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Why did my monthly plan go on pause?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 9,
+   "ms": 1835,
+   "at": "2026-12-26 13:10:07"
+  },
+  {
+   "id": "P1a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "How long do I have to return opened earbuds?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 12,
+   "ms": 1599,
+   "at": "2026-12-26 13:10:09"
+  },
+  {
+   "id": "P1b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "How long do I have?",
+   "done_reason": "stop",
+   "prompt_tokens": 147,
+   "answer_tokens": 6,
+   "ms": 992,
+   "at": "2026-12-26 13:10:10"
+  },
+  {
+   "id": "P2a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "How long does it take for delivery to Japan?",
+   "done_reason": "stop",
+   "prompt_tokens": 137,
+   "answer_tokens": 10,
+   "ms": 1467,
+   "at": "2026-12-26 13:10:11"
+  },
+  {
+   "id": "P2b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "How long does it take for the refund to be sent to the card you paid with?",
+   "done_reason": "stop",
+   "prompt_tokens": 145,
+   "answer_tokens": 18,
+   "ms": 1761,
+   "at": "2026-12-26 13:10:13"
+  },
+  {
+   "id": "P3a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "Is the replacement part for the broken desk part free?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 11,
+   "ms": 1028,
+   "at": "2026-12-26 13:10:14"
+  },
+  {
+   "id": "P3b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "Is it free to cancel an order that has not shipped?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 12,
+   "ms": 1697,
+   "at": "2026-12-26 13:10:16"
+  },
+  {
+   "id": "P4a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 6,
+   "ms": 1142,
+   "at": "2026-12-26 13:10:17"
+  },
+  {
+   "id": "P4b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 6,
+   "ms": 619,
+   "at": "2026-12-26 13:10:18"
+  },
+  {
+   "id": "P5a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "Is the brass desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 717,
+   "at": "2026-12-26 13:10:18"
+  },
+  {
+   "id": "P5b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "Is the black desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 754,
+   "at": "2026-12-26 13:10:19"
+  },
+  {
+   "id": "P6a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "What about the black brass desk lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 142,
+   "answer_tokens": 8,
+   "ms": 850,
+   "at": "2026-12-26 13:10:20"
+  },
+  {
+   "id": "P6b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "Do you have a black floor lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 141,
+   "answer_tokens": 8,
+   "ms": 1479,
+   "at": "2026-12-26 13:10:21"
+  },
+  {
+   "id": "P7a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "What happens after I cancel my order?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 8,
+   "ms": 1319,
+   "at": "2026-12-26 13:10:23"
+  },
+  {
+   "id": "P7b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "Can I change an RX-7 order after the first two days?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 14,
+   "ms": 661,
+   "at": "2026-12-26 13:10:23"
+  },
+  {
+   "id": "P8a",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "Why did your session end?",
+   "done_reason": "stop",
+   "prompt_tokens": 135,
+   "answer_tokens": 6,
+   "ms": 1052,
+   "at": "2026-12-26 13:10:24"
+  },
+  {
+   "id": "P8b",
+   "prompt": "A",
+   "temperature": 0,
+   "seed": 2,
+   "text": "Why did my monthly plan go on pause?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 9,
+   "ms": 1093,
+   "at": "2026-12-26 13:10:26"
+  },
+  {
+   "id": "P1a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "How long do I have to return opened earbuds?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 12,
+   "ms": 1602,
+   "at": "2026-12-26 13:10:27"
+  },
+  {
+   "id": "P1b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "How long do I have?",
+   "done_reason": "stop",
+   "prompt_tokens": 147,
+   "answer_tokens": 6,
+   "ms": 887,
+   "at": "2026-12-26 13:10:28"
+  },
+  {
+   "id": "P2a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "How long does it take for delivery to Japan?",
+   "done_reason": "stop",
+   "prompt_tokens": 137,
+   "answer_tokens": 10,
+   "ms": 2859,
+   "at": "2026-12-26 13:10:31"
+  },
+  {
+   "id": "P2b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "How long does it take for the refund to be sent to your card?",
+   "done_reason": "stop",
+   "prompt_tokens": 145,
+   "answer_tokens": 15,
+   "ms": 1501,
+   "at": "2026-12-26 13:10:33"
+  },
+  {
+   "id": "P3a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "Is the replacement part for the broken desk part free?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 11,
+   "ms": 1398,
+   "at": "2026-12-26 13:10:34"
+  },
+  {
+   "id": "P3b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "Is it free for a cancelled order that has not shipped?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 12,
+   "ms": 1318,
+   "at": "2026-12-26 13:10:35"
+  },
+  {
+   "id": "P4a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 6,
+   "ms": 954,
+   "at": "2026-12-26 13:10:36"
+  },
+  {
+   "id": "P4b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 6,
+   "ms": 717,
+   "at": "2026-12-26 13:10:37"
+  },
+  {
+   "id": "P5a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "Is the brass desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 1365,
+   "at": "2026-12-26 13:10:38"
+  },
+  {
+   "id": "P5b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "Is the black desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 1249,
+   "at": "2026-12-26 13:10:40"
+  },
+  {
+   "id": "P6a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "What about the black brass desk lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 142,
+   "answer_tokens": 8,
+   "ms": 2415,
+   "at": "2026-12-26 13:10:42"
+  },
+  {
+   "id": "P6b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "Do you have a black floor lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 141,
+   "answer_tokens": 8,
+   "ms": 2160,
+   "at": "2026-12-26 13:10:44"
+  },
+  {
+   "id": "P7a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "What happens to my order after I press Cancel?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 10,
+   "ms": 1279,
+   "at": "2026-12-26 13:10:46"
+  },
+  {
+   "id": "P7b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "Can I cancel my RX-7 order after the first two days?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 14,
+   "ms": 1604,
+   "at": "2026-12-26 13:10:47"
+  },
+  {
+   "id": "P8a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "Why did my session end when I tried to sign in again?",
+   "done_reason": "stop",
+   "prompt_tokens": 135,
+   "answer_tokens": 13,
+   "ms": 2483,
+   "at": "2026-12-26 13:10:50"
+  },
+  {
+   "id": "P8b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 1,
+   "text": "Why did your monthly plan pause?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 7,
+   "ms": 1242,
+   "at": "2026-12-26 13:10:51"
+  },
+  {
+   "id": "P1a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "What is the maximum time you have to return your opened earbuds?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 15,
+   "ms": 1384,
+   "at": "2026-12-26 13:10:52"
+  },
+  {
+   "id": "P1b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "How long do I have to change my RX-7 order?",
+   "done_reason": "stop",
+   "prompt_tokens": 147,
+   "answer_tokens": 13,
+   "ms": 2188,
+   "at": "2026-12-26 13:10:55"
+  },
+  {
+   "id": "P2a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "How long does it take for delivery to Japan?",
+   "done_reason": "stop",
+   "prompt_tokens": 137,
+   "answer_tokens": 10,
+   "ms": 1457,
+   "at": "2026-12-26 13:10:56"
+  },
+  {
+   "id": "P2b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "How long does it take for the refund to be sent to the card you paid with?",
+   "done_reason": "stop",
+   "prompt_tokens": 145,
+   "answer_tokens": 18,
+   "ms": 1388,
+   "at": "2026-12-26 13:10:58"
+  },
+  {
+   "id": "P3a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "Does shipping the replacement part come free?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 8,
+   "ms": 1371,
+   "at": "2026-12-26 13:10:59"
+  },
+  {
+   "id": "P3b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "Does canceling this unshipped order cost me anything?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 12,
+   "ms": 1032,
+   "at": "2026-12-26 13:11:00"
+  },
+  {
+   "id": "P4a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "What should I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 6,
+   "ms": 662,
+   "at": "2026-12-26 13:11:01"
+  },
+  {
+   "id": "P4b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "How long does your site take to log me back in after a logout?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 15,
+   "ms": 1517,
+   "at": "2026-12-26 13:11:02"
+  },
+  {
+   "id": "P5a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "Does it have the same code as the one I just saw?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 13,
+   "ms": 1338,
+   "at": "2026-12-26 13:11:03"
+  },
+  {
+   "id": "P5b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "Does it have the black desk lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 1289,
+   "at": "2026-12-26 13:11:05"
+  },
+  {
+   "id": "P6a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "Does the black brass desk lamp exist?",
+   "done_reason": "stop",
+   "prompt_tokens": 142,
+   "answer_tokens": 8,
+   "ms": 879,
+   "at": "2026-12-26 13:11:06"
+  },
+  {
+   "id": "P6b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "Does the shop offer a black floor lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 141,
+   "answer_tokens": 9,
+   "ms": 1390,
+   "at": "2026-12-26 13:11:07"
+  },
+  {
+   "id": "P7a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "Is the cancellation confirmed once the order is cancelled?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 10,
+   "ms": 1262,
+   "at": "2026-12-26 13:11:08"
+  },
+  {
+   "id": "P7b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "How many days can I change an RX-7 order after the first two days?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 17,
+   "ms": 1212,
+   "at": "2026-12-26 13:11:10"
+  },
+  {
+   "id": "P8a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "What is the reason for your session ending?",
+   "done_reason": "stop",
+   "prompt_tokens": 135,
+   "answer_tokens": 9,
+   "ms": 1064,
+   "at": "2026-12-26 13:11:11"
+  },
+  {
+   "id": "P8b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 2,
+   "text": "What triggered the pause of your monthly plan?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 9,
+   "ms": 1485,
+   "at": "2026-12-26 13:11:12"
+  },
+  {
+   "id": "P1a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "How long do I have to return them?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 9,
+   "ms": 1460,
+   "at": "2026-12-26 13:11:14"
+  },
+  {
+   "id": "P1b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "How long do I have?",
+   "done_reason": "stop",
+   "prompt_tokens": 147,
+   "answer_tokens": 6,
+   "ms": 770,
+   "at": "2026-12-26 13:11:15"
+  },
+  {
+   "id": "P2a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "How long does it take for delivery if I order in Japan?",
+   "done_reason": "stop",
+   "prompt_tokens": 137,
+   "answer_tokens": 13,
+   "ms": 1291,
+   "at": "2026-12-26 13:11:16"
+  },
+  {
+   "id": "P2b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "How long does it take for the payment to be returned to your card?",
+   "done_reason": "stop",
+   "prompt_tokens": 145,
+   "answer_tokens": 15,
+   "ms": 1551,
+   "at": "2026-12-26 13:11:18"
+  },
+  {
+   "id": "P3a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "Is the replacement part free?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 6,
+   "ms": 1159,
+   "at": "2026-12-26 13:11:19"
+  },
+  {
+   "id": "P3b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "Is it free?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 4,
+   "ms": 1371,
+   "at": "2026-12-26 13:11:20"
+  },
+  {
+   "id": "P4a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 6,
+   "ms": 1100,
+   "at": "2026-12-26 13:11:21"
+  },
+  {
+   "id": "P4b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 6,
+   "ms": 983,
+   "at": "2026-12-26 13:11:22"
+  },
+  {
+   "id": "P5a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "Is the brass desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 1488,
+   "at": "2026-12-26 13:11:24"
+  },
+  {
+   "id": "P5b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "Is the black desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 139,
+   "answer_tokens": 8,
+   "ms": 979,
+   "at": "2026-12-26 13:11:25"
+  },
+  {
+   "id": "P6a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "What about the black desk lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 142,
+   "answer_tokens": 7,
+   "ms": 1189,
+   "at": "2026-12-26 13:11:26"
+  },
+  {
+   "id": "P6b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "Do you have a black floor lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 141,
+   "answer_tokens": 8,
+   "ms": 1851,
+   "at": "2026-12-26 13:11:28"
+  },
+  {
+   "id": "P7a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "What happens after pressing Cancel?",
+   "done_reason": "stop",
+   "prompt_tokens": 140,
+   "answer_tokens": 6,
+   "ms": 1448,
+   "at": "2026-12-26 13:11:29"
+  },
+  {
+   "id": "P7b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "Can I change an RX-7 order after the first two days?",
+   "done_reason": "stop",
+   "prompt_tokens": 144,
+   "answer_tokens": 14,
+   "ms": 1177,
+   "at": "2026-12-26 13:11:30"
+  },
+  {
+   "id": "P8a",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "Why did your session end?",
+   "done_reason": "stop",
+   "prompt_tokens": 135,
+   "answer_tokens": 6,
+   "ms": 1272,
+   "at": "2026-12-26 13:11:32"
+  },
+  {
+   "id": "P8b",
+   "prompt": "A",
+   "temperature": 0.7,
+   "seed": 3,
+   "text": "Why did my monthly plan go on pause?",
+   "done_reason": "stop",
+   "prompt_tokens": 138,
+   "answer_tokens": 9,
+   "ms": 1243,
+   "at": "2026-12-26 13:11:33"
+  },
+  {
+   "id": "P1a",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "How long do I have to return opened earbuds?",
+   "done_reason": "stop",
+   "prompt_tokens": 130,
+   "answer_tokens": 12,
+   "ms": 1052,
+   "at": "2026-12-26 13:11:34"
+  },
+  {
+   "id": "P1b",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "How long do I have to change my RX-7 order?",
+   "done_reason": "stop",
+   "prompt_tokens": 133,
+   "answer_tokens": 13,
+   "ms": 1886,
+   "at": "2026-12-26 13:11:36"
+  },
+  {
+   "id": "P2a",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "How long does it take for delivery to Japan?",
+   "done_reason": "stop",
+   "prompt_tokens": 123,
+   "answer_tokens": 10,
+   "ms": 916,
+   "at": "2026-12-26 13:11:37"
+  },
+  {
+   "id": "P2b",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "How long does it take for the refund to be sent to the card you paid with?",
+   "done_reason": "stop",
+   "prompt_tokens": 131,
+   "answer_tokens": 18,
+   "ms": 1347,
+   "at": "2026-12-26 13:11:38"
+  },
+  {
+   "id": "P3a",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is the replacement part for the broken desk part free?",
+   "done_reason": "stop",
+   "prompt_tokens": 126,
+   "answer_tokens": 11,
+   "ms": 2229,
+   "at": "2026-12-26 13:11:40"
+  },
+  {
+   "id": "P3b",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is the cancellation fee for my unshipped order free?",
+   "done_reason": "stop",
+   "prompt_tokens": 126,
+   "answer_tokens": 12,
+   "ms": 1496,
+   "at": "2026-12-26 13:11:42"
+  },
+  {
+   "id": "P4a",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "What do I do now?",
+   "done_reason": "stop",
+   "prompt_tokens": 124,
+   "answer_tokens": 6,
+   "ms": 1644,
+   "at": "2026-12-26 13:11:44"
+  },
+  {
+   "id": "P4b",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "What should I do about my account being logged out?",
+   "done_reason": "stop",
+   "prompt_tokens": 125,
+   "answer_tokens": 11,
+   "ms": 1718,
+   "at": "2026-12-26 13:11:45"
+  },
+  {
+   "id": "P5a",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is the brass desk lamp currently in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 125,
+   "answer_tokens": 9,
+   "ms": 1293,
+   "at": "2026-12-26 13:11:47"
+  },
+  {
+   "id": "P5b",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is the black desk lamp currently in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 125,
+   "answer_tokens": 9,
+   "ms": 992,
+   "at": "2026-12-26 13:11:48"
+  },
+  {
+   "id": "P6a",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Is the black desk lamp in stock?",
+   "done_reason": "stop",
+   "prompt_tokens": 128,
+   "answer_tokens": 8,
+   "ms": 1149,
+   "at": "2026-12-26 13:11:49"
+  },
+  {
+   "id": "P6b",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Do you have a black floor lamp?",
+   "done_reason": "stop",
+   "prompt_tokens": 127,
+   "answer_tokens": 8,
+   "ms": 1526,
+   "at": "2026-12-26 13:11:50"
+  },
+  {
+   "id": "P7a",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "What happens after pressing Cancel?",
+   "done_reason": "stop",
+   "prompt_tokens": 126,
+   "answer_tokens": 6,
+   "ms": 1282,
+   "at": "2026-12-26 13:11:52"
+  },
+  {
+   "id": "P7b",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Can I change an RX-7 order after the first two days?",
+   "done_reason": "stop",
+   "prompt_tokens": 130,
+   "answer_tokens": 14,
+   "ms": 1194,
+   "at": "2026-12-26 13:11:53"
+  },
+  {
+   "id": "P8a",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Why did your session end when you tried to sign in again today?",
+   "done_reason": "stop",
+   "prompt_tokens": 121,
+   "answer_tokens": 14,
+   "ms": 1493,
+   "at": "2026-12-26 13:11:54"
+  },
+  {
+   "id": "P8b",
+   "prompt": "B",
+   "temperature": 0,
+   "seed": 1,
+   "text": "Why did my monthly plan go on pause?",
+   "done_reason": "stop",
+   "prompt_tokens": 124,
+   "answer_tokens": 9,
+   "ms": 1434,
+   "at": "2026-12-26 13:11:56"
+  }
+ ]
+}
