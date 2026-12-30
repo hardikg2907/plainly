@@ -1,5 +1,6 @@
 import { type ReactNode, use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { CheckIcon } from "lucide-react";
+import { BoxNotes } from "@/account/box-notes";
 import { AskText } from "@/components/ask-text";
 import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
@@ -103,6 +104,7 @@ export function Answer({ lesson }: { lesson: LessonBase }) {
               <textarea id="mine" className="field min-h-48 min-[900px]:min-h-[42dvh]" placeholder="Write a few lines here, or say your answer out loud. Both are fine, and this part has no score." maxLength={4000} value={text}
                 onChange={(e) => change({ text: e.target.value })} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); compare(); } }} />
+              <BoxNotes name={`draft.${draftKey(question.id)}`} />
             </div>
           </div>
         </section>

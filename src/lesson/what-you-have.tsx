@@ -1,10 +1,11 @@
 import { ChevronRightIcon, CircleCheckIcon, CircleDashedIcon, ExternalLinkIcon, RotateCcwIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 import { Link } from "@/components/link";
 import { RichText } from "@/components/rich-text";
 import { isHidden } from "@/content/outline";
 import type { Lesson, Link as LinkType } from "@/content/types";
 import { backOn, dayKey } from "@/lib/dates";
+import { LOGIN } from "@/lib/login";
 import { type Progress, useSelect } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { lessonsLeft, stateOf } from "@/progress/logic";
@@ -38,7 +39,9 @@ export function ReturnDay({ question }: { question: string }) {
   );
 }
 
-export const Saved = () => <p className="type-small text-muted-foreground">Saved in this browser.</p>;
+const HERE = <p className="type-small text-muted-foreground">Saved in this browser.</p>;
+const Where = LOGIN ? lazy(() => import("@/account/where").catch(() => ({ default: () => HERE }))) : () => HERE;
+export const Saved = () => (LOGIN ? <Suspense fallback={HERE}><Where /></Suspense> : HERE);
 
 /** What the reader built, or the way to a build that still waits. */
 export function Builds({ lesson, onOpen }: { lesson: Lesson; onOpen: (step: number) => void }) {

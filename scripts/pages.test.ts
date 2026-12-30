@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { EvaluatedModules } from "vite/module-runner";
 import { expect, it } from "vitest";
@@ -51,13 +52,15 @@ it("knows the kind of each page", () => {
   expect(["/", "/course", "/chapter/basics", "/lesson/rag", "/follow/rag", "/practice", "/drills", "/drills/two-models", "/build/help-centre", "/words/rag", "/404", "/interview", "/interview/rag"].map(kindOf)).toEqual(["home", "course", "course", "lesson", "round", "practice", "practice", "drill", "project", "words", "other", "interview", "question"]);
 });
 
-it("stops the build for the largest page of a kind, and names its files", () => {
-  const size = (path: string, js: number, html = 1) => ({ path, js, html, files: ["rag.js"] });
-  const sizes = [size("/course", 90), size("/lesson/rag", 120), size("/lesson/embed", 90, 9)];
+it("stops the build for a page far over its limit, and names its files", () => {
+  // Text that no zip can make shorter.
+  const noise = (kb: number) => randomBytes(kb * 750).toString("base64");
+  const size = (path: string, js: number, kb = 1) => ({ path, js, html: noise(kb), files: ["rag.js"] });
   const limits = { course: { js: 100, html: 5 }, lesson: { js: 100, html: 5 } };
-  const { faults, lines } = weigh(sizes, limits);
+  const { faults, lines } = weigh([size("/course", 90), size("/lesson/rag", 120), size("/lesson/embed", 90, 20)], limits);
   expect(lines).toHaveLength(4);
-  expect(faults).toEqual(["lesson: 120.0 of 100 KB JavaScript (/lesson/rag)\n    rag.js", "lesson: 9.0 of 5 KB HTML (/lesson/embed)"]);
+  expect(faults).toEqual(["lesson: 120.0 of 110 KB JavaScript (/lesson/rag)\n    rag.js", expect.stringMatching(/^lesson: 1\d\.\d of 10 KB HTML \(\/lesson\/embed\)$/)]);
+  expect(weigh([size("/lesson/rag", 103, 6)], limits).faults).toEqual([]);
 });
 
 it("keeps only data between two pages, and no data that imports a part of the app", () => {

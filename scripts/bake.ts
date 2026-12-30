@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { parseAst, type Plugin, runnerImport } from "vite";
+import { parseAst, type Plugin } from "vite";
+import { startRunner } from "./runner.ts";
 
 interface Node { type: string; start: number; end: number; declaration?: Node | null; declarations?: { id: Pattern }[]; id?: { name: string } | null }
 interface Pattern { type: string; name?: string; properties?: { value?: Pattern; argument?: Pattern }[]; elements?: (Pattern | null)[]; left?: Pattern; argument?: Pattern }
@@ -45,18 +46,25 @@ export function bakeSource(source: string, values: Record<string, unknown>): str
  * Lesson and drill texts read their numbers from 163 KB of search results. So do the pictures and the search, through their `.data.ts` files.
  * The build does that reading, so no page loads the results.
  */
-export const bakeContent = (): Plugin => ({
-  name: "bake-content",
-  apply: "build",
-  enforce: "pre",
-  async load(id) {
-    const tables = /\/src\/(lesson|build|search|home)\/[\w/-]+\.data\.ts$/.test(id);
-    if (!tables && (!/\/src\/content\/[\w/-]+\.ts$/.test(id) || id.endsWith(".test.ts"))) return null;
-    const source = readFileSync(id, "utf8");
-    if (!tables && !/^import (?!type\b).*(lib\/(search|measured)|data\/[\w-]+\.json)"/m.test(source) && !/\/content\/(outline|lines)\.ts$/.test(id)) return null;
-    const { module } = await runnerImport<Record<string, unknown>>(id, { configFile: false, logLevel: "error", resolve: { alias: { "@": new URL("../src", import.meta.url).pathname } } });
-    const code = bakeSource(source, module);
-    if (code === null) this.warn(`${id} is not plain data, so every page that uses it loads the search results.`);
-    return code;
-  },
-});
+export const bakeContent = (): Plugin => {
+  let started: ReturnType<typeof startRunner> | undefined;
+  return {
+    name: "bake-content",
+    apply: "build",
+    enforce: "pre",
+    async load(id) {
+      const tables = /\/src\/(lesson|build|search|home)\/[\w/-]+\.data\.ts$/.test(id);
+      if (!tables && (!/\/src\/content\/[\w/-]+\.ts$/.test(id) || id.endsWith(".test.ts"))) return null;
+      const source = readFileSync(id, "utf8");
+      if (!tables && !/^import (?!type\b).*(lib\/(search|measured)|data\/[\w-]+\.json)"/m.test(source) && !/\/content\/(outline|lines)\.ts$/.test(id)) return null;
+      const { runner } = await (started ??= startRunner());
+      const code = bakeSource(source, await runner.import<Record<string, unknown>>(id));
+      if (code === null) this.warn(`${id} is not plain data, so every page that uses it loads the search results.`);
+      return code;
+    },
+    async buildEnd() {
+      await (await started)?.close();
+      started = undefined;
+    },
+  };
+};

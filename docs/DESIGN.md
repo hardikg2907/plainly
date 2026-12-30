@@ -90,6 +90,7 @@ Lucide, 1.125 to 1.375 rem (16 to 20 px), line width about 1.8. An icon replaces
 | `lightbulb`, `list`, `x`, `arrow-left` | hint, parts of the lesson, close, back | no |
 | `corner-down-left` | the Enter key works here | on the main button |
 | `search`, `moon` / `sun`, `settings` (a gear) | search, theme, settings | no |
+| `log-in`, `log-out` | sign in and sign out, in the search only | yes, always |
 
 - A button with only an icon is at least 2.5 × 2.5 rem (36 × 36 px, and 40 × 40 px on a phone), has an `aria-label`, and shows its name and its key in a tooltip on hover and on focus.
 - Never use an icon alone for something that the reader meets only once.
@@ -150,6 +151,8 @@ There is no score from 0 to 100, and no goal that the reader can't reach today.
 ## Practice
 One page, `/practice`, holds the hands-on work: the drills that find a bug, read a log or work out numbers, and the projects of each chapter. Each entry has the same row as a lesson: title, one line, time, state. A drill that waits for a lesson says which one: "After: Embeddings and vector search". A project says "After all 8 lessons". The page suggests one drill at the top. The old addresses `/drills` and `/build` still work.
 
+On the page of a project, “Your project” stands under the must-haves: one box for a link to the reader’s own work. After saving, the address stands there with “Open”, “Change” and “Remove”. The site takes only `https` addresses and loads nothing from them.
+
 ## Interview
 Talking about the work is one section of its own, not the frame of the course.
 
@@ -161,8 +164,9 @@ Talking about the work is one section of its own, not the frame of the course.
 One page, `/progress`, answers one question: am I getting better?
 1. The course on the blue panel: the two counts, and each written chapter with one layer for each lesson. A pale layer is finished, and a white one is remembered. The colours stand next to the counts, and the list below says the same in words.
 2. The study days, and next to them the questions that come back, with their day. From the first return day, a line shows the remembered questions day by day.
-3. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
-4. Saved progress: export, import, start over.
+3. The projects with a link of the reader. Without a link, this part is not there.
+4. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
+5. Saved progress: export, import and start over, for everything that the reader wrote. With the login, also the account (see Account).
 
 The old address `/readiness` still works.
 
@@ -305,6 +309,19 @@ It is the memory of the course, so it must be exact and steady. It is on the scr
 - An empty page says what to do next.
 - Counts and limits are computed from the content, never typed.
 
+## Account
+The login is optional, and a build without its keys has none of this (`docs/LOGIN.md`). It is never the blue button, never a dialog that opens by itself, and never stands before a lesson. The side menu has nothing for it.
+
+- **Settings and Progress, "Saved progress":** without an account, one sentence, Google's button and what is saved, with a link to Privacy. With an account, the state in words, "Sign out", "Sign out on all devices" and "Delete my account". The written page keeps the room, and the part arrives with the app.
+- **Google's button** is Google's own picture (`public/account/`), one for each theme. Only its size may change.
+- **Sign out** asks first, and the first button changes nothing. It sends the work first, and says when it can't. **Delete** asks with a checkbox that keeps the progress in this browser.
+- **`/signed-in`** has no side menu. It waits at most 5 seconds, and asks one question only when this browser and the account both have progress.
+- **A sign-in that stopped** at a question, or at a closed tab: the part says so, with "Finish signing in" and "Sign out". The questions have "Cancel and sign out". None of these changes the progress in the browser.
+- **End of a lesson and of a round:** where the progress is saved, and a quiet link to the settings.
+- **Under a box for writing,** nothing in the normal case. A text that another device replaced stands there with "Use this text" and "Remove".
+- **The search** finds "Sign in" or "Sign out".
+- **Every part of this loads on demand,** and only when the login is on. A state that is fine needs no sign.
+
 ## How a page arrives
 The build writes one HTML file for each address (`scripts/pages.ts`), so the text shows before any script runs. The app then loads everything that the page needs and replaces the written page in one frame. Nothing that already stood there moves or fades in again (`src/lib/take-over.ts`).
 
@@ -315,4 +332,4 @@ The build writes one HTML file for each address (`scripts/pages.ts`), so the tex
 - A lesson and a drill also hold their whole text in `<noscript>`. `scripts/agents.ts` writes the same text as Markdown, with `llms.txt` and the sitemap. New content appears there by itself.
 - No page loads the search results. The build works out every file in `src/content` and every `.data.ts` file, and keeps only their values (`scripts/bake.ts`). A picture that needs a result reads it from such a file. A `.data.ts` file exports values only, and never a function.
 - A lesson loads its own text, cases and pictures (`src/lesson/load.tsx`).
-- `LIMITS` in `scripts/pages.ts` says how much each kind of page may load. The build stops when a page is over its limit, and names the files.
+- `LIMITS` in `scripts/pages.ts` says how much each kind of page may load. The build stops when a page is far over its limit, and names the files. Normal growth has room, so never cut a text or a picture for a few KB.
