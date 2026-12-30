@@ -254,3 +254,14 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | sample size | `abtest`: the number of users in each group, chosen before the start | |
 | peeking | `abtest`, in “How it works”: looking again and again, and stopping at the first winner | |
 | sequential test | `abtest`, one thought: a test with a stricter limit, made for many looks | |
+| tool | `tools`: a function that the model may ask for. Use “program” for software | function (for the thing in the field `tools`), plugin |
+| tool definition | `tools`: the name, the description and the schema of a tool | tool schema (for all three together) |
+| tool call | `tools`: the part of a reply that asks for a tool. Nothing has run yet | request, command |
+| tool result | `tools`: what your code sends back for a call | answer, output |
+| tool calling (function calling) | `tools`: the model asks, your code runs | tool use (once explained) |
+| round | `tools`: a tool call, its run, its result and the next call to the model | turn, cycle |
+| stop reason `tool_use` | `tools`: run something, and call the model again | |
+| owner check | `tools`: code compares the customer of a record with the login. Its name in the field is object-level authorization | permission in the prompt |
+| strict mode | `tools`, in “How it works”: the form of a call is kept by constrained decoding | |
+| parallel tool calls | `tools`, in “How it works”: several calls in one reply | |
+| tool search | `tools`, in “How it works”: one tool that searches the others | |

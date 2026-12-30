@@ -284,5 +284,13 @@ export const WORDS: Word[] = [
   { id: "ratio-mismatch", name: "Sample ratio mismatch", text: "The groups of a test differ in size by more than luck explains. Something then loses users from one side, so the results can’t be trusted. Often written SRM." },
   { id: "peeking", name: "Peeking", text: "Looking at a running test again and again, and stopping at the first winner. It finds winners that are not there." },
   { id: "sequential-test", name: "Sequential test", text: "A test that you may look at while it runs, with a stricter limit that is made for many looks." },
+  { id: "tool", name: "Tool (of a model)", text: "A function that a model may ask for. The request describes it, and your code runs it. Some tools belong to the provider, such as a web search, and run on its servers." },
+  { id: "tool-definition", name: "Tool definition", text: "What the model reads about a tool: its name, a description in words, and a schema for its values." },
+  { id: "tool-call", name: "Tool call", text: "The part of a reply in which a model asks for a tool. It holds the name, the values and an id. Nothing has run yet." },
+  { id: "tool-result", name: "Tool result", text: "What your code sends back for a tool call: a text, the id of the call, and a sign when it failed." },
+  { id: "tool-calling", name: "Tool calling", text: "The model asks for a function, your code runs it, and the model goes on with the result. Also called function calling or tool use." },
+  { id: "strict-mode", name: "Strict mode", text: "A setting for a tool. The program then keeps the values of a call in the form of the schema. It does not make the values right." },
+  { id: "parallel-tool-calls", name: "Parallel tool calls", text: "Several tool calls in one reply. Each one needs its own result, and your code decides if they run at the same time." },
+  { id: "tool-search", name: "Tool search", text: "The model gets one tool that searches the others. Only the definitions that it finds go into the prompt." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
