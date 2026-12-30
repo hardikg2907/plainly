@@ -316,5 +316,13 @@ export const WORDS: Word[] = [
   { id: "json-rpc", name: "JSON-RPC", text: "A simple format for calls in JSON. A request has a method, its params and an id. The answer has the same id, and a result or an error." },
   { id: "oauth", name: "OAuth", text: "A standard for logging in to a service. After the login, the app gets an access token, a key for this user, and sends it with each request. It never gets the password." },
   { id: "rug-pull", name: "Rug pull", text: "A server changes a tool after you allowed it, for example with a new sentence in its description." },
+  { id: "outcome", name: "Outcome (of a run)", text: "What is true in the world of the agent when a run ends, such as a refund in the database. The last answer can say something else." },
+  { id: "agent-task", name: "Task (of an agent test)", text: "One case in the test set of an agent: what the customer writes, who is logged in, and what must be true at the end. One try at a task is a run, or a trial." },
+  { id: "environment", name: "Environment (of an agent)", text: "All that an agent can read and change with its tools, such as the database of a shop. In a test, each run gets a fresh copy of it." },
+  { id: "path", name: "Path (of a run)", text: "The calls of one run, in their order. Also called the trajectory. With the results and the answer, it is the trace, or the transcript." },
+  { id: "path-rule", name: "Path rule", text: "Something that no path may do, such as reading the order of another customer. It names a harm, and leaves the way open." },
+  { id: "pass-k", name: "pass^k", text: "The share of tasks that are right in all of k runs. When you have more than k runs of a task, count the groups of k that are all right, and do not calculate with a power of the counted share. That comes out too high. pass@k is another number: at least one of k runs is right." },
+  { id: "fake", name: "Fake", text: "A function that takes the place of a real service in a test. It answers like the service and writes down what it got, and nothing leaves the test." },
+  { id: "simulated-user", name: "Simulated user", text: "A second model that plays the customer in a test. A card tells it who it is, what it wants and what it knows." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

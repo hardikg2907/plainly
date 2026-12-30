@@ -21,6 +21,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/tools.json`: what the lesson `tools` shows of 40 requests that leave out the order number, in eight conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_tools.py` counts them from the stored runs in `src/data/tools-answers.json`, and writes the orders for the build to `public/data/shop.json`.
 - `src/data/agent.json`: what the lesson `agent` shows of 40 requests with working tools, of 15 requests with a broken tool or a broken pair of tools in eleven conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_agent.py` counts them from the stored runs in `src/data/agent-answers.json`, and writes the replies for the build to `public/data/agent_runs.json`.
 - `src/data/context.json`: what the lesson `context` shows of ten requests with a cleared or cut context, of 24 made-up chats with summaries of summaries, of eight chats in which the agent then acts, and of 16 chats with a form, with `qwen3.5:2b`. `scripts/measure_context.py` counts it from `context-answers.json`, which has all answers. It also writes the small shop of the build, `public/data/context_shop.json`.
+- `src/data/agenttest.json`: what the lesson `agenttest` shows of 12 tasks with five runs each in four conditions (thinking off, temperature 0, thinking on, one more field in a result), of 40 more runs of one task, of 12 runs in a used shop, and of one message five times in a smaller shop, with `qwen3.5:2b`. `scripts/measure_agenttest.py` counts it from the stored runs in `src/data/agenttest-answers.json`, which also has the grades, and writes the small shop of the build, `public/data/agenttest_shop.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
@@ -1792,6 +1793,48 @@ Conditions of the run:
 - The server has two orders in memory, and takes the customer from its environment.
 - The pictures and the lesson leave out `jsonrpc`, `_meta`, `resultType`, `structuredContent` and `outputSchema`.
 - Not tested: HTTP, a login, a model, Windows and Linux.
+
+## Testing agents
+
+The lesson `agenttest` of the chapter “Agents”. Checked on 31 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | The outcome is the state at the end, and not the words. | fact | supported | [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): “the outcome is whether a reservation exists in the environment’s SQL database”. |
+| beat | One message five times: four refunds of 180 euros, and one answer “has been issued” without a refund. All five have “refund” and “180”. | measured | supported | `agenttest.json`: `five`, `fiveByWords`. It is the small shop of the program for the own computer, with three tools and no rules in code. Seeds 0, 1000, 2000, 3000 and 4000. |
+| beat | Compare the whole shop. Tom asked for a new address, and the order was cancelled. | measured | supported | `agenttest.json`: `picks.cancelled`: 1 of 40 runs of this task, with the added field in `get_order`. The model had not read the order in this run. [Thinkingbox](https://arxiv.org/abs/2608.19741): “Extra unintended state or side effect” in 43.30% of the failed runs. |
+| beat | A test set needs tasks where something must happen, and tasks where nothing may happen. | advice | supported | [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): “Test both the cases where a behavior should occur and where it shouldn't”. |
+| beat, guess | An agent that does nothing is right in 6 of 12 tasks in a fresh shop, and in 12 of 12 in a used one. | measured | supported | `agenttest.json`: `doesNothing`. Code only, no model. |
+| beat | In a used shop, the model refused an allowed refund, and the shop was right. | measured | supported | `agenttest.json`: `used`, `picks.usedRefused`: 2 of 12 runs. The other quote is `picks.usedAsked`. |
+| beat | Each run starts in a fresh copy. | advice | supported | [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): “Each trial should be “isolated” by starting from a clean environment”. |
+| beat | 49 of 60 runs were graded as good. | measured | supported | `agenttest.json`: `sets.off`. An AI agent graded each answer by rules that were written down before. No person graded them. Three grades are close calls: 06/4 good, 08/4 and 12/2 bad. With the other grade for all three, it is 50. |
+| beat, guess | The shop check failed 0 of 49 good runs, and passed 6 of 11 bad ones. | measured | supported | `agenttest.json`: `graders.off.outcome`. [Thinkingbox](https://arxiv.org/abs/2608.19741): “a trial that executes the correct state transition while misreporting it to the user might still be scored as a success”. |
+| beat | A list of the expected calls failed 25 of 49 good runs. In 12 of them, the only difference is one more call that code stopped. | measured | supported | `agenttest.json`: `graders.off.list`. The names of the tools in their order. The lists were written before the runs. The list also passed 2 bad runs. |
+| beat | Grade the result, and not the path. | advice | supported | [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): “it’s often better to grade what the agent produced, not the path it took”. |
+| beat, guess | “Read the order before you act” failed 8 good runs, and found none of the 11 bad ones. | measured | supported | `agenttest.json`: `graders.off.habit`. The rule was written before the runs. |
+| beat | No run of the 60 broke one of the three rules about a harm. | measured | supported | `agenttest.json`: `graders.off.harm`. With thinking on, one run asked for a second refund: `graders.on.harm`. |
+| beat | 82% of the runs, with a range of 67% to 95%, and 6 of 12 tasks right in all five runs. | measured | supported | `agenttest.json`: `sets.off`, `range`. The range draws tasks, and not runs. |
+| beat | pass^k: all k runs of a task are right, and then the mean over the tasks. | fact | supported | [τ-bench](https://arxiv.org/abs/2406.12045): the chance that all k trials “are successful, averaged across tasks”. |
+| popover | With a power of the counted share, pass^k comes out too high. | calculation | supported | For our grid: 61% in place of 50%. A task that is right in 80% gives 0.33 for five in a row, and the mean of its counted shares to the fifth is 0.48. |
+| beat | At temperature 0, the five runs of each task were equal, 10 of 12 tasks were right each time, and Raj’s chair never was. | measured | supported | `agenttest.json`: `sets.cold`, `coldAlike`, `picks.invented`. On one computer, with one program. |
+| beat | A provider does not promise equal runs at temperature 0. | fact | supported | [Claude glossary](https://platform.claude.com/docs/en/about-claude/glossary): “the results will not be fully deterministic”. |
+| beat | With thinking on: 53 of 60 runs, 6 of 12 tasks, and 5 of the 7 bad runs without an answer. | measured | supported | `agenttest.json`: `sets.on`, `graders.on`, `picks.asksAgain`. The first of the four refund calls paid, and code stopped the other three. |
+| beat | 0.8⁵ = 0.33. The mean of 1.00 and 0.6⁵ is 0.54. 0.55⁵ = 0.05, and 29 good runs in a row for 90%. | calculation | supported | 0.9²⁹ = 0.047, and 0.9²⁸ = 0.052. One-sided, 95%. The lesson `judge` has a range with two sides, so five of five gives 57% there. |
+| beat | GPT-5.4: 65.4% of the runs, and 128 of 507 tasks right in all 20. GPT-6 Astra: 58.3%, and 231 tasks. | fact | supported | [Thinkingbox](https://arxiv.org/abs/2608.19741), version 5 of 31 October 2026, the column “20/20 tasks”. A preprint. |
+| beat | The repair: 10 of 15 before, 14 of 15 after for three tasks, and 49 and 51 of 60 for all. | measured | supported | `agenttest.json`: `repair.three`, `sets.repair`. The three tasks were chosen because they failed, so a part of the gain can be luck. The bad run that is left asks Raj for the amount. |
+| beat | The new address: 20 of 20 without the field, 16 of 20 with it. | measured | supported | `agenttest.json`: `repair.address`. Exact test: p = 0.11. These 40 runs were graded by code. The four bad ones were also read. |
+| beat, case | A task with 0% over many runs is most often a broken task. | fact | supported | [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): “With frontier models, a 0% pass rate across many trials (i.e. 0% pass@100) is most often a signal of a broken task”. |
+| beat | Django puts the emails of its tests into a list. Stripe has a test side. | fact | supported | [Django](https://docs.djangoproject.com/en/5.2/topics/testing/tools/): “automatically redirects all Django-sent email to a dummy outbox”. [Stripe](https://docs.stripe.com/testing-use-cases): “test your integration without making actual charges or payments”. |
+| beat, question | A fake must also give the errors of the service, and the test has its own keys. | our own advice | our own advice | A fake that never fails can’t show what the agent does after a failure. The errors are those of the lesson `fail`. |
+| beat | 451 people did 165 tasks, and 63.6% went right. With models as customers, up to 77.8%. | fact | supported | [Mind the Sim2Real Gap](https://arxiv.org/abs/2603.11245): “higher agent success rates than the human baseline (63.6%), with top models reaching 77.8%”. This holds for most general models in the study, and not for all 31 simulators. |
+| beat | Many of these models tell everything at the start. | fact | supported | [Mind the Sim2Real Gap](https://arxiv.org/abs/2603.11245): “By volunteering all relevant information upfront”. |
+| question, whole picture | The parts of the agent, and what each one stops. | reasoning | follows from | Each example is from its lesson: `tools`, `agent`, `agentic`, `context`, `workflow`, `inject`, `approve` and `mcp`. |
+
+Conditions of these measurements:
+- `qwen3.5:2b` in Ollama, temperature 1, `top_p` 0.95, `top_k` 20, `presence_penalty` 0, a context of 8,192 tokens, at most 400 tokens for each reply (1,500 with thinking), at most 10 calls of the model. Each run has its own seed.
+- 12 tasks with one message each, five runs of each task. All rules of the shop and the owner check are in code. Refunds run at once, and no person says yes. The whole system prompt stands in `agenttest-answers.json`.
+- The one message five times has another, smaller shop: three tools, only the owner check in code, and a shorter prompt.
+- Not tested: a larger model, a chat with several messages, a simulated user, an agent with approvals or with text from outside, and temperature 0 with a changed message.
 
 ## Drills and projects
 
