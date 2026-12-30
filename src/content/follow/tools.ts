@@ -26,6 +26,6 @@ export const round: Round = [
       { text: "The whole error with its stack trace, so that it knows everything", why: "It costs tokens and shows how your system is built. The model may repeat it to the user." },
       { text: "A short text that says what went wrong, and what to do next", why: "The model can use that. It asks the user, tries another value, or says that it does not work now." },
     ],
-    strong: "It gets a result like any other call, with `is_error` set. The text says what went wrong and what it can do next. It has no stack trace, and nothing that the user must not learn.",
+    strong: "It gets a result like any other call, marked as an error. The text says what went wrong and what it can do next. It has no stack trace, and nothing that the user must not learn.",
   },
 ];

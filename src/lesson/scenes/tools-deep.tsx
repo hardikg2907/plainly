@@ -256,7 +256,7 @@ export function ToolsMany({ at }: { at: number }) {
       <Big>
         <div className="relative h-[9em] w-full">
           <span className="absolute top-[4.2em] h-[1.4em] rounded-[2px] border-[1.5px] border-foreground bg-foreground/35" style={{ left: place(30), width: place(20) }} />
-          <span className="t-small absolute top-[0.2em] -translate-x-1/2 text-center leading-tight" style={{ left: place(40) }}><b className="block font-semibold">Anthropic</b>worse over 30 to 50</span>
+          <span className="t-small absolute top-[0.2em] -translate-x-1/2 text-center leading-tight whitespace-nowrap" style={{ left: place(40) }}><b className="block font-semibold">Anthropic</b>worse over 30 to 50</span>
           <span aria-hidden="true" className="absolute top-[5.6em] left-0 h-[2px] w-full bg-foreground" />
           <span aria-hidden="true" className="absolute top-[3.6em] h-[2em] w-[2px] -translate-x-1/2 bg-foreground" style={{ left: place(20) }} />
           <span className="t-small absolute top-[0.2em] -translate-x-1/2 text-center leading-tight" style={{ left: place(16) }}><b className="block font-semibold">OpenAI</b>fewer than 20</span>
