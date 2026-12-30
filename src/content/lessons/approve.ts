@@ -76,18 +76,21 @@ def act(customer, order, item, amount):
         return "There is no such order for this customer."
     entries = find(customer, order, item)
     for e in entries:
-        if e["state"] == "started":
+        if e["state"] == "started" and e["amount"] == amount:
             return finish(e)
         if e["state"] == "waits" and e["amount"] == amount:
             return "waits: request " + str(e["number"])
+        if e["state"] == "started" and was_paid(e):
+            e["state"] = "paid"
+    # Another amount is a new wish. When it is allowed, the open entry is closed. A real first try can still be on its way, so wait before that.
+    old = [e for e in entries if e["state"] in ["waits", "started"]]
     if rule(row, amount) != "":
         return rule(row, amount)
-    says = list_says(row, amount, entries)
+    says = list_says(row, amount, [e for e in entries if e not in old])
     if says == "not allowed":
         return "Not allowed: this was paid back already."
-    for e in entries:
-        if e["state"] == "waits":
-            e["state"] = "closed"
+    for e in old:
+        e["state"] = "closed"
     if says == "go on" and who_says_yes("refund", amount) == "nobody":
         return finish(write(row, amount, "started", "the agent", ""))
     why = "Second refund for this item" if says == "a person" else "Over a limit"
@@ -274,6 +277,8 @@ const TESTS: BuildTest[][] = [
     told("The program stops after the payment. Ida clicks yes again", [ask(CHAIR), stop("after the payment"), yes(1), yes(1)], ["waits: request 1", STOPPED, "paid"], [180]),
     told("The program stops after the payment, and now Ida clicks no. The money has left, so the entry must say so", [ask(CHAIR), stop("after the payment"), yes(1), no(1)], ["waits: request 1", STOPPED, "paid"], [180]),
     told("The program stops before the payment, and now Ida clicks no", [ask(CHAIR), stop("before the payment"), yes(1), no(1)], ["waits: request 1", STOPPED, "no"], []),
+    told("Ida said yes to 240, but the program stopped before the payment. Now Ben keeps one chair, so the 240 must not leave any more", [ask(BOTH), stop("before the payment"), yes(1), ask(HALF), yes(1), yes(2)], ["waits: request 1", STOPPED, "waits: request 2", "closed", "paid"], [120]),
+    told("The same, but the program stopped after the payment. The 240 have left, so nothing is left for one chair", [ask(BOTH), stop("after the payment"), yes(1), ask(HALF)], ["waits: request 1", STOPPED, NOTHING_LEFT], [240]),
     told("A small refund stops after the payment. Others run, and then the same wish comes again. Its money leaves once, and it counts in the sum of the day", [stop("after the payment"), ask(LAMP), ask(BUDS), ask(SHELF), ask(LAMP)], [STOPPED, "paid: 39", "waits: request 3", "paid: 49.9"], [49.9, 39]),
     told("What Ida approved does not count in the sum of the agent", [ask(CHAIR), yes(1), ask(LAMP), ask(BUDS)], ["waits: request 1", "paid", "paid: 49.9", "paid: 39"], [180, 49.9, 39]),
     { why: "The entry says who approved", call: `(story(${ask(CHAIR)}, ${yes(1)}), LIST[0]["by"])[1]`, want: "'Ida'" },
