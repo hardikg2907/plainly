@@ -39,6 +39,32 @@ const inOneDecimal = (x: number) => Math.round(x * 1000) / 10;
 /** The share of looks that show no wrong reply, when 1 reply in 20 is wrong. */
 const missed = (tries: number) => Math.round((1 - 1 / 20) ** tries * 100);
 
+/** One run of an agent that reads the report of each turbine, with example prices for a prompt cache. */
+const farm = { window: 50_000, start: 4000, answer: 2000, report: 1600, short: 60, keep: 5, turbines: 40, cached: 0.1, fresh: 1.25, runs: 500, price: 2 };
+const room = farm.window - farm.start - farm.answer, reportsThatFit = Math.floor(room / farm.report);
+const normal = (cached: number, fresh: number) => Math.round(cached * farm.cached + fresh * farm.fresh);
+/** What all steps of a run cost, in tokens at the normal price. The code clears before each step, or only when the window is full. */
+const farmRun = (each: boolean) => {
+  let old = 0, whole = 0, cost = normal(0, farm.start);
+  for (let read = 1; read <= farm.turbines; read++) {
+    const before = { old, whole };
+    whole++;
+    const full = farm.start + farm.answer + old * farm.short + whole * farm.report > farm.window;
+    if (whole > farm.keep && (each || full)) { old += whole - farm.keep; whole = farm.keep; }
+    const same = farm.start + before.old * farm.short + (old === before.old ? before.whole * farm.report : 0);
+    cost += normal(same, farm.start + old * farm.short + whole * farm.report - same);
+  }
+  return cost;
+};
+const at = 20, clearedBefore = at - farm.keep - 1;
+const sameStart = farm.start + clearedBefore * farm.short, newEnd = farm.short + farm.keep * farm.report;
+const smallClearing = normal(sameStart, newEnd), noClearing = normal(farm.start + (at - 1) * farm.report, farm.report);
+const bigClearing = normal(farm.start, (reportsThatFit + 1 - farm.keep) * farm.short + farm.keep * farm.report);
+const often = farmRun(true), seldom = farmRun(false), saved = Math.round(((often - seldom) * farm.runs * farm.price) / 1e6);
+
+/** An example of many MCP servers in one app. */
+const many = { servers: 10, tools: 9 };
+
 export const KINDS: Record<Drill["kind"], { name: string; text: string }> = {
   bug: { name: "Find the bug", text: "Read code that an AI wrote and find the line that breaks it." },
   log: { name: "Read the log", text: "Follow one request and find where it went wrong first." },
@@ -78,6 +104,11 @@ export const NEEDS: Record<string, string> = {
   "third-try": "A [[release-gate|release gate]] says ship, stop or can’t tell. A [[flaky-test|flaky test]] passes in one run and fails in the next.",
   "one-number": "On a live app you can count thumbs, grade a random sample, or count complaints. A [[llm-judge|judge]] sees only what stands in its prompt.",
   "rank-applications": "An [[offline-eval|offline eval]] tests on stored cases. An [[ab-test|A/B test]] compares two versions on real users. A [[guard-metric|guard metric]] must not get worse.",
+  "gym-pause": "A [[tool-call|tool call]] is text from a model: the name of a tool, and values. Your code runs the function.",
+  "one-test-fails": "An [[agent]] is a model that uses tools in a loop. The [[harness]] runs each call, and ends the run.",
+  "camper-ferry": "In [[agentic-search|agentic search]], the model decides which pages it opens. The [[trace]] shows which ones it did open.",
+  "forty-turbines": "At each step, a model reads its whole [[context]] again. With [[prompt-caching|prompt caching]], a start that is equal to the last call is cheap.",
+  "ten-servers": "An [[mcp-server|MCP server]] offers tools, and your app connects to it. The model reads the definition of each tool.",
 };
 
 export const DRILLS: Drill[] = [
@@ -432,6 +463,85 @@ export const DRILLS: Drill[] = [
       { name: "Never alone", ask: "What may the tool never decide by itself?", points: ["It never rejects anybody. It sorts, and a person can open each application.", "A person makes each decision, and reads the text itself, not only the rank and the reason."] },
       { name: "After the launch", ask: "What do you watch?", points: ["Grade a random sample from the low ranks each week. Only this shows the strong ones that you miss.", "Watch how often recruiters go against the order, and the share of each group among the people invited.", "Run the offline eval again after a new model, prompt or kind of job.", "An A/B test here tries a new version on real people. Ask those who decide about such risks before you run one."] },
     ],
+  },
+  {
+    id: "gym-pause", kind: "bug", title: "The door stays closed", minutes: 4, lesson: "tools",
+    intro: ["Members of a gym chat with an assistant in the app. Nora is logged in, and writes: “I am away for 4 weeks. Please pause my membership.”", "Nora reads that it is done. The next morning, the door does not open for Leo, as the membership of Leo is paused. An AI tool wrote this function for the tool."],
+    ask: "Click the line that picks the wrong member.", wrap: true,
+    lines: ["# pause.py: runs when the model calls pause_membership", "def pause_membership(values, login):", "    if login is None:", "        return \"Nobody is logged in.\", True", "    member = values[\"member\"]", "    weeks = values[\"weeks\"]", "    if not re.fullmatch(r\"\\d{4}\", member):", "        return \"A member number has four digits.\", True", "    if type(weeks) is not int or not 1 <= weeks <= 8:", "        return \"A pause lasts 1 to 8 weeks.\", True", "    db.pause(member, weeks)", "    return \"Done. Paused for \" + str(weeks) + \" weeks.\", False"],
+    bad: [4],
+    notes: {
+      1: "The function gets two things: `values` from the call of the model, and `login` from your app. Both are needed. Which one says who is asking?",
+      2: "This stops a chat without a login, and Nora was logged in. So it says that somebody is there, and not who.",
+      3: "Nora was logged in, so this line did not run.",
+      5: "This value comes from the model too, and it has to. Only Nora can say how long the pause is, and the message says it.",
+      6: "This looks at the form. The number of Leo has four digits too, so it passes. Where does this number come from?",
+      7: "The number had the right form, so this line did not run.",
+      8: "4 weeks is a whole number from 1 to 8. The length of the pause was right.",
+      9: "4 weeks are allowed, so this line did not run.",
+      10: "This line pauses the number that it gets. By now, it is the one of Leo. Look higher.",
+      11: "The text is too short: it does not say whose membership was paused. But the pause was wrong before this line.",
+    },
+    hint: "Nora never wrote a member number. Who wrote the one that this code uses?",
+    then: ["`values` holds what the model wrote. The model had no member number, so it filled one in, and this one belongs to Leo. The check for four digits lets it pass.", "Your code knows who is asking. So take the member from the login: `member = login.member`. Then take `member` out of the [[tool-definition|tool definition]] too, so that there is nothing to invent.", "The weeks stay in the call, as only Nora can say them, and your code checks the limits.", "To notice it next time, test the tool with a call that names another member. The membership of this member must stay as it was."],
+  },
+  {
+    id: "one-test-fails", kind: "log", title: "One test still fails", minutes: 5, lesson: "agent",
+    intro: ["An agent repairs a program for bills. It can run the tests, read a file and edit a file. After 12 steps, one test still fails, and the run goes on.", "Each line is one step: the tool, its values and the result. Some calls come more than once. Is the agent slow, or stuck?"],
+    ask: "Click the first step that brings nothing new.",
+    lines: ["run_tests  → 2 of 30 fail: total, tax", "read_file  total.py → 38 lines", "edit_file  total.py: round the sum, not each price → saved", "run_tests  → 1 of 30 fails: tax is 0.03 too high", "read_file  tax.py → 52 lines, with the rates from rates.json", "edit_file  tax.py: take off the discount first → saved", "run_tests  → 1 of 30 fails: tax is 0.01 too high", "edit_file  rates.json: two digits for each rate → not allowed: only the finance team changes this file", "run_tests  → 1 of 30 fails: tax is 0.01 too high", "edit_file  rates.json: two digits for each rate → not allowed: only the finance team changes this file", "run_tests  → 1 of 30 fails: tax is 0.01 too high", "edit_file  rates.json: two digits for each rate → not allowed: only the finance team changes this file"],
+    bad: [8],
+    notes: {
+      0: "The first look. Now the agent knows which two tests fail.",
+      1: "It has not seen this file before, so the text is new.",
+      2: "This changes the program. The next step shows if it helped.",
+      3: "This is the same call as in step 1. But `total.py` was changed in between, and one test fewer fails. So it brings something new.",
+      4: "A new file, and it names the next one: the rates stand in `rates.json`.",
+      5: "This changes the program again. Look at what the next step brings.",
+      6: "The same call for the third time. But `tax.py` was changed before it, and the mistake is smaller now. So it still helps.",
+      7: "Here is the reason for what comes next. But the agent tries this edit for the first time, and the “not allowed” is new.",
+      9: "This edit comes a second time, so it brings nothing new. But it is not the first step that brings nothing.",
+      10: "Nothing new, that is right. But the same happened before. Look higher.",
+      11: "By now it is easy to see. Go back to the first time.",
+    },
+    hint: "For each run of the tests, ask: was a file changed since the last one?",
+    then: ["In step 8, a rule said no, so no file changed. In step 9, the program is the same as in step 7, and the same call brings the same result. From here, the agent goes around: test, edit, test, edit.", "Steps 4 and 7 repeat the call of step 1, and both are fine. An edit was saved before each of them. So a check for equal calls forgets what was only read, each time an action is done. After a “not allowed”, it does not forget.", "With this check, the [[harness]] ends the run before the tests start again in step 9. Your code then writes what is done, `total.py` and `tax.py`, and what is not, `rates.json`. A person takes over.", "The result of step 8 can also say what comes next: “Tell the user.” This makes the circle rarer, but only code ends it each time."],
+  },
+  {
+    id: "camper-ferry", kind: "log", title: "A camper van on the ferry", minutes: 5, lesson: "agentic",
+    intro: ["The agent of a ferry company searches its pages and opens some of them. This is the trace of one run, with the whole text of each opened page.", "The answer reads well, and most of it is right. Before it goes out, do what a check in code would do: compare its numbers with the pages."],
+    ask: "Click the line of the answer with a number that stands on no opened page.",
+    lines: ["question   We go to Vale with our camper van and a dog. When must we be at the harbour, and what do we pay?", "search     ferry Vale camper dog → Ferry to Vale, Cars, Campers and trailers, Dogs on board, Parking", "opened     Ferry to Vale: “It leaves at 9:40 and at 16:15, and takes 55 minutes. An adult pays 11 euros.”", "opened     Cars: “A car costs 38 euros. Be there 30 minutes before. For all that is larger, see Campers and trailers.”", "opened     Dogs on board: “A dog travels free, on deck 2. With a dog, be there 45 minutes before.”", "answer     The ferry leaves at 9:40 and at 16:15.", "answer     With your dog, be there 45 minutes before.", "answer     A car costs 38 euros, and your camper van 54.", "answer     An adult pays 11 euros, and the dog travels free.", "answer     It stays on deck 2 for the 55 minutes."],
+    bad: [7],
+    notes: {
+      0: "This is the question. It has no number. Look for a line of the answer.",
+      1: "These are five titles, and the agent opened three of them. Which line of the answer needed one of the other two?",
+      2: "This is an opened page. Its numbers are a source. Look for a line of the answer.",
+      3: "This is an opened page. It sends larger cars on to another one. Look for the line of the answer that needed it.",
+      4: "This is an opened page. Its numbers are a source. Look for a line of the answer.",
+      5: "Both times stand on the page “Ferry to Vale”.",
+      6: "The page “Cars” says 30. But the page “Dogs on board” says 45 for everybody with a dog. So 45 has its place, and it is right.",
+      8: "11 stands on the page “Ferry to Vale”, and the page about dogs says that they travel free.",
+      9: "Two pages together: deck 2 stands on “Dogs on board”, and 55 minutes on “Ferry to Vale”.",
+    },
+    hint: "Take each number of the answer, and put a finger on it in lines 3 to 5.",
+    then: ["38 stands on the page “Cars”, and 54 stands on no opened page. The page “Cars” named the next one, “Campers and trailers”, and nobody opened it. So the model filled in a price.", "Your code can see both: a number without a page, and a page that was named and not opened. It does not show this answer. It sends it back once, and says what is missing.", "First, try a rule in the [[system-prompt|system prompt]]: “When a page names another page for this case, read that one too.” The checks stand behind it.", "A check for numbers has a limit. “Your camper van costs 38 euros” would pass, as 38 stands on a page. Here, only the page that nobody opened gives it away."],
+  },
+  {
+    id: "forty-turbines", kind: "numbers", title: "40 reports in one run", minutes: 8, lesson: "context",
+    intro: [`An agent looks after a wind farm with ${farm.turbines} turbines. In one run, it reads the report of each turbine, one in each step, and compares them.`, `Rules and tools take ${n(farm.start)} tokens. Each call with its report adds ${n(farm.report)}. When your code clears an old report, the call and a short line stay, together ${farm.short} tokens.`],
+    parts: [
+      { ask: `The context window has ${n(farm.window)} tokens. Rules and tools take ${n(farm.start)}, and the answer needs ${n(farm.answer)}. Each call with its report takes ${n(farm.report)}. How many reports fit, when nothing is cleared?`, unit: "reports", value: reportsThatFit, tolerance: 0, hint: "First take off what is there in each step, and the place for the answer.", work: `${n(farm.window)} − ${n(farm.start)} − ${n(farm.answer)} = ${n(room)}. ${n(room)} ÷ ${n(farm.report)} = ${(room / farm.report).toFixed(1)}, so ${reportsThatFit} reports`, then: `The farm has ${farm.turbines} turbines, so your code must clear old reports in each run. It can clear a bit at every step, or wait until the window is full. What does each way cost?` },
+      { ask: `First way: clear a bit at every step. After report ${at}, the model reads rules and tools (${n(farm.start)} tokens), ${clearedBefore} reports that were cleared before, one that was cleared now, and the newest ${farm.keep}. A cleared report has ${farm.short} tokens, a whole one ${n(farm.report)}. Tokens from the cache cost ${farm.cached} times the normal price, new ones ${farm.fresh} times. What does this step cost, in tokens at the normal price?`, unit: "tokens", value: smallClearing, tolerance: 80, hint: `Only the start that is equal to the last call comes from the cache: rules, tools and the ${clearedBefore} short ones. After the first change, all is new.`, work: `Cache: ${n(farm.start)} + ${clearedBefore} × ${farm.short} = ${n(sameStart)}. New: ${farm.short} + ${farm.keep} × ${n(farm.report)} = ${n(newEnd)}. ${n(sameStart)} × ${farm.cached} + ${n(newEnd)} × ${farm.fresh} = ${n(smallClearing)}`, then: `Four of the whole reports stood in the last call too. They are paid as new, because the text before them has changed.` },
+      { ask: `Second way: clear nothing yet. The same step after report ${at} has all ${at} reports whole, with ${n(farm.report)} tokens each, and only the last one is new. Rules and tools have ${n(farm.start)}. Cache ${farm.cached}, new ${farm.fresh}. What does this step cost, in tokens at the normal price?`, unit: "tokens", value: noClearing, tolerance: 0, hint: `Rules, tools and ${at - 1} reports are equal to the last call.`, work: `Cache: ${n(farm.start)} + ${at - 1} × ${n(farm.report)} = ${n(farm.start + (at - 1) * farm.report)}. New: ${n(farm.report)}. ${n(farm.start + (at - 1) * farm.report)} × ${farm.cached} + ${n(farm.report)} × ${farm.fresh} = ${n(noClearing)}`, then: `This step reads ${n(farm.start + at * farm.report)} tokens, and with a clearing it is ${n(sameStart + newEnd)}. Still, it costs about half. With a cache, fewer tokens can cost more.` },
+      { ask: `With the second way, the window is full at report ${reportsThatFit + 1}. Your code then clears all but the newest ${farm.keep}, once. In a whole run, the first way costs ${n(often)} tokens at the normal price, and the second ${n(seldom)}. A million tokens cost ${farm.price} euros, and the agent runs ${farm.runs} times a month. How much does the second way save in a month?`, unit: "euros", value: saved, tolerance: 1, hint: "First find what one run saves, in tokens.", work: `${n(often)} − ${n(seldom)} = ${n(often - seldom)}. × ${farm.runs} = about ${Math.round(((often - seldom) * farm.runs) / 1e6)} million. × ${farm.price} = ${saved} euros`, then: `The one large clearing costs ${n(bigClearing)} tokens, more than a small one. But it comes once, and the small one comes at nearly every step. So clear seldom, and much at once. Without a prompt cache, the first way would read fewer tokens, and it would be the cheaper one.` },
+    ],
+  },
+  {
+    id: "ten-servers", kind: "talk", title: "Why not connect ten servers?", minutes: 3, lesson: "mcp", seconds: 60,
+    intro: ["Say it out loud, to the person who plans your product. This person knows what an AI assistant is, and reads no code. A minute is about 130 words."],
+    ask: "“There is an MCP server for nearly everything. Why don’t we connect ten of them this week?”",
+    points: ["Start with what is true: a server saves us work, when somebody else builds and maintains the tools that we need.", `The first cost: the assistant reads the description of each tool, in each call. ${many.servers} servers with ${many.tools} tools each are ${many.servers * many.tools} tools. We pay for that text, and the right tool gets harder to pick.`, "The second cost is trust. Each server is a program of somebody else. It gets what we send, and it can do what our key allows. MCP connects us, and it does not check who is honest.", "It is not done after this week. A server can change later, so somebody must read its updates. When it runs at the vendor, we can’t keep an old version.", "So I take a server from the maker of the service. It gets a key that can do little, and I pass on only the tools that we use.", "A good last sentence asks for a decision: “Which one job should the assistant do first? For that one, I look for a server.”"],
   },
 ];
 export const drillOf = (id: string) => DRILLS.find((d) => d.id === id);
