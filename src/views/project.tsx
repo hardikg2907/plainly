@@ -106,8 +106,8 @@ function KnowFirst({ chapter }: { chapter: string }) {
   return (
     <p className="max-w-[65ch] rounded-[0.625rem] border bg-panel px-4 py-3.5">
       {next
-        ? <><b className="font-semibold">Know this first.</b> It uses the {lessons.length} lessons of the {PLACE[CHAPTER_LIST.findIndex((c) => c.id === chapter)]} chapter. You can read it now, and build it after them. <Link to={`/lesson/${next.id}`} className="underline underline-offset-4">Next for you: {next.title}</Link></>
-        : <><b className="font-semibold">You are ready for this.</b> You have done all the lessons that it uses.</>}
+        ? <><b className="font-semibold">Know this first.</b> It comes after the {lessons.length} lessons of the {PLACE[CHAPTER_LIST.findIndex((c) => c.id === chapter)]} chapter. You can read it now, and build it later. <Link to={`/lesson/${next.id}`} className="underline underline-offset-4">Next for you: {next.title}</Link></>
+        : <><b className="font-semibold">You are ready for this.</b> You have done all the lessons before it.</>}
     </p>
   );
 }

@@ -17,6 +17,8 @@ export function Verdict({ right, title, children }: { right?: boolean; title: st
   );
 }
 
-export const Hint = ({ text }: { text: string }) => (
-  <p className="animate-under rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
+/** The button of a hint leaves when it is pressed, so the keyboard goes on from the hint. */
+const takeFocus = (el: HTMLElement | null) => el?.focus();
+export const Hint = ({ text, focus }: { text: string; focus?: boolean }) => (
+  <p ref={focus ? takeFocus : undefined} tabIndex={focus ? -1 : undefined} className="animate-under outline-none rounded-[0.625rem] border bg-panel px-4 py-3 text-[1rem] text-muted-foreground"><b className="font-semibold">Hint.</b> <RichText text={text} /></p>
 );

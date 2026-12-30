@@ -68,7 +68,7 @@ function Part({ drill, index, onAnswer, onNext, children }: { drill: NumbersDril
         <p className="mb-1 type-label text-muted-foreground">Calculation {index + 1} of {drill.parts.length}</p>
         <Ask text={part.ask} arrive={index > 0} />
       </div>
-      {open && hint ? <Hint text={part.hint} /> : null}
+      {open && hint ? <Hint text={part.hint} focus /> : null}
       {open && !(hint && (wrong?.count ?? 0) < 2) ? (
         <div className="flex flex-wrap gap-2.5">
           {hint ? null : <Button variant="outline" size="sm" onClick={() => setHint(true)}>Hint</Button>}

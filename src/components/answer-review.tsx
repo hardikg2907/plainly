@@ -18,9 +18,9 @@ export function AnswerReview({ parts, answer, prompt, stacked }: Props) {
   return (
     <div className="flex flex-col gap-8">
       <div className={cn("grid gap-6", !stacked && "min-[900px]:grid-cols-[2fr_3fr] min-[900px]:gap-8")}>
-        <div className="rounded-[0.625rem] border bg-background p-5">
+        <div className="min-w-0 rounded-[0.625rem] border bg-background p-5">
           <h3 className="type-label mb-2 font-semibold text-muted-foreground">Your words</h3>
-          <p className={cn("text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap", !mine && "text-muted-foreground")}>{mine || "You wrote nothing this time."}</p>
+          <p className={cn("text-[1.0625rem] leading-relaxed wrap-anywhere whitespace-pre-wrap", !mine && "text-muted-foreground")}>{mine || "You wrote nothing this time."}</p>
         </div>
         <div className="rounded-[0.625rem] border border-control-border bg-background p-5">
           <h3 className="type-label mb-3 font-semibold text-muted-foreground">A strong answer</h3>

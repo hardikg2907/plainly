@@ -47,7 +47,7 @@ export default function Lines({ drill }: { drill: LinesDrill }) {
     <>
       <Prose lines={drill.intro} />
       <Ask text={drill.ask} />
-      {open && hint ? <Hint text={drill.hint} /> : null}
+      {open && hint ? <Hint text={drill.hint} focus /> : null}
       {open ? (
         <div className="flex flex-wrap gap-2.5">
           {hint ? null : <Button variant="outline" size="sm" onClick={() => setHint(true)}>Hint</Button>}
