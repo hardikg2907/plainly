@@ -1,8 +1,8 @@
 import { box, line, mark, soft } from "../figure-frames";
 import { IN_OUT, type Move, OUT } from "../move";
 
-// A small coin passes the opening of the wall, and a large one stops in front of it.
-export const small = <><path d="M5 41h38" /><path d="M21 5v20" className="stroke-primary-ink" strokeWidth="3" /><circle cx="11" cy="35" r="6" /><circle cx="34" cy="31" r="10" className={mark} /></>;
+// A small coin passes under the gate, and a large one waits in front of it.
+export const small = <><path d="M4 42h40" /><path d="M10 7h12M16 7v18" className="stroke-primary-ink" strokeWidth="3" /><circle cx="9" cy="37" r="5" /><circle cx="34" cy="33" r="9" className={mark} /></>;
 
 const Coin = ({ n, x, r }: { n: string; x: number; r: number }) => (
   <g data-n={n}><circle className={r > 20 ? box : "fill-hero"} cx={x} cy={150 - r} r={r} strokeWidth={r > 20 ? 2 : undefined} /><path className={line} strokeWidth="2.4" d={`M${x} ${150 - r * 1.45}v${r * 0.9}`} /></g>
@@ -11,16 +11,15 @@ const Coin = ({ n, x, r }: { n: string; x: number; r: number }) => (
 export const large = (
   <>
     <path d="M10 150h310" {...soft} />
-    <path d="M128 16v98" strokeWidth="5" className={line} />
+    <path d="M112 16h32M128 16v96" strokeWidth="5" className={line} />
     <Coin n="c0" x={34} r={13} />
     <Coin n="c1" x={76} r={13} />
-    <Coin n="c2" x={166} r={34} />
+    <Coin n="c2" x={178} r={34} />
     <g data-n="ask">
       <rect className="fill-hero" x="226" y="22" width="86" height="82" rx="4" />
       <path d="M240 40h42M240 54h56" {...soft} />
-      <rect x="240" y="72" width="26" height="18" rx="3" className={box} strokeWidth="2" />
+      <rect x="240" y="72" width="26" height="18" rx="3" />
       <rect x="274" y="72" width="26" height="18" rx="3" />
-      <path d="M247 81l4 4 8-8" strokeWidth="2.4" className={line} />
     </g>
   </>
 );
