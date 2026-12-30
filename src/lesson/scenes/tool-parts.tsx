@@ -19,10 +19,11 @@ export const Big = ({ children, className }: { children: ReactNode; className?: 
 
 /**
  * A column that begins at the same height on every screen of a step, so the chat and the row with your code and the model do not move.
- * `tall` is about the height of the tallest picture of the step.
+ * `tall` is about the height of the tallest picture of the step. What is compared stands first, and what changes stands under it.
+ * On a phone the picture begins at the top of its panel, because longer words would move a picture that stands in the middle.
  */
 export const Stay = ({ children, tall, className }: { children: ReactNode; tall: string; className?: string }) => (
-  <div className="flex min-h-[min(var(--tall),40vh)] w-full flex-col min-[900px]:min-h-[min(var(--tall),62vh)] min-[900px]:text-[1.4em]" style={{ "--tall": tall } as CSSProperties}><Col className={cn("min-[900px]:!text-[1em]", className)}>{children}</Col></div>
+  <div data-stay className="flex min-h-[min(var(--tall),40vh)] w-full flex-col min-[900px]:min-h-[min(var(--tall),66vh)] min-[900px]:text-[1.4em]" style={{ "--tall": tall } as CSSProperties}><Col className={cn("min-[900px]:!text-[1em]", className)}>{children}</Col></div>
 );
 
 export type Sign = "ok" | "bad" | "ask";
@@ -49,9 +50,9 @@ export const Chat = ({ name, children, className }: { name: string; children?: R
 /** The place of a reply that the customer does not have yet. */
 export const NoAnswer = () => <p className="t-small w-[8em] self-end rounded-xl rounded-br-[0.1875rem] border border-dashed border-muted-foreground py-[0.35em] text-center font-semibold">?</p>;
 
-/** One tool call in one line. A value that is `null` is missing, and `lit` marks the values that the words speak about. */
-export const CallLine = ({ tool, input = {}, lit = [], on, sign, id, className, ms }: { tool: string; input?: Record<string, string | null>; lit?: string[]; on?: boolean; sign?: Sign; id?: string; className?: string; ms?: number }) => (
-  <p {...now(!!on)} className={cn("flex w-fit max-w-full items-start gap-[0.5em] rounded-md border bg-card px-[0.6em] py-[0.25em] text-left", on && LIT, ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
+/** One tool call in one line. A value that is `null` is missing, `lit` marks the values that the words speak about, and `old` is a call from an earlier message. */
+export const CallLine = ({ tool, input = {}, lit = [], on, old, sign, id, className, ms }: { tool: string; input?: Record<string, string | null>; lit?: string[]; on?: boolean; old?: boolean; sign?: Sign; id?: string; className?: string; ms?: number }) => (
+  <p {...now(!!on)} className={cn("flex w-fit max-w-full items-start gap-[0.5em] rounded-md border bg-card px-[0.6em] py-[0.25em] text-left", old && "text-muted-foreground", on && LIT, ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
     <code className={cn(MONO, "min-w-0")}>
       {id ? <span className="text-muted-foreground">{id} </span> : null}
       {tool}(<wbr />
@@ -67,10 +68,10 @@ export const CallLine = ({ tool, input = {}, lit = [], on, sign, id, className, 
   </p>
 );
 
-/** What came back from a tool, in short. */
-export const ResultLine = ({ children, on, sign, className, ms }: { children: ReactNode; on?: boolean; sign?: Sign; className?: string; ms?: number }) => (
+/** What came back from a tool, in short. With `id`, it also says which call it answers. */
+export const ResultLine = ({ children, on, sign, id, className, ms }: { children: ReactNode; on?: boolean; sign?: Sign; id?: string; className?: string; ms?: number }) => (
   <p {...now(!!on)} className={cn("t-small flex w-fit max-w-full items-start gap-[0.4em] rounded-md border bg-card px-[0.6em] py-[0.25em] text-left", on && LIT, ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
-    <span aria-label="result:">→</span><span className="min-w-0">{children}</span>{sign ? <SignIcon sign={sign} /> : null}
+    <span aria-label="result:">→</span><span className="min-w-0">{id ? <code className={cn(MONO, "block")}>tool_use_id: "{id}"</code> : null}{children}</span>{sign ? <SignIcon sign={sign} /> : null}
   </p>
 );
 
@@ -97,26 +98,51 @@ const Arrow = ({ way, ms = 0 }: { way: "right" | "left"; ms?: number }) => (
   </span>
 );
 
-/**
- * The database, your code and the model, always in these places. `way` sends something between your code and the model, and `shut` crosses that way out.
- * `read` says if your code reads the database now, and `apart` leaves out the line between your code and the model.
- */
-export const Stage = ({ way, label, read, shut, apart, on, model = "Model" }: { way?: "right" | "left"; label?: ReactNode; read?: boolean; shut?: boolean; apart?: boolean; on?: "code" | "model" | "database"; model?: ReactNode }) => (
-  <div className="flex w-full items-stretch text-left">
-    <End on={on === "database"} className="flex items-center gap-[0.3em] !px-[0.45em]"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" /><span className="t-small">Database</span></End>
-    <span className="flex w-[1.5em] shrink-0 items-center"><span aria-hidden="true" className={cn("w-full", read ? "sc-bar h-[3px] bg-foreground" : "border-t-[1.5px] border-dashed border-muted-foreground")} /></span>
-    <End on={on === "code"} className="flex items-center !px-[0.5em] whitespace-nowrap">Your code</End>
-    <span className="flex min-w-0 flex-1 flex-col items-center justify-center px-[0.15em]">
-      {label ? <span key={`label-${way}`} className="sc-fade t-small text-center leading-tight font-semibold">{label}</span> : null}
-      {shut ? <span className="flex w-full items-center"><span aria-hidden="true" className="h-[2px] flex-1 bg-foreground" /><XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp size-[1.5em] text-bad" /><span aria-hidden="true" className="flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /></span>
-        : way ? <Arrow key={`arrow-${way}`} way={way} /> : apart ? null : <span aria-hidden="true" className="w-full border-t-[1.5px] border-dashed border-muted-foreground" />}
-    </span>
-    <End on={on === "model"} className="flex items-center !px-[0.5em]"><span>{model}</span></End>
+const DatabaseBox = ({ on }: { on?: boolean }) => <End on={on} className="flex items-center gap-[0.3em] !px-[0.45em]"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" /><span className="t-small">Database</span></End>;
+
+/** What stands in your code. It begins exactly under the box "Your code" of a `Stage`. */
+export const InCode = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <div className="flex w-full text-left">
+    <span aria-hidden="true" className="invisible flex h-0 shrink-0 overflow-hidden"><DatabaseBox /><span className="w-[1.5em]" /></span>
+    <div className={cn("flex min-w-0 flex-1 flex-col items-start gap-[0.5em]", className)}>{children}</div>
   </div>
 );
 
-/** "ask" goes to the model, "reply" comes back, and "run" is what your code does by itself. */
-export interface Move { kind: "ask" | "reply" | "run"; text: ReactNode; on?: boolean }
+/** The way that the model does not have: from its box, under your code, to the database. The cross stands before the database. */
+const NoWay = () => (
+  <span role="img" aria-label="The model has no way to the database." className="relative block h-[1.9em] w-full">
+    <span className="sc-fade absolute top-0 right-[1.9em] h-[1.1em] w-[2px] bg-foreground" />
+    <span className="sc-bar absolute top-[1.1em] right-[1.9em] left-[4.7em] h-[2px] !origin-right bg-foreground" style={wait(200)} />
+    <XIcon aria-hidden="true" strokeWidth={3} className="sc-stamp absolute top-[0.4em] left-[3.3em] size-[1.5em] text-bad" style={wait(700)} />
+    <span className="absolute top-0 left-[2.2em] h-[1.1em] w-[1.1em] border-b-[1.5px] border-l-[1.5px] border-dashed border-muted-foreground" />
+  </span>
+);
+
+/**
+ * The database, your code and the model, always in these places. `way` sends something between your code and the model, and `shut` crosses that way out.
+ * `barred` draws another thing under the row: the model can't reach the database.
+ * `read` says if your code reads the database now, and `apart` leaves out the line between your code and the model.
+ */
+export const Stage = ({ way, label, read, shut, barred, apart, on, model = "Model" }: { way?: "right" | "left"; label?: ReactNode; read?: boolean; shut?: boolean; barred?: boolean; apart?: boolean; on?: "code" | "model" | "database"; model?: ReactNode }) => (
+  <div className="w-full text-left">
+    <div className="flex w-full items-stretch">
+      <DatabaseBox on={on === "database"} />
+      <span className="flex w-[1.5em] shrink-0 items-center"><span aria-hidden="true" className={cn("w-full", read ? "sc-bar h-[3px] bg-foreground" : "border-t-[1.5px] border-dashed border-muted-foreground")} /></span>
+      <End on={on === "code"} className="flex items-center !px-[0.5em] whitespace-nowrap">Your code</End>
+      <span className="flex min-w-0 flex-1 flex-col items-center justify-center px-[0.15em]">
+        {label ? <span key={`label-${way}`} className="sc-fade t-small text-center leading-tight font-semibold">{label}</span> : null}
+        {shut ? <span className="flex w-full items-center"><span aria-hidden="true" className="h-[2px] flex-1 bg-foreground" /><XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp size-[1.5em] text-bad" /><span aria-hidden="true" className="flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /></span>
+          : way ? <Arrow key={`arrow-${way}`} way={way} /> : apart ? null : <span aria-hidden="true" className="w-full border-t-[1.5px] border-dashed border-muted-foreground" />}
+      </span>
+      <End on={on === "model"} className="flex items-center !px-[0.5em]"><span>{model}</span></End>
+    </div>
+    {barred ? <NoWay /> : null}
+  </div>
+);
+
+/** "ask" goes to the model, "reply" comes back, and "run" is what your code does by itself. `count` is a number in a circle, to count the calls or the runs. */
+export interface Move { kind: "ask" | "reply" | "run"; text: ReactNode; on?: boolean; count?: number }
+const Count = ({ n }: { n: number }) => <b className="sc-stamp -my-[0.2em] inline-grid size-[1.5em] shrink-0 place-items-center rounded-full bg-foreground font-sans font-semibold text-background">{n}</b>;
 /**
  * The round between your code and the model, from top to bottom. Two calls to the model with a run between them are one round.
  * With `fold`, a phone shows "..." for that many moves at the start, because eight moves and a chat do not fit there.
@@ -133,7 +159,7 @@ export const Round = ({ moves, fold = 0, className }: { moves: Move[]; fold?: nu
         </p>
       ) : (
         <div key={i} {...now(!!m.on)} className={cn("mx-[3.2em] text-center", i < fold && "max-[899px]:hidden")}>
-          <p className={cn("t-small mx-auto w-fit max-w-full px-[0.4em] leading-snug", m.on && "sc-fade rounded border-[1.5px] border-foreground bg-accent font-semibold")}>{m.text}</p>
+          <p className={cn("t-small mx-auto w-fit max-w-full px-[0.4em] leading-snug", m.on && "sc-fade rounded border-[1.5px] border-foreground bg-accent font-semibold", m.count && "flex items-center gap-[0.4em]")}>{m.count ? <Count n={m.count} /> : null}<span>{m.text}</span></p>
           <Arrow way={m.kind === "ask" ? "right" : "left"} ms={m.on ? 100 : 0} />
         </div>
       )))}
