@@ -80,4 +80,37 @@ describe("the drills", () => {
     for (const cost of ["388,795", "188,701"]) expect(d.parts[3]!.ask).toContain(cost);
     expect(d.parts[3]!.then).toContain("12,125");
   });
+
+  it("stop the open page only when its row has the second mark", () => {
+    const d = drillOf("trip-marks")!;
+    if (d.kind !== "bug") throw new Error("not a bug");
+    const marks = (repaired: boolean) => Object.fromEntries(d.lines.filter((l) => l.startsWith("tool(")).map((l) => {
+      const [name, , ...own] = [...l.matchAll(/"([^"]*)"/g)].map((m) => m[1]!);
+      return [name!, repaired && name === "open_page" ? [...own, "way out"] : own];
+    }));
+    const mayRun = (all: Record<string, string[]>, run: string[]) => new Set(run.flatMap((name) => all[name]!)).size < 3;
+    const run = ["get_trip", "read_tour", "open_page"];
+    expect([mayRun(marks(false), run), mayRun(marks(true), run)]).toEqual([true, false]);
+    expect(mayRun(marks(false), ["get_trip", "read_tour", "write_to_guide"])).toBe(false);
+    expect(d.bad.map((i) => d.lines[i]!.includes("open_page"))).toEqual([true]);
+  });
+
+  it("count the runs of the two versions, group by group", () => {
+    const d = drillOf("vet-versions")!;
+    if (d.kind !== "numbers") throw new Error("no numbers");
+    const rows = [...d.parts[0]!.ask.matchAll(/(?:\d, ){7}\d/g)].map(([row]) => row.split(", ").map(Number));
+    const share = (row: number[], k: number) => {
+      let sum = 0;
+      for (const good of row) {
+        // Each bit is one of the five runs, and the first ones are good.
+        const groups = Array.from({ length: 32 }, (_, i) => i).filter((i) => i.toString(2).replaceAll("0", "").length === k);
+        sum += groups.filter((i) => i < 2 ** good).length / groups.length;
+      }
+      return (sum / row.length) * 100;
+    };
+    const [old, next] = rows as [number[], number[]];
+    expect([1, 3, 5].map((k) => share(old, k))).toEqual([85, 76.25, 75]);
+    expect([1, 3, 5].map((k) => share(next, k))).toEqual([87.5, 62.5, 37.5]);
+    expect(d.parts.map((p) => p.value)).toEqual([87.5, 37.5, 40, 76.25]);
+  });
 });

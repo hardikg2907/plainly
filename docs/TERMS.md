@@ -319,3 +319,13 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | limit for one refund, sum of the day | `approve`, plain words: what may leave without a person | budget, cap |
 | approval fatigue | `approve`, in “How it works”: a person who is asked all the time stops reading | alert fatigue |
 | sandbox | `approve`, in “How it works”: a closed place for a program, without your files, keys and network | jail, safe mode |
+| task (of an agent test) | `agenttest`: a message, a login, and the shop that must be there at the end. | scenario, test case (for this) |
+| run (of a task) | `agenttest`, plain words: one try at a task, good or bad. Also called a trial | attempt, session |
+| outcome | `agenttest`: what is true in the shop at the end of a run | end state, result (that is what a tool gives back) |
+| shop check | `agenttest`, plain words: compares the shop after a run with the shop that must be there | state check |
+| environment (of an agent) | `agenttest`: what an agent can read and change. Each run gets a fresh copy | sandbox (for this) |
+| path (trajectory) | `agenttest`: the calls of one run, in their order | way (as a term), route |
+| path rule | `agenttest`: names a harm that no path may do. For a single task, also a step that must happen | guardrail |
+| pass^k | `agenttest`: the share of tasks that are right in all of k runs. pass@k stands only in its popover | reliability score |
+| fake | `agenttest`, in “How it works”: takes the place of a real service in a test, and writes down what it got | mock, stub |
+| simulated user | `agenttest`, in “How it works”: a second model that plays the customer | user simulator, fake customer |
