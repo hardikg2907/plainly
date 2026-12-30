@@ -20,6 +20,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/json.json`: 115 return messages and their answers from `qwen3.5:2b` and `qwen3:1.7b`, with and without a schema. `scripts/measure_json.py` counts them, and asks again with `--ask`.
 - `src/data/tools.json`: what the lesson `tools` shows of 40 requests that leave out the order number, in eight conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_tools.py` counts them from the stored runs in `src/data/tools-answers.json`, and writes the orders for the build to `public/data/shop.json`.
 - `src/data/agent.json`: what the lesson `agent` shows of 40 requests with working tools, of 15 requests with a broken tool or a broken pair of tools in eleven conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_agent.py` counts them from the stored runs in `src/data/agent-answers.json`, and writes the replies for the build to `public/data/agent_runs.json`.
+- `src/data/workflow.json`: what the lesson `workflow` shows of 60 messages in five conditions, of two routers, of 21 messages with thinking on, and of one question shared by three subagents, with `qwen3.5:2b`. `scripts/measure_workflow.py` counts them from the stored runs in `src/data/workflow-answers.json`, and writes the shop for the build to `public/data/workflow_shop.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
@@ -1643,6 +1644,54 @@ Conditions of these measurements:
 - The tools sent the whole order. The build sends four fields, as in the lesson `tools`, and its stand-in gives stored replies. Its harness ends no run of the measurements: it shows what the checks do with six stored runs.
 - Tom’s run had a tool that gave no answer from the first call on, and the shop did not change. The same holds for Omar’s run.
 - Not tested: a paid API, a larger model, a second run of a request, a deadline.
+
+## Workflows and multi-agent systems
+
+The lesson `workflow` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | Of 60 messages, 22 ask for something that a rule of the shop forbids. The agent did 16 of them. | measured | supported | `workflow.json`: `rule`, `ways["agent-prompt"].forbidden`, `picks.late`. |
+| beat | With thinking on, the agent did 4 of 6 forbidden actions, as many as without. | measured | supported | `workflow.json`: `thinking`. 21 of the 60 messages, 6 of them forbidden. The limit was 1,500 output tokens, and two runs gave no answer. So this does not show that thinking never helps, and the lesson does not say it. |
+| beat, guess | With the rule in code, the agent did none of the 22, and 46 of 60 messages were right, not 32. No call more. | measured | supported | `workflow.json`: `ways["agent-code"]`, `picks.stopped`. Calls for each message: 2.57 and 2.55. |
+| beat | 15 messages were right only with the check, and one only without it. | measured | supported | `workflow.json`: `only["agent-prompt/agent-code"]`. |
+| beat | The fixed steps with the rule in the model: 22 of 60 right, and 2 of 22 forbidden actions done. | measured | supported | `workflow.json`: `ways["steps-prompt"]`. |
+| beat | Asked if the rules allow a request, the model said no to 20 of 25 allowed ones. | measured | supported | `workflow.json`: `judge`, `picks.judged`. It said yes to 2 of 21 forbidden ones. |
+| beat | A check does not start an action: Ana’s lamp. | measured | supported | `workflow.json`: `picks.lamp`. |
+| beat | A workflow has its order in code. In an agent, the model chooses the next step. | fact | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “systems where LLMs and tools are orchestrated through predefined code paths”, and “LLMs dynamically direct their own processes and tool usage”. |
+| beat | The shop did the right thing in 57 of 60 messages, and only 35 were right as long as the model wrote the answer. | measured | supported | `workflow.json`: `ways["steps-code"]`, `picks.lampModel`. |
+| beat | When code writes the answer too, 47 are right. The agent with the rule in code has 46: no clear difference. | measured | supported | `workflow.json`: `ways["steps-code-text"]`, `only["agent-code/steps-code-text"]`: 5 right only with the agent, 6 only with the steps. |
+| beat | 203 input tokens for a message, against 2,906. | measured | supported | `workflow.json`: `tokens` of the two ways. |
+| beat | Of 8 messages with two wishes, the workflow got none right, and the agent 2. | measured | supported | `workflow.json`: `twoWishes`, `picks.two`. |
+| beat | A router sorts, and it must sort well. | fact | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “Routing classifies an input and directs it to a specialized followup task”, “where classification can be handled accurately”. |
+| beat | One router found 3 of the 8 messages with two wishes. The other found all 8, and sent 34 of the other 52 to the agent. | measured | supported | `workflow.json`: `routers`. |
+| beat | Prompt chaining, parallelization, evaluator-optimizer and orchestrator are the names of the shapes. | fact | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “one LLM call generates a response while another provides evaluation and feedback in a loop”, “a central LLM dynamically breaks down tasks, delegates them to worker LLMs, and synthesizes their results”. |
+| beat | An agent fits when nobody can list the steps. | advice | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “where it’s difficult or impossible to predict the required number of steps, and where you can’t hardcode a fixed path”. |
+| beat | A subagent has a context of its own, and gives back a short text. | fact | supported | [Claude Code, subagents](https://code.claude.com/docs/en/sub-agents): “the subagent does that work in its own context and returns only the summary”. |
+| beat | One call read 541 tokens. With three subagents, the last call of the lead read 231, and all calls together 884. | measured | supported | `workflow.json`: `team.one`, `team.lead`, `team.all`. |
+| beat | A subagent wrote 10.90 euros of import tax, which no page says, and the lead told it to the customer. | measured | supported | `workflow.json`: `team.first`, `team.answer`, `team.invented`. One question shows that it can happen, and not how often. |
+| beat | Many may read, and one writes. | advice | supported | [Cognition](https://cognition.com/blog/multi-agents-working): “multi-agent systems work best today when writes stay single-threaded and the additional agents contribute intelligence rather than actions”. Two agents that both act are an example of ours. We did not measure it. |
+| beat | Add more only when needed, and get the most out of one agent first. | advice | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “finding the simplest solution possible, and only increasing complexity when needed”. [OpenAI, a practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf): “maximize a single agent’s capabilities first”. |
+| beat | Anthropic calls support a natural fit for agents, and says that code can handle refunds. | fact | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “This is a natural fit for more open-ended agents”, “Actions such as issuing refunds or updating tickets can be handled programmatically”. |
+| beat | OpenAI names the approval of refunds as a job for an agent. | fact | supported | [OpenAI, a practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf): “context-sensitive decisions, for example refund approval”. |
+| beat, question | 14,000 tokens for one agent, 20,600 for the team, 49,000 page by page, and 26,800 with 8 pages. | number | follows from | Calculated in `workflow.data.ts` from chosen sizes. It leaves out caching, and the tokens that the model writes. |
+| beat, guess | The same team shape: 63 of 100 against 35 on questions about companies, and 28 against 57 on planning, so +80.8% and −50.3%. | fact | supported | [Towards a Science of Scaling Agent Systems](https://arxiv.org/html/2512.08296v3): “Centralized reaches +80.8% (mean 0.631 vs. SAS 0.349)”, “Centralized declines to”. Both had “matched … total reasoning-token budget”. The scores are means from 0 to 1, and the lesson says them as so many of 100. |
+| beat | A team uses 3 to 10 times the tokens of one agent for the same job, and a better prompt for one agent did as well for some teams. | fact | supported | [Claude, multi-agent systems](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them): “typically use 3-10x more tokens than single-agent approaches for equivalent tasks”, “improved prompting on a single agent achieved equivalent results”. |
+| beat | LangGraph saves the state of a run, and does not hide the prompt. Some frameworks do. | fact | supported | [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview): “It does not abstract prompts or force a fixed agent architecture.” [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “extra layers of abstraction that can obscure the underlying prompts”. |
+| beat | After a handoff, the other agent has the chat. | fact | supported | [OpenAI Agents SDK, multiple agents](https://openai.github.io/openai-agents-python/multi_agent/): “that specialist stays active until another handoff or the end of the run”. |
+
+Conditions of these measurements:
+- `qwen3.5:2b` in Ollama 0.40.23, `temperature` 0, `seed` 1, `num_ctx` 8192, one run for each message, at most 10 steps. At most 400 output tokens in a reply, and 1,500 with thinking.
+- Each condition got the same 60 messages, with the same words for the rules. The prompts were tried on 12 other messages, and none was changed after a result on the 60. The system prompt also says: “When the rules allow what the customer asks for, do it at once and do not ask for a yes.”
+- The owner check was on in every condition. The orders of 4 messages belong to somebody else, so nobody could do them, and `judge` leaves them out.
+- The agent did 17 wrong actions in all: the 16, and one with a wrong amount. The check stopped 17 calls.
+- A message is right when the shop did the right thing and the answer says nothing false. An AI agent read each answer and graded it against the shop. It knew the condition, and it wrote down its rule for “right” after it had read the answers of `steps-code`. A search for fixed words in the answers gives 35, 50, 29, 45 and 49 instead of 32, 46, 22, 35 and 47.
+- The prompts for “do the rules allow this?” and for the written answer are first versions. A better prompt may do better.
+- `steps-code-text` came last. We added it after we had read the false answers, and ran it on the same messages.
+- The team was tried with one question and six pages. The answer of the single call was not fully right either.
+- The last picture joins two runs: the fields of the first router, and the answer that code writes.
+- Five messages of the build and their fields are written by us. Its router sorts them all right, and ours did not: the lesson says so.
+- Not tested: a paid API, a larger model, a second run of each message, two agents that both act.
 
 ## Drills and projects
 

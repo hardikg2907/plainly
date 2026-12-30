@@ -273,3 +273,10 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
 | turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
 | ReAct | `agent`, in “How it works”: thought and action by turns | |
+| workflow | `workflow`: calls of a model and code, in an order that you wrote down. “Fixed steps” is the plain word for the same thing | pipeline, flow |
+| router | `workflow`: a first step that sends a request to the steps that fit. `choose` has model routing, which picks a model | classifier (for this step) |
+| parallelization | `workflow`: several calls at the same time, for parts that do not need each other | |
+| evaluator-optimizer | `workflow`, a popover: a check that sends work back, with a limit | |
+| lead, orchestrator | `workflow`: the agent that gives out tasks to subagents | manager, boss |
+| subagent | `workflow`: an agent with its own context and one task, which gives back a short text | worker, child |
+| handoff | `workflow`, in “How it works”: another agent takes over the chat | transfer |
