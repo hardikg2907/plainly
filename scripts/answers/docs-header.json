@@ -1,0 +1,1246 @@
+[
+ {
+  "size": 40,
+  "variant": "raw / pypdf",
+  "pieces": 9,
+  "right_page_top3": 29,
+  "n": 38,
+  "places_taken_by_handbook": 4,
+  "rows": [
+   {
+    "q": "My parcel never showed up",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I get my cash back?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Deskly customer care - delivery, refunds, returns and guarantee - internal handbook\nLost return parcel\nIf a return gets lost, the courier receipt is enough. We pay the money back without\nwaiting for the parcel.\nRepeated faults\nAfter two repairs of the same fault, the customer can choose to get the money back in"
+    ]
+   },
+   {
+    "q": "The app keeps logging me out",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How do I pay in parts?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "I opened the earbuds. How many days do I have to return them?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Screw bags go out as a letter on the same day. No order number is needed if the customer\nnames the product.\nQuestions about an order, a refund or a repair? Ask the team lead. Do not forward this file. Page 2 of 5"
+    ]
+   },
+   {
+    "q": "My lamp stopped working after a year",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Deskly customer care - delivery, refunds, returns and guarantee - internal handbook\nBroken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part."
+    ]
+   },
+   {
+    "q": "I bought the wrong thing and it has not left yet",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How much is delivery for a small order?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Do you ship to Nepal?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How heavy can one parcel be?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I change an RX-7?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Deskly customer care - delivery, refunds, returns and guarantee - internal handbook\nBroken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part."
+    ]
+   },
+   {
+    "q": "Is SKU-4471 in stock?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "When do you get SKU-4417 again?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Is the 4741 lamp available?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-209 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-169 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-357 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-339 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-160 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-664 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-706 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-174 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-548 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-365 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-648 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-945 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-542 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-822 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-387 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-428 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-888 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-616 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-879 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-551 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-988 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-607 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-658 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-781 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   }
+  ]
+ },
+ {
+  "size": 40,
+  "variant": "repaired (repeated lines out)",
+  "pieces": 6,
+  "right_page_top3": 29,
+  "n": 38,
+  "places_taken_by_handbook": 5,
+  "rows": [
+   {
+    "q": "My parcel never showed up",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I get my cash back?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: before the repair started.\nLost return parcel\nIf a return gets lost, the courier receipt is enough. We pay the money back without\nwaiting for the parcel.\nRepeated faults\nAfter two repairs of the same fault, the customer can choose to get the money back in"
+    ]
+   },
+   {
+    "q": "The app keeps logging me out",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How do I pay in parts?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "I opened the earbuds. How many days do I have to return them?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: names the product.\nCourier damage\nWhen the box is torn, we open a claim with the courier. The customer gets the replacement\nbefore the claim ends.\nWrong colour sent\nWe send the right colour first. The customer then has 20 days to hand the wrong one to the"
+    ]
+   },
+   {
+    "q": "My lamp stopped working after a year",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Broken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack"
+    ]
+   },
+   {
+    "q": "I bought the wrong thing and it has not left yet",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How much is delivery for a small order?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Do you ship to Nepal?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How heavy can one parcel be?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: from a heavy load is not.\nChair gas lift\nA chair that sinks has a weak gas lift. We send a new lift within 7 working days. The\ncustomer keeps the old chair.\nMissing screws\nScrew bags go out as a letter on the same day. No order number is needed if the customer"
+    ]
+   },
+   {
+    "q": "Can I change an RX-7?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Broken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack"
+    ]
+   },
+   {
+    "q": "Is SKU-4471 in stock?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "When do you get SKU-4417 again?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Is the 4741 lamp available?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-209 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-169 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-357 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-339 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-160 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-664 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-706 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-174 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-548 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-365 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-648 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-945 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-542 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-822 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-387 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-428 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-888 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-616 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-879 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-551 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-988 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-607 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-658 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-781 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   }
+  ]
+ },
+ {
+  "size": 60,
+  "variant": "raw / pypdf",
+  "pieces": 7,
+  "right_page_top3": 29,
+  "n": 38,
+  "places_taken_by_handbook": 3,
+  "rows": [
+   {
+    "q": "My parcel never showed up",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I get my cash back?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "The app keeps logging me out",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How do I pay in parts?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "I opened the earbuds. How many days do I have to return them?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Courier damage\nWhen the box is torn, we open a claim with the courier. The customer gets the replacement\nbefore the claim ends.\nWrong colour sent\nWe send the right colour first. The customer then has 20 days to hand the wrong one to the\ncourier.\nQuestions about an order, a refund or a repair? Ask the team lead. Do not forward this file. Page 3 of 5"
+    ]
+   },
+   {
+    "q": "My lamp stopped working after a year",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Deskly customer care - delivery, refunds, returns and guarantee - internal handbook\nBroken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack"
+    ]
+   },
+   {
+    "q": "I bought the wrong thing and it has not left yet",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How much is delivery for a small order?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Do you ship to Nepal?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How heavy can one parcel be?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I change an RX-7?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Repeated faults\nAfter two repairs of the same fault, the customer can choose to get the money back in\nfull.\nQuestions about an order, a refund or a repair? Ask the team lead. Do not forward this file. Page 5 of 5"
+    ]
+   },
+   {
+    "q": "Is SKU-4471 in stock?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "When do you get SKU-4417 again?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Is the 4741 lamp available?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-209 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-169 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-357 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-339 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-160 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-664 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-706 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-174 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-548 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-365 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-648 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-945 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-542 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-822 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-387 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-428 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-888 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-616 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-879 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-551 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-988 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-607 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-658 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-781 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   }
+  ]
+ },
+ {
+  "size": 60,
+  "variant": "repaired (repeated lines out)",
+  "pieces": 5,
+  "right_page_top3": 29,
+  "n": 38,
+  "places_taken_by_handbook": 4,
+  "rows": [
+   {
+    "q": "My parcel never showed up",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I get my cash back?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "The app keeps logging me out",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How do I pay in parts?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "I opened the earbuds. How many days do I have to return them?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: A customer may use a local repair shop. We pay up to 55 euros, but only if we agreed\nbefore the repair started.\nLost return parcel\nIf a return gets lost, the courier receipt is enough. We pay the money back without\nwaiting for the parcel.\nRepeated faults\nAfter two repairs of the same fault, the customer can choose to get the money back in"
+    ]
+   },
+   {
+    "q": "My lamp stopped working after a year",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Broken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack\nfrom a heavy load is not."
+    ]
+   },
+   {
+    "q": "I bought the wrong thing and it has not left yet",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: before the claim ends.\nWrong colour sent\nWe send the right colour first. The customer then has 20 days to hand the wrong one to the\ncourier.\nGoodwill after the guarantee\nFor a fault that appears up to 3 months after the guarantee, a team lead may give store\ncredit of up to 40 euros.\nRepair by a local shop"
+    ]
+   },
+   {
+    "q": "How much is delivery for a small order?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Do you ship to Nepal?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How heavy can one parcel be?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I change an RX-7?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Broken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack\nfrom a heavy load is not."
+    ]
+   },
+   {
+    "q": "Is SKU-4471 in stock?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "When do you get SKU-4417 again?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Is the 4741 lamp available?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-209 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-169 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-357 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-339 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-160 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-664 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-706 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-174 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-548 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-365 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-648 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-945 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-542 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-822 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-387 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-428 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-888 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-616 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-879 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-551 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-988 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-607 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-658 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-781 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   }
+  ]
+ },
+ {
+  "size": 100,
+  "variant": "raw / pypdf",
+  "pieces": 4,
+  "right_page_top3": 29,
+  "n": 38,
+  "places_taken_by_handbook": 2,
+  "rows": [
+   {
+    "q": "My parcel never showed up",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I get my cash back?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "The app keeps logging me out",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How do I pay in parts?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "I opened the earbuds. How many days do I have to return them?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "My lamp stopped working after a year",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Deskly customer care - delivery, refunds, returns and guarantee - internal handbook\nBroken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack\nfrom a heavy load is not.\nQuestions about an order, a refund or a repair? Ask the team lead. Do not forward this file. Page 1 of 5\nDeskly customer care - delivery, refunds, returns and guarantee - internal handbook"
+    ]
+   },
+   {
+    "q": "I bought the wrong thing and it has not left yet",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How much is delivery for a small order?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Do you ship to Nepal?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How heavy can one parcel be?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I change an RX-7?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Deskly customer care - delivery, refunds, returns and guarantee - internal handbook\nBroken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack\nfrom a heavy load is not.\nQuestions about an order, a refund or a repair? Ask the team lead. Do not forward this file. Page 1 of 5\nDeskly customer care - delivery, refunds, returns and guarantee - internal handbook"
+    ]
+   },
+   {
+    "q": "Is SKU-4471 in stock?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "When do you get SKU-4417 again?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Is the 4741 lamp available?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-209 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-169 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-357 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-339 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-160 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-664 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-706 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-174 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-548 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-365 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-648 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-945 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-542 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-822 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-387 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-428 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-888 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-616 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-879 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-551 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-988 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-607 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-658 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-781 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   }
+  ]
+ },
+ {
+  "size": 100,
+  "variant": "repaired (repeated lines out)",
+  "pieces": 3,
+  "right_page_top3": 29,
+  "n": 38,
+  "places_taken_by_handbook": 4,
+  "rows": [
+   {
+    "q": "My parcel never showed up",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I get my cash back?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: before the repair started.\nLost return parcel\nIf a return gets lost, the courier receipt is enough. We pay the money back without\nwaiting for the parcel.\nRepeated faults\nAfter two repairs of the same fault, the customer can choose to get the money back in\nfull."
+    ]
+   },
+   {
+    "q": "The app keeps logging me out",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How do I pay in parts?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "I opened the earbuds. How many days do I have to return them?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: names the product.\nCourier damage\nWhen the box is torn, we open a claim with the courier. The customer gets the replacement\nbefore the claim ends.\nWrong colour sent\nWe send the right colour first. The customer then has 20 days to hand the wrong one to the\ncourier.\nGoodwill after the guarantee\nFor a fault that appears up to 3 months after the guarantee, a team lead may give store\ncredit of up to 40 euros.\nRepair by a local shop\nA customer may use a local repair shop. We pay up to 55 euros, but only if we agreed"
+    ]
+   },
+   {
+    "q": "My lamp stopped working after a year",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Broken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack\nfrom a heavy load is not.\nChair gas lift\nA chair that sinks has a weak gas lift. We send a new lift within 7 working days. The\ncustomer keeps the old chair.\nMissing screws\nScrew bags go out as a letter on the same day. No order number is needed if the customer"
+    ]
+   },
+   {
+    "q": "I bought the wrong thing and it has not left yet",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How much is delivery for a small order?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Do you ship to Nepal?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "How heavy can one parcel be?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Can I change an RX-7?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": [
+     "title: Repair and returns handbook | text: Broken lamp switch\nIf a lamp switch fails in the first year, we send a new switch. The customer can fit it\nwith one screwdriver. We do not ask for the old part.\nCracked desk top\nAsk for a photo that shows the whole desk. A crack from the factory is replaced. A crack\nfrom a heavy load is not.\nChair gas lift\nA chair that sinks has a weak gas lift. We send a new lift within 7 working days. The\ncustomer keeps the old chair.\nMissing screws\nScrew bags go out as a letter on the same day. No order number is needed if the customer"
+    ]
+   },
+   {
+    "q": "Is SKU-4471 in stock?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "When do you get SKU-4417 again?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "Is the 4741 lamp available?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-209 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-169 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-357 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-339 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-160 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-664 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-706 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-174 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-548 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-365 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-648 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-945 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-542 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-822 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-387 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-428 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-888 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-616 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-879 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-551 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-988 mean?",
+    "page_in_top3": true,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-607 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-658 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   },
+   {
+    "q": "What does E-781 mean?",
+    "page_in_top3": false,
+    "handbook_pieces_in_top3": []
+   }
+  ]
+ }
+]
