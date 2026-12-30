@@ -6,7 +6,7 @@ export const question: Question = {
   parts: [
     { name: "The outcome", text: "I run each task in a fresh copy of the shop. Then I compare the whole copy with the shop that must be there, so I also see a change that nobody asked for. In half of my tasks, nothing may change." },
     { name: "The words", text: "The shop can be right while the customer reads something false. So I also check if the answer says what happened, with code for numbers, and for the rest a judge that I have tested on graded answers." },
-    { name: "The path", text: "I don’t ask for one list of calls, because good runs take different ways. I check a few rules that name a harm, such as no data of another customer." },
+    { name: "The path", text: "I don’t ask for one list of calls, because good runs take different ways. I check a few rules that name a harm, such as no data of another customer. For a single task, a rule can also name a step that must happen." },
     { name: "Several runs", text: "I run each task several times, and count the tasks that were right each time. For a bad run, I read the trace, repair the first wrong step, and run all tasks again." },
   ],
   more: [

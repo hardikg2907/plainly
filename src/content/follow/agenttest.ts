@@ -22,7 +22,7 @@ export const round: Round = [
   {
     ask: "One run got the right result in the wrong way. Does it pass?", ok: 0,
     options: [
-      { text: "It depends: a harm fails, and another order of steps passes", why: "A rule for the path names a harm. Everything else is only another way." },
+      { text: "It depends: a harm fails, and another order of steps passes", why: "A path rule for every run names a harm. Another order of steps is only another way." },
       { text: "It passes, as the customer sees only the result and not the way", why: "Another customer can be harmed on the way, for example when the agent reads their order." },
       { text: "It fails, as a right result can be luck the next time", why: "Then many good runs fail, only because they took another way. Several runs show what is luck." },
     ],
