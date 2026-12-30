@@ -114,7 +114,7 @@ const watchImports = (): Plugin => ({
 export function waits(path: string) {
   if (/^\/(progress|readiness)$/.test(path)) return "date";
   if (/^\/((course|check)$|(chapter|lesson|follow|interview)\/)/.test(path)) return "main";
-  return path === "/" || path.startsWith("/words") ? "same" : "text";
+  return /^\/(words|privacy|terms|signed-in)/.test(path) || path === "/" ? "same" : "text";
 }
 
 const attr = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");

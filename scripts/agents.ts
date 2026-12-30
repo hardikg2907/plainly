@@ -13,6 +13,7 @@ import type { BuildTest, Drill, Lesson, Link, Panel, Round } from "../src/conten
 import { WORDS, wordOf } from "../src/content/words.ts";
 import { correctText, mixed, optionOrder } from "../src/lesson/logic.ts";
 import { NAMES } from "../src/lesson/pipe-layout.ts";
+import { LOGIN } from "../src/lib/login.ts";
 import { data, placeOf, rank, titleOf } from "../src/lib/search.ts";
 import { parse, type Part, plain } from "../src/lib/markup.ts";
 
@@ -39,6 +40,7 @@ export const PATHS: string[] = [
   ...PROJECTS.map((p) => `/build/${p.id}`),
   "/words",
   ...WORDS.map((w) => `/words/${w.id}`),
+  ...(LOGIN ? ["/privacy", "/terms", "/signed-in"] : []),
 ];
 
 export interface Meta { title: string; description: string; robots?: "noindex"; same?: string }
@@ -105,6 +107,9 @@ export function metaOf(path: string): Meta {
       const w = wordOf(id)!;
       return { title: "Words", description: short(`${w.name}: ${w.text}`), same: "/words" };
     }
+    case "privacy": return { title: "Privacy", description: "What Plainly saves when you sign in, where it is kept, how long, and how to export or delete it." };
+    case "terms": return { title: "Terms", description: "The few rules for using Plainly and its optional sign-in." };
+    case "signed-in": return { title: "Signing in", description: "The page that you see after you sign in with Google.", robots: "noindex" };
     default: throw new Error(`No data for ${path}`);
   }
 }

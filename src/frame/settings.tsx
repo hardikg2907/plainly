@@ -20,7 +20,7 @@ export default function Settings({ ask, open, onOpenChange, onClosed }: PanelPro
         <SoundChoice />
         <StudyDays />
         <SaveWarning />
-        <SavedData clearing={ask === "start-over"} onCleared={() => onOpenChange(false)} />
+        <SavedData clearing={ask === "start-over"} signingOut={ask === "sign-out"} onCleared={() => onOpenChange(false)} />
         <section aria-labelledby="keys-title" className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="keys-title" className="type-section">Keys</h2>

@@ -1,5 +1,6 @@
 import { CheckIcon, CircleCheckIcon } from "lucide-react";
 import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
+import { BoxNotes } from "@/account/box-notes";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import type { BuildPart, BuildStep } from "@/content/types";
@@ -271,6 +272,7 @@ function Finished({ lesson, step, parts, gaps, save, python, moved, ran, onRan }
             <Editor value={code} badLine={null} onRun={() => void run()} onChange={setCode} run={keysOf("Enter")} runs="runs the code" label={step.given ? "Your code: you can change it" : undefined} />
           </div>
         </form>
+        <BoxNotes name={`work.${lesson}.${step.id}.done`} start={first} />
         <div className="flex min-h-9 flex-wrap items-center gap-2.5">
           {ran ? <Button variant="outline" size="sm" aria-disabled={python.busy} onClick={() => void run()}>Run it again</Button> : null}
           {code === first ? null : <Button variant="ghost" size="sm" onClick={() => { setCode(first); focusNext(); }}>Put the first code back</Button>}
