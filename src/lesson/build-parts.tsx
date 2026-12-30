@@ -289,7 +289,7 @@ function Output({ out, miss }: { out: Outcome; miss?: string }) {
   if (out === "crashed") return <Verdict right={false} title="Python stopped working.">We started it again. Your code is still here.</Verdict>;
   return (
     <div className="flex flex-col gap-3">
-      {out.printed ? <div><p className="type-label mb-1 font-semibold text-muted-foreground">What came out</p><pre className="max-h-60 overflow-auto rounded-[0.625rem] border bg-background px-4 py-3 font-mono text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{out.printed.trimEnd()}</pre></div> : null}
+      {out.printed ? <div><p className="type-label mb-1 font-semibold text-muted-foreground">What came out</p><pre className="max-h-[min(36rem,75vh)] overflow-auto rounded-[0.625rem] border bg-background px-4 py-3 font-mono text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{out.printed.trimEnd()}</pre></div> : null}
       {out.error ? <Verdict right={false} title="Your code stopped with a mistake."><RichText text={miss && out.error.text.startsWith("KeyError") ? miss : plainError(out.error.text)} /><span className="type-label mt-1.5 block wrap-anywhere text-muted-foreground">Python says: <span className="font-mono">{say(out.error)}</span></span></Verdict> : out.printed ? null : <p>Your code ran, and it printed nothing. <code className="font-mono text-sm">print(…)</code> shows a value.</p>}
     </div>
   );

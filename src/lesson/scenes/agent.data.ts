@@ -15,6 +15,8 @@ export const FORTY = data.forty;
 export const QUERIES = data.queries;
 /** The calls of a right run that opens one page twice. */
 export const TWICE = data.twice as unknown as { tool: string; input: Record<string, string> }[];
+/** What was broken for the requests with a broken tool, and for how many of them. */
+export const BROKEN = data.broken;
 /** For each call of the slow run: did its result come for the first time? */
 export const FRESH = data.fresh;
 /** The requests for a new address after "We do not know if the address changed". */

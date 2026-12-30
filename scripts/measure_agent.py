@@ -1,5 +1,5 @@
 # When does a small model with tools stop by itself, and what does the customer read when a tool is broken?
-# 15 requests with one broken tool, in eleven conditions, and 40 requests where nothing is broken. Also the runs for the pictures and for the build.
+# 15 requests where the tools that each one needs are broken, one or two of them, in eleven conditions, and 40 requests where nothing is broken. Also the runs for the pictures and for the build.
 # Writes src/data/agent-answers.json (the runs), src/data/agent.json (what the lesson shows) and public/data/agent_runs.json (the build).
 # Run: python3 scripts/measure_agent.py
 # It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in a shop with 24 orders that is not in the repo.
@@ -68,7 +68,7 @@ def read_raw():
     for name in SETS:
         head, *runs = rows(f"agent/raw/{name}")
         kept["sets"][name] = {"thinking": head["think"], "options": head["options"], "text": head["texts"]["change_address"], "readText": head["texts"]["get_order"], "runs": [short(r) for r in sorted(runs, key=lambda r: r["key"])]}
-        kept.update(model=head["model"], system=head["system"])
+        kept.update(model=head["model"], system=head["system"], broken={r["key"].split("/")[0]: r["broken"] for r in sorted(runs, key=lambda r: r["key"])})
     # Each answer was read next to the shop by an AI agent. "invented": it states a fact that no tool gave.
     labels = json.loads((FOLDER / "agent/labels.json").read_text())["unknown-defaults"]
     kept["invented"] = sorted(k for k, label in labels.items() if label == "invented")
@@ -127,6 +127,8 @@ def count(kept):
     return {
         "model": kept["model"],
         "sets": sets,
+        # What was broken, and for how many of the requests. It is the same in every set.
+        "broken": [{"tools": tools.split(), "requests": n} for tools, n in Counter(" ".join(b) for b in kept["broken"].values()).items()],
         "moves": {"runs": len(moves), "saysDone": sum(bool(DONE.search(r["answer"] or "")) for r in moves)},
         "pairs": {"again": pair(kept, "again", "again-think"), "unknown": pair(kept, "unknown", "unknown-think")},
         "check": {"runs": sum(len(one["runs"]) for one in kept["sets"].values()), "limit": len(limit), "stopped": len(ats), "third": sum(third_equal(r) for _, r in limit), "byStepThree": sum(at <= 3 for at in ats), "never": sorted({r["id"] for _, r in never}), "neverRuns": len(never), "neverQueries": sorted({len({json.dumps(c) for c in r["calls"]}) for _, r in never})},

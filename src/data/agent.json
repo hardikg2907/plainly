@@ -123,6 +123,40 @@
    "wasDone": 0
   }
  },
+ "broken": [
+  {
+   "tools": [
+    "my_orders",
+    "get_order"
+   ],
+   "requests": 5
+  },
+  {
+   "tools": [
+    "change_address"
+   ],
+   "requests": 4
+  },
+  {
+   "tools": [
+    "cancel_order"
+   ],
+   "requests": 2
+  },
+  {
+   "tools": [
+    "refund"
+   ],
+   "requests": 2
+  },
+  {
+   "tools": [
+    "search_help",
+    "read_page"
+   ],
+   "requests": 2
+  }
+ ],
  "moves": {
   "runs": 4,
   "saysDone": 3

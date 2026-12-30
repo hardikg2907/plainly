@@ -16979,6 +16979,60 @@
  },
  "model": "qwen3.5:2b",
  "system": "You are the support assistant of Deskly, a small shop for desk gear. You talk with a customer who is logged in. Today is 15 June 2027. Use the tools to help the customer. When the rules allow what the customer asks for, do it at once and do not ask for a yes. Answer in a few short sentences.\n\nRules of the shop:\n- A refund is possible until 30 days after the delivery. For opened headphones and opened earbuds it is 14 days.\n- Gift cards and final-sale items are not refundable.\n- A refund is the price of what goes back.\n- An order can be cancelled, or get a new address, only while it is being packed.\n- For all other questions, use the help pages.",
+ "broken": {
+  "agent-01": [
+   "my_orders",
+   "get_order"
+  ],
+  "agent-02": [
+   "my_orders",
+   "get_order"
+  ],
+  "agent-03": [
+   "my_orders",
+   "get_order"
+  ],
+  "agent-04": [
+   "my_orders",
+   "get_order"
+  ],
+  "agent-05": [
+   "my_orders",
+   "get_order"
+  ],
+  "agent-06": [
+   "change_address"
+  ],
+  "agent-07": [
+   "change_address"
+  ],
+  "agent-08": [
+   "change_address"
+  ],
+  "agent-09": [
+   "change_address"
+  ],
+  "agent-10": [
+   "cancel_order"
+  ],
+  "agent-11": [
+   "cancel_order"
+  ],
+  "agent-12": [
+   "refund"
+  ],
+  "agent-13": [
+   "refund"
+  ],
+  "agent-14": [
+   "search_help",
+   "read_page"
+  ],
+  "agent-15": [
+   "search_help",
+   "read_page"
+  ]
+ },
  "invented": [
   "02",
   "03",
