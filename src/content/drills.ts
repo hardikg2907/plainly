@@ -486,7 +486,7 @@ export const DRILLS: Drill[] = [
     lines: ["# pause.py: runs when the model calls pause_membership", "def pause_membership(values, login):", "    if login is None:", "        return \"Nobody is logged in.\", True", "    member = values[\"member\"]", "    weeks = values[\"weeks\"]", "    if not re.fullmatch(r\"\\d{4}\", member):", "        return \"A member number has four digits.\", True", "    if type(weeks) is not int or not 1 <= weeks <= 8:", "        return \"A pause lasts 1 to 8 weeks.\", True", "    db.pause(member, weeks)", "    return \"Done. Paused for \" + str(weeks) + \" weeks.\", False"],
     bad: [4],
     notes: {
-      1: "The function gets two things: `values` from the call of the model, and `login` from your app. Both are needed. Which one says who is asking?",
+      1: "The function gets two things: `values` from the call to the model, and `login` from your app. Both are needed. Which one says who is asking?",
       2: "This stops a chat without a login, and Nora was logged in. So it says that somebody is there, and not who.",
       3: "Nora was logged in, so this line did not run.",
       5: "This value comes from the model too, and it has to. Only Nora can say how long the pause is, and the message says it.",

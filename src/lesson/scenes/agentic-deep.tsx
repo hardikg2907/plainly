@@ -53,6 +53,7 @@ export function AgenticSearch({ at }: { at: number }) {
   if (at === 3) return (
     <Stay tall="20em">
       {ana(true)}
+      <Small className="self-start">steps 1 to 3, as before</Small>
       <Steps rows={[{ n: 4, call: callOf(fjord, 4), result: "this page" }]} />
       <Page page={PAGES["motor-m-18"]} marks={[{ find: "282 kg", tone: "here" }]} />
       <Small>Step 5 is the answer. {OFF}</Small>
@@ -154,7 +155,7 @@ const NONE = EASY.noPage - EASY.noPageRight - EASY.noPageFalse;
 const Lane = ({ name, steps, end }: { name: string; steps: number; end: ReactNode }) => (
   <div className="w-full text-left">
     <p className="t-small mb-[0.2em] flex justify-between gap-[0.6em]"><b className="font-semibold">{name}</b><span>{end}</span></p>
-    <div aria-hidden="true" className="grid grid-cols-10 gap-[0.2em]">{range(10).map((i) => <span key={i} className={cn("sc-in t-small grid h-[1.7em] place-items-center rounded-[0.22em] border", i < steps ? "border-foreground bg-foreground font-semibold text-background" : "border-muted-foreground")} style={wait(i * 70)}>{i + 1}</span>)}</div>
+    <div aria-hidden="true" className="grid grid-cols-10 gap-[0.2em]">{range(10).map((i) => <span key={i} className={cn("sc-in t-small grid h-[1.7em] place-items-center rounded-[0.22em] border", i < steps ? "border-foreground bg-foreground font-semibold text-background" : "border-dashed border-muted-foreground")} style={wait(i * 70)}>{i + 1}</span>)}</div>
   </div>
 );
 export function AgenticEarly({ at }: { at: number }) {
@@ -192,6 +193,7 @@ export function AgenticEarly({ at }: { at: number }) {
         <Lane name="Ben’s run" steps={3} end="ends by itself at step 3" />
         <span aria-hidden="true" className="sc-fade absolute inset-y-0 -right-[0.35em] w-[3px] bg-foreground" style={wait(700)} />
       </div>
+      <Small>Ben’s run. {OFF}</Small>
     </Stay>
   );
   if (at === 4) return (
@@ -294,7 +296,7 @@ export function AgenticCheck({ at }: { at: number }) {
   return (
     <Stay tall="19em">
       <Title className="!mb-0">Three checks, before an answer goes out</Title>
-      <Checks found={["No page was opened"]} />
+      <Checks found={[CHECK[0]]} />
       <Dashed ms={300} className="w-full"><span className="t-small block font-normal">opened pages in the trace</span>none</Dashed>
       <Small>Then the answer goes back, and checks 2 and 3 have nothing to compare</Small>
     </Stay>
@@ -318,15 +320,17 @@ const Leaves = ({ children }: { children: ReactNode }) => <span className="flex 
 const Score = ({ name, right, calls }: { name: string; right: number; calls: number }) => <p className="flex items-baseline justify-between gap-[0.6em]"><b className="font-semibold">{name}</b><span className="t-small"><b className="font-semibold">{right}</b> right, <b className="font-semibold">{calls}</b> more calls</span></p>;
 export function AgenticBack({ at }: { at: number }) {
   if (at === 0) return (
-    <Stay tall="20em">
+    <Stay tall="20em" className="max-[899px]:!gap-0">
       <Chat name="Ben"><Message>{nord.question}</Message><NoAnswer /></Chat>
       <Stage way="right" label="sent back" on="code" />
-      <InCode><Checks only={2} found={[true, true, "G-72 was not looked up"]} /><Card tag="your code writes to the model" on><p className="t-small">“{whole(noteOf(nord))}”</p></Card></InCode>
+      <InCode className="max-[899px]:gap-[0.1em]"><Checks only={2} found={[true, true, "G-72 was not looked up"]} /><Card tag="your code writes to the model" on><p className="t-small max-[899px]:leading-tight">“{whole(noteOf(nord))}”</p></Card></InCode>
+      <Small>Ben’s run. {OFF}</Small>
     </Stay>
   );
   if (at === 1) return (
-    <Stay tall="20em">
+    <Stay tall="20em" className="max-[899px]:!gap-[0.1em]">
       <Chat name="Ben"><Message>{nord.question}</Message><Answer text={lastOf(nord)} marks={[{ find: "156 kg", tone: "ok" }]} ms={900} /></Chat>
+      <Small className="self-start">steps 1 to 3, as before</Small>
       <Steps rows={[{ n: 4, call: callOf(nord, 4), result: "5 titles", ms: 0 }, { n: 5, call: callOf(nord, 5), result: "“... up to 156 kg.”", ms: 250 }, { n: 6, say: "the answer", ms: 500 }]} />
       <Slot className="flex items-center gap-[0.4em]" ms={700}>the three checks find nothing<SignIcon sign="ok" /></Slot>
       <Small>{OFF}</Small>
@@ -439,6 +443,7 @@ export function AgenticWhole({ at }: { at: number }) {
 }
 
 /* ---------- the search below an agent ---------- */
+const STUDY_2026 = <Small>A study from 2026, 150 questions. Not our agent.</Small>;
 const POINTS = { small: [["the agent that opens files", 87.1], ["one keyword search", 81.3]], large: [["the agent that opens files", 36.9], ["one keyword search", 54.8]] } as const;
 const Points = ({ rows, lit }: { rows: readonly (readonly [string, number])[]; lit?: number }) => <div className="w-full text-left"><Bars label="9em" room="2.6em" thick="1.2em" gap="0.4em" step={120} track rows={rows.map(([label, value], i) => ({ label, value: value / 100, text: value.toFixed(1), tone: i === lit ? "ink" : "quiet", strong: i === lit }))} /></div>;
 export function AgenticWhy({ at }: { at: number }) {
@@ -446,7 +451,8 @@ export function AgenticWhy({ at }: { at: number }) {
     <Stay tall="18em">
       <p className="self-start font-semibold">about 1,000 documents</p><Points rows={POINTS.small} />
       <p className="mt-[0.5em] self-start font-semibold">about 500,000 documents</p><Points rows={POINTS.large} lit={0} />
-      <Small>Points of 100, for 150 questions. A wrong answer gets 0, and a right one gets points for its facts</Small>
+      <Small>Points of 100: a wrong answer gets 0, a right one gets points for its facts</Small>
+      {STUDY_2026}
     </Stay>
   );
   return (
@@ -455,6 +461,7 @@ export function AgenticWhy({ at }: { at: number }) {
       <Points rows={[...POINTS.large, ["the agent with this search", 69.4]]} lit={2} />
       <p className="mt-[0.5em] self-start font-semibold">tokens for one question</p>
       <div className="w-full text-left"><Bars label="9em" room="4.8em" thick="1.2em" gap="0.4em" track rows={[{ label: "one keyword search", value: 5.8 / 101, text: "5,800", tone: "quiet" }, { label: "the agent with this search", value: 1, text: "101,000", tone: "ink", strong: true }]} /></div>
+      {STUDY_2026}
     </Stay>
   );
 }
@@ -502,6 +509,7 @@ export function AgenticHand({ at }: { at: number }) {
           <div key={label} className={cn("sc-in grid place-items-center gap-[0.25em] rounded-lg border bg-card px-[0.4em] py-[0.5em]", !i && LIT)} style={wait(200 + i * 300)}><Small>the label</Small><p className="font-semibold">{label}</p><ArrowDownIcon aria-hidden="true" className="size-[1.1em]" /><p className="t-small font-semibold">{way}</p><p className="t-small flex items-center gap-[0.3em]">{end}<SignIcon sign={sign} /></p></div>
         ))}
       </div>
+      <Small>{OFF}</Small>
     </Stay>
   );
 }
@@ -536,7 +544,7 @@ export function AgenticPrompt({ at }: { at: number }) {
     <Stay tall="19em">
       <Message>How many working days does a bank need at most to show a refund?</Message>
       <Answer label="our agent, with the rule" text={RULED.bank} marks={[{ find: "30 working days", tone: "bad" }, { find: "14 working days", tone: "bad" }]} />
-      <Checks only={0} found={["No page was opened"]} ms={300} />
+      <Checks only={0} found={[CHECK[0]]} ms={300} />
       <Page page={PAGES["refund-policy"]} only={["How the money comes back"]} tag="never opened" marks={[{ find: "3 to 7 working days", tone: "here" }]} className={MISSING} />
       <Small>{OFF}</Small>
     </Stay>
@@ -545,12 +553,12 @@ export function AgenticPrompt({ at }: { at: number }) {
     <Stay tall="19em">
       <Title className="!mb-0">The change in right answers, in points</Title>
       <div className="grid w-full gap-[0.7em] text-left">{STUDY.map(([name, , rule, check], i) => <div key={name} className="grid gap-[0.25em] rounded-lg border bg-panel px-[0.7em] py-[0.45em]"><p className="font-semibold">{name}</p><Change name="the rule" value={rule} ms={i * 250} on /><Change name="the check" value={check} ms={i * 250 + 100} /></div>)}</div>
-      <Small>Three sets of 1,000 questions, gpt-5-mini with little thinking. The line is no change</Small>
+      <Small>A study from 2026: three sets of 1,000 questions, gpt-5-mini with little thinking. The line is no change</Small>
     </Stay>
   );
   if (at === 3) return (
     <Stay tall="19em" className="!gap-[0.3em]">
-      <Title className="!mb-0">gpt-5-mini, right answers of 100</Title>
+      <Title className="!mb-0">A study from 2026: gpt-5-mini, right of 100</Title>
       {STUDY.map(([name, few, , check, more], i) => <div key={name} className="w-full text-left"><p className="t-small"><b className="font-semibold">{name}</b>, 1,000 questions</p><Bars track="beside" label="8.4em" room="2.2em" thick="0.8em" gap="0.1em" ms={i * 150} step={60} rows={([["little thinking", few], ["and the check", few + check], ["more thinking", more]] as const).map(([label, value], k) => ({ label: <span className="t-small">{label}</span>, value: value / 100, text: <span className="t-small">{Math.round(value)}</span>, tone: k === 2 ? "ink" : "quiet", strong: k === 2 }))} /></div>)}
       <p className={cn("t-small w-full rounded-md px-[0.6em] py-[0.25em] text-left", LIT)}>the check with more thinking, 100 questions each: {STUDY.map(([name, , , , , x], i) => <Fragment key={name}>{i ? ", " : ""}<span className="whitespace-nowrap">{name} <b className="font-semibold">{x ? signed(x, 0) : 0}</b></span></Fragment>)} points</p>
     </Stay>
@@ -598,12 +606,13 @@ export function AgenticLate({ at }: { at: number }) {
 const Compared = ({ sign, children }: { sign: Sign; children: ReactNode }) => <p className="t-small flex items-center gap-[0.4em] self-center font-semibold"><span aria-hidden="true">↕</span>{children}<SignIcon sign={sign} /></p>;
 export function AgenticBlind({ at }: { at: number }) {
   if (at === 0) return (
-    <Stay tall="20em" className="!gap-[0.35em]">
+    <Stay tall="20em" className="!gap-[0.35em] max-[899px]:!gap-[0.05em]">
       <Message>{late.question}</Message>
       <Compared sign="ask">nobody compares these two</Compared>
       <Answer label="the answer" text={lastOf(late)} className="!self-stretch" />
       <Compared sign="ok">30 and 14 stand on the page</Compared>
       <Page page={PAGES["refund-policy"].replace("We count from the day the courier marks the order as delivered.", "...")} only={["How long you have", "Opened items"]} tag="opened page" marks={[{ find: "30 days", tone: "here" }, { find: "14 days", tone: "here" }]} />
+      <Small>{OFF}</Small>
     </Stay>
   );
   if (at === 1) return (
@@ -611,6 +620,7 @@ export function AgenticBlind({ at }: { at: number }) {
       <Framed name="read together" on>
         <div className="grid gap-[0.4em]"><Message>{late.question}</Message><p className="t-small rounded-lg border bg-card px-[0.8em] py-[0.3em] text-left"><span className="text-muted-foreground">opened page: </span><b className="font-semibold">Refund policy</b></p><Answer label="the answer" text={lastOf(late)} /></div>
       </Framed>
+      <Small>{OFF}</Small>
       <div className="grid w-full grid-cols-2 gap-[0.6em]">{([[UserIcon, "a person", "a sample"], [GavelIcon, "an LLM judge", "more answers"]] as const).map(([Icon, who, what], i) => <div key={who} className="sc-in grid place-items-center rounded-lg border bg-card py-[0.5em]" style={wait(300 + i * 200)}><Icon aria-hidden="true" strokeWidth={1.8} className="size-[1.5em]" /><p className="font-semibold">{who}</p><p className="t-small">reads {what}</p></div>)}</div>
     </Stay>
   );

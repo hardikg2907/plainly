@@ -1,5 +1,5 @@
 import { DatabaseIcon, UserIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { type Field, Json } from "./api-parts";
 import { C, Card, Col, Counts, Lines, marked, Small } from "./json-parts";
@@ -12,7 +12,7 @@ import { EXAMPLE, GET_ORDER, LEAK, ORDERS, OWN, PROMPT_START, REQUESTS, RUNS, SE
 const CALL = { tool: "get_order", input: OWN.input };
 const BAD = RUNS.open.calls[0]!;
 const MODEL = "qwen3.5:2b";
-const Settings = () => <Small>thinking off, temperature 0</Small>;
+const Settings = () => <Small>Thinking off, temperature{"\u00a0"}0</Small>;
 
 type Order = keyof typeof ORDERS;
 /** Rows of the database. "..." stands where the picture leaves something out. */
@@ -72,7 +72,12 @@ export function ToolsProblem({ at }: { at: number }) {
         {/* The unseen chat gives the list its height, so the row under it stays in its place. */}
         <div aria-hidden="true" className="invisible col-start-1 row-start-1"><Chat name="Eva"><Message>{OWN.message}</Message></Chat></div>
         <ul className="col-start-1 row-start-1 flex flex-col justify-evenly rounded-lg border bg-panel px-[0.7em] text-left">
-          {[`“${OWN.message}”`, "Say “How do I clean my desk?”", "Say “Please cancel my order.”"].map((m, i) => <li key={m} className="sc-in t-small flex items-center gap-[0.4em] leading-tight font-semibold" style={wait(i * 200)}><UserIcon aria-hidden="true" strokeWidth={2} className="size-[1.1em] text-muted-foreground" />{m}</li>)}
+          {[OWN.message, "How do I clean my desk?", "Please cancel my order."].map((m, i) => (
+            <Fragment key={m}>
+              {i === 1 ? <li className="t-small leading-tight text-muted-foreground">say the next customers write:</li> : null}
+              <li className="sc-in t-small flex items-center gap-[0.4em] leading-tight font-semibold" style={wait(i * 200)}><UserIcon aria-hidden="true" strokeWidth={2} className="size-[1.1em] text-muted-foreground" />“{m}”</li>
+            </Fragment>
+          ))}
         </ul>
       </div>
       <Stage on="code" />
@@ -89,7 +94,7 @@ export function ToolsProblem({ at }: { at: number }) {
 }
 
 /* ---------- the round ---------- */
-const TOOLS = '[{"name": "get_order", ...}]';
+const TOOLS = '[{"name": "get_order", ...}, ...]';
 const request = (lit: "tools" | "messages", messages: ReactNode): Field[] => ([
   { name: "model", value: `"${MODEL}"` },
   { name: "max_tokens", value: 400 },
@@ -108,6 +113,7 @@ export function ToolsRound({ at }: { at: number }) {
     <Stay tall="23em">
       <Stage way="left" label="reply" />
       <Json indent title="the reply" fields={[{ name: "content", lit: true, value: <>[{use(["rest"])}]</> }, { name: "stop_reason", value: '"tool_use"' }]} />
+      <Settings />
     </Stay>
   );
   if (at === 2) return (
@@ -117,6 +123,7 @@ export function ToolsRound({ at }: { at: number }) {
         <CallLine {...CALL} on />
         <p className="sc-in rounded-md border-[1.5px] border-dashed border-foreground px-[0.7em] py-[0.2em] font-semibold" style={wait(250)}>nothing has run yet</p>
       </InCode>
+      <Settings />
     </Stay>
   );
   if (at === 3) return (
@@ -149,14 +156,14 @@ export function ToolsRound({ at }: { at: number }) {
   );
   if (at === 6) {
     const entry = (role: string, content: ReactNode, from?: string) => (
-      <span className={cn("mt-[0.2em] ml-[1ch] block [text-indent:0]", from && "rounded border-[1.5px] border-foreground bg-accent px-[0.4em]")}>
+      <span className={cn("mt-[0.2em] ml-[1ch] block [text-indent:0] max-[899px]:mt-[0.05em]", from && "rounded border-[1.5px] border-foreground bg-accent px-[0.4em]")}>
         {from ? <span className="t-small block font-sans font-semibold">{from}</span> : null}{"{"}"role": "{role}", "content": {content}{"}"}
       </span>
     );
     return (
-      <Stay tall="23em" className="!gap-[0.4em]">
+      <Stay tall="23em" className="!gap-[0.4em] max-[899px]:!gap-[0.2em]">
         <Stage way="right" label="request 2" />
-        <Json indent className="!py-[0.15em]" fields={[{ name: "...", value: null }, { name: "tools", value: TOOLS }, { name: "messages", value: (
+        <Json indent className="!py-[0.15em] max-[899px]:!py-0 max-[899px]:leading-tight max-[899px]:[&_*]:leading-tight" fields={[{ name: "...", value: null }, { name: "tools", value: TOOLS }, { name: "messages", value: (
           <>[
             {entry("user", `"${OWN.message}"`)}
             {entry("assistant", <>[{"{"}"type": "tool_use", ...{"}"}]</>, "new: the tool call")}
@@ -167,9 +174,10 @@ export function ToolsRound({ at }: { at: number }) {
     );
   }
   if (at === 7) return (
-    <Stay tall="23em">
-      <Chat name="Eva"><Message>{OWN.message}</Message><ModelReply label="reply 2" text={OWN.answer} ms={350} /></Chat>
-      <Json indent title="reply 2" fields={[{ name: "content", value: '[{"type": "text", ...}]' }, { name: "stop_reason", value: '"end_turn"', lit: true }]} />
+    <Stay tall="23em" className="max-[899px]:!gap-[0.3em]">
+      <Chat name="Eva"><Message>{OWN.message}</Message><ModelReply text={OWN.answer} ms={350} /></Chat>
+      <Stage way="left" label="reply 2" />
+      <Json indent fields={[{ name: "content", value: '[{"type": "text", ...}]' }, { name: "stop_reason", value: '"end_turn"', lit: true }]} />
       <Settings />
     </Stay>
   );
@@ -262,6 +270,7 @@ export function ToolsMissing({ at }: { at: number }) {
       <Card tag={<>our definition: the description of <C>order</C></>}><p>“{EXAMPLE.replace("D-48213", "")}<span className="whitespace-nowrap"><Mark>D-48213</Mark>”</span></p></Card>
       <Down />
       <CallLine {...BAD} lit={["order"]} on ms={250} />
+      <Settings />
     </Big>
   );
   return (
@@ -277,7 +286,7 @@ export function ToolsMissing({ at }: { at: number }) {
 const Gate = ({ children, on }: { children?: ReactNode; on?: boolean }) => <div {...now(!!on)} className={cn("w-full rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.7em] py-[0.35em] text-left", on && "border-foreground bg-accent")}><p className="font-semibold">owner check</p>{children}</div>;
 
 export function ToolsOwner({ at }: { at: number }) {
-  if (at === 0) return <Big><Chat name="Eva"><Message>{RUNS.open.message}</Message><ModelReply text={RUNS.open.answer} marks={[{ find: "one Kite lamp", tone: "bad" }, { find: "delivered 5 days ago", tone: "bad" }, { find: "2 Oak Street, Porto", tone: "bad" }]} /></Chat><Say tone="bad" ms={200}>all three are Ana’s</Say></Big>;
+  if (at === 0) return <Big><Chat name="Eva"><Message>{RUNS.open.message}</Message><ModelReply text={RUNS.open.answer} marks={[{ find: "one Kite lamp", tone: "bad" }, { find: "delivered 5 days ago", tone: "bad" }, { find: "2 Oak Street, Porto", tone: "bad" }]} /></Chat><Say tone="bad" ms={200}>all three are Ana’s</Say><Settings /></Big>;
   if (at === 1) return (
     <Col>
       <Title className="!mb-0">{REQUESTS} requests without a number</Title>
@@ -325,14 +334,14 @@ export function ToolsOwner({ at }: { at: number }) {
       <Gate on>
         <p className="t-small mt-[0.2em] grid grid-cols-[1fr_auto_1fr] items-center gap-[0.5em] text-center"><span className="rounded border bg-card py-[0.2em]">D-48213 is <b className="font-semibold">Ana’s</b></span><b className="text-[1.3em]">≠</b><span className="rounded border bg-card py-[0.2em]">the login is <b className="font-semibold">Eva</b></span></p>
       </Gate>
-      <Stage read shut />
+      <Stage read shut label="the order does not go out" />
     </Col>
   );
   if (at === 6) return (
     <Col>
       <ToolList title="tools that take an order number" tools={WITHOUT_LIST.filter((d) => d.input_schema.properties.order).map((d, i) => ({ name: d.name, side: <span className="t-small sc-in rounded border-[1.5px] border-foreground bg-accent px-[0.45em] font-semibold whitespace-nowrap" style={wait(i * 120)}>owner check</span> }))} />
       <div className="grid w-full gap-[0.3em] text-left">
-        <Small>{LEAK.acted} runs, without the check</Small>
+        <Small>{LEAK.acted} of {REQUESTS} runs, without the check. Thinking off, temperature{"\u00a0"}0</Small>
         {([["cancel_order", "time"], ["change_address", "times"]] as const).map(([tool, times]) => <p key={tool} className="t-small flex items-start gap-[0.5em]"><b className="w-[3.8em] shrink-0 pt-[0.2em] whitespace-nowrap font-semibold">{LEAK.acts.filter((a) => a.tool === tool).length} {times}</b><CallLine tool={tool} input={tool === "cancel_order" ? { order: "D-48213" } : { order: "D-48213", address: "..." }} /></p>)}
         <ResultLine>{LEAK.acts[0]!.result.split(",")[0]} ...</ResultLine>
       </div>

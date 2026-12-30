@@ -9,7 +9,6 @@ import { Arrow, Count, DatabaseBox, MONO } from "./tool-parts";
 // What both halves of the lesson on agent loops draw: the loop, the steps of a run, and the ways out of the loop.
 
 const LIT = "border-[1.5px] border-foreground bg-accent";
-export const ON = "thinking on, temperature 0";
 
 /**
  * The loop between your code and the model: out at the top, and back under it. The boxes stand where `Stage` has them.
@@ -52,7 +51,7 @@ export const Framed = ({ name, children, on }: { name: ReactNode; children: Reac
 );
 
 export interface StepRow { n: ReactNode; call?: { tool: string; input: Record<string, string> }; say?: ReactNode; result?: ReactNode; on?: boolean; old?: boolean; fresh?: boolean; ms?: number }
-const Fresh = ({ yes }: { yes: boolean }) => <i role="img" aria-label={yes ? "a new result" : "the same result as before"} className={cn("block size-[0.95em] shrink-0 rounded-[0.2em] border-[1.5px] border-foreground", yes ? "bg-foreground" : "border-dashed")} />;
+const Fresh = ({ yes }: { yes: boolean }) => <i role="img" aria-label={yes ? "a new result" : "the same result as before"} className={cn("block size-[0.95em] shrink-0 rounded-[0.2em] border-[1.5px] border-foreground", yes ? "bg-foreground" : "bg-foreground/35")} />;
 /** The marks behind the steps: did the result come for the first time? */
 export const FreshKey = () => <p className="t-small flex flex-wrap items-center gap-x-[1em] text-muted-foreground"><span className="flex items-center gap-[0.35em]"><Fresh yes /> a result for the first time</span><span className="flex items-center gap-[0.35em]"><Fresh yes={false} /> the same as before</span></p>;
 /** The steps of a run in one column: the number, the call and what came back. `say` is a step without a call, such as the answer. */
@@ -77,6 +76,6 @@ export const Steps = ({ rows, title, className }: { rows: StepRow[]; title?: Rea
 /** Two things next to each other, and under each other on a phone. The second keeps its room while it is not there. */
 export const Two = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn("grid w-full gap-[0.6em] min-[900px]:grid-cols-2 min-[900px]:gap-[1.4em]", className)}>{children}</div>;
 /** A wide picture that begins at the same height on every screen of its step. */
-export const Wide = ({ children }: { children: ReactNode }) => <div data-stay className="mx-auto flex min-h-[40vh] w-full max-w-[58em] flex-col gap-[0.6em] min-[900px]:min-h-[min(23em,64vh)] min-[900px]:text-[1.1em]">{children}</div>;
+export const Wide = ({ children, className }: { children: ReactNode; className?: string }) => <div data-stay className={cn("mx-auto flex min-h-[40vh] w-full max-w-[58em] flex-col gap-[0.6em] min-[900px]:min-h-[min(23em,64vh)] min-[900px]:text-[1.1em]", className)}>{children}</div>;
 /** What your code writes to the customer. It stands where a reply stands. */
-export const Closing = ({ text, ms }: { text: string; ms?: number }) => <div className="sc-in w-[92%] self-end rounded-xl rounded-br-[0.1875rem] border-[1.5px] border-foreground bg-accent px-[0.75em] py-[0.4em] text-left" style={wait(ms ?? 200)}><p className="t-small text-muted-foreground">written by your code</p><p>{text}</p></div>;
+export const Closing = ({ text, say, ms }: { text: string; say?: boolean; ms?: number }) => <div className="sc-in w-[92%] self-end rounded-xl rounded-br-[0.1875rem] border-[1.5px] border-foreground bg-accent px-[0.75em] py-[0.4em] text-left" style={wait(ms ?? 200)}><p className="t-small text-muted-foreground">written by your code{say ? ", say" : ""}</p><p>{text}</p></div>;

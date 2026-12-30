@@ -64,6 +64,14 @@ export function ContextClear({ at }: { at: number }) {
       <Step n={3} call={CALLS[2]} state="cleared" result="" on="result" ms={350} />
     </Page>
   );
+  if (at === 4) return (
+    <Page>
+      <p className="t-small text-left font-semibold">in the context</p>
+      <Step n={3} call={CALLS[2]} state="cleared" result="" />
+      <p className="t-small mt-[0.6em] text-left font-semibold">in your check for equal calls</p>
+      <p className="t-small flex flex-wrap items-center gap-[0.6em] rounded-lg border bg-card px-[0.6em] py-[0.4em] text-left"><code className="font-mono text-muted-foreground line-through">{CALLS[2]}</code>forgotten</p>
+    </Page>
+  );
   if (at === 2) return (
     <Page>
       <Context><Fixed /><Wrote>{LAMP}</Wrote><Run states={["cleared", "full", "cleared", "full", "full", "full"]} on={{ 2: "result" }} /></Context>
@@ -77,7 +85,7 @@ export function ContextClear({ at }: { at: number }) {
         {["“Done. ...”", "“Not allowed: ...”"].map((result) => <div key={result} className="grid gap-[0.2em]"><Step call="refund(...)" /><p className="t-small rounded-md border bg-card px-[0.5em] py-[0.12em] text-left">→ {result}</p><Down /><p className="sc-in t-small rounded-md border-[1.5px] border-foreground bg-accent px-[0.4em] py-[0.12em] text-left" style={wait(300)}>{CLEARED}</p></div>)}
       </div>
       <Missing ms={600}><span className="flex items-center justify-between">Did it work?<SignIcon sign="ask" /></span></Missing>
-      <p className="t-small mt-[0.4em] text-left text-muted-foreground">Look at the order again: no refund stands there.</p>
+      <p className="t-small mt-[0.4em] text-left text-muted-foreground"><code className="font-mono">get_order</code> does not give back refunds.</p>
       <Step call={CALLS[0]} result={BACK[0]} />
     </Page>
   );
@@ -96,8 +104,8 @@ export function ContextCalls({ at }: { at: number }) {
           </Mini>
         ))}
       </div>
-      <p className="t-small text-center text-muted-foreground">[...] is a result that was cleared. {at === 1 ? "A broken frame is gone." : <>Filled: <code className="font-mono">refund</code> again.</>}</p>
-      {at === 1 ? null : <><Test>10 requests,</Test></>}
+      <p className="t-small text-center text-muted-foreground">A broken frame is gone.{at === 1 ? null : <> Filled: <code className="font-mono">refund</code> again.</>}</p>
+      {at === 1 ? null : <><Test>10 requests.</Test></>}
     </Page>
   );
 }

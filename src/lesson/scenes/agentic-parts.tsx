@@ -42,12 +42,12 @@ export const Hits = ({ list, cut, title }: { list: Hit[]; cut?: number; title?: 
 /** "right" is a right answer, and "no" one that is not. Where the words tell why: a false answer, no answer to the question, or no end after 10 steps. */
 export type Kind = "right" | "no" | "false" | "none" | "limit" | "ask";
 const CELL: Record<Kind, string> = {
-  right: "border-foreground bg-foreground text-background", no: "border-muted-foreground bg-card", false: "border-bad bg-bad-soft text-bad",
+  right: "border-foreground bg-foreground text-background", no: "border-bad bg-bad-soft text-bad", false: "border-bad bg-bad-soft text-bad",
   none: "border-dashed border-foreground bg-card", limit: "border-dashed border-foreground bg-card", ask: "border-dashed border-foreground bg-card",
 };
 const Cell = ({ kind, framed, className, ms }: { kind: Kind; framed?: boolean; className?: string; ms?: number }) => (
   <i aria-hidden="true" className={cn("grid place-items-center rounded-[0.22em] border-[1.5px] not-italic", CELL[kind], framed && "outline-2 outline-offset-2 outline-foreground", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
-    {kind === "right" ? <CheckIcon strokeWidth={3.2} className="size-[0.85em]" /> : kind === "false" ? <XIcon strokeWidth={3.2} className="size-[0.9em]" /> : kind === "limit" ? <span className="text-[0.75em] leading-none font-semibold">10</span> : kind === "ask" ? <span className="text-[0.85em] leading-none font-semibold">?</span> : null}
+    {kind === "right" ? <CheckIcon strokeWidth={3.2} className="size-[0.85em]" /> : kind === "false" || kind === "no" ? <XIcon strokeWidth={3.2} className="size-[0.9em]" /> : kind === "limit" ? <span className="text-[0.75em] leading-none font-semibold">10</span> : kind === "ask" ? <span className="text-[0.85em] leading-none font-semibold">?</span> : null}
   </i>
 );
 export const of = (n: number, kind: Kind): Kind[] => Array.from({ length: n }, () => kind);
