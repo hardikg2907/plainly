@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 import { End } from "./api-parts";
 import { line } from "./call-line";
 import { ACT, AGAIN, BILL, CHAT, CLEAR, FIRST_DONE, FORM, GONE, HAND, NUMBER, ONCE, PAID, PROMPT, SIZES, SUMMARY_READS, TURNED, WHO, WISH, WORDS } from "./context.data";
-import { Absent, Cases, CLEARED, Context, Cut, Fixed, Length, Mini, LAMP, Missing, Page, type Piece, Run, Shop, type State, Step, Swatch, Swatches, Test, Text, Wrote } from "./context-parts";
+import { Absent, Cases, CLEARED, Context, Cut, Fixed, Length, Mini, LAMP, Missing, Page, type Piece, Run, type State, Step, Swatch, Swatches, Test, Text, Wrote } from "./context-parts";
 import { Counts, marked } from "./json-parts";
 import { Message, ModelReply } from "./reply-parts";
 import { now, range, wait } from "./shapes";
-import { Arrow, Chat, DatabaseBox, MONO, type Sign, SignIcon, Stage } from "./tool-parts";
+import { Arrow, Chat, DatabaseBox, MONO, Shop, type Sign, SignIcon, Stage } from "./tool-parts";
 
 const GAPS = { borderSpacing: "0.2em" };
 const n = (x: number) => x.toLocaleString("en-US");

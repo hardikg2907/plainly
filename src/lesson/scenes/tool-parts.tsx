@@ -180,3 +180,11 @@ export const Key = ({ kind, children }: { kind: Square; children: ReactNode }) =
   <p className="t-small flex items-center gap-[0.45em] text-left"><i aria-hidden="true" className={cn("grid size-[1.1em] shrink-0 place-items-center rounded-[0.2em] border-[1.5px]", FILL[kind])}>{kind === "dot" ? <span className="size-[0.4em] rounded-full bg-background" /> : null}</i>{children}</p>
 );
 export const many = (n: number, k: Square) => range(n).map(() => k);
+
+/** What stands in the database of the shop. */
+export const Shop = ({ rows, sign, className }: { rows: [string, ReactNode][]; sign?: Sign; className?: string }) => (
+  <div className={cn("t-small w-full rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.35em] text-left", className)}>
+    <p className="flex items-center gap-[0.35em] font-semibold"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" />the shop’s database</p>
+    {rows.map(([name, value], i) => <p key={i} className="flex gap-[0.4em]"><span className="text-muted-foreground">{name}:</span><span className={cn("min-w-0 flex-1", i === rows.length - 1 && "font-semibold")}>{value}</span>{sign && i === rows.length - 1 ? <SignIcon sign={sign} /> : null}</p>)}
+  </div>
+);
