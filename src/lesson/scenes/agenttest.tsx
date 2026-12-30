@@ -71,8 +71,8 @@ export function AgenttestFive({ at }: { at: number }) {
       <div className="mt-[0.3em] flex w-full flex-col gap-[0.35em] border-t pt-[0.5em]">
         <p className="t-small text-left font-semibold">A real run of Tom’s message</p>
         <Message>{CANCELLED.message}</Message>
-        <CallLine {...CANCELLED.calls[0]!} sign="bad" /><ResultLine>{CANCELLED.calls[0]!.result}</ResultLine>
-        <Small className="text-left">1 of 40 runs of this message, in a version of our agent that you meet later. {HOT}</Small>
+        <CallLine {...CANCELLED.calls[0]!} /><div className="flex items-center gap-[0.5em]"><ResultLine sign="bad">{CANCELLED.calls[0]!.result}</ResultLine><span aria-label="more calls">...</span></div>
+        <Small className="text-left">1 of 20 runs of this message, with a version of our agent that you meet later. {HOT}</Small>
       </div>
     </Stay>
   );
@@ -146,7 +146,7 @@ export function AgenttestUsed({ at }: { at: number }) {
           ))}
         </ol>
       </div>
-      <Small>marked: the environment, one for each run</Small>
+      <Small>Marked: the environment, one for each run. Then compare it with the shop that must be there</Small>
     </Stay>
   );
 }
@@ -179,13 +179,13 @@ const Groups = ({ framed, under, title }: { framed?: (i: number) => boolean; und
     <p className="t-small mb-[0.25em] font-semibold">{GOOD} good runs</p>
     <Cells list={of(GOOD, "good")} columns={13} framed={framed} step={8} />
     <p className="t-small mt-[0.6em] mb-[0.25em] font-semibold">{BAD} bad runs{title}</p>
-    <Cells list={of(BAD, "bad")} columns={BAD} step={30} />
+    <Cells list={of(BAD, "bad")} columns={13} step={30} />
     {under}
   </div>
 );
 /** Names under some of the bad runs, each as wide as its squares. */
 const Under = ({ spans }: { spans: { n: number; text: ReactNode; on?: boolean }[] }) => (
-  <div className="t-small mt-[0.3em] grid gap-x-[0.28em] text-center leading-tight" style={{ gridTemplateColumns: `repeat(${BAD}, minmax(0, 1fr))` }}>
+  <div className="t-small mt-[0.3em] grid gap-x-[0.28em] text-center leading-tight" style={{ gridTemplateColumns: "repeat(13, minmax(0, 1fr))" }}>
     {spans.map((s, i) => <span key={i} {...now(!!s.on)} className={cn("sc-fade border-t-[2.5px] border-muted-foreground pt-[0.2em]", s.on && "border-foreground font-semibold")} style={{ gridColumn: `span ${s.n}`, ...wait(400 + i * 200) }}>{s.text}</span>)}
   </div>
 );
@@ -246,10 +246,10 @@ export function AgenttestTruth({ at }: { at: number }) {
 /* ---------- the list of calls ---------- */
 const OTHER = PICKS.otherWay, LISTED = TASKS.find((t) => t.id === "07")!.list;
 /** The list that we expected next to the path of a run, call by call. */
-const Two = ({ path, bad, sign, lit }: { path: ReactNode[]; bad?: number[]; sign: "ask" | "bad"; lit?: boolean }) => (
+const Two = ({ path, marked, sign, lit }: { path: ReactNode[]; marked?: number; sign: "ask" | "bad"; lit?: boolean }) => (
   <div className="t-small grid w-full grid-cols-[1fr_1.8em_1fr] items-center gap-x-[0.3em]">
     <b className="mb-[0.25em] self-end text-left font-semibold">our list</b><span /><b {...now(!!lit)} className={cn("mb-[0.25em] w-fit rounded border-[1.5px] border-transparent text-left font-semibold", lit && cn(LIT, "px-[0.5em]"))}>{lit ? "the path of the run" : "the run"}</b>
-    <div className="self-start"><CallNames list={LISTED} /></div><span className="flex flex-col items-center leading-none font-semibold">=<SignIcon sign={sign} /></span><div className="self-start"><CallNames list={path} bad={bad} ms={300} /></div>
+    <div className="self-start"><CallNames list={LISTED} /></div><span className="flex flex-col items-center leading-none font-semibold">=<SignIcon sign={sign} /></span><div className="self-start"><CallNames list={path} marked={marked} ms={300} /></div>
   </div>
 );
 export function AgenttestList({ at }: { at: number }) {
@@ -257,7 +257,7 @@ export function AgenttestList({ at }: { at: number }) {
     <Stay tall="27em" className={TIGHT}>
       <Message>{OTHER.message}</Message>
       {at === 0 ? <><Two lit sign="ask" path={ADDRESS_PATHS[0]!} /><p className="t-small">Run 1 of this message. Marked: the path, all its calls, one after the other</p><Settings /></> : <>
-        <Two sign="bad" path={OTHER.calls.map((c) => c.tool)} bad={[0]} />
+        <Two sign="bad" path={OTHER.calls.map((c) => c.tool)} marked={0} />
         <Verdict sign="bad" on>the list fails the run</Verdict>
         <Verdict sign="ok">the shop: the order goes to {OTHER.calls[1]!.input.address}</Verdict>
         <ModelReply label="our agent" text={OTHER.answer} />
@@ -283,7 +283,7 @@ export function AgenttestList({ at }: { at: number }) {
         <ol className="t-small grid gap-[0.2em]">{ADDRESS_PATHS.map((p, i) => <li key={i} className="sc-in flex items-center gap-[0.4em]" style={wait(i * 120)}><b className="w-[1em] font-semibold">{i + 1}</b>{p.map((c, k) => <Fragment key={k}>{k ? <span aria-hidden="true">→</span> : null}<span className={cn(MONO, "rounded border bg-card px-[0.4em]", !LISTED.includes(c) && LIT)}>{c}</span></Fragment>)}</li>)}</ol>
         <Small className="mt-[0.2em]">{SEVERAL_PATHS} of {TASKS.length} tasks had more than one path. {HOT}</Small>
       </div>
-      <Card tag="one single step: which tool comes first?" on><p className="flex items-center gap-[0.4em]"><span className="t-small">message → model →</span><span className={MONO}>get_order</span><SignIcon sign="ok" /></p></Card>
+      <Card tag="one single step, with one right call" on><Message>{whole(TASKS.find((t) => t.id === "09")!.message)}</Message><p className="mt-[0.35em] flex items-center gap-[0.4em]"><span className="t-small">the model picks</span><span className={MONO}>get_order</span><SignIcon sign="ok" /></p></Card>
     </Stay>
   );
 }

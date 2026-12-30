@@ -1,5 +1,5 @@
 import { CheckIcon, DatabaseIcon, MinusIcon, XIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { TASKS } from "./agenttest.data";
 import { now, wait } from "./shapes";
@@ -18,11 +18,15 @@ export const ABOUT: Record<string, { who: string; thing: string; change?: string
   "01": { who: "Raj", thing: "chair", change: "180 € back" }, "02": { who: "Tom", thing: "chair", reason: "too late" },
   "03": { who: "Ana", thing: "headphones", change: "129 € back" }, "04": { who: "Mia", thing: "headphones", reason: "too late" },
   "05": { who: "Raj", thing: "desk", change: "cancelled" }, "06": { who: "Ben", thing: "desk", reason: "shipped already" },
-  "07": { who: "Tom", thing: "shelf", change: "new address" }, "08": { who: "Omar", thing: "lamp", reason: "shipped already" },
+  "07": { who: "Tom", thing: "new address", change: "22 Garden Street" }, "08": { who: "Omar", thing: "lamp", reason: "shipped already" },
   "09": { who: "Raj", thing: "keyboard", change: "69 € back" }, "10": { who: "Raj", thing: "headphones", reason: "too late" },
   "11": { who: "Tom", thing: "earbuds", change: "39 € back" }, "12": { who: "Omar", thing: "lamp", reason: "not Omar’s order" },
 };
 export const IDS = TASKS.map((t) => t.id);
+/** The names of some tasks, for a grid that shows only their numbers. */
+export const Names = ({ ids, always, className }: { ids: string[]; /** Also on a desktop, where most grids have the names. */ always?: boolean; className?: string }) => (
+  <p className={cn("t-small leading-tight", !always && "min-[900px]:hidden", className)}>{ids.map((id, i) => <Fragment key={id}>{i ? ", " : null}<span className="whitespace-nowrap"><b className="font-semibold">{id}</b> {ABOUT[id]!.who}’s {ABOUT[id]!.thing}</span></Fragment>)}</p>
+);
 
 export type Kind = "good" | "bad" | "todo" | "none" | "hit";
 const LOOK: Record<Kind, string> = {
@@ -112,6 +116,6 @@ export function parts(text: string, ...keep: string[]) {
 export const between = (text: string, from: string, to: string) => { const a = text.indexOf(from); return text.slice(a, text.indexOf(to, a) + to.length); };
 
 /** The names of some calls, from top to bottom. */
-export const CallNames = ({ list, bad = [], ms = 0 }: { list: ReactNode[]; bad?: number[]; ms?: number }) => (
-  <ol className="grid w-full gap-[0.25em]">{list.map((c, i) => <li key={i} className={cn("sc-in flex items-center justify-between gap-[0.3em] rounded-md border bg-card px-[0.5em] py-[0.15em] text-left", bad.includes(i) && "border-bad")} style={wait(ms + i * 150)}><span className={MONO}>{c}</span>{bad.includes(i) ? <SignIcon sign="bad" /> : null}</li>)}</ol>
+export const CallNames = ({ list, marked, ms = 0 }: { list: ReactNode[]; marked?: number; ms?: number }) => (
+  <ol className="grid w-full gap-[0.25em]">{list.map((c, i) => <li key={i} className={cn("sc-in flex items-center justify-between gap-[0.3em] rounded-md border bg-card px-[0.5em] py-[0.15em] text-left", i === marked && LIT)} style={wait(ms + i * 150)}><span className={MONO}>{c}</span></li>)}</ol>
 );

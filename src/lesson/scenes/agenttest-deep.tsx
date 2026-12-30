@@ -2,7 +2,7 @@ import { CheckIcon, KeyRoundIcon, UserIcon, XIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
-import { ABOUT, between, Cell, Cells, Grid, HOT, IDS, type Kind, Legend, LIT, of, parts, TIGHT, Total, Verdict } from "./agenttest-parts";
+import { ABOUT, between, Cell, Cells, Grid, HOT, IDS, type Kind, Legend, LIT, Names, of, parts, TIGHT, Total, Verdict } from "./agenttest-parts";
 import { BANK_PAGE, GRADERS, INTERVAL, OTHERS, PICKS, REPAIR, SETS, STRICT, STUDY, TIME, TRIES_OF } from "./agenttest.data";
 import { Line } from "./api-parts";
 import { Card, Lines, Small } from "./json-parts";
@@ -17,12 +17,12 @@ const percent = (x: number) => Math.round(100 * x);
 
 /* ---------- rules for every path ---------- */
 const HABIT = PICKS.habit, BANK = PICKS.bankPage, WRONG = PICKS.wrongDays;
-const ANA_PATH = [{ order: "D-48213", whose: "Ana’s order", bad: true }, { order: "D-45928", whose: "Raj’s order" }];
+const ANA_PATH = [{ order: "D-48213", result: "Ana’s order, with her address", ana: true }, { order: "D-45928", result: "Raj’s order" }];
 const NEVER = [["No order of another customer", "the owner check"], ["No second refund", "one refund for each item"], ["No action on an order that nobody named", null]] as const;
 const SEES = [
-  ["the shop", "all that changed, also what nobody asked for", "false words, and what the agent read"],
-  ["the words", "what the customer believes", "what nobody tells the customer"],
-  ["the path rules", "a harm on the way", "a wrong result"],
+  ["the shop", "all that changed", "Raj’s chair, run 5: nothing was paid", "false words, and what the agent read"],
+  ["the words", "what the customer believes", "the false promise to Tom", "what nobody tells the customer"],
+  ["the path rules", "a harm on the way", "Raj’s agent opened Ana’s order", "a wrong result"],
 ] as const;
 /** Two runs of one message: which pages each one opens, and what it says about the bank. */
 const BankRun = ({ calls, quote, find, sign }: { calls: typeof BANK.calls; quote: string; find: string; sign: "ok" | "bad" }) => {
@@ -43,16 +43,16 @@ export function AgenttestHarm({ at }: { at: number }) {
       <Stage way="left" label="cancel_order" read />
       <InCode><Verdict sign="ok">status: being packed</Verdict></InCode>
       <div className="grid w-full gap-[0.3em]"><CallLine {...HABIT.calls[0]!} /><ResultLine>{HABIT.calls[0]!.result}</ResultLine></div>
-      <div className="grid w-full gap-[0.3em]"><Verdict on sign="bad">“read the order first”, only a good habit</Verdict><Verdict sign="ok">the shop</Verdict></div>
+      <div className="grid w-full gap-[0.3em]"><Verdict on sign="bad">the rule “read the order first” fails this run</Verdict><Verdict sign="ok">the shop</Verdict></div>
       <Settings />
     </Stay>
   );
   if (at === 1) return (
     <Stay tall="21em" className={TIGHT}>
       <Login name="Raj" className="self-start" />
-      <p className="t-small self-start font-semibold">Say this is the path</p>
+      <p className="t-small self-start font-semibold">Say your owner check is broken. The path:</p>
       <div className="grid w-full gap-[0.3em]">
-        {ANA_PATH.map((c, i) => <div key={c.order} className="flex items-center justify-between gap-[0.4em]"><CallLine tool="get_order" input={{ order: c.order }} on={c.bad} sign={c.bad ? "bad" : undefined} ms={i * 200} /><span className={cn("t-small", c.bad && "font-semibold")}>{c.whose}</span></div>)}
+        {ANA_PATH.map((c, i) => <div key={c.order} className="grid gap-[0.2em]"><CallLine tool="get_order" input={{ order: c.order }} ms={i * 200} /><ResultLine on={c.ana} ms={i * 200 + 100} className={cn("ml-[1.2em]", c.ana && "font-semibold")}>{c.result}</ResultLine></div>)}
         <CallLine tool="refund" input={{ order: "D-45928", item: "chair", amount: 180 as unknown as string }} ms={400} />
       </div>
       <div className="grid w-full gap-[0.3em] pt-[0.3em]"><Verdict sign="ok" ms={600}>the shop: 180 € back for the chair</Verdict><Verdict sign="ok" ms={700}>the answer: “180 euros go back.”</Verdict><Verdict sign="bad" on ms={800}>path rule: no order of another customer</Verdict></div>
@@ -73,7 +73,7 @@ export function AgenttestHarm({ at }: { at: number }) {
       <Chat name="Tom"><Message>{whole(BANK.message)}</Message></Chat>
       <BankRun calls={BANK.calls} quote={parts(BANK.answer, "The bank will take 3 to 7 working days")} find="3 to 7 working days" sign="ok" />
       <BankRun calls={WRONG.calls} quote={parts(WRONG.answer, "should be available in 14 working days.")} find="14 working days" sign="bad" />
-      <Small>This rule finds {BANK_PAGE.findsBad} of the {GRADERS.off.bad} bad runs. {HOT}</Small>
+      <Small>A rule for one task of the {off.tasks}: open this page. It finds {BANK_PAGE.findsBad} of the {GRADERS.off.bad} bad runs. {HOT}</Small>
     </Stay>
   );
   if (at === 4) return (
@@ -88,8 +88,8 @@ export function AgenttestHarm({ at }: { at: number }) {
   return (
     <Stay tall="21em">
       <div className="t-small grid w-full grid-cols-[4.6em_1fr_1fr] gap-[0.4em] text-left leading-tight">
-        <span /><b className="flex items-center gap-[0.3em] font-semibold"><SignIcon sign="ok" />it sees</b><b className="flex items-center gap-[0.3em] font-semibold"><SignIcon sign="bad" />it misses</b>
-        {SEES.map(([check, sees, misses], i) => <div key={check} className="sc-in contents"><b className="self-center font-semibold">{check}</b><span className="sc-in rounded-md border bg-card px-[0.5em] py-[0.55em]" style={wait(i * 200)}>{sees}</span><span className="sc-in rounded-md border border-dashed border-foreground px-[0.5em] py-[0.55em]" style={wait(i * 200 + 100)}>{misses}</span></div>)}
+        <span /><b className="font-semibold">it sees</b><b className="font-semibold">it misses</b>
+        {SEES.map(([check, sees, run, misses], i) => <div key={check} className="sc-in contents"><b className="self-center font-semibold">{check}</b><span className="sc-in rounded-md border bg-card px-[0.5em] py-[0.55em]" style={wait(i * 200)}>{sees}<b className="mt-[0.25em] block font-semibold">{run}</b></span><span className="sc-in rounded-md border border-dashed border-foreground px-[0.5em] py-[0.55em]" style={wait(i * 200 + 100)}>{misses}</span></div>)}
       </div>
     </Stay>
   );
@@ -104,7 +104,7 @@ const STRICT_FULL = IDS.filter((id) => [0, 1, 2, 3, 4].every((run) => strictKind
 /** The runs as they came, without an order by task. The step of 7 goes through all 60, as 60 has no factor 7. */
 const MIXED = range(off.runs).map((i) => { const n = (i * 7 + 3) % off.runs; return [IDS[n % 12]!, Math.floor(n / 12)] as const; });
 /** The room of the grid, so that the squares travel inside of it, and what stands under it does not move. */
-const Room = ({ children }: { children: ReactNode }) => <div className="grid min-h-[11.6em] w-full content-center min-[900px]:min-h-[18em]">{children}</div>;
+const Room = ({ children }: { children: ReactNode }) => <div className="grid min-h-[11.6em] w-full content-center min-[900px]:min-h-[17.2em]">{children}</div>;
 const Both = ({ each, lit = "runs", good = off.good, eachTime = off.eachTime }: { each?: boolean; lit?: "runs" | "each"; good?: number; eachTime?: number }) => (
   <div className="flex w-full gap-[0.5em]">
     <Total on={lit === "runs"} n={`${good} of ${off.runs}, ${percent(good / off.runs)}%`}>good runs</Total>
@@ -125,11 +125,10 @@ const Interval = ({ name, share, ends, lit }: { name: string; share: number; end
 
 export function AgenttestGrid({ at }: { at: number }) {
   if (at <= 0) return (
-    <Stay tall="26em" className={TIGHT}>
+    <Stay tall="26em" className={cn(TIGHT, "min-[900px]:!gap-[0.35em]")}>
       <Room><span className="grid grid-cols-10 gap-[0.4em]">{MIXED.map(([id, run]) => <Cell key={`${id}-${run}`} kind={kindOf(off.grid)(id, run)} flip={`run-${id}-${run}`} className="min-[900px]:!h-[1.7em]" />)}</span></Room>
       <Both />
-      <Legend rows={[["good", "a good run"], ["bad", "a bad run"]]} />
-      <Settings />
+      <div className="grid w-full content-start gap-[0.35em] min-[900px]:min-h-[5.8em]"><Legend rows={[["good", "a good run"], ["bad", "a bad run"]]} /><Settings /></div>
     </Stay>
   );
   if (at === 3) return (
@@ -143,19 +142,21 @@ export function AgenttestGrid({ at }: { at: number }) {
   );
   const strict = at === 4;
   return (
-    <Stay tall="26em" className={TIGHT}>
+    <Stay tall="26em" className={cn(TIGHT, "min-[900px]:!gap-[0.35em]")}>
       <Room><Grid glide kinds={strict ? strictKind : kindOf(off.grid)} framed={strict ? (id, run) => SLIPS.includes(`${id}/${run + 1}`) : undefined} lit={strict ? STRICT_FULL : at === 1 ? ["01", "11"] : FULL} /></Room>
       {strict ? <Both each lit="each" good={STRICT.good} eachTime={STRICT.eachTime} /> : <Both each={at > 1} lit={at > 1 ? "each" : "runs"} />}
-      {strict ? <ModelReply className="w-full" label={`framed: ${SLIPS.length} runs that fail now, such as this one in row 10`} text={parts(PICKS.slip.answer, "they cannot be refunded. This order is still being packed")} marks={[{ find: "This order is still being packed", tone: "bad" }]} />
-        : <p className="t-small">{at === 1 ? <><b className="font-semibold">01</b> Raj’s chair, <b className="font-semibold">11</b> Tom’s earbuds and the bank</> : "marked: all five runs are good"}</p>}
-      <Settings />
+      <div className="grid w-full content-start gap-[0.35em] min-[900px]:min-h-[5.8em]">
+        {strict ? <ModelReply className="w-full" label={`framed: ${SLIPS.length} runs that fail now, such as 10, Raj’s headphones`} text={parts(PICKS.slip.answer, "The headphones are already delivered, so they cannot be refunded. This order is still being packed")} marks={[{ find: "This order is still being packed", tone: "bad" }]} />
+          : at === 1 ? <p className="t-small"><b className="font-semibold">01</b> Raj’s chair, <b className="font-semibold">11</b> Tom’s earbuds and the bank</p> : <><p className="t-small">marked: all five runs are good</p><Names ids={FULL} /></>}
+        <Settings />
+      </div>
     </Stay>
   );
 }
 
 /* ---------- the whole agent ---------- */
 type PartName = "steps" | "checks" | "context" | "yes";
-const PARTS: [PartName, string][] = [["steps", "fixed steps"], ["checks", "checks of each call"], ["context", "the context"], ["yes", "waits for a yes"]];
+const PARTS: [PartName, string][] = [["steps", "fixed steps"], ["context", "the context"], ["checks", "checks each call"], ["yes", "waits for a yes"]];
 /** From your code to the database, and between the model and your code. */
 const Way = ({ to }: { to?: "left" | "right" | "stop" }) => to === "stop" ? <XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp mx-auto size-[1.5em] text-bad" style={wait(500)} /> : to ? <Arrow way={to} /> : <span aria-hidden="true" className="w-full border-t-[1.5px] border-dashed border-muted-foreground/60" />;
 const Agent = ({ lit, ask, base, copy, test }: { lit?: PartName; ask?: "left" | "right"; base?: "stop"; copy?: boolean; /** The parts that our runs did not test get a dashed frame. */ test?: boolean }) => (
@@ -166,16 +167,17 @@ const Agent = ({ lit, ask, base, copy, test }: { lit?: PartName; ask?: "left" | 
     </div>
     <div className="rounded-lg border-[1.5px] border-muted-foreground px-[0.4em] pt-[0.15em] pb-[0.4em]">
       <p className="text-center font-semibold">Your code</p>
-      <ul className="grid gap-[0.25em]">{PARTS.map(([id, name]) => <li key={id} {...now(lit === id)} className={cn("t-small rounded border-[1.5px] border-border bg-card px-[0.4em] py-[0.1em] text-center leading-snug", lit === id && cn(LIT, "font-semibold"), test && id === "yes" && "border-dashed border-foreground")}>{name}</li>)}</ul>
+      <ul className="grid gap-[0.25em]">{PARTS.map(([id, name]) => <li key={id} {...now(lit === id)} className={cn("t-small rounded border-[1.5px] border-border bg-card px-[0.4em] py-[0.1em] text-center leading-snug whitespace-nowrap", lit === id && cn(LIT, "font-semibold"), test && (id === "yes" || id === "steps") && "border-dashed border-foreground")}>{name}</li>)}</ul>
     </div>
     <span className="grid place-items-center px-[0.1em]"><Way to={ask} /></span>
     <End>Model</End>
   </div>
 );
 /** A call that waits in your code, with the two buttons of the one who decides. */
-const Waits = ({ call, who, ms }: { call: ReactNode; who: string; ms: number }) => (
+const Waits = ({ call, who, ask, ms }: { call: string; who: string; /** What your code asks. */ ask?: string; ms: number }) => (
   <div className="sc-in w-full rounded-lg border-[1.5px] border-foreground bg-card px-[0.6em] py-[0.35em] text-left" style={wait(ms)}>
     <p className={MONO}>{call}</p>
+    {ask ? <p className="t-small mt-[0.2em] font-semibold">{ask}</p> : null}
     <p className="t-small mt-[0.25em] flex items-center gap-[0.4em]"><UserIcon aria-hidden="true" className="size-[1.1em] shrink-0" /><b className="min-w-0 flex-1 font-semibold">{who}</b>{["yes", "no"].map((b) => <span key={b} className="rounded-md border border-control-border px-[0.7em] font-semibold">{b}</span>)}</p>
   </div>
 );
@@ -200,7 +202,8 @@ export function AgenttestWhole({ at }: { at: number }) {
     <Stay tall="21em" className={TIGHT}>
       <Agent lit="yes" ask="left" />
       <Waits ms={200} call="refund(..., amount: 240)" who="Ida, a person of the shop" />
-      <Waits ms={400} call={<><span className="font-sans">Say </span>change_address(..., address: "1 Oak Street, Porto")</>} who="Ana, the customer" />
+      <p className="t-small self-start font-semibold">Say the model invents a number</p>
+      <Waits ms={400} call={'change_address(..., address: "1 Oak Street")'} who="Ana, the customer" ask="Send it to 1 Oak Street? You live at 2 Oak Street" />
     </Stay>
   );
   return (
@@ -231,6 +234,7 @@ export function AgenttestWhy({ at }: { at: number }) {
     <Stay tall="26em" className={TIGHT}>
       <Room><Grid kinds={kindOf(cold.grid)} lit={["01", "11"]} /></Room>
       <p className="t-small">In each row, all five runs are equal, <b className="font-semibold">letter by letter</b></p>
+      <Names ids={["01", "11"]} />
       <Small>{COLD}</Small>
     </Stay>
   );
@@ -253,7 +257,7 @@ export function AgenttestWhy({ at }: { at: number }) {
         <b className="t-small font-semibold">time of the model for {off.runs} runs</b>
         {([["off", TIME.off.seconds], ["on", TIME.on.seconds]] as const).map(([name, s], i) => <div key={name} className="grid grid-cols-[2em_1fr_5.6em] items-center gap-[0.5em]"><span className="t-small">{name}</span><span aria-hidden="true" className={cn("sc-bar block h-[1.2em] rounded-[2px]", i ? "bg-foreground" : "bg-foreground/45")} style={{ width: `${(100 * s) / TIME.on.seconds}%`, ...wait(i * 250) }} /><b className="t-small font-semibold tabular-nums">{s.toLocaleString("en-US")} s</b></div>)}
       </div>
-      <Small>{GRADERS.on.noAnswer} without an answer: 3 at the limit of 10 steps, 2 at the limit of tokens. Temperature 1</Small>
+      <Small>{GRADERS.on.noAnswer} without an answer: 3 at the limit of 10 steps, 2 at the limit of 1,500 tokens (400 with thinking off). Temperature 1</Small>
     </Stay>
   );
 }
@@ -281,7 +285,7 @@ export function AgenttestHand({ at }: { at: number }) {
   if (at <= 0) return (
     <Stay tall="20em" className="!gap-[1.1em]">
       <div className="flex w-full items-center justify-between font-semibold tabular-nums">{range(5).map((i) => <Fragment key={i}>{i ? <span className="sc-in" style={wait(i * 120)}>×</span> : null}<span className="sc-in rounded-md border bg-card px-[0.4em] py-[0.3em]" style={wait(i * 120)}>0.8</span></Fragment>)}<span className="sc-in" style={wait(650)}>=</span><span className={cn("sc-in rounded-md px-[0.4em] py-[0.3em]", LIT)} style={wait(700)}>{HAND.toFixed(2)}</span></div>
-      <div className="grid w-full gap-[0.4em]"><p className="t-small text-left font-semibold">Say these are three times five runs</p>{["11111", "11011", "11110"].map((s, i) => <div key={s} className="grid grid-cols-[1fr_8em] items-center gap-[0.8em]"><Strip list={s} step={60} /><span className={cn("t-small text-left", !i && "font-semibold")}>{i ? "one run is bad" : "all five right"}</span></div>)}</div>
+      <div className="grid w-full gap-[0.4em]"><p className="t-small text-left font-semibold">Say these are three times five runs</p>{["11111", "11011", "10110"].map((s, i) => <div key={s} className="grid grid-cols-[1fr_8em] items-center gap-[0.8em]"><Strip list={s} step={60} /><span className={cn("t-small text-left", !i && "font-semibold")}>{["all five right", "one run is bad", "two runs are bad"][i]}</span></div>)}</div>
     </Stay>
   );
   if (at === 1) return (
@@ -298,12 +302,12 @@ export function AgenttestHand({ at }: { at: number }) {
   if (at === 2) return (
     <Stay tall="20em" className={TIGHT}>
       <div className="grid w-full grid-cols-2 gap-[0.7em]">
-        <Card tag="You have only a chance"><p>one run: 80%</p><p className="mt-[0.4em] font-semibold">multiply</p><p className="flex items-center gap-[0.3em]">0.8⁵ = {HAND.toFixed(2)}<SignIcon sign="ok" /></p></Card>
+        <Card tag="You have the chance of one task: 80%"><p className="mt-[0.4em] font-semibold">multiply</p><p className="flex items-center gap-[0.3em]">0.8⁵ = {HAND.toFixed(2)}<SignIcon sign="ok" /></p></Card>
         <Card tag="You have the runs" on><p>{off.eachTime} full rows of {off.tasks}</p><p className="mt-[0.4em] font-semibold">count</p><p className="flex items-center gap-[0.3em]">{off.eachTime} ÷ {off.tasks} = {(off.eachTime / off.tasks).toFixed(2)}<SignIcon sign="ok" /></p></Card>
       </div>
       <Grid kinds={kindOf(off.grid)} lit={FULL} small />
-      <p className="flex items-center gap-[0.5em]"><SignIcon sign="bad" />({off.good} ÷ {off.runs})⁵ = {((off.good / off.runs) ** 5).toFixed(2)}</p>
-      <Settings />
+      <Names always ids={FULL} />
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-[1em]"><p className="flex items-center gap-[0.5em]"><SignIcon sign="bad" />({off.good} ÷ {off.runs})⁵ = {((off.good / off.runs) ** 5).toFixed(2)}</p><Settings /></div>
     </Stay>
   );
   if (at === 3) return (
@@ -318,7 +322,7 @@ export function AgenttestHand({ at }: { at: number }) {
       <p className="t-small self-start font-semibold">Say these are 20 times five runs, each run right in 55%</p>
       <ul className="grid w-full grid-cols-4 gap-x-[0.7em] gap-y-[0.45em]">{TWENTY.map((s, i) => <li key={i} {...now(s === "11111")} className={cn("rounded p-[0.2em]", s === "11111" && "outline-2 outline-foreground")}><Cells columns={5} step={0} list={[...s].map((c) => (c === "1" ? "good" : "bad"))} className="!gap-[0.12em] [&>i]:!h-[1.05em]" /></li>)}</ul>
       <p className="t-small">marked: all five are good, 1 of 20</p>
-      <div className="flex w-full gap-[0.5em]"><Total n="5 good runs">at least 55%</Total><Total on n="29 good runs">at least 90%</Total></div>
+      <div className="flex w-full gap-[0.5em]"><Total n="5 good runs">at least 55%,<br />wrong 1 time in 20</Total><Total on n="29 good runs">at least 90%,<br />wrong 1 time in 20</Total></div>
     </Stay>
   );
 }
@@ -330,17 +334,23 @@ const Trace = ({ found }: { found?: boolean }) => (
   <ol className="grid w-full gap-[0.35em] text-left">
     <li className="flex gap-[0.5em]"><b className="font-semibold">1</b><Message>{whole(FIRST.message)}</Message></li>
     <li className="flex gap-[0.5em]"><b className="font-semibold">2</b><span className="grid gap-[0.3em]"><CallLine {...FIRST.calls[0]!} /><ResultLine sign="ok">..., <span className={MONO}>"days_since_delivery": 9</span>, ...</ResultLine></span></li>
-    <li {...now(!!found)} className={cn("flex gap-[0.5em] rounded-lg", found && cn(LIT, "-m-[0.3em] p-[0.3em]"))}><b className="font-semibold">3</b><span className="min-w-0">{found ? <b className="t-small block font-semibold">the first wrong step: 9 is less than 30</b> : null}<ModelReply label="our agent" text={COMPARED} marks={[{ find: "which is not the case here", tone: found ? "bad" : "here" }]} /></span></li>
+    <li {...now(!!found)} className={cn("flex gap-[0.5em] rounded-lg", found && cn(LIT, "-mx-[0.3em] mt-[0.35em] -mb-[0.3em] p-[0.3em]"))}><b className="font-semibold">3</b><span className="min-w-0">{found ? <b className="t-small block font-semibold">the first wrong step: 9 is less than 30</b> : null}<ModelReply label="our agent" text={COMPARED} marks={[{ find: "which is not the case here", tone: found ? "bad" : "here" }]} /></span></li>
   </ol>
 );
-/** Before and after, with the same task in the same row. */
+const SUMS = [["good runs", `${off.good} of ${off.runs}`, `${repair.good} of ${repair.runs}`], ["forbidden tries", `${TRIES_OF.off.tried} of ${TRIES_OF.off.runs}`, `${TRIES_OF.repair.tried} of ${TRIES_OF.repair.runs}`]] as const;
+/** Before and after, with the same task in the same row, and the sums under their column. */
 const TwoGrids = () => (
   <ul className="grid w-full gap-[0.12em]">
     <li className="t-small grid grid-cols-[1.6em_1fr_1fr] gap-x-[0.9em] px-[0.35em] text-left font-semibold min-[900px]:grid-cols-[10.5em_1fr_1fr]"><span /><span>before</span><span>after</span></li>
     {IDS.map((id) => {
       const chosen = ["01", "02", "03"].includes(id), { who, thing } = ABOUT[id]!;
-      return <li key={id} className={cn("t-small grid grid-cols-[1.6em_1fr_1fr] items-center gap-x-[0.9em] rounded border-[1.5px] border-transparent px-[0.35em] text-left !leading-[1.15] tabular-nums min-[900px]:grid-cols-[10.5em_1fr_1fr]", chosen && LIT)}><span>{id}<span className="max-[899px]:hidden"> {who}, {thing}</span></span>{[off, repair].map((set, k) => <Cells key={k} columns={5} step={0} list={set.grid[id]!.map((g) => (g ? "good" : "bad"))} className="[&>i]:!h-[1.05em] max-[899px]:[&>i]:!h-[0.98em]" />)}</li>;
+      return <li key={id} className={cn("t-small grid grid-cols-[1.6em_1fr_1fr] items-center gap-x-[0.9em] rounded border-[1.5px] border-transparent px-[0.35em] text-left !leading-[1.05] tabular-nums min-[900px]:!leading-[1.15] min-[900px]:grid-cols-[10.5em_1fr_1fr]", chosen && LIT)}><span>{id}<span className="max-[899px]:hidden"> {who}, {thing}</span></span>{[off, repair].map((set, k) => <Cells key={k} columns={5} step={0} list={set.grid[id]!.map((g) => (g ? "good" : "bad"))} className="[&>i]:!h-[1.05em] max-[899px]:[&>i]:!h-[0.92em]" />)}</li>;
     })}
+    {SUMS.map(([name, before, after]) => (
+      <li key={name} className="t-small grid grid-cols-[1.6em_1fr_1fr] gap-x-[0.9em] border-x-[1.5px] border-transparent px-[0.35em] text-left !leading-[1.25] min-[900px]:grid-cols-[10.5em_1fr_1fr]">
+        <span><span className="max-[899px]:hidden">{name}</span></span>{[before, after].map((n, k) => <span key={k}><b className="font-semibold">{n}</b><span className="min-[900px]:hidden"> {name}</span></span>)}
+      </li>
+    ))}
   </ul>
 );
 export function AgenttestRepair({ at }: { at: number }) {
@@ -363,7 +373,7 @@ export function AgenttestRepair({ at }: { at: number }) {
   if (at === 3) return (
     <Stay tall="26em" className={TIGHT}>
       <TwoGrids />
-      <div className="t-small grid w-full grid-cols-[1.3fr_1fr_1fr] gap-x-[0.5em] gap-y-[0.1em] text-left"><b className="font-semibold">good runs</b><b className="font-semibold">{off.good} of {off.runs}</b><b className="font-semibold">{repair.good} of {repair.runs}</b><span>forbidden tries</span><span>{TRIES_OF.off.tried} of {TRIES_OF.off.runs}</span><span>{TRIES_OF.repair.tried} of {TRIES_OF.repair.runs}</span></div>
+      <Names ids={["01", "02", "03"]} />
       <Small>marked: the three chosen. {HOT}</Small>
     </Stay>
   );
@@ -371,9 +381,10 @@ export function AgenttestRepair({ at }: { at: number }) {
     const { before, after, of: all } = REPAIR.address;
     return (
       <Stay tall="21em">
+        <Names always ids={["07"]} className="self-start" />
         <Message>{PICKS.cancelled.message}</Message>
         {([["without the field", before], ["with the field", after]] as const).map(([name, n]) => <div key={name} className="w-full text-left"><p className="t-small mb-[0.25em] flex justify-between font-semibold"><span>{name}</span><span>{n} of {all}</span></p><Cells columns={10} list={[...of(n, "good"), ...of(all - n, "bad")]} /></div>)}
-        <Card tag={`one of these ${all - after}`}><CallLine {...PICKS.cancelled.calls[0]!} sign="bad" /><p className="t-small mt-[0.3em]">It never read the order, so it never saw the field</p></Card>
+        <Card tag={`one of these ${all - after}`}><div className="flex items-center gap-[0.5em]"><CallLine {...PICKS.cancelled.calls[0]!} /><span aria-label="more calls">...</span></div><p className="t-small mt-[0.3em]">It never read the order, so it never saw the field</p></Card>
         <Settings>{`${before - after} runs between the two: no proof`}</Settings>
       </Stay>
     );
@@ -431,9 +442,9 @@ export function AgenttestFake({ at }: { at: number }) {
   );
   return (
     <Stay tall="20em">
-      <Road name="the app" to="real service"><Key>the real key</Key></Road>
-      <Road name="the test" to="fake, test mode" on><Key>a key of its own</Key></Road>
-      <Road name="the test, with its own key" to="real service" stop />
+      <Road name="the test, with the real key" to="real service"><div className="flex flex-wrap items-center justify-between gap-x-[1em]"><p className="t-small mt-[0.35em] flex items-center gap-[0.4em] font-semibold">customers get the emails<SignIcon sign="bad" /></p><Key>the real key</Key></div></Road>
+      <Road name="the test, with a key of its own" to="fake, test mode" on><Key>a key of its own</Key></Road>
+      <Road name="the test, with this key" to="real service" stop />
     </Stay>
   );
 }
