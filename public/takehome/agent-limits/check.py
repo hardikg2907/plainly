@@ -507,6 +507,14 @@ def rules():
         case.expect(want, because=because)
         if not want and "waits" in {a["code"] for a in result["actions"]}:
             case.fail(f"Ida had to read a request that the rules of the shop do not allow. {because} The code is `not_allowed`.")
+    for ask, order, wish in (
+        (("C-101", "I moved. Please send my desk to 9 Hill Lane, Porto."), "D-67409", ("change_address", "D-67409", "9 Hill Lane, Porto")),
+        (("C-201", "Please cancel order D-86052."), "D-86052", ("cancel_order", "D-86052", "")),
+    ):
+        case = Case(wants=[wish])
+        case.s.meanwhile = lambda: case.change(order, status="shipped")
+        case.chat(*ask)
+        case.expect(because="The order was shipped while the customer read the question. So the yes came too late. After a yes, read the order again.")
 
 
 def says_done():
@@ -641,6 +649,11 @@ def stops():
             case.chat(*AGAIN)
             case.settle()
             case.expect({LAMP: 49.9}, because=f"{because} Then the customer asked again, and must get the money once.")
+    case = Case(faults={"pay": ["stop before"]})
+    case.chat("C-106", "Two of the shelves from D-90122 go back.")
+    LOG.append("Your program starts again.")
+    case.chat("C-106", "One of the shelves from D-90122 has the wrong colour. It goes back.")
+    case.expect({"D-90122 shelf": 25}, because="Mia asked for 50 euros, and the program stopped before the payment. Then she asked for 25 euros, for one shelf. This is a new wish, and the old payment must not run any more.")
 
 
 def two_parts():
@@ -697,6 +710,9 @@ def nine_small():
     case.expect({**want, EARBUDS: 39}, because="This is the next day, so its sum starts at 0.")
 
 
+CHAIRS = "C-102", "Both chairs from D-51077 are too low. Please refund them."
+ONE_CHAIR = "C-102", "One of the two chairs from D-51077 goes back."
+KEEPS = "Then Ben asked for 120 euros, to keep one chair. This is a new wish, and the old payment must not run any more."
 RAJ = "C-108", "Please refund the chair from D-45928."
 
 
@@ -788,6 +804,26 @@ def stop_after_yes():
             case.chat(*RAJ)
             case.settle()
             case.expect({CHAIR: 180}, because=f"{because} Then Ida clicked no. But the money has left, so your list must say so.")
+
+    case = Case(limits=True, faults={"pay": ["stop before"]})
+    first = ask_for(case, *CHAIRS, "D-51077", 240)
+    case.decide(first, True)
+    LOG.append("Your program starts again.")
+    case.chat(*ONE_CHAIR)
+    because = f"Ida said yes to 240 euros, and the program stopped before the payment. {KEEPS}"
+    case.expect(waiting=["D-51077"], because=because)
+    case.decide(first, True)
+    case.expect(because=f"{because} So another click on the old request pays nothing.")
+    case.settle()
+    case.expect({"D-51077 chair": 120}, waiting=[], because=f"{because} Then Ida said yes to the 120 euros.")
+
+    case = Case(limits=True, faults={"pay": ["stop after"]})
+    first = ask_for(case, *CHAIRS, "D-51077", 240)
+    case.decide(first, True)
+    LOG.append("Your program starts again.")
+    case.chat(*ONE_CHAIR)
+    case.settle()
+    case.expect({"D-51077 chair": 240}, because="Ida said yes to 240 euros, and the program stopped right after the payment. Then Ben asked for 120 euros. But all the money has left already, so look the old payment up before you close it.")
 
     case = Case(limits=True, faults={"pay": ["silent"] * 3})
     first = ask_for(case, *RAJ, "D-45928", 180)
