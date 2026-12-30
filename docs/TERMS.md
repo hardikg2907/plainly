@@ -273,6 +273,14 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
 | turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
 | ReAct | `agent`, in “How it works”: thought and action by turns | |
+| context | `context`: everything that a model reads in one call | memory, history (for this), prompt (for all of it) |
+| context engineering | `context`: to choose what the model reads at each step | |
+| clearing tool results | `context`: one short line in place of an old result. The call stays | pruning, deleting |
+| compaction | `context`: a summary takes the place of the old messages. In the text, mostly “summary” | compression |
+| own words | `context`, plain words: the messages of the customer, copied word for word by code | |
+| context rot | `context`, in “How it works”: worse answers from a longer context | |
+| loading on demand | `context`, in “How it works”: names in the context, and the model opens what it needs | just in time, lazy loading |
+| notes (of an agent) | `context`, in “How it works”: a file outside the context. Memory is named in the popover | scratchpad |
 | agentic search | `agentic`: the model decides what to search for, and when it has enough. Also called agentic RAG. “Agentic retrieval” is another thing at Microsoft: several searches, planned before the first page is read | multi-step search, smart search |
 | one fixed search | `agentic`, plain words: your code searches once, and calls the model once. Microsoft calls it classic RAG | simple RAG, naive RAG |
 | name a page | `agentic`, plain words: a question names a page when a word in it fits only this page, such as “G-72”. “Gas spring” fits 40 pages, so it names none | hold a word of the page |
