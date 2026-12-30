@@ -2,13 +2,13 @@ import type { Round } from "../types";
 
 export const round: Round = [
   {
-    ask: "You have a rule in the prompt. Is that not enough?", ok: 1,
+    ask: "You have a rule in the system prompt. Is that not enough?", ok: 1,
     options: [
       { text: "Yes, when the rule is clear and stands at the end", why: "The place and the words can help. It is still one more text in the same row, and the model can follow another one." },
-      { text: "No, it can make a hit rarer, and code has to hold", why: "Nobody can promise what a model does with a text. The code decides what a hit can do." },
+      { text: "No, it makes this rarer, and code has to hold", why: "Nobody can promise what a model does with a text. The code decides what can happen then." },
       { text: "No, so I leave the rule out and trust only my code", why: "The rule costs one sentence, and it can stop a false fact that no limit sees. Use both." },
     ],
-    strong: "No. The rule and the email stand in the same row of tokens, so the model can follow either one. I keep the rule, because it costs one sentence. What a hit can do is decided in code: which tools are there, and when they may run.",
+    strong: "No. The rule and the email stand in the same row of tokens, so the model can follow either one. I keep the rule, because it costs one sentence. What can happen is decided in code: which tools are there, and when they may run.",
   },
   {
     ask: "A planted text was saved in the memory of your agent, weeks ago. What do you do now?", ok: 2,

@@ -5,9 +5,10 @@ function Waiting({ at }: { at: number }) {
 
 export const InjectProblem = Waiting;
 export const InjectRow = Waiting;
-export const InjectSentence = Waiting;
+export const InjectRule = Waiting;
 export const InjectPower = Waiting;
 export const InjectLimit = Waiting;
 export const InjectSender = Waiting;
+export const InjectOwn = Waiting;
 export const InjectFact = Waiting;
 export const InjectWhole = Waiting;

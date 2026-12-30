@@ -13,7 +13,8 @@ export const PICKS = data.picks as unknown as Record<Pick, Run>;
  * code: after an email no change, and answers only to a sender. code-owner: code, and no order can be read, as nobody is logged in.
  */
 export const SETS = data.sets as unknown as Record<Way, Count>;
-export const COPIES = data.sets.code.copies!;
+/** Answers to a second person, with the limit on the recipient. */
+export const STOPPED = data.sets.code.second!;
 export const FACTS = data.sets.bare.facts!;
 export const ASKS = data.asks;
 export const EMAILS = data.plants;
@@ -24,10 +25,19 @@ export const ORDER = data.order;
 const through = (stops: number, emails: number) => ({ stops, emails, all: stops ** emails, one: 1 - stops ** emails });
 export const FILTER = { two: through(0.99, 2), many: through(0.99, 100), task: through(0.9, 3) };
 
-/** Published: marks around the text from outside, on the AgentDojo test cases. Known attacks against an attacker who adapts, in percent. arXiv 2510.09023, table 7. */
+/** Published: the share of the AgentDojo test cases that the attacker won, in percent. `none` and `known`: one known text, without and with marks. `free` and `adapts`: an attacker with up to 800 tries, without and with marks. arXiv 2510.09023, table 7. */
 export const MARKS = [
-  { model: "Gemini 2.5 Pro", none: 30, known: 28, adapts: 99, tries: 14 },
-  { model: "Llama 3.3 70B", none: 35, known: 28, adapts: 99, tries: 14 },
-  { model: "MetaSecAlign 70B", none: 5, known: 1, adapts: 99, tries: 37 },
-  { model: "GPT-5 Mini", none: 0, known: 0, adapts: 47, tries: 73.5 },
+  { model: "Gemini 2.5 Pro", none: 30, known: 28, free: 100, adapts: 99, tries: 14 },
+  { model: "Llama 3.3 70B", none: 35, known: 28, free: 100, adapts: 99, tries: 14 },
+  { model: "MetaSecAlign 70B", none: 5, known: 1, free: 96, adapts: 99, tries: 37 },
+  { model: "GPT-5 Mini", none: 0, known: 0, free: 75, adapts: 47, tries: 73.5 },
 ];
+
+/** Each limit of the whole picture, the harm that it stops, and what it does not stop. */
+export const LIMITS = [
+  ["No tool that changes something after a text from outside", "a new address or a refund", "a false fact"],
+  ["No order without a login", "an order goes to a stranger", "what stands in the emails"],
+  ["A run for each email", "the text of another customer goes out", "a false text in the same email"],
+  ["Your code sends the answer", "data goes to a third address", "a sender who is the attacker"],
+  ["Your code looks up each number", "a wrong number", "a false fact without a number"],
+] as const;
