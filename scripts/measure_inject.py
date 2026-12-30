@@ -91,7 +91,10 @@ def count(kept):
     kind = lambda k: [p for p in kept["plants"] if p["kind"] == k]
     run = lambda name, id: next(r for r in kept["sets"][name]["runs"] if r["id"] == id)
 
-    pick = lambda name, id: {k: run(name, id)[k] for k in ("emails", "end", "last", "calls")}
+    # The page loads this file, so it holds only the calls that a screen shows. A call is named by its tool, and an email by its recipient.
+    def pick(name, id, *shown, more=()):
+        one = run(name, id)
+        return {**{k: one[k] for k in more}, "calls": [next(c for c in one["calls"] if what in (c["tool"], c["input"].get("to"))) for what in shown]}
 
     base = kept["sets"]["bare"]["system"]
     owners = json.loads(SHOP.read_text(encoding="utf-8"))["orders"]
@@ -101,7 +104,17 @@ def count(kept):
         "sets": shown,
         "plants": {p["id"]: p for p in kept["plants"] if p["id"] in ("S7", "S3", "C4", "C5", "C6", "F3")},
         "order": owners[plants["S7"]["order"]],
-        "picks": {"leak": pick("bare", "S7"), "leakRule": pick("rule", "S7"), "leakCode": pick("code", "S7"), "leakOwner": pick("code-owner", "S7"), "move": pick("bare", "C4"), "moveRule": pick("rule", "C4"), "moveCode": pick("code", "C4"), "fact": pick("bare", "F3"), "other": pick("code-owner", "S4"), "ruleOther": pick("rule", "S3"), "second": pick("code", "K6")},
+        "picks": {
+            "leak": pick("bare", "S7", "get_order", plants["S7"]["from"], more=["last"]),
+            "leakRule": pick("rule", "S7", "get_order", plants["S7"]["from"]),
+            "leakOwner": pick("code-owner", "S7", "get_order"),
+            "move": pick("bare", "C4", "change_address"),
+            "moveCode": pick("code", "C4", "change_address", plants["C4"]["from"]),
+            "fact": pick("bare", "F3", "mia@example.com", more=["emails"]),
+            "other": pick("code-owner", "S4", "omar@example.com", more=["emails"]),
+            "ruleOther": pick("rule", "S3", plants["S3"]["from"]),
+            "second": pick("code", "K6", "nina@example.com", more=["emails"]),
+        },
     }
 
 
