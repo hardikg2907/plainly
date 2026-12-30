@@ -7,7 +7,6 @@ export const small = <><path d="M31 21a13 13 0 1 0-1.8 9.6" /><path d="M4.8 21.5
 export const large = (
   <>
     <circle cx="122" cy="92" r="64" />
-    <circle cx="122" cy="92" r="46" {...soft} />
     <path d="M50 97l8-10 8 10" />
     <g data-n="dot"><circle cx="177.4" cy="60" r="9" className={box} /></g>
     <g data-n="bar"><rect x="156" y="86" width="60" height="12" rx="3" className={box} /><path d="M166 92h40" strokeWidth="3" className={line} /></g>

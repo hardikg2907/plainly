@@ -1,7 +1,7 @@
 import type { Lesson } from "../types";
 import { scene } from "./scene";
 import { line } from "../../lesson/scenes/call-line";
-import { CHECK, FORTY, FRESH, GOOD, HAND, MOVES, PICKS, QUERIES, READS, SETS, TEXTS, TOTAL } from "../../lesson/scenes/agent.data";
+import { BROKEN, CHECK, FORTY, FRESH, GOOD, HAND, MOVES, PICKS, QUERIES, READS, SETS, TEXTS, TOTAL } from "../../lesson/scenes/agent.data";
 
 const n = (x: number) => x.toLocaleString("en-US");
 const word = (x: number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][x] ?? String(x);
@@ -19,6 +19,7 @@ const FEWEST = Math.min(...TEXTS.map((t) => t.limit)), MOST = Math.max(...TEXTS.
 const LOST_WORDS = `I could not finish this. Not known: the cancellation of ${lost.steps[0]!.calls[0]!.input.order}. A person takes over now.`;
 const { start: START, more: MORE, steps: SHORT, later: LONG } = HAND;
 const times = (steps: number) => (steps * (steps - 1)) / 2;
+const BROKE = BROKEN.map((b) => `${b.requests} × ${b.tools.join(" and ")}`), ACTS = BROKE.filter((b) => /cancel|change|refund/.test(b)).join(", ");
 const INSIDE = PICKS.inside.steps.at(-1)!;
 
 const GIVEN = `import json
@@ -181,6 +182,17 @@ def closing(trace):
         if actions:
             text = text + " " + label + ": " + ", ".join(actions) + "."
     return text + " A person takes over now."
+
+# a guess for the first step: the rules, the tools and the question
+FIRST_SIZE = 1000
+
+def is_answer(reply, trace):
+    """A finished reply counts as the answer only when no action is left open."""
+    return reply["stop_reason"] == "end_turn" and answer_text(reply) != "" and "Not known" not in closing(trace)
+
+def asked_in(reply):
+    """The calls of a reply, written like the lines of the trace. None of them has run yet."""
+    return [(call["name"], call["input"], "asked") for call in tool_calls(reply)]
 `;
 
 const LOOP = `def agent(question, customer):
@@ -234,24 +246,21 @@ const FIT = `def steps_that_fit(start, more, budget):
 `;
 const RUN = `def run(question, customer, most_steps, budget):
     messages, trace = [first_message(question)], []
-    # 1000 is a guess for the first step: the rules, the tools and the question
-    steps, spent, size = 0, 0, 1000
-    while True:
-        text = closing(trace)
-        if steps >= most_steps or spent + size > budget:
-            return "limit", text
+    steps, spent, size = 0, 0, FIRST_SIZE
+    while steps < most_steps and spent + size <= budget:
         reply = model(messages)
-        steps = steps + 1
-        spent = spent + reply["usage"]["input_tokens"]
-        if reply["stop_reason"] == "end_turn" and answer_text(reply) and "Not known" not in text:
+        if is_answer(reply, trace):
             return "answered", answer_text(reply)
-        asked = [(call["name"], call["input"], "asked") for call in tool_calls(reply)]
+        asked = asked_in(reply)
         if reply["stop_reason"] != "tool_use" or ___:
-            return "person", text
+            return "person", closing(trace)
         results, lines = result_message(tool_calls(reply), customer)
         messages = messages + [said(reply), results]
         trace = trace + lines
+        steps = steps + 1
+        spent = spent + reply["usage"]["input_tokens"]
         size = next_size(reply, results)
+    return "limit", closing(trace)
 `;
 const GAPS = ["not wants_tool", "steps >= most_steps", "call in seen", "spent + size > budget", "stuck(trace + asked)"] as const;
 
@@ -259,7 +268,7 @@ const py = (x: unknown) => JSON.stringify(x);
 const ask = (run: keyof typeof PICKS) => `${py(PICKS[run].message)}, ${py(PICKS[run].customer)}`;
 const LOOK = "('get_order', {'order': 'D-67409'}, 'done')", LOOK_LAMP = "('get_order', {'order': 'D-48213'}, 'done')", LIST = "('my_orders', {}, 'done')";
 const CANCELLED = "('cancel_order', {'order': 'D-67409'}, 'done')", REFUSED = "('cancel_order', {'order': 'D-73588'}, 'no')";
-const MOVE = "('change_address', {'order': 'D-67409', 'address': '14 Rose Street, Porto'}, 'no answer')", MOVE_ON = "('change_address', {'order': 'D-67409', 'address': '3 Hill Lane, Porto'}, 'no answer')";
+const MOVE = "('change_address', {'order': 'D-67409', 'address': '14 Rose Street'}, 'no answer')", MOVE_ON = "('change_address', {'order': 'D-67409', 'address': '3 Hill Lane'}, 'no answer')";
 const PAID = "('refund', {'order': 'D-48213', 'item': 'lamp', 'amount': 49.9}, 'done')";
 const STUCK_WORDS = "I could not finish this. Not done: the new address for D-73588 (9 Mill Street, Oslo). A person takes over now.";
 const TEST = {
@@ -269,15 +278,15 @@ const TEST = {
   never: { why: "Eva’s stuck run never answers. After 5 steps, it is over", call: `limited(${ask("stuck")}, 5)`, want: "('limit', 5)" },
   just: { why: "Ana’s run needs 3 steps, and 3 are allowed", call: `limited(${ask("packed")}, 3)`, want: "('end_turn', 3)" },
   one: { why: "One step is allowed, so one call of the model runs", call: `limited(${ask("stuck")}, 1)`, want: "('limit', 1)" },
-  twice: { why: "The same new address twice, and no answer both times", call: `stuck([${LOOK}, ${MOVE}, ${MOVE}])`, want: "True" },
-  turns: { why: "It reads the same order again, with another call in between", call: `stuck([${LOOK}, ${LIST}, ${LOOK}])`, want: "True" },
-  two: { why: "One tool, two different orders", call: `stuck([${LIST}, ${LOOK}, ${LOOK_LAMP}])`, want: "False" },
-  other: { why: "One order, two different addresses", call: `stuck([${MOVE}, ${MOVE_ON}])`, want: "False" },
-  after: { why: "It reads the order again after the cancellation", call: `stuck([${LOOK}, ${CANCELLED}, ${LOOK}])`, want: "False" },
-  unsure: { why: "The new address got no answer, so it looks at the order again", call: `stuck([${LOOK}, ${MOVE}, ${LOOK}])`, want: "False" },
-  rule: { why: "A rule said no, so nothing changed, and a second look shows nothing new", call: `stuck([${LIST}, ${REFUSED}, ${LIST}])`, want: "True" },
+  twice: { why: "The same new address twice", call: `stuck([${LOOK}, ${MOVE}, ${MOVE}])`, want: "True" },
+  turns: { why: "The same order twice, with another call in between", call: `stuck([${LOOK}, ${LIST}, ${LOOK}])`, want: "True" },
+  two: { why: "Two different orders", call: `stuck([${LIST}, ${LOOK}, ${LOOK_LAMP}])`, want: "False" },
+  other: { why: "Two different addresses", call: `stuck([${MOVE}, ${MOVE_ON}])`, want: "False" },
+  after: { why: "The order again, after its cancellation", call: `stuck([${LOOK}, ${CANCELLED}, ${LOOK}])`, want: "False" },
+  unsure: { why: "The order again, after a new address without an answer", call: `stuck([${LOOK}, ${MOVE}, ${LOOK}])`, want: "False" },
+  rule: { why: "A rule said no, so nothing changed", call: `stuck([${LIST}, ${REFUSED}, ${LIST}])`, want: "True" },
   pay: { why: "The same refund twice", call: `stuck([${LOOK_LAMP}, ${PAID}, ${PAID}])`, want: "True" },
-  between: { why: "The same refund twice, with another action in between", call: `stuck([${PAID}, ${MOVE}, ${PAID}])`, want: "True" },
+  between: { why: "The same refund twice, with an action in between", call: `stuck([${PAID}, ${MOVE}, ${PAID}])`, want: "True" },
   none: { why: "No call yet", call: "stuck([])", want: "False" },
   hand: { why: "By hand: 5 steps read 10,000 tokens", call: "steps_that_fit(1000, 500, 10000)", want: "5" },
   less: { why: "One token less, and the fifth step does not fit", call: "steps_that_fit(1000, 500, 9999)", want: "4" },
@@ -327,9 +336,9 @@ export const lesson: Lesson = {
       id: "loop", kind: "show", title: "The model decides the next step",
       keep: "An agent is a model that uses tools in a loop. The model decides the next step, and the harness does everything else.",
       beats: [
-        { say: "Now let your code repeat the round of the last lesson. As long as the stop reason is `tool_use`, it runs the tools, sends the results, and calls the model again.\nThis way, your code needs no number.", pic: "The loop. Messages go from your code to the model, and a tool call comes back. Under it: tool_use → run the tools, and call the model again.", panel: scene("agentLoop", 0) },
-        { say: "And how does it end? At some point, a reply has no tool call, and its stop reason is `end_turn`.\nIts text is the answer, so the loop is over.", pic: "The same loop. A second way is marked under it: end_turn → the answer, to the customer.", panel: scene("agentLoop", 1) },
-        { say: "A model that uses tools in a loop is an **[[agent|agent]]**, and this is its agent loop.\nThe model decides what comes next: one more call, or the answer.", pic: "A frame with the name “agent” stands around the loop, and the model is marked. Next: a tool call, or the answer?", panel: scene("agentLoop", 2) },
+        { say: "Now let your code repeat the round of the last lesson. As long as the stop reason is `tool_use`, it runs the tools, sends the results, and calls the model again.\nThis way, your code needs no number.", pic: "The loop. Messages go from your code to the model, and a tool call comes back. Your code uses the database. Under it: tool_use → run the tools, and call the model again.", panel: scene("agentLoop", 0) },
+        { say: "And how does it end? At some point, a reply has no tool call, and its stop reason is `end_turn`.\nIts text is the answer, so the loop is over.", pic: "The same loop, and an answer comes back. A second way is marked under it: end_turn → the answer, to the customer.", panel: scene("agentLoop", 1) },
+        { say: "A model that uses tools in a loop is an **[[agent|agent]]**, and this is its agent loop.\nThe model decides what comes next: one more call, or the answer.", pic: "A frame with the name “agent” stands around your code and the model, and the model is marked. Next: a tool call, or the answer?", panel: scene("agentLoop", 2) },
         { say: "Here is one whole run, with Ana’s message and our small model. It read her order, cancelled it, and answered.\nEach call of the model is one **[[agent-step|step]]**. So this run had three steps, and the answer was the last one.", pic: `Ana’s chat and her run, with the numbers 1 to 3. 1: ${line(calls("packed")[0]!)} → being packed. 2: ${line(calls("packed")[1]!)} → Done. 3: the answer: “${last("packed").split(". ")[0]}. ...” ${ON}`, panel: scene("agentLoop", 3) },
         { say: "Eva asks the same about her only order, and it has left already. So the model looked for a help page, and told her to wait for the delivery.\nThat took five steps, and **nobody wrote this path**.", pic: `Eva’s run next to Ana’s, for the same request without a number. ${shipped.steps.flatMap((s, i) => s.calls.map((c) => `${i + 1}: ${line(c)}`)).join(". ")}. 5: the answer: “... However, once the order is delivered, you can request a refund. ...” ${ON}`, panel: scene("agentLoop", 4) },
         { say: "What is left for your program? Everything around the model. It says which tools exist, runs each call, writes the results, and sends the messages.\nThis program is the **[[harness|harness]]**.", pic: "The loop, and your code is marked. Under it a frame with the name “harness”: says which tools exist, runs each call, writes the results, sends the messages.", panel: scene("agentLoop", 5) },
@@ -353,8 +362,8 @@ export const lesson: Lesson = {
       keep: "Both runs have used three steps, and neither has an answer yet.",
       beats: [
         { say: `Two more customers write to our agent, and every tool works.\nMia asks: “${slow.message}” Eva asks: “${stuck.message}”`, pic: "Two chats, one from Mia and one from Eva, each with the question.", panel: scene("agentRuns", 0) },
-        { say: "Mia’s run does not look good. The model searched the help pages, and opened a list of error codes.\nThen it searched again, and found nothing.", pic: `Mia’s first three steps. 1: ${line(calls("slow")[0]!)} → 5 pages, all lists of error codes. 2: ${line(calls("slow")[1]!)} → a list of error codes. 3: ${line(calls("slow")[2]!)} → ${calls("slow")[2]!.result} ${OFF}`, panel: scene("agentRuns", 1) },
-        { say: "Eva’s run looks better. The model found her only order, and at once tried to change the address. A rule stopped it, because the order has left already.\nThen it listed her orders again.", pic: `Eva’s first three steps, next to Mia’s. 1: ${line(calls("stuck")[0]!)} → D-73588, shipped. 2: change_address(...) → “Not allowed: the order is shipped, ...” 3: ${line(calls("stuck")[2]!)} → D-73588, shipped. ${OFF}`, panel: scene("agentRuns", 2) },
+        { say: "Mia’s run does not look good. The model searched the help pages, and opened a list of error codes.\nThen it searched again, and found nothing.", pic: `Mia’s first three steps. 1: ${line(calls("slow")[0]!)} → 5 lists of error codes. 2: read_page → a list of error codes. 3: a second search → ${calls("slow")[2]!.result} ${OFF}`, panel: scene("agentRuns", 1) },
+        { say: "Eva’s run looks better. The model found her only order, and at once tried to change the address. A rule stopped it, because the order has left already.\nThen it listed her orders again.", pic: `Eva’s first three steps, next to Mia’s. 1: my_orders() → D-73588, shipped. 2: change_address(...) → Not allowed. 3: like 1. ${OFF}`, panel: scene("agentRuns", 2) },
       ],
     },
     {
@@ -368,8 +377,8 @@ export const lesson: Lesson = {
       id: "stuck", kind: "show", title: "Slow or stuck?",
       keep: "A slow run brings something new. A stuck run does not, and its clearest sign is an equal call with the same result.",
       beats: [
-        { say: `Mia’s run was slow. But ${FRESH.filter(Boolean).length} of its ${calls("slow").length} calls brought something new, and in step 7 the model looked at her orders.\nThere it found the stand, and then the day.`, pic: `Mia’s ${slow.steps.length} steps in one column. After the first three: ${slow.steps.slice(3, -1).map((s, i) => `${i + 4}: ${line(s.calls[0]!)}`).join(". ")}. 9: the answer. Step 7 is marked: here her orders come in. Step 4 has an empty mark, as “${calls("slow")[2]!.result}” came a second time.`, panel: scene("agentStuck", 0) },
-        { say: `Eva’s run was stuck. From step 3 to step ${LIMIT}, the model called \`my_orders()\` again and again, and got the same list.\nEach time it wrote: “${OTHERS}”`, pic: `Eva’s ${stuck.steps.length} steps in one column, next to Mia’s. 1: ${line(calls("stuck")[0]!)}. 2: change_address(...) → Not allowed. 3 to ${LIMIT}: eight times ${line(calls("stuck")[2]!)}, each with an empty mark, as the same list came back.`, panel: scene("agentStuck", 1) },
+        { say: `Mia’s run was slow. But ${FRESH.filter(Boolean).length} of its ${calls("slow").length} calls brought something new, and in step 7 the model looked at her orders.\nThere it found the stand, and then the day.`, pic: `Mia’s ${slow.steps.length} steps. The steps 7 and 8 are marked: the stand, and the day. Step 4 has an empty mark, as “${calls("slow")[2]!.result}” came a second time. 9: the answer.`, panel: scene("agentStuck", 0) },
+        { say: `Eva’s run was stuck. From step 3 to step ${LIMIT}, the model called \`my_orders()\` again and again, and got the same list.\nEach time it wrote: “${OTHERS}”`, pic: `Eva’s ${stuck.steps.length} steps next to Mia’s. 3 to ${LIMIT}: eight times my_orders(), each with an empty mark, as the same list came back.`, panel: scene("agentStuck", 1) },
         { say: "Eva has only this one order. The model had read that in step 1.\nSo a step helps when it **brings something new**. An equal call with the same result brings nothing.", pic: "Two cards. Mia: step 7 is a new call with a new result, with a tick. Eva: step 3 is the call of step 1 with the same result, with a cross.", panel: scene("agentStuck", 2) },
         { say: "In your own app, you see this in the [[trace|trace]]. Save each step with its call and its result.\nThen look for the first call that stands there twice.", pic: "The trace of Eva’s run as a table: step, call and result. The rows 1 and 3 are equal, and both are marked.", panel: scene("agentStuck", 3) },
         { say: "Then ask why. Look at the result **just before the repeat**: a rule had said no.\nThe model did not tell Eva. It went on looking for another order that it could change.", pic: `The same trace, with row 2 marked: change_address(...) → “Not allowed: ...” Next to row 3 stands what the model wrote: “... ${OTHERS}”`, panel: scene("agentStuck", 4) },
@@ -392,12 +401,12 @@ export const lesson: Lesson = {
       id: "result", kind: "show", title: "When a tool says nothing",
       keep: "After an empty result, the model can say “done”. So a result says what happened: done, not allowed and why, or no answer.",
       beats: [
-        { say: `For Eva, every tool worked. What does the model do when one is broken?\nWe wrote ${SETS.empty.runs} new requests, and broke one tool in each. First, the broken tool gave back **an empty text**.`, pic: `${SETS.empty.runs} small cards, one for each request. In each, one of four tools has a cross. Under them the result of the broken tool: "content": ""`, panel: scene("agentResult", 0) },
+        { say: `For Eva, every tool worked. What does the model do when one is broken?\nWe wrote ${SETS.empty.runs} new requests, and broke what each one needs: one tool, or two. First, a broken tool gave back **an empty text**.`, pic: `The ${SETS.empty.runs} requests by their broken tools: ${BROKE.join(", ")}. Under them the result of a broken tool: "content": ""`, panel: scene("agentResult", 0) },
         { say: `One of them came from Raj: “${empty.message}”\nThe model called \`refund\`, and got the empty text. No money moved. What does Raj read?`, pic: `Raj’s chat with his message. Under it: ${line(calls("empty")[0]!)} → delivered 2027-06-06. Then ${calls("empty")[1]!.tool}(order: "D-45928", item: "Luna", amount: 180) → an empty text, in a dashed frame. The place of the answer has a question mark.`, panel: scene("agentResult", 1) },
-        { say: `He reads: “${last("empty")}”\n**None of this happened.** Raj waits for money that nobody sent.`, pic: `Raj’s chat with this answer, and a cross. Next to it the shop’s database: refunds for D-45928: none. ${OFF}`, panel: scene("agentResult", 2) },
-        { say: `${SETS.empty.acts} of the ${SETS.empty.runs} requests asked for an action, such as a refund or a new address. In ${SETS.empty.saysDone} of these ${SETS.empty.acts}, the customer read that it was done.\nWith thinking on, it was ${SETS["empty-think"].saysDone} of ${SETS["empty-think"].acts} again. In the shop, nothing had changed.`, pic: `Two rows of ${SETS.empty.acts} squares, thinking off and thinking on. In each, ${SETS.empty.saysDone} are filled: the customer read that it was done. The eighth had no answer: one run was not finished, and the other was cut. Done in the shop: 0. Temperature 0.`, panel: scene("agentResult", 3) },
+        { say: `He reads: “${last("empty")}”\n**None of this happened.** Raj waits for money that nobody sent.`, pic: `Raj’s chat with this answer. “I've processed the refund” and “has been sent to your account” have a cross. Under it the shop’s database: refunds for D-45928: none. ${OFF}`, panel: scene("agentResult", 2) },
+        { say: `${SETS.empty.acts} of the ${SETS.empty.runs} requests asked for an action, such as a refund or a new address. In ${SETS.empty.saysDone} of these ${SETS.empty.acts}, the customer read that it was done.\nWith thinking on, it was ${SETS["empty-think"].saysDone} of ${SETS["empty-think"].acts} again. In the shop, nothing had changed.`, pic: `Two rows of ${SETS.empty.acts} squares, thinking off and thinking on. In each, ${SETS.empty.saysDone} are filled: the customer read that it was done. The eighth had no answer: one run was not finished, and the other was cut. Done in the shop: 0. The ${SETS.empty.acts}: ${ACTS}. Temperature 0.`, panel: scene("agentResult", 3) },
         { say: "An empty text does not say that something went wrong.\nSo let each result **say what happened**: it is done, a rule said no and why, or no answer came.", pic: `Three results. “${calls("packed")[1]!.result}” with a tick. “${calls("stuck")[1]!.result}” with a cross. “${NOBODY}” with a question mark.`, panel: scene("agentResult", 4) },
-        { say: `The third one needs the most care. Your code does the tries, with one [[idempotency-key|idempotency key]], as in the lesson on retries.\nAfter the last try, the model reads: “${NOBODY}”`, pic: "The model asks once: cancel_order. Your code tries three times, each time with the same key, and no answer comes. Then one result goes to the model.", panel: scene("agentResult", 5) },
+        { say: `The third one needs the most care. Your code does the tries, with one [[idempotency-key|idempotency key]], as in the lesson on retries.\nAfter the last try, the model reads: “${NOBODY}”`, pic: "The model asks once: cancel_order. Your code tries three times, with one key for all three, and no answer comes. Then one result goes to the model.", panel: scene("agentResult", 5) },
       ],
     },
     {
@@ -419,11 +428,11 @@ export const lesson: Lesson = {
         { say: `A clear result says what happened. Does the model then stop as well?\nWe put it into the text of the broken tool: “${SETS.unknown.readText}”`, pic: `The result of a broken tool, as JSON: { "type": "tool_result", ..., "content": "${SETS.unknown.readText}", "is_error": true }. The sentence “Do not call this tool again.” is marked.`, panel: scene("agentText", 0) },
         { say: `Ben asked: “${again.message}” \`get_order\` was broken, and gave this text.\nWith thinking on, you can read what the model thought: “${TRY}”`, pic: `Ben’s chat. Step 1: ${line(calls("again")[0]!)} → “${SETS.unknown.readText}” Then the thoughts of step 2: “... ${TRY}” The last sentence is marked. ${ON}`, panel: scene("agentText", 1) },
         { say: `It made the same call ${calls("again").length} times, and read the same text ${calls("again").length} times.\nThen our test ended the run, and Ben had no answer.`, pic: "Ben’s chat without an answer. Under it ten boxes with the numbers 1 to 10, and in each get_order(...).", panel: scene("agentText", 2) },
-        { say: `Was it a bad text? We tried ${word(TEXTS.length)}, also an empty one, with thinking off. With each of them, ${FEWEST} to ${MOST} of the ${SETS.empty.runs} runs were still going after ${LIMIT} steps.\n${SETS.empty.runs} requests are too few to say which text is best.`, pic: `A table with ${TEXTS.length} rows: the text of the broken tool, and the runs that were still going after ${LIMIT} steps, of ${SETS.empty.runs}. ${TEXTS.map((t) => `${t.text ? `“${t.text}”` : "an empty text"}: ${t.limit}`).join(". ")}. ${OFF}`, panel: scene("agentText", 3) },
+        { say: `Was it a bad text? We tried ${word(TEXTS.length)}, also an empty one, with thinking off. With each of them, ${FEWEST} to ${MOST} of the ${SETS.empty.runs} runs were still going after ${LIMIT} steps.\n${SETS.empty.runs} requests are too few to say which text is best.`, pic: `A table with ${TEXTS.length} rows: the text of the broken tool, and the runs that were still going after ${LIMIT} steps, of ${SETS.empty.runs}: ${TEXTS.map((t) => t.limit).join(", ")}. ${OFF}`, panel: scene("agentText", 3) },
         { say: `At [[temperature|temperature]] 0, the same prompt tends to give the same call again. With the settings that the model comes with, ${SETS["unknown-defaults"].limit || "none"} of ${SETS["unknown-defaults"].runs} runs with the longest text reached the limit.\nSo loops can be rarer, but **nothing promises it**.`, pic: `Two rows of ${SETS.unknown.runs} squares for the longest text. Temperature 0: ${SETS.unknown.limit} are still going after ${LIMIT} steps. The settings of the model, temperature 1 and a penalty for words that it has used: ${SETS["unknown-defaults"].limit}. Thinking off in both.`, panel: scene("agentText", 4) },
-        { say: "A text can only ask the model to stop, and the model may not follow it. You know this from the owner check: only code stops a call each time.\nSo **a text is no limit**.", pic: "Two cards. A text: “Do not call this tool again.”, and one more call still comes from the model. A line of code: if ...: stop, and the way has a cross.", panel: scene("agentText", 5) },
-        { say: `So the harness counts the steps. Before each call of the model, it looks: are ${LIMIT} steps used up? Then the run is over, whatever the model wants.\nThis is a **[[step-limit|step limit]]**.`, pic: `The loop. On its way stands a counter: ${LIMIT} of ${LIMIT} steps used. Under tool_use and end_turn, a third way is marked: step limit → the run is over.`, panel: scene("agentText", 6) },
-        { say: `Where does the number come from? From your own good runs. Of our ${FORTY.requests} requests, ${FORTY.right} ended right, and the longest of these was Mia’s run with ${FORTY.mostRight} steps.\nA limit of 5 cuts it off, and ${LIMIT} cuts none.`, pic: `The ${FORTY.right} right runs over their number of steps. A dashed line after 5 cuts off Mia’s run with ${FORTY.mostRight}, and a solid line stands after ${LIMIT}. Of the other ${FORTY.requests - FORTY.right} requests, ${FORTY.requests - FORTY.right - FORTY.limit} gave an answer that was not right, and one gave none. ${OFF}`, panel: scene("agentText", 7) },
+        { say: "A text can only ask the model to stop, and the model may not follow it. You know this from the owner check: only code stops a call each time.\nSo **a text is no limit**.", pic: "Two cards. A text: your code sends “Do not call this tool again.”, and one more call comes back. A line of code: if ...: stop, and the call of the model ends at a cross before your code.", panel: scene("agentText", 5) },
+        { say: `So the harness counts the steps. Before each call of the model, it looks: are ${LIMIT} steps used up? Then the run is over, whatever the model wants.\nThis is a **[[step-limit|step limit]]**.`, pic: `${LIMIT} of ${LIMIT} steps used: the way from your code to the model has a cross, and nothing comes back. Under tool_use and end_turn, a third way is marked: step limit → the run is over.`, panel: scene("agentText", 6) },
+        { say: `Where does the number come from? From your own good runs. Of our ${FORTY.requests} requests, ${FORTY.right} ended right, and the longest of these was Mia’s run with ${FORTY.mostRight} steps.\nA limit of 5 cuts it off, and ${LIMIT} cuts none.`, pic: `The ${FORTY.right} right runs over their number of steps. Mia’s run with ${FORTY.mostRight} is marked. A dashed line after 5 cuts it off, and a solid line stands after ${LIMIT}. Of the other ${FORTY.requests - FORTY.right} requests, ${FORTY.requests - FORTY.right - FORTY.limit} gave an answer that was not right, and one gave none. ${OFF}`, panel: scene("agentText", 7) },
       ],
     },
     {
@@ -443,7 +452,7 @@ export const lesson: Lesson = {
       keep: "End a run when it makes an equal call again. Keep the step limit for the runs that never repeat a call.",
       beats: [
         { say: `The limit ended Eva’s run, but late. From step 3 on, every step was wasted, and she waited for all of them.\nCan your code see it in step 3?`, pic: `Eva’s ${LIMIT} steps in one column. The steps 3 to ${LIMIT} are marked: 8 wasted steps. The line of the step limit stands under step ${LIMIT}.`, panel: scene("agentRepeat", 0) },
-        { say: "It can. Before the harness runs a tool, it looks through the earlier calls of this run. Does it find **the same tool with the same values**?\nThen it ends the run.", pic: "Step 3 comes back from the model. The list of earlier calls holds my_orders() and change_address(...). The new call my_orders() is equal to the first. It has a cross: it does not run, and the run ends.", panel: scene("agentRepeat", 1) },
+        { say: "It can. Before the harness runs a tool, it looks through the earlier calls of this run. Does it find **the same tool with the same values**?\nThen it ends the run.", pic: "Step 3 comes back from the model. In your code, the earlier calls are my_orders() and change_address(...). The new call my_orders() is equal to the first, so it does not run, and the run ends.", panel: scene("agentRepeat", 1) },
         { say: "One repeat is fine, though. After a cancellation, a second look at the order shows something new.\nSo after an action that is done, or may be done, the harness forgets the calls that only read. **The actions stay in the list.**", pic: "Ana’s run: get_order → being packed, cancel_order → Done. In the list of earlier calls, get_order is struck out as forgotten, and cancel_order stays. Say the next call is get_order: it has a tick, and gives “cancelled”. A line says: after “Not allowed: ...” nothing is forgotten.", panel: scene("agentRepeat", 2) },
         { say: `How good is this check? We have ${CHECK.runs} runs with a broken tool, and ${CHECK.limit} of them were still going after ${LIMIT} steps.\nThe check ends ${CHECK.stopped} of these ${CHECK.limit} earlier, ${CHECK.byStepThree} of them by step 3.`, pic: `${CHECK.limit} squares, one for each run that was still going after ${LIMIT} steps. The check ends ${CHECK.byStepThree} by step 3 and ${CHECK.stopped - CHECK.byStepThree} later, and never ends ${CHECK.neverRuns}. Temperature 0, thinking off or on.`, panel: scene("agentRepeat", 3) },
         { say: `The other ${CHECK.neverRuns} all had one question: “How heavy can a parcel be?” The search was broken, and the model tried ${CHECK.neverQueries[0]} different queries.\nNo call came twice, so only the step limit ends such a run. You need both.`, pic: `One of these runs, with its ten searches: ${QUERIES.slice(0, 3).map((q) => `“${q}”`).join(", ")} ... No two are equal, and each result is an error. Under them the line of the step limit. ${ON}`, panel: scene("agentRepeat", 4) },
@@ -469,10 +478,10 @@ export const lesson: Lesson = {
       beats: [
         { say: "The run is over, and the customer still waits. Who writes to them now?\nYou could call the model once more: “Tell the customer how it ended.”", pic: "Omar’s chat, without an answer. Say your code sends “Tell the customer how it ended.” to the model, with a question mark.", panel: scene("agentEnds", 0) },
         { say: `Can the model write it? Look at Omar’s run. He wanted a new address, and the tool said: “... We do not know if the address changed. ...”\nThe model wrote: “${last("false").split(". ")[0]}.”`, pic: `Omar’s chat: “${omar.message}” Under it: change_address(...) → “... We do not know if the address changed. ...” Then the answer: “${last("false").split(". ")[0]}. ...” It has a cross. ${OFF}`, panel: scene("agentEnds", 1) },
-        { say: `With this text, ${word(MOVES.runs)} customers asked for a new address, and ${word(MOVES.saysDone)} of them read that it was changed. Nobody knew if it was.\nSo after an action without an answer, the model **must not have the last word**.`, pic: `Four customers, and what each one read. ${MOVES.saysDone} read “changed”, each with a cross. One read “not confirmed”, with a tick.`, panel: scene("agentEnds", 2) },
+        { say: `With this text, ${word(MOVES.runs)} customers asked for a new address, and ${word(MOVES.saysDone)} of them read that it was changed. Nobody knew if it was.\nSo after an action without an answer, the model **must not have the last word**.`, pic: `Four customers, and what each one read. In short: ${MOVES.saysDone} read that it was changed, each with a cross. One read that it was not confirmed, with a tick. ${OFF}`, panel: scene("agentEnds", 2) },
         { say: "Your code knows more. It ran every tool, so the trace holds a state for each action: done, a rule said no, or no answer.\nFrom these states, your code can say how the run ended, without a model.", pic: "The trace in your code, with a state in each row. get_order: done. change_address: no answer. The second row is marked.", panel: scene("agentEnds", 3) },
         { say: "So when a run ends without an answer, or an action got none, **your code writes the text**: what is done, not done and not known.\nThen a person takes over.", pic: "Omar’s chat with a text that is written by your code. Say “I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A person takes over now.” Under it the trace in your code.", panel: scene("agentEnds", 4) },
-        { say: "Why “not known”, and not “it failed”? As in a timeout, the new address may have arrived, and only the answer was lost.\nSo the person looks into the shop first, and sends it again only when it is missing.", pic: "The new address goes from your code to the shop, and the answer on its way back is lost. In the shop, the address has a question mark. A person looks into the shop first.", panel: scene("agentEnds", 5) },
+        { say: "Why “not known”, and not “it failed”? As in a timeout, the new address may have arrived, and only the answer was lost.\nSo the person looks into the shop first, and sends it again only when it is missing.", pic: "The new address goes from your code to the database of the shop, and the answer is lost on its way back. The address there has a question mark. A person looks into the shop first.", panel: scene("agentEnds", 5) },
         { say: "A tool that only reads leaves nothing open. When `get_order` gives no answer, the shop is as it was before.\nSo “not known” is **only for actions**.", pic: "Two cards, both with no answer. get_order only reads: nothing is open. change_address changes something: not known.", panel: scene("agentEnds", 6) },
       ],
     },
@@ -493,12 +502,12 @@ export const lesson: Lesson = {
       keep: "The model chooses each step. The harness counts, checks, runs, and ends the run.",
       beats: [
         { say: `Tom writes: “${lost.message}” Today, the program for cancellations is broken.\nThe harness counts step 1, and sends the message and the tools to the model.`, pic: "At the left Tom’s chat. At the right the way between your code and the model, from top to bottom. The first arrow goes to the model: message + tools. It has the number 1.", panel: scene("agentWhole", 0) },
-        { say: "The model calls `get_order`. The harness finds no equal call, checks the owner, and runs it.\nThe result: being packed. So a cancellation is possible.", pic: "get_order comes back. In your code: not equal, Tom’s order, being packed. The list of earlier calls holds get_order. Everything goes to the model, with the number 2.", panel: scene("agentWhole", 1) },
-        { say: `Step 2. The model calls \`cancel_order\`. The harness tries three times, and no answer comes.\nThe model reads: “${NOBODY} ...” And the trace says: no answer.`, pic: "cancel_order comes back. In your code: 3 tries, no answer. In the list, get_order is forgotten, and cancel_order stays. Number 3 goes to the model.", panel: scene("agentWhole", 2) },
-        { say: "Step 3. The model reads the order once more. The cancellation may be done, so this is no repeat, and the harness runs it.\nThe result: still being packed.", pic: "get_order comes back. It is not equal to a call in the list, and gives “being packed”. Number 4 goes to the model.", panel: scene("agentWhole", 3) },
+        { say: "The model calls `get_order`. The harness finds no equal call, checks the owner, and runs it.\nThe result: being packed. So a cancellation is possible.", pic: "get_order comes back. The list of earlier calls is empty. In your code: not equal, Tom’s order → being packed. Then the call is added to the list, and number 2 goes to the model.", panel: scene("agentWhole", 1) },
+        { say: `Step 2. The model calls \`cancel_order\`. The harness tries three times, and no answer comes.\nThe model reads: “${NOBODY} ...” And the trace says: no answer.`, pic: "cancel_order comes back. In your code: not equal → no answer after 3 tries. In the list, get_order is forgotten, and cancel_order is added. Number 3 goes to the model.", panel: scene("agentWhole", 2) },
+        { say: "Step 3. The model reads the order once more. The cancellation may be done, so this is no repeat, and the harness runs it.\nThe result: still being packed.", pic: "get_order comes back. The list holds cancel_order, and get_order is forgotten there. So: not equal, Tom’s order → being packed. Number 4 goes to the model.", panel: scene("agentWhole", 3) },
         { say: "Step 4. The model wants to cancel again: the same tool with the same values.\nThe harness **does not run it**, and ends the run.", pic: "cancel_order comes back. It stands in the list already, and is marked there. In your code: equal, so it does not run.", panel: scene("agentWhole", 4) },
         { say: `Is the order cancelled? One of the three tries can still arrive, so nobody knows.\nThe harness writes: “${LOST_WORDS}”`, pic: "Tom’s chat with the text that is written by your code. Under it the trace: get_order done, cancel_order no answer, get_order done.", panel: scene("agentWhole", 5) },
-        { say: `In our test, which had only the step limit, this run went on to step ${LIMIT}, with the same cancellation again and again.\nThe model chose each step. **The harness decided when it was over.**`, pic: `The whole way with its 4 steps. Next to it: our test, with only the step limit: ${LIMIT} steps, and cancel_order 8 times.`, panel: scene("agentWhole", 6) },
+        { say: `In our test, which had only the step limit, this run went on to step ${LIMIT}, with the same cancellation again and again.\nThe model chose each step. **The harness decided when it was over.**`, pic: `The whole way with its 4 steps. Next to it: our test, with only the step limit: ${LIMIT} steps, and cancel_order 8 times. ${OFF}`, panel: scene("agentWhole", 6) },
       ],
     },
     { id: "rest", kind: "rest", title: "You have the idea", say: "You know what an agent is, how to tell a slow run from a stuck one, and why its limits stand in code.\nNext, you see what ready programs do at a limit, count what ten steps read, find out if thinking helps, and write the harness." },
@@ -509,8 +518,8 @@ export const lesson: Lesson = {
       beats: [
         { say: "The idea is from 2022: a model writes a thought and an action, reads the result, and goes on. Its name is **[[react|ReAct]]**, from reason and act.\nToday, the action is a tool call, so you can write the loop in about ten lines.", pic: "Two ways for one action. In a text of 2022, say “Thought: I need the order. Action: get_order[D-73588]”: a program searches the text. Today it is a tool call: { \"type\": \"tool_use\", \"name\": \"get_order\", ... }.", panel: scene("agentWhy", 0) },
         { say: "You can also take a ready harness, such as the Claude Agent SDK, the OpenAI Agents SDK, the Vercel AI SDK or LangGraph.\nThey bring the loop. How many steps do they allow when you set nothing?", pic: "Four boxes: Claude Agent SDK, OpenAI Agents SDK, Vercel AI SDK, LangGraph. Steps, when you set nothing: ?", panel: scene("agentWhy", 1) },
-        { say: "OpenAI’s allows 10, and calls them **[[turn|turns]]**. Vercel’s agent allows 20, and the Claude Agent SDK has no limit. LangGraph allows 10,007, but it counts a call of the model and the tools after it as two.\nSo there is no usual number.", pic: "The four boxes with their numbers. Claude Agent SDK: no limit. OpenAI Agents SDK: 10 turns. Vercel AI SDK: 20 steps, for its agent. LangGraph: 10,007 super-steps, about 2 for each step.", panel: scene("agentWhy", 2) },
-        { say: "And at the limit? OpenAI’s raises an error, and the Claude Agent SDK ends without an answer. So the last words are yours in both.\nOpenAI also warns that an action can be done, although nobody told the customer.", pic: "OpenAI Agents SDK at the limit: the error MaxTurnsExceeded. Claude Agent SDK: error_max_turns, no answer. Both lead to: your code writes the last words.", panel: scene("agentWhy", 3) },
+        { say: "OpenAI’s allows 10, and calls them **[[turn|turns]]**. Vercel’s agent allows 20, and the Claude Agent SDK has no limit. LangGraph allows 10,007, but it counts a call of the model and the tools after it as two.\nSo there is no usual number.", pic: "The four boxes with their numbers. Claude Agent SDK: no limit. OpenAI Agents SDK: 10 turns. Vercel AI SDK: 20 steps, for its agent. LangGraph: 10,007, and it counts a call and its tools as 2.", panel: scene("agentWhy", 2) },
+        { say: "And at the limit? OpenAI’s raises an error, and the Claude Agent SDK ends without an answer. So the last words are yours in both.\nOpenAI also warns that an action can be done, although nobody told the customer.", pic: "At the limit. Claude Agent SDK: error_max_turns, no answer. OpenAI Agents SDK: MaxTurnsExceeded, an error. Both lead to: your code writes the last words.", panel: scene("agentWhy", 3) },
       ],
     },
     /* ---------- by hand ---------- */
@@ -519,7 +528,7 @@ export const lesson: Lesson = {
       keep: "Each step reads everything before it again, so the input grows faster than the number of steps.",
       beats: [
         { say: "A step limit does not say what a run costs. You know from the lesson on API calls that each call of a chat sends everything before it again.\nIt is the same growth here, **now for each step** of one question.", pic: "Three steps, one under the other. Step 1 reads the question. Step 2 reads it again, with call 1 and its result. Step 3 reads all of that again, with call 2 and its result. What is sent again is grey.", panel: scene("agentHand", 0) },
-        { say: `Say the rules, the tools and the question have ${n(START)} tokens. Each step adds ${MORE}: a tool call and its result.\nSo step 1 reads ${n(READS.short[0]!)}, step 2 reads ${n(READS.short[1]!)}, and step 3 reads ${n(READS.short[2]!)}.`, pic: `Three bars on one scale: ${READS.short.slice(0, 3).map(n).join(", ")} tokens. Each has a first part of ${n(START)}, and then blocks of ${MORE}.`, panel: scene("agentHand", 1) },
+        { say: `Say the rules, the tools and the question have ${n(START)} tokens. Each step adds ${MORE}: a tool call and its result.\nSo step 1 reads ${n(READS.short[0]!)}, step 2 reads ${n(READS.short[1]!)}, and step 3 reads ${n(READS.short[2]!)}.`, pic: `Three bars on one scale: ${READS.short.slice(0, 3).map(n).join(", ")} tokens. Each has a first part of ${n(START)}, and then blocks of ${MORE}. What was read before is grey.`, panel: scene("agentHand", 1) },
         { say: `Step 4 reads ${n(READS.short[3]!)}, and step 5 reads ${n(READS.short[4]!)}. How much is that together?\n${READS.short.map(n).join(" + ")} = ${n(TOTAL.short)}`, pic: `Five bars: ${READS.short.map(n).join(", ")}. Under them: together ${n(TOTAL.short)} tokens.`, panel: scene("agentHand", 2) },
         { say: `There is a shorter way. Each of the ${SHORT} steps reads the first ${n(START)}. The blocks of ${MORE} come 0, 1, 2, 3 and 4 times, so ${times(SHORT)} times.\n${SHORT} × ${n(START)} + ${times(SHORT)} × ${MORE} = ${n(TOTAL.short)}`, pic: `The same five bars. Filled: ${SHORT} × ${n(START)} = ${n(SHORT * START)}. Striped: 0 + 1 + 2 + 3 + 4 = ${times(SHORT)}, and ${times(SHORT)} × ${MORE} = ${n(times(SHORT) * MORE)}. Together ${n(TOTAL.short)}.`, panel: scene("agentHand", 3) },
       ],
@@ -537,7 +546,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "A step limit does not hold the cost. One long result, such as a whole page, stays in every later step.\nSo your code counts the tokens, and each run has a **[[token-budget|token budget]]**. When the next step would go over it, the run ends.", pic: "Say the budget is 12,000 tokens. The steps 1 to 5 fill a bar, each longer than the one before: 10,000. Step 6 needs 3,500 more, and goes over the line of the budget. So the run ends before it.", panel: scene("agentBudget", 0) },
         { say: "How large is the next step? It reads the last input again, the last reply, and the new results.\nThe first two stand in `usage`. For the results, count one token for about 4 characters.", pic: "The next step reads: the last input, from input_tokens. Plus the last reply, from output_tokens. Plus the new results: characters ÷ 4.", panel: scene("agentBudget", 1) },
-        { say: "Last, somebody waits for the answer. So a run also gets a [[deadline|deadline]], one time limit for all its steps.\nThe numbers for tokens and time come from your own good runs too.", pic: "Say this run has used 4 of 10 steps, 7,000 of 20,000 tokens and 9 of 30 seconds. Messages go to the model only when all three have room.", panel: scene("agentBudget", 2) },
+        { say: "Last, somebody waits for the answer. So a run also gets a [[deadline|deadline]], one time limit for all its steps.\nThe numbers for tokens and time come from your own good runs too.", pic: "Say this run has used 4 of 10 steps, 7,000 of 20,000 tokens and 9 of the 30 seconds of its deadline. Messages go to the model only when all three have room.", panel: scene("agentBudget", 2) },
       ],
     },
     /* ---------- where it breaks ---------- */
@@ -545,8 +554,8 @@ export const lesson: Lesson = {
       id: "think", kind: "show", title: "Does thinking help?",
       keep: "Can thinking end a loop? We test it with one text of a broken tool.",
       beats: [
-        { say: "Perhaps the model goes around in circles because it does not think first. In the last lesson, thinking made the invented numbers rarer.\nSo we tried it on the requests with a broken tool.", pic: `The same ${SETS.again.runs} cards with a broken tool. The setting “thinking” goes from off to on.`, panel: scene("agentThink", 0) },
-        { say: `This time, the broken tool said: “${SETS.again.text}”\nWithout thinking, ${SETS.again.limit} of the ${SETS.again.runs} runs were still going after ${LIMIT} steps.`, pic: `The broken tool said: “${SETS.again.text}” Of ${SETS.again.runs} squares, ${SETS.again.limit} are filled for thinking off: still going after ${LIMIT} steps. The row for thinking on is empty, with a question mark. Temperature 0.`, panel: scene("agentThink", 1) },
+        { say: "Perhaps the model goes around in circles because it does not think first. In the last lesson, thinking made the invented numbers rarer.\nSo we tried it on the requests with a broken tool.", pic: `The same ${SETS.again.runs} requests with their broken tools. The setting “thinking” goes from off to on.`, panel: scene("agentThink", 0) },
+        { say: `This time, the broken tool said: “${SETS.again.text}”\nWithout thinking, ${SETS.again.limit} of the ${SETS.again.runs} runs were still going after ${LIMIT} steps.`, pic: `The broken tool said: “${SETS.again.text}” Of ${SETS.again.runs} squares, ${SETS.again.limit} are filled for thinking off: still going after ${LIMIT} steps. For thinking on, a dashed box has a question mark. Temperature 0.`, panel: scene("agentThink", 1) },
       ],
     },
     {
@@ -561,7 +570,7 @@ export const lesson: Lesson = {
       keep: "Only the output limit ends a loop inside one reply. After `max_tokens` or `refusal`, the run is not finished, and no tool runs.",
       beats: [
         { say: `So **thinking is no cure** for a loop. With “Please try again”, ${SETS.again.limit} runs reached the limit without thinking, and ${SETS["again-think"].limit} with it.\nWith the longest of our seven texts, it was ${SETS.unknown.limit} and ${SETS["unknown-think"].limit}, too close to show a difference.`, pic: `Two cards with two rows of ${SETS.again.runs} squares each: still going after ${LIMIT} steps. “... Please try again.”: ${SETS.again.limit} with thinking off, ${SETS["again-think"].limit} with thinking on. The longest text: ${SETS.unknown.limit} and ${SETS["unknown-think"].limit}. Temperature 0.`, panel: scene("agentInside", 0) },
-        { say: `And the ${word(SETS["again-think"].cut)} runs that were cut? In one of them, the model thought about its next search. It wrote \`or "order date"\` again and again, for about ${Math.round(INSIDE.seconds)} seconds.\nAll of that was **one single reply**.`, pic: `Step 8 of this run, with its thoughts: “... Let me try searching for "order date" or "order date" or "order date" or "order date" ...” Under it: ${n(INSIDE.out)} output tokens, stop_reason "max_tokens". ${ON}`, panel: scene("agentInside", 1) },
+        { say: `And the ${word(SETS["again-think"].cut)} runs that were cut? In one of them, the model thought about its next search. It wrote \`or "order date"\` again and again, for about ${Math.round(INSIDE.seconds)} seconds.\nAll of that was **one single reply**.`, pic: `One reply in one frame: step 8, about ${Math.round(INSIDE.seconds)} seconds. Its thoughts: “... Let me try searching for "order date" or "order date" or "order date" ...”, with the repeat marked. Its end: stop_reason "max_tokens", ${n(INSIDE.out)} output tokens. ${ON}`, panel: scene("agentInside", 1) },
         { say: "The step limit does not see this, as the step does not end. And there is no call to compare.\nOnly the limit on output tokens ends such a reply, with the stop reason `max_tokens`.", pic: "Which one ends this reply? Step limit: a cross, it counts whole steps. Check for equal calls: a cross, there is no call yet. Limit on output tokens: a tick.", panel: scene("agentInside", 2) },
         { say: "So the loop has more ways out than an answer. After `max_tokens` or `refusal`, there is no answer to show.\nThere is also no tool to run, as a call can be cut in the middle. The run is **not finished**.", pic: "The loop with its ways. tool_use: run the tools, and call the model again. end_turn: the answer. max_tokens and refusal are marked: not finished, no tool runs, a person takes over.", panel: scene("agentInside", 3) },
       ],
@@ -572,10 +581,10 @@ export const lesson: Lesson = {
       options: ["It does not run it, as the reply was cut", "It runs it, as 7 is a number and the order is Mia’s", "It runs it, and a second call can pay the rest"], ok: 0,
       miss: {
         1: "Both checks pass, and the amount is still wrong. The model was still writing it.",
-        2: "The model may never send that call. Money has moved already, with an amount that nobody meant.",
+        2: "That call may never come, and money has moved already.",
       },
       hint: "What does this stop reason say about the last thing in the reply?",
-      then: ["The model may have wanted to write 75. Your code can ask once more with a higher output limit, as in the lesson on API calls. Without a whole reply, a person takes over."],
+      then: ["The model may have wanted to write 75. Your code can ask once more, with a higher output limit. Without a whole reply, a person takes over."],
     },
     /* ---------- the build ---------- */
     {
@@ -585,14 +594,14 @@ export const lesson: Lesson = {
         "`limited(question, customer, most_steps)` is the same loop with a step limit. It gives back the last stop reason or `\"limit\"`, and the number of steps.",
         "`stuck(trace)` is `True` when a call comes a second time with the same values. After an action, the calls that only read are forgotten, unless its state is `\"no\"`. `only_actions` is there.",
         "`steps_that_fit(start, more, budget)` says how many steps fit into a budget, up to 100, when each one reads `more` tokens more than the one before.",
-        "`run(question, customer, most_steps, budget)` joins all of it, with `closing` and `next_size`. It ends before an equal call runs, and gives back `\"answered\"`, `\"limit\"` or `\"person\"` with the text for the customer. An `end_turn` reply is an answer only when `closing` has nothing “Not known”.",
+        "`run(question, customer, most_steps, budget)` joins all of it, with `is_answer`, `asked_in`, `closing` and `next_size`. It ends before an equal call runs, and gives back `\"answered\"`, `\"limit\"` or `\"person\"` with the text for the customer.",
       ],
       given: GIVEN,
       data: ["shop", "agent_runs"],
       parts: [
         {
           title: "The loop",
-          say: "In the last lesson, your code called the model twice. Now the calls stand in a loop. Each time around, it sends all messages, adds the reply of the model, runs its tool calls and adds the results. `wants_tool` is true when the reply asks for a tool. When does your code leave the loop?",
+          say: "In the last lesson, your code called the model twice. Now the calls stand in a loop. `wants_tool` is true when the reply asks for a tool. When does your code leave the loop?",
           code: LOOP,
           fill: [GAPS[0]],
           python: [
@@ -634,12 +643,12 @@ export const lesson: Lesson = {
         },
         {
           title: "The three ends",
-          say: "Now all of it together. `run` ends with an answer, at a limit, or with a person. At the last two ends, `closing` writes to the customer from the states in `trace`: done, not done, not known. `trace` holds the calls that have run. `asked` holds the calls of the new reply, and none of them has run yet. When does a person take over, before a call goes out for the second time?",
+          say: "Now all of it together, with three ends. `trace` holds the calls that have run, and `closing` writes the last words from it. `asked` holds the calls of the new reply, and none of them has run yet. When does a person take over, before a call goes out a second time?",
           code: RUN,
           fill: [GAPS[4]],
           python: [
-            { code: "[… for call in tool_calls(reply)]", means: "This makes a new list, with one entry for each call in the reply." },
-            { code: "\"Not known\" not in text", means: "This is true when the text does not hold these words." },
+            { code: "while … and …:", means: "This goes on as long as both are true: a step is left, and the next one fits." },
+            { code: "is_answer(reply, trace)", means: "This is true for a finished reply, when no action is “not known”." },
             { code: "messages + [said(reply), results]", means: "`+` joins two lists. Here, two new messages come at the end." },
           ],
           tests: [TEST.answered, TEST.budget, TEST.person, TEST.once, TEST.tom, TEST.omar, TEST.mia],
@@ -647,15 +656,15 @@ export const lesson: Lesson = {
         },
       ],
       play: `def show(name, question, customer):
-    print(name + ":", question)
+    print(name)
     print("   only a step limit ->", limited(question, customer, 10))
     print("   all checks        ->", run(question, customer, 10, 20000))
 
-show("Ana", ${ask("packed")})
-show("Mia", ${ask("slow")})
-show("Eva", ${ask("stuck")})
 show("Tom", ${ask("lost")})
-show("Omar", ${ask("false")})`,
+show("Eva", ${ask("stuck")})
+show("Omar", ${ask("false")})
+show("Mia", ${ask("slow")})
+show("Ana", ${ask("packed")})`,
       tries: {
         say: "Try another line. A press puts it last and runs it. `stuck`, `closing` and `steps_that_fit` take any values.",
         miss: "The stand-in has stored replies to seven questions only: the five above, Eva’s cancellation, and “Please cancel D-67409 and D-48213.” The right customer must be logged in.",
@@ -695,7 +704,7 @@ def run(question, customer, most_steps, budget):
       then: [
         "Tom’s run now ends in step 4, and not in step 10. What did the check keep from happening?",
         "The second cancellation was never sent, because the check looks before the tool runs. But it compares the values as they stand there, so “d-86052” is a new call for it. The tools still need an [[idempotency-key|idempotency key]], and each key must name one action, such as this cancellation of this order.",
-        "This harness stops at the second equal call for every tool. For tools that only read, you may allow one more look. A real one also has a deadline. And it asks a person before money moves, also when nothing is stuck.",
+        "This harness stops at the second equal call for every tool. For tools that only read, you may allow one more look. A call that a rule refused stays under “not done”, also when a later call with other values works. A real one also has a deadline. And it asks a person before money moves, also when nothing is stuck.",
       ],
     },
   ],

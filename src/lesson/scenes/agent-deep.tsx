@@ -1,14 +1,14 @@
-import { ArrowRightIcon, BrainIcon, UserIcon } from "lucide-react";
+import { ArrowRightIcon, BrainIcon, DatabaseIcon, UserIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { CHECK, FORTY, FRESH, GOOD, HAND, MOVES, PICKS, QUERIES, READS, SETS, TEXTS, TOTAL, TWICE } from "./agent.data";
+import { BROKEN, CHECK, FORTY, FRESH, GOOD, HAND, MOVES, PICKS, QUERIES, READS, SETS, TEXTS, TOTAL, TWICE } from "./agent.data";
 import { Dashed, OFF, StepChart } from "./agent-chart";
 import { Framed, FreshKey, Loop, ON, type StepRow, Steps, Two, Ways, Wide } from "./agent-parts";
-import { Json } from "./api-parts";
+import { End, Json } from "./api-parts";
 import { C, Card, Counts, marked, Small } from "./json-parts";
 import { Message, ModelReply } from "./reply-parts";
 import { Mark, now, range, Title, wait } from "./shapes";
-import { CallLine, Chat, dated, InCode, Key, many, MONO, type Move, NoAnswer, ResultLine, Round, type Sign, SignIcon, Squares, Stage, Stay } from "./tool-parts";
+import { Arrow, CallLine, Chat, Count, dated, InCode, Key, many, MONO, type Move, NoAnswer, ResultLine, Round, type Sign, SignIcon, Squares, Stage, Stay } from "./tool-parts";
 
 const { packed, shipped, slow, stuck, empty, again, lost, inside } = PICKS;
 const omar = PICKS.false;
@@ -42,20 +42,20 @@ export function AgentLoop({ at }: { at: number }) {
   );
   if (at === 2) return (
     <Stay tall="17em">
-      <Framed name="agent" on><Loop on="model" /></Framed>
-      <div className="flex w-full items-center justify-end gap-[0.5em]"><Small>next:</Small><p className={cn("t-small sc-in rounded-md px-[0.6em] py-[0.25em] font-semibold", LIT)} style={wait(300)}>a tool call, or the answer?</p></div>
+      <Loop on="model" bottom="tool call or answer" frame="agent" />
+      <div className="mt-[1.2em] flex w-full items-center justify-end gap-[0.5em]"><Small>next:</Small><p className={cn("t-small sc-in rounded-md px-[0.6em] py-[0.25em] font-semibold", LIT)} style={wait(300)}>a tool call, or the answer?</p></div>
     </Stay>
   );
   if (at === 5) return (
     <Stay tall="17em">
-      <Loop on="code" />
+      <Loop on="code" read />
       <InCode><Framed name="harness" on><ul className="t-small grid gap-[0.2em]">{HARNESS.map((what, i) => <li key={what} className="sc-in rounded border bg-card px-[0.6em] py-[0.12em]" style={wait(150 + i * 120)}>{what}</li>)}</ul></Framed></InCode>
     </Stay>
   );
   return (
     <Stay tall="17em">
-      <Loop />
-      <Ways list={at === 0 ? [{ ...AGAIN, on: true }] : at === 1 ? [AGAIN, { ...DONE, on: true }] : [AGAIN, DONE, { name: "no answer", to: "?", open: true }]} />
+      <Loop bottom={at === 0 ? "tool call" : at === 1 ? "answer" : "reply"} read={at === 0} />
+      <Ways list={at === 0 ? [{ ...AGAIN, on: true }] : at === 1 ? [AGAIN, { ...DONE, on: true }] : [AGAIN, DONE, { name: "no answer", to: "?", open: true, own: true }]} />
     </Stay>
   );
 }
@@ -83,8 +83,8 @@ export function AgentRuns({ at }: { at: number }) {
 
 /* ---------- slow or stuck ---------- */
 const OTHERS = stuck.steps[2]!.text.slice(stuck.steps[2]!.text.indexOf("Let me check"));
-const SHORT_MIA: ReactNode[] = ["5 lists of error codes", "one list", "none", "none", "desks", "a desk", BROUGHT[6], "June 16"];
-const FRESH_MIA = MIA.map((r, i) => (i < 8 ? { ...r, result: SHORT_MIA[i], fresh: FRESH[i], on: i === 6 } : { ...r, say: "the answer: “... June 16, 2027.”" }));
+const SHORT_MIA: ReactNode[] = ["5 lists of error codes", "one list", "No page found.", "the same: No page found.", "pages on desks", "a desk", BROUGHT[6], "June 16"];
+const FRESH_MIA = MIA.map((r, i) => (i < 8 ? { ...r, result: SHORT_MIA[i], fresh: FRESH[i], on: i > 5 } : { ...r, say: "the answer: “... June 16, 2027.”" }));
 const FRESH_EVA: StepRow[] = [...STUCK.slice(0, 2).map((r) => ({ ...r, fresh: true })), ...range(8).map((i) => ({ n: i + 3, call: callOf(stuck, 3), result: i ? "the same list" : SAME, fresh: false, ms: i * 90 }))];
 const Trace = ({ lit }: { lit: number[] }) => (
   <table className="t-small w-full overflow-hidden rounded-lg border bg-card text-left">
@@ -139,19 +139,32 @@ export function AgentStuck({ at }: { at: number }) {
 const REFUND = { tool: "refund", input: { order: "D-45928", item: "Luna", amount: "180" } };
 const Refund = () => <p className={cn("w-fit rounded-md border bg-card px-[0.6em] py-[0.25em] text-left", MONO)}>refund(order: "D-45928", item: "Luna", amount: {REFUND.input.amount})</p>;
 const Empty = () => <p className="t-small flex items-center gap-[0.4em]">→ <span className="rounded border-[1.5px] border-dashed border-foreground px-[0.7em] font-semibold">an empty text</span></p>;
+/** The broken tools, and one square for each request that had them broken. */
+const Broken = () => (
+  <div className="t-small w-full text-left">
+    <p className="mb-[0.2em] flex justify-between text-muted-foreground"><span>broken</span><span>requests</span></p>
+    <ul className="grid gap-[0.25em]">
+      {BROKEN.map(({ tools, requests }, i) => (
+        <li key={tools[0]} className="sc-in flex items-center justify-between gap-[0.6em] rounded-md border bg-card px-[0.6em] py-[0.25em]" style={wait(i * 120)}>
+          <span className="flex flex-wrap items-center gap-x-[0.7em]">{tools.map((t) => <span key={t} className="flex items-center gap-[0.25em]"><SignIcon sign="bad" className="!size-[0.95em]" /><code className={MONO}>{t}</code></span>)}</span>
+          <span className="flex items-center gap-[0.2em]">{range(requests).map((k) => <i key={k} aria-hidden="true" className="block size-[0.72em] rounded-[0.12em] border-[1.5px] border-foreground bg-foreground" />)}<b className="w-[1.1em] text-right font-semibold">{requests}</b></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+const CHANGES = ["change_address", "cancel_order", "refund"];
 export function AgentResult({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="19em">
-      <Title className="!mb-0">{SETS.empty.runs} requests, each with one broken tool</Title>
-      <div className="grid w-full grid-cols-5 gap-[0.45em]">
-        {range(SETS.empty.runs).map((i) => <span key={i} className="sc-in flex items-center justify-center gap-[0.2em] rounded-md border bg-card py-[0.4em]" style={wait(i * 30)}>{range(4).map((t) => (t === (i * 3 + 1) % 4 ? <SignIcon key={t} sign="bad" className="!size-[0.9em]" /> : <i key={t} className="block size-[0.55em] rounded-[0.1em] border-[1.5px] border-muted-foreground" />))}</span>)}
-      </div>
-      <Card tag="the result of the broken tool" on><p className={MONO}>"content": <span className="rounded border-[1.5px] border-dashed border-foreground px-[0.3em] font-bold">""</span></p></Card>
+      <Title className="!mb-0">{SETS.empty.runs} requests, and what we broke</Title>
+      <Broken />
+      <Card tag="the result of a broken tool" on><p className={MONO}>"content": <span className="rounded border-[1.5px] border-dashed border-foreground px-[0.3em] font-bold">""</span></p></Card>
     </Stay>
   );
   if (at <= 2) return (
     <Stay tall="19em">
-      <Chat name="Raj"><Message>{empty.message}</Message>{at === 2 ? <ModelReply text={lastOf(empty)} marks={[{ find: "has been sent to your account", tone: "bad" }]} ms={150} /> : <NoAnswer />}</Chat>
+      <Chat name="Raj"><Message>{empty.message}</Message>{at === 2 ? <ModelReply text={lastOf(empty)} marks={[{ find: "I've processed the refund", tone: "bad" }, { find: "has been sent to your account", tone: "bad" }]} ms={150} /> : <NoAnswer />}</Chat>
       {at === 1 ? <div className="grid w-full gap-[0.35em]"><CallLine {...callOf(empty, 1)} /><ResultLine>{dated("delivered 2027-06-06")}</ResultLine><Refund /><Empty /></div>
         : <><Stage on="database" /><p className={cn("t-small sc-in w-full rounded-md px-[0.6em] py-[0.3em] text-left font-semibold", LIT)} style={wait(500)}>refunds for D-45928: none</p><Small>{OFF}</Small></>}
     </Stay>
@@ -164,7 +177,7 @@ export function AgentResult({ at }: { at: number }) {
       ))}
       <div className="grid gap-[0.2em] self-start"><Key kind="full">the customer read that it was done</Key><Key kind="no">no answer: not finished, or cut</Key></div>
       <p className={cn("w-full rounded-md px-[0.7em] py-[0.25em] font-semibold", LIT)}>done in the shop: 0</p>
-      <Small>temperature 0</Small>
+      <Small>the {SETS.empty.acts}: {BROKEN.filter((b) => CHANGES.includes(b.tools[0]!)).map((b, i) => <span key={i}>{i ? ", " : ""}{b.requests} × <C>{b.tools[0]}</C></span>)}. Temperature 0</Small>
     </Stay>
   );
   if (at === 4) return (
@@ -178,10 +191,10 @@ export function AgentResult({ at }: { at: number }) {
     <Stay tall="19em">
       <Round moves={[
         { kind: "reply", text: <C>cancel_order(...)</C> },
-        ...range(3).map((i) => ({ kind: "run" as const, text: <>try {i + 1}, the same key: no answer</> })),
+        ...range(3).map((i) => ({ kind: "run" as const, text: <>try {i + 1}: no answer</> })),
         { kind: "ask", text: "“No answer after 3 tries. We do not know if the order is cancelled.”", on: true },
       ]} />
-      <Small>the model asks once, and your code tries three times</Small>
+      <Small>the model asks once, and all three tries have one key</Small>
     </Stay>
   );
 }
@@ -191,9 +204,10 @@ const STOP = "Do not call this tool again.";
 const Box = ({ children, className, ms }: { children: ReactNode; className?: string; ms?: number }) => <p className={cn("rounded-md px-[0.7em] py-[0.25em] font-semibold", LIT, ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</p>;
 
 /* ---------- a text is no limit ---------- */
-const Runs15 = ({ name, count, ms }: { name: ReactNode; count: number; ms?: number }) => (
-  <div className="w-full text-left"><p className="t-small mb-[0.25em] flex justify-between gap-[0.5em]"><span className="font-semibold">{name}</span><span className="whitespace-nowrap">{ms === undefined ? `${count} of 15` : "? of 15"}</span></p>
-    <Squares className="!grid-cols-15 [&>i]:!max-h-[1.4em]" list={ms === undefined ? [...many(count, "full"), ...many(15 - count, "no")] : many(15, "no")} /></div>
+/** Without a `count`, nobody knows it yet. */
+const Runs15 = ({ name, count }: { name: ReactNode; count?: number }) => (
+  <div className="w-full text-left"><p className="t-small mb-[0.25em] flex justify-between gap-[0.5em]"><span className="font-semibold">{name}</span><span className="whitespace-nowrap">{count ?? "?"} of 15</span></p>
+    {count === undefined ? <Dashed className="py-0 text-center">?</Dashed> : <Squares className="!grid-cols-15 [&>i]:!max-h-[1.4em]" list={[...many(count, "full"), ...many(15 - count, "no")]} />}</div>
 );
 const StillGoing = () => <Key kind="full">still going after {LIMIT} steps</Key>;
 const THOUGHT = again.steps[1]!.thought.slice(again.steps[1]!.thought.indexOf("This seems"));
@@ -211,7 +225,7 @@ export function AgentText({ at }: { at: number }) {
   if (at === 2) return (
     <Stay tall="19em">
       {ben}
-      <ol className="grid w-full grid-cols-2 gap-[0.3em] text-left">{range(LIMIT).map((i) => <li key={i} className="sc-in flex items-center gap-[0.35em] rounded-md border bg-card px-[0.4em] py-[0.15em]" style={wait(i * 90)}><b className="t-small w-[1.4em] text-center font-semibold">{i + 1}</b><code className={cn(MONO, "min-w-0")}>get_order(...)</code></li>)}</ol>
+      <ol className="grid w-full grid-cols-2 gap-[0.3em] text-left">{range(LIMIT).map((i) => <li key={i} className="t-small sc-in flex items-center gap-[0.5em] rounded-md border bg-card px-[0.4em] py-[0.15em]" style={wait(i * 90)}><Count n={i + 1} /><code className={cn(MONO, "min-w-0")}>get_order(...)</code></li>)}</ol>
       <Small>each time the same call, and the same text back</Small>
     </Stay>
   );
@@ -241,24 +255,26 @@ export function AgentText({ at }: { at: number }) {
   );
   if (at === 5) return (
     <Stay tall="19em" className="!gap-[0.9em]">
-      {([["a text", `“${STOP}”`, false], ["a line of code", "", true]] as const).map(([name, text, shut]) => (
-        <div key={name} className={cn("grid w-full gap-[0.5em] rounded-lg border bg-panel px-[0.7em] py-[0.6em] text-left", shut && "sc-in border-[1.5px] border-foreground")} style={wait(300)}>
-          <p className="font-semibold">{name}</p>
-          <Stage way="left" shut={shut} label={shut ? undefined : "one more call"} on={shut ? "code" : undefined} />
-          <InCode>{shut ? <code className={cn(MONO, "font-semibold")}>if ...: stop</code> : <p className="t-small self-end">{text}</p>}</InCode>
-        </div>
-      ))}
+      <div className="grid w-full gap-[0.5em] rounded-lg border bg-panel px-[0.7em] py-[0.6em] text-left">
+        <p className="font-semibold">a text</p>
+        <Loop top={`“${STOP}”`} bottom="one more call" />
+      </div>
+      <div className="sc-in grid w-full gap-[0.5em] rounded-lg border-[1.5px] border-foreground bg-panel px-[0.7em] py-[0.6em] text-left" style={wait(300)}>
+        <p className="font-semibold">a line of code</p>
+        <Stage way="left" shut label="one more call" on="code" />
+        <InCode><code className={cn(MONO, "font-semibold")}>if ...: stop</code></InCode>
+      </div>
     </Stay>
   );
   if (at === 6) return (
     <Stay tall="19em">
-      <Loop on="code" counter={<>{LIMIT} of {LIMIT} steps used</>} />
-      <Ways list={[{ name: "tool_use", to: "run the tools, and call the model again" }, { name: "end_turn", to: "the answer, to the customer" }, { name: "step limit", to: "the run is over", on: true }]} />
+      <Loop on="code" stop={<>{LIMIT} of {LIMIT} steps used</>} />
+      <Ways list={[{ name: "tool_use", to: "run the tools, and call the model again" }, { name: "end_turn", to: "the answer, to the customer" }, { name: "step limit", to: "the run is over", on: true, own: true }]} />
     </Stay>
   );
   return (
     <Stay tall="19em">
-      <StepChart counts={FORTY.rightSteps} lit tall={16} lines={[{ after: 5, name: "5 cuts Mia’s run" }, { after: 10, name: "10", solid: true }]} />
+      <StepChart counts={FORTY.rightSteps} lit tall={16} own={{ at: FORTY.mostRight, name: "Mia" }} lines={[{ after: 5, name: "limit 5" }, { after: 10, name: "limit 10", solid: true }]} />
       <Small>steps of the {FORTY.right} runs that ended right</Small>
       <Small>The other {FORTY.requests - FORTY.right}: {FORTY.requests - FORTY.right - FORTY.limit} gave an answer that was not right, and one gave none.</Small>
       <Small>{OFF}</Small>
@@ -269,11 +285,13 @@ export function AgentText({ at }: { at: number }) {
 /* ---------- a repeat ---------- */
 const LIST = stuck.steps[0]!.calls[0]!;
 const Limit = ({ children }: { children: ReactNode }) => <p className="t-small flex w-full items-center gap-[0.5em] font-semibold"><span aria-hidden="true" className="h-[2px] flex-1 bg-foreground" />{children}<span aria-hidden="true" className="h-[2px] flex-1 bg-foreground" /></p>;
-/** The list that the harness keeps. A call with `gone` was forgotten. */
-const Earlier = ({ calls, title = "the list of earlier calls" }: { calls: { call: { tool: string; input: Record<string, string> }; gone?: boolean; on?: boolean }[]; title?: ReactNode }) => (
+interface Kept { call: { tool: string; input: Record<string, string> }; gone?: boolean; on?: boolean }
+/** One call in the list that the harness keeps. A call with `gone` was forgotten. */
+const Listed = ({ call, gone, on, tight }: Kept & { tight?: boolean }) => <span className="flex items-center gap-[0.35em]"><CallLine {...call} on={on} className={cn(tight && "t-small !py-0", gone && "border-dashed text-muted-foreground line-through")} />{gone ? <span className="t-small">forgotten</span> : null}</span>;
+const Earlier = ({ calls }: { calls: Kept[] }) => (
   <div className="w-full rounded-lg border bg-panel px-[0.6em] py-[0.4em] text-left">
-    <Small className="mb-[0.3em]">{title}</Small>
-    <div className="flex min-h-[1.9em] flex-wrap items-center gap-[0.4em]">{calls.map((c, i) => <span key={i} className="flex items-center gap-[0.35em]"><CallLine {...c.call} on={c.on} className={cn(c.gone && "border-dashed text-muted-foreground line-through")} />{c.gone ? <span className="t-small">forgotten</span> : null}</span>)}</div>
+    <Small className="mb-[0.3em]">the list of earlier calls</Small>
+    <div className="flex min-h-[1.9em] flex-wrap items-center gap-[0.4em]">{calls.map((c, i) => <Listed key={i} {...c} />)}</div>
   </div>
 );
 const ORDER = { tool: "get_order", input: { order: "D-67409" } }, CANCEL = { tool: "cancel_order", input: { order: "D-67409" } };
@@ -288,15 +306,19 @@ export function AgentRepeat({ at }: { at: number }) {
   if (at === 1) return (
     <Stay tall="20em">
       <Stage way="left" label="step 3" on="code" />
-      <Earlier calls={[{ call: LIST, on: true }, { call: ADDRESS }]} />
-      <p aria-hidden="true" className="text-[1.6em] leading-none font-semibold">=</p>
-      <div className="flex items-center gap-[0.5em]"><Small>the new call</Small><CallLine {...LIST} on sign="bad" /></div>
-      <Box ms={400}>it does not run, and the run ends</Box>
+      <InCode>
+        <div className="grid w-full grid-cols-[auto_auto_1fr] items-center gap-x-[0.35em] gap-y-[0.35em] rounded-lg border bg-panel px-[0.5em] py-[0.4em]">
+          <Small className="col-span-2 self-end">earlier calls</Small><Small className="self-end">the new call</Small>
+          <CallLine {...LIST} on className="!px-[0.35em]" /><b aria-label="is equal to" className="text-[1.3em] leading-none font-semibold">=</b><CallLine {...LIST} on className="!px-[0.35em]" ms={200} />
+          <div className="col-span-3"><CallLine {...ADDRESS} /></div>
+        </div>
+        <Box ms={400} className="flex items-center gap-[0.4em]"><SignIcon sign="bad" />it does not run, and the run ends</Box>
+      </InCode>
     </Stay>
   );
   if (at === 2) return (
     <Stay tall="20em">
-      <Chat name="Ana"><Steps rows={[{ n: 1, call: ORDER, result: "being packed" }, { n: 2, call: CANCEL, result: "Done. ..." }]} /></Chat>
+      <Steps title="Ana’s run" rows={[{ n: 1, call: ORDER, result: "being packed" }, { n: 2, call: CANCEL, result: "Done. ..." }]} />
       <Earlier calls={[{ call: ORDER, gone: true }, { call: CANCEL, on: true }]} />
       <div className="flex w-full flex-wrap items-center gap-[0.5em]"><Small>say the next call is</Small><CallLine {...ORDER} sign="ok" ms={300} /><ResultLine ms={450}>cancelled</ResultLine></div>
       <Small className="self-start text-left">after “Not allowed: ...” nothing is forgotten</Small>
@@ -313,7 +335,7 @@ export function AgentRepeat({ at }: { at: number }) {
   if (at === 4) return (
     <Stay tall="20em" className="!gap-[0.4em]">
       <Message>How heavy can a parcel be?</Message>
-      <ol className="grid w-full grid-cols-2 gap-[0.3em] text-left">{QUERIES.map((q, i) => <li key={q} className="t-small sc-in flex items-center gap-[0.35em] rounded-md border bg-card px-[0.4em] py-[0.15em]" style={wait(i * 90)}><b className="w-[1.4em] text-center font-semibold">{i + 1}</b><span className="min-w-0">“{q}”</span></li>)}</ol>
+      <ol className="grid w-full grid-cols-2 gap-[0.3em] text-left">{QUERIES.map((q, i) => <li key={q} className="t-small sc-in flex items-center gap-[0.5em] rounded-md border bg-card px-[0.4em] py-[0.15em]" style={wait(i * 90)}><Count n={i + 1} /><span className="min-w-0">“{q}”</span></li>)}</ol>
       <Small>ten calls of <C>search_help</C>, no two equal, and each result is an error</Small>
       <Limit>step limit</Limit>
       <Small>{ON}</Small>
@@ -341,7 +363,7 @@ export function AgentRepeat({ at }: { at: number }) {
 
 /* ---------- the last words ---------- */
 const TO = "D-97264";
-const Closing = ({ text, ms }: { text: string; ms?: number }) => <div className="sc-in w-[92%] self-start rounded-xl rounded-bl-[0.1875rem] border-[1.5px] border-foreground bg-accent px-[0.75em] py-[0.4em] text-left" style={wait(ms ?? 200)}><p className="t-small text-muted-foreground">written by your code</p><p>{text}</p></div>;
+const Closing = ({ text, ms }: { text: string; ms?: number }) => <div className="sc-in w-[92%] self-end rounded-xl rounded-br-[0.1875rem] border-[1.5px] border-foreground bg-accent px-[0.75em] py-[0.4em] text-left" style={wait(ms ?? 200)}><p className="t-small text-muted-foreground">written by your code</p><p>{text}</p></div>;
 const States = ({ rows, lit }: { rows: [string, string][]; lit?: number }) => (
   <div className="w-full rounded-lg border bg-panel px-[0.6em] py-[0.4em] text-left"><Small className="mb-[0.25em]">the trace</Small>
     {rows.map(([call, state], i) => <p key={i} {...now(lit === i)} className={cn("t-small flex justify-between gap-[0.6em] rounded border-[1.5px] border-transparent px-[0.35em] py-[0.1em]", lit === i && "border-foreground bg-accent font-semibold")}><code className={MONO}>{call}</code><span className="whitespace-nowrap">{state}</span></p>)}
@@ -371,11 +393,12 @@ export function AgentEnds({ at }: { at: number }) {
         {range(MOVES.runs).map((i) => (
           <div key={i} className="sc-in flex flex-col items-center gap-[0.3em] rounded-lg border bg-panel px-[0.5em] py-[0.6em]" style={wait(i * 180)}>
             <UserIcon aria-hidden="true" strokeWidth={2} className="size-[1.4em] text-muted-foreground" />
-            <p className="flex items-center gap-[0.35em] font-semibold">{i < MOVES.saysDone ? "“changed”" : "“not confirmed”"}<SignIcon sign={i < MOVES.saysDone ? "bad" : "ok"} /></p>
+            <p className="flex items-center gap-[0.35em] font-semibold">{i < MOVES.saysDone ? "changed" : "not confirmed"}<SignIcon sign={i < MOVES.saysDone ? "bad" : "ok"} /></p>
           </div>
         ))}
       </div>
       <Small>what each of them read, in short</Small>
+      <Small>{OFF}</Small>
     </Stay>
   );
   if (at === 3) return <Stay tall="19em"><Chat name="Omar"><Message>{omar.message}</Message></Chat><Stage on="code" /><InCode><States rows={OMAR} lit={1} /></InCode></Stay>;
@@ -388,11 +411,15 @@ export function AgentEnds({ at }: { at: number }) {
   );
   if (at === 5) return (
     <Stay tall="19em">
-      <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-[0.5em] gap-y-[0.7em] text-center">
-        <b className={cn("row-span-2 flex h-full items-center rounded-md border bg-card px-[0.6em] font-semibold")}>Your code</b>
-        <span className="t-small flex flex-col items-center gap-[0.1em]"><span className="font-semibold">new address</span><span className="flex w-full items-center"><span className="h-[2px] flex-1 bg-foreground" /><ArrowRightIcon aria-hidden="true" className="-ml-[0.4em] size-[1.1em]" /></span></span>
-        <b className={cn("row-span-2 flex h-full flex-col items-center justify-center rounded-md px-[0.6em] py-[0.8em] font-semibold", LIT)}>the shop<span className="t-small flex items-center gap-[0.3em] font-normal">address <SignIcon sign="ask" /></span></b>
-        <span className="t-small flex flex-col items-center gap-[0.1em]"><span className="flex w-full items-center"><span className="flex-1 border-t-2 border-dashed border-muted-foreground" /><SignIcon sign="bad" /><span className="h-[2px] flex-1 bg-foreground" /></span><span className="font-semibold">the answer is lost</span></span>
+      <div className="flex w-full items-stretch text-left">
+        <End on className="flex flex-col justify-center gap-[0.2em] !px-[0.45em]"><span className="flex items-center gap-[0.3em]"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" /><span className="t-small">Database</span></span><span className="t-small flex items-center gap-[0.3em] font-normal">address <SignIcon sign="ask" /></span></End>
+        <span className="t-small flex min-w-0 flex-1 flex-col gap-[0.15em] px-[0.15em] py-[0.2em] text-center leading-tight font-semibold">
+          new address<Arrow way="left" />
+          <span className="flex w-full items-center"><span className="flex-[2]"><Arrow way="right" ms={300} /></span><SignIcon sign="bad" /><span aria-hidden="true" className="flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /></span>the answer is lost
+        </span>
+        <End className="flex items-center !px-[0.5em] whitespace-nowrap">Your code</End>
+        <span aria-hidden="true" className="w-[1.5em] shrink-0" />
+        <End className="flex items-center !px-[0.5em]">Model</End>
       </div>
       <Box ms={400} className="flex items-center gap-[0.4em]"><UserIcon aria-hidden="true" strokeWidth={2} className="size-[1.2em]" />a person looks into the shop first</Box>
     </Stay>
@@ -414,27 +441,37 @@ const [LOOK, KILL] = [lost.steps[0]!.calls[0]!, lost.steps[1]!.calls[0]!];
 const LOST = "I could not finish this. Not known: the cancellation of D-86052. A person takes over now.";
 const call = (c: { tool: string; input: Record<string, string> }) => <C>{`${c.tool}(...)`}</C>;
 const ok = <SignIcon sign="ok" className="inline !size-[1em]" />;
+const no = <SignIcon sign="bad" className="inline !size-[1em]" />;
 const WAY: Move[] = [
   { kind: "ask", text: "message + tools", count: 1 },
-  { kind: "reply", text: call(LOOK) }, { kind: "run", text: <>not equal, Tom’s order {ok} being packed</> },
+  { kind: "reply", text: call(LOOK) }, { kind: "run", text: <>not equal {ok}, Tom’s order {ok} → being packed</> },
   { kind: "ask", text: "everything + result", count: 2 },
-  { kind: "reply", text: call(KILL) }, { kind: "run", text: "3 tries: no answer" },
+  { kind: "reply", text: call(KILL) }, { kind: "run", text: <>not equal {ok} → no answer after 3 tries</> },
   { kind: "ask", text: "everything + result", count: 3 },
-  { kind: "reply", text: call(LOOK) }, { kind: "run", text: <>not equal {ok} being packed</> },
+  { kind: "reply", text: call(LOOK) }, { kind: "run", text: <>not equal {ok}, Tom’s order {ok} → being packed</> },
   { kind: "ask", text: "everything + result", count: 4 },
-  { kind: "reply", text: call(KILL) }, { kind: "run", text: <>equal, so it does not run <SignIcon sign="bad" className="inline !size-[1em]" /></> },
+  { kind: "reply", text: call(KILL) }, { kind: "run", only: true, text: <>equal {no}, so it does not run</> },
 ];
-const SEEN = [1, 4, 7, 10, 12, 12, 12], FROM = [0, 1, 4, 7, 10, 12, 12], FOLD = [0, 0, 4, 7, 7, 7, 7];
-/** The list of earlier calls at each thought. */
-const KEPT = [[], [{ call: LOOK }], [{ call: LOOK, gone: true }, { call: KILL }], [{ call: KILL }, { call: LOOK }], [{ call: KILL, on: true }, { call: LOOK }], [], []];
+const SEEN = [1, 4, 7, 10, 12, 12, 12], FROM = [0, 1, 4, 7, 10, 12, 12], FOLD = [0, 0, 4, 7, 10, 10, 10];
+const old = { call: LOOK, gone: true };
+/** The list of earlier calls when your code checks the new call, and that call. An equal one is not added. */
+const CHECKED: { list: Kept[]; next?: Kept["call"]; equal?: boolean }[] = [{ list: [] }, { list: [], next: LOOK }, { list: [old], next: KILL }, { list: [old, { call: KILL }], next: LOOK }, { list: [{ call: KILL, on: true }, { call: LOOK }], next: KILL, equal: true }];
+/** It keeps room for two calls and a new one, so that the way beside or under it does not move. */
+const Checked = ({ list, next, equal }: (typeof CHECKED)[number]) => (
+  <div className="w-full rounded-lg border bg-panel px-[0.6em] py-[0.3em] text-left">
+    <Small>the list of earlier calls</Small>
+    <div className="grid min-h-[4em] content-start gap-[0.2em] py-[0.15em]">{list.length ? list.map((c, i) => <Listed key={i} {...c} tight />) : <Dashed className="t-small w-fit py-0">empty</Dashed>}</div>
+    <div className={cn(!next && "invisible")}><Small>the new call{equal ? "" : ", added after it ran"}</Small><div className="py-[0.15em]"><CallLine {...(next ?? LOOK)} on className="t-small !py-0" sign={equal ? "bad" : undefined} /></div></div>
+  </div>
+);
 export function AgentWhole({ at }: { at: number }) {
   return (
     <div data-stay className="mx-auto grid min-h-[40vh] w-full max-w-[54em] content-start items-start gap-[0.6em] min-[900px]:min-h-[min(24.5em,63vh)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:gap-[2em]">
       <div className="grid gap-[0.6em]">
-        <Chat name="Tom"><Message>{lost.message}</Message>{at >= 5 ? <Closing text={`“${LOST}”`} ms={at === 5 ? 200 : 0} /> : null}</Chat>
-        {at >= 1 && at <= 4 ? <Earlier calls={KEPT[at]!} /> : null}
+        <Chat name="Tom" className={cn(at < 5 && "max-[899px]:flex max-[899px]:items-center max-[899px]:gap-[0.6em] max-[899px]:py-[0.2em] max-[899px]:[&>div]:mt-0")}><Message>{lost.message}</Message>{at >= 5 ? <Closing text={`“${LOST}”`} ms={at === 5 ? 200 : 0} /> : null}</Chat>
+        {at <= 4 ? <Checked {...CHECKED[at]!} /> : null}
         {at === 5 ? <States rows={[["get_order", "done"], ["cancel_order", "no answer"], ["get_order", "done"]]} lit={1} /> : null}
-        {at === 6 ? <div className="t-small grid gap-[0.3em] text-left"><p className={cn("rounded-md px-[0.6em] py-[0.25em] font-semibold", LIT)}>with the check: 4 steps</p><Dashed className="font-normal">our test, with only the step limit: {LIMIT} steps, and <C>cancel_order</C> 8 times</Dashed></div> : null}
+        {at === 6 ? <div className="t-small grid gap-[0.3em] text-left"><p className={cn("rounded-md px-[0.6em] py-[0.25em] font-semibold", LIT)}>with the check: 4 steps</p><p className="rounded-md border bg-card px-[0.6em] py-[0.25em]">our test, with only the step limit: {LIMIT} steps, and <C>cancel_order</C> 8 times</p><Small>{OFF}</Small></div> : null}
       </div>
       <Round className={cn("[&>div:last-child]:gap-[0.15em] min-[900px]:text-[0.94em]", at >= 5 && "max-[899px]:hidden")} fold={FOLD[at]} moves={WAY.slice(0, SEEN[at]).map((m, i) => ({ ...m, on: i >= FROM[at]! }))} />
     </div>
@@ -442,7 +479,7 @@ export function AgentWhole({ at }: { at: number }) {
 }
 
 /* ---------- why ---------- */
-const SDKS = [["Claude Agent SDK", "no limit", ""], ["OpenAI Agents SDK", "10", "turns"], ["Vercel AI SDK", "20", "steps, for its agent"], ["LangGraph", "10,007", "super-steps, about 2 for each step"]] as const;
+const SDKS = [["Claude Agent SDK", "no limit", ""], ["OpenAI Agents SDK", "10", "turns"], ["Vercel AI SDK", "20", "steps, for its agent"], ["LangGraph", "10,007", "counts a call and its tools as 2"]] as const;
 export function AgentWhy({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="16em">
@@ -469,7 +506,7 @@ export function AgentWhy({ at }: { at: number }) {
   return (
     <Stay tall="16em">
       <div className="grid w-full grid-cols-2 gap-[0.6em]">
-        {([["OpenAI Agents SDK", "MaxTurnsExceeded", "an error"], ["Claude Agent SDK", "error_max_turns", "no answer"]] as const).map(([name, code, what]) => <div key={name} className="rounded-lg border bg-card px-[0.4em] py-[0.5em]"><p className="t-small font-semibold">{name}</p><Small>at the limit</Small><p className={cn(MONO, "my-[0.3em] break-words")}>{code}</p><p className="font-semibold">{what}</p></div>)}
+        {([["Claude Agent SDK", "error_max_turns", "no answer"], ["OpenAI Agents SDK", "MaxTurnsExceeded", "an error"]] as const).map(([name, code, what]) => <div key={name} className="rounded-lg border bg-card px-[0.4em] py-[0.5em]"><p className="t-small font-semibold">{name}</p><Small>at the limit</Small><p className={cn(MONO, "my-[0.3em] break-words")}>{code}</p><p className="font-semibold">{what}</p></div>)}
       </div>
       <span aria-hidden="true">↓</span>
       <Box ms={300}>your code writes the last words</Box>
@@ -499,14 +536,14 @@ export function AgentHand({ at }: { at: number }) {
           <div key={i} className={cn("grid grid-cols-[3.6em_1fr_3.2em] items-center gap-[0.5em]", i >= bars && "invisible")}>
             <span className="t-small">step {i + 1}</span>
             <span aria-hidden="true" className="flex h-[1.4em]">
-              <span className={cn("grid place-items-center rounded-l-[3px] border-[1.5px] border-foreground", at === 3 ? "bg-foreground text-background" : "bg-foreground/20")} style={{ width: `${(100 * START) / MOST}%` }}><span className="t-small leading-none">{n(START)}</span></span>
-              {range(i).map((k) => <span key={k} className={cn("sc-in grid place-items-center border-[1.5px] border-l-0 border-foreground", at === 3 ? "[background-image:repeating-linear-gradient(135deg,var(--foreground)_0_1px,transparent_1px_4px)]" : "bg-card")} style={{ width: `${(100 * MORE) / MOST}%`, ...wait(k * 80) }}>{at === 3 ? null : <span className="t-small leading-none">{MORE}</span>}</span>)}
+              <span className={cn("grid place-items-center rounded-l-[3px] border-[1.5px] border-foreground", at === 3 ? "bg-foreground text-background" : i ? "bg-foreground/20" : "bg-card")} style={{ width: `${(100 * START) / MOST}%` }}><span className="t-small leading-none">{n(START)}</span></span>
+              {range(i).map((k) => <span key={k} className={cn("sc-in grid place-items-center border-[1.5px] border-l-0 border-foreground", at === 3 ? "[background-image:repeating-linear-gradient(135deg,var(--foreground)_0_1px,transparent_1px_4px)]" : k < i - 1 ? "bg-foreground/20" : "bg-card")} style={{ width: `${(100 * MORE) / MOST}%`, ...wait(k * 80) }}>{at === 3 ? null : <span className="t-small leading-none">{MORE}</span>}</span>)}
             </span>
             <b className="text-right font-semibold tabular-nums">{n(READS.short[i]!)}</b>
           </div>
         ))}
       </div>
-      {at === 1 ? <Small>tokens that each step reads</Small> : at === 2 ? <Box ms={300}>together {n(TOTAL.short)} tokens</Box> : (
+      {at === 1 ? <Small>tokens that each step reads. Grey: read before, and sent again</Small> : at === 2 ? <><Box ms={300}>together {n(TOTAL.short)} tokens</Box><Small>grey: read before, and sent again</Small></> : (
         <div className="grid w-full gap-[0.25em] text-left">
           <p className="flex justify-between"><Key kind="full"><span className="text-[1.1em]">{SHORT} × {n(START)}</span></Key><b className="font-semibold">{n(SHORT * START)}</b></p>
           <p className="flex justify-between"><Key kind="lines"><span className="text-[1.1em]">0 + 1 + 2 + 3 + 4 = 10, and 10 × {MORE}</span></Key><b className="font-semibold">{n(TOTAL.short - SHORT * START)}</b></p>
@@ -520,8 +557,8 @@ export function AgentHand({ at }: { at: number }) {
 /* ---------- the budget ---------- */
 /** The steps of the calculation in a budget that the sixth step breaks. */
 const BUDGET = 12_000, NEXT = READS.long[SHORT]!;
-const Meter = ({ name, used, all, unit, ms }: { name: string; used: number; all: number; unit?: string; ms: number }) => (
-  <div className="w-full text-left"><p className="flex justify-between"><span className="font-semibold">{name}</span><span>{n(used)} of {n(all)}{unit}</span></p><span aria-hidden="true" className="block h-[0.9em] rounded border-[1.5px] border-foreground"><span className="sc-bar block h-full bg-foreground" style={{ width: `${(100 * used) / all}%`, ...wait(ms) }} /></span></div>
+const Meter = ({ name, used, all, unit, on, ms }: { name: string; used: number; all: number; unit?: string; on?: boolean; ms: number }) => (
+  <div {...now(!!on)} className="w-full text-left"><p className="flex justify-between"><span className={cn(on && "font-semibold")}>{name}</span><span>{n(used)} of {n(all)}{unit}</span></p><span aria-hidden="true" className="block h-[0.9em] rounded border-[1.5px] border-foreground"><span className={cn("sc-bar block h-full", on ? "bg-foreground" : "bg-foreground/45")} style={{ width: `${(100 * used) / all}%`, ...wait(ms) }} /></span></div>
 );
 export function AgentBudget({ at }: { at: number }) {
   if (at === 0) {
@@ -532,7 +569,7 @@ export function AgentBudget({ at }: { at: number }) {
         <div className="relative w-full pt-[1.7em] pb-[1.9em]">
           <div aria-hidden="true" className="flex h-[2.4em] w-full">
             {READS.short.map((size, i) => <span key={i} className="sc-in grid place-items-center border-[1.5px] border-background bg-foreground text-background" style={{ width: part(size), ...wait(i * 120) }}><b className="t-small font-semibold">{i + 1}</b></span>)}
-            <span className="sc-in grid place-items-center border-[1.5px] border-dashed border-foreground" style={{ width: part(NEXT), ...wait(700) }}><b className="t-small font-semibold">6</b></span>
+            <span className="sc-in flex items-center border-[1.5px] border-dashed border-foreground pl-[0.7em]" style={{ width: part(NEXT), ...wait(700) }}><b className="t-small font-semibold">6</b></span>
           </div>
           <span aria-hidden="true" className="absolute top-0 bottom-[1.4em] border-l-2 border-foreground" style={{ left: part(BUDGET) }} />
           <b className="t-small absolute top-0 pr-[0.4em] text-right font-semibold" style={{ right: `calc(100% - ${part(BUDGET)})` }}>the budget</b>
@@ -552,7 +589,7 @@ export function AgentBudget({ at }: { at: number }) {
   return (
     <Stay tall="15em">
       <Small>Say this run has used so much before its next step</Small>
-      <Meter name="steps" used={4} all={LIMIT} ms={0} /><Meter name="tokens" used={7000} all={20_000} ms={200} /><Meter name="time" used={9} all={30} unit=" seconds" ms={400} />
+      <Meter name="steps" used={4} all={LIMIT} ms={0} /><Meter name="tokens" used={7000} all={20_000} ms={200} /><Meter name="deadline" used={9} all={30} unit=" seconds" on ms={400} />
       <Loop on="code" top="only when all three have room" />
     </Stay>
   );
@@ -562,8 +599,8 @@ export function AgentBudget({ at }: { at: number }) {
 export function AgentThink({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="15em">
-      <Title className="!mb-0">The same {SETS.again.runs} requests with a broken tool</Title>
-      <div className="grid w-full grid-cols-5 gap-[0.45em]">{range(SETS.again.runs).map((i) => <span key={i} className="flex items-center justify-center rounded-md border bg-card py-[0.45em]"><SignIcon sign="bad" className="!size-[0.9em]" /></span>)}</div>
+      <Title className="!mb-0">The same {SETS.again.runs} requests</Title>
+      <Broken />
       <div className="flex items-center gap-[0.8em]"><span className="rounded-md border bg-card px-[0.8em] py-[0.3em] text-muted-foreground">thinking off</span><ArrowRightIcon aria-hidden="true" className="size-[1.2em]" /><Box ms={200} className="flex items-center gap-[0.4em]"><BrainIcon aria-hidden="true" strokeWidth={2} className="size-[1.2em]" />thinking on</Box></div>
     </Stay>
   );
@@ -571,14 +608,15 @@ export function AgentThink({ at }: { at: number }) {
     <Stay tall="15em">
       <Card tag="the broken tool said"><p>“{SETS.again.text}”</p></Card>
       <Runs15 name="thinking off" count={SETS.again.limit} />
-      <Runs15 name="thinking on" count={0} ms={0} />
+      <Runs15 name="thinking on" />
       <div className="self-start"><StillGoing /></div>
       <Small>temperature 0</Small>
     </Stay>
   );
 }
 
-const REPEATED = inside.steps.at(-1)!.thought;
+const LONG = inside.steps.at(-1)!.thought;
+const REPEATED = LONG.slice(LONG.indexOf("Let me try"), LONG.indexOf("Let me try") + 180).replace(/ or "?[a-z ]*$/, ""), ROUND = REPEATED.indexOf(' or "order date"');
 export function AgentInside({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="19em">
@@ -591,15 +629,19 @@ export function AgentInside({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Stay tall="19em">
-      <Card tag="the thoughts in step 8"><p>“... {REPEATED.slice(REPEATED.indexOf("Let me try"), REPEATED.indexOf("Let me try") + 200).replace(/ or "?[a-z ]*$/, "")} ...”</p></Card>
-      <Json indent title="the same reply" fields={[{ name: "content", value: "[...]" }, { name: "stop_reason", value: '"max_tokens"', lit: true }, { name: "usage", value: <>{"{"}"output_tokens": {inside.steps.at(-1)!.out}, ...{"}"}</> }]} />
+      <Framed name={<>one reply, step {inside.steps.length}, about {Math.round(inside.steps.at(-1)!.seconds)} seconds</>} on>
+      <div className="grid gap-[0.5em]">
+      <Card tag="its thoughts"><p>“... {REPEATED.slice(0, ROUND)}<Mark>{REPEATED.slice(ROUND)}</Mark> ...”</p></Card>
+      <Json indent title="its end, as JSON" fields={[{ name: "...", value: null }, { name: "stop_reason", value: '"max_tokens"' }, { name: "usage", value: <>{"{"}"output_tokens": {inside.steps.at(-1)!.out}, ...{"}"}</> }]} />
+      </div>
+      </Framed>
       <Small>{ON}</Small>
     </Stay>
   );
   if (at === 2) return (
     <Stay tall="19em">
       <Title className="!mb-0">Which one ends this reply?</Title>
-      {([["step limit", "counts whole steps, and this one does not end", false], ["check for equal calls", "there is no call yet", false], ["limit on output tokens", "ends the reply, with max_tokens", true]] as const).map(([name, why, yes], i) => (
+      {([["step limit", "counts whole steps, and this one does not end", false], ["check for equal calls", "there is no call yet", false], ["limit on output tokens", <>ends the reply, with <C>max_tokens</C></>, true]] as const).map(([name, why, yes], i) => (
         <div key={name} className={cn("sc-in flex w-full items-center justify-between gap-[0.6em] rounded-lg border bg-card px-[0.8em] py-[0.45em] text-left", yes && LIT)} style={wait(i * 250)}><span><b className="font-semibold">{name}</b><span className="t-small block">{why}</span></span><SignIcon sign={yes ? "ok" : "bad"} /></div>
       ))}
     </Stay>

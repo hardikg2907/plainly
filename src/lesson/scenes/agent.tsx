@@ -64,7 +64,8 @@ export function AgentProblem({ at }: { at: number }) {
     <Stay tall="19em">
       <StepChart counts={FORTY.steps} open={FORTY.limit} lit={at === 6} tall={16} />
       <Small>calls of the model for each of {FORTY.requests} requests. ?: not finished after 10</Small>
-      {at === 6 ? <p className={cn(MONO, "sc-in rounded-md border bg-card px-[0.7em] py-[0.2em]")}>for call in range(<span className="mx-[0.15em] rounded border-[1.5px] border-dashed border-foreground px-[0.6em] font-bold">?</span>):</p> : <Small>{OFF}</Small>}
+      {at === 6 ? <p className={cn(MONO, "sc-in rounded-md border bg-card px-[0.7em] py-[0.2em]")}>for call in range(<span className="mx-[0.15em] rounded border-[1.5px] border-dashed border-foreground px-[0.6em] font-bold">?</span>):</p> : null}
+      <Small>{OFF}</Small>
     </Stay>
   );
 }
