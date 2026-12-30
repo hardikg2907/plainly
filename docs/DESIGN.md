@@ -332,4 +332,4 @@ The build writes one HTML file for each address (`scripts/pages.ts`), so the tex
 - A lesson and a drill also hold their whole text in `<noscript>`. `scripts/agents.ts` writes the same text as Markdown, with `llms.txt` and the sitemap. New content appears there by itself.
 - No page loads the search results. The build works out every file in `src/content` and every `.data.ts` file, and keeps only their values (`scripts/bake.ts`). A picture that needs a result reads it from such a file. A `.data.ts` file exports values only, and never a function.
 - A lesson loads its own text, cases and pictures (`src/lesson/load.tsx`).
-- `LIMITS` in `scripts/pages.ts` says how much each kind of page may load. The build stops when a page is over its limit, and names the files.
+- `LIMITS` in `scripts/pages.ts` says how much each kind of page may load. The build stops when a page is far over its limit, and names the files. Normal growth has room, so never cut a text or a picture for a few KB.
