@@ -17,6 +17,8 @@ export const REPAIR = data.repair;
 /** An agent that does nothing, in a fresh shop and in a used one. And our model in a used shop. */
 export const NOTHING = data.doesNothing, USED = data.used;
 export const SEVERAL_PATHS = data.severalPaths, NOTHING_MAY_CHANGE = data.nothingMayChange;
+/** The names of the calls in the five runs of Tom's new address. */
+export const ADDRESS_PATHS = data.addressPaths;
 
 /** The confidence intervals of the share of good runs, and of the share of tasks that are right each time. Tasks are drawn, and not runs. */
 export const INTERVAL = data.interval;

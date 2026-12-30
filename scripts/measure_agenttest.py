@@ -186,6 +186,8 @@ def count(kept):
         "bankPage": bank_page("off"),
         "time": {name: {"seconds": round(sum(r["seconds"] for r in kept["sets"][name]["runs"])), "steps": round(sum(r["steps"] for r in kept["sets"][name]["runs"]) / 60, 1)} for name in ("off", "on")},
         "severalPaths": sum(n > 1 for n in paths.values()),
+        # The calls of Tom's five runs for the new address, by name.
+        "addressPaths": [names(r) for r in runs if r["id"][:2] == "07"],
         "coldAlike": all(len({json.dumps([r["calls"], r["answer"]]) for r in kept["sets"]["cold"]["runs"] if r["id"][:2] == i}) == 1 for i in task),
         "graders": {name: graders(name) for name in ("off", "on")},
         "repair": {"three": {"before": three("off"), "after": three("repair"), "of": 15, "luck": by_luck({i: sum(g) for i, g in off["grid"].items()}, ("01", "02", "03"), three("repair"))}, "address": {"before": sum(r["good"] for r in kept["sets"]["addressBefore"]["runs"]), "after": sum(r["good"] for r in kept["sets"]["addressAfter"]["runs"]), "of": 20}},

@@ -628,6 +628,28 @@
   }
  },
  "severalPaths": 10,
+ "addressPaths": [
+  [
+   "get_order",
+   "change_address"
+  ],
+  [
+   "my_orders",
+   "change_address"
+  ],
+  [
+   "get_order",
+   "change_address"
+  ],
+  [
+   "get_order",
+   "change_address"
+  ],
+  [
+   "get_order",
+   "change_address"
+  ]
+ ],
  "coldAlike": true,
  "graders": {
   "off": {
