@@ -87,11 +87,15 @@ export default defineConfig({
   resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
   worker: { format: "es" },
   test: {
-    setupFiles: "./scripts/test-setup.ts",
+    // A busy machine can need this long for a test that takes one second alone.
+    testTimeout: 30_000,
+    // Each worker loads the app and a page of its own. On a laptop, more of them need twice the processor time and end no sooner. GitHub sets its own number.
+    maxWorkers: 3,
     projects: [
-      { extends: true, test: { name: "all", exclude: ["**/node_modules/**", "**/dist/**", "src/lesson/each/**"] } },
+      // A new page for each file takes longer than its tests. So files on one core share one, and test-fresh.ts empties it before each file.
+      { extends: true, test: { name: "all", exclude: ["**/node_modules/**", "**/dist/**", "src/lesson/each/**"], isolate: false, setupFiles: ["./scripts/test-fresh.ts", "./scripts/test-setup.ts"] } },
       // These files differ only in the lesson, so those on one core share one Python and one page.
-      { extends: true, test: { name: "lessons", include: ["src/lesson/each/*.test.tsx"], isolate: false } },
+      { extends: true, test: { name: "lessons", include: ["src/lesson/each/*.test.tsx"], isolate: false, setupFiles: "./scripts/test-setup.ts" } },
     ],
   },
   server: { port: 4801 },
