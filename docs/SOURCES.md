@@ -1644,6 +1644,51 @@ Conditions of these measurements:
 - Tom’s run had a tool that gave no answer from the first call on, and the shop did not change. The same holds for Omar’s run.
 - Not tested: a paid API, a larger model, a second run of a request, a deadline.
 
+## Agentic search
+The lesson `agentic` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | The next search can depend on what the last page said. | fact | supported | [IRCoT](https://arxiv.org/abs/2212.10509): “what to retrieve depends on what has already been derived”. |
+| beat | One fixed search with 3, 10 and 20 pages got 1, 0 and 5 of 30 questions with two pages right. | measured | supported | `agentic.json`: `table`. The right pages alone in the prompt: 30 of 30, so the model can read the answer. |
+| beat | For Ben’s question, the page of the G-72 is at rank 21. With 20 pages, the model took 154 kg from the page of the G-14. | measured | supported | `agentic.json`: `nord`. BM25 over whole pages. |
+| question | With few parts, more pages in the prompt can be enough. | follows from | supported | A small list brings each page into the best ten. Both pages are in the best 10 for 1 of 30 questions here, and in the best 50 for 23: `found`. The 40 parts of each kind are our choice. |
+| beat | Ana’s run: the second query has M-18, which stands only on the first page. | measured | supported | `agentic.json`: `picks["two-11"]`. |
+| beat | Agentic search is also called agentic RAG. | fact | supported | [Microsoft, AgenticRAG](https://arxiv.org/html/2605.05538v1), in its title. [Hugging Face](https://huggingface.co/learn/cookbook/en/agent_rag), in its title. |
+| beat | One fixed search got 30 of 30 questions with one page right, and the agent 22. | measured | supported | `agentic.json`: `table`. |
+| beat | When the path is always the same, code can follow it. | advice | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “we recommend finding the simplest solution possible, and only increasing complexity when needed”. |
+| guess | The agent got 12 of the 30 questions with two pages right. | measured | supported | `agentic.json`: `table.agent.two`. |
+| beat | All 18 wrong runs opened the first page and never the second. 15 gave no number, 1 made one up, 2 had no answer after 10 steps. | measured | supported | `agentic.json`: `failures.two`. |
+| beat | In 10 of 30 runs with one page, the agent opened no page, and 8 of these answers were wrong. | measured | supported | `agentic.json`: `failures.one`. The other two were right, because the system prompt has the rules of 14 and 30 days. |
+| beat | An agent can answer without reading. | fact | supported | [Roh and Han](https://arxiv.org/html/2608.02011v1): “an agent may retrieve candidate snippets but finalize without inspecting them”. |
+| beat | The check for numbers finds 1 of the 18 wrong runs. The check for names finds all 18, and none of the 12 right ones. | measured | supported | `agentic.json`: `single`, `failures.two.unread`, `failures.two.unreadRight`. |
+| beat | With all three checks, 51 of 60 right answers go out, and 34 without. False ones: 1, and 7 before. 8 end with “I could not find this”. | measured | supported | `agentic.json`: `build`. A live run that goes on from the stored answers of the agent. |
+| beat | One sentence after every answer gave 57 right, with 168 more calls and not 92. | measured | supported | `agentic.json`: `always`. Right answers that go out: 7 only with the sentence, 1 only with the checks (sign test, p = 0.07). It let no false statement out: of its 3 other questions, 2 had no answer after 10 steps, and 1 says that it found nothing. |
+| beat | Classic RAG when simplicity and speed matter most. Agentic retrieval for new apps. | advice | supported | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview): “Simplicity and speed are priorities over advanced relevance.” and “For new RAG implementations, start with agentic retrieval.” Microsoft sells it. |
+| beat | Only one retry. | fact | supported | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-set-retrieval-reasoning-effort): “There's only one retry. Each iteration adds latency and cost”. |
+| beat | Simple questions go to one search. | fact | supported | [Microsoft, AgenticRAG](https://arxiv.org/html/2605.05538v1): “Simple queries are routed to traditional rag for faster answers.” It was not in live use yet. |
+| beat | With 511,959 documents: an agent that browses files 36.9 points, one keyword search 54.8, the agent with this search 69.4. Tokens: 5.8K and 101K. | fact | supported | [Wang and others](https://arxiv.org/html/2607.26497v3), table 4, 150 questions: “beating the raw-file agent by 32.52 points” “and Native BM25 by 14.56 points”. With 1,144 documents, the agent that browses files was ahead of one search, 87.1 against 81.3. A preprint. |
+| beat | The tokens of the two examples. | measured | supported | `agentic.json`: `hand`. Single runs. |
+| beat, question | 240,000, 112,000, 76,000 and 220,000 tokens. | number | follows from | Calculated in `agentic.data.ts` from chosen round numbers. |
+| beat | With one more sentence in the prompt, 28 and 29 of 30 right. With thinking, 30 and 29, and 17.7 seconds and not 6.1. | measured | supported | `agentic.json`: `table.sentence`, `table.thinking`. |
+| beat | A similar sentence: +3.2, 0.0 and −2.8 points on three sets. A check in code: +3.2, +5.3 and +9.4. | fact | supported | [Roh and Han](https://arxiv.org/html/2608.02011v1), table 17: “its accuracy effect is unreliable: +0.0 pp on HotpotQA, -2.8 pp on 2WikiMultiHopQA, and +3.2 pp on MuSiQue”. gpt-5-mini with little thinking. A preprint. |
+| beat | The check gave nothing where the model read enough by itself. | fact | supported | Same page: “Medium-reasoning cells have lower residual discipline error and show zero or negative gains.” |
+| beat | With thinking on, another model opened fewer pages. | fact | supported | Same page, about Gemini 2.5 Flash: “increases zero-read finalization on all three datasets and reduces paired correctness”. |
+| guess | The answer about refunds passes all three checks. | measured | supported | `agentic.json`: `picks["one-19"]`, `build.wrong`. |
+| beat | Of the 25 wrong answers with 20 pages, 1 has a number that stands nowhere in the prompt. | measured | supported | `agentic.json`: `more.fixed20`. |
+| beat | A right answer about the Ember desk was held back. Of the 8 that were not sent, 2 were right at first. | measured | supported | `agentic.json`: `picks["one-29"]`, `build.lostRight`. |
+| build | The build gives the same text with the same number of calls as the live run. | measured | supported | We ran it with the recorded replies of all 60 questions: 60 of 60. |
+
+**The runs.** `scripts/measure_agentic.py` counts them, and says how. The model is `qwen3.5:2b` in Ollama 0.40.23, at temperature 0, seed 1, a context window of 8,192, `presence_penalty` 0 and `repeat_penalty` 1. At most 400 output tokens for a reply, and 1,500 with thinking. At most 10 steps, and 10 more after an answer was sent back. One run for each row.
+- 60 questions over 191 short pages: 40 help pages, 1 on addresses, 30 products and 120 parts. We wrote the questions and what we expected before the first result. All 30 questions with two pages have one form: product, part, number.
+- An answer counts as right when a pattern finds the right number. AI agents then read the answers next to the pages, and changed one grade. The 7 false statements before the checks were found by reading.
+- One fixed search and the agent differ in more than the number of searches. The agent writes its own query, sees titles first and has more calls. So the numbers do not say why it finds more.
+- The system prompt has the rules of the shop, and the sentence “When the rules allow what the customer asks for, do it at once and do not ask for a yes.” For one fixed search, “Use the tools to help the customer.” became “Use the pages below to help the customer.”
+- The checks for names and for “no page” were made after the failures were seen. All 30 products are in the questions, so there is no new data of this kind. The sentence for the prompt was written before the runs, by somebody who knew the questions.
+- Vector search and hybrid search do not solve it either: both pages are among the best 10 for 3 and 4 of 30 questions.
+- One fixed search with thinking on gave no answer in 5 of 5 tries, as it thought until the output limit. So the lesson does not compare it.
+- Not tested: a larger model, a second run, other forms of questions with several pages, the sentence and the checks together, and the build on questions that nobody had seen.
+
 ## Drills and projects
 
 | Where | Claim | Kind | Verdict | Evidence |
