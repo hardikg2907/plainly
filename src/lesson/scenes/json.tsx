@@ -4,7 +4,8 @@ import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
 import { Json } from "./api-parts";
 import { AS_TEXT, AGAIN, COUNTS, FENCED, FIRST, KEYBOARD, NO_NUMBER, OPENS, PARSES, PROMPTS, ROWS, TWICE, WHOLE } from "./json.data";
-import { Answer, C, Card, Col, Counts, Gate, Lines, marked, Msg, Program, Raw, Small, Step, Struck, Tokens, Wrong } from "./json-parts";
+import { Answer, Gate, Program, Step, Struck, Tokens, Wrong } from "./json-check-parts";
+import { C, Card, Col, Counts, Lines, marked, Msg, Raw, Small } from "./json-parts";
 import { BOXED, Down, Sheet } from "./parts";
 import { Mark, now, Say, wait } from "./shapes";
 
