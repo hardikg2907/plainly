@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BoxNotes } from "@/account/box-notes";
 import { AnswerReview } from "@/components/answer-review";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ export default function Design({ drill }: { drill: OfKind<"design"> }) {
           </div>
         ))}
       </div>
+      <BoxNotes name={`work.${drill.id}`} show={(text) => text.split(GAP).filter(Boolean).join("\n")} />
     </Sides>
   );
 

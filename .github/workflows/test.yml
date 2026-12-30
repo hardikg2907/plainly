@@ -37,14 +37,38 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
       # Vitest leaves one core free by default, and nothing else runs here.
-      - run: npx vitest run ${{ matrix.tests }} --maxWorkers=100% --testTimeout=30000
+      - run: npx vitest run ${{ matrix.tests }} --maxWorkers=100%
+
+  # Only main has a deployment, so a pull request is built here. The build also checks the size of each page.
+  build:
+    name: Build, login ${{ matrix.login }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { login: "off", mode: "" }
+          - { login: "on", mode: pretend }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run build
+        env:
+          PLAINLY_LOGIN: ${{ matrix.mode }}
 
   # One name for the check that production waits for, whatever the number of parts.
   tests:
     name: Tests
-    needs: part
+    needs: [part, build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: test "${{ needs.part.result }}" = success
+      - run: test "${{ needs.part.result }} ${{ needs.build.result }}" = "success success"

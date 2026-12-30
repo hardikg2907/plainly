@@ -1,5 +1,6 @@
 import { StrictMode, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { watchAccount } from "./account/state";
 import { App } from "./app";
 import { ErrorBoundary } from "./components/error-boundary";
 import { watchLoads } from "./lib/reload";
@@ -12,6 +13,7 @@ import "./index.css";
 watchLoads();
 openOld();
 watchSounds();
+watchAccount();
 
 const root = document.getElementById("root")!;
 /** Last in the tree, so its layout effect runs when the whole page is there and before the browser paints it. */

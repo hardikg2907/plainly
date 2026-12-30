@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { addDays, dayKey } from "./dates";
+import { readLink } from "./project-link";
 import { stepName } from "./steps";
 
-const KEY = "plainly.v1";
+/** A page with older code saves everything but the links, so they also stand under a key of their own. */
+const KEY = "plainly.v1", LINKS = "plainly.links", TURN = "plainly.turn";
 const GAPS = [2, 5, 12, 30];
 const MAX_TEXT = 4000;
 
@@ -64,6 +66,8 @@ export interface Progress {
   /** Every day with this drill. `drills` holds only the newest one, and older data has only that. */
   drillDays: Record<string, string[]>;
   projects: Record<string, number[]>;
+  /** The reader's own link for each project. */
+  links: Record<string, string>;
   /** Keys are "l-", "c-", "e-" or "i-" and a question id: lesson, check, early practice and interview. */
   drafts: Record<string, Draft>;
   /** The key is the id of the lesson. */
@@ -73,7 +77,7 @@ export interface Progress {
   /** The answers in a build with parts, by lesson and by step. */
   gaps: Record<string, Record<string, Gaps>>;
 }
-export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {}, rounds: {}, builds: {}, gaps: {} });
+export const empty = (): Progress => ({ ...clean({ v: 1 })!, planDays: [1, 4, 6] });
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isDay = (x: unknown): x is string => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -111,6 +115,7 @@ export function clean(x: unknown): Progress | null {
     drills: entries(x.drills, (v) => (isDay(v) ? v : null)),
     drillDays: entries(x.drillDays, (v) => days(v, 400)),
     projects: entries(x.projects, (v) => list(v, (n) => int(n, 0, 99), 100)),
+    links: entries(x.links, readLink),
     drafts: entries(x.drafts, (v) => {
       if (!isObj(v) || !isDay(v.day) || !STAGES.includes(v.stage as Draft["stage"])) return null;
       const picks = list(v.picks, (n) => int(n, 0, 9), 3);
@@ -136,9 +141,19 @@ export function clean(x: unknown): Progress | null {
   };
 }
 
+/** Reads what a page saved under `KEY`. */
+export function parse(saved: string | null): Progress | null {
+  const x: unknown = JSON.parse(saved ?? "null");
+  if (isObj(x) && !x.links) {
+    const [turn, links] = JSON.parse(localStorage.getItem(LINKS) ?? "[]") as unknown[];
+    // The progress of another reader has another turn.
+    if (turn === localStorage.getItem(TURN)) x.links = links;
+  }
+  return clean(x);
+}
 function load(): Progress {
   try {
-    return clean(JSON.parse(localStorage.getItem(KEY) ?? "null")) ?? empty();
+    return parse(localStorage.getItem(KEY)) ?? empty();
   } catch {
     return empty();
   }
@@ -147,9 +162,15 @@ let state = typeof localStorage === "undefined" ? empty() : load();
 const subs = new Set<() => void>();
 export let saveFailed = false;
 function set(next: Progress) {
+  const { links } = state, saved = JSON.stringify(next);
   state = next;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, saved);
+    // Never without the progress that it belongs to.
+    if (next.links !== links && localStorage.getItem(KEY) === saved) {
+      if (Object.keys(next.links).length) localStorage.setItem(LINKS, JSON.stringify([localStorage.getItem(TURN), next.links]));
+      else localStorage.removeItem(LINKS);
+    }
     saveFailed = false;
   } catch {
     saveFailed = true;

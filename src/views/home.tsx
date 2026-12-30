@@ -10,6 +10,7 @@ import { Answers } from "@/home/answers";
 import { FIRST } from "@/home/stairs.data";
 import { Stairs } from "@/home/stairs";
 import { Steps } from "@/home/steps";
+import { LOGIN } from "@/lib/login";
 import { useProgress } from "@/lib/store";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,15 @@ export default function Home() {
           <Answers />
         </div>
       </section>
-      <footer className={cn(EDGES, "py-10 text-muted-foreground")}>Plainly is free, with no account. Your progress stays in your browser.</footer>
+      <footer className={cn(EDGES, "py-10 text-muted-foreground")}>
+        {LOGIN ? (
+          <p className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <span>Plainly is free. You need no account.</span>
+            <Link to="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy</Link>
+            <Link to="/terms" className="underline underline-offset-4 hover:text-foreground">Terms</Link>
+          </p>
+        ) : "Plainly is free, with no account. Your progress stays in your browser."}
+      </footer>
     </main>
   );
 }

@@ -6,3 +6,5 @@ public/pyodide
 .DS_Store
 .play
 *.tsbuildinfo
+build-server
+!.env.example

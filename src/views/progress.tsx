@@ -4,7 +4,7 @@ import { Field } from "@/components/field";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { QUESTION_LINES as QUESTIONS } from "@/content/lines";
+import { PROJECT_LINES, QUESTION_LINES as QUESTIONS } from "@/content/lines";
 import { CHAPTER_LIST as CHAPTERS, LESSON_LIST as LESSONS, PLANNED_QUESTIONS } from "@/content/outline";
 import type { Look } from "@/home/iso";
 import { type Layer, Stack } from "@/home/stack";
@@ -109,6 +109,28 @@ function Coming({ p }: { p: Saved }) {
   );
 }
 
+/** The projects with a link of the reader. */
+function Projects({ links }: { links: Saved["links"] }) {
+  const list = PROJECT_LINES.filter((x) => links[x.id]);
+  if (!list.length) return null;
+  return (
+    <section aria-labelledby="projects">
+      <h2 id="projects" className="mb-4 type-section">Your projects</h2>
+      <ul className="divide-y overflow-hidden rounded-[0.625rem] border">
+        {list.map(({ id, title }) => (
+          <li key={id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3">
+            <div>
+              <Link to={`/build/${id}`} className="type-row underline-offset-4 hover:underline">{title}</Link>
+              <p className="type-label text-muted-foreground wrap-anywhere">{links[id]!.slice("https://".length)}</p>
+            </div>
+            <Button asChild variant="outline" size="sm"><a href={links[id]} target="_blank" rel="noopener noreferrer" aria-label={`Open ${title} (new tab)`}>Open</a></Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function Progress() {
   const p = useProgress();
   const [open] = useState(() => freshest(get()));
@@ -125,6 +147,7 @@ export default function Progress() {
           {points.length ? <section aria-labelledby="line" className="flex flex-1 flex-col"><h2 id="line" className="type-row mb-4">Remembered questions, day by day</h2><div className="flex-1"><RememberedLine points={points} top={READY_IDS.length} /></div></section> : null}
         </div>
       </div>
+      <Projects links={p.links} />
       <section aria-labelledby="answers">
         <h2 id="answers" className="type-section">Your questions</h2>
         <p className="mb-4 text-muted-foreground">Open one to see your first answer next to your newest one.</p>

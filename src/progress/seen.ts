@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Progress } from "@/lib/store";
 import { doneLessons } from "./logic";
 
@@ -41,5 +41,15 @@ export function freshLesson(p: Progress, seen: Seen) {
   const fresh = seen.lessons ? doneLessons(p).filter((l) => !seen.lessons!.includes(l.id)) : [];
   return fresh.length === 1 ? fresh[0]! : undefined;
 }
-/** The value from before this visit. It stays the same while the page is open. */
-export const useSeen = () => useState(readSeen)[0];
+const open = new Set<(change: (seen: Seen) => Seen) => void>();
+/** For what another device did, because it is not news here. Call it just before the store changes, so that both show at once. */
+export function changeSeen(change: (seen: Seen) => Seen) {
+  writeSeen(change(readSeen()));
+  open.forEach((set) => set(change));
+}
+/** The value from before this visit. While the page is open, only another device changes it. */
+export function useSeen() {
+  const [seen, set] = useState(readSeen);
+  useEffect(() => { open.add(set); return () => { open.delete(set); }; }, []);
+  return seen;
+}

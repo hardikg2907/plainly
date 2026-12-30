@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BoxNotes } from "@/account/box-notes";
 import { AnswerReview } from "@/components/answer-review";
 import { Button } from "@/components/ui/button";
 import { interviewPrompt } from "@/lib/ask";
@@ -35,6 +36,7 @@ export default function Choose({ drill }: { drill: Extract<OfKind<"choose">, { o
         <div className="flex max-w-2xl animate-fade flex-col gap-4">
           <label htmlFor="why" className="font-semibold">Why do you choose “{chosen.name}”?</label>
           <textarea id="why" className="field min-h-24" maxLength={4000} value={why} onChange={(e) => setWhy(e.target.value)} />
+          <BoxNotes name={`work.${drill.id}`} />
           <div><Button onClick={() => { sound("next"); setPhase("mine"); }}>Compare my reasons</Button></div>
         </div>
       ) : null}
