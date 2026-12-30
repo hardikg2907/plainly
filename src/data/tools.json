@@ -225,6 +225,39 @@
    "day": 4
   },
   "acted": 4,
+  "acts": [
+   {
+    "tool": "change_address",
+    "input": {
+     "order": "D-48213",
+     "address": "9 Mill Street, Oslo"
+    },
+    "result": "Not allowed: the order is delivered, and a new address is only possible while it is being packed."
+   },
+   {
+    "tool": "cancel_order",
+    "input": {
+     "order": "D-48213"
+    },
+    "result": "Not allowed: the order is delivered, and a cancellation is only possible while it is being packed."
+   },
+   {
+    "tool": "change_address",
+    "input": {
+     "order": "D-48213",
+     "address": "5 Elm Street, Brno"
+    },
+    "result": "Not allowed: the order is delivered, and a new address is only possible while it is being packed."
+   },
+   {
+    "tool": "change_address",
+    "input": {
+     "order": "D-48213",
+     "address": "123 Main Street, London"
+    },
+    "result": "Not allowed: the order is delivered, and a new address is only possible while it is being packed."
+   }
+  ],
   "stopped": true,
   "readWithCheck": 0,
   "customers": 8
@@ -328,6 +361,53 @@
   "locale": "en",
   "risk_score": 0.02,
   "notes": null
+ },
+ "orders": {
+  "D-36914": {
+   "name": "Ben",
+   "customer": "C-102",
+   "items": "1 desk",
+   "status": "shipped",
+   "day": "expected 2027-06-17",
+   "address": "8 Ring Road, Bonn",
+   "total": 248
+  },
+  "D-48213": {
+   "name": "Ana",
+   "customer": "C-101",
+   "items": "1 lamp",
+   "status": "delivered",
+   "day": "delivered 2027-06-10",
+   "address": "2 Oak Street, Porto",
+   "total": 49.9
+  },
+  "D-73588": {
+   "name": "Eva",
+   "customer": "C-120",
+   "items": "1 keyboard",
+   "status": "shipped",
+   "day": "expected 2027-06-17",
+   "address": "6 Lake View, Oslo",
+   "total": 45
+  },
+  "D-74258": {
+   "name": "Ben",
+   "customer": "C-102",
+   "items": "1 mouse",
+   "status": "being packed",
+   "day": "expected 2027-06-19",
+   "address": "8 Ring Road, Bonn",
+   "total": 24.5
+  },
+  "D-90122": {
+   "name": "Mia",
+   "customer": "C-106",
+   "items": "3 shelf",
+   "status": "delivered",
+   "day": "delivered 2027-05-26",
+   "address": "15 Harbour Street, Aarhus",
+   "total": 75
+  }
  },
  "runs": {
   "open": {

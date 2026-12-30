@@ -41,3 +41,5 @@ export const INVENTED = Object.keys(SETS.bare.numbers);
 export const TOKENS = { row: data.tokens.row, seven: data.tokens.added["7"] };
 /** The calculation by hand: tools, tokens of one definition, calls, and the tools of a year later. */
 export const HAND = { tools: DEFINITIONS.length, each: 100, calls: 2, later: 60 };
+/** Rows of the shop's database, with the name of the customer. */
+export const ORDERS = data.orders;
