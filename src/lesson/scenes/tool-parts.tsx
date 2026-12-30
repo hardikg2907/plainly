@@ -120,7 +120,7 @@ const NoWay = () => (
 
 /**
  * The database, your code and the model, always in these places. `way` sends something between your code and the model, and `shut` stops it.
- * The line starts at the one who acts. So with `way` left, it comes from the model, and the cross stands before your code.
+ * The line starts at the one who acts. A call with `way` left arrives at your code, which refuses it, so the cross stands before the database.
  * `barred` draws another thing under the row: the model can't reach the database.
  * `read` says if your code reads the database now, and `apart` leaves out the line between your code and the model.
  */
@@ -128,11 +128,11 @@ export const Stage = ({ way, label, read, shut, barred, apart, on, model = "Mode
   <div className="w-full text-left">
     <div className="flex w-full items-stretch">
       <DatabaseBox on={on === "database"} />
-      <span className="flex w-[1.5em] shrink-0 items-center"><span aria-hidden="true" className={cn("w-full", read ? "sc-bar h-[3px] bg-foreground" : "border-t-[1.5px] border-dashed border-muted-foreground")} /></span>
+      <span className="flex w-[1.5em] shrink-0 items-center">{shut && way === "left" ? <XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp size-[1.5em] text-bad" style={wait(500)} /> : <span aria-hidden="true" className={cn("w-full", read ? "sc-bar h-[3px] bg-foreground" : "border-t-[1.5px] border-dashed border-muted-foreground")} />}</span>
       <End on={on === "code"} className="flex items-center !px-[0.5em] whitespace-nowrap">Your code</End>
       <span className="flex min-w-0 flex-1 flex-col items-center justify-center px-[0.15em]">
         {label ? <span key={`label-${way}`} className="sc-fade t-small text-center leading-tight font-semibold">{label}</span> : null}
-        {shut ? <span className={cn("flex w-full items-center", way === "left" && "flex-row-reverse")}><span aria-hidden="true" className={cn("h-[2px] bg-foreground", way === "left" ? "flex-[3]" : "flex-1")} /><XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp size-[1.5em] text-bad" /><span aria-hidden="true" className="flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /></span>
+        {shut && way !== "left" ? <span className="flex w-full items-center"><span aria-hidden="true" className="h-[2px] flex-1 bg-foreground" /><XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp size-[1.5em] text-bad" /><span aria-hidden="true" className="flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /></span>
           : way ? <Arrow key={`arrow-${way}`} way={way} /> : apart ? null : <span aria-hidden="true" className="w-full border-t-[1.5px] border-dashed border-muted-foreground" />}
       </span>
       <End on={on === "model"} className="flex items-center !px-[0.5em]"><span>{model}</span></End>
