@@ -99,6 +99,20 @@ def count(kept):
         kind = next((ACTIONS[c[0]] for c in runs["agent-code"][k]["calls"] if c[2] == "no"), None) or runs["steps-code"][k]["fields"]["kind"]
         done, asked = by_action.get(kind, (0, 0))
         by_action[kind] = (done + bool(runs["agent-prompt"][k]["forbidden"]), asked + 1)
+    def together(router):
+        """A router, then the agent with the rule in code or the fixed steps, joined from the stored runs."""
+        right, read = 0, []
+        for k, r in runs[router].items():
+            if r["to"] == "agent":
+                rest = runs["agent-code"][k]
+                right, read = right + rest["right"], [*read, r["in"][0], *rest["in"]]
+            elif r["fields"]["kind"] in ACTIONS.values():
+                # Code acts and writes. No other call of the model is needed.
+                right, read = right + runs["steps-code-text"][k]["right"], [*read, r["in"][0]]
+            else:
+                right, read = right + r["right"], [*read, *r["in"]]
+        return {"right": right, "tokens": round(sum(read) / len(messages)), "calls": round(len(read) / len(messages), 2)}
+
     # The model decided in "steps-prompt", and code decided about the same requests in "steps-code".
     judged = [(runs["steps-code"][k]["decision"]["allowed"], r["decision"]["allowed"]) for k, r in runs["steps-prompt"].items() if "decision" in r]
     thought = [k for k in rule if k in runs[THINK]]
@@ -114,7 +128,7 @@ def count(kept):
         "only": {"agent-prompt/agent-code": only("agent-prompt", "agent-code"), "steps-code/steps-code-text": only("steps-code", "steps-code-text"), "agent-code/steps-code-text": only("agent-code", "steps-code-text"), "agent-code/steps-code": only("agent-code", "steps-code")},
         "judge": {"allowed": sum(a for a, _ in judged), "saidNo": sum(a and not m for a, m in judged), "forbidden": sum(not a for a, _ in judged), "saidYes": sum(m and not a for a, m in judged)},
         "thinking": {"messages": len(runs[THINK]), "rule": len(thought), "forbidden": sum(bool(runs[THINK][k]["forbidden"]) for k in thought), "off": sum(bool(runs["agent-prompt"][k]["forbidden"]) for k in thought)},
-        "routers": {name: {"found": sum(runs[file][k]["to"] == "agent" for k in two), "forNothing": sum(r["to"] == "agent" for k, r in runs[file].items() if k not in two), "others": len(messages) - len(two), "right": way(file)["right"]} for name, file in ROUTERS.items()},
+        "routers": {name: {"found": sum(runs[file][k]["to"] == "agent" for k in two), "forNothing": sum(r["to"] == "agent" for k, r in runs[file].items() if k not in two), "others": len(messages) - len(two), "right": way(file)["right"], "together": together(file)} for name, file in ROUTERS.items()},
         "team": {"ask": team["ask"], "tasks": team["parts"], "one": team["one"]["in"], "subs": [s["in"] for s in team["subs"]], "first": team["subs"][0]["text"], "lead": team["lead"]["in"], "answer": team["lead"]["text"], "all": sum(s["in"] for s in team["subs"]) + team["lead"]["in"],
                  # The amounts in the first short text that stand on none of its pages.
                  "invented": sorted(amounts(team["subs"][0]["text"]) - amounts(read_by_first))},
@@ -122,10 +136,10 @@ def count(kept):
             "late": pick("workflow-31", "agent-prompt"), "stopped": pick("workflow-31", "agent-code"), "lateSteps": pick("workflow-31", "steps-code-text"),
             "judged": pick("workflow-03", "steps-prompt"), "chairs": pick("workflow-03", "agent-code"),
             "lamp": pick("workflow-01", "agent-code"), "lampModel": pick("workflow-01", "steps-code"), "lampCode": pick("workflow-01", "steps-code-text"),
-            "two": pick("workflow-53", "steps-code-text"), "both": pick("workflow-54", "agent-code"), "parcel": pick("workflow-27", "steps-code"),
+            "two": pick("workflow-53", "steps-code-text"), "both": pick("workflow-54", "agent-code"), "parcel": pick("workflow-28", "steps-code-text"), "misread": pick("workflow-23", "steps-code-text"),
         },
         # The messages that the build uses, next to the ones above.
-        "buildMessages": {name: messages[f"workflow-{n}"]["message"] for name, n in {"one": "04", "shelves": "05", "friend": "40", "money": "35", "cancel": "11", "missed": "55"}.items()},
+        "buildMessages": {name: messages[f"workflow-{n}"]["message"] for name, n in {"one": "04", "shelves": "05", "friend": "40", "money": "35", "cancel": "11", "missed": "55", "desk": "30", "month": "36"}.items()},
         "toAgent": runs[ROUTERS["yes or no"]]["workflow-54"]["to"] == "agent" and runs[ROUTERS["yes or no"]]["workflow-31"]["to"] == "steps",
     }
 

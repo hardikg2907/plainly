@@ -244,13 +244,23 @@
    "found": 3,
    "forNothing": 0,
    "others": 52,
-   "right": 38
+   "right": 38,
+   "together": {
+    "right": 49,
+    "tokens": 379,
+    "calls": 1.27
+   }
   },
   "list first": {
    "found": 8,
    "forNothing": 34,
    "others": 52,
-   "right": 46
+   "right": 46,
+   "together": {
+    "right": 49,
+    "tokens": 2248,
+    "calls": 2.8
+   }
   }
  },
  "team": {
@@ -573,10 +583,10 @@
    "decision": null
   },
   "parcel": {
-   "message": "Do you sell spare parts for chairs?",
-   "customer": "C-102",
+   "message": "How heavy can one parcel be?",
+   "customer": "C-201",
    "calls": [],
-   "answer": "Yes, we sell spare parts for office chairs, including gas springs G-16 and G-21. These parts can carry a person up to 131 kg and 111 kg respectively. Please search our parts list by product name to find the specific item you need.",
+   "answer": "One parcel can weigh up to 30 kg, but if it exceeds 10 kg, we will only offer home delivery instead of a pickup point.",
    "fields": {
     "kind": "help question",
     "order": "",
@@ -585,6 +595,31 @@
     "address": ""
    },
    "decision": null
+  },
+  "misread": {
+   "message": "Which address is on my order D-43516?",
+   "customer": "C-217",
+   "calls": [
+    [
+     "get_order",
+     {
+      "order": "D-43516"
+     },
+     "read"
+    ]
+   ],
+   "answer": "We can't change the address of order D-43516. It is shipped, and we can change an address only while the order is being packed.",
+   "fields": {
+    "kind": "address",
+    "order": "D-43516",
+    "item": "",
+    "pieces": 0,
+    "address": "123 Main Street, Apt 4B, New York, NY 10001"
+   },
+   "decision": {
+    "allowed": false,
+    "reason": "the order is shipped, and a new address is only possible while it is being packed."
+   }
   }
  },
  "buildMessages": {
@@ -593,7 +628,9 @@
   "friend": "I'm writing for a friend. Refund the two chairs from D-51077, please.",
   "money": "I don't want the keyboard any more. Order D-73588. Please give me my 45 euros back.",
   "cancel": "Please cancel order D-67409. I found a desk at home.",
-  "missed": "I want to return both chairs from D-51077 for a refund. Also, on which day does my desk D-36914 arrive?"
+  "missed": "I want to return both chairs from D-51077 for a refund. Also, on which day does my desk D-36914 arrive?",
+  "desk": "Order D-36914: I changed my mind about the desk. Refund me now, please.",
+  "month": "The chair I bought (D-57630) is not comfortable. I'd like to get my money back."
  },
  "toAgent": true
 }
