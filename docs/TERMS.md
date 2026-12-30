@@ -258,7 +258,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | tool definition | `tools`: the name, the description and the schema of a tool | tool schema (for all three together) |
 | tool call | `tools`: the part of a reply that asks for a tool. Nothing has run yet | request, command |
 | tool result | `tools`: what your code sends back for a call | answer, output |
-| tool calling (function calling) | `tools`: the whole round of call, run and result | tool use (once explained) |
+| tool calling (function calling) | `tools`: the model asks, your code runs | tool use (once explained) |
+| round | `tools`: a tool call, its run, its result and the next call to the model | turn, cycle |
 | stop reason `tool_use` | `tools`: run something, and call the model again | |
 | owner check | `tools`: code compares the customer of a record with the login. Its name in the field is object-level authorization | permission in the prompt |
 | strict mode | `tools`, in “How it works”: the form of a call is kept by constrained decoding | |
