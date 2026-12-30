@@ -3,7 +3,7 @@ import type { Check } from "../types";
 
 export const cases: Check[] = [
     { id: "context-1", ask: "An agent for code has opened 30 files, and changed two of them. Its context is nearly full. What does your code take out first?", ok: 1, options: [
-      o("The two calls that changed a file", "Then the model can’t see what it changed, and may change it again. These calls are short, too."),
+      o("The two calls that changed a file", "They are what the agent did. When a call is long, keep the tool, the file and how it ended, and shorten the rest."),
       o("The text of files that it read long ago", "This is most of the context, and the agent can open each file again."),
       o("The task, as the agent has begun with it already", "The model keeps nothing between two steps. Without the task, it does not know what to do."),
     ] },

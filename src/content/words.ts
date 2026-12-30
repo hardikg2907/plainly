@@ -306,5 +306,6 @@ export const WORDS: Word[] = [
   { id: "context-rot", name: "Context rot", text: "The answers of a model get worse when its context gets longer, although the fact that it needs stands there." },
   { id: "load-on-demand", name: "Loading on demand", text: "The context holds only names, such as titles of pages. The model opens what it needs with a tool. Also called “just in time”." },
   { id: "notes", name: "Notes (of an agent)", text: "What an agent writes into a file outside its context, to read it later. When it stays for the next chat, many call it memory." },
+  { id: "codex", name: "Codex", text: "OpenAI’s agent for code. After a summary, it keeps up to 64,000 tokens of the user’s messages with OpenAI’s models, and 20,000 with most others (December 2026)." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

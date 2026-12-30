@@ -1,6 +1,6 @@
 import type { Lesson } from "../types";
 import { scene } from "./scene";
-import { ACT, AGAIN, BILL, CHAT, CLEAR, FEW, FORMS, HAND, KINDS, LEFT, MESSAGE, PAID, PROMPT, SIZES, WISH, WORDS } from "../../lesson/scenes/context.data";
+import { ACT, AGAIN, BILL, CHAT, CLEAR, FIRST_DONE, FORM, HAND, MESSAGE, NUMBER, ONCE, PAID, PROMPT, SIZES, SUMMARY_READS, TURNED, WISH, WORDS } from "../../lesson/scenes/context.data";
 
 const n = (x: number) => x.toLocaleString("en-US");
 const OFF = "Settings: thinking off, temperature 0.", ON = "Settings: thinking on, temperature 0.";
@@ -9,14 +9,14 @@ const LINE = "[Old tool result cleared]";
 const begin = (text: string, end: string) => text.slice(0, text.indexOf(end) + end.length);
 const NEW = "14 Rose Street, Porto";
 const FIRST = begin(CHAT.summaries[0]!, NEW), SECOND = begin(CHAT.summaries[1]!, "guarantee"), LAST = begin(CHAT.summaries[3]!, "breaks.");
-const ASKED = CHAT.first[2]!.split(" Before you")[0]!, KEEPS = WISH.first[2]!.split(" Before you")[0]!, TURNED = "refund for D-21673 (headphones kept).";
+const ASKED = CHAT.first[2]!.split(" Before you")[0]!, KEEPS = WISH.first[2]!.split(" Before you")[0]!, TURNEDTEXT = "refund for D-21673 (headphones kept).";
 const LIST = "refund of 49.9 euros for the lamp in order D-48213";
-const [one, two, , four] = LEFT.plain as [typeof LEFT.plain[0], typeof LEFT.plain[0], typeof LEFT.plain[0], typeof LEFT.plain[0]], once = LEFT.once[0]!;
-const [half, except, moved] = KINDS.plain as [typeof KINDS.plain[0], typeof KINDS.plain[0], typeof KINDS.plain[0]];
 const NEWS = ACT.plain.addresses.filter((a) => a === "New address").length, OTHERS = [...new Set(ACT.plain.addresses.filter((a) => a !== "New address"))];
-const BEN = AGAIN[2]!.answer, KEEP_ALL = PROMPT.keep.slice(PROMPT.plain.length + 1), LONG = BILL["30"];
+const BEN = AGAIN[2]!.answer, KEEP_ALL = PROMPT.keep.slice(PROMPT.plain.length + 1);
 const [mia, raj] = PAID as [typeof PAID[0], typeof PAID[0]];
-const START = HAND.rules + HAND.tools, RESULTS = 30 * HAND.round;
+const form = FORM.left[3]!, thinkOwn = ACT["copydone-think"], keepIt = BILL.never.seventh, clearIt = BILL.each.seventh;
+const START = HAND.rules + HAND.tools, FIXED = START + HAND.answer, RESULTS = 30 * HAND.round;
+const READS = Math.round(SUMMARY_READS / 100) * 100, ALL = n(Math.round(SIZES.all / 100) * 100);
 
 const GIVEN = `import json
 
@@ -24,7 +24,7 @@ ORDERS, TITLES, PAGES = context_shop["orders"], context_shop["titles"], context_
 # These tools change something in the shop. All others only read.
 ACTIONS = ["cancel_order", "change_address", "refund"]
 # The tokens of the rules and of the tool definitions in each call, and the place that stays free for the answer.
-RULES, TOOLS, MAX_OUTPUT = 200, 800, 400
+RULES, TOOLS, MAX_OUTPUT = 500, 1000, 1000
 # The money that went back to the customer. This shop has no check for a second refund.
 PAID = []
 
@@ -38,6 +38,8 @@ def run_tool(name, values, customer):
         return TITLES.get(values["query"], "No page found."), "done"
     if name == "read_page":
         return PAGES[values["page"]], "done"
+    if name not in ["get_order", "refund"]:
+        return "There is no tool " + name + " in this shop.", "no"
     order = ORDERS.get(values["order"])
     if order is None or order["customer"] != customer:
         return "There is no order " + values["order"] + " for this customer.", "no"
@@ -93,8 +95,12 @@ def result_texts(messages):
 
 def facts(words, trace):
     """One message with the own words of the customer, and each action that is done or not known. A "no" changed nothing, so it stays out."""
-    lines = [name + " " + " ".join(str(v) for v in values.values()) + (": done" if state == "done" else ": not known") for name, values, state in trace if name in ACTIONS and state != "no"]
-    return ask("The customer wrote: " + " | ".join(words) + " Actions until now: " + (", ".join(lines) or "none"))
+    actions = {"done": [], "no answer": [], "no": []}
+    for name, values, state in trace:
+        if name in ACTIONS:
+            actions[state].append(name + " " + " ".join(str(v) for v in values.values()))
+    text = "The customer wrote (the newest wish counts): " + " | ".join(words) + " Actions that are done already: " + (", ".join(actions["done"]) or "none")
+    return ask(text + (" Not known: " + ", ".join(actions["no answer"]) if actions["no answer"] else ""))
 
 def full(messages, window):
     """Does the next call no longer fit? The answer needs its place too."""
@@ -108,26 +114,7 @@ def first_that_fits(messages, room):
         room = room - size_of(messages[place])
     return place
 
-# ----- a stand-in for the model -----
-QUESTION = "Please refund the lamp in order D-48213. Then tell me how large a parcel can be, to which countries you deliver, how long your guarantee is, and how much shipping costs."
-REFUND = ("refund", {"order": "D-48213", "item": "lamp", "amount": 49.9})
-PLAN = [("get_order", {"order": "D-48213"}), REFUND]
-for query, page in [("parcel size", "parcel-size"), ("countries delivery", "countries"), ("guarantee", "warranty"), ("shipping costs", "shipping-costs")]:
-    PLAN += [("search_help", {"query": query}), ("read_page", {"page": page})]
-
-def model(messages):
-    """It works through a fixed plan, and goes on after the last call that it can see. An action that it cannot see as done, it does again."""
-    if not any("Please refund the lamp" in str(message["content"]) for message in messages):
-        return None, "Hello! How can I help you?"
-    calls = [(part["name"], part["input"]) for message in messages for part in parts_of(message) if part["type"] == "tool_use"]
-    noted = any("refund D-48213 lamp 49.9: " in str(message["content"]) for message in messages if message["role"] == "user")
-    place = max([PLAN.index(call) + 1 for call in calls], default=0)
-    if place > 1 and REFUND not in calls and not noted:
-        return REFUND, ""
-    if place == 1 and noted:
-        place = 2
-    return (PLAN[place], "") if place < len(PLAN) else (None, "The lamp is refunded, and here are your four answers.")
-
+# ----- a run -----
 def run(question, customer, window, keep):
     """The loop. It asks for the next context before each call of the model, and gives back the answer, the steps and the money."""
     PAID.clear()
@@ -157,6 +144,26 @@ def cut_oldest(question, customer, window):
             return text, step + 1, round(sum(PAID), 2)
         kept += [call_message(step, call[0], call[1]), result_message(step, run_tool(call[0], call[1], customer)[0])]
     return "limit", 20, round(sum(PAID), 2)
+
+# ----- a stand-in for the model. You don’t need to read it -----
+QUESTION = "Please refund the lamp in order D-48213. Then tell me how large a parcel can be, to which countries you deliver, how long your guarantee is, and how much shipping costs."
+REFUND = ("refund", {"order": "D-48213", "item": "lamp", "amount": 49.9})
+PLAN = [("get_order", {"order": "D-48213"}), REFUND]
+for query, page in [("parcel size", "parcel-size"), ("countries delivery", "countries"), ("guarantee", "warranty"), ("shipping costs", "shipping-costs")]:
+    PLAN += [("search_help", {"query": query}), ("read_page", {"page": page})]
+
+def model(messages):
+    """It works through a fixed plan, and goes on after the last call that it can see. An action that it cannot see as done, it does again."""
+    if not any("Please refund the lamp" in str(message["content"]) for message in messages):
+        return None, "Hello! How can I help you?"
+    calls = [(part["name"], part["input"]) for message in messages for part in parts_of(message) if part["type"] == "tool_use"]
+    noted = any("refund D-48213 lamp 49.9" in str(message["content"]) for message in messages if message["role"] == "user")
+    place = max([PLAN.index(call) + 1 for call in calls], default=0)
+    if place > 1 and REFUND not in calls and not noted:
+        return REFUND, ""
+    if place == 1 and noted:
+        place = 2
+    return (PLAN[place], "") if place < len(PLAN) else (None, "The lamp is refunded, and here are your four answers.")
 `;
 
 const CLEAR_OLD = `def clear_old(messages, keep):
@@ -186,7 +193,8 @@ const NEXT = `def new_context(messages, trace, window, keep):
     note = facts(own_words(messages), trace)
     room = window - RULES - TOOLS - MAX_OUTPUT - size_of(note)
     messages = clear_old(messages, keep)
-    place = safe_start(messages, first_that_fits(messages, room))
+    # half of the room stays free for the next steps
+    place = safe_start(messages, first_that_fits(messages, room // 2))
     return [note] + messages[place:]
 
 def next_context(everything, context, trace, window, keep):
@@ -202,10 +210,12 @@ const THREE = "[('search_help', {'query': 'a'}, 'titles a a a'), ('read_page', {
 const MIX = `[('get_order', {'order': 'D-48213'}, 'order one two three'), ('refund', {'order': 'D-48213', 'item': 'lamp', 'amount': 49.9}, 'Done. 49.9 euros back')] + ${THREE}`;
 const WANT = "'Refund one chair. I keep the other one.'";
 /** Two messages of the customer, an answer, and a page that speaks as if it were the customer. */
-const TALK = `chat(${WANT}, [('read_page', {'page': 'a'}, 'Refund both chairs.')]) + [{'role': 'assistant', 'content': 'Which chair?'}, ask('The broken one.')]`;
-/** Ten pages: a call with 4 tokens, and a result with 96. The question is message 0, and a call stands at each odd place. */
-const ten = (question: string) => `chat(${question}, [('read_page', {'page': str(n)}, str(n) + ' word' * 70) for n in range(10)])`;
-const TEN = ten("'Hello'"), LONG_CHAT = `${ten(WANT)} + [{'role': 'assistant', 'content': 'Which chair?'}, ask('The broken one.')]`;
+const TALK = `chat(${WANT}, [('read_page', {'page': 'a'}, 'Refund both chairs.')]) + [{'role': 'assistant', 'content': 'Ask me.'}, ask('How long is the guarantee?')]`;
+/** Pages: a call with 4 tokens, and a result with 96. The question is message 0, and a call stands at each odd place. */
+const reads = (question: string, pages: number) => `chat(${question}, [('read_page', {'page': str(n)}, str(n) + ' word' * 70) for n in range(${pages})])`;
+const TEN = reads("'Hello'", 10), TWELVE = reads(WANT, 12), SECONDASK = "[ask('How long is the guarantee?')]";
+/** After two of the twelve pages, the customer writes again. */
+const LONG_CHAT = `(${TWELVE}[:5] + ${SECONDASK} + ${TWELVE}[5:])`;
 const PAY = "('refund', {'order': 'D-48213', 'item': 'lamp', 'amount': 49.9}, 'done')";
 const END = "'The lamp is refunded, and here are your four answers.'";
 const TEST = {
@@ -213,7 +223,7 @@ const TEST = {
   last: { why: "Only the newest result stays", call: `result_texts(clear_old(chat('Hello', ${THREE}), 1))`, want: `['${LINE}', '${LINE}', 'page b b b']` },
   action: { why: "The result of the refund stays, although it is old", call: `result_texts(clear_old(chat('Hello', ${MIX}), 3))`, want: `['${LINE}', 'Done. 49.9 euros back', 'titles a a a', 'page a a a', 'page b b b']` },
   none: { why: "No tool was called yet", call: "clear_old([ask('Hello')], 3)", want: "[{'role': 'user', 'content': 'Hello'}]" },
-  words: { why: "Both messages of the customer, word for word. The page and the assistant stay out", call: `own_words(${TALK})`, want: "['Refund one chair. I keep the other one.', 'The broken one.']" },
+  words: { why: "Both messages of the customer, word for word. The page and the assistant stay out", call: `own_words(${TALK})`, want: "['Refund one chair. I keep the other one.', 'How long is the guarantee?']" },
   assistant: { why: "Only the assistant wrote", call: "own_words([{'role': 'assistant', 'content': 'Hello! How can I help you?'}])", want: "[]" },
   pages: { why: "The customer wrote once, and then ten pages were read", call: `own_words(${TEN})`, want: "['Hello']" },
   cut: { why: "Message 2 is a result, and its call is message 1. So start at 3", call: `safe_start(${TEN}, 2)`, want: "3" },
@@ -221,13 +231,13 @@ const TEST = {
   user: { why: "Message 4 is a new message of the customer, so it can stand first", call: `safe_start(${TALK}, 4)`, want: "4" },
   end: { why: "The last message is a result, and nothing comes after it", call: `safe_start(${TEN}, 20)`, want: "21" },
   fits: { why: "There is room, so nothing changes, and the prompt cache still helps", call: `next_context(${TEN}, ${TEN}, [], 8000, 3) == ${TEN}`, want: "True" },
-  enough: { why: "It is full, and clearing is enough: all 21 messages are still there", call: `len(next_context(${TEN}, ${TEN}, [], 1750, 1))`, want: "21" },
-  three: { why: "A new context: the note, and the three newest pages that fit", call: `result_texts(next_context(${TEN}, ${TEN}, [], 1711, 4))`, want: "['7 word word word', '8 word word word', '9 word word word']" },
-  pair: { why: "Two tokens less: the third result fits, and its call does not. So both stay out", call: `result_texts(next_context(${TEN}, ${TEN}, [], 1709, 4))`, want: "['8 word word word', '9 word word word']" },
-  copy: { why: "The last context has a note already. Both messages of the customer stand in the new one once, and as they were", call: `next_context(${LONG_CHAT}, [facts([${WANT}], [])] + (${LONG_CHAT})[7:], [${PAY}], 1700, 4)[0]['content']`, want: "'The customer wrote: Refund one chair. I keep the other one. | The broken one. Actions until now: refund D-48213 lamp 49.9: done'" },
-  whole: { why: "A whole run in a small window: one refund, and all four answers", call: "run(QUESTION, 'C-101', 1700, 1)", want: `(${END}, 11, 49.9)` },
-  small: { why: "A smaller window needs new contexts too, and there is still one refund", call: "run(QUESTION, 'C-101', 1550, 1)", want: `(${END}, 11, 49.9)` },
-  person: { why: "This window is much too small, so a person takes over", call: "run(QUESTION, 'C-101', 1450, 1)[0]", want: "'person'" },
+  enough: { why: "It is full, and clearing is enough: all 21 messages are still there", call: `len(next_context(${TEN}, ${TEN}, [], 2950, 1))`, want: "21" },
+  half: { why: "A new context: the note, and the newest pages that fit into half of the room", call: `result_texts(next_context(${TEN}, ${TEN}, [], 2919, 4))`, want: "['8 word word word', '9 word word word']" },
+  pair: { why: "One token less: the result of page 8 fits, and its call does not. So both stay out", call: `result_texts(next_context(${TEN}, ${TEN}, [], 2917, 4))`, want: "['9 word word word']" },
+  copy: { why: "The last context begins with a note, and the second message of the customer is no longer in it. Both messages stand in the new note, once and as they were", call: `next_context(${LONG_CHAT}, [facts([${WANT}], [])] + ${LONG_CHAT}[14:], [${PAY}], 2900, 4)[0]['content']`, want: "'The customer wrote (the newest wish counts): Refund one chair. I keep the other one. | How long is the guarantee? Actions that are done already: refund D-48213 lamp 49.9'" },
+  whole: { why: "A whole run in a small window: one refund, and all four answers", call: "run(QUESTION, 'C-101', 2800, 1)", want: `(${END}, 11, 49.9)` },
+  small: { why: "A smaller window needs new contexts too, and there is still one refund", call: "run(QUESTION, 'C-101', 2720, 3)", want: `(${END}, 11, 49.9)` },
+  person: { why: "This window is much too small, so a person takes over", call: "run(QUESTION, 'C-101', 2550, 1)[0]", want: "'person'" },
 };
 
 export const lesson: Lesson = {
@@ -243,9 +253,8 @@ export const lesson: Lesson = {
         { say: "Each step of an agent reads everything before it again, so you gave each run a budget in tokens.\nBut when it is used up, the customer has no answer. Can a long run **read less**?", pic: "Say a budget of 12,000 tokens. The steps 1 to 5 are bars, each longer than the one before. Step 6 would go over the line of the budget, so the run ended before it. At the left, the chat of a customer without an answer.", panel: scene("contextProblem", 0) },
         { say: `Take one message of Ana: “${MESSAGE}”\nIt needs six tool calls.`, pic: "Ana’s chat with her message. Next to it the six calls. 1: get_order(order: \"D-48213\"). 2: refund(order: \"D-48213\", item: \"lamp\", amount: 49.9). 3: search_help(query: \"parcel size\"). 4: read_page(page: \"parcel-size\"). 5: search_help(query: \"countries delivery\"). 6: read_page(page: \"countries\").", panel: scene("contextProblem", 1) },
         { say: "After them, the model reads the system prompt, the tool definitions, her message, and each call with its result.\nEverything that a model reads in one call is its **[[context|context]]**.", pic: "The context as one stack, on its way from your code to the model. From top to bottom: system prompt, tool definitions, Ana’s message, then six calls, each with its result.", panel: scene("contextProblem", 2) },
-        { say: `Which part grows? Rules and tools stay the same, say ${n(START)} tokens. Each call with its result adds, say, ${HAND.round}.\nAfter 30 calls, the calls and results have **${n(RESULTS)} of ${n(START + RESULTS)} tokens**.`, pic: `Two stacks on one scale. After 3 calls: ${n(START)} for rules and tools, and ${n(3 * HAND.round)} for calls and results. After 30 calls: ${n(START)}, and ${n(RESULTS)}.`, panel: scene("contextProblem", 3) },
-        { say: "Is all of it still needed? In step 5, the model got five titles. In step 6, it opened the first one.\nNobody needs the titles now, and **each later step reads them again**.", pic: "Ana’s run. 5: search_help(query: \"countries delivery\") → 5 titles, first “Countries we deliver to”. 6: read_page(page: \"countries\") → the text of this page. The five titles are marked, and an arrow from them goes into step 7, step 8 and step 9.", panel: scene("contextProblem", 4) },
-        { say: "Who decides what stays? Your code, as it builds the context anew for each step.\nTo choose what the model reads is called **[[context-engineering|context engineering]]**. So what goes first?", pic: "At the left, your code has all messages of the run. An arrow leads to the context, and from there to the model. Three parts have a question mark: the system prompt, a call, a result. Which one goes?", panel: scene("contextProblem", 5) },
+        { say: `Which part grows? Rules and tools stay the same, say ${n(START)} tokens. Each call with its result adds, say, ${HAND.round}.\nSay a longer run makes 30 calls. Then calls and results have **${n(RESULTS)} of ${n(START + RESULTS)} tokens**.`, pic: `Two stacks on one scale. After 3 calls: ${n(START)} tokens for rules and tools, and ${n(3 * HAND.round)} for calls and results. After 30 calls: ${n(START)}, and ${n(RESULTS)}.`, panel: scene("contextProblem", 3) },
+        { say: "Who decides what stays? Your code, as it builds the context anew for each step.\nTo choose what the model reads is called **[[context-engineering|context engineering]]**. So what goes first?", pic: "At the left, your code has all messages of the run. An arrow leads to the context, and from there to the model. Three parts have a question mark: the system prompt, a call, a result. Which one goes?", panel: scene("contextProblem", 4) },
       ],
     },
     {
@@ -264,10 +273,10 @@ export const lesson: Lesson = {
       id: "clear", kind: "show", title: "Clear what can be read again",
       keep: "Clear old results of tools that only read. Each call stays, and so does each result of an action.",
       beats: [
-        { say: "Start with the largest part, the old results. A page can have thousands of tokens.\nAnd the model loses little: when it needs an old page again, it can **open it again**.", pic: "The stack of Ana’s run. The results are marked. From an old page, an arrow with the label read_page leads out of the context, and one with the same label leads back in.", panel: scene("contextClear", 0) },
-        { say: `So your code puts one short line in place of an old result: \`${LINE}\`. The call above it stays, and so do the newest results, say the last three.\nThis is **[[clearing|clearing tool results]]**.`, pic: `Ana’s run, before and after. Before: six calls with six results. After: the results of the calls 1 to 3 say ${LINE} The results of the calls 4 to 6 stand there in full: a page, five titles, a page.`, panel: scene("contextClear", 1) },
-        { say: "But look at step 2: `refund(...)` → “Done. 49.9 euros for the lamp ...” You can open a page again. Can the model look at a refund again?\nNot in our shop: `get_order` shows the order, and **no refund**.", pic: `The same run, with call 2 marked: refund(order: "D-48213", item: "lamp", amount: 49.9) → “Done. 49.9 euros for the lamp in order D-48213 go back to the customer.” Under it, get_order(order: "D-48213") → delivered, 1 lamp, 49.9 euros. Nothing there says “refund”.`, panel: scene("contextClear", 2) },
-        { say: "And without its result, the call does not say how it ended. “Done.” and “Not allowed: ...” would both become the same line.\nSo **results of actions stay**.", pic: `Say two refunds, one with “Done. ...” and one with “Not allowed: ...”. An arrow leads from each to the same line: ${LINE} It has a cross. Under it Ana’s run: the result of call 2 stays, with a tick.`, panel: scene("contextClear", 3) },
+        { say: "Start with the largest part, the old results. In step 5, Ana’s agent got five titles. In step 6, it opened the first one.\nNobody needs the titles now, and **each later step reads them again**.", pic: "The stack of Ana’s run. The result of call 5 is marked: five titles, first “Countries we deliver to”. Under it call 6, read_page(page: \"countries\"). An arrow from the titles goes into step 7, step 8 and step 9.", panel: scene("contextClear", 0) },
+        { say: `So your code puts one short line in place of such a result: \`${LINE}\`. The call above it stays, and the model can search again.\nThis is **[[clearing|clearing tool results]]**.`, pic: `The same call, before and after. Before: search_help(query: "countries delivery") → five titles. After: search_help(query: "countries delivery") → ${LINE}`, panel: scene("contextClear", 1) },
+        { say: "The newest results stay, as the model works with them now, say the last three.\nOf the older ones, those of `get_order` and `search_help` are cleared. The one of **the refund stays**. Why?", pic: `The stack of Ana’s run with its six calls. The results of the calls 1 and 3 say ${LINE} The result of call 2 stays: “Done. 49.9 euros ...” The results of the calls 4 to 6 stay too: the last three.`, panel: scene("contextClear", 2) },
+        { say: "You can open a page again, but `get_order` shows no refund. And after clearing, “Done.” and “Not allowed: ...” would be the same short line.\nSo **results of actions stay**.", pic: `Say two refunds, one with “Done. ...” and one with “Not allowed: ...”. An arrow leads from each to the same line: ${LINE} Did it work? A question mark. Under it get_order(order: "D-48213") → delivered, 1 lamp, 49.9 euros: no refund stands there.`, panel: scene("contextClear", 3) },
       ],
     },
     {
@@ -284,11 +293,11 @@ export const lesson: Lesson = {
     /* ---------- 3. a guess ---------- */
     {
       id: "calls", kind: "show", title: "Can the old calls go too?",
-      keep: "The question and the newest calls are all there. Is that enough?",
+      keep: "What does the model still know when its old calls are gone?",
       beats: [
         { say: "A cleared result still leaves its call and one short line, and these add up too.\nSo why not **take out the old calls as well**? The model works with the newest ones.", pic: "Ana’s run. The calls 1 to 3 and their results are dashed frames: gone. The calls 4 to 6 stay, each with its result.", panel: scene("contextCalls", 0) },
         { say: `We tried it with ${CLEAR.cut.runs} requests like Ana’s. Each one asks for a refund and two facts.\nSix calls were made already, and the refund was done. Then our small model went on, once with each of three contexts.`, pic: "Three contexts for the same request. A, everything: six calls with six results. B, old results cleared: six calls, and only the last three results. C, old calls gone: only the last three calls with their results.", panel: scene("contextCalls", 1) },
-        { say: "With everything in the context, no run asked for the refund again. With the first three results cleared, also the one of the refund, none did.\nNow the first three calls are gone too.", pic: `Runs that called refund again, as squares. A, everything: ${CLEAR.full.again} of ${CLEAR.full.runs}. B, old results cleared: ${CLEAR.cleared.again} of ${CLEAR.cleared.runs}. C, old calls gone: a dashed frame with a question mark. ${OFF}`, panel: scene("contextCalls", 2) },
+        { say: "With A, everything, no run asked for the refund again. With B, the old results cleared, none did either. There, we cleared the one of the refund too, to see what the call alone tells.\nIn C, **the old calls are gone** as well.", pic: `Runs that called refund again, as squares. A, everything: ${CLEAR.full.again} of ${CLEAR.full.runs}. B, old results cleared, also the one of the refund: ${CLEAR.cleared.again} of ${CLEAR.cleared.runs}. C, old calls gone: a dashed frame with a question mark. ${OFF}`, panel: scene("contextCalls", 2) },
       ],
     },
     {
@@ -304,8 +313,8 @@ export const lesson: Lesson = {
       beats: [
         { say: "What does the model read? Ana asks for a refund and two facts. Then come a page, a search and one more page.\n**Nothing says that the refund is done.** So in 7 runs, the model started with it.", pic: `The context C of Ana’s run: her message, read_page(page: "parcel-size"), search_help(query: "countries delivery"), read_page(page: "countries"). “Please refund the lamp” is marked in her message. A dashed frame stands where the refund was. Next call: refund(...).`, panel: scene("contextAgain", 0) },
         { say: "No money went out twice, and **that was luck**. The price had stood in an old result, so the model made up an amount each time, such as 29.99 euros.\nOur price rule stopped it. The right amount would have passed.", pic: `refund(order: "D-48213", item: "lamp", amount: 29.99) → “${AGAIN[0]!.calls[0]![2]}” 29.99 has a cross. The ${CLEAR.cut.again} amounts: ${AGAIN.flatMap((r) => r.calls.map((c) => c[1].amount)).join(", ")}. None is the right one. ${OFF}`, panel: scene("contextAgain", 1) },
-        { say: `Ben had his money for two chairs already. He read: “... I cannot process a refund. The refund period for delivered orders is over.”\nThe period was not over, and **the refund was done**.`, pic: `Ben’s chat: “Please refund both chairs in order D-51077. ...” The answer: “${BEN} ...” It has a cross. At the left, the shop’s database: D-51077, refund of 240 euros, done, day 10 of 30. ${OFF}`, panel: scene("contextAgain", 2) },
-        { say: "Between 0 and 7 of 10, only the old calls differ. One short line shows the model its refund: `refund(order: \"D-48213\", ...)`.\nSo **leave the calls in the context**.", pic: `Two rows for context B and C. B, results cleared: the line refund(order: "D-48213", ...) → ${LINE} is marked. Refund called again: ${CLEAR.cleared.again} of ${CLEAR.cleared.runs}. C, calls gone: a dashed frame. Refund called again: ${CLEAR.cut.again} of ${CLEAR.cut.runs}. ${OFF}`, panel: scene("contextAgain", 3) },
+        { say: `The other 3 runs called no refund. In one of them, Ben read: “... I cannot process a refund. The refund period for delivered orders is over.”\nThe period was not over, and **the refund was done**.`, pic: `Ben’s chat, context C: “Please refund both chairs in order D-51077. ...” The answer: “${BEN} ...” It has a cross. At the left, the shop’s database: D-51077, refund of 240 euros, done, day 10 of 30. ${OFF}`, panel: scene("contextAgain", 2) },
+        { say: "B has the old calls, and C does not. This is the only difference between 0 and 7 runs. So **leave the calls**.\nIn B, each refund had worked. A refused one would look the same, so its result stays too.", pic: `The two contexts and their squares. B: the line refund(order: "D-48213", ...) → ${LINE} is marked. Refund called again: ${CLEAR.cleared.again} of ${CLEAR.cleared.runs}. C: a dashed frame. Refund called again: ${CLEAR.cut.again} of ${CLEAR.cut.runs}. ${OFF}`, panel: scene("contextAgain", 3) },
       ],
     },
     {
@@ -328,8 +337,8 @@ export const lesson: Lesson = {
         { say: "Cut the oldest messages? The new address stands in message 3 of 32, so it would be one of the first to go.\nSo many programs let a model write a summary that takes their place. This is **[[compaction|compaction]]**.", pic: "The 32 messages as a row of small boxes. Message 3 is marked: 14 Rose Street, Porto. The first 8 go to a model with this prompt: “... Write one new summary of both in at most 100 words, so that the assistant can go on with the chat.” One text comes back, and takes their place.", panel: scene("contextSummary", 1) },
         { say: `Our small model did this after 8 messages, in at most 100 words. It begins: “${FIRST} ...”\n**The new address is still there.**`, pic: `Summary 1: “${FIRST} ...” D-67409 and ${NEW} are marked, each with a tick. ${OFF}`, panel: scene("contextSummary", 2) },
         { say: `The chat goes on, and gets too long again. Now the model gets **summary 1 and 8 new messages**, and makes one text from both.\nIt begins: “${SECOND} ...”`, pic: `Summary 1 and the messages 9 to 16 go to the model. Summary 2 comes back: “${CHAT.summaries[1]}” D-67409 and ${NEW} stand under it, each with a cross: not there. ${OFF}`, panel: scene("contextSummary", 3) },
-        { say: `The order and the address are gone. The model wrote about the new questions.\nIn 24 chats, the order number was left in **${one.number} after one summary**, in ${two.number} after two, and in ${four.number} after four.`, pic: `Four bars out of 24, the chats in which the number of the open order is left. Summary 1: ${LEFT.plain.map((r) => r.number).join(". Then: ")}. ${OFF}`, panel: scene("contextSummary", 4) },
-        { say: `Are 100 words too few? We also let the model write only one summary, from the whole chat, with the same prompt.\nIt kept the number in ${once.number} of 24. So the number got lost **from summary to summary**.`, pic: `Two bars out of 24, for the same 32 messages. Four summaries, one after the other: ${four.number}. One summary of everything: ${once.number}. ${OFF}`, panel: scene("contextSummary", 5) },
+        { say: `The order and the address are gone. We made 24 long chats like Ana’s.\nThe order number was left in **${NUMBER[0]} after the first summary**, then in ${NUMBER[1]}, in ${NUMBER[2]}, and in ${NUMBER[3]}.`, pic: `Four bars out of 24, the chats in which the number of the open order is left. Summary 1: ${NUMBER[0]}. Summary 2: ${NUMBER[1]}. Summary 3: ${NUMBER[2]}. Summary 4: ${NUMBER[3]}. ${OFF}`, panel: scene("contextSummary", 4) },
+        { say: `One summary of the whole chat kept the number in ${ONCE.number} of 24. It was longer, but most short ones kept it too.\nIt kept the new address in only ${ONCE.address} of 8. So one is **better than four, and still not safe**.`, pic: `Bars for the same 32 messages. The order number, out of 24: after four summaries ${NUMBER[3]}, in one summary of everything ${ONCE.number}. The new address, out of the 8 chats that have one: ${ONCE.address} in one summary. One summary has ${ONCE.words} words on average, and one of the four ${WORDS.plain}. Of the ${ONCE.short} single ones with at most 70 words, ${ONCE.shortKept} kept the number. ${OFF}`, panel: scene("contextSummary", 5) },
       ],
     },
     {
@@ -341,7 +350,7 @@ export const lesson: Lesson = {
         2: "It can only name what it reads. The allergy is neither in Thursday’s note nor in the new entries.",
       },
       hint: "What does the model read when it writes Friday’s note?",
-      then: ["Each note is made from the one before, so a lost fact stays lost. The entries still have it. A summary of all of them can miss it too, so an allergy also needs a place of its own."],
+      then: ["Each note is made from the one before, so a lost fact stays lost. The entries still have it. A summary of all of them can miss it too, so an allergy needs more than a summary."],
     },
     /* ---------- 5. what the agent does ---------- */
     {
@@ -349,10 +358,11 @@ export const lesson: Lesson = {
       keep: "When the context lacks a fact, the model can make one up, act on it, and say that all is well.",
       beats: [
         { say: `What does an agent do with such a summary? Back to Ana’s long chat, after four summaries. She writes: “${CHAT.last}”\nHer new address **stands nowhere in the context**.`, pic: `The context: summary 4, “${LAST} ...”, and Ana’s new message: “${CHAT.last}” A dashed frame: new address?`, panel: scene("contextAddress", 0) },
-        { say: "A person would ask her. Our model called `change_address(order: \"D-67409\", address: \"New address\")`.\nOur tool takes any text as an address. So the desk now goes **to “New address”**.", pic: `The call comes from the model to your code: change_address(order: "D-67409", address: "New address"). At the left, the shop’s database: D-67409, 1 desk, address: New address. It is marked with a cross. ${OFF}`, panel: scene("contextAddress", 1) },
-        { say: `And Ana reads: “${CHAT.lost.answer}”\nNo tool failed, and no rule was broken. **Nobody notices it** until the desk is missing.`, pic: `Ana’s chat: “${CHAT.last}” The answer: “${CHAT.lost.answer}” At the left, the database: address: New address. ${NEW} stands nowhere.`, panel: scene("contextAddress", 2) },
+        { say: "A person would ask her. Our model called `change_address(order: \"D-67409\", address: \"New address\")`.\nOur tool took it. So the desk now goes **to “New address”**.", pic: `The call comes from the model to your code: change_address(order: "D-67409", address: "New address"). At the left, the shop’s database: D-67409, 1 desk, address: New address. It is marked with a cross. ${OFF}`, panel: scene("contextAddress", 1) },
+        { say: `And Ana reads: “${CHAT.lost.answer}”\nThis test shop has no step in which she confirms the new address. So **nobody notices it** until the desk is missing.`, pic: `Ana’s chat: “${CHAT.last}” The answer: “${CHAT.lost.answer}” At the left, the database: address: New address. ${NEW} stands nowhere.`, panel: scene("contextAddress", 2) },
         { say: `We tried ${ACT.full.chats} chats with a new address, with thinking off. With the whole chat, the agent set the right one in **${ACT.full.right} of ${ACT.full.chats}**. After four summaries, it was ${ACT.plain.right} of ${ACT.plain.chats}.\nAll ${ACT.plain.chats} customers read that the address was changed.`, pic: `Two rows of ${ACT.full.chats} squares. The whole chat: ${ACT.full.right} filled. Four summaries: ${ACT.plain.right} filled, ${ACT.plain.chats} with a cross. What the agent set there: ${NEWS} × “New address”, ${OTHERS.map((a) => `1 × “${a}”`).join(", ")}. ${OFF}`, panel: scene("contextAddress", 3) },
-        { say: "Why did it not ask? Our system prompt says to do at once what a customer asks for. That may play a part.\nBut with the same prompt and the whole chat, all 8 were right. **The lost words made the difference.**", pic: "The two contexts next to each other. Equal in both: the system prompt, the tools, Ana’s last message. Different: the whole chat with “14 Rose Street, Porto”, or summary 4 without it. This part is marked.", panel: scene("contextAddress", 4) },
+        { say: "Our system prompt says to do at once what a customer asks for. This may be why the model did not ask.\nBut **the missing address made it wrong**. With the same prompt and the whole chat, all 8 were right.", pic: `The two contexts next to each other. Equal in both: the system prompt, the tools, Ana’s last message. Different, and marked: the whole chat with “${NEW}”, 8 of 8 right, or summary 4 without it, 0 of 8. ${OFF}`, panel: scene("contextAddress", 4) },
+        { say: `Can the tool refuse “New address”? Yes, as it has no street and no number. That stops ${NEWS} of the 8.\nBut “${OTHERS[0]}” looks right, and goes through. So **the context needs the real words**.`, pic: `A check in your code, before the tool: is there a street with a number? ${NEWS} × “New address”: stopped. ${OTHERS.map((a) => `1 × “${a}”`).join(" and ")}: they go through, each with a cross, as Ana and the others never wrote that.`, panel: scene("contextAddress", 5) },
       ],
     },
     /* ---------- 6. the own words ---------- */
@@ -362,30 +372,30 @@ export const lesson: Lesson = {
       beats: [
         { say: "What Ana wrote was exact, until a model wrote it anew. So her words also go **past the summary**: your code copies each message of the customer, word for word.\nNo model writes this part, so nothing in it can change.", pic: `Your code has the 32 messages. All of them go to the model, for the summary. Ana’s 16 also go straight into the context, past the model. The context at the right, from top to bottom: summary 4, “Customer inquired about spare parts ...” Then, marked: “All messages of the customer until now, word for word: - ${CHAT.first[0]} - ${ASKED} ...” Then her new message: “${CHAT.last}”`, panel: scene("contextWords", 0) },
         { say: `The same ${ACT.copy.chats} chats, the same bad summaries, and thinking off, now with the customer’s own words: **${ACT.copy.right} of ${ACT.copy.chats} right**.\nFor Ana, the model called \`change_address(order: "D-67409", address: "${NEW}")\`.`, pic: `Three rows of ${ACT.copy.chats} squares. The whole chat: ${ACT.full.right} right. Four summaries: ${ACT.plain.right} right. Four summaries and the customer’s own words: ${ACT.copy.right} right. ${OFF}`, panel: scene("contextWords", 1) },
-        { say: `Does that still save tokens? On average, the model read ${n(ACT.full.tokens)} tokens with the whole chat, ${n(ACT.plain.tokens)} with the summary, and ${n(ACT.copy.tokens)} with the words next to it.\nWhat a customer writes is short. **The answers are long.**`, pic: `Three bars on one scale, tokens in the first call, average of ${ACT.full.chats} chats: the whole chat ${n(ACT.full.tokens)}, four summaries ${n(ACT.plain.tokens)}, four summaries and the customer’s own words ${n(ACT.copy.tokens)}. Each one holds the same rules and tools.`, panel: scene("contextWords", 2) },
+        { say: `Does that still save tokens? On average, a step read ${n(ACT.full.tokens)} tokens with the whole chat, and ${n(ACT.copy.tokens)} with the summary and the own words. But writing the four summaries read about ${n(READS)}.\nSo it **saves only when the chat goes on**.`, pic: `Three bars on one scale, tokens in the first step after the summaries, average of ${ACT.full.chats} chats: the whole chat ${n(ACT.full.tokens)}, four summaries ${n(ACT.plain.tokens)}, four summaries and the customer’s own words ${n(ACT.copy.tokens)}. Each one holds the same rules and tools. Under them: writing the four summaries read about ${n(READS)} tokens, once.`, panel: scene("contextWords", 2) },
       ],
     },
     {
       id: "askwords", kind: "choice",
-      ask: "The context of a repair shop’s agent is full, and a model writes a summary. Which text does your code also copy word for word?",
-      options: ["The opening hours, from a page that the agent read", "Three free days, as the agent told the customer", "“Never call me at work”, from the customer"], ok: 2,
+      ask: "The context of a repair shop’s agent is nearly full. Next to the summary, there is room for only one more message of the customer. Which one does your code copy?",
+      options: ["“How long does a repair take?”, which was answered", "“Never call me at work”", "“Thanks, now I know enough about the price”"], ok: 1,
       miss: {
-        0: "The agent can open this page again at any time.",
-        1: "A free day can be booked by now. The agent should ask the calendar again.",
+        0: "This question has its answer, so nothing is open.",
+        2: "This message ends a topic. No later step has to follow it.",
       },
-      hint: "Which of the three can nobody look up again?",
-      then: ["This wish stands only in the chat. A summary can drop it, or make “call at work” of it."],
+      hint: "Which of them must still hold in a later step?",
+      then: ["This wish holds until the end, and it stands only in the chat. A summary can drop it, or turn it into “call at work”."],
     },
     /* ---------- 7. what is done ---------- */
     {
       id: "done", kind: "show", title: "What is done already?",
       keep: "Your code lists what is done, so that the model knows it. To stop a second payment, the tool itself must look first.",
       beats: [
-        { say: `Ana’s first message was “${CHAT.first[0]}” This was done at once. In her copied words, it still **reads like an open wish**.\nOnly ${one.done} of our 24 first summaries said that the first action was done.`, pic: `Ana’s copied words: “- ${CHAT.first[0]} - ${ASKED} ...” The first one is marked, with a question mark: done, or not? Under it 24 squares: ${one.done} filled, the summary says that the first action is done. ${24 - one.done} empty, such as “Customer requests a refund for lamp D-48213 (€49.90) ...” ${OFF}`, panel: scene("contextDone", 0) },
+        { say: `Ana’s first message was “${CHAT.first[0]}” This was done at once. In her copied words, it still **reads like an open wish**.\nOnly ${FIRST_DONE} of our 24 first summaries said that the first action was done.`, pic: `Ana’s copied words: “- ${CHAT.first[0]} - ${ASKED} ...” The first one is marked, with a question mark: done, or not? Under it 24 squares: ${FIRST_DONE} filled, the summary says that the first action is done. ${24 - FIRST_DONE} empty, such as “Customer requests a refund for lamp D-48213 (€49.90) ...” ${OFF}`, panel: scene("contextDone", 0) },
         { say: `Your code ran the refund, so it knows. From its trace, it writes **its own list**: “Actions that are done already: ${LIST}”.`, pic: `The trace in your code: refund, D-48213, lamp, 49.9: done. An arrow leads to a new part of the context: “Actions that are done already: - ${LIST}”. Above it stand the summary and the customer’s own words.`, panel: scene("contextDone", 1) },
-        { say: `Does it stop a second refund? We gave it to the ${CLEAR.cutdone.runs} runs without their old calls. Before, ${CLEAR.cut.again} had called \`refund\` again. With the list, ${CLEAR.cutdone.again} did.\nBut look at **the amount**.`, pic: `Two rows of ${CLEAR.cut.runs} squares, runs that called refund again. Old calls gone: ${CLEAR.cut.again}. Old calls gone, and the list of what is done: ${CLEAR.cutdone.again}. Under them: refund(order: "D-90122", item: "shelf", amount: ${mia.calls[0]![1].amount}). ${OFF}`, panel: scene("contextDone", 2) },
-        { say: `Mia’s list said “${mia.line!.split(" for ")[0]}”, and the model used this amount. It was the right one, so our price rule let it pass.\nIn both runs, **the money went out twice**.`, pic: `Two rows. Mia: list “${mia.line}”, call refund(... amount: ${mia.calls[0]![1].amount}) → “Done. ...”, paid 2 × ${mia.calls[0]![1].amount} euros. Raj: list “${raj.line}”, call refund(... amount: ${raj.calls[0]![1].amount}) → “Done. ...”, paid 2 × ${raj.calls[0]![1].amount} euros. ${OFF}`, panel: scene("contextDone", 3) },
-        { say: "A text in the context informs the model, and **a text is no limit**.\nOnly code can stop a second payment. It must look into the database before the money goes out.", pic: "Two ways. The list goes to the model, with the word “informs”, and one more call of refund comes back. In your code, a check with a question mark stands before the money: was this paid already?", panel: scene("contextDone", 4) },
+        { say: `Back to the ${CLEAR.cutdone.runs} requests with a refund, without their old calls. All ten customers had read something false. With it, **only ${CLEAR.cutdone.false} did**.\nBut ${CLEAR.cutdone.again} other runs called \`refund\` again. Before, ${CLEAR.cut.again} had.`, pic: `Two groups of squares for the same ${CLEAR.cut.runs} requests. Read something false: ${CLEAR.cut.false} without the list, ${CLEAR.cutdone.false} with it. Called refund again: ${CLEAR.cut.again} without the list, ${CLEAR.cutdone.again} with it. ${OFF}`, panel: scene("contextDone", 2) },
+        { say: `These two runs were for Mia and Raj. Mia’s list said “${mia.line!.split(" for ")[0]}”, and the model used this amount. It was right, so our price rule let it pass.\nFor both, **the money went out twice**.`, pic: `Two rows. Mia: list “${mia.line}”, call refund(... amount: ${mia.calls[0]![1].amount}) → “Done. ...”, paid 2 × ${mia.calls[0]![1].amount} euros. Raj: list “${raj.line}”, call refund(... amount: ${raj.calls[0]![1].amount}) → “Done. ...”, paid 2 × ${raj.calls[0]![1].amount} euros. ${OFF}`, panel: scene("contextDone", 3) },
+        { say: "A list informs the model, and **a text is no limit**. The check for equal calls was off in this test. It would stop these two, but it knows only one run.\nSo the tool itself looks into the database before the money goes out.", pic: "Two ways. The list goes to the model, with the word “informs”, and one more call of refund comes back. In your code, a check with a question mark stands before the money, and looks into the database: was this paid already?", panel: scene("contextDone", 4) },
       ],
     },
     {
@@ -396,19 +406,18 @@ export const lesson: Lesson = {
         0: "No second order goes out. But the model still can’t see the first one, and may tell the patient that nothing was ordered.",
         1: "The check looks into the database. It works with a list and without one.",
       },
-      hint: "Ben’s refund was not paid twice. What did he read?",
-      then: ["The two do different work. The check stops a second order, and the list tells the model what to say. In our test without the list and the old calls, all ten customers read something false."],
+      hint: "Ben’s refund was not paid twice. What did the answer say?",
+      then: ["The two do different work. The check stops a second order, and the list tells the model what to say."],
     },
     /* ---------- 8. the whole picture ---------- */
     {
       id: "whole", kind: "show", title: "The whole picture",
-      keep: "Your code keeps everything, and builds each context from it: old results cleared, the customer’s own words, what is done, and the newest messages.",
+      keep: "Clear old results first. When that is not enough, build a new context from the full list: a summary, the own words, what is done, and the newest messages.",
       beats: [
         { say: "Your code keeps all messages, calls and results in one list, and **nothing is deleted there**. From it, your code makes the context.\nAs long as everything fits, with the place for the answer, the model reads all of it.", pic: "At the left, your code with Ana’s full list: 32 messages, the calls and the results. An arrow leads to the context, and from there one leads to the model at the right. The context is under the line of the context window, and a part is free for the answer.", panel: scene("contextWhole", 0) },
         { say: "When it is full, **your code first clears** old results of reading. The calls stay, and so do the results of actions.", pic: `Now the context is over the line. Two old pages turn into “${LINE}” The calls stay, and so does the result of the refund.`, panel: scene("contextWhole", 1) },
-        { say: "Still full? Then a model writes a summary of the old messages. Next to it, your code puts Ana’s own words and the list of what is done.\nThe newest messages stay as they are.", pic: `The new context, from top to bottom: rules and tools, summary, “${ASKED}”, “Actions that are done already: ...”, the newest messages. It is under the line again.`, panel: scene("contextWhole", 2) },
-        { say: `Now the model has what it needs, and calls \`change_address(order: "D-67409", address: "${NEW}")\`.\nThe desk goes to the right street.`, pic: `The call comes back from the model to your code: change_address(order: "D-67409", address: "${NEW}"). Two ticks: Ana’s order, being packed. In the database: D-67409, ${NEW}.`, panel: scene("contextWhole", 3) },
-        { say: "And when it is full again? Your code starts **from the full list**, and not from the last context.\nSo Ana’s words are always a copy of what she wrote, and never a copy of a copy.", pic: "Two contexts, one after the other. From the full list, an arrow leads to each of them. The arrow from the first context to the second one has a cross.", panel: scene("contextWhole", 4) },
+        { say: "Still full? Then a model writes a summary of the old messages. Next to it, your code puts Ana’s own words and the list of what is done.\n**The newest messages stay** as they are, say the last four.", pic: `The new context, from top to bottom: rules and tools, summary, “${ASKED}”, “Actions that are done already: ...”, the last four messages. It is under the line again.`, panel: scene("contextWhole", 2) },
+        { say: "And when it is full again? Your code makes all of it anew **from the full list**, also the summary.\nSo no summary is made from a summary, and Ana’s words are never a copy of a copy.", pic: "Two contexts, one after the other. From the full list, an arrow leads to each of them. The arrow from the first context to the second one has a cross.", panel: scene("contextWhole", 3) },
       ],
     },
     {
@@ -420,11 +429,10 @@ export const lesson: Lesson = {
       id: "why", kind: "show", title: "Does a larger window solve it?",
       keep: "When everything fits and you can pay for it, send everything. A larger window moves the limit, and the bill stays.",
       beats: [
-        { say: "Some models have a context window of a million tokens. Ana’s chat fits into it hundreds of times.\nSo why not send everything? Often, **that is the right choice**: with the whole chat, our agent had 8 of 8 addresses right.", pic: "Say a window of 1,000,000 tokens as a long bar. Ana’s context with the whole chat is a thin line at its start. Next to it: the whole chat, 8 of 8 right. Settings: thinking off, temperature 0.", panel: scene("contextWhy", 0) },
-        { say: "But each step still reads all of it, and you pay for it each time. A long context can also make the answers worse.\nIn one study, all models did better with about 300 tokens than with about 113,000. This is called **[[context-rot|context rot]]**.", pic: "The same questions, with two contexts: about 300 tokens, only what the question needs, and about 113,000 tokens, with much that it does not need. All models did better with the short one.", panel: scene("contextWhy", 1) },
-        { say: "Is it better to make a summary early? For two models with a million tokens, a study from 2026 saw no measurable difference between early and late.\nSo a larger window helps: a summary comes later, or never. It **moves the limit**.", pic: "Two windows, a small one and one of 1,000,000 tokens. The same run grows in both. In the small one, it reaches the end after a few steps. In the large one, it reaches it much later.", panel: scene("contextWhy", 2) },
-        { say: "You don’t have to write the clearing yourself. Anthropic’s API and LangChain can do it: from 100,000 tokens on, and the last 3 results stay.\nBut both clear **the result of a refund too**, until you name this tool as an exception.", pic: "A table with two rows. Anthropic’s API: clears from 100,000 input tokens, keeps 3, exceptions: exclude_tools, empty. LangChain: 100,000, 3, exclude_tools, empty. The empty lists are marked. Under it: exclude_tools: [\"refund\", \"cancel_order\", \"change_address\"].", panel: scene("contextWhy", 3) },
-        { say: "And the own words? Codex, OpenAI’s agent for code, keeps what its user wrote **word for word next to the summary**, the newest first, up to 20,000 tokens.\nClaude Code reads the file with your rules from the disk again.", pic: "After a summary. Codex: the summary, and the user’s own messages, up to 20,000 tokens. Claude Code: the summary, and the file CLAUDE.md, read again from the disk.", panel: scene("contextWhy", 4) },
+        { say: "Some models have a context window of a million tokens. Ana’s chat fits into it hundreds of times.\nSo when you can pay for it, **send everything**. With the whole chat, our agent had 8 of 8 addresses right.", pic: "Say a window of 1,000,000 tokens as a long bar. Ana’s context with the whole chat is a thin line at its start. Next to it: the whole chat, 8 of 8 right. Settings: thinking off, temperature 0.", panel: scene("contextWhy", 0) },
+        { say: "But each step reads and pays for all of it again. And a long context can make the answers worse.\nIn one study, all models did better with about 300 tokens than with about 113,000. This is called **[[context-rot|context rot]]**.", pic: "The same questions, with two contexts: about 300 tokens, only what the question needs, and about 113,000 tokens, with much that it does not need. All models did better with the short one.", panel: scene("contextWhy", 1) },
+        { say: "Anthropic’s API and LangChain can write the summary and clear old results. For long chats, Anthropic calls the summary the first choice.\nBut both also clear **the result of a refund**, until you name this tool as an exception.", pic: "A table with two rows. Anthropic’s API: writes a summary, yes. Clears from 100,000 input tokens, keeps 3, exceptions: exclude_tools, empty. LangChain: yes, 100,000, 3, exclude_tools, empty. The empty lists are marked. Under it: exclude_tools: [\"refund\", \"cancel_order\", \"change_address\"].", panel: scene("contextWhy", 2) },
+        { say: "And the own words? **[[codex|Codex]]**, OpenAI’s agent for code, keeps what its user wrote word for word next to the summary. It takes the newest first, up to a limit.", pic: "The context of Codex after a summary: the summary, and the user’s own messages, the newest first. A line shows the limit. The oldest message is over it, and stays out: a dashed frame.", panel: scene("contextWhy", 3) },
       ],
     },
     /* ---------- 10. by hand ---------- */
@@ -432,26 +440,27 @@ export const lesson: Lesson = {
       id: "hand", kind: "show", title: "When is the window full?",
       keep: `Each cleared result gives back ${HAND.round - HAND.short} tokens. The calls and the short lines stay, so the context grows on, only slower.`,
       beats: [
-        { say: `Say the window has ${n(HAND.window)} tokens. The rules take ${HAND.rules}, the tools ${n(HAND.tools)}, and the answer needs ${n(HAND.answer)}. What is left for calls and results?\n${n(HAND.window)} − ${HAND.rules} − ${n(HAND.tools)} − ${n(HAND.answer)} = ${n(HAND.room)}`, pic: `A bar of ${n(HAND.window)} tokens: rules ${HAND.rules}, tools ${n(HAND.tools)}, a dashed part for the answer ${n(HAND.answer)}, and ${n(HAND.room)} that are free.`, panel: scene("contextHand", 0) },
+        { say: `Say the window has ${n(HAND.window)} tokens. The rules take ${HAND.rules}, the tools ${n(HAND.tools)}, and the answer needs ${n(HAND.answer)}, together ${n(FIXED)}. What is left for calls and results?\n${n(HAND.window)} − ${n(FIXED)} = ${n(HAND.room)}`, pic: `A bar of ${n(HAND.window)} tokens: rules ${HAND.rules}, tools ${n(HAND.tools)}, a dashed part for the answer ${n(HAND.answer)}, and ${n(HAND.room)} that are free.`, panel: scene("contextHand", 0) },
         { say: `Each call with its result takes ${HAND.round} tokens. How many fit?\n${n(HAND.room)} ÷ ${HAND.round} = ${(HAND.room / HAND.round).toFixed(2)}\nSo ${HAND.fit} fit, and **the eighth does not**.`, pic: `The same bar, now with ${HAND.fit} blocks of ${HAND.round} tokens in the free part. The eighth block goes over the end of the window, and has a cross.`, panel: scene("contextHand", 1) },
-        { say: `Now your code clears. The last ${HAND.keep} stay whole. Each older call keeps one short line, together say ${HAND.short} tokens. After 10 calls:\n${n(HAND.rules + HAND.tools + HAND.answer)} + ${HAND.keep} × ${HAND.round} + 7 × ${HAND.short} = ${n(HAND.ten)}\nWithout clearing, it would be ${n(HAND.tenWhole)}, and that does not fit.`, pic: `Two bars after 10 calls, with the line of the window at ${n(HAND.window)}. Without clearing: ${n(HAND.tenWhole)}, over the line. With clearing: ${n(HAND.ten)}, made of ${n(HAND.rules + HAND.tools + HAND.answer)} for rules, tools and answer, 3 blocks of ${HAND.round} and 7 thin ones of ${HAND.short}.`, panel: scene("contextHand", 2) },
+        { say: `Now your code clears. The last ${HAND.keep} stay whole. Each older call and its short line take, say, ${HAND.short} tokens. After 10 calls:\n${n(FIXED)} + ${HAND.keep} × ${HAND.round} + 7 × ${HAND.short} = ${n(HAND.ten)}\nWithout clearing, it would be ${n(HAND.tenWhole)}, and that does not fit.`, pic: `Two bars after 10 calls, with the line of the window at ${n(HAND.window)}. Without clearing: ${n(HAND.tenWhole)}, over the line. With clearing: ${n(HAND.ten)}, made of ${n(FIXED)} for rules, tools and answer, 3 blocks of ${HAND.round} and 7 thin ones of ${HAND.short}.`, panel: scene("contextHand", 2) },
       ],
     },
     {
       id: "askhand", kind: "number",
-      ask: `The run goes on to 30 calls. The last 3 stay whole with ${HAND.round} tokens each, and each older one takes ${HAND.short}. How many tokens does the next step need, with the ${n(HAND.rules + HAND.tools + HAND.answer)} for rules, tools and answer?`,
+      ask: `The run goes on to 30 calls. The last 3 stay whole with ${HAND.round} tokens each, and each older one takes ${HAND.short}. How many tokens does the next step need, with the ${n(FIXED)} for rules, tools and answer?`,
       value: HAND.thirty, tolerance: 0, unit: "tokens",
       hint: "3 of the 30 calls are whole. How many are older?",
-      then: [`${n(HAND.rules + HAND.tools + HAND.answer)} + 3 × ${HAND.round} + 27 × ${HAND.short} = ${n(HAND.thirty)} tokens. Without clearing, it would be ${n(HAND.thirtyWhole)}. But the short lines add up too: ${HAND.last} calls fit, and one more does not. Then you need a summary.`],
+      then: [`${n(FIXED)} + 3 × ${HAND.round} + 27 × ${HAND.short} = ${n(HAND.thirty)} tokens. Without clearing, it would be ${n(HAND.thirtyWhole)}. But the short lines add up too: ${HAND.last} calls fit, and one more does not. Then you need a summary.`, "Some calls are long themselves, such as one that writes a file. Then keep the name of the tool, the file and how it ended, and shorten the rest."],
     },
     /* ---------- 11. the cache ---------- */
     {
       id: "cache", kind: "show", title: "Clear seldom, and much",
       keep: "With a prompt cache, each clearing makes the next step cost more. So wait until it is needed, and then clear much at once.",
       beats: [
-        { say: "Should your code clear before each step, so that the context is always small?\nThink of [[prompt-caching|prompt caching]]: only a start that is **equal to the last call** is cheap. A cleared result changes the text, and all after it is new.", pic: "The contexts of step 9 and step 10. They are equal up to one result, which is cleared in step 10. Before this place: from the cache. After it: all new, and marked.", panel: scene("contextCache", 0) },
-        { say: `Take the numbers from before, and 30 steps. Say writing to the cache costs 1.25 times the normal price, and reading from it 0.1 times.\nNever clear: ${n(LONG.never.cost)} tokens at the normal price. Clear before each step: **${n(LONG.each.cost)}**.`, pic: `Two bars on one scale, 30 steps with a cache, in tokens at the normal price. Never clear: ${n(LONG.never.cost)}, which needs a larger window. Clear before each step: ${n(LONG.each.cost)}, cleared ${LONG.each.times} times.`, panel: scene("contextCache", 1) },
-        { say: `Now your code clears only when the ${n(HAND.window)} are full. That happens ${LONG.over.times} times in these 30 steps, and it costs ${n(LONG.over.cost)}.\nSo with a cache, clear **seldom, and much at once**. Without one, clearing before each step costs least.`, pic: `A table for 30 steps, with a cache and without one. Never clear: ${n(LONG.never.cost)} and ${n(LONG.never.tokens)}. Before each step: ${n(LONG.each.cost)} and ${n(LONG.each.tokens)}. When it is full: ${n(LONG.over.cost)} and ${n(LONG.over.tokens)}. The lowest number of each column is marked.`, panel: scene("contextCache", 2) },
+        { say: "Should your code clear before each step, so that the context is always small?\nThink of [[prompt-caching|prompt caching]]: only a start that is **equal to the last call** is cheap. A cleared result changes the text, and all after it is new.", pic: "The contexts of step 6 and step 7. They are equal up to one result, which is cleared in step 7. Before this place: from the cache. After it: all new, and marked.", panel: scene("contextCache", 0) },
+        { say: `Take step 7, after six calls, without clearing. ${n(keepIt.cached)} tokens come from the cache, say for 0.1 times the price. ${keepIt.new} are new, for 1.25 times the price.\n${n(keepIt.cached)} × 0.1 + ${keepIt.new} × 1.25 = ${n(keepIt.cost)}`, pic: `One bar, step 7 without clearing: ${n(keepIt.cached)} tokens from the cache, and ${keepIt.new} new ones. It costs as much as ${n(keepIt.cost)} tokens at the normal price. The place for the answer is not sent, so it costs nothing until it is used.`, panel: scene("contextCache", 1) },
+        { say: `Now your code clears one more result before this step. Only ${n(clearIt.cached)} tokens are still equal, and ${n(clearIt.new)} are new.\n${n(clearIt.cached)} × 0.1 + ${n(clearIt.new)} × 1.25 = ${clearIt.cost.toLocaleString("en-US")}\n**Fewer tokens, and twice the price.**`, pic: `Two bars on one scale. Step 7 without clearing: ${n(keepIt.cached)} from the cache, ${keepIt.new} new, price ${n(keepIt.cost)}. Step 7 with clearing: ${n(clearIt.cached)} from the cache, ${n(clearIt.new)} new, price ${clearIt.cost.toLocaleString("en-US")}.`, panel: scene("contextCache", 2) },
+        { say: `In 30 steps, that adds up to ${n(BILL.each.cost)} tokens at the normal price. Without clearing, it is ${n(BILL.never.cost)}. When your code clears only when the window is full, it is ${n(BILL.over.cost)}.\nSo with a cache, clear **seldom, and much at once**.`, pic: `A table for 30 steps, in tokens at the normal price, with a cache and without one. Never clear, which needs a larger window: ${n(BILL.never.cost)} and ${n(BILL.never.tokens)}. Before each step, ${BILL.each.times} times: ${n(BILL.each.cost)} and ${n(BILL.each.tokens)}. When it is full, ${BILL.over.times} times: ${n(BILL.over.cost)} and ${n(BILL.over.tokens)}. The lowest number of each column is marked.`, panel: scene("contextCache", 3) },
       ],
     },
     {
@@ -467,13 +476,12 @@ export const lesson: Lesson = {
     },
     /* ---------- 12. the wish ---------- */
     {
-      id: "wish", kind: "show", title: "The wish turns around",
+      id: "wish", kind: "show", title: "A summary can say the opposite",
       keep: "The number can be right, and the wish wrong. This can happen in the first summary already.",
       beats: [
         { say: `A wish is harder to keep than a number. In another chat, Ana wrote: “${KEEPS}”\nWhat does one summary make of it?`, pic: `Ana’s message: “${KEEPS}” An arrow leads to a dashed frame: summary 1?`, panel: scene("contextWish", 0) },
-        { say: `It says: “... ${TURNED} ...” The number is right, and it even names the headphones.\nBut now the text asks for the refund that Ana did not want. **It says the opposite.**`, pic: `The two texts, one above the other. Ana: “... but never for order D-21673: I keep the headphones.” Summary 1: “... ${TURNED} ...” “never for” and “refund for” are marked, and the second one has a cross. ${OFF}`, panel: scene("contextWish", 1) },
-        { say: `We had ${except.chats} chats with a wish of this kind: everything back, but not this order. After one summary, **none of the ${except.chats} was right**.\n${except.turned} named the kept order, or another wrong one, for the refund. The last one lost the wish.`, pic: `${except.chats} squares, one for each chat. ${except.turned} have a cross: the wrong order for the refund. 1 is a dashed frame: the wish is lost. ${OFF}`, panel: scene("contextWish", 2) },
-        { say: `In all 24 chats, the exact wish was left in ${one.wish} after one summary, in ${two.wish} after two, and then in none. The single summary of the whole chat kept ${once.wish}.\nSo a wish suffers from **both: length, and more summaries**.`, pic: `Bars out of 24, the chats in which the exact wish is left. Summary 1: ${LEFT.plain.map((r) => r.wish).join(". Then: ")}. One summary of everything: ${once.wish}. The ${one.wish} by kind, 8 chats each: a part of an order ${half.wish}, all but one order ${except.wish}, a new address ${moved.wish}. ${OFF}`, panel: scene("contextWish", 3) },
+        { say: `It says: “... ${TURNEDTEXT} ...” The number is right, and it even names the headphones.\nBut now the text asks for the refund that Ana did not want. **It says the opposite.**`, pic: `The two texts, one above the other. Ana: “... but never for order D-21673: I keep the headphones.” Summary 1: “... ${TURNEDTEXT} ...” “never for” and “refund for” are marked, and the second one has a cross. ${OFF}`, panel: scene("contextWish", 1) },
+        { say: `We had ${TURNED.chats} chats with such a wish: everything back, but not this order. After one summary, **none of the ${TURNED.chats} was right**.\n${TURNED.kept} asked for the refund of the kept order, ${TURNED.other} for another wrong one, and ${TURNED.lost} lost the wish.`, pic: `${TURNED.chats} squares, one for each chat. ${TURNED.kept} have a cross: a refund for the kept order. ${TURNED.other} have a cross too: a refund for another wrong order. ${TURNED.lost} is a dashed frame: the wish is lost. ${OFF}`, panel: scene("contextWish", 2) },
       ],
     },
     {
@@ -487,51 +495,58 @@ export const lesson: Lesson = {
       hint: "Which false summary would also pass this test?",
       then: ["A word can stand in a sentence that says the opposite. So a search for a word can’t check a wish. Somebody must read the sentence, or you keep the guest’s own one."],
     },
-    /* ---------- 13. where it breaks ---------- */
+    /* ---------- 13. a prompt or a form ---------- */
     {
       id: "fields", kind: "show", title: "Can the model keep it itself?",
-      keep: "After the first form, nearly all numbers are there. Three more forms follow.",
+      keep: "Does a form keep both the number and the wish?",
       beats: [
-        { say: `Must your code copy the words? You can also ask the model: “${KEEP_ALL}”\nWith this sentence in the prompt, ${LEFT.keep[3]!.wish} of ${LEFT.keep[3]!.chats} wishes were left after four summaries. Without it, none of these ${FEW[3]!.chats}.`, pic: `The prompt for the summary, with the new sentence marked. Under it two bars out of ${FEW[3]!.chats}, wishes left after four summaries: without the sentence ${FEW[3]!.wish}, with it ${LEFT.keep[3]!.wish}. ${OFF}`, panel: scene("contextFields", 0) },
-        { say: `That helped. The summaries also got longer, ${WORDS.keep} words in place of ${WORDS.plain}, so this can be a reason too.\nAnd still, **${LEFT.keep[3]!.chats - LEFT.keep[3]!.wish} of ${LEFT.keep[3]!.chats} wishes got lost**. Is a form safer?`, pic: `12 squares: ${LEFT.keep[3]!.wish} filled, the wish is left. ${LEFT.keep[3]!.chats - LEFT.keep[3]!.wish} empty: lost. Under them an empty form: order, wishes, done, summary.`, panel: scene("contextFields", 1) },
-        { say: `So the model fills in a form with fields, as in the lesson on structured output. Each time, it gets the last form and 8 new messages, and writes a new one.\nIn the first form, the order number stood in ${LEFT.fields[0]!.number} of ${LEFT.fields[0]!.chats} chats.`, pic: `The form as JSON: { "order": ..., "wishes": [...], "done": [...], "summary": ... } Four forms, one after the other, each made from the one before and 8 new messages. Form 1: the number is somewhere in it in ${LEFT.fields[0]!.number} of ${LEFT.fields[0]!.chats}. Form 4: a question mark. ${OFF}`, panel: scene("contextFields", 2) },
+        { say: `You can also ask the model: “${KEEP_ALL}”\nThat helped, but **some wishes still got lost**. The fourth summaries were also longer, ${WORDS.keepFourth} words in place of ${WORDS.plainFourth}, so this can be the reason too.`, pic: `The prompt for the summary, with the new sentence marked. Under it two bars, the words of the fourth summary, average of the same 12 chats: without the sentence ${WORDS.plainFourth}, with it ${WORDS.keepFourth}. ${OFF}`, panel: scene("contextFields", 0) },
+        { say: `Is a form with fields safer? In another test, the model filled one in four times, each time from the last form and the next part of the chat.\nOne of these ${form.chats} customers wrote: “${FORM.wish}”`, pic: `The form as JSON: { "order_number": ..., "limits": [...], "summary": ... } Four forms, one after the other, each made from the one before and new messages. At the start, the chat with “${FORM.wish}” ${OFF}`, panel: scene("contextFields", 1) },
       ],
     },
     {
       id: "guessfields", kind: "choice", guess: true,
-      ask: `In how many of the ${LEFT.fields[3]!.chats} chats was the order number left in the fourth form?`,
-      options: ["In 17", "In 3", "In 10"], ok: 1, miss: {},
-      hint: "Who writes what stands in the fields, and from what?",
-      then: [`In ${LEFT.fields[3]!.number} of ${LEFT.fields[3]!.chats}. A form with fields lost the number nearly as often as the plain summary.`],
+      ask: `Each of the ${form.chats} chats has one order number, and one limit or wish. In how many was each of them left in the fourth form?`,
+      options: ["Number 16, wish 14", "Number 3, wish 16", "Number 16, wish 3"], ok: 2, miss: {},
+      hint: "Which of the two is easy to put into a field?",
+      then: [`The number was left in all ${form.number}. Without a form, it was left in only ${FORM.plain} of these chats. So a field can hold a number well. But the limit or wish was left in only ${form.anywhere}.`],
     },
     {
-      id: "form", kind: "show", title: "A form is filled in anew each time",
-      keep: "A form keeps the names of the fields, and not what stands in them. So the model writes the summary, and your code copies the words.",
+      id: "form", kind: "show", title: "What the model leaves out",
+      keep: "A field keeps what the model puts into it. But the model can leave a wish out, or a field empty. So your code copies the words.",
       beats: [
-        { say: `In one chat, Ben wanted the money for one chair. The first form said: “${FORMS[0]!.wishes[1]}”. The second form said: “${FORMS[1]!.wishes[0]}”.\nBen’s new question **took the place of the wish**.`, pic: `The field wishes in two forms. Form 1: ${JSON.stringify(FORMS[0]!.wishes)}. Form 2: ${JSON.stringify(FORMS[1]!.wishes)}. The wish for the chair is marked in form 1, and gone in form 2. ${OFF}`, panel: scene("contextFields", 3) },
-        { say: "A schema keeps the names of the fields. What stands in them comes from a model, and it writes all of it anew each time.\nSo letting a model fill in fields is not enough. **Code copies the words.**", pic: "Two ways from Ana’s message to context 4. Through four forms: each one is written by a model, and the message gets lost on the way. Through your code: one copy, and it arrives as it was.", panel: scene("contextFields", 4) },
-        { say: "Our model is small. But in a study from 2026, a much larger one was told: “don’t act until I tell you to.” Before the summary, it deleted no email.\nAfter it, it deleted some in **30 of 100 runs**.", pic: "Two rows of 100 squares: runs in which the agent deleted emails without a yes. Before the summary: 0. After it: 30. In 28 of these 30, the summary had lost the sentence. The model: gpt-oss-120b.", panel: scene("contextFields", 5) },
-        { say: `Is copying always enough? With thinking on, we tried ${ACT["copydone-think"].chats} chats with a new address. Four summaries alone: ${ACT["plain-think"].right} right. With the own words and the list: ${ACT["copydone-think"].right}.\nThe fourth run read the new address, and set the old one. So words are **no guarantee**.`, pic: `Three rows of ${ACT["copydone-think"].chats} squares. The whole chat: ${ACT["full-think"].right} right. Four summaries: ${ACT["plain-think"].right} right, 3 set the old address again and 1 “New address”. Four summaries, the customer’s own words and the list: ${ACT["copydone-think"].right} right, and 1 with the old address. ${ON}`, panel: scene("contextFields", 6) },
+        { say: `What stood in a field stayed there, in all four forms. But only ${form.field} of the ${form.chats} limits and wishes **ever got into it**. The others got lost.\nIn a second test, the model left the field \`order\` empty in ${FORM.empty.empty} of ${FORM.empty.chats} first forms.`, pic: `The chat with “${FORM.wish}” Form 1: { "order_number": "${FORM.first.order_number}", "limits": [], "summary": ... } Form 4: { "order_number": "${FORM.last.order_number}", "limits": [], ... } The number is there in both, with a tick. limits is empty in both, and marked. Under it for the forms 1, 2, 3 and 4, out of ${form.chats}: number in its field ${FORM.left.map((f) => f.number).join(", ")}; limit or wish in its field ${FORM.left.map((f) => f.field).join(", ")}. ${OFF}`, panel: scene("contextFields", 2) },
+        { say: "Is it only our small model? In a study from 2026, a much larger one was told: “don’t act until I tell you to.” Before the summary, it deleted no email.\nAfter it, it deleted some in **30 of 100 runs**.", pic: "Two rows of 100 squares: runs in which the agent deleted emails without a yes. Before the summary: 0. After it: 30. In 28 of these 30, the summary had lost the sentence. The model: gpt-oss-120b.", panel: scene("contextFields", 3) },
+        { say: "Then the sentence was written next to the summary again. Still, **13 of 100 runs** deleted emails.\nSo the own words help, and they are no guarantee. For an action that hurts, code must wait for the yes.", pic: "Three rows of 100 squares: before the summary 0, after it 30, after it with the sentence next to the summary 13. The model: gpt-oss-120b.", panel: scene("contextFields", 4) },
+        { say: `We saw this too, in ${thinkOwn.chats} chats with thinking on. With the own words and the list, ${thinkOwn.right} addresses were right, and the fourth run **overlooked the one in its context**.\nWith summaries alone, none was right, but two runs asked Ana in the end.`, pic: `Three rows of ${thinkOwn.chats} squares. The whole chat: ${ACT["full-think"].right} right. Four summaries: ${ACT["plain-think"].right} right, 3 set the old address again and 1 “New address”, and two of them then asked for the new one. Four summaries, the own words and the list: ${thinkOwn.right} right, and 1 with the old address. ${ON}`, panel: scene("contextFields", 5) },
       ],
     },
-    /* ---------- 14. less comes in ---------- */
+    /* ---------- 14. words that need more ---------- */
+    {
+      id: "own", kind: "show", title: "When the words are not enough",
+      keep: "Copy the question before a short answer, keep the order of the messages, and let the newest wish count.",
+      beats: [
+        { say: "Some messages mean nothing alone. The agent asks “Which chair?”, and Ben writes “The second one.”\nSo when a message answers a question, your code **copies this question too**.", pic: "Say two contexts with Ben’s copied words. The first has only “The second one.”, with a question mark. The second has “Assistant: Which chair? Customer: The second one.”, with a tick.", panel: scene("contextOwn", 0) },
+        { say: "And when Ana changes her mind? Then two wishes stand there. So keep the order of the messages, and write above them: **the newest wish counts**.\nBefore an action that can’t be undone, the agent reads the wish back to her.", pic: `Say a context with Ana’s copied words. Above them: “The newest wish counts.” Then “- ${ASKED}” and under it “- No, send it to 3 Hill Lane, Bonn.” The last one is marked. Then the agent asks: “I send D-67409 to 3 Hill Lane, Bonn. Is this right?”`, panel: scene("contextOwn", 1) },
+      ],
+    },
+    /* ---------- 15. less comes in ---------- */
     {
       id: "demand", kind: "show", title: "Let less come in",
       keep: "What never comes in needs no clearing. Give the model names, and let it open what it needs.",
       beats: [
-        { say: `So far, you took text out. It is better when it never comes in. Our shop has ${SIZES.pages} pages, together about ${n(Math.round(SIZES.all / 100) * 100)} tokens.\nThe agent sees five titles from \`search_help\`, and then opens one page of about ${SIZES.page} tokens.`, pic: `At the left, ${SIZES.pages} pages, about ${n(Math.round(SIZES.all / 100) * 100)} tokens. search_help lets five titles into the context, and read_page lets in one page of about ${SIZES.page} tokens. All others stay outside.`, panel: scene("contextDemand", 0) },
-        { say: "This is **[[load-on-demand|loading on demand]]**: the context holds names, and the model opens what it needs. [[tool-search|Tool search]] does the same with the definitions of tools.\nThe price is a step more, and the model can open the wrong page.", pic: "Two rows with the same form. Pages: titles in the context, and one page is opened. Tools: say 60 tools outside, one tool that searches them, and two definitions come in.", panel: scene("contextDemand", 1) },
-        { say: "And what the agent finds out itself? It can write **[[notes|notes]]** into a file, and open them later, also in the next chat.\nBut a model writes these notes. So what must stay exact is still copied by your code.", pic: "The agent writes a note into a file outside the context: say “Parcels: up to 30 kg.” Ten steps later, it opens this file again. The customer’s own words go into the context on the way from your code.", panel: scene("contextDemand", 2) },
+        { say: `It is even better when a text never comes in. Our shop has ${SIZES.pages} pages, about ${ALL} tokens. The agent sees five titles, and opens one page of about ${SIZES.page} tokens.\nThis is **[[load-on-demand|loading on demand]]**. It costs one step more.`, pic: `At the left, ${SIZES.pages} pages, about ${ALL} tokens. search_help lets five titles into the context, and read_page lets in one page of about ${SIZES.page} tokens. All others stay outside.`, panel: scene("contextDemand", 0) },
+        { say: "And what the agent finds out itself? It can write **[[notes|notes]]** into a file, and open them later, also in the next chat.\nBut a model writes these notes. So your code still copies what must stay exact.", pic: "The agent writes a note into a file outside the context: say “Parcels: up to 30 kg.” Ten steps later, it opens this file again. The customer’s own words go into the context on the way from your code.", panel: scene("contextDemand", 1) },
       ],
     },
-    /* ---------- 15. the build ---------- */
+    /* ---------- 16. the build ---------- */
     {
       id: "build", kind: "build", title: "Build the context for each step", keep: "You wrote the code that clears old results, copies the customer’s words, never cuts a call from its result, and builds each context from the full list.",
       task: [
         "`clear_old(messages, keep)` puts one short line in place of old results of tools that only read. The last `keep` results and all results of actions stay. `results_in` and `without` are there.",
         "`own_words(messages)` gives back the texts that the customer wrote, word for word. Results of tools have the role `user` too, and `is_result` finds them.",
         "`safe_start(messages, place)` goes on from `place` until the first message is no result.",
-        "`new_context(messages, trace, window, keep)` gives back one note from `facts`, and then the newest messages that fit. `first_that_fits` finds where they begin.",
+        "`new_context(messages, trace, window, keep)` gives back one note from `facts`, and then the newest messages that fit into half of the room. `first_that_fits` finds where they begin. No model runs here, so the note takes the place of a summary.",
         "`next_context(everything, context, trace, window, keep)` leaves the context as it is when it fits. When it is `full`, it clears. When that is not enough, it builds a new one from `everything`.",
       ],
       given: GIVEN,
@@ -539,7 +554,7 @@ export const lesson: Lesson = {
       parts: [
         {
           title: "Clear old results of reading",
-          say: "`results` holds the id and the tool of each result, the oldest first. `newer` is the number of results that came after this one, and `keep` is how many of the newest stay. `only_reads` is true for a tool that changes nothing. Which results does your code clear?",
+          say: "No model runs here, so this build writes no summary. A note with the own words and the actions takes its place. First, your code clears. `results` holds the id and the tool of each result, the oldest first. `newer` is the number of results that came after this one, and `keep` is how many of the newest stay. `only_reads` is true for a tool that changes nothing. Which results does your code clear?",
           code: CLEAR_OLD,
           fill: [GAPS[0]],
           python: [
@@ -572,7 +587,7 @@ export const lesson: Lesson = {
           code: NEXT,
           fill: [GAPS[3]],
           python: [{ code: "[note] + messages[place:]", means: "This makes one list: the note, and then all messages from `place` to the end." }],
-          tests: [TEST.fits, TEST.enough, TEST.three, TEST.pair, TEST.copy, TEST.whole, TEST.small, TEST.person],
+          tests: [TEST.fits, TEST.enough, TEST.half, TEST.pair, TEST.copy, TEST.whole, TEST.small, TEST.person],
           hint: "The last context can hold a note already. What becomes of the words in it, when the next note is made from it?",
         },
       ],
@@ -580,14 +595,14 @@ export const lesson: Lesson = {
     print(name, "->", end[1], "steps,", end[2], "euros went back")
 
 show("a large window     ", run(QUESTION, "C-101", 8000, 3))
-show("oldest calls cut   ", cut_oldest(QUESTION, "C-101", 1700))
-show("your context       ", run(QUESTION, "C-101", 1700, 1))`,
+show("oldest calls cut   ", cut_oldest(QUESTION, "C-101", 2750))
+show("your context       ", run(QUESTION, "C-101", 2750, 3))`,
       tries: {
         say: "Try another line. A press puts it last and runs it. The four functions take any messages.",
         miss: "The stand-in for the model knows only Ana’s request, which stands in `QUESTION`.",
         lines: [
           { name: "build each context from the last one", code: `context = [ask("Refund one chair. I keep the other one.")]\nfor time in range(2):\n    context = new_context(context, [], 8000, 3)\n    print(context[0]["content"])` },
-          { name: "a window that is too small", code: `print(run(QUESTION, "C-101", 1450, 1))` },
+          { name: "a window that is too small", code: `print(run(QUESTION, "C-101", 2550, 1))` },
         ],
       },
       starter: `def clear_old(messages, keep):
@@ -619,8 +634,9 @@ def next_context(everything, context, trace, window, keep):
       solution: [CLEAR_OLD, OWN, SAFE, NEXT].map((code, i) => code.replace("___", GAPS[i]!)).join("\n"),
       then: [
         "In the same small window, 99.8 euros went back when the oldest calls were cut, and 49.9 with your context. What made the difference?",
-        "The refund was one of the oldest calls. Without it, the stand-in could not see that it was done, and did it again. This stand-in always does that. Our real model did it in 7 of 10 runs.",
-        "Here, no model writes a summary: the note takes its place. And the note only informs. With such a list, our real model still paid twice in 2 of 10 runs. So a real shop also looks for the first refund in its database, and asks a person before money moves. In a very long chat, the customer’s own words fill the window too, so keep the newest ones.",
+        "The refund was one of the oldest calls. Without it, the stand-in could not see that it was done, and did it again. This stand-in always does that. Our real model tried it in 7 of 10 runs, and the price rule stopped it.",
+        "The note only informs. With such a list, our real model still paid twice in 2 of 10 runs. So a real tool looks for the first refund in its database, and asks a person before money moves.",
+        "In a very long chat, the own words fill the window too. Don’t just drop the oldest, as a wish can stand there. First leave out short questions that were answered. When it is still too much, a person takes over.",
       ],
     },
   ],
@@ -632,10 +648,10 @@ def next_context(everything, context, trace, window, keep):
   ],
   sources: [
     { title: "Effective context engineering for AI agents", from: "Anthropic", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", year: 2025, backs: "The names context engineering and compaction. Clearing tool results is the lightest way." },
-    { title: "Context editing", from: "Anthropic docs", url: "https://platform.claude.com/docs/en/build-with-claude/context-editing", year: 2026, backs: "Clears from 100,000 tokens, keeps 3 results and all calls, has no exception until you name one, and breaks the prompt cache." },
+    { title: "Context editing", from: "Anthropic docs", url: "https://platform.claude.com/docs/en/build-with-claude/context-editing", year: 2026, backs: "Clears from 100,000 tokens, keeps 3 results and all calls, has no exception until you name one, and breaks the prompt cache. For most apps, the summary is the first choice." },
     { title: "Context Rot", from: "Chroma", url: "https://www.trychroma.com/research/context-rot", year: 2025, backs: "All models did better with about 300 tokens than with about 113,000." },
-    { title: "Benchmarks Are Surprisingly Compaction-Friendly", from: "arXiv 2610.31778", url: "https://arxiv.org/abs/2610.31778", year: 2026, backs: "For two models with a window of a million tokens, early and late summaries made no measurable difference." },
-    { title: "When LLM Systems Drop Side Constraints", from: "arXiv 2608.11242", url: "https://arxiv.org/abs/2608.11242", year: 2026, backs: "Emails deleted without a yes in 30 of 100 runs after a summary, and in none before it." },
-    { title: "compact.rs", from: "OpenAI Codex", url: "https://github.com/openai/codex/blob/main/codex-rs/core/src/compact.rs", year: 2026, backs: "Keeps the user’s own messages next to the summary, up to 20,000 tokens." },
+    { title: "When LLM Systems Drop Side Constraints", from: "arXiv 2608.11242", url: "https://arxiv.org/abs/2608.11242", year: 2026, backs: "Emails deleted without a yes: in none of 100 runs before a summary, in 30 after it, and in 13 with the sentence next to it." },
+    { title: "compact.rs", from: "OpenAI Codex", url: "https://github.com/openai/codex/blob/main/codex-rs/core/src/compact.rs", year: 2026, backs: "Keeps the user’s own messages next to the summary, the newest first, up to 20,000 tokens." },
+    { title: "compact_remote_v2.rs", from: "OpenAI Codex", url: "https://github.com/openai/codex/blob/main/codex-rs/core/src/compact_remote_v2.rs", year: 2026, backs: "The same with OpenAI’s own models: up to 64,000 tokens." },
   ],
 };

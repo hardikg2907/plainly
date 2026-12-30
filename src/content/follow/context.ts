@@ -5,7 +5,7 @@ export const round: Round = [
     ask: "The summary lost the customer’s order number. How do you stop that?", ok: 2,
     options: [
       { text: "I tell the model to keep all numbers", why: "It helps in many chats, but not in all. And the wish behind the number can still get lost." },
-      { text: "I give the summary a field for the order number", why: "The field stays, but the model fills it in anew each time. A newer number can take its place." },
+      { text: "I give the summary a field for the order number", why: "It can hold the number well. But the model can leave a field empty, and the wish does not fit into it." },
       { text: "My code copies the customer’s messages next to it", why: "No model writes this part, so the number and the wish stay as they were." },
     ],
     strong: "I don’t let the summary carry it. My code keeps the full list of messages, and copies the customer’s own words next to each summary. Each new context starts from this list, and not from the last summary.",
