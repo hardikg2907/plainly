@@ -1,0 +1,10 @@
+/** A stand-in until the pictures are drawn. The words of each picture are in the lesson. */
+function Waiting({ at }: { at: number }) {
+  return <p>Picture {at + 1}</p>;
+}
+
+export const WorkflowWhy = Waiting;
+export const WorkflowHand = Waiting;
+export const WorkflowStudy = Waiting;
+export const WorkflowSplit = Waiting;
+export const WorkflowFrame = Waiting;

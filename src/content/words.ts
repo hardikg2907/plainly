@@ -299,5 +299,12 @@ export const WORDS: Word[] = [
   { id: "token-budget", name: "Token budget", text: "The most tokens that all steps of one run may read together. Also written as a limit in money." },
   { id: "turn", name: "Turn (of an agent)", text: "Another name for a step in many programs for agents: one call of the model. In a chat, a turn is a message with its answer." },
   { id: "react", name: "ReAct", text: "A way of prompting from 2022. The model writes a thought, then an action, then it reads the result, and goes on like this." },
+  { id: "workflow", name: "Workflow", text: "Calls of a model and code, in an order that you wrote down. In an agent, the model chooses the next step." },
+  { id: "router", name: "Router", text: "A first step that sorts each request and sends it to the steps that fit. When it only picks one of several models, it is called model routing." },
+  { id: "parallelization", name: "Parallelization", text: "Several calls of a model at the same time, for parts that do not need each other. Code joins the results." },
+  { id: "evaluator-optimizer", name: "Evaluator-optimizer", text: "One call writes, and another one says what is wrong. The text goes back until it passes, or until a limit is reached." },
+  { id: "subagent", name: "Subagent", text: "An agent that gets one task from another agent. It works in a context of its own, and gives back a short text." },
+  { id: "orchestrator", name: "Orchestrator", text: "The agent that leads several subagents. It splits the job while it runs, gives out the tasks, and joins the results. Also called the lead." },
+  { id: "handoff", name: "Handoff", text: "One agent passes the whole chat to another one. From then on, the customer talks to the new agent." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
