@@ -1,6 +1,6 @@
 # The syllabus
 
-Seven chapters, 45 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
+Seven chapters, 46 main lessons and one optional one. At the end, the reader can explain how each part of an AI app works and why it exists, build a small version of it, notice when it fails, and choose between options. Reading and small builds are not enough for that, so two projects on the reader’s own machine belong to the course.
 
 The Interview section trains the AI, design and project rounds for a junior or mid-level applied AI job. The site does not train live coding, and it says so.
 
@@ -72,18 +72,19 @@ Proof: write rules, label 127 replies, and report how many bad ones a judge catc
 ## 5. Agents (`agents`)
 Let a model use tools, inside safe limits.
 
-Proof: build a support agent with limits.
+Proof: build a support agent with limits, and write the tests that check the shop after each run.
 
 | Id | Title and plain line | Interview question | The idea that the pictures carry | Follow-up round |
 |---|---|---|---|---|
-| `tools` | **Tool calling**<br>How a model asks your code to do something | How does a model use a tool, and who really runs it? | The model writes a request. Your code runs it and sends the result back. | It picks the wrong tool: what do you change? You have 60 tools now: what goes wrong? A tool returns an error: what does the model get? |
-| `agent` | **Agent loops and limits**<br>Why an agent gets stuck, and how to stop it | Your agent calls the same tool again and again. How do you find out why, and how do you stop it? | The same input comes back each time, so nothing changes. | Which limits do you set? The limit is reached: what does the user see? How do you tell a slow run from a stuck one? |
+| `tools` | **Tool calling**<br>How a model asks your code to do something | How does a model use a tool, and who really runs it? | The model writes a request. Your code checks it, runs it and sends the result back. | It picks the wrong tool: what do you change? You have 60 tools now: what goes wrong? A tool returns an error: what does the model get? |
+| `agent` | **Agent loops and limits**<br>Why an agent gets stuck, and how to stop it | Your agent calls the same tool again and again. How do you find out why, and how do you stop it? | Each step needs a new fact. When none comes, a limit in code ends the run. | Which limits do you set? The limit is reached: what does the user see? How do you tell a slow run from a stuck one? |
+| `agentic` | **Agentic search**<br>Let the model search again with what it found | Your RAG app searches once and answers. When do you let the model search several times instead? | The first page names the second one. | When is one fixed search better? The agent reads one page and answers wrong: how do you notice? It searches eight times for one answer: what do you change? |
+| `context` | **Context engineering**<br>Choose what the model reads at each step | Your agent is at step 30, and its context is full of old tool results. What do you keep, and what do you drop? | A summary makes room, and something is always lost. | The summary lost the order number: how do you stop that? A longer window came out: do you still need this? After a cleanup the agent refunds twice: what went wrong? |
 | `workflow` | **Workflows and multi-agent systems**<br>When fixed steps are better than an agent | When is an agent the wrong solution? | If you know the steps, write the steps. | When do you need several agents? Two agents change the same file: what happens? Do you use a framework, and why? |
-| `context` | **Context management**<br>What to keep when a chat gets too long | The chat gets longer than the model can read. What do you keep, and what do you drop? | A summary makes room, and something is always lost. | The summary lost the order number: how do you stop that? When do you save the chat? A longer window came out: do you still need this? |
-| `approve` | **Human approval and guardrails**<br>Checks before an agent sends money or deletes data | What do you put in place before an agent may send money or delete data? | Reading is free, and acting needs a gate. | People click “yes” to everything: what now? The agent stops in the middle: how do you go on? Whose rights does the agent have? |
-| `inject` | **Prompt injection**<br>When a text tries to give your app orders | A user uploads a document that says “ignore your rules”. What can go wrong, and how do you protect the app? | Text from outside can carry orders, and the model can’t always tell. | Is a rule in the prompt enough? The agent reads email and can send email: where is the danger? How do you test this? |
+| `inject` | **Prompt injection**<br>When a text gives your agent orders | Your agent reads support emails, and it can send email. An email asks it to forward the customer list. What protects you? | Text from outside can carry orders, so code takes the power away. | Is a rule in the prompt enough? A planted note reached the memory: what now? How do you test this? |
+| `approve` | **Human approval and limits**<br>Limits before an agent sends money or deletes data | What do you put in place before an agent may send money or delete data? | Give the least rights. Put a gate where an action can’t be taken back. | People click “yes” to everything: what now? The agent stops in the middle: how do you go on? Whose rights does the agent have? |
 | `mcp` | **MCP**<br>One standard way to connect tools | What is MCP, and when would you use it instead of your own tool code? | One plug for many apps. | What does it not solve? Do you trust a server that someone else wrote? How does a user log in? |
-| `agenttest` | **Testing agents**<br>Test something that takes a different path each time | How do you test an agent that takes a different path each time? | Grade the result first, then the path. | It is right 80% of the time in one try, so how often is it right in five tries in a row? How do you test a tool that sends email? It got the right answer in the wrong way: does it pass? |
+| `agenttest` | **Testing agents**<br>Test something that takes a different path each time | How do you test an agent that takes a different path each time? | Grade the result first, then the path. | It is right 80% of the time on this task, so how often is it right five times in a row? How do you test a tool that sends email? It got the right result in the wrong way: does it pass? |
 
 ## 6. LLMs in production (`run`)
 Find mistakes, costs and delays in a real app.
