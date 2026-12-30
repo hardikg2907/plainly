@@ -97,5 +97,6 @@ export default defineConfig({
   server: { port: 4801 },
   preview: { port: 4802, headers },
   // Every browser that runs this code knows modulepreload.
-  build: { target: "es2023", modulePreload: { polyfill: false } },
+  // scripts/pages.ts weighs the pages, so the build does not zip every file only for its list.
+  build: { target: "es2023", modulePreload: { polyfill: false }, reportCompressedSize: false },
 });
