@@ -622,6 +622,11 @@
    }
   }
  },
+ "parcelPage": "# Parcel size limits\n\n## The largest parcel we ship\nOne parcel can weigh up to 30 kg and measure up to 150 cm on its longest side. A larger parcel goes by freight.\n\n## Parcel pickup points\nA parcel for a pickup point can weigh up to 10 kg. If your parcel is too large, we show only home delivery.",
+ "teamPages": [
+  "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
+  "# Countries we deliver to\n\n## Europe\nWe deliver to every EU country, Norway, Switzerland and the UK.\n\n## Asia\nWe deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.\n\n## Customs\nOutside the EU you pay import tax to the courier."
+ ],
  "buildMessages": {
   "one": "I bought two chairs, D-51077. One of them goes back, I keep the other one. Can you refund that one?",
   "shelves": "order D-90122, all 3 shelves are the wrong colour. money back please",
