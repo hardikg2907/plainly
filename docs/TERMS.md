@@ -62,7 +62,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | rule of three | `measure`, after an interval of 100% to 100% | |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
 | trace | `grounded`: a saved record of each step of one question | log (for this record) |
-| prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
+| prompt injection | `grounded`, one thought. `inject` has the details | an order in a page |
 | follow-up question | `chat`: a message that needs the messages before it | second question |
 | standalone question | `chat`: one that makes sense alone | full question, complete query |
 | query rewriting | `chat`: a second call to a language model before the search | cleaning the question |
@@ -273,3 +273,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
 | turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
 | ReAct | `agent`, in “How it works”: thought and action by turns | |
+| indirect prompt injection | `inject`: prompt injection through a text that the app reads by itself | hidden order, trick |
+| text from outside | `inject`, plain words: a text that a stranger can write, such as an email, a web page or a review | untrusted content, foreign text |
+| tried, done | `inject`, plain words: the model made the call, and the call changed something or sent data. Always name both | attack success rate, blocked |
+| limit (in code) | `inject`, plain words: code that decides at each call if a tool may run | guardrail, sandbox |
+| lethal trifecta | `inject`: private data, a text from outside and a way out, in one run | |
+| least privilege | `inject`: a run gets only the tools and rights that its job needs | |
+| data exfiltration | `inject`, in “How it works”: data leaves by a way that nobody planned, such as the address of a picture | |
+| Rule of Two | `inject`, in “How it works”: without a person, at most two of three things in one run | |
