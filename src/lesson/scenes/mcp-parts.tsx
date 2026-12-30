@@ -12,14 +12,14 @@ const LIT = "border-[1.5px] border-foreground bg-accent";
 
 /** The server in a row or next to an app. */
 export const ServerEnd = ({ name = "MCP server", on, className }: { name?: ReactNode; on?: boolean; className?: string }) => (
-  <End on={on} className={cn("flex items-center justify-center gap-[0.3em] !border-foreground !px-[0.4em]", className)}>
+  <End on={on} className={cn("flex items-center justify-center gap-[0.3em] !px-[0.4em]", className)}>
     <ServerIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em] shrink-0" /><span className="t-small">{name}</span>
   </End>
 );
 
 /** The server with what is in it. */
 export const ServerBox = ({ name = "MCP server", children, className, on }: { name?: ReactNode; children?: ReactNode; className?: string; on?: boolean }) => (
-  <div {...now(!!on)} className={cn("flex w-full flex-col gap-[0.3em] rounded-lg border-[1.5px] border-foreground bg-card px-[0.6em] py-[0.4em] text-left", on && "bg-accent", className)}>
+  <div {...now(!!on)} className={cn("flex w-full flex-col gap-[0.3em] rounded-lg border-[1.5px] bg-card px-[0.6em] py-[0.4em] text-left", on && "border-foreground bg-accent", className)}>
     <p className="t-small flex items-center gap-[0.35em] font-semibold"><ServerIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em] shrink-0" />{name}</p>
     {children}
   </div>
@@ -32,27 +32,31 @@ export const Box = ({ children, on, dashed, className }: { children: ReactNode; 
 export const APPS = ["Support agent", "Phone app", "Customer’s AI app"];
 
 /**
- * The three apps in one column. `link` draws what stands between an app and the thing at the right, which spans all three rows.
- * The apps stay at the same place from one picture to the next.
+ * The three apps in one column, at the right. `link` draws what stands between the thing at the left and an app.
+ * The server stands at the left in the whole lesson, and the apps keep their place from one picture to the next.
  */
-export const Apps = ({ inside, link, right, on }: { inside?: (i: number) => ReactNode; link?: (i: number) => ReactNode; right?: ReactNode; on?: number }) => (
-  <div className={cn("grid w-full items-stretch gap-y-[0.4em] text-left", right ? "grid-cols-[minmax(0,8.5em)_minmax(2.4em,1fr)_minmax(0,11em)]" : link ? "grid-cols-[minmax(0,8.5em)_minmax(0,1fr)]" : "grid-cols-1")}>
+export const Apps = ({ inside, client, link, left }: { inside?: (i: number) => ReactNode; client?: boolean; link?: (i: number) => ReactNode; left?: ReactNode }) => (
+  <div className="grid w-full grid-cols-[minmax(0,10em)_minmax(2.6em,1fr)_minmax(0,11em)] items-stretch gap-y-[0.4em] text-left">
     {APPS.map((name, i) => (
       <Fragment key={name}>
-        <Box on={on === i} className={cn("flex min-h-[3.6em] flex-col justify-center gap-[0.15em] !text-left", !right && !link && "items-start")}>
-          <p className="font-semibold">{name}</p>
-          <p className="text-muted-foreground">{i < 2 ? "yours" : "made by others"}</p>
-          {inside?.(i)}
+        {left && i === 0 ? <span className="col-start-1 row-span-3 row-start-1 flex [&>*]:h-full [&>*]:justify-center">{left}</span> : null}
+        {link ? <span className="col-start-2 flex min-w-0 items-center">{link(i)}</span> : null}
+        <Box className={cn("col-start-3 flex min-h-[3.6em] items-center gap-[0.4em] !text-left", client && "!pl-0")}>
+          {/* The client stands on the edge of its app, where the line of the connection ends. */}
+          {client ? <span className="-ml-[1.5px] shrink-0 rounded-md border-[1.5px] border-foreground bg-accent px-[0.3em] py-[0.15em] text-center font-semibold">MCP<br />client</span> : null}
+          <span className="min-w-0">
+            <span className="block font-semibold">{name}</span>
+            <span className="block text-muted-foreground">{i < 2 ? "yours" : "made by others"}</span>
+            {inside?.(i)}
+          </span>
         </Box>
-        {link ? <span className="flex min-w-0 items-center">{link(i)}</span> : null}
-        {right && i === 0 ? <span className="col-start-3 row-span-3 row-start-1 flex [&>*]:h-full [&>*]:justify-center">{right}</span> : null}
       </Fragment>
     ))}
   </div>
 );
 
-/** A line from an app to the program that it calls. */
-export const Wire = ({ label, ms }: { label?: string; ms?: number }) => <Line way="right" label={label} ms={ms} />;
+/** A line from an app to the program at its left that it calls. */
+export const Wire = ({ label, ms }: { label?: ReactNode; ms?: number }) => <Line way="left" label={label} ms={ms} />;
 
 export type Way = "left" | "right" | "both" | undefined;
 const Join = ({ way, on }: { way: Way; on?: boolean }) => (
