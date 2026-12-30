@@ -90,6 +90,7 @@ Lucide, 1.125 to 1.375 rem (16 to 20 px), line width about 1.8. An icon replaces
 | `lightbulb`, `list`, `x`, `arrow-left` | hint, parts of the lesson, close, back | no |
 | `corner-down-left` | the Enter key works here | on the main button |
 | `search`, `moon` / `sun`, `settings` (a gear) | search, theme, settings | no |
+| `log-in`, `log-out` | sign in and sign out, in the search only | yes, always |
 
 - A button with only an icon is at least 2.5 × 2.5 rem (36 × 36 px, and 40 × 40 px on a phone), has an `aria-label`, and shows its name and its key in a tooltip on hover and on focus.
 - Never use an icon alone for something that the reader meets only once.
@@ -162,7 +163,7 @@ One page, `/progress`, answers one question: am I getting better?
 1. The course on the blue panel: the two counts, and each written chapter with one layer for each lesson. A pale layer is finished, and a white one is remembered. The colours stand next to the counts, and the list below says the same in words.
 2. The study days, and next to them the questions that come back, with their day. From the first return day, a line shows the remembered questions day by day.
 3. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
-4. Saved progress: export, import, start over.
+4. Saved progress: export, import, start over, and with the login, the account (see Account).
 
 The old address `/readiness` still works.
 
@@ -304,6 +305,19 @@ It is the memory of the course, so it must be exact and steady. It is on the scr
 - Works at 375 px width, but the laptop comes first.
 - An empty page says what to do next.
 - Counts and limits are computed from the content, never typed.
+
+## Account
+The login is optional, and a build without its keys has none of this (`docs/LOGIN.md`). It is never the blue button, never a dialog that opens by itself, and never stands before a lesson. The side menu has nothing for it.
+
+- **Settings and Progress, "Saved progress":** without an account, one sentence, Google's button and what is saved, with a link to Privacy. With an account, the state in words, "Sign out", "Sign out on all devices" and "Delete my account". The written page keeps the room, and the part arrives with the app.
+- **Google's button** is Google's own picture (`public/account/`), one for each theme. Only its size may change.
+- **Sign out** asks first, and the first button changes nothing. It sends the work first, and says when it can't. **Delete** asks with a checkbox that keeps the progress in this browser.
+- **`/signed-in`** has no side menu. It waits at most 5 seconds, and asks one question only when this browser and the account both have progress.
+- **A sign-in that stopped** at a question, or at a closed tab: the part says so, with "Finish signing in" and "Sign out". The questions have "Cancel and sign out". None of these changes the progress in the browser.
+- **End of a lesson and of a round:** where the progress is saved, and a quiet link to the settings.
+- **Under a box for writing,** nothing in the normal case. A text that another device replaced stands there with "Use this text" and "Remove".
+- **The search** finds "Sign in" or "Sign out".
+- **Every part of this loads on demand,** and only when the login is on. A state that is fine needs no sign.
 
 ## How a page arrives
 The build writes one HTML file for each address (`scripts/pages.ts`), so the text shows before any script runs. The app then loads everything that the page needs and replaces the written page in one frame. Nothing that already stood there moves or fades in again (`src/lib/take-over.ts`).
