@@ -2,7 +2,7 @@
 # Three tests. 10 requests for a refund, after which the old calls or results are taken away. 24 chats of 32 messages, which a model summarises four times, and what the agent then does. 16 other chats, for which it fills in a form four times.
 # Writes src/data/context-answers.json (the summaries and the runs), src/data/context.json (what the lesson shows) and public/data/context_shop.json (the build).
 # Run: python3 scripts/measure_context.py
-# It asks no model. The answers were made with qwen3.5:2b in Ollama 0.40.23, in a shop with 24 orders that is not in the repo.
+# It asks no model. The answers were made with qwen3.5:2b in Ollama 0.40.23, in the shop of scripts/agents_shop, by the scripts in scripts/agents_runs.
 # When its folder is there, the script reads the answers again. Without it, it counts the ones in context-answers.json.
 import json, os, pathlib, re
 
@@ -82,7 +82,7 @@ def shop():
     """The order, the four pages and the titles for the build, from the shop."""
     import sys
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(FOLDER / "world"))
+    sys.path.insert(0, str(ROOT / "scripts/agents_shop"))
     import world
     one = world.World("C-101")
     asks = {"parcel size": "parcel-size", "countries delivery": "countries", "guarantee": "warranty", "shipping costs": "shipping-costs"}

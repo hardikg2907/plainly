@@ -2,7 +2,7 @@
 # 60 questions: 30 with the answer on one page, and 30 where one page names a part and only the page of the part has the number.
 # Writes src/data/agentic-answers.json (the runs), src/data/agentic.json (what the lesson shows) and public/data/agentic_pages.json (the build).
 # Run: python3 scripts/measure_agentic.py
-# It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, over the 191 pages of a shop that is not in the repo.
+# It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, over the 191 pages of the shop in scripts/agents_shop, by the scripts in scripts/agents_runs.
 # When its folder is there, the script reads the runs again. Without it, it counts the runs in agentic-answers.json.
 import json, math, os, pathlib, re, sys
 
@@ -42,7 +42,7 @@ def replies(run):
 
 def read_raw():
     sys.dont_write_bytecode = True
-    sys.path[:0] = [str(FOLDER / "agentic/scripts"), str(FOLDER / "world")]
+    sys.path[:0] = [str(ROOT / "scripts/agents_runs/agentic"), str(ROOT / "scripts/agents_shop")]
     import count as graded  # a pattern finds the number, and read.json has the grades that changed after reading
     from world import DATA
     kept = {"pages": {name: page["text"] for name, page in DATA["pages"].items()}, "ways": {}, "whole": {}}

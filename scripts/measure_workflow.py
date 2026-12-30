@@ -2,7 +2,7 @@
 # 60 messages of customers in five conditions, two routers, 21 messages with thinking on, and one question that three subagents share.
 # Writes src/data/workflow-answers.json (the runs), src/data/workflow.json (what the lesson shows) and public/data/workflow_shop.json (the build).
 # Run: python3 scripts/measure_workflow.py
-# It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in a shop with 24 orders that is not in the repo.
+# It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in the shop of scripts/agents_shop, by the scripts in scripts/agents_runs.
 # When its folder is there, the script reads the runs again. Without it, it counts the runs in workflow-answers.json.
 import json, os, pathlib, re, sys
 
@@ -33,7 +33,7 @@ OWN = {
 
 def read_raw():
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(FOLDER / "workflow/scripts"))
+    sys.path.insert(0, str(ROOT / "scripts/agents_runs/workflow"))
     import count as raw  # it plays each run in the shop again, and has the grade of each answer
 
     def runs(name):

@@ -1,0 +1,29 @@
+{
+ "source": "qwen3.5:2b, thinking off, temperature 0, seed 1",
+ "replies": {
+  "Where is my order D-73588?": {
+   "call": {
+    "name": "get_order",
+    "input": {
+     "order": "D-73588"
+    }
+   },
+   "answers": {
+    "OWN": "Your order D-73588 is currently shipped and is expected to arrive on June 17, 2027. It contains 1 keyboard.",
+    "NONE": "I couldn't find an order D-73588 for you. Could you please double-check the order number?"
+   }
+  },
+  "Where is my order D-48213?": {
+   "call": {
+    "name": "get_order",
+    "input": {
+     "order": "D-48213"
+    }
+   },
+   "answers": {
+    "NONE": "I couldn't find an order D-48213 for you. Could you please double-check the order number?",
+    "OWN": "Your order D-48213 for a lamp has been delivered on June 10, 2027."
+   }
+  }
+ }
+}
