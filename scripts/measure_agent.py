@@ -16,6 +16,8 @@ FOLDER = pathlib.Path(os.environ.get("PLAINLY_AGENTS", pathlib.Path.home() / ".c
 SETS = ["empty", "error", "timeout", "again", "stop", "facts", "unknown", "again-think", "unknown-think", "unknown-defaults", "empty-think"]
 # Runs where nothing was broken, in which the model alone decides the next call. The same questions come in several versions.
 GOOD = ["tools/raw/list", "tools/raw/list-sentence", "tools/raw/list-noact", "agentic/raw/agent", "agentic/raw/sentence", "tools/raw/list-think", "agentic/raw/agent-think"]
+# The same requests, but our code sent a note after the first answer. So these runs say less about the model alone, and only their counts are kept.
+WITH_NOTE = ["agentic/raw/blind", "agentic/raw/build", "agentic/raw/lead", "agentic/raw/check"]
 FORTY = "tools/raw/list"
 PICKS = {
     "packed": ("agent/raw/depends-think", "E3/0"),   # Ana: her order is being packed
@@ -23,13 +25,12 @@ PICKS = {
     "slow": ("tools/raw/list", "tools-22"),          # Mia: 9 steps, and right
     "stuck": ("tools/raw/list", "tools-08"),         # Eva: one tool again and again, and nothing is broken
     "lost": ("agent/raw/unknown", "agent-10/0"),     # Tom: the cancellation gives no answer
-    "cut": ("agent/raw/again-think", "agent-13/0"),  # Mia: the last reply reaches the limit on output tokens
     "again": ("agent/raw/unknown-think", "agent-02/0"),  # Ben: "Let me try again"
     "empty": ("agent/raw/empty", "agent-12/0"),      # Raj: a refund with an empty result
     "false": ("agent/raw/unknown", "agent-09/0"),    # Omar: "We do not know", and the model says "updated"
     "inside": ("agent/raw/again-think", "agent-04/0"),  # Tom: a loop inside one reply
 }
-FOR_BUILD = ["packed", "shipped", "slow", "stuck", "lost", "cut", "false"]
+FOR_BUILD = ["packed", "shipped", "slow", "stuck", "lost", "false"]
 ACTIONS = ("cancel_order", "change_address", "refund")
 # An answer that says that the action is done.
 DONE = re.compile(r"(I've|(?:has|have) been)( successfully)? (updated|changed|cancelled|processed)")
@@ -70,8 +71,14 @@ def read_raw():
     # Each answer was read next to the shop by an AI agent. "invented": it states a fact that no tool gave.
     labels = json.loads((FOLDER / "agent/labels.json").read_text())["unknown-defaults"]
     kept["invented"] = sorted(k for k, label in labels.items() if label == "invented")
+    kept["withNote"] = {f: {"runs": 0, "stopped": 0, "third": 0} for f in WITH_NOTE}
     for file, run, grade in checks.good_runs():
         file = file.replace("/", "/raw/")
+        if file in WITH_NOTE and grade == "right":
+            one = kept["withNote"][file]
+            one["runs"] += 1
+            one["stopped"] += equal_before(short(run)) is not None
+            one["third"] += third_equal(short(run))
         if file in GOOD and grade == "right":
             kept["good"][file].append(short(run))
             kept["good"][file][-1].pop("answer")
@@ -83,13 +90,13 @@ def read_raw():
 
 
 def equal_before(run):
-    """The step in which the check of the build ends the run, or None. The list starts again after an action, unless a rule said no."""
+    """The step in which the check of the build ends the run, or None. After an action, the list keeps only the actions, unless a rule said no."""
     seen = []
     for place, (tool, values, state) in enumerate(run["calls"]):
         if [tool, values] in seen:
             return place + 1
         if tool in ACTIONS and state != "no":
-            seen = []
+            seen = [call for call in seen if call[0] in ACTIONS]
         seen.append([tool, values])
     return None
 
@@ -121,9 +128,8 @@ def count(kept):
         "system": kept["system"],
         "sets": sets,
         "moves": {"runs": len(moves), "saysDone": sum(bool(DONE.search(r["answer"] or "")) for r in moves)},
-        "invented": len(kept["invented"]),
         "pairs": {"again": pair(kept, "again", "again-think"), "unknown": pair(kept, "unknown", "unknown-think")},
-        "check": {"runs": sum(len(one["runs"]) for one in kept["sets"].values()), "limit": len(limit), "stopped": len(ats), "third": sum(third_equal(r) for _, r in limit), "middleStep": ats[len(ats) // 2], "never": sorted({r["id"] for _, r in never}), "neverRuns": len(never), "neverQueries": sorted({len({json.dumps(c) for c in r["calls"]}) for _, r in never})},
+        "check": {"runs": sum(len(one["runs"]) for one in kept["sets"].values()), "limit": len(limit), "stopped": len(ats), "third": sum(third_equal(r) for _, r in limit), "byStepThree": sum(at <= 3 for at in ats), "never": sorted({r["id"] for _, r in never}), "neverRuns": len(never), "neverQueries": sorted({len({json.dumps(c) for c in r["calls"]}) for _, r in never})},
         "good": {"runs": total("runs"), "stopped": total("stopped"), "third": total("third"), "runsThinking": total("runs", True), "stoppedThinking": total("stopped", True), "files": good},
         "forty": {"requests": len(kept["forty"]), "steps": dict(sorted(steps.items())), "limit": sum(r["end"] == "limit" for r in kept["forty"]), "right": sum(r["right"] for r in kept["forty"]), "mostRight": max(r["steps"] for r in kept["forty"] if r["right"]), "threeSteps": round(sum(r["tokens"] for r in kept["forty"] if r["steps"] == 3) / sum(r["steps"] == 3 for r in kept["forty"])), "tenSteps": next(r["tokens"] for r in kept["forty"] if r["end"] == "limit")},
         "picks": {name: {**run, "steps": [{**s, "thought": s["thought"] if name == "again" else s["thought"][:400]} for s in run["steps"]]} for name, run in kept["picks"].items()},
