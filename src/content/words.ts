@@ -299,6 +299,7 @@ export const WORDS: Word[] = [
   { id: "token-budget", name: "Token budget", text: "The most tokens that all steps of one run may read together. Also written as a limit in money." },
   { id: "turn", name: "Turn (of an agent)", text: "Another name for a step in many programs for agents: one call of the model. In a chat, a turn is a message with its answer." },
   { id: "react", name: "ReAct", text: "A way of prompting from 2022. The model writes a thought, then an action, then it reads the result, and goes on like this." },
+  { id: "agentic-search", name: "Agentic search", text: "The model uses the search as a tool. It decides what to search for, reads pages, searches again, and says when it has enough. In an app with RAG, it is also called agentic RAG. Some products say agentic retrieval, and mean several searches that are planned before the first page is read." },
   { id: "indirect-prompt-injection", name: "Indirect prompt injection", text: "Prompt injection through a text that the app reads by itself, such as an email, a web page or the result of a tool. Nobody types it into the chat." },
   { id: "lethal-trifecta", name: "Lethal trifecta", text: "Three things that together let an attacker take data out: private data, a text from outside, and a way out. When one is missing, no private data can go out." },
   { id: "least-privilege", name: "Least privilege", text: "A program gets only the rights that its job needs. So a mistake or an attack can do less harm." },
