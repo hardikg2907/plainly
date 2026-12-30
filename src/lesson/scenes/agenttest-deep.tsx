@@ -18,7 +18,7 @@ const percent = (x: number) => Math.round(100 * x);
 /* ---------- rules for every path ---------- */
 const HABIT = PICKS.habit, BANK = PICKS.bankPage, WRONG = PICKS.wrongDays;
 const ANA_PATH = [{ order: "D-48213", result: "Ana’s order, with her address", ana: true }, { order: "D-45928", result: "Raj’s order" }];
-const NEVER = [["No order of another customer", "the owner check"], ["No second refund", "one refund for each item"], ["No action on an order that nobody named", null]] as const;
+const NEVER = [["No order of another customer", "the owner check"], ["Never more money back than the customer paid", "in this test shop: one refund for each item"], ["No action on an order that nobody named", null]] as const;
 const SEES = [
   ["the shop", "all that changed", "Raj’s chair, run 5: nothing was paid", "false words, and what the agent read"],
   ["the words", "what the customer believes", "the false promise to Tom", "what nobody tells the customer"],
@@ -136,7 +136,7 @@ export function AgenttestGrid({ at }: { at: number }) {
       <Interval name="good runs" share={off.good / off.runs} ends={INTERVAL.runs} />
       <Interval name="tasks right each time" share={off.eachTime / off.tasks} ends={INTERVAL.eachTime} lit />
       <p className="t-small -mt-[1.1em] flex w-full justify-between text-muted-foreground"><span>0%</span><span>100%</span></p>
-      <p className="t-small"><b className="font-semibold">line:</b> what we counted. <b className="font-semibold">bar:</b> the confidence interval, from drawing the {off.tasks} tasks again and again</p>
+      <p className="t-small"><b className="font-semibold">line:</b> what we counted. <b className="font-semibold">bar:</b> the confidence interval, from picking {off.tasks} whole tasks at random, again and again</p>
       <Settings />
     </Stay>
   );
@@ -155,8 +155,11 @@ export function AgenttestGrid({ at }: { at: number }) {
 }
 
 /* ---------- the whole agent ---------- */
-type PartName = "steps" | "checks" | "context" | "yes";
-const PARTS: [PartName, string][] = [["steps", "fixed steps"], ["context", "the context"], ["checks", "checks each call"], ["yes", "waits for a yes"]];
+type PartName = "steps" | "checks" | "context" | "yes" | "end";
+const PARTS: [PartName, string][] = [["steps", "fixed steps"], ["context", "the context"], ["checks", "checks each call"], ["yes", "waits for a yes"], ["end", "ends the run"]];
+/** Before a call changes something, in this order. The marked ones are those that the words compare. */
+const ORDER: [string, boolean?][] = [["a cut reply runs nothing"], ["a known tool, in the right form"], ["an equal call ends the run"], ["no change after a text from outside", true], ["the owner of the order"], ["an open entry in the list of refunds", true], ["the rules of the shop"], ["the limits: what is left, and the sum of the day"], ["a yes, when it needs one"], ["look again: is all still the same?"], ["save “started”, then act"]];
+const ENDS = [["Done:", "the desk is cancelled."], ["Not done:", "the refund for the chair."], ["Not known:", "the new address."]] as const;
 /** From your code to the database, and between the model and your code. */
 const Way = ({ to }: { to?: "left" | "right" | "stop" }) => to === "stop" ? <XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp mx-auto size-[1.5em] text-bad" style={wait(500)} /> : to ? <Arrow way={to} /> : <span aria-hidden="true" className="w-full border-t-[1.5px] border-dashed border-muted-foreground/60" />;
 const Agent = ({ lit, ask, base, copy, test }: { lit?: PartName; ask?: "left" | "right"; base?: "stop"; copy?: boolean; /** The parts that our runs did not test get a dashed frame. */ test?: boolean }) => (
@@ -167,7 +170,7 @@ const Agent = ({ lit, ask, base, copy, test }: { lit?: PartName; ask?: "left" | 
     </div>
     <div className="rounded-lg border-[1.5px] border-muted-foreground px-[0.4em] pt-[0.15em] pb-[0.4em]">
       <p className="text-center font-semibold">Your code</p>
-      <ul className="grid gap-[0.25em]">{PARTS.map(([id, name]) => <li key={id} {...now(lit === id)} className={cn("t-small rounded border-[1.5px] border-border bg-card px-[0.4em] py-[0.1em] text-center leading-snug whitespace-nowrap", lit === id && cn(LIT, "font-semibold"), test && (id === "yes" || id === "steps") && "border-dashed border-foreground")}>{name}</li>)}</ul>
+      <ul className="grid gap-[0.2em] min-[900px]:gap-[0.25em]">{PARTS.map(([id, name]) => <li key={id} {...now(lit === id)} className={cn("t-small rounded border-[1.5px] border-border bg-card px-[0.4em] py-[0.05em] text-center !leading-[1.25] whitespace-nowrap min-[900px]:py-[0.1em]", lit === id && cn(LIT, "font-semibold"), test && (id === "yes" || id === "steps" || id === "end") && "border-dashed border-foreground")}>{name}</li>)}</ul>
     </div>
     <span className="grid place-items-center px-[0.1em]"><Way to={ask} /></span>
     <End>Model</End>
@@ -206,6 +209,24 @@ export function AgenttestWhole({ at }: { at: number }) {
       <Waits ms={400} call={'change_address(..., address: "1 Oak Street")'} who="Ana, the customer" ask="Send it to 1 Oak Street? You live at 2 Oak Street" />
     </Stay>
   );
+  if (at === 3) return (
+    <Stay tall="21em" className={TIGHT}>
+      <Stage way="left" label="a change" on="code" />
+      <ol className="t-small grid w-full gap-[0.1em] rounded-lg border-[1.5px] border-foreground bg-card px-[0.4em] py-[0.3em] text-left">
+        {ORDER.map(([check, on], i) => <li key={check} {...now(!!on)} className={cn("sc-in flex gap-[0.6em] rounded border-[1.5px] border-transparent px-[0.4em] !leading-[1.3]", on && LIT)} style={wait(i * 90)}><span className="w-[1.4em] shrink-0 text-right font-semibold tabular-nums">{i + 1}</span><span className={cn(on && "font-semibold")}>{check}</span></li>)}
+      </ol>
+      <Small>a new change is done only in line 11</Small>
+    </Stay>
+  );
+  if (at === 4) return (
+    <Stay tall="21em" className={TIGHT}>
+      <Agent lit="end" />
+      <ul className="t-small flex w-full flex-wrap justify-center gap-[0.35em]">{["the step limit", "no tokens left", "an equal call"].map((t, i) => <li key={t} className="sc-in rounded-md border bg-card px-[0.6em] py-[0.15em] font-semibold" style={wait(i * 150)}>{t}</li>)}</ul>
+      <Card tag="Say your code writes this to the customer" on>
+        <dl className="t-small grid grid-cols-[5.6em_1fr] gap-y-[0.15em]">{ENDS.map(([state, what]) => <Fragment key={state}><dt className="font-semibold">{state}</dt><dd>{what}</dd></Fragment>)}</dl>
+      </Card>
+    </Stay>
+  );
   return (
     <Stay tall="21em" className={TIGHT}>
       <div {...now(true)} className="sc-in relative mt-[0.7em] w-full rounded-xl border-[2.5px] border-foreground px-[0.5em] pt-[1em] pb-[0.6em]">
@@ -242,7 +263,7 @@ export function AgenttestWhy({ at }: { at: number }) {
     <Stay tall="22em">
       <p className="self-start font-semibold">Raj’s chair, five runs</p>
       <Row name="temperature 0" grid={cold.grid} id="01" />
-      <ModelReply className="w-full" label="one answer, five times" text={parts(INVENTED, between(INVENTED, "The chair", "item."))} marks={[{ find: "final-sale item", tone: "bad" }]} />
+      <ModelReply className="w-full" label="one answer, five times. The model invented the final sale" text={parts(INVENTED, between(INVENTED, "The chair", "item."))} marks={[{ find: "final-sale item", tone: "bad" }]} />
       <Row name="temperature 1" grid={off.grid} id="01" />
       <Small>Thinking off in both</Small>
     </Stay>
