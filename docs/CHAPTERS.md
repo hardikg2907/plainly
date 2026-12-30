@@ -181,3 +181,5 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 A check that you did by hand twice belongs into one of these commands.
 
 **Measurements** use a small model on the own machine, in Ollama: `qwen3.5:2b` for answers and `embeddinggemma` for embeddings. Start Ollama for the measurement, and stop it after it. Nobody measures with a paid service. Each script in `scripts/` writes a file in `src/data/`, and says in its first lines how to run it. It keeps the answers of the model in that file, and asks the model again only with `--ask`. So everybody can run it with Ollama off and get the same file. Large downloads go to `~/.cache/plainly-measure/<name>/`.
+
+The agent lessons are the exception: their raw answers are not in the repo. `scripts/agents_runs/README.md` says how to repeat those runs in the shop of `scripts/agents_shop/`, and where their measure scripts read the answers.
