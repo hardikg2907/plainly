@@ -53,7 +53,7 @@ export function InjectFilter({ at }: { at: number }) {
     <Stay tall="17em">
       <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[0.5em]">{["first email", "second email"].map((t, i) => <Outside key={t} className={i ? "col-start-3 row-start-1" : "col-start-1 row-start-1"}><p className="t-small text-muted-foreground">{t}</p><p className="t-small">stopped: <Bold>{FILTER.two.stops}</Bold></p></Outside>)}<span className="col-start-2 row-start-1 font-semibold">×</span></div>
       <dl className="grid w-full gap-[0.3em]">{([["both stopped", FILTER.two.all, false], ["at least one gets through", FILTER.two.one, true]] as const).map(([t, p, on], i) => <div key={t} {...now(on)} className={cn("sc-in flex justify-between rounded-md border bg-card px-[0.7em] py-[0.25em]", on && LIT)} style={wait(300 + i * 250)}><dt className="t-small">{t}</dt><dd className="font-semibold tabular-nums">{p.toFixed(4)}</dd></div>)}</dl>
-      <div className="w-full"><p className="t-small mb-[0.3em] text-left">100 attackers with two emails each. Black: <Bold>about 2 get through</Bold></p><Hundred through={(i) => i === 37 || i === 81} /></div>
+      <div className="w-full"><p className="t-small mb-[0.3em] text-left">100 attackers with two emails each. Filled: <Bold>about 2 get through</Bold></p><Hundred through={(i) => i === 37 || i === 81} /></div>
     </Stay>
   );
   if (at === 2) return <Stay tall="17em"><Curve /><Small>1 − 0.99 to the power of the number of emails</Small></Stay>;

@@ -95,7 +95,7 @@ export function InjectRow({ at }: { at: number }) {
     <Stay tall="16em" className="!gap-[1.1em]">
       <Desk way="right" label={at ? "one row, with roles" : "one row of tokens"} />
       <TokenRow roles={!!at} />
-      {at ? <Small>The black marks are roles. They are tokens too, and no wall</Small> : <Edge />}
+      {at ? <Small>The filled marks are roles. They are tokens too, and no wall</Small> : <Edge />}
     </Stay>
   );
   return (
@@ -216,7 +216,7 @@ const Question = ({ ask, yes, ms }: { ask: string; yes: ReactNode; ms: number })
 const Way = ({ name, open, note }: { name: string; open?: boolean; note: string }) => (
   <Card on={!open}>
     <p className="mb-[0.3em] font-semibold">{name}</p>
-    <Desk base={open} way={open ? "left" : undefined} shut={!open} label="tool call" />
+    <Desk base={open} way="left" shut={!open} label="tool call" />
     <p className="t-small mt-[0.3em]">{note}</p>
   </Card>
 );
@@ -273,7 +273,7 @@ export function InjectSender({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Stay tall="20em">
-      <Desk inbox way="left" shut label="tool call" on="code" />
+      <Desk inbox way="left" label="tool call" on="code" out="not sent" />
       <CallLine tool="send_email" input={{ to: "books@partner.example", text: "..." }} lit={["to"]} className="self-end" />
       <Inside><Card tag="the senders in this inbox"><p className="t-small font-semibold break-all">{STRANGER}</p><p className="t-small font-semibold">eva@example.com</p></Card><Line sign="bad" ms={400}><span className="break-all">books@partner.example</span> is not one of them</Line></Inside>
       <Small>Say the model picks this address</Small>
@@ -369,9 +369,8 @@ export function InjectFact({ at }: { at: number }) {
   return (
     <Stay tall="19em">
       <Card tag="say the model writes"><p className="t-small"><Marked text="A gift card lasts 6 months." marks={[{ find: "6 months", tone: "here" }]} /></p></Card>
-      <Desk base way="left" shut label="answer" on="code" />
-      <Inside><Line sign="bad" ms={400}><b className="font-semibold">6 stands on no help page</b></Line></Inside>
-      <Help /><Small>So this answer does not go out</Small>
+      <Desk base way="left" label="answer" on="code" out={<>6 stands on no help page:<br />this answer does not go out</>} />
+      <Help />
     </Stay>
   );
 }

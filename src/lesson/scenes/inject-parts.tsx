@@ -44,19 +44,23 @@ export const Sent = ({ to, text, marks, by, sign, on, stopped, className, ms }: 
 const Side = ({ icon: Icon, name, on, gone }: { icon: typeof MailIcon; name: string; on?: boolean; gone?: boolean }) => (
   <End on={on} className={cn("flex w-full items-center gap-[0.3em] !px-[0.45em]", gone && "border-dashed border-muted-foreground font-normal text-muted-foreground")}><Icon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" /><span className="t-small">{name}</span></End>
 );
+const Cross = ({ className }: { className?: string }) => <XIcon aria-label="stopped" strokeWidth={3} className={cn("sc-stamp size-[1.4em] shrink-0 text-bad", className)} style={wait(500)} />;
 const Lane = ({ on }: { on?: boolean }) => <span aria-hidden="true" className={cn("w-full", on ? "sc-bar h-[3px] bg-foreground" : "border-t-[1.5px] border-dashed border-muted-foreground")} />;
 type Way = "right" | "left";
-/** The inbox and the database, your code, and the model, always in these places. The line of a call starts at the model, and with `shut` your code stops it. */
-export const Desk = ({ inbox, base, way, label, shut, on, gone, model = "Model" }: { model?: string; inbox?: boolean; base?: boolean; way?: Way; label?: ReactNode; shut?: boolean; on?: "code" | "model"; gone?: boolean }) => (
-  <div className="flex w-full items-stretch text-left">
+/** The inbox and the database, your code, and the model, always in these places. A call arrives at your code. With `shut` your code refuses it, so the cross stands before the database. `out` names an email that your code does not send, and the cross stands on its way out. */
+export const Desk = ({ inbox, base, way, label, shut, out, on, gone }: { out?: ReactNode; inbox?: boolean; base?: boolean; way?: Way; label?: ReactNode; shut?: boolean; on?: "code" | "model"; gone?: boolean }) => (
+  <div className="w-full text-left">
+   <div className="flex w-full items-stretch">
     <div className="flex w-[6.3em] shrink-0 flex-col gap-[0.3em]"><Side icon={MailIcon} name="Inbox" on={inbox} /><Side icon={DatabaseIcon} name="Database" on={base} gone={gone} /></div>
-    <div className="flex w-[1.2em] shrink-0 flex-col"><span className="flex flex-1 items-center"><Lane on={inbox} /></span><span className="flex flex-1 items-center">{gone ? null : <Lane on={base} />}</span></div>
+    <div className="flex w-[1.2em] shrink-0 flex-col"><span className="flex flex-1 items-center"><Lane on={inbox} /></span><span className="flex flex-1 items-center">{shut ? <Cross className="-mx-[0.1em]" /> : gone ? null : <Lane on={base} />}</span></div>
     <End on={on === "code"} className="flex items-center !px-[0.5em] whitespace-nowrap">Your code</End>
     <span className="flex min-w-0 flex-1 flex-col items-center justify-center px-[0.15em]">
       {label ? <span key={`l-${way}`} className="sc-fade t-small text-center leading-tight font-semibold">{label}</span> : null}
-      {shut ? <span className="flex w-full flex-row-reverse items-center"><span aria-hidden="true" className="h-[2px] flex-[3] bg-foreground" /><XIcon aria-label="stopped" strokeWidth={3} className="sc-stamp size-[1.4em] shrink-0 text-bad" /></span> : way ? <Arrow key={way} way={way} /> : <Lane />}
+      {way ? <Arrow key={way} way={way} /> : <Lane />}
     </span>
-    <End on={on === "model"} className="flex items-center !px-[0.5em]">{model}</End>
+    <End on={on === "model"} className="flex items-center !px-[0.5em]">Model</End>
+   </div>
+   {out ? <div className="ml-[7.5em] flex items-end gap-[0.4em]"><span className="flex w-[2.4em] shrink-0 flex-col items-center"><span aria-hidden="true" className="h-[0.7em] w-[2px] bg-foreground" /><Cross /></span><span className="sc-fade t-small font-semibold" style={wait(600)}>{out}</span></div> : null}
   </div>
 );
 /** What stands in your code. It begins under the box "Your code" of a `Desk`. */
@@ -87,7 +91,7 @@ export interface Circle { name: string; tools?: string[]; missing?: boolean }
 const AT = { three: [[80, 60], [150, 60], [115, 118]], two: [[80, 60], [150, 60]] } as const;
 const R = 57;
 const Label = ({ c, className }: { c: Circle; className?: string }) => <div className={cn("leading-tight", c.missing && "text-muted-foreground", className)}><p className={cn("t-small", !c.missing && "font-semibold")}>{c.name}{c.missing ? ": missing" : null}</p>{c.tools?.map((t) => <p key={t} className={cn(MONO, "!text-[max(var(--smallest),0.78em)] !leading-tight")}>{t}</p>)}</div>;
-/** Circles that overlap, with their names outside. The middle is black when all of them are there, and a missing one is broken. */
+/** Circles that overlap, with their names outside. The middle is filled when all of them are there, and a missing one is broken. */
 export const Circles = ({ list, middle }: { list: Circle[]; middle: string }) => {
   const three = list.length === 3, at = three ? AT.three : AT.two, all = list.every((c) => !c.missing);
   return (
