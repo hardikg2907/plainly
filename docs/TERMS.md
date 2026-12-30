@@ -277,4 +277,5 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | MCP server, MCP client, host | `mcp`: the program that offers tools, the part of an app that talks to one server, and the app around it | connector, plugin |
 | stdio | `mcp`: an app starts a server as a program, and they talk over its standard input and output | |
 | JSON-RPC, OAuth | `mcp`, popovers | |
+| access token | `mcp`: the key that an app gets for a user at the login, and sends with each request | token (alone, as a token is a piece of text for the model) |
 | rug pull | `mcp`: a server changes a tool after you allowed it | |

@@ -2,22 +2,22 @@ import type { Round } from "../types";
 
 export const round: Round = [
   {
-    ask: "You compare each tool’s description with what a person allowed. Is an update of a server safe now?", ok: 2,
+    ask: "You want to run a local MCP server that somebody else wrote. How do you limit what it can reach?", ok: 2,
     options: [
-      { text: "Yes, as each change of the server changes a description", why: "A change in the code can leave each description as it is. Then your check finds nothing." },
-      { text: "Yes, when you also compare the schemas of all tools", why: "The schema says which values come in. It says nothing about what the code then does with them." },
-      { text: "No, as code can change and text stay the same", why: "Your app gets the definitions, and never the code. Only reading the change shows what is new in it." },
+      { text: "A rule in the system prompt that forbids it to read your files", why: "The server is a program, and reads no system prompt. A rule for the model does not stop its code." },
+      { text: "A check of its descriptions each time before it starts", why: "Descriptions say what the tools are for. They do not limit what the program opens." },
+      { text: "A container with its files only, and its own key", why: "The program can open only what the container holds, and the key allows only what its job needs." },
     ],
-    strong: "No. My check sees the text that the model reads, and not the code. So I keep a version that I have read, and I read each change before I update. I also give the server only the rights that it needs.",
+    strong: "I run it in a container that holds only the files that it needs. I give it a key of its own with few rights. That does not stop a bad line inside those rights, so I still choose the maker and read updates.",
   },
   {
     ask: "The server is a remote one, run by a vendor. What changes now?", ok: 0,
     options: [
-      { text: "You can’t pin it, so you must trust the vendor", why: "The code runs at the vendor, and changes when they want. What you read last month says nothing about today." },
-      { text: "Nothing, as you fix the version in your package file", why: "Your file fixes the client library. The code of a remote server is not in your project." },
+      { text: "You can’t keep an old version, so you trust or leave", why: "The code runs at the vendor, and changes when they want. What you read last month says nothing about today." },
+      { text: "Nothing, as you set the version in your package file", why: "Your file sets the version of the client library. The code of a remote server is not in your project." },
       { text: "The risk goes away, as no code of theirs runs on your computer", why: "Their code can’t read your files. It still gets your calls, and its descriptions still go into your prompt." },
     ],
-    strong: "I can’t pin it, so I ask whether I trust the vendor with the data of these calls. I check their tool definitions for changes, give the login only the rights that are needed, and keep actions behind my own approval.",
+    strong: "I can’t keep an old version of it, so I ask whether I trust the vendor with the data of these calls. I check their tool definitions for changes, give the login only the rights that are needed, and keep actions behind my own approval.",
   },
   {
     ask: "A server that you trust offers 40 tools, and your app needs two of them. What do you do?", ok: 1,
