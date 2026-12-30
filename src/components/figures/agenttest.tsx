@@ -17,11 +17,11 @@ export const large = (
         {ROWS.map((row, r) => { const x = LEFT + c * GAP, y = TOP + r * GAP, full = !row.includes("0"); return <g key={r}><rect x={x} y={y} width="24" height="24" rx="4" className={full ? line : undefined} /><path d={row[c] === "1" ? tick(x, y) : cross(x, y)} strokeWidth="2" className={full ? line : undefined} /></g>; })}
       </g>
     ))}
-    <g data-n="count">{ROWS.map((row, r) => (row.includes("0") ? null : <path key={r} d={`M264 ${TOP + r * GAP + 12}h40M297 ${TOP + r * GAP + 5}l7 7-7 7`} strokeWidth="1.8" className={line} />))}</g>
+    <g data-n="count"><path d={`M258 ${TOP + GAP + 12}h14v${2 * GAP}h-14M272 ${TOP + 2 * GAP + 12}h12`} strokeWidth="1.8" className={line} /><path d="M295 87a9.5 9.5 0 1 1 17 6L294.5 109h19" strokeWidth="3" className={line} /></g>
   </>
 );
 
-// The five runs of all tasks arrive one after the other. Then the rows that are right each time get their frame.
+// The five runs of all tasks arrive one after the other. Then the rows that are right each time get their frame, and are counted: 2.
 export const moves: Move[] = [
   ...[0, 1, 2, 3, 4].map((c): Move => ({ n: `run${c}`, k: [{ transform: "translateY(-12px)", opacity: 0 }, { transform: "none", opacity: 1 }], ms: 260, at: c * 230, ease: OUT })),
   { n: "full", k: [{ transform: "scaleX(0)", opacity: 0.4 }, { transform: "none", opacity: 1 }], ms: 520, at: 1300, ease: IN_OUT, from: "0 50%" },
