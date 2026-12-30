@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, FileTextIcon, UserIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, DatabaseIcon, FileTextIcon, UserIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Closing } from "./agent-parts";
@@ -7,10 +7,10 @@ import { End } from "./api-parts";
 import { Small } from "./json-parts";
 import { Message, ModelReply, Unread } from "./reply-parts";
 import { now, range, wait } from "./shapes";
-import { Arrow, Chat, DatabaseBox, NoAnswer, SignIcon, Stage, Stay } from "./tool-parts";
+import { Arrow, Chat, NoAnswer, SignIcon, Stay } from "./tool-parts";
 import answers from "../../data/workflow.json";
 import { ALONE, CACHED, COUNT, GROUP, HAND, LATER, PICKS, QUESTIONS, ROUTERS, STUDY, TEAM, TOGETHER } from "./workflow.data";
-import { Check, Code, LIT, Map, type MapProps, marks, OFF, Row, TIGHT } from "./workflow-parts";
+import { Back, Check, Code, LIT, Link, Map, type MapProps, marks, OFF, rights, Row, TIGHT } from "./workflow-parts";
 
 const { late, lateSteps, chairs, two, both, parcel, misread } = PICKS;
 const n = (x: number) => x.toLocaleString("en-US");
@@ -38,11 +38,11 @@ export function WorkflowShapes({ at }: { at: number }) {
   if (at === 1) return (
     <Stay tall="24em">
       <Message>{misread.message}</Message>
-      <Flow parts={[{ text: <span className="inline-flex items-center gap-[0.3em]"><span>the model reads: a new address</span><SignIcon sign="bad" /></span>, on: true }, { text: "your code asks the rule" }, { text: "your code answers" }]} />
+      <Flow parts={["the model reads: a new address", "your code asks the rule", "your code answers"].map((t, i) => ({ text: <span className="inline-flex items-center gap-[0.2em]"><span>{t}</span><SignIcon sign="bad" /></span>, on: !i }))} />
       <Closing text={`${misread.answer.split(". ")[0]}. ...`} />
       <p className="self-start font-semibold">{QUESTIONS.all} plain questions, right:</p>
-      <Row name="the workflow" count={`${QUESTIONS.steps} of ${QUESTIONS.all}`} cols={QUESTIONS.all!} list={marks(QUESTIONS.steps!, QUESTIONS.all!, "ok")} on />
-      <Row name="the agent with the rule in code" count={`${QUESTIONS.agent} of ${QUESTIONS.all}`} cols={QUESTIONS.all!} list={marks(QUESTIONS.agent!, QUESTIONS.all!, "ok")} />
+      <Row name="the workflow" count={`${QUESTIONS.steps} of ${QUESTIONS.all}`} cols={QUESTIONS.all!} list={rights(QUESTIONS.steps!, QUESTIONS.all!)} on />
+      <Row name="the agent with the rule in code" count={`${QUESTIONS.agent} of ${QUESTIONS.all}`} cols={QUESTIONS.all!} list={rights(QUESTIONS.agent!, QUESTIONS.all!)} />
       <Small>{OFF}</Small>
     </Stay>
   );
@@ -66,7 +66,8 @@ export function WorkflowShapes({ at }: { at: number }) {
   if (at === 4) return (
     <Stay tall="24em">
       <p className="font-semibold">say 40 contracts</p>
-      <div className="grid w-full grid-cols-10 gap-x-[0.3em] gap-y-[0.25em]">{range(40).map((i) => <span key={i} className="sc-in grid place-items-center" style={wait(100)}><FileTextIcon aria-hidden="true" strokeWidth={1.6} className="size-[1.4em]" /><ArrowDownIcon aria-hidden="true" strokeWidth={2.4} className="size-[0.7em]" /></span>)}</div>
+      <div className="grid w-full grid-cols-10 gap-[0.35em] rounded-lg border-[1.5px] border-foreground bg-card px-[0.6em] py-[0.5em]">{range(40).map((i) => <span key={i} className="grid place-items-center"><FileTextIcon aria-hidden="true" strokeWidth={1.6} className="size-[1.4em]" /></span>)}</div>
+      <Down />
       <Box on className="w-full">40 calls of the model, <b className="font-semibold">all at the same time</b></Box>
       <Down />
       <div className="t-small w-full rounded-lg border bg-card px-[0.8em] py-[0.35em] text-left"><p className="text-muted-foreground">your code joins the 40 dates in one table</p>{["contract 1", "contract 2", "..."].map((t) => <p key={t} className="flex justify-between"><span>{t}</span>{t === "..." ? null : <span>its end date</span>}</p>)}</div>
@@ -74,13 +75,16 @@ export function WorkflowShapes({ at }: { at: number }) {
   );
   if (at === 5) return (
     <Stay tall="24em">
-      <Message>say an angry customer</Message>
+      <Message>say “This is the third time!”</Message>
       <div className="relative grid w-full gap-[0.35em] pr-[6.4em]">
         <Box className="font-semibold">the model writes an answer</Box><Down />
-        <Box on className="font-semibold" ms={250}>another call checks it with your rules for the tone</Box><Down />
+        <Box on className="font-semibold" ms={250}>another call checks it with your rules for the tone</Box>
+        <Back side="right" className="right-[5.1em]" />
+        <p className="sc-in t-small absolute top-1/2 right-0 w-[4.6em] -translate-y-1/2 text-left leading-snug" style={wait(500)}>say <b className="font-semibold">“too cold”</b><br />at most 2 times</p>
+      </div>
+      <div className="grid w-full gap-[0.35em] pr-[6.4em]">
+        <p className="t-small flex items-center justify-center gap-[0.4em]"><ArrowDownIcon aria-hidden="true" strokeWidth={2.2} className="size-[1.3em]" />good, or after 2 times</p>
         <Box className="font-semibold" ms={700}>it goes to the customer</Box>
-        <span aria-hidden="true" className="sc-fade absolute top-[0.9em] right-[4.9em] h-[5.2em] w-[1.5em] rounded-r-lg border-y-[2px] border-r-[2px] border-foreground" style={wait(400)} /><span aria-hidden="true" className="absolute top-[0.6em] right-[6.1em] h-[0.7em] w-[0.5em] bg-foreground [clip-path:polygon(100%_0,100%_100%,0_50%)]" />
-        <p className="sc-in t-small absolute top-[1.9em] right-0 w-[4.6em] text-left leading-snug" style={wait(500)}>say <b className="font-semibold">“too cold”</b><br />at most 2 times</p>
       </div>
     </Stay>
   );
@@ -102,23 +106,33 @@ export function WorkflowShapes({ at }: { at: number }) {
 /* ---------- several agents ---------- */
 const HEAPS = ["reviews", "repair reports", "emails"];
 const Sheet = () => <span className="block w-[3.6em] rounded border bg-card px-[0.4em] py-[0.35em]"><Unread n={2} /></span>;
-const Lead = ({ children }: { children?: ReactNode }) => <Box on className="mx-auto w-[14em] max-w-full"><b className="font-semibold">the lead</b>{children}</Box>;
+/** What one agent has read so far, as a frame with its parts. */
+const Context = ({ name, parts, on }: { name: string; parts: string[]; on?: boolean }) => (
+  <div {...now(!!on)} className={cn("w-full rounded-lg border-[1.5px] bg-card px-[0.4em] pt-[0.2em] pb-[0.4em]", on && LIT)}>
+    <p className="t-small font-semibold">{name}</p>
+    <div className={cn("mt-[0.15em] grid gap-[0.25em]", on ? "grid-cols-1" : "grid-cols-4")}>{parts.map((p, i) => <span key={i} className={cn("t-small grid place-items-center rounded border bg-card px-[0.2em] leading-tight", !i && "border-foreground font-semibold")}>{p}</span>)}</div>
+  </div>
+);
+const WRONG: { find: string; tone: "bad" }[] = ["4.90 euros", "10.90 euros", "6.00"].map((find) => ({ find, tone: "bad" }));
 const FIRST = "What does a customer pay for the delivery of a chair for 180 euros to Norway, and at the border?";
+/** Both pictures keep each thing in its place. The line in the middle belongs to the lead. */
 const Both = ({ repaired }: { repaired?: boolean }) => (
-  <div className="grid w-full gap-[0.35em]">
+  <div className="grid w-full gap-[0.5em]">
     <Message>say “I move on Friday, to 9 Mill Street, Oslo.”</Message>
-    {repaired ? <Lead><p>decides alone</p></Lead> : <Box className="mx-auto w-[14em] max-w-full font-semibold">the lead</Box>}
-    <div className="grid grid-cols-2 gap-[0.8em]">
-      {([["subagent 1", "change_address(...)", "reads when Ana moves"], ["subagent 2", "cancel_order(...)", "reads when the desk comes"]] as const).map(([name, call, reads], i) => (
-        <div key={name} className="grid content-start place-items-center gap-[0.35em]">
-          {repaired ? <span className="t-small flex items-center gap-[0.3em] font-semibold"><ArrowUpIcon aria-hidden="true" strokeWidth={2.4} className="size-[1.1em]" />a short text</span> : <Down />}
-          <Box className="w-full"><b className="font-semibold">{name}</b><p>{repaired ? reads : <Code>{call}</Code>}</p></Box>
-          {repaired ? null : <span className="sc-fade grid place-items-center" style={wait(300 + i * 300)}><Down /></span>}
-        </div>
-      ))}
+    <div className="w-full">
+      <Box on={repaired} className="mx-auto grid min-h-[3.3em] w-[14em] max-w-full place-items-center content-center"><b className="font-semibold">the lead</b>{repaired ? <p>decides alone</p> : null}</Box>
+      <div className="grid grid-cols-[minmax(0,1fr)_1.4em_minmax(0,1fr)]">
+        <span className={cn("relative col-start-2 row-span-3 row-start-1", !repaired && "invisible")}><Link on ms={500} className="h-full max-[899px]:h-full" /></span>
+        {([["subagent 1", "change_address(...)", "reads when Ana moves", "col-start-1"], ["subagent 2", "cancel_order(...)", "reads when the desk comes", "col-start-3"]] as const).map(([name, call, reads, col], i) => (
+          <Fragment key={name}>
+            <span className={cn("t-small row-start-1 flex h-[1.9em] items-center justify-center gap-[0.3em]", col)}>{repaired ? <ArrowUpIcon aria-hidden="true" strokeWidth={2.4} className="size-[1.1em]" /> : <ArrowDownIcon aria-hidden="true" strokeWidth={2.4} className="size-[1.1em]" />}{repaired ? "a short text" : "a task"}</span>
+            <Box className={cn("row-start-2 min-h-[4.6em] !px-[0.2em]", col)}><b className="font-semibold">{name}</b><p>{repaired ? reads : <Code>{call}</Code>}</p></Box>
+            <span className={cn("row-start-3 h-[1.9em]", col)}>{repaired ? (i ? <span className="t-small sc-in grid h-full place-items-center leading-tight" style={wait(500)}>the lead makes one call</span> : null) : <Link on ms={300 + i * 300} className="h-full max-[899px]:h-full" />}</span>
+          </Fragment>
+        ))}
+      </div>
+      <Box on className="w-full"><b className="flex items-center justify-center gap-[0.35em] font-semibold"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" />Database: Ana’s desk</b><p className="flex items-center justify-center gap-[0.35em]"><SignIcon sign={repaired ? "ok" : "bad"} />{repaired ? "one change" : "a new address, and cancelled"}</p></Box>
     </div>
-    {repaired ? <div className="sc-in flex items-center justify-center gap-[0.4em]" style={wait(400)}><span className="t-small">the lead makes one call</span><Down className="!mx-0" /></div> : null}
-    <div className="flex items-center justify-center gap-[0.6em]"><DatabaseBox /><span {...now(true)} className="t-small flex items-center gap-[0.35em] font-semibold"><SignIcon sign={repaired ? "ok" : "bad"} />{repaired ? "one change for Ana’s desk" : "Ana’s desk: a new address, and cancelled"}</span></div>
   </div>
 );
 export function WorkflowTeam({ at }: { at: number }) {
@@ -133,17 +147,16 @@ export function WorkflowTeam({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Stay tall="22em">
-      <Lead><p>reads three short texts</p></Lead>
-      <div className="grid w-full grid-cols-3 gap-[0.6em]">
-        {HEAPS.map((h, i) => (
-          <div key={h} className="grid place-items-center gap-[0.25em]">
-            <span className="sc-in t-small flex items-center gap-[0.2em] font-semibold" style={wait(700 + i * 150)}><ArrowUpIcon aria-hidden="true" strokeWidth={2.4} className="size-[1.1em]" />short text</span>
-            <Box on className="w-full"><b className="font-semibold">subagent</b><p>own context</p></Box>
-            <ArrowUpIcon aria-hidden="true" strokeWidth={2.2} className="size-[1.1em]" />
-            <div className="grid w-full place-items-center gap-[0.2em] rounded-lg border bg-panel px-[0.3em] py-[0.4em]"><p className="t-small font-semibold">{h}</p><Sheet /><Sheet /><Sheet /></div>
+      <Context name="the lead" parts={["the question", "short text", "short text", "short text"]} />
+      <div className="grid w-full grid-cols-3 gap-[0.5em]">
+        {["review", "report", "email"].map((text, i) => (
+          <div key={text} className="grid content-start gap-[0.35em]">
+            <div className="t-small grid place-items-center leading-snug"><span className="flex items-center gap-[0.2em]"><ArrowDownIcon aria-hidden="true" strokeWidth={2.4} className="size-[1.1em]" />a task</span><span className="sc-in flex items-center gap-[0.2em] font-semibold" style={wait(700 + i * 150)}><ArrowUpIcon aria-hidden="true" strokeWidth={2.4} className="size-[1.1em]" />a short text</span></div>
+            <Context on name="subagent" parts={["its task", text, text, text]} />
           </div>
         ))}
       </div>
+      <Small>Each frame is one context.</Small>
     </Stay>
   );
   if (at === 2) return (
@@ -151,20 +164,23 @@ export function WorkflowTeam({ at }: { at: number }) {
       <Box className="w-full !py-[0.15em] text-left">the task: “{FIRST}”</Box>
       <Page page={answers.teamPages[0]!} only={["Standard shipping"]} />
       <Page page={answers.teamPages[1]!} only={["Customs"]} />
-      <ModelReply label="the short text of the subagent" text={TEAM.first} marks={[{ find: "4.90 euros", tone: "bad" }, { find: "10.90 euros", tone: "bad" }]} />
+      <ModelReply label="the short text of the subagent" text={TEAM.first} marks={WRONG} />
       <Small>{OFF}</Small>
     </Stay>
   );
   if (at === 3) return (
     <Stay tall="22em">
-      <ModelReply className="self-start" label="the short text of the subagent" text={TEAM.first} marks={[{ find: "4.90 euros", tone: "bad" }, { find: "10.90 euros", tone: "bad" }]} />
-      <Down />
-      <p className="font-semibold">your code: does each number stand on a page?</p>
-      <div className="grid w-full grid-cols-2 gap-[0.7em]">
-        <Box on className="grid gap-[0.2em]"><b className="text-[1.3em] font-semibold">10.90</b><span>on no page</span><span className="font-semibold">goes back to the subagent</span></Box>
-        <Box className="grid gap-[0.2em]" ms={300}><b className="text-[1.3em] font-semibold">4.90</b><span>on a page, for orders below 50 euros</span><span className="font-semibold">not found by this check</span></Box>
+      <div className="relative grid w-full gap-[0.45em] pl-[1.7em]">
+        <ModelReply className="!w-full" label="the subagent wrote" text={TEAM.first} marks={WRONG} />
+        <Down />
+        <p className="font-semibold">your code: does each number stand on a page?</p>
+        <div className="grid w-full grid-cols-2 gap-[0.6em]">
+          <Box on className="grid content-start gap-[0.2em]"><b className="text-[1.3em] font-semibold">10.90</b><span>on no page</span><span className="font-semibold">back to the subagent</span></Box>
+          <Box className="grid content-start gap-[0.2em]"><b className="text-[1.3em] font-semibold">4.90</b><span>on a page, for orders below 50 euros</span><span className="flex items-center justify-center gap-[0.3em] font-semibold"><SignIcon sign="bad" />the check lets it pass</span></Box>
+        </div>
+        <Back side="left" />
       </div>
-      <Down /><Box className="w-[14em] font-semibold">the lead</Box>
+      <div className="grid w-full place-items-center pl-[1.7em]"><p className="t-small flex items-center gap-[0.4em]"><Link className="!mx-0" />only when each number is on a page</p><Box className="w-[14em] border-dashed border-foreground font-semibold">the lead</Box></div>
     </Stay>
   );
   return <Stay tall="22em"><Both repaired={at === 5} /></Stay>;
@@ -177,24 +193,31 @@ export function WorkflowWhole({ at }: { at: number }) {
   const mia = at < 3, last = at === 4;
   const map: MapProps = {
     router: { state: at === 0 ? "on" : "idle", text: last ? "sorts each message" : mia ? at === 2 ? "the only call of the model" : "one wish: a refund" : "two wishes" },
-    steps: { state: at === 2 || last ? "on" : "idle", text: last ? <b className="font-semibold">Can I write down the steps?</b> : mia && at > 0 ? at === 2 ? "write the answer" : <><Code>refund, D-58341, headphones</Code><p>find Mia’s order</p></> : "your code holds the steps" },
+    steps: { state: at === 2 || last ? "on" : "idle", text: last ? <b className="font-semibold">Can I write down the steps?</b> : mia && at > 0 ? at === 2 ? "write the answer" : "D-58341, headphones" : "your code holds the steps" },
     agent: { state: last ? "on" : "idle", text: last ? <b className="font-semibold">what is left</b> : mia ? "the model chooses" : <Code>cancel_order(...)</Code> },
     rule: { state: at === 1 || at === 3 || last ? "on" : "idle", ...(last ? { text: <b className="font-semibold">Can I write down the rule?</b> } : at === 1 || at === 2 ? { text: "day 15 of 14", sign: "bad" } : at === 3 ? { text: "still being packed", sign: "ok" } : { text: "does the shop allow it?" }) },
     base: { text: at === 3 ? "D-67409 is cancelled" : at === 1 || at === 2 ? "no money moves" : undefined },
   };
-  const chat = last ? null : mia ? <Chat name="Mia" className={NARROW}><Message>{late.message}</Message>{at === 2 ? <Closing text={lateSteps.answer} /> : <div className="flex flex-col max-[899px]:hidden"><NoAnswer /></div>}</Chat>
-    : <Chat name="Ana" className={NARROW}><Message>{both.message}</Message><ModelReply label="our agent, thinking off, temperature 0" text={both.answer} /></Chat>;
+  const answer = at === 2 ? <><Closing text={lateSteps.answer} /><Small className="self-center min-[900px]:hidden">{OFF}</Small></> : at === 3 ? <ModelReply label="our agent, thinking off, temperature 0" text={both.answer} /> : null;
+  // On a phone, the message stands over the map and the answer under it, as it comes last.
   return (
-    <div data-stay className="mx-auto grid min-h-[40vh] w-full max-w-[50em] content-start items-start gap-[0.35em] min-[900px]:min-h-[min(17em,48vh)] min-[900px]:text-[1.35em] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:gap-[2em]">
-      <div className="grid gap-[0.35em] min-[900px]:gap-[0.6em]">{chat ?? <p className="text-left font-semibold max-[899px]:hidden">Ask at each place, before you build:</p>}</div>
+    <div data-stay className="mx-auto grid min-h-[40vh] w-full max-w-[50em] content-start items-start min-[900px]:min-h-[min(17em,48vh)] min-[900px]:text-[1.35em] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:gap-[2em]">
+      <div className="grid gap-[0.6em]">
+        {last ? <p className="text-left font-semibold max-[899px]:hidden">Ask at each place, before you build:</p> : <Chat name={mia ? "Mia" : "Ana"} className={NARROW}><Message>{(mia ? late : both).message}</Message><div className="flex flex-col max-[899px]:hidden">{answer ?? <NoAnswer />}</div></Chat>}
+        {at === 2 ? <Small className="max-[899px]:hidden">{OFF}</Small> : null}
+      </div>
       <Map flat {...map} way={last ? "both" : mia ? "steps" : "agent"} to={at === 0 ? "way" : "base"} room="4.4em" />
+      {answer ? <div className="mt-[0.15em] flex flex-col min-[900px]:hidden">{answer}</div> : null}
     </div>
   );
 }
 
 /* ---------- which shape first ---------- */
 const STAIR = ["plain code", "one call", "fixed steps", "one agent", "several agents"];
-const Lane = ({ steps, broken, stops }: { steps: string[]; broken?: number; stops?: boolean }) => <div className="flex w-full items-center gap-[0.2em]">{steps.map((s, i) => <Fragment key={i}>{i ? <ArrowRightIcon aria-hidden="true" className="size-[0.8em] shrink-0" /> : null}<Box className={cn("min-w-0 !px-[0.35em]", broken === i ? LIT : stops && broken !== undefined && i > broken && cn(DASHED, "bg-transparent"))}><span className="flex items-center gap-[0.2em]">{s}{broken === i ? <SignIcon sign="bad" /> : null}</span></Box></Fragment>)}</div>;
+const Lane = ({ steps, broken }: { steps: string[]; broken?: number }) => <div className="flex w-full items-center gap-[0.2em]">{steps.map((s, i) => <Fragment key={i}>{i ? <ArrowRightIcon aria-hidden="true" className="size-[0.8em] shrink-0" /> : null}<Box className={cn("min-w-0 !px-[0.35em]", broken === i && LIT)}><span className="flex items-center gap-[0.2em]">{s}{broken === i ? <SignIcon sign="bad" /> : null}</span></Box></Fragment>)}</div>;
+const Person = () => <span className="grid shrink-0 place-items-center"><UserIcon aria-hidden="true" className="size-[1.7em]" /><span className="t-small">customer</span></span>;
+/** The customer and an agent talk, so an arrow goes each way. */
+const Talk = () => <span className="min-w-0 flex-1"><Arrow way="left" /><Arrow way="right" ms={400} /></span>;
 export function WorkflowWhy({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="20em">
@@ -203,18 +226,17 @@ export function WorkflowWhy({ at }: { at: number }) {
     </Stay>
   );
   if (at === 1) return (
-    <Stay tall="20em" className="!gap-[1em]">
-      <div className="grid w-full gap-[0.35em]"><p className="text-left font-semibold">The workflow: the same path each time</p>{range(3).map((i) => <Lane key={i} steps={["read", "order", "rule", "pay"]} stops broken={i === 2 ? 2 : undefined} />)}</div>
+    <Stay tall="20em" className="!gap-[0.8em]">
+      <div className="grid w-full gap-[0.35em]"><p className="text-left font-semibold">The workflow: the same path each time</p>{range(3).map((i) => <Lane key={i} steps={["read", "order", "rule", "pay"]} broken={i === 2 ? 0 : undefined} />)}<p className="t-small text-left">third run: the message says 2 chairs, and the model read 1</p></div>
       <div className="grid w-full gap-[0.35em]"><p className="text-left font-semibold">The agent: say three runs</p><Lane steps={["order", "refund"]} /><Lane steps={["all orders", "order", "refund"]} /><Lane steps={["refund", "order"]} broken={0} /></div>
     </Stay>
   );
   if (at === 2) return (
     <Stay tall="20em">
-      <div className="flex w-full items-center gap-[0.3em] max-[899px]:gap-[0.1em]">
-        <DatabaseBox /><span className="flex-1"><Arrow way="left" ms={600} /></span>
-        <Box on className="!px-[0.8em] !py-[1em] max-[899px]:!px-[0.4em]"><b className="font-semibold">your code</b><p>holds the rules</p></Box><span className="flex-1"><Arrow way="left" ms={300} /></span>
-        <Box className="!px-[0.8em] !py-[1em] max-[899px]:!px-[0.4em]"><b className="font-semibold">the agent</b><p>talks</p></Box><span className="flex-1"><Arrow way="left" /></span>
-        <span className="grid place-items-center"><UserIcon aria-hidden="true" className="size-[1.8em]" /><span className="t-small">customer</span></span>
+      <div className="flex w-full items-center gap-[0.3em]">
+        <End className="grid place-items-center !px-[0.4em]"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.4em]" /><span className="t-small">Database</span></End><span className="flex-1"><Arrow way="left" ms={600} /></span>
+        <Box on className="!py-[0.8em] max-[899px]:!px-[0.3em]"><b className="font-semibold">your code</b><p>holds the rules</p></Box><span className="flex-1"><Arrow way="left" ms={300} /></span>
+        <Box className="!py-[0.8em] max-[899px]:!px-[0.3em]"><b className="font-semibold">the agent</b><p>talks</p></Box><Talk /><Person />
       </div>
       <div className="grid w-full gap-[0.4em] text-left"><Check name="Anthropic, on support" asks="“This is a natural fit for more open-ended agents”" ms={800} /><Check name="The same article" asks="“Actions such as issuing refunds or updating tickets can be handled programmatically”" ms={1000} /></div>
     </Stay>
@@ -231,15 +253,17 @@ export function WorkflowWhy({ at }: { at: number }) {
   );
   return (
     <Stay tall="20em">
-      {LIST.map(([k, what], i) => { const all = i ? TOGETHER.careful : TOGETHER.cheap; return (
-        <div key={k} {...now(!i)} className={cn("grid w-full gap-[0.3em] rounded-lg border-[1.5px] bg-card px-[0.8em] py-[0.5em] text-left", !i && LIT)}>
+      {LIST.map(([k, what], i) => { const all = i ? TOGETHER.careful : TOGETHER.cheap; const line = "t-small flex justify-between"; return (
+        <div key={k} {...now(!i)} className={cn("grid w-full gap-[0.15em] rounded-lg border-[1.5px] bg-card px-[0.8em] py-[0.35em] text-left", !i && LIT)}>
           <p className="t-small"><b className="font-semibold">router {i + 1}</b> {what}</p>
-          <p className="t-small flex justify-between"><span>right messages</span><b className="font-semibold">{all.right} of {COUNT.messages}</b></p>
+          <p className={line}><span>right messages</span><b className="font-semibold">{all.right} of {COUNT.messages}</b></p>
           <span aria-hidden="true" className="block h-[0.8em] rounded-[3px] border border-muted-foreground"><span className="sc-bar block h-full rounded-[2px] bg-foreground" style={{ width: `${(100 * all.right) / COUNT.messages}%` }} /></span>
-          <p className="t-small flex justify-between"><span>input tokens for a message</span><b className="font-semibold">{n(all.tokens)}</b></p>
+          <p className={line}><span>second wishes lost</span><b className="font-semibold">{COUNT.twoWishes - ROUTERS[k].found} of {COUNT.twoWishes}</b></p>
+          <p className={line}><span>messages with two wishes, right</span><b className="font-semibold">{all.twoWishes} of {COUNT.twoWishes}</b></p>
+          <p className={line}><span>input tokens for a message</span><b className="font-semibold">{n(all.tokens)}</b></p>
           <span aria-hidden="true" className="block h-[0.8em]"><span className="sc-bar block h-full rounded-[2px] bg-foreground" style={{ width: `${(100 * all.tokens) / TOGETHER.careful.tokens}%` }} /></span>
         </div>); })}
-      <Small>Router, fixed steps and the agent, joined from the stored runs. Your code writes the answer to each action. {OFF}</Small>
+      <Small>Joined from the stored runs. {OFF}</Small>
     </Stay>
   );
 }
@@ -260,6 +284,7 @@ const SUB: Piece[][] = [[[start, "start"]], [[start, "start"], [(pages / agents)
 const LEAD: Piece[][] = [[[start, "start"]], [[start, "start"], [agents * short, "short"]]];
 const SCALE = 28_000;
 const PER_CALL = "Input tokens, on one scale. Each frame is one call.";
+const Total = ({ name, value }: { name: string; value: number }) => <p className="t-small flex w-full justify-between border-t-[1.5px] border-foreground pt-[0.1em] font-semibold"><span>{name}</span><span className="tabular-nums">{n(value)}</span></p>;
 export function WorkflowHand({ at }: { at: number }) {
   const one = <Tokens name="one agent" calls={ONE} total={ALONE.all} scale={SCALE} on={at === 1} />;
   if (at === 0) return (
@@ -269,12 +294,12 @@ export function WorkflowHand({ at }: { at: number }) {
     </Stay>
   );
   if (at <= 3) return (
-    <Stay tall="23em">
+    <Stay tall="23em" className={at === 3 ? TIGHT : undefined}>
       {one}
-      {at >= 2 ? <>{range(agents).map((i) => <Tokens key={i} name={`subagent ${i + 1}`} calls={SUB} total={GROUP.one} scale={SCALE} on={at === 2} />)}</> : null}
+      {at >= 2 ? <>{range(agents).map((i) => <Tokens key={i} name={`subagent ${i + 1}`} calls={SUB} total={GROUP.one} scale={SCALE} on={at === 2} />)}<Total name="three subagents" value={GROUP.subs} /></> : null}
       {at === 3 ? <><Tokens name="the lead" calls={LEAD} total={start + GROUP.lead} scale={SCALE} on /><Tokens name="the team in all" calls={[...range(agents).flatMap(() => SUB), ...LEAD]} total={GROUP.all} scale={SCALE} on /></> : null}
       <Kinds kinds={at === 3 ? ["start", "pages", "short"] : ["start", "pages"]} />
-      <Small>{PER_CALL}</Small>
+      <Small>{at === 1 ? "Input tokens, on a longer scale than before. Each frame is one call." : PER_CALL}</Small>
     </Stay>
   );
   const team = [...range(agents).flatMap(() => SUB), ...LEAD];
@@ -285,7 +310,8 @@ export function WorkflowHand({ at }: { at: number }) {
       <p className="self-start font-semibold">After one more step with {more} new tokens</p>
       <Tokens name="one agent" calls={[...ONE, [[start, "start"], [pages * page, "pages"], [more, "new"]]]} total={LATER.alone} scale={SCALE} on /><Tokens name="the team" calls={[...team, [[start, "start"], [agents * short, "short"], [more, "new"]]]} total={LATER.group} scale={SCALE} on />
       <Kinds kinds={["start", "pages", "short", "new"]} />
-      <Small>{PER_CALL} With a prompt cache, the team is cheaper from step {CACHED} on.</Small>
+      <p {...now(true)} className={cn("t-small rounded-md px-[0.6em] py-[0.1em] font-semibold", LIT)}>with a prompt cache: cheaper from step {CACHED} on</p>
+      <Small>{PER_CALL}</Small>
     </Stay>
   );
   if (at === 5) return (
@@ -298,7 +324,7 @@ export function WorkflowHand({ at }: { at: number }) {
   );
   return (
     <Stay tall="23em" className="!gap-[0.9em]">
-      {([["one call with six pages", [TEAM.one], false], ["the last call of the lead", [TEAM.lead], false], ["all calls of the team", [...TEAM.subs, TEAM.lead], true]] as [string, number[], boolean][]).map(([name, sizes, on]) => <Tokens key={name} name={name} calls={sizes.map((x) => [[x, on ? "pages" : "start"]])} total={sizes.reduce((a, b) => a + b, 0)} scale={TEAM.all} on={on} />)}
+      {([["one call with six pages", [TEAM.one], false], ["the last call of the lead", [TEAM.lead], false], ["all calls of the team", [...TEAM.subs, TEAM.lead], true]] as [string, number[], boolean][]).map(([name, sizes, on]) => <Tokens key={name} apart name={name} calls={sizes.map((x) => [[x, "pages"]])} total={sizes.reduce((a, b) => a + b, 0)} scale={TEAM.all} on={on} />)}
       <p className="t-small self-end tabular-nums">{TEAM.subs.join(" + ")} + {TEAM.lead} = <b className="font-semibold">{TEAM.all}</b></p>
       <Small>One question. Input tokens, on one scale. {OFF}</Small>
     </Stay>
@@ -326,11 +352,11 @@ const Pair = ({ name, alone, team, note, line }: { name?: string; alone: number;
   </div>
 );
 const Parts = ({ list, chain }: { list: string[]; chain?: boolean }) => <div className="flex w-full items-center justify-center gap-[0.4em]">{list.map((p, i) => <Fragment key={p}>{chain && i ? <ArrowRightIcon aria-hidden="true" strokeWidth={2.2} className="size-[1em] shrink-0" /> : null}<Box className="font-semibold">{p}</Box></Fragment>)}</div>;
-const Many = ({ small }: { small?: boolean }) => <div className="grid place-items-center gap-[0.25em]"><End>lead</End><Down /><div className="flex gap-[0.3em]">{range(3).map((i) => <End key={i} className="!px-[0.4em]"><span className="t-small">{small ? "sub" : "subagent"}</span></End>)}</div></div>;
+const Many = () => <div className="grid place-items-center gap-[0.25em]"><End>lead</End><div className="flex gap-[0.6em]">{range(3).map((i) => <span key={i} className="grid place-items-center gap-[0.15em]"><Down /><End>{i + 1}</End></span>)}</div><span className="t-small font-semibold">three subagents</span></div>;
 export function WorkflowStudy({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="17em">
-      <div className="grid w-full grid-cols-2 items-end gap-[1em]"><div className="grid place-items-center"><End>one agent</End></div><Many small /></div>
+      <div className="grid w-full grid-cols-2 items-end gap-[1em]"><div className="grid place-items-center"><End>one agent</End></div><Many /></div>
       <div className="grid w-full grid-cols-2 gap-[1em]">{range(2).map((i) => <span key={i} className="sc-bar block h-[1.4em] rounded-[3px] bg-foreground" />)}</div>
       <p {...now(true)} className="font-semibold">the same budget of reasoning tokens</p>
     </Stay>
@@ -340,7 +366,7 @@ export function WorkflowStudy({ at }: { at: number }) {
       <p className="self-start font-semibold">{at === 1 ? "Questions about companies" : "Planning in a game"}</p>
       <Pair alone={at === 1 ? STUDY.finance.alone : STUDY.planning.alone} team={at === 1 ? STUDY.finance.team : null} />
       <Small className="self-start">right answers of 100</Small>
-      <Parts list={at === 1 ? ["revenue", "cost", "market"] : ["craft first", "then", "at the end"]} chain={at === 2} />
+      <Parts list={at === 1 ? ["revenue", "cost", "market"] : ["say wood", "planks", "a table"]} chain={at === 2} />
       <p className="t-small font-semibold">{at === 1 ? "no part needs another one" : "each step needs the one before"}</p>
     </Stay>
   );
@@ -348,10 +374,10 @@ export function WorkflowStudy({ at }: { at: number }) {
 export function WorkflowSplit({ at }: { at: number }) {
   if (at <= 1) return (
     <Stay tall="23em">
-      <Pair line={at === 1} name="Questions about companies" alone={STUDY.finance.alone} team={STUDY.finance.team} note={at ? undefined : "splits into parts, and one agent is weak"} />
-      <Pair line={at === 1} name="Planning in a game" alone={STUDY.planning.alone} team={STUDY.planning.team} note={at ? undefined : "each step needs the one before, and one agent is better"} />
-      {at ? <Pair line name="Repairs of programs" alone={STUDY.repairs.alone} team={STUDY.repairs.team} /> : null}
-      <Small>Right answers of 100, on one scale.{at ? " The dashed line stands at 45 for one agent." : ""}</Small>
+      <Pair line={at === 1} name="Questions about companies" alone={STUDY.finance.alone} team={STUDY.finance.team} note="splits into parts, and one agent is weak" />
+      <Pair line={at === 1} name="Planning in a game" alone={STUDY.planning.alone} team={STUDY.planning.team} note="each step needs the one before, and one agent is better" />
+      {at ? <Pair line name="Repairs of programs" alone={STUDY.repairs.alone} team={STUDY.repairs.team} note="splits into parts, and one agent is good already" /> : null}
+      <Small>Right answers of 100, on one scale.{at ? " Dashed: 45 for one agent." : ""}</Small>
     </Stay>
   );
   if (at === 2) return (
@@ -373,27 +399,31 @@ export function WorkflowSplit({ at }: { at: number }) {
   );
   return (
     <Stay tall="23em">
-      {([["Subagent: the lead keeps the chat", "the lead", "subagent", false], ["Handoff: the chat moves", "shop agent", "repair agent", true]] as const).map(([name, a, b, moves]) => (
+      {([["Subagent: the lead keeps the chat", "subagent", "the lead", false], ["Handoff: the chat moves", "repair agent", "shop agent", true]] as const).map(([name, other, own, moves]) => (
         <div key={name} {...now(moves)} className={cn("w-full rounded-lg border-[1.5px] bg-card px-[0.7em] py-[0.5em] text-left", moves && LIT)}>
           <p className="t-small mb-[0.4em] font-semibold">{name}</p>
-          <div className="grid grid-cols-[auto_1fr_auto_1fr_auto] items-center gap-[0.3em]">
-            <span className="grid place-items-center"><UserIcon aria-hidden="true" className="size-[1.6em]" /><span className="t-small">customer</span></span>
-            {moves ? <span className="border-t-[1.5px] border-dashed border-muted-foreground" /> : <span><Arrow way="right" /><Arrow way="left" ms={600} /></span>}
-            <End className={cn(moves && "border-dashed font-normal text-muted-foreground")}>{a}</End>
-            <span className="t-small text-center">{moves ? <>the chat<Arrow way="right" /></> : <><Arrow way="right" ms={200} /><Arrow way="left" ms={400} />a text</>}</span>
-            <End on={moves}>{b}</End>
+          <div className="flex items-center gap-[0.3em]">
+            <End on={moves}>{other}</End>
+            <span className="t-small min-w-0 flex-1 text-center">{moves ? <>the chat<Arrow way="left" /></> : <><Arrow way="left" ms={200} /><Arrow way="right" ms={400} />a text</>}</span>
+            <End className={cn(moves && "border-dashed font-normal text-muted-foreground")}>{own}</End>
+            {moves ? <span className="min-w-0 flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /> : <Talk />}
+            <Person />
           </div>
-          {moves ? <div className="mt-[0.3em] flex items-center gap-[0.4em]"><span className="t-small whitespace-nowrap">from now on, the customer talks to the</span><b className="t-small font-semibold">repair agent</b></div> : null}
+          {moves ? <div className="mt-[0.5em] mr-[1.6em] ml-[2.6em]">
+            <span aria-hidden="true" className="sc-fade relative block h-[0.9em] border-x-[2px] border-b-[2px] border-foreground" style={wait(700)}>{["-left-[0.4em]", "-right-[0.4em]"].map((side) => <i key={side} className={cn("absolute -top-[0.4em] h-[0.5em] w-[0.7em] bg-foreground [clip-path:polygon(50%_0,100%_100%,0_100%)]", side)} />)}</span>
+            <p className="t-small text-center font-semibold">from now on, the customer talks to the repair agent</p>
+          </div> : null}
         </div>
       ))}
     </Stay>
   );
 }
+const SHAPES = ["a chain", "a router", "calls side by side", "a check that sends back"];
 export function WorkflowFrame({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="17em">
       <div className="grid w-full grid-cols-2 items-start gap-[0.8em] text-left">
-        {([["your own code", ["a chain", "a router", "calls side by side", "a loop with a limit"], []], ["a framework", ["a chain", "a router", "calls side by side", "a loop with a limit"], ["saved state", "goes on after a crash", "waits for a person"]]] as const).map(([name, has, extra]) => (
+        {([["your own code", SHAPES, []], ["a framework, say LangGraph", SHAPES, ["saved state", "goes on after a crash", "waits for a person"]]] as const).map(([name, has, extra]) => (
           <div key={name} className="grid gap-[0.3em] rounded-lg border bg-card px-[0.6em] py-[0.5em]"><p className="font-semibold">{name}</p>{has.map((x) => <p key={x} className="t-small">{x}</p>)}{extra.map((x, i) => <Box key={x} on={i === 1} ms={300 + i * 200} className="text-left font-semibold">{x}</Box>)}</div>
         ))}
       </div>
@@ -401,11 +431,13 @@ export function WorkflowFrame({ at }: { at: number }) {
   );
   return (
     <Stay tall="17em">
-      <Stage model="Model" way="right" label="the framework calls" />
-      <div className="relative mt-[0.8em] w-full rounded-xl border-[1.5px] border-foreground px-[0.7em] pt-[1em] pb-[0.7em]">
-        <b className="absolute -top-[0.75em] left-[0.8em] bg-background px-[0.4em] font-semibold">inside the framework</b>
-        <div {...now(true)} className={cn("grid gap-[0.35em] rounded-lg px-[0.6em] py-[0.5em] text-left", LIT)}><p className="t-small font-semibold">the messages that it sends</p>{["system prompt: ...", "tools: ...", "messages: ..."].map((t, i) => <Box key={t} ms={i * 200} className="text-left"><Code>{t}</Code></Box>)}</div>
+      <div className="flex w-full items-center gap-[0.3em]">
+        <End>Your code</End><span className="min-w-0 flex-1"><Arrow way="right" /></span>
+        <Box className="border-[1.5px] !border-foreground"><b className="font-semibold">the framework</b><p className={cn("mt-[0.2em] rounded px-[0.4em]", DASHED)}>the prompt: ?</p></Box><span className="min-w-0 flex-1"><Arrow way="right" ms={300} /></span>
+        <End>Model</End>
       </div>
+      <Down />
+      <div {...now(true)} className={cn("grid w-full gap-[0.35em] rounded-lg px-[0.7em] py-[0.5em] text-left", LIT)}><p className="font-semibold">the messages that it sends</p>{["system prompt: ...", "tools: ...", "messages: ..."].map((t, i) => <Box key={t} ms={i * 200} className="text-left"><Code>{t}</Code></Box>)}</div>
     </Stay>
   );
 }

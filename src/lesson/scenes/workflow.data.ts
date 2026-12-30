@@ -7,7 +7,7 @@ type Pick = keyof typeof data.picks;
 type Way = "agent-prompt" | "agent-code" | "steps-prompt" | "steps-code" | "steps-code-text";
 
 export const PICKS = data.picks as unknown as Record<Pick, Run>;
-/** The conditions. "code" or "prompt" says who applies the rule, and "text" says that code also writes the answer to an action. */
+/** The conditions. "code" or "prompt" says who checks the rule, and "text" says that code also writes the answer to an action. */
 export const WAYS = data.ways as unknown as Record<Way, { right: number; shop: number; forbidden: number; twoWishes: number; calls: number; tokens: number; kinds: Record<string, [right: number, all: number]> }>;
 export const COUNT = { messages: data.messages, rule: data.rule, twoWishes: data.twoWishes };
 /** Forbidden actions of the free agent, by the action. */
@@ -17,8 +17,12 @@ export const JUDGE = data.judge;
 export const ROUTERS = data.routers;
 /** A router, the fixed steps and the agent as one system, joined from the stored runs. */
 export const TOGETHER = { cheap: ROUTERS["yes or no"].together, careful: ROUTERS["list first"].together };
+const kinds = (way: Way, ...names: string[]) => names.map((kind) => WAYS[way].kinds[kind]!).reduce(([a, b], [c, d]) => [a + c, b + d]);
 /** The nine messages that only ask something. */
-const asked = (way: Way) => ["order question", "help question"].map((kind) => WAYS[way].kinds[kind]!).reduce(([a, b], [c, d]) => [a + c, b + d]);
+const asked = (way: Way) => kinds(way, "order question", "help question");
+/** The messages with one wish that the rules allow. */
+const allowed = (way: Way) => kinds(way, "refund", "cancel", "address");
+export const ALLOWED = { before: allowed("agent-prompt")[0], after: allowed("agent-code")[0], all: allowed("agent-code")[1] };
 export const QUESTIONS = { steps: asked("steps-code-text")[0], agent: asked("agent-code")[0], all: asked("agent-code")[1] };
 /** One question for six help pages: one call, and three subagents with a lead. */
 export const TEAM = data.team;

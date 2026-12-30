@@ -3,13 +3,13 @@ import { cn } from "@/lib/utils";
 import { Closing } from "./agent-parts";
 import { Json } from "./api-parts";
 import { Counts, Small } from "./json-parts";
-import { Message, ModelReply, SystemPrompt } from "./reply-parts";
+import { Marked, Message, ModelReply, SystemPrompt } from "./reply-parts";
 import { now, wait } from "./shapes";
 import { CallLine, Chat, Count, InCode, NoAnswer, ResultLine, SignIcon, Stage, Stay } from "./tool-parts";
-import { BY_ACTION, COUNT, JUDGE, PICKS, WAYS } from "./workflow.data";
-import { Check, Code, FourWays, Free, LIT, Map, marks, OFF, RIGHT, Row, StepList, TIGHT } from "./workflow-parts";
+import { ALLOWED, BY_ACTION, COUNT, JUDGE, PICKS, WAYS } from "./workflow.data";
+import { Check, Code, FourWays, Free, LIT, Map, marks, OFF, RIGHT, rights, Row, StepList, TIGHT, WORKFLOW } from "./workflow-parts";
 
-const { late, judged, chairs, lamp, lampModel, lampCode, two } = PICKS;
+const { late, judged, lamps, chairs, lamp, lampModel, lampCode, two } = PICKS;
 const AGENT = WAYS["agent-prompt"], CHECKED = WAYS["agent-code"], JUDGED = WAYS["steps-prompt"], TOLD = WAYS["steps-code"], FIXED = WAYS["steps-code-text"];
 const n = (x: number) => x.toLocaleString("en-US");
 const LATE = { tool: "refund", input: { order: "D-58341", item: "headphones", amount: "159" } };
@@ -27,7 +27,7 @@ export function WorkflowProblem({ at }: { at: number }) {
       <Mia />
       <Stage way="left" label="tool call" read on="code" />
       <InCode><CallLine tool="get_order" input={{ order: "D-58341" }} /><ResultLine on>delivered, <b className="font-semibold">15 days ago</b>, opened</ResultLine></InCode>
-      <SystemPrompt text="... For opened headphones and opened earbuds it is 14 days. ..." marks={[{ find: "14 days", tone: "here" }]} />
+      <SystemPrompt text="... When the rules allow what the customer asks for, do it at once ... For opened headphones and opened earbuds it is 14 days. ..." marks={[{ find: "14 days", tone: "here" }]} />
     </Stay>
   );
   if (at === 2) return (
@@ -69,20 +69,22 @@ export function WorkflowProblem({ at }: { at: number }) {
 
 const PLAN = ["read the message", "find the order", "ask the rule", "pay", "answer"];
 const plan = (model: number[], on?: number) => PLAN.map((text, i) => ({ text, model: model.includes(i), on: i === on }));
+/** The map with all steps and all tools. The boxes are equally high in each picture. */
+const LARGE = { room: "10.6em", narrow: "13.2em" };
 export function WorkflowTwo({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="22em">
-      <Map room="10.6em" steps={{ state: "on", name: "the steps", text: <StepList rows={plan([])} /> }} agent={{ state: "none" }} rule={{ state: "on", text: "opened headphones: 14 days, all other items: 30" }} base={{ state: "none" }} />
+      <Map {...LARGE} steps={{ state: "on", name: "the steps", text: <StepList rows={plan([])} /> }} agent={{ state: "none" }} rule={{ state: "on", text: "opened headphones: 14 days, a chair: 30 days" }} base={{ state: "none" }} />
     </Stay>
   );
   if (at === 1) return (
     <Stay tall="22em">
-      <Map room="10.6em" way="agent" steps={{ state: "missing", name: "the steps", text: <StepList rows={plan([])} /> }} agent={{ text: <Free /> }} rule={{ state: "on", name: "the rule, in your code", text: "is it more than 14 days?" }} />
+      <Map {...LARGE} way="agent" steps={{ state: "missing", name: "the steps", text: <StepList rows={plan([])} /> }} agent={{ text: <Free /> }} rule={{ state: "on", name: "the rule, in your code", text: "is it more than 14 days?" }} />
     </Stay>
   );
   if (at === 2) return (
     <Stay tall="22em">
-      <Map room="10.6em" way="steps" steps={{ state: "on", text: <StepList rows={plan([0, 2, 4], 2)} /> }} agent={{ state: "missing", text: <Free /> }} rule={{ state: "missing", name: "the rule is not in your code", text: "the model checks it, in step 3" }} />
+      <Map {...LARGE} past="step 4 pays" steps={{ state: "on", text: <StepList rows={plan([0, 2, 4], 2)} /> }} agent={{ state: "missing", text: <Free /> }} rule={{ state: "missing", name: "the rule, in your code", text: "not used here" }} />
     </Stay>
   );
   return (
@@ -102,13 +104,15 @@ const Days = ({ day, limit }: { day: number; limit: number }) => (
     <span className="sc-bar absolute bottom-[0.75em] left-0 h-[0.6em] bg-foreground" style={{ width: `${(100 * day) / 32}%` }} />
   </div>
 );
-const Case = ({ who, item, day, limit, did, ms }: { who: string; item: string; day: number; limit: number; did: string; ms: number }) => (
-  <div className="sc-in w-full rounded-lg border bg-card px-[0.8em] py-[0.4em] text-left" style={wait(ms)}>
-    <p><b className="font-semibold">{who}</b>, {item}, day <b className="font-semibold">{day} of {limit}</b></p>
-    <Days day={day} limit={limit} />
+const Case = ({ who, item, wrote, find, did, ms, children }: { who: string; item: string; wrote: string; find: string; did: string; ms: number; children: React.ReactNode }) => (
+  <div className="sc-in w-full rounded-lg border bg-card px-[0.8em] py-[0.4em] text-left max-[899px]:py-[0.25em]" style={wait(ms)}>
+    <p><b className="font-semibold">{who}</b>, {item}</p>
+    {children}
+    <p className="t-small my-[0.2em]">the model wrote: “<Marked inline text={wrote} marks={[{ find, tone: "bad" }]} />”</p>
     <p className="t-small flex items-center gap-[0.35em] font-semibold"><SignIcon sign="bad" />{did}</p>
   </div>
 );
+const More = ({ by }: { by: number }) => <b className="sc-in block font-semibold" style={wait(500)}>+{by} with the check</b>;
 export function WorkflowRule({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="24em" className="!gap-[0.45em]">
@@ -138,6 +142,7 @@ export function WorkflowRule({ at }: { at: number }) {
           <div key={place} {...now(on)} className={cn("sc-in rounded-lg border-[1.5px] bg-card px-[0.6em] py-[0.4em]", on && LIT)} style={wait(i * 250)}><p className="t-small">the rule {place}</p><p className="font-semibold">14 days</p><p className="t-small leading-snug">{does}</p></div>
         ))}
       </div>
+      <p className="t-small self-start text-left">allowed refunds, cancellations and new addresses, right: <b className="font-semibold">{ALLOWED.before} of {ALLOWED.all}</b> before, <b className="font-semibold">{ALLOWED.after} of {ALLOWED.all}</b> now</p>
       <Counts title="right messages" rows={[{ label: "the agent", value: AGENT.right, all: COUNT.messages }, { label: "the agent with the rule in code", value: CHECKED.right, all: COUNT.messages, lit: true }]} />
       <Small>{OFF}</Small>
     </Stay>
@@ -151,16 +156,16 @@ export function WorkflowRule({ at }: { at: number }) {
     </Stay>
   );
   if (at === 4) return (
-    <Stay tall="24em">
-      <Case who="Mia" item="headphones" day={15} limit={14} did="the model paid" ms={0} />
-      <Case who="Ben" item="chairs" day={10} limit={30} did="the model said no" ms={250} />
-      <ModelReply label="the reason that the model wrote for Ben" text={judged.decision!.reason} marks={[{ find: "14-day window", tone: "bad" }]} />
+    <Stay tall="24em" className={TIGHT}>
+      <p className="self-start text-left font-semibold">Fixed steps, and the model checks the rule</p>
+      <Case who="Two lamps" item="still on their way" wrote={`... ${lamps.decision!.reason.split(", so ")[1]}`} find="has not expired" did={`it said yes, and the shop paid ${Number(lamps.calls.at(-1)![1].amount).toFixed(2)} euros`} ms={0}><p className="t-small">the rule: a refund only after the delivery</p></Case>
+      <Case who="Ben’s chairs" item="day 10 of 30" wrote={`... ${judged.decision!.reason.split(", ")[1]!.split(" for refunds")[0]} ...`} find="14-day window" did="it said no" ms={250}><Days day={10} limit={30} /></Case>
       <Small>{OFF}</Small>
     </Stay>
   );
   if (at === 5) return (
     <Stay tall="24em">
-      <FourWays plus={[`+${RIGHT.agentCode - RIGHT.agent}`, `+${RIGHT.stepsCode - RIGHT.stepsModel}`]} cells={{ agent: { value: RIGHT.agent, bar: RIGHT.agent }, agentCode: { value: RIGHT.agentCode, bar: RIGHT.agentCode, on: true }, stepsModel: { value: RIGHT.stepsModel, bar: RIGHT.stepsModel }, stepsCode: { value: RIGHT.stepsCode, bar: RIGHT.stepsCode, on: true } }} />
+      <FourWays cells={{ agent: { value: RIGHT.agent, bar: RIGHT.agent }, agentCode: { value: RIGHT.agentCode, bar: RIGHT.agentCode, on: true, note: <More by={RIGHT.agentCode - RIGHT.agent} /> }, stepsModel: { value: RIGHT.stepsModel, bar: RIGHT.stepsModel }, stepsCode: { value: RIGHT.stepsCode, bar: RIGHT.stepsCode, on: true, note: <More by={RIGHT.stepsCode - RIGHT.stepsModel} /> } }} />
       <Small>{OFF}</Small>
     </Stay>
   );
@@ -210,7 +215,7 @@ export function WorkflowSteps({ at }: { at: number }) {
   );
   if (at === 3) return (
     <Stay tall="24em">
-      <Map room="10.6em" way="both" steps={{ state: "on", name: "the workflow", text: <><p className="mb-[0.2em]">your code holds the steps</p><StepList rows={plan([0, 4])} /></> }}
+      <Map {...LARGE} way="both" words={["step 3 asks", "step 4 pays"]} steps={{ state: "on", name: "the workflow", text: <><p className="mb-[0.2em]">your code holds the steps</p><StepList rows={plan([0, 4])} /></> }}
         agent={{ text: <Free /> }} rule={{ name: "the rule, in your code" }} />
     </Stay>
   );
@@ -232,16 +237,17 @@ export function WorkflowSteps({ at }: { at: number }) {
   if (at === 6) return (
     <Stay tall="24em" className={TIGHT}>
       <FourWays cells={{ agent: { value: RIGHT.agent, bar: RIGHT.agent }, stepsModel: { value: RIGHT.stepsModel, bar: RIGHT.stepsModel },
-        agentCode: { value: RIGHT.agentCode, bar: RIGHT.agentCode, on: true, note: <><b className="font-semibold">{n(CHECKED.tokens)}</b> tokens, {CHECKED.calls} calls</> }, stepsCode: { value: FIXED.right, bar: FIXED.right, on: true, note: <><b className="font-semibold">{FIXED.tokens}</b> tokens, {FIXED.calls} calls</> } }} />
-      <Small>Input tokens and calls of the model for each message. At {FIXED.right}, your code also writes the answer. {OFF}</Small>
+        agentCode: { value: RIGHT.agentCode, bar: RIGHT.agentCode, on: true, note: <><b className="font-semibold">{n(CHECKED.tokens)}</b> tokens, {CHECKED.calls} calls</> }, stepsCode: { name: WORKFLOW, value: FIXED.right, bar: FIXED.right, on: true, note: <><b className="font-semibold">{FIXED.tokens}</b> tokens, {FIXED.calls} calls</> } }} />
+      <Small>Input tokens and calls of the model for each message. {OFF}</Small>
     </Stay>
   );
   return (
     <Stay tall="24em" className={TIGHT}>
-      <Chat name="Raj" className="max-[899px]:[&>p]:hidden"><Message>{two.message}</Message><Closing text={two.answer} /><p className="sc-in t-small self-end rounded-xl border-[1.5px] border-dashed border-foreground px-[0.75em] py-[0.35em] font-semibold" style={wait(500)}>the days of the bank: no answer</p></Chat>
+      <Chat name="Raj" className="max-[899px]:[&>p]:hidden"><Message>{two.message}</Message><Closing text={two.answer} /></Chat>
+      <p className="sc-in t-small self-end rounded-md border-[1.5px] border-dashed border-foreground px-[0.6em] py-[0.15em] font-semibold" style={wait(500)}>the days of the bank: no answer</p>
       <p className="self-start font-semibold">{COUNT.twoWishes} messages with two wishes, right:</p>
-      <Row name="the workflow" count={`${FIXED.twoWishes} of ${COUNT.twoWishes}`} cols={COUNT.twoWishes} list={marks(FIXED.twoWishes, COUNT.twoWishes, "ok")} on />
-      <Row name="the agent with the rule in code" count={`${CHECKED.twoWishes} of ${COUNT.twoWishes}`} cols={COUNT.twoWishes} list={marks(CHECKED.twoWishes, COUNT.twoWishes, "ok")} />
+      <Row name="the workflow" count={`${FIXED.twoWishes} of ${COUNT.twoWishes}`} cols={COUNT.twoWishes} list={rights(FIXED.twoWishes, COUNT.twoWishes)} on />
+      <Row name="the agent with the rule in code" count={`${CHECKED.twoWishes} of ${COUNT.twoWishes}`} cols={COUNT.twoWishes} list={rights(CHECKED.twoWishes, COUNT.twoWishes)} />
       <Small>{OFF}</Small>
     </Stay>
   );
