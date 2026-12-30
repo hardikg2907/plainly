@@ -275,6 +275,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | ReAct | `agent`, in “How it works”: thought and action by turns | |
 | agentic search | `agentic`: the model decides what to search for, and when it has enough. Also called agentic RAG. “Agentic retrieval” is another thing at Microsoft: several searches, planned before the first page is read | multi-step search, smart search |
 | one fixed search | `agentic`, plain words: your code searches once, and calls the model once. Microsoft calls it classic RAG | simple RAG, naive RAG |
+| name a page | `agentic`, plain words: a question names a page when a word in it fits only this page, such as “G-72”. “Gas spring” fits 40 pages, so it names none | hold a word of the page |
 | rule in the system prompt | `agentic`: one more sentence there that tells the model to read on | one sentence, sentence in the prompt |
 | asking every time | `agentic`, plain words: each answer goes back once with the same text, and nobody checks it | one sentence after every answer |
 | part number | `agentic`: G-72, M-18 or B-33. The third check looks for it | name, part name |

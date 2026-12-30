@@ -4,7 +4,7 @@ import type { Check } from "../types";
 export const cases: Check[] = [
     { id: "agentic-1", ask: "An app answers questions about 300 help pages. In a test, one search puts the right page into the prompt for 98 of 100 questions, and no question needs two pages. A teammate wants to change to agentic search. What do you say?", ok: 1, options: [
       o("Yes, as the agent can also find the last 2", "It might, but all 100 questions then pay for several calls. Look at these 2 first: perhaps the page uses other words."),
-      o("No, as one search is enough for these questions", "Each question can name its page. An agent would cost more, and it can also leave the search out."),
+      o("No, as one search is enough for these questions", "Each question names its page. An agent would cost more, and it can also leave the search out."),
       o("Yes, but only with a check for each number", "The check repairs a problem that only the agent brings. The fixed search always looks."),
     ] },
     { id: "agentic-2", ask: "A travel agent answers: “The night train takes 9 hours.” The trace shows one search with five titles, and then the answer. One title is “Night trains”. What does your code do with this answer?", ok: 2, options: [

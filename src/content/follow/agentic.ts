@@ -6,9 +6,9 @@ export const round: Round = [
     options: [
       { text: "When the question is short and asks for one fact only", why: "A short question can still need two pages. “What does my chair carry?” asks for one fact, and the number stands on the page of a part." },
       { text: "When the model is small and can’t handle tools well", why: "The model is not the point. A large one also pays several calls for an answer that one search finds." },
-      { text: "When the question can name each page that it needs", why: "Then the first search can find them all, and a second one adds only cost and time." },
+      { text: "When the question names each page that it needs", why: "Then the first search can find them all, and a second one adds only cost and time." },
     ],
-    strong: "I must know how our pages are built, so that I can say which ones an answer needs. If the question holds a word of each one, a single search finds them. That is one call, it is easy to test, and it can’t forget to search. I check it with real questions of each kind.",
+    strong: "I must know how our pages are built, so that I can say which ones an answer needs. If the question names each one, a single search finds them, but “gas spring” names none when it fits 40 pages. That is one call, it is easy to test, and it can’t forget to search. I check it with real questions of each kind.",
   },
   {
     ask: "The agent reads one page and gives a wrong answer. How do you notice?", ok: 0,
