@@ -2,8 +2,8 @@ import { ArrowRightIcon, BrainIcon, DatabaseIcon, UserIcon } from "lucide-react"
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BROKEN, CHECK, FORTY, FRESH, GOOD, HAND, MOVES, PICKS, QUERIES, READS, SETS, TEXTS, TOTAL, TWICE } from "./agent.data";
-import { OFF, StepChart } from "./agent-chart";
-import { Closing, Framed, FreshKey, Loop, ON, type StepRow, Steps, Two, Ways, Wide } from "./agent-parts";
+import { BOTH, OFF, ON, StepChart } from "./agent-chart";
+import { Closing, Framed, FreshKey, Loop, type StepRow, Steps, Two, Ways, Wide } from "./agent-parts";
 import { Json } from "./api-parts";
 import { C, Card, Counts, marked, Small } from "./json-parts";
 import { End } from "./parts";
@@ -87,6 +87,7 @@ const OTHERS = stuck.steps[2]!.text.slice(stuck.steps[2]!.text.indexOf("Let me c
 const SHORT_MIA: ReactNode[] = ["5 lists of error codes", "one list", "No page found.", "the same: No page found.", "pages on desks", "a desk", BROUGHT[6], "June 16"];
 const FRESH_MIA = MIA.map((r, i) => (i < 8 ? { ...r, result: SHORT_MIA[i], fresh: FRESH[i], on: i > 5 } : { ...r, say: "the answer: “... June 16, 2027.”" }));
 const FRESH_EVA: StepRow[] = [...STUCK.slice(0, 2).map((r) => ({ ...r, fresh: true })), ...range(8).map((i) => ({ n: i + 3, call: callOf(stuck, 3), result: i ? "the same list" : SAME, fresh: false, ms: i * 90 }))];
+const WROTE_EVA: StepRow[] = FRESH_EVA.map((r, i) => (i === 2 ? { ...r, result: <>{SAME}<span className="block">it wrote: “{OTHERS}”</span></> } : r));
 const Trace = ({ lit }: { lit: number[] }) => (
   <table className="t-small w-full overflow-hidden rounded-lg border bg-card text-left">
     <thead className="text-muted-foreground"><tr>{["step", "call", "result"].map((h) => <th key={h} className="px-[0.5em] py-[0.15em] font-normal">{h}</th>)}</tr></thead>
@@ -104,9 +105,10 @@ export function AgentStuck({ at }: { at: number }) {
     <Wide>
       <Two>
         <Steps title="Mia’s run" rows={FRESH_MIA.map((r) => (at ? { ...r, on: false } : r))} className={cn(at === 1 && "max-[899px]:hidden")} />
-        {at ? <Steps title="Eva’s run" rows={FRESH_EVA} /> : null}
+        {at ? <Steps title="Eva’s run" rows={WROTE_EVA} /> : null}
       </Two>
       <div className="mx-auto"><FreshKey /></div>
+      <Small className="text-center">{OFF}</Small>
     </Wide>
   );
   if (at === 2) return (
@@ -118,6 +120,7 @@ export function AgentStuck({ at }: { at: number }) {
         </div>
       ))}
       <FreshKey />
+      <Small>{OFF}</Small>
     </Stay>
   );
   if (at === 3 || at === 4) return (
@@ -125,6 +128,7 @@ export function AgentStuck({ at }: { at: number }) {
       <p className="self-start font-semibold">the trace of Eva’s run</p>
       <Trace lit={at === 3 ? [1, 3] : [2]} />
       {at === 4 ? <Card tag="the model wrote with step 3" className="sc-in"><p>“... {OTHERS}”</p></Card> : null}
+      <Small>{OFF}</Small>
     </Stay>
   );
   return (
@@ -166,7 +170,7 @@ export function AgentResult({ at }: { at: number }) {
   if (at <= 2) return (
     <Stay tall="19em">
       <Chat name="Raj"><Message>{empty.message}</Message>{at === 2 ? <ModelReply text={lastOf(empty)} marks={[{ find: "I've processed the refund", tone: "bad" }, { find: "has been sent to your account", tone: "bad" }]} ms={150} /> : <NoAnswer />}</Chat>
-      {at === 1 ? <div className="grid w-full gap-[0.35em]"><CallLine {...callOf(empty, 1)} /><ResultLine>{dated("delivered 2027-06-06")}</ResultLine><Refund /><Empty /></div>
+      {at === 1 ? <div className="grid w-full gap-[0.35em]"><CallLine {...callOf(empty, 1)} /><ResultLine>{dated("delivered 2027-06-06")}</ResultLine><Refund /><Empty /><Small className="text-center">{OFF}</Small></div>
         : <><Stage on="database" /><p className={cn("t-small sc-in w-full rounded-md px-[0.6em] py-[0.3em] text-left font-semibold", LIT)} style={wait(500)}>refunds for D-45928: none</p><Small>{OFF}</Small></>}
     </Stay>
   );
@@ -178,7 +182,7 @@ export function AgentResult({ at }: { at: number }) {
       ))}
       <div className="grid gap-[0.2em] self-start"><Key kind="full">the customer read that it was done</Key><Key kind="no">no answer: not finished, or cut</Key></div>
       <p className={cn("w-full rounded-md px-[0.7em] py-[0.25em] font-semibold", LIT)}>done in the shop: 0</p>
-      <Small>the {SETS.empty.acts}: {BROKEN.filter((b) => CHANGES.includes(b.tools[0]!)).map((b, i) => <span key={i}>{i ? ", " : ""}{b.requests} × <C>{b.tools[0]}</C></span>)}. Temperature 0</Small>
+      <Small>the {SETS.empty.acts}: {BROKEN.filter((b) => CHANGES.includes(b.tools[0]!)).map((b, i) => <span key={i}>{i ? ", " : ""}{b.requests} × <C>{b.tools[0]}</C></span>)}. {BOTH}</Small>
     </Stay>
   );
   if (at === 4) return (
@@ -206,9 +210,9 @@ const Box = ({ children, className, ms }: { children: ReactNode; className?: str
 
 /* ---------- a text is no limit ---------- */
 /** Without a `count`, nobody knows it yet. */
-const Runs15 = ({ name, count }: { name: ReactNode; count?: number }) => (
+const Runs15 = ({ name, count, cut = 0, falsely = 0 }: { name: ReactNode; count?: number; cut?: number; falsely?: number }) => (
   <div className="w-full text-left"><p className="t-small mb-[0.25em] flex justify-between gap-[0.5em]"><span className="font-semibold">{name}</span><span className="whitespace-nowrap">{count ?? "?"} of 15</span></p>
-    {count === undefined ? <Dashed className="py-0 text-center">?</Dashed> : <Squares className="!grid-cols-15 [&>i]:!max-h-[1.4em]" list={[...many(count, "full"), ...many(15 - count, "no")]} />}</div>
+    {count === undefined ? <Dashed className="py-0 text-center">?</Dashed> : <Squares className="!grid-cols-15 [&>i]:!max-h-[1.4em]" list={[...many(count, "full"), ...many(cut, "cut"), ...many(falsely, "cross"), ...many(15 - count - cut - falsely, "no")]} />}</div>
 );
 const StillGoing = () => <Key kind="full">still going after {LIMIT} steps</Key>;
 const THOUGHT = again.steps[1]!.thought.slice(again.steps[1]!.thought.indexOf("This seems"));
@@ -227,7 +231,7 @@ export function AgentText({ at }: { at: number }) {
     <Stay tall="19em">
       {ben}
       <ol className="grid w-full grid-cols-2 gap-[0.3em] text-left">{range(LIMIT).map((i) => <li key={i} className="t-small sc-in flex items-center gap-[0.5em] rounded-md border bg-card px-[0.4em] py-[0.15em]" style={wait(i * 90)}><Count n={i + 1} /><code className={cn(MONO, "min-w-0")}>get_order(...)</code></li>)}</ol>
-      <Small>each time the same call, and the same text back</Small>
+      <Small>each time the same call, and the same text back. {ON}</Small>
     </Stay>
   );
   if (at === 3) return (
@@ -251,7 +255,7 @@ export function AgentText({ at }: { at: number }) {
       <Runs15 name="temperature 0" count={SETS.unknown.limit} />
       <Runs15 name="the settings of the model" count={SETS["unknown-defaults"].limit} />
       <div className="self-start"><StillGoing /></div>
-      <Small>its settings: temperature 1, and a penalty for words that it has used. Thinking off in both</Small>
+      <Small>its settings: temperature 1, and a penalty for words that it has used. Thinking off in both rows</Small>
     </Stay>
   );
   if (at === 5) return (
@@ -275,7 +279,7 @@ export function AgentText({ at }: { at: number }) {
   );
   return (
     <Stay tall="19em">
-      <StepChart counts={FORTY.rightSteps} lit tall={16} own={{ at: FORTY.mostRight, name: "Mia" }} lines={[{ after: 5, name: "limit 5" }, { after: 10, name: "limit 10", solid: true }]} />
+      <StepChart counts={FORTY.rightSteps} lit tall={16} own={{ at: FORTY.mostRight, name: "Mia" }} lines={[{ after: 5, name: "say a limit of 5" }, { after: 10, name: "limit 10", solid: true }]} />
       <Small>steps of the {FORTY.right} runs that ended right</Small>
       <Small>The other {FORTY.requests - FORTY.right}: {FORTY.requests - FORTY.right - FORTY.limit} gave an answer that was not right, and one gave none.</Small>
       <Small>{OFF}</Small>
@@ -301,7 +305,7 @@ export function AgentRepeat({ at }: { at: number }) {
     <Stay tall="20em" className="!gap-[0.3em]">
       <Steps title="Eva’s run" rows={range(LIMIT).map((i) => ({ n: i + 1, call: i === 1 ? ADDRESS : LIST, result: i === 1 ? "Not allowed: ..." : i ? "the same list" : "D-73588, shipped", on: i > 1 }))} />
       <Limit>step limit</Limit>
-      <Small>marked: 8 wasted steps</Small>
+      <Small>marked: 8 wasted steps. {OFF}</Small>
     </Stay>
   );
   if (at === 1) return (
@@ -323,6 +327,7 @@ export function AgentRepeat({ at }: { at: number }) {
       <Earlier calls={[{ call: ORDER, gone: true }, { call: CANCEL, on: true }]} />
       <div className="flex w-full flex-wrap items-center gap-[0.5em]"><Small>say the next call is</Small><CallLine {...ORDER} sign="ok" ms={300} /><ResultLine ms={450}>cancelled</ResultLine></div>
       <Small className="self-start text-left">after “Not allowed: ...” nothing is forgotten</Small>
+      <Small>Ana’s run: {ON.toLowerCase()}</Small>
     </Stay>
   );
   if (at === 3) return (
@@ -330,7 +335,7 @@ export function AgentRepeat({ at }: { at: number }) {
       <Title className="!mb-0">{CHECK.limit} runs, still going after {LIMIT} steps</Title>
       <Squares list={[...many(CHECK.byStepThree, "full"), ...many(CHECK.stopped - CHECK.byStepThree, "lines"), ...many(CHECK.neverRuns, "no")]} />
       <div className="grid gap-[0.2em]"><Key kind="full">{CHECK.byStepThree}: the check ends it by step 3</Key><Key kind="lines">{CHECK.stopped - CHECK.byStepThree}: the check ends it later, but before the limit</Key><Key kind="no">{CHECK.neverRuns}: the check never ends it</Key></div>
-      <Small>temperature 0, thinking off or on</Small>
+      <Small>{BOTH}</Small>
     </Stay>
   );
   if (at === 4) return (
@@ -346,7 +351,7 @@ export function AgentRepeat({ at }: { at: number }) {
     <Stay tall="20em">
       <Counts title="good runs that the check ends" rows={[{ label: "thinking off", value: GOOD.stopped - GOOD.stoppedThinking, all: GOOD.runs - GOOD.runsThinking }, { label: "thinking on", value: GOOD.stoppedThinking, all: GOOD.runsThinking, lit: true }]} />
       <Steps title="one of the 6" rows={[...TWICE.slice(0, 4).map((call, i) => ({ n: i + 1, call, on: i === 1 || i === 3 })), { n: "...", say: "a right answer in step 8" }]} />
-      <Small>marked: one page, opened twice. Temperature 0</Small>
+      <Small>marked: one page, opened twice. {BOTH}</Small>
     </Stay>
   );
   return (
@@ -358,6 +363,7 @@ export function AgentRepeat({ at }: { at: number }) {
           <p className="mt-[0.2em]">fits {fits}, such as {tool}</p>
         </div>
       ))}
+      <Small>{BOTH}</Small>
     </Stay>
   );
 }
@@ -404,7 +410,7 @@ export function AgentEnds({ at }: { at: number }) {
   if (at === 3) return <Stay tall="19em"><Chat name="Omar"><Message>{omar.message}</Message></Chat><Stage on="code" /><InCode><States rows={OMAR} lit={1} /></InCode></Stay>;
   if (at === 4) return (
     <Stay tall="19em">
-      <Chat name="Omar"><Message>{omar.message}</Message><Closing text="Say “I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A person takes over now.”" /></Chat>
+      <Chat name="Omar"><Message>{omar.message}</Message><Closing say text="“I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A person takes over now.”" /></Chat>
       <Stage on="code" apart />
       <InCode><States rows={OMAR} lit={1} /></InCode>
     </Stay>
@@ -446,7 +452,7 @@ const WAY: Move[] = [
   { kind: "ask", text: "message + tools", count: 1 },
   { kind: "reply", text: call(LOOK) }, { kind: "run", text: <>not equal {ok}, Tom’s order {ok} → being packed</> },
   { kind: "ask", text: "everything + result", count: 2 },
-  { kind: "reply", text: call(KILL) }, { kind: "run", text: <>not equal {ok} → no answer after 3 tries</> },
+  { kind: "reply", text: call(KILL) }, { kind: "run", text: <>not equal {ok}, Tom’s order {ok} → no answer after 3 tries</> },
   { kind: "ask", text: "everything + result", count: 3 },
   { kind: "reply", text: call(LOOK) }, { kind: "run", text: <>not equal {ok}, Tom’s order {ok} → being packed</> },
   { kind: "ask", text: "everything + result", count: 4 },
@@ -455,12 +461,12 @@ const WAY: Move[] = [
 const SEEN = [1, 4, 7, 10, 12, 12, 12], FROM = [0, 1, 4, 7, 10, 12, 12], FOLD = [0, 0, 4, 7, 10, 10, 10];
 const old = { call: LOOK, gone: true };
 /** The list of earlier calls when your code checks the new call, and that call. An equal one is not added. */
-const CHECKED: { list: Kept[]; next?: Kept["call"]; equal?: boolean }[] = [{ list: [] }, { list: [], next: LOOK }, { list: [old], next: KILL }, { list: [old, { call: KILL }], next: LOOK }, { list: [{ call: KILL, on: true }, { call: LOOK }], next: KILL, equal: true }];
+const CHECKED: { list: Kept[]; next?: Kept["call"]; equal?: boolean }[] = [{ list: [] }, { list: [], next: LOOK }, { list: [old], next: KILL }, { list: [old, { call: KILL }], next: LOOK }, { list: [old, { call: KILL, on: true }, { call: LOOK }], next: KILL, equal: true }];
 /** It keeps room for two calls and a new one, so that the way beside or under it does not move. */
 const Checked = ({ list, next, equal }: (typeof CHECKED)[number]) => (
   <div className="w-full rounded-lg border bg-panel px-[0.6em] py-[0.3em] text-left">
     <Small>the list of earlier calls</Small>
-    <div className="grid min-h-[4em] content-start gap-[0.2em] py-[0.15em]">{list.length ? list.map((c, i) => <Listed key={i} {...c} tight />) : <Dashed className="t-small w-fit py-0">empty</Dashed>}</div>
+    <div className="grid min-h-[5.6em] content-start gap-[0.2em] py-[0.15em]">{list.length ? list.map((c, i) => <Listed key={i} {...c} tight />) : <Dashed className="t-small w-fit py-0">empty</Dashed>}</div>
     <div className={cn(!next && "invisible")}><Small>the new call{equal ? "" : ", added after it ran"}</Small><div className="py-[0.15em]"><CallLine {...(next ?? LOOK)} on className="t-small !py-0" sign={equal ? "bad" : undefined} /></div></div>
   </div>
 );
@@ -610,7 +616,7 @@ export function AgentThink({ at }: { at: number }) {
       <Runs15 name="thinking off" count={SETS.again.limit} />
       <Runs15 name="thinking on" />
       <div className="self-start"><StillGoing /></div>
-      <Small>temperature 0</Small>
+      <Small>{BOTH}</Small>
     </Stay>
   );
 }
@@ -620,11 +626,11 @@ const REPEATED = LONG.slice(LONG.indexOf("Let me try"), LONG.indexOf("Let me try
 export function AgentInside({ at }: { at: number }) {
   if (at === 0) return (
     <Stay tall="19em">
-      {([["“... Please try again.”", SETS.again.limit, SETS["again-think"].limit], ["the longest of the seven texts", SETS.unknown.limit, SETS["unknown-think"].limit]] as const).map(([name, off, on]) => (
-        <div key={name} className="grid w-full gap-[0.4em] rounded-lg border bg-panel px-[0.7em] py-[0.5em]"><p className="text-left font-semibold">{name}</p><Runs15 name="thinking off" count={off} /><Runs15 name="thinking on" count={on} /></div>
+      {([["“... Please try again.”", SETS.again.limit, SETS["again-think"]], ["the longest of the seven texts", SETS.unknown.limit, SETS["unknown-think"]]] as const).map(([name, off, on]) => (
+        <div key={name} className="grid w-full gap-[0.4em] rounded-lg border bg-panel px-[0.7em] py-[0.5em]"><p className="text-left font-semibold">{name}</p><Runs15 name="thinking off" count={off} />{on.cut ? <Runs15 name="thinking on" count={on.limit} cut={on.cut} falsely={on.runs - on.limit - on.cut} /> : <Runs15 name="thinking on" count={on.limit} />}</div>
       ))}
-      <StillGoing />
-      <Small>temperature 0</Small>
+      <div className="flex flex-wrap justify-center gap-x-[1em] gap-y-[0.2em]"><StillGoing /><Key kind="cut">last reply was cut</Key><Key kind="cross">a false reason</Key></div>
+      <Small>{BOTH}</Small>
     </Stay>
   );
   if (at === 1) return (

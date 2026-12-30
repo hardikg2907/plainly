@@ -169,15 +169,16 @@ export const Round = ({ moves, fold = 0, className }: { moves: Move[]; fold?: nu
 );
 
 /** One square for each case. "full" and "dot" are two kinds that count, "lines" is a third kind, and "no" is empty. */
-export type Square = "full" | "dot" | "lines" | "no";
-const FILL: Record<Square, string> = { dot: "border-foreground bg-foreground text-background", full: "border-foreground bg-foreground", lines: "border-foreground [background-image:repeating-linear-gradient(135deg,var(--foreground)_0_1px,transparent_1px_4px)]", no: "border-muted-foreground bg-card" };
+export type Square = "full" | "dot" | "lines" | "no" | "cut" | "cross";
+const FILL: Record<Square, string> = { dot: "border-foreground bg-foreground text-background", full: "border-foreground bg-foreground", lines: "border-foreground [background-image:repeating-linear-gradient(135deg,var(--foreground)_0_1px,transparent_1px_4px)]", no: "border-muted-foreground bg-card", cut: "border-dashed border-foreground bg-card", cross: "border-foreground bg-card" };
+const Mark = ({ kind }: { kind: Square }) => (kind === "dot" ? <span className="size-[35%] rounded-full bg-background" /> : kind === "cross" ? <XIcon strokeWidth={3} className="size-[80%] text-bad" /> : null);
 export const Squares = ({ list, small, className }: { list: Square[]; small?: boolean; className?: string }) => (
   <span aria-hidden="true" className={cn("grid w-full gap-[0.25em]", small ? "grid-cols-20" : "grid-cols-10", className)}>
-    {list.map((k, i) => <i key={i} className={cn("sc-in grid aspect-square place-items-center rounded-[0.2em] border-[1.5px]", !small && "max-h-[1.7em] w-full", FILL[k])} style={wait(i * 12)}>{k === "dot" ? <span className="size-[35%] rounded-full bg-background" /> : null}</i>)}
+    {list.map((k, i) => <i key={i} className={cn("sc-in grid aspect-square place-items-center rounded-[0.2em] border-[1.5px]", !small && "max-h-[1.7em] w-full", FILL[k])} style={wait(i * 12)}><Mark kind={k} /></i>)}
   </span>
 );
 export const Key = ({ kind, children }: { kind: Square; children: ReactNode }) => (
-  <p className="t-small flex items-center gap-[0.45em] text-left"><i aria-hidden="true" className={cn("grid size-[1.1em] shrink-0 place-items-center rounded-[0.2em] border-[1.5px]", FILL[kind])}>{kind === "dot" ? <span className="size-[0.4em] rounded-full bg-background" /> : null}</i>{children}</p>
+  <p className="t-small flex items-center gap-[0.45em] text-left"><i aria-hidden="true" className={cn("grid size-[1.1em] shrink-0 place-items-center rounded-[0.2em] border-[1.5px]", FILL[kind])}><Mark kind={kind} /></i>{children}</p>
 );
 export const many = (n: number, k: Square) => range(n).map(() => k);
 

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { cn } from "@/lib/utils";
 import { FORTY, PICKS } from "./agent.data";
 import { OFF, StepChart } from "./agent-chart";
@@ -21,11 +22,11 @@ export function AgentProblem({ at }: { at: number }) {
         { kind: "ask", text: "everything + result", count: 3 },
         { kind: "reply", text: "the answer" },
       ]} />
-      <Small>Ben’s question: 3 calls of the model</Small>
+      <Small>Ben’s question: 3 calls to the model. {OFF}</Small>
     </Stay>
   );
   const chat = <Chat name="Ana"><Message>{packed.message}</Message></Chat>;
-  if (at === 1) return <Stay tall="19em">{chat}<Dashed ms={300}>calls of the model: ?</Dashed></Stay>;
+  if (at === 1) return <Stay tall="19em">{chat}<Dashed ms={300}>calls to the model: ?</Dashed></Stay>;
   if (at === 2) return (
     <Stay tall="19em">
       {chat}
@@ -51,11 +52,14 @@ export function AgentProblem({ at }: { at: number }) {
     <Stay tall="19em">
       <div className="grid w-full gap-[0.45em] text-left">
         <div className="grid grid-cols-[1fr_6.4em] items-end gap-[0.6em]"><Small>a customer writes</Small><p className="rounded-lg border bg-card py-[0.25em] text-center font-semibold">Your code</p></div>
-        {([[`“${packed.message}”`, true], ["Say “Where is my lamp? And cancel the desk, if it is not packed yet.”", false], ["Say “Can I still send back a gift for my sister?”", false]] as const).map(([text, path], i) => (
-          <div key={text} className="sc-in grid grid-cols-[1fr_6.4em] items-center gap-[0.6em]" style={wait(i * 200)}>
+        {([[`“${packed.message}”`, true], ["“Where is my lamp? And cancel the desk, if it is not packed yet.”", false], ["“Can I still send back a gift for my sister?”", false]] as const).map(([text, path], i) => (
+          <Fragment key={text}>
+          {i === 1 ? <Small>a customer writes, say</Small> : null}
+          <div className="sc-in grid grid-cols-[1fr_6.4em] items-center gap-[0.6em]" style={wait(i * 200)}>
             <Message className="!max-w-full">{text}</Message>
             {path ? <p className={cn("t-small flex items-center justify-center gap-[0.3em] rounded-md py-[0.35em] font-semibold", LIT)}>a path <SignIcon sign="ok" /></p> : <p className="t-small rounded-md border-[1.5px] border-dashed border-foreground py-[0.35em] text-center font-semibold">no path</p>}
           </div>
+          </Fragment>
         ))}
       </div>
     </Stay>
@@ -63,7 +67,7 @@ export function AgentProblem({ at }: { at: number }) {
   return (
     <Stay tall="19em">
       <StepChart counts={FORTY.steps} open={FORTY.limit} lit={at === 6} tall={16} />
-      <Small>calls of the model for each of {FORTY.requests} requests. ?: not finished after 10</Small>
+      <Small>calls to the model for each of {FORTY.requests} requests. ?: not finished after 10</Small>
       {at === 6 ? <p className={cn(MONO, "sc-in rounded-md border bg-card px-[0.7em] py-[0.2em]")}>for call in range(<span className="mx-[0.15em] rounded border-[1.5px] border-dashed border-foreground px-[0.6em] font-bold">?</span>):</p> : null}
       <Small>{OFF}</Small>
     </Stay>

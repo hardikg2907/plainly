@@ -2,7 +2,9 @@ import { cn } from "@/lib/utils";
 import { range, wait } from "./shapes";
 
 // What the first picture of the lesson on agent loops needs. It is a file of its own, so the first screen loads no more than that.
-export const OFF = "thinking off, temperature 0";
+export const OFF = "Thinking off, temperature\u00a00";
+export const ON = "Thinking on, temperature\u00a00";
+export const BOTH = "Temperature\u00a00, thinking off or on";
 
 /** One square for each request, over the number of steps. A line stands after the step that it names, and `own` is a run with a name. */
 export const StepChart = ({ counts, open, lit, lines = [], own, tall }: { counts: Record<string, number>; open?: number; own?: { at: number; name: string }; lit?: boolean; lines?: { after: number; name: string; solid?: boolean }[]; tall: number }) => {
