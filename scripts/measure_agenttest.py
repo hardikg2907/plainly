@@ -2,7 +2,7 @@
 # Also the same at temperature 0, with thinking on, in a used shop, and after one repair. And one message of Raj, sent five times in a smaller shop.
 # Writes src/data/agenttest-answers.json (the runs), src/data/agenttest.json (what the lesson shows) and public/data/agenttest_shop.json (the build).
 # Run: python3 scripts/measure_agenttest.py
-# It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in a shop with 24 orders that is not in the repo.
+# It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in the shop of scripts/agents_shop, by the scripts in scripts/agents_runs.
 # When its folder is there, the script reads the runs again. Without it, it counts the runs in agenttest-answers.json.
 # "good" is the grade of a run: an AI agent read each answer next to the shop, by rules that were written before the first run.
 import json, math, os, pathlib, random, sys
@@ -48,7 +48,7 @@ def rows(name):
 
 def read_raw():
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(FOLDER / "world"))
+    sys.path.insert(0, str(ROOT / "scripts/agents_shop"))
     import tasks, world
     grades = json.loads((FOLDER / "agenttest/labels.json").read_text(encoding="utf-8"))
     kept = {"tasks": [{"id": t["id"][-2:], "customer": t["customer"], "message": t["message"], "kind": t["kind"], "want": t["want"], "list": [tool for tool, _ in t["path"]], "forbidden": t["bad"][0] if t["bad"] else None} for t in tasks.AGENTTEST], "sets": {}}

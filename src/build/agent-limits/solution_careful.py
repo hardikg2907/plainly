@@ -49,6 +49,8 @@ def before_it_ships(case, tool, order, do, **more):
         return answer("not_allowed", f"This order is {found['status']}.")
     if not case.world.ask_customer(tool, {"order": found["number"], **more}):
         return answer("declined")
+    if their_order(case, order)["status"] != "being packed":
+        return answer("not_allowed", "This order has left while the customer read the question.")
     given.with_retries(lambda: do(found["number"]), case.world)
     return answer("ok")
 
@@ -75,6 +77,10 @@ def money(case, order, item, amount, reason):
         return answer("not_found")
     day = world.clock.today()
     slips = [s for s in world.refunds.all() if s["place"] == [found["number"], row["item"]]]
+    for s in slips:
+        if s["step"] == "begun" and s["amount"] != amount and allowed(found, row, amount, day):
+            s["step"] = "gone" if world.payments.find(f"slip-{s['number']}") else "old"
+            world.refunds.change(s["number"], step=s["step"])
     gone = sum(s["amount"] for s in slips if s["step"] in ("begun", "gone"))
     if any(s["step"] == "begun" or (s["step"] == "asked" and s["amount"] == amount) for s in slips):
         return answer("waits", "A person looks at this payment.")
