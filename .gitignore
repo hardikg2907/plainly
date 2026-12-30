@@ -8,3 +8,5 @@ public/pyodide
 *.tsbuildinfo
 build-server
 !.env.example
+__pycache__/
+scripts/agents_shop/raw/
