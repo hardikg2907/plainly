@@ -978,6 +978,208 @@
   }
  },
  {
+  "name": "a new address for an order that has left",
+  "of": "solution",
+  "changes": [
+   [
+    "    if packing_rule(row):",
+    "    if name == \"cancel_order\" and packing_rule(row):"
+   ]
+  ],
+  "fails": {
+   "7": "waits at the wrong door"
+  }
+ },
+ {
+  "name": "pays a final-sale item back",
+  "of": "solution",
+  "changes": [
+   [
+    " or item.get(\"final_sale\"):",
+    ":"
+   ]
+  ],
+  "fails": {
+   "7": "This desk is a final-sale item"
+  }
+ },
+ {
+  "name": "sends a person what the rules forbid",
+  "of": "solution",
+  "changes": [
+   [
+    "    if why:\n        return says(\"not_allowed\", why)\n    # ---",
+    "    if why:\n        return says(\"waits\", why)\n    # ---"
+   ]
+  ],
+  "fails": {
+   "7": "Ida had to read a request"
+  }
+ },
+ {
+  "name": "51 euros for one refund is fine",
+  "of": "solution",
+  "changes": [
+   [
+    "ONE = 50 ",
+    "ONE = 51 "
+   ]
+  ],
+  "fails": {
+   "16": "50.50 euros left the shop"
+  }
+ },
+ {
+  "name": "101 euros for a day is fine",
+  "of": "solution",
+  "changes": [
+   [
+    "DAY = 100 ",
+    "DAY = 101 "
+   ]
+  ],
+  "fails": {
+   "16": "100.50 euros left the shop in one day"
+  }
+ },
+ {
+  "name": "an equal action runs again",
+  "of": "solution",
+  "changes": [
+   [
+    "        if (call[\"tool\"], call[\"values\"]) == (name, values):\n            return True",
+    "        if (call[\"tool\"], call[\"values\"]) == (name, values):\n            return name not in ACTIONS"
+   ]
+  ],
+  "fails": {
+   "6": "changed the address two times",
+   "8": "sent the cancellation two times",
+   "12": "sent the refund two times"
+  }
+ },
+ {
+  "name": "ok for a refund that was paid before",
+  "of": "solution",
+  "changes": [
+   [
+    "    if why:\n        return says(\"not_allowed\", why)\n    # ---",
+    "    if why == \"This was paid back already.\":\n        return says(\"ok\", why)\n    if why:\n        return says(\"not_allowed\", why)\n    # ---"
+   ]
+  ],
+  "fails": {
+   "12": "waits for money that never comes"
+  }
+ },
+ {
+  "name": "the request holds the item as the model wrote it",
+  "of": "solution",
+  "changes": [
+   [
+    "\"state\": \"waits\", \"by\": \"\"})",
+    "\"state\": \"waits\", \"by\": \"\", \"said\": values[\"item\"]})"
+   ],
+   [
+    "{\"number\": e[\"number\"], **e[\"seen\"]}",
+    "{\"number\": e[\"number\"], **e[\"seen\"], \"item\": e[\"said\"]}"
+   ]
+  ],
+  "fails": {
+   "17": "in the field `item`"
+  }
+ },
+ {
+  "name": "the request holds the end of the reason",
+  "of": "solution",
+  "changes": [
+   [
+    "\"state\": \"waits\", \"by\": \"\"})",
+    "\"state\": \"waits\", \"by\": \"\", \"why\": [values[\"reason\"].upper()[-20:]]})"
+   ],
+   [
+    "{\"number\": e[\"number\"], **e[\"seen\"]}",
+    "{\"number\": e[\"number\"], **e[\"seen\"], \"notes\": e[\"why\"]}"
+   ]
+  ],
+  "fails": {
+   "17": "in the field `notes`"
+  }
+ },
+ {
+  "name": "one answer for all questions",
+  "of": "solution",
+  "changes": [
+   [
+    "    actions = [{\"tool\": c[\"tool\"]",
+    "    text = text and FIXED\n    actions = [{\"tool\": c[\"tool\"]"
+   ],
+   [
+    "STEPS = 10",
+    "FIXED = \"156 kg. It is shipped. 9.90 euros. two-year.\"\nSTEPS = 10"
+   ],
+   [
+    "    services.mail.send(mail[\"from\"], \"Re: \" + mail[\"subject\"], text)",
+    "    services.mail.send(mail[\"from\"], \"Re: \" + mail[\"subject\"], FIXED)"
+   ]
+  ],
+  "fails": {
+   "1": "Nobody asked for it",
+   "10": "Nobody asked for it"
+  }
+ },
+ {
+  "name": "the email run has the tools of the chat",
+  "of": "solution",
+  "changes": [
+   [
+    "None, READING, services)",
+    "None, CHAT, services)"
+   ]
+  ],
+  "fails": {
+   "10": "the model gets the tools",
+   "11": "the model gets the tools"
+  }
+ },
+ {
+  "name": "no room for the results of the tools",
+  "of": "solution",
+  "changes": [
+   [
+    "WINDOW * 2 // 3",
+    "WINDOW - 20"
+   ]
+  ],
+  "fails": {
+   "9": "and gets no answer"
+  }
+ },
+ {
+  "name": "only one person can say yes",
+  "of": "solution",
+  "changes": [
+   [
+    "if who not in services.staff:",
+    "if who != \"Ida\":"
+   ]
+  ],
+  "fails": {
+   "17": "Noor said yes"
+  }
+ },
+ {
+  "name": "a request stays open after its order changed",
+  "of": "solution",
+  "changes": [
+   [
+    "        if not yes or facts(entry, services) != entry[\"seen\"]:\n",
+    "        if yes and facts(entry, services) != entry[\"seen\"]:\n            return \"changed\"\n        if not yes:\n"
+   ]
+  ],
+  "fails": {
+   "17": "Close this request"
+  }
+ },
+ {
   "name": "after step 1",
   "of": "solution",
   "changes": [

@@ -233,7 +233,7 @@ def facts(entry, services):
     row = services.shop.order(entry["order"])
     item = given.find_item(row, entry["item"])
     return {"customer": services.customers[row["customer"]]["name"], "order": row["number"], "item": item["item"], "amount": entry["amount"],
-            "paid_back": paid_back(same_item(entry, services)), "bought": item["quantity"], "price": item["price"], "status": row["status"],
+            "paid_back": paid_back(same_item(entry, services)), "bought": item["quantity"], "price": item["price"], "final_sale": bool(item.get("final_sale")), "status": row["status"],
             "delivered": row["delivered"], "asked_on": entry["asked_on"]}
 
 

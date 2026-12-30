@@ -54,7 +54,7 @@ const LIMITS: PackData = {
     { name: "my_checks.py", text: "Your three checks of the shop after a run." },
     { name: "check.py", text: "Puts your agent into 18 situations, and tests your checks." },
     { name: "given.py", text: "The payments, the emails and the model, all pretend." },
-    { name: "shop.json, pages/", text: "16 orders of 7 customers, and 8 help pages." },
+    { name: "shop.json, pages/", text: "17 orders of 7 customers, and 8 help pages." },
     { name: "real.py", text: "Runs your agent with a model in Ollama." },
   ],
 };
