@@ -61,6 +61,12 @@ def model(context):
 def words_in(context):
     return sum(len(text.split()) for text in context)
 
+def days_allowed(line):
+    """How many days a customer has to send this item back."""
+    if line["item"] in ["headphones", "earbuds"] and line["opened"]:
+        return 14
+    return 30
+
 def read_refund(message, customer):
     """The order, its line and the number of pieces. When one is missing, the last value asks the customer for it."""
     fields = read_message(message)
@@ -80,9 +86,7 @@ const RULE = `def why_not(order, line):
         return "the order is " + order["status"]
     if line["item"] == "gift card" or line["final_sale"]:
         return "no refund for this item"
-    days, limit = order["days"], 30
-    if line["item"] in ["headphones", "earbuds"] and line["opened"]:
-        limit = 14
+    days, limit = order["days"], days_allowed(line)
     if ___:
         return "day " + str(days) + " of " + str(limit)
     return ""
@@ -375,7 +379,7 @@ export const lesson: Lesson = {
     {
       id: "build", kind: "build", title: "Build the workflow", keep: "You wrote the rule, the fixed steps of a refund, the router before them, and a lead that reads only short texts.",
       task: [
-        "`why_not(order, line)` gives back why a refund is not possible, or an empty text. The order must be delivered. Gift cards and final-sale items never go back. The limit is 30 days, and 14 for opened headphones and earbuds. The last day still counts.",
+        "`why_not(order, line)` gives back why a refund is not possible, or an empty text. The order must be delivered. Gift cards and final-sale items never go back. The limit comes from `days_allowed(line)`: 14 days for opened headphones and earbuds, and 30 for the rest. The last day still counts.",
         "`refund_steps(message, customer)` gets the order, its line and the pieces from `read_refund`, asks the rule and calculates the money. When a question to the customer comes back, it returns this question. Ask the rule before you look at the number of pieces. It only prepares the refund, and each end has its own text, as in the tests. With 0 pieces, all of them go back.",
         "`route(fields)` gives back `\"fixed steps\"` for one wish with a kind in `STEPS`, and `\"agent\"` for all others.",
         "`lead(question, parts)` calls `model` once for each part, with the task and its pages, and then with the question and the short texts. It gives back the answer, and the number of words that the lead read.",
@@ -385,12 +389,12 @@ export const lesson: Lesson = {
       parts: [
         {
           title: "The rule, in code",
-          say: "`why_not` says why a refund is not possible. An empty text means that it is. `days` counts from the delivery, and the last day is still fine. When is it too late?",
+          say: "`why_not` says why a refund is not possible, or gives an empty text. The last day is still fine. When is it too late?",
           code: RULE,
           fill: GAPS[0]!,
           python: [
-            { code: "line[\"item\"] in [\"headphones\", \"earbuds\"]", means: "This is true when the item is one of the two." },
-            { code: "days, limit = …", means: "This gives a name to two values in one line." },
+            { code: "days_allowed(line)", means: "This gives 14 for opened headphones and earbuds, and 30 for the rest." },
+            { code: "days, limit = …", means: "This gives a name to two values in one line. `days` counts from the delivery." },
             { code: "str(days)", means: "This turns a number into a text, so that `+` can join it to another text." },
           ],
           tests: [TEST.day15, TEST.day19, TEST.last14, TEST.last30, TEST.day31, TEST.closed, TEST.sent, TEST.card, TEST.sale],
