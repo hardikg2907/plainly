@@ -5,7 +5,7 @@ export const PLANNED: Record<string, PlannedChapter> = {
   agents: {
     text: "Let a model use tools, and set the limits before it acts. At the end, you build a support agent with limits.",
     lessons: [
-      { id: "tools", title: "Tool calling", line: "How a model asks your code to do something", question: "How does a model use a tool, and who really runs it?" },
+      { id: "tools", title: "Tool calling", line: "How a model asks your code to do something", question: "How does a model use a tool in your app, and who really runs it?" },
       { id: "agent", title: "Agent loops and limits", line: "Why an agent gets stuck, and how to stop it", question: "Your agent calls the same tool again and again. How do you find out why, and how do you stop it?" },
       { id: "agentic", title: "Agentic search", line: "Let the model search again with what it found", question: "Your RAG app searches once and answers. When do you let the model search several times instead?" },
       { id: "context", title: "Context engineering", line: "Choose what the model reads at each step", question: "Your agent is at step 30, and its context is full of old tool results. What do you keep, and what do you drop?" },

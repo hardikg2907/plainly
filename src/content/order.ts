@@ -29,4 +29,5 @@ export const LESSON_IDS = [
   "release",
   "live",
   "abtest",
+  "tools",
 ];
