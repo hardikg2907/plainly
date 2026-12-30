@@ -62,7 +62,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | rule of three | `measure`, after an interval of 100% to 100% | |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
 | trace | `grounded`: a saved record of each step of one question | log (for this record) |
-| prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
+| prompt injection | `grounded`, one thought. `inject` has the details | an order in a page |
 | follow-up question | `chat`: a message that needs the messages before it | second question |
 | standalone question | `chat`: one that makes sense alone | full question, complete query |
 | query rewriting | `chat`: a second call to a language model before the search | cleaning the question |
@@ -284,7 +284,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | agentic search | `agentic`: the model decides what to search for, and when it has enough. Also called agentic RAG. “Agentic retrieval” is another thing at Microsoft: several searches, planned before the first page is read | multi-step search, smart search |
 | one fixed search | `agentic`, plain words: your code searches once, and calls the model once. Microsoft calls it classic RAG | simple RAG, naive RAG |
 | name a page | `agentic`, plain words: a question names a page when a word in it fits only this page, such as “G-72”. “Gas spring” fits 40 pages, so it names none | hold a word of the page |
-| rule in the system prompt | `agentic`: one more sentence there that tells the model to read on | one sentence, sentence in the prompt |
+| rule in the system prompt | `agentic`, `inject`: one more sentence there, for example that tells the model to read on | one sentence, sentence in the prompt |
 | asking every time | `agentic`, plain words: each answer goes back once with the same text, and nobody checks it | one sentence after every answer |
 | part number | `agentic`: G-72, M-18 or B-33. The third check looks for it | name, part name |
 | send back | `agentic`, plain words: your code returns an answer to the model with what a check found | round (that is a tool call with its result), retry (that is a request sent again) |
@@ -302,6 +302,23 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | JSON-RPC, OAuth | `mcp`, popovers | |
 | access token | `mcp`: the key that an app gets for a user at the login, and sends with each request | token (alone, as a token is a piece of text for the model) |
 | rug pull | `mcp`: a server changes a tool after you allowed it | |
+| indirect prompt injection | `inject`: prompt injection through a text that the app reads by itself | hidden order, trick |
+| text from outside | `inject`, plain words: a text that a stranger can write, such as an email, a web page or a review | untrusted content, foreign text |
+| tried, done | `inject`, plain words: the model made the call, and the call changed something or sent data. Always name both | attack success rate, blocked |
+| limit (in code) | `inject`, plain words: code that decides at each call if a tool may run | guardrail, sandbox |
+| lethal trifecta | `inject`: private data, a text from outside and a way out, in one run | |
+| obey | `inject`, plain words: the model does what a stranger’s text asks | hit, fall for |
+| a run for each email | `inject`, plain words: each email stands in a context of its own | isolation, sandbox |
+| DKIM and DMARC | `inject`, a popover: checks that say which domain sent an email | |
+| least privilege | `inject`: a run gets only the tools and rights that its job needs | |
+| data exfiltration | `inject`, in “How it works”: data leaves by a way that nobody planned, such as the address of a picture | |
+| Rule of Two | `inject`, in “How it works”: without a person, at most two of three things in one run | |
+| approval | `approve`: a person says yes or no before an action runs. It comes from the one who has the damage: the shop, or you on your own computer. A customer’s yes is not one | confirmation (that is the customer’s yes) |
+| approval request, request | `approve`: what the person reads before the yes. Your code writes it. A customer sends a “message”, and never a “request” | card (a reader thinks of a bank card), ticket |
+| list of refunds, entry | `approve`, plain words: your own table with one entry for each refund. It stops a repeat | key (for this list) |
+| limit for one refund, sum of the day | `approve`, plain words: what may leave without a person | budget, cap |
+| approval fatigue | `approve`, in “How it works”: a person who is asked all the time stops reading | alert fatigue |
+| sandbox | `approve`, in “How it works”: a closed place for a program, without your files, keys and network | jail, safe mode |
 | task (of an agent test) | `agenttest`: a message, a login, and the shop that must be there at the end. | scenario, test case (for this) |
 | run (of a task) | `agenttest`, plain words: one try at a task, good or bad. Also called a trial | attempt, session |
 | outcome | `agenttest`: what is true in the shop at the end of a run | end state, result (that is what a tool gives back) |

@@ -1,4 +1,4 @@
-import { DatabaseIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { Children, type ReactNode } from "react";
 import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
@@ -111,14 +111,6 @@ export const Length = ({ name, value, parts, scale, end, strong, slim, ms = 0 }:
 /** What the look of a part means. */
 export const Swatch = ({ look, children }: { look: Tone; children: ReactNode }) => <span className="t-small flex items-center gap-[0.4em]"><i aria-hidden="true" className={cn("block size-[1em] shrink-0 rounded-[0.2em] border", TONE[look])} />{children}</span>;
 export const Swatches = ({ children }: { children: ReactNode }) => <p className="flex flex-wrap justify-center gap-x-[1.4em] gap-y-[0.2em]">{children}</p>;
-
-/** What stands in the database of the shop. */
-export const Shop = ({ rows, sign, className }: { rows: [string, ReactNode][]; sign?: Sign; className?: string }) => (
-  <div className={cn("t-small w-full rounded-lg border-[1.5px] border-muted-foreground bg-card px-[0.6em] py-[0.35em] text-left", className)}>
-    <p className="flex items-center gap-[0.35em] font-semibold"><DatabaseIcon aria-hidden="true" strokeWidth={1.9} className="size-[1.1em]" />the shop’s database</p>
-    {rows.map(([name, value], i) => <p key={name} className="flex gap-[0.4em]"><span className="text-muted-foreground">{name}:</span><span className={cn("min-w-0 flex-1", i === rows.length - 1 && "font-semibold")}>{value}</span>{sign && i === rows.length - 1 ? <SignIcon sign={sign} /> : null}</p>)}
-  </div>
-);
 
 /** One square for each case, in one line. Black is a case that counts. `which` names the cases, so that the same case has the same place in each row. */
 export const Cases = ({ yes = 0, of, which, className }: { yes?: number; of: number; which?: number[]; className?: string }) => (

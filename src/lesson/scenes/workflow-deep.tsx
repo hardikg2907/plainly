@@ -3,12 +3,12 @@ import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Closing } from "./agent-parts";
 import { Flow, Page } from "./agentic-parts";
-import { End } from "./api-parts";
 import { Small } from "./json-parts";
 import { Message, ModelReply, Unread } from "./reply-parts";
 import { now, range, wait } from "./shapes";
 import { Arrow, Chat, NoAnswer, SignIcon, Stay } from "./tool-parts";
 import answers from "../../data/workflow.json";
+import { End } from "./parts";
 import { ALONE, CACHED, COUNT, GROUP, HAND, LATER, PICKS, QUESTIONS, ROUTERS, STUDY, TEAM, TOGETHER } from "./workflow.data";
 import { Back, Check, Code, LIT, Link, Map, type MapProps, marks, OFF, rights, Row, TIGHT } from "./workflow-parts";
 

@@ -34,4 +34,50 @@ describe("the drills", () => {
     const d = drillOf("week-of-grading")!;
     expect(d.kind === "numbers" && d.parts.map((p) => p.value)).toEqual([450, 5.2, 48.9]);
   });
+
+  it("let the check for equal calls stop the run at the marked step", () => {
+    const d = drillOf("one-test-fails")!;
+    if (d.kind !== "log") throw new Error("not a log");
+    let seen: string[] = [];
+    const again = d.lines.findIndex((line) => {
+      const [call, result] = line.split(" → ") as [string, string];
+      if (seen.includes(call)) return true;
+      // A saved edit changes the program, so the check forgets what was only read. The edits stay.
+      if (result === "saved") seen = seen.filter((c) => c.startsWith("edit_file"));
+      seen.push(call);
+      return false;
+    });
+    expect([again]).toEqual(d.bad);
+    expect(d.lines).toHaveLength(12);
+  });
+
+  it("leave one line of the ferry answer with a number that no opened page has", () => {
+    const d = drillOf("camper-ferry")!;
+    if (d.kind !== "log") throw new Error("not a log");
+    const numbers = (text: string) => text.match(/\d+(:\d+)?/g) ?? [];
+    const pages = d.lines.filter((l) => l.startsWith("opened")).flatMap(numbers);
+    const missing = d.lines.flatMap((l, i) => (l.startsWith("answer") && numbers(l).some((x) => !pages.includes(x)) ? [i] : []));
+    expect(missing).toEqual(d.bad);
+  });
+
+  it("price the run over 40 turbines as the lesson counts a prompt cache", () => {
+    const run = (each: boolean) => {
+      let last: number[] = [], cost = 4000 * 1.25;
+      for (let i = 0; i < 40; i++) {
+        const now = [...last, 1600], full = 6000 + now.reduce((a, b) => a + b, 0) > 50_000;
+        const next = each || full ? now.map((size, at) => (at < now.length - 5 ? 60 : size)) : now;
+        const change = next.findIndex((size, at) => size !== last[at]);
+        const sum = (sizes: number[]) => sizes.reduce((a, b) => a + b, 0);
+        cost += (4000 + sum(next.slice(0, change))) * 0.1 + sum(next.slice(change)) * 1.25;
+        last = next;
+      }
+      return Math.round(cost);
+    };
+    const d = drillOf("forty-turbines")!;
+    if (d.kind !== "numbers") throw new Error("no numbers");
+    expect([run(true), run(false)]).toEqual([388_795, 188_701]);
+    expect(d.parts.map((p) => p.value)).toEqual([27, 10_559, 5440, 200]);
+    for (const cost of ["388,795", "188,701"]) expect(d.parts[3]!.ask).toContain(cost);
+    expect(d.parts[3]!.then).toContain("12,125");
+  });
 });

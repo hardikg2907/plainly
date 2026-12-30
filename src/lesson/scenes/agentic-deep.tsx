@@ -4,13 +4,12 @@ import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
 import { ALWAYS, CHECKS, COST, EARLY, HAND, PAGES, RULED, RUNS, SINGLE, SUM, TABLE } from "./agentic.data";
 import { Answer, Flow, Hits, type Kind, Kinds, LIT, of, OFF, Page, Runs, tied } from "./agentic-parts";
-import { Dashed } from "./agent-chart";
 import { Closing, Framed, Loop, Steps } from "./agent-parts";
 import { C, Card, marked, Small } from "./json-parts";
 import { Sheet } from "./parts";
 import { Marked, Message, Slot } from "./reply-parts";
 import { Bars, now, range, Title, wait } from "./shapes";
-import { Arrow, Chat, InCode, MONO, type Move, NoAnswer, Round, type Sign, SignIcon, Stage, Stay, ToolList } from "./tool-parts";
+import { Arrow, Chat, Dashed, InCode, MONO, type Move, NoAnswer, Round, type Sign, SignIcon, Stage, Stay, ToolList } from "./tool-parts";
 
 const { nord, fjord, wren, shipping, session, late, ember } = RUNS;
 type Run = typeof nord;

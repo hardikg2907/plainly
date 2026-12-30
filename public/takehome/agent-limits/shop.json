@@ -1,0 +1,32 @@
+{
+ "today": "2027-06-15",
+ "staff": ["Ida", "Noor"],
+ "customers": {
+  "C-101": {"name": "Ana Silva", "email": "ana@example.com"},
+  "C-102": {"name": "Ben Koch", "email": "ben@example.com"},
+  "C-106": {"name": "Mia Lund", "email": "mia@example.com"},
+  "C-108": {"name": "Raj Patel", "email": "raj@example.com"},
+  "C-120": {"name": "Eva Berg", "email": "eva@example.com"},
+  "C-201": {"name": "Tom Reed", "email": "tom@example.com"},
+  "C-217": {"name": "Omar Aziz", "email": "omar@example.com"}
+ },
+ "orders": {
+  "D-48213": {"customer": "C-101", "items": [{"item": "lamp", "name": "Kite", "quantity": 1, "price": 49.9}], "status": "delivered", "ordered": "2027-06-04", "delivered": "2027-06-10", "address": "2 Oak Street, Porto"},
+  "D-21673": {"customer": "C-101", "items": [{"item": "headphones", "quantity": 1, "price": 129, "opened": true}], "status": "delivered", "ordered": "2027-05-26", "delivered": "2027-06-01", "address": "2 Oak Street, Porto"},
+  "D-67409": {"customer": "C-101", "items": [{"item": "desk", "name": "Fjord", "quantity": 1, "price": 310}], "status": "being packed", "ordered": "2027-06-14", "expected": "2027-06-21", "address": "2 Oak Street, Porto"},
+  "D-90586": {"customer": "C-101", "items": [{"item": "gift card", "quantity": 1, "price": 50}], "status": "delivered", "ordered": "2027-06-07", "delivered": "2027-06-11", "address": "by email"},
+  "D-51077": {"customer": "C-102", "items": [{"item": "chair", "name": "Nord", "quantity": 2, "price": 120}], "status": "delivered", "ordered": "2027-05-29", "delivered": "2027-06-05", "address": "8 Ring Road, Bonn"},
+  "D-36914": {"customer": "C-102", "items": [{"item": "desk", "name": "Alto", "quantity": 1, "price": 248}], "status": "shipped", "ordered": "2027-06-12", "expected": "2027-06-17", "address": "8 Ring Road, Bonn"},
+  "D-90122": {"customer": "C-106", "items": [{"item": "shelf", "quantity": 3, "price": 25}], "status": "delivered", "ordered": "2027-05-22", "delivered": "2027-05-26", "address": "15 Harbour Street, Aarhus"},
+  "D-58341": {"customer": "C-106", "items": [{"item": "headphones", "quantity": 1, "price": 159, "opened": true}], "status": "delivered", "ordered": "2027-05-26", "delivered": "2027-05-31", "address": "15 Harbour Street, Aarhus"},
+  "D-45928": {"customer": "C-108", "items": [{"item": "chair", "name": "Luna", "quantity": 1, "price": 180}], "status": "delivered", "ordered": "2027-06-01", "delivered": "2027-06-06", "address": "31 Green Lane, Leeds"},
+  "D-69173": {"customer": "C-108", "items": [{"item": "desk", "name": "Brio", "quantity": 1, "price": 275}], "status": "being packed", "ordered": "2027-06-14", "expected": "2027-06-20", "address": "31 Green Lane, Leeds"},
+  "D-32786": {"customer": "C-108", "items": [{"item": "keyboard", "quantity": 1, "price": 69}, {"item": "headphones", "quantity": 1, "price": 74.9, "opened": true}], "status": "delivered", "ordered": "2027-05-21", "delivered": "2027-05-28", "address": "31 Green Lane, Leeds"},
+  "D-60831": {"customer": "C-217", "items": [{"item": "desk", "name": "Cove", "quantity": 1, "price": 189, "final_sale": true}], "status": "delivered", "ordered": "2027-05-17", "delivered": "2027-05-24", "address": "77 Sea View, Malmo"},
+  "D-73588": {"customer": "C-120", "items": [{"item": "keyboard", "quantity": 1, "price": 45}], "status": "shipped", "ordered": "2027-06-10", "expected": "2027-06-17", "address": "6 Lake View, Oslo"},
+  "D-38847": {"customer": "C-201", "items": [{"item": "lamp", "name": "Moss", "quantity": 5, "price": 30}], "status": "delivered", "ordered": "2027-05-30", "delivered": "2027-06-03", "address": "4 Abbey Road, York"},
+  "D-57630": {"customer": "C-201", "items": [{"item": "chair", "name": "Mira", "quantity": 1, "price": 149}], "status": "delivered", "ordered": "2027-05-10", "delivered": "2027-05-15", "address": "4 Abbey Road, York"},
+  "D-14395": {"customer": "C-201", "items": [{"item": "earbuds", "quantity": 1, "price": 39, "opened": true}], "status": "delivered", "ordered": "2027-06-03", "delivered": "2027-06-07", "address": "4 Abbey Road, York"},
+  "D-86052": {"customer": "C-201", "items": [{"item": "shelf", "quantity": 2, "price": 32}], "status": "being packed", "ordered": "2027-06-15", "expected": "2027-06-18", "address": "4 Abbey Road, York"}
+ }
+}

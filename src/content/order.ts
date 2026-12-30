@@ -34,6 +34,8 @@ export const LESSON_IDS = [
   "agentic",
   "context",
   "workflow",
+  "inject",
+  "approve",
   "mcp",
   "agenttest",
 ];

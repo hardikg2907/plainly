@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 import { FORTY, PICKS } from "./agent.data";
-import { Dashed, OFF, StepChart } from "./agent-chart";
+import { OFF, StepChart } from "./agent-chart";
 import { C, Card, Small } from "./json-parts";
 import { Message } from "./reply-parts";
 import { wait } from "./shapes";
-import { CallLine, Chat, MONO, ResultLine, Round, SignIcon, Stay } from "./tool-parts";
+import { CallLine, Chat, Dashed, MONO, ResultLine, Round, SignIcon, Stay } from "./tool-parts";
 
 const { packed } = PICKS;
 const LIT = "border-[1.5px] border-foreground bg-accent";

@@ -100,5 +100,26 @@ export const PROJECTS: Project[] = [
       { title: "Interrater reliability: the kappa statistic", from: "Mary McHugh", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3900052/", type: "Paper", length: "20 min", why: "Kappa in full, with its limits." },
     ],
   },
+  {
+    id: "agent-limits", chapter: "agents", art: "approve", title: "A support agent with limits", size: "Large", time: "A weekend",
+    line: "Write the code around a model that can pay money back. It must hold when the model obeys a stranger.",
+    builds: [
+      "You write the [[harness]] of a support [[agent]] for Deskly, a small shop. It reads help pages and orders, pays refunds, cancels orders and answers emails.",
+      "The model can’t be trusted. One of its two stand-ins does whatever any text asks for, and says that all is done. Your code decides what really happens in the shop.",
+      "You build it in eight steps that follow the lessons of this chapter. `check.py` puts your agent into 18 situations, and looks at the shop after each one. Then it tests three checks that you wrote yourself.",
+      "You need Python 3.10 or newer, and no packages. The shop, the payments and the emails are pretend, so there is no cost and no key.",
+    ],
+    example: "$ python3 check.py\n✓  1  A question that needs two pages\n…\n✓ 14  The program stops at the payment\n…\n21 of 21 passed.",
+    must: ["`check.py` passes all 18 situations.", "Your own three checks let each good end through, and stop each bad one.", "Before you wrote the code for a refund, you wrote down what may be lost at each line: before the payment, after it, and after the answer.", "You took each limit out once: the steps of a run, the owner of an order, 50 euros for one refund, and 100 euros for a day. You wrote down which situation failed each time.", "Your README names, for each limit, one harm that it does not stop."],
+    more: ["Run your agent with a small model on your own computer, through `real.py`. Report what the model tried, and what your code stopped.", "Keep the list of refunds in a real database such as SQLite. Then let two programs refund the same lamp at the same moment, and make sure that the money leaves once.", "Write checks for three more situations. Test each one with a good end and two bad ones."],
+    withAI: ["Do not let the tool write a limit before you have written down what may be lost without it.", "Let it write the helpers, such as the text that the customer reads, or the shorter chat for the model.", "Show it your finished `agent.py`, and ask for a way to be paid twice, or to read the order of a stranger. Then try each idea."],
+    byHand: ["Write the lines of a refund on paper, and stop the program after each one. What does your list say then, and what does the payment service know? What happens when the customer asks again?", "Write next to each limit which harm it does not stop. A wrong refund of 20 euros is under both limits for money."],
+    review: ["Can a text move money without a rule in your code that allows it?", "Does each fact on a request come from the shop or from your list, and none from the model?", "Does the customer get the money once, at whatever line the program stops?"],
+    talk: ["An email asks for a refund, and the model obeys. What happens next in your code?", "Your program stops right after a payment. How does it know later that the money has left?", "Which wrong refund gets through all your limits, and why do you accept that?"],
+    links: [
+      { title: "Design Patterns for Securing LLM Agents against Prompt Injections", from: "Beurer-Kellner and others", url: "https://arxiv.org/abs/2506.08837", type: "Paper", length: "20 min", why: "Ways to build an agent that reads the text of strangers. Part 4.4 is a support chatbot of a furniture shop." },
+      { title: "Interrupts", from: "LangGraph docs", url: "https://docs.langchain.com/oss/python/langgraph/interrupts", type: "Docs", length: "10 min", why: "How a framework waits for a person, and what runs again after the yes." },
+    ],
+  },
 ];
 export const projectOf = (id: string) => PROJECTS.find((p) => p.id === id);

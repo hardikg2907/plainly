@@ -1,8 +1,8 @@
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { End, type Field, Json, Line, Route, Said } from "./api-parts";
+import { type Field, Json, Line, Route, Said } from "./api-parts";
 import { ADDED_HIGH, ADDED_LOW, ALONE, ALONE_SUM, CUT, CUT_ENDS, CUT_TOKENS, FIRST_TURN, FULL, FULL_TOKENS, HISTORY, IN_TOKENS, INSTRUCTION, LIMITS, MODEL, PAGE_START, PAGE_TITLE, PAGED, PAGED_ALONE_SUM, PAGED_SUM, PRICE_IN, PRICE_OUT, QUESTION, SHORT_SYSTEM, THOUGHT_ANSWER, THOUGHT_START, THOUGHT_TOKENS } from "./call.data";
-import { BIG, BOXED, Col, Sheet } from "./parts";
+import { BIG, BOXED, Col, End, Sheet } from "./parts";
 import { Ask, Bars, Formula, Mark, now, Paper, range, Reply, Say, Title, wait } from "./shapes";
 
 const n = (x: number) => x.toLocaleString("en-US");
