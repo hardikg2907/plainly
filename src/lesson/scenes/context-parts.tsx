@@ -16,7 +16,7 @@ const ROW = "t-small min-w-0 rounded-md border bg-card px-[0.5em] py-[0.12em] le
 /** Ana’s message, cut to one line. */
 export const LAMP = "“Please refund the lamp in order D-48213. ...”";
 export const CLEARED = "[Old tool result cleared]";
-export const OFF = "thinking off, temperature 0";
+export const OFF = "Thinking off, temperature\u00a00";
 /** An order number such as D-67409 stays on one line. */
 const kept = (text: ReactNode) => (typeof text === "string" ? whole(text) : Array.isArray(text) ? Children.toArray(text.map((t) => (typeof t === "string" ? whole(t) : t))) : text);
 const later = (ms?: number) => (ms === undefined ? undefined : wait(ms));
@@ -71,7 +71,7 @@ export const Run = ({ states = [], on = {}, bare, from = 1, to = 6, ms }: { stat
 );
 
 /** A context from far away: rules and tools, the message, and a call with its result in each row. */
-export const Mini = ({ name, states, lit = [], second, word = "[...]", cut, children }: { name: ReactNode; states: State[]; lit?: number[]; /** What the second call is, when that matters. */ second?: string; /** What stands in place of a cleared result. */ word?: string; /** A line before this call, with a name for each side. */ cut?: { at: number; over: string; under: string }; children?: ReactNode }) => (
+export const Mini = ({ name, states, lit = [], second, word = "cleared", cut, children }: { name: ReactNode; states: State[]; lit?: number[]; /** What the second call is, when that matters. */ second?: string; /** What stands in place of a cleared result. */ word?: string; /** A line before this call, with a name for each side. */ cut?: { at: number; over: string; under: string }; children?: ReactNode }) => (
   <div className="flex min-w-0 flex-1 flex-col gap-[0.35em]">
     <p className="t-small leading-snug font-semibold max-[899px]:min-h-[3em]">{name}</p>
     <div className="grid gap-[0.18em] rounded-lg border-[1.5px] border-foreground bg-panel p-[0.3em]">
