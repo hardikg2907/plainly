@@ -304,7 +304,7 @@ export const WORDS: Word[] = [
   { id: "parallelization", name: "Parallelization", text: "Several calls of a model at the same time, for parts that do not need each other. Code joins the results." },
   { id: "evaluator-optimizer", name: "Evaluator-optimizer", text: "One call writes, and another one says what is wrong. The text goes back until it passes, or until a limit is reached." },
   { id: "subagent", name: "Subagent", text: "An agent that gets one task from another agent. It works in a context of its own, and gives back a short text." },
-  { id: "orchestrator", name: "Orchestrator", text: "The agent that leads several subagents. It splits the job while it runs, gives out the tasks, and joins the results. Also called the lead." },
+  { id: "orchestrator", name: "Orchestrator", text: "The agent that leads several subagents. It splits the job while it runs, gives out the tasks, and joins the results. Also called the lead. Anthropic counts this shape among the workflows." },
   { id: "handoff", name: "Handoff", text: "One agent passes the whole chat to another one. From then on, the customer talks to the new agent." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

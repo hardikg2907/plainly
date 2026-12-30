@@ -12,12 +12,14 @@ export const WAYS = data.ways as unknown as Record<Way, { right: number; shop: n
 export const COUNT = { messages: data.messages, rule: data.rule, twoWishes: data.twoWishes };
 /** Forbidden actions of the free agent, by the action. */
 export const BY_ACTION = data.byAction;
-/** The messages that were right in only one of two conditions. */
-export const ONLY = data.only;
 /** The model as a judge: requests that the rules allow or forbid, and what it said. */
 export const JUDGE = data.judge;
-export const THINKING = data.thinking;
 export const ROUTERS = data.routers;
+/** A router, the fixed steps and the agent as one system, joined from the stored runs. */
+export const TOGETHER = { cheap: ROUTERS["yes or no"].together, careful: ROUTERS["list first"].together };
+/** The nine messages that only ask something. */
+const asked = (way: Way) => ["order question", "help question"].map((kind) => WAYS[way].kinds[kind]!).reduce(([a, b], [c, d]) => [a + c, b + d]);
+export const QUESTIONS = { steps: asked("steps-code-text")[0], agent: asked("agent-code")[0], all: asked("agent-code")[1] };
 /** One question for six help pages: one call, and three subagents with a lead. */
 export const TEAM = data.team;
 
@@ -34,8 +36,14 @@ export const ALONE = { last: start + pages * page, all: start + (start + pages *
 export const GROUP = team(agents, pages / agents);
 /** Both go on for one more step. */
 export const LATER = { alone: ALONE.all + ALONE.last + more, group: GROUP.all + GROUP.lead + more };
+/** The step after the answer from which on the team is cheaper, when each repeated token comes from the cache. The prices are the ones of the lesson on context, for a normal token as 1. */
+const OLD = 0.1, NEW = 1.25;
+const first = (...reads: number[]) => reads.reduce((sum, read, i) => sum + OLD * (reads[i - 1] ?? 0) + NEW * (read - (reads[i - 1] ?? 0)), 0);
+const cost = (own: number, last: number, steps: number) => own + sum(Array.from({ length: steps }, (_, i) => OLD * (last + i * more) + NEW * more));
+const alone = first(start, ALONE.last), all = agents * first(start, start + (pages / agents) * page) + first(start, GROUP.lead);
+export const CACHED = Array.from({ length: 50 }, (_, i) => i).find((steps) => cost(all, GROUP.lead, steps) < cost(alone, ALONE.last, steps))!;
 /** The task for the reader: eight pages for four subagents. */
 export const TASK = { pages: 8, agents: 4, ...team(4, 2) };
 
 /** Published: one kind of team, a lead with subagents, against one agent, as right answers of 100. arXiv 2512.08296, version 3. */
-export const STUDY = { finance: { alone: 34.9, team: 63.1, change: "+80.8%" }, planning: { alone: 56.8, team: 28.2, change: "−50.3%" } };
+export const STUDY = { finance: { alone: 34.9, team: 63.1 }, planning: { alone: 56.8, team: 28.2 }, repairs: { alone: 52.2, team: 50.6 } };
