@@ -273,6 +273,9 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
 | turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
 | ReAct | `agent`, in “How it works”: thought and action by turns | |
-| agentic search | `agentic`: the model decides what to search for, and when it has enough. Also called agentic RAG or agentic retrieval | multi-step search, smart search |
+| agentic search | `agentic`: the model decides what to search for, and when it has enough. Also called agentic RAG. “Agentic retrieval” is another thing at Microsoft: several searches, planned before the first page is read | multi-step search, smart search |
 | one fixed search | `agentic`, plain words: your code searches once, and calls the model once. Microsoft calls it classic RAG | simple RAG, naive RAG |
+| rule in the system prompt | `agentic`: one more sentence there that tells the model to read on | one sentence, sentence in the prompt |
+| asking every time | `agentic`, plain words: each answer goes back once with the same text, and nobody checks it | one sentence after every answer |
+| part number | `agentic`: G-72, M-18 or B-33. The third check looks for it | name, part name |
 | send back | `agentic`, plain words: your code returns an answer to the model with what a check found | round (that is a tool call with its result), retry (that is a request sent again) |

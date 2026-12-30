@@ -8,16 +8,16 @@ export const round: Round = [
       { text: "When the model is small and can’t handle tools well", why: "The model is not the point. A large one also pays several calls for an answer that one search finds." },
       { text: "When the question can name each page that it needs", why: "Then the first search can find them all, and a second one adds only cost and time." },
     ],
-    strong: "I look at the pages that an answer needs. If the question holds a word of each one, a single search finds them. That is one call, it is easy to test, and it can’t forget to search. I check it with real questions of each kind.",
+    strong: "I must know how our pages are built, so that I can say which ones an answer needs. If the question holds a word of each one, a single search finds them. That is one call, it is easy to test, and it can’t forget to search. I check it with real questions of each kind.",
   },
   {
     ask: "The agent reads one page and gives a wrong answer. How do you notice?", ok: 0,
     options: [
-      { text: "My code compares the answer with the pages in the trace", why: "It sees a number that stands on no opened page, and a name that nobody looked up." },
+      { text: "My code compares the answer with the pages in the trace", why: "It sees a number that stands on no opened page, and a part number that nobody looked up." },
       { text: "I ask the model at the end if it has read enough", why: "It can say yes without a reason. The trace shows what it opened, and the model only tells you." },
       { text: "I raise the step limit, so that it can read more pages", why: "The run ended by itself, with steps left. A higher limit changes nothing for it." },
     ],
-    strong: "The run looks fine from outside: few steps, and no error. So my code takes the opened pages from the trace, and looks for each number and each name of a part. That does not find every mistake, so a judge or a person also reads a sample with the question next to it.",
+    strong: "The run looks fine from outside: few steps, and no error. So my code takes the opened pages from the trace, and looks for each number and each part number. That does not find every mistake, so a judge or a person also reads a sample with the question next to it.",
   },
   {
     ask: "It searches eight times for one answer. What do you change?", ok: 1,
