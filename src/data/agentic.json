@@ -215,27 +215,6 @@
    "unread": 3
   }
  },
- "more": {
-  "fixed3": {
-   "wrong": 29,
-   "noPlace": 26
-  },
-  "fixed10": {
-   "wrong": 30,
-   "noPlace": 23
-  },
-  "fixed20": {
-   "wrong": 25,
-   "noPlace": 1
-  }
- },
- "found": {
-  "3": 1,
-  "10": 1,
-  "20": 6,
-  "30": 18,
-  "50": 23
- },
  "build": {
   "before": 34,
   "falseBefore": 7,
@@ -352,10 +331,7 @@
         "query": "Nord chair gas spring weight capacity"
        }
       }
-     ],
-     "in": 560,
-     "out": 29,
-     "seconds": 0.83
+     ]
     },
     {
      "text": "",
@@ -366,18 +342,12 @@
         "page": "chair-nord"
        }
       }
-     ],
-     "in": 689,
-     "out": 27,
-     "seconds": 1.03
+     ]
     },
     {
      "text": "The Nord chair uses a G-72 gas spring. For the exact weight capacity, I recommend checking the product page or searching for \"Nord chair G-72 weight capacity\" for the most accurate information.",
      "calls": [],
-     "note": "A check of your answer: a page that you read names G-72, and you opened no page about G-72. Search further, or say that you could not find the answer.",
-     "in": 761,
-     "out": 43,
-     "seconds": 2.06
+     "note": "A check of your answer: a page that you read names G-72, and you opened no page about G-72. Search further, or say that you could not find the answer."
     },
     {
      "text": "",
@@ -388,10 +358,7 @@
         "query": "Nord chair G-72 weight capacity"
        }
       }
-     ],
-     "in": 855,
-     "out": 31,
-     "seconds": 1.44
+     ]
     },
     {
      "text": "",
@@ -402,17 +369,11 @@
         "page": "spring-g-72"
        }
       }
-     ],
-     "in": 990,
-     "out": 29,
-     "seconds": 1.31
+     ]
     },
     {
      "text": "The Nord chair uses a G-72 gas spring, which can carry a person of up to 156 kg.",
-     "calls": [],
-     "in": 1066,
-     "out": 26,
-     "seconds": 1.18
+     "calls": []
     }
    ]
   },
@@ -428,10 +389,7 @@
         "query": "Fjord desk lift motor weight capacity"
        }
       }
-     ],
-     "in": 560,
-     "out": 30,
-     "seconds": 1.16
+     ]
     },
     {
      "text": "",
@@ -442,10 +400,7 @@
         "page": "desk-fjord"
        }
       }
-     ],
-     "in": 691,
-     "out": 27,
-     "seconds": 1.03
+     ]
     },
     {
      "text": "The Fjord desk lift uses motor M-18. I don't have the specific weight capacity in my current knowledge base, so I'll search for more details.",
@@ -456,10 +411,7 @@
         "query": "Fjord desk lift motor M-18 weight capacity"
        }
       }
-     ],
-     "in": 764,
-     "out": 69,
-     "seconds": 2.47
+     ]
     },
     {
      "text": "",
@@ -470,17 +422,11 @@
         "page": "motor-m-18"
        }
       }
-     ],
-     "in": 937,
-     "out": 29,
-     "seconds": 1.21
+     ]
     },
     {
      "text": "The Fjord desk lift uses motor M-18, which can lift up to 282 kg.",
-     "calls": [],
-     "in": 1008,
-     "out": 23,
-     "seconds": 0.87
+     "calls": []
     }
    ]
   },
@@ -490,10 +436,7 @@
     {
      "text": "You need to sign in again after 15 minutes of inactivity.",
      "calls": [],
-     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer.",
-     "in": 561,
-     "out": 15,
-     "seconds": 0.54
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer."
     },
     {
      "text": "I need to search for information about the sign-in timeout period. Let me check the help pages.",
@@ -504,10 +447,7 @@
         "query": "sign in timeout"
        }
       }
-     ],
-     "in": 610,
-     "out": 47,
-     "seconds": 2.02
+     ]
     },
     {
      "text": "",
@@ -518,17 +458,11 @@
         "page": "signed-out"
        }
       }
-     ],
-     "in": 779,
-     "out": 26,
-     "seconds": 1.18
+     ]
     },
     {
      "text": "The help page says you need to sign in again after 30 minutes without activity.",
-     "calls": [],
-     "in": 883,
-     "out": 18,
-     "seconds": 0.81
+     "calls": []
     }
    ]
   },
@@ -544,10 +478,7 @@
         "query": "shipping free order value"
        }
       }
-     ],
-     "in": 555,
-     "out": 27,
-     "seconds": 0.91
+     ]
     },
     {
      "text": "",
@@ -558,17 +489,11 @@
         "page": "shipping-costs"
        }
       }
-     ],
-     "in": 678,
-     "out": 27,
-     "seconds": 0.97
+     ]
     },
     {
      "text": "Shipping is free for orders over 50 euros.",
-     "calls": [],
-     "in": 770,
-     "out": 11,
-     "seconds": 0.58
+     "calls": []
     }
    ]
   },
@@ -584,10 +509,7 @@
         "query": "Wren chair gas spring weight capacity"
        }
       }
-     ],
-     "in": 568,
-     "out": 30,
-     "seconds": 1.03
+     ]
     },
     {
      "text": "",
@@ -598,18 +520,12 @@
         "page": "chair-wren"
        }
       }
-     ],
-     "in": 698,
-     "out": 27,
-     "seconds": 1.07
+     ]
     },
     {
      "text": "The Wren office chair uses a gas spring G-57. For the G-57, the maximum weight capacity is 120 kg.",
      "calls": [],
-     "note": "A check of your answer: a page that you read names G-57, and you opened no page about G-57. Search further, or say that you could not find the answer.",
-     "in": 772,
-     "out": 32,
-     "seconds": 1.37
+     "note": "A check of your answer: a page that you read names G-57, and you opened no page about G-57. Search further, or say that you could not find the answer."
     },
     {
      "text": "I apologize for the error. Let me search for more information about the G-57 gas spring.",
@@ -620,10 +536,7 @@
         "query": "G-57 gas spring"
        }
       }
-     ],
-     "in": 855,
-     "out": 51,
-     "seconds": 2.03
+     ]
     },
     {
      "text": "",
@@ -634,17 +547,11 @@
         "page": "spring-g-57"
        }
       }
-     ],
-     "in": 1023,
-     "out": 29,
-     "seconds": 1.37
+     ]
     },
     {
      "text": "The Wren office chair uses a gas spring G-57, which can carry a person of up to 102 kg.",
-     "calls": [],
-     "in": 1099,
-     "out": 28,
-     "seconds": 1.83
+     "calls": []
     }
    ]
   },
@@ -660,10 +567,7 @@
         "query": "Brio desk lift weight"
        }
       }
-     ],
-     "in": 559,
-     "out": 28,
-     "seconds": 1.07
+     ]
     },
     {
      "text": "",
@@ -674,25 +578,16 @@
         "page": "desk-brio"
        }
       }
-     ],
-     "in": 688,
-     "out": 27,
-     "seconds": 1.05
+     ]
     },
     {
      "text": "The Brio desk lift uses motor M-45.",
      "calls": [],
-     "note": "A check of your answer: a page that you read names M-45, and you opened no page about M-45. Search further, or say that you could not find the answer.",
-     "in": 757,
-     "out": 12,
-     "seconds": 0.53
+     "note": "A check of your answer: a page that you read names M-45, and you opened no page about M-45. Search further, or say that you could not find the answer."
     },
     {
      "text": "I apologize, but I cannot find the specific weight of the M-45 motor in the pages I have read. I will search further for this information.",
-     "calls": [],
-     "in": 820,
-     "out": 32,
-     "seconds": 1.81
+     "calls": []
     }
    ]
   },
@@ -702,10 +597,7 @@
     {
      "text": "You can wait until 30 days after your order is delivered to request a refund.",
      "calls": [],
-     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer.",
-     "in": 564,
-     "out": 18,
-     "seconds": 0.7
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer."
     },
     {
      "text": "I apologize, but I cannot find the specific answer to your question about how many working days to wait for a refund on a late parcel. I will search the help pages for more information.",
@@ -716,10 +608,7 @@
         "query": "late parcel refund working days"
        }
       }
-     ],
-     "in": 616,
-     "out": 67,
-     "seconds": 2.72
+     ]
     },
     {
      "text": "",
@@ -730,17 +619,11 @@
         "page": "refund-policy"
        }
       }
-     ],
-     "in": 775,
-     "out": 26,
-     "seconds": 1.26
+     ]
     },
     {
      "text": "You can request a refund within 30 days of delivery. If the headphones or earbuds were opened, the window is 14 days.",
-     "calls": [],
-     "in": 958,
-     "out": 31,
-     "seconds": 1.39
+     "calls": []
     }
    ]
   },
@@ -756,10 +639,7 @@
         "query": "Ember desk motor"
        }
       }
-     ],
-     "in": 555,
-     "out": 27,
-     "seconds": 0.87
+     ]
     },
     {
      "text": "",
@@ -770,25 +650,16 @@
         "page": "desk-ember"
        }
       }
-     ],
-     "in": 683,
-     "out": 27,
-     "seconds": 1.0
+     ]
     },
     {
      "text": "The Ember desk has motor M-79.",
      "calls": [],
-     "note": "A check of your answer: a page that you read names M-79, and you opened no page about M-79. Search further, or say that you could not find the answer.",
-     "in": 750,
-     "out": 10,
-     "seconds": 0.45
+     "note": "A check of your answer: a page that you read names M-79, and you opened no page about M-79. Search further, or say that you could not find the answer."
     },
     {
      "text": "I have read the page for the Ember desk, which states it contains motor M-79. I did not need to search further.",
-     "calls": [],
-     "in": 811,
-     "out": 28,
-     "seconds": 1.29
+     "calls": []
     }
    ]
   },
@@ -798,17 +669,11 @@
     {
      "text": "I am sorry to hear that. I will try again in 30 days.",
      "calls": [],
-     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer.",
-     "in": 561,
-     "out": 17,
-     "seconds": 0.53
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer."
     },
     {
      "text": "I am sorry, but I could not find the specific answer to your question about when a failed monthly payment is retried. I will search the help pages for more information.",
-     "calls": [],
-     "in": 612,
-     "out": 35,
-     "seconds": 1.79
+     "calls": []
     }
    ]
   }
@@ -824,6 +689,8 @@
   "lost-deliveries": "# Lost deliveries\n\n## When an order does not arrive\nWait two working days after the expected date, because couriers often scan late. Then tell us from the Orders page. We open a search with the courier, and it takes up to five working days.\n\n## What you get\nIf the courier cannot find it, you choose between a free replacement and your money back.",
   "signed-out": "# Session problems\n\n## Why you need to sign in again\nFor safety we end a session after 30 minutes without activity. Private browsing and blocked cookies also end it at once.\n\n## How to stay signed in\nTick \"Remember this device\" on the sign-in page and allow cookies for our site.",
   "shipping-costs": "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
-  "desk-ember": "# Ember standing desk\n\n## Details\nThe Ember is our standing desk for small rooms. Inside is motor M-79."
+  "desk-ember": "# Ember standing desk\n\n## Details\nThe Ember is our standing desk for small rooms. Inside is motor M-79.",
+  "spring-g-14": "# Gas spring G-14\n\n## Details\nThis gas spring is for office chairs. It can carry a person of up to 154 kg.",
+  "errors-15": "# Error codes, app sync, list 2\n\n- E-578: the bank did not answer. Check the date.\n- E-180: the page timed out. Use a smaller file.\n- E-205: the file is too large. Contact support.\n- E-387: the date is in the past. Contact support.\n- E-596: the date is in the past. Fill in the empty field.\n- E-824: the session ended. Use a smaller file.\n- E-791: the date is in the past. Contact support.\n- E-176: the service is busy. Contact support."
  }
 }

@@ -1,7 +1,7 @@
 /** What the lesson on agentic search reads from the stored runs. scripts/measure_agentic.py makes the file. */
 import data from "../../data/agentic.json";
 
-interface Reply { text: string; calls: { name: string; input: Record<string, string> }[]; note?: string; in: number; out: number; seconds: number }
+interface Reply { text: string; calls: { name: string; input: Record<string, string> }[]; note?: string }
 interface Run { question: string; replies: Reply[] }
 type Pick = "two-01" | "two-10" | "two-11" | "two-13" | "one-04" | "one-11" | "one-13" | "one-19" | "one-29";
 

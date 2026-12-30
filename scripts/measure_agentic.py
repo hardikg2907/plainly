@@ -140,7 +140,8 @@ def count(kept):
     other = [name for name in runs["fixed20"]["two-01"]["pages"] if numbers(pages[name]) & (numbers(runs["fixed20"]["two-01"]["answer"]) - numbers(before["two-01"]["question"]) - {72.0})]
     picks = {key: {"question": before[key]["question"], "replies": kept["whole"]["agent"][key]} for key in ("two-01", "two-11", "one-13", "one-04")}
     picks.update({key: {"question": before[key]["question"], "replies": merged(kept, key)} for key in ("two-01", "two-10", "two-13", "one-13", "one-19", "one-29", "one-11")})
-    shown_pages = ["chair-nord", "spring-g-72", "desk-fjord", "motor-m-18", "chair-wren", "spring-g-57", "refund-policy", "lost-deliveries", "signed-out", "shipping-costs", "desk-ember"]
+    picks = {key: {**run, "replies": [{k: v for k, v in reply.items() if k in ("text", "calls", "note")} for reply in run["replies"]]} for key, run in picks.items()}
+    shown_pages = ["chair-nord", "spring-g-72", "desk-fjord", "motor-m-18", "chair-wren", "spring-g-57", "refund-policy", "lost-deliveries", "signed-out", "shipping-costs", "desk-ember", "spring-g-14", "errors-15"]
     return {
         "table": table, "failures": failures, "more": more, "found": found, "build": build, "always": always, "rule": rule, "both": both, "single": single,
         "nord": {"rank": nord.index("spring-g-72") + 1 if "spring-g-72" in nord else None, "top": nord[:3], "fixed3": runs["fixed3"]["two-01"]["answer"], "fixed20": runs["fixed20"]["two-01"]["answer"], "otherPart": other},
@@ -167,6 +168,6 @@ def for_build(kept):
 kept = read_raw() if (FOLDER / "agentic/raw").exists() else json.loads(RUNS.read_text(encoding="utf-8"))
 RUNS.write_text(json.dumps(kept, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 shown = count(kept)
-SHOWN.write_text(json.dumps(shown, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+SHOWN.write_text(json.dumps({k: v for k, v in shown.items() if k not in ("more", "found")}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 BUILD.write_text(json.dumps(for_build(kept), separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 print(json.dumps({k: v for k, v in shown.items() if k not in ("picks", "pages")}, indent=1))

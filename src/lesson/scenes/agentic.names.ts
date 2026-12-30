@@ -2,8 +2,8 @@ import type { Named } from "@/content/types";
 
 /** The scenes of this lesson, by the file that draws them. */
 const SCENES = {
-  agentic: ["agenticProblem", "agenticSearch", "agenticSort", "agenticEarly", "agenticCheck", "agenticBack", "agenticWhole"],
-  "agentic-deep": ["agenticWhy", "agenticHand", "agenticPrompt", "agenticLate", "agenticBlind"],
+  agentic: ["agenticProblem"],
+  "agentic-deep": ["agenticSearch", "agenticSort", "agenticEarly", "agenticCheck", "agenticBack", "agenticWhole", "agenticWhy", "agenticHand", "agenticPrompt", "agenticLate", "agenticBlind"],
 } as const;
 export default SCENES;
 
