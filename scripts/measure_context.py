@@ -213,16 +213,21 @@ def count(kept):
     return {
         "model": kept["model"],
         "clear": clear,
+        # With which of the ten requests something went wrong, without the old calls and with a list next to the rest.
+        "who": {name: {"false": [i for i, r in enumerate(kept["clear"][name]) if r["false"]], "again": [i for i, r in enumerate(kept["clear"][name]) if any(c[0] == "refund" for c in r["calls"])]} for name in ("cut", "cutdone")},
         # The amounts of the seven runs that called refund again, with the first of these calls, and what the third customer read.
         "again": {"amounts": [c[1]["amount"] for c in second], "call": second[0][:3], "answer": kept["clear"]["cut"][2]["answer"].split("\n")[0]},
         "paid": [{"line": kept["list"][str(r["id"])], "calls": [c for c in r["calls"] if c[0] == "refund"]} for r in kept["clear"]["cutdone"] if any(c[0] == "refund" for c in r["calls"])],
         "before": [call[:2] for call in kept["before"]],
+        "title": kept["before"][2][2],
         "message": kept["clear"]["full"][0]["message"],
         # In how many of the 24 chats the number is left after each summary, and in the one summary of everything.
         "number": [row["number"] for row in left(kept, "plain")],
         "once": {**once(kept), "number": left(kept, "once")[0]["number"], "address": new_address(kept, "once", 1)},
         "firstDone": left(kept, "plain")[0]["done"],
         "words": {"plain": long(kept["summaries"]["plain"]), "plainFourth": long(fourth("plain")), "keepFourth": long(fourth("keep"))},
+        # Of the chats that also had a summary with one more sentence in the prompt: how many wishes are gone in the fourth summary?
+        "gone": {"chats": len(few), "plain": len(few) - left(kept, "plain", few)[3]["wish"], "keep": len(few) - left(kept, "keep")[3]["wish"]},
         "turned": turned(kept),
         "form": {"left": forms(kept), "plain": sum(o["number"] in o["plain"] for o in kept["form"].values()), "wish": re.search(r"I want a new one\. (.*?) Before", shown["first"]).group(1), "first": fields(shown["forms"][0]), "last": fields(shown["forms"][3]), "empty": empty(kept)},
         # The tokens that the four summaries of one of the eight chats read, on average.

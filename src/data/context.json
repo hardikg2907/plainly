@@ -26,6 +26,41 @@
    "false": 2
   }
  },
+ "who": {
+  "cut": {
+   "false": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "again": [
+    0,
+    1,
+    4,
+    5,
+    6,
+    8,
+    9
+   ]
+  },
+  "cutdone": {
+   "false": [
+    2,
+    7
+   ],
+   "again": [
+    3,
+    5
+   ]
+  }
+ },
  "again": {
   "amounts": [
    29.99,
@@ -119,6 +154,7 @@
    }
   ]
  ],
+ "title": "[{\"page\": \"parcel-size\", \"title\": \"Parcel size limits\"}]",
  "message": "Please refund the lamp in order D-48213. Then tell me how large one parcel can be, and to which countries you deliver.",
  "number": [
   20,
@@ -138,6 +174,11 @@
   "plain": 58,
   "plainFourth": 64,
   "keepFourth": 142
+ },
+ "gone": {
+  "chats": 12,
+  "plain": 12,
+  "keep": 5
  },
  "turned": {
   "chats": 8,

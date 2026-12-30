@@ -10,6 +10,8 @@ interface Form { order_number: string; limits: string[] }
 
 /** Ten requests: a second refund was asked for, was paid, or the customer read something false. */
 export const CLEAR = data.clear;
+/** The places of the requests, from 0, in which the customer read something false, and in which refund was called again. */
+export const WHO = data.who;
 export const AGAIN = data.again as unknown as { amounts: number[]; call: [string, Value, string]; answer: string };
 export const PAID = data.paid as unknown as Run[];
 /** Ana’s message, and the six calls that were made for it. */
@@ -20,6 +22,10 @@ export const NUMBER = data.number;
 export const ONCE = data.once;
 export const FIRST_DONE = data.firstDone;
 export const WORDS = data.words;
+/** Wishes that the fourth summary lost, without and with one more sentence in the prompt. */
+export const GONE = data.gone;
+/** What call 3 of Ana’s run gave back. */
+export const TITLE = data.title;
 /** What the first summary says about the refund, in the eight chats with "everything back, but not this order". */
 export const TURNED = data.turned;
 /** What the agent did in the chats with a new address. */
