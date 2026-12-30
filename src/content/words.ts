@@ -299,5 +299,8 @@ export const WORDS: Word[] = [
   { id: "token-budget", name: "Token budget", text: "The most tokens that all steps of one run may read together. Also written as a limit in money." },
   { id: "turn", name: "Turn (of an agent)", text: "Another name for a step in many programs for agents: one call of the model. In a chat, a turn is a message with its answer." },
   { id: "react", name: "ReAct", text: "A way of prompting from 2022. The model writes a thought, then an action, then it reads the result, and goes on like this." },
+  { id: "approval", name: "Approval", text: "A person of the company says yes or no to one exact action, before it runs. Other names are human approval and human in the loop. The user’s own yes is another thing: it only confirms what the user wants." },
+  { id: "approval-fatigue", name: "Approval fatigue", text: "People who must say yes very often stop reading what they say yes to. A close idea is automation bias: people trust what a program suggests, and look less themselves." },
+  { id: "sandbox", name: "Sandbox", text: "A closed place in which a program runs, without your files, your keys and a network, and with limits on time and memory. A container is one way to make it, and a virtual machine is a stronger one." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
