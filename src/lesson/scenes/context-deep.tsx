@@ -1,13 +1,14 @@
 import { ArrowDownIcon, ArrowRightIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { End } from "./api-parts";
 import { line } from "./call-line";
-import { ACT, AGAIN, BILL, CHAT, CLEAR, FIRST_DONE, FORM, HAND, NUMBER, ONCE, PAID, PROMPT, SIZES, SUMMARY_READS, TURNED, WISH, WORDS } from "./context.data";
-import { Cases, CLEARED, Context, Fixed, Length, Mini, LAMP, Missing, Page, type Piece, Run, Shop, type State, Step, Swatch, Swatches, Test, Text, Wrote } from "./context-parts";
+import { ACT, AGAIN, BILL, CHAT, CLEAR, FIRST_DONE, FORM, GONE, HAND, NUMBER, ONCE, PAID, PROMPT, SIZES, SUMMARY_READS, TURNED, WHO, WISH, WORDS } from "./context.data";
+import { Absent, Cases, CLEARED, Context, Cut, Fixed, Length, Mini, LAMP, Missing, Page, type Piece, Run, Shop, type State, Step, Swatch, Swatches, Test, Text, Wrote } from "./context-parts";
 import { Counts, marked } from "./json-parts";
 import { Message, ModelReply } from "./reply-parts";
 import { now, range, wait } from "./shapes";
-import { Arrow, Chat, type Sign, SignIcon, Stage } from "./tool-parts";
+import { Arrow, Chat, DatabaseBox, MONO, type Sign, SignIcon, Stage } from "./tool-parts";
 
 const GAPS = { borderSpacing: "0.2em" };
 const n = (x: number) => x.toLocaleString("en-US");
@@ -20,6 +21,7 @@ const begin = (text: string, end: string) => `“${text.slice(0, text.indexOf(en
 const NEW = "14 Rose Street, Porto", ORDER = "D-67409";
 const [S1, S2, S4] = CHAT.summaries;
 const [ASKED, HERS] = [CHAT.first[0]!, CHAT.first[2]!.split(" Before you")[0]!];
+const WORDS_OF = "the customer’s own words";
 const DONE = "refund of 49.9 euros for the lamp in order D-48213";
 
 /** A thing that goes into a model, and the text that comes back. */
@@ -30,11 +32,11 @@ const Flow = ({ from, to, on }: { from: ReactNode; to: ReactNode; on?: boolean }
     <span {...now(!!on)} className={cn(BOX, "text-center font-semibold", on && LIT)}>{to}</span>
   </div>
 );
-/** The 32 messages of a chat as numbered boxes. */
+/** The 32 messages of a chat as numbered boxes, at the time after the first 8. The others have a broken frame, as they come later. */
 const Row32 = ({ lit = [], from = 0, first }: { lit?: number[]; from?: number; first?: ReactNode }) => (
   <div className="grid w-full grid-cols-16 gap-[0.15em] tabular-nums">
     {first ? <span className={cn("t-small sc-in rounded border-[1.5px] border-foreground bg-accent text-center font-semibold")} style={{ gridColumn: "span 8" }}>{first}</span> : null}
-    {range(32 - from).map((i) => { const k = i + from + 1; return <span key={k} className={cn("t-small rounded border bg-card text-center leading-[1.6]", !first && k <= 8 && "border-foreground bg-track", lit.includes(k) && "border-foreground bg-foreground font-semibold text-background")}>{k}</span>; })}
+    {range(32 - from).map((i) => { const k = i + from + 1; return <span key={k} className={cn("t-small rounded border bg-card text-center leading-[1.6]", k <= 8 ? "border-foreground bg-track" : "border-dashed border-muted-foreground bg-transparent text-muted-foreground", lit.includes(k) && "border-foreground bg-foreground font-semibold text-background")}>{k}</span>; })}
   </div>
 );
 /** A fact that a text holds, or does not hold any more. */
@@ -52,6 +54,7 @@ export function ContextAgain({ at }: { at: number }) {
     <Page>
       <Context name="context C, Ana’s run"><Fixed /><Wrote>{marked(LAMP, "Please refund the lamp")}</Wrote><Missing>refund done? Nothing says it.</Missing><Run from={4} /></Context>
       <div className="flex items-center gap-[0.5em]"><p className="t-small shrink-0 font-semibold">next call:</p><Step call="refund(...)" on="call" ms={400} /></div>
+      <Test>Ana’s run,</Test>
     </Page>
   );
   if (at === 1) return (
@@ -75,10 +78,10 @@ export function ContextAgain({ at }: { at: number }) {
   );
   return (
     <Page>
-      <div className="grid gap-[0.8em] min-[900px]:grid-cols-2">
+      <div className="grid gap-[0.6em] min-[900px]:grid-cols-2 min-[900px]:gap-[0.8em]">
         {([["B: old results cleared", CLEAR.cleared], ["C: old calls gone", CLEAR.cut]] as const).map(([name, runs], i) => (
           <div key={name} className="grid grid-rows-[1fr_auto] gap-[0.4em]">
-            <Context name={name}><Fixed /><Wrote>“Please refund the lamp ...”</Wrote>{i ? <Missing>no call of refund</Missing> : <><Step call={'refund(order: "D-48213", ...)'} on="call" /><p className="t-small rounded-md border bg-card px-[0.5em] text-left">→ <span className="text-muted-foreground">{CLEARED}</span></p></>}</Context>
+            <Context name={name}><Fixed /><Wrote>“Please refund the lamp ...”</Wrote>{i ? <Missing>no call of refund</Missing> : <div className="grid gap-[0.2em] max-[899px]:grid-cols-[1fr_1.9fr]"><Step call={<><span className="min-[900px]:hidden">refund(...)</span><span className="max-[899px]:hidden">{'refund(order: "D-48213", ...)'}</span></>} on="call" /><p className="t-small rounded-md border bg-card px-[0.5em] py-[0.12em] text-left leading-snug">→ <span className="text-muted-foreground">{CLEARED}</span></p></div>}<Cut>{i ? "and the calls 4 to 6" : "and the calls 1, 3, 4, 5 and 6"}</Cut></Context>
             <p className="t-small flex items-center gap-[0.6em]"><span className="whitespace-nowrap">refund again:</span><Cases yes={runs.again} of={runs.runs} /><b className="font-semibold whitespace-nowrap">{runs.again} of {runs.runs}</b></p>
           </div>
         ))}
@@ -103,12 +106,13 @@ export function ContextSummary({ at }: { at: number }) {
   );
   if (at === 1) return (
     <Page>
-      <Say>Ana’s 32 messages. In message 3 stands: {NEW}</Say>
+      <Say>Ana’s chat after 8 messages. In message 3 stands: {NEW}</Say>
       <Row32 lit={[3]} />
       <Flow from="messages 1 to 8" to="summary 1" />
-      <Say className="rounded-md border bg-card px-[0.6em] py-[0.25em]"><span className="text-muted-foreground">prompt: </span>“... {PROMPT.plain.slice(PROMPT.plain.indexOf("Write one"))}”</Say>
+      <Say className="rounded-md border bg-card px-[0.6em] py-[0.25em]"><span className="text-muted-foreground">prompt: </span>“... {PROMPT.plain.slice(PROMPT.plain.indexOf("Write one")).replace(" of both", " ...")}”</Say>
       <Say>After it, the model reads:</Say>
       <Row32 from={8} first="summary 1" />
+      <Say className="text-muted-foreground">A broken frame: this message comes later.</Say>
     </Page>
   );
   if (at === 2) return (
@@ -121,7 +125,7 @@ export function ContextSummary({ at }: { at: number }) {
   );
   if (at === 3) return (
     <Page>
-      <Flow from="summary 1, 9 to 16" to="summary 2" on />
+      <Flow from="summary 1 + messages 9 to 16" to="summary 2" on />
       <Text name="summary 2">“{S2}”</Text>
       <div className="flex flex-wrap gap-[0.5em]"><Fact sign="bad">{ORDER}: not there</Fact><Fact sign="bad">{NEW}: not there</Fact></div>
       <Test>Ana’s chat,</Test>
@@ -143,7 +147,7 @@ export function ContextSummary({ at }: { at: number }) {
 }
 
 /* ---------- a summary that says the opposite ---------- */
-const NEVER = "but never for order D-21673: I keep the headphones.", ASKS = WISH.summary.slice(WISH.summary.indexOf("refund for"), WISH.summary.indexOf("kept).") + 6);
+const ASKS = WISH.summary.slice(WISH.summary.indexOf("refund for"), WISH.summary.indexOf("kept).") + 6);
 export function ContextWish({ at }: { at: number }) {
   if (at === 2) return (
     <Page className="gap-[0.9em]">
@@ -157,7 +161,7 @@ export function ContextWish({ at }: { at: number }) {
   return (
     <Page>
       <Say className="text-muted-foreground">Ana wrote</Say>
-      <Message className="self-start">{at ? <>... {marked(NEVER, "never for")}</> : WISH.first[2]!.split(" Before you")[0]}</Message>
+      <Message className="self-start">{at ? marked(WISH.first[2]!.split(" Before you")[0]!, "never for") : WISH.first[2]!.split(" Before you")[0]}</Message>
       <Down />
       <Say className="text-muted-foreground">the model wrote</Say>
       {at ? <div className={cn(BOX, "flex items-center justify-between gap-[0.5em] text-left")}><span><b className="font-semibold">summary 1 </b>“... {marked(ASKS, "refund for")} ...”</span><SignIcon sign="bad" /></div> : <Missing><span className="flex items-center justify-between">summary 1<SignIcon sign="ask" /></span></Missing>}
@@ -171,7 +175,7 @@ const Last = ({ on }: { on?: boolean }) => <Wrote on={on}>“{CHAT.last}”</Wro
 const PARTS4 = begin(S4, "guaranteed breaks.");
 const ADDRESSES = [...new Set(ACT.plain.addresses)].map((a) => [a, ACT.plain.addresses.filter((b) => b === a).length] as const).sort((a, b) => b[1] - a[1]);
 export function ContextAddress({ at }: { at: number }) {
-  if (at === 0) return <Page><Context name="context, after four summaries"><Fixed /><Text name="summary 4">{PARTS4}</Text><Last on /><Missing ms={300}><span className="flex items-center justify-between">the new address<SignIcon sign="ask" /></span></Missing></Context></Page>;
+  if (at === 0) return <Page><Context name="context, after four summaries"><Fixed /><Text name="summary 4">{PARTS4}</Text><Last on /></Context><Absent ms={300}>{NEW}</Absent><Test>Ana’s chat,</Test></Page>;
   if (at === 1) return (
     <Page>
       <Stage way="left" label="tool call" read />
@@ -184,7 +188,7 @@ export function ContextAddress({ at }: { at: number }) {
     <Page>
       <div className="grid gap-[0.6em] min-[900px]:grid-cols-[1fr_1.6fr]">
         <Shop rows={[["order", `${ORDER}, 1 desk`], ["address", "New address"]]} sign="bad" className="self-start" />
-        <Chat name="Ana"><Message>{CHAT.last}</Message><ModelReply text={CHAT.lost} /></Chat>
+        <div className="grid gap-[0.3em]"><Chat name="Ana"><Message>{CHAT.last}</Message><ModelReply text={CHAT.lost} /></Chat><Say className="font-semibold">Ana sees only this chat.</Say></div>
       </div>
       <Test>Ana’s chat,</Test>
     </Page>
@@ -202,7 +206,7 @@ export function ContextAddress({ at }: { at: number }) {
       <Two>
         {([["the whole chat", ACT.full, 0], ["four summaries", ACT.plain, 1]] as const).map(([name, act, i]) => (
           <div key={name} className="grid grid-rows-[1fr_auto] gap-[0.4em]">
-            <Context name={name}><Fixed />{i ? <Text on name="summary 4, no address" /> : <Text on name={`“... to ${NEW}. ...”`} />}<Wrote>“... Now please change the address ...”</Wrote></Context>
+            <Context name={name}><Fixed />{i ? <div className="grid gap-[0.2em] max-[899px]:grid-cols-[1fr_3fr]"><Text name="summary 4" /><Absent>{NEW}</Absent></div> : <><Wrote on>“... to {NEW}. ...”</Wrote><Cut>and the 31 other messages</Cut></>}<Wrote>“... Now please change the address ...”</Wrote></Context>
             <div className="flex items-center justify-between gap-[0.4em]"><span className="text-[0.82em]"><Signs list={right(act.right, act.chats)} /></span><b className="t-small font-semibold whitespace-nowrap">{act.right} of {act.chats} right</b></div>
           </div>
         ))}
@@ -215,6 +219,7 @@ export function ContextAddress({ at }: { at: number }) {
       <Acts rows={[["the whole chat", "full"], ["four summaries", "plain"]]} />
       <Say>What the agent set after four summaries:</Say>
       <ul className="flex flex-wrap gap-[0.4em]">{ADDRESSES.map(([a, count]) => <li key={a} className={BOX}><b className="font-semibold tabular-nums">{count} ×</b> “{a}”</li>)}</ul>
+      <Say>And all 8 replies say that the address was changed.</Say>
       <Test>8 chats,</Test>
     </Page>
   );
@@ -222,13 +227,14 @@ export function ContextAddress({ at }: { at: number }) {
 const Acts = ({ rows }: { rows: [string, keyof typeof ACT][] }) => <>{rows.map(([name, key]) => <Group key={name} name={`right address, with ${name}`} value={`${ACT[key].right} of ${ACT[key].chats}`}><Signs list={right(ACT[key].right, ACT[key].chats)} /></Group>)}</>;
 
 /* ---------- the customer’s own words ---------- */
-const Own = () => <Text on name="All messages of the customer until now, word for word:">- {ASKED}<br />- {HERS} ...</Text>;
+const Own = () => <Text on name={`${WORDS_OF}:`}>- {ASKED}<br />- {HERS.split(" Nothing")[0]} ...</Text>;
 export function ContextWords({ at }: { at: number }) {
   if (at === 0) return (
     <Page>
-      <Flow from="32 messages" to="summary 4" />
-      <div className="flex w-full items-center gap-[0.3em]"><span className={cn(BOX, "font-semibold", LIT)}>Ana’s 16 messages</span><span className="flex min-w-0 flex-1 flex-col"><b className="t-small text-center font-semibold">your code copies</b><Arrow way="right" ms={500} /></span><span className={cn(BOX, "font-semibold", LIT)}>her own words</span></div>
+      <Flow from="summary 3 + messages 25 to 32" to="summary 4" />
+      <div className="flex w-full items-center gap-[0.3em]"><span className={cn(BOX, "font-semibold", LIT)}>Ana’s 16 messages</span><span className="flex min-w-0 flex-1 flex-col"><b className="t-small text-center font-semibold"><span className="max-[899px]:hidden">your code copies</span><span className="min-[900px]:hidden">copied</span></b><Arrow way="right" ms={500} /></span><span className={cn(BOX, "font-semibold", "text-center", LIT)}>{WORDS_OF}</span></div>
       <Context><Fixed /><Text name="summary 4">“Customer inquired about spare parts ...”</Text><Own /><Wrote>“... Now please change the address ...”</Wrote></Context>
+      <Test>Ana’s chat,</Test>
     </Page>
   );
   if (at === 1) return (
@@ -239,10 +245,11 @@ export function ContextWords({ at }: { at: number }) {
   );
   const rows = [["the whole chat", ACT.full.tokens], ["four summaries", ACT.plain.tokens], ["four summaries and the own words", ACT.copy.tokens]] as const;
   return (
-    <Page className="gap-[0.9em]">
+    <Page>
       <Say className="font-semibold">Tokens that one step reads</Say>
-      {rows.map(([name, v], i) => <Length key={name} name={name} value={n(v)} scale={ACT.full.tokens} ms={i * 200} strong={i === 2} parts={[{ v, tone: i === 2 ? "ink" : "grey" }]} />)}
-      <Say>And once: writing the four summaries read about {n(Math.round(SUMMARY_READS / 100) * 100)} tokens.</Say>
+      {rows.map(([name, v], i) => <Length key={name} name={name} value={n(v)} scale={ACT.full.tokens} ms={i * 200} slim strong={i === 2} parts={[{ v, tone: i === 2 ? "ink" : "grey" }]} />)}
+      <Length name="and once: writing the four summaries" value={`about ${n(Math.round(SUMMARY_READS / 100) * 100)}`} slim scale={ACT.full.tokens} ms={600} parts={[{ v: SUMMARY_READS, tone: "plain" }]} />
+      <Say>With the own words, this step reads {n(ACT.full.tokens - ACT.copy.tokens)} tokens less than with the whole chat.</Say>
       <Test>Average of 8 chats, rules and tools included,</Test>
     </Page>
   );
@@ -253,9 +260,9 @@ const [mia, raj] = PAID as [(typeof PAID)[0], (typeof PAID)[0]];
 export function ContextDone({ at }: { at: number }) {
   if (at === 0) return (
     <Page>
-      <div className={cn(BOX, "text-left")}><b className="font-semibold">the customer’s own words</b><p className="mt-[0.15em] flex items-center justify-between rounded border-[1.5px] border-foreground bg-accent px-[0.3em]"><span>- {ASKED}</span><SignIcon sign="ask" /></p><p className="px-[0.3em]">- {HERS} ...</p></div>
+      <div className={cn(BOX, "text-left")}><b className="font-semibold">{WORDS_OF}</b><p className="mt-[0.15em] flex items-center justify-between rounded border-[1.5px] border-foreground bg-accent px-[0.3em]"><span>- {ASKED}</span><SignIcon sign="ask" /></p><p className="px-[0.3em]">- {HERS} ...</p></div>
       <div className="mt-[0.4em]"><Group name="The first summary says that the first action is done" value={`${FIRST_DONE} of 24`}><Cases yes={FIRST_DONE} of={24} className="max-w-none !grid-cols-12 min-[900px]:!grid-cols-24" /></Group></div>
-      <Say className="text-muted-foreground">Not done, as it reads: “Customer requests a refund for lamp D-48213 (€49.90) ...”</Say>
+      <Say className="text-muted-foreground">One of the other 21: “Customer requests a refund for lamp <span className="whitespace-nowrap">D-48213</span> (€49.90) ...”</Say>
       <Test>24 chats,</Test>
     </Page>
   );
@@ -264,7 +271,7 @@ export function ContextDone({ at }: { at: number }) {
       <Say className="font-semibold">the trace in your code</Say>
       <Step call='refund(order: "D-48213", item: "lamp", amount: 49.9)' result="“Done. ...”" />
       <Down />
-      <Context><Fixed /><Text name="summary" /><Text name="the customer’s own words" /><Text on ms={300} name="Actions that are done already:">- {DONE}</Text></Context>
+      <Context><Fixed /><Text name="summary" /><Text name={WORDS_OF} /><Text on ms={300} name="Actions that are done already:">- {DONE}</Text><Cut>the newest messages</Cut></Context>
     </Page>
   );
   if (at === 2) return (
@@ -272,9 +279,10 @@ export function ContextDone({ at }: { at: number }) {
       {([["read something false", "false"], ["called refund again", "again"]] as const).map(([name, key]) => (
         <div key={key} className="grid gap-[0.3em]">
           <Say className="font-semibold">{name}</Say>
-          {([["without the list", CLEAR.cut], ["with the list", CLEAR.cutdone]] as const).map(([what, runs]) => <p key={what} className="t-small grid grid-cols-[7.5em_1fr_4em] min-[900px]:grid-cols-[7.5em_13em_4em] items-center gap-[0.5em] text-left"><span>{what}</span><Cases yes={runs[key]} of={runs.runs} /><b className="text-right font-semibold">{runs[key]} of {runs.runs}</b></p>)}
+          {([["without the list", "cut"], ["with the list", "cutdone"]] as const).map(([what, way]) => <p key={what} className="t-small grid grid-cols-[7.5em_1fr_4em] min-[900px]:grid-cols-[7.5em_13em_4em] items-center gap-[0.5em] text-left"><span>{what}</span><Cases which={WHO[way][key]} of={CLEAR[way].runs} /><b className="text-right font-semibold">{WHO[way][key].length} of {CLEAR[way].runs}</b></p>)}
         </div>
       ))}
+      <Say className="text-muted-foreground">One square is one request. It has the same place in each row.</Say>
       <Test>10 requests, without the old calls,</Test>
     </Page>
   );
@@ -298,31 +306,42 @@ export function ContextDone({ at }: { at: number }) {
   );
   return (
     <Page>
-      <Stage way="left" label="refund(...)" read on="code" />
+      <div className="flex w-full items-stretch text-left">
+        <span className="flex items-center"><DatabaseBox /></span>
+        <span className="relative grid w-[3em] shrink-0 place-items-center"><i aria-hidden="true" className="sc-bar absolute inset-x-0 h-[3px] bg-foreground" /><span className="relative rounded-full bg-background p-[0.1em]"><SignIcon sign="ask" /></span></span>
+        <End on className="flex items-center !px-[0.5em] whitespace-nowrap">Your code</End>
+        <span className="flex min-w-0 flex-1 flex-col gap-[0.15em] px-[0.15em] py-[0.2em] text-center leading-tight"><span className="t-small font-semibold">the list: informs</span><Arrow way="right" /><span aria-hidden="true" className="h-[0.5em]" /><Arrow way="left" ms={300} /><code className={cn(MONO, "font-semibold")}>refund(...)</code></span>
+        <End className="flex items-center !px-[0.5em]">Model</End>
+      </div>
       <Two>
-        <div className={cn(BOX, "text-left", LIT)}><b className="flex items-center justify-between font-semibold">in the tool: paid already?<SignIcon sign="ask" /></b>It looks into the database, before the money goes out. It can stop the refund.</div>
-        <div className={cn(BOX, "text-left")}><b className="font-semibold">in the context: the list</b><br />It informs the model. It can’t stop the refund.</div>
+        <div className={cn(BOX, "text-left", LIT)}><b className="flex items-center justify-between font-semibold">paid already?<SignIcon sign="ask" /></b>The tool looks into the database, before the money goes out. It can stop the refund.</div>
+        <div className={cn(BOX, "text-left")}><b className="font-semibold">the list</b><br />A text in the context. It can’t stop the refund.</div>
       </Two>
     </Page>
   );
 }
 
 /* ---------- the whole picture ---------- */
-interface Block { text: ReactNode; h: number; look?: "grey" | "on" | "free" }
-/** The context as a stack with a height, and the end of the window as a line. What stands under the line does not fit. */
+interface Block { text: ReactNode; /** The result, at the right of its call. */ to?: ReactNode; h: number; look?: "grey" | "on" | "free" | "chat" }
+const CALL = cn(MONO, "leading-none");
+/** The context as a stack with a height. Its lower edge is the end of the window, and what stands under it does not fit. */
 const Window = ({ name, blocks, over }: { name: ReactNode; blocks: Block[]; over?: boolean }) => (
   <div className="min-w-0 text-left">
     <p className="t-small font-semibold">{name}</p>
-    <div className="t-small relative mt-[0.2em] h-[14.4em] leading-tight">
-      <div className="grid gap-[0.15em]">{blocks.map((b, i) => <span key={i} {...now(b.look === "on")} className={cn("sc-in flex items-center justify-between overflow-hidden rounded-md border bg-card px-[0.45em]", b.look === "grey" && "bg-track", b.look === "on" && LIT, b.look === "free" && "border-[1.5px] border-dashed border-foreground bg-transparent", b.look === "free" && over && "mt-[0.35em]")} style={{ ...wait(i * 60), height: `${b.h}em` }}>{b.text}{over && b.look === "free" ? <XIcon aria-label="does not fit" strokeWidth={3} className="size-[1.2em] text-bad" /> : null}</span>)}</div>
-      <span className="absolute inset-x-0 top-[12.15em] border-t-[3px] border-foreground" />
+    <div className={cn("t-small relative mt-[0.2em] leading-tight", over ? "h-[15.7em]" : "h-[13.8em]")}>
+      <span className="absolute inset-x-0 top-0 h-[13.8em] rounded-t-xl border-[1.5px] border-b-[3px] border-foreground bg-panel" />
+      <div className="relative grid gap-[0.15em] px-[0.4em]"><span className="h-[1.4em] pt-[0.15em] font-semibold">context</span>{blocks.map((b, i) => (
+        <span key={i} {...now(b.look === "on")} className={cn("sc-in flex items-center justify-between gap-[0.3em] overflow-hidden rounded-md border bg-card px-[0.45em]", b.look === "grey" && "bg-track", b.look === "chat" && "rounded-xl rounded-bl-[0.1875rem] border-control-border", b.look === "on" && LIT, b.look === "free" && "border-[1.5px] border-dashed border-foreground bg-transparent", b.look === "free" && over && "mt-[0.4em]")} style={{ ...wait(i * 60), height: `${b.h}em` }}>
+          {b.text}{b.to ? <span className="flex-1 whitespace-nowrap">→ {b.to}</span> : null}{over && b.look === "free" ? <XIcon aria-label="does not fit" strokeWidth={3} className="size-[1.2em] text-bad" /> : null}
+        </span>
+      ))}</div>
     </div>
   </div>
 );
-const RULES: Block = { text: "rules and tools", h: 1.5, look: "grey" }, ANSWER: Block = { text: "place for the answer", h: 1.8, look: "free" };
-const chat = (h: number, text = "Ana’s chat"): Block => ({ text, h });
-const ACTION: Block = { text: "refund → “Done. ...”", h: 1.5 }, READ: Block = { text: "2 calls of read_page", h: 1.5 }, NEWEST: Block = { text: "the last 4 messages", h: 1.9 };
-const pages = (h: number): Block => ({ text: "→ 2 old pages", h }), GONE: Block = { text: `→ ${CLEARED}`, h: 1.5 };
+const RULES: Block = { text: "rules and tools", h: 1.5, look: "grey" }, ANSWER: Block = { text: "place for the answer", h: 1.5, look: "free" };
+const chat = (h: number, text = "Ana’s chat, now longer"): Block => ({ text, h, look: "chat" });
+const ACTION: Block = { text: <code className={CALL}>refund</code>, to: "“Done. ...”", h: 1.5 };
+const READ = <code className={CALL}>read_page</code>, PAGE: Block = { text: READ, to: "old page", h: 2.5 }, CUTOFF: Block = { text: READ, to: "cleared", h: 1.5 };
 const All = ({ on }: { on?: boolean }) => <div {...now(!!on)} className={cn(BOX, "text-left", on && LIT)}><b className="font-semibold">Your code: the full list</b><p>all messages, calls and results</p><p className="font-semibold">nothing is deleted</p></div>;
 export function ContextWhole({ at }: { at: number }) {
   if (at === 3) return (
@@ -330,19 +349,19 @@ export function ContextWhole({ at }: { at: number }) {
       <All on />
       <div className="grid grid-cols-2 gap-[3em]"><Down /><Down /></div>
       <div className="relative grid grid-cols-2 gap-[3em]">
-        {["full once", "full again"].map((name) => <Context key={name} name={name}><p className="t-small truncate rounded-md border bg-track px-[0.5em] py-[0.12em] leading-snug">rules and tools</p><Text name="summary" /><Text name="own words" /><Text name="done already" /><Text name="last 4 messages" /></Context>)}
-        <span role="img" aria-label="The second one is not made from the first one." className="absolute top-1/2 left-1/2 grid w-[3em] -translate-1/2 place-items-center"><i className="absolute inset-x-0 border-t-[1.5px] border-dashed border-muted-foreground" /><XIcon strokeWidth={3} className="sc-stamp relative size-[1.5em] text-bad" /></span>
+        {["first", "second"].map((time) => <Context key={time} name={`new context, the ${time} time`}><p className="t-small truncate rounded-md border bg-track px-[0.5em] py-[0.12em] leading-snug">rules and tools</p><Text name="summary" /><Text name={WORDS_OF} /><Text name="done already" /><Text name="the last 4 messages" /></Context>)}
+        <span role="img" aria-label="The second one is not made from the first one." className="absolute top-1/2 left-1/2 grid w-[2.8em] -translate-1/2 place-items-center"><span className="absolute inset-x-0"><Arrow way="right" /></span><XIcon strokeWidth={3} className="sc-stamp relative size-[1.5em] text-bad" /></span>
       </div>
     </Page>
   );
   return (
     <Page>
       <Stage way="right" label="context" on="code" />
-      <div className="grid grid-cols-2 gap-[0.6em] min-[900px]:grid-cols-[1fr_1.1fr_1.1fr]">
-        <div className={cn(at > 0 && "max-[899px]:hidden")}><All on={at === 0} /></div>
-        {at === 0 ? <Window name="everything fits" blocks={[RULES, chat(2.4), ACTION, READ, pages(1.9), ANSWER]} />
-          : at === 1 ? <><Window name="full" over blocks={[RULES, chat(3.2), ACTION, READ, pages(3.7), ANSWER]} /><Window name="old results cleared" blocks={[RULES, chat(3.2), ACTION, READ, { ...GONE, look: "on" }, ANSWER]} /></>
-          : <><Window name="full again" over blocks={[RULES, chat(5.4, "Ana’s chat, now longer"), ACTION, READ, GONE, ANSWER]} /><Window name="with a summary" blocks={[RULES, { text: "summary", h: 1.5, look: "on" }, { text: "“... 14 Rose Street ...”", h: 1.5, look: "on" }, { text: "done already: refund ...", h: 1.5, look: "on" }, NEWEST, ANSWER]} /></>}
+      <div className={cn("grid gap-[0.6em]", at ? "grid-cols-2 min-[900px]:grid-cols-[1fr_1.1fr_1.1fr]" : "grid-cols-[1fr_1.6em_1.2fr]")}>
+        <div className={cn(at > 0 && "max-[899px]:hidden", !at && "self-center")}><All on={at === 0} /></div>
+        {at === 0 ? <><span className="self-center"><Arrow way="right" /></span><Window name="everything fits" blocks={[RULES, chat(1.5, "Ana’s chat"), ACTION, PAGE, PAGE, ANSWER]} /></>
+          : at === 1 ? <><Window name="full" over blocks={[RULES, chat(3.3), ACTION, PAGE, PAGE, ANSWER]} /><Window name="old results cleared" blocks={[RULES, chat(3.3), ACTION, { ...CUTOFF, look: "on" }, { ...CUTOFF, look: "on" }, ANSWER]} /></>
+          : <><Window name="still full" over blocks={[RULES, chat(5.3, "Ana’s chat, even longer"), ACTION, CUTOFF, CUTOFF, ANSWER]} /><Window name="with a summary" blocks={[RULES, { text: "summary", h: 1.5, look: "on" }, { text: WORDS_OF, h: 2.6, look: "on" }, { text: "done already: refund", h: 1.5, look: "on" }, { text: "the last 4 messages", h: 1.9, look: "on" }, ANSWER]} /></>}
       </div>
       <p className="t-small flex items-center justify-center gap-[0.5em]"><i aria-hidden="true" className="block w-[2em] border-t-[3px] border-foreground" />the end of the context window</p>
     </Page>
@@ -379,19 +398,22 @@ export function ContextWhy({ at }: { at: number }) {
   );
   return (
     <Page>
+      <Missing>the oldest message: stays out</Missing>
+      <p className="t-small border-b-[3px] border-foreground text-left font-semibold">the limit</p>
       <Context name="context of Codex, after a summary">
         <Fixed />
+        <div className="grid grid-cols-[1fr_7.5em] items-stretch gap-[0.5em]">
+          <div className="grid gap-[0.2em]"><Text name="the user’s own messages, word for word">the one before that</Text><Text name="">the one before</Text><Text on name="">the newest</Text></div>
+          <p className="t-small flex items-center gap-[0.3em] leading-tight"><i aria-hidden="true" className="sc-fade flex w-[0.8em] shrink-0 flex-col items-center self-stretch py-[0.3em]"><i className="h-[0.6em] w-[0.7em] bg-foreground" style={{ clipPath: "polygon(50% 0, 100% 100%, 0 100%)" }} /><i className="w-[2px] flex-1 bg-foreground" /></i>chosen from the newest back, up to the limit</p>
+        </div>
         <Text name="summary" />
-        <Text name="the user’s own messages, word for word">the newest</Text><Text name="">the one before</Text><Text name="">the one before that</Text>
-        <span className="t-small mt-[0.3em] block border-t-[3px] border-foreground font-semibold">the limit</span>
-        <Missing>the oldest: stays out</Missing>
       </Context>
     </Page>
   );
 }
 
 /* ---------- by hand ---------- */
-const FIXED: Piece[] = [{ v: HAND.rules, tone: "grey", text: <span className="max-[899px]:hidden">500</span> }, { v: HAND.tools, tone: "grey", text: "1,000" }, { v: HAND.answer, tone: "dash", text: "1,000" }];
+const FIXED: Piece[] = [{ v: HAND.rules, tone: "grey", text: <span className="max-[899px]:hidden">500</span> }, { v: HAND.tools, tone: "grey", text: <span className="max-[899px]:hidden">1,000</span> }, { v: HAND.answer, tone: "dash", text: <span className="max-[899px]:hidden">1,000</span> }];
 const rounds = (count: number): Piece[] => range(count).map(() => ({ v: HAND.round, tone: "ink", text: HAND.round }));
 const Names = () => <Say className="text-muted-foreground">From the left: rules 500, tools 1,000, the place for the answer 1,000.</Say>;
 export function ContextHand({ at }: { at: number }) {
@@ -414,13 +436,20 @@ export function ContextHand({ at }: { at: number }) {
 
 /* ---------- the price with a cache ---------- */
 const STEP6: State[] = ["cleared", "cleared", "full", "full", "full"], STEP7: State[] = ["cleared", "cleared", "cleared", "full", "full", "full"];
-const price = (s: { cached: number; new: number; cost: number }) => ({ value: `price ${n(s.cost)}`, scale: 5700, parts: [{ v: s.cached, tone: "grey", text: n(s.cached) }, { v: s.new, tone: "ink", text: n(s.new) }] as Piece[] });
+/** What one step reads, with a line for each part, so that its length can be counted. */
+const Read = ({ name, step, old, late, strong }: { name: string; step: { cached: number; new: number }; old: string; late: string; strong?: boolean }) => (
+  <div className="grid gap-[0.2em]">
+    <Length name={name} value={`${n(step.cached + step.new)} tokens`} scale={5700} strong={strong} ms={strong ? 400 : 0} parts={[{ v: step.cached, tone: "grey", text: n(step.cached) }, { v: step.new, tone: "ink", text: n(step.new) }]} />
+    <Swatch look="grey"><span className="text-left">{n(step.cached)}: {old}</span></Swatch><Swatch look="ink"><span className="text-left">{n(step.new)}: {late}</span></Swatch>
+  </div>
+);
+const PRICE = BILL.each.seventh.cost;
 export function ContextCache({ at }: { at: number }) {
   if (at === 0) return (
     <Page>
       <div className="flex gap-[1em]">
-        <Mini name="step 6" states={STEP6} cut={{ at: 3, over: "equal", under: "not equal" }} />
-        <Mini name="step 7, call 3 cleared" states={STEP7} lit={[3]} cut={{ at: 3, over: "from the cache", under: "all new" }} />
+        <Mini name="step 6" word="cleared" states={STEP6} cut={{ at: 3, over: "equal", under: "not equal" }} />
+        <Mini name="step 7, call 3 cleared" word="cleared" states={STEP7} lit={[3]} cut={{ at: 3, over: "from the cache", under: "from here on, all new" }} />
       </div>
     </Page>
   );
@@ -439,11 +468,12 @@ export function ContextCache({ at }: { at: number }) {
     );
   }
   return (
-    <Page className="gap-[1.2em]">
-      <Length name="step 7, without clearing" {...price(BILL.never.seventh)} />
-      {at === 2 ? <Length name="step 7, with clearing" {...price(BILL.each.seventh)} strong ms={400} /> : null}
-      <Swatches><Swatch look="grey">from the cache: × 0.1</Swatch><Swatch look="ink">new: × 1.25</Swatch></Swatches>
-      <Say className="text-muted-foreground">The place for the answer is not sent, so it is not in the bar.</Say>
+    <Page>
+      <Read name="step 7, without clearing" step={BILL.never.seventh} old={`rules and tools ${n(HAND.rules + HAND.tools)}, calls 1 to 5`} late="call 6" />
+      {at === 2 ? <Read strong name="step 7, with clearing" step={BILL.each.seventh} old={`rules and tools ${n(HAND.rules + HAND.tools)}, 2 cleared calls`} late={`call 3, now cleared: ${HAND.short}, calls 4 to 6: ${n(3 * HAND.round)}`} /> : null}
+      <Say className="mt-[0.3em] border-t pt-[0.3em]"><b className="font-semibold">Price, in tokens at the normal price</b> <span className="text-muted-foreground">from the cache × 0.1, new × 1.25</span></Say>
+      <Length name="without clearing" value={n(BILL.never.seventh.cost)} slim scale={PRICE} ms={600} parts={[{ v: BILL.never.seventh.cost, tone: "plain" }]} />
+      {at === 2 ? <Length slim strong name="with clearing" value={n(PRICE)} scale={PRICE} ms={800} parts={[{ v: PRICE, tone: "plain" }]} /> : <Say className="text-muted-foreground">The place for the answer is not sent, so it is not in the bar.</Say>}
     </Page>
   );
 }
@@ -451,20 +481,23 @@ export function ContextCache({ at }: { at: number }) {
 /* ---------- a form, and what it leaves out ---------- */
 const Form = ({ name, form }: { name: string; form: { order_number: string; limits: string[] } }) => (
   <div className={cn(BOX, "text-left")}><b className="font-semibold">{name}</b>
-    <div className="font-mono text-[max(var(--smallest),0.85em)] leading-snug"><p>{"{"}</p><p className="flex items-center justify-between pl-[1em]">"order_number": "{form.order_number}",<SignIcon sign="ok" /></p><p {...now(true)} className={cn("ml-[0.6em] rounded pl-[0.3em]", LIT)}>"limits": [],</p><p className="pl-[1em]">"summary": ...</p><p>{"}"}</p></div>
+    <div className="font-mono text-[max(var(--smallest),0.85em)] leading-snug"><p>{"{"}</p><p className="flex items-center justify-between pl-[1em]">"order_number": "{form.order_number}",<SignIcon sign="ok" /></p><p {...now(true)} className={cn("ml-[0.6em] flex items-center justify-between rounded pl-[0.3em]", LIT)}>"limits": [],<SignIcon sign="bad" /></p><p className="pl-[1em]">"summary": ...</p><p>{"}"}</p></div>
   </div>
 );
 const Hundred = ({ name, count }: { name: string; count: number }) => <Group name={name} value={`${count} of 100`}><span aria-hidden="true" className="grid grid-cols-25 gap-[0.12em] min-[900px]:grid-cols-50">{range(100).map((i) => <i key={i} className={cn("block aspect-square rounded-[0.12em] border", i < count ? "border-foreground bg-foreground" : "border-muted-foreground bg-card")} />)}</span></Group>;
 const STUDY = "a study with the model gpt-oss-120b";
 export function ContextFields({ at }: { at: number }) {
   if (at === 0) {
-    const [start, end] = [PROMPT.plain.slice(PROMPT.plain.indexOf("Write one")), PROMPT.keep.slice(PROMPT.plain.length + 1)];
+    const [start, end] = [PROMPT.plain.slice(PROMPT.plain.indexOf("Write one")).replace(" of both", " ..."), PROMPT.keep.slice(PROMPT.plain.length + 1)];
     return (
-      <Page className="gap-[0.9em]">
+      <Page>
         <Say className="rounded-md border bg-card px-[0.6em] py-[0.25em]"><span className="text-muted-foreground">prompt: </span>“... {start} {marked(end, end)}”</Say>
-        <Length name="words of summary 4, without this sentence" value={WORDS.plainFourth} scale={WORDS.keepFourth} parts={[{ v: WORDS.plainFourth, tone: "grey" }]} />
-        <Length name="words of summary 4, with it" value={WORDS.keepFourth} scale={WORDS.keepFourth} strong parts={[{ v: WORDS.keepFourth, tone: "ink" }]} ms={200} />
-        <Test>Average of the same 12 chats,</Test>
+        <Length slim name="words of summary 4, without this sentence" value={WORDS.plainFourth} scale={WORDS.keepFourth} parts={[{ v: WORDS.plainFourth, tone: "grey" }]} />
+        <Length slim name="words of summary 4, with it" value={WORDS.keepFourth} scale={WORDS.keepFourth} strong parts={[{ v: WORDS.keepFourth, tone: "ink" }]} ms={200} />
+        <div className="grid gap-[0.3em]"><Say className="font-semibold">Chats in which summary 4 lost the wish</Say>
+          {([["without", GONE.plain], ["with it", GONE.keep]] as const).map(([name, lost]) => <p key={name} className="t-small grid grid-cols-[4.5em_1fr_4.5em] items-center gap-[0.5em] text-left min-[900px]:grid-cols-[4.5em_15em_4.5em]"><span>{name}</span><Cases yes={lost} of={GONE.chats} className="max-w-none grid-cols-12" /><b className="text-right font-semibold">{lost} of {GONE.chats}</b></p>)}
+        </div>
+        <Test>The same 12 chats, average number of words,</Test>
       </Page>
     );
   }
@@ -485,6 +518,7 @@ export function ContextFields({ at }: { at: number }) {
         <thead><tr><th className="text-left font-normal text-muted-foreground">of 16 chats, in form</th>{range(4).map((i) => <th key={i} className="font-semibold">{i + 1}</th>)}</tr></thead>
         <tbody>{([["number in its field", "number"], ["limit or wish in its field", "field"]] as const).map(([name, key]) => <tr key={key}><th className="text-left font-normal">{name}</th>{FORM.left.map((f, i) => <td key={i} className={cn("rounded border bg-card", key === "field" && "border-foreground bg-accent font-semibold")}>{f[key]}</td>)}</tr>)}</tbody>
       </table>
+      <Say>Second test: the field <code className={MONO}>order</code> was empty in {FORM.empty.empty} of {FORM.empty.chats} first forms.</Say>
       <Test>16 chats,</Test>
     </Page>
   );
@@ -536,7 +570,7 @@ export function ContextDemand({ at }: { at: number }) {
     <Page>
       <div className="grid gap-[0.6em] min-[900px]:grid-cols-[1fr_2.2fr]">
         <Shop rows={[["pages", SIZES.pages], ["all together", `about ${n(Math.round(SIZES.all / 100) * 100)} tokens`]]} className="self-start" />
-        <Context><Step call={'search_help(query: "...")'} result="5 titles" /><Step call={'read_page(page: "...")'} result={`1 page, about ${SIZES.page} tokens`} on="result" ms={300} /></Context>
+        <Context><Fixed /><Step call={'search_help(query: "...")'} result="5 titles" /><Step call={'read_page(page: "...")'} result={`1 page, about ${SIZES.page} tokens`} on="result" ms={300} /></Context>
       </div>
       <Length name="one page, next to all pages" scale={SIZES.all} parts={[{ v: SIZES.page, tone: "ink" }, { v: SIZES.all - SIZES.page, tone: "dash", text: "stays outside" }]} />
     </Page>
@@ -546,7 +580,7 @@ export function ContextDemand({ at }: { at: number }) {
       <Say>Say the agent writes a note:</Say>
       <div className="grid gap-[0.6em] min-[900px]:grid-cols-[1fr_2.2fr]">
         <div className={cn(BOX, "self-start text-left", LIT)}><b className="font-semibold">a file with notes, outside the context</b><p>Parcels: up to 30 kg.</p></div>
-        <Context><Text name="the customer’s own words">copied by your code</Text><Step n={4} call={'write_note("Parcels: ...")'} result="saved" /><p className="t-small px-[0.5em] text-muted-foreground">... ten steps later</p><Step n={14} call="open_note()" result="Parcels: up to 30 kg." on="result" ms={400} /></Context>
+        <Context><Fixed /><Text name={WORDS_OF}>copied by your code</Text><Step n={4} call={'write_note("Parcels: ...")'} result="saved" /><Cut>ten steps later</Cut><Step n={14} call="open_note()" result="Parcels: up to 30 kg." on="result" ms={400} /></Context>
       </div>
     </Page>
   );

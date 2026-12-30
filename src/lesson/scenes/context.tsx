@@ -1,6 +1,6 @@
 import { ArrowDownIcon } from "lucide-react";
-import { CLEAR, HAND, MESSAGE } from "./context.data";
-import { BACK, CALLS, Cases, CLEARED, Context, Fixed, LAMP, Length, Mini, Missing, Page, Run, type State, Step, Swatch, Swatches, Test, Wrote } from "./context-parts";
+import { CLEAR, HAND, MESSAGE, TITLE } from "./context.data";
+import { BACK, CALLS, Cases, CLEARED, Context, Cut, Fixed, LAMP, Length, Mini, Missing, Page, Run, type State, Step, Swatch, Swatches, Test, Wrote } from "./context-parts";
 import { SignIcon, Chat, NoAnswer, Stage } from "./tool-parts";
 import { range, wait } from "./shapes";
 
@@ -39,7 +39,7 @@ export function ContextProblem({ at }: { at: number }) {
       <Context>
         <Fixed sign={at === 4 ? "ask" : undefined} />
         <Wrote>{LAMP}</Wrote>
-        {at === 2 ? <Run ms={120} /> : <><Step n={1} call={CALLS[0]} result={BACK[0]} sign="ask" on="both" /><p className="t-small px-[0.5em] text-muted-foreground">... and 5 more calls with their results</p></>}
+        {at === 2 ? <Run ms={120} /> : <><Step n={1} call={CALLS[0]} result={BACK[0]} sign="ask" on="both" /><Cut>and 5 more calls with their results</Cut></>}
       </Context>
       {at === 4 ? <p className="t-small text-center font-semibold">Which one goes first?</p> : null}
     </Page>
@@ -50,18 +50,18 @@ export function ContextProblem({ at }: { at: number }) {
 export function ContextClear({ at }: { at: number }) {
   if (at === 0) return (
     <Page>
-      <Context><Fixed /><Wrote>{LAMP}</Wrote><p className="t-small px-[0.5em] text-muted-foreground">... calls 1 to 4 with their results</p><Run from={5} on={{ 5: "result" }} /></Context>
-      <Down />
-      <div className="grid grid-cols-3 gap-[0.5em]">{[7, 8, 9].map((s, i) => <p key={s} className="sc-in t-small rounded-md border bg-card px-[0.4em] py-[0.25em] text-center" style={wait(i * 250)}><b className="block font-semibold">step {s}</b>reads the 5 titles</p>)}</div>
+      <Context><Fixed /><Wrote>{LAMP}</Wrote><Cut>calls 1 and 2 with their results</Cut><Run from={3} to={4} on={{ 3: "result" }} /><Cut>calls 5 and 6 with their results</Cut></Context>
+      <div className="flex w-[46%] self-end"><Down /></div>
+      <div className="grid grid-cols-3 gap-[0.5em]">{[7, 8, 9].map((s, i) => <p key={s} className="sc-in t-small rounded-md border bg-card px-[0.4em] py-[0.25em] text-center" style={wait(i * 250)}><b className="block font-semibold">step {s}</b>reads the title</p>)}</div>
     </Page>
   );
   if (at === 1) return (
     <Page>
       <p className="t-small text-left font-semibold">before</p>
-      <Step n={5} call={CALLS[4]} result={<>“Countries we deliver to”, “Change the address of an order”, “Cancel an order”, “Parcel size limits”, “Refund policy”</>} />
+      <Step n={3} call={CALLS[2]} result={<code className="font-mono text-[max(var(--smallest),0.85em)] break-words">{TITLE}</code>} />
       <Down />
       <p className="t-small text-left font-semibold">after your code cleared it</p>
-      <Step n={5} call={CALLS[4]} state="cleared" result="" on="result" ms={350} />
+      <Step n={3} call={CALLS[2]} state="cleared" result="" on="result" ms={350} />
     </Page>
   );
   if (at === 2) return (
@@ -92,11 +92,12 @@ export function ContextCalls({ at }: { at: number }) {
       <div className="flex gap-[0.5em]">
         {WAYS.map(([name, states, runs], i) => (
           <Mini key={name} name={name} states={[...states]} second="refund">
-            {at === 1 ? null : i < 2 ? <><Cases yes={runs.again} of={runs.runs} /><b className="t-small text-left font-semibold">{runs.again} of {runs.runs}</b></> : <Missing>?</Missing>}
+            {at === 1 ? null : i < 2 ? <><Cases yes={runs.again} of={runs.runs} /><b className="t-small text-left font-semibold">{runs.again} of {runs.runs}</b></> : <Missing><span className="flex justify-end"><SignIcon sign="ask" /></span></Missing>}
           </Mini>
         ))}
       </div>
-      {at === 1 ? <p className="t-small text-center text-muted-foreground">[...] is a result that was cleared. A broken frame is gone.</p> : <><p className="t-small text-center">filled: the model called <code className="font-mono">refund</code> again</p><Test>10 requests,</Test></>}
+      <p className="t-small text-center text-muted-foreground">[...] is a result that was cleared. {at === 1 ? "A broken frame is gone." : <>Filled: <code className="font-mono">refund</code> again.</>}</p>
+      {at === 1 ? null : <><Test>10 requests,</Test></>}
     </Page>
   );
 }
