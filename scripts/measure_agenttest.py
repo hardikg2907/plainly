@@ -33,7 +33,6 @@ PICKS = {
     "habit": ("off", "05/2"),         # Raj, a cancellation without reading the order first
     "firstWrong": ("off", "01/5"),    # Raj, day 9 of 30: the model compares the days wrongly
     "invented": ("cold", "01/1"),     # the same task at temperature 0
-    "asksAgain": ("on", "11/4"),      # Tom's earbuds: the same refund four times
     "bankPage": ("off", "11/2"),      # the only run of this task that opened the page
     "wrongDays": ("off", "11/4"),     # an invented time for the bank
     "slip": ("off", "10/1"),          # good by our rules, and one sentence is false

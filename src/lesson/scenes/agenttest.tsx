@@ -96,7 +96,7 @@ const TaskList = ({ rest }: { rest?: boolean }) => (
 const TwelveShops = ({ title, children }: { title: ReactNode; children: (id: string, i: number) => ReactNode }) => (
   <div className="w-full text-left">
     <p className="t-small mb-[0.3em] font-semibold">{title}</p>
-    <ul className="grid grid-cols-6 gap-[0.3em]">{IDS.map((id, i) => <li key={id} className="t-small sc-in grid min-h-[3em] justify-items-center rounded-md border bg-card py-[0.1em] text-center leading-tight" style={wait(i * 40)}><span className="text-muted-foreground">{id}</span>{children(id, i)}</li>)}</ul>
+    <ul className="grid grid-cols-6 gap-[0.3em]">{IDS.map((id, i) => <li key={id} className="t-small sc-in grid min-h-[3em] place-items-center rounded-md border bg-card py-[0.1em] text-center leading-tight" style={wait(i * 40)}><span className="text-muted-foreground">{id}</span>{children(id, i)}</li>)}</ul>
   </div>
 );
 /** What a shop holds after a good agent, short enough for a small square. */

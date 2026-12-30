@@ -2,7 +2,7 @@ import { CheckIcon, KeyRoundIcon, UserIcon, XIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
-import { ABOUT, Cell, Cells, Grid, HOT, IDS, type Kind, Legend, LIT, of, parts, TIGHT, Total, Verdict } from "./agenttest-parts";
+import { ABOUT, between, Cell, Cells, Grid, HOT, IDS, type Kind, Legend, LIT, of, parts, TIGHT, Total, Verdict } from "./agenttest-parts";
 import { BANK_PAGE, GRADERS, INTERVAL, OTHERS, PICKS, REPAIR, SETS, STRICT, STUDY, TIME, TRIES_OF } from "./agenttest.data";
 import { End, Line } from "./api-parts";
 import { Card, Lines, Small } from "./json-parts";
@@ -215,6 +215,7 @@ export function AgenttestWhole({ at }: { at: number }) {
 }
 
 /* ---------- temperature 0 ---------- */
+const INVENTED = PICKS.invented.answer;
 const COLD = "Thinking off, temperature\u00a00";
 /** One task with its five runs, and its name in front. */
 const Row = ({ name, grid, id }: { name: ReactNode; grid: Record<string, boolean[]>; id: string }) => (
@@ -236,7 +237,7 @@ export function AgenttestWhy({ at }: { at: number }) {
     <Stay tall="22em">
       <p className="self-start font-semibold">Raj’s chair, five runs</p>
       <Row name="temperature 0" grid={cold.grid} id="01" />
-      <ModelReply className="w-full" label="one answer, five times" text={parts(PICKS.invented.answer, "The chair \"Luna\" is not refundable as it's a final-sale item.")} marks={[{ find: "final-sale item", tone: "bad" }]} />
+      <ModelReply className="w-full" label="one answer, five times" text={parts(INVENTED, between(INVENTED, "The chair", "item."))} marks={[{ find: "final-sale item", tone: "bad" }]} />
       <Row name="temperature 1" grid={off.grid} id="01" />
       <Small>Thinking off in both</Small>
     </Stay>
@@ -314,7 +315,7 @@ export function AgenttestHand({ at }: { at: number }) {
   return (
     <Stay tall="20em">
       <p className="t-small self-start font-semibold">Say these are 20 times five runs, each run right in 55%</p>
-      <ul className="grid w-full grid-cols-4 gap-x-[0.7em] gap-y-[0.45em]">{TWENTY.map((s, i) => <li key={i} {...now(s === "11111")} className={cn("rounded p-[0.2em]", s === "11111" && "outline-[0.18em] outline-solid outline-foreground")}><Cells columns={5} step={0} list={[...s].map((c) => (c === "1" ? "good" : "bad"))} className="!gap-[0.12em] [&>i]:!h-[1.05em]" /></li>)}</ul>
+      <ul className="grid w-full grid-cols-4 gap-x-[0.7em] gap-y-[0.45em]">{TWENTY.map((s, i) => <li key={i} {...now(s === "11111")} className={cn("rounded p-[0.2em]", s === "11111" && "outline-2 outline-foreground")}><Cells columns={5} step={0} list={[...s].map((c) => (c === "1" ? "good" : "bad"))} className="!gap-[0.12em] [&>i]:!h-[1.05em]" /></li>)}</ul>
       <p className="t-small">marked: all five are good, 1 of 20</p>
       <div className="flex w-full gap-[0.5em]"><Total n="5 good runs">at least 55%</Total><Total on n="29 good runs">at least 90%</Total></div>
     </Stay>
@@ -437,6 +438,7 @@ export function AgenttestFake({ at }: { at: number }) {
 }
 
 /* ---------- who plays the customer ---------- */
+const Version = ({ n }: { n: number }) => <div className="grid place-items-center gap-[0.3em] rounded-lg border bg-card p-[0.5em]"><span className="t-small rounded-md border px-[0.5em] text-center leading-tight">simulated user</span><span aria-hidden="true">↕</span><b className="font-semibold">version {n}</b><span aria-hidden="true">↓</span><span className={cn("t-small rounded-md px-[0.6em] font-semibold", LIT)}>score {n}</span></div>;
 export function AgenttestChat({ at }: { at: number }) {
   if (at <= 0) return (
     <Stay tall="19em">
@@ -465,8 +467,9 @@ export function AgenttestChat({ at }: { at: number }) {
   return (
     <Stay tall="19em">
       <div className="grid w-full grid-cols-[1fr_2em_1fr] items-center gap-[0.3em]">
-        {[1, 2].map((v) => <div key={v} className={cn("grid justify-items-center gap-[0.3em] rounded-lg border bg-card p-[0.5em]", v === 2 && "order-3")}><span className="t-small rounded-md border px-[0.5em] text-center leading-tight">simulated user</span><span aria-hidden="true">↕</span><b className="font-semibold">version {v}</b><span aria-hidden="true">↓</span><span className={cn("t-small rounded-md px-[0.6em] font-semibold", LIT)}>score {v}</span></div>)}
-        <span className="order-2 grid justify-items-center gap-[0.1em]"><CheckIcon aria-label="good to compare" strokeWidth={3} className="size-[1.5em] text-good" /><span aria-hidden="true" className="font-semibold">↔</span></span>
+        <Version n={1} />
+        <span className="grid place-items-center gap-[0.1em]"><CheckIcon aria-label="good to compare" strokeWidth={3} className="size-[1.5em] text-good" /><span aria-hidden="true" className="font-semibold">↔</span></span>
+        <Version n={2} />
       </div>
       <div className="flex w-full items-center justify-center gap-[0.5em]"><span className="t-small rounded-md border bg-card px-[0.6em] py-[0.2em] font-semibold">score 2</span><span aria-hidden="true" className="h-[2px] w-[2em] bg-foreground" /><SignIcon sign="bad" className="size-[1.5em]" /><span className="t-small rounded-md border-[1.5px] border-dashed border-foreground px-[0.6em] py-[0.2em]">our real customers</span></div>
     </Stay>
@@ -480,14 +483,15 @@ const LOOKS = { good: "border-good bg-good-soft text-foreground", bad: "border-b
 export function AgenttestGroups({ at }: { at: number }) {
   return (
     <Stay tall="20em" className="!gap-[1em]">
-      <ul className="flex gap-[0.7em]">{range(5).map((n) => <li key={n} className="grid justify-items-center gap-[0.2em]"><RunNo n={n} /><SignIcon sign={n === 2 ? "bad" : "ok"} /></li>)}</ul>
+      <ul className="flex gap-[0.7em]">{range(5).map((n) => <li key={n} className="grid place-items-center gap-[0.2em]"><RunNo n={n} /><SignIcon sign={n === 2 ? "bad" : "ok"} /></li>)}</ul>
       <ul className="grid w-full grid-cols-5 gap-[0.4em]">
         {THREES.map((g, i) => {
           const good = !g.includes(2);
-          return <li key={i} {...now(at === 1 && good)} className={cn("sc-in grid justify-items-center gap-[0.25em] rounded-md border-[1.5px] border-border bg-card py-[0.35em]", at === 1 && good && LIT)} style={wait(at === 1 ? 0 : i * 60)}><span className="t-small flex gap-[0.1em]">{g.map((n) => <RunNo key={n} n={n} />)}</span><SignIcon sign={good ? "ok" : "bad"} className={at === 1 ? "sc-stamp" : "invisible"} /></li>;
+          return <li key={i} {...now(at === 1 && good)} className={cn("sc-in grid place-items-center gap-[0.25em] rounded-md border-[1.5px] border-border bg-card py-[0.35em]", at === 1 && good && LIT)} style={wait(at === 1 ? 0 : i * 60)}><span className="t-small flex gap-[0.1em]">{g.map((n) => <RunNo key={n} n={n} />)}</span><SignIcon sign={good ? "ok" : "bad"} className={at === 1 ? "sc-stamp" : "invisible"} /></li>;
         })}
       </ul>
       <p className={cn("text-[1.15em] font-semibold", at !== 1 && "invisible")}>4 ÷ 10 = 0.4</p>
+      <p className={cn("flex items-center gap-[0.4em]", at !== 1 && "invisible")}><SignIcon sign="bad" />0.8³ = {(0.8 ** 3).toFixed(2)}: too high</p>
     </Stay>
   );
 }

@@ -3,7 +3,7 @@ import data from "../../data/agenttest.json";
 
 export interface Call { tool: string; input: Record<string, string>; result: string }
 interface Run { message: string; calls: (Call & { done: boolean })[]; answer: string; changes: object; end: string }
-type Pick = "shopRight" | "otherWay" | "habit" | "firstWrong" | "invented" | "asksAgain" | "cancelled" | "repaired" | "usedRefused" | "bankPage" | "wrongDays" | "slip";
+type Pick = "shopRight" | "otherWay" | "habit" | "firstWrong" | "invented" | "cancelled" | "repaired" | "usedRefused" | "bankPage" | "wrongDays" | "slip";
 type Grid = Record<string, boolean[]>;
 
 export const TASKS = data.tasks;
@@ -14,8 +14,8 @@ export const PICKS = data.picks as unknown as Record<Pick, Run>;
 export const SETS = data.sets as unknown as Record<"off" | "cold" | "on" | "repair", { runs: number; good: number; tasks: number; eachTime: number; grid: Grid }>;
 export const GRADERS = data.graders;
 export const REPAIR = data.repair;
-/** An agent that does nothing, in a fresh shop and in a used one. And our model in a used shop. */
-export const NOTHING = data.doesNothing, USED = data.used;
+/** An agent that does nothing, in a fresh shop and in a used one. */
+export const NOTHING = data.doesNothing;
 export const SEVERAL_PATHS = data.severalPaths, NOTHING_MAY_CHANGE = data.nothingMayChange;
 /** The names of the calls in the five runs of Tom's new address. */
 export const ADDRESS_PATHS = data.addressPaths;

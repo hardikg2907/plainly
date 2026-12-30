@@ -32,7 +32,7 @@ const LOOK: Record<Kind, string> = {
 const ICON = { good: CheckIcon, bad: XIcon, none: MinusIcon, todo: null, hit: null };
 export const Cell = ({ kind, framed, flip, ms, className }: { kind: Kind; framed?: boolean; flip?: string; ms?: number; className?: string }) => {
   const Icon = ICON[kind];
-  return <i aria-hidden="true" data-flip={flip} className={cn("grid h-[1.3em] place-items-center rounded-[0.2em] border-[1.5px]", LOOK[kind], framed && "outline-[0.15em] outline-solid outline-foreground", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{Icon ? <Icon strokeWidth={3.4} className="size-[0.85em]" /> : null}</i>;
+  return <i aria-hidden="true" data-flip={flip} className={cn("grid h-[1.3em] place-items-center rounded-[0.2em] border-[1.5px]", LOOK[kind], framed && "outline-2 outline-foreground", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{Icon ? <Icon strokeWidth={3.4} className="size-[0.85em]" /> : null}</i>;
 };
 export const Legend = ({ rows, className }: { rows: [Kind | "framed", ReactNode][]; className?: string }) => (
   <ul className={cn("t-small flex flex-wrap items-center justify-center gap-x-[1.2em] gap-y-[0.15em] text-left", className)}>
@@ -107,6 +107,9 @@ export function parts(text: string, ...keep: string[]) {
   }
   return at < text.length ? `${out} ...` : out;
 }
+
+/** The stored words from one place to another, so that a long quote need not be typed again. */
+export const between = (text: string, from: string, to: string) => { const a = text.indexOf(from); return text.slice(a, text.indexOf(to, a) + to.length); };
 
 /** The names of some calls, from top to bottom. */
 export const CallNames = ({ list, bad = [], ms = 0 }: { list: ReactNode[]; bad?: number[]; ms?: number }) => (

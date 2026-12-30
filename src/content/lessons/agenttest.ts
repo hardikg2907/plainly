@@ -562,7 +562,7 @@ export const lesson: Lesson = {
       keep: "To get pass^3 from five runs, count the groups of three that are all right.",
       beats: [
         { say: "Before you write the test, one more count. You have five runs of a task, and run 3 was bad. How often are three runs all right?\nFrom five runs, you can pick **10 groups of three**.", pic: "Five runs: 1, 2, 4 and 5 are good, and 3 has a cross. Under them the 10 groups of three: 1 2 3, 1 2 4, 1 2 5, 1 3 4, 1 3 5, 1 4 5, 2 3 4, 2 3 5, 2 4 5, 3 4 5.", panel: scene("agenttestGroups", 0) },
-        { say: "The bad run is in 6 of the 10 groups. In the other 4, all three runs are good.\n4 ÷ 10 = 0.4\nThe power, 0.8³, says 0.51. That is **too high**: it counts one good run two or three times.", pic: "The same 10 groups. Four are marked with a tick: 1 2 4, 1 2 5, 1 4 5, 2 4 5. The other 6 hold run 3, and have a cross. 4 ÷ 10 = 0.4.", panel: scene("agenttestGroups", 1) },
+        { say: "The bad run is in 6 of the 10 groups. In the other 4, all three runs are good.\n4 ÷ 10 = 0.4\nThe power, 0.8³, says 0.51. That is **too high**: it counts one good run two or three times.", pic: "The same 10 groups. Four are marked with a tick: 1 2 4, 1 2 5, 1 4 5, 2 4 5. The other 6 hold run 3, and have a cross. 4 ÷ 10 = 0.4. And with a cross: 0.8³ = 0.51, too high.", panel: scene("agenttestGroups", 1) },
       ],
     },
     BUILD,
