@@ -5,7 +5,7 @@ export const question: Question = {
   followUp: { from: 2, more: [0, 1, 2] },
   parts: [
     { name: "Take away, and make it repairable", text: "First I ask which actions the agent needs at all. What no user needs gets no tool. And I delete nothing at once: it is marked, and goes away after 30 days. So a mistake can be taken back." },
-    { name: "Rules and limits in code", text: "The rules stand in code, before the action. My own list of refunds stops a repeat, as it knows what was paid back for each item. A sum stops many small ones: it is the most that refunds without a person can cost in one day." },
+    { name: "Rules and limits in code", text: "My code checks before the action: first an open entry for the same thing, then the rules, then what is left, then the limits. My own list of refunds stops a repeat. The sum of the day stops many small ones: it is the most that refunds without a person can cost in one day." },
     { name: "A person for the rest", text: "What is over a limit, or hard to take back, waits for a person of the company. The user’s yes says only what the user wants. My code writes the request from real data, and the yes holds for exactly this request." },
     { name: "After the yes", text: "The run is saved, and the yes can come hours later. Then my code looks again, saves “started”, and pays with the number of the entry as the key. It writes down who asked, who approved and what was done." },
   ],

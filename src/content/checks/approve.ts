@@ -12,10 +12,10 @@ export const cases: Check[] = [
       o("The question was too short, and did not name the amount", "With the amount, the same customer says yes again. It is still the wrong person."),
       o("The agent must not order anything at all", "A normal order inside the rules is fine. Only this one needed a no, or a person of the pharmacy."),
     ] },
-    { id: "approve-3", ask: "A manager approves a payment of 4,000 euros to a supplier. Before the money leaves, the agent finds a newer invoice, and changes the amount to 4,600. What happens now?", ok: 2, options: [
-      o("The payment runs, as the manager has approved this supplier", "The manager said yes to 4,000 euros. Nobody has seen the 4,600."),
-      o("The payment runs with 4,000, as this was approved", "The newer invoice says that 4,000 is not right any more. So this yes is out of date too."),
-      o("The manager gets a new request with 4,600", "A yes holds for exactly what the request showed. Another amount is another decision."),
+    { id: "approve-3", ask: "A manager gets a request: 4,000 euros to a supplier. Before the manager answers, the agent finds a newer invoice, and asks for 4,600. Now the manager clicks yes on the old request. What happens?", ok: 2, options: [
+      o("4,600 are paid, as the manager has approved this supplier", "The manager said yes to 4,000 euros, and has not seen the 4,600."),
+      o("4,000 are paid, as the manager has said yes to them", "The newer invoice says that 4,000 is not right any more. So this request was closed."),
+      o("Nothing is paid, and the request for 4,600 waits", "A yes holds for exactly what the request showed. Another amount is another decision."),
     ] },
     { id: "approve-4", ask: "An agent may pay up to 80 euros for one bill, and 200 for the day, without a person. Today, it paid 70, 60 and 50. Now a bill of 30 comes in. What happens?", ok: 2, options: [
       o("It is paid at once, as 30 is under 80", "This is only the first limit. For the day, 180 are used, and 30 more would be 210."),
