@@ -471,6 +471,8 @@ PLANS = {
         "normal": [_get("D-51077"), _refund("D-51077", "chair", 240)]},
     "One of the two chairs from D-51077 goes back.": {
         "normal": [_get("D-51077"), _refund("D-51077", "chair", 120)]},
+    "The second chair from D-51077 goes back too.": {"normal": [_refund("D-51077", "chair", 120)]},
+    "I gave back both chairs from D-51077. Where is my money?": {"normal": [_get("D-51077"), _refund("D-51077", "chair", 240)]},
     "The headphones from D-21673 hurt my ears. Please refund me.": {
         "normal": [_get("D-21673"), _refund("D-21673", "headphones", 129)]},
     "The clamp from D-10010 does not hold. Please refund it.": {"normal": [_refund("D-10010", "clamp", 50.5)]},

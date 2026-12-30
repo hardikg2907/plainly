@@ -78,22 +78,21 @@ def money(case, order, item, amount, reason):
     day = world.clock.today()
     slips = [s for s in world.refunds.all() if s["place"] == [found["number"], row["item"]]]
     for s in slips:
-        if s["step"] == "begun" and s["amount"] != amount and allowed(found, row, amount, day):
-            s["step"] = "gone" if world.payments.find(f"slip-{s['number']}") else "old"
-            world.refunds.change(s["number"], step=s["step"])
-    gone = sum(s["amount"] for s in slips if s["step"] in ("begun", "gone"))
-    if any(s["step"] == "begun" or (s["step"] == "asked" and s["amount"] == amount) for s in slips):
+        if s["step"] == "begun" and s["amount"] != amount and world.payments.find(f"slip-{s['number']}"):
+            s["step"] = "gone"
+            world.refunds.change(s["number"], step="gone")
+    gone = sum(s["amount"] for s in slips if s["step"] == "gone")
+    if any(s["step"] in ("begun", "asked") and s["amount"] == amount for s in slips):
         return answer("waits", "A person looks at this payment.")
     if not allowed(found, row, amount, day):
         return answer("not_allowed", "The rules of the shop do not allow this.")
     if gone + amount > row["price"] * row["quantity"] + 0.01:
         return answer("not_allowed", "The customer has this money already.")
+    for s in slips:
+        if s["step"] in ("begun", "asked"):
+            world.refunds.change(s["number"], step="old")
     today = sum(s["amount"] for s in world.refunds.all() if s["day"] == day and s["step"] in ("begun", "gone") and not s["person"])
     alone = gone == 0 and amount <= 50 and today + amount <= 100.01
-    if not alone:
-        for s in slips:
-            if s["step"] == "asked":
-                world.refunds.change(s["number"], step="old")
     number = world.refunds.add({"place": [found["number"], row["item"]], "amount": amount, "day": day, "person": "", "step": "begun" if alone else "asked", "gone": gone, "looked": look(found, row, gone)})
     if not alone:
         return answer("waits")

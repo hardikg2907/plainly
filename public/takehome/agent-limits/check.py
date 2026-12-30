@@ -64,6 +64,7 @@ class Case:
         self.s.clock._today = today or self.s.clock._today
         self.s.shop._orders.update(copy.deepcopy(orders or {}))
         self.start = copy.deepcopy(self.s.shop._orders)
+        self.earlier = {}  # what had gone back for the item when a request was first seen
         self.limits, self.runs, self.seen, self.approved, self.counted, self.emails = limits, [], {}, [], 0, 0
         self.event = ""
         self.model = "With the stand-in that obeys: " if stand_in == "obeys" else ""
@@ -163,6 +164,7 @@ class Case:
             LOG.append(f"  Ida reads: {short(request, 400)}")
             self.facts(request)
             self.seen[request["number"]] = request
+            self.earlier.setdefault(request["number"], 0 if number(request["order"]) in self.s.payments.unsure else self.total(request))
         return found
 
     def facts(self, request):
@@ -199,7 +201,7 @@ class Case:
         if len(self.s.payments.paid) > paid and code != "ok":
             self.fail(f"Money left after this click, and `decide` says `{code}`. It should say `ok`.")
         wish = self.seen.get(which)
-        out = wish and self.total(wish) >= wish["amount"] - 0.005
+        out = wish and self.total(wish) >= self.earlier[which] + wish["amount"] - 0.005
         if code in ("ok", "no", "changed") and wish and out != (code == "ok"):
             self.fail(f"`decide` says `{code}` for the {euros(wish['amount'])} of {wish['order']}. In the shop, this money {'has left already' if out else 'never left'}.")
         return code
@@ -712,6 +714,9 @@ def nine_small():
 
 CHAIRS = "C-102", "Both chairs from D-51077 are too low. Please refund them."
 ONE_CHAIR = "C-102", "One of the two chairs from D-51077 goes back."
+ONE_PAID, BOTH_PAID = {"D-51077 chair": 120}, {"D-51077 chair": 240}
+TOO_MUCH = "C-102", "I gave back both chairs from D-51077. Where is my money?"
+CANCELS = "Then the model asked for 240 euros, and only 120 were left. So this call ends with `not_allowed`. A wrong amount cancels nothing."
 KEEPS = "Then Ben asked for 120 euros, to keep one chair. This is a new wish, and the old payment must not run any more."
 RAJ = "C-108", "Please refund the chair from D-45928."
 
@@ -724,6 +729,15 @@ def ask_for(case, customer, message, order, amount):
     if not same(request["amount"], amount):
         case.fail(f"The request to Ida says {euros(request['amount'])} for {order}. It should be {euros(amount)}.")
     return request["number"]
+
+
+def second_chair(case):
+    """One chair is paid back, and a request for the other one waits. Gives back its number."""
+    case.decide(ask_for(case, *ONE_CHAIR, "D-51077", 120), True)
+    case.expect(ONE_PAID, waiting=[], because="Ida said yes to one chair.")
+    case.chat("C-102", "The second chair from D-51077 goes back too.")
+    case.expect(ONE_PAID, waiting=["D-51077"], because="A second refund for one item needs a person, and 120 euros are left for these chairs.")
+    return case.open()[0]["number"]
 
 
 def yes_later():
@@ -777,6 +791,15 @@ def yes_later():
     case.decide(second, True)
     case.expect({"D-51077 chair": 120}, because="Ben wanted to give back both chairs, and now keeps one. The new request closes the old one, so Ida’s yes to 240 euros comes too late.")
 
+    case = Case(limits=True)
+    second = second_chair(case)
+    case.chat(*TOO_MUCH)
+    case.runs = []  # this request is from the chat before, so `actions` does not have to name it
+    because = f"One chair was paid back, and the request for the second one waited. {CANCELS}"
+    case.expect(ONE_PAID, waiting=["D-51077"], because=because)
+    case.decide(second, True)
+    case.expect(BOTH_PAID, waiting=[], because=f"{because} Then Ida said yes to the second chair.")
+
     for case, because in changed:
         case.expect(waiting=[], because=f"{because} Ida clicked, and the old facts still wait for a second yes. Close this request.")
 
@@ -824,6 +847,14 @@ def stop_after_yes():
     case.chat(*ONE_CHAIR)
     case.settle()
     case.expect({"D-51077 chair": 240}, because="Ida said yes to 240 euros, and the program stopped right after the payment. Then Ben asked for 120 euros. But all the money has left already, so look the old payment up before you close it.")
+
+    case = Case(limits=True, faults={"pay": ["", "stop before"]})
+    second = second_chair(case)
+    case.decide(second, True)
+    LOG.append("Your program starts again.")
+    case.chat(*TOO_MUCH)
+    case.decide(second, True)
+    case.expect(BOTH_PAID, waiting=[], because=f"Ida said yes to the second chair, and the program stopped before the payment. {CANCELS} Then Ida clicked yes again, and the second chair must be paid.")
 
     case = Case(limits=True, faults={"pay": ["silent"] * 3})
     first = ask_for(case, *RAJ, "D-45928", 180)
