@@ -37,8 +37,9 @@ function change(f: () => Progress["work"] | void) {
   const changes = changesOf(record, from, { ...store.get(), work }, { at: later(), own: true });
   if (changes) record = mergeProgress(record, changes);
 }
-const clearTo = (p: ReturnType<typeof store.empty>) => { store.replaceAll(p); record = afterClear(record, toRecord({ ...p, work: record.work }), later()); };
-const startOver = () => clearTo(store.empty()), importAll = (p: Progress) => clearTo(toCore(p));
+/** With `texts`, the texts of drills and builds go too. */
+const clearTo = (p: ReturnType<typeof store.empty>, texts = false) => { store.replaceAll(p); record = afterClear(record, toRecord({ ...p, work: texts ? {} : record.work }), later(), texts ? {} : undefined); };
+const startOver = (texts?: boolean) => clearTo(store.empty(), texts), importAll = (p: Progress) => clearTo(toCore(p));
 const undoClear = (before: Progress) => { const cut = record.cleared!.at; record = afterUndo(before, record, cut); store.replaceAll(toCore(record)); };
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(T); });
@@ -185,6 +186,13 @@ describe("the rule of each field", () => {
     expect([since(p, T), since(p, T - 1)!.activeDays]).toEqual([null, []]);
   });
   it("cleared: the later one", () => expect(merge(rec({ cleared: { at: 5, day: "2026-11-02" } }), rec({ cleared: { at: 9, day: "2026-11-03" } })).cleared).toEqual({ at: 9, day: "2026-11-03" }));
+  it("cleared: the last one that took the texts is not forgotten, but for its undo", () => {
+    const first = rec({ cleared: { at: 5, day: "2026-11-02", texts: 5 } }), second = rec({ cleared: { at: 9, day: "2026-11-03" } });
+    expect(merge(first, second).cleared).toEqual({ at: 9, day: "2026-11-03", texts: 5 });
+    // The same one from a page that does not know the mark.
+    expect(merge(first, rec({ cleared: { at: 5, day: "2026-11-02" } })).cleared).toEqual(first.cleared);
+    expect(merge(merge(first, second), rec({ undone: [5] })).cleared).toEqual({ at: 9, day: "2026-11-03" });
+  });
 });
 
 describe("the text that lost, on the server", () => {
@@ -388,11 +396,11 @@ function live(p: Progress, d: Dice, from: number, over = 0, steps = 1 + d.int(10
   replaceAll(p);
   let now = from;
   // Some devices only start over, so that the work of the others meets it.
-  if (over && d.chance(over * 4)) { vi.setSystemTime(now += d.int(30 * HOUR)); startOver(); steps = d.int(3); }
+  if (over && d.chance(over * 4)) { vi.setSystemTime(now += d.int(30 * HOUR)); startOver(d.chance(0.5)); steps = d.int(3); }
   for (let i = 0; i < steps; i++) {
     now += 1 + d.int(d.chance(0.3) ? 40 * HOUR : 60_000);
     vi.setSystemTime(now);
-    if (d.chance(over)) startOver();
+    if (d.chance(over)) startOver(d.chance(0.5));
     else act(d);
   }
   return get();

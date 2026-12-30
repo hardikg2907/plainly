@@ -166,7 +166,7 @@ One page, `/progress`, answers one question: am I getting better?
 2. The study days, and next to them the questions that come back, with their day. From the first return day, a line shows the remembered questions day by day.
 3. The projects with a link of the reader. Without a link, this part is not there.
 4. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
-5. Saved progress: export, import, start over, and with the login, the account (see Account).
+5. Saved progress: export, import and start over, for everything that the reader wrote. With the login, also the account (see Account).
 
 The old address `/readiness` still works.
 

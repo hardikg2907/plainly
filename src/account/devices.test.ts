@@ -47,7 +47,9 @@ async function play(seed: number, steps: number) {
   const wrote = new Map<Browser, Tab>();
   let device = devices[0]!;
   let did: Did[] = [], n = 0;
-  const clears: number[] = [];
+  const clears: { at: number; texts: boolean }[] = [];
+  /** An older file leaves the texts of every device, so each one gives them a new time when it hears of it. */
+  const stayed = new Set<string>();
   const text = () => `text number ${++n}.`;
   for (let i = 0; i < steps; i++) {
     // Sometimes nothing passes, so that a page changes before its account part is there.
@@ -93,10 +95,13 @@ async function play(seed: number, steps: number) {
     else if (dice < 90) tab.reload();
     else if (dice < 94) { if (b.tabs.size > 1) tab.close(); else await b.open(); }
     else if (dice < 97 && i > steps / 3 && i < steps * 0.8) {
-      const undo = chance(0.5), before = tab.code.get(), at = world.now;
-      tab.startOver();
+      // An older page leaves the texts of drills and builds.
+      const undo = chance(0.5), texts = chance(0.7), at = world.now;
+      if (!texts) for (const t of devices.flatMap((x) => [...x.tabs])) { const p = t.code.view(); for (const { text } of [...Object.values(p.work), ...Object.values(p.kept).flat()]) stayed.add(text); }
+      if (texts) tab.startOver();
+      else tab.importAll({ data: tab.code.empty() });
       await world.pass(500 + below(9000));
-      if (undo && !tab.closed) tab.undo(before); else clears.push(at);
+      if (undo && !tab.closed) tab.undo(); else clears.push({ at, texts });
       wrote.delete(b);
     }
   }
@@ -105,14 +110,13 @@ async function play(seed: number, steps: number) {
   for (let i = 0; i < 3; i++) for (const b of devices) for (const t of b.tabs) { t.tell("online"); await world.pass(80_000); }
 
   const account = (await server.progress("ann"))!, all = devices.flatMap((b) => [...b.tabs].map((t) => t.code.view()));
-  const cleared = Math.max(0, ...clears);
+  const cleared = Math.max(0, ...clears.map((c) => c.at)), gone = Math.max(0, ...clears.map((c) => (c.texts ? c.at : 0)));
   const isKept = (name: string, text: string) => account.kept[name]?.some((k) => k.text === text) || account.kept[name]?.length === 5;
-  // "Start over" leaves the texts of drills and builds.
-  const lost = did.filter((d) => d.what === "work" || d.at > cleared + CLOCK).filter(({ what, key, text }) =>
+  const lost = did.filter((d) => d.at > (d.what === "work" ? gone : cleared) + CLOCK).filter(({ what, key, text }) =>
     what === "answer" ? !account.marks[key]?.some((m) => m.text === text) : what === "lesson" ? !account.lessons[key]?.done : what === "drill" ? !account.drills[key]
       : what === "work" ? account.work[key]?.text !== text && !isKept(`work.${key}`, text) : account.drafts[key]?.text !== text && !isKept(`draft.${key}`, text));
   const twice = Object.values(account.marks).flat().map((m) => m.text).filter((t, i, list) => list.indexOf(t) !== i);
-  const old = did.filter((d) => d.what === "answer" && d.at < cleared - CLOCK && account.marks[d.key]?.some((m) => m.text === d.text));
+  const old = did.filter((d) => (d.what === "answer" ? d.at < cleared - CLOCK && account.marks[d.key]?.some((m) => m.text === d.text) : d.what === "work" && d.at < gone - CLOCK && !stayed.has(d.text) && (account.work[d.key]?.text === d.text || account.kept[`work.${d.key}`]?.some((k) => k.text === d.text))));
   return { lost: lost.map(({ tab: _, ...d }) => ({ ...d, cleared })), twice, old: old.length, equal: all.every((p) => same(p) === same(account)), shown: devices.every((b) => [...b.tabs].every(shown)), kinds: devices.flatMap((b) => [...b.tabs].map((t) => t.code.useAccount()?.kind)), did: did.length, all, account };
 }
 

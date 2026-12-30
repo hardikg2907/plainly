@@ -39,7 +39,7 @@ function moments(p: Progress) {
 }
 /** Moves times that are later than now to just before now. No two become equal, because the time of an answer is also its name. */
 export function inPast(p: Progress, now: number): Progress {
-  const used = new Set([...moments(p).values(), p.cleared?.to ?? 0, ...p.undone]), to = new Map<number, number>();
+  const used = new Set([...moments(p).values(), p.cleared?.to ?? 0, p.cleared?.texts ?? 0, ...p.undone]), to = new Map<number, number>();
   let free = now;
   for (const t of [...used].filter((t) => t > now).sort((a, b) => b - a)) {
     while (used.has(free)) free--;
@@ -48,7 +48,7 @@ export function inPast(p: Progress, now: number): Progress {
   const fix = (t: number) => to.get(t) ?? t, dated = <T extends { at?: number }>(x: T): T => (x.at ? { ...x, at: fix(x.at) } : x);
   const each = <T,>(from: Record<string, T>, change: (x: T) => T) => Object.fromEntries(Object.entries(from).map(([k, v]) => [k, change(v)]));
   return {
-    ...p, times: each(p.times, fix), marks: each(p.marks, (list) => list.map(dated)), cleared: p.cleared && { ...dated(p.cleared), ...(p.cleared.to ? { to: fix(p.cleared.to) } : {}) },
+    ...p, times: each(p.times, fix), marks: each(p.marks, (list) => list.map(dated)), cleared: p.cleared && { ...dated(p.cleared), ...(p.cleared.to ? { to: fix(p.cleared.to) } : {}), ...(p.cleared.texts ? { texts: fix(p.cleared.texts) } : {}) },
     rounds: each(p.rounds, (r) => ({ ...r, days: r.days.map(dated) })), undone: p.undone.map(fix),
   };
 }
@@ -176,9 +176,12 @@ export function quietly(now: Progress, next: Progress) {
   if (!now.activeDays.includes(today) && next.activeDays.includes(today)) markShown();
 }
 
-/** "Start over" leaves the texts of drills and builds where they are, also on the other devices. */
+/** An older clear, or the import of an older file, left the texts of drills and builds where they were, also on the other devices. */
 function stays(now: Progress, next: Progress): Progress {
-  if ((next.cleared?.at ?? 0) <= (now.cleared?.at ?? 0)) return next;
+  const known = now.cleared?.at ?? 0, gone = next.cleared?.texts ?? 0;
+  if ((next.cleared?.at ?? 0) <= known) return next;
+  /** Did a clear that this browser did not know take it away? */
+  const went = (time = 0) => gone > known && time <= gone;
   let at = latest(next);
   const work = { ...next.work }, kept = { ...next.kept }, times = { ...next.times };
   const keep = (key: string, { text, on }: Work) => {
@@ -188,11 +191,12 @@ function stays(now: Progress, next: Progress): Progress {
   };
   for (const [id, mine] of Object.entries(now.work)) {
     const key = `work.${id}`;
+    if (went(now.times[key])) continue;
     if (work[id]) keep(key, mine);
     // Without a time it went with the rest, and with one it was removed on purpose.
     else if (!(key in times)) { work[id] = mine; times[key] = ++at; }
   }
-  for (const [key, list] of Object.entries(now.kept)) if (key.startsWith("work.")) for (const k of [...list].reverse()) if (!(`kept.${key}.${k.at}` in times)) keep(key, k);
+  for (const [key, list] of Object.entries(now.kept)) if (key.startsWith("work.")) for (const k of [...list].reverse()) if (!(`kept.${key}.${k.at}` in times) && !went(k.at)) keep(key, k);
   return { ...next, work, kept, times };
 }
 

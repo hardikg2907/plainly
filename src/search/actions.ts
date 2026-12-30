@@ -22,7 +22,7 @@ const ACTIONS: Record<string, Action> = {
   settings: { title: "Open the settings", detail: "Theme, sounds, study days, saved progress and keys", also: "settings preferences options config study days plan schedule reminder", run: () => openPanel("settings") },
   keys: { title: "Show all keys", detail: "The keys that work on this page", also: "keyboard shortcuts hotkeys keys help", run: () => openPanel("keys") },
   menu: { title: "Open or close the side menu", detail: "A small menu leaves more room for the page", also: "sidebar side bar collapse expand hide show menu", run: toggleMenu, works: () => isWide() && !inLesson(path()) },
-  export: { title: "Export your progress", detail: "Saves a file with your answers and your study days", also: "export backup save download copy progress data", run: exportProgress },
+  export: { title: "Export your progress", detail: "Saves a file with your answers, notes, code and study days", also: "export backup save download copy progress data", run: exportProgress },
   import: { title: "Import saved progress", detail: "Opens the settings, where you choose the file", also: "import restore load upload move backup progress data", run: () => openPanel("settings", "saved") },
   reset: { title: "Start over", detail: "Asks first, and then deletes your progress", also: "reset delete clear erase remove restart progress data", run: () => openPanel("settings", "start-over") },
   ...(LOGIN ? {

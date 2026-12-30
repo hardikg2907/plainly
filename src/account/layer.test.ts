@@ -225,16 +225,28 @@ describe("a link to a project", () => {
     const { tab } = await signedIn("ann", "one"), { tab: far } = await signedIn();
     tab.code.saveLink("p", MINE);
     await news(tab, far);
-    const before = tab.code.get();
     tab.startOver();
     await world.pass(3000);
     expect(links(tab)).toEqual({});
-    tab.undo(before);
+    tab.undo();
     await news(tab, far);
     expect([links(tab), links(far)]).toEqual([{ p: MINE }, { p: MINE }]);
     tab.startOver();
     await news(tab, far);
     expect([links(tab), links(far), await inAccount()]).toEqual([{}, {}, {}]);
+  });
+  it("comes from a file to every device, and its undo brings the ones from before back", async () => {
+    const { tab } = await signedIn("ann", "one"), { tab: far } = await signedIn();
+    tab.code.saveLink("p", MINE);
+    await news(tab, far);
+    tab.importAll({ data: { ...tab.code.empty(), links: { q: THEIRS } }, texts: new Map() });
+    await world.pass(20_000);
+    await news(tab, far);
+    expect([links(tab), links(far), await inAccount()]).toEqual([{ q: THEIRS }, { q: THEIRS }, { q: THEIRS }]);
+    tab.undo();
+    await world.pass(130_000);
+    await news(tab, far);
+    expect([links(tab), links(far), await inAccount()]).toEqual([{ p: MINE }, { p: MINE }, { p: MINE }]);
   });
   it("outlives a page with older code in a browser without an account", async () => {
     const b = browser(), tab = await b.open();
@@ -599,12 +611,12 @@ describe("sign out on all devices", () => {
 
 describe("Start over", () => {
   it("ends its hold with the undo, in every tab", async () => {
-    const { b, tab } = await signedIn("ann", "one"), other = await b.open(), before = tab.code.get();
+    const { b, tab } = await signedIn("ann", "one"), other = await b.open();
     await world.pass(5000);
     tab.startOver();
     await world.pass(3000);
     expect(other.code.heldFor()).toBeGreaterThan(7000);
-    tab.undo(before);
+    tab.undo();
     // The other tab sends at once, and it must not send the clear.
     other.hide();
     await world.pass(3000);
@@ -612,29 +624,100 @@ describe("Start over", () => {
     expect((await server.progress("ann"))!.undone).toHaveLength(1);
     for (const { body } of b.sent) expect(body?.changes.cleared ?? null).toBeNull();
   });
-  it("leaves the texts of drills and builds, here and on the other devices", async () => {
-    const { b, tab } = await signedIn("ann", "one"), { b: farB, tab: far } = await signedIn();
-    tab.box("two-models").type("my reasons");
+  /** Two devices with the same notes and the same code. */
+  async function withTexts() {
+    const one = await signedIn("ann", "one"), two = await signedIn();
+    one.tab.box("two-models").type("my reasons");
+    one.tab.box("one.b.done", "start", true).type("my code");
     await world.pass(70_000);
+    two.tab.tell("online");
+    await world.pass(5000);
+    return { b: one.b, tab: one.tab, farB: two.b, far: two.tab };
+  }
+  const TEXTS = { "one.b.done": '["start","my code"]', "two-models": "my reasons" };
+  const texts = (b: Browser) => Object.fromEntries([...b.data].filter(([k]) => k.startsWith("plainly.draft.")).map(([k, v]) => [k.slice(14), v] as const).sort(([a], [b]) => (a < b ? -1 : 1)));
+  it("deletes the texts of drills and builds too, in the account and on the other devices", async () => {
+    const { b, tab, farB, far } = await withTexts(), box = far.box("two-models"), other = (await b.open()).box("two-models");
+    expect([texts(farB), box.text, other.text]).toEqual([TEXTS, "my reasons", "my reasons"]);
+    tab.startOver();
+    await world.pass(5000);
+    expect([texts(b), other.text]).toEqual([{}, ""]);
+    await world.pass(15_000);
+    // A text that was written there after the clear stays.
+    far.box("explain-rag").type("new notes");
+    far.tell("online");
+    await world.pass(70_000);
+    expect([texts(farB), box.text]).toEqual([{ "explain-rag": "new notes" }, ""]);
+    tab.tell("online");
+    await world.pass(5000);
+    expect(texts(b)).toEqual({ "explain-rag": "new notes" });
+    expect((await server.progress("ann"))!.work).toEqual({ "explain-rag": { text: "new notes" } });
+  });
+  it.each([[5000, "at once"], [15_000, "late"]])("brings the texts back everywhere with its undo (%i ms, %s)", async (ms) => {
+    const { b, tab, farB, far } = await withTexts(), other = await b.open(), box = other.box("two-models");
+    await world.pass(5000);
+    // The second tab has just written this, and the first one did not hear of it.
+    other.box("explain-rag").type("just written");
+    tab.startOver();
+    await world.pass(ms);
+    far.tell("online");
+    await world.pass(1000);
+    expect(box.text).toBe("");
+    tab.undo();
+    await world.pass(130_000);
     far.tell("online");
     await world.pass(5000);
+    for (const x of [b, farB]) expect(texts(x)).toEqual({ ...TEXTS, "explain-rag": "just written" });
+    expect(box.text).toBe("my reasons");
+    expect(Object.keys((await server.progress("ann"))!.work).sort()).toEqual(["explain-rag", "one.b.done", "two-models"]);
+  });
+  it("keeps both texts when the reader wrote in the same box before the undo", async () => {
+    const { b, tab } = await withTexts();
     tab.startOver();
+    await world.pass(2000);
+    tab.box("two-models").type("others");
+    await world.pass(2000);
+    tab.undo();
+    await world.pass(130_000);
+    const p = (await server.progress("ann"))!;
+    expect([texts(b)["two-models"], p.work["two-models"]!.text, p.kept["work.two-models"]!.map((k) => k.text)]).toEqual(["others", "others", ["my reasons"]]);
+  });
+  it("of an older page leaves the texts where they are, also on the other devices", async () => {
+    const { b, tab, farB, far } = await withTexts();
+    farB.net.online = false;
+    far.box("explain-rag").type("not sent yet");
+    await world.pass(2000);
+    tab.code.tellClear();
+    tab.code.replaceAll(tab.code.empty());
     await world.pass(20_000);
+    farB.net.online = true;
     far.tell("online");
+    await world.pass(70_000);
+    tab.tell("online");
     await world.pass(5000);
     for (const t of [tab, far]) expect(lessons(t)).toEqual([]);
-    for (const x of [b, farB]) expect(text(x, "two-models")).toBe("my reasons");
-    expect((await server.progress("ann"))!.work["two-models"]?.text).toBe("my reasons");
+    for (const x of [b, farB]) expect(texts(x)).toEqual({ ...TEXTS, "explain-rag": "not sent yet" });
+  });
+  it("takes the texts of a device that hears only later of it and of an older file after it", async () => {
+    const { b, tab, farB, far } = await withTexts();
+    tab.startOver();
+    await world.pass(20_000);
+    tab.importAll({ data: { ...tab.code.empty(), activeDays: ["2026-11-02"] } });
+    await world.pass(20_000);
+    far.tell("online");
+    await world.pass(70_000);
+    for (const x of [b, farB]) expect(texts(x)).toEqual({});
+    expect((await server.progress("ann"))!.work).toEqual({});
   });
   it("can be undone late, and then every device has everything", async () => {
-    const { b, tab } = await signedIn("ann", "one"), { tab: far } = await signedIn(), before = tab.code.get();
+    const { b, tab } = await signedIn("ann", "one"), { tab: far } = await signedIn();
     tab.startOver();
     await world.pass(15_000);
     finish(far, "two");
     await world.pass(5000);
     tab.tell("online");
     await world.pass(5000);
-    tab.undo(before);
+    tab.undo();
     await world.pass(130_000);
     far.tell("online");
     await world.pass(5000);
@@ -642,14 +725,14 @@ describe("Start over", () => {
     expect(await account()).toEqual(["one", "two"]);
   });
   it("can be undone late, also for work that only the other device had", async () => {
-    const { tab } = await signedIn("ann", "one"), { tab: far } = await signedIn(), before = tab.code.get();
+    const { tab } = await signedIn("ann", "one"), { tab: far } = await signedIn();
     finish(far, "two");
     await world.pass(5000);
     expect(await account()).toEqual(["one", "two"]);
     tab.startOver();
     await world.pass(15_000);
     expect(await account()).toEqual([]);
-    tab.undo(before);
+    tab.undo();
     await world.pass(130_000);
     // The other device heard of nothing until now.
     far.tell("online");
@@ -679,7 +762,6 @@ describe("Start over", () => {
   it("stays undone for a device that knows only an older one", async () => {
     const { tab } = await signedIn("ann", "one"), { b: farB, tab: far } = await signedIn();
     for (let i = 0; i < 3; i++) {
-      const before = tab.code.get();
       tab.startOver();
       await world.pass(15_000);
       if (i === 0) {
@@ -689,7 +771,7 @@ describe("Start over", () => {
         farB.net.online = false;
         finish(far, "two");
       }
-      tab.undo(before);
+      tab.undo();
       await world.pass(20_000);
     }
     farB.net.online = true;
@@ -703,13 +785,12 @@ describe("Start over", () => {
   it("stays undone when it happens again", async () => {
     const { tab } = await signedIn("ann", "one"), { tab: far } = await signedIn();
     for (let i = 0; i < 3; i++) {
-      const before = tab.code.get();
       tab.startOver();
       await world.pass(15_000);
       // This device takes each one, so it knows them all.
       far.tell("online");
       await world.pass(5000);
-      tab.undo(before);
+      tab.undo();
       await world.pass(20_000);
     }
     expect((await server.progress("ann"))!.undone).toHaveLength(3);
@@ -719,14 +800,14 @@ describe("Start over", () => {
     expect(await account()).toEqual(["one"]);
   });
   it("does not reach the account after an undo when the browser saves nothing", async () => {
-    const { b, tab } = await signedIn("ann", "one"), before = tab.code.get();
+    const { b, tab } = await signedIn("ann", "one");
     b.save = () => { throw new DOMException("full", "QuotaExceededError"); };
     b.sent.length = 0;
     tab.startOver();
     tab.tell("online");
     await world.pass(9000);
     expect(await account()).toEqual(["one"]);
-    tab.undo(before);
+    tab.undo();
     await world.pass(130_000);
     expect(lessons(tab)).toEqual(["one"]);
     expect(await account()).toEqual(["one"]);
@@ -734,11 +815,37 @@ describe("Start over", () => {
   });
   it("is an import too, and the file wins", async () => {
     const { b, tab } = await signedIn("ann", "one"), { tab: far } = await signedIn(), empty = tab.code.empty();
-    tab.importAll({ ...empty, started: "2026-11-02", activeDays: ["2026-11-02"], lessons: { four: { step: "", done: "2026-11-02" } } });
+    tab.importAll({ data: { ...empty, started: "2026-11-02", activeDays: ["2026-11-02"], lessons: { four: { step: "", done: "2026-11-02" } } } });
     await world.pass(20_000);
     far.tell("online");
     await world.pass(5000);
     for (const t of [tab, far, await b.open()]) expect([lessons(t), t.code.get().activeDays]).toEqual([["four"], ["2026-11-02"]]);
+  });
+  it("is the import of a file with texts too, and they replace the ones of every device", async () => {
+    const { b, tab, farB, far } = await withTexts();
+    tab.importAll({ data: tab.code.empty(), texts: new Map([["two-models", "from the file"]]), kept: { "work.two-models": [{ text: "newer", at: 1 }, { text: "older", at: 1 }] } });
+    await world.pass(20_000);
+    far.tell("online");
+    await world.pass(5000);
+    for (const x of [b, farB]) expect(texts(x)).toEqual({ "two-models": "from the file" });
+    for (const t of [tab, far]) {
+      expect(t.code.view().kept["work.two-models"]!.map((k) => k.text)).toEqual(["newer", "older"]);
+      expect(t.code.textsForFile()).toEqual({ "work.two-models": "from the file", "kept.work.two-models.1": "newer", "kept.work.two-models.2": "older" });
+    }
+    tab.undo();
+    await world.pass(130_000);
+    far.tell("online");
+    await world.pass(5000);
+    for (const x of [b, farB]) expect(texts(x)).toEqual(TEXTS);
+    expect((await server.progress("ann"))!.kept).toEqual({});
+  });
+  it("leaves the texts here with an older file, which has none", async () => {
+    const { b, tab, farB, far } = await withTexts();
+    tab.importAll({ data: { ...tab.code.empty(), activeDays: ["2026-11-02"] } });
+    await world.pass(20_000);
+    far.tell("online");
+    await world.pass(5000);
+    for (const x of [b, farB]) expect(texts(x)).toEqual(TEXTS);
   });
 });
 
