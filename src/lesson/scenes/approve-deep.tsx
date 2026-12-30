@@ -130,7 +130,7 @@ export function ApproveWho({ at }: { at: number }) {
           <Fact dashed ms={600} className="mr-auto">say the model writes <s>“Urgent!”</s>: not read</Fact>
         </>
       ) : null}
-      {at === 1 ? <Small className="text-left">inside {ONE} for one and {DAY} for the day, chosen by a person of the shop</Small> : at === 2 ? <div className="flex w-full items-center gap-[0.7em]"><YesNo /><Small>two buttons for the customer</Small></div> : null}
+      {at === 1 ? <Small className="text-left">inside {ONE} for one and {DAY} for the day, chosen by a person of the shop</Small> : at === 2 ? <div className="flex w-full items-center gap-[0.7em]"><YesNo /><Small className="text-left">for the customer. A refund here has no button, so a wrong wish can be paid</Small></div> : null}
     </Stay>
   );
 }
@@ -347,7 +347,7 @@ export function ApproveAfter({ at }: { at: number }) {
         <Clock time="then" ms={300}>240 euros leave the bank</Clock>
         <li className="sc-in grid grid-cols-[4.2em_1fr] items-center gap-[0.6em] text-left" style={wait(600)}><b className="t-small font-semibold">then</b><Fact sign="bad" className="!w-full">the program stops, so <C>paid</C> is never saved</Fact></li>
       </ol>
-      <RefundList rows={[{ what: "D-51077, chair", amount: "240 euros", state: "started", on: true, more: "Has the money left? The list can’t say." }]} />
+      <RefundList rows={[{ what: "D-51077, chair", amount: "240 euros", state: "started", on: true, more: "Has the money left? Not known." }]} />
     </Stay>
   );
   if (at === 5) return (
