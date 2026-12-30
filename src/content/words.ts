@@ -292,5 +292,12 @@ export const WORDS: Word[] = [
   { id: "strict-mode", name: "Strict mode", text: "A setting for a tool. The program then keeps the values of a call in the form of the schema. It does not make the values right." },
   { id: "parallel-tool-calls", name: "Parallel tool calls", text: "Several tool calls in one reply. Each one needs its own result, and your code decides if they run at the same time." },
   { id: "tool-search", name: "Tool search", text: "The model gets one tool that searches the others. Only the definitions that it finds go into the prompt." },
+  { id: "agent", name: "Agent", text: "A model that uses tools in a loop. It reads each result, and decides the next call or the answer. The loop is its agent loop." },
+  { id: "agent-step", name: "Step (of an agent)", text: "One call of the model in the loop, with the tools that its reply asks for. The answer at the end is a step too." },
+  { id: "harness", name: "Harness", text: "The program around the model of an agent. It says which tools exist, runs each call, writes the results, sends the messages, and ends the run." },
+  { id: "step-limit", name: "Step limit", text: "The most calls of the model that one run may make. The harness counts them, so the run ends whatever the model wants." },
+  { id: "token-budget", name: "Token budget", text: "The most tokens that all steps of one run may read together. Also written as a limit in money." },
+  { id: "turn", name: "Turn (of an agent)", text: "Another name for a step in many programs for agents: one call of the model. In a chat, a turn is a message with its answer." },
+  { id: "react", name: "ReAct", text: "A way of prompting from 2022. The model writes a thought, then an action, then it reads the result, and goes on like this." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

@@ -30,4 +30,5 @@ export const LESSON_IDS = [
   "live",
   "abtest",
   "tools",
+  "agent",
 ];

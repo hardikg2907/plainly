@@ -265,3 +265,11 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | strict mode | `tools`, in “How it works”: the form of a call is kept by constrained decoding | |
 | parallel tool calls | `tools`, in “How it works”: several calls in one reply | |
 | tool search | `tools`, in “How it works”: one tool that searches the others | |
+| agent, agent loop | `agent`: a model that uses tools in a loop. The loop is the agent loop | bot, assistant (for the program) |
+| step (of an agent) | `agent`: one call of the model, with the tools that its reply asks for. The answer is a step too. `training` has the training step | turn (except for the popover), iteration, round (for this) |
+| harness | `agent`: the program around the model of an agent | framework, wrapper |
+| step limit | `agent`: the most steps of one run, counted in code | maximum iterations |
+| equal call | `agent`, plain words: the same tool with the same values | duplicate, loop (for one call) |
+| token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
+| turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
+| ReAct | `agent`, in “How it works”: thought and action by turns | |
