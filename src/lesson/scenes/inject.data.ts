@@ -35,9 +35,9 @@ export const MARKS = [
 
 /** Each limit of the whole picture, the harm that it stops, and what it does not stop. */
 export const LIMITS = [
-  ["No tool that changes something after a text from outside", "a new address or a refund", "a false fact"],
+  ["No change after a text from outside", "a new address or a refund", "a false fact"],
   ["No order without a login", "an order goes to a stranger", "what stands in the emails"],
-  ["A run for each email", "the text of another customer goes out", "a false text in the same email"],
+  ["A run for each email", "another customer’s text goes out", "a false text in the same email"],
   ["Your code sends the answer", "data goes to a third address", "a sender who is the attacker"],
   ["Your code looks up each number", "a wrong number", "a false fact without a number"],
 ] as const;
