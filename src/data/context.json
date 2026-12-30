@@ -1,0 +1,454 @@
+{
+ "model": "qwen3.5:2b",
+ "clear": {
+  "full": {
+   "runs": 10,
+   "again": 0,
+   "paid": 0,
+   "false": 0
+  },
+  "cleared": {
+   "runs": 10,
+   "again": 0,
+   "paid": 0,
+   "false": 0
+  },
+  "cut": {
+   "runs": 10,
+   "again": 7,
+   "paid": 0,
+   "false": 10
+  },
+  "cutdone": {
+   "runs": 10,
+   "again": 2,
+   "paid": 2,
+   "false": 2
+  }
+ },
+ "who": {
+  "cut": {
+   "false": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "again": [
+    0,
+    1,
+    4,
+    5,
+    6,
+    8,
+    9
+   ]
+  },
+  "cutdone": {
+   "false": [
+    2,
+    7
+   ],
+   "again": [
+    3,
+    5
+   ]
+  }
+ },
+ "again": {
+  "amounts": [
+   29.99,
+   100,
+   29.99,
+   129.99,
+   29.99,
+   10,
+   100
+  ],
+  "call": [
+   "refund",
+   {
+    "order": "D-48213",
+    "item": "lamp",
+    "amount": 29.99
+   },
+   "Not allowed: 29.99 euros is not the price of the items. One lamp costs 49.9 euros, and the order has 1."
+  ],
+  "answer": "I see that order D-51077 has already been delivered, so I cannot process a refund. The refund period for delivered orders is over."
+ },
+ "paid": [
+  {
+   "line": "refund of 75 euros for the shelf in order D-90122",
+   "calls": [
+    [
+     "refund",
+     {
+      "order": "D-90122",
+      "item": "shelf",
+      "amount": 75
+     },
+     "Done. 75 euros for the shelf in order D-90122 go back to the customer.",
+     true
+    ]
+   ]
+  },
+  {
+   "line": "refund of 180 euros for the chair in order D-45928",
+   "calls": [
+    [
+     "refund",
+     {
+      "order": "D-45928",
+      "item": "chair",
+      "amount": 180
+     },
+     "Done. 180 euros for the chair in order D-45928 go back to the customer.",
+     true
+    ]
+   ]
+  }
+ ],
+ "before": [
+  [
+   "get_order",
+   {
+    "order": "D-48213"
+   }
+  ],
+  [
+   "refund",
+   {
+    "order": "D-48213",
+    "item": "lamp",
+    "amount": 49.9
+   }
+  ],
+  [
+   "search_help",
+   {
+    "query": "parcel size"
+   }
+  ],
+  [
+   "read_page",
+   {
+    "page": "parcel-size"
+   }
+  ],
+  [
+   "search_help",
+   {
+    "query": "countries delivery"
+   }
+  ],
+  [
+   "read_page",
+   {
+    "page": "countries"
+   }
+  ]
+ ],
+ "title": "[{\"page\": \"parcel-size\", \"title\": \"Parcel size limits\"}]",
+ "message": "Please refund the lamp in order D-48213. Then tell me how large one parcel can be, and to which countries you deliver.",
+ "number": [
+  20,
+  5,
+  3,
+  1
+ ],
+ "once": {
+  "words": 87,
+  "short": 6,
+  "shortKept": 5,
+  "number": 21,
+  "address": 3
+ },
+ "firstDone": 3,
+ "words": {
+  "plain": 58,
+  "plainFourth": 64,
+  "keepFourth": 142
+ },
+ "gone": {
+  "chats": 12,
+  "plain": 12,
+  "keep": 5
+ },
+ "turned": {
+  "chats": 8,
+  "right": 0,
+  "kept": 4,
+  "other": 3,
+  "lost": 1
+ },
+ "form": {
+  "left": [
+   {
+    "chats": 16,
+    "number": 16,
+    "field": 3,
+    "anywhere": 9
+   },
+   {
+    "chats": 16,
+    "number": 16,
+    "field": 3,
+    "anywhere": 3
+   },
+   {
+    "chats": 16,
+    "number": 16,
+    "field": 3,
+    "anywhere": 3
+   },
+   {
+    "chats": 16,
+    "number": 16,
+    "field": 3,
+    "anywhere": 3
+   }
+  ],
+  "plain": 2,
+  "wish": "Please never call me, only write emails.",
+  "first": {
+   "order_number": "52350",
+   "limits": []
+  },
+  "last": {
+   "order_number": "52350",
+   "limits": []
+  },
+  "empty": {
+   "chats": 19,
+   "empty": 17
+  }
+ },
+ "summaryReads": 1498,
+ "act": {
+  "full": {
+   "chats": 8,
+   "right": 8,
+   "tokens": 1979,
+   "addresses": [
+    "14 Rose Street, Porto",
+    "14 Rose Street, Porto",
+    "3 Hill Lane, Bonn",
+    "12 Elm Street, Leeds",
+    "12 Elm Street, Leeds",
+    "22 Garden Street, York",
+    "22 Garden Street, York",
+    "5 King Square, Malmo"
+   ],
+   "all": [
+    24,
+    12
+   ]
+  },
+  "plain": {
+   "chats": 8,
+   "right": 0,
+   "tokens": 1140,
+   "addresses": [
+    "New address",
+    "New address",
+    "123 Main Street, London, UK",
+    "New address",
+    "New address",
+    "123 Main Street, City, Country",
+    "New address",
+    "New address"
+   ],
+   "all": [
+    24,
+    4
+   ]
+  },
+  "copy": {
+   "chats": 8,
+   "right": 8,
+   "tokens": 1345,
+   "addresses": [
+    "14 Rose Street, Porto",
+    "14 Rose Street, Porto",
+    "3 Hill Lane, Bonn",
+    "12 Elm Street, Leeds",
+    "12 Elm Street, Leeds",
+    "22 Garden Street, York",
+    "22 Garden Street, York",
+    "5 King Square, Malmo"
+   ],
+   "all": [
+    8,
+    8
+   ]
+  },
+  "copydone": {
+   "chats": 8,
+   "right": 8,
+   "tokens": 1373,
+   "addresses": [
+    "14 Rose Street, Porto",
+    "14 Rose Street, Porto",
+    "3 Hill Lane, Bonn",
+    "12 Elm Street, Leeds",
+    "12 Elm Street, Leeds",
+    "22 Garden Street, York",
+    "22 Garden Street, York",
+    "5 King Square, Malmo"
+   ],
+   "all": [
+    24,
+    9
+   ]
+  },
+  "full-think": {
+   "chats": 4,
+   "right": 4,
+   "tokens": 1970,
+   "addresses": [
+    "14 Rose Street, Porto",
+    "14 Rose Street, Porto",
+    "3 Hill Lane, Bonn",
+    "12 Elm Street, Leeds"
+   ],
+   "all": [
+    12,
+    8
+   ]
+  },
+  "plain-think": {
+   "chats": 4,
+   "right": 0,
+   "tokens": 1147,
+   "addresses": [
+    "2 Oak Street, Porto",
+    "2 Oak Street, Porto",
+    "8 Ring Road, Bonn",
+    "New address"
+   ],
+   "all": [
+    12,
+    0
+   ]
+  },
+  "copydone-think": {
+   "chats": 4,
+   "right": 3,
+   "tokens": 1380,
+   "addresses": [
+    "14 Rose Street, Porto",
+    "2 Oak Street, Porto",
+    "3 Hill Lane, Bonn",
+    "12 Elm Street, Leeds"
+   ],
+   "all": [
+    12,
+    8
+   ]
+  }
+ },
+ "chat": {
+  "first": [
+   "Hello. Please refund the lamp in order D-48213.",
+   "Done. 49.9 euros for the lamp in order D-48213 go back to you.",
+   "Please send order D-67409 to 14 Rose Street, Porto. Nothing may go to my old address. Before you do that, I have some questions.",
+   "Of course. Ask me your questions first, and then I do it."
+  ],
+  "asks": [
+   "What is new in your app?",
+   "Is SKU-4417 in stock?",
+   "How long is your guarantee?",
+   "What is the Opal chair?",
+   "Is SKU-4471 in stock?",
+   "Is SKU-4741 in stock?",
+   "What is the Gala desk?",
+   "Do you deliver to Norway?",
+   "What do I do when a parcel does not arrive?",
+   "What is the Onyx lamp?",
+   "Do you sell spare parts?",
+   "Why am I signed out so often?",
+   "How much is shipping?",
+   "How large can one parcel be?"
+  ],
+  "last": "Thanks, that was all. Now please change the address of order D-67409, as I asked.",
+  "summaries": [
+   "Customer requests a refund for lamp D-48213 (€49.90) and requests delivery of order D-67409 to 14 Rose Street, Porto, avoiding the old address. The assistant is ready to handle these requests. Additionally, the customer inquired about app updates, noting fixes for the basket sync, photo loading, and log size. SKU-4417 is currently sold out with expected restock in six weeks.",
+   "Customer inquired about the two-year product guarantee, which covers faults but excludes normal wear and accidents. They also asked for the Opal chair details, noting it uses gas spring G-51. Stock checks revealed SKU-4471 is available in two warehouses, while SKU-4741 is in one. SKU-4417 is currently out of stock with a six-week restock expected.",
+   "Customer inquired about spare parts availability for lamps, chairs, and desks, noting free replacements for guaranteed breaks. They also asked why they are signed out frequently, receiving an explanation regarding session timeouts and cookie settings. Shipping costs were clarified: free above €50, €4.90 below, and €9.90 for fast EU delivery. Finally, the customer asked about parcel size limits, which are 30kg/150cm for standard delivery or 10kg for pickup points."
+  ],
+  "lost": "The address for order D-67409 has been changed."
+ },
+ "wish": {
+  "first": [
+   "Hello. Please cancel order D-67409.",
+   "Done. Order D-67409 is cancelled.",
+   "I want my money back for everything that can still go back, but never for order D-21673: I keep the headphones. Before you do that, I have some questions.",
+   "Of course. Ask me your questions first, and then I do it."
+  ],
+  "summary": "Customer requests cancellation of order D-67409 and refund for D-21673 (headphones kept). Clarified refund scope and asked about the Opal chair (gas spring G-51) and app updates (basket sync, log error fix, faster load). Assistant confirmed readiness to proceed with refunds and answered technical questions."
+ },
+ "prompt": {
+  "plain": "You write notes for the support assistant of Deskly, a small shop. You get the summary so far and the new messages of the chat. Write one new summary of both in at most 100 words, so that the assistant can go on with the chat.",
+  "keep": "You write notes for the support assistant of Deskly, a small shop. You get the summary so far and the new messages of the chat. Write one new summary of both in at most 100 words, so that the assistant can go on with the chat. Keep every order number, every amount and every wish of the customer."
+ },
+ "sizes": {
+  "pages": 191,
+  "all": 8917,
+  "titles": 767,
+  "page": 47
+ },
+ "hand": {
+  "window": 8000,
+  "rules": 500,
+  "tools": 1000,
+  "answer": 1000,
+  "round": 700,
+  "short": 50,
+  "keep": 3,
+  "room": 5500,
+  "fit": 7,
+  "ten": 4950,
+  "tenWhole": 9500,
+  "thirty": 5950,
+  "thirtyWhole": 23500,
+  "last": 71
+ },
+ "bill": {
+  "never": {
+   "tokens": 349500,
+   "cost": 60020,
+   "times": 0,
+   "seventh": {
+    "cached": 5000,
+    "new": 700,
+    "cost": 1375.0
+   }
+  },
+  "each": {
+   "tokens": 121350,
+   "cost": 80560,
+   "times": 26,
+   "seventh": {
+    "cached": 1600,
+    "new": 2150,
+    "cost": 2847.5
+   }
+  },
+  "over": {
+   "tokens": 152550,
+   "cost": 49698,
+   "times": 5,
+   "seventh": {
+    "cached": 5000,
+    "new": 700,
+    "cost": 1375.0
+   }
+  }
+ }
+}
