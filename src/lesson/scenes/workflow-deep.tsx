@@ -68,7 +68,7 @@ export function WorkflowShapes({ at }: { at: number }) {
       <p className="font-semibold">say 40 contracts</p>
       <div className="grid w-full grid-cols-10 gap-[0.35em] rounded-lg border-[1.5px] border-foreground bg-card px-[0.6em] py-[0.5em]">{range(40).map((i) => <span key={i} className="grid place-items-center"><FileTextIcon aria-hidden="true" strokeWidth={1.6} className="size-[1.4em]" /></span>)}</div>
       <Down />
-      <Box on className="w-full">40 calls of the model, <b className="font-semibold">all at the same time</b></Box>
+      <Box on className="w-full">40 calls to the model, <b className="font-semibold">all at the same time</b></Box>
       <Down />
       <div className="t-small w-full rounded-lg border bg-card px-[0.8em] py-[0.35em] text-left"><p className="text-muted-foreground">your code joins the 40 dates in one table</p>{["contract 1", "contract 2", "..."].map((t) => <p key={t} className="flex justify-between"><span>{t}</span>{t === "..." ? null : <span>its end date</span>}</p>)}</div>
     </Stay>
@@ -197,7 +197,7 @@ const NARROW = "max-[899px]:border-0 max-[899px]:bg-transparent max-[899px]:p-0 
 export function WorkflowWhole({ at }: { at: number }) {
   const mia = at < 3, last = at === 4;
   const map: MapProps = {
-    router: { state: at === 0 ? "on" : "idle", text: last ? "sorts each message" : mia ? at === 2 ? "the only call of the model" : "one wish: a refund" : "two wishes" },
+    router: { state: at === 0 ? "on" : "idle", text: last ? "sorts each message" : mia ? at === 2 ? "the only call to the model" : "one wish: a refund" : "two wishes" },
     steps: { state: at === 2 || last ? "on" : "idle", text: last ? <b className="font-semibold">Can I write down the steps?</b> : mia && at > 0 ? at === 2 ? "write the answer" : "D-58341, headphones" : "your code holds the steps" },
     agent: { state: last ? "on" : "idle", text: last ? <b className="font-semibold">what is left</b> : mia ? "the model chooses" : <Code>cancel_order(...)</Code> },
     rule: { state: at === 1 || at === 3 || last ? "on" : "idle", ...(last ? { text: <b className="font-semibold">Can I write down the rule?</b> } : at === 1 || at === 2 ? { text: "day 15 of 14", sign: "bad" } : at === 3 ? { text: "still being packed", sign: "ok" } : { text: "does the shop allow it?" }) },

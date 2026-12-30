@@ -310,7 +310,7 @@ export const WORDS: Word[] = [
   { id: "agentic-search", name: "Agentic search", text: "The model uses the search as a tool. It decides what to search for, reads pages, searches again, and says when it has enough. In an app with RAG, it is also called agentic RAG. Some products say agentic retrieval, and mean several searches that are planned before the first page is read." },
   { id: "workflow", name: "Workflow", text: "Calls of a model and code, in an order that you wrote down. In an agent, the model chooses the next step." },
   { id: "router", name: "Router", text: "A first step that sorts each request and sends it to the steps that fit. When it only picks one of several models, it is called model routing." },
-  { id: "parallelization", name: "Parallelization", text: "Several calls of a model at the same time, for parts that do not need each other. Code joins the results." },
+  { id: "parallelization", name: "Parallelization", text: "Several calls to a model at the same time, for parts that do not need each other. Code joins the results." },
   { id: "evaluator-optimizer", name: "Evaluator-optimizer", text: "One call writes, and another one says what is wrong. The text goes back until it passes, or until a limit is reached." },
   { id: "subagent", name: "Subagent", text: "An agent that gets one task from another agent. It works in a context of its own, and gives back a short text." },
   { id: "orchestrator", name: "Orchestrator", text: "The agent that leads several subagents. It splits the job while it runs, gives out the tasks, and joins the results. Also called the lead. Anthropic counts this shape among the workflows." },
