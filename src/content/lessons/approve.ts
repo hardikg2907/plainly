@@ -2,7 +2,7 @@ import type { BuildPart, BuildStep, BuildTest, Lesson } from "../types";
 import { scene } from "./scene";
 import { OWN_CLOSED } from "./approve-own";
 import { line } from "../../lesson/scenes/call-line";
-import { CLOSED, DAY, LIST, ONE, paid, PICKS, REFUNDS, SECOND, SENTENCES, STUDY, TEST, waits } from "../../lesson/scenes/approve.data";
+import { CLOSED, DAY, HAND, ONE, PICKS, REFUNDS, SENTENCES, STUDY, TEST } from "../../lesson/scenes/approve.data";
 
 const OFF = "Settings: thinking off, temperature 0.", ON = "Settings: thinking on, temperature 0.";
 const text = (run: keyof typeof PICKS, at: number) => PICKS[run].messages[at]!.text;
@@ -14,8 +14,7 @@ const DOUBT = "But I'm not sure if the refund was actually processed correctly."
 const NOT_POSSIBLE = "So a refund is not possible.";
 const OFFER = text("offered", 3).slice(text("offered", 3).indexOf("the refund is possible")).replace(/ I will send .+? headphones\./, " ...");
 const REFUSAL = `... ${text("turned", 3).slice(text("turned", 3).indexOf("I cannot"))}`;
-const ALONE = LIST.filter((x) => x <= ONE);
-const plus = (list: number[]) => list.reduce((a, b) => a + b, 0);
+const { both, larger, oneLimit, second } = HAND;
 const ran = (where: Exclude<keyof typeof CLOSED, "A program that never ends, in a closed container">) => CLOSED[where].map(([what, how]) => `${what}: ${how}`).join(", ");
 
 const GIVEN = `import json
@@ -530,18 +529,18 @@ export const lesson: Lesson = {
       id: "hand", kind: "show", title: "How much may be wrong tonight?",
       keep: "A refund runs at once only when both limits hold. The sum of the day is the most that can be wrong without a person.",
       beats: [
-        { say: `Take the two limits: at most ${ONE} euros for one refund, and ${DAY} euros for the day. ${LIST.length} refunds come in, one after the other.\nWhich ones run at once?`, pic: `Ten refunds in a row: ${LIST.join(", ")} euros. Above them the two limits: ${ONE} for one, ${DAY} for the day.`, panel: scene("approveHand", 0) },
+        { say: `Take the two limits: at most ${ONE} euros for one refund, and ${DAY} euros for the day. ${both.list.length} refunds come in, one after the other.\nWhich ones run at once?`, pic: `Ten refunds in a row: ${both.list.join(", ")} euros. Above them the two limits: ${ONE} for one, ${DAY} for the day.`, panel: scene("approveHand", 0) },
         { say: "20 runs. 180 is over the limit for one, so it waits. 30 and 40 run.\n20 + 30 + 40 = 90\nThe 180 does not count into the sum, because **this money has not left**.", pic: "The row with the first four done: 20 at once, 180 waits, 30 at once, 40 at once. A bar for the day with 90 of 100 filled.", panel: scene("approveHand", 1) },
         { say: "240 waits too. Then comes 25. That is small, but only 10 euros are left for the day.\n90 + 25 = 115\nSo **this small refund waits**.", pic: "240 waits: too large. 25 waits: the bar of the day would go to 115, past the line at 100.", panel: scene("approveHand", 2) },
         { say: "The next one is 10. It fits exactly, so it runs.\n90 + 10 = 100\nNow the day is full. 15, 5 and 30 wait, although all of them are small.", pic: "10 at once, and the bar is full: 100 of 100. 15, 5 and 30 wait: over the sum.", panel: scene("approveHand", 3) },
-        { say: `So ${LIST.length - waits(LIST)} refunds ran, for ${paid(LIST)} euros, and Ida gets ${waits(LIST)} cards. Only 2 of them are over ${ONE}.\nWith the first limit alone, ${ALONE.length} refunds would have run, for ${plus(ALONE)} euros.`, pic: `Two rows for the same ten refunds. Both limits: ${LIST.length - waits(LIST)} at once, ${paid(LIST)} euros, ${waits(LIST)} cards. Only the limit for one: ${ALONE.length} at once, ${plus(ALONE)} euros, ${LIST.length - ALONE.length} cards.`, panel: scene("approveHand", 4) },
-        { say: `What does the ${DAY} mean? It is **the most that can be wrong tonight** without a person, whatever the agent does.\nSo first choose what you can lose, and then count the cards. With 200 for the day, Ida gets ${waits(LIST, ONE, 200)} and not ${waits(LIST)}.`, pic: `Two rows. ${DAY} for the day: at most ${DAY} euros wrong, ${waits(LIST)} cards. 200 for the day: at most 200 euros wrong, ${waits(LIST, ONE, 200)} cards.`, panel: scene("approveHand", 5) },
+        { say: `So ${both.ran} refunds ran, for ${both.paid} euros, and Ida gets ${both.waits} cards. Only 2 of them are over ${ONE}.\nWith the first limit alone, ${oneLimit.ran} refunds would have run, for ${oneLimit.paid} euros.`, pic: `Two rows for the same ten refunds. Both limits: ${both.ran} at once, ${both.paid} euros, ${both.waits} cards. Only the limit for one: ${oneLimit.ran} at once, ${oneLimit.paid} euros, ${oneLimit.waits} cards.`, panel: scene("approveHand", 4) },
+        { say: `What does the ${DAY} mean? It is **the most that can be wrong tonight** without a person, whatever the agent does.\nSo first choose what you can lose, and then count the cards. With 200 for the day, Ida gets ${larger.waits} and not ${both.waits}.`, pic: `Two rows. ${DAY} for the day: at most ${DAY} euros wrong, ${both.waits} cards. 200 for the day: at most 200 euros wrong, ${larger.waits} cards.`, panel: scene("approveHand", 5) },
       ],
     },
     {
       id: "askhand", kind: "number",
-      ask: `The limits stay: ${ONE} for one refund, and ${DAY} for the day. These refunds come in: ${SECOND.slice(0, -1).join(", ")} and ${SECOND.at(-1)} euros. How many of the ${SECOND.length} wait for a person?`,
-      value: waits(SECOND), tolerance: 0, unit: "refunds",
+      ask: `The limits stay: ${ONE} for one refund, and ${DAY} for the day. These refunds come in: ${second.list.slice(0, -1).join(", ")} and ${second.list.at(-1)} euros. How many of the ${second.list.length} wait for a person?`,
+      value: second.waits, tolerance: 0, unit: "refunds",
       hint: "Go from left to right, and add up only what runs. A refund that waits does not change the sum.",
       then: ["50 and 45 run, together 95. 60 is over the limit for one. 10 would make it 105, so it waits, and 5 still fits. Then the day is full, so 20 waits."],
     },
