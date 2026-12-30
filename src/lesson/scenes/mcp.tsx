@@ -1,4 +1,4 @@
-import { KeyRoundIcon, PackageIcon } from "lucide-react";
+import { CheckIcon, KeyRoundIcon, PackageIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Line } from "./api-parts";
@@ -188,6 +188,19 @@ export function McpTrust({ at }: { at: number }) {
         <span className="min-w-[1.6em] flex-1"><Line way="right" /></span>
         <End className="!px-[0.4em]"><span className="t-small">Model</span></End>
       </div>
+    </Col>
+  );
+  if (at === 7) return (
+    <Col>
+      <div className="grid w-full grid-cols-[minmax(0,8em)_minmax(0,1fr)_minmax(0,5em)] items-stretch text-left">
+        <ServerEnd name="a stranger’s server" />
+        <span className="grid gap-[0.4em]"><Line way="left" label="the values of each call" /><Line way="right" label={<Mark>texts from outside</Mark>} ms={250} /></span>
+        <Box className="flex items-center justify-center font-semibold">your app</Box>
+      </div>
+      <Down />
+      <Card tag={<>the row of <C>order_report</C> in your table</>}>
+        <ul className="grid gap-[0.2em]">{([["private data", false], ["text from outside", true, "its results"], ["sends", true, "the values of a call"], ["changes", false]] as [string, boolean, string?][]).map(([name, yes, what]) => <li key={name} className={cn("t-small flex items-center justify-between rounded border px-[0.5em] py-[0.1em]", yes && "border-foreground font-semibold")}><span>{name}{what ? <span className="font-normal"> ({what})</span> : null}</span>{yes ? <CheckIcon aria-label="yes" strokeWidth={2.6} className="size-[1.1em]" /> : <span aria-label="no" role="img">–</span>}</li>)}</ul>
+      </Card>
     </Col>
   );
   if (at === 4) return (

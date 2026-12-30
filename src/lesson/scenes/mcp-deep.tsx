@@ -251,6 +251,15 @@ export function McpWhere({ at }: { at: number }) {
       </Col>
     );
   }
+  if (at === 8) return (
+    <Col>
+      <Apps
+        link={(i) => <Wire ms={i * 150} />}
+        inside={(i) => <span className={cn("block", i === 2 && "font-semibold")}>{i === 2 ? "no check of yours" : "with your checks"}</span>}
+        left={<ServerBox name="order server"><p className="t-small"><C>refund</C>, for all three apps</p>{["the rules", "your list of refunds", "the limits", "the wait for a yes"].map((what) => <Box key={what} on className="!text-left">{what}</Box>)}</ServerBox>}
+      />
+    </Col>
+  );
   if (at === 4) return (
     <Col>
       <Frame title="your computer">
