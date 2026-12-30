@@ -84,10 +84,10 @@ export function AgentRuns({ at }: { at: number }) {
 
 /* ---------- slow or stuck ---------- */
 const OTHERS = stuck.steps[2]!.text.slice(stuck.steps[2]!.text.indexOf("Let me check"));
-const SHORT_MIA: ReactNode[] = ["5 lists of error codes", "one list", "No page found.", "the same: No page found.", "pages on desks", "a desk", BROUGHT[6], "June 16"];
+const SHORT_MIA: ReactNode[] = ["5 lists of error codes", "one list", "No page found.", "the same", "pages on desks", "a desk", BROUGHT[6], "June 16"];
 const FRESH_MIA = MIA.map((r, i) => (i < 8 ? { ...r, result: SHORT_MIA[i], fresh: FRESH[i], on: i > 5 } : { ...r, say: "the answer: “... June 16, 2027.”" }));
 const FRESH_EVA: StepRow[] = [...STUCK.slice(0, 2).map((r) => ({ ...r, fresh: true })), ...range(8).map((i) => ({ n: i + 3, call: callOf(stuck, 3), result: i ? "the same list" : SAME, fresh: false, ms: i * 90 }))];
-const WROTE_EVA: StepRow[] = FRESH_EVA.map((r, i) => (i === 2 ? { ...r, result: <>{SAME}<span className="block">it wrote: “{OTHERS}”</span></> } : r));
+const WROTE_EVA: StepRow[] = FRESH_EVA.map((r, i) => (i === 2 ? { ...r, result: <>{SAME}<span className="block">it wrote: “{OTHERS.split(" to see")[0]} ...”</span></> } : r));
 const Trace = ({ lit }: { lit: number[] }) => (
   <table className="t-small w-full overflow-hidden rounded-lg border bg-card text-left">
     <thead className="text-muted-foreground"><tr>{["step", "call", "result"].map((h) => <th key={h} className="px-[0.5em] py-[0.15em] font-normal">{h}</th>)}</tr></thead>
@@ -102,7 +102,7 @@ const Trace = ({ lit }: { lit: number[] }) => (
 );
 export function AgentStuck({ at }: { at: number }) {
   if (at <= 1) return (
-    <Wide>
+    <Wide className="max-[899px]:gap-[0.2em] max-[899px]:[&_li]:py-0 max-[899px]:[&_li>span]:leading-tight">
       <Two>
         <Steps title="Mia’s run" rows={FRESH_MIA.map((r) => (at ? { ...r, on: false } : r))} className={cn(at === 1 && "max-[899px]:hidden")} />
         {at ? <Steps title="Eva’s run" rows={WROTE_EVA} /> : null}
@@ -466,14 +466,14 @@ const CHECKED: { list: Kept[]; next?: Kept["call"]; equal?: boolean }[] = [{ lis
 const Checked = ({ list, next, equal }: (typeof CHECKED)[number]) => (
   <div className="w-full rounded-lg border bg-panel px-[0.6em] py-[0.3em] text-left">
     <Small>the list of earlier calls</Small>
-    <div className="grid min-h-[5.6em] content-start gap-[0.2em] py-[0.15em]">{list.length ? list.map((c, i) => <Listed key={i} {...c} tight />) : <Dashed className="t-small w-fit py-0">empty</Dashed>}</div>
+    <div className="grid min-h-[4em] content-start gap-[0.2em] py-[0.15em]">{list.length ? list.map((c, i) => <Listed key={i} {...c} tight />) : <Dashed className="t-small w-fit py-0">empty</Dashed>}</div>
     <div className={cn(!next && "invisible")}><Small>the new call{equal ? "" : ", added after it ran"}</Small><div className="py-[0.15em]"><CallLine {...(next ?? LOOK)} on className="t-small !py-0" sign={equal ? "bad" : undefined} /></div></div>
   </div>
 );
 export function AgentWhole({ at }: { at: number }) {
   return (
     <div data-stay className="mx-auto grid min-h-[40vh] w-full max-w-[54em] content-start items-start gap-[0.6em] min-[900px]:min-h-[min(24.5em,63vh)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:gap-[2em]">
-      <div className="grid gap-[0.6em]">
+      <div className="grid gap-[0.6em] max-[899px]:gap-[0.3em]">
         <Chat name="Tom" className={cn(at < 5 && "max-[899px]:flex max-[899px]:items-center max-[899px]:gap-[0.6em] max-[899px]:py-[0.2em] max-[899px]:[&>div]:mt-0")}><Message>{lost.message}</Message>{at >= 5 ? <Closing text={`“${LOST}”`} ms={at === 5 ? 200 : 0} /> : null}</Chat>
         {at <= 4 ? <Checked {...CHECKED[at]!} /> : null}
         {at === 5 ? <States rows={[["get_order", "done"], ["cancel_order", "no answer"], ["get_order", "done"]]} lit={1} /> : null}

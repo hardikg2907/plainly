@@ -320,15 +320,15 @@ const Leaves = ({ children }: { children: ReactNode }) => <span className="flex 
 const Score = ({ name, right, calls }: { name: string; right: number; calls: number }) => <p className="flex items-baseline justify-between gap-[0.6em]"><b className="font-semibold">{name}</b><span className="t-small"><b className="font-semibold">{right}</b> right, <b className="font-semibold">{calls}</b> more calls</span></p>;
 export function AgenticBack({ at }: { at: number }) {
   if (at === 0) return (
-    <Stay tall="20em">
+    <Stay tall="20em" className="max-[899px]:!gap-0">
       <Chat name="Ben"><Message>{nord.question}</Message><NoAnswer /></Chat>
       <Stage way="right" label="sent back" on="code" />
-      <InCode><Checks only={2} found={[true, true, "G-72 was not looked up"]} /><Card tag="your code writes to the model" on><p className="t-small">“{whole(noteOf(nord))}”</p></Card></InCode>
+      <InCode className="max-[899px]:gap-[0.1em]"><Checks only={2} found={[true, true, "G-72 was not looked up"]} /><Card tag="your code writes to the model" on><p className="t-small max-[899px]:leading-tight">“{whole(noteOf(nord))}”</p></Card></InCode>
       <Small>Ben’s run. {OFF}</Small>
     </Stay>
   );
   if (at === 1) return (
-    <Stay tall="20em">
+    <Stay tall="20em" className="max-[899px]:!gap-[0.1em]">
       <Chat name="Ben"><Message>{nord.question}</Message><Answer text={lastOf(nord)} marks={[{ find: "156 kg", tone: "ok" }]} ms={900} /></Chat>
       <Small className="self-start">steps 1 to 3, as before</Small>
       <Steps rows={[{ n: 4, call: callOf(nord, 4), result: "5 titles", ms: 0 }, { n: 5, call: callOf(nord, 5), result: "“... up to 156 kg.”", ms: 250 }, { n: 6, say: "the answer", ms: 500 }]} />
@@ -606,7 +606,7 @@ export function AgenticLate({ at }: { at: number }) {
 const Compared = ({ sign, children }: { sign: Sign; children: ReactNode }) => <p className="t-small flex items-center gap-[0.4em] self-center font-semibold"><span aria-hidden="true">↕</span>{children}<SignIcon sign={sign} /></p>;
 export function AgenticBlind({ at }: { at: number }) {
   if (at === 0) return (
-    <Stay tall="20em" className="!gap-[0.35em]">
+    <Stay tall="20em" className="!gap-[0.35em] max-[899px]:!gap-[0.05em]">
       <Message>{late.question}</Message>
       <Compared sign="ask">nobody compares these two</Compared>
       <Answer label="the answer" text={lastOf(late)} className="!self-stretch" />

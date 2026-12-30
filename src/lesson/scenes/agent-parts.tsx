@@ -76,6 +76,6 @@ export const Steps = ({ rows, title, className }: { rows: StepRow[]; title?: Rea
 /** Two things next to each other, and under each other on a phone. The second keeps its room while it is not there. */
 export const Two = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn("grid w-full gap-[0.6em] min-[900px]:grid-cols-2 min-[900px]:gap-[1.4em]", className)}>{children}</div>;
 /** A wide picture that begins at the same height on every screen of its step. */
-export const Wide = ({ children }: { children: ReactNode }) => <div data-stay className="mx-auto flex min-h-[40vh] w-full max-w-[58em] flex-col gap-[0.6em] min-[900px]:min-h-[min(23em,64vh)] min-[900px]:text-[1.1em]">{children}</div>;
+export const Wide = ({ children, className }: { children: ReactNode; className?: string }) => <div data-stay className={cn("mx-auto flex min-h-[40vh] w-full max-w-[58em] flex-col gap-[0.6em] min-[900px]:min-h-[min(23em,64vh)] min-[900px]:text-[1.1em]", className)}>{children}</div>;
 /** What your code writes to the customer. It stands where a reply stands. */
 export const Closing = ({ text, say, ms }: { text: string; say?: boolean; ms?: number }) => <div className="sc-in w-[92%] self-end rounded-xl rounded-br-[0.1875rem] border-[1.5px] border-foreground bg-accent px-[0.75em] py-[0.4em] text-left" style={wait(ms ?? 200)}><p className="t-small text-muted-foreground">written by your code{say ? ", say" : ""}</p><p>{text}</p></div>;

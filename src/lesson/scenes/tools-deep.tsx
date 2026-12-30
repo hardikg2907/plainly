@@ -119,7 +119,7 @@ export function ToolsList({ at }: { at: number }) {
     </Stay>
   );
   if (at === 5) return (
-    <Stay tall="22.4em" className="!gap-[0.45em]">
+    <Stay tall="22.4em" className="!gap-[0.45em] max-[899px]:!gap-[0.02em]">
       <Guesses upTo={5} settings={THOUGHT} />
       <Chat name="Eva"><Message>{RUNS.listed.message}</Message><ModelReply text={`${LISTED} ...`} ms={500} /></Chat>
       <Small className="-mb-[0.2em] self-start">the calls before this reply</Small>
@@ -189,7 +189,7 @@ export function ToolsWhole({ at }: { at: number }) {
     <div data-stay className="mx-auto grid min-h-[40vh] w-full max-w-[52em] content-start items-start gap-[0.6em] min-[900px]:min-h-[min(21em,62vh)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:gap-[2em] min-[900px]:text-[1.1em]">
       <div className="grid gap-[0.6em]">
         <Chat name="Ben" className={cn(at === 6 && "max-[899px]:hidden")}><Message>{RUNS.ben.message}</Message>{at >= 5 ? <ModelReply text={RUNS.ben.answer} ms={at === 5 ? 300 : undefined} /> : null}</Chat>
-        {at === 6 ? <p className="sc-in text-center font-semibold max-[899px]:pt-[2.9em]">3 calls to the model, 2 runs of your code</p> : null}
+        {at === 6 ? <p className="sc-in text-center font-semibold max-[899px]:pt-[1.2em]">3 calls to the model, 2 runs of your code</p> : null}
         {at >= 5 ? <Settings /> : null}
       </div>
       <Round fold={at === 5 ? 4 : 0} moves={ALL.slice(0, SEEN[at]).map((m, i) => ({ ...m, on: at === 6 ? m.kind === "run" : NEW[at]!.includes(i), count: at === 6 && m.kind === "ask" ? ALL.slice(0, i + 1).filter((a) => a.kind === "ask").length : undefined }))} />

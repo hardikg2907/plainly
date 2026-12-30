@@ -156,14 +156,14 @@ export function ToolsRound({ at }: { at: number }) {
   );
   if (at === 6) {
     const entry = (role: string, content: ReactNode, from?: string) => (
-      <span className={cn("mt-[0.2em] ml-[1ch] block [text-indent:0]", from && "rounded border-[1.5px] border-foreground bg-accent px-[0.4em]")}>
+      <span className={cn("mt-[0.2em] ml-[1ch] block [text-indent:0] max-[899px]:mt-[0.05em]", from && "rounded border-[1.5px] border-foreground bg-accent px-[0.4em]")}>
         {from ? <span className="t-small block font-sans font-semibold">{from}</span> : null}{"{"}"role": "{role}", "content": {content}{"}"}
       </span>
     );
     return (
-      <Stay tall="23em" className="!gap-[0.4em]">
+      <Stay tall="23em" className="!gap-[0.4em] max-[899px]:!gap-[0.2em]">
         <Stage way="right" label="request 2" />
-        <Json indent className="!py-[0.15em]" fields={[{ name: "...", value: null }, { name: "tools", value: TOOLS }, { name: "messages", value: (
+        <Json indent className="!py-[0.15em] max-[899px]:!py-0 max-[899px]:leading-tight max-[899px]:[&_*]:leading-tight" fields={[{ name: "...", value: null }, { name: "tools", value: TOOLS }, { name: "messages", value: (
           <>[
             {entry("user", `"${OWN.message}"`)}
             {entry("assistant", <>[{"{"}"type": "tool_use", ...{"}"}]</>, "new: the tool call")}
@@ -174,7 +174,7 @@ export function ToolsRound({ at }: { at: number }) {
     );
   }
   if (at === 7) return (
-    <Stay tall="23em">
+    <Stay tall="23em" className="max-[899px]:!gap-[0.3em]">
       <Chat name="Eva"><Message>{OWN.message}</Message><ModelReply text={OWN.answer} ms={350} /></Chat>
       <Stage way="left" label="reply 2" />
       <Json indent fields={[{ name: "content", value: '[{"type": "text", ...}]' }, { name: "stop_reason", value: '"end_turn"', lit: true }]} />

@@ -514,7 +514,7 @@ export function ContextFields({ at }: { at: number }) {
     </Page>
   );
   if (at === 2) return (
-    <Page>
+    <Page className="max-[899px]:gap-[0.4em]">
       <Message>{FORM.wish}</Message>
       <div className="grid grid-cols-2 gap-[0.5em]"><Form name="form 1" form={FORM.first} /><Form name="form 4" form={FORM.last} /></div>
       <table style={GAPS} className="t-small w-full border-separate text-center tabular-nums">
