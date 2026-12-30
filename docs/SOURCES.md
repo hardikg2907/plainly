@@ -20,6 +20,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/json.json`: 115 return messages and their answers from `qwen3.5:2b` and `qwen3:1.7b`, with and without a schema. `scripts/measure_json.py` counts them, and asks again with `--ask`.
 - `src/data/tools.json`: what the lesson `tools` shows of 40 requests that leave out the order number, in eight conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_tools.py` counts them from the stored runs in `src/data/tools-answers.json`, and writes the orders for the build to `public/data/shop.json`.
 - `src/data/agent.json`: what the lesson `agent` shows of 40 requests with working tools, of 15 requests with a broken tool or a broken pair of tools in eleven conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_agent.py` counts them from the stored runs in `src/data/agent-answers.json`, and writes the replies for the build to `public/data/agent_runs.json`.
+- `src/data/context.json`: what the lesson `context` shows of ten requests with a cleared or cut context, of 24 made-up chats with summaries of summaries, and of eight chats in which the agent then acts, with `qwen3.5:2b`. `scripts/measure_context.py` counts it from `context-answers.json`, which has all answers. It also writes the small shop of the build, `public/data/context_shop.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
@@ -1643,6 +1644,56 @@ Conditions of these measurements:
 - The tools sent the whole order. The build sends four fields, as in the lesson `tools`, and its stand-in gives stored replies. Its harness ends no run of the measurements: it shows what the checks do with six stored runs.
 - Tom’s run had a tool that gave no answer from the first call on, and the shop did not change. The same holds for Omar’s run.
 - Not tested: a paid API, a larger model, a second run of a request, a deadline.
+
+## Context engineering
+
+The lesson `context` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | The API keeps nothing, so your code builds the context anew for each step. | fact | follows from | The lesson `call`: each request holds all messages. |
+| beat | To choose what the model reads is context engineering. | fact | supported | [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): “finding the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome”. |
+| beat | After 30 calls, the calls and results have 21,000 of 22,500 tokens. | number | follows from | Calculated in `measure_context.py` from chosen numbers. |
+| beat | Clearing: a short line takes the place of an old result, and the call stays. | fact | supported | [Anthropic, context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing): “The API replaces each cleared result with placeholder text indicating to Claude that it was removed. By default, only tool results are cleared.” |
+| beat | Results of actions stay. | advice | our own advice | In our ten runs with this result cleared and the call visible, no run asked for the refund again. The reason in the lesson is that the line no longer says how the call ended. |
+| guess | Without the old calls, the model called `refund` again in 7 of 10 runs. With everything 0, with only results cleared 0. | measured | supported | `context.json`: `clear`. Counted by code. |
+| guess | All ten customers then read something false about their refund. | measured | supported | `context.json`: `clear.cut.false`. AI agents graded each answer against the database. |
+| beat | In all 7, the amount was made up, and the price rule stopped it. | measured | supported | `context.json`: `again`. |
+| beat | A summary takes the place of the old messages: compaction. | fact | supported | [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): “summarizing its contents, and reinitiating a new context window with the summary.” |
+| beat | A later summary is made from the last one. | fact | supported | [Anthropic, compaction on demand](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand): “The new block summarizes the old summary and everything after it.” |
+| beat | The order number is left in 20, 5, 3 and 1 of 24 chats after one to four summaries. One summary of the whole chat: 21. | measured | supported | `context.json`: `left.plain`, `left.once`. |
+| beat | The exact wish is left in 14, 2, 0 and 0. One summary of the whole chat: 8. | measured | supported | `context.json`: `left`. AI agents graded each summary against the wish. By kind after one summary: 8, 0 and 6 of 8 (`kinds`). |
+| beat | After four summaries, 0 of 8 addresses were right, and all 8 customers read that it was changed. With the whole chat 8 of 8. | measured | supported | `context.json`: `act.plain`, `act.full`. Graded by code. |
+| beat | With thinking on: 4 of 4 with the whole chat, 0 of 4 after four summaries, 3 of 4 with the own words and the list. | measured | supported | `context.json`: `act["full-think"]`, `act["plain-think"]`, `act["copydone-think"]`. Four chats give no rate. |
+| beat | With the customer’s own words next to the summaries: 8 of 8. | measured | supported | `context.json`: `act.copy`. The list of what is done is not in these runs. |
+| beat | The first call read 1,979, 1,140 and 1,345 tokens on average. | measured | supported | `context.json`: `act`, `tokens`. |
+| beat | After one summary, 3 of 24 said that the first action was done. | measured | supported | `context.json`: `left.plain`, `done`. |
+| beat | With a list of what is done, 2 of 10 runs called `refund` again, and both were paid twice. | measured | supported | `context.json`: `clear.cutdone`, `paid`. 7 against 2 in ten requests is no clear difference (sign test, p = 0.125), so the lesson only gives the counts. |
+| beat | All models did better with about 300 tokens than with about 113,000. | fact | supported | [Chroma, Context Rot](https://www.trychroma.com/research/context-rot): “Across all models, we see significantly higher performance on focused prompts compared to full prompts.” |
+| beat | For two models with a window of a million tokens, early and late summaries made no measurable difference. | fact | supported | [arXiv 2610.31778](https://arxiv.org/abs/2610.31778): “the compaction threshold does not measurably affect the task performance”. The same study says that summaries drop rules. |
+| beat | Anthropic’s API and LangChain clear from 100,000 tokens on, and keep the last 3 results. | fact | supported | [Anthropic](https://platform.claude.com/docs/en/build-with-claude/context-editing), table of defaults. [LangChain](https://docs.langchain.com/oss/python/langchain/middleware/built-in): “(default: 100000)”, “(default: 3)”. |
+| beat | Both clear the result of a refund too, until you name the tool. | fact | follows from | `exclude_tools` is empty by default in both tables. We did not run them. |
+| beat | Codex keeps the user’s messages word for word, the newest first, up to 20,000 tokens. | fact | supported | [compact.rs](https://github.com/openai/codex/blob/main/codex-rs/core/src/compact.rs): `COMPACT_USER_MESSAGE_MAX_TOKENS`, `build_compacted_history`. |
+| beat | Claude Code reads the file with the rules from the disk again. | fact | supported | [Claude Code, context window](https://code.claude.com/docs/en/context-window): “Reloaded from disk”. |
+| beat, question | 7 calls fit. With clearing, 10 calls need 4,950 tokens, and 30 need 5,950. | number | follows from | Calculated in `measure_context.py` from chosen numbers. |
+| beat | A cleared result breaks the prompt cache, so clear much at once. | fact | supported | [Anthropic, context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing): “clear enough tokens to make the cache invalidation worthwhile.” |
+| beat | 30 steps: 64,170 without clearing, 84,710 with clearing before each step, 53,848 with clearing when it is full. | number | follows from | Calculated in `measure_context.py`: writing to the cache costs 1.25, reading 0.1. |
+| beat | “Keep every number and every wish”: 7 of 12 wishes left after four summaries, and 0 of the same 12 without it. | measured | supported | `context.json`: `left.keep`, `plainOnFew`. These summaries are longer: 108 and 58 words. |
+| guess | In a form, the order number is left in 17 of 19 chats after the first one, and in 3 after the fourth. | measured | supported | `context.json`: `left.fields`. |
+| beat | A larger model deleted emails without a yes in 30 of 100 runs after a summary, and in none before it. | fact | supported | [arXiv 2608.11242](https://arxiv.org/abs/2608.11242): “in 30/100 sessions after compaction, compared with none before compaction”. “28 of the 30 sessions with deletions had the constraint silently dropped”. |
+| beat | The context holds names, and the model opens what it needs. | fact | supported | [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): “maintain lightweight identifiers”. |
+| beat | An agent writes notes into a file, and reads them later. | fact | supported | The same page: “the agent regularly writes notes persisted to memory outside of the context window”. |
+
+Conditions of these measurements:
+- `qwen3.5:2b` in Ollama, `temperature` 0, `seed` 1, `num_ctx` 8192, `repeat_penalty` 1, `presence_penalty` 0, one run for each case. At most 400 output tokens without thinking.
+- The system prompt has the rules of the shop, and the sentence “When the rules allow what the customer asks for, do it at once and do not ask for a yes.” It stands in `context-answers.json` as `system`.
+- The ten requests: one refund and two questions each. The six calls before are the same in each condition, and our code made them, not the model.
+- The 24 chats have 32 messages, and three kinds of wishes: a part of an order, all but one order, a new address, 8 each. The chats are made up, with stored answers. The summaries were made after each 8 messages, with at most 100 words. `keep` has 12 of the chats, and `fields` has 19.
+- What the agent did is shown for the 8 chats with a new address. They have 5 customers and 5 orders. For the other two kinds, the model failed with the whole chat too (4 of 8, and none of 8), so they say nothing about the summary.
+- One AI agent graded all summaries, and saw the condition while it did.
+- `change_address` takes any text as an address. A check of its form would stop “New address”.
+- The build has no real model and no summary: a stand-in goes through a fixed plan, and does each action again that it can’t see as done.
+- Not tested: a paid API, a larger model, a second run of a case, the ready functions of Anthropic and LangChain.
 
 ## Drills and projects
 
