@@ -37,7 +37,7 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
       # Vitest leaves one core free by default, and nothing else runs here.
-      - run: npx vitest run ${{ matrix.tests }} --maxWorkers=100% --testTimeout=30000
+      - run: npx vitest run ${{ matrix.tests }} --maxWorkers=100%
 
   # Only main has a deployment, so a pull request is built here. The build also checks the size of each page.
   build:
