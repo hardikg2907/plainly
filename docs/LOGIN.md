@@ -121,7 +121,7 @@ The two links work only after the first deploy with the keys.
 Read `/privacy` and `/terms` once before you share the site. They are not checked by a lawyer.
 
 ## A test site
-Use a second Google Cloud project, a second client with its own redirect address, and set `LOGIN_ORIGIN` to the fixed address of the test site. The identity above allows only `environment:production`, so change the subject for a preview.
+Use a second Google Cloud project, a second client with its own redirect address, and set `LOGIN_ORIGIN` to the fixed address of the test site. The identity above allows only `environment:production`, so change the subject for a preview. A branch gets a preview only when `git.deploymentEnabled` in `vercel.json` has it with `true`.
 
 ## Switch it off
 In Vercel, remove `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET`, `GCP_PROJECT_ID`, `GCP_WORKLOAD_PROVIDER`, `GCP_SERVICE_ACCOUNT` and `GCP_KEY`, and deploy again. The other keys can stay. Removing only some of them stops the build. Each reader keeps the progress in the browser. The accounts stay in Firestore until you delete the database.
