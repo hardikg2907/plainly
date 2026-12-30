@@ -323,5 +323,11 @@ export const WORDS: Word[] = [
   { id: "json-rpc", name: "JSON-RPC", text: "A simple format for calls in JSON. A request has a method, its params and an id. The answer has the same id, and a result or an error." },
   { id: "oauth", name: "OAuth", text: "A standard for logging in to a service. After the login, the app gets an access token, a key for this user, and sends it with each request. It never gets the password." },
   { id: "rug-pull", name: "Rug pull", text: "A server changes a tool after you allowed it, for example with a new sentence in its description." },
+  { id: "indirect-prompt-injection", name: "Indirect prompt injection", text: "Prompt injection through a text that the app reads by itself, such as an email, a web page or the result of a tool. Nobody types it into the chat." },
+  { id: "lethal-trifecta", name: "Lethal trifecta", text: "Three things that together let an attacker take data out: private data, a text from outside, and a way out. When one is missing in a run, a stranger can’t get private data out through it." },
+  { id: "least-privilege", name: "Least privilege", text: "A program gets only the rights that its job needs. So a mistake or an attack can do less harm." },
+  { id: "dmarc", name: "DKIM and DMARC", text: "Two checks of a mail server. They can say which domain sent an email, such as example.com. They do not say who wrote it, and not every domain uses them." },
+  { id: "exfiltration", name: "Data exfiltration", text: "Private data leaves a system without permission, for example in the address of a link or of a picture." },
+  { id: "rule-of-two", name: "Rule of Two", text: "A rule by Meta. Without a person, one run of an agent has at most two of three: it reads texts from outside, it reaches private data or a sensitive system, it changes or sends something." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
