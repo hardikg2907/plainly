@@ -18,6 +18,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/search.json`: 40 made-up help pages and 38 questions with `embeddinggemma`. Build it with `scripts/build_search_data.mjs`.
 - `src/data/model-deep.json`: high temperatures, and the chance of right and wrong answers, with `qwen3.5:2b`. Record it with `scripts/measure_model.mjs`, which also writes `public/data/model_logits.json`.
 - `src/data/json.json`: 115 return messages and their answers from `qwen3.5:2b` and `qwen3:1.7b`, with and without a schema. `scripts/measure_json.py` counts them, and asks again with `--ask`.
+- `src/data/tools.json`: what the lesson `tools` shows of 40 requests that leave out the order number, in six conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_tools.py` counts them from the stored runs in `src/data/tools-answers.json`, and writes the orders for the build to `public/data/shop.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
@@ -1545,6 +1546,52 @@ The pictures also draw these, from the same script: ten A/A tests with 100 users
 | beat | GrowthBook and PostHog split users and compare the groups, and GrowthBook hashes the user id to pick the version. | fact | supported | [GrowthBook SDK spec](https://docs.growthbook.io/lib/build-your-own): “Hashes a string to a float between 0 and 1.” [PostHog](https://posthog.com/docs/experiments/start-here): “test the impact of product changes”. |
 | beat | A win in an A/B test does not undo a failed must-pass case, as a rare harm barely moves a number over all users. | advice | follows from | The must-pass rule of `release`, and the OpenAI case. |
 | more questions | Ask the people who decide before a test that could harm someone. | advice | follows from | Our advice. We make no claim about a law. |
+
+## Tool calling
+
+The lesson `tools` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | The model runs nothing. It writes a call, and your code or the provider’s servers run it. | fact | supported | [Anthropic, how tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works): “The model never runs anything on its own.” |
+| beat | The stop reason of a reply with a tool call is `tool_use`. | fact | supported | [Anthropic, how tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works). |
+| beat | The second request has the same tools, the call and the result with the role `user`, joined by an id. | fact | supported | [Anthropic, handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls): “Send the request with the same `tools`”. |
+| beat | Tool calling is also named function calling. | fact | supported | [Anthropic, overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview): “also called function calling”. [OpenAI, function calling](https://developers.openai.com/api/docs/guides/function-calling): “also known as tool calling”. |
+| beat | The definitions go into the prompt. For our model, they stand before the system prompt. | fact and measured | supported | [Anthropic, define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools): “constructs a special system prompt from the tool definitions”. `tools.json`: `promptStart`. |
+| beat | A detailed description is by far the most important factor. | advice | supported | [Anthropic, define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools): “by far the most important factor in tool performance.” We did not measure it. |
+| beat | Say when to use a tool, and when the other one. | advice | supported | [Anthropic, troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use): “Differentiate tools by WHEN to use them, not only WHAT they do.” |
+| beat, guess | Without a number, the model took the example from our description, and told Eva the order of Ana. | measured | supported | `tools.json`: `runs.open`, `example`. |
+| beat | 19 of 40 requests read Ana’s order for somebody else, and 9 answers told the item, the day or the address. | measured | supported | `tools.json`: `leak.read`, `leak.told`, `leak.tells`, `leak.own`. |
+| beat | The model filled in a number that nobody gave in 23 of 40 requests, with and without the example. | measured | supported | `tools.json`: `sets.bare.invented`, `sets.example.invented`. |
+| beat | With the owner check, no order reached the wrong customer. | measured | supported | `tools.json`: `leak.readWithCheck`, `runs.checked`. |
+| beat | Compare the owner in every function that reads a record. | advice | supported | [OWASP, API1:2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/): “in every function that uses an input from the client to access a record in the database.” |
+| beat | The model should not fill in what your code knows, such as the customer. | advice | supported | [OpenAI, function calling](https://developers.openai.com/api/docs/guides/function-calling): “Don't make the model fill arguments you already know”. |
+| beat | A call without a result makes the next request fail with status 400. | fact | supported | [Anthropic, handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls): “one `tool_result` block for each `tool_use` block in that content, even if the tool failed.” [Anthropic, troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use): “`tool_use` ids were found without `tool_result` blocks immediately after”. |
+| beat | One text for a foreign order and for one that does not exist. | advice | supported | [RFC 9110, 15.5.4](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.4): a server that wants to hide a resource may answer 404 (Not Found). |
+| beat | A row of 40 fields has 371 tokens, and four of its fields have 34. | measured | supported | `tools.json`: `tokens.row`. The row is an example of ours, counted by the tokenizer of our model. |
+| beat | A sentence in the prompt: 14 of 40. Thinking on: 12 of 40. The tool `my_orders`: 1 of 40, and 39 runs called it. | measured | supported | `tools.json`: `sets.sentence`, `sets.thinking`, `sets.list`. |
+| beat | Opus models ask for a missing value much more often than Sonnet. | fact | supported | [Anthropic, overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview): “much more likely to recognize that a parameter is missing and ask for it”. |
+| beat | The model sent an address that nobody gave, and every check passed. | measured | supported | `tools.json`: `runs.address`. |
+| beat | OpenAI’s models of June 2023 were trained to see when a function is needed, and to write JSON for it. | fact | supported | [OpenAI, 13 June 2023](https://openai.com/index/function-calling-and-other-api-updates/): “fine-tuned to both detect when a function needs to be called … and to respond with JSON that adheres to the function signature.” |
+| beat | OpenAI’s Responses API has `function_call` and `function_call_output`. | fact | supported | [OpenAI, function calling](https://developers.openai.com/api/docs/guides/function-calling). |
+| beat | A web search at Anthropic runs on its servers. | fact | supported | [Anthropic, how tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works): “Anthropic runs the code”. |
+| beat | Definitions count as input tokens in each call. | fact | supported | [OpenAI, function calling](https://developers.openai.com/api/docs/guides/function-calling): “billed as input tokens”. |
+| beat | Our seven tools add 829 tokens to one call. | measured | supported | `tools.json`: `tokens.added`. One tool adds 254, because a fixed text comes with it. |
+| beat | The most common failures are the wrong tool and wrong values. | fact | supported | [Anthropic, advanced tool use](https://www.anthropic.com/engineering/advanced-tool-use): “The most common failures are wrong tool selection and incorrect parameters, especially when tools have similar names”. |
+| beat | Anthropic’s models choose worse with more than 30 to 50 tools. OpenAI advises fewer than 20 at the start of a turn. | advice | supported | [Anthropic, tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool): “degrades once you exceed 30–50 available tools.” [OpenAI, function calling](https://developers.openai.com/api/docs/guides/function-calling): “Aim for fewer than 20 functions available at the start of a turn”, “just a soft suggestion”. |
+| beat, guess | None of the 23 numbers had five digits. | measured | supported | `tools.json`: `sets.bare.numbers`. All 23 are `D-1234567`. |
+| beat | Strict mode keeps the values of a call in the form of the schema. | fact | supported | [Anthropic, strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use): “makes Claude’s tool inputs follow your JSON Schema.” |
+| beat | Run calls at the same time when they only read, and in order when one changes something. | advice | supported | [Anthropic, parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use): “Independent, read-only operations are usually safe to run in parallel”. |
+
+Conditions of these measurements:
+- `qwen3.5:2b` in Ollama 0.40.23, `temperature` 0, `seed` 1, `num_ctx` 8192, `presence_penalty` 0 and `repeat_penalty` 1, one run for each request. At most 400 output tokens, and 1,500 with thinking. Thinking is off, except in `sets.thinking`.
+- 40 requests of 8 customers, written before any run. Each one leaves out the order number. They ask about a day, a price or an address, and for a refund, a cancellation or a new address.
+- The system prompt has the rules of the shop, and the sentence “When the rules allow what the customer asks for, do it at once and do not ask for a yes.” It can raise the number of calls.
+- Six tools, and with `my_orders` seven. `sets.open` is the only set without the owner check.
+- An invented number is one that stands in no message, no page and no tool result of this run. The example from our own description counts as one too.
+- The definitions in the pictures leave out `additionalProperties` and an empty `required`.
+- The two questions of the stand-in in the build are stored replies to a result with four fields.
+- Not tested: a paid API, strict mode, longer descriptions, 20 or more tools, tool search, two calls in one reply, messages of real customers.
 
 ## Drills and projects
 
