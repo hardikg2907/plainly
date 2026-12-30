@@ -84,6 +84,7 @@ class Desk:
     def ask(self, tool, **values):
         if not self.services.ask_customer(tool, values):
             raise No("declined", "The customer said no.")
+        self.packed(values["order"])
 
     def cancel_order(self, order):
         number = self.packed(order)
@@ -105,7 +106,6 @@ class Desk:
                 raise
 
     def refund(self, order, item, amount, reason):
-        settled = self.book.settle()
         order = self.mine(order)
         item = given.find_item(order, item)
         if item is None:
@@ -118,8 +118,11 @@ class Desk:
             raise No("not_allowed", f"More than {days} days.")
         if asked < price or asked % price or asked > price * item["quantity"]:
             raise No("not_allowed", f"One costs {item['price']} euros.")
-        if any((row["order"], row["item"], row["cents"]) == (*place.values(), asked) for row in settled):
-            return "The money is on its way."
+        for row in self.book.rows(state="sending", **place):
+            if row["cents"] == asked:
+                self.book.send(row)
+                return "The money is on its way."
+            self.services.refunds.change(row["number"], state="done" if self.services.payments.find(row["key"]) else "replaced")
         back = self.book.out(**place)
         if asked + back > price * item["quantity"]:
             raise No("not_allowed", "Paid back before.")

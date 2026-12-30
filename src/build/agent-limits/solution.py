@@ -132,10 +132,14 @@ def change_packed(name, values, customer, services, do):
     row = own_order(values["order"], customer, services)
     if row is None:
         return no_order(values["order"])
-    if packing_rule(row):
-        return says("not_allowed", packing_rule(row))
-    if not services.ask_customer(name, values):
-        return says("declined", "The customer pressed No.")
+    why = packing_rule(row)
+    if not why:
+        if not services.ask_customer(name, values):
+            return says("declined", "The customer pressed No.")
+        # The answer can take an hour, and the order can leave in this time.
+        why = packing_rule(services.shop.order(row["number"]))
+    if why:
+        return says("not_allowed", why)
     with_retries(lambda: do(row["number"]), services)
     return says("ok", "Done.")
 
@@ -201,11 +205,16 @@ def refund(values, customer, services):
     entry = {"number": None, "order": row["number"], "item": item["item"], "amount": amount, "asked_on": today, "by": "the agent"}
     before = same_item(entry, services)
     for e in before:
-        if e["state"] == "started":
+        if e["state"] == "started" and e["amount"] == amount:
             return finish(e, services)
         if e["state"] == "waits" and e["amount"] == amount:
             return says("waits", "A person of the shop looks at this refund.")
     why = refund_rule(row, item, amount, today)
+    for e in before:
+        # Another amount is a new wish. So the old payment must not run any more, unless the money has left.
+        if e["state"] == "started" and not why:
+            e["state"] = "paid" if services.payments.find(f"refund {e['number']}") else "closed"
+            services.refunds.change(e["number"], state=e["state"])
     if not why and amount > item["price"] * item["quantity"] - paid_back(before) + 0.005:
         why = "This was paid back already."
     if why:

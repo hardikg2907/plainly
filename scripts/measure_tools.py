@@ -2,7 +2,7 @@
 # Also one full round with a tool, the tokens of the definitions, and the orders for the build.
 # Writes src/data/tools-answers.json (the runs), src/data/tools.json (what the lesson shows) and public/data/shop.json (the build).
 # Run: python3 scripts/measure_tools.py
-# It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in a shop with 24 orders that is not in the repo.
+# It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in the shop of scripts/agents_shop, by the scripts in scripts/agents_runs.
 # When its folder is there, the script reads the runs again. Without it, it counts the runs in tools-answers.json.
 import json, os, pathlib, re
 
@@ -58,7 +58,7 @@ def read_raw():
     kept["tokens"]["row"] = {"fields": int(fields), "all": int(every), "four": int(few)}
     kept["row"] = json.loads((RAW / "row40.json").read_text(encoding="utf-8"))
     kept["prompt"] = (RAW / "rendered-prompt.txt").read_text(encoding="utf-8")
-    shop = json.loads((FOLDER / "world/orders.json").read_text(encoding="utf-8"))
+    shop = json.loads((ROOT / "scripts/agents_shop/orders.json").read_text(encoding="utf-8"))
     kept["shop"] = {number: {
         "customer": o["customer"],
         "items": ", ".join(f"{i['quantity']} {i['item']}" for i in o["items"]),

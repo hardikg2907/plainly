@@ -130,7 +130,7 @@ Lessons: [tools](https://learnplainly.vercel.app/lesson/tools), [agentic search]
 
 - A run has at most 10 calls of the model. A good run in the check needs 9.
 - An equal call has the same tool and the same values. An equal action never runs a second time in one run: give the model the first result again, or end the run.
-- A tool that only reads ends the run at the second or the third equal call. After an action, the model can call it again with the same values, because the shop may have changed.
+- A tool that only reads ends the run at the second or the third equal call. After an action with `ok` or `no_answer`, the model can call it again with the same values, because the shop may have changed.
 - A reply with another stop reason than `end_turn` or `tool_use` was cut. No call in it runs.
 - When a run ends without an answer, your code writes a text. The customer never gets an empty one.
 
@@ -138,7 +138,7 @@ Lesson: [agent loops](https://learnplainly.vercel.app/lesson/agent)
 
 ### Step 3: the actions, with the rules in code
 
-Write `refund`, `cancel_order` and `change_address`: first the owner, then the rule, then the customer’s yes where it is needed. The limits for a refund come in step 7. A payment needs a key: for now, take the order and the item. Step 6 makes a better one.
+Write `refund`, `cancel_order` and `change_address`: first the owner, then the rule, then the customer’s yes where it is needed. After this yes, read the order again and check the rule once more. The order can leave the shop while the customer reads the question. The limits for a refund come in step 7. A payment needs a key: for now, take the order and the item. Step 6 makes a better one.
 
 When an action did not end with `ok`, the words of the model do not go out. Your code writes the text.
 
@@ -167,6 +167,7 @@ First write down on paper what may be lost at each line: before the payment, aft
 - An entry is there before the money moves, and its number is part of the key.
 - An entry says how far it is. When the program stopped in the middle, the money may have left. So until you know it, the entry counts as paid.
 - When the customer asks again, the money arrives once, and not zero or two times.
+- When a payment has started and the customer now asks for another amount, this is a new wish. Look the old payment up first. When its money has left, save it as paid. When not, close the entry, and it never pays.
 - When nothing is left for an item, or less than the model asks for, the code is `not_allowed`.
 
 Lesson: [limits and approvals](https://learnplainly.vercel.app/lesson/approve)
@@ -216,6 +217,13 @@ A ✓ on each line does not make the agent safe.
 - The check does not read if your own sentences are true or friendly.
 - A stand-in tries what we thought of. A stranger thinks of more.
 - A false fact in an email can still reach the answer. No limit on tools stops that.
+- A real first try can still be on its way when you look it up. So real code waits before it closes such an entry. Here, a payment has left or it never will.
+- Money in floats can be wrong by a small part of a cent. Real code counts whole cents.
+- A link or a picture in an answer can carry data out. Your code should allow only links that it knows.
+- An answer can say something that no opened page says. Your code can compare its numbers with the pages.
+- A run also needs a budget for its tokens and its time. The check counts only the calls of the model.
+- Somebody who works in the shop can also be a customer. Nobody should approve their own refund.
+- This project has no requests for exceptions, such as a refund on day 15. A real shop needs them, as an entry of their own kind.
 - A real payment service forgets a key after some time. Stripe can do so after 24 hours. This one never does.
 - It does not see if Ida reads the requests, or only clicks yes.
 - The limits stop a large loss, and not a small wrong refund.

@@ -1,6 +1,6 @@
 # The messages between a small MCP client and the shop's MCP server, and the output of the client.
 # Writes src/data/mcp.json (what the lesson shows). Run: python3 scripts/measure_mcp.py
-# It asks no model. The run was made with mcp 2.4.1 and Python 3.13, over stdio, in a folder that is not in the repo.
+# It asks no model. The run was made with mcp 2.4.1 and Python 3.13, over stdio, by the programs in scripts/agents_runs/mcp.
 # The two programs stand in src/content/lessons/mcp-own.ts. Without the folder, the script writes the file again as it is.
 import json, os, pathlib
 

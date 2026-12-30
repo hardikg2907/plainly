@@ -80,7 +80,7 @@ def refund(values, customer, services):
 
 
 def cancel_order(values, customer, services):
-    """The owner, the rule, the question to the customer, and then the cancellation."""
+    """The owner, the rule, the question to the customer, the rule once more, and then the cancellation."""
     raise NotImplementedError
 
 
