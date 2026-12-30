@@ -42,12 +42,12 @@ export const lesson: Lesson = {
       beats: [
         { say: "You have seen a request to a model once, as JSON.\nNow we build one, field by field.", pic: "The app of Deskly on the left, with an empty request.", panel: scene("callRequest", 0) },
         { say: "Say the model of Deskly’s assistant runs on the computers of another company, the provider.", pic: "The app of Deskly on the left. On the right, the computers of a provider, with a model on them.", panel: scene("callRequest", 1) },
-        { say: "So your code sends it an HTTP request, as to any other service.\nWhat the provider offers for this is its [[model-api|model API]].", pic: "One arrow goes from the app to the model. It has the name “model API”.", panel: scene("callRequest", 2) },
+        { say: "So your code sends it an HTTP request, as to any other service.\nWhat the provider offers for this is its **[[model-api|model API]]**.", pic: "One arrow goes from the app to the model. It has the name “model API”.", panel: scene("callRequest", 2) },
         { say: `A customer writes: “${QUESTION}”\nThe model knows nothing about your shop. So what must your code send?`, pic: "The question of the customer, and next to it an empty request.", panel: scene("callRequest", 3) },
         { say: "Here is the request in the form of one provider, Anthropic.\nOther APIs use other names for the same things.", pic: "A request as JSON with five fields: model, system, messages, max_tokens and thinking.", panel: scene("callRequest", 4) },
         { say: "A provider offers several models.\nSo the first field, `model`, says which one answers.", pic: "The field model is marked.", panel: scene("callRequest", 5) },
         { say: "Then `system` holds the [[system-prompt|system prompt]]: who the model is, and the help page that it answers from.", pic: `The field system is marked: “${INSTRUCTION}” Below it stands the start of the help page “${PAGE_TITLE}”: “${PAGE_START.split(",")[0]} …”`, panel: scene("callRequest", 6) },
-        { say: "`messages` holds the chat. Each message has a [[role|role]], which says who wrote it.\nThis one is from the customer, so its role is `user`.", pic: `The field messages is marked: one message with the role user, “${QUESTION}”`, panel: scene("callRequest", 7) },
+        { say: "`messages` holds the chat. Each message has a **[[role|role]]**, which says who wrote it.\nThis one is from the customer, so its role is `user`.", pic: `The field messages is marked: one message with the role user, “${QUESTION}”`, panel: scene("callRequest", 7) },
         { say: "Then `max_tokens` limits how long the answer can get.\nIts usual name is [[max-tokens|max output tokens]].", pic: `The field max_tokens is marked: ${LIMITS.cut}.`, panel: scene("callRequest", 8) },
         { say: `You pay for each token of the answer, so you set a highest number.\nHere it is very low: ${LIMITS.cut}.`, pic: `The field max_tokens stays marked: ${LIMITS.cut}.`, panel: scene("callRequest", 9) },
         { say: "Last, this model can think before it answers.\nWe switched that off here.", pic: "The field thinking is marked: type disabled.", panel: scene("callRequest", 10) },
@@ -81,7 +81,7 @@ export const lesson: Lesson = {
       id: "stopfield", kind: "show", title: "The reply says why",
       keep: "An answer can be cut at the limit without any error, and the stop reason of the reply says so.",
       beats: [
-        { say: "No error told you, and the status was 200.\nStill, the reply told you, in a field of its own: the [[stop-reason|stop reason]].", pic: "The first reply as JSON. The field stop_reason is marked: \"max_tokens\".", panel: scene("callStop", 0) },
+        { say: "No error told you, and the status was 200.\nStill, the reply told you, in a field of its own: the **[[stop-reason|stop reason]]**.", pic: "The first reply as JSON. The field stop_reason is marked: \"max_tokens\".", panel: scene("callStop", 0) },
         { say: "In the reply, `max_tokens` is the reason: the answer reached the limit.\nThe longer reply says `end_turn`: the model ended its turn itself.", pic: "Two replies next to each other: the cut answer with stop_reason max_tokens, the longer one with end_turn.", panel: scene("callStop", 1) },
         { say: `Most cut answers stop inside a sentence.\nIn our test, ${CUT_STOPS} of ${CUT_COUNT} ended with a full stop, and this is the one that nobody notices.`, pic: `The ends of ${CUT_COUNT} cut answers. ${CUT_STOPS} of them ends with a full stop, and it is marked.`, panel: scene("callStop", 2) },
         { say: "The model does not plan its answer to fit the limit.\nFor short answers, ask for them in the system prompt.", pic: "The limit cuts a long answer. A line in the system prompt that asks for a short answer makes the answer end before the limit.", panel: scene("callStop", 3) },
@@ -104,7 +104,7 @@ export const lesson: Lesson = {
       keep: "Read the stop reason before you show the text. After `end_turn`, the text can still be empty or wrong.",
       beats: [
         { say: "So `end_turn` says only that the model ended its turn itself.\nThe text can still be empty or wrong.", pic: "The longer answer with the label “end_turn”, and next to it “right?” with a question mark.", panel: scene("callReasons", 0) },
-        { say: "A model can also refuse a request, for example one that could help to attack a computer.\nThis is a [[refusal|refusal]].", pic: "A request, and a reply that holds no text.", panel: scene("callReasons", 1) },
+        { say: "A model can also refuse a request, for example one that could help to attack a computer.\nThis is a **[[refusal|refusal]]**.", pic: "A request, and a reply that holds no text.", panel: scene("callReasons", 1) },
         { say: "The Anthropic API then sends the stop reason `refusal`, still with status 200.\nThe text can be empty.", pic: "A reply with status 200, content [] and stop_reason \"refusal\".", panel: scene("callReasons", 2) },
         { say: "A model can also say no in ordinary words, with the reason `end_turn`.\nYour code can’t see this from the stop reason. So always give the customer a way to reach a person.", pic: "The reply goes from the model to your code with the stop reason end_turn, and your code gives the answer to the customer. Say its text is “I can’t help with that.” Under it, the customer has a button that leads to a person.", panel: scene("callReasons", 3) },
         { say: "So your code has to decide what to do with each reply.\nAfter a cut, it can send the request once more with a higher limit, and then hand it on.", pic: "A box “your code” between the reply and the customer. A cut answer goes back to the model once more, with a higher limit. Then your code hands it on.", panel: scene("callReasons", 4) },
@@ -149,8 +149,8 @@ export const lesson: Lesson = {
       id: "bill", kind: "show", title: "What one call costs",
       keep: "The usage of a reply counts the input tokens and the output tokens, and each kind has its own price.",
       beats: [
-        { say: "What does one call cost? Each reply says what its call used.\nThis is its [[usage|usage]].", pic: "The reply as JSON. The field usage is marked.", panel: scene("callBill", 0) },
-        { say: `[[input-output-tokens|Input tokens]] are what the model read: the system prompt and the message.\nFor our first question, that is ${IN_TOKENS}.`, pic: `The request, with its count: ${IN_TOKENS} input tokens.`, panel: scene("callBill", 1) },
+        { say: "What does one call cost? Each reply says what its call used.\nThis is its **[[usage|usage]]**.", pic: "The reply as JSON. The field usage is marked.", panel: scene("callBill", 0) },
+        { say: `**[[input-output-tokens|Input tokens]]** are what the model read: the system prompt and the message.\nFor our first question, that is ${IN_TOKENS}.`, pic: `The request, with its count: ${IN_TOKENS} input tokens.`, panel: scene("callBill", 1) },
         { say: `Output tokens are what the model wrote.\nThe cut answer had ${CUT_TOKENS}, and the whole one ${FULL_TOKENS}.`, pic: `Under the two answers: ${CUT_TOKENS} and ${FULL_TOKENS} output tokens.`, panel: scene("callBill", 2) },
         { say: "Each kind has its own price for a million [[token|tokens]].\nAt three providers that we checked, an output token mostly costs about five times an input token.", pic: "Two price tags, one for input and one for output. The one for output is about five times as high.", panel: scene("callBill", 3) },
         { say: "A higher price for an output token fits what you know: the prompt goes through the model together, and each new token needs a pass of its own.", pic: "The whole prompt goes into the model in one pass. Each new token needs a pass of its own.", panel: scene("callBill", 4) },
@@ -289,7 +289,7 @@ export const lesson: Lesson = {
       id: "key", kind: "show", title: "The key",
       keep: "The API key stays on your server.",
       beats: [
-        { say: "Whichever API you use, somebody pays for each call.\nSo a call needs an [[api-key|API key]], a secret string that says who that is. Say Deskly’s first web page calls the model.", pic: "The box “Deskly’s web page” holds the header x-api-key with Deskly’s key, and calls the provider. A bill says: to pay, Deskly.", panel: scene("callKey", 0) },
+        { say: "Whichever API you use, somebody pays for each call.\nSo a call needs an **[[api-key|API key]]**, a secret string that says who that is. Say Deskly’s first web page calls the model.", pic: "The box “Deskly’s web page” holds the header x-api-key with Deskly’s key, and calls the provider. A bill says: to pay, Deskly.", panel: scene("callKey", 0) },
         { say: "Everybody who opens a web page can read its code, and a key in it.\nSo keep the key on your server, and let the page call your server.", pic: "The web page, with no key, calls your server. The key now stands in the box of your server, and your server calls the provider.", panel: scene("callKey", 1) },
       ],
     },
@@ -297,7 +297,7 @@ export const lesson: Lesson = {
       id: "stream", kind: "show", title: "The stream",
       keep: "With streaming, the stop reason comes at the end. A stream without one counts as cut.",
       beats: [
-        { say: "Now the page waits for your server, and your server for the model.\nSay that takes ten seconds. With [[streaming|streaming]], the answer comes in small parts while the model writes.", pic: "The start of the longer answer arrives in the chat window in small parts, one after the other. It stops inside a sentence, as the rest is still to come.", panel: scene("callStream", 0) },
+        { say: "Now the page waits for your server, and your server for the model.\nSay that takes ten seconds. With **[[streaming|streaming]]**, the answer comes in small parts while the model writes.", pic: "The start of the longer answer arrives in the chat window in small parts, one after the other. It stops inside a sentence, as the rest is still to come.", panel: scene("callStream", 0) },
         { say: "The stop reason then comes at the end, after the text.\nWhen the stream breaks, none comes, so treat the text as cut.", pic: "Two rows of small parts of an answer. The first ends with the stop reason. The second breaks off, without one, and is marked as cut.", panel: scene("callStream", 1) },
       ],
     },

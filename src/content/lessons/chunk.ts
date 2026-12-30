@@ -35,7 +35,7 @@ export const lesson: Lesson = {
         { say: "In the last lesson, each row of the price list got its own [[embedding]]. A help page got one too, for the whole page.\nBut what if one page has many topics?", pic: "One row of the price list and the whole page “Refund policy”. Each one gets one embedding.", panel: scene("topics", 0) },
         { say: "Take Deskly’s refund page. It has four sections, and each one answers another question.\nSay a customer asks about opened earbuds. Only one section answers that.", pic: "The page “Refund policy” with its four sections, and the question about opened earbuds. The section “Opened items” is marked.", panel: scene("topics", 1) },
         { say: "With one embedding, the whole page gets only one place on the map.\nThis one point stands for four sections, so it can’t be as close to each as a point of its own.", pic: "Four topics on a map, and one point in the middle for the whole page.", panel: scene("topics", 2) },
-        { say: "So you cut the page into its sections before the embedding. Each part is called a [[chunk]].\nThe search then works on chunks, and not on whole pages.", pic: "The page comes apart into four chunks.", panel: scene("topics", 3) },
+        { say: "So you cut the page into its sections before the embedding. Each part is called a **[[chunk]]**.\nThe search then works on chunks, and not on whole pages.", pic: "The page comes apart into four chunks.", panel: scene("topics", 3) },
         { say: "Now each chunk gets its own embedding, and so its own place.\nThe [[query]] about the earbuds lands next to the chunk “Opened items”.", pic: "The one point splits into four, and each lands at its topic. The query about the earbuds stands next to “Opened items”.", panel: scene("topics", 4) },
       ],
     },
@@ -98,7 +98,7 @@ export const lesson: Lesson = {
         { say: "So you cut at the headings, and each chunk starts with its own.\nNow read this chunk alone, as the search does.", pic: "One chunk: the heading “Stock”, and under it “We expect the next stock in six weeks.”", panel: scene("stamp", 1) },
         { say: "“Stock” and “six weeks” are clear. But the stock of which product?\nThe name was in the title of the page, and the cut left it behind.", pic: "The same chunk. Above it stands the question “Which product?”", panel: scene("stamp", 2) },
         { say: "So you put the page title on every chunk, before the heading. The section chunks of our tests already had it.\nNow search and model know the product.", pic: "The title “SKU-4417 desk lamp, black” is stamped on the chunk, before “Stock”.", panel: scene("stamp", 3) },
-        { say: "The title and the heading are also [[metadata]] of the chunk: facts that are stored next to its text.\nKeep them as fields, so that an answer can name its source.", pic: "The chunk as it is saved: the text for the embedding, and two fields, “page” and “section”.", panel: scene("stamp", 4) },
+        { say: "The title and the heading are also **[[metadata]]** of the chunk: facts that are stored next to its text.\nKeep them as fields, so that an answer can name its source.", pic: "The chunk as it is saved: the text for the embedding, and two fields, “page” and “section”.", panel: scene("stamp", 4) },
       ],
     },
     {
@@ -114,7 +114,7 @@ export const lesson: Lesson = {
       keep: "Where no heading gives a safe cut, let chunks repeat the end of the one before.",
       beats: [
         { say: "Some texts have no headings. Say a lamp manual is one long list of steps, and you count words again.\nLook at the second chunk. A stronger what?", pic: "Two chunks. The second one starts with “A stronger one damages the lamp.”", panel: scene("sizes", 0) },
-        { say: "The cut took away the sentence that “one” points to.\nSo each chunk can repeat the end of the one before. This is called [[overlap]].", pic: "The last sentence of the first chunk now also starts the second one.", panel: scene("sizes", 1) },
+        { say: "The cut took away the sentence that “one” points to.\nSo each chunk can repeat the end of the one before. This is called **[[overlap]]**.", pic: "The last sentence of the first chunk now also starts the second one.", panel: scene("sizes", 1) },
         { say: "Some facts belong together over a long way. In a price table, the column names stand only once, at the top.\nA row far below has only its values.", pic: "The top of a long price table with the column names. Far below, one row with values and no names.", panel: scene("sizes", 2) },
       ],
     },
@@ -131,7 +131,7 @@ export const lesson: Lesson = {
       keep: "Test chunk sizes on real questions. When two sizes find the same number of answers, the smaller one sends fewer tokens.",
       beats: [
         { say: "Headings can also leave a section that is very long.\nThen you cut it again, if you can between two paragraphs.", pic: "A long section with four paragraphs. A cut between the second and the third paragraph makes two chunks.", panel: scene("sizes", 3) },
-        { say: "How long a chunk may be is called the [[chunk-size|chunk size]].\nA good start is 512 tokens, which is about 380 words.", pic: "Three chunks with different lengths. The one in the middle has 512 tokens and is marked.", panel: scene("sizes", 4) },
+        { say: "How long a chunk may be is called the **[[chunk-size|chunk size]]**.\nA good start is 512 tokens, which is about 380 words.", pic: "Three chunks with different lengths. The one in the middle has 512 tokens and is marked.", panel: scene("sizes", 4) },
         { say: "No size is best for all texts. So try a smaller and a larger one too, on real questions.\nThen keep the size that finds the most answers.", pic: "All three sizes, each with the open question how many answers it finds.", panel: scene("sizes", 5) },
         { say: `How many chunks do you send? More make the prompt longer.\nThe top 3 have the answer for ${section.hits} of our ${section.n} questions, and the top 5 for the same ${five.hits}. Only the broken lamp misses its page. So from here on, we send 3.`, pic: "A list of five chunks. The first three go into the prompt, and the other two stay out.", panel: scene("sizes", 6) },
       ],
@@ -165,7 +165,7 @@ export const lesson: Lesson = {
       id: "why", kind: "show", title: "Tools that cut for you",
       keep: "Ready splitters cut text for you. Check what their size counts, and whether the headings stay in the text.",
       beats: [
-        { say: "Say your own code cuts every 1,000 characters. It is short, but it cuts inside sentences and rules.\nSo projects use a ready function for this, a [[splitter]].", pic: "A list of four ways to cut. The first, your own code, is marked.", panel: scene("splitters", 0) },
+        { say: "Say your own code cuts every 1,000 characters. It is short, but it cuts inside sentences and rules.\nSo projects use a ready function for this, a **[[splitter]]**.", pic: "A list of four ways to cut. The first, your own code, is marked.", panel: scene("splitters", 0) },
         { say: "LangChain’s RecursiveCharacterTextSplitter cuts between paragraphs first.\nIf a part is still too long, it cuts between lines, then words, and at last inside a word.", pic: "The second way is marked: paragraphs, then lines, then words, then inside a word.", panel: scene("splitters", 1) },
         { say: "By default, its chunk size counts characters, and not tokens.\nSo a size of 512 gives much smaller chunks than 512 tokens.", pic: "The same splitter. Its size of 512 is marked: it counts characters.", panel: scene("splitters", 2) },
         { say: "For headings, LangChain has MarkdownHeaderTextSplitter. By default it moves each heading out of the text, into metadata.\nSet strip_headers to False, so that the embedding sees it.", pic: "The third way is marked, with the setting strip_headers = False.", panel: scene("splitters", 3) },

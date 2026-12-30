@@ -36,7 +36,7 @@ export const lesson: Lesson = {
       beats: [
         { say: "In your assistant, [[rag|retrieval]] picks a help page, and the model writes the answer from it.\nSo what happens when it picks the wrong page? Then the answer is wrong too.", pic: "The diagram of the assistant. The box “Search” is marked.", pipe: { show: base, focus: "search" }, panel: { p: "stop", lines: ["Picks a help page"] } },
         { say: "A customer writes: “My parcel never showed up.”\nOne of your help pages has the answer. How can a program find it?", pic: "The question “My parcel never showed up”.", panel: scene("words", 0) },
-        { say: `What would you try first? Probably a page with the same words. This is [[keyword|keyword search]].\n“${sizePage.title}” says “parcel” ${count} times, so it comes first.`, pic: "The page “Parcel size limits”. Each “parcel” lights up.", panel: scene("words", 1) },
+        { say: `What would you try first? Probably a page with the same words. This is **[[keyword|keyword search]]**.\n“${sizePage.title}” says “parcel” ${count} times, so it comes first.`, pic: "The page “Parcel size limits”. Each “parcel” lights up.", panel: scene("words", 1) },
         { say: "But does that page help? This customer does not ask how large a parcel can be.\nThey need “Lost deliveries”, which says what to do when an order does not arrive.", pic: "The page “Lost deliveries” takes the place of the other one.", panel: scene("words", 2) },
         { say: "Now look for “parcel” on this page. It is not there, because the page says “order” and “courier”.\nSo keyword search can’t find it.", pic: "On the page “Lost deliveries”, the words “order” and “courier” get a dashed frame. The word “parcel” is nowhere.", panel: scene("words", 3) },
       ],
@@ -55,9 +55,9 @@ export const lesson: Lesson = {
       keep: "An embedding is a vector: a list of numbers that stands for the meaning of a text.",
       beats: [
         { say: "So you need a search that compares the meaning, and not the words.\nFor that, there is a second kind of AI model. It does not write. It only reads.", pic: "The page “Lost deliveries” goes into a box with the name “Embedding model”.", panel: scene("numbers", 0) },
-        { say: "You give it a text, and it gives back a list of numbers.\nThis list is called an [[embedding]], so the model is an “embedding model”.", pic: "Numbers come out of the model, one after another. Their name is “the embedding”.", panel: scene("numbers", 1) },
-        { say: "A list of numbers in a fixed order has a shorter name: a [[vector|vector]].\nSo each text that goes in comes out as one vector.", pic: "The same numbers, now with the name “one vector”.", panel: scene("numbers", 2) },
-        { say: `Our model gives ${size} numbers for each text, short or long. So each vector has ${size} [[dimension|dimensions]].\nYou can’t read a meaning in one of them. Only all of them together stand for the text.`, pic: `The vector stands in a row, and the end of the row says that it has ${size} dimensions.`, panel: scene("numbers", 3) },
+        { say: "You give it a text, and it gives back a list of numbers.\nThis list is called an **[[embedding]]**, so the model is an “embedding model”.", pic: "Numbers come out of the model, one after another. Their name is “the embedding”.", panel: scene("numbers", 1) },
+        { say: "A list of numbers in a fixed order has a shorter name: a **[[vector|vector]]**.\nSo each text that goes in comes out as one vector.", pic: "The same numbers, now with the name “one vector”.", panel: scene("numbers", 2) },
+        { say: `Our model gives ${size} numbers for each text, short or long. So each vector has ${size} **[[dimension|dimensions]]**.\nYou can’t read a meaning in one of them. Only all of them together stand for the text.`, pic: `The vector stands in a row, and the end of the row says that it has ${size} dimensions.`, panel: scene("numbers", 3) },
       ],
     },
     {
@@ -93,14 +93,14 @@ export const lesson: Lesson = {
       keep: "Vector search takes the nearest neighbours of the query. The score is cosine similarity.",
       beats: [
         { say: "Back to the lost parcel. How can this map tell you which page helps?\nThe customer’s question needs a place on the map too.", pic: "The map with all help pages.", panel: scene("space", 2) },
-        { say: "The text that a search looks for is called the [[query]]. Here, it is the customer’s question.\nYou give it to the same model that read the pages.", pic: "The query “My parcel never showed up” goes to the embedding model.", panel: scene("space", 3) },
+        { say: "The text that a search looks for is called the **[[query]]**. Here, it is the customer’s question.\nYou give it to the same model that read the pages.", pic: "The query “My parcel never showed up” goes to the embedding model.", panel: scene("space", 3) },
         { say: `Out comes a vector with ${size} dimensions, the same as for every page.\nSo the query is a point on the map too.`, pic: "The query comes out of the model and lands on the map.", panel: scene("space", 4) },
         { say: `Which page is closest? The flat map is only rough, so measure with all ${size} dimensions.\nEach page now stands at its real distance from the query.`, pic: "The points move. The query stands at one side, and each page stands at its measured distance from it.", panel: scene("space", 5) },
-        { say: `The closest page is “${titleOf[right.page]}”: the [[nearest-neighbour|nearest neighbour]] of your query.\nIt is the page that this customer needs, and it never says “parcel”.`, pic: "A line runs from the query to the closest page, “Lost deliveries”.", panel: scene("space", 6) },
-        { say: `How close is close? The search gives a page a score, called [[cosine|cosine similarity]].\nThe highest score is 1, right at the query. “${titleOf[right.page]}” gets ${right.score.toFixed(2)}. The rings mark the scores.`, pic: `Rings with the scores from 0.75 to 0 appear. “Lost deliveries” has ${right.score.toFixed(2)}.`, panel: scene("space", 7) },
+        { say: `The closest page is “${titleOf[right.page]}”: the **[[nearest-neighbour|nearest neighbour]]** of your query.\nIt is the page that this customer needs, and it never says “parcel”.`, pic: "A line runs from the query to the closest page, “Lost deliveries”.", panel: scene("space", 6) },
+        { say: `How close is close? The search gives a page a score, called **[[cosine|cosine similarity]]**.\nThe highest score is 1, right at the query. “${titleOf[right.page]}” gets ${right.score.toFixed(2)}. The rings mark the scores.`, pic: `Rings with the scores from 0.75 to 0 appear. “Lost deliveries” has ${right.score.toFixed(2)}.`, panel: scene("space", 7) },
         { say: `Is ${right.score.toFixed(2)} bad, because it is only about half? No. A score is not a grade.\nThe next page gets only ${second.score.toFixed(2)}, so “${titleOf[right.page]}” is far ahead.`, pic: `A second line runs to “${titleOf[second.page]}”, which is further away, with ${second.score.toFixed(2)}.`, panel: scene("space", 8) },
         { say: "This kind of search is [[vector|vector search]].\nIt embeds the query, and returns the nearest neighbours of the query.", pic: "The same picture, with both lines.", panel: scene("space", 8) },
-        { say: "And where do the saved vectors live? For 40 pages, a list in memory is enough.\nFor far more, use a [[vector-database|vector database]]. It stores each vector with its text, and finds the nearest ones.", pic: "A table: each help page with its text and its vector. The row nearest to the query is marked.", panel: scene("store", 0) },
+        { say: "And where do the saved vectors live? For 40 pages, a list in memory is enough.\nFor far more, use a **[[vector-database|vector database]]**. It stores each vector with its text, and finds the nearest ones.", pic: "A table: each help page with its text and its vector. The row nearest to the query is marked.", panel: scene("store", 0) },
       ],
     },
     {
@@ -115,7 +115,7 @@ export const lesson: Lesson = {
       id: "limit", kind: "show", title: "The nearest page can be wrong",
       keep: "The top result has the same topic. It does not always have the answer.",
       beats: [
-        { say: "Another customer has a lamp that stopped working after a year. A search can return several pages.\nThe k best ones are its [[top-results|top-k results]]. Here, the top 3 are all lamp pages.", pic: "Lines run from the query to three lamp pages.", panel: scene("space", 9, true) },
+        { say: "Another customer has a lamp that stopped working after a year. A search can return several pages.\nThe k best ones are its **[[top-results|top-k results]]**. Here, the top 3 are all lamp pages.", pic: "Lines run from the query to three lamp pages.", panel: scene("space", 9, true) },
         { say: `The lamp pages say that there is a guarantee, but not how to use it. That stands on “${titleOf[data.questions[lamp]!.page]}”, and it is only in ${PLACES[placeOf("meaning", lamp, "page") - 1]} place.\nSo the nearest page has the same topic. It does not always have the answer.`, pic: "Lines run to four points with the numbers 1 to 4: three lamps, and then the guarantee page, which is marked.", panel: scene("space", 10) },
         { say: "So what do you do? Do not give the model only the first result.\nGive it the top 5. Then the guarantee page is in the prompt, and the model can use it.", pic: "Lines run from the query to five points with the numbers 1 to 5: three lamps, the guarantee and the spare parts.", panel: scene("space", 11) },
         { say: "Say a customer asks about the weather. Search still returns as many pages as you ask for, because it only sorts.\nSo a result does not prove that an answer exists.", pic: "The question about the weather, and three help pages as its top 3. None of them is about the weather.", panel: scene("noanswer", 0) },
@@ -191,7 +191,7 @@ export const lesson: Lesson = {
         { say: `So how does this arithmetic work? Your real vectors have ${size} dimensions, too many to draw.\nTake two short vectors with only two dimensions: a query and a page.`, pic: "Two vectors: the query is 4 and 3, and a page is 3 and 4.", panel: scene("arrows", 0) },
         { say: "Two numbers are a place on a grid, so draw an arrow from the corner to each one.\nThe arrows point nearly the same way, so the texts should be alike. But how alike?", pic: "A grid with two arrows: the query to 4, 3 and the page to 3, 4.", panel: scene("arrows", 1) },
         { say: "Multiply the numbers that stand at the same position: 4\u00a0×\u00a03 and 3\u00a0×\u00a04.\nThen add the two results.", pic: "The numbers of the two vectors meet in pairs. 4 times 3 is 12, and 3 times 4 is 12. Together, they are 24.", panel: scene("arrows", 2) },
-        { say: "The result is 24. It is called the [[dot-product|dot product]].\nIt grows when both vectors have large numbers with the same sign at the same positions. Real vectors have negative numbers too.", pic: "The same sum, with its name.", panel: scene("arrows", 3) },
+        { say: "The result is 24. It is called the **[[dot-product|dot product]]**.\nIt grows when both vectors have large numbers with the same sign at the same positions. Real vectors have negative numbers too.", pic: "The same sum, with its name.", panel: scene("arrows", 3) },
       ],
     },
     {
@@ -210,7 +210,7 @@ export const lesson: Lesson = {
         { say: "So take the length out. How long is an arrow?\nMultiply each number by itself, add, and take the square root. For [4,\u00a03], this gives 5.", pic: "The arrow of the query with its length: the square root of 16 plus 9 is 5.", panel: scene("arrows", 6) },
         { say: "Now divide each dot product by the lengths of both arrows.\nFor the short page, that is 24\u00a0÷\u00a0(5\u00a0×\u00a05). For the long one, 48\u00a0÷\u00a0(5\u00a0×\u00a010). Both give 0.96.", pic: "Two lines of arithmetic. Both end with 0.96.", panel: scene("arrows", 7) },
         { say: "This is cosine similarity, the score that you saw on the map.\nHere it is as a formula, with the numbers of your two arrows.", pic: "The formula. Each part has the numbers from the example under it.", panel: scene("arrows", 8) },
-        { say: "Many embedding models, also ours, give vectors of length 1, called [[normalized|normalized vectors]].\nThen you divide by 1, so the dot product alone is already the score.", pic: "Two real vectors of our model, each with the length 1.00. The formula becomes the dot product.", panel: scene("arrows", 10) },
+        { say: "Many embedding models, also ours, give vectors of length 1, called **[[normalized|normalized vectors]]**.\nThen you divide by 1, so the dot product alone is already the score.", pic: "Two real vectors of our model, each with the length 1.00. The formula becomes the dot product.", panel: scene("arrows", 10) },
         { say: "Now turn the arrow of the page yourself, and watch the score.\nIt is 1 for the same way, 0 at a right angle, and −1 for the opposite way.", pic: "The arrow of the page can be turned with a slider, and the score changes with it.", panel: scene("arrows", 9) },
       ],
     },
