@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { keep } from "@/lib/load";
+import { LOGIN } from "@/lib/login";
 
 type View = ComponentType<{ id: string }>;
 /** Views without an id ignore the prop. `prepare` loads what the page needs for its first render, so it never shows half of itself. */
@@ -40,6 +41,12 @@ export const ROUTES: Route[] = [
   route("/interview/:id", () => import("./views/question"), true),
   route("/words", () => import("./views/words")),
   route("/words/:id", () => import("./views/words")),
+  // Without a login these pages do not exist.
+  ...(LOGIN ? [
+    route("/privacy", () => import("./views/privacy")),
+    route("/terms", () => import("./views/terms")),
+    route("/signed-in", () => import("./views/signed-in"), true),
+  ] : []),
 ];
 
 export function match(path: string): { route: Route; id: string } | null {

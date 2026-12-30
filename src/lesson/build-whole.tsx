@@ -1,5 +1,6 @@
 import { ArrowLeftIcon, CircleCheckIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { BoxNotes } from "@/account/box-notes";
 import { Button } from "@/components/ui/button";
 import { useDraft } from "@/drills/draft";
 import { Editor } from "@/drills/editor";
@@ -84,6 +85,7 @@ export function Whole({ lesson, step, active, bar, onBack, onNext, python, onPar
             <CodeAbove given={step.given} />
             <Editor value={code} badLine={stale ? null : badLine(outcome)} onRun={run} onChange={setCode} run={keysOf("Enter")} label={step.given ? "Your code: you can change it" : undefined} />
           </div>
+          <BoxNotes name={`work.${lesson}.${step.id}`} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {how ? <Button variant="outline" size="sm" aria-disabled={busy || status === "failed"} className="aria-disabled:opacity-45" onClick={run}>{busy ? "Running" : "Run the tests again"}</Button> : null}
             {code === step.starter ? null : <Button variant="ghost" size="sm" onClick={() => { const mine = code; setCode(step.starter); focusNext(); notify("Your code is at the start again.", () => setCode(mine)); }}>Start again</Button>}

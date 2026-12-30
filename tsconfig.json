@@ -5,5 +5,5 @@
     "jsx": "react-jsx", "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "noFallthroughCasesInSwitch": true,
     "resolveJsonModule": true, "isolatedModules": true, "allowImportingTsExtensions": true, "skipLibCheck": true, "noEmit": true, "types": ["vite/client", "node"]
   },
-  "include": ["src", "scripts", "vite.config.ts"]
+  "include": ["src", "scripts", "server", "api", "vite.config.ts"]
 }

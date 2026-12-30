@@ -1,8 +1,9 @@
 import { CheckIcon, CircleCheckIcon } from "lucide-react";
 import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
+import { BoxNotes } from "@/account/box-notes";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
-import type { BuildPart, BuildStep } from "@/content/types";
+import type { BuildPart } from "@/content/types";
 import { useDraft } from "@/drills/draft";
 import { Editor } from "@/drills/editor";
 import { passed, PythonFault, type Running, say } from "@/drills/python";
@@ -16,7 +17,7 @@ import { OwnComputer } from "./own-computer";
 import type { BuildProps } from "./build-place";
 import { CodeAbove, CodeLabel } from "./code-above";
 import { GapCode, gapId } from "./gap-code";
-import { assemble, fitting, functionsIn, gapsIn, isEmpty, namesAt, sameTexts, plainError, type Trouble, troubleOf } from "./gaps";
+import { assemble, fitting, functionsIn, gapsIn, isEmpty, namesAt, sameTexts, plainError, type Trouble, troubleOf, wholeCode } from "./gaps";
 import { focusNext, Foot, MainButton, Screen } from "./screen";
 import { seen, showResult } from "./seen";
 
@@ -218,8 +219,6 @@ function Right({ part, texts, shown, ours }: { part: BuildPart; texts: string[];
   );
 }
 
-const wholeCode = (step: BuildStep, parts: BuildPart[], gaps: Gaps) => assemble(parts, gaps.right) + (step.play ? `\n${step.play}\n` : "");
-
 /** The last line calls the code, so another call takes its place. */
 const withLastLine = (code: string, line: string) => { const lines = code.trimEnd().split("\n"); return `${[...(lines.at(-1)!.startsWith("print(") ? lines.slice(0, -1) : lines), line].join("\n")}\n`; };
 
@@ -271,6 +270,7 @@ function Finished({ lesson, step, parts, gaps, save, python, moved, ran, onRan }
             <Editor value={code} badLine={null} onRun={() => void run()} onChange={setCode} run={keysOf("Enter")} runs="runs the code" label={step.given ? "Your code: you can change it" : undefined} />
           </div>
         </form>
+        <BoxNotes name={`work.${lesson}.${step.id}.done`} start={first} />
         <div className="flex min-h-9 flex-wrap items-center gap-2.5">
           {ran ? <Button variant="outline" size="sm" aria-disabled={python.busy} onClick={() => void run()}>Run it again</Button> : null}
           {code === first ? null : <Button variant="ghost" size="sm" onClick={() => { setCode(first); focusNext(); }}>Put the first code back</Button>}

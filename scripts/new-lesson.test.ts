@@ -8,7 +8,7 @@ import { newLesson } from "./new-lesson";
 let root = "";
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), "plainly-lesson-"));
-  for (const path of ["src", "scripts", "public/data", "tsconfig.json", "vite.config.ts"]) cpSync(path, join(root, path), { recursive: true });
+  for (const path of ["src", "server", "api", "scripts", "public/data", "tsconfig.json", "vite.config.ts"]) cpSync(path, join(root, path), { recursive: true });
   symlinkSync(resolve("node_modules"), join(root, "node_modules"));
 }, 60_000);
 afterAll(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }), 60_000);

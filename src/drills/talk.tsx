@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BoxNotes } from "@/account/box-notes";
 import { AnswerReview } from "@/components/answer-review";
 import { Button } from "@/components/ui/button";
 import { interviewPrompt } from "@/lib/ask";
@@ -29,6 +30,7 @@ export default function Talk({ drill }: { drill: OfKind<"talk"> }) {
         <div className="flex flex-1 flex-col">
           <label htmlFor="notes" className="type-label mb-1.5 block font-medium">Notes, only if you want them</label>
           <textarea id="notes" className="field min-h-36 flex-1" maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <BoxNotes name={`work.${drill.id}`} />
         </div>
       </div>
     </Sides>

@@ -1,9 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
   "framework": "vite",
   "buildCommand": "npm run build",
   "redirects": [{ "source": "/start", "destination": "/", "permanent": false }],
   "trailingSlash": false,
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }],
+  "regions": ["bom1"],
+  "functions": { "api/index.js": { "maxDuration": 30 } },
+  "crons": [{ "path": "/api/clean-up", "schedule": "30 3 * * *" }],
   "cleanUrls": true,
   "headers": [
     {
@@ -19,6 +24,10 @@
     {
       "source": "/(.*).md",
       "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     },
     {
       "source": "/assets/(.*)",

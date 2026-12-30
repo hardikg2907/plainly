@@ -4,8 +4,23 @@ import { LESSONS } from "@/content/lessons";
 import { ROUNDS } from "@/follow/rounds";
 import { panelsOf, panelsOfRound } from "./every-panel";
 
+/** Empties each cache of `keep`. To load the whole app again for each case has the same effect, and takes ten times as long. */
+const caches = vi.hoisted(() => new Set<() => void>());
+vi.mock("@/lib/load", async (real) => {
+  const { keep } = await real<typeof import("@/lib/load")>();
+  return {
+    keep: <T,>(load: (id: string) => Promise<T>) => {
+      // The code is in memory after the first case, so a wait stands for the way over the network.
+      const slow = async (id: string) => { await new Promise((done) => setTimeout(done, 2)); return load(id); };
+      let kept = keep(slow);
+      caches.add(() => { kept = keep(slow); });
+      return (id: string) => kept(id);
+    },
+  };
+});
+
 // Each case starts with nothing loaded, so a file that `prepare` forgets is still on its way afterwards.
-beforeEach(() => vi.resetModules());
+beforeEach(() => { caches.forEach((empty) => empty()); localStorage.clear(); });
 
 async function missing(prepare: (load: typeof import("./load")) => Promise<unknown>, panels: ReturnType<typeof panelsOf>) {
   const load = await import("./load");
