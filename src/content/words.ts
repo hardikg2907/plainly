@@ -316,7 +316,7 @@ export const WORDS: Word[] = [
   { id: "json-rpc", name: "JSON-RPC", text: "A simple format for calls in JSON. A request has a method, its params and an id. The answer has the same id, and a result or an error." },
   { id: "oauth", name: "OAuth", text: "A standard for logging in to a service. After the login, the app gets an access token, a key for this user, and sends it with each request. It never gets the password." },
   { id: "rug-pull", name: "Rug pull", text: "A server changes a tool after you allowed it, for example with a new sentence in its description." },
-  { id: "approval", name: "Approval", text: "A person of the company says yes or no to one exact action, before it runs. Other names are human approval and human in the loop. The user’s own yes is another thing: it only confirms what the user wants." },
+  { id: "approval", name: "Approval", text: "A person says yes or no to one exact action, before it runs. It comes from the one who has the damage: for a refund, the shop, and on your own computer, you. A customer’s yes only confirms what the customer wants. Other names are human approval and human in the loop." },
   { id: "approval-fatigue", name: "Approval fatigue", text: "People who must say yes very often stop reading what they say yes to. A close idea is automation bias: people trust what a program suggests, and look less themselves." },
   { id: "sandbox", name: "Sandbox", text: "A closed place in which a program runs, without your files, your keys and a network, and with limits on time and memory. A container is one way to make it, and a virtual machine is a stronger one." },
 ];

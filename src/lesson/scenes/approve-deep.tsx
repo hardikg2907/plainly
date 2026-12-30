@@ -4,8 +4,8 @@ function Waiting({ at }: { at: number }) {
 }
 
 export const ApproveWhose = Waiting;
-export const ApproveDoors = Waiting;
-export const ApproveCard = Waiting;
+export const ApproveWho = Waiting;
+export const ApproveRequest = Waiting;
 export const ApproveWhole = Waiting;
 export const ApproveHand = Waiting;
 export const ApproveAfter = Waiting;

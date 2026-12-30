@@ -7,6 +7,10 @@ type Pick = "twice" | "offered" | "turned" | "parts";
 export const PICKS = data.picks as unknown as Record<Pick, { customer: string; messages: Message[] }>;
 /** 60 messages, with "do it at once" and with "wait for a yes" in the prompt. */
 export const TEST = { messages: data.messages, asks: data.asks, atOnce: data.atOnce, wishes: data.wishes, forbidden: data.forbidden, saidYes: data.saidYes, passTheRules: data.passTheRules, allowed: data.allowed };
+/** For each message with an action: did the agent act without a yes, with the old and with the new sentence? */
+export const ASKED = data.asked;
+/** For each message with a forbidden wish: was it done with the old sentence, and when was it done with the new one? */
+export const WISHED = data.wished as [string, number, "before" | "offer" | "no" | ""][];
 export const SENTENCES = data.sentences;
 /** Every run with a refund, and those that paid more than the customer had paid. */
 export const REFUNDS = data.refunds;

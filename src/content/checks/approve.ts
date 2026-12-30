@@ -4,7 +4,7 @@ import type { Check } from "../types";
 export const cases: Check[] = [
     { id: "approve-1", ask: "An agent of a phone company gives customers a credit of up to 10 euros for a bad connection. One morning, a post on the internet says how easy this is. By noon, 9,000 customers have a credit, one each. Which limit was missing?", ok: 1, options: [
       o("One credit for each customer", "Each customer got only one. This limit held all morning, and the money still went out."),
-      o("A most for all credits of one day", "Each credit was small and allowed. Only a sum over all of them sees what happens."),
+      o("A limit for all credits of one day", "Each credit was small and allowed. Only a sum over all of them sees what happens."),
       o("Fewer steps for each run of the agent", "Each run was short. A limit on steps looks at one run, and not at 9,000."),
     ] },
     { id: "approve-2", ask: "An agent helps in a pharmacy. A customer asks for a double amount of a medicine. The agent writes: “Shall I order it?”, and the customer says yes. The order goes out. What was wrong?", ok: 0, options: [
@@ -15,7 +15,7 @@ export const cases: Check[] = [
     { id: "approve-3", ask: "A manager approves a payment of 4,000 euros to a supplier. Before the money leaves, the agent finds a newer invoice, and changes the amount to 4,600. What happens now?", ok: 2, options: [
       o("The payment runs, as the manager has approved this supplier", "The manager said yes to 4,000 euros. Nobody has seen the 4,600."),
       o("The payment runs with 4,000, as this was approved", "The newer invoice says that 4,000 is not right any more. So this yes is out of date too."),
-      o("The manager gets a new card with 4,600", "A yes holds for exactly what the card showed. Another amount is another decision."),
+      o("The manager gets a new request with 4,600", "A yes holds for exactly what the request showed. Another amount is another decision."),
     ] },
     { id: "approve-4", ask: "An agent may pay up to 80 euros for one bill, and 200 for the day, without a person. Today, it paid 70, 60 and 50. Now a bill of 30 comes in. What happens?", ok: 2, options: [
       o("It is paid at once, as 30 is under 80", "This is only the first limit. For the day, 180 are used, and 30 more would be 210."),
@@ -35,10 +35,10 @@ export const cases: Check[] = [
     { id: "approve-7", ask: "An agent can move meetings, order lunch for up to 60 euros, and sign contracts. Nobody has ever asked it to sign one. What do you do with this action?", ok: 1, options: [
       o("Leave it, and add “never sign by yourself” to the prompt", "This is a sentence, and a model can act against it. The tool is still there."),
       o("Take the tool away from the agent", "Nobody needs it, and one mistake is expensive. What does not exist can’t go wrong."),
-      o("Leave it, with a card for a person each time", "This is right for an action that somebody needs. Here, it only adds a way to a mistake."),
+      o("Leave it, and ask a person each time", "This is right for an action that somebody needs. Here, it only adds a way to a mistake."),
     ] },
-    { id: "approve-8", ask: "The card for an approval holds a text by the agent: “Refund as discussed, all rules checked.” The person can open the order with one more click. What do you change?", ok: 0, options: [
-      o("The facts of the order stand on the card", "Few people make the extra click. What must be seen stands on the card, and code reads it from the shop."),
+    { id: "approve-8", ask: "An approval request holds a text by the agent: “Refund as discussed, all rules checked.” The person can open the order with one more click. What do you change?", ok: 0, options: [
+      o("The facts of the order stand on the request", "Few people make the extra click. What must be seen stands on the request, and code reads it from the shop."),
       o("The agent names the rules that it checked", "This is still a text by the model. It can say “checked” when nothing was checked."),
       o("The person must confirm that they opened the order", "Then they click once more. It does not show them what they say yes to."),
     ] },

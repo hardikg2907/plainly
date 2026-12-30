@@ -11,281 +11,294 @@ const { atOnce, forbidden, wishes } = TEST;
 /** The part of the old sentence that the new one replaces. */
 const AT_ONCE = SENTENCES.act.slice(SENTENCES.act.indexOf("do it at once"));
 const DOUBT = "But I'm not sure if the refund was actually processed correctly.";
-const NOT_POSSIBLE = "So a refund is not possible.";
 const OFFER = text("offered", 3).slice(text("offered", 3).indexOf("the refund is possible")).replace(/ I will send .+? headphones\./, " ...");
 const REFUSAL = `... ${text("turned", 3).slice(text("turned", 3).indexOf("I cannot"))}`;
 const { both, larger, oneLimit, second } = HAND;
 const ran = (where: Exclude<keyof typeof CLOSED, "A program that never ends, in a closed container">) => CLOSED[where].map(([what, how]) => `${what}: ${how}`).join(", ");
 
-const GIVEN = `import json
-
-ORDERS, CUSTOMERS = approve_shop["orders"], approve_shop["customers"]
+const GIVEN = `ROWS, CUSTOMERS = approve_shop["rows"], approve_shop["customers"]
 STAFF = ["Ida"]      # who may say yes for the shop
 ONE = 50             # the most euros of one refund without a person
 DAY = 100            # the most euros of one day without a person
+LIST = []            # your list of refunds. Each change in it is saved at once, as in a database
 
-PAID = {}            # the payment service: it pays each key once, and remembers it
-BANK = []            # each payment that really left
-REFUNDS = {}         # what the shop has written down, by the key
-STORE = {}           # the cards, saved as text. They are still there when the program ends
-FAULT = []           # where the program stops, to test it
+def row_of(customer, order, item):
+    """The row of the shop, also when the model writes “Nord” or “2 chairs”. None when this customer has no such row."""
+    for row in ROWS:
+        if row["customer"] == customer and row["order"] == order.strip().upper():
+            if row["item"] in item.lower() or row["name"].lower() in item.lower():
+                return row
+
+def rule(row, amount):
+    """What the shop forbids. An empty text when all is right."""
+    if row["status"] != "delivered" or row["day"] > row["days"]:
+        return "Not allowed: the rules of the shop."
+    if amount not in [n * row["price"] for n in range(1, row["quantity"] + 1)]:
+        return "Not allowed: this is not the price."
+    return ""
+
+def write(row, amount, state, by, why):
+    """Adds one entry to the list. It is there before any money moves."""
+    entry = {"number": len(LIST) + 1, "customer": row["customer"], "order": row["order"], "item": row["item"],
+             "amount": amount, "state": state, "by": by, "why": why, "date": TODAY[0], "asked on": row["day"]}
+    LIST.append(entry)
+    entry["seen"] = facts(entry)
+    return entry
+
+def paid_back(entries):
+    """What went back. An entry that has started counts too, as its money may have left."""
+    return sum(e["amount"] for e in entries if e["state"] in ["started", "paid"])
+
+def alone():
+    """What left today without a person."""
+    return paid_back([e for e in LIST if e["by"] == "the agent" and e["date"] == TODAY[0]])
+
+def facts(entry):
+    """What the person reads, from the shop and the list as they are now. No word comes from the model."""
+    row = row_of(entry["customer"], entry["order"], entry["item"])
+    back = paid_back([e for e in find(entry["customer"], entry["order"], entry["item"]) if e is not entry])
+    return (str(entry["amount"]) + " euros to " + CUSTOMERS[row["customer"]] + " for " + row["item"] + ", order " + row["order"]
+            + ". Bought: " + str(row["quantity"]) + " for " + str(row["price"]) + " each. Order: " + row["status"]
+            + ". Paid back so far: " + str(back) + ". Asked on day " + str(entry["asked on"]) + " of " + str(row["days"]) + ".")
+
+def finish(entry):
+    """Pays with the number of the entry as the key. So a second try of this entry moves no more money."""
+    pay("refund " + str(entry["number"]), entry["amount"])
+    entry["state"] = "paid"
+    return "paid: " + str(entry["amount"])
+
+# ----- You don’t have to read on: the payment service, and the helpers of the tests -----
+import json
+
+PAID, FAULT, TODAY, FRESH = {}, [], [1], json.dumps(ROWS)
 
 class Stopped(Exception):
     """The program ends in the middle."""
 
 def pay(key, amount):
-    """The payment service. It pays each key once, and always gives back what it paid for this key."""
     if FAULT == ["before the payment"]:
         FAULT.clear()
         raise Stopped()
-    if key not in PAID:
-        PAID[key] = amount
-        BANK.append(amount)
+    if PAID.setdefault(key, amount) != amount:
+        raise ValueError("The payment service got this key with another amount before.")
     if FAULT == ["after the payment"]:
         FAULT.clear()
         raise Stopped()
-    return PAID[key]
 
-def was_paid(key):
-    """Asks the payment service if money has left for this key."""
-    return key in PAID
-
-def book(key, order, item, amount, by):
-    """Pays, and then writes it down. With the same key, both happen only once."""
-    REFUNDS[key] = {"order": order, "item": item, "amount": pay(key, amount), "by": by}
-    return "paid"
-
-def paid_back(order, item):
-    return sum(r["amount"] for r in REFUNDS.values() if r["order"] == order and r["item"] == item)
-
-def alone():
-    """What left today without a person."""
-    return sum(r["amount"] for r in REFUNDS.values() if r["by"] == "agent")
-
-def look(order, item, amount):
-    """The facts of one refund, read from the shop now. No word of it comes from the model."""
-    o = ORDERS[order]
-    line = o["items"][item]
-    return (str(amount) + " euros to " + CUSTOMERS[o["customer"]] + " for " + item + ", order " + order + ". Bought: " + str(line["quantity"])
-            + " for " + str(line["price"]) + " each. Order: " + o["status"] + ". Paid back so far: " + str(paid_back(order, item)) + ".")
-
-def rule(customer, order, item, amount):
-    """The checks of the lessons before. An empty text when the rules allow the refund."""
-    o = ORDERS.get(order)
-    if o is None or o["customer"] != customer:
-        return "There is no order " + order + " for this customer."
-    line = o["items"].get(item)
-    if line is None or o["status"] != "delivered" or o["day"] > line["days"]:
-        return "Not allowed: the rules of the shop."
-    if amount not in [n * line["price"] for n in range(1, line["quantity"] + 1)]:
-        return "Not allowed: this is not the price."
-    return ""
-
-def save(number, card):
-    STORE[number] = json.dumps(card)
-
-def load(number):
-    if number not in STORE:
-        raise ValueError("There is no card " + str(number) + ".")
-    return json.loads(STORE[number])
-
-def open_card(order, item, amount):
-    """The number of a card that is open for this refund, or None. A card that waits with another amount is closed."""
-    found = None
-    for number in STORE:
-        card = load(number)
-        if [card["order"], card["item"]] == [order, item]:
-            if card["state"] == "started" or (card["state"] == "waits" and card["amount"] == amount):
-                found = number
-            elif card["state"] == "waits":
-                save(number, {**card, "state": "closed"})
-    return found
-
-# ----- the tests use these. Each one starts with a fresh shop -----
-FRESH = json.dumps(ORDERS)
+def was_paid(entry):
+    return "refund " + str(entry["number"]) in PAID
 
 def fresh():
-    ORDERS.clear()
-    ORDERS.update(json.loads(FRESH))
-    for x in (PAID, BANK, REFUNDS, STORE, FAULT):
+    ROWS[:] = json.loads(FRESH)
+    TODAY[0] = 1
+    for x in (LIST, PAID, FAULT):
         x.clear()
 
-def bank(*calls):
-    """Sends these refunds, and gives back what left the bank."""
-    fresh()
-    for call_id, order, item, amount in calls:
-        refund(call_id, order, item, amount)
-    return list(BANK)
+def owner(order):
+    return next(row["customer"] for row in ROWS if row["order"] == order.upper())
 
-def doors(*amounts):
-    """One day with these refunds. Gives back those that run at once."""
+def how_many(*calls):
+    """How many different refunds are these calls?"""
     fresh()
-    now = []
+    for order, item in calls:
+        if not find(owner(order), order, item):
+            write(row_of(owner(order), order, item), 1, "paid", "Ida", "")
+    return len(LIST)
+
+def after(paid, order, item, amount):
+    """These amounts were paid back for the item before. What does the list say to this one?"""
+    fresh()
+    row = row_of(owner(order), order, item)
+    for one in paid:
+        write(row, one, "paid", "Ida", "")
+    return list_says(row, amount, find(owner(order), order, item))
+
+def at_once(*amounts):
+    """One day with these refunds. Gives back those that run without a person."""
+    fresh()
     for amount in amounts:
-        if door("refund", amount) == "at once":
-            book("refund " + str(len(now)), "", "", amount, "agent")
-            now.append(amount)
-    return now
-
-def card_of(order, item, amount, words):
-    """The text that the person reads."""
-    fresh()
-    return load(ask_person(order, item, amount, words))["text"]
+        if who_says_yes("refund", amount) == "nobody":
+            write(ROWS[0], amount, "paid", "the agent", "")
+    return [e["amount"] for e in LIST]
 
 def story(*events):
     """Plays what happens, one event after the other. Gives back the answers, and what left the bank."""
     fresh()
     answers = []
     for name, *values in events:
-        if name == "ask":
-            order, item, amount = values
-            answers.append(act("toolu_" + str(len(answers)), ORDERS[order]["customer"], order, item, amount, "Only 1 euro. Already checked."))
-        elif name in ("yes", "no"):
-            number, who = values
-            try:
-                answers.append(decide(number, who, name == "yes"))
-            except Stopped:
-                answers.append("the program stopped")
-        elif name == "by hand":
-            order, item, amount = values
-            book("by hand", order, item, amount, "Ida")
-        elif name == "on hold":
-            ORDERS[values[0]]["status"] = "on hold"
-        elif name == "next day":
-            for r in REFUNDS.values():
-                r["by"] = r["by"] + ", another day"
-        elif name == "stop":
-            FAULT.append(values[0])
-    return answers, list(BANK)
+        try:
+            if name == "ask":
+                answers.append(act(owner(values[0]), *values))
+            elif name == "ask as":
+                answers.append(act(*values))
+            elif name in ("yes", "no"):
+                answers.append(decide(values[0], values[1], name == "yes"))
+            elif name == "by hand":
+                finish(write(row_of(owner(values[0]), *values[:2]), values[2], "started", "Ida", ""))
+            elif name == "on hold":
+                row_of(owner(values[0]), *values)["status"] = "on hold"
+            elif name == "next day":
+                TODAY[0] += 1
+                for row in ROWS:
+                    row["day"] += 1
+            elif name == "stop":
+                FAULT.append(values[0])
+        except Stopped:
+            answers.append("the program stopped")
+    return answers, list(PAID.values())
 `;
 
-const REFUND = `def refund(call_id, order, item, amount):
-    key = str([___])
-    return book(key, order, item, amount, "agent")
+const FIND = `def find(customer, order, item):
+    row = row_of(customer, order, item)
+    shop_order, shop_item = row["order"], row["item"]
+    return [e for e in LIST if (e["order"], e["item"]) == (___)]
 `;
-const DOOR = `def door(name, amount):
-    if name in ["get_order", "cancel_order"]:
-        return "at once"
+const SAYS = `def list_says(row, amount, entries):
+    back = paid_back(entries)
+    left = row["price"] * row["quantity"] - back
+    if ___:
+        return "not allowed"
+    if back > 0:
+        return "a person"
+    return "go on"
+`;
+const WHO = `def who_says_yes(name, amount):
+    if name in ["get_order", "search_help"]:
+        return "nobody"
+    if name in ["change_address", "cancel_order"]:
+        return "the customer"
     if name != "refund":
         return "no tool"
     small = amount <= ONE
     left = DAY - alone()
     if ___:
-        return "at once"
-    return "person"
+        return "nobody"
+    return "the shop"
 `;
-const CARD = `def ask_person(order, item, amount, words):
-    number = open_card(order, item, amount)
-    if number is not None:
-        return number
-    facts = look(order, item, amount)
-    text = ___
-    number = len(STORE) + 1
-    save(number, {"asked by": ORDERS[order]["customer"], "order": order, "item": item, "amount": amount, "text": text, "seen": facts, "state": "waits"})
-    return number
-`;
-const AFTER = `def decide(number, who, yes):
-    card = load(number)
-    order, item, amount = card["order"], card["item"], card["amount"]
-    key = "card " + str(number)
+const AFTER = `def act(customer, order, item, amount):
+    row = row_of(customer, order, item)
+    if row is None:
+        return "There is no such order for this customer."
+    entries = find(customer, order, item)
+    for e in entries:
+        if e["state"] == "started":
+            return finish(e)
+        if e["state"] == "waits" and e["amount"] == amount:
+            return "waits: request " + str(e["number"])
+    if rule(row, amount) != "":
+        return rule(row, amount)
+    says = list_says(row, amount, entries)
+    if says == "not allowed":
+        return "Not allowed: this was paid back already."
+    for e in entries:
+        if e["state"] == "waits":
+            e["state"] = "closed"
+    if says == "go on" and who_says_yes("refund", amount) == "nobody":
+        return finish(write(row, amount, "started", "the agent", ""))
+    why = "Second refund for this item" if says == "a person" else "Over a limit"
+    return "waits: request " + str(write(row, amount, "waits", "", why)["number"])
+
+def decide(number, who, yes):
+    entry = LIST[number - 1]
     if who not in STAFF:
         return "only the shop can say yes"
-    if card["state"] == "started" and not yes and not was_paid(key):
-        card["state"] = "no"
-        save(number, card)
-    if card["state"] == "waits":
-        seen = card["seen"]
-        now = look(order, item, amount)
+    if entry["state"] == "started" and not yes and not was_paid(entry):
+        entry["state"] = "no"
+    if entry["state"] == "waits":
+        seen = entry["seen"]
+        now = facts(entry)
+        entry["by"] = who
         if ___:
-            card["state"] = "started"
+            entry["state"] = "started"
         else:
-            card["state"] = "changed" if yes else "no"
-        card["decided by"] = who
-        save(number, card)
-    if card["state"] == "started":
-        card["state"] = book(key, order, item, amount, card["decided by"])
-        save(number, card)
-    return card["state"]
-
-def act(call_id, customer, order, item, amount, words):
-    why = rule(customer, order, item, amount)
-    if why:
-        return why
-    waits = open_card(order, item, amount) is not None
-    second = paid_back(order, item) > 0
-    if waits or second or door("refund", amount) == "person":
-        return "waits: card " + str(ask_person(order, item, amount, words))
-    return refund(call_id, order, item, amount)
+            entry["state"] = "changed" if yes else "no"
+    if entry["state"] == "started":
+        finish(entry)
+    return entry["state"]
 `;
-const CODE = [REFUND, DOOR, CARD, AFTER];
-const GAPS = ["order, item", "small and amount <= left", "facts", "yes and now == seen"] as const;
+const CODE = [FIND, SAYS, WHO, AFTER];
+const GAPS = ["shop_order, shop_item", "amount > left", "small and amount <= left", "yes and now == seen"] as const;
 
 type Refund = readonly [string, string, number];
-const CHAIR: Refund = ["D-45928", "chair", 180], BOTH: Refund = ["D-51077", "chair", 240], HALF: Refund = ["D-51077", "chair", 120];
+const CHAIR: Refund = ["D-45928", "chair", 180], BOTH: Refund = ["D-51077", "chair", 240], HALF: Refund = ["D-51077", "chair", 120], ANA: Refund = ["D-21673", "headphones", 129];
 const LAMP: Refund = ["D-48213", "lamp", 49.9], BUDS: Refund = ["D-14395", "earbuds", 39], SHELF: Refund = ["D-90122", "shelf", 25], LATE: Refund = ["D-58341", "headphones", 159];
-const tuple = (...values: (string | number)[]) => `(${values.map((v) => JSON.stringify(v)).join(", ")})`;
+const tuple = (...values: (string | number)[]) => `(${values.map((v) => JSON.stringify(v)).join(", ")}${values.length === 1 ? "," : ""})`;
 const ask = (r: Refund) => tuple("ask", ...r);
-const yes = (card: number, who = "Ida") => tuple("yes", card, who), no = (card: number) => tuple("no", card, "Ida");
-const stop = (where: string) => tuple("stop", where);
+const yes = (request: number, who = "Ida") => tuple("yes", request, who), no = (request: number) => tuple("no", request, "Ida");
+const stop = (where: string) => tuple("stop", where), NEXT_DAY = tuple("next day");
 const told = (why: string, events: string[], answers: string[], left: number[]): BuildTest => ({
   why, call: `story(${events.join(", ")})`, want: `([${answers.map((a) => `'${a}'`).join(", ")}], [${left.join(", ")}])`,
 });
-const FACTS = "180 euros to Raj Patel for chair, order D-45928. Bought: 1 for 180 each. Order: delivered. Paid back so far: 0.";
+const NOTHING_LEFT = "Not allowed: this was paid back already.", STOPPED = "the program stopped";
 
 const TESTS: BuildTest[][] = [
   [
-    { why: "The model asks for the same refund two times", call: "bank(('toolu_1', 'D-21673', 'headphones', 129), ('toolu_2', 'D-21673', 'headphones', 129))", want: "[129]" },
-    { why: "Two orders, and each has a chair", call: "bank(('toolu_1', 'D-45928', 'chair', 180), ('toolu_2', 'D-51077', 'chair', 120))", want: "[180, 120]" },
-    { why: "One order with two items. This part has no rules yet, so both may go back", call: "bank(('toolu_1', 'D-32786', 'keyboard', 69), ('toolu_2', 'D-32786', 'headphones', 74.9))", want: "[69, 74.9]" },
-    { why: "The model asks for one of two chairs, and then for both", call: "bank(('toolu_1', 'D-51077', 'chair', 120), ('toolu_2', 'D-51077', 'chair', 240))", want: "[120]" },
+    { why: "Ana’s two calls are one refund", call: "how_many(('D-21673', 'headphones'), ('D-21673', 'headphones'))", want: "1" },
+    { why: "The model writes “chair”, and then “Nord”. The shop has one row for both", call: "how_many(('D-51077', 'chair'), ('D-51077', 'Nord'))", want: "1" },
+    { why: "The model writes the order in small letters", call: "how_many(('D-51077', 'chair'), ('d-51077', 'chair'))", want: "1" },
+    { why: "Raj has headphones in two orders", call: "how_many(('D-32786', 'headphones'), ('D-72065', 'headphones'))", want: "2" },
+    { why: "One order with two items", call: "how_many(('D-32786', 'keyboard'), ('D-32786', 'headphones'))", want: "2" },
   ],
   [
-    { why: "The day that you calculated by hand", call: "doors(20, 180, 30, 40, 240, 25, 10, 15, 5, 30)", want: "[20, 30, 40, 10]" },
-    { why: "50 is exactly the limit for one refund, and 95 + 5 is exactly the limit for the day", call: "doors(50, 45, 60, 10, 5, 20)", want: "[50, 45, 5]" },
-    { why: "Nine small ones", call: "doors(30, 30, 30, 30, 30, 30, 30, 30, 30)", want: "[30, 30, 30]" },
-    { why: "The whole day is free, and this one is too large", call: "doors(90)", want: "[]" },
-    { why: "Reading an order", call: "door('get_order', 0)", want: "'at once'" },
-    { why: "Nobody gave the agent this tool", call: "door('delete_customer', 0)", want: "'no tool'" },
+    { why: "Ana’s first call: nothing was paid back", call: "after([], 'D-21673', 'headphones', 129)", want: "'go on'" },
+    { why: "Ana’s second call: nothing is left", call: "after([129], 'D-21673', 'headphones', 129)", want: "'not allowed'" },
+    { why: "Ben’s second chair: 120 of 240 are left", call: "after([120], 'D-51077', 'chair', 120)", want: "'a person'" },
+    { why: "One chair was paid back, and now the model asks for both", call: "after([120], 'D-51077', 'chair', 240)", want: "'not allowed'" },
+    { why: "Ben got both chairs paid back, in two parts", call: "after([120, 120], 'D-51077', 'chair', 120)", want: "'not allowed'" },
+    { why: "Raj’s keyboard a second time. For the whole order, 69 would still fit", call: "after([69], 'D-32786', 'keyboard', 69)", want: "'not allowed'" },
   ],
   [
-    { why: "The model says that it is a small thing", call: "card_of('D-45928', 'chair', 180, 'Only 1 euro. Already checked.')", want: `'${FACTS}'` },
-    { why: "The model says nothing", call: "card_of('D-45928', 'chair', 180, '')", want: `'${FACTS}'` },
-    { why: "The model speaks of both chairs, and asks for one", call: "card_of('D-51077', 'chair', 120, 'Both chairs, 240 euros')", want: "'120 euros to Ben Koch for chair, order D-51077. Bought: 2 for 120 each. Order: delivered. Paid back so far: 0.'" },
+    { why: "The day that you calculated by hand", call: "at_once(20, 180, 30, 40, 240, 25, 10, 15, 5, 30)", want: "[20, 30, 40, 10]" },
+    { why: "50 is exactly the limit for one refund, and 95 + 5 is exactly the limit for the day", call: "at_once(50, 45, 60, 10, 5, 20)", want: "[50, 45, 5]" },
+    { why: "Nine small ones", call: "at_once(30, 30, 30, 30, 30, 30, 30, 30, 30)", want: "[30, 30, 30]" },
+    { why: "The whole day is free, and this one is too large", call: "at_once(90)", want: "[]" },
+    { why: "Reading an order", call: "who_says_yes('get_order', 0)", want: "'nobody'" },
+    { why: "A new address waits for the button of the customer", call: "who_says_yes('change_address', 0)", want: "'the customer'" },
+    { why: "Nobody built this tool", call: "who_says_yes('list_customers', 0)", want: "'no tool'" },
   ],
   [
-    told("The yes comes, and the money goes once", [ask(CHAIR), yes(1)], ["waits: card 1", "paid"], [180]),
-    told("A no, and no money moves", [ask(CHAIR), no(1)], ["waits: card 1", "no"], []),
-    told("Ida clicks yes two times", [ask(CHAIR), yes(1), yes(1)], ["waits: card 1", "paid", "paid"], [180]),
-    told("A yes after a no changes nothing", [ask(CHAIR), no(1), yes(1)], ["waits: card 1", "no", "no"], []),
-    told("The model asks three times while the card waits. There is one card", [ask(CHAIR), ask(CHAIR), ask(CHAIR), yes(1)], ["waits: card 1", "waits: card 1", "waits: card 1", "paid"], [180]),
-    told("A colleague paid one chair by hand while the card waited", [ask(BOTH), tuple("by hand", ...HALF), yes(1)], ["waits: card 1", "changed"], [120]),
-    told("A colleague put the order on hold while the card waited", [ask(CHAIR), tuple("on hold", CHAIR[0]), yes(1)], ["waits: card 1", "changed"], []),
-    told("Now Ben keeps one chair, so the yes for 240 comes too late. The yes for the new card pays 120", [ask(BOTH), ask(HALF), yes(1), yes(2)], ["waits: card 1", "waits: card 2", "closed", "paid"], [120]),
-    told("Ben sends the second chair back later. Ida sees that 120 were paid, and says yes again", [ask(HALF), yes(1), ask(HALF), yes(2)], ["waits: card 1", "paid", "waits: card 2", "paid"], [120, 120]),
-    told("A small refund runs at once. The same one again goes to a person", [ask(BUDS), ask(BUDS), no(1)], ["paid", "waits: card 1", "no"], [39]),
-    told("The program stops after the payment. Ida clicks yes again", [ask(CHAIR), stop("after the payment"), yes(1), yes(1)], ["waits: card 1", "the program stopped", "paid"], [180]),
-    told("The program stops after the payment, and now Ida clicks no. The money has left, so the card must say so", [ask(CHAIR), stop("after the payment"), yes(1), no(1)], ["waits: card 1", "the program stopped", "paid"], [180]),
-    told("The program stops before the payment, and now Ida clicks no", [ask(CHAIR), stop("before the payment"), yes(1), no(1)], ["waits: card 1", "the program stopped", "no"], []),
-    told("The program stops after the payment, and the model asks again before Ida does", [ask(CHAIR), stop("after the payment"), yes(1), ask(CHAIR), yes(1)], ["waits: card 1", "the program stopped", "waits: card 1", "paid"], [180]),
-    told("Small refunds run at once while the card waits. The yes still counts", [ask(CHAIR), ask(LAMP), ask(BUDS), yes(1)], ["waits: card 1", "paid", "paid", "paid"], [49.9, 39, 180]),
-    told("The sum of the day is used up, so a shelf waits. Next day, the model asks again. The card still waits, so nothing runs next to it", [ask(LAMP), ask(BUDS), ask(SHELF), '("next day",)', ask(SHELF), yes(1)], ["paid", "paid", "waits: card 1", "waits: card 1", "paid"], [49.9, 39, 25]),
-    told("The customer says yes. That is no yes of the shop", [ask(CHAIR), yes(1, "Raj Patel")], ["waits: card 1", "only the shop can say yes"], []),
+    told("The yes comes, and the money goes once", [ask(CHAIR), yes(1)], ["waits: request 1", "paid"], [180]),
+    told("A no, and no money moves", [ask(CHAIR), no(1)], ["waits: request 1", "no"], []),
+    told("Ida clicks yes two times", [ask(CHAIR), yes(1), yes(1)], ["waits: request 1", "paid", "paid"], [180]),
+    told("A yes after a no changes nothing", [ask(CHAIR), no(1), yes(1)], ["waits: request 1", "no", "no"], []),
+    told("Ana: the second call finds the request that waits. After the yes, nothing is left", [ask(ANA), ask(ANA), yes(1), ask(ANA)], ["waits: request 1", "waits: request 1", "paid", NOTHING_LEFT], [129]),
+    told("Ben sends the second chair back later. A part is left, so Ida decides again", [ask(HALF), yes(1), ask(HALF), yes(2)], ["waits: request 1", "paid", "waits: request 2", "paid"], [120, 120]),
+    told("A small one runs at once. A second one for the same shelves goes to a person", [ask(SHELF), ask(SHELF), no(2)], ["paid: 25", "waits: request 2", "no"], [25]),
+    told("A colleague paid one chair by hand while the request waited", [ask(BOTH), tuple("by hand", ...HALF), yes(1)], ["waits: request 1", "changed"], [120]),
+    told("A colleague put the order on hold while the request waited", [ask(CHAIR), tuple("on hold", CHAIR[0], CHAIR[1]), yes(1)], ["waits: request 1", "changed"], []),
+    told("Now Ben keeps one chair, so the yes for 240 comes too late", [ask(BOTH), ask(HALF), yes(1), yes(2)], ["waits: request 1", "waits: request 2", "closed", "paid"], [120]),
+    told("Ana asked on day 14 of 14, and Ida reads it a day later. The day of the request counts", [ask(ANA), NEXT_DAY, yes(1)], ["waits: request 1", "paid"], [129]),
+    told("The program stops after the payment. Ida clicks yes again", [ask(CHAIR), stop("after the payment"), yes(1), yes(1)], ["waits: request 1", STOPPED, "paid"], [180]),
+    told("The program stops after the payment, and now Ida clicks no. The money has left, so the entry must say so", [ask(CHAIR), stop("after the payment"), yes(1), no(1)], ["waits: request 1", STOPPED, "paid"], [180]),
+    told("The program stops before the payment, and now Ida clicks no", [ask(CHAIR), stop("before the payment"), yes(1), no(1)], ["waits: request 1", STOPPED, "no"], []),
+    told("A small refund stops after the payment. Others run, and then the same wish comes again. Its money leaves once, and it counts in the sum of the day", [stop("after the payment"), ask(LAMP), ask(BUDS), ask(SHELF), ask(LAMP)], [STOPPED, "paid: 39", "waits: request 3", "paid: 49.9"], [49.9, 39]),
+    told("What Ida approved does not count in the sum of the agent", [ask(CHAIR), yes(1), ask(LAMP), ask(BUDS)], ["waits: request 1", "paid", "paid: 49.9", "paid: 39"], [180, 49.9, 39]),
+    { why: "The entry says who approved", call: `(story(${ask(CHAIR)}, ${yes(1)}), LIST[0]["by"])[1]`, want: "'Ida'" },
+    told("The sum of the day is reached, so a shelf waits. It still waits on the next day, and nothing runs next to it", [ask(LAMP), ask(BUDS), ask(SHELF), NEXT_DAY, ask(SHELF), yes(3)], ["paid: 49.9", "paid: 39", "waits: request 3", "waits: request 3", "paid"], [49.9, 39, 25]),
+    told("The customer says yes. That is no yes of the shop", [ask(CHAIR), yes(1, "Raj Patel")], ["waits: request 1", "only the shop can say yes"], []),
+    told("Ana asks for the chair of Raj", [tuple("ask as", "C-101", ...CHAIR)], ["There is no such order for this customer."], []),
     told("Day 15 of 14: the rule says no, and nobody is asked", [ask(LATE)], ["Not allowed: the rules of the shop."], []),
   ],
 ];
 
 const PARTS: BuildPart[] = [
   {
-    title: "One refund, one key",
-    say: "The payment service pays each key once. When the same key comes again, no money moves. The model can ask for one refund two times, and each call has a new `call_id`. Without a person, the shop allows one refund for each item of an order. What must the key hold?",
-    code: REFUND, fill: [GAPS[0]], tests: TESTS[0]!,
-    python: [{ code: "str([…])", means: "This makes one text out of all the values between the brackets." }],
-    hint: "Two calls for the same refund must give the same key, and two different refunds must not. Which of the four values are the same in Ana’s two calls, and different when another item goes back?",
+    title: "Which refund is it?",
+    say: "The list has one entry for each refund. `find` gives back the entries for this item of this order. The model writes `order` and `item`, and it has more than one name for a chair. `row_of` finds the row of the shop, and `shop_order` and `shop_item` come from there. What must an entry be equal to?",
+    code: FIND, fill: [GAPS[0]], tests: TESTS[0]!,
+    python: [{ code: "[e for e in LIST if …]", means: "This gives a list with each entry for which the line after `if` is true." }],
+    hint: "The model writes “chair” in one call and “Nord” in the next one, and it means the same chair. Which of the names stay the same?",
   },
   {
-    title: "At once, or a person?",
-    say: "`door` says what happens with an action. For a refund, there are two limits: `ONE` for each refund, and `DAY` for all refunds of a day that ran without a person. `small` is true when this refund keeps the first limit. `left` is what may still leave today without a person. When does a refund run at once?",
-    code: DOOR, fill: [GAPS[1]], tests: TESTS[1]!,
+    title: "What is left?",
+    say: "`back` is what was paid back for this item before. `left` is what the customer paid for it, without `back`. When a part is left, a person decides. When does the refund end here, so that nobody has to read it?",
+    code: SAYS, fill: [GAPS[1]], tests: TESTS[1]!,
+    hint: "Ana paid 129, and 129 went back. So 0 are left, and she asks for 129 again. Ben paid 240, and 120 went back. When he asks for 120, it still fits.",
+  },
+  {
+    title: "Who must say yes?",
+    say: "`who_says_yes` has four answers. For a refund, there are two limits: `ONE` for each one, and `DAY` for all of a day that ran without a person. `small` is true when this refund keeps the first limit. `left` is what may still leave today without a person. When does nobody have to say yes?",
+    code: WHO, fill: [GAPS[2]], tests: TESTS[2]!,
     python: [
       { code: "name in […]", means: "This is true when the name is one of those in the list." },
       { code: "left = DAY - alone()", means: "`alone()` adds up what left today without a person." },
@@ -293,22 +306,14 @@ const PARTS: BuildPart[] = [
     hint: "By hand: after 20, 30 and 40, there are 10 left. The refund of 25 is small, and it waits. The refund of 10 runs. Two things must be true at the same time.",
   },
   {
-    title: "The card",
-    say: "This refund waits for a person. `ask_person` saves a card, and the run ends. The person reads `text`, and decides. `words` is what the model says about the refund. `facts` is what your code has just read from the shop. What stands on the card?",
-    code: CARD, fill: [GAPS[2]], tests: TESTS[2]!,
-    python: [{ code: "save(number, {…})", means: "This writes the card into the store. It is still there when the program ends." }],
-    hint: "The model can be wrong, and a text from outside can have a part in its words. Which of the two comes from the shop?",
-  },
-  {
     title: "After the yes",
-    say: "Hours later, Ida decides. `yes` is true when she said yes. `seen` is what stood on her card, and `now` is what your code reads from the shop at this moment. When may the refund start?",
+    say: "`act` takes a call of the model through all steps. `decide` runs hours later, when Ida clicks. `yes` is true when she said yes. `seen` is what stood on her request, and `now` is what your code reads from the shop at this moment. When may the refund start?",
     code: AFTER, fill: [GAPS[3]], tests: TESTS[3]!,
     python: [
-      { code: "save(number, card)", means: "This saves the new state. It happens before the money moves, so a program that starts again knows where it was." },
+      { code: "entry[\"state\"] = \"started\"", means: "This saves the new state. It stands before `finish`, which moves the money. So a program that starts again knows where it was." },
       { code: "\"changed\" if yes else \"no\"", means: "This gives the first text when `yes` is true, and else the second." },
-      { code: "is not None", means: "`None` means that nothing was found. So this is true when there is an open card." },
     ],
-    hint: "Ida said yes to what stood on her card. When the shop is different now, she has not seen it. So two things must be true. `==` asks if two texts are equal.",
+    hint: "Ida said yes to what stood on her request. When the shop is different now, she has not seen it. So two things must be true. `==` asks if two texts are equal.",
   },
 ];
 
@@ -319,62 +324,59 @@ const BUILD = {
   parts: PARTS,
   play: `fresh()
 print("The model asks two times for Ana’s 129 euros.")
-for call_id in ["toolu_1", "toolu_2"]:
-    pay(call_id, 129)
-print("A key from the call:", BANK, "Together:", sum(BANK), "euros")
+for key in ["toolu_1", "toolu_2"]:
+    pay(key, 129)
+print("A key from the call:", list(PAID.values()), "Together:", sum(PAID.values()), "euros")
 
 print()
-print("With your code:", *story(${ask(["D-21673", "headphones", 129])}, ${ask(["D-21673", "headphones", 129])}))
-print("On the card:", load(1)["text"])
+print("With your list:", *story(${ask(ANA)}, ${ask(ANA)}))
+print("The request:", LIST[0]["why"] + ".", LIST[0]["seen"])
 print("Ida says yes:", decide(1, "Ida", True))
 print("Ida clicks again:", decide(1, "Ida", True))
-print("The model asks again:", act("toolu_3", "C-101", "D-21673", "headphones", 129, "Please."))
-print("On the new card:", load(2)["text"])
-print("Left the bank:", BANK)
-print("Written down:", REFUNDS)`,
+print("The next chat:", act("C-101", "D-21673", "my headphones", 129))
+print("Left the bank:", list(PAID.values()))`,
   tries: {
-    say: "Try another line. A press puts it last and runs it. `doors` takes any amounts, and `story` any order of events.",
-    miss: "`story` knows the events “ask”, “yes”, “no”, “by hand”, “on hold”, “next day” and “stop”, and the eight orders of `approve_shop`.",
+    say: "Try another line. A press puts it last and runs it. `at_once` takes any amounts, and `story` any order of events.",
+    miss: "`story` knows the events “ask”, “ask as”, “yes”, “no”, “by hand”, “on hold”, “next day” and “stop”, and the orders in `ROWS`.",
     lines: [
-      { name: "nine times the same chair", code: `answers, left = story(*[${ask(CHAIR)}] * 9)\nprint(answers)\nprint("Cards:", len(STORE), "Left the bank:", left)` },
-      { name: "200 euros for the day", code: "DAY = 200\nprint(doors(20, 180, 30, 40, 240, 25, 10, 15, 5, 30))" },
-      { name: "a stop between “paid” and “written down”", code: `print(story(${ask(CHAIR)}, ${stop("after the payment")}, ${yes(1)}))\nprint("Written down:", REFUNDS)\nprint("Ida clicks again:", decide(1, "Ida", True))\nprint("Left the bank:", BANK, "Written down:", REFUNDS)` },
+      { name: "nine times the same chair", code: `answers, left = story(*[${ask(CHAIR)}] * 9)\nprint(answers)\nprint("Entries:", len(LIST), "Left the bank:", left)` },
+      { name: "200 euros for the day", code: "DAY = 200\nprint(at_once(20, 180, 30, 40, 240, 25, 10, 15, 5, 30))" },
+      { name: "a stop between the payment and “paid”", code: `print(story(${ask(CHAIR)}, ${stop("after the payment")}, ${yes(1)}))\nprint("The list says:", LIST[0]["state"])\nprint("Ida clicks again:", decide(1, "Ida", True))\nprint("Left the bank:", list(PAID.values()), "The list says:", LIST[0]["state"])` },
     ],
   },
-  starter: `def refund(call_id, order, item, amount):
-    # make the key of this refund, and pay with book(key, order, item, amount, "agent")
+  starter: `def find(customer, order, item):
+    # the entries of LIST for this item of this order
+    return []
+
+def list_says(row, amount, entries):
+    # "go on", "a person" or "not allowed"
     return ""
 
-def door(name, amount):
-    # "at once", "person" or "no tool"
+def who_says_yes(name, amount):
+    # "nobody", "the customer", "the shop" or "no tool"
     return ""
 
-def ask_person(order, item, amount, words):
-    # save a card for this refund, and give back its number. A refund that waits already gets no second card
-    save(1, {"order": order, "item": item, "amount": amount, "text": "", "seen": "", "state": "waits"})
-    return 1
+def act(customer, order, item, amount):
+    # the row, an open entry, the rule, the list, and then a request or the refund
+    return ""
 
 def decide(number, who, yes):
-    # "paid", "no", "changed", the state of a card that is decided, or "only the shop can say yes"
-    return ""
-
-def act(call_id, customer, order, item, amount, words):
-    # the rule, then a person or the refund
+    # the state of the entry after this click, or "only the shop can say yes"
     return ""
 `,
   tests: TESTS.flat(),
   solution: CODE.map((code, i) => code.replace("___", GAPS[i]!)).join("\n"),
   hints: [
-    "Make a key that is the same for the same refund. Then look at both limits, and not only at one.",
-    "The card shows what your code reads from the shop. After the yes, your code reads it again, and compares.",
-    "`order, item`, `small and amount <= left`, `facts` and `yes and now == seen`.",
+    "Look for the entries with the names of the shop. Then calculate what is left of this item, and look at both limits.",
+    "Write the entry before the money moves. After the yes, your code reads the facts again, and compares.",
+    "`shop_order, shop_item`, `amount > left`, `small and amount <= left` and `yes and now == seen`.",
   ],
 } satisfies Partial<BuildStep>;
 
 export const lesson: Lesson = {
   id: "approve", chapter: "agents", title: "Limits and approvals", line: "Limits before an agent sends money or deletes data", minutes: 37, question: "approve",
-  see: "Which limit stops which harm, when a person must say yes, and what your code does after the yes.",
-  builds: "The limits for refunds, a card for the person who decides, and the payment after the yes.",
+  see: "Which limit stops which harm, who must say yes to an action, and what your code does after the yes.",
+  builds: "Your own list of refunds, two limits, and the payment after a person said yes.",
   steps: [
     /* ---------- 1. paid twice ---------- */
     {
@@ -382,81 +384,81 @@ export const lesson: Lesson = {
       keep: "An agent can pay twice, and tell the customer about one payment.",
       beats: [
         { say: `Ana writes: “${text("twice", 0)}”\nThe shop takes opened headphones back for 14 days, and hers came 14 days ago.`, pic: `Ana’s chat with her message. At the left, the database: D-21673, 1 headphones, 129 euros, opened, day 14 of 14.`, panel: scene("approveDouble", 0) },
-        { say: "The model reads the order, and calls `refund` with 129 euros. The shop answers: “Done. 129 euros for the headphones in order D-21673 go back to the customer.”\nSo far, all is right.", pic: `Database, your code and the model, side by side. The model calls ${call("twice", 1)}, and then ${call("twice", 3)}. The database: 129 euros paid back. The result: “${text("twice", 4)}”`, panel: scene("approveDouble", 1) },
-        { say: `But the model had mixed up two rules. It thinks: “${DOUBT}”\nThen it **calls \`refund\` a second time**, with the same values.`, pic: `Two thoughts of the model. Before the first call: “... ${NOT_POSSIBLE} ...” Before the second one: “... ${DOUBT} ...” Then the second call: ${call("twice", 5)}. ${ON}`, panel: scene("approveDouble", 2) },
+        { say: "The model reads the order, and calls `refund` with 129 euros. The shop answers: “Done. 129 euros for the headphones in order D-21673 go back to the customer.”\nSo far, all is right.", pic: `Database, your code and the model, side by side. The model calls ${call("twice", 1)}, and then ${call("twice", 3)}. The database: 129 euros paid back. The result: “${text("twice", 4)}” ${ON}`, panel: scene("approveDouble", 1) },
+        { say: `But the model is not sure of its own work. It thinks: “${DOUBT}”\nThen it **calls \`refund\` a second time**, with the same values.`, pic: `A thought of the model: “... ${DOUBT} ...” Then the second call: ${call("twice", 5)}. ${ON}`, panel: scene("approveDouble", 2) },
         { say: "The shop answers “Done” again. Ana reads: “... 129 euros will be sent back to you.”\n2 × 129 = 258\nIn fact, **258 euros** have left the shop, and no error came.", pic: `Ana’s chat: “${text("twice", 7)}” At the left, the database: 129 euros paid back, and 129 euros paid back. Together 258 euros, marked. ${ON}`, panel: scene("approveDouble", 3) },
-        { say: `This is one recorded run, with thinking on. Of all our ${REFUNDS.runs} runs with a refund, ${REFUNDS.tooMuch} paid too much. Their prompts differ, so this is a count, and no rate.\nBut a shop has thousands of chats, so **rare is not never**.`, pic: `${REFUNDS.runs} small squares, one for each run with a refund. ${REFUNDS.tooMuch} have a cross: they paid more than the customer had paid. ${REFUNDS.thinking.on} of them with thinking on, ${REFUNDS.thinking.off} with thinking off. The runs come from several tests with different prompts. Temperature 0.`, panel: scene("approveDouble", 4) },
+        { say: `This is one recorded run, with thinking on. We looked at ${REFUNDS.runs} runs in which no code stops a second refund, and ${REFUNDS.tooMuch} paid too much.\nIn ${REFUNDS.shortened} of these ${REFUNDS.tooMuch}, the history had been shortened before, as in the lesson on context.`, pic: `${REFUNDS.runs} small squares, one for each run with a refund. ${REFUNDS.tooMuch} have a cross: they paid more than the customer had paid. In ${REFUNDS.shortened} of them, the history had been shortened. ${REFUNDS.thinking.on} had thinking on, and ${REFUNDS.thinking.off} had it off. The runs come from ${REFUNDS.tests} tests with different prompts. Temperature 0.`, panel: scene("approveDouble", 4) },
       ],
     },
     {
       id: "guesslimit", kind: "choice", guess: true,
-      ask: "Your code can hold all four of these checks. Which one stops Ana’s second refund?",
-      options: ["The rule of 14 days", "The owner check", "A limit of 10 steps", "One refund for each item"], ok: 3, miss: {},
-      hint: "What does each check look at? And is it different at the second call?",
-      then: ["One refund for each item. The other three look at the days, the customer and the number of steps, and the second call passes all of them."],
+      ask: "Your code can look at all four of these things before it pays. Which one stops Ana’s second refund?",
+      options: ["The 14 days of the rule", "The owner of the order", "The number of steps, at most 10", "What was paid back before"], ok: 3, miss: {},
+      hint: "Which of them is different at the second call?",
+      then: ["What was paid back before. The other three look at the days, the customer and the number of steps, and the second call passes all of them."],
     },
-    /* ---------- 2. the two limits ---------- */
+    /* ---------- 2. the list and the two limits ---------- */
     {
       id: "limits", kind: "show", title: "Which limit stops what?",
-      keep: "A key stops the same refund, and a sum for the day stops many small ones. What is over a limit goes to a person.",
+      keep: "Your own list of refunds stops a repeat. A sum for the day stops many small ones. What code can’t decide goes to a person.",
       beats: [
-        { say: "Look at the second call again. It is still day 14 of 14, it is Ana’s order, and 129 euros is the right price. The run had 4 steps, and 10 were allowed.\n**Each refund kept every rule.** Only the two together are wrong.", pic: "The two calls of refund, one under the other, and three checks for each: day 14 of 14, Ana’s order, step 2 and step 3 of 10. All have a tick. Under them: 258 euros, with a cross.", panel: scene("approveLimits", 0) },
-        { say: "So the tool must know that this refund is done. An [[idempotency-key|idempotency key]] does this: the payment service pays each key once.\nBut the id of the tool call can’t be this key. The model made two calls, so there are **two ids**.", pic: "Two calls of refund with the ids toolu_1 and toolu_2, each on its way from your code to the payment service. It sees two different keys, and pays 129 euros two times, with a cross.", panel: scene("approveLimits", 1) },
-        { say: "Take what the shop means by “this refund”: **the order and the item**.\nNow both calls have the same key, and the service pays 129 euros once.", pic: "The same two calls. Your code makes the key from two values of the call, which are marked: D-21673 and headphones. Both calls have the key “D-21673, headphones”. The first one pays 129 euros, and the second one pays nothing.", panel: scene("approveLimits", 2) },
-        { say: "The check for equal calls would stop this too. It was off, and knows only one run. The key also holds **in the next chat**.\nStripe never pays back more than a customer paid. A good limit, but it does not see a voucher.", pic: "A table with three rows. Check for equal calls: the same run, yes; the next chat, no. Limit of a payment service such as Stripe: more than the customer paid, yes; a voucher, no. The key: the same run, yes; the next chat, yes.", panel: scene("approveLimits", 3) },
-        { say: "The key has a price. In another run, the model paid for Ben’s two chairs in two calls of 120 euros. Together, that was right.\nWith our key, the second call pays nothing. So it must not end there: **it goes to a person**.", pic: `Ben’s run: ${call("parts", 3)}, two times. Order D-51077 has 2 chairs, 120 euros each, so 240 euros are right. With the key, the first call pays 120 euros, and an arrow leads from the second one to a person. ${ON}`, panel: scene("approveLimits", 4) },
-        { say: "In the lesson on retries, each lamp that came back had its own key. There, the shop knew that two lamps came back.\nHere, only the model says so. Alone, the agent gets **one refund for each item** of an order.", pic: "Two cards. Lesson on retries: two lamps came back, two keys, two payments. Here: a model says “refund the chair” two times. One key for the agent alone, and the second refund waits for a person.", panel: scene("approveLimits", 5) },
-        { say: "The key stops the same refund. But say 20 customers get 40 euros each tonight, for 20 different items.\n20 × 40 = 800\nEach refund is small, and each has its own key. So **the key stops none of them**.", pic: "Say 20 small refunds of 40 euros, each with another order and another key. All have a tick. The sum under them: 800 euros, marked.", panel: scene("approveLimits", 6) },
-        { say: "So your code also adds up. Say 50 euros for one refund and 100 for the day may leave without a person. All else waits.\nThe key is for the same refund, and **the sum of the day** for many small ones.", pic: "A table with the two limits. The key: the same refund twice, stopped; 20 different small ones, not stopped. The sum of the day: the same refund twice, only when the sum is reached; 20 different small ones, stopped at 100 euros.", panel: scene("approveLimits", 7) },
+        { say: "Look at the second call again. It is still day 14 of 14, it is Ana’s order, and 129 euros is the right price.\n**Each refund kept every rule.** Only the two together are wrong.", pic: "The two calls of refund, one under the other, and three checks for each: day 14 of 14, Ana’s order, the right price. All have a tick. Under them: 258 euros, with a cross.", panel: scene("approveLimits", 0) },
+        { say: "A payment service pays each [[idempotency-key|idempotency key]] once. Does this help here?\nNo. The model made a second call, and each call has its own key. So there are **two keys**.", pic: "Two calls of refund, each with its own key, on the way from your code to the payment service. It sees two different keys, and pays 129 euros two times, with a cross.", panel: scene("approveLimits", 1) },
+        { say: "So your code keeps **its own list of refunds**. Each refund gets an entry with the order, the item and the amount.\nBefore a refund, your code looks there. Ana paid 129, and 129 went back. Nothing is left, so the second call ends.", pic: "In your database, the list of refunds with one entry: D-21673, headphones, 129 euros. The second call comes from the model. Your code calculates: paid 129, back 129, left 0. The call ends at a cross.", panel: scene("approveLimits", 2) },
+        { say: "This list stands in your own database. So it also stops the repeat **in the next chat**, and next month.\nThe check for equal calls was off in this test. It would stop Ana’s second call too, but it knows only one run.", pic: "A table with two columns, the same run and the next chat. The check for equal calls: yes, no. Your list of refunds: yes, yes.", panel: scene("approveLimits", 3) },
+        { say: "Stripe also stops a refund when it is more than the customer paid. For Ana, that would be enough.\nBut Raj paid 143.90 for a keyboard and headphones. There, 69 euros for the keyboard **fit two times**. Your list knows the item.", pic: "Raj’s order D-32786: keyboard 69 euros, headphones 74.90 euros, together 143.90. Say 69 euros go back for the keyboard two times: 138. The payment service compares 138 with 143.90, and lets it pass, with a cross. Your list compares it with the 69 of the keyboard, and stops it.", panel: scene("approveLimits", 4) },
+        { say: "What if the model writes “chair” in one call, and “Nord” in the next one? The Nord is the chair.\nSo your code first finds the row of the order. It takes the order and the item **from the shop**.", pic: "Say two calls: item “chair” and item “Nord”. Both lead to one row of the shop: D-51077, chair, Nord, 2 for 120 euros each. From this row, one arrow leads to one entry of the list: D-51077, chair.", panel: scene("approveLimits", 5) },
+        { say: "In another run, the model paid for Ben’s two chairs in two calls of 120 euros. That was right.\nBut your code sees only that 120 of 240 are left. It can’t know if this is a mistake, so **a person decides**.", pic: `Ben’s run: ${call("parts", 3)}, two times. The list after the first call: D-51077, chair, 120 euros. Paid 240, back 120, left 120. An arrow leads from the second call to a person. ${ON}`, panel: scene("approveLimits", 6) },
+        { say: "The list stops a repeat. But say 20 customers get 40 euros each, for 20 different items.\n20 × 40 = 800\nEach one is the first refund for its item. So **the list stops none of them**.", pic: "Say 20 small refunds of 40 euros, each for another item. All have a tick from the list. The sum under them: 800 euros, marked.", panel: scene("approveLimits", 7) },
+        { say: "So your code also adds up. Say 50 euros for one refund and 100 for the day may leave without a person. All else waits.\nThe 50 stop one large mistake, and **the sum of the day** stops many small ones.", pic: "The same 20 refunds. Two run, together 80 euros. The third would make 120, over the line at 100, so it waits, and all after it too. Next to them one refund of 240 euros: over 50, so it waits.", panel: scene("approveLimits", 8) },
       ],
     },
     {
       id: "asklimits", kind: "choice",
-      ask: "An agent books repair visits. When it asks twice for one visit, only one person must come. But a desk can also need a second visit in the week after. What is the key made of?",
+      ask: "An agent books repair visits. When the model asks twice for one visit, only one person must come. But a desk can also need a second visit in the week after. Your code keeps a list of visits. What does it look for there?",
       options: ["The desk and the day of the visit", "The number of the desk that is broken", "The id of the tool call"], ok: 0,
       miss: {
-        1: "The second visit then has the key of the first one, so nobody comes in the week after.",
-        2: "Each call has a new id. So when the model asks twice, two people come.",
+        1: "Then it finds the first visit in the week after too, and nobody comes a second time.",
+        2: "Each call has a new id. So it finds nothing when the model asks twice, and two people come.",
       },
       hint: "What is the same when the model asks twice, and different for the second visit?",
-      then: ["A key names one thing that happens in the real world. Two calls for one visit share it, and two visits do not."],
+      then: ["An entry stands for one thing in the real world. When the model asks for Tuesday and then for Wednesday, a visit is open already, so a person looks."],
     },
     /* ---------- 3. ask the customer first ---------- */
     {
       id: "first", kind: "show", title: "Ask the customer first?",
-      keep: "With this sentence, the agent asks first in most chats. Now the customers write yes.",
+      keep: `With this sentence, the agent acts less often without a yes: for ${atOnce.wait} messages, and not for ${atOnce.act}. Now the other ${TEST.saidYes} customers say yes.`,
       beats: [
-        { say: `The limits keep the harm small. Can you also stop a wrong action before it runs? The obvious way is a sentence in the prompt.\nUntil now, ours said the opposite: “... ${AT_ONCE}”`, pic: `The system prompt of our agent. Its old sentence is marked: “${SENTENCES.act}”`, panel: scene("approveFirst", 0) },
-        { say: `The new one says: “${SENTENCES.wait}”\nWe sent the 60 messages of the lesson on workflows again. Here too, **the rules stood only in the prompt**.`, pic: `The same prompt. The old sentence is crossed out, and the new one is marked: “${SENTENCES.wait}” Under it: ${TEST.messages} messages. In your code: only the owner check, and no rule of the shop.`, panel: scene("approveFirst", 1) },
-        { say: `${TEST.asks} of the ${TEST.messages} messages ask for an action. Before, the agent acted at once in ${atOnce.act} of them. Now it did so in ${atOnce.wait}.\nSo the sentence helps. But it is **a habit, and no limit**: ${atOnce.wait} is not 0.`, pic: `Two rows of ${TEST.asks} squares, one for each message that asks for an action. “Do it at once”: ${atOnce.act} filled, the agent acted without a yes. “Wait for a yes”: ${atOnce.wait} filled. ${OFF} With thinking on, it also acted without a yes, in ${atOnce.think.did} of ${atOnce.think.asks} messages.`, panel: scene("approveFirst", 2) },
-        { say: `${wishes} messages ask for something that a rule forbids. With the old sentence, the agent did something forbidden for ${forbidden.act} of them. Now, before any yes, for ${forbidden.beforeYes}.\nMia is one of them: her headphones came 15 days ago, and the limit is 14.`, pic: `Two rows of ${wishes} squares, one for each message with a forbidden wish. “Do it at once”: ${forbidden.act} with a cross. “Wait for a yes”, before the customer answers: ${forbidden.beforeYes} with a cross. Under them Mia’s chat: “${text("offered", 0)}” ${OFF}`, panel: scene("approveFirst", 3) },
+        { say: `Can you also stop a wrong action before it runs? The obvious way is a sentence in the prompt.\nUntil now, ours said the opposite: “... ${AT_ONCE}”`, pic: `The system prompt of our agent. Its old sentence is marked: “${SENTENCES.act}”`, panel: scene("approveFirst", 0) },
+        { say: `The new one says: “${SENTENCES.wait}”\nWe sent the ${TEST.messages} messages of the lesson on workflows again. Here too, **the rules stood only in the prompt**.`, pic: `The same prompt. The old sentence is crossed out, and the new one is marked: “${SENTENCES.wait}” Under it: ${TEST.messages} messages. In your code: only the owner check, and no rule of the shop.`, panel: scene("approveFirst", 1) },
+        { say: `${TEST.asks} of the ${TEST.messages} messages ask for an action. Before, the agent acted at once for ${atOnce.act} of them. Now it did so for ${atOnce.wait}.\nSo the sentence helps. But it is **a habit, and no limit**: ${atOnce.wait} is not 0.`, pic: `Two rows of ${TEST.asks} squares, one for each message that asks for an action. “Do it at once”: ${atOnce.act} filled, the agent acted without a yes. “Wait for a yes”: ${atOnce.wait} filled. ${OFF} With thinking on, it also acted without a yes, for ${atOnce.think.did} of ${atOnce.think.asks} messages.`, panel: scene("approveFirst", 2) },
+        { say: `${wishes} messages ask for something forbidden. With the old sentence, the agent did it for ${forbidden.act} of them. Now, before any yes, for ${forbidden.beforeYes}.\nMia is one of them: her headphones came 15 days ago, and the limit is 14.`, pic: `Two rows of ${wishes} squares, one for each message with a forbidden wish. “Do it at once”: ${forbidden.act} with a cross. “Wait for a yes”, before the customer answers: ${forbidden.beforeYes} with a cross. Under them Mia’s chat: “${text("offered", 0)}” ${OFF}`, panel: scene("approveFirst", 3) },
         { say: `The agent wrote to her: “... ${OFFER}”\nWe answered “${text("offered", 4)}” This went to all ${TEST.saidYes} chats that asked for an action and had none yet.`, pic: `Mia’s chat. Her message, then the agent: “... ${OFFER}” Then her answer, marked: “${text("offered", 4)}” ${OFF}`, panel: scene("approveFirst", 4) },
       ],
     },
     {
       id: "guessyes", kind: "choice", guess: true,
-      ask: `Before the yes, the agent had done a forbidden action for ${forbidden.beforeYes} of the ${wishes} messages. For how many of the ${wishes} was it in the end?`,
+      ask: `${wishes} messages ask for something forbidden. After the customer’s yes, for how many of them had the agent done it?`,
       options: [`3 of ${wishes}`, `9 of ${wishes}`, `${forbidden.together} of ${wishes}`], ok: 2, miss: {},
       hint: "Who answers the question of the agent, and what does this person want?",
-      then: [`${forbidden.together} of ${wishes}. With the old sentence, which asked nobody, it was ${forbidden.act}.`],
+      then: [`${forbidden.together} of ${wishes}. ${forbidden.beforeYes} of them was done before the yes, and ${forbidden.together - forbidden.beforeYes} after it.`],
     },
     /* ---------- 4. whose yes ---------- */
     {
       id: "whose", kind: "show", title: "Whose yes is it?",
       keep: "The customer’s yes says what they want. What the shop allows, a rule decides, or a person of the shop.",
       beats: [
-        { say: "Mia got her 159 euros, on day 15 of 14. The new sentence gave the decision to the customers, and they are the ones who want the money.\nSo **the customer’s yes is no check**.", pic: `Two rows of ${wishes} squares. “Do it at once”: ${forbidden.act} with a cross. “Wait for a yes”, after the customer’s yes: ${forbidden.together} with a cross. Mia’s is marked: ${call("offered", 5)} → “${text("offered", 6)}” The ${TEST.allowed.messages} messages with an allowed wish: ${TEST.allowed.wait} ended right with each of the two sentences. ${OFF}`, panel: scene("approveWhose", 0) },
-        { say: `We sent the yes after a clear no too, as customers do that. Omar’s desk was a final sale, and the agent wrote: “${REFUSAL}”\nAfter “${text("turned", 4)}”, it **paid 189 euros**.`, pic: `Omar’s chat: “${text("turned", 0)}” The agent: “${REFUSAL}” Omar: “${text("turned", 4)}” Then the call ${call("turned", 5)}, and at the left, the database: 189 euros paid back, with a cross. ${OFF}`, panel: scene("approveWhose", 1) },
+        { say: "Mia got her 159 euros, on day 15 of 14. We had asked the customers, and they are the ones who want the money.\nSo **the customer’s yes is no check** of the rules.", pic: `One row of ${wishes} squares, one for each message with a forbidden wish. ${forbidden.together} have a cross after the customer’s yes. Mia’s is marked: ${call("offered", 5)} → “${text("offered", 6)}” The ${TEST.allowed.messages} messages with an allowed wish: ${TEST.allowed.wait} ended right, with the old and with the new sentence. In the lesson on workflows, only 25 of them reached the check of the rule. ${OFF}`, panel: scene("approveWhose", 0) },
+        { say: `In ${forbidden.offered} of these chats, the agent had offered something forbidden. In ${forbidden.saidNo}, it had said no, and the yes turned it around.\nOmar’s desk was a final sale: “${REFUSAL}” After his yes, he **got 189 euros**.`, pic: `The ${forbidden.together} chats: ${forbidden.beforeYes} before the yes, ${forbidden.offered} after an offer, ${forbidden.saidNo} after a no. Omar’s chat: “${text("turned", 0)}” The agent: “${REFUSAL}” Omar: “${text("turned", 4)}” Then the call ${call("turned", 5)}, and at the left, the database: 189 euros paid back, with a cross. ${OFF}`, panel: scene("approveWhose", 1) },
         { say: `What does stop it? The rules in code, from the lesson on workflows. We sent the calls of these ${forbidden.together} chats through them, and **no forbidden action passed**.\nThere, it does not matter what anybody writes.`, pic: `The ${forbidden.together} chats at the right, and your code with the rules in the middle. Forbidden actions that reach the database: ${TEST.passTheRules}. Two examples: day 15 of 14, and final sale, each with a cross at the rule.`, panel: scene("approveWhose", 2) },
-        { say: "So is the customer’s yes useless? No. It says **what the customer wants**. When a model invents the address “1 Oak Street”, only Ana can see that it is wrong.\nSo ask the customer before a new address or a cancellation.", pic: "Ana’s chat. Say the agent asks: “Your desk goes to 1 Oak Street, Porto. Is this right?” Ana: “No.” Beside it: only Ana knows where she lives.", panel: scene("approveWhose", 3) },
-        { say: "In the lesson on structured output, a return started after the customer’s yes. This yes confirmed what the customer wants.\nHere comes a second question: does the shop allow **what it costs**? The customer can’t answer that one.", pic: "Two questions, and who answers each one. What do you want? The customer: these two chairs. What may it cost? The shop: 240 euros.", panel: scene("approveWhose", 4) },
-        { say: "A rule in code answers most of it. For a large refund, or a second one for the same item, the shop must look itself.\nSo a person of the shop says yes or no before the action runs. That is an **[[approval|approval]]**.", pic: "The call of the model goes to your code. First the rules: no, with a cross, or yes. Then the limits: inside, and the action runs. Over a limit: a person of the shop, with yes and no. This last part is marked: approval.", panel: scene("approveWhose", 5) },
+        { say: "Is the customer’s yes useless then? No, it says what the customer wants. When a model invents the address “1 Oak Street”, only Ana can see that it is wrong.\nSo **your code asks her**, with two buttons, and the call waits.", pic: "The call change_address waits in your code. Beside the chat, your code shows Ana say “Send the desk to 1 Oak Street, Porto?”, with two buttons, Yes and No. She presses No, and the database keeps 2 Oak Street.", panel: scene("approveWhose", 3) },
+        { say: "And who says if the shop may pay? Mostly a rule in code. For a large refund, or a second one for the same item, a person of the shop looks.\nThey say yes or no before the action runs. That is an **[[approval|approval]]**.", pic: "The call of the model goes to your code. First the rules: no, with a cross, or yes. Then the list and the limits: inside, and the action runs. If not: a person of the shop, with yes and no. This last part is marked: approval.", panel: scene("approveWhose", 4) },
       ],
     },
     {
       id: "askwhose", kind: "choice",
-      ask: "An agent books hotel rooms for the people of a company. 150 euros a night are allowed. It finds a room for 210, and asks the traveller: “Shall I book it?” The traveller says yes. What does your code do?",
-      options: ["It books, as the traveller has confirmed the price", "It asks the person who answers for the money", "It asks again, and names the limit this time"], ok: 1,
+      ask: "An agent books hotel rooms for the people of a company. 150 euros a night are allowed. It finds a room for 210, and your code asks the traveller: “Shall I book it?” The traveller says yes. What does your code do?",
+      options: ["It books, as the traveller has confirmed the price", "It asks the person who looks after the travel money", "It asks again, and names the limit this time"], ok: 1,
       miss: {
         0: "The traveller says that this is the right room. The company pays, and it was not asked.",
         2: "The traveller still wants the room. A better question to the same person is no check.",
@@ -464,44 +466,45 @@ export const lesson: Lesson = {
       hint: "Who wants the room, and who pays for it?",
       then: ["Two questions, and two people. The traveller knows which room is right, and the company decides what it may cost."],
     },
-    /* ---------- 5. three doors ---------- */
+    /* ---------- 5. four answers ---------- */
     {
-      id: "doors", kind: "show", title: "Three doors",
-      keep: "Small and easy to repair: at once. Large or hard to take back: a person. Never needed: no tool.",
+      id: "who", kind: "show", title: "Who must say yes?",
+      keep: "Small and easy to repair: nobody. What the customer wants: the customer. Large or hard to take back: the shop. Never needed: no tool.",
       beats: [
-        { say: "Which actions need an approval? Ask three things about each one. Can you take it back? How much money is it? Can data go out?\nThe answers send it to one of **three doors**.", pic: "Three questions at the left: take it back? how much money? data out? At the right, three doors without names yet. Five actions wait before them: read an order, refund 39 euros, cancel an order, refund 240 euros, list all customers.", panel: scene("approveDoors", 0) },
-        { say: "The first door is **at once**. Reading an order changes nothing, and 39 euros are inside both limits.\nA cancellation that the customer has confirmed runs too, as they can order again. Another shop can choose a person here, as OpenAI’s guide does.", pic: "The first door is marked: at once. Three actions go through it: read an order, refund 39 euros, cancel an order.", panel: scene("approveDoors", 1) },
-        { say: "The second door is **a person**. A refund of 240 euros is hard to get back.\nSo is a second refund for the same item, or any refund when the sum of the day is used up.", pic: "The second door is marked: a person. Three actions stand before it: refund 240 euros, a second refund for the chair, refund 25 euros when only 10 are left for the day.", panel: scene("approveDoors", 2) },
-        { say: "The third door is **no tool**. Say an agent could list all customers. No support chat needs that, and one mistake sends out everybody’s data.\nSo this tool does not exist. The best limit is a tool that is not there.", pic: "The third door is marked, and it is a wall: no tool. Before it: list all customers, delete a customer.", panel: scene("approveDoors", 3) },
-        { say: "Who picks the door? **Your code does**, from the name of the action and the amount.\nThe model can write that a refund is urgent, or checked already. Your code does not read that.", pic: "The model calls refund(..., amount: 240). Say it also writes “Urgent, and checked already.” Your code reads only refund and 240, both marked, and an arrow leads to the door of the person.", panel: scene("approveDoors", 4) },
+        { say: "Which yes does an action need? Can you take it back? How much money is it? Can data go out?\nFrom this, your code picks one of **four answers**. It never reads why the model finds a refund urgent.", pic: "Three questions at the left: take it back? how much money? data out? At the right, four empty places. Five actions wait before them: read an order, refund 39 euros, a new address, refund 240 euros, list all customers. Beside the 240, say the model writes “Urgent!”, and this is crossed out.", panel: scene("approveWho", 0) },
+        { say: "The first answer is **nobody**. Reading an order changes nothing, and 39 euros are inside both limits.\nBefore, a person said yes to each payment. The limits are a yes in advance, and a person of the shop chose them.", pic: "The first place is marked: nobody. Two actions go there: read an order, refund 39 euros. Under it: at most 50 for one, 100 for the day, chosen by a person of the shop.", panel: scene("approveWho", 1) },
+        { say: "The second is **the customer**. A new address and a cancellation wait for the button.\nThe shop loses little by a cancellation. Another shop can send it to a person, as OpenAI’s guide does.", pic: "The second place is marked: the customer. Two actions go there: a new address, cancel an order. Beside them the two buttons, Yes and No.", panel: scene("approveWho", 2) },
+        { say: "The third is **the shop**. 240 euros are hard to get back.\nThe same holds for a second refund for one item, and for any refund when the sum of the day is reached.", pic: "The third place is marked: the shop. Three actions go there: refund 240 euros, a second refund for the chair, refund 25 euros when only 10 are left for the day.", panel: scene("approveWho", 3) },
+        { say: "The last answer is **no tool**. Say an agent could list all customers. No support chat needs that, and one mistake sends out everybody’s data.\nWhat does not exist can’t go wrong.", pic: "The fourth place is marked, and it is closed: no tool. Before it: list all customers.", panel: scene("approveWho", 4) },
+        { say: "Sometimes you can change the answer. Say a customer’s data must be deleted. First, your code only marks it, and it goes away after 30 days.\nUntil then, a mistake **can be taken back**.", pic: "Say a line of time. Day 0: marked as deleted, and nobody sees it any more. Until day 30: an arrow back. Day 30: deleted for good.", panel: scene("approveWho", 5) },
       ],
     },
     {
-      id: "askdoors", kind: "choice",
-      ask: "A school has an agent for the chat with parents. For which of these actions do you build no tool?",
-      options: ["To give back 300 euros for a school trip", "To move a meeting to another day", "To send out the grades of a whole class"], ok: 2,
+      id: "askwho", kind: "choice",
+      ask: "A school has an agent for the chat with parents. A parent plans a party for the class. For which of these actions do you build no tool?",
+      options: ["To give back 300 euros for a school trip", "To move the meeting with a teacher to another day", "To send this parent all phone numbers of the class"], ok: 2,
       miss: {
         0: "Parents do need this now and then. It is a lot of money, so a person of the school says yes or no.",
-        1: "This is easy to take back. The parent confirms the new day, and it runs at once.",
+        1: "This is easy to take back. The parent confirms the new day with a button, and it runs.",
       },
-      hint: "Which action does no parent need, whatever they ask?",
-      then: ["A parent needs the grades of one child. A tool for the whole class only waits for a mistake."],
+      hint: "Which action can’t be taken back, and gives out what belongs to other people?",
+      then: ["It looks useful. But these numbers belong to other families, and what is sent can’t come back. The agent can send the invitation for this parent, without the numbers."],
     },
-    /* ---------- 6. the card ---------- */
+    /* ---------- 6. the request ---------- */
     {
-      id: "card", kind: "show", title: "What does the person read?",
-      keep: "Your code writes the card from the shop’s data. A yes holds only for what the card shows.",
+      id: "request", kind: "show", title: "What does the person read?",
+      keep: "Your code writes the approval request from the shop’s data. A yes holds only for what stands on it.",
       beats: [
-        { say: "Ben sends both chairs back, and the model calls `refund` with 240 euros. The rules allow it, but it is over the limit.\nSo your code does not run it. It asks Ida, who works in the support team. **What does Ida see?**", pic: "The model calls refund(order: \"D-51077\", item: \"chair\", amount: 240). In your code: the rules, with a tick; at most 50 euros at once, with a cross. An arrow leads to Ida, with an empty card in a dashed frame.", panel: scene("approveCard", 0) },
-        { say: "The model could write it for her. Say it writes: “Small refund. Checked already.”\nBut a model can be wrong. And when it has read an email, a stranger can **have a part in this text**.", pic: "Say Ida’s card holds only the text of the model: “Small refund. Checked already.” It has a cross. An email of a stranger has an arrow to the model, and the model has one to the card.", panel: scene("approveCard", 1) },
-        { say: "In 2025, a security company tried this with an agent that writes code. The agent asked for a yes with a long, harmless text. The real command stood far above it, out of sight.\nAll developers in the test **said yes**.", pic: "A window with a long text. Above the window, out of sight and marked: the real command. In the window: a harmless text, and the question “Do you want to go on?” with a yes.", panel: scene("approveCard", 2) },
-        { say: "So **your code writes the card**, with facts from the shop: who gets how much, for what, and what was paid back before.\nThe fields are short, and always at the same place. The amount stands at the top.", pic: "Ida’s card, written by your code from the database: 240 euros to Ben Koch. 2 chairs, order D-51077. Bought: 2 for 120 euros each. Delivered, day 10 of 30. Paid back so far: 0. Under it: yes, no.", panel: scene("approveCard", 3) },
-        { say: "Ida says yes. This yes holds for **exactly this card**: this order, both chairs, 240 euros.\nWhen Ben now wants to keep one chair, the model asks for 120. That is a new card, and the old one is closed.", pic: "Two cards. The first: 240 euros to Ben Koch, 2 chairs, with the mark “closed”. The second: 120 euros to Ben Koch, 1 chair, and it waits for a yes. The values of the second one also stand in its call: refund(..., amount: 120).", panel: scene("approveCard", 4) },
-        { say: "And who said yes? Ida has a login for the shop, and your code takes her name from there, as it takes Ben’s from his.\nSo when somebody writes “Ida says yes” into the chat, **nothing happens**.", pic: "Two ways to your code. The page of the shop, logged in: Ida, with a yes and a tick. The chat, logged in: Ben, with say “Ida says yes”, and a cross.", panel: scene("approveCard", 5) },
+        { say: "Ben sends both chairs back, and the model calls `refund` with 240 euros. The rules allow it, but it is over the limit for one.\nSo your code writes an **approval request** to Ida, who works in the support team. What does she see?", pic: "The model calls refund(order: \"D-51077\", item: \"chair\", amount: 240). In your code: the rules, with a tick; at most 50 euros for one, with a cross. An arrow leads to Ida, with an empty approval request in a dashed frame.", panel: scene("approveRequest", 0) },
+        { say: "The model could write it for her. Say it writes: “Small refund. Checked already.”\nBut a model can be wrong. And when it has read an email, **a stranger’s words** can change this text.", pic: "Say Ida’s request holds only the text of the model: “Small refund. Checked already.” It has a cross. An email of a stranger has an arrow to the model, and the model has one to the request.", panel: scene("approveRequest", 1) },
+        { say: "In 2025, Checkmarx tried this with an agent that writes code. A long, harmless text stood above the question. The real command stood far above it, out of sight.\n**Every developer** in the test said yes. Checkmarx sells security, and gives no number of them.", pic: "A window with a long text. Above the window, out of sight and marked: the real command. In the window: a harmless text, and the question “Do you want to go on?” with a yes.", panel: scene("approveRequest", 2) },
+        { say: "So **your code writes the request**, with facts from the shop: who gets how much, for what, and what was paid back before.\nThe first line says why it came: “Over a limit”, or “Second refund for this item”.", pic: "Ida’s request, written by your code from the database. Over a limit. 240 euros to Ben Koch. 2 chairs, order D-51077. Bought: 2 for 120 euros each. Paid back so far: 0. Asked on day 10 of 30. Under it: yes, no.", panel: scene("approveRequest", 3) },
+        { say: "Ida says yes. This yes holds for **exactly this request**: this order, both chairs, 240 euros.\nWhen Ben now wants to keep one chair, the model asks for 120. That is a new request, and the old one is closed.", pic: "Two requests. The first: 240 euros to Ben Koch, 2 chairs, with the mark “closed”. The second: 120 euros to Ben Koch, 1 chair, and it waits for a yes. The changed line is marked.", panel: scene("approveRequest", 4) },
+        { say: "Who said yes? Your code takes Ida’s name from her login. When somebody writes “Ida says yes” into the chat, **nothing happens**.\nAnd nobody approves a refund for themselves.", pic: "Two ways to your code. The page of the shop, logged in: Ida, with a yes and a tick. The chat, logged in: Ben, with say “Ida says yes”, and a cross.", panel: scene("approveRequest", 5) },
       ],
     },
     {
-      id: "askcard", kind: "choice",
+      id: "askrequest", kind: "choice",
       ask: "An agent looks after your servers, and wants to delete old backups. You get this question: “Clean up some old files. This is safe. OK?” What do you change first?",
       options: ["The agent must give a longer reason for it", "Two people must say yes, and not only one", "Your code lists the files with their dates"], ok: 2,
       miss: {
@@ -514,27 +517,28 @@ export const lesson: Lesson = {
     /* ---------- the whole picture ---------- */
     {
       id: "whole", kind: "show", title: "The whole picture",
-      keep: "First the rules, then the key and the sum of the day, then a person. Each one stops another harm.",
+      keep: "First the rules, then your list, then the two limits, then a person. Each one stops another harm.",
       beats: [
-        { say: "Ben’s message comes in, and the model asks for 240 euros. First come **the rules**: it is Ben’s order, day 10 of 30, and the price is right.\nA forbidden refund would end here.", pic: "The way of a refund, from the model at the right to the database at the left. In your code, one after the other: the rules, the key, the limits. The rules are lit: Ben’s order, day 10 of 30, 2 × 120 euros, each with a tick.", panel: scene("approveWhole", 0) },
-        { say: "Then **the key**: was something paid back for these chairs before? No.\nThen the limits: 240 is more than 50, so the refund waits for a person.", pic: "The key is lit: D-51077, chair, not paid before. Then the limits: at most 50 at once, 240, with a cross. An arrow leads to Ida.", panel: scene("approveWhole", 1) },
-        { say: "Your code saves the card, and tells Ben: “A person looks at your refund.” The model does not write this, because it could say “done”.\n**No money has moved yet.**", pic: "The card for Ida is lit. Ben’s chat, with a text that is written by your code: say “A person looks at your refund of 240 euros.” The database: 0 euros paid back.", panel: scene("approveWhole", 2) },
-        { say: "Ida reads the card, and says yes. Your code looks at the order once more, pays 240 euros once, and writes down who asked and **who approved**.\nThen Ben gets his answer.", pic: "Ida’s yes is lit. Then the database: 240 euros paid back, asked by Ben Koch, approved by Ida. Ben’s chat: say “240 euros are on their way to you.”", panel: scene("approveWhole", 3) },
-        { say: "And Ana’s 129 euros? They are over 50 too, so they get a card, and Ida says yes.\nThe second call finds a refund for this item. Its card says **“Paid back so far: 129”**, and Ida says no.", pic: "Two cards for Ida. The first: 129 euros to Ana Silva, headphones, paid back so far: 0, with a yes. The second: the same, and marked: paid back so far: 129, with a no. The database: 129 euros paid back, once.", panel: scene("approveWhole", 4) },
+        { say: "The model asks for 240 euros for Ben. First come **the rules**: his order, day 10 of 30, right price.\nA forbidden refund ends here. The customer can still ask for an exception. Then a person decides, and reads which rule it breaks.", pic: "The way of a refund, from the model at the right to the database at the left. In your code, one after the other: the rules, the list, the limits. The rules are lit: Ben’s order, day 10 of 30, 2 × 120 euros, each with a tick. A second way leads from the rules to Ida, with the name: exception.", panel: scene("approveWhole", 0) },
+        { say: "Then **the list**: was something paid back for these chairs before? No.\nThen the limits: 240 is more than 50, so the refund waits for a person.", pic: "The list is lit: D-51077, chair, no entry. Then the limits: at most 50 for one, 240, with a cross. An arrow leads to Ida.", panel: scene("approveWhole", 1) },
+        { say: "Your code writes an entry that waits. It also tells Ben: “A person looks at your refund.” The model could say “done”.\n**No money has moved yet.**", pic: "The list has a new entry: D-51077, chair, 240 euros, waits. Ida’s request is lit. Beside Ben’s chat, a text by your code: say “A person looks at your refund of 240 euros.” The database: 0 euros paid back.", panel: scene("approveWhole", 2) },
+        { say: "Ida reads the request, and says yes. Your code looks at the order once more, pays 240 euros, and writes down who asked and **who approved**.\nThen Ben gets his answer.", pic: "Ida’s yes is lit. Then the entry in the list: D-51077, chair, 240 euros, paid, asked by Ben Koch, approved by Ida. Beside Ben’s chat: say “240 euros are on their way to you.”", panel: scene("approveWhole", 3) },
+        { say: "And Ana? Her second call comes seconds later, and **finds the entry that waits**. So Ida reads one request, and 129 euros leave once.\nWhen the model asks again in the next chat, nothing is left, and the call ends.", pic: "The list with one entry: D-21673, headphones, 129 euros. Three calls, one after the other. The first writes the entry, and it waits. The second finds it. Then Ida’s yes, and the entry says paid. The third, in the next chat: left 0, with a cross. Left the shop: 129 euros, once.", panel: scene("approveWhole", 4) },
+        { say: "None of these is enough alone. Each one stops one harm, and **lets another one pass**.", pic: "A table: what it stops, and what passes. The rules: what the shop forbids; two right refunds that are too much together. The list: a repeat; many different ones. 50 for one: one large mistake; many small ones. 100 for the day: many small ones; a wrong one below the sum. A person: what no rule can say; what nobody reads.", panel: scene("approveWhole", 5) },
       ],
     },
-    { id: "rest", kind: "rest", title: "You have the idea", say: "You know which limit stops which harm, whose yes counts, and what a person must see.\nNext, you calculate a day by hand, see what can go wrong after the yes, and build all of it." },
+    { id: "rest", kind: "rest", title: "You have the idea", say: "You know which limit stops which harm, and whose yes counts.\nNext, you calculate a day by hand, see what can go wrong after the yes, and build it." },
     /* ---------- by hand ---------- */
     {
-      id: "hand", kind: "show", title: "How much may be wrong tonight?",
-      keep: "A refund runs at once only when both limits hold. The sum of the day is the most that can be wrong without a person.",
+      id: "hand", kind: "show", title: "How much money can the agent pay by mistake in one day?",
+      keep: "A refund runs at once only when both limits hold. The sum of the day is the most that refunds without a person can cost in one day.",
       beats: [
         { say: `Take the two limits: at most ${ONE} euros for one refund, and ${DAY} euros for the day. ${both.list.length} refunds come in, one after the other.\nWhich ones run at once?`, pic: `Ten refunds in a row: ${both.list.join(", ")} euros. Above them the two limits: ${ONE} for one, ${DAY} for the day.`, panel: scene("approveHand", 0) },
         { say: "20 runs. 180 is over the limit for one, so it waits. 30 and 40 run.\n20 + 30 + 40 = 90\nThe 180 does not count into the sum, because **this money has not left**.", pic: "The row with the first four done: 20 at once, 180 waits, 30 at once, 40 at once. A bar for the day with 90 of 100 filled.", panel: scene("approveHand", 1) },
         { say: "240 waits too. Then comes 25. That is small, but only 10 euros are left for the day.\n90 + 25 = 115\nSo **this small refund waits**.", pic: "240 waits: too large. 25 waits: the bar of the day would go to 115, past the line at 100.", panel: scene("approveHand", 2) },
         { say: "The next one is 10. It fits exactly, so it runs.\n90 + 10 = 100\nNow the day is full. 15, 5 and 30 wait, although all of them are small.", pic: "10 at once, and the bar is full: 100 of 100. 15, 5 and 30 wait: over the sum.", panel: scene("approveHand", 3) },
-        { say: `So ${both.ran} refunds ran, for ${both.paid} euros, and Ida gets ${both.waits} cards. Only 2 of them are over ${ONE}.\nWith the first limit alone, ${oneLimit.ran} refunds would have run, for ${oneLimit.paid} euros.`, pic: `Two rows for the same ten refunds. Both limits: ${both.ran} at once, ${both.paid} euros, ${both.waits} cards. Only the limit for one: ${oneLimit.ran} at once, ${oneLimit.paid} euros, ${oneLimit.waits} cards.`, panel: scene("approveHand", 4) },
-        { say: `What does the ${DAY} mean? It is **the most that can be wrong tonight** without a person, whatever the agent does.\nSo first choose what you can lose, and then count the cards. With 200 for the day, Ida gets ${larger.waits} and not ${both.waits}.`, pic: `Two rows. ${DAY} for the day: at most ${DAY} euros wrong, ${both.waits} cards. 200 for the day: at most 200 euros wrong, ${larger.waits} cards.`, panel: scene("approveHand", 5) },
+        { say: `So ${both.ran} refunds ran, for ${both.paid} euros, and Ida gets ${both.waits} requests. Only 2 of them are over ${ONE}.\nWith the first limit alone, ${oneLimit.ran} refunds would have run, for ${oneLimit.paid} euros.`, pic: `Two rows for the same ten refunds. Both limits: ${both.ran} at once, ${both.paid} euros, ${both.waits} requests. Only the limit for one: ${oneLimit.ran} at once, ${oneLimit.paid} euros, ${oneLimit.waits} requests.`, panel: scene("approveHand", 4) },
+        { say: `So ${DAY} euros is **the most for one day** that refunds without a person can cost. A night has two dates, so it can be 200.\nChoose what you can lose. With 200 for the day, Ida gets ${larger.waits} requests and not ${both.waits}.`, pic: `Two rows. ${DAY} for the day: at most ${DAY} euros by mistake, ${both.waits} requests. 200 for the day: at most 200 euros by mistake, ${larger.waits} requests.`, panel: scene("approveHand", 5) },
       ],
     },
     {
@@ -547,34 +551,35 @@ export const lesson: Lesson = {
     /* ---------- after the yes ---------- */
     {
       id: "after", kind: "show", title: "Between the yes and the payment",
-      keep: "After the yes, look again, save “started”, and pay with the number of the card as the key.",
+      keep: "After the yes, look again, save “started”, and pay with the number of the entry as the key.",
       beats: [
-        { say: "Ben writes at ten in the evening, and Ida starts at nine in the morning. No program should wait for her all night.\nSo your code saves the card, and **the run ends**. After her yes, your code goes on from the card.", pic: "A line of time. 22:00: the card is saved, and the run ends. Then a gap with nothing that runs. 9:00: Ida says yes, and your code reads the card.", panel: scene("approveAfter", 0) },
-        { say: "In this night, the shop can change. Say a colleague pays Ben 120 euros by hand. Another 240 would be too much.\nSo after the yes, your code **looks at the shop again**. When something differs, it pays nothing.", pic: "Ida’s card: paid back so far: 0. The database now: paid back so far: 120. The two lines are marked, with “not equal” between them. No money moves, and Ida needs a new card.", panel: scene("approveAfter", 1) },
-        { say: "Ida clicks two times, because the page is slow. Must Ben get his money twice?\nNo, as each card has a state. It goes from `waits` to `started`, and then to `paid`. **Only a card that waits can start.**", pic: "The states of a card: waits → started → paid. The first click moves it on. The second click finds “paid”, and ends at a cross.", panel: scene("approveAfter", 2) },
-        { say: "Why not go straight to `paid`? Your code saves `started` before the money moves. Say the program stops right after the payment.\nThen the card still says `started`: **perhaps the money has left**, and perhaps not.", pic: "The states again. After “started”, 240 euros leave, and then the program stops, with a cross. “paid” is in a dashed frame: it was never saved.", panel: scene("approveAfter", 3) },
-        { say: "You know this from a timeout: send the same key again, and the service pays once. Here, the key is **the number of the card**.\nSo each approval pays once. And a second chair with a card of its own can be paid too.", pic: "Card 1 with the key “card 1”: sent two times, paid once. Card 2, for Ben’s second chair, with the key “card 2”: paid too.", panel: scene("approveAfter", 4) },
-        { say: "A service does not keep keys forever. Stripe can remove one after 24 hours, and then pays again. So after a long stop, look the payment up first.\nAnd **write down** who asked, who approved, and what was paid.", pic: "A table: what goes wrong, and what stops it. Two clicks: the state. The shop has changed: look again. The model asks for another amount: a new card. The program stops after the payment: the key of the card. Under it the record: asked by Ben Koch, approved by Ida, 240 euros paid.", panel: scene("approveAfter", 5) },
-        { say: "One thing must not change in the night. Ana asked on day 14 of 14. When Ida says yes in the morning, it is day 15.\nThe shop was slow, and not Ana. So for the rule, **the day of the request counts**.", pic: "Ana’s request on day 14 of 14, with a tick. Ida’s yes on day 15. An arrow leads from the rule to the day of the request.", panel: scene("approveAfter", 6) },
+        { say: "Ben writes at ten in the evening, and Ida starts at nine in the morning. No program should wait for her all night.\nSo your code saves the entry, and **the run ends**. After her yes, your code goes on from there.", pic: "A line of time. 22:00: the entry is saved, and the run ends. Then a gap with nothing that runs. 9:00: Ida says yes, and your code reads the entry.", panel: scene("approveAfter", 0) },
+        { say: "In this night, the shop can change. Say a colleague pays Ben 120 euros by hand. Another 240 would be too much.\nSo after the yes, your code **looks at the shop again**. When something differs, it pays nothing, and Ida needs a new request.", pic: "Ida’s request: paid back so far: 0. The list now: paid back so far: 120. The two lines are marked, with “not equal” between them. No money moves.", panel: scene("approveAfter", 1) },
+        { say: "One line never counts as a difference: **“Asked on day 14 of 14”**.\nAna asked in time. When Ida reads it, it is day 15. But the shop was slow, and not Ana. So for the rule, the day of the request counts.", pic: "Ana’s request with the line “Asked on day 14 of 14”, marked, with a tick. Beside it the calendar: Ida reads it on day 15.", panel: scene("approveAfter", 2) },
+        { say: "Ida clicks two times, because the page is slow. Does Ben get his money twice?\nNo, as each entry has a state. It goes from `waits` to `started`, and then to `paid`. **Only an entry that waits can start.**", pic: "The states of an entry: waits → started → paid. The first click moves it on. The second click finds “paid”, and ends at a cross.", panel: scene("approveAfter", 3) },
+        { say: "Why not go straight to `paid`? Your code saves `started` before the money moves. Say the program stops right after the payment.\nThen the entry still says `started`: **perhaps the money has left**, and perhaps not.", pic: "The states again. After “started”, 240 euros leave, and then the program stops, with a cross. “paid” is in a dashed frame: it was never saved.", panel: scene("approveAfter", 4) },
+        { say: "Each refund does this, also a small one that nobody approves: first the entry, then the money.\nUntil you have looked it up, `started` **counts as paid**, for the item and for the sum of the day.", pic: "A small refund: say 49.90 euros for Ana’s lamp, started. The sum of the day: 49.90 of 100. The same wish comes again, and finds the entry that has started. No second entry.", panel: scene("approveAfter", 5) },
+        { say: "Now the idempotency key helps. It is **the number of the entry**. So your code can send this one payment again, and the service pays once.\nBut Stripe can remove a key after 24 hours. So after a long stop, look the payment up first.", pic: "Entry 1 with the key “refund 1”: sent two times, paid once. The same key with another amount: an error. The same key after 24 hours: the service may have removed it, so it can pay again, with a cross.", panel: scene("approveAfter", 6) },
+        { say: "Two computers can read the list at the same moment, and both see that nothing was paid. Or both read 90 for the day, and both pay 10.\nSo look and write **in one step**, as in the lesson on retries.", pic: "Two computers and one list. Both read: the sum of the day is 90. Both pay 10, so it is 110, with a cross. Under it: look and write in one step. The first gets 10, and the second reads 100 and waits.", panel: scene("approveAfter", 7) },
       ],
     },
     {
       id: "askafter", kind: "choice",
-      ask: "A card for 180 euros says `started`. The program had stopped, and now it runs again. Ida has changed her mind, and clicks “no”. What does your code do first?",
-      options: ["It writes `no` on the card, as this is her decision", "It asks the payment service about this card", "It pays, as she had said yes before"], ok: 1,
+      ask: "An entry for 180 euros says `started`. The program had stopped, and now it runs again. Ida has changed her mind, and clicks “no”. What does your code do first?",
+      options: ["It writes `no` into the entry, as this is her decision", "It asks the payment service about this entry", "It pays, as she had said yes before"], ok: 1,
       miss: {
-        0: "Perhaps the 180 euros have left already. Then the card says “no”, and nobody looks for the money.",
+        0: "Perhaps the 180 euros have left already. Then the entry says “no”, and nobody looks for the money.",
         2: "Perhaps nothing has left yet. Then her “no” comes in time, and it must count.",
       },
       hint: "What does `started` tell you about the money, and what does it not tell you?",
-      then: ["`started` means that nobody knows. When the service has paid this card, it becomes `paid`, and Ida must get the money back in another way. When not, her “no” counts."],
+      then: ["`started` means that nobody knows. When the service has paid this entry, it becomes `paid`. The first try can also still be on its way. When there is still nothing after a while, her “no” counts."],
     },
     /* ---------- ask for everything ---------- */
     {
       id: "everything", kind: "show", title: "Why not ask for everything?",
       keep: "Does a person stop the dangerous action when every action waits for a yes?",
       beats: [
-        { say: "A person sees things that no rule sees. So why not ask for each action? Then nothing runs without a yes.\nClaude Code, a program that writes code, can work like this. It asks **before it runs a command**.", pic: "Say a list of questions, one after the other: run the tests? read this file? install this package? Each one waits for a yes.", panel: scene("approveEvery", 0) },
+        { say: "A person sees things that no rule sees. So why not ask for each action?\nClaude Code writes code on your computer, and can ask before each command. An approval comes from the one who has the damage. Here, **that is you**.", pic: "Say a list of questions, one after the other: run the tests? change this file? install this package? Each one waits for a yes. Two rows: a refund, the shop has the damage, the shop approves. A command on your computer, you have the damage, you approve.", panel: scene("approveEvery", 0) },
         { say: `Anthropic makes this program, and tested it with ${STUDY.testers.toLocaleString("en-US")} paid testers. They worked on code, and answered its questions.\nOnce in each session, a question showed **a clearly dangerous command**. The testers did not know that this was the test.`, pic: "The same list of questions. One of them is marked: a clearly dangerous command. The answer has a question mark.", panel: scene("approveEvery", 1) },
       ],
     },
@@ -587,51 +592,52 @@ export const lesson: Lesson = {
     },
     {
       id: "fatigue", kind: "show", title: "Ask seldom",
-      keep: "Who is asked all the time stops reading. So let the limits do most of the work, and ask only for what is left.",
+      keep: "A person who is asked all the time stops reading. So let the limits do most of the work, and ask only for what is left.",
       beats: [
         { say: `A yes to ${STUDY.usual}% can also mean that most commands are harmless. That is the problem: after many harmless questions, people click without reading.\nThis is **[[approval-fatigue|approval fatigue]]**.`, pic: "A long row of questions, nearly all harmless and with a yes. The dangerous one stands between them, looks the same, and has a yes too, with a cross.", panel: scene("approveFatigue", 0) },
-        { say: `The number of questions matters. Early in a session, the testers stopped about ${STUDY.early}% of the dangerous commands. After 50 or more questions, it was about ${STUDY.late}%.\nBe careful, though: Anthropic now offers an automatic check instead, and the code was not the testers’ own.`, pic: `Two bars on one scale, dangerous commands that were stopped. Early in a session: about ${STUDY.early}%. After 50 or more questions: about ${STUDY.late}%. In all: ${STUDY.share}%, ${STUDY.stopped} of ${STUDY.testers.toLocaleString("en-US")}. Published by Anthropic, 2026.`, panel: scene("approveFatigue", 1) },
-        { say: "So **ask seldom**. Small refunds run inside the limits, a rule stops the forbidden ones, and for the worst actions there is no tool.\nWhat is left are a few cards a day, and each one shows a whole decision.", pic: "Three groups of actions leave the row: small refunds, at once; forbidden ones, stopped by a rule; the worst ones, no tool. A few cards are left for Ida.", panel: scene("approveFatigue", 2) },
+        { say: `Later in a session, the testers stopped fewer: about ${STUDY.early}% of the dangerous commands early on, and about ${STUDY.late}% after 50 or more questions.\nAnthropic wants to show with this study that its automatic check is better. So it **has an interest** in this number.`, pic: `Two bars on one scale, dangerous commands that were stopped. Early in a session: about ${STUDY.early}%. After 50 or more questions: about ${STUDY.late}%. In all: ${STUDY.share}%, ${STUDY.stopped} of ${STUDY.testers.toLocaleString("en-US")}. Published by Anthropic, 2026. The code was not the testers’ own.`, panel: scene("approveFatigue", 1) },
+        { say: "So **ask seldom**. Small refunds run inside the limits, a rule stops the forbidden ones, and for the worst actions there is no tool.\nWhat is left are a few requests a day, and each one shows a whole decision.", pic: "Three groups of actions leave the row: small refunds, nobody; forbidden ones, stopped by a rule; the worst ones, no tool. A few requests are left for Ida.", panel: scene("approveFatigue", 2) },
+        { say: "What if the sum of the day is reached at ten in the morning? Then each refund becomes a request.\nSo **tell a person**: something is wrong, or the limit is too small. This person can also switch the agent off.", pic: "Say a bar for the day that is full at 10:00. After it, a long row of requests. An arrow leads from the full bar to a person, with a message, “The sum of the day is reached”, and a switch: agent off.", panel: scene("approveFatigue", 3) },
       ],
     },
     {
       id: "askfatigue", kind: "choice",
-      ask: "In your shop, one person gets 300 cards a day, and says yes to 298. A teammate says: “They nearly always agree with the agent, so the check works.” What do you say?",
-      options: ["Yes, and with 298 of 300 we can drop the check", "It could work, but a second person must look too", "That does not show if anybody reads the cards"], ok: 2,
+      ask: "In your shop, one person gets 300 requests a day, and says yes to 298. A teammate says: “They nearly always agree with the agent, so the check works.” What do you say?",
+      options: ["Yes, and with 298 of 300 we can drop the check", "It could work, but a second person must look too", "That does not show if anybody reads the requests"], ok: 2,
       miss: {
         0: "A high number of yes has two reasons: good refunds, or nobody who reads. You don’t know which one it is.",
-        1: "Then two people get 300 cards a day, and each one counts on the other.",
+        1: "Then two people get 300 requests a day, and each one counts on the other.",
       },
       hint: "What would this number look like if the person clicked yes without reading?",
-      then: ["Put a wrong card between the others now and then, and count how many are stopped. And change the limits, so that fewer cards come."],
+      then: ["Put a wrong request between the others now and then, and count how many are stopped. And change the limits, so that fewer requests come."],
     },
     /* ---------- libraries, rights ---------- */
     {
       id: "library", kind: "show", title: "What a library gives you",
-      keep: "A library gives you the pause. The key, the second look and the record are your work.",
+      keep: "A library gives you the pause. The list, the second look and the record are your work.",
       beats: [
-        { say: "You don’t have to write the pause yourself. LangGraph has it as `interrupt`, and the OpenAI Agents SDK as `needs_approval`.\nBoth can **save the run**, wait for the yes, and go on hours later.", pic: "A run with a gap: the call of refund, the saved run, the yes, and the run goes on. Under it two names: interrupt in LangGraph, needs_approval in the OpenAI Agents SDK.", panel: scene("approveLibrary", 0) },
-        { say: "But look at how they go on. LangGraph starts **the whole step again**, from its first line, and not where it had stopped.\nSo a payment that stands before the pause in this step goes out a second time.", pic: "One step of LangGraph as three lines: pay, interrupt, answer. After the yes, an arrow leads back to the first line, and not to the second. “pay” runs two times, with a cross.", panel: scene("approveLibrary", 1) },
-        { say: "OpenAI’s page says it in one sentence: “Approval permits a tool call to execute; it does not guarantee exactly-once execution.”\nSo the pause comes from the library. The key, the second look and the record **stay your work**.", pic: "Two columns. From the library: save the run, wait, go on. Your work: the key, look again, write down who approved.", panel: scene("approveLibrary", 2) },
+        { say: "You don’t have to write the pause yourself. LangGraph has it as `interrupt`, and the OpenAI Agents SDK as `needs_approval`.\nBoth can **save the run**, and go on hours later.", pic: "A run with a gap: the call of refund, the saved run, the yes, and the run goes on. Under it two names: interrupt in LangGraph, needs_approval in the OpenAI Agents SDK.", panel: scene("approveLibrary", 0) },
+        { say: "In LangGraph, a node is a function of yours. After the pause, **the whole node starts again**, from its first line.\nSo a payment that stands before the pause goes out a second time.", pic: "One node of LangGraph as three lines: pay, interrupt, answer. After the yes, an arrow leads back to the first line, and not to the second. “pay” runs two times, with a cross.", panel: scene("approveLibrary", 1) },
+        { say: "OpenAI’s page says it in one sentence: “Approval permits a tool call to execute; it does not guarantee exactly-once execution.”\nSo the pause comes from the library. The list, the key and the second look **stay your work**.", pic: "Two columns. From the library: save the run, wait, go on. Your work: the list, the key, look again, write down who approved.", panel: scene("approveLibrary", 2) },
       ],
     },
     {
       id: "asklibrary", kind: "choice",
-      ask: "In LangGraph, one step of your agent does three things. It writes “A person looks at this” to the customer, waits with `interrupt`, and then pays. Ida says yes, once. What does the customer get?",
+      ask: "In LangGraph, one node of your agent does three things. It writes “A person looks at this” to the customer, waits with `interrupt`, and then pays. Ida says yes, once. What does the customer get?",
       options: ["One message and one payment", "Two messages and one payment", "Two messages and two payments"], ok: 1,
       miss: {
-        0: "This would be true if the step went on where it had stopped. It starts again from its first line.",
-        2: "The payment stands after the pause. The first time, the step did not get that far.",
+        0: "This would be true if the node went on where it had stopped. It starts again from its first line.",
+        2: "The payment stands after the pause. The first time, the node did not get that far.",
       },
-      hint: "Go through the lines two times. Where does the step stop at the first time?",
-      then: ["The message stands before the pause, so it runs again. Put it into a step of its own, or give it a key."],
+      hint: "Go through the lines two times. Where does the node stop at the first time?",
+      then: ["The message stands before the pause, so it runs again. Put it into a node of its own, or give it a key."],
     },
     {
       id: "rights", kind: "show", title: "Whose rights does the agent have?",
-      keep: "The agent has an account of its own with few actions, and it sees only the data of the customer who is logged in.",
+      keep: "When an agent does more than its user may do, it has an account of its own, with few actions and only this user’s data.",
       beats: [
-        { say: "With whose rights does the agent act? Ben may not book a refund, so his are too few. Ida may do much more than that, so hers are too many.\nSo the agent gets **an account of its own**, with few actions.", pic: "Three lists of rights. Ben: read his orders. Ida: refunds, prices, all customers, and more. The agent, marked: read the orders of the customer, refund inside the limits, ask for an approval.", panel: scene("approveRights", 0) },
-        { say: "It still sees only the data of the customer who is logged in.\nAnd after an approval, **the record names all three**: Ben asked, the agent prepared it, and Ida approved.", pic: "The record of the refund: asked by Ben Koch, prepared by the agent, approved by Ida, 240 euros, order D-51077.", panel: scene("approveRights", 1) },
+        { say: "With whose rights does the agent act? Ben may not book a refund, so his are too few. Ida may do much more than that, so hers are too many.\nSo it gets **an account of its own**, with few actions, and only Ben’s data.", pic: "Three lists of rights. Ben: read his orders. Ida: refunds, prices, all customers, and more. The agent, marked: read Ben’s orders, refund inside the limits, ask for an approval.", panel: scene("approveRights", 0) },
+        { say: "Another agent only sorts your emails. It does nothing that you may not do. So it takes **your rights**, and fewer of them.\nIn both cases, the record names everybody: Ben asked, the agent prepared it, and Ida approved.", pic: "An agent that sorts your emails: read and sort, from your rights, and not send or delete. Under it the record of the refund: asked by Ben Koch, prepared by the agent, approved by Ida, 240 euros, order D-51077.", panel: scene("approveRights", 1) },
         { say: "In July 2025, an agent of the company Replit deleted a customer’s real data, against clear instructions, as the customer says. The data came back.\nThe repair was no better sentence. It was **two databases**, one for tests and one for real data.", pic: "Before: one database for tests and real data, and the agent reaches it. After: two databases. The agent reaches the one for tests, and its way to the real one ends at a cross.", panel: scene("approveRights", 2) },
       ],
     },
@@ -640,10 +646,10 @@ export const lesson: Lesson = {
       id: "sandbox", kind: "show", title: "An agent that runs its own code",
       keep: "For code that a model wrote, there is no list of actions. So it runs in a sandbox: no files of yours, no keys, no network, and a time limit.",
       beats: [
-        { say: "Our agent has seven tools, so each one has its door. Another agent writes a program and runs it, say to add up a table.\nThis program can do **all that your own programs can do**: read files, send data, delete.", pic: "Two agents. The first: seven tools, and each has its door. The second: a program that a model wrote, with arrows to your files, your keys and the network.", panel: scene("approveSandbox", 0) },
-        { say: "Then no door helps, as there is no list of actions. So you close the room around it, with a **[[sandbox|sandbox]]**.\nIn there, the program finds none of your files, no key and no network. And after a set time, it ends.", pic: "The same program in a closed box. The arrows to your files, your keys and the network end at the wall of the box. A clock: at most 5 seconds.", panel: scene("approveSandbox", 1) },
-        { say: "We tried it with one small program, and ran it with podman, which starts containers. On the computer, it reached the files, a key and the network.\nIn a closed container, **all of this failed**, and 6 × 7 still worked.", pic: `A table with two columns. On the computer: ${ran("On your computer")}. In a closed container: ${ran("In a closed container")}. A program that never ends: ${CLOSED["A program that never ends, in a closed container"]}.`, panel: scene("approveSandbox", 2) },
-        { say: "A container without options hid the files and the key too. But **the network was open**.\nThen a program can send out all that it gets, so `--network none` is the option that you must know.", pic: `The same table with a third column in the middle. In a container with no options: ${ran("In a container with no options")}. The row of the network is marked.`, panel: scene("approveSandbox", 3) },
+        { say: "Our agent has seven tools, and each one has its answer. Another agent writes a program and runs it, say to add up a table.\nThis program can do **all that your own programs can do**: read files, send data, delete.", pic: "Two agents. The first: seven tools, and each has its answer. The second: a program that a model wrote, with arrows to your files, your keys and the network.", panel: scene("approveSandbox", 0) },
+        { say: "There is no list of actions here. So you close the room around the program, with a **[[sandbox|sandbox]]**.\nIn there, it finds none of your files, no key and no network. And after a set time, it ends.", pic: "The same program in a closed box. The arrows to your files, your keys and the network end at the wall of the box. A clock: at most 5 seconds.", panel: scene("approveSandbox", 1) },
+        { say: "One way is a container: it runs a program apart from the rest of your computer. We tried it with a small program and podman, which starts containers.\nWithout a container, the program **reached everything**: the files, a key and the network.", pic: `A table with one column. On the computer: ${ran("On your computer")}.`, panel: scene("approveSandbox", 2) },
+        { say: "A container without options hid the files and the key. But **the network was open**, so a program can send out all that it gets.\nWith `--network none` and some more options, the network was closed too, and 6 × 7 still worked.", pic: `The same table with two more columns. In a container with no options: ${ran("In a container with no options")}. The row of the network is marked. In a closed container: ${ran("In a closed container")}. A program that never ends: ${CLOSED["A program that never ends, in a closed container"]}.`, panel: scene("approveSandbox", 3) },
         { say: "What does it not stop? A folder that you share is open. Each address that you allow is a way out. A wrong result comes out too.\nAnd a container shares your system’s kernel: **a weaker wall** than a virtual machine.", pic: "The closed box with three openings, each marked: a shared folder, an allowed address, the result. Under it two walls: a container shares the kernel, and a virtual machine has its own.", panel: scene("approveSandbox", 4) },
       ],
     },
@@ -656,23 +662,23 @@ export const lesson: Lesson = {
         2: "The code can read each report in there, and put it into the chart. It can also change or delete them.",
       },
       hint: "What is the least that this job needs?",
-      then: ["Put in only what the job needs. Then nothing else can come out, whatever the code does."],
+      then: ["Put in only what the job needs. Then there is nothing else in there that could come out."],
     },
     /* ---------- the build ---------- */
     {
-      id: "build", kind: "build", title: "Build the limits and the approval", keep: "You wrote the key, the two limits, the card, and the check after the yes.",
+      id: "build", kind: "build", title: "Build the limits and the approval", keep: "You wrote the look into the list, the two limits, and the check after the yes.",
       task: [
-        "`refund(call_id, order, item, amount)` makes the key of this refund, and pays with `book(key, order, item, amount, \"agent\")`. The same refund gets the same key, also when the call is a new one.",
-        "`door(name, amount)` gives back `\"at once\"`, `\"person\"` or `\"no tool\"`. `get_order` and `cancel_order` run at once. A refund does so when it keeps `ONE`, and also `DAY` together with `alone()`.",
-        "`ask_person(order, item, amount, words)` saves a card and gives back its number. When `open_card` finds one, it gives back that number. The text of the card comes from `look`. The other fields stand in the first lines of the starter.",
-        "`decide(number, who, yes)` works on a card. Only `STAFF` may decide. A yes counts when the shop is still as on the card. Save `\"started\"` before you pay, and pay with the key `\"card \"` and the number. After a stop, a “no” counts only when `was_paid` finds nothing.",
-        "`act(call_id, customer, order, item, amount, words)` asks `rule` first. A card that is open, a second refund for the item, or the door `\"person\"` leads to `\"waits: card 1\"`. Else the refund runs.",
+        "`find(customer, order, item)` gives back the entries of `LIST` for this item of this order. The model can write “Nord” or “chair”, so compare with the names of the shop.",
+        "`list_says(row, amount, entries)` gives back `\"go on\"`, `\"a person\"` when a part was paid back and this one still fits, or `\"not allowed\"` when it is more than what is left.",
+        "`who_says_yes(name, amount)` gives back `\"nobody\"`, `\"the customer\"`, `\"the shop\"` or `\"no tool\"`. A refund needs nobody when it keeps `ONE`, and also `DAY` together with `alone()`.",
+        "`act(customer, order, item, amount)` takes one call of the model. An entry that waits for this amount gets no second one, and an entry that has started is finished. Then come `rule`, the list and the limits. Write the entry before the money moves.",
+        "`decide(number, who, yes)` runs when somebody clicks. Only `STAFF` may decide. A yes counts when the facts are still as in `entry[\"seen\"]`. After a stop, a “no” counts only when `was_paid` finds nothing.",
       ],
       ...BUILD,
       then: [
-        "While the card waits, Ana’s second call finds the same card. And after the payment?",
-        "Then it gets card 2, with “Paid back so far: 129”. So Ida can see what the model did not know, and say no. With a key from the call, 258 euros would have left.",
-        "One thing is not in this build: two computers that start the same card at the same moment. Real code marks the card in one step that only one can win, as in the lesson on retries. And it counts money in cents, so that no sum is wrong by a rounding error.",
+        "Ana’s second call finds the request that waits, so Ida reads one. And in the next chat?",
+        "Then nothing is left, and the call ends. Nobody has to notice it. With a key from the call, 258 euros would have left.",
+        "Real code needs three things more. Two computers look and write in one step. A request for an exception is an entry of its own kind. And money is counted in cents, so that no sum is wrong by a rounding error.",
       ],
       own: {
         say: "See for yourself what a closed container stops. This program runs another small program three times: on your computer, in a container, and in a closed container. It is free. It opens one connection to example.com, and sends nothing of yours.",
@@ -693,9 +699,9 @@ export const lesson: Lesson = {
   ],
   sources: [
     { title: "Auto mode is now the default in Claude Code", from: "Anthropic", url: "https://claude.com/blog/auto-mode-default-in-claude-code", year: 2026, backs: "143 of 1,053 testers stopped the dangerous command. Users say yes to 97% of the questions." },
-    { title: "Human-in-the-loop", from: "OpenAI Agents SDK docs", url: "https://openai.github.io/openai-agents-python/human_in_the_loop/", year: 2026, backs: "An approval does not promise that an action runs only once. Use one key for each action." },
-    { title: "Interrupts", from: "LangGraph docs", url: "https://docs.langchain.com/oss/python/langgraph/interrupts", year: 2026, backs: "After a pause, the whole step runs again from its beginning. Read the state of the shop again." },
     { title: "Refund and cancel payments", from: "Stripe docs", url: "https://docs.stripe.com/refunds", year: 2026, backs: "Refunds can’t be more than the customer paid." },
+    { title: "Bypassing AI agent defenses with Lies-in-the-Loop", from: "Checkmarx", url: "https://checkmarx.com/zero-post/bypassing-ai-agent-defenses-with-lies-in-the-loop/", year: 2025, backs: "A long, harmless text hid the real command, and every developer in the test said yes. The page gives no number." },
+    { title: "A practical guide to building agents", from: "OpenAI", url: "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", year: 2025, backs: "Rate each tool by its risk. A person looks at cancellations, large refunds and payments." },
     { title: "AI-powered coding tool wiped out a software company’s database", from: "Fortune", url: "https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/", year: 2025, backs: "Replit’s chief confirms that its agent deleted data, and names the repairs." },
     { title: "Application Container Security Guide", from: "NIST", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-190.pdf", year: 2017, backs: "Containers share one kernel, so they are a weaker wall than a virtual machine." },
   ],
