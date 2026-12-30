@@ -1,5 +1,6 @@
 import { MessageSquareIcon } from "lucide-react";
 import { type ReactNode, use, useEffect, useEffectEvent, useRef } from "react";
+import { AskText } from "@/components/ask-text";
 import { RichText } from "@/components/rich-text";
 import { loadQuestion } from "@/content/load-question";
 import type { FollowUp, Round } from "@/content/types";
@@ -95,7 +96,7 @@ export function Talk({ lesson, round }: { lesson: RoundLesson; round: Round }) {
             <Before lesson={lesson} round={round} at={m.at} picks={picks} />
             <div>
               <p className="type-label mb-1.5 flex items-center gap-2 text-muted-foreground"><MessageSquareIcon aria-hidden="true" className="size-[1.125rem]" />The interviewer asks</p>
-              <h2 tabIndex={-1} id="ask" className="lesson-ask">{now.ask}</h2>
+              <h2 tabIndex={-1} id="ask" className="lesson-ask"><AskText text={now.ask} /></h2>
             </div>
             <div className="stack">
               {m.stage === "fact" ? <Lines text={now.fact!.say} className="type-now text-pretty" /> : null}

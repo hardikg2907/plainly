@@ -59,7 +59,7 @@ Atkinson Hyperlegible Next for everything, JetBrains Mono for code only. Atkinso
 | Section title | 1.375 | 19.8 px | 600 |
 | Row title | 1.0625 | 15.3 px | 600 |
 | Body | 1 | 14.4 px | 400 |
-| Teaching text | 1.25 | 18 px | 400, line 1.58. A thought is 1.625 rem, 23.4 px / 500 in full ink, line 1.5 |
+| Teaching text | 1.25 | 18 px | 400, line 1.58. A thought is 1.625 rem, 23.4 px / 400 in full ink, line 1.5 |
 | Second line, label | 0.9375 | 13.5 px | 400 or 500 |
 | Smallest | 0.875, never under 13 px | 13 px | 400 |
 
@@ -197,6 +197,8 @@ No side menu, so nothing distracts. Top bar 4 rem (58 px), the lesson, then a bo
 
 - **Top bar:** close, the lesson title, one segment for each part and "3 of 7", then the system, what you have read, and theme. The parts are: each idea with its question, the whole picture, each build, the three cases. A lesson with a place to stop shows two named groups, "The idea" and "How it works". On a phone only the gap between the groups stays, so the picture keeps its room. The bar is full only when the lesson is done. The segment of a build fills with its small parts, and the segment of a skipped build stays pale.
 - **A thought:** the words on the left, up to 37.5 rem (540 px), and the picture on the right, on the panel colour. The title is small and quiet, and the thought is the largest text. The words always start at the same height, so the eye never searches for them. The picture may use the whole height, and it may also leave space empty.
+- **One mark in a thought:** all words have weight 400, and one phrase may have 700. A calculation on its own line shows its result in 700. `src/lesson/show.tsx` finds such a line by itself.
+- **A question** with a situation has two sizes: the situation is text to read, and only the question is large and bold. `AskText` finds the split by itself, so the content stays one text. Lessons, cases, rounds and the interview use it.
 - **Watch, then read:** a press takes the old words away and starts the picture. When the picture stands still, the new words fade in at their place. They never glide. Enter or a click during a movement jumps to its end.
 - **On a phone** the picture is always above the words. The words stay above the bottom bar, and the picture takes the rest. When a picture is taller than its place, the part that the thought is about has `data-now` and scrolls into view. After an answer, the picture of a question leaves, and the explanation takes its place. It stays when it shows the answer. Write a question so that it, the longest wrong answer and the explanation fit on a screen of 375 × 667 px. A new phone also has only about that much between the bars of its browser.
 - **In a window up to 520 px high**, such as a phone on its side, the words and the picture stand next to each other. Below 600 px width the words come first and the picture follows. The words of a thought must be in view without scrolling, and the picture may scroll.
