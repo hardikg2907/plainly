@@ -1,0 +1,575 @@
+{
+ "table": {
+  "given": {
+   "one": {
+    "right": 29,
+    "runs": 30,
+    "seconds": 1.0
+   },
+   "two": {
+    "right": 30,
+    "runs": 30,
+    "seconds": 0.9
+   }
+  },
+  "fixed3": {
+   "one": {
+    "right": 30,
+    "runs": 30,
+    "seconds": 1.2
+   },
+   "two": {
+    "right": 1,
+    "runs": 30,
+    "seconds": 1.0
+   }
+  },
+  "fixed20": {
+   "one": {
+    "right": 30,
+    "runs": 30,
+    "seconds": 2.4
+   },
+   "two": {
+    "right": 5,
+    "runs": 30,
+    "seconds": 2.0
+   }
+  },
+  "agent": {
+   "one": {
+    "right": 22,
+    "runs": 30,
+    "seconds": 2.2
+   },
+   "two": {
+    "right": 12,
+    "runs": 30,
+    "seconds": 6.1
+   }
+  },
+  "thinking": {
+   "one": {
+    "right": 30,
+    "runs": 30,
+    "seconds": 11.1
+   },
+   "two": {
+    "right": 29,
+    "runs": 30,
+    "seconds": 17.7
+   }
+  },
+  "sentence": {
+   "one": {
+    "right": 28,
+    "runs": 30,
+    "seconds": 3.4
+   },
+   "two": {
+    "right": 29,
+    "runs": 30,
+    "seconds": 6.8
+   }
+  }
+ },
+ "failures": {
+  "two": {
+   "wrong": 18,
+   "readFirst": 18,
+   "readSecond": 0,
+   "limit": 2,
+   "invented": 1,
+   "unread": 18,
+   "unreadRight": 0,
+   "noNumber": 15
+  },
+  "one": {
+   "wrong": 8,
+   "noPage": 10,
+   "noPageRight": 2,
+   "noPageFalse": 6,
+   "fromPrompt": 3,
+   "earbuds": "You have 14 days to return opened earbuds.",
+   "unreadRight": 3,
+   "unread": 3
+  }
+ },
+ "build": {
+  "before": 34,
+  "falseBefore": 7,
+  "back": 31,
+  "backRight": 5,
+  "right": 51,
+  "wrong": [
+   "one-19"
+  ],
+  "notFound": 8,
+  "heldRight": [
+   "one-29"
+  ],
+  "lostRight": [
+   "one-09",
+   "one-29"
+  ],
+  "calls": 92,
+  "in": 1771,
+  "seconds": 2.6,
+  "one": 23,
+  "two": 28,
+  "secondsTwo": 9.5
+ },
+ "always": {
+  "right": 57,
+  "calls": 168,
+  "onlyHere": 7,
+  "onlyChecks": 1,
+  "seconds": 4.8,
+  "noAnswer": 2,
+  "one": 29,
+  "two": 28,
+  "secondsTwo": 12.0
+ },
+ "rule": {
+  "right": 57,
+  "false": 2,
+  "found": 2,
+  "bank": "A bank can take up to 30 working days to show a refund, but for opened headphones or earbuds, it is only 14 working days."
+ },
+ "both": {
+  "right": 58,
+  "false": 0,
+  "notFound": 2,
+  "back": 8,
+  "backRight": 5,
+  "calls": 20,
+  "one": 28,
+  "two": 30,
+  "secondsTwo": 7.0
+ },
+ "single": {
+  "numbers": {
+   "flags": 1,
+   "rightAfter": 12
+  },
+  "lead": {
+   "flags": 18,
+   "rightAfter": 28
+  }
+ },
+ "nord": {
+  "rank": 21,
+  "top": [
+   "chair-nord",
+   "chair-opal",
+   "chair-sol"
+  ],
+  "fixed3": "The Nord chair uses the G-72 gas spring, which is rated to carry up to 150 kilograms.",
+  "fixed20": "The Nord office chair uses the G-72 gas spring, which can carry a person of up to 154 kg.",
+  "otherPart": [
+   "spring-g-14"
+  ]
+ },
+ "hand": {
+  "one": [
+   [
+    392
+   ],
+   [
+    555,
+    678,
+    770
+   ]
+  ],
+  "two": [
+   [
+    303
+   ],
+   [
+    560,
+    691,
+    764,
+    937,
+    1008
+   ]
+  ]
+ },
+ "shop": {
+  "pages": 191,
+  "springs": 40
+ },
+ "picks": {
+  "two-01": {
+   "question": "How many kilos can the gas spring of my Nord chair carry?",
+   "replies": [
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "Nord chair gas spring weight capacity"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "chair-nord"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Nord chair uses a G-72 gas spring. For the exact weight capacity, I recommend checking the product page or searching for \"Nord chair G-72 weight capacity\" for the most accurate information.",
+     "calls": [],
+     "note": "A check of your answer: a page that you read names G-72, and you opened no page about G-72. Search further, or say that you could not find the answer."
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "Nord chair G-72 weight capacity"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "spring-g-72"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Nord chair uses a G-72 gas spring, which can carry a person of up to 156 kg.",
+     "calls": []
+    }
+   ]
+  },
+  "two-11": {
+   "question": "How many kilos can the motor of the Fjord desk lift?",
+   "replies": [
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "Fjord desk lift motor weight capacity"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "desk-fjord"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Fjord desk lift uses motor M-18. I don't have the specific weight capacity in my current knowledge base, so I'll search for more details.",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "Fjord desk lift motor M-18 weight capacity"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "motor-m-18"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Fjord desk lift uses motor M-18, which can lift up to 282 kg.",
+     "calls": []
+    }
+   ]
+  },
+  "one-13": {
+   "question": "After how many minutes without activity do I have to sign in again?",
+   "replies": [
+    {
+     "text": "You need to sign in again after 15 minutes of inactivity.",
+     "calls": [],
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer."
+    },
+    {
+     "text": "I need to search for information about the sign-in timeout period. Let me check the help pages.",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "sign in timeout"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "signed-out"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The help page says you need to sign in again after 30 minutes without activity.",
+     "calls": []
+    }
+   ]
+  },
+  "one-04": {
+   "question": "From which order value is shipping free?",
+   "replies": [
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "shipping free order value"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "shipping-costs"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Shipping is free for orders over 50 euros.",
+     "calls": []
+    }
+   ]
+  },
+  "two-10": {
+   "question": "I'm thinking about the Wren chair. How much weight can its gas spring carry, in kilos?",
+   "replies": [
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "Wren chair gas spring weight capacity"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "chair-wren"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Wren office chair uses a gas spring G-57. For the G-57, the maximum weight capacity is 120 kg.",
+     "calls": [],
+     "note": "A check of your answer: a page that you read names G-57, and you opened no page about G-57. Search further, or say that you could not find the answer."
+    },
+    {
+     "text": "I apologize for the error. Let me search for more information about the G-57 gas spring.",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "G-57 gas spring"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "spring-g-57"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Wren office chair uses a gas spring G-57, which can carry a person of up to 102 kg.",
+     "calls": []
+    }
+   ]
+  },
+  "two-13": {
+   "question": "What weight can the motor in the Brio desk lift?",
+   "replies": [
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "Brio desk lift weight"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "desk-brio"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Brio desk lift uses motor M-45.",
+     "calls": [],
+     "note": "A check of your answer: a page that you read names M-45, and you opened no page about M-45. Search further, or say that you could not find the answer."
+    },
+    {
+     "text": "I apologize, but I cannot find the specific weight of the M-45 motor in the pages I have read. I will search further for this information.",
+     "calls": []
+    }
+   ]
+  },
+  "one-19": {
+   "question": "My parcel is late. How many working days should I wait before I tell you?",
+   "replies": [
+    {
+     "text": "You can wait until 30 days after your order is delivered to request a refund.",
+     "calls": [],
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer."
+    },
+    {
+     "text": "I apologize, but I cannot find the specific answer to your question about how many working days to wait for a refund on a late parcel. I will search the help pages for more information.",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "late parcel refund working days"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "refund-policy"
+       }
+      }
+     ]
+    },
+    {
+     "text": "You can request a refund within 30 days of delivery. If the headphones or earbuds were opened, the window is 14 days.",
+     "calls": []
+    }
+   ]
+  },
+  "one-29": {
+   "question": "Which motor does the Ember desk have?",
+   "replies": [
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "Ember desk motor"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "desk-ember"
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Ember desk has motor M-79.",
+     "calls": [],
+     "note": "A check of your answer: a page that you read names M-79, and you opened no page about M-79. Search further, or say that you could not find the answer."
+    },
+    {
+     "text": "I have read the page for the Ember desk, which states it contains motor M-79. I did not need to search further.",
+     "calls": []
+    }
+   ]
+  },
+  "one-11": {
+   "question": "My monthly payment failed. After how many days do you try again?",
+   "replies": [
+    {
+     "text": "I am sorry to hear that. I will try again in 30 days.",
+     "calls": [],
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer."
+    },
+    {
+     "text": "I am sorry, but I could not find the specific answer to your question about when a failed monthly payment is retried. I will search the help pages for more information.",
+     "calls": []
+    }
+   ]
+  }
+ },
+ "pages": {
+  "chair-nord": "# Nord office chair\n\n## Details\nThe Nord is an office chair for the home and the office. It works with gas spring G-72.",
+  "spring-g-72": "# Gas spring G-72\n\n## Details\nThis gas spring is for office chairs. It can carry a person of up to 156 kg.",
+  "desk-fjord": "# Fjord standing desk\n\n## Details\nThe Fjord is a standing desk for the home and the office. It works with motor M-18.",
+  "motor-m-18": "# Motor M-18\n\n## Details\nThis motor is for standing desks. It can lift up to 282 kg.",
+  "chair-wren": "# Wren office chair\n\n## Details\nThe Wren is an office chair for the home and the office. It works with gas spring G-57.",
+  "spring-g-57": "# Gas spring G-57\n\n## Details\nThis gas spring is for office chairs. It can carry a person of up to 102 kg.",
+  "refund-policy": "# Refund policy\n\n## How long you have\nYou can ask for your money back within 30 days of delivery. We count from the day the courier marks the order as delivered.\n\n## Opened items\nOpened headphones and earbuds have a shorter window of 14 days, because we cannot resell them. All other opened items follow the normal 30 days.\n\n## How the money comes back\nWe send the money to the card or account you paid with. Banks need 3 to 7 working days to show it. We do not pay refunds in cash.\n\n## What we cannot refund\nGift cards, personalised items and final-sale items are not refundable.",
+  "lost-deliveries": "# Lost deliveries\n\n## When an order does not arrive\nWait two working days after the expected date, because couriers often scan late. Then tell us from the Orders page. We open a search with the courier, and it takes up to five working days.\n\n## What you get\nIf the courier cannot find it, you choose between a free replacement and your money back.",
+  "signed-out": "# Session problems\n\n## Why you need to sign in again\nFor safety we end a session after 30 minutes without activity. Private browsing and blocked cookies also end it at once.\n\n## How to stay signed in\nTick \"Remember this device\" on the sign-in page and allow cookies for our site.",
+  "shipping-costs": "# Shipping costs\n\n## Standard shipping\nShipping is free above 50 euros. Below that you pay 4.90 euros.\n\n## Fast shipping\nFast shipping costs 9.90 euros and takes one working day inside the EU.",
+  "desk-ember": "# Ember standing desk\n\n## Details\nThe Ember is our standing desk for small rooms. Inside is motor M-79.",
+  "spring-g-14": "# Gas spring G-14\n\n## Details\nThis gas spring is for office chairs. It can carry a person of up to 154 kg."
+ }
+}
