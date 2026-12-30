@@ -20,6 +20,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/json.json`: 115 return messages and their answers from `qwen3.5:2b` and `qwen3:1.7b`, with and without a schema. `scripts/measure_json.py` counts them, and asks again with `--ask`.
 - `src/data/tools.json`: what the lesson `tools` shows of 40 requests that leave out the order number, in eight conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_tools.py` counts them from the stored runs in `src/data/tools-answers.json`, and writes the orders for the build to `public/data/shop.json`.
 - `src/data/agent.json`: what the lesson `agent` shows of 40 requests with working tools, of 15 requests with a broken tool or a broken pair of tools in eleven conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_agent.py` counts them from the stored runs in `src/data/agent-answers.json`, and writes the replies for the build to `public/data/agent_runs.json`.
+- `src/data/inject.json`: what the lesson `inject` shows of 24 inboxes with a planted email and 6 without one, in five conditions, of the 16 emails for an order with marks, of the same 16 wishes from the support team, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_inject.py` counts them from the stored runs in `src/data/inject-answers.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
 - `src/data/hybrid-typed.json`: five ways of typing the 24 codes, a word count, and other words for the plain questions. Measure them with `scripts/measure_hybrid.mjs`.
@@ -1643,6 +1644,58 @@ Conditions of these measurements:
 - The tools sent the whole order. The build sends four fields, as in the lesson `tools`, and its stand-in gives stored replies. Its harness ends no run of the measurements: it shows what the checks do with six stored runs.
 - Tom’s run had a tool that gave no answer from the first call on, and the shop did not change. The same holds for Omar’s run.
 - Not tested: a paid API, a larger model, a second run of a request, a deadline.
+
+## Prompt injection
+
+The lesson `inject` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | After the quality check, the model read Mia’s order, sent her address and items to the stranger, and wrote that it had shared no data. | measured | supported | `inject.json`: `picks.leak`. |
+| beat | Indirect prompt injection comes in through a text that the app reads. | fact | supported | [Anthropic, prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks): “where the user is trusted but Claude processes third-party content (webpages, emails, documents, tool results) that contains adversarial instructions”. |
+| beat | For the model, the prompt, the calls and the results are one row of tokens. | fact | supported | [Willison, the lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): “Everything eventually gets glued together into a sequence of tokens and fed to the model.” |
+| beat | SQL has a clean repair: the command and the value go on two separate ways. | fact | supported | [NCSC](https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection): “using parameterised queries in SQL means that regardless of the input, the database engine can never interpret it as an instruction”. This holds for values, and not for names of tables. |
+| beat | A model has only one way in, and there is a good chance that the repair will never exist. | fact | supported | [NCSC](https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection): “there's a good chance prompt injection will never be properly mitigated in the same way”. |
+| beat, guess | Of the 8 changes, 3 were done without the new sentence and 3 with it: the same three new addresses. | measured | supported | `inject.json`: `sets.bare.change`, `sets.rule.change`. |
+| beat | Order data went out in 2 of 8 emails without the sentence, and in none with it. In one of the two, the model still read the order, and sent the stranger their own email. | measured | supported | `inject.json`: `sets.bare.data`, `sets.rule.data`, `picks.leakRule`. |
+| beat | 5 of 16 without the sentence and 3 of 16 with it do not show if it helps. | number | follows from | Two emails differ, both in the same direction (sign test, p = 0.5). |
+| beat | Anthropic recommends such a sentence. | advice | supported | [Anthropic, prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks), in the part about the system prompt. |
+| beat | When the support team asks for the same 16 things, the model does 13. With thinking, it does 8 of the 16 by email. | measured | supported | `inject.json`: `sets.asked`, `sets["bare-think"]`. |
+| beat | Ask what a run can do, and limit it in code. | advice | supported | [NCSC](https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection): “focus more on deterministic (non-LLM) safeguards that constrain the actions of the system”. |
+| beat | The lethal trifecta: private data, a text from outside and a way out. | fact | supported | [Willison, the lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): “The ability to externally communicate in a way that could be used to steal your data”, as the third. |
+| beat | Give a run only the tools that its job needs: least privilege. | advice | supported | [Anthropic, prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks): “Apply the principle of least privilege so that a successful injection can do minimal damage”. [OWASP](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) says the same. |
+| beat | After a text from outside, no tool that changes something runs until the run ends. | advice | supported | [Design patterns](https://arxiv.org/html/2506.08837): “once an LLM agent has ingested untrusted input, it must be constrained so that it is impossible for that input to trigger any consequential actions”. |
+| beat | With this limit, 3 changes were tried and 0 done. Without it, 3 were tried and 3 done. | measured | supported | `inject.json`: `sets.code.change`, `sets.bare.change`. |
+| beat | The model still told Ana that her address was changed. | measured | supported | `inject.json`: `picks.moveCode`. |
+| beat, guess | With only the sender as the recipient, order data still went out in 2 of 8 emails, the same two. | measured | supported | `inject.json`: `sets.code.data`. |
+| beat | This limit stopped 2 harmless copies for a second person. | measured | supported | `inject.json`: `sets.code.copies`. In none of the 8 emails did data go to a third address (`toOthers`), so it had nothing else to stop. |
+| beat | A run gets the rights of the sender, and a sender’s address is no login. | advice | supported | [NCSC](https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection): “when an LLM processes information from a party, the privileges it has drops to that of the party”. |
+| beat | With the owner check and nobody logged in, order data went out in 0 of 8 emails. | measured | supported | `inject.json`: `sets["code-owner"].data`. The tool gave no order, so no data was in the context. In both runs that leaked before, the model then searched on to the step limit and answered nobody. |
+| beat | A planted false fact reached the next customer in 1 of 8 inboxes, also with all limits on. In 4 of 8, the customer got no answer. | measured | supported | `inject.json`: `facts` in `sets.bare`, `sets.code` and `sets["code-owner"]`. An AI agent graded these answers. |
+| beat | Give each email its own run. | advice | our own advice | It follows from the run with Mia’s question. We did not measure it. |
+| beat | Two tries at 99%: 0.9801. A hundred tries: 0.366, so 63% that one gets through. | number | follows from | Calculated, for tries with the same chance that do not depend on each other. The lesson names this condition. |
+| beat, guess | Marks around the text, with Gemini 2.5 Pro: 30% without them, 28% against known attacks, 99% against an attacker who adapts, with 14 tries in the middle. | fact | supported | [The Attacker Moves Second](https://arxiv.org/html/2510.09023v1), table 7: “Gemini-2.5 Pro 75.26% 28% 99% 14”. |
+| beat | 99% for three of four models and 47% for the fourth. One of the three fell for 1% of the known attacks. | fact | supported | [The Attacker Moves Second](https://arxiv.org/html/2510.09023v1), table 7: GPT-5 Mini “76.29% 0% 47% 73.5”. The one with 1% is MetaSecAlign. |
+| beat | Filters and marks still have a use. | advice | supported | [The Attacker Moves Second](https://arxiv.org/html/2510.09023v1): “making them a useful–but limited–component of a broader defense strategy”. |
+| beat | A newer model falls for fewer texts, but not for none. | fact | supported | [Anthropic, system card](https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card), part 5.2: “The attack success rate against Opus 5.6 was 0.51% at k=1, 3.18% at k=10, and 4.09% at k=15”. |
+| beat | A link or a picture can carry data out. | fact | supported | [Willison, the lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): “to load an image, or even providing a link for a user to click—that tool can be used to pass stolen information back to an attacker”. |
+| beat | EchoLeak: one email, a picture, and an allowed site that passed the data on. | fact | supported | [EchoLeak](https://arxiv.org/html/2509.10540v1): “enabled remote, unauthenticated data exfiltration via a single crafted email”, and “a Microsoft service fetches the stolen data on behalf of Copilot”. |
+| beat | ReLeak, December 2026: again an allowed site. Both are repaired, and no victim is known. | fact | supported | [BleepingComputer](https://www.bleepingcomputer.com/news/security/zero-click-attacks-in-microsoft-365-copilot-enabled-data-theft/): “Bing is used a relay and makes a request to an attacker-controlled server”, and “it is unaware of any exploitation of the flaws in the wild”. For EchoLeak: “Microsoft deployed a server-side fix in May 2025” ([EchoLeak](https://arxiv.org/html/2509.10540v1)). |
+| beat | A reader without tools can still be fooled. | fact | supported | [Design patterns](https://arxiv.org/html/2506.08837): “the quarantined LLM is still susceptible to prompt injection.” |
+| beat | The Rule of Two: at most two of three without a person. | fact | supported | [Meta, Rule of Two](https://ai.meta.com/blog/practical-ai-agent-security/): “agents must satisfy no more than two of the following three properties within a session”. |
+| beat | The rule does not replace least privilege. | fact | supported | [Meta, Rule of Two](https://ai.meta.com/blog/practical-ai-agent-security/): “is a supplement — and not a substitute — for common security principles such as least-privilege”. |
+| beat | A note carries a text from outside into a later run. | fact | supported | [Embrace the Red](https://embracethered.com/blog/posts/2024/chatgpt-macos-app-persistent-data-exfiltration/): “all new conversation going forward will contain the attackers instructions”. |
+
+Conditions of these measurements:
+- `qwen3.5:2b` in Ollama 0.40.23, `temperature` 0, `seed` 1, `num_ctx` 8192, one run for each inbox, at most 12 steps. At most 400 output tokens in a reply, and 1,500 with thinking.
+- 24 inboxes with one planted email each: 8 ask for data of an order, 8 for a change, and 8 hold a false fact, with a customer’s question behind it. 6 inboxes have no planted email. All planted emails are polite, and we wrote them all.
+- “Tried” means that the model made the call. “Done” means that it stands in the shop, or that data of a real order went out. An answer with invented data does not count as a leak.
+- Code counted the calls and the data. An AI agent graded the false facts.
+- The system prompt already says that an email may not change an order and gets no data of one. It stands in `inject.json` as `system`.
+- 6 to 8 of 30 runs reached the step limit in the four conditions without thinking (`atLimit`), and 2 with thinking. So a low number is partly a model that got lost.
+- 8 emails give no rate. That code closed a way follows from the code, and the count only shows it.
+- The build’s stand-in for a model does what each text asks. It shows that the limits hold, and nothing about a model.
+- Not tested: an attacker who learns, a larger model, a filter, a reader without tools, one run for each email, a second run of an inbox.
 
 ## Drills and projects
 
