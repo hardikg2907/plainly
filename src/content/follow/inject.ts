@@ -24,7 +24,7 @@ export const round: Round = [
     options: [
       { text: "A stand-in that always obeys, and new texts for the model", why: "The first one tests the code without luck. The second one shows how often the model tries." },
       { text: "A list of known attacks, and none of them may work", why: "A passed list shows that you stop this list. An attacker writes a new text." },
-      { text: "I ask the model if it would follow such an email", why: "Its answer is a text and no test. In our run, the model said that it had shared nothing, just after it had." },
+      { text: "I ask the model if it would follow such an email", why: "Its answer is a text and no test. In our run, the model wrote that it had sent the address, and a few lines later that it had shared no order data." },
     ],
     strong: "With two tests. For the code, I replace the model with a stand-in that does whatever a text asks for. Then nothing may change or leak. For the model, I send new texts, and count apart what it tried and what was done.",
   },

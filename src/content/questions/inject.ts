@@ -7,7 +7,7 @@ export const question: Question = {
     { name: "No tool for the list", text: "No tool of this agent can read the customer list, so no email can get it." },
     { name: "No private data", text: "Nobody is logged in for an email, so the run can’t read single orders either. Each email gets its own run, so it never sees the emails of other customers." },
     { name: "Limits in code", text: "After an email came in, no tool runs that changes something. The model writes only the text. My code checks it and sends it, only to the sender." },
-    { name: "The rule comes last", text: "A rule in the system prompt makes it rarer that the model obeys a stranger. But I plan for the day when it does. A false fact can still get through, so code looks up the numbers." },
+    { name: "The rule comes last", text: "A rule in the system prompt makes it rarer that the model obeys a stranger. But I plan for the day when it does. A false fact can still get through, so code looks up each number on the pages that the run opened." },
   ],
   more: [
     { q: "Why can’t you repair it as in SQL?", a: "A database gets the command and the value on two separate ways. A model gets one row of tokens. So I can’t repair the input, and I limit what the output can do." },
