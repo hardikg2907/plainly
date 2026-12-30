@@ -104,11 +104,11 @@ describe("reading and saving", () => {
   });
   it("keeps the order of times from a clock that runs ahead", async () => {
     const b = await signedIn(), ahead = lesson("l-a"), at = START + 100 * DAY;
-    ahead.cleared = { at, day: "2026-03-01", to: at + 5 };
+    ahead.cleared = { at, day: "2026-03-01", to: at + 5, texts: at };
     ahead.times = { "lesson.l-a": at + 5, "done.l-a.2026-03-01": at + 5, "day.2026-03-01": at + 5 };
     await post(b, 0, ahead);
     const { progress } = await stored();
-    expect(progress.cleared).toMatchObject({ at: START - 1, to: START });
+    expect(progress.cleared).toMatchObject({ at: START - 1, to: START, texts: START - 1 });
     expect(done(progress)).toEqual(["l-a"]);
   });
   it("lets the reader take back an import that the account already has", async () => {

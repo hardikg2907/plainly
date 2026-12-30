@@ -1,34 +1,28 @@
-import { dayKey } from "@/lib/dates";
-import { notify } from "@/lib/notice";
-import { clean, get, type Progress } from "@/lib/store";
+import type { Kept } from "@/account/progress-data";
+import { tellClear } from "@/account/state";
 import { LESSON_LIST as LESSONS } from "@/content/outline";
+import { LOGIN } from "@/lib/login";
+import { notify } from "@/lib/notice";
+import { get, type Progress, replaceAll, saveFailed } from "@/lib/store";
+import { putTexts, savedTexts, type Texts } from "./texts";
 
-export const MAX_BYTES = 2 * 1024 * 1024;
-export type Read = { ok: true; data: Progress } | { ok: false; why: string };
+/** Everything that the reader wrote. A file from before the texts were in it has only `data`. `kept` has the texts that another device replaced. */
+export interface Backup { data: Progress; texts?: Texts; kept?: Record<string, Kept[]> }
+export type Read = ({ ok: true } & Backup) | { ok: false; why: string };
 
-export async function readBackup(file: File): Promise<Read> {
-  if (file.size > MAX_BYTES) return { ok: false, why: "This file is larger than 2 MB, so it is not a Plainly file. Nothing changed. Choose the .json file that you exported here." };
-  try {
-    const data = clean(JSON.parse(await file.text()));
-    return data ? { ok: true, data } : { ok: false, why: "This file does not come from Plainly. Nothing changed. Choose the .json file that you exported here." };
-  } catch {
-    return { ok: false, why: "This file can’t be read. Nothing changed. Choose the .json file that you exported here." };
-  }
+const load = () => import("./file");
+export const preloadFile = () => void load().catch(() => {});
+export const readBackup = (file: File) => load().then((m) => m.read(file), (): Read => ({ ok: false, why: "The site could not open the file. Nothing changed. Check your connection, load the page again and try again." }));
+export const exportProgress = () => void load().then((m) => m.save(), () => notify("The file could not be made. Check your connection, load the page again and try again."));
+
+/** Puts this in the place of everything that the reader wrote. Without `texts`, the ones in this browser stay. */
+export function replaceEverything({ data, texts, kept = {} }: Backup) {
+  const put = (p: Progress, all?: Texts) => { if (all) return putTexts(all, () => replaceAll(p)); replaceAll(p); return true; };
+  const before = get(), old = texts && savedTexts();
+  if (LOGIN) tellClear(false, texts && kept);
+  const fits = put(data, texts);
+  return { saved: fits && !saveFailed, undo: () => { if (LOGIN) tellClear(true); put(before, old); } };
 }
-
-export function download(p: Progress) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url;
-  const name = `plainly-progress-${dayKey()}.json`;
-  a.download = name;
-  a.click();
-  // Some browsers read the file after the click returns.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return name;
-}
-
-export const exportProgress = () => notify(`Exported. The file is called ${download(get())}.`);
 
 export const contents = (p: Progress) => ({
   lessons: LESSONS.filter((l) => p.lessons[l.id]?.done).length,

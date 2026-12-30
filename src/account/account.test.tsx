@@ -191,15 +191,30 @@ describe("saved progress", () => {
     open();
     await press("Start over");
     expect(dialog().textContent).toContain("from this browser, your account and your other devices.");
+    localStorage.setItem("plainly.draft.a-drill", "my notes");
     const before = Date.now();
     await press("Delete and start over");
     await screen.findByRole("button", { name: "Undo" });
     expect(Number(localStorage.getItem("plainly.held"))).toBeGreaterThan(before + 10_000);
     expect(store.get().activeDays).toEqual([]);
+    expect(localStorage.getItem("plainly.draft.a-drill")).toBeNull();
     await press("Undo");
+    expect(localStorage.getItem("plainly.draft.a-drill")).toBe("my notes");
     expect(store.get().activeDays).toEqual(["2026-12-29"]);
     expect(JSON.parse(localStorage.getItem("plainly.clear")!)).toMatchObject({ undone: true });
   });
+});
+
+it("says before an import without an account that some texts need one", async () => {
+  const file = new File([JSON.stringify({ v: 1, texts: { "work.a-drill": "mine", "kept.work.a-drill.1": "theirs" } })], "p.json"), words = /sign in before you import it/;
+  const { unmount } = render(<SavedData />);
+  await userEvent.upload(screen.getByLabelText("Progress file"), file);
+  expect((await screen.findByRole("dialog")).textContent).toMatch(words);
+  unmount();
+  signedIn();
+  render(<SavedData />);
+  await userEvent.upload(screen.getByLabelText("Progress file"), file);
+  expect((await screen.findByRole("dialog")).textContent).not.toMatch(words);
 });
 
 describe("after Google", () => {
@@ -260,11 +275,14 @@ describe("after Google", () => {
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: (x: Blob) => { file = x; return "blob:x"; }, revokeObjectURL: () => {} }));
     at("?to=/course", { kind: "other", unsent: true, useAccount: vi.fn() });
     await title("This browser has the progress of another account");
-    expect(screen.getByText(/ Your notes and code are in the file as text\. “Import a file” brings back only the rest\.$/)).toBeTruthy();
     await press("Save it as a file");
+    await waitFor(() => expect(file).toBeDefined());
     const saved = JSON.parse(await new Promise<string>((done) => { const reader = new FileReader(); reader.onload = () => done(reader.result as string); reader.readAsText(file!); })) as { texts: unknown };
-    expect(saved.texts).toEqual({ "work.a-drill": "my notes", "work.one.b.done": "my code", "kept.work.a-drill.1": "older notes" });
+    expect(saved.texts).toEqual({ "work.a-drill": "my notes", "work.one.b.done": ["start", "my code"], "kept.work.a-drill.1": "older notes" });
     expect(store.clean(saved)).toEqual(store.get());
+    // The same file comes in again.
+    const { readBackup } = await import("@/progress/backup"), read = await readBackup(new File([JSON.stringify(saved)], "p.json"));
+    expect(read).toEqual({ ok: true, data: store.get(), texts: new Map([["a-drill", "my notes"], ["one.b.done", '["start","my code"]']]), kept: { "work.a-drill": [{ text: "older notes", at: 1 }] } });
     record.unfollow();
   });
   it.each([["?error=access_denied&to=/course", "You are not signed in. Nothing changed."], ["?error=server_error", "The sign-in did not work. Nothing changed. Try again."]])("reads %s", async (search, name) => {

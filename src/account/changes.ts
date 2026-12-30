@@ -168,12 +168,14 @@ function renewed(p: Progress, at: number): Progress {
   return { ...p, plans, marks, kept, rounds, times: Object.fromEntries(keys.map((k) => [k, to])), cleared: { at, day: dayKey(), to } };
 }
 
-/** The record after "Start over" or an import. `now` is what the site has then, and `old` is the record from before it. */
-export function afterClear(old: Progress, now: Progress, at: number): Progress {
-  // The texts of drills and builds stay, and so does what belongs to them.
-  const kept = Object.fromEntries(Object.entries(old.kept).filter(([key]) => key.startsWith("work.")));
+/** The record after "Start over" or an import. `now` is what the site has then, and `old` is the record from before it. `replaced` has the kept texts of the file. */
+export function afterClear(old: Progress, now: Progress, at: number, replaced?: Progress["kept"]): Progress {
+  // Without `replaced`, the texts of drills and builds stay, and so does what belongs to them.
+  const kept = replaced ?? Object.fromEntries(Object.entries(old.kept).filter(([key]) => key.startsWith("work.")));
+  const texts = replaced ? at : old.cleared?.texts;
   const stays = Object.keys(now.work).length || Object.keys(kept).length || !isEqual({ ...toCore(now), work: {} }, { ...nothing(), work: {} });
-  return clean({ ...(stays ? renewed({ ...now, kept }, at) : { ...empty(), cleared: { at, day: dayKey() } }), undone: old.undone })!;
+  const p = stays ? renewed({ ...now, kept }, at) : { ...empty(), cleared: { at, day: dayKey() } };
+  return clean({ ...p, cleared: { ...p.cleared, ...(texts ? { texts } : {}) }, undone: old.undone })!;
 }
-/** The record after the undo of the clear at `cut`: the one from `before` it, with what the reader did since. */
-export const afterUndo = (before: Progress, now: Progress, cut: number): Progress => mergeProgress({ ...before, undone: [cut] }, now);
+/** The record after the undo of the clear at `cut`: the one from `before` it, with what the reader did since. A text from before it that has a newer one in its box is kept. */
+export const afterUndo = (before: Progress, now: Progress, cut: number): Progress => mergeProgress({ ...before, undone: [cut] }, now, {});

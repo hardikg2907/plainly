@@ -1,3 +1,4 @@
+import { isBound } from "@/progress/texts";
 import { clean as cleanCore, get, type Progress as Core, replaceAll, saveFailed } from "@/lib/store";
 import { afterClear, afterUndo, changesOf, entriesOf, type Here, isEqual, type Rules, toCore, toRecord } from "./changes";
 import { latest, mergeProgress } from "./merge-progress";
@@ -83,8 +84,6 @@ let tell: Listener = () => {};
 /** Calls `f` after the reader changed something. */
 export const onChange = (f: Listener) => { tell = f; };
 
-/** A text of the last part of a build stands together with the code that it began from. */
-const isBound = (id: string) => /^[^.]+\.[^.]+\.done$/.test(id);
 function readText(id: string): Work | null {
   const saved = read(TEXT + id);
   if (saved === null || !isName(id)) return null;
@@ -221,23 +220,27 @@ function parse(text: string | null): Saved | null {
 const undoIsOpen = () => Date.now() < heldUntil();
 /** The undo of a clear comes after it, and before the next one. */
 const rank = (c: Clear | null) => (c ? 2 * c.at + (c.undone ? 1 : 0) : 0);
+/** The texts just before the last clear of this tab. */
+let lastTexts: Here["work"] | null = null;
 /** "Start over", an import, or the undo of one. True when it is not in the record yet. */
-function clear(last: Clear | null) {
-  if (!last || rank(last) <= done) return false;
-  if (last.undone) {
+function clear(told: Clear | null) {
+  if (!told || rank(told) <= done) return false;
+  if (told.undone) {
     // A clear that never came here needs no undo.
-    if (done === rank(last) - 1) record = afterUndo(before ?? { ...record, cleared: null }, record, cut);
+    if (done === rank(told) - 1) record = afterUndo(before ?? { ...record, cleared: null }, record, cut);
     before = undefined;
   } else {
-    const at = stamp(last.at) + 1, now = toRecord(here());
-    // A text that another tab just saved belongs to it.
-    const texts = changesOf(record, recorded(), { ...recorded(), work: now.work }, { at: stamp(), old: isOldValue });
-    before = texts ? mergeProgress(record, texts) : record;
-    record = afterClear(record, now, cut = at);
+    const at = stamp(told.at) + 1, now = toRecord(here());
+    // A text that another tab just saved belongs to it. When another tab replaced the texts, nobody knows more than the record.
+    const work = (told === ownClear() ? lastTexts : null) ?? (told.kept ? record.work : now.work);
+    const more = changesOf(record, recorded(), { ...recorded(), work }, { at: stamp(), old: isOldValue });
+    before = more ? mergeProgress(record, more) : record;
+    record = afterClear(record, now, cut = at, told.kept as Progress["kept"]);
     // This page keeps it for a late undo, and the browser does not.
     setTimeout(() => { if (on && !isOld()) { join(); save(); } }, Math.max(0, heldUntil() - Date.now()) + 100);
   }
-  done = rank(last);
+  done = rank(told);
+  lastTexts = null;
   waiting = [];
   boxes.clear();
   return true;
@@ -407,7 +410,7 @@ export function listen() {
     }
     lookIn(document.hidden ? 0 : ms);
   });
-  beforeClear(look);
+  beforeClear(() => { look(); lastTexts = texts(); });
   addEventListener("storage", (e) => {
     const { key } = e as StorageEvent;
     if (writing || !on || isOld()) return;

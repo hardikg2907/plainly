@@ -34,7 +34,7 @@ const counts = (p: Progress) => `lessons=${Object.values(p.lessons).filter((l) =
  * because an import counts only the entries that are later than its clear.
  */
 function notLater(p: Progress, now: number): Progress {
-  const times = [...Object.values(p.times), ...Object.values(p.marks).flat().map((m) => m.at), ...Object.values(p.rounds).flatMap((r) => r.days.map((d) => d.at)), p.cleared?.at, p.cleared?.to, ...p.undone];
+  const times = [...Object.values(p.times), ...Object.values(p.marks).flat().map((m) => m.at), ...Object.values(p.rounds).flatMap((r) => r.days.map((d) => d.at)), p.cleared?.at, p.cleared?.to, p.cleared?.texts, ...p.undone];
   const moved = new Map([...new Set(times.filter((t): t is number => t !== undefined && t > now))].sort((a, b) => b - a).map((t, i) => [t, now - i]));
   if (!moved.size) return p;
   const fix = (t: number) => moved.get(t) ?? t;
@@ -46,7 +46,7 @@ function notLater(p: Progress, now: number): Progress {
     times: each(p.times, fix),
     marks: each(p.marks, (list) => list.map(dated)),
     rounds: each(p.rounds, (round) => ({ ...round, days: round.days.map(dated) })),
-    cleared: cleared && { ...cleared, at: fix(cleared.at), ...(cleared.to ? { to: fix(cleared.to) } : {}) },
+    cleared: cleared && { ...cleared, at: fix(cleared.at), ...(cleared.to ? { to: fix(cleared.to) } : {}), ...(cleared.texts ? { texts: fix(cleared.texts) } : {}) },
     undone: undone.map(fix),
   };
 }

@@ -163,7 +163,7 @@ One page, `/progress`, answers one question: am I getting better?
 1. The course on the blue panel: the two counts, and each written chapter with one layer for each lesson. A pale layer is finished, and a white one is remembered. The colours stand next to the counts, and the list below says the same in words.
 2. The study days, and next to them the questions that come back, with their day. From the first return day, a line shows the remembered questions day by day.
 3. Every question with its state, the last result and the next day. Opening one shows the first answer next to the newest one.
-4. Saved progress: export, import, start over, and with the login, the account (see Account).
+4. Saved progress: export, import and start over, for everything that the reader wrote. With the login, also the account (see Account).
 
 The old address `/readiness` still works.
 
