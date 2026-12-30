@@ -576,7 +576,7 @@ export const lesson: Lesson = {
         },
         {
           title: "Never cut a call from its result",
-          say: "A new context keeps only the newest messages, and `place` says where they begin. When the first one is a result, its call is gone, and the API answers with an error. Then your code goes one message further. When must it go on?",
+          say: "Our own notes to the model have the role `user` too. So your code marks them when it sends them, and leaves them out of the customer’s words.\nA new context keeps only the newest messages, and `place` says where they begin. When the first one is a result, its call is gone, and the API answers with an error. Then your code goes one message further. When must it go on?",
           code: SAFE,
           fill: [GAPS[2]],
           python: [{ code: "while place < len(messages) and", means: "This repeats the next line as long as both things are true. The first one stops it at the end of the list." }],
@@ -585,7 +585,7 @@ export const lesson: Lesson = {
         },
         {
           title: "Build it from everything",
-          say: "Our own notes to the model have the role `user` too. So your code marks them when it sends them, and leaves them out of the customer’s words.\n`everything` is the full list, and `context` is what the model reads. When clearing is not enough, `new_context` writes a note and adds the newest messages. From what does it make them, so that nothing gets lost the next time?",
+          say: "`everything` is the full list, and `context` is what the model reads. When clearing is not enough, `new_context` writes a note and adds the newest messages. From what does it make them, so that nothing gets lost the next time?",
           code: NEXT,
           fill: [GAPS[3]],
           python: [{ code: "context = new_context(", means: "This gives back one note with the customer’s words and the actions, and then the newest messages. No model runs here, so the note takes the place of a summary." }],
