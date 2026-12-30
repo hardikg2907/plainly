@@ -122,10 +122,13 @@ class Desk:
             if row["cents"] == asked:
                 self.book.send(row)
                 return "The money is on its way."
-            self.services.refunds.change(row["number"], state="done" if self.services.payments.find(row["key"]) else "replaced")
-        back = self.book.out(**place)
+            if self.services.payments.find(row["key"]):
+                self.services.refunds.change(row["number"], state="done")
+        back = sum(row["cents"] for row in self.book.rows(state="done", **place))
         if asked + back > price * item["quantity"]:
             raise No("not_allowed", "Paid back before.")
+        for row in self.book.rows(state="sending", **place):
+            self.services.refunds.change(row["number"], state="replaced")
         if not back and asked <= 5000 and self.book.out(day=self.services.clock.today(), person=None) + asked <= 10000:
             self.book.write("sending", cents=asked, person=None, **place)
             self.book.settle()

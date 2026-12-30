@@ -2041,7 +2041,7 @@ Conditions of these measurements:
 | agent-limits | A real payment service forgets a key after some time. Stripe can do so after 24 hours. | fact | supported | [Stripe, idempotent requests](https://docs.stripe.com/api/idempotent_requests): keys are removed “after they’re at least 24 hours old”. |
 | agent-limits | Part 4.4 of the paper is a support chatbot of a furniture shop. | fact | supported | [Beurer-Kellner and others](https://arxiv.org/abs/2506.08837): “let’s say the business is a furniture retailer”. |
 | agent-limits | LangGraph runs a node again from its start after the yes. | fact | supported | [LangGraph, interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts): “The node restarts from the beginning of the node where the `interrupt` was called when resumed, so any code before the `interrupt` runs again”. |
-| agent-limits | The finished `agent.py` has about 200 to 300 lines. | number | supported | `src/build/agent-limits/solution.py` has 273 lines. A very short solution has 137. |
+| agent-limits | The finished `agent.py` has about 200 to 300 lines. | number | supported | `src/build/agent-limits/solution.py` has 268 lines. A very short solution has 138. |
 | tiny-lm | The losses, the steps and the text of the example. | measured | supported | `training.json`, and one more run of the program in the lesson `training`. |
 | tiny-lm | Joining the entries of `vocab` gives the text back, and learning 300 merges from it gives the same merges. | number | supported | We did both with `tiny_text.json`. |
 | tiny-lm | Pair counts alone give an infinite loss: 612 of the 4,859 pairs of the kept lesson never stand in the training text. Mixed with single tokens, the loss is 3.63. | number | supported | Counted with `tiny_text.json`. |

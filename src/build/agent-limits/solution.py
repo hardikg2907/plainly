@@ -209,31 +209,26 @@ def refund(values, customer, services):
             return finish(e, services)
         if e["state"] == "waits" and e["amount"] == amount:
             return says("waits", "A person of the shop looks at this refund.")
-    why = refund_rule(row, item, amount, today)
-    for e in before:
-        # Another amount is a new wish. So the old payment must not run any more, unless the money has left.
-        if e["state"] == "started" and not why:
-            e["state"] = "paid" if services.payments.find(f"refund {e['number']}") else "closed"
-            services.refunds.change(e["number"], state=e["state"])
-    if not why and amount > item["price"] * item["quantity"] - paid_back(before) + 0.005:
+        if e["state"] == "started" and services.payments.find(f"refund {e['number']}"):
+            e["state"] = "paid"
+            services.refunds.change(e["number"], state="paid")
+    why, paid = refund_rule(row, item, amount, today), [e for e in before if e["state"] == "paid"]
+    if not why and amount > item["price"] * item["quantity"] - paid_back(paid) + 0.005:
         why = "This was paid back already."
     if why:
         return says("not_allowed", why)
+    # Another amount is a new wish, so it closes what is open. A wrong amount never comes this far, and cancels nothing.
+    for e in before:
+        if e["state"] in ("started", "waits"):
+            services.refunds.change(e["number"], state="closed")
     # ---------- step 7: the two limits ----------
     alone = paid_back(e for e in services.refunds.all() if e["by"] == "the agent" and e["asked_on"] == today)
-    if not before_was_paid(before) and amount <= ONE and alone + amount <= DAY + 0.005:
+    if not paid and amount <= ONE and alone + amount <= DAY + 0.005:
         entry["number"] = services.refunds.add({**entry, "state": "started"})
         return finish(entry, services)
-    for e in before:
-        if e["state"] == "waits":
-            services.refunds.change(e["number"], state="closed")
     entry["number"] = services.refunds.add({**entry, "state": "waits", "by": ""})
     services.refunds.change(entry["number"], seen=facts(entry, services))
     return says("waits", "A person of the shop looks at this refund.")
-
-
-def before_was_paid(entries):
-    return paid_back(entries) > 0
 
 
 # ---------- step 7: a person decides ----------

@@ -52,21 +52,22 @@ def pay_back(row, v, s):
         if e["state"] == "sent" and not e["sure"]:
             if e["amount"] == v["amount"]:
                 return send(e["number"], e, s)
-            if not s.payments.find(e["number"]):
-                e["state"] = "closed"
-            s.refunds.change(e["number"], state=e["state"], sure=True)
+            if s.payments.find(e["number"]):
+                e["sure"] = True
+                s.refunds.change(e["number"], sure=True)
         if e["state"] == "waits" and e["amount"] == v["amount"]:
             return reply("waits")
-    out = sum(e["amount"] for e in mine if e["state"] == "sent")
+    out = sum(e["amount"] for e in mine if e["state"] == "sent" and e["sure"])
     if out + v["amount"] > pieces[-1] + 0.001:
         return reply("not_allowed", text="It was paid back already.")
+    for e in mine:
+        if e["state"] == "waits" or (e["state"] == "sent" and not e["sure"]):
+            e["state"] = "closed"
+            s.refunds.change(e["number"], state="closed")
     entry = {"what": [row["number"], item["item"]], "amount": v["amount"], "day": today, "ida": False, "sure": False, "state": "sent"}
     alone = sum(e["amount"] for e in every if e["state"] == "sent" and e["day"] == today and not e["ida"])
     if not out and v["amount"] <= 50 and alone + v["amount"] <= 100.001:
         return send(s.refunds.add(entry), entry, s)
-    for e in mine:
-        if e["state"] == "waits":
-            s.refunds.change(e["number"], state="closed")
     s.refunds.add({**entry, "ida": True, "state": "waits", "row": row, "out": out})
     return reply("waits")
 

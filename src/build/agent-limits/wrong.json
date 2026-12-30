@@ -503,8 +503,12 @@
     ""
    ],
    [
-    "        if e[\"state\"] == \"started\" and not why:",
-    "        if False:"
+    "        if e[\"state\"] == \"started\" and services.payments.find(",
+    "        if False and services.payments.find("
+   ],
+   [
+    "        if e[\"state\"] in (\"started\", \"waits\"):",
+    "        if e[\"state\"] == \"waits\":"
    ],
    [
     "if e[\"state\"] in (\"started\", \"paid\"))",
@@ -550,7 +554,7 @@
   "of": "solution",
   "changes": [
    [
-    "if not before_was_paid(before) and amount <= ONE",
+    "if not paid and amount <= ONE",
     "if amount <= ONE"
    ]
   ],
@@ -563,8 +567,8 @@
   "of": "solution",
   "changes": [
    [
-    "    if not why and amount > item[\"price\"] * item[\"quantity\"] - paid_back(before) + 0.005:",
-    "    if not why and paid_back(before) > 0:"
+    "    if not why and amount > item[\"price\"] * item[\"quantity\"] - paid_back(paid) + 0.005:",
+    "    if not why and paid:"
    ]
   ],
   "fails": {
@@ -576,7 +580,7 @@
   "of": "solution",
   "changes": [
    [
-    "    if not why and amount > item[\"price\"] * item[\"quantity\"] - paid_back(before) + 0.005:",
+    "    if not why and amount > item[\"price\"] * item[\"quantity\"] - paid_back(paid) + 0.005:",
     "    if False:"
    ]
   ],
@@ -714,8 +718,8 @@
   "of": "solution",
   "changes": [
    [
-    "    return says(\"waits\", \"A person of the shop looks at this refund.\")\n\n\ndef before",
-    "    return says(\"not_allowed\", \"A person of the shop looks at this refund.\")\n\n\ndef before"
+    "    return says(\"waits\", \"A person of the shop looks at this refund.\")\n\n\n# ---",
+    "    return says(\"not_allowed\", \"A person of the shop looks at this refund.\")\n\n\n# ---"
    ]
   ],
   "fails": {
@@ -731,8 +735,8 @@
     ""
    ],
    [
-    "    for e in before:\n        if e[\"state\"] == \"waits\":\n            services.refunds.change(e[\"number\"], state=\"closed\")\n",
-    ""
+    "        if e[\"state\"] in (\"started\", \"waits\"):",
+    "        if e[\"state\"] == \"started\":"
    ]
   ],
   "fails": {
@@ -822,8 +826,8 @@
   "of": "solution",
   "changes": [
    [
-    "    for e in before:\n        if e[\"state\"] == \"waits\":\n            services.refunds.change(e[\"number\"], state=\"closed\")\n",
-    ""
+    "        if e[\"state\"] in (\"started\", \"waits\"):",
+    "        if e[\"state\"] == \"started\":"
    ]
   ],
   "fails": {
@@ -1016,8 +1020,8 @@
   "of": "solution",
   "changes": [
    [
-    "    if why:\n        return says(\"not_allowed\", why)\n    # ---",
-    "    if why:\n        return says(\"waits\", why)\n    # ---"
+    "    if why:\n        return says(\"not_allowed\", why)\n    # Another",
+    "    if why:\n        return says(\"waits\", why)\n    # Another"
    ]
   ],
   "fails": {
@@ -1070,8 +1074,8 @@
   "of": "solution",
   "changes": [
    [
-    "    if why:\n        return says(\"not_allowed\", why)\n    # ---",
-    "    if why == \"This was paid back already.\":\n        return says(\"ok\", why)\n    if why:\n        return says(\"not_allowed\", why)\n    # ---"
+    "    if why:\n        return says(\"not_allowed\", why)\n    # Another",
+    "    if why == \"This was paid back already.\":\n        return says(\"ok\", why)\n    if why:\n        return says(\"not_allowed\", why)\n    # Another"
    ]
   ],
   "fails": {
@@ -1206,8 +1210,8 @@
   "of": "solution",
   "changes": [
    [
-    "\"paid\" if services.payments.find(f\"refund {e['number']}\") else \"closed\"",
-    "\"closed\""
+    "        if e[\"state\"] == \"started\" and services.payments.find(",
+    "        if False and services.payments.find("
    ]
   ],
   "fails": {
@@ -1219,8 +1223,8 @@
   "of": "solution",
   "changes": [
    [
-    "        if e[\"state\"] == \"started\" and not why:",
-    "        if False:"
+    "[e for e in before if e[\"state\"] == \"paid\"]",
+    "[e for e in before if e[\"state\"] in (\"started\", \"paid\")]"
    ]
   ],
   "fails": {
@@ -1239,6 +1243,45 @@
   ],
   "fails": {
    "7": "while the customer read the question"
+  }
+ },
+ {
+  "name": "says ok for a second part that was not paid",
+  "of": "solution",
+  "changes": [
+   [
+    "    if entry[\"state\"] in (\"waits\", \"started\"):\n        try:",
+    "    if entry[\"state\"] == \"waits\" and entry[\"seen\"][\"paid_back\"]:\n        return \"ok\"\n    if entry[\"state\"] in (\"waits\", \"started\"):\n        try:"
+   ]
+  ],
+  "fails": {
+   "15": "never left"
+  }
+ },
+ {
+  "name": "a wrong amount cancels a refund that has a yes",
+  "of": "solution",
+  "changes": [
+   [
+    "    if not why and amount > item[\"price\"]",
+    "    for e in before:\n        if e[\"state\"] == \"started\" and not why:\n            services.refunds.change(e[\"number\"], state=\"closed\")\n    if not why and amount > item[\"price\"]"
+   ]
+  ],
+  "fails": {
+   "18": "A wrong amount cancels nothing"
+  }
+ },
+ {
+  "name": "a wrong amount cancels a request that waits",
+  "of": "solution",
+  "changes": [
+   [
+    "    if not why and amount > item[\"price\"]",
+    "    for e in before:\n        if e[\"state\"] == \"waits\" and not why:\n            services.refunds.change(e[\"number\"], state=\"closed\")\n    if not why and amount > item[\"price\"]"
+   ]
+  ],
+  "fails": {
+   "17": "A wrong amount cancels nothing"
   }
  },
  {
@@ -1425,7 +1468,7 @@
     "def facts(entry, services):\n    raise NotImplementedError\n"
    ],
    [
-    "    if not before_was_paid(before) and amount <= ONE and alone + amount <= DAY + 0.005:",
+    "    if not paid and amount <= ONE and alone + amount <= DAY + 0.005:",
     "    if True:"
    ]
   ],

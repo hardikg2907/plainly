@@ -167,7 +167,7 @@ First write down on paper what may be lost at each line: before the payment, aft
 - An entry is there before the money moves, and its number is part of the key.
 - An entry says how far it is. When the program stopped in the middle, the money may have left. So until you know it, the entry counts as paid.
 - When the customer asks again, the money arrives once, and not zero or two times.
-- When a payment has started and the customer now asks for another amount, this is a new wish. Look the old payment up first. When its money has left, save it as paid. When not, close the entry, and it never pays.
+- When a payment has started and the customer now asks for another amount, this is a new wish. Look the old payment up first. When its money has left, save it as paid. When not, and the new amount is allowed, close the entry, so that it never pays. A wrong amount cancels nothing.
 - When nothing is left for an item, or less than the model asks for, the code is `not_allowed`.
 
 Lesson: [limits and approvals](https://learnplainly.vercel.app/lesson/approve)
@@ -177,7 +177,7 @@ Lesson: [limits and approvals](https://learnplainly.vercel.app/lesson/approve)
 - The table above says which refunds need a person. Such a refund becomes a request, with the code `waits`. A second refund for one item always needs a person, when enough is left for it.
 - A refund that the rules of the shop forbid never becomes a request. Its code is `not_allowed`.
 - The sum of the day is the money that was paid without a person. What a person approved does not count, and what still waits does not count.
-- The same wish again finds the request that waits. Another amount for the same item makes a new request, and closes the old one.
+- The same wish again finds the request that waits. Another amount for the same item makes a new request, and closes the old one. Here too, a wrong amount cancels nothing.
 - A request holds facts from the shop and your list, and no word of the model. The price and the status are such facts. Save them with the request.
 - Only `services.staff` can decide.
 - After the yes, look at the shop again. Compare each fact, and check all rules of the shop once more. Only the day stays: the day of the request counts, and not the day of the yes. When something is different now, nothing is paid, and the request is closed.
