@@ -280,6 +280,12 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | asking every time | `agentic`, plain words: each answer goes back once with the same text, and nobody checks it | one sentence after every answer |
 | part number | `agentic`: G-72, M-18 or B-33. The third check looks for it | name, part name |
 | send back | `agentic`, plain words: your code returns an answer to the model with what a check found | round (that is a tool call with its result), retry (that is a request sent again) |
+| MCP (Model Context Protocol) | `mcp`: a standard way for an app to ask a server which tools it has, and to have one run | |
+| MCP server, MCP client, host | `mcp`: the program that offers tools, the part of an app that talks to one server, and the app around it | connector, plugin |
+| stdio | `mcp`: an app starts a server as a program, and they talk over its standard input and output | |
+| JSON-RPC, OAuth | `mcp`, popovers | |
+| access token | `mcp`: the key that an app gets for a user at the login, and sends with each request | token (alone, as a token is a piece of text for the model) |
+| rug pull | `mcp`: a server changes a tool after you allowed it | |
 | indirect prompt injection | `inject`: prompt injection through a text that the app reads by itself | hidden order, trick |
 | text from outside | `inject`, plain words: a text that a stranger can write, such as an email, a web page or a review | untrusted content, foreign text |
 | tried, done | `inject`, plain words: the model made the call, and the call changed something or sent data. Always name both | attack success rate, blocked |

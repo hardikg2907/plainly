@@ -32,5 +32,6 @@ export const LESSON_IDS = [
   "tools",
   "agent",
   "agentic",
+  "mcp",
   "inject",
 ];
