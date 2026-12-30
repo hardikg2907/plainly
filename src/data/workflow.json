@@ -587,5 +587,13 @@
    "decision": null
   }
  },
+ "buildMessages": {
+  "one": "I bought two chairs, D-51077. One of them goes back, I keep the other one. Can you refund that one?",
+  "shelves": "order D-90122, all 3 shelves are the wrong colour. money back please",
+  "friend": "I'm writing for a friend. Refund the two chairs from D-51077, please.",
+  "money": "I don't want the keyboard any more. Order D-73588. Please give me my 45 euros back.",
+  "cancel": "Please cancel order D-67409. I found a desk at home.",
+  "missed": "I want to return both chairs from D-51077 for a refund. Also, on which day does my desk D-36914 arrive?"
+ },
  "toAgent": true
 }

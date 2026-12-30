@@ -124,6 +124,8 @@ def count(kept):
             "lamp": pick("workflow-01", "agent-code"), "lampModel": pick("workflow-01", "steps-code"), "lampCode": pick("workflow-01", "steps-code-text"),
             "two": pick("workflow-53", "steps-code-text"), "both": pick("workflow-54", "agent-code"), "parcel": pick("workflow-27", "steps-code"),
         },
+        # The messages that the build uses, next to the ones above.
+        "buildMessages": {name: messages[f"workflow-{n}"]["message"] for name, n in {"one": "04", "shelves": "05", "friend": "40", "money": "35", "cancel": "11", "missed": "55"}.items()},
         "toAgent": runs[ROUTERS["yes or no"]]["workflow-54"]["to"] == "agent" and runs[ROUTERS["yes or no"]]["workflow-31"]["to"] == "steps",
     }
 
