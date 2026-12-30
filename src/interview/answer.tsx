@@ -1,5 +1,6 @@
 import { type ReactNode, use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { CheckIcon } from "lucide-react";
+import { AskText } from "@/components/ask-text";
 import { AnswerReview } from "@/components/answer-review";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,7 @@ export function Answer({ lesson }: { lesson: LessonBase }) {
       }>
         <main ref={page} className="lesson-page">
           <div className="mx-auto flex min-h-full w-full max-w-[79rem] animate-fade flex-col justify-center gap-5 px-(--side) py-4 short:gap-4 short:py-3">
-            <h2 tabIndex={-1} id="ask" className="lesson-ask max-w-[34em]">{question.text}</h2>
+            <h2 tabIndex={-1} id="ask" className="lesson-ask max-w-[34em]"><AskText text={question.text} /></h2>
             {due ? <Hidden text={text} /> : <AnswerReview parts={question.parts} answer={text} prompt={interviewPrompt(question.text, text, question.parts.map((p) => `${p.name}: ${plain(p.text)}`))} />}
             {/* While the round is open, the buttons say it all. */}
             {!finished ? <Note>The lesson {source} explains it. The follow-up round opens when you finish the lesson.</Note> : open ? null : <RoundLine lesson={lesson} />}
@@ -95,7 +96,7 @@ export function Answer({ lesson }: { lesson: LessonBase }) {
       <main ref={page} className="lesson-sides lesson-ask-first min-[900px]:!grid-cols-[minmax(0,1.5fr)_minmax(22rem,1fr)]">
         <section aria-label="The question" className="lesson-text">
           <div className="flex animate-fade flex-col gap-5">
-            <h2 tabIndex={-1} id="ask" className="lesson-ask">{question.text}</h2>
+            <h2 tabIndex={-1} id="ask" className="lesson-ask"><AskText text={question.text} /></h2>
             {finished ? null : <Note>The lesson {source} explains it.</Note>}
             <div>
               <label htmlFor="mine" className="type-label mb-2 block font-semibold">Your answer</label>

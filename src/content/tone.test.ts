@@ -32,4 +32,14 @@ describe("the tone of docs/TEACHING.md", () => {
     });
     expect(faults).toEqual([]);
   });
+
+  it("marks a term where a lesson explains it first, and nowhere else", () => {
+    const known = new Set<string>(), faults: string[] = [];
+    for (const l of LESSONS) for (const s of l.steps) if (s.kind === "show") for (const b of s.beats)
+      for (const [, open, id] of b.say.matchAll(/(\*\*)?\[\[([a-z0-9-]+)/g)) {
+        if (Boolean(open) === known.has(id!)) faults.push(`${l.id}: ${id} ${open ? "is not new here" : "is new here"}`);
+        known.add(id!);
+      }
+    expect(faults).toEqual([]);
+  });
 });

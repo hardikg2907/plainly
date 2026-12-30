@@ -46,6 +46,16 @@ Sound like a senior colleague who explains an idea at your desk: calm, exact, an
 | “This improves the ranking quality.” | “The right page moves from rank 7 to rank 1.” |
 | “Rows need context.” | “A row says “89, 63, 12”. Which number is the price?” |
 
+### Marks in a thought
+The reader looks at the mark first, so it must be worth it. Many screens need none.
+
+1. **At most one `**mark**` on a screen, and at most seven words** *(test)*.
+2. **A new term gets the mark** where the lesson explains it: `**[[verdict|verdict]]**`. Later it has only its link.
+3. **Without a new term, mark the new fact**: the result, the decision or the thing that is wrong. Never mark a word only because it is important in general.
+4. **The picture shows the marked thing too.** When it does not, mark something else, or nothing.
+5. **A calculation that the reader should follow gets its own line**, with only numbers and signs: `56 ÷ 70 = 0.80`. It stands between the two parts of the thought and does not count as a part.
+6. **A question ends with what it asks.** The situation comes first, because the page shows the two in different sizes.
+
 ## 4. Words and picture
 On each screen, the words and the picture say the same thing at the same moment. The reader hears the words and finds them in the picture without searching.
 
