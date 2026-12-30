@@ -10,7 +10,7 @@ export const question: Question = {
     { name: "Know the limits", text: "I clear seldom and much at once, as each clearing breaks the prompt cache. And a context only informs the model. Before money moves, code looks into the database." },
   ],
   more: [
-    { q: "The user changed their wish in message 20. What does your context say?", a: "Both messages stand there, in their order, and above them: the newest wish counts. Before an action that can’t be undone, the agent reads the wish back, and waits for a yes." },
+    { q: "The user changed their wish in message 20. What does your context say?", a: "Both messages stand there, in their order, and above them: the newest wish counts. Before an action that can’t be undone, my code shows the wish, and waits for a yes." },
     { q: "When do you leave the context as it is?", a: "When everything fits, and I can pay for it. In a short run, clearing gains nothing, and it breaks the prompt cache." },
     { q: "How do you test a summary?", a: "I take long chats with a wish at the start, and let the agent go on after the summary. Then code compares the values of its call with the wish. A search for one word is not enough, as the sentence can say the opposite." },
     { q: "What do you do before the context gets full?", a: "I let less come in. Search gives back titles, and the agent opens one page. Each tool gives back only the fields that the model needs." },

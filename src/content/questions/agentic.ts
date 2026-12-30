@@ -11,7 +11,7 @@ export const question: Question = {
   ],
   more: [
     { q: "Why not just put more pages into the prompt?", a: "With few pages, that can be enough, so I try it. With many pages that look alike, the right one is often still missing, and the model can take a number from the wrong page." },
-    { q: "Is a rule in the system prompt enough, such as “read the page of each part”?", a: "I try it first, as it costs almost nothing. In one test it repaired nearly everything, but two false answers still went out. With checks in code behind it, none did. So I use both: the rule makes good answers more frequent, and the checks look at each one." },
-    { q: "What do you pay for it?", a: "Several calls in place of one, and each call reads everything before it again. In one test, an easy question took about 5 times the input tokens. That is why I sort the questions first." },
+    { q: "Is a rule in the system prompt enough, such as “read the page of each part”?", a: "I try it first, as it costs almost nothing. In one test with a small model, it repaired nearly everything, but two false answers still went out. With checks in code behind it, none did. So I use both: the rule makes good answers more frequent, and the checks look at each one." },
+    { q: "What do you pay for it?", a: "Several calls in place of one, and each call reads everything before it again. In one test with a small model, an easy question took about 5 times the input tokens. That is why I sort the questions first." },
   ],
 };

@@ -281,7 +281,7 @@ export const lesson: Lesson = {
     /* ---------- 6. fewer guesses ---------- */
     {
       id: "list", kind: "show", title: "Let the model look it up",
-      keep: "A tool that lists what exists leaves less to invent. In our test, it helped more than a sentence in the prompt.",
+      keep: "A tool that lists what exists leaves less to invent. In our test with a small model, it helped more than a sentence in the prompt.",
       beats: [
         { say: "The owner check protects Ana. But Eva still has no answer, because the model still guesses.\nCan you make the guess itself rarer?", pic: `A bar: our first prompt, with a number that nobody gave in ${SETS.bare.invented} of ${REQUESTS} requests. Under it Eva’s chat, with a question mark where the answer should be. The call get_order(order: "${INVENTED[0]}") has a cross: no such order. ${SETTINGS}`, panel: scene("toolsList", 0) },
         { say: `Is it our prompt? It told the model to do at once what a customer asks for, and not to ask for a yes.\nThat may play a part. But without this sentence, it **still guessed in ${SETS.noact.invented}** of ${REQUESTS} requests, instead of ${SETS.bare.invented}.`, pic: `Two bars out of ${REQUESTS}: ${SETS.bare.invented} with our first prompt, ${SETS.noact.invented} without one sentence of it. Under them this sentence, crossed out: “${ATONCE}” ${SETTINGS}`, panel: scene("toolsList", 1) },

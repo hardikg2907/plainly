@@ -64,6 +64,14 @@ export function ContextClear({ at }: { at: number }) {
       <Step n={3} call={CALLS[2]} state="cleared" result="" on="result" ms={350} />
     </Page>
   );
+  if (at === 4) return (
+    <Page>
+      <p className="t-small text-left font-semibold">in the context</p>
+      <Step n={3} call={CALLS[2]} state="cleared" result="" />
+      <p className="t-small mt-[0.6em] text-left font-semibold">in your check for equal calls</p>
+      <p className="t-small flex flex-wrap items-center gap-[0.6em] rounded-lg border bg-card px-[0.6em] py-[0.4em] text-left"><code className="font-mono text-muted-foreground line-through">{CALLS[2]}</code>forgotten</p>
+    </Page>
+  );
   if (at === 2) return (
     <Page>
       <Context><Fixed /><Wrote>{LAMP}</Wrote><Run states={["cleared", "full", "cleared", "full", "full", "full"]} on={{ 2: "result" }} /></Context>

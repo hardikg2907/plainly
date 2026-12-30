@@ -16,7 +16,7 @@ const OTHERS = stuck.steps[2]!.text.slice(stuck.steps[2]!.text.indexOf("Let me c
 const TRY = again.steps[1]!.thought.slice(again.steps[1]!.thought.indexOf("This seems"));
 const NOBODY = "No answer after 3 tries. We do not know if the order is cancelled.";
 const FEWEST = Math.min(...TEXTS.map((t) => t.limit)), MOST = Math.max(...TEXTS.map((t) => t.limit));
-const LOST_WORDS = `I could not finish this. Not known: the cancellation of ${lost.steps[0]!.calls[0]!.input.order}. A person takes over now.`;
+const LOST_WORDS = `I could not finish this. Not known: the cancellation of ${lost.steps[0]!.calls[0]!.input.order}. A colleague takes over now.`;
 const { start: START, more: MORE, steps: SHORT, later: LONG } = HAND;
 const times = (steps: number) => (steps * (steps - 1)) / 2;
 const BROKE = BROKEN.map((b) => `${b.requests} × ${b.tools.join(" and ")}`), ACTS = BROKE.filter((b) => /cancel|change|refund/.test(b)).join(", ");
@@ -181,7 +181,7 @@ def closing(trace):
         actions = [in_words(name, values) for name, values, state in trace if name in ACTIONS and state == wanted]
         if actions:
             text = text + " " + label + ": " + ", ".join(actions) + "."
-    return text + " A person takes over now."
+    return text + " A colleague takes over now."
 
 # a guess for the first step: the rules, the tools and the question
 FIRST_SIZE = 1000
@@ -273,7 +273,7 @@ const LOOK = "('get_order', {'order': 'D-67409'}, 'done')", LOOK_LAMP = "('get_o
 const CANCELLED = "('cancel_order', {'order': 'D-67409'}, 'done')", REFUSED = "('cancel_order', {'order': 'D-73588'}, 'no')";
 const MOVE = "('change_address', {'order': 'D-67409', 'address': '14 Rose Street'}, 'no answer')", MOVE_ON = "('change_address', {'order': 'D-67409', 'address': '3 Hill Lane'}, 'no answer')";
 const PAID = "('refund', {'order': 'D-48213', 'item': 'lamp', 'amount': 49.9}, 'done')";
-const STUCK_WORDS = "I could not finish this. Not done: the new address for D-73588 (9 Mill Street, Oslo). A person takes over now.";
+const STUCK_WORDS = "I could not finish this. Not done: the new address for D-73588 (9 Mill Street, Oslo). A colleague takes over now.";
 const TEST = {
   eva: { why: "Eva: her order is on its way. This is how her answer starts", call: `agent(${ask("shipped")})[:24]`, want: py(last("shipped").slice(0, 24)) },
   ana: { why: "Ana: her order is still being packed", call: `agent(${ask("packed")})`, want: py(last("packed")) },
@@ -300,7 +300,7 @@ const TEST = {
   budget: { why: "Second end: too few tokens for Ana’s question", call: `run(${ask("packed")}, 10, 2000)[0]`, want: "'limit'" },
   person: { why: "Third end: Eva’s run repeats a call, after a rule said no", call: `run(${ask("stuck")}, 10, 20000)`, want: `('person', ${py(STUCK_WORDS)})` },
   tom: { why: "Third end: Tom’s cancellation got no answer, and the model asks for it again", call: `run(${ask("lost")}, 10, 20000)`, want: `('person', ${py(LOST_WORDS)})` },
-  omar: { why: "Third end: the model says that the address is changed, but no answer came", call: `run(${ask("false")}, 10, 20000)`, want: "('person', 'I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A person takes over now.')" },
+  omar: { why: "Third end: the model says that the address is changed, but no answer came", call: `run(${ask("false")}, 10, 20000)`, want: "('person', 'I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A colleague takes over now.')" },
   mia: { why: "A slow run is not a stuck run", call: `run(${ask("slow")}, 10, 20000)`, want: `('answered', ${py(last("slow"))})` },
 };
 
@@ -483,7 +483,7 @@ export const lesson: Lesson = {
         { say: `Can the model write it? Look at Omar’s run. He wanted a new address, and the tool said: “... We do not know if the address changed. ...”\nThe model wrote: “${last("false").split(". ")[0]}.”`, pic: `Omar’s chat: “${omar.message}” Under it: change_address(...) → “... We do not know if the address changed. ...” Then the answer: “${last("false").split(". ")[0]}. ...” It has a cross. ${OFF}`, panel: scene("agentEnds", 1) },
         { say: `With this text, ${word(MOVES.runs)} customers asked for a new address, and ${word(MOVES.saysDone)} of them read that it was changed. Nobody knew if it was.\nSo after an action without an answer, the model **must not have the last word**.`, pic: `Four customers, and what each one read. In short: ${MOVES.saysDone} read that it was changed, each with a cross. One read that it was not confirmed, with a tick. ${OFF}`, panel: scene("agentEnds", 2) },
         { say: "Your code knows more. It ran every tool, so the trace holds a state for each action: done, a rule said no, or no answer.\nFrom these states, your code can say how the run ended, without a model.", pic: "The trace in your code, with a state in each row. get_order: done. change_address: no answer. The second row is marked.", panel: scene("agentEnds", 3) },
-        { say: "So when a run ends without an answer, or an action got none, **your code writes the text**: what is done, not done and not known.\nThen a person takes over.", pic: "Omar’s chat with a text that is written by your code, say: “I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A person takes over now.” Under it the trace in your code.", panel: scene("agentEnds", 4) },
+        { say: "So when a run ends without an answer, or an action got none, **your code writes the text**: what is done, not done and not known.\nThen a person takes over.", pic: "Omar’s chat with a text that is written by your code, say: “I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A colleague takes over now.” Under it the trace in your code.", panel: scene("agentEnds", 4) },
         { say: "Why “not known”, and not “it failed”? As in a timeout, the new address may have arrived, and only the answer was lost.\nSo the person looks into the shop first, and sends it again only when it is missing.", pic: "The new address goes from your code to the database of the shop, and the answer is lost on its way back. The address there has a question mark. A person looks into the shop first.", panel: scene("agentEnds", 5) },
         { say: "A tool that only reads leaves nothing open. When `get_order` gives no answer, the shop is as it was before.\nSo “not known” is **only for actions**.", pic: "Two cards, both with no answer. get_order only reads: nothing is open. change_address changes something: not known.", panel: scene("agentEnds", 6) },
       ],
@@ -491,7 +491,7 @@ export const lesson: Lesson = {
     {
       id: "askends", kind: "choice",
       ask: "A travel agent reaches its step limit. The trace says: `book_hotel`: done. `search_trains`: no answer. `book_flight`: no answer. Which text does your code write?",
-      options: ["“Done: the hotel. Not known: the flight. A person takes over.”", "“Done: the hotel. Not known: the flight and the trains. A person takes over.”", "“Done: the hotel. Not done: the flight. A person takes over.”"], ok: 0,
+      options: ["“Done: the hotel. Not known: the flight. A colleague takes over.”", "“Done: the hotel. Not known: the flight and the trains. A colleague takes over.”", "“Done: the hotel. Not done: the flight. A colleague takes over.”"], ok: 0,
       miss: {
         1: "The search for trains only reads. It booked nothing, so nothing is open there.",
         2: "No answer came, so the flight can be booked. A customer who reads “not done” may book a second one.",
@@ -707,7 +707,7 @@ def run(question, customer, most_steps, budget):
       then: [
         "Tom’s run now ends in step 4, and not in step 10. What did the check keep from happening?",
         "The second cancellation was never sent, because the check looks before the tool runs. But it compares the values as they stand there, so “d-86052” is a new call for it. The tools still need an [[idempotency-key|idempotency key]], and each key must name one action, such as this cancellation of this order.",
-        "This harness stops at the second equal call for every tool. For tools that only read, you may allow one more look. A call that a rule refused stays under “not done”, also when a later call with other values works. A real one also has a deadline. And it asks a person before money moves, also when nothing is stuck.",
+        "This harness stops at the second equal call for every tool. For tools that only read, you may allow one more look. A call that a rule refused stays under “not done”, also when a later call with other values works. A real one also has a deadline. And it asks a person before a large refund, also when nothing is stuck.",
       ],
     },
   ],

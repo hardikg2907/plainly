@@ -561,8 +561,8 @@ export function ContextOwn({ at }: { at: number }) {
     <Page>
       <Say>Say Ana changes her mind:</Say>
       <Context><Fixed /><Text on name="The newest wish counts." /><Text name="">- {HERS}</Text><Text on name="">- No, send it to 3 Hill Lane, Bonn.</Text></Context>
-      <Say className="text-muted-foreground">Before the action, the agent asks:</Say>
-      <ModelReply label="" text="I send D-67409 to 3 Hill Lane, Bonn. Is this right?" />
+      <Say className="text-muted-foreground">Before the action, your code shows her:</Say>
+      <ModelReply label="written by your code" text="I send D-67409 to 3 Hill Lane, Bonn. Is this right?" />
     </Page>
   );
 }

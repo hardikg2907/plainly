@@ -29,8 +29,8 @@ export const cases: Check[] = [
     ] },
     { id: "agent-6", ask: "An agent has sent a refund, and then it searches for a help page until it reaches the step limit. What does the customer read?", ok: 1, options: [
       o("“Something went wrong. Please try again later.”", "The refund is done. A customer who tries again may ask for it a second time."),
-      o("“Done: the refund. A person takes over now.”", "Your code knows this from the trace. The search only reads, so it left nothing open."),
-      o("“Not known: the refund. A person takes over now.”", "The tool said that the refund is done. “Not known” is only for an action without an answer."),
+      o("“Done: the refund. A colleague takes over now.”", "Your code knows this from the trace. The search only reads, so it left nothing open."),
+      o("“Not known: the refund. A colleague takes over now.”", "The tool said that the refund is done. “Not known” is only for an action without an answer."),
     ] },
     { id: "agent-7", ask: "In step 3 of a run, the stop reason is `refusal`. Your loop goes on only while the stop reason is `tool_use`, and then it shows the text of the last reply. What is wrong?", ok: 0, options: [
       o("It shows a text that is no answer as if it were one", "The loop ends, but the run is not finished. Only the text after `end_turn` is an answer."),

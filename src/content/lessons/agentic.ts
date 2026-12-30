@@ -1,4 +1,5 @@
 import type { Lesson } from "../types";
+import { withNote } from "../../data/agent-answers.json";
 import { scene } from "./scene";
 import { line } from "../../lesson/scenes/call-line";
 import { ALWAYS, BOTH, CHECKS, COST, EARLY, HAND, NORD, PAGES, RULED, RUNS, SHOP, SINGLE, SUM, TABLE } from "../../lesson/scenes/agentic.data";
@@ -15,6 +16,8 @@ const last = (run: Run) => run.replies.at(-1)!.text;
 const note = (run: Run) => run.replies.find((r) => r.note)!.note!;
 const text = (page: keyof typeof PAGES) => PAGES[page].split("\n").at(-1)!;
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+// Good runs in which our code sent a note after the first answer.
+const NOTED = Object.values(withNote).reduce((a, b) => ({ runs: a.runs + b.runs, stopped: a.stopped + b.stopped, third: a.third + b.third }));
 const OFF = "Thinking off, temperature 0.";
 const WAYS = [
   ...([["One search with 3 pages in the prompt", "fixed3"], ["One search with 20 pages in the prompt", "fixed20"], ["The agent", "agent"], ["The agent with thinking", "thinking"], ["The agent with the rule", "sentence"]] as const).map(([name, way]) => [name, TABLE[way].one.right, TABLE[way].two.right, TABLE[way].two.seconds]),
@@ -393,7 +396,7 @@ export const lesson: Lesson = {
         { say: "Should an answer go back again and again? No. Each time costs calls, and the customer waits.\nSo it goes back **only once**. If the second one fails, your code writes: “I could not find this on our pages. A colleague will write to you.”", pic: `The way of an answer. First answer, the checks with a cross, sent back once. Second answer, the checks with a cross again: it is over. Then the customer reads the text of your code: “${NOT_FOUND}”`, panel: scene("agenticBack", 2) },
         { say: `We ran this on all 60 questions. ${CHECKS.right} right answers went out, and without the checks ${CHECKS.before}. False ones fell from ${CHECKS.falseBefore} to ${CHECKS.wrong.length}.\n${CHECKS.notFound} customers read that we could not find it. For ${word(CHECKS.lostRight.length)} of them, the first answer had been right.`, pic: `Two bars of 60. Without the checks: ${CHECKS.before} right, ${CHECKS.falseBefore} false, ${60 - TOLD} without an answer to the question. With them: ${CHECKS.right} right, ${CHECKS.wrong.length} false, ${CHECKS.notFound} “I could not find this”, ${CHECKS.lostRight.length} of them right at first. ${OFF}`, panel: scene("agenticBack", 3) },
         { say: `There is a simpler way, **asking every time**: each answer goes back, with only “${FURTHER}” Nobody looks at the second one.\nThat gave ${ALWAYS.right} right answers, for ${ALWAYS.calls} more calls. The checks took ${CHECKS.calls}.`, pic: `Two ways of an answer. With the checks, ${60 - CHECKS.back} first answers pass and go straight to the customer, and ${CHECKS.back} are sent back. When the second answer passes the checks, it goes to the customer. When it fails, the customer reads “I could not find this”. Asking every time: all 60 first answers go back, and each second answer goes to the customer. Next to each way, for the 60 questions: ${CHECKS.right} right and ${CHECKS.calls} more calls, ${ALWAYS.right} right and ${ALWAYS.calls} more calls. ${OFF}`, panel: scene("agenticBack", 4) },
-        { say: `On ${word(ALWAYS.onlyHere)} questions, only asking every time was right, and on ${word(ALWAYS.onlyChecks)}, only the checks: **too few to say**. The checks let ${CHECKS.wrong.length} false answer out, and asking every time 0.\nIn “How it works”, you also try a rule in the prompt.`, pic: `A table with two rows, for the 60 questions. The checks: ${CHECKS.right} right, ${ALWAYS.onlyChecks} of them only here, ${CHECKS.wrong.length} false answer sent. Asking every time: ${ALWAYS.right} right, ${ALWAYS.onlyHere} of them only here, 0 false answers sent. ${OFF}`, panel: scene("agenticBack", 5) },
+        { say: `Asking every time was right on ${word(ALWAYS.onlyHere)} questions where the checks were not, and the checks on ${word(ALWAYS.onlyChecks)}: **too few to say**. False answers sent: checks ${CHECKS.wrong.length}, asking every time 0.\nIn “How it works”, you also try a rule in the prompt.`, pic: `A table with two rows, for the 60 questions. The checks: ${CHECKS.right} right, ${ALWAYS.onlyChecks} of them only here, ${CHECKS.wrong.length} false answer sent. Asking every time: ${ALWAYS.right} right, ${ALWAYS.onlyHere} of them only here, 0 false answers sent. ${OFF}`, panel: scene("agenticBack", 5) },
       ],
     },
     {
@@ -614,7 +617,7 @@ def answer(question):
       then: [
         "The last question, about the late parcel, gets an answer about refunds. Which of your checks could have seen that?",
         "None of them, as they never look at what the question asks for. The numbers stand on the page that was opened.",
-        "Before you use this in your own app, change three things. The third check knows only the form of our part numbers, so tell it what your pages point to. This harness has only a step limit, so add your check for equal calls and your token budget. And here every question needs a page. When your agent also answers “Thank you”, or reads orders with another tool, “no page was opened” is no longer a fault by itself.",
+        `Before you use this in your own app, change three things. The third check knows only the form of our part numbers, so tell it what your pages point to. This harness has only a step limit, so add your check for equal calls and your token budget. Take the third equal call for reading, and start to count again after your note. Of ${NOTED.runs} good runs of our small model with such a note, the second equal call would end ${NOTED.stopped}, and the third ${NOTED.third}. And here every question needs a page. When your agent also answers “Thank you”, or reads orders with another tool, “no page was opened” is no longer a fault by itself.`,
       ],
     },
   ],

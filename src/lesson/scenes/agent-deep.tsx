@@ -410,7 +410,7 @@ export function AgentEnds({ at }: { at: number }) {
   if (at === 3) return <Stay tall="19em"><Chat name="Omar"><Message>{omar.message}</Message></Chat><Stage on="code" /><InCode><States rows={OMAR} lit={1} /></InCode></Stay>;
   if (at === 4) return (
     <Stay tall="19em">
-      <Chat name="Omar"><Message>{omar.message}</Message><Closing say text="“I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A person takes over now.”" /></Chat>
+      <Chat name="Omar"><Message>{omar.message}</Message><Closing say text="“I could not finish this. Not known: the new address for D-97264 (5 King Square, Malmo). A colleague takes over now.”" /></Chat>
       <Stage on="code" apart />
       <InCode><States rows={OMAR} lit={1} /></InCode>
     </Stay>
@@ -444,7 +444,7 @@ export function AgentEnds({ at }: { at: number }) {
 
 /* ---------- the whole ---------- */
 const [LOOK, KILL] = [lost.steps[0]!.calls[0]!, lost.steps[1]!.calls[0]!];
-const LOST = "I could not finish this. Not known: the cancellation of D-86052. A person takes over now.";
+const LOST = "I could not finish this. Not known: the cancellation of D-86052. A colleague takes over now.";
 const call = (c: { tool: string; input: Record<string, string> }) => <C>{`${c.tool}(...)`}</C>;
 const ok = <SignIcon sign="ok" className="inline !size-[1em]" />;
 const no = <SignIcon sign="bad" className="inline !size-[1em]" />;
