@@ -23,9 +23,9 @@ const LIMITS: Record<string, { js: number; html: number }> = {
   home: { js: 107, html: 10 },
   // Course, Practice and Interview load the drawings of all lessons, with their movements. A planned chapter also loads the objects of the first page. 125, because a drawing with a movement takes about 0.8 KB, twice what PER_LESSON gives.
   course: { js: 125, html: 11 },
-  // 190, because the shared code holds the line of every lesson, the start of a lesson plays its drawing, and the lessons on agents share the shapes of a tool call.
-  // 27, because a lesson page repeats all its words for a reader without scripts, and the longest takes 26.9 KB.
-  lesson: { js: 190, html: 27 },
+  // 186, because the shared code holds the line of every lesson, and the start of a lesson plays its drawing.
+  // 27, because a lesson page repeats all its words for a reader without scripts, and the longest takes 26 KB.
+  lesson: { js: 186, html: 27 },
   // 139, for the same shared code, and because a round loads the pictures that its lesson shares with others.
   round: { js: 139, html: 11 },
   // 117 for both, because they draw every lesson, as Course does.

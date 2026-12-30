@@ -55,7 +55,7 @@ export const CallLine = ({ tool, input = {}, lit = [], on, old, sign, id, classN
   <p {...now(!!on)} className={cn("flex w-fit max-w-full items-start gap-[0.5em] rounded-md border bg-card px-[0.6em] py-[0.25em] text-left", old && "text-muted-foreground", on && LIT, ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>
     <code className={cn(MONO, "min-w-0")}>
       {id ? <span className="text-muted-foreground">{id} </span> : null}
-      {tool}(<wbr />
+      {tool}({Object.keys(input).length ? <wbr /> : null}
       {Object.entries(input).map(([name, value], i) => (
         <Fragment key={name}>
           {i ? <>, <wbr /></> : null}{name}:{" "}

@@ -307,9 +307,9 @@ export function AgentRepeat({ at }: { at: number }) {
     <Stay tall="20em">
       <Stage way="left" label="step 3" on="code" />
       <InCode>
-        <div className="grid w-full grid-cols-[auto_auto_1fr] items-center gap-x-[0.35em] gap-y-[0.35em] rounded-lg border bg-panel px-[0.5em] py-[0.4em]">
+        <div className="grid w-full grid-cols-[auto_auto_1fr] items-center gap-x-[0.2em] gap-y-[0.35em] rounded-lg border bg-panel px-[0.35em] py-[0.4em]">
           <Small className="col-span-2 self-end">earlier calls</Small><Small className="self-end">the new call</Small>
-          <CallLine {...LIST} on className="!px-[0.35em]" /><b aria-label="is equal to" className="text-[1.3em] leading-none font-semibold">=</b><CallLine {...LIST} on className="!px-[0.35em]" ms={200} />
+          <CallLine {...LIST} on className="!px-[0.25em]" /><b aria-label="is equal to" className="text-[1.3em] leading-none font-semibold">=</b><CallLine {...LIST} on className="!px-[0.25em]" ms={200} />
           <div className="col-span-3"><CallLine {...ADDRESS} /></div>
         </div>
         <Box ms={400} className="flex items-center gap-[0.4em]"><SignIcon sign="bad" />it does not run, and the run ends</Box>
