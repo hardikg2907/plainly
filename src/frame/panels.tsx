@@ -2,7 +2,7 @@ import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useLoadFailure } from "@/components/error-boundary";
 
 /** What a settings part does at once when it opens. */
-export type Ask = "start-over" | "saved";
+export type Ask = "start-over" | "saved" | "sign-out";
 export interface PanelProps { path: string; ask?: Ask; open: boolean; onOpenChange: (open: boolean) => void; onClosed: (e: Event) => void }
 
 type Name = "settings" | "keys";

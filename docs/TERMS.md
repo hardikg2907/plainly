@@ -273,10 +273,18 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
 | turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
 | ReAct | `agent`, in “How it works”: thought and action by turns | |
+| agentic search | `agentic`: the model decides what to search for, and when it has enough. Also called agentic RAG. “Agentic retrieval” is another thing at Microsoft: several searches, planned before the first page is read | multi-step search, smart search |
+| one fixed search | `agentic`, plain words: your code searches once, and calls the model once. Microsoft calls it classic RAG | simple RAG, naive RAG |
+| name a page | `agentic`, plain words: a question names a page when a word in it fits only this page, such as “G-72”. “Gas spring” fits 40 pages, so it names none | hold a word of the page |
+| rule in the system prompt | `agentic`: one more sentence there that tells the model to read on | one sentence, sentence in the prompt |
+| asking every time | `agentic`, plain words: each answer goes back once with the same text, and nobody checks it | one sentence after every answer |
+| part number | `agentic`: G-72, M-18 or B-33. The third check looks for it | name, part name |
+| send back | `agentic`, plain words: your code returns an answer to the model with what a check found | round (that is a tool call with its result), retry (that is a request sent again) |
 | workflow | `workflow`: calls of a model and code, in an order that you wrote down. “Fixed steps” is the plain word for the same thing | pipeline, flow |
 | router | `workflow`: a first step that sends a request to the steps that fit. `choose` has model routing, which picks a model | classifier (for this step) |
 | parallelization | `workflow`: several calls at the same time, for parts that do not need each other | |
-| evaluator-optimizer | `workflow`, a popover: a check that sends work back, with a limit | |
+| evaluator-optimizer | `workflow`: a check that sends work back, with a limit | |
 | lead, orchestrator | `workflow`: the agent that gives out tasks to subagents | manager, boss |
 | subagent | `workflow`: an agent with its own context and one task, which gives back a short text | worker, child |
 | handoff | `workflow`, in “How it works”: another agent takes over the chat | transfer |
+| the agent with the rule in code; fixed steps, and the model checks the rule; fixed steps with the rule in code | `workflow`, plain words: the names of the ways in the test, next to “the agent”. The last one is the workflow | way 1, way 2, the repair |

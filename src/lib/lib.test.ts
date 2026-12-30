@@ -76,6 +76,11 @@ describe("progress", () => {
     expect(p.marks.rag).toEqual([{ day: "2026-12-24", got: 2, of: 4, kind: "cold", text: "" }]);
     expect("extra" in p).toBe(false);
   });
+  it("reads only complete https links to a project", () => {
+    const links = { a: "https://a.example/x", b: "http://a.example", c: "javascript:alert(1)", d: `https://a.example/${"x".repeat(500)}`, e: 5, "BAD KEY": "https://a.example/x" };
+    expect(store.clean({ v: 1, links })!.links).toEqual({ a: "https://a.example/x" });
+    expect(store.clean({ v: 1, links: ["https://a.example/x"] })!.links).toEqual({});
+  });
   it("keeps what the reader built, drops the rest, and never takes it away", () => {
     const read = (builds: unknown) => store.clean({ v: 1, builds })!.builds;
     expect([read("x"), read([1]), read({ embed: null, rag: "passed" })]).toEqual([{}, {}, {}]);

@@ -299,6 +299,7 @@ export const WORDS: Word[] = [
   { id: "token-budget", name: "Token budget", text: "The most tokens that all steps of one run may read together. Also written as a limit in money." },
   { id: "turn", name: "Turn (of an agent)", text: "Another name for a step in many programs for agents: one call of the model. In a chat, a turn is a message with its answer." },
   { id: "react", name: "ReAct", text: "A way of prompting from 2022. The model writes a thought, then an action, then it reads the result, and goes on like this." },
+  { id: "agentic-search", name: "Agentic search", text: "The model uses the search as a tool. It decides what to search for, reads pages, searches again, and says when it has enough. In an app with RAG, it is also called agentic RAG. Some products say agentic retrieval, and mean several searches that are planned before the first page is read." },
   { id: "workflow", name: "Workflow", text: "Calls of a model and code, in an order that you wrote down. In an agent, the model chooses the next step." },
   { id: "router", name: "Router", text: "A first step that sorts each request and sends it to the steps that fit. When it only picks one of several models, it is called model routing." },
   { id: "parallelization", name: "Parallelization", text: "Several calls of a model at the same time, for parts that do not need each other. Code joins the results." },
