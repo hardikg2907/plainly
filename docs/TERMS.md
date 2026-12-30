@@ -273,3 +273,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
 | turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
 | ReAct | `agent`, in “How it works”: thought and action by turns | |
+| approval | `approve`: a person of the shop says yes or no before an action runs. The customer’s yes is not one | confirmation (that is the customer’s yes) |
+| limit for one refund, sum of the day | `approve`, plain words: what may leave without a person | budget, cap |
+| card | `approve`, plain word: what the person reads before the yes. Your code writes it | ticket, request |
+| approval fatigue | `approve`, in “How it works”: who is asked all the time stops reading | alert fatigue |
+| sandbox | `approve`, in “How it works”: a closed place for a program, without your files, keys and network | jail, safe mode |
