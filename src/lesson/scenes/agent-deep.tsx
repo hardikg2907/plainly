@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BROKEN, CHECK, FORTY, FRESH, GOOD, HAND, MOVES, PICKS, QUERIES, READS, SETS, TEXTS, TOTAL, TWICE } from "./agent.data";
 import { Dashed, OFF, StepChart } from "./agent-chart";
-import { Framed, FreshKey, Loop, ON, type StepRow, Steps, Two, Ways, Wide } from "./agent-parts";
+import { Closing, Framed, FreshKey, Loop, ON, type StepRow, Steps, Two, Ways, Wide } from "./agent-parts";
 import { End, Json } from "./api-parts";
 import { C, Card, Counts, marked, Small } from "./json-parts";
 import { Message, ModelReply } from "./reply-parts";
@@ -363,7 +363,6 @@ export function AgentRepeat({ at }: { at: number }) {
 
 /* ---------- the last words ---------- */
 const TO = "D-97264";
-const Closing = ({ text, ms }: { text: string; ms?: number }) => <div className="sc-in w-[92%] self-end rounded-xl rounded-br-[0.1875rem] border-[1.5px] border-foreground bg-accent px-[0.75em] py-[0.4em] text-left" style={wait(ms ?? 200)}><p className="t-small text-muted-foreground">written by your code</p><p>{text}</p></div>;
 const States = ({ rows, lit }: { rows: [string, string][]; lit?: number }) => (
   <div className="w-full rounded-lg border bg-panel px-[0.6em] py-[0.4em] text-left"><Small className="mb-[0.25em]">the trace</Small>
     {rows.map(([call, state], i) => <p key={i} {...now(lit === i)} className={cn("t-small flex justify-between gap-[0.6em] rounded border-[1.5px] border-transparent px-[0.35em] py-[0.1em]", lit === i && "border-foreground bg-accent font-semibold")}><code className={MONO}>{call}</code><span className="whitespace-nowrap">{state}</span></p>)}
