@@ -2,20 +2,6 @@ import type { PlannedChapter } from "./types";
 
 /** The chapters that are not written yet, as they stand in docs/SYLLABUS.md. Only the pages that show them load this file. */
 export const PLANNED: Record<string, PlannedChapter> = {
-  agents: {
-    text: "Let a model use tools, and set the limits before it acts. At the end, you build a support agent with limits.",
-    lessons: [
-      { id: "tools", title: "Tool calling", line: "How a model asks your code to do something", question: "How does a model use a tool in your app, and who really runs it?" },
-      { id: "agent", title: "Agent loops and limits", line: "Why an agent gets stuck, and how to stop it", question: "Your agent calls the same tool again and again. How do you find out why, and how do you stop it?" },
-      { id: "agentic", title: "Agentic search", line: "Let the model search again with what it found", question: "Your RAG app searches once and answers. When do you let the model search several times instead?" },
-      { id: "context", title: "Context engineering", line: "Choose what the model reads at each step", question: "Your agent is at step 30, and its context is full of old tool results. What do you keep, and what do you drop?" },
-      { id: "workflow", title: "Workflows and multi-agent systems", line: "When to write the steps down yourself", question: "When is an agent the wrong solution, and what do you build instead?" },
-      { id: "inject", title: "Prompt injection", line: "When a text gives your agent orders", question: "Your agent reads support emails, and it can send email. An email asks it to forward the customer list. What protects you?" },
-      { id: "approve", title: "Limits and approvals", line: "Limits before an agent sends money or deletes data", question: "What do you put in place before an agent may send money or delete data?" },
-      { id: "mcp", title: "MCP", line: "One standard way to connect tools", question: "What is MCP, and when would you use it instead of your own tool code?" },
-      { id: "agenttest", title: "Testing agents", line: "Test something that takes a different path each time", question: "How do you test an agent that takes a different path each time?" },
-    ],
-  },
   run: {
     text: "Follow one request through the app, and find out what it costs and why it is slow. At the end, you read the record of a real request and cut its cost.",
     lessons: [
