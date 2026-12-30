@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { createServer, isRunnableDevEnvironment, type Plugin, type PluginOption, type Rollup } from "vite";
+import type { Plugin, PluginOption, Rollup } from "vite";
 import type { EvaluatedModules } from "vite/module-runner";
 import { LESSON_IDS } from "../src/content/order.ts";
 import type * as Agents from "./agents.ts";
 import { toHtml } from "./html.ts";
+import { startRunner } from "./runner.ts";
 import type * as Written from "../src/written.tsx";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -157,14 +158,8 @@ export const pages = (site: string): PluginOption => ({
   async generateBundle(_, bundle) {
     const index = bundle["index.html"];
     if (index?.type !== "asset") return this.error("The pages need index.html, and it is not in the build.");
-    const server = await createServer({
-      configFile: false, root: ROOT, appType: "custom", logLevel: "error", mode: "production",
-      server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
-      plugins: [watchImports()], resolve: { alias: { "@": SRC.slice(0, -1) } },
-    });
-    const { ssr } = server.environments;
-    if (!isRunnableDevEnvironment(ssr)) return this.error("Vite can't run the pages in this process.");
-    const agents: typeof Agents = await ssr.runner.import(`${ROOT}scripts/agents.ts`);
+    const { runner, close } = await startRunner([watchImports()]);
+    const agents: typeof Agents = await runner.import(`${ROOT}scripts/agents.ts`);
     const all = chunksOf(bundle), main = new Set(needs(all.filter((c) => c.isEntry), all));
     const font = Object.keys(bundle).find((f) => /hyperlegible-next-latin-wght-normal/.test(f)) ?? this.error("The font of the first paint is not in the build.");
     const source = readFileSync(`${ROOT}public/early.js`, "utf8").replace(/^\s*\/\/.*\n/gm, "");
@@ -178,12 +173,17 @@ export const pages = (site: string): PluginOption => ({
 
     (globalThis as { askedFor?: (file: string) => void }).askedFor = (file) => asked.add(file);
     const sizes: Size[] = [];
+    let last = "";
     const weights = new Map(all.map((c) => [c, zipped(c.code)]));
     for (const path of [...agents.PATHS, ...Object.keys(agents.SAME)]) {
       // A fresh copy of the app for each page, because a part that an earlier page loaded would not be asked for again.
-      asked.clear();
-      forget(ssr.runner.evaluatedModules);
-      const { write }: typeof Written = await ssr.runner.import(`${SRC}written.tsx`);
+      // The addresses of single words all show the words page, so they share its copy and its files.
+      if (!(path.startsWith("/words/") && last.startsWith("/words/"))) {
+        asked.clear();
+        forget(runner.evaluatedModules);
+      }
+      last = path;
+      const { write }: typeof Written = await runner.import(`${SRC}written.tsx`);
       const html = await write(path);
       if (/<script|<template|<!--\$[?!]-->/.test(html)) this.error(`${path} is not complete without a script.`);
       const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?(\?.*)?$/, ""))), all).filter((c) => !main.has(c));
@@ -200,7 +200,7 @@ export const pages = (site: string): PluginOption => ({
       const weighed = code.map((c) => ({ name: c.fileName, kb: weights.get(c)! })).sort((a, b) => b.kb - a.kb);
       sizes.push({ path, js: weighed.reduce((sum, c) => sum + c.kb, 0), html: zipped(page), files: weighed.map((c) => `${c.kb.toFixed(1).padStart(6)} KB  ${c.name}`) });
     }
-    await server.close();
+    await close();
     const { faults, lines } = weigh(sizes, LIMITS, LESSON_IDS.length);
     if (faults.length) this.error(`These pages are too large. Load less, or raise the limit in scripts/pages.ts with a reason.\n  ${faults.join("\n  ")}`);
     this.info(`${sizes.length} pages for ${attr(site)}. The largest of each kind, gzipped:\n  ${lines.join("\n  ")}`);
