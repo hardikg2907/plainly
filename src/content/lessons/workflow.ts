@@ -60,11 +60,24 @@ def words_in(context):
 `;
 const RULE = `def why_not(order, line):
     if order["status"] != "delivered":
+
+def read_refund(message, customer):
+    """The order, its line and the number of pieces. When one is missing, the last value asks the customer for it."""
+    fields = read_message(message)
+    number = fields["order"]
+    if not number:
+        return None, None, 0, "Please tell us the order number."
+    order = find_order(number, customer)
+    if order is None:
+        return None, None, 0, "There is no order " + number + " for this customer."
+    line = find_line(order, fields["item"])
+    if line is None:
+        return order, None, 0, "Please tell us which item goes back."
+    return order, line, fields["pieces"], ""
         return "the order is " + order["status"]
     if line["item"] == "gift card" or line["final_sale"]:
         return "no refund for this item"
-    days = order["days"]
-    limit = 30
+    days, limit = order["days"], 30
     if line["item"] in ["headphones", "earbuds"] and line["opened"]:
         limit = 14
     if ___:
@@ -72,21 +85,14 @@ const RULE = `def why_not(order, line):
     return ""
 `;
 const REFUND = `def refund_steps(message, customer):
-    fields = read_message(message)
-    number = fields["order"]
-    if not number:
-        return "Please tell us the order number."
-    order = find_order(number, customer)
-    if order is None:
-        return "There is no order " + number + " for this customer."
-    line = find_line(order, fields["item"])
-    if line is None:
-        return "Please tell us which item goes back."
+    order, line, pieces, question = read_refund(message, customer)
+    if question:
+        return question
     why = ___
     if why:
         return "Not possible: " + why + "."
     price, ordered = line["price"], line["quantity"]
-    pieces = fields["pieces"] or ordered
+    pieces = pieces or ordered
     if pieces < 1 or pieces > ordered:
         return "The order has only " + str(ordered) + " of this item."
     amount = ___
@@ -376,7 +382,7 @@ export const lesson: Lesson = {
       parts: [
         {
           title: "The rule, in code",
-          say: "`why_not` gives back the reason why a refund is not possible, or an empty text when it is. The first lines hold the simple cases. Then comes the time. `days` is the number of days since the delivery, and the last day still counts. When is it too late?",
+          say: "`why_not` says why a refund is not possible. An empty text means that it is. `days` counts from the delivery, and the last day is still fine. When is it too late?",
           code: RULE,
           fill: GAPS[0]!,
           python: [
@@ -384,17 +390,16 @@ export const lesson: Lesson = {
             { code: "str(days)", means: "This turns a number into a text, so that `+` can join it to another text." },
           ],
           tests: [TEST.day15, TEST.day19, TEST.last14, TEST.last30, TEST.day31, TEST.closed, TEST.sent, TEST.card, TEST.sale],
+            { code: "days, limit = …", means: "This gives a name to two values in one line." },
           hint: "Day 14 of 14 is still possible. Day 15 is not, and day 19 is not either. What must hold for all of these late days?",
         },
         {
           title: "The fixed steps",
-          say: "Now the steps of a refund, one after the other. The model only reads the message, and it can read it wrongly. So your code only prepares the money, and a colleague sends it. Who says if this refund is possible? And how much is it, when `pieces` go back, and `price` is for one?",
+          say: "`read_refund` is there already: it reads the message and finds the order. Two gaps are left. Who says if this refund is possible? And how much is it, when `pieces` go back, and `price` is for one? A colleague then sends the money.",
           code: REFUND,
           fill: GAPS[1]!,
           python: [
-            { code: "price, ordered = …", means: "This gives a name to two values in one line." },
-            { code: "fields[\"pieces\"] or ordered", means: "This takes the number from the message. When it is 0, it takes `ordered`." },
-            { code: "is None", means: "`None` means that nothing was found." },
+            { code: "pieces or ordered", means: "This takes the number from the message. When it is 0, it takes `ordered`." },
           ],
           tests: [TEST.chairs, TEST.one, TEST.shelves, TEST.all, TEST.late, TEST.way, TEST.month, TEST.money, TEST.many, TEST.friend, TEST.nobody, TEST.number, TEST.item],
           hint: "You wrote the function for the first gap in part 1. It needs the order and its line. For the second gap, think of Ben: two chairs for 120 euros each.",
@@ -446,7 +451,7 @@ print("The lead read", words, "words, and the six pages have", words_in(PAGES.va
     return ""
 
 def refund_steps(message, customer):
-    # read the message, find the order and the item, ask the rule, calculate the money
+    # read_refund, then ask the rule, then calculate the money
     return ""
 
 def route(fields):
