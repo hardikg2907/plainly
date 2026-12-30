@@ -9,7 +9,7 @@ export const PLANNED: Record<string, PlannedChapter> = {
       { id: "agent", title: "Agent loops and limits", line: "Why an agent gets stuck, and how to stop it", question: "Your agent calls the same tool again and again. How do you find out why, and how do you stop it?" },
       { id: "agentic", title: "Agentic search", line: "Let the model search again with what it found", question: "Your RAG app searches once and answers. When do you let the model search several times instead?" },
       { id: "context", title: "Context engineering", line: "Choose what the model reads at each step", question: "Your agent is at step 30, and its context is full of old tool results. What do you keep, and what do you drop?" },
-      { id: "workflow", title: "Workflows and multi-agent systems", line: "When fixed steps are better than an agent", question: "When is an agent the wrong solution?" },
+      { id: "workflow", title: "Workflows and multi-agent systems", line: "When to write the steps down yourself", question: "When is an agent the wrong solution, and what do you build instead?" },
       { id: "inject", title: "Prompt injection", line: "When a text gives your agent orders", question: "Your agent reads support emails, and it can send email. An email asks it to forward the customer list. What protects you?" },
       { id: "approve", title: "Limits and approvals", line: "Limits before an agent sends money or deletes data", question: "What do you put in place before an agent may send money or delete data?" },
       { id: "mcp", title: "MCP", line: "One standard way to connect tools", question: "What is MCP, and when would you use it instead of your own tool code?" },
