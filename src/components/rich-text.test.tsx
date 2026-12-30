@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, afterEach, describe, expect, it } from "vitest";
-import { parse, plain } from "@/lib/markup";
+import { calculation, parse, plain, splitAsk } from "@/lib/markup";
 import { loadWords, RichText, unbroken } from "./rich-text";
 import { loadPopover } from "@/components/lazy-popover";
 
@@ -19,6 +19,17 @@ describe("text marks", () => {
     expect(held("It is 2×2 + 0×0 + 0×0 + 0×0 = 4, so")).toBe("It is 2×2_+_0×0_+_0×0_+_0×0_=_4, so");
     expect(held("0.665×4 + 0.09×0 + 0.245×0 = 2.66.")).toBe("0.665×4_+_0.09×0_+_0.245×0_=_2.66.");
     expect(held("x = 100000 + 200000 + 300000 + 400000 + 500000")).toContain(" + ");
+  });
+  it("splits a question from its situation", () => {
+    expect(splitAsk("Which one do you take?")).toEqual(["", "Which one do you take?"]);
+    expect(splitAsk("A judge has TPR 80%. It costs 0.5 cents. Do you take it?")).toEqual(["A judge has TPR 80%. It costs 0.5 cents.", "Do you take it?"]);
+    expect(splitAsk("The ranks are 1 and 3. What is the MRR? Give two decimal places.")).toEqual(["The ranks are 1 and 3.", "What is the MRR? Give two decimal places."]);
+    expect(splitAsk("A customer asks: “Is it free?” Click the page with the answer.")).toEqual(["A customer asks: “Is it free?”", "Click the page with the answer."]);
+  });
+  it("knows a line that is only a calculation", () => {
+    expect(calculation("56 ÷ 70 = 0.80")).toEqual(["56 ÷ 70 =", "0.80"]);
+    expect(calculation("(0.76 + 0.80 − 1) ÷ (0.90 + 0.80 − 1) = 0.80")?.[1]).toBe("0.80");
+    for (const text of ["So 56 ÷ 70 = 0.80", "56 ÷ 70 = 0.80, so 80% are good.", "3 = 3", "80%"]) expect(calculation(text), text).toBeNull();
   });
   it("reads bold, code and words, also inside bold", () => {
     expect(parse("a **b [[rag|c]]** `<=>` [[context-window]]")).toEqual([

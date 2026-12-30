@@ -48,7 +48,10 @@
 .lesson-story .lesson-text { padding-top: clamp(1.5rem, 25dvh - 1rem, 21rem); }
 .lesson-story .lesson-text > * { margin-block: 0; }
 .lesson-over { margin-bottom: 1.25rem; font-size: 1.25rem; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; color: var(--muted-foreground); text-wrap: balance; }
-.lesson-say { font-size: 1.625rem; line-height: 1.5; font-weight: 500; text-wrap: pretty; }
+.lesson-say { font-size: 1.625rem; line-height: 1.5; font-weight: 400; text-wrap: pretty; }
+/* One phrase on a screen may stand out, so all other words stay light. */
+.lesson-say strong { font-weight: 700; }
+.lesson-sum { font-variant-numeric: tabular-nums; }
 .lesson-say > p + p { margin-top: 0.75em; }
 /* A question without a picture. */
 .lesson-alone { display: flex; overflow-y: auto; }

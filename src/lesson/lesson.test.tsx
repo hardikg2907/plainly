@@ -8,7 +8,7 @@ import { lesson as rag } from "@/content/lessons/rag";
 import type { AskStep, Lesson, Pipe } from "@/content/types";
 import { WORDS } from "@/content/words";
 import answers from "@/data/model.json";
-import { plain } from "@/lib/markup";
+import { calculation, plain } from "@/lib/markup";
 import * as store from "@/lib/store";
 import { arrange, isAsk, lastShow, mixed, needsPicture, optionOrder, panelAt, pipeAt, readNumber } from "./logic";
 import { usedBoxes } from "./picture";
@@ -203,7 +203,11 @@ describe("teach before asking", () => {
     for (const l of LESSONS) for (const s of l.steps) if (s.kind === "show") for (const b of s.beats) {
       const text = b.say.replace(LINK, (_, id, t) => t ?? id);
       expect(text.split(/\s+/).length, text).toBeLessThanOrEqual(45);
-      expect(partsOf(text).length, text).toBeLessThanOrEqual(2);
+      // A calculation has its own line between the two parts.
+      expect(partsOf(text).filter((t) => !calculation(t)).length, text).toBeLessThanOrEqual(2);
+      const marks = [...text.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]!);
+      expect(marks.length, `one mark on a screen: ${text}`).toBeLessThanOrEqual(1);
+      for (const mark of marks) expect(mark.split(/\s+/).length, mark).toBeLessThanOrEqual(7);
       for (const sentence of text.split(/[.?!:]”?\s/)) expect(sentence.split(" ").length, sentence).toBeLessThanOrEqual(24);
     }
   });

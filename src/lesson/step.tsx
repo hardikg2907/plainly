@@ -1,5 +1,6 @@
 import { CheckIcon, LightbulbIcon, RepeatIcon, Undo2Icon } from "lucide-react";
 import { type ReactNode, Suspense, useState } from "react";
+import { AskText } from "@/components/ask-text";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import type { AskStep } from "@/content/types";
@@ -38,7 +39,7 @@ export function StepText({ step, order, answer, onAnswer, picks, onPick, onUndo,
       {open ? step.teach?.map((t) => <p key={t} className="type-teach text-muted-foreground"><RichText text={t} /></p>) : null}
       {/* The question is about this text, so it stands before the question. */}
       {step.panel?.p === "piece" && (open || !step.panelAfter) ? <p className="w-fit rounded-lg border bg-panel px-4 py-3 text-[1.125rem] leading-snug font-medium">{step.panel.text}</p> : null}
-      <h2 tabIndex={-1} id="ask" className="lesson-ask"><RichText text={step.ask} /></h2>
+      <h2 tabIndex={-1} id="ask" className="lesson-ask"><AskText text={step.ask} /></h2>
       {open && step.kind === "choice" && step.guess ? <p className="type-label -mt-2 text-muted-foreground">Make a guess. There is no wrong answer here.</p> : null}
       {open ? (
         <>
