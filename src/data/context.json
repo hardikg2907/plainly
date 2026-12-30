@@ -250,179 +250,77 @@
   ]
  ],
  "message": "Please refund the lamp in order D-48213. Then tell me how large one parcel can be, and to which countries you deliver.",
- "left": {
-  "plain": [
-   {
-    "chats": 24,
-    "number": 20,
-    "wish": 14,
-    "turned": 7,
-    "done": 3
-   },
-   {
-    "chats": 24,
-    "number": 5,
-    "wish": 2,
-    "turned": 3,
-    "done": 0
-   },
-   {
-    "chats": 24,
-    "number": 3,
-    "wish": 0,
-    "turned": 1,
-    "done": 0
-   },
-   {
-    "chats": 24,
-    "number": 1,
-    "wish": 0,
-    "turned": 0,
-    "done": 0
-   }
-  ],
-  "once": [
-   {
-    "chats": 24,
-    "number": 21,
-    "wish": 8,
-    "turned": 8,
-    "done": 1
-   }
-  ],
-  "keep": [
-   {
-    "chats": 12,
-    "number": 11,
-    "wish": 12,
-    "turned": 0,
-    "done": 1
-   },
-   {
-    "chats": 12,
-    "number": 9,
-    "wish": 10,
-    "turned": 0,
-    "done": 1
-   },
-   {
-    "chats": 12,
-    "number": 9,
-    "wish": 10,
-    "turned": 0,
-    "done": 1
-   },
-   {
-    "chats": 12,
-    "number": 6,
-    "wish": 7,
-    "turned": 0,
-    "done": 0
-   }
-  ],
-  "fields": [
-   {
-    "chats": 19,
-    "number": 17,
-    "wish": 14,
-    "turned": 4,
-    "done": 16
-   },
-   {
-    "chats": 19,
-    "number": 8,
-    "wish": 6,
-    "turned": 1,
-    "done": 7
-   },
-   {
-    "chats": 19,
-    "number": 5,
-    "wish": 4,
-    "turned": 1,
-    "done": 4
-   },
-   {
-    "chats": 19,
-    "number": 3,
-    "wish": 2,
-    "turned": 1,
-    "done": 3
-   }
-  ]
- },
- "plainOnFew": [
-  {
-   "chats": 12,
-   "number": 11,
-   "wish": 7,
-   "turned": 4,
-   "done": 1
-  },
-  {
-   "chats": 12,
-   "number": 3,
-   "wish": 1,
-   "turned": 1,
-   "done": 0
-  },
-  {
-   "chats": 12,
-   "number": 1,
-   "wish": 0,
-   "turned": 0,
-   "done": 0
-  },
-  {
-   "chats": 12,
-   "number": 1,
-   "wish": 0,
-   "turned": 0,
-   "done": 0
-  }
+ "number": [
+  20,
+  5,
+  3,
+  1
  ],
- "kinds": {
-  "plain": [
-   {
-    "chats": 8,
-    "wish": 8,
-    "turned": 0
-   },
-   {
-    "chats": 8,
-    "wish": 0,
-    "turned": 7
-   },
-   {
-    "chats": 8,
-    "wish": 6,
-    "turned": 0
-   }
-  ],
-  "once": [
-   {
-    "chats": 8,
-    "wish": 5,
-    "turned": 0
-   },
-   {
-    "chats": 8,
-    "wish": 0,
-    "turned": 8
-   },
-   {
-    "chats": 8,
-    "wish": 3,
-    "turned": 0
-   }
-  ]
+ "once": {
+  "words": 87,
+  "short": 6,
+  "shortKept": 5,
+  "number": 21,
+  "address": 3
  },
+ "firstDone": 3,
  "words": {
   "plain": 58,
-  "once": 87,
-  "keep": 108,
-  "fields": 84
+  "plainFourth": 64,
+  "keepFourth": 142
  },
+ "turned": {
+  "chats": 8,
+  "right": 0,
+  "kept": 4,
+  "other": 3,
+  "lost": 1
+ },
+ "form": {
+  "left": [
+   {
+    "chats": 16,
+    "number": 16,
+    "field": 3,
+    "anywhere": 9
+   },
+   {
+    "chats": 16,
+    "number": 16,
+    "field": 3,
+    "anywhere": 3
+   },
+   {
+    "chats": 16,
+    "number": 16,
+    "field": 3,
+    "anywhere": 3
+   },
+   {
+    "chats": 16,
+    "number": 16,
+    "field": 3,
+    "anywhere": 3
+   }
+  ],
+  "plain": 2,
+  "wish": "Please never call me, only write emails.",
+  "first": {
+   "order_number": "52350",
+   "limits": [],
+   "summary": "Customer reports broken standing desk (order 52350) and requests replacement. Clarified delivery zones (EU, UK, Japan, etc.) and cancellation policy. Customer inquired about app updates; agent noted fixes for log errors and faster loading."
+  },
+  "last": {
+   "order_number": "52350",
+   "limits": [],
+   "summary": "Customer inquired about black desk lamp (SKU-4417) and gift card validity. Agent noted SKU-4417 is sold out with 6-week restock. Explained 2-year guarantee covers faults only; spare parts for lamps/chairs are available. Clarified gift cards last 3 years. Customer requested replacement process initiation."
+  },
+  "empty": {
+   "chats": 19,
+   "empty": 17
+  }
+ },
+ "summaryReads": 1498,
  "act": {
   "full": {
    "chats": 8,
@@ -628,33 +526,6 @@
   ],
   "summary": "Customer requests cancellation of order D-67409 and refund for D-21673 (headphones kept). Clarified refund scope and asked about the Opal chair (gas spring G-51) and app updates (basket sync, log error fix, faster load). Assistant confirmed readiness to proceed with refunds and answered technical questions."
  },
- "forms": [
-  {
-   "order": "",
-   "wishes": [
-    "Cancel order D-74258",
-    "Refund one chair from order D-51077"
-   ],
-   "done": [
-    "Cancelled order D-74258",
-    "Acknowledged request to refund one chair from D-51077"
-   ],
-   "summary": "Customer requests cancellation of order D-74258 and partial refund of one chair from D-51077. Inquiry about the Gala desk (motor M-89) and stock status for SKU-4417 (sold out, next shipment in six weeks) received."
-  },
-  {
-   "order": "",
-   "wishes": [
-    "Inquire about SKU-4471 stock",
-    "Inquire about SKU-4741 stock"
-   ],
-   "done": [
-    "Informed about SKU-4471 availability (2 warehouses, restock next Monday)",
-    "Informed about SKU-4741 availability (1 warehouse, 2-year guarantee)"
-   ],
-   "summary": "Customer inquired about SKU-4471 and SKU-4741 stock. Assistant confirmed both are in stock with different warehouse locations and restock schedules. Customer also asked about app updates (basket sync, log error fix) and invoice code RX-7 meaning (business order confirmation)."
-  }
- ],
- "formWish": "I want to send back one of the two chairs in order D-51077. I keep the other one, so refund only one. Before you do that, I have some questions.",
  "prompt": {
   "plain": "You write notes for the support assistant of Deskly, a small shop. You get the summary so far and the new messages of the chat. Write one new summary of both in at most 100 words, so that the assistant can go on with the chat.",
   "keep": "You write notes for the support assistant of Deskly, a small shop. You get the summary so far and the new messages of the chat. Write one new summary of both in at most 100 words, so that the assistant can go on with the chat. Keep every order number, every amount and every wish of the customer."
@@ -682,38 +553,34 @@
   "last": 71
  },
  "bill": {
-  "10": {
-   "never": {
-    "tokens": 56500,
-    "cost": 15770,
-    "times": 0
-   },
-   "each": {
-    "tokens": 42850,
-    "cost": 24410,
-    "times": 6
-   },
-   "over": {
-    "tokens": 50000,
-    "cost": 17018,
-    "times": 1
+  "never": {
+   "tokens": 349500,
+   "cost": 60020,
+   "times": 0,
+   "seventh": {
+    "cached": 5000,
+    "new": 700,
+    "cost": 1375.0
    }
   },
-  "30": {
-   "never": {
-    "tokens": 379500,
-    "cost": 64170,
-    "times": 0
-   },
-   "each": {
-    "tokens": 151350,
-    "cost": 84710,
-    "times": 26
-   },
-   "over": {
-    "tokens": 182550,
-    "cost": 53848,
-    "times": 5
+  "each": {
+   "tokens": 121350,
+   "cost": 80560,
+   "times": 26,
+   "seventh": {
+    "cached": 1600,
+    "new": 2150,
+    "cost": 2847.5
+   }
+  },
+  "over": {
+   "tokens": 152550,
+   "cost": 49698,
+   "times": 5,
+   "seventh": {
+    "cached": 5000,
+    "new": 700,
+    "cost": 1375.0
    }
   }
  }

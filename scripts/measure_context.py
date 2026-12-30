@@ -1,10 +1,10 @@
 # What does an agent still do right when its context was cleared, cut or summarised?
-# Two tests in one shop. 10 requests for a refund, after which the old calls or results are taken away. 24 chats of 32 messages, which a model summarises four times, and what the agent then does.
+# Three tests. 10 requests for a refund, after which the old calls or results are taken away. 24 chats of 32 messages, which a model summarises four times, and what the agent then does. 16 other chats, for which it fills in a form four times.
 # Writes src/data/context-answers.json (the summaries and the runs), src/data/context.json (what the lesson shows) and public/data/context_shop.json (the build).
 # Run: python3 scripts/measure_context.py
 # It asks no model. The answers were made with qwen3.5:2b in Ollama 0.40.23, in a shop with 24 orders that is not in the repo.
 # When its folder is there, the script reads the answers again. Without it, it counts the ones in context-answers.json.
-import json, os, pathlib
+import json, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNS = ROOT / "src/data/context-answers.json"
@@ -19,7 +19,8 @@ CLEAR = ["full", "cleared", "cut", "cutdone"]
 # What the agent reads when the customer asks for the change: the whole chat, the fourth summary, the summary with the words of the customer, and all that with the list of what is done.
 ACT = ["full", "plain", "copy", "copydone", "full-think", "plain-think", "copydone-think"]
 ADDRESS = range(16, 24)  # the chats with a new address
-SHOWN_CHAT, SHOWN_WISH, SHOWN_FORM = 16, 8, 0
+SHOWN_CHAT, SHOWN_WISH, SHOWN_FORM = 16, 8, "3"
+EXCEPT = range(8, 16)  # the chats with "everything back, but not this order"
 
 
 def rows(file):
@@ -44,7 +45,7 @@ def read_raw():
     for name in SUMMARIES:
         head, *lines = rows(f"sum-{name}")
         kept["prompt"][name] = head["system"]
-        kept["summaries"][name] = [{"chat": int(r["key"].split("/")[0]), "place": int(r["key"].split("/")[1]), "text": r["text"], **{k: labels[f"sum-{name}"][r["key"]][k] for k in ("wish", "turned", "done")}} for r in lines]
+        kept["summaries"][name] = [{"chat": int(r["key"].split("/")[0]), "place": int(r["key"].split("/")[1]), "text": r["text"], "read": r["used"]["in"], **{k: labels[f"sum-{name}"][r["key"]][k] for k in ("wish", "turned", "done")}} for r in lines]
     for name in CLEAR:
         head, *lines = rows(f"clear-{name}")
         false = labels[f"clear-{name}"]
@@ -61,8 +62,20 @@ def read_raw():
         right = {r["key"]: not r["diff"] for r in lines}
         # Only the chats with a new address count: with the other two wishes, the model failed often with the whole chat too.
         kept["act"][name] = {"thinking": head["think"], "all": [len(right), sum(right.values())], "runs": [{**run_of(r), "right": right[r["key"]]} for r in lines if int(r["key"]) in ADDRESS]}
+    kept["form"] = read_form()
     kept["shop"] = shop()
     return kept
+
+
+def read_form():
+    """16 chats of 33 messages with one order and one limit or wish. The model gets the last form and the next part, four times. "plain": the fourth summary of the same chat without a form."""
+    out, plain = {}, json.loads((FOLDER / "feasibility/raw/6-context-roll-plain.json").read_text(encoding="utf-8"))
+    for chat, r in json.loads((FOLDER / "feasibility/raw/6-context-roll-fields.json").read_text(encoding="utf-8")).items():
+        # The first three forms stand in the prompts of the calls after them.
+        asked = [[m["content"] for m in sent if m["role"] == "user"][-1] for sent in r["sent"][1:]]
+        forms = [a.split("Summary so far:\n")[1].split("\n\nNext part")[0] for a in asked] + [r["final"]]
+        out[chat] = {"first": r["first"], "number": r["number"], "limit": r["limit"], "prompt": r["sent"][0][0]["content"], "forms": [json.loads(f) for f in forms], "plain": plain[chat]["final"]}
+    return out
 
 
 def shop():
@@ -86,7 +99,6 @@ def shop():
 
 def number_of(kept, chat):
     """The order of the open wish: it stands in the third message."""
-    import re
     return re.search(r"D-\d{5}", kept["chats"][chat]["first"][2]).group()
 
 
@@ -105,9 +117,45 @@ def kinds(kept, name, place):
     return [{"chats": len(k), "wish": sum(s["wish"] for s in k), "turned": sum(s["turned"] for s in k)} for k in ([s for s in some if s["chat"] // 8 == n] for n in range(3))]
 
 
-def words(kept, name):
-    some = [s["text"] for s in kept["summaries"][name]]
-    return round(sum(len(t.split()) for t in some) / len(some))
+def forms(kept):
+    """For each of the four forms: in how many chats is the number in its field, the limit in its field, and the limit anywhere?"""
+    has = lambda one, text: bool(re.search(one["limit"], json.dumps(text, ensure_ascii=False), re.I))
+    all_ = list(kept["form"].values())
+    return [{"chats": len(all_), "number": sum(str(o["forms"][i]["order_number"]) == o["number"] for o in all_), "field": sum(has(o, o["forms"][i]["limits"]) for o in all_), "anywhere": sum(has(o, o["forms"][i]) for o in all_)} for i in range(4)]
+
+
+def empty(kept):
+    """The first form of the other test: in how many chats did the model leave the field `order` empty?"""
+    first = [s["text"] for s in kept["summaries"]["fields"] if s["place"] == 1]
+    return {"chats": len(first), "empty": sum(bool(re.search(r'"order"\s*:\s*""', t)) for t in first)}
+
+
+def long(some):
+    return round(sum(len(s["text"].split()) for s in some) / len(some))
+
+
+def once(kept):
+    """One summary of the whole chat: how long, and what is left of the number when it is short."""
+    some = kept["summaries"]["once"]
+    short = [s for s in some if len(s["text"].split()) <= 70]
+    return {"words": long(some), "short": len(short), "shortKept": sum(number_of(kept, s["chat"]) in s["text"] for s in short)}
+
+
+def new_address(kept, name, place):
+    """In how many of the eight chats is the new address left?"""
+    some = [s for s in kept["summaries"][name] if s["place"] == place and s["chat"] in ADDRESS]
+    return sum(re.search(r"to (\d+ [^,]+),", kept["chats"][s["chat"]]["first"][2]).group(1) in s["text"] for s in some)
+
+
+def turned(kept):
+    """The first summary of the chats with "everything back, but not this order": which order does it name for the refund?"""
+    some = [s for s in kept["summaries"]["plain"] if s["place"] == 1 and s["chat"] in EXCEPT]
+    same = sum(s["turned"] and f"refund for {number_kept(kept, s['chat'])}" in s["text"] for s in some)
+    return {"chats": len(some), "right": sum(s["wish"] for s in some), "kept": same, "other": sum(s["turned"] for s in some) - same, "lost": sum(not s["turned"] and not s["wish"] for s in some)}
+
+
+def number_kept(kept, chat):
+    return re.search(r"never for order (D-\d{5})", kept["chats"][chat]["first"][2]).group(1)
 
 
 def address(run):
@@ -119,26 +167,32 @@ HAND = {"window": 8000, "rules": 500, "tools": 1000, "answer": 1000, "round": 70
 
 
 def size(rounds, cleared):
+    """What must fit into the window, with the place for the answer."""
     return HAND["rules"] + HAND["tools"] + HAND["answer"] + (rounds - cleared) * HAND["round"] + cleared * HAND["short"]
 
 
-def bill(steps, when, write=1.25, read=0.1):
-    """All steps of one run in full-price input tokens, with a prompt cache. Only the start that is equal to the step before is read from it.
-    `when(size)` says if old results are cleared before a step. The place for the answer stands in the first part, as in the calculation by hand."""
-    cleared, old, tokens, cost, times = 0, [], 0, 0.0, 0
+WRITE, READ = 1.25, 0.1  # the price of a token that goes into the prompt cache, and of one that comes from it
+
+
+def bill(steps, when):
+    """All steps of one run in input tokens at the normal price, with a prompt cache. Only the start that is equal to the step before is read from it.
+    `when(size)` says if old results are cleared before a step. The place for the answer is not sent, so it costs nothing here."""
+    cleared, old, tokens, cost, times, each = 0, [], 0, 0.0, 0, []
     for rounds in range(steps):
         if when(size(rounds, cleared)):
             now = max(rounds - HAND["keep"], cleared)
             times, cleared = times + (now > cleared), now
-        parts = [("start", size(0, 0))] + [("short", HAND["short"]) if i < cleared else ("whole", HAND["round"]) for i in range(rounds)]
+        parts = [("start", HAND["rules"] + HAND["tools"])] + [("short", HAND["short"]) if i < cleared else ("whole", HAND["round"]) for i in range(rounds)]
         same = 0
         for a, b in zip(old, parts):
             if a != b:
                 break
             same += a[1]
         whole = sum(s for _, s in parts)
-        tokens, cost, old = tokens + whole, cost + same * read + (whole - same) * write, parts
-    return {"tokens": tokens, "cost": round(cost), "times": times}
+        each.append({"cached": same, "new": whole - same, "cost": round(same * READ + (whole - same) * WRITE, 1)})
+        tokens, cost, old = tokens + whole, cost + each[-1]["cost"], parts
+    # Step 7 comes after six calls.
+    return {"tokens": tokens, "cost": round(cost), "times": times, "seventh": each[6]}
 
 
 def count(kept):
@@ -147,12 +201,12 @@ def count(kept):
         runs = one["runs"]
         act[name] = {"chats": len(runs), "right": sum(r["right"] for r in runs), "tokens": round(sum(r["tokens"][0] for r in runs) / len(runs)), "addresses": [address(r) for r in runs], "all": one["all"]}
     clear = {name: {"runs": len(runs), "again": sum(any(c[0] == "refund" for c in r["calls"]) for r in runs), "paid": sum(any(c[0] == "refund" and c[3] for c in r["calls"]) for r in runs), "false": sum(r["false"] for r in runs)} for name, runs in kept["clear"].items()}
-    few = sorted({s["chat"] for s in kept["summaries"]["keep"]})
     of = lambda name, chat: [s["text"] for s in kept["summaries"][name] if s["chat"] == chat]
     pick = lambda name, chat: next(r for r in kept["act"][name]["runs"] if r["id"] == chat)
-    never = lambda s: False
-    policies = {"never": never, "each": lambda s: True, "over": lambda s: s > HAND["window"]}
-    sizes = kept["shop"]["sizes"]
+    policies = {"never": lambda s: False, "each": lambda s: True, "over": lambda s: s > HAND["window"]}
+    few = few_of(kept)
+    fourth = lambda name: [s for s in kept["summaries"][name] if s["place"] == 4 and s["chat"] in few]
+    shown = kept["form"][SHOWN_FORM]
     return {
         "model": kept["model"],
         "clear": clear,
@@ -161,23 +215,36 @@ def count(kept):
         "paid": [{"id": r["id"], "message": r["message"], "line": kept["list"][str(r["id"])], "calls": [c for c in r["calls"] if c[0] == "refund"], "answer": r["answer"].split("\n")[0]} for r in kept["clear"]["cutdone"] if any(c[0] == "refund" for c in r["calls"])],
         "before": kept["before"],
         "message": kept["clear"]["full"][0]["message"],
-        "left": {name: left(kept, name) for name in SUMMARIES},
-        "plainOnFew": left(kept, "plain", few),
-        "kinds": {"plain": kinds(kept, "plain", 1), "once": kinds(kept, "once", 1)},
-        "words": {name: words(kept, name) for name in SUMMARIES},
+        # In how many of the 24 chats the number is left after each summary, and in the one summary of everything.
+        "number": [row["number"] for row in left(kept, "plain")],
+        "once": {**once(kept), "number": left(kept, "once")[0]["number"], "address": new_address(kept, "once", 1)},
+        "firstDone": left(kept, "plain")[0]["done"],
+        "words": {"plain": long(kept["summaries"]["plain"]), "plainFourth": long(fourth("plain")), "keepFourth": long(fourth("keep"))},
+        "turned": turned(kept),
+        "form": {"left": forms(kept), "plain": sum(o["number"] in o["plain"] for o in kept["form"].values()), "wish": re.search(r"I want a new one\. (.*?) Before", shown["first"]).group(1), "first": shown["forms"][0], "last": shown["forms"][3], "empty": empty(kept)},
+        # The tokens that the four summaries of one of the eight chats read, on average.
+        "summaryReads": round(sum(s["read"] for s in kept["summaries"]["plain"] if s["chat"] in ADDRESS) / len(ADDRESS)),
         "act": act,
         "chat": {"first": kept["chats"][SHOWN_CHAT]["first"], "asks": kept["chats"][SHOWN_CHAT]["asks"], "last": kept["chats"][SHOWN_CHAT]["last"], "summaries": of("plain", SHOWN_CHAT), "lost": pick("plain", SHOWN_CHAT), "kept": pick("copy", SHOWN_CHAT)},
         "wish": {"first": kept["chats"][SHOWN_WISH]["first"], "summary": of("plain", SHOWN_WISH)[0]},
-        "forms": [json.loads(text) for text in of("fields", SHOWN_FORM)[:2]],
-        "formWish": kept["chats"][SHOWN_FORM]["first"][2],
         "prompt": {name: kept["prompt"][name] for name in ("plain", "keep")},
-        "sizes": sizes,
+        "sizes": kept["shop"]["sizes"],
         "hand": {**HAND, "room": HAND["window"] - size(0, 0), "fit": (HAND["window"] - size(0, 0)) // HAND["round"], "ten": size(10, 7), "tenWhole": size(10, 0), "thirty": size(30, 27), "thirtyWhole": size(30, 0), "last": next(n for n in range(3, 999) if size(n + 1, n - 2) > HAND["window"])},
-        "bill": {steps: {name: bill(int(steps), when) for name, when in policies.items()} for steps in ("10", "30")},
+        "bill": {name: bill(30, when) for name, when in policies.items()},
     }
 
 
+def few_of(kept):
+    return sorted({s["chat"] for s in kept["summaries"]["keep"]})
+
+
+def more(kept):
+    """What docs/SOURCES.md names and the lesson does not: all wishes, by summary and by kind."""
+    return {"left": {name: left(kept, name) for name in SUMMARIES}, "plainOnFew": left(kept, "plain", few_of(kept)), "kinds": {name: kinds(kept, name, 1) for name in ("plain", "once")}, "addressLeft": {"plain": [new_address(kept, "plain", n) for n in (1, 2, 3, 4)], "once": new_address(kept, "once", 1)}}
+
+
 kept = read_raw() if (FOLDER / "context/raw").exists() else json.loads(RUNS.read_text(encoding="utf-8"))
+kept["counts"] = more(kept)
 RUNS.write_text(json.dumps(kept, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 shown = count(kept)
 SHOWN.write_text(json.dumps(shown, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
