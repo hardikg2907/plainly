@@ -13,10 +13,10 @@ BUILD = ROOT / "public/data/agentic_pages.json"
 FOLDER = pathlib.Path(os.environ.get("PLAINLY_AGENTS", pathlib.Path.home() / ".cache/plainly/agents"))
 
 # given: only the right pages. fixed3, 10 and 20: one search, and the best pages in the prompt. agent: the model searches.
-# sentence: one more sentence in the prompt. These four go on from the runs of agent, after our code sent the answer back:
+# sentence: one more rule in the system prompt. These four go on from the runs of agent, after our code sent the answer back:
 # numbers: when a number has no place. lead: when a part was not looked up. always: after each answer. checks: the three checks of the build.
-WAYS = {"given": "given", "fixed3": "fixed3", "fixed10": "fixed10", "fixed20": "fixed20", "agent": "agent", "thinking": "agent-think", "sentence": "sentence", "numbers": "check", "lead": "lead", "always": "blind", "checks": "build"}
-GOES_ON = ["numbers", "lead", "always", "checks"]
+# both: the three checks too, but on the runs of sentence.
+WAYS = {"given": "given", "fixed3": "fixed3", "fixed10": "fixed10", "fixed20": "fixed20", "agent": "agent", "thinking": "agent-think", "sentence": "sentence", "numbers": "check", "lead": "lead", "always": "blind", "checks": "build", "both": "../raw-both/build"}
 SETS = ["one", "two"]
 FOR_BUILD = ["two-01", "two-11", "two-10", "two-13", "one-04", "one-11", "one-13", "one-19", "one-29"]
 WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "fourteen": 14, "thirty": 30, "fifty": 50}
@@ -50,14 +50,15 @@ def read_raw():
         head, *runs = rows(file)
         one = {"thinking": head["think"], "options": head["options"], "limit": head["limit"], "system": head["system"], "after": head.get("after", ""), "runs": []}
         for run in sorted(runs, key=lambda r: r["key"]):
-            saw = graded.look(file, run)
+            # An answer of `both` that did not go back keeps the grade that it had.
+            saw = graded.look(("both" if run["note"] else "sentence") if way == "both" else file, run)
             sizes = {k: [s[k] for s in run["steps"]] for k in ("in", "out", "seconds")}
             short = {"id": run["key"], "question": run["message"], "end": run["end"], "right": saw["grade"] == "right", "answer": saw["answer"], **sizes}
             if "pages" in run:
                 short["pages"] = run["pages"]
             else:
                 short["calls"] = [[c["tool"], *c["args"].values()] for c in run["log"]]
-            if way == "checks":
+            if way in ("checks", "both"):
                 short.update(note=run["note"], second=run["second"])
             one["runs"].append(short)
         kept["ways"][way] = one
@@ -95,20 +96,26 @@ def parts(text):
 
 def count(kept):
     pages, need = kept["pages"], kept["need"]
+    # Only a part with a page of its own counts, so a list of error codes sets nothing off.
+    titled = set().union(*(parts(t.split("\n")[0]) for t in pages.values()))
     runs = {way: {r["id"]: r for r in one["runs"]} for way, one in kept["ways"].items()}
     of = lambda way, kind: [r for r in runs[way].values() if r["id"].startswith(kind)]
     opened = lambda r: r["pages"] if "pages" in r else [c[1] for c in r["calls"] if c[0] == "read_page" and c[1] in pages]
     texts = lambda r: [pages[name] for name in opened(r)]
     no_place = lambda r: bool(numbers(r["answer"]) - set().union(numbers(r["question"]), *map(numbers, texts(r))))
-    unread = lambda r: bool(set().union(*map(parts, texts(r)), set()) - set().union(*(parts(t.split("\n")[0]) for t in texts(r)), set()))
+    unread = lambda r: bool(titled & set().union(*map(parts, texts(r)), set()) - set().union(*(parts(t.split("\n")[0]) for t in texts(r)), set()))
     mean = lambda way, kind, what: sum(sum(r[what]) for r in of(way, kind)) / len(of(way, kind))
     table = {way: {kind: {"right": sum(r["right"] for r in of(way, kind)), "runs": len(of(way, kind)), "calls": round(sum(len(r["in"]) for r in of(way, kind)) / 30, 1), "in": round(mean(way, kind, "in")), "seconds": round(mean(way, kind, "seconds"), 1)} for kind in SETS} for way in kept["ways"]}
 
     early = [r for r in of("agent", "two") if not r["right"]]
     none = [r for r in of("agent", "one") if not opened(r)]
+    # Before the checks, 7 of the answers that are not right state something false. We read them. The others state nothing, or have no answer.
+    false_before = ["one-01", "one-11", "one-13", "one-19", "one-21", "one-24", "two-10"]
+    assert not any(runs["agent"][key]["right"] for key in false_before)
+    returns = {14.0, 30.0}  # the days in the two rules for returns, which stand in the system prompt
     failures = {
         "two": {"wrong": len(early), "readFirst": sum(need[r["id"]][0] in opened(r) for r in early), "readSecond": sum(need[r["id"]][1] in opened(r) for r in early), "limit": sum(r["end"] == "limit" for r in early), "invented": sum(no_place(r) for r in early), "unread": sum(unread(r) for r in early), "unreadRight": sum(unread(r) for r in of("agent", "two") if r["right"])},
-        "one": {"wrong": sum(not r["right"] for r in of("agent", "one")), "noPage": len(none), "noPageWrong": sum(not r["right"] for r in none)},
+        "one": {"wrong": sum(not r["right"] for r in of("agent", "one")), "noPage": len(none), "noPageRight": sum(r["right"] for r in none), "noPageFalse": sum(r["id"] in false_before for r in none), "fromPrompt": sum(r["id"] in false_before and bool(numbers(r["answer"]) & returns) for r in none), "earbuds": runs["agent"]["one-08"]["answer"], "unreadRight": sum(unread(r) and r["right"] for r in of("agent", "one")), "unread": sum(unread(r) for r in of("agent", "one"))},
     }
     failures["two"]["noNumber"] = failures["two"]["wrong"] - failures["two"]["limit"] - failures["two"]["invented"]
     more = {way: {"wrong": sum(not r["right"] for r in of(way, "two")), "noPlace": sum(no_place(r) for r in of(way, "two") if not r["right"])} for way in ("fixed3", "fixed10", "fixed20")}
@@ -117,21 +124,25 @@ def count(kept):
     # The finished build. An answer goes out when the second look finds nothing.
     after, before = runs["checks"], runs["agent"]
     sent = lambda r: bool(r["answer"]) and not r["second"]
-    # Before the checks, 7 of the wrong answers state something false. We read them. The others state nothing, or have no answer.
-    false_before = ["one-01", "one-11", "one-13", "one-19", "one-21", "one-24", "two-10"]
-    assert all(not before[key]["right"] for key in false_before)
     build = {"before": sum(r["right"] for r in before.values()), "falseBefore": len(false_before), "back": sum(bool(r["note"]) for r in after.values()), "backRight": sum(bool(r["note"]) and before[k]["right"] for k, r in after.items()), "right": sum(sent(r) and r["right"] for r in after.values()), "wrong": [k for k, r in after.items() if sent(r) and not r["right"]], "notFound": sum(not sent(r) for r in after.values()), "heldRight": [k for k, r in after.items() if not sent(r) and r["right"]], "lostRight": [k for k, r in after.items() if not sent(r) and before[k]["right"]], "calls": sum(len(r["in"]) for r in after.values()), "in": round(sum(sum(r["in"]) for r in after.values()) / 60), "seconds": round(sum(sum(r["seconds"]) for r in after.values()) / 60, 1), "one": sum(sent(r) and r["right"] for r in of("checks", "one")), "two": sum(sent(r) and r["right"] for r in of("checks", "two")), "secondsTwo": round(mean("agent", "two", "seconds") + mean("checks", "two", "seconds"), 1)}
     always = {"right": sum(r["right"] for r in runs["always"].values()), "calls": sum(len(r["in"]) for r in runs["always"].values()), "onlyHere": sum(r["right"] and not (sent(after[k]) and after[k]["right"]) for k, r in runs["always"].items()), "onlyChecks": sum(sent(after[k]) and after[k]["right"] and not r["right"] for k, r in runs["always"].items()), "seconds": round(sum(sum(r["seconds"]) for r in runs["always"].values()) / 60, 1), "noAnswer": sum(r["end"] == "limit" for r in runs["always"].values())}
+    always.update(one=table["always"]["one"]["right"], two=table["always"]["two"]["right"], secondsTwo=round(mean("agent", "two", "seconds") + mean("always", "two", "seconds"), 1))
+    # With one more rule in the system prompt, two false answers were left. We read them. The checks find both.
+    false_rule = ["one-21", "two-08"]
+    assert not any(runs["sentence"][key]["right"] for key in false_rule)
+    rule = {"right": sum(r["right"] for r in runs["sentence"].values()), "false": len(false_rule), "found": sum(not opened(runs["sentence"][key]) or no_place(runs["sentence"][key]) or unread(runs["sentence"][key]) for key in false_rule), "bank": runs["sentence"]["one-21"]["answer"]}
+    then = runs["both"]
+    both = {"right": sum(sent(r) and r["right"] for r in then.values()), "false": sum(sent(r) and not r["right"] for r in then.values()), "notFound": sum(not sent(r) for r in then.values()), "back": sum(bool(r["note"]) for r in then.values()), "backRight": sum(bool(r["note"]) and runs["sentence"][k]["right"] for k, r in then.items()), "calls": sum(len(r["in"]) for r in then.values()), "one": sum(sent(r) and r["right"] for r in of("both", "one")), "two": sum(sent(r) and r["right"] for r in of("both", "two")), "secondsTwo": round(mean("sentence", "two", "seconds") + mean("both", "two", "seconds"), 1)}
     single = {"numbers": {"flags": sum(no_place(r) for r in early), "rightAfter": table["numbers"]["two"]["right"]}, "lead": {"flags": failures["two"]["unread"], "rightAfter": table["lead"]["two"]["right"]}}
 
     nord = ranks(pages, before["two-01"]["question"])
     # The number that the model took with 20 pages belongs to another part.
     other = [name for name in runs["fixed20"]["two-01"]["pages"] if numbers(pages[name]) & (numbers(runs["fixed20"]["two-01"]["answer"]) - numbers(before["two-01"]["question"]) - {72.0})]
     picks = {key: {"question": before[key]["question"], "replies": kept["whole"]["agent"][key]} for key in ("two-01", "two-11", "one-13", "one-04")}
-    picks.update({key: {"question": before[key]["question"], "replies": merged(kept, key)} for key in ("two-01", "two-10", "one-13", "one-19", "one-29", "one-11")})
+    picks.update({key: {"question": before[key]["question"], "replies": merged(kept, key)} for key in ("two-01", "two-10", "two-13", "one-13", "one-19", "one-29", "one-11")})
     shown_pages = ["chair-nord", "spring-g-72", "desk-fjord", "motor-m-18", "chair-wren", "spring-g-57", "refund-policy", "lost-deliveries", "signed-out", "shipping-costs", "desk-ember"]
     return {
-        "table": table, "failures": failures, "more": more, "found": found, "build": build, "always": always, "single": single,
+        "table": table, "failures": failures, "more": more, "found": found, "build": build, "always": always, "rule": rule, "both": both, "single": single,
         "nord": {"rank": nord.index("spring-g-72") + 1 if "spring-g-72" in nord else None, "top": nord[:3], "fixed3": runs["fixed3"]["two-01"]["answer"], "fixed20": runs["fixed20"]["two-01"]["answer"], "otherPart": other},
         "hand": {"one": [runs["fixed3"]["one-04"]["in"], before["one-04"]["in"]], "two": [runs["fixed3"]["two-11"]["in"], before["two-11"]["in"]]},
         "shop": {"pages": len(pages), "springs": sum(name.startswith("spring") for name in pages)},

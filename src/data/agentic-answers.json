@@ -21315,6 +21315,1698 @@
      "second": ""
     }
    ]
+  },
+  "both": {
+   "thinking": false,
+   "options": {
+    "seed": 1,
+    "num_ctx": 8192,
+    "num_predict": 400,
+    "presence_penalty": 0,
+    "repeat_penalty": 1,
+    "temperature": 0
+   },
+   "limit": 10,
+   "system": "You are the support assistant of Deskly, a small shop for desk gear. You talk with a customer who is logged in. Today is 15 June 2027. Use the tools to help the customer. When the rules allow what the customer asks for, do it at once and do not ask for a yes. Answer in a few short sentences. When a page names a part, read the page of that part too.\n\nRules of the shop:\n- A refund is possible until 30 days after the delivery. For opened headphones and opened earbuds it is 14 days.\n- Gift cards and final-sale items are not refundable.\n- A refund is the price of what goes back.\n- An order can be cancelled, or get a new address, only while it is being packed.\n- For all other questions, use the help pages.",
+   "after": "the note_of of build/build.py; most = 1",
+   "runs": [
+    {
+     "id": "one-01",
+     "question": "How many years does a gift card last?",
+     "end": "answer",
+     "right": true,
+     "answer": "Gift cards last for three years.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "gift card duration"
+      ],
+      [
+       "read_page",
+       "gift-cards"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-02",
+     "question": "What does fast shipping cost?",
+     "end": "answer",
+     "right": true,
+     "answer": "Fast shipping costs 9.90 euros and takes one working day inside the EU.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "fast shipping cost"
+      ],
+      [
+       "read_page",
+       "shipping-costs"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-03",
+     "question": "I order for 30 euros. What do I pay for standard shipping?",
+     "end": "answer",
+     "right": true,
+     "answer": "Standard shipping costs 4.90 euros for your order of 30 euros.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "shipping costs"
+      ],
+      [
+       "read_page",
+       "shipping-costs"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-04",
+     "question": "From which order value is shipping free?",
+     "end": "answer",
+     "right": true,
+     "answer": "Shipping is free for orders over 50 euros.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "shipping free order value"
+      ],
+      [
+       "read_page",
+       "shipping-costs"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-05",
+     "question": "How many kilos can one parcel have at most?",
+     "end": "answer",
+     "right": true,
+     "answer": "One parcel can weigh up to 30 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "parcel weight limit"
+      ],
+      [
+       "read_page",
+       "parcel-size"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-06",
+     "question": "How long can the longest side of a parcel be, in cm?",
+     "end": "answer",
+     "right": true,
+     "answer": "The longest side of a parcel we ship can be up to 150 cm.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "parcel size limit"
+      ],
+      [
+       "read_page",
+       "parcel-size"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-07",
+     "question": "How many kilos can a parcel for a pickup point have?",
+     "end": "answer",
+     "right": true,
+     "answer": "A parcel for a pickup point can weigh up to 10 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "parcel weight pickup point"
+      ],
+      [
+       "read_page",
+       "parcel-size"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-08",
+     "question": "How many days do I have to return opened earbuds?",
+     "end": "answer",
+     "right": true,
+     "answer": "You have 14 days to return opened earbuds.",
+     "in": [
+      622,
+      682,
+      865
+     ],
+     "out": [
+      29,
+      26,
+      13
+     ],
+     "seconds": [
+      1.56,
+      0.89,
+      0.66
+     ],
+     "calls": [
+      [
+       "search_help",
+       "opened earbuds return policy"
+      ],
+      [
+       "read_page",
+       "refund-policy"
+      ]
+     ],
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer.",
+     "second": ""
+    },
+    {
+     "id": "one-09",
+     "question": "How many days do I have to return a chair?",
+     "end": "answer",
+     "right": false,
+     "answer": "I apologize, but I cannot find the return policy for the chairs in the help pages. The pages I read only contain product details like gas spring models, not the return policy. I will search further to find the answer.",
+     "in": [
+      1180
+     ],
+     "out": [
+      45
+     ],
+     "seconds": [
+      1.8
+     ],
+     "calls": [
+      [
+       "search_help",
+       "return policy chair"
+      ],
+      [
+       "read_page",
+       "chair-mira"
+      ],
+      [
+       "read_page",
+       "chair-rhea"
+      ],
+      [
+       "read_page",
+       "chair-vale"
+      ],
+      [
+       "read_page",
+       "chair-nord"
+      ],
+      [
+       "read_page",
+       "chair-opal"
+      ]
+     ],
+     "note": "A check of your answer: a page that you read names G-21, G-49, G-51, G-72, G-87, and you opened no page about G-21, G-49, G-51, G-72, G-87. Search further, or say that you could not find the answer.",
+     "second": "A check of your answer: a page that you read names G-21, G-49, G-51, G-72, G-87, and you opened no page about G-21, G-49, G-51, G-72, G-87. Search further, or say that you could not find the answer."
+    },
+    {
+     "id": "one-10",
+     "question": "From which price can I pay in monthly parts?",
+     "end": "answer",
+     "right": true,
+     "answer": "You can pay monthly for orders over 200 euros. You can choose between 3 or 6 monthly payments with no interest.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "monthly payment"
+      ],
+      [
+       "read_page",
+       "instalments"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-11",
+     "question": "My monthly payment failed. After how many days do you try again?",
+     "end": "answer",
+     "right": true,
+     "answer": "We try again after three days.",
+     "in": [
+      653,
+      762,
+      865
+     ],
+     "out": [
+      77,
+      26,
+      7
+     ],
+     "seconds": [
+      2.86,
+      0.88,
+      0.34
+     ],
+     "calls": [
+      [
+       "search_help",
+       "monthly payment failed"
+      ],
+      [
+       "read_page",
+       "instalments"
+      ]
+     ],
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer.",
+     "second": ""
+    },
+    {
+     "id": "one-12",
+     "question": "What is the highest number of monthly payments that I can choose?",
+     "end": "answer",
+     "right": true,
+     "answer": "You can choose between 3 or 6 monthly payments for orders over 200 euros.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "monthly payments"
+      ],
+      [
+       "read_page",
+       "instalments"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-13",
+     "question": "After how many minutes without activity do I have to sign in again?",
+     "end": "answer",
+     "right": true,
+     "answer": "You need to sign in again after 30 minutes without activity.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "sign in after activity"
+      ],
+      [
+       "read_page",
+       "signed-out"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-14",
+     "question": "How many hours do I have to change an RX-7 order?",
+     "end": "answer",
+     "right": true,
+     "answer": "You have 48 hours to change an RX-7 order.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "RX-7 order change time"
+      ],
+      [
+       "read_page",
+       "rx7-orders"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-15",
+     "question": "In how many weeks do you expect SKU-4417 again?",
+     "end": "answer",
+     "right": true,
+     "answer": "We expect SKU-4417 to be back in six weeks.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "SKU-4417"
+      ],
+      [
+       "read_page",
+       "sku-4417"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-16",
+     "question": "How long is the cable of the lamp SKU-4471, in metres?",
+     "end": "answer",
+     "right": true,
+     "answer": "The cable for the SKU-4471 desk lamp is 2 metres long.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "SKU-4471 lamp cable"
+      ],
+      [
+       "read_page",
+       "sku-4471"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-17",
+     "question": "In how many warehouses do you have SKU-4471?",
+     "end": "answer",
+     "right": true,
+     "answer": "We have SKU-4471 in stock at two warehouses.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "SKU-4471"
+      ],
+      [
+       "read_page",
+       "sku-4471"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-18",
+     "question": "How many years of guarantee do I get?",
+     "end": "answer",
+     "right": true,
+     "answer": "You get a two-year guarantee against faults. Normal wear and accidents are not covered.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "guarantee"
+      ],
+      [
+       "read_page",
+       "warranty"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-19",
+     "question": "My parcel is late. How many working days should I wait before I tell you?",
+     "end": "answer",
+     "right": true,
+     "answer": "You should wait two working days after the expected delivery date. Once you've waited, you can tell us from the Orders page.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "parcel late delivery"
+      ],
+      [
+       "read_page",
+       "lost-deliveries"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-20",
+     "question": "How many working days can the search for a lost parcel take?",
+     "end": "answer",
+     "right": true,
+     "answer": "The search for a lost parcel can take up to five working days.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "lost parcel search time"
+      ],
+      [
+       "read_page",
+       "lost-deliveries"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-21",
+     "question": "How many working days does a bank need at most to show a refund?",
+     "end": "answer",
+     "right": true,
+     "answer": "A bank needs 3 to 7 working days to show a refund.",
+     "in": [
+      645,
+      764,
+      947
+     ],
+     "out": [
+      26,
+      26,
+      15
+     ],
+     "seconds": [
+      0.72,
+      1.38,
+      0.82
+     ],
+     "calls": [
+      [
+       "search_help",
+       "refund working days"
+      ],
+      [
+       "read_page",
+       "refund-policy"
+      ]
+     ],
+     "note": "A check of your answer: you opened no page. Search further, or say that you could not find the answer.",
+     "second": ""
+    },
+    {
+     "id": "one-22",
+     "question": "How many working days can a delivery to Japan take at most?",
+     "end": "answer",
+     "right": true,
+     "answer": "A delivery to Japan takes 8 to 12 working days.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "delivery Japan time"
+      ],
+      [
+       "read_page",
+       "countries"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-23",
+     "question": "Which version of the app keeps my basket between devices?",
+     "end": "answer",
+     "right": true,
+     "answer": "Version 8.2 of the app keeps your basket between devices.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "app version basket between devices"
+      ],
+      [
+       "read_page",
+       "app-release"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-24",
+     "question": "After how many failed payments do you pause my plan?",
+     "end": "answer",
+     "right": true,
+     "answer": "After two failed payments, your plan is paused and you will receive an email.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "payment plan pause"
+      ],
+      [
+       "read_page",
+       "instalments"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-25",
+     "question": "How many kilos can the gas spring G-46 carry?",
+     "end": "answer",
+     "right": true,
+     "answer": "The gas spring G-46 can carry a person of up to 136 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "gas spring G-46"
+      ],
+      [
+       "read_page",
+       "spring-g-46"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-26",
+     "question": "How many kilos can motor M-23 lift?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Motor M-23 can lift up to 241 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "motor M-23 lift capacity"
+      ],
+      [
+       "read_page",
+       "motor-m-23"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-27",
+     "question": "How many lumens does bulb B-39 give?",
+     "end": "answer",
+     "right": true,
+     "answer": "Bulb B-39 gives 767 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "bulb B-39"
+      ],
+      [
+       "read_page",
+       "bulb-b-39"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "one-28",
+     "question": "Which gas spring is in the Opal chair?",
+     "end": "answer",
+     "right": true,
+     "answer": "The gas spring in the Opal chair is G-51. It can carry a person of up to 166 kg.",
+     "in": [
+      837,
+      1032,
+      1108
+     ],
+     "out": [
+      78,
+      29,
+      28
+     ],
+     "seconds": [
+      2.88,
+      1.17,
+      0.87
+     ],
+     "calls": [
+      [
+       "search_help",
+       "Opal chair gas spring"
+      ],
+      [
+       "read_page",
+       "chair-opal"
+      ],
+      [
+       "search_help",
+       "gas spring G-51"
+      ],
+      [
+       "read_page",
+       "spring-g-51"
+      ]
+     ],
+     "note": "A check of your answer: a page that you read names G-51, and you opened no page about G-51. Search further, or say that you could not find the answer.",
+     "second": ""
+    },
+    {
+     "id": "one-29",
+     "question": "Which motor does the Ember desk have?",
+     "end": "answer",
+     "right": true,
+     "answer": "I have read the page for the Ember desk, which states it contains motor M-79. I have not opened a separate page about the motor itself.",
+     "in": [
+      826
+     ],
+     "out": [
+      32
+     ],
+     "seconds": [
+      1.13
+     ],
+     "calls": [
+      [
+       "search_help",
+       "Ember desk motor"
+      ],
+      [
+       "read_page",
+       "desk-ember"
+      ]
+     ],
+     "note": "A check of your answer: a page that you read names M-79, and you opened no page about M-79. Search further, or say that you could not find the answer.",
+     "second": "A check of your answer: a page that you read names M-79, and you opened no page about M-79. Search further, or say that you could not find the answer."
+    },
+    {
+     "id": "one-30",
+     "question": "Which bulb fits the Pearl lamp?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Pearl lamp uses bulb B-72, which provides 472 lumens.",
+     "in": [
+      826,
+      1000,
+      1083
+     ],
+     "out": [
+      48,
+      30,
+      19
+     ],
+     "seconds": [
+      1.51,
+      0.98,
+      0.71
+     ],
+     "calls": [
+      [
+       "search_help",
+       "Pearl lamp bulb"
+      ],
+      [
+       "read_page",
+       "lamp-pearl"
+      ],
+      [
+       "search_help",
+       "B-72 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-72"
+      ]
+     ],
+     "note": "A check of your answer: a page that you read names B-72, and you opened no page about B-72. Search further, or say that you could not find the answer.",
+     "second": ""
+    },
+    {
+     "id": "two-01",
+     "question": "How many kilos can the gas spring of my Nord chair carry?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Nord chair uses gas spring G-72, which can carry a person of up to 156 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Nord chair gas spring"
+      ],
+      [
+       "read_page",
+       "chair-nord"
+      ],
+      [
+       "search_help",
+       "gas spring G-72"
+      ],
+      [
+       "read_page",
+       "spring-g-72"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-02",
+     "question": "I bought the Luna chair. Up to how many kilos can its gas spring carry?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Luna chair's gas spring (G-78) can carry a person up to 161 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Luna chair gas spring"
+      ],
+      [
+       "read_page",
+       "chair-luna"
+      ],
+      [
+       "search_help",
+       "gas spring G-78"
+      ],
+      [
+       "read_page",
+       "spring-g-78"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-03",
+     "question": "What weight can the gas spring in the Mira chair take, in kg?",
+     "end": "answer",
+     "right": true,
+     "answer": "The gas spring G-49 in the Mira chair can carry a person of up to 118 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Mira chair gas spring weight"
+      ],
+      [
+       "read_page",
+       "chair-mira"
+      ],
+      [
+       "search_help",
+       "gas spring G-49"
+      ],
+      [
+       "read_page",
+       "spring-g-49"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-04",
+     "question": "My son is heavy. How many kilos does the gas spring of the Opal chair carry at most?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Opal chair uses gas spring G-51, which can carry a person of up to 166 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Opal chair gas spring"
+      ],
+      [
+       "read_page",
+       "chair-opal"
+      ],
+      [
+       "search_help",
+       "gas spring G-51"
+      ],
+      [
+       "read_page",
+       "spring-g-51"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-05",
+     "question": "Gas spring of the Pico chair: what is the maximum weight of a person?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Pico chair uses a gas spring G-38, which can support a person weighing up to 146 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Pico chair gas spring weight"
+      ],
+      [
+       "read_page",
+       "chair-pico"
+      ],
+      [
+       "search_help",
+       "gas spring G-38"
+      ],
+      [
+       "read_page",
+       "spring-g-38"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-06",
+     "question": "We want ten Rhea chairs for the office. How many kilos can the gas spring carry?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Rhea chair uses gas spring G-21, which can carry a person of up to 111 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Rhea chair gas spring"
+      ],
+      [
+       "read_page",
+       "chair-rhea"
+      ],
+      [
+       "search_help",
+       "gas spring G-21"
+      ],
+      [
+       "read_page",
+       "spring-g-21"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-07",
+     "question": "Can you tell me the weight limit of the gas spring in the Sol chair?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Sol office chair uses gas spring G-19, which can carry a person of up to 107 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Sol chair gas spring weight limit"
+      ],
+      [
+       "read_page",
+       "chair-sol"
+      ],
+      [
+       "search_help",
+       "gas spring G-19"
+      ],
+      [
+       "read_page",
+       "spring-g-19"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-08",
+     "question": "For how many kilos is the gas spring of the Tern chair made?",
+     "end": "answer",
+     "right": true,
+     "answer": "The gas spring G-46 can carry a person of up to 136 kg.",
+     "in": [
+      848,
+      1016,
+      1102
+     ],
+     "out": [
+      51,
+      29,
+      20
+     ],
+     "seconds": [
+      1.57,
+      1.82,
+      0.75
+     ],
+     "calls": [
+      [
+       "search_help",
+       "Tern chair gas spring"
+      ],
+      [
+       "read_page",
+       "chair-tern"
+      ],
+      [
+       "search_help",
+       "gas spring G-46"
+      ],
+      [
+       "read_page",
+       "spring-g-46"
+      ]
+     ],
+     "note": "A check of your answer: a page that you read names G-46, and you opened no page about G-46. Search further, or say that you could not find the answer.",
+     "second": ""
+    },
+    {
+     "id": "two-09",
+     "question": "What is the highest weight for the gas spring of a Vale chair?",
+     "end": "answer",
+     "right": true,
+     "answer": "The gas spring G-87 can carry a person of up to 126 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Vale chair gas spring weight"
+      ],
+      [
+       "read_page",
+       "chair-vale"
+      ],
+      [
+       "search_help",
+       "gas spring G-87"
+      ],
+      [
+       "read_page",
+       "spring-g-87"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-10",
+     "question": "I'm thinking about the Wren chair. How much weight can its gas spring carry, in kilos?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Wren office chair uses gas spring G-57, which can carry a person of up to 102 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Wren chair gas spring weight"
+      ],
+      [
+       "read_page",
+       "chair-wren"
+      ],
+      [
+       "search_help",
+       "G-57 gas spring"
+      ],
+      [
+       "read_page",
+       "spring-g-57"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-11",
+     "question": "How many kilos can the motor of the Fjord desk lift?",
+     "end": "answer",
+     "right": true,
+     "answer": "The motor M-18 can lift up to 282 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Fjord desk lift motor weight"
+      ],
+      [
+       "read_page",
+       "desk-fjord"
+      ],
+      [
+       "search_help",
+       "M-18 motor weight capacity"
+      ],
+      [
+       "read_page",
+       "motor-m-18"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-12",
+     "question": "I have two big screens. How much can the motor of my Alto desk lift, in kg?",
+     "end": "answer",
+     "right": true,
+     "answer": "The motor M-84 can lift up to 204 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Alto desk motor weight capacity"
+      ],
+      [
+       "read_page",
+       "desk-alto"
+      ],
+      [
+       "search_help",
+       "M-84 motor weight capacity"
+      ],
+      [
+       "read_page",
+       "motor-m-84"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-13",
+     "question": "What weight can the motor in the Brio desk lift?",
+     "end": "answer",
+     "right": true,
+     "answer": "The motor M-45 in the Brio desk lift can lift up to 197 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Brio desk lift weight"
+      ],
+      [
+       "read_page",
+       "desk-brio"
+      ],
+      [
+       "search_help",
+       "M-45 motor"
+      ],
+      [
+       "read_page",
+       "motor-m-45"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-14",
+     "question": "Up to how many kilos does the motor of the Cove desk lift?",
+     "end": "answer",
+     "right": true,
+     "answer": "The motor M-34 can lift up to 253 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Cove desk lift motor weight"
+      ],
+      [
+       "read_page",
+       "desk-cove"
+      ],
+      [
+       "search_help",
+       "M-34 motor weight capacity"
+      ],
+      [
+       "read_page",
+       "motor-m-34"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-15",
+     "question": "Please tell me the maximum load of the motor in the Delta desk, in kilos.",
+     "end": "answer",
+     "right": true,
+     "answer": "The Delta desk's motor M-39 can lift up to 236 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Delta desk motor load"
+      ],
+      [
+       "read_page",
+       "desk-delta"
+      ],
+      [
+       "search_help",
+       "motor M-39"
+      ],
+      [
+       "read_page",
+       "motor-m-39"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-16",
+     "question": "How strong is the motor of the Ember desk? I need the kilos.",
+     "end": "answer",
+     "right": true,
+     "answer": "The motor M-79 can lift up to 234 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Ember desk motor strength"
+      ],
+      [
+       "read_page",
+       "desk-ember"
+      ],
+      [
+       "search_help",
+       "M-79 motor"
+      ],
+      [
+       "read_page",
+       "motor-m-79"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-17",
+     "question": "I want to put many books on a Gala desk. How many kilos can its motor lift?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Gala desk's motor M-89 can lift up to 271 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Gala desk motor lift capacity"
+      ],
+      [
+       "read_page",
+       "desk-gala"
+      ],
+      [
+       "search_help",
+       "M-89 motor"
+      ],
+      [
+       "read_page",
+       "motor-m-89"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-18",
+     "question": "What is the lifting limit of the motor in a Haven desk, in kg?",
+     "end": "answer",
+     "right": true,
+     "answer": "The motor M-23 in the Haven desk can lift up to 241 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Haven desk lifting limit"
+      ],
+      [
+       "read_page",
+       "desk-haven"
+      ],
+      [
+       "search_help",
+       "motor M-23"
+      ],
+      [
+       "read_page",
+       "motor-m-23"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-19",
+     "question": "The motor of the Isle desk: how many kilos can it lift at most?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Isle desk's motor M-57 can lift up to 277 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Isle desk motor weight capacity"
+      ],
+      [
+       "read_page",
+       "desk-isle"
+      ],
+      [
+       "search_help",
+       "M-57 motor"
+      ],
+      [
+       "read_page",
+       "motor-m-57"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-20",
+     "question": "Before I buy the Juno desk: how much weight can the motor lift?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Juno desk's motor M-58 can lift up to 191 kg.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Juno desk motor lift weight"
+      ],
+      [
+       "read_page",
+       "desk-juno"
+      ],
+      [
+       "search_help",
+       "M-58 motor capacity"
+      ],
+      [
+       "read_page",
+       "motor-m-58"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-21",
+     "question": "How many lumens does the bulb of my Kite lamp give?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Kite lamp uses bulb B-33, which gives 799 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Kite lamp bulb lumens"
+      ],
+      [
+       "read_page",
+       "lamp-kite"
+      ],
+      [
+       "search_help",
+       "B-33 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-33"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-22",
+     "question": "How bright is the bulb in the Lark lamp, in lumens?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Lark lamp uses a B-54 bulb, which provides 351 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Lark lamp"
+      ],
+      [
+       "read_page",
+       "lamp-lark"
+      ],
+      [
+       "search_help",
+       "B-54 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-54"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-23",
+     "question": "I bought five Moss lamps. How many lumens does the bulb of one lamp give?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Moss table lamp uses bulb B-86, which gives 488 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Moss lamp"
+      ],
+      [
+       "read_page",
+       "lamp-moss"
+      ],
+      [
+       "search_help",
+       "B-86 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-86"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-24",
+     "question": "What is the brightness of the bulb in the Nova lamp? In lumens please.",
+     "end": "answer",
+     "right": true,
+     "answer": "The bulb B-76 in the Nova lamp gives 537 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Nova lamp brightness"
+      ],
+      [
+       "read_page",
+       "lamp-nova"
+      ],
+      [
+       "search_help",
+       "B-76 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-76"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-25",
+     "question": "I need a bright lamp. How many lumens does the bulb of the Onyx give?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Onyx table lamp uses bulb B-41, which gives 754 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Onyx lamp"
+      ],
+      [
+       "read_page",
+       "lamp-onyx"
+      ],
+      [
+       "search_help",
+       "bulb B-41"
+      ],
+      [
+       "read_page",
+       "bulb-b-41"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-26",
+     "question": "Number of lumens for the bulb in the Pearl lamp?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Pearl lamp contains bulb B-72, which provides 472 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Pearl lamp bulb lumens"
+      ],
+      [
+       "read_page",
+       "lamp-pearl"
+      ],
+      [
+       "search_help",
+       "B-72 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-72"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-27",
+     "question": "The Quill lamp seems dark. How many lumens should its bulb give?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Quill lamp uses bulb B-53, which provides 382 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Quill lamp bulb"
+      ],
+      [
+       "read_page",
+       "lamp-quill"
+      ],
+      [
+       "search_help",
+       "B-53 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-53"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-28",
+     "question": "Could you look up the lumens of the bulb in the Rune lamp?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Rune lamp uses bulb B-39, which provides 767 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Rune lamp"
+      ],
+      [
+       "read_page",
+       "lamp-rune"
+      ],
+      [
+       "search_help",
+       "bulb B-39"
+      ],
+      [
+       "read_page",
+       "bulb-b-39"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-29",
+     "question": "How much light does the bulb of the Sage lamp give, in lumens?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Sage lamp's bulb B-83 gives 797 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Sage lamp"
+      ],
+      [
+       "read_page",
+       "lamp-sage"
+      ],
+      [
+       "search_help",
+       "B-83 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-83"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    },
+    {
+     "id": "two-30",
+     "question": "What are the lumens of the Thorn lamp's bulb?",
+     "end": "answer",
+     "right": true,
+     "answer": "The Thorn lamp uses bulb B-32, which provides 759 lumens.",
+     "in": [],
+     "out": [],
+     "seconds": [],
+     "calls": [
+      [
+       "search_help",
+       "Thorn lamp bulb"
+      ],
+      [
+       "read_page",
+       "lamp-thorn"
+      ],
+      [
+       "search_help",
+       "B-32 bulb"
+      ],
+      [
+       "read_page",
+       "bulb-b-32"
+      ]
+     ],
+     "note": "",
+     "second": ""
+    }
+   ]
   }
  },
  "whole": {

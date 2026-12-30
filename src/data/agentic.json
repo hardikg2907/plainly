@@ -175,6 +175,22 @@
     "in": 2649,
     "seconds": 3.3
    }
+  },
+  "both": {
+   "one": {
+    "right": 29,
+    "runs": 30,
+    "calls": 0.6,
+    "in": 490,
+    "seconds": 0.7
+   },
+   "two": {
+    "right": 30,
+    "runs": 30,
+    "calls": 0.1,
+    "in": 99,
+    "seconds": 0.1
+   }
   }
  },
  "failures": {
@@ -191,7 +207,12 @@
   "one": {
    "wrong": 8,
    "noPage": 10,
-   "noPageWrong": 8
+   "noPageRight": 2,
+   "noPageFalse": 6,
+   "fromPrompt": 3,
+   "earbuds": "You have 14 days to return opened earbuds.",
+   "unreadRight": 3,
+   "unread": 3
   }
  },
  "more": {
@@ -245,7 +266,27 @@
   "onlyHere": 7,
   "onlyChecks": 1,
   "seconds": 4.8,
-  "noAnswer": 2
+  "noAnswer": 2,
+  "one": 29,
+  "two": 28,
+  "secondsTwo": 12.0
+ },
+ "rule": {
+  "right": 57,
+  "false": 2,
+  "found": 2,
+  "bank": "A bank can take up to 30 working days to show a refund, but for opened headphones or earbuds, it is only 14 working days."
+ },
+ "both": {
+  "right": 58,
+  "false": 0,
+  "notFound": 2,
+  "back": 8,
+  "backRight": 5,
+  "calls": 20,
+  "one": 28,
+  "two": 30,
+  "secondsTwo": 7.0
  },
  "single": {
   "numbers": {
@@ -604,6 +645,54 @@
      "in": 1099,
      "out": 28,
      "seconds": 1.83
+    }
+   ]
+  },
+  "two-13": {
+   "question": "What weight can the motor in the Brio desk lift?",
+   "replies": [
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "search_help",
+       "input": {
+        "query": "Brio desk lift weight"
+       }
+      }
+     ],
+     "in": 559,
+     "out": 28,
+     "seconds": 1.07
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "name": "read_page",
+       "input": {
+        "page": "desk-brio"
+       }
+      }
+     ],
+     "in": 688,
+     "out": 27,
+     "seconds": 1.05
+    },
+    {
+     "text": "The Brio desk lift uses motor M-45.",
+     "calls": [],
+     "note": "A check of your answer: a page that you read names M-45, and you opened no page about M-45. Search further, or say that you could not find the answer.",
+     "in": 757,
+     "out": 12,
+     "seconds": 0.53
+    },
+    {
+     "text": "I apologize, but I cannot find the specific weight of the M-45 motor in the pages I have read. I will search further for this information.",
+     "calls": [],
+     "in": 820,
+     "out": 32,
+     "seconds": 1.81
     }
    ]
   },
