@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process";
 
-// The build runs without its own typecheck, which is a part here. The longer time limit is for a machine that runs all three.
+// The build runs without its own typecheck, which is a part here.
 const PARTS = {
   typecheck: ["npm", "run", "typecheck"],
-  tests: ["npm", "test", "--", "--testTimeout=30000"],
+  tests: ["npm", "test"],
   build: ["npx", "vite", "build"],
 };
 

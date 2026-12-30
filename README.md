@@ -27,7 +27,7 @@ Plainly is a free site for developers with 1 to 4 years of experience who are ne
 
 Seven chapters are planned. Four are ready: "Search and RAG" with 10 lessons, "LLM internals" with 5, "LLM APIs and prompting" with 8, and "Evaluation (evals)" with 6. [`docs/SYLLABUS.md`](docs/SYLLABUS.md) has the full plan.
 
-There are no accounts, no server and no AI calls. Your progress stays in your browser, and you can export it as a file.
+There are no AI calls, and you need no account. Your progress stays in your browser, and you can export it as a file. The site can also offer a sign-in with Google that saves progress to an account. It is off unless its keys are set: [`docs/LOGIN.md`](docs/LOGIN.md).
 
 ## Run it
 
@@ -48,7 +48,7 @@ npm run dev        # http://localhost:4801
 
 ### Publish it
 
-A push to `main` publishes the site. Vercel builds it while GitHub Actions runs the tests in four parts. When the build fails, the old version stays online. When a test fails, it stays online only if the check `Tests` is on under Deployment Checks in the Vercel project. A push to another branch makes a private preview with its own address.
+A push to `main` publishes the site. Vercel builds it while GitHub Actions runs the tests in four parts. When the build fails, the old version stays online. When a test fails, it stays online only if the check `Tests` is on under Deployment Checks in the Vercel project. A push to another branch publishes nothing. GitHub Actions builds each pull request with and without the login, and that is part of the check `Tests`. For a preview, add the branch with `true` under `git.deploymentEnabled` in `vercel.json`.
 
 To go back to an earlier version, choose it in the Vercel project `learnplainly` and press Promote, or run `vercel rollback`.
 
@@ -63,6 +63,7 @@ To go back to an earlier version, choose it in the Vercel project `learnplainly`
 | `src/data` | Measured results that the lessons show |
 | `src/views` | One file for each kind of page |
 | `src/lib` | Saved progress, addresses, theme and search results |
+| `src/account`, `server`, `api` | The optional login and the sync of progress |
 | `public/takehome` | The example help centre and the test questions |
 | `scripts` | The measurements, the example data and the images |
 
@@ -78,4 +79,5 @@ You need the scripts only to measure again. The first lines of each script say w
 
 - The interface: [`docs/DESIGN.md`](docs/DESIGN.md)
 - A lesson: [`docs/TEACHING.md`](docs/TEACHING.md)
+- The login: [`docs/LOGIN.md`](docs/LOGIN.md)
 - The rules for all code: [`CLAUDE.md`](CLAUDE.md)
