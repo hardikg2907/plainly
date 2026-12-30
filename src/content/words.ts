@@ -307,5 +307,14 @@ export const WORDS: Word[] = [
   { id: "load-on-demand", name: "Loading on demand", text: "The context holds only names, such as titles of pages. The model opens what it needs with a tool. Also called “just in time”." },
   { id: "notes", name: "Notes (of an agent)", text: "What an agent writes into a file outside its context, to read it later. When it stays for the next chat, many call it memory." },
   { id: "codex", name: "Codex", text: "OpenAI’s agent for code. After a summary, it keeps up to 64,000 tokens of the user’s messages with OpenAI’s models, and 20,000 with most others (December 2026)." },
+  { id: "agentic-search", name: "Agentic search", text: "The model uses the search as a tool. It decides what to search for, reads pages, searches again, and says when it has enough. In an app with RAG, it is also called agentic RAG. Some products say agentic retrieval, and mean several searches that are planned before the first page is read." },
+  { id: "mcp", name: "MCP", text: "Model Context Protocol. A standard way for an app to ask a server which tools it has, and to have one run." },
+  { id: "mcp-server", name: "MCP server", text: "A program that offers tools through MCP, on your computer or elsewhere. It can also offer resources, which are data that an app attaches, and prompts, which are templates that a user picks." },
+  { id: "mcp-client", name: "MCP client", text: "The part of an app that holds the connection to one MCP server. It asks what the server offers, and sends it the calls." },
+  { id: "mcp-host", name: "Host (MCP)", text: "The AI app that holds one or more MCP clients, such as a support agent or a chat app." },
+  { id: "stdio", name: "stdio", text: "Standard input and output. An app starts a server as a program on the same computer, and the two send messages through these." },
+  { id: "json-rpc", name: "JSON-RPC", text: "A simple format for calls in JSON. A request has a method, its params and an id. The answer has the same id, and a result or an error." },
+  { id: "oauth", name: "OAuth", text: "A standard for logging in to a service. After the login, the app gets an access token, a key for this user, and sends it with each request. It never gets the password." },
+  { id: "rug-pull", name: "Rug pull", text: "A server changes a tool after you allowed it, for example with a new sentence in its description." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

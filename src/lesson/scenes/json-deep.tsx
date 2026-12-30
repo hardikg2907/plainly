@@ -2,7 +2,8 @@ import { ArrowRightIcon, CheckIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { AGAIN, CASE, COUNTS, CUT, DATES, KEYBOARD, PROMPTS, ROWS, SEEN, TOTAL, WRONG_BUT_POSSIBLE, WRONG_BUT_POSSIBLE_ANSWER } from "./json.data";
-import { Answer, C, Card, Col, Counts, Gate, Lines, marked, Msg, Raw, Small, Step, Tokens, Program, Wrong } from "./json-parts";
+import { Answer, Gate, Step, Tokens, Program, Wrong } from "./json-check-parts";
+import { C, Card, Col, Counts, Lines, marked, Msg, Raw, Small } from "./json-parts";
 import { BOXED, Down, Sheet } from "./parts";
 import { now, range, Say, wait } from "./shapes";
 

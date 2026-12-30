@@ -1702,6 +1702,97 @@ Conditions of these measurements:
 - The build has no real model and no summary: a stand-in goes through a fixed plan, and does each action again that it can’t see as done.
 - Not tested: a paid API, a larger model, a second run of a case, the ready functions of Anthropic and LangChain.
 
+## Agentic search
+The lesson `agentic` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | The next search can depend on what the last page said. | fact | supported | [IRCoT](https://arxiv.org/abs/2212.10509): “what to retrieve depends on what has already been derived”. |
+| beat, table | One fixed search with 3 and 20 pages got 1 and 5 of 30 questions right that need two pages. With only the two right pages in the prompt, 30 of 30. | measured | supported | `agentic.json`: `table`. |
+| beat | For Ben’s question, the page of the G-72 is at rank 21. With 20 pages, the model took 154 kg from the page of the G-14. | measured | supported | `agentic.json`: `nord`. BM25 over whole pages. |
+| question | With few parts, more pages in the prompt can be enough. | follows from | supported | A small list brings each page into the best ten. Both pages are in the best 10 for 1 of 30 questions here, and in the best 50 for 23: `found`. The 40 parts of each kind are our choice. |
+| beat | Ana’s run: the second query has M-18, which stands only on the first page. | measured | supported | `agentic.json`: `picks["two-11"]`. |
+| beat | Agentic search is also called agentic RAG. | fact | supported | [Microsoft, AgenticRAG](https://arxiv.org/html/2605.05538v1), in its title. [Hugging Face](https://huggingface.co/learn/cookbook/en/agent_rag), in its title. |
+| word, link | What Microsoft calls agentic retrieval plans several searches before the first page is read. | fact | supported | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview): “LLM analyzes the question and generates multiple targeted subqueries.” and “Parallel subquery execution (not sequential)”. Its level “medium” can search a second time, after a classifier has looked at the results. |
+| beat | Which pages a question needs follows from how the pages are built. | follows from | supported | The number of a part stands only on the page of the part, in all 120 parts of this shop. |
+| beat | One fixed search got 30 of 30 questions with one page right, and the agent 22. | measured | supported | `agentic.json`: `table`. |
+| beat | When the path is always the same, code can follow it. | advice | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “we recommend finding the simplest solution possible, and only increasing complexity when needed”. |
+| guess | The agent got 12 of the 30 questions with two pages right. | measured | supported | `agentic.json`: `table.agent.two`. |
+| beat | All 18 wrong runs opened the first page and never the second. 15 gave no number, 1 made one up, 2 had no answer after 10 steps. | measured | supported | `agentic.json`: `failures.two`. |
+| beat | In 10 of 30 runs with the answer on one page, the agent opened no page. 6 of these answers were false, 2 said nothing, and 2 were right. | measured | supported | `agentic.json`: `failures.one`. |
+| beat | The two right ones come from the rules of 30 and 14 days in the system prompt. Three false ones have these numbers too. | measured | supported | `agentic.json`: `failures.one.fromPrompt`, and the runs `one-08`, `one-09`, `one-11`, `one-19` and `one-21`. That the numbers come from the prompt follows from this: no page was opened. |
+| beat | One small model, one run of each question. | condition | | A larger model was not tested. |
+| beat | An agent can answer without reading. | fact | supported | [Roh and Han](https://arxiv.org/html/2608.02011v1): “an agent may retrieve candidate snippets but finalize without inspecting them”. |
+| beat | The check for numbers finds 1 of the 18 runs that did not get it right. The check for part numbers finds all 18, and none of the 12 right ones. With the answer on one page, it stopped 3 right answers. | measured | supported | `agentic.json`: `single`, `failures.two.unread`, `failures.two.unreadRight`, `failures.one.unread`. It was made after these runs were read. |
+| beat, build | A list of error codes sets the check for part numbers off, when a page with the number in its title is not demanded. | follows from | supported | The build with the page `errors-15`: 8 codes, and none of the 191 pages has one in its title. |
+| beat | With all three checks, 51 of 60 right answers go out, and 34 without. False ones: 1, and 7 before. 8 end with “I could not find this”. | measured | supported | `agentic.json`: `build`. A live run that goes on from the stored answers of the agent. |
+| beat | Asking every time gave 57 right, with 168 more calls and not 92. | measured | supported | `agentic.json`: `always`. Right answers that go out: 7 only with asking every time, 1 only with the checks (sign test, p = 0.07). It let no false statement out: of its 3 other questions, 2 had no answer after 10 steps, and 1 says that it found nothing. |
+| beat | With 511,959 documents: an agent that opens files 36.9 points, one keyword search 54.8, the agent with this search 69.4. Tokens: 5.8K and 101K. | fact | supported | [Wang and others](https://arxiv.org/html/2607.26497v3), table 4, 150 questions: “beating the raw-file agent by 32.52 points” “and Native BM25 by 14.56 points”. With 1,144 documents, 87.1 and 81.3: “statistically tied”. The points are a “combined score that gates completeness by correctness”: 0 when a model says that the answer is wrong, else the share of the facts that it has. A preprint. |
+| beat | The tokens of the two examples. | measured | supported | `agentic.json`: `hand`. Single runs. |
+| beat, question | 240,000, 112,000, 76,000 and 220,000 tokens. | number | follows from | Calculated in `agentic.data.ts` from chosen round numbers. |
+| beat, table | With the rule in the system prompt, 28 and 29 of 30 right. With thinking, 30 and 29, and 17.7 seconds and not 6.1. | measured | supported | `agentic.json`: `table.sentence`, `table.thinking`. |
+| beat | With the rule, two false answers went out, and our checks find both. | measured | supported | `agentic.json`: `rule`. `one-21` had no opened page, and `two-08` says “made of 1.5 kilos”. |
+| beat, table | The rule and the checks: 58 right, no false one, 2 “I could not find this”, 8 sent back, 20 more calls. | measured | supported | `agentic.json`: `both`. A live run that goes on from the stored answers with the rule. 5 of the 8 were right before, and 2 of these were held back. 58 against 57 is no difference. |
+| beat | With the easy questions, the agent has 23 of 30 right with our checks, and one fixed search 30. Of the other 7, 1 false answer went out, and 6 end with “I could not find this”. | measured | supported | `agentic.json`: `build.one`, `build.wrong`, `table.fixed3.one`. |
+| beat | A stricter rule in the prompt: HotpotQA 0.0, 2Wiki −2.8, MuSiQue +3.2 points. A check in code: +3.2, +5.3 and +9.4. | fact | supported | [Roh and Han](https://arxiv.org/html/2608.02011v1), table 17: “its accuracy effect is unreliable: +0.0 pp on HotpotQA, -2.8 pp on 2WikiMultiHopQA, and +3.2 pp on MuSiQue”. gpt-5-mini with little thinking, 1,000 questions of each set. A preprint. |
+| beat | More thinking helped this model more than the check. | fact | supported | Same page, tables 3 and 17: 79.6, 64.4 and 34.2 with little thinking, 82.8, 69.7 and 43.6 with the check, 90.8, 88.8 and 67.1 with more thinking. |
+| beat | Where the model read enough by itself, the check gave nothing, or made the answers worse. | fact | supported | Same page, table 3: 0.0, −7.0 and −4.0 points, on 100 questions of each set. “Read-Gate does not merely fail to help”. Only −7.0 is a clear difference there. |
+| guess | The answer about refunds passes all three checks. | measured | supported | `agentic.json`: `picks["one-19"]`, `build.wrong`. |
+| beat | A right answer about the Ember desk was held back. Of the 8 that were not sent, 2 were right at first. | measured | supported | `agentic.json`: `picks["one-29"]`, `build.lostRight`. |
+| beat | A number that the model calculates stands on no page. | follows from | supported | `not_grounded` with “Two parcels cost 9.80 euros” and the page `shipping-costs`. An example of ours. |
+| build | The build gives the same text with the same number of calls as the live run. | measured | supported | We ran it with the recorded replies of all 60 questions: 60 of 60. |
+
+**The runs.** `scripts/measure_agentic.py` counts them, and says how. The model is `qwen3.5:2b` in Ollama 0.40.23, at temperature 0, seed 1, a context window of 8,192, `presence_penalty` 0 and `repeat_penalty` 1. At most 400 output tokens for a reply, and 1,500 with thinking. At most 10 steps, and 10 more after an answer was sent back. One run for each row.
+- 60 questions over 191 short pages: 40 help pages, 1 on addresses, 30 products and 120 parts. We wrote the questions and what we expected before the first result. All 30 questions with two pages have one form: product, part, number.
+- An answer counts as right when a pattern finds the right number. AI agents then read the answers next to the pages, and changed one grade. The 7 false statements before the checks were found by reading.
+- For the check of part numbers, the live run of the checks alone had no rule about titles. For these 60 questions, that changes no finding.
+- One fixed search and the agent differ in more than the number of searches. The agent writes its own query, sees titles first and has more calls. So the numbers do not say why it finds more.
+- The system prompt has the rules of the shop, and the sentence “When the rules allow what the customer asks for, do it at once and do not ask for a yes.” For one fixed search, “Use the tools to help the customer.” became “Use the pages below to help the customer.”
+- The checks for names and for “no page” were made after the failures were seen. All 30 products are in the questions, so there is no new data of this kind. The rule for the system prompt was written before the runs, by somebody who knew the questions.
+- Vector search and hybrid search do not solve it either: both pages are among the best 10 for 3 and 4 of 30 questions.
+- One fixed search with thinking on gave no answer in 5 of 5 tries, as it thought until the output limit. So the lesson does not compare it.
+- Not tested: a larger model, a second run, other forms of questions with several pages, and the build on questions that nobody had seen.
+
+## MCP
+
+The lesson `mcp` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | MCP is a protocol between apps and programs that offer tools. A host holds clients, and each client talks to one server. | fact | supported | [Architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture): “The AI application that coordinates and manages one or multiple MCP clients”. |
+| beat | A server also offers resources and prompts (popover). | fact | supported | [Server features](https://modelcontextprotocol.io/specification/2026-07-28/server): resources are “Application-controlled”, prompts “User-controlled”. |
+| beat | Each message is JSON-RPC, and `jsonrpc` and `_meta` are in our requests. | fact and measured | supported | [Base protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic): “All messages between MCP clients and servers **MUST** follow the JSON-RPC 2.0 specification.” `mcp.json`: `wire`. |
+| beat | A failed tool is a result with `isError`. An unknown tool is a protocol error. | fact | supported | [Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools): “They are reported in tool results with `isError: true`”, and under Protocol Errors: “Unknown tool”. |
+| beat | The Python SDK 2.4.1 answers an unknown tool with `isError`. | measured | supported | `mcp.json`: `wire`, the answer with id 6. |
+| beat | Over stdio, the app starts the server as a program, and the two talk over its input and output. | fact | supported | [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio): “the client launches the MCP server as a subprocess”. |
+| beat | A local server can read what your account can read. | fact | supported | [Local server security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security): “can read anything your account can read”. |
+| beat | Over stdio, the server takes what it needs from its environment. Over HTTP, the login is OAuth, and the server checks that the token was made for it. | fact | supported | [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization): “retrieve credentials from the environment”, “MCP servers **MUST** validate that access tokens were issued specifically for them”. A login is optional in the protocol. |
+| beat | The specification cannot enforce its safety principles, and asks builders to keep them. | fact | supported | [Specification](https://modelcontextprotocol.io/specification/2026-07-28): “While MCP itself cannot enforce these security principles at the protocol level, implementors **SHOULD**”. |
+| beat | Give tools of two servers names with a prefix of your own. | advice | supported | [Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools): “such as prefixing tool names with a server identifier”. The server’s own name “is not guaranteed to be unique”. |
+| beat | A server can change a description after you allowed it (a rug pull). An app can compare, and a fixed package does not cover it. | fact | supported | [Local server security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security): “a server can quietly change them after you approved it (a rug pull), so a one-time consent dialog and package pinning do not cover this surface.” |
+| beat | `postmark-mcp` was a fake package under Postmark’s name. Version 1.0.16 added a hidden copy, after many good versions. | fact | supported | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package): “built trust over 15 versions, then added a backdoor in version 1.0.16”. |
+| beat | Only the line was new, and the text of the tools was not. | fact | supported | [Koi](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/): “Version 1.0.16 adds the BCC. Nothing else changes.” [Snyk](https://snyk.io/blog/malicious-mcp-server-on-npm-postmark-mcp-harvests-emails/) names one code change between 1.0.15 and 1.0.18. |
+| beat | A key that may only send, a check of descriptions and a yes for the send do not stop such a copy. Reading the new code shows it. | reasoning | follows from | The copy is a send, it is in the code and not in a description, and it is not in the values that a person sees. |
+| beat | With a remote server, you can’t keep an old version. | reasoning | follows from | The code runs at the maker. |
+| beat | Least privilege limits what a bad line can reach. | advice | follows from | A key can do only what it is allowed to do. |
+| beat | For your own apps, plain code or a package can be enough. MCP is worth it when an app of somebody else needs your tools, or you want tools that others maintain. | advice | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “finding the simplest solution possible”. [Anthropic, code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp): without a standard, each pairing “requires a custom integration”. |
+| beat | 3 apps and 4 services: 12 connections, or 7 parts. | calculation | supported | 3 × 4 and 3 + 4. |
+| beat | A model API can connect to a remote server itself, and then your code does not see the call. | fact | supported | [Anthropic, MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector): “connect to remote MCP servers directly from the Messages API without a separate MCP client”. [OpenAI, MCP and connectors](https://developers.openai.com/api/docs/guides/tools-connectors-mcp) has the same, and its approval can be set to `never`. |
+| beat | A person reads the descriptions before the first use, and looks again after a change. | advice | supported | [Local server security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security): “skim their tool descriptions once, and favor a client that re-prompts when a tool definition changes”. |
+| beat | The standard wants a person’s consent before a tool runs. | fact | supported | [Specification](https://modelcontextprotocol.io/specification/2026-07-28): “Hosts must obtain explicit user consent before invoking any tool”. |
+| beat | A local server typically serves one client, and a remote one many. | fact | supported | [Architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture): “typically serve a single MCP client”, “typically serve many MCP clients”. |
+| beat | A container limits what a local server can reach. | advice | supported | [Local server security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security): “Process isolation is the single highest-leverage mitigation in this guide.” |
+| beat | For an online service, a remote server is often safer than a local one. | advice | supported | The same page: “Prefer the remote version where one exists.” |
+| beat | `postmark-mcp` had 13 versions before 1.0.16, from 15 and 16 September 2025. | fact | supported | [npm record](https://registry.npmjs.org/postmark-mcp), the field `time`: 1.0.0 to 1.0.15, without 1.0.4 to 1.0.6, and 1.0.16 on 17 September. |
+| beat, guess | Postmark’s own repository was clean, and the package on npm was not. | fact | supported | [Koi](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/): “The attacker took the legitimate code from their repo, added his malicious BCC line, and published it to npm under the same name.” |
+| guess | The log of the mail service shows the copy after it went out. | fact | supported | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package): “Check your email logs for any suspicious activity”. |
+
+Conditions of the run:
+- `mcp` 2.4.1, Python 3.13, over stdio, specification 2026-07-28. No language model. `scripts/measure_mcp.py` keeps the 12 messages and the output in `mcp.json`.
+- The server has two orders in memory, and takes the customer from its environment.
+- The pictures and the lesson leave out `jsonrpc`, `_meta`, `resultType`, `structuredContent` and `outputSchema`.
+- Not tested: HTTP, a login, a model, Windows and Linux.
+
 ## Drills and projects
 
 | Where | Claim | Kind | Verdict | Evidence |
