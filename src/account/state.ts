@@ -77,7 +77,13 @@ export const HELD = "plainly.held";
 const UNDO = 11_000;
 /** What `tellClear` wrote last. */
 export const CLEAR = "plainly.clear";
-export interface Clear { at: number; day: string; undone?: true }
+export interface Clear {
+  at: number;
+  day: string;
+  undone?: true;
+  /** The replaced texts that came with an import, or none. Without it, the texts of drills and builds stayed, as they always did before. */
+  kept?: Record<string, readonly Kept[]>;
+}
 let first = () => {}, waits = 0;
 /** The work of this tab before the clear has to be in the record. */
 export const beforeClear = (f: () => void) => { first = f; };
@@ -94,13 +100,13 @@ export function release() {
 }
 /**
  * Call it just before "Start over", an import or the undo of one changes the progress. From the data alone, it would be a guess.
- * It does nothing in a browser without an account.
+ * It does nothing in a browser without an account. With `kept`, the texts of drills and builds are replaced too.
  */
-export function tellClear(undo = false) {
+export function tellClear(undo = false, replaced?: Clear["kept"]) {
   if (!LOGIN || (!current() && read("plainly.owner") === null)) return;
   first();
   const last = undo ? lastClear() : null;
-  const now: Clear = last ? { ...last, undone: true } : { at: Math.max(Date.now(), (lastClear()?.at ?? 0) + 1), day: dayKey() };
+  const now: Clear = last ? { ...last, undone: true } : { at: Math.max(Date.now(), (lastClear()?.at ?? 0) + 1), day: dayKey(), ...(replaced ? { kept: replaced } : {}) };
   told = undo && !last ? null : now;
   // The record ends the hold of an undo, when it has the old progress back.
   if (!undo) waits = Date.now() + UNDO;

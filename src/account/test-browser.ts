@@ -6,13 +6,15 @@ import type { Progress } from "./progress-data";
 
 /* Real tabs for the tests: each one runs its own copy of the code, with its own memory, and shares the storage and the lock with the other tabs of its browser. All of them share one clock that the test moves. */
 
-export type Code = typeof import("@/lib/store") & typeof import("./state") & typeof import("./kept") & Pick<typeof import("./sync"), "start" | "heldFor" | "inPast"> & typeof import("./actions") & { view: () => Progress } & Pick<typeof import("@/drills/draft"), "useDraft"> & Pick<typeof import("@/progress/seen"), "readSeen" | "freshLesson"> & Pick<typeof import("@/streak/shown"), "isEarned" | "markShown"> & Pick<typeof import("@/lib/dates"), "dayKey">;
+export type Code = typeof import("@/lib/store") & typeof import("./state") & typeof import("./kept") & Pick<typeof import("./sync"), "start" | "heldFor" | "inPast"> & typeof import("./actions") & Pick<typeof import("@/progress/backup"), "replaceEverything" | "readBackup"> & Pick<typeof import("@/progress/file"), "textsForFile"> & { view: () => Progress } & Pick<typeof import("@/drills/draft"), "useDraft"> & Pick<typeof import("@/progress/seen"), "readSeen" | "freshLesson"> & Pick<typeof import("@/streak/shown"), "isEarned" | "markShown"> & Pick<typeof import("@/lib/dates"), "dayKey">;
 
 const FILES = ["@/lib/store", "@/account/state", "@/account/kept", "@/account/actions"];
 const ENTRY = `${FILES.map((f) => `export * from "${f}";`).join("\n")}
 export { start, heldFor, inPast } from "@/account/sync";
 export { view } from "@/account/record";
 export { useDraft } from "@/drills/draft";
+export { readBackup, replaceEverything } from "@/progress/backup";
+export { textsForFile } from "@/progress/file";
 export { readSeen, freshLesson } from "@/progress/seen";
 export { isEarned, markShown } from "@/streak/shown";
 export { dayKey } from "@/lib/dates";`;
@@ -46,8 +48,8 @@ export const compile = () => code ??= (async () => {
     define: { "import.meta.env.VITE_LOGIN": '"on"' },
     plugins: [{
       name: "test-entry", enforce: "pre",
-      resolveId: (id) => (id.endsWith("test-entry") ? "\0entry" : /content\/outline$/.test(id) ? "\0outline" : /^react(\/|$)|^react-dom/.test(id) ? { id, external: true } : null),
-      load: (id) => (id === "\0entry" ? ENTRY : id === "\0outline" ? OUTLINE : null),
+      resolveId: (id) => (id.endsWith("test-entry") ? "\0entry" : /content\/outline$/.test(id) ? "\0outline" : id.endsWith("lesson/first-code") ? "\0code" : /^react(\/|$)|^react-dom/.test(id) ? { id, external: true } : null),
+      load: (id) => (id === "\0entry" ? ENTRY : id === "\0outline" ? OUTLINE : id === "\0code" ? "export const firstCode = async () => undefined;" : null),
     }],
     build: { write: false, minify: false, target: "esnext", lib: { entry: "test-entry", formats: ["cjs"] }, rolldownOptions: { output: { codeSplitting: false } } },
   }) as Rolldown.RolldownOutput[];
@@ -203,9 +205,10 @@ export class Tab {
     mine.effects.forEach((f) => f());
     return { get text() { return hook()[0]; }, type: (text: string) => hook()[1](text) };
   }
-  startOver() { this.code.tellClear(); this.code.replaceAll(this.code.empty()); }
-  importAll(p: ReturnType<Code["get"]>) { this.code.tellClear(); this.code.replaceAll(p); }
-  undo(before: ReturnType<Code["get"]>) { this.code.tellClear(true); this.code.replaceAll(before); }
+  /** The undo of the last one of these two. */
+  undo = () => {};
+  startOver() { this.importAll({ data: this.code.empty(), texts: new Map() }); }
+  importAll(file: Parameters<Code["replaceEverything"]>[0]) { this.undo = this.code.replaceEverything(file).undo; }
   /** The page loads again, with an empty memory. */
   reload() { this.reloads++; this.#leave(); this.#targets = { window: new EventTarget(), document: new EventTarget() }; this.code = this.#run(); }
 

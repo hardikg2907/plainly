@@ -4,7 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Link } from "@/components/link";
 import { notify } from "@/lib/notice";
-import { fileNote, saveFile } from "./file";
+import { exportProgress } from "@/progress/backup";
 import { SignInButton } from "./sign-in-button";
 import { current, type Kind, useAccount, watch } from "./state";
 
@@ -141,11 +141,11 @@ export default function AccountPart({ signingOut }: { signingOut?: boolean }) {
           <DialogTitle>Sign out?</DialogTitle>
           {ask === "unsent" ? (
             <>
-              <DialogDescription>{signedIn ? "Some of your work is not in your account yet. If you sign out now, it is lost." : "Some of your work is perhaps not in your account. If you go on, that part is lost. Sign in again to save it, or save it as a file."}{fileNote()}</DialogDescription>
+              <DialogDescription>{signedIn ? "Some of your work is not in your account yet. If you sign out now, it is lost." : "Some of your work is perhaps not in your account. If you go on, that part is lost. Sign in again to save it, or save it as a file."}</DialogDescription>
               {alert}
               <DialogFooter className="sm:flex-wrap">
                 {signedIn ? <Button autoFocus aria-disabled={busy} onClick={() => void retry()}>Try again</Button> : <Button autoFocus variant="outline" onClick={() => setAsk(null)}>Cancel</Button>}
-                <Button variant="outline" onClick={saveFile}>Save it as a file</Button>
+                <Button variant="outline" onClick={exportProgress}>Save it as a file</Button>
                 <Button variant="danger" aria-disabled={busy} onClick={() => void lose()}>Sign out and delete it</Button>
               </DialogFooter>
             </>

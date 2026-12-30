@@ -7,9 +7,9 @@ import { go } from "@/lib/router";
 import { STATIC } from "@/lib/static";
 import { useTitle } from "@/lib/title";
 import { cn } from "@/lib/utils";
+import { exportProgress } from "@/progress/backup";
 import { match } from "@/routes";
 import type { Arrival } from "./actions";
-import { fileNote, saveFile } from "./file";
 import { SignInButton } from "./sign-in-button";
 
 /** No page waits longer for the account. The work goes on without it. */
@@ -111,10 +111,10 @@ export default function ArrivalPage() {
         {state.kind === "other" ? (
           <>
             <p className="text-[1.0625rem] text-muted-foreground">
-              {state.unsent ? `It is not added to your account. Some of it is perhaps not saved in the other account. If you go on, that part is lost, so save it as a file first.${fileNote()}` : "It is not added to your account. All of it is saved in the other account, so yours can take its place here."}
+              {state.unsent ? "It is not added to your account. Some of it is perhaps not saved in the other account. If you go on, that part is lost, so save it as a file first." : "It is not added to your account. All of it is saved in the other account, so yours can take its place here."}
             </p>
             <div className="flex flex-wrap gap-3">
-              {state.unsent ? <Button size="lg" onClick={saveFile}>Save it as a file</Button> : null}
+              {state.unsent ? <Button size="lg" onClick={exportProgress}>Save it as a file</Button> : null}
               <Button size="lg" variant={state.unsent ? "outline" : "default"} aria-disabled={busy !== ""} onClick={() => choose(state.useAccount, "You are signed in.")}>Use my account</Button>
               {cancel}
             </div>

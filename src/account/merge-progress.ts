@@ -246,7 +246,13 @@ function keep(all: Items, a: Items, b: Items, base: Record<string, number>, mark
 }
 
 type Clear = Progress["cleared"];
-const later = (a: Clear, b: Clear) => (!a || !b ? a ?? b : compare([a.at, a.day], [b.at, b.day]) < 0 ? b : a);
+/** The later one. The time of the last one that took the texts goes along, also from the earlier one. */
+function later(a: Clear, b: Clear, undone: number[]): Clear {
+  const last = !a || !b ? a ?? b : compare([a.at, a.day], [b.at, b.day]) < 0 ? b : a;
+  if (!last) return null;
+  const { texts: _, ...rest } = last, texts = Math.max(0, ...[a?.texts, b?.texts].filter((t) => t !== undefined && !undone.includes(t)) as number[]);
+  return { ...rest, ...(texts ? { texts } : {}) };
+}
 
 /**
  * The same in both orders and when it is done twice. Only the server gives `base`: the time of each text that the sender last got.
@@ -254,7 +260,7 @@ const later = (a: Clear, b: Clear) => (!a || !b ? a ?? b : compare([a.at, a.day]
  */
 export function mergeProgress(a: Progress, b: Progress, base?: Record<string, number>): Progress {
   const undone = [...new Set([...a.undone, ...b.undone])].sort((x, y) => y - x).slice(0, MAX_UNDONE);
-  const valid = (p: Progress) => (p.cleared && undone.includes(p.cleared.at) ? null : p.cleared), cleared = later(valid(a), valid(b));
+  const valid = (p: Progress) => (p.cleared && undone.includes(p.cleared.at) ? null : p.cleared), cleared = later(valid(a), valid(b), undone);
   let started: string | null = null;
   const [mine, theirs] = [a, b].map((p) => {
     const items = take(p), own = valid(p), gone = p.cleared && !own ? p.cleared : null;

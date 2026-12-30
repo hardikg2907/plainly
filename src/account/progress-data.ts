@@ -27,8 +27,8 @@ export interface Progress extends Omit<Core.Progress, "lessons" | "marks" | "rou
   rounds: Record<string, SavedRound>;
   /** When each entry last changed, in milliseconds. An entry that is gone keeps its time, so that it stays gone. The keys are listed in merge-progress.ts. */
   times: Record<string, number>;
-  /** The last "Start over" or import. The entries of an import have times up to `to`. */
-  cleared: { at: number; day: string; to?: number } | null;
+  /** The last "Start over" or import. The entries of an import have times up to `to`. `texts` is the last one that took the texts of drills and builds with it. */
+  cleared: { at: number; day: string; to?: number; texts?: number } | null;
   /** The times of the last clears that were undone, the newest first. */
   undone: number[];
   /** The texts that the site saves under keys of their own. */
@@ -110,7 +110,7 @@ export const clean: Read<Progress> = object((x) => (x.v !== 1 ? null : {
     return { at: int(g.at, 0, 9) ?? 0, typed: texts(g.typed), right: texts(g.right), shown: different(g.shown, 8, 9), ...(g.alone === true ? { alone: true as const } : {}) };
   })))),
   times: entries(x.times, time, PATH, 20_000),
-  cleared: object((c) => (isDay(c.day) && time(c.at) ? { at: c.at as number, day: c.day, ...some(c, "to") } : null))(x.cleared),
+  cleared: object((c) => (isDay(c.day) && time(c.at) ? { at: c.at as number, day: c.day, ...some(c, "to"), ...some(c, "texts") } : null))(x.cleared),
   undone: [...new Set(list(x.undone, time, 50))].sort((a, b) => b - a).slice(0, MAX_UNDONE),
   work: entries(x.work, object((v) => ({ text: text(v.text, MAX_WORK), ...on(v) })), PATH),
   kept: entries(x.kept, (v) => list(v, object((k) => (k.text ? { text: text(k.text, MAX_WORK), at: time(k.at) ?? 0, ...on(k) } : null)), MAX_KEPT), PATH),

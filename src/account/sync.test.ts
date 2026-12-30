@@ -300,12 +300,12 @@ describe("start over", () => {
     tab.tell("online");
     await world.pass(60); // The request is on its way now.
     expect(b.sent.at(-1)!.at).toBe(world.now - 10);
-    const before = tab.code.get(), n = b.sent.length;
+    const n = b.sent.length;
     tab.startOver();
     await world.pass(9000);
     expect(b.sent).toHaveLength(n);
     expect((await account())!.lessons.one?.done).toBeTruthy();
-    tab.undo(before);
+    tab.undo();
     await world.pass(120_000);
     expect(tab.code.get().drafts["l-q-one"]?.text).toBe("more and more");
     expect((await account())!.lessons.one?.done).toBeTruthy();
@@ -346,13 +346,12 @@ describe("start over", () => {
     const { tab } = await signedIn(), { tab: other } = await signedIn();
     finish(tab);
     await world.pass(5000);
-    const before = tab.code.get();
     tab.startOver();
     await world.pass(30_000);
     other.tell("online");
     await world.pass(5000);
     expect((await account())!.lessons).toEqual({});
-    tab.undo(before);
+    tab.undo();
     await world.pass(120_000);
     other.tell("online");
     await world.pass(5000);

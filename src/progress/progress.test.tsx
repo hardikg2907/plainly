@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECKS } from "@/content/all-checks";
 import { DRILLS } from "@/content/drills";
+import { useDraft } from "@/drills/draft";
 import { drillsOf } from "@/drills/logic";
 import { CHAPTERS, isListed, LESSONS as WRITTEN } from "@/content/lessons";
 import { PROJECTS } from "@/content/projects";
@@ -19,7 +20,8 @@ import Check from "@/views/check";
 import Course, { prepare } from "@/views/course";
 import LessonView from "@/views/lesson";
 import ProgressPage from "@/views/progress";
-import { MAX_BYTES, readBackup } from "./backup";
+import { readBackup } from "./backup";
+import { MAX_BYTES } from "./file";
 import { Panels } from "@/frame/panels";
 import { SideMenu } from "@/frame/side-menu";
 import { answersOf, finished, nextStep, remembered, rememberedLine, stateOf, week } from "./logic";
@@ -340,6 +342,65 @@ describe("import", () => {
     await user.upload(screen.getByLabelText("Progress file"), file('{"v":2}'));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Nothing changed.*Choose the .json file/);
     expect(store.get().drills).toEqual({ mine: TODAY });
+  });
+  describe("with notes and code", () => {
+    const NOTES = "plainly.draft.explain-rag", CODE = "plainly.draft.chunk.build.done";
+    const texts = () => [localStorage.getItem(NOTES), localStorage.getItem(CODE)];
+    const row = () => within(screen.getByRole("dialog")).queryByRole("row", { name: /^Notes and code/ })?.textContent;
+    beforeEach(() => { localStorage.setItem(NOTES, "my notes"); localStorage.setItem(CODE, JSON.stringify(["start", "my code"])); return () => localStorage.clear(); });
+    const upload = async (user: ReturnType<typeof userEvent.setup>, saved: object) => { await user.upload(screen.getByLabelText("Progress file"), file(JSON.stringify(saved))); return (await screen.findByRole("dialog")).textContent; };
+    it("deletes them with Start over, and Undo brings them back, also in an open box", async () => {
+      const user = userEvent.setup(), Notes = () => <textarea aria-label="notes" readOnly value={useDraft("explain-rag", "")[0]} />;
+      store.replaceAll(at({}));
+      render(<><ProgressPage /><Notes /><Notices /></>);
+      const box = screen.getByLabelText<HTMLTextAreaElement>("notes");
+      await user.click(screen.getByRole("button", { name: "Start over" }));
+      expect((await screen.findByRole("dialog")).textContent).toContain("your notes, your code");
+      await user.click(screen.getByRole("button", { name: "Delete and start over" }));
+      expect(texts()).toEqual([null, null]);
+      await waitFor(() => expect(box.value).toBe(""));
+      await user.click(await screen.findByRole("button", { name: "Undo" }));
+      expect(texts()).toEqual(["my notes", '["start","my code"]']);
+      await waitFor(() => expect(box.value).toBe("my notes"));
+    });
+    it("carries them through an export and an import", async () => {
+      const user = userEvent.setup();
+      let saved: Blob | undefined;
+      vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: (x: Blob) => { saved = x; return "blob:x"; }, revokeObjectURL: () => {} }));
+      render(<><ProgressPage /><Notices /></>);
+      await user.click(screen.getByRole("button", { name: "Export" }));
+      await screen.findByText(/^Exported/);
+      const out = JSON.parse(await saved!.text()) as { texts: object };
+      expect(out.texts).toEqual({ "work.explain-rag": "my notes", "work.chunk.build.done": ["start", "my code"] });
+      localStorage.clear();
+      localStorage.setItem("plainly.draft.two-models", "others");
+      await upload(user, out);
+      expect(row()).toBe("Notes and code12");
+      await user.click(screen.getByRole("button", { name: "Replace it" }));
+      expect(texts()).toEqual(["my notes", '["start","my code"]']);
+      expect(localStorage.getItem("plainly.draft.two-models")).toBeNull();
+      await user.click(await screen.findByRole("button", { name: "Undo" }));
+      expect([...texts(), localStorage.getItem("plainly.draft.two-models")]).toEqual([null, null, "others"]);
+    });
+    it("leaves them with an older file, which has none", async () => {
+      const user = userEvent.setup();
+      render(<ProgressPage />);
+      expect(await upload(user, store.empty())).toContain("so those stay as they are");
+      expect(row()).toBeUndefined();
+      await user.click(screen.getByRole("button", { name: "Replace it" }));
+      expect(texts()).toEqual(["my notes", '["start","my code"]']);
+    });
+    it("reads code from the first files with texts, and drops what does not fit", async () => {
+      const step = WRITTEN.find((l) => l.id === "chunk")!.steps.find((s) => s.kind === "build")!, gaps = { chunk: { [step.id]: { at: 9, typed: [], right: step.parts!.map((p) => p.fill), shown: [] } } };
+      const id = `chunk.${step.id}.done`, read = await readBackup(file(JSON.stringify({ ...store.empty(), gaps, texts: { [`work.${id}`]: "my code", "work.BAD KEY": "x", "work.a": 5, "kept.other.a.1": "x", more: "x" } })));
+      if (!read.ok) throw new Error(read.why);
+      const [start, text] = JSON.parse(read.texts!.get(id)!) as [string, string];
+      expect(text).toBe("my code");
+      // The same code as the box begins from, or the box would not show the text.
+      expect(start).toContain(step.play);
+      expect(start).not.toContain("___");
+      expect([[...read.texts!.keys()], read.kept]).toEqual([[id], {}]);
+    });
   });
   it("answers an export with the name of the file", async () => {
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} }));
