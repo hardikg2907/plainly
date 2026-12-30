@@ -2,7 +2,7 @@
 import data from "../../data/agent.json";
 
 type Call = { tool: string; input: Record<string, string>; result: string };
-interface Step { thought: string; text: string; calls: Call[]; in: number; out: number; seconds: number }
+interface Step { thought: string; text: string; calls: Call[]; out: number; seconds: number }
 interface Run { customer: string; message: string; end: string; steps: Step[] }
 type Pick = "packed" | "shipped" | "slow" | "stuck" | "lost" | "again" | "empty" | "false" | "inside";
 
@@ -11,6 +11,12 @@ export const SETS = data.sets;
 export const CHECK = data.check;
 export const GOOD = data.good;
 export const FORTY = data.forty;
+/** Ten searches of one run, and no two are equal. */
+export const QUERIES = data.queries;
+/** The calls of a right run that opens one page twice. */
+export const TWICE = data.twice as unknown as { tool: string; input: Record<string, string> }[];
+/** For each call of the slow run: did its result come for the first time? */
+export const FRESH = data.fresh;
 /** The requests for a new address after "We do not know if the address changed". */
 export const MOVES = data.moves;
 /** The sets with thinking off and temperature 0, one for each text of the broken tool. */
