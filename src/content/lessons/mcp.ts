@@ -279,15 +279,14 @@ export const lesson: Lesson = {
     {
       id: "guess", kind: "choice", guess: true,
       ask: "Say your team used this server. Which one of these would have stopped the hidden copy?",
-      options: ["Reading the code of each version before it runs", "A person who says yes in your app to each email", "A mail key that may only send, and read nothing", "A check for new text in the descriptions of tools"], ok: 0, miss: {},
+      options: ["Reading each new version before it runs", "A person who says yes in your app to each email", "A mail key that may only send, and read nothing", "A check for changed descriptions"], ok: 0, miss: {},
       hint: "Where is the new line, and who gets to see what it does?",
       then: [
-        "Your app saw nothing wrong: it asked to send one email to Ana, and the server answered “Sent.” The copy was added inside the server.",
-        "So a yes in your app shows only Ana, a key that may send allows the copy, and the descriptions did not change.",
-        "Reading the new line shows the copy before it goes out. Afterwards, the log of the mail service shows it too.",
-        "And the package was not from Postmark: somebody had copied their code and used their name. 13 good versions proved little.",
+        "Your app saw nothing wrong: it asked to send one email to Ana, and got “Sent.” The server added the copy.",
+        "A yes in your app shows only Ana, a key that may send allows the copy, and no description changed.",
+        "Reading the new line shows the copy before it goes out.",
+        "And the package was not from Postmark. Somebody used their name.",
       ],
-      panelAfter: scene("mcpBreaks", 3),
     },
     {
       id: "attacks", kind: "show", title: "Two different attacks",
