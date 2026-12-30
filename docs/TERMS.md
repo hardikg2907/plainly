@@ -313,3 +313,9 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | least privilege | `inject`: a run gets only the tools and rights that its job needs | |
 | data exfiltration | `inject`, in “How it works”: data leaves by a way that nobody planned, such as the address of a picture | |
 | Rule of Two | `inject`, in “How it works”: without a person, at most two of three things in one run | |
+| approval | `approve`: a person says yes or no before an action runs. It comes from the one who has the damage: the shop, or you on your own computer. A customer’s yes is not one | confirmation (that is the customer’s yes) |
+| approval request, request | `approve`: what the person reads before the yes. Your code writes it. A customer sends a “message”, and never a “request” | card (a reader thinks of a bank card), ticket |
+| list of refunds, entry | `approve`, plain words: your own table with one entry for each refund. It stops a repeat | key (for this list) |
+| limit for one refund, sum of the day | `approve`, plain words: what may leave without a person | budget, cap |
+| approval fatigue | `approve`, in “How it works”: a person who is asked all the time stops reading | alert fatigue |
+| sandbox | `approve`, in “How it works”: a closed place for a program, without your files, keys and network | jail, safe mode |

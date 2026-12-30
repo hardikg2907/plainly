@@ -1,7 +1,8 @@
 import { ServerIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { End, Line } from "./api-parts";
+import { Line } from "./api-parts";
+import { End } from "./parts";
 import { DatabaseBox } from "./tool-parts";
 import { now } from "./shapes";
 

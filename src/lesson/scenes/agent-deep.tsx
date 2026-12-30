@@ -2,13 +2,14 @@ import { ArrowRightIcon, BrainIcon, DatabaseIcon, UserIcon } from "lucide-react"
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BROKEN, CHECK, FORTY, FRESH, GOOD, HAND, MOVES, PICKS, QUERIES, READS, SETS, TEXTS, TOTAL, TWICE } from "./agent.data";
-import { Dashed, OFF, StepChart } from "./agent-chart";
+import { OFF, StepChart } from "./agent-chart";
 import { Closing, Framed, FreshKey, Loop, ON, type StepRow, Steps, Two, Ways, Wide } from "./agent-parts";
-import { End, Json } from "./api-parts";
+import { Json } from "./api-parts";
 import { C, Card, Counts, marked, Small } from "./json-parts";
+import { End } from "./parts";
 import { Message, ModelReply } from "./reply-parts";
 import { Mark, now, range, Title, wait } from "./shapes";
-import { Arrow, CallLine, Chat, Count, dated, InCode, Key, many, MONO, type Move, NoAnswer, ResultLine, Round, type Sign, SignIcon, Squares, Stage, Stay } from "./tool-parts";
+import { Arrow, CallLine, Chat, Count, Dashed, dated, InCode, Key, many, MONO, type Move, NoAnswer, ResultLine, Round, type Sign, SignIcon, Squares, Stage, Stay } from "./tool-parts";
 
 const { packed, shipped, slow, stuck, empty, again, lost, inside } = PICKS;
 const omar = PICKS.false;

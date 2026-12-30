@@ -89,3 +89,7 @@ export const Labelled = ({ text, team, ms }: { text: string; team: string; ms?: 
     <span className="t-small min-w-0">{text}</span><Chip on>{team}</Chip>
   </div>
 );
+
+export const End = ({ children, on, className }: { children: ReactNode; on?: boolean; className?: string }) => (
+  <span className={cn(BOXED, "shrink-0 text-center font-semibold", on && "border-[1.5px] border-foreground bg-accent", className)}>{children}</span>
+);

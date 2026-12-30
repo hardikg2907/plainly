@@ -1,11 +1,11 @@
 import { KeyRoundIcon, PackageIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { End, Line } from "./api-parts";
+import { Line } from "./api-parts";
 import { C, Card, Col, Small } from "./json-parts";
 import { CALL, GET_ORDER, OK, TOOLS } from "./mcp.data";
 import { APPS, Apps, Box, Row, ServerBox, ServerEnd, Wire } from "./mcp-parts";
-import { Down } from "./parts";
+import { Down, End } from "./parts";
 import { Message, ModelReply } from "./reply-parts";
 import { Mark, now, wait } from "./shapes";
 import { CallLine, Chat, InCode, Login, MONO, NoAnswer, ResultLine, SignIcon, Stage, Stay, ToolList } from "./tool-parts";

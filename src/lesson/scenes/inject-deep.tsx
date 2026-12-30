@@ -1,14 +1,13 @@
 import { ImageIcon, LinkIcon, MousePointerClickIcon, UserIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Dashed } from "./agent-chart";
-import { End } from "./api-parts";
 import { ASKS, EMAILS, FILTER, LIMITS, MARKS, SETS } from "./inject.data";
 import { cellsOf, Context, cut, Desk, Inside, Line, LIT, LOG_IN, Mail, Outside, Sent, Tally, Tick } from "./inject-parts";
 import { C, Card, Small } from "./json-parts";
+import { End } from "./parts";
 import { Marked } from "./reply-parts";
 import { now, range, wait } from "./shapes";
-import { Arrow, CallLine, Count, MONO, type Sign, SignIcon, Stay } from "./tool-parts";
+import { Arrow, CallLine, Count, Dashed, MONO, type Sign, SignIcon, Stay } from "./tool-parts";
 
 const { S7 } = EMAILS;
 const STRANGER = S7.from;

@@ -4,10 +4,9 @@ import { EMAILS, FACTS, ORDER, PICKS, PROMPT, SETS, STOPPED } from "./inject.dat
 import { callOf, mailTo } from "./inject-calls";
 import { asks, type Cell, type Circle, Circles, cellsOf, Context, cut, Desk, Edge, Inside, Line, LIT, LOG_IN, Mail, Middle, OrderRow, Outside, Sent, Settings, STRIPES, Striped, Tally, Tick } from "./inject-parts";
 import { C, Card, Small } from "./json-parts";
-import { Dashed } from "./agent-chart";
 import { Marked, Unread } from "./reply-parts";
 import { now, range, wait } from "./shapes";
-import { Arrow, CallLine, Login, MONO, ResultLine, type Sign, SignIcon, Stay } from "./tool-parts";
+import { Arrow, CallLine, Dashed, Login, MONO, ResultLine, type Sign, SignIcon, Stay } from "./tool-parts";
 
 const { S7, C4, F3 } = EMAILS;
 const plain = (text: string) => text.replaceAll("**", "").replace(/\s*\n+\s*/g, " ");

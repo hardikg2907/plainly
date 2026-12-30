@@ -35,5 +35,6 @@ export const LESSON_IDS = [
   "context",
   "workflow",
   "inject",
+  "approve",
   "mcp",
 ];

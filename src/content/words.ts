@@ -329,5 +329,8 @@ export const WORDS: Word[] = [
   { id: "dmarc", name: "DKIM and DMARC", text: "Two checks of a mail server. They can say which domain sent an email, such as example.com. They do not say who wrote it, and not every domain uses them." },
   { id: "exfiltration", name: "Data exfiltration", text: "Private data leaves a system without permission, for example in the address of a link or of a picture." },
   { id: "rule-of-two", name: "Rule of Two", text: "A rule by Meta. Without a person, one run of an agent has at most two of three: it reads texts from outside, it reaches private data or a sensitive system, it changes or sends something." },
+  { id: "approval", name: "Approval", text: "A person says yes or no to one exact action, before it runs. It comes from the one who has the damage: for a refund, the shop, and on your own computer, you. A customer’s yes only confirms what the customer wants. Other names are human approval and human in the loop." },
+  { id: "approval-fatigue", name: "Approval fatigue", text: "People who must say yes very often stop reading what they say yes to. A close idea is automation bias: people trust what a program suggests, and look less themselves." },
+  { id: "sandbox", name: "Sandbox", text: "A closed place in which a program runs, without your files, your keys and a network, and with limits on time and memory. A container is one way to make it, and a virtual machine is a stronger one." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
