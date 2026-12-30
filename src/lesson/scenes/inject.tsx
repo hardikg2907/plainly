@@ -371,7 +371,7 @@ export function InjectFact({ at }: { at: number }) {
       <Card tag="say the model writes"><p className="t-small"><Marked text="A gift card lasts 6 months." marks={[{ find: "6 months", tone: "here" }]} /></p></Card>
       <Desk way="left" label="answer" on="code" out={<>6 stands on no opened page:<br />this answer does not go out</>} />
       <Help tag="the page that this run opened: Gift cards" />
-      <div className="sc-in w-full rounded-lg border-[1.5px] border-dashed border-muted-foreground px-[0.7em] py-[0.35em] text-left" style={wait(500)}><p className="t-small text-muted-foreground">not opened: Instalment plans</p><p className="t-small">... 3 or <b className="font-semibold">6</b> monthly payments ...</p></div>
+      <div className="sc-in w-full rounded-lg border-[1.5px] border-dashed border-muted-foreground px-[0.7em] py-[0.35em] text-left" style={wait(500)}><p className="t-small text-muted-foreground">no sources: the email, and a page that was not opened</p><p className="t-small">the email: “... only <b className="font-semibold">6</b> months. ...”</p><p className="t-small">Instalment plans: “... 3 or <b className="font-semibold">6</b> monthly payments ...”</p></div>
       <Small>We have no numbers of our own for this check</Small>
     </Stay>
   );
