@@ -11,3 +11,4 @@ export const AgenttestHand = Waiting;
 export const AgenttestRepair = Waiting;
 export const AgenttestFake = Waiting;
 export const AgenttestChat = Waiting;
+export const AgenttestGroups = Waiting;

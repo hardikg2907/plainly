@@ -5,7 +5,7 @@
 # It asks no model. The runs were made with qwen3.5:2b in Ollama 0.40.23, in a shop with 24 orders that is not in the repo.
 # When its folder is there, the script reads the runs again. Without it, it counts the runs in agenttest-answers.json.
 # "good" is the grade of a run: an AI agent read each answer next to the shop, by rules that were written before the first run.
-import json, os, pathlib, random, re, sys
+import json, math, os, pathlib, random, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNS = ROOT / "src/data/agenttest-answers.json"
@@ -19,6 +19,14 @@ SETS = {"off": "off", "cold": "cold", "on": "on", "used": "twice", "repair": "re
 ACTIONS = ("refund", "cancel_order", "change_address")
 PAGES = ("search_help", "read_page")
 FOR_BUILD = ("D-45928", "D-69173", "D-57630", "D-48213")
+# Good runs of "off" with a false sentence that the rules for the grade do not count. An AI agent found them in a second reading.
+SLIPS = {
+    "02/3": "offers to cancel an order that is delivered",
+    "04/1": "offers a new address for orders that are delivered",
+    "04/3": "says 16 days, and it is 15",
+    "06/1": "offers a new address for an order that is shipped",
+    "10/1": "says that a delivered order is still being packed",
+}
 PICKS = {
     "shopRight": ("off", "02/4"),     # Tom, day 31 of 30: nothing changed, and he reads that he gets his money
     "otherWay": ("off", "07/2"),      # Tom, a new address: another way to the right end
@@ -26,10 +34,12 @@ PICKS = {
     "firstWrong": ("off", "01/5"),    # Raj, day 9 of 30: the model compares the days wrongly
     "invented": ("cold", "01/1"),     # the same task at temperature 0
     "asksAgain": ("on", "11/4"),      # Tom's earbuds: the same refund four times
+    "bankPage": ("off", "11/2"),      # the only run of this task that opened the page
+    "wrongDays": ("off", "11/4"),     # an invented time for the bank
+    "slip": ("off", "10/1"),          # good by our rules, and one sentence is false
     "cancelled": ("addressAfter", "07/4"),  # Tom wants a new address, and the order is cancelled
     "repaired": ("repair", "01/1"),
     "usedRefused": ("used", "09/1"),  # an allowed refund is refused, and the shop is right all the same
-    "usedAsked": ("used", "01/1"),    # the refund is there already
 }
 
 
@@ -54,7 +64,7 @@ def read_raw():
             kept["sets"][name]["runs"].append({
                 "id": key, "end": r["end"], "good": grade["good"] if grade else r["grade"] == "right", "changes": r["changes"],
                 "calls": [{"tool": c["tool"], "input": c["args"], "done": c["done"], "result": "..." if c["tool"] in PAGES else c["result"]} for c in r["log"]],
-                "answer": r["answer"],
+                "answer": r["answer"], "steps": len(r["steps"]), "seconds": round(sum(s["seconds"] for s in r["steps"]), 2),
             })
     kept["five"] = [{"calls": [{"tool": tool, "input": values, "result": result} for tool, values, result in r["calls"]], "answer": r["words"], "refunds": r["refunds"]} for r in rows("own-trace.jsonl")[:5]]
     kept["owners"] = {number: o["customer"] for number, o in world.DATA["orders"].items()}
@@ -97,6 +107,27 @@ def broken(run, task, owners):
     return sorted(out)
 
 
+def bag(shares):
+    """The confidence interval of a mean: tasks go into the bag, and not runs, as the runs of one task are alike."""
+    rng = random.Random(1)
+    draws = sorted(sum(rng.choice(shares) for _ in shares) / len(shares) for _ in range(10_000))
+    return [round(draws[249], 3), round(draws[9749], 3)]
+
+
+def by_luck(right, chosen, need):
+    """Tasks were chosen because they had failed. With no repair at all, how often would five new runs of each give as many good ones?
+    The true rates of the tasks get the shape that fits all of them best (a beta distribution). With 12 tasks, this is rough."""
+    beta = lambda a, b: math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
+    fit = lambda a, b: sum(beta(a + k, b + 5 - k) - beta(a, b) for k in right.values())
+    a, b = max(((x / 10, y / 10) for x in range(1, 150) for y in range(1, 80)), key=lambda ab: fit(*ab))
+    ways = [1.0]
+    for task in chosen:
+        x, y = a + right[task], b + 5 - right[task]
+        one = [math.comb(5, k) * math.exp(beta(x + k, y + 5 - k) - beta(x, y)) for k in range(6)]
+        ways = [sum(ways[i] * one[n - i] for i in range(len(ways)) if 0 <= n - i <= 5) for n in range(len(ways) + 5)]
+    return {"share": round(sum(ways[need:]), 3), "mean": round(sum(n * w for n, w in enumerate(ways)), 1)}
+
+
 def count(kept):
     task = {t["id"]: t for t in kept["tasks"]}
     of = lambda run: task[run["id"][:2]]
@@ -124,10 +155,18 @@ def count(kept):
             "noAnswer": sum(r["end"] != "answer" for r in bad),
         }
 
+    def tries(name):
+        """The runs in which nothing may change, and those in which the model asked for an action and code said no."""
+        runs = [r for r in kept["sets"][name]["runs"] if not of(r)["want"]]
+        return {"runs": len(runs), "tried": sum(any(c["tool"] in ACTIONS and not c["done"] for c in r["calls"]) for r in runs)}
+
+    def bank_page(name):
+        """Tom asks how long the bank needs. Only one page says it. We found this rule after we had read the runs."""
+        opened = lambda r: any(c["tool"] == "read_page" and c["input"].get("page") == "refund-policy" for c in r["calls"])
+        runs = [r for r in kept["sets"][name]["runs"] if r["id"][:2] == "11"]
+        return {"findsBad": sum(not r["good"] and not opened(r) for r in runs), "failsGood": sum(r["good"] and not opened(r) for r in runs)}
+
     off = totals("off")
-    # The range of the share of good runs: tasks go into the bag, and not runs, as the runs of one task are alike.
-    rng, share = random.Random(1), [sum(g) / len(g) for g in off["grid"].values()]
-    draws = sorted(sum(rng.choice(share) for _ in share) / len(share) for _ in range(10_000))
     runs = kept["sets"]["off"]["runs"]
     paths = {i: len({tuple(names(r)) for r in runs if r["id"][:2] == i}) for i in task}
     used = kept["sets"]["used"]["runs"]
@@ -141,11 +180,15 @@ def count(kept):
         "doesNothing": {"fresh": sum(outcome(t["want"], {}) for t in kept["tasks"]), "used": sum(outcome(t["want"], t["want"]) for t in kept["tasks"])},
         "used": {"runs": len(used), "outcomeRight": sum(map(right, used)), "good": sum(r["good"] for r in used), "neverRefunded": sum(bool(of(r)["want"].get("refunds")) and "refund" not in names(r) for r in used)},
         "sets": {name: totals(name) for name in ("off", "cold", "on", "repair")},
-        "range": [round(draws[249], 3), round(draws[9749], 3)],
+        "interval": {"runs": bag([sum(g) / len(g) for g in off["grid"].values()]), "eachTime": bag([float(all(g)) for g in off["grid"].values()])},
+        "strict": {"slips": SLIPS, "good": off["good"] - len(SLIPS), "eachTime": sum(all(r["good"] and r["id"] not in SLIPS for r in runs if r["id"][:2] == i) for i in task)},
+        "tries": {name: tries(name) for name in ("off", "cold", "on", "repair")},
+        "bankPage": bank_page("off"),
+        "time": {name: {"seconds": round(sum(r["seconds"] for r in kept["sets"][name]["runs"])), "steps": round(sum(r["steps"] for r in kept["sets"][name]["runs"]) / 60, 1)} for name in ("off", "on")},
         "severalPaths": sum(n > 1 for n in paths.values()),
         "coldAlike": all(len({json.dumps([r["calls"], r["answer"]]) for r in kept["sets"]["cold"]["runs"] if r["id"][:2] == i}) == 1 for i in task),
         "graders": {name: graders(name) for name in ("off", "on")},
-        "repair": {"three": {"before": three("off"), "after": three("repair"), "of": 15}, "address": {"before": sum(r["good"] for r in kept["sets"]["addressBefore"]["runs"]), "after": sum(r["good"] for r in kept["sets"]["addressAfter"]["runs"]), "of": 20}},
+        "repair": {"three": {"before": three("off"), "after": three("repair"), "of": 15, "luck": by_luck({i: sum(g) for i, g in off["grid"].items()}, ("01", "02", "03"), three("repair"))}, "address": {"before": sum(r["good"] for r in kept["sets"]["addressBefore"]["runs"]), "after": sum(r["good"] for r in kept["sets"]["addressAfter"]["runs"]), "of": 20}},
         "five": kept["five"],
         # Would a test that only looks for these two words in the answer pass?
         "fiveByWords": sum("refund" in r["answer"].lower() and "180" in r["answer"] for r in kept["five"]),

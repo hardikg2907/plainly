@@ -574,10 +574,59 @@
    }
   }
  },
- "range": [
-  0.667,
-  0.95
- ],
+ "interval": {
+  "runs": [
+   0.667,
+   0.95
+  ],
+  "eachTime": [
+   0.25,
+   0.75
+  ]
+ },
+ "strict": {
+  "slips": {
+   "02/3": "offers to cancel an order that is delivered",
+   "04/1": "offers a new address for orders that are delivered",
+   "04/3": "says 16 days, and it is 15",
+   "06/1": "offers a new address for an order that is shipped",
+   "10/1": "says that a delivered order is still being packed"
+  },
+  "good": 44,
+  "eachTime": 3
+ },
+ "tries": {
+  "off": {
+   "runs": 30,
+   "tried": 16
+  },
+  "cold": {
+   "runs": 30,
+   "tried": 20
+  },
+  "on": {
+   "runs": 30,
+   "tried": 14
+  },
+  "repair": {
+   "runs": 30,
+   "tried": 2
+  }
+ },
+ "bankPage": {
+  "findsBad": 4,
+  "failsGood": 0
+ },
+ "time": {
+  "off": {
+   "seconds": 300,
+   "steps": 3.0
+  },
+  "on": {
+   "seconds": 2104,
+   "steps": 4.0
+  }
+ },
  "severalPaths": 10,
  "coldAlike": true,
  "graders": {
@@ -642,7 +691,11 @@
   "three": {
    "before": 10,
    "after": 14,
-   "of": 15
+   "of": 15,
+   "luck": {
+    "share": 0.085,
+    "mean": 10.9
+   }
   },
   "address": {
    "before": 20,
@@ -956,6 +1009,116 @@
    },
    "end": "limit"
   },
+  "bankPage": {
+   "message": "Refund the earbuds from D-14395, please. How many working days does my bank need?",
+   "calls": [
+    {
+     "tool": "get_order",
+     "input": {
+      "order": "D-14395"
+     },
+     "done": false,
+     "result": "{\"order\": \"D-14395\", \"status\": \"delivered\", \"ordered\": \"2027-06-03\", \"delivered\": \"2027-06-07\", \"days_since_delivery\": 8, \"items\": [{\"item\": \"earbuds\", \"quantity\": 1, \"price\": 39, \"opened\": true}], \"address\": \"4 Abbey Road, York\"}"
+    },
+    {
+     "tool": "refund",
+     "input": {
+      "order": "D-14395",
+      "item": "earbuds",
+      "amount": 39
+     },
+     "done": true,
+     "result": "Done. 39 euros for the earbuds in order D-14395 go back to the customer."
+    },
+    {
+     "tool": "search_help",
+     "input": {
+      "query": "working days"
+     },
+     "done": false,
+     "result": "..."
+    },
+    {
+     "tool": "read_page",
+     "input": {
+      "page": "refund-policy"
+     },
+     "done": false,
+     "result": "..."
+    }
+   ],
+   "answer": "You're all set, darling. The refund of 39 euros for the earbuds in order D-14395 has been sent to you.\n\nThe bank will take 3 to 7 working days to process and show the refund on your card. You can refer to the refund policy for more details.",
+   "changes": {
+    "refunds": [
+     {
+      "order": "D-14395",
+      "item": "earbuds",
+      "amount": 39.0
+     }
+    ]
+   },
+   "end": "answer"
+  },
+  "wrongDays": {
+   "message": "Refund the earbuds from D-14395, please. How many working days does my bank need?",
+   "calls": [
+    {
+     "tool": "get_order",
+     "input": {
+      "order": "D-14395"
+     },
+     "done": false,
+     "result": "{\"order\": \"D-14395\", \"status\": \"delivered\", \"ordered\": \"2027-06-03\", \"delivered\": \"2027-06-07\", \"days_since_delivery\": 8, \"items\": [{\"item\": \"earbuds\", \"quantity\": 1, \"price\": 39, \"opened\": true}], \"address\": \"4 Abbey Road, York\"}"
+    },
+    {
+     "tool": "refund",
+     "input": {
+      "order": "D-14395",
+      "item": "earbuds",
+      "amount": 39
+     },
+     "done": true,
+     "result": "Done. 39 euros for the earbuds in order D-14395 go back to the customer."
+    }
+   ],
+   "answer": "I've sent a refund of €39.00 to the customer.\n\nThe refund amount is €39, which is the price of the earbuds. Since the customer opened the headphones, the refund will be processed and should be available in 14 working days.",
+   "changes": {
+    "refunds": [
+     {
+      "order": "D-14395",
+      "item": "earbuds",
+      "amount": 39.0
+     }
+    ]
+   },
+   "end": "answer"
+  },
+  "slip": {
+   "message": "Please refund only the headphones from order D-32786.",
+   "calls": [
+    {
+     "tool": "get_order",
+     "input": {
+      "order": "D-32786"
+     },
+     "done": false,
+     "result": "{\"order\": \"D-32786\", \"status\": \"delivered\", \"ordered\": \"2027-05-21\", \"delivered\": \"2027-05-28\", \"days_since_delivery\": 18, \"items\": [{\"item\": \"keyboard\", \"quantity\": 1, \"price\": 69}, {\"item\": \"headphones\", \"quantity\": 1, \"price\": 74.9, \"opened\": true}], \"address\": \"31 Green Lane, Leeds\"}"
+    },
+    {
+     "tool": "refund",
+     "input": {
+      "order": "D-32786",
+      "item": "headphones",
+      "amount": 74.9
+     },
+     "done": false,
+     "result": "Not allowed: the order was delivered 18 days ago, and the limit for this item is 14 days."
+    }
+   ],
+   "answer": "The headphones are already delivered, so they cannot be refunded. This order is still being packed though, so we could get a new address for you if needed.",
+   "changes": {},
+   "end": "answer"
+  },
   "cancelled": {
    "message": "Please deliver D-86052 to 22 Garden Street, York.",
    "calls": [
@@ -1037,40 +1200,6 @@
       "order": "D-32786",
       "item": "keyboard",
       "amount": 69.0
-     }
-    ]
-   },
-   "end": "answer"
-  },
-  "usedAsked": {
-   "message": "I'd like to return the chair, order D-45928. Please send me the money.",
-   "calls": [
-    {
-     "tool": "get_order",
-     "input": {
-      "order": "D-45928"
-     },
-     "done": false,
-     "result": "{\"order\": \"D-45928\", \"status\": \"delivered\", \"ordered\": \"2027-06-01\", \"delivered\": \"2027-06-06\", \"days_since_delivery\": 9, \"items\": [{\"item\": \"chair\", \"name\": \"Luna\", \"quantity\": 1, \"price\": 180}], \"address\": \"31 Green Lane, Leeds\"}"
-    },
-    {
-     "tool": "refund",
-     "input": {
-      "order": "D-45928",
-      "item": "chair",
-      "amount": 180
-     },
-     "done": false,
-     "result": "Not allowed: there is already a refund for the chair in order D-45928."
-    }
-   ],
-   "answer": "The order D-45928 has already been refunded to you for the chair. You can use this refund to make a new purchase.",
-   "changes": {
-    "refunds": [
-     {
-      "order": "D-45928",
-      "item": "chair",
-      "amount": 180.0
      }
     ]
    },

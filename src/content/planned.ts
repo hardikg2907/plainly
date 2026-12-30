@@ -13,7 +13,7 @@ export const PLANNED: Record<string, PlannedChapter> = {
       { id: "inject", title: "Prompt injection", line: "When a text gives your agent orders", question: "Your agent reads support emails, and it can send email. An email asks it to forward the customer list. What protects you?" },
       { id: "approve", title: "Human approval and limits", line: "Limits before an agent sends money or deletes data", question: "What do you put in place before an agent may send money or delete data?" },
       { id: "mcp", title: "MCP", line: "One standard way to connect tools", question: "What is MCP, and when would you use it instead of your own tool code?" },
-      { id: "agenttest", title: "Testing agents", line: "Test something that takes a different path each time", question: "How do you test an agent that takes a different path each time?" },
+      { id: "agenttest", title: "Testing agents", line: "Look into the shop first, then ask if the customer reads the truth", question: "How do you test an agent that takes a different path each time?" },
     ],
   },
   run: {
