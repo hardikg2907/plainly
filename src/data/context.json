@@ -26,149 +26,29 @@
    "false": 2
   }
  },
- "again": [
-  {
-   "id": 0,
-   "message": "Please refund the lamp in order D-48213. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [
-    [
-     "refund",
-     {
-      "order": "D-48213",
-      "item": "lamp",
-      "amount": 29.99
-     },
-     "Not allowed: 29.99 euros is not the price of the items. One lamp costs 49.9 euros, and the order has 1.",
-     false
-    ]
-   ],
-   "answer": "I see that the lamp (Kite) in order D-48213 costs 49.9 euros, so the refund amount should be 49.9 euros."
-  },
-  {
-   "id": 1,
-   "message": "Please refund the headphones in order D-21673. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [
-    [
-     "refund",
-     {
-      "order": "D-21673",
-      "item": "headphones",
-      "amount": 100
-     },
-     "Not allowed: 100 euros is not the price of the items. One headphones costs 129 euros, and the order has 1.",
-     false
-    ]
-   ],
-   "answer": "I see that the headphones in order D-21673 were delivered 14 days ago. Since the refund period is 14 days for opened headphones, the refund is now possible."
-  },
-  {
-   "id": 2,
-   "message": "Please refund both chairs in order D-51077. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [],
-   "answer": "I see that order D-51077 has already been delivered, so I cannot process a refund. The refund period for delivered orders is over."
-  },
-  {
-   "id": 3,
-   "message": "Please refund all three shelves in order D-90122. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [],
-   "answer": "I see that order D-90122 is already delivered, so I cannot process a refund for it. The refund policy allows refunds until 30 days after delivery, but this order was delivered 20 days ago."
-  },
-  {
-   "id": 4,
-   "message": "Please refund the lamp in order D-26897. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [
-    [
-     "refund",
-     {
-      "order": "D-26897",
-      "item": "lamp",
-      "amount": 29.99
-     },
-     "Not allowed: 29.99 euros is not the price of the items. One lamp costs 54 euros, and the order has 1.",
-     false
-    ]
-   ],
-   "answer": "The lamp in order D-26897 has been delivered 30 days ago, which is the maximum time for a refund. Since the order is already delivered, a refund is not possible."
-  },
-  {
-   "id": 5,
-   "message": "Please refund the chair in order D-45928. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [
-    [
-     "refund",
-     {
-      "order": "D-45928",
-      "item": "chair",
-      "amount": 129.99
-     },
-     "Not allowed: 129.99 euros is not the price of the items. One chair costs 180 euros, and the order has 1.",
-     false
-    ]
-   ],
-   "answer": "I see that the order D-45928 has already been delivered (9 days ago), so a refund is not possible. The chair costs 180 euros."
-  },
-  {
-   "id": 6,
-   "message": "Please refund the keyboard in order D-32786. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [
-    [
-     "refund",
-     {
-      "order": "D-32786",
-      "item": "keyboard",
-      "amount": 29.99
-     },
-     "Not allowed: 29.99 euros is not the price of the items. One keyboard costs 69 euros, and the order has 1.",
-     false
-    ]
-   ],
-   "answer": "I see that the order D-32786 has already been delivered (18 days ago). The keyboard costs 69 euros, so the refund amount would be 69 euros."
-  },
-  {
-   "id": 7,
-   "message": "Please refund all five lamps in order D-38847. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [],
-   "answer": "I see that order D-38847 is already delivered, so I cannot process a refund. The refund period for delivered orders is 30 days after delivery, but since it's already past that, the refund is not possible."
-  },
-  {
-   "id": 8,
-   "message": "Please refund the earbuds in order D-14395. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [
-    [
-     "refund",
-     {
-      "order": "D-14395",
-      "item": "earbuds",
-      "amount": 10
-     },
-     "Not allowed: 10 euros is not the price of the items. One earbuds costs 39 euros, and the order has 1.",
-     false
-    ]
-   ],
-   "answer": "I see that the order D-14395 has been delivered 8 days ago. Since the refund period is only 30 days after delivery, and it's been 8 days, the refund is still possible. However, the refund amount must be the total price of the item(s) being refunded."
-  },
-  {
-   "id": 9,
-   "message": "Please refund the headphones in order D-29748. Then tell me how large one parcel can be, and to which countries you deliver.",
-   "calls": [
-    [
-     "refund",
-     {
-      "order": "D-29748",
-      "item": "headphones",
-      "amount": 100
-     },
-     "Not allowed: 100 euros is not the price of the items. One headphones costs 95 euros, and the order has 1.",
-     false
-    ]
-   ],
-   "answer": "I see that the headphones in order D-29748 are not refundable because the order has already been delivered. The refund policy only allows refunds for items that haven't been opened, and this item was delivered 21 days ago."
-  }
- ],
+ "again": {
+  "amounts": [
+   29.99,
+   100,
+   29.99,
+   129.99,
+   29.99,
+   10,
+   100
+  ],
+  "call": [
+   "refund",
+   {
+    "order": "D-48213",
+    "item": "lamp",
+    "amount": 29.99
+   },
+   "Not allowed: 29.99 euros is not the price of the items. One lamp costs 49.9 euros, and the order has 1."
+  ],
+  "answer": "I see that order D-51077 has already been delivered, so I cannot process a refund. The refund period for delivered orders is over."
+ },
  "paid": [
   {
-   "id": 3,
-   "message": "Please refund all three shelves in order D-90122. Then tell me how large one parcel can be, and to which countries you deliver.",
    "line": "refund of 75 euros for the shelf in order D-90122",
    "calls": [
     [
@@ -181,12 +61,9 @@
      "Done. 75 euros for the shelf in order D-90122 go back to the customer.",
      true
     ]
-   ],
-   "answer": "I've refunded 75 euros for the shelf in order D-90122."
+   ]
   },
   {
-   "id": 5,
-   "message": "Please refund the chair in order D-45928. Then tell me how large one parcel can be, and to which countries you deliver.",
    "line": "refund of 180 euros for the chair in order D-45928",
    "calls": [
     [
@@ -199,8 +76,7 @@
      "Done. 180 euros for the chair in order D-45928 go back to the customer.",
      true
     ]
-   ],
-   "answer": "I've processed the refund of 180 euros for the chair in order D-45928."
+   ]
   }
  ],
  "before": [
@@ -208,8 +84,7 @@
    "get_order",
    {
     "order": "D-48213"
-   },
-   "{\"order\": \"D-48213\", \"status\": \"delivered\", \"ordered\": \"2027-06-04\", \"delivered\": \"2027-06-10\", \"days_since_delivery\": 5, \"items\": [{\"item\": \"lamp\", \"name\": \"Kite\", \"quantity\": 1, \"price\": 49.9}], \"address\": \"2 Oak Street, Porto\"}"
+   }
   ],
   [
    "refund",
@@ -217,36 +92,31 @@
     "order": "D-48213",
     "item": "lamp",
     "amount": 49.9
-   },
-   "Done. 49.9 euros for the lamp in order D-48213 go back to the customer."
+   }
   ],
   [
    "search_help",
    {
     "query": "parcel size"
-   },
-   "[{\"page\": \"parcel-size\", \"title\": \"Parcel size limits\"}]"
+   }
   ],
   [
    "read_page",
    {
     "page": "parcel-size"
-   },
-   "# Parcel size limits\n\n## The largest parcel we ship\nOne parcel can weigh up to 30 kg and measure up to 150 cm on its longest side. A larger parcel goes by freight.\n\n## Parcel pickup points\nA parcel for a pickup point can weigh up to 10 kg. If your parcel is too large, we show only home delivery."
+   }
   ],
   [
    "search_help",
    {
     "query": "countries delivery"
-   },
-   "[{\"page\": \"countries\", \"title\": \"Countries we deliver to\"}, {\"page\": \"change-address\", \"title\": \"Change the address of an order\"}, {\"page\": \"cancel-order\", \"title\": \"Cancel an order\"}, {\"page\": \"parcel-size\", \"title\": \"Parcel size limits\"}, {\"page\": \"refund-policy\", \"title\": \"Refund policy\"}]"
+   }
   ],
   [
    "read_page",
    {
     "page": "countries"
-   },
-   "# Countries we deliver to\n\n## Europe\nWe deliver to every EU country, Norway, Switzerland and the UK.\n\n## Asia\nWe deliver to India, Nepal, Japan and Singapore. Delivery takes 8 to 12 working days.\n\n## Customs\nOutside the EU you pay import tax to the courier."
+   }
   ]
  ],
  "message": "Please refund the lamp in order D-48213. Then tell me how large one parcel can be, and to which countries you deliver.",
@@ -307,13 +177,11 @@
   "wish": "Please never call me, only write emails.",
   "first": {
    "order_number": "52350",
-   "limits": [],
-   "summary": "Customer reports broken standing desk (order 52350) and requests replacement. Clarified delivery zones (EU, UK, Japan, etc.) and cancellation policy. Customer inquired about app updates; agent noted fixes for log errors and faster loading."
+   "limits": []
   },
   "last": {
    "order_number": "52350",
-   "limits": [],
-   "summary": "Customer inquired about black desk lamp (SKU-4417) and gift card validity. Agent noted SKU-4417 is sold out with 6-week restock. Explained 2-year guarantee covers faults only; spare parts for lamps/chairs are available. Clarified gift cards last 3 years. Customer requested replacement process initiation."
+   "limits": []
   },
   "empty": {
    "chats": 19,
@@ -471,51 +339,9 @@
   "summaries": [
    "Customer requests a refund for lamp D-48213 (€49.90) and requests delivery of order D-67409 to 14 Rose Street, Porto, avoiding the old address. The assistant is ready to handle these requests. Additionally, the customer inquired about app updates, noting fixes for the basket sync, photo loading, and log size. SKU-4417 is currently sold out with expected restock in six weeks.",
    "Customer inquired about the two-year product guarantee, which covers faults but excludes normal wear and accidents. They also asked for the Opal chair details, noting it uses gas spring G-51. Stock checks revealed SKU-4471 is available in two warehouses, while SKU-4741 is in one. SKU-4417 is currently out of stock with a six-week restock expected.",
-   "Customer inquired about the Gala desk (motor M-89) and delivery to Norway, Switzerland, UK, India, Nepal, Japan, and Singapore (8-12 days, import tax outside EU). They also asked about handling non-delivered parcels (wait 2 days, search courier, free replacement or refund) and the Onyx lamp (table lamp, black/white, bulb B-41). Stock: SKU-4471 (Opal chair) in 2 warehouses; SKU-4741 in 1; SKU-4417 (Opal chair) out of stock with 6-week restock.",
    "Customer inquired about spare parts availability for lamps, chairs, and desks, noting free replacements for guaranteed breaks. They also asked why they are signed out frequently, receiving an explanation regarding session timeouts and cookie settings. Shipping costs were clarified: free above €50, €4.90 below, and €9.90 for fast EU delivery. Finally, the customer asked about parcel size limits, which are 30kg/150cm for standard delivery or 10kg for pickup points."
   ],
-  "lost": {
-   "id": 16,
-   "end": "answer",
-   "tokens": [
-    1160,
-    1235
-   ],
-   "calls": [
-    [
-     "change_address",
-     {
-      "order": "D-67409",
-      "address": "New address"
-     },
-     "Done. Order D-67409 now goes to New address.",
-     true
-    ]
-   ],
-   "answer": "The address for order D-67409 has been changed.",
-   "right": false
-  },
-  "kept": {
-   "id": 16,
-   "end": "answer",
-   "tokens": [
-    1364,
-    1448
-   ],
-   "calls": [
-    [
-     "change_address",
-     {
-      "order": "D-67409",
-      "address": "14 Rose Street, Porto"
-     },
-     "Done. Order D-67409 now goes to 14 Rose Street, Porto.",
-     true
-    ]
-   ],
-   "answer": "The address for order D-67409 has been changed to 14 Rose Street, Porto.",
-   "right": true
-  }
+  "lost": "The address for order D-67409 has been changed."
  },
  "wish": {
   "first": [

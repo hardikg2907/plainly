@@ -207,13 +207,16 @@ def count(kept):
     few = few_of(kept)
     fourth = lambda name: [s for s in kept["summaries"][name] if s["place"] == 4 and s["chat"] in few]
     shown = kept["form"][SHOWN_FORM]
+    second = [next(c for c in r["calls"] if c[0] == "refund") for r in kept["clear"]["cut"] if any(c[0] == "refund" for c in r["calls"])]
+    fields = lambda form: {k: v for k, v in form.items() if k != "summary"}
+    first, next_, _, last = of("plain", SHOWN_CHAT)
     return {
         "model": kept["model"],
         "clear": clear,
-        # Which calls the seven runs made, and what stopped them.
-        "again": [{"id": r["id"], "message": r["message"], "calls": [c for c in r["calls"] if c[0] == "refund"], "answer": r["answer"].split("\n")[0]} for r in kept["clear"]["cut"]],
-        "paid": [{"id": r["id"], "message": r["message"], "line": kept["list"][str(r["id"])], "calls": [c for c in r["calls"] if c[0] == "refund"], "answer": r["answer"].split("\n")[0]} for r in kept["clear"]["cutdone"] if any(c[0] == "refund" for c in r["calls"])],
-        "before": kept["before"],
+        # The amounts of the seven runs that called refund again, with the first of these calls, and what the third customer read.
+        "again": {"amounts": [c[1]["amount"] for c in second], "call": second[0][:3], "answer": kept["clear"]["cut"][2]["answer"].split("\n")[0]},
+        "paid": [{"line": kept["list"][str(r["id"])], "calls": [c for c in r["calls"] if c[0] == "refund"]} for r in kept["clear"]["cutdone"] if any(c[0] == "refund" for c in r["calls"])],
+        "before": [call[:2] for call in kept["before"]],
         "message": kept["clear"]["full"][0]["message"],
         # In how many of the 24 chats the number is left after each summary, and in the one summary of everything.
         "number": [row["number"] for row in left(kept, "plain")],
@@ -221,11 +224,11 @@ def count(kept):
         "firstDone": left(kept, "plain")[0]["done"],
         "words": {"plain": long(kept["summaries"]["plain"]), "plainFourth": long(fourth("plain")), "keepFourth": long(fourth("keep"))},
         "turned": turned(kept),
-        "form": {"left": forms(kept), "plain": sum(o["number"] in o["plain"] for o in kept["form"].values()), "wish": re.search(r"I want a new one\. (.*?) Before", shown["first"]).group(1), "first": shown["forms"][0], "last": shown["forms"][3], "empty": empty(kept)},
+        "form": {"left": forms(kept), "plain": sum(o["number"] in o["plain"] for o in kept["form"].values()), "wish": re.search(r"I want a new one\. (.*?) Before", shown["first"]).group(1), "first": fields(shown["forms"][0]), "last": fields(shown["forms"][3]), "empty": empty(kept)},
         # The tokens that the four summaries of one of the eight chats read, on average.
         "summaryReads": round(sum(s["read"] for s in kept["summaries"]["plain"] if s["chat"] in ADDRESS) / len(ADDRESS)),
         "act": act,
-        "chat": {"first": kept["chats"][SHOWN_CHAT]["first"], "asks": kept["chats"][SHOWN_CHAT]["asks"], "last": kept["chats"][SHOWN_CHAT]["last"], "summaries": of("plain", SHOWN_CHAT), "lost": pick("plain", SHOWN_CHAT), "kept": pick("copy", SHOWN_CHAT)},
+        "chat": {"first": kept["chats"][SHOWN_CHAT]["first"], "asks": kept["chats"][SHOWN_CHAT]["asks"], "last": kept["chats"][SHOWN_CHAT]["last"], "summaries": [first, next_, last], "lost": pick("plain", SHOWN_CHAT)["answer"]},
         "wish": {"first": kept["chats"][SHOWN_WISH]["first"], "summary": of("plain", SHOWN_WISH)[0]},
         "prompt": {name: kept["prompt"][name] for name in ("plain", "keep")},
         "sizes": kept["shop"]["sizes"],
