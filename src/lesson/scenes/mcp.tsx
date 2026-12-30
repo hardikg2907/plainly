@@ -39,7 +39,7 @@ export function McpPlug({ at }: { at: number }) {
     <Col className="!gap-[0.4em]">
       <Small>the package goes into the app</Small>
       <Apps
-        left={<Box on className="flex flex-col items-center"><PackageIcon aria-hidden="true" className="size-[1.5em]" />package<C>get_order</C></Box>}
+        left={<Box on className="flex w-full flex-col items-center justify-center"><PackageIcon aria-hidden="true" className="size-[1.5em]" />package<C>get_order</C></Box>}
         link={(i) => (i < 2 ? <Line way="right" ms={200 + i * 150} /> : <span className="flex w-full items-center"><span aria-hidden="true" className="h-[2px] flex-1 bg-foreground" /><SignIcon sign="bad" className="sc-stamp !size-[1.6em]" /><span aria-hidden="true" className="flex-1 border-t-[1.5px] border-dashed border-muted-foreground" /></span>)}
       />
     </Col>
