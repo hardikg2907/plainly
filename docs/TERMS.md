@@ -298,7 +298,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | run (of a task) | `agenttest`, plain words: one try at a task, good or bad. Also called a trial | attempt, session |
 | outcome | `agenttest`: what is true in the shop at the end of a run | end state, result (that is what a tool gives back) |
 | shop check | `agenttest`, plain words: compares the shop after a run with the shop that must be there | state check |
-| environment (of an agent) | `agenttest`: what an agent can read and change. Each run gets a fresh copy | sandbox |
+| environment (of an agent) | `agenttest`: what an agent can read and change. Each run gets a fresh copy | sandbox (for this) |
 | path (trajectory) | `agenttest`: the calls of one run, in their order | way (as a term), route |
 | path rule | `agenttest`: names a harm that no path may do | guardrail |
 | pass^k | `agenttest`: the share of tasks that are right in all of k runs. pass@k stands only in its popover | reliability score |

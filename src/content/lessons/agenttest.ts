@@ -307,13 +307,13 @@ export const lesson: Lesson = {
     {
       id: "askfive", kind: "choice",
       ask: "An agent of a hotel moves a guest to a quieter room. Your test looks at this guest’s booking: the new room is there, so it passes. The next evening, another guest has no room. What must the test do?",
-      options: ["Read what the agent wrote to the guest", "Compare all bookings, and not only this one", "Run five times, and count the good runs"], ok: 1,
+      options: ["Look for the new room in the agent’s answer", "Look at the rooms of the other guests too", "Look at this booking again on the next day"], ok: 1,
       miss: {
         0: "The agent can write “You have room 12 now”, and this is true. The answer says nothing about the other guest.",
-        2: "Each of the five runs gets the same narrow look. It passes all of them, also when each one takes a room away.",
+        2: "This booking is right today, and it is right tomorrow. The mistake is in the booking of somebody else.",
       },
       hint: "Where in the hotel can you see that the other guest lost their room?",
-      then: ["The agent gave away a room that was taken. Only a look at all bookings shows a change that nobody asked for."],
+      then: ["The agent gave away a room that was taken. A test finds this only when it compares every booking with what must be there."],
     },
     /* ---------- 2. twelve tasks ---------- */
     {
