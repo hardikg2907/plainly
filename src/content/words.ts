@@ -299,5 +299,12 @@ export const WORDS: Word[] = [
   { id: "token-budget", name: "Token budget", text: "The most tokens that all steps of one run may read together. Also written as a limit in money." },
   { id: "turn", name: "Turn (of an agent)", text: "Another name for a step in many programs for agents: one call of the model. In a chat, a turn is a message with its answer." },
   { id: "react", name: "ReAct", text: "A way of prompting from 2022. The model writes a thought, then an action, then it reads the result, and goes on like this." },
+  { id: "context", name: "Context (of a model)", text: "Everything that a model reads in one call: the system prompt, the tool definitions, all messages, and the results of tools." },
+  { id: "context-engineering", name: "Context engineering", text: "To choose what the model reads at each step: what stays, what goes, and what is copied word for word." },
+  { id: "clearing", name: "Clearing tool results", text: "Your code puts one short line in place of an old result. The call stays. Also called “context editing”." },
+  { id: "compaction", name: "Compaction", text: "A model writes a summary of the old messages, and the summary takes their place in the context." },
+  { id: "context-rot", name: "Context rot", text: "The answers of a model get worse when its context gets longer, although the fact that it needs stands there." },
+  { id: "load-on-demand", name: "Loading on demand", text: "The context holds only names, such as titles of pages. The model opens what it needs with a tool. Also called “just in time”." },
+  { id: "notes", name: "Notes (of an agent)", text: "What an agent writes into a file outside its context, to read it later. When it stays for the next chat, many call it memory." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);
